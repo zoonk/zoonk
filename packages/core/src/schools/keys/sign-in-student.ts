@@ -56,7 +56,13 @@ function listStudents({
   return db.enrollment.findMany({
     orderBy: { number: "asc" },
     select: { gradeKey: true, id: true, number: true, personId: true },
-    where: { AND: openOn({ now, schools: [school] }), classId, number: number ?? { not: null } },
+    where: {
+      AND: openOn({ now, schools: [school] }),
+      classId,
+      number: number ?? { not: null },
+      // On the day a year is closed its students are still in it, and what opened it isn't any use.
+      schoolClass: { year: { state: { not: "closed" } } },
+    },
   });
 }
 

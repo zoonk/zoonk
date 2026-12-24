@@ -8,6 +8,7 @@ import { type SavedYear, holdYear } from "./saved-year";
 
 const input = z.strictObject({ yearId: uuidSchema() });
 const yearOf = ({ yearId }: { yearId: string }) => ({ year: yearId });
+
 const EVERY_AREA = [
   "attendance",
   "classes",

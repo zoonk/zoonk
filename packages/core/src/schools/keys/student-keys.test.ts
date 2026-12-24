@@ -310,10 +310,11 @@ describe("how a student gets in", () => {
 
 describe("what opened a class whose year is over", () => {
   const LIA = ["Lia", "Fontes"] as const;
-  const yesterday = new Date(Date.now() - MS_PER_DAY);
+  const today = new Date();
+  const daysAgo = new Date(Date.now() - 2 * MS_PER_DAY);
 
-  /** A school whose year ended yesterday, with what let Lia in all year. */
-  async function endYear() {
+  /** A school whose year ended that day, with what let Lia in all year. */
+  async function endYear(lastDay: Date) {
     const school = await makeOneSchool({
       classes: [{ grade: "6", name: "6A", students: [LIA], subjects: ["math"] }],
       staff: [{ name: ["Nadia", "Yoon"], role: "counselor" }],
@@ -329,8 +330,8 @@ describe("what opened a class whose year is over", () => {
     );
 
     await school.within(async (db) => {
-      await db.enrollment.updateMany({ data: { endsOn: yesterday, whyEnded: YEAR_ENDED } });
-      await db.schoolYear.update({ data: { endsOn: yesterday }, where: { id: school.yearId } });
+      await db.enrollment.updateMany({ data: { endsOn: lastDay, whyEnded: YEAR_ENDED } });
+      await db.schoolYear.update({ data: { endsOn: lastDay }, where: { id: school.yearId } });
     });
 
     const enter = async () => {
@@ -346,7 +347,7 @@ describe("what opened a class whose year is over", () => {
   }
 
   it("still opens it until it's closed, and then nothing does, whoever holds it", async () => {
-    const { classId, enter, findCode, personId, schoolId, within, yearId } = await endYear();
+    const { classId, enter, findCode, personId, schoolId, within, yearId } = await endYear(daysAgo);
     const keys = ready(await askSchool(seeClassKeys, { classId }));
 
     expect(keys).toMatchObject({ missing: null, students: [{ name: "Lia Fontes" }] });
@@ -368,8 +369,8 @@ describe("what opened a class whose year is over", () => {
     await expect(getMySchools()).resolves.toMatchObject({ current: null, schools: [] });
   });
 
-  it("isn't this year's child, who has another card in their new class", async () => {
-    const { enter, personId, within, yearId } = await endYear();
+  it("stops the day it's closed, for a child who has another card in their new class", async () => {
+    const { enter, personId, within, yearId } = await endYear(today);
 
     await within(async (db) => {
       const { rules, schoolId } = await db.schoolYear.findUniqueOrThrow({ where: { id: yearId } });
@@ -380,7 +381,7 @@ describe("what opened a class whose year is over", () => {
           name: "Next",
           rules: rules ?? {},
           schoolId,
-          startsOn: yesterday,
+          startsOn: daysAgo,
           state: "open",
         },
       });
@@ -395,7 +396,7 @@ describe("what opened a class whose year is over", () => {
           gradeKey: "7",
           kind: "main",
           personId: personId(LIA),
-          startsOn: yesterday,
+          startsOn: daysAgo,
         },
       });
 
