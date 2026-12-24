@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readPageTags } from "./page-tags";
+import { readPageIcons, readPageTags } from "./page-tags";
 
 const BASE = "https://orbit.example/notes/";
 
@@ -8,33 +8,20 @@ function readHtml(html: string) {
 }
 
 describe(readPageTags, () => {
-  it("reads absolute links, the touch icon and the share image", () => {
+  it("reads absolute links and the share image", () => {
     const html = `<html><head>
-      <link rel="icon" href="/favicon-32.png" sizes="32x32">
-      <link rel='apple-touch-icon' href='/touch.png'>
       <meta property="og:image" content="https://cdn.orbit.example/share.png?a=1&amp;b=2">
     </head><body>
     <a href="../docs#start">Docs</a><a href="https://lumen.example">Lumen</a>
     <a href="mailto:hi@orbit.example">Mail</a><a href=/pricing>Pricing</a></body></html>`;
 
     expect(readHtml(html)).toMatchObject({
-      iconUrl: "https://orbit.example/touch.png",
       imageUrl: "https://cdn.orbit.example/share.png?a=1&b=2",
       links: [
         "https://orbit.example/docs",
         "https://lumen.example/",
         "https://orbit.example/pricing",
       ],
-    });
-  });
-
-  it("prefers a scalable icon, then the largest bitmap", () => {
-    const icons = `<link rel="icon" href="/16.png" sizes="16x16"><link rel="shortcut icon" href="/64.png" sizes="64x64">`;
-
-    expect(readHtml(icons)).toMatchObject({ iconUrl: "https://orbit.example/64.png" });
-
-    expect(readHtml(`${icons}<link rel="icon" href="/logo.svg">`)).toMatchObject({
-      iconUrl: "https://orbit.example/logo.svg",
     });
   });
 
@@ -87,5 +74,29 @@ describe(readPageTags, () => {
     const indented = `<body>${`<div>\n${" ".repeat(400)}<p>Orbit</p>\n</div>`.repeat(10)}</body>`;
 
     expect(readHtml(indented).textLength).toBe("Orbit ".repeat(10).trim().length);
+  });
+});
+
+describe(readPageIcons, () => {
+  it("lists the phone's icon, then the scalable one, then from the largest", () => {
+    const html = `<link rel="icon" href="/16.png" sizes="16x16"><link rel="shortcut icon" href="/64.png" sizes="64x64">
+      <link rel="icon" href="/logo.svg"><link rel="apple-touch-icon" href="/57.png" sizes="57x57">
+      <link rel="apple-touch-icon" href="/180.png" sizes="180x180"><link rel="manifest" href="/app.json">`;
+
+    expect(readPageIcons({ html, url: BASE })).toMatchObject({
+      icons: ["180", "57", "logo", "64", "16"].map(
+        (name) => `https://orbit.example/${name}.${name === "logo" ? "svg" : "png"}`,
+      ),
+      manifestUrl: "https://orbit.example/app.json",
+    });
+  });
+
+  it("reads the picture a header links home with, not the first one on the page", () => {
+    const html = `<img src="/sale.jpg"><a href="/"><span>Skip</span></a>
+      <a href="/"><img src="/orbit-logo.png"></a>`;
+
+    expect(readPageIcons({ html, url: BASE }).homeLinkImage).toBe(
+      "https://orbit.example/orbit-logo.png",
+    );
   });
 });

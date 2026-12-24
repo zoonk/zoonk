@@ -5,7 +5,6 @@ import {
   checkPiece,
   closePage,
   publishWords,
-  saveIdentity,
   searchPage,
   writePage,
   writePiece,
@@ -34,10 +33,6 @@ export async function closePageStep(input: Parameters<typeof closePage>[0]) {
 export async function publishWordsStep(input: Parameters<typeof publishWords>[0]) {
   "use step";
   return collectCourseContentTags(() => publishWords(input));
-}
-export async function saveIdentityStep(input: Parameters<typeof saveIdentity>[0]) {
-  "use step";
-  return collectCourseContentTags(() => saveIdentity(input));
 }
 export async function searchPageStep({ holdId, ...input }: Held<Parameters<typeof searchPage>[0]>) {
   "use step";
