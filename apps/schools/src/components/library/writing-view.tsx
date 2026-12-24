@@ -2,8 +2,8 @@
 
 import { type SharedTask } from "@zoonk/core/schools/library/library-contract";
 import { WritingSheet } from "@zoonk/print/documents/writing-sheet";
-import { getPaper } from "@zoonk/print/paper";
 import { PrintArea } from "@zoonk/print/print-area";
+import { getPaper } from "@zoonk/utils/paper-size";
 import { TextFirst } from "../writing/text-first";
 
 /** Something to write as the class will read it, and the same on paper when it's printed. */

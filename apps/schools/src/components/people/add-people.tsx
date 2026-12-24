@@ -136,7 +136,11 @@ export function AddPeople({
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button className="ms-auto" icon={<PlusIcon aria-hidden="true" />} variant="outline" />
+            <Button
+              className="sm:ms-auto"
+              icon={<PlusIcon aria-hidden="true" />}
+              variant="outline"
+            />
           }
         >
           {t("Add people")}

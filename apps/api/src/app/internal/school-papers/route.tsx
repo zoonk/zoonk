@@ -8,7 +8,7 @@ import {
   sharedPaperToPrintSchema,
 } from "@zoonk/core/schools/marks/papers-to-print";
 import { ReportCard } from "@zoonk/print/documents/report-card";
-import { getPaper } from "@zoonk/print/paper";
+import { getPaper } from "@zoonk/utils/paper-size";
 import { z } from "zod";
 
 const askedSchema = z.union([papersToPrintSchema, sharedPaperToPrintSchema]);
