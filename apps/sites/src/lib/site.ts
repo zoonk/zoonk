@@ -4,12 +4,7 @@ import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
 import { listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
 import { SETUP_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
-import {
-  type LiveSite,
-  getRequestSite,
-  getRequestTeamSite,
-  getSitePage,
-} from "@zoonk/core/brands/sites/get-site";
+import { type LiveSite, getRequestTeamSite, getSitePage } from "@zoonk/core/brands/sites/get-site";
 import { getVisitedSite } from "@zoonk/core/brands/sites/get-visited-site";
 import { siteAddress } from "@zoonk/core/brands/sites/host";
 import { isPrivateSite } from "@zoonk/core/brands/sites/private-site";
@@ -87,7 +82,7 @@ export async function keepToClaim(): Promise<void> {
 
 /** The same for the claim, which whoever runs the website also makes before the company is live. */
 export async function getClaimedSite(): Promise<LiveSite> {
-  return (await getRequestSite()) ?? (await getRequestTeamSite()) ?? notFound();
+  return (await getRequestTeamSite()) ?? notFound();
 }
 
 /** The same for its own team, live or not; null for anyone else. */

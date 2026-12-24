@@ -43,7 +43,8 @@ async function HomeContent() {
 
   const { cards, subscribed, topProblem, weeks } = home;
   const { company, person } = dashboard;
-  const isNew = !topProblem && weeks.every((week) => week.people === 0);
+  // What a company told us its customers ask, while it set its academy up, isn't anyone coming yet.
+  const isNew = !topProblem?.people && weeks.every((week) => week.people === 0);
 
   const [t, title, academy] = await Promise.all([
     getExtracted(),
@@ -62,6 +63,11 @@ async function HomeContent() {
           course={courses[0]}
           title={title}
         />
+        {topProblem && (
+          <div className="max-w-column">
+            <TopProblem canWrite={subscribed} problem={topProblem} />
+          </div>
+        )}
         <HomeCards cards={cards} courses={courses} />
       </HomeFrame>
     );

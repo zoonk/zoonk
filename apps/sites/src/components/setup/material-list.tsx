@@ -41,6 +41,11 @@ const MAX_NAMED = 2;
 
 type Adding = "help" | "questions" | "website";
 
+/** A website that could be anyone's: nothing is written from it until they show it's theirs. */
+function needsProof({ website }: AcademySource): boolean {
+  return website !== null && !website.isOwn;
+}
+
 function useSourceLine(source: AcademySource): string | null {
   const t = useExtracted();
   const format = useFormatter();
@@ -49,6 +54,14 @@ function useSourceLine(source: AcademySource): string | null {
 
   if (problem && !reading) {
     return t("We couldn’t read it");
+  }
+
+  if (needsProof(source)) {
+    return t({
+      description:
+        "Under a website a company added that may be someone else's: until it shows the website is its own, its courses aren't written from it.",
+      message: "Show it’s yours and we’ll use it",
+    });
   }
 
   if (finds.length > MAX_NAMED) {
@@ -70,10 +83,36 @@ function useSourceLine(source: AcademySource): string | null {
     : pages;
 }
 
-function Source({ onOpen, source }: { onOpen: (id: string) => void; source: AcademySource }) {
+/** How it stands: being read, read, or waiting for the company to do something about it. */
+function SourceMark({ source }: { source: AcademySource }) {
   const t = useExtracted();
+
+  if (source.reading) {
+    return (
+      <Spinner
+        aria-label={t({
+          description: "[being-read] Our AI is reading the document or jobs page.",
+          id: "beingRead",
+          message: "Reading",
+        })}
+      />
+    );
+  }
+
+  return source.problem || needsProof(source) ? (
+    <TriangleAlertIcon
+      aria-label={source.problem ? t("Couldn’t be read") : t("Not used yet")}
+      className="text-warning size-5"
+      role="img"
+    />
+  ) : (
+    <DoneMark className="size-5" />
+  );
+}
+
+function Source({ onOpen, source }: { onOpen: (id: string) => void; source: AcademySource }) {
   const line = useSourceLine(source);
-  const { id, origin, problem, reading, title, website } = source;
+  const { id, origin, title, website } = source;
 
   return (
     <SourceRow
@@ -83,23 +122,7 @@ function Source({ onOpen, source }: { onOpen: (id: string) => void; source: Acad
       onPress={website?.isMain ? undefined : () => onOpen(id)}
       title={title}
     >
-      {reading && (
-        <Spinner
-          aria-label={t({
-            description: "[being-read] Our AI is reading the document or jobs page.",
-            id: "beingRead",
-            message: "Reading",
-          })}
-        />
-      )}
-      {!reading && problem && (
-        <TriangleAlertIcon
-          aria-label={t("Couldn’t be read")}
-          className="text-warning size-5"
-          role="img"
-        />
-      )}
-      {!reading && !problem && <DoneMark className="size-5" />}
+      <SourceMark source={source} />
     </SourceRow>
   );
 }

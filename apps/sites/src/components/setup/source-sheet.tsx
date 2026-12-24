@@ -59,8 +59,8 @@ export function SourceSheet({ onClose, source }: { onClose: () => void; source: 
               <h3 className="text-base font-semibold text-pretty">
                 {t({
                   description:
-                    "Over the ways to show that a website a company just added is its own. Until then we read its pages for the courses but don't add the products sold there.",
-                  message: "Is it yours? Show it, and we’ll add what you sell there.",
+                    "Over the ways to show that a website a company just added is its own. Until then nothing is written from it.",
+                  message: "Is it yours? Show it and we’ll use it.",
                 })}
               </h3>
               <ProveWebsite documentId={id} domain={canProve} />

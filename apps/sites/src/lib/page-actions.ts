@@ -11,7 +11,8 @@ import { resumeBrandPage } from "@zoonk/core/brands/pages/resume-page";
 import { checkSiteAddress } from "@zoonk/core/brands/pages/site-address";
 import { startPages } from "@zoonk/core/brands/pages/start-pages";
 import { SETUP_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
-import { getRequestSite, getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
+import { getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
+import { getVisitedSite } from "@zoonk/core/brands/sites/get-visited-site";
 import { type SiteSearchResults, searchSite } from "@zoonk/core/brands/sites/site-content";
 import { siteUrl } from "@zoonk/core/brands/sites/site-url";
 import { isBotGuest } from "@zoonk/learner-web/lib/bot/is-bot-guest";
@@ -66,15 +67,10 @@ const claimSchema = z.object({
   method: z.enum(CLAIM_METHODS),
 });
 
-/** The company is always the one whose address this is, live or not, never one the browser names. */
-async function getClaimedCompany() {
-  return (await getRequestSite()) ?? getRequestTeamSite();
-}
-
 /** Someone with no account is mailed a code too, so a bot is turned away first. */
 export async function beginClaimAction(input: unknown) {
   const parsed = claimSchema.safeParse(input);
-  const site = await getClaimedCompany();
+  const site = await getRequestTeamSite();
 
   if (!parsed.success || !site) {
     await logRefusedInput("beginClaimAction", parsed.error);
@@ -111,7 +107,7 @@ const proofSchema = claimSchema.extend({
 
 export async function finishClaimAction(input: unknown) {
   const parsed = proofSchema.safeParse(input);
-  const site = await getClaimedCompany();
+  const site = await getRequestTeamSite();
 
   if (!parsed.success || !site) {
     await logRefusedInput("finishClaimAction", parsed.error);
@@ -125,7 +121,7 @@ export async function finishClaimAction(input: unknown) {
 /** Takes the page for someone whose sign-in proved they're from the company. */
 export async function finishProvenClaimAction(input: unknown) {
   const parsed = correctedSchema.safeParse(input);
-  const site = await getClaimedCompany();
+  const site = await getRequestTeamSite();
 
   if (!parsed.success || !site) {
     await logRefusedInput("finishProvenClaimAction", parsed.error);
@@ -160,7 +156,7 @@ const searchSchema = z.object({
 
 export async function searchSiteAction(input: unknown): Promise<SiteSearchResults | null> {
   const parsed = searchSchema.safeParse(input);
-  const site = await getRequestSite();
+  const site = await getVisitedSite();
 
   return parsed.success && site
     ? searchSite({ ...parsed.data, organizationId: site.organizationId })

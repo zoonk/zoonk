@@ -73,7 +73,11 @@ export function KnownSoFar({
   onAddQuestions: () => void;
 }) {
   const t = useExtracted();
-  const guides = sources.filter((source) => !source.website?.isMain && source.readAt !== null);
+
+  // Nothing is written from a website until the company shows it's its own.
+  const guides = sources.filter(
+    ({ readAt, website }) => readAt !== null && (!website || (website.isOwn && !website.isMain)),
+  );
 
   return (
     <aside className="bg-muted hidden flex-col gap-7 rounded-2xl p-6 lg:flex">

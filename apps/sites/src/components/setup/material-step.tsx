@@ -13,17 +13,6 @@ import { FinishLater } from "./finish-later";
 import { MaterialList, useSendFiles } from "./material-list";
 import { SetupScreen } from "./setup-screen";
 
-/**
- * What another website sells decides which courses there are, and it's known within seconds. The rest
- * of its pages are read while the academy is being built.
- */
-function isFindingProducts({ sources }: AcademyMaterial): boolean {
-  return sources.some(
-    ({ readAt, reading, website }) =>
-      reading && website !== null && !website.isMain && readAt === null,
-  );
-}
-
 /** What else we should read before the academy is written. The website alone is enough. */
 export function MaterialStep({
   company,
@@ -59,7 +48,7 @@ export function MaterialStep({
         <EnterButton
           busy={pending}
           className="grow lg:grow-0"
-          disabled={files.sending.length > 0 || isFindingProducts(material)}
+          disabled={files.sending.length > 0}
           onClick={build}
           size="lg"
         >

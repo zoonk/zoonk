@@ -3075,6 +3075,12 @@ msgctxt "gH15me"
 msgid "We couldn’t read it"
 msgstr "We couldn’t read it"
 
+#. Under a website a company added that may be someone else's: until it shows the website is its own, its courses aren't written from it.
+#: src/components/setup/material-list.tsx
+msgctxt "9lkxvm"
+msgid "Show it’s yours and we’ll use it"
+msgstr "Show it’s yours and we’ll use it"
+
 #. Under a company's website: how many of its products and services we found on it.
 #: src/components/setup/material-list.tsx
 msgctxt "VHwf8i"
@@ -3086,6 +3092,11 @@ msgstr "{count, number} things you sell"
 msgctxt "rE3aWi"
 msgid "Found {products}"
 msgstr "Found {products}"
+
+#: src/components/setup/material-list.tsx
+msgctxt "QtGX6t"
+msgid "Not used yet"
+msgstr "Not used yet"
 
 #: src/components/setup/material-list.tsx
 msgctxt "0rwXw7"
@@ -3178,11 +3189,11 @@ msgctxt "NnSZn4"
 msgid "Someone else is setting up {website}"
 msgstr "Someone else is setting up {website}"
 
-#. Over the ways to show that a website a company just added is its own. Until then we read its pages for the courses but don't add the products sold there.
+#. Over the ways to show that a website a company just added is its own. Until then nothing is written from it.
 #: src/components/setup/source-sheet.tsx
-msgctxt "FdXTBo"
-msgid "Is it yours? Show it, and we’ll add what you sell there."
-msgstr "Is it yours? Show it, and we’ll add what you sell there."
+msgctxt "NFYuQq"
+msgid "Is it yours? Show it and we’ll use it."
+msgstr "Is it yours? Show it and we’ll use it."
 
 #. Under the address of a company's help center or shop, which its website links to.
 #: src/components/setup/suggested-row.tsx

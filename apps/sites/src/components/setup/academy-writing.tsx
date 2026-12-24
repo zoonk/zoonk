@@ -1,6 +1,7 @@
 import { getPageProgress } from "@/lib/page-progress";
 import { getMainLanguage } from "@/lib/site";
 import { type AcademyCourse, getAcademy } from "@zoonk/core/brands/academy/get-academy";
+import { getBrandAcademy } from "@zoonk/core/brands/academy/get-brand-academy";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { CoursePicture } from "@zoonk/learner-web/company/course-card";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
@@ -54,6 +55,12 @@ function CourseRoom({ writing }: { writing: boolean }) {
   );
 }
 
+/** Its team took every course off the page, where they can put them back. */
+async function hasHiddenCourses(language: string): Promise<boolean> {
+  const academy = await getBrandAcademy({ language });
+  return academy.status === "ready" && academy.hidden.length > 0;
+}
+
 /** A company's courses, each as it's written and what it came from, then the academy they make. */
 export async function AcademyWriting({ site }: { site: LiveSite }) {
   const language = getMainLanguage(site);
@@ -66,6 +73,10 @@ export async function AcademyWriting({ site }: { site: LiveSite }) {
 
   if (!writing.isWriting && courses.length > 0) {
     return redirect({ href: "/", locale: language });
+  }
+
+  if (!writing.isWriting && (await hasHiddenCourses(language))) {
+    return redirect({ href: "/dashboard/courses", locale: language });
   }
 
   const rooms = writing.isWriting ? Math.max(ROOM - courses.length, 1) : 0;
