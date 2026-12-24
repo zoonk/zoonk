@@ -30,29 +30,6 @@ export async function QuestionList({
   const { page, limit, search } = parseSearchParams(params);
   const { includeExcluded } = parseQuestionListFilters(params);
 
-  return (
-    <CachedQuestionList
-      includeExcluded={includeExcluded}
-      limit={limit}
-      page={page}
-      search={search}
-    />
-  );
-}
-
-async function CachedQuestionList({
-  includeExcluded,
-  limit,
-  page,
-  search,
-}: {
-  includeExcluded: boolean;
-  limit: number;
-  page: number;
-  search?: string;
-}) {
-  "use cache: private";
-
   const {
     questions,
     page: shownPage,

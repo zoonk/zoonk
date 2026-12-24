@@ -15,8 +15,6 @@ const columns: AdminTableColumn[] = [
 ];
 
 export async function ItemExplanations({ itemId }: { itemId: string }) {
-  "use cache: private";
-
   const timeZone = await getAdminTimeZone();
   const item = await getItem(itemId);
   const explanations = item?.answerExplanations ?? [];

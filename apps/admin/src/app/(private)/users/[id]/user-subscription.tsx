@@ -58,8 +58,6 @@ async function ActiveFacts({ subscription }: { subscription: ActiveSubscription 
 
 /** What they pay for, in a few lines: the plan, who bills it and until when. */
 export async function UserSubscription({ userId }: { userId: string }) {
-  "use cache: private";
-
   const timeZone = await getAdminTimeZone();
 
   const [user, { active, canceled, incomplete }] = await Promise.all([

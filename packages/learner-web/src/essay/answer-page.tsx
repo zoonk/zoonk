@@ -1,10 +1,13 @@
+import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getWritingAttempt } from "@zoonk/core/exams/essays/get-writing-attempt";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
+import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
+import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
 import { LearnerProvider } from "../components/learn/learner-provider";
@@ -20,13 +23,23 @@ export async function getAnswerMetadata(): Promise<Metadata> {
   return { robots: { follow: false, index: false }, title: t("Your answer") };
 }
 
+/** Kept for the learner's browser, so a link's prefetch draws the answer; progress and plan writes expire it. */
+async function loadAnswer(attemptId: string) {
+  "use cache: private";
+
+  const session = await getLearnerSession();
+
+  if (session) {
+    cacheTag(getUserProgressCacheTag(session.user.id), getGoalsCacheTag(session.user.id));
+  }
+
+  return getWritingAttempt(attemptId);
+}
+
 async function AnswerContent({ params }: Props) {
   const { attemptId } = await params;
 
-  const [result, currentGoalId] = await Promise.all([
-    getWritingAttempt(attemptId),
-    getActiveGoalId(),
-  ]);
+  const [result, currentGoalId] = await Promise.all([loadAnswer(attemptId), getActiveGoalId()]);
 
   if (result.status === "unauthorized") {
     return <AuthGateScreen next={`/essay/answers/${attemptId}`} />;

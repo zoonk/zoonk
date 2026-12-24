@@ -1,6 +1,7 @@
 import { AdminPage, AdminPageBody, AdminPageHeader } from "@/components/admin-page";
 import { AdminSection, AdminSectionSkeleton } from "@/components/admin-section";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
+import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
 import { type Metadata } from "next";
 import { Suspense } from "react";
 import { loadAttention, loadWeek } from "./home-data";
@@ -9,11 +10,11 @@ import { AttentionTiles, AttentionTilesSkeleton, WeekTiles, WeekTilesSkeleton } 
 export const metadata: Metadata = { title: "Zoonk Admin" };
 
 async function HomeOverview() {
-  "use cache: private";
-
   const [{ alerts, queues }, week] = await Promise.all([
     loadAttention(),
-    getAdminTimeZone().then((timeZone) => loadWeek({ now: new Date(), timeZone })),
+    Promise.all([getRequestInstant(), getAdminTimeZone()]).then(([now, timeZone]) =>
+      loadWeek({ now, timeZone }),
+    ),
   ]);
 
   return (

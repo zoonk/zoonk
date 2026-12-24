@@ -1,11 +1,11 @@
 import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
+import { Link } from "@/components/link";
 import { StateMark } from "@/components/state-mark";
 import { listUserMessages } from "@/data/users/list-user-messages";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
 import { MessageSquareTextIcon, MessagesSquareIcon } from "lucide-react";
 import { type Route } from "next";
-import Link from "next/link";
 import { feedbackStatusLabels, getFeedbackSubject } from "../../feedback/_utils/feedback-labels";
 
 type Written = {
@@ -22,8 +22,6 @@ const KIND_ICONS = { feedback: MessageSquareTextIcon, question: MessagesSquareIc
 
 /** What they wrote to us and asked their buddy, newest first, each opening its own page. */
 export async function UserMessages({ userId }: { userId: string }) {
-  "use cache: private";
-
   const timeZone = await getAdminTimeZone();
   const { feedback, questions } = await listUserMessages(userId);
 
@@ -65,7 +63,6 @@ export async function UserMessages({ userId }: { userId: string }) {
                 <Link
                   className="hover:bg-muted/50 focus-visible:ring-ring/50 -mx-2.5 flex items-start gap-2.5 rounded-lg px-2.5 py-2.5 outline-none focus-visible:ring-[3px]"
                   href={row.href}
-                  prefetch
                 >
                   <Icon
                     aria-hidden="true"

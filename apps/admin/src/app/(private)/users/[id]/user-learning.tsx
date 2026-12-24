@@ -7,8 +7,6 @@ import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 
 /** Which activities they finish, most first, with the time each takes them. */
 export async function UserActivityKinds({ userId }: { userId: string }) {
-  "use cache: private";
-
   const kinds = await listUserActivityKinds(userId);
 
   if (kinds.length === 0) {

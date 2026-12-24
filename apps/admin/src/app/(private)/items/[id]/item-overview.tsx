@@ -2,12 +2,12 @@ import { AdminJson } from "@/components/admin-json";
 import { AdminSection } from "@/components/admin-section";
 import { ContentWords } from "@/components/content-words";
 import { DetailField, DetailFields } from "@/components/detail-field";
+import { Link } from "@/components/link";
 import { ProvenanceFields } from "@/components/provenance";
 import { type AdminItem } from "@/data/items/get-item";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { LINK_CLASS } from "@/lib/link-class";
-import Link from "next/link";
 
 const CALIBRATION_DIGITS = 2;
 /** How far from an average question counts as easier or harder than most. */
@@ -48,7 +48,7 @@ export async function ItemAbout({ item }: { item: AdminItem }) {
     <AdminSection title="About">
       <DetailFields>
         <DetailField label="Skill">
-          <Link className={LINK_CLASS} href={`/skills/${item.skill.id}`} prefetch>
+          <Link className={LINK_CLASS} href={`/skills/${item.skill.id}`}>
             {item.skill.name}
           </Link>
         </DetailField>
@@ -68,7 +68,7 @@ export async function ItemDetails({ item }: { item: AdminItem }) {
         <DetailField label="Field">{item.field ?? "General"}</DetailField>
         <DetailField label="Exam">
           {item.examBlueprint ? (
-            <Link className={LINK_CLASS} href={`/exams/${item.examBlueprint.id}`} prefetch>
+            <Link className={LINK_CLASS} href={`/exams/${item.examBlueprint.id}`}>
               {item.examBlueprint.name}
             </Link>
           ) : null}
@@ -101,7 +101,7 @@ function ItemSource({ item }: { item: AdminItem }) {
 
   return (
     <span className="flex flex-col gap-0.5">
-      <Link className={LINK_CLASS} href={`/sources/${item.source.id}`} prefetch>
+      <Link className={LINK_CLASS} href={`/sources/${item.source.id}`}>
         {item.source.title ?? "Private upload"}
       </Link>
       {item.source.title && item.sourceCitation ? (

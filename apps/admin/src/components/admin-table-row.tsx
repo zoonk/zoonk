@@ -1,7 +1,7 @@
+import { Link } from "@/components/link";
 import { TableRow } from "@zoonk/ui/components/table";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type Route } from "next";
-import Link from "next/link";
 import { type ComponentProps } from "react";
 
 /**

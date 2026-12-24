@@ -61,18 +61,38 @@ export function StatsPeriodPicker({
   const latestCustomDate = statsPeriod.today.toISOString().slice(0, 10);
   const canPage = statsPeriod.period === "month" || statsPeriod.period === "year";
 
+  const presetHref = (period: AdminStatsPeriod) =>
+    `${path}?${getPresetSearchParams({ currentQuery, period }).toString()}` as const;
+
+  const offsetHref = (offset: number) => {
+    const searchParams = new URLSearchParams(currentQuery);
+    searchParams.set("period", statsPeriod.period);
+    searchParams.set("offset", offset.toString());
+    return `${path}?${searchParams.toString()}` as const;
+  };
+
+  /** The choices are buttons, so opening the panel loads their pages ahead of the press, as a link would. */
+  function prefetchChoices() {
+    const { offset } = statsPeriod;
+
+    for (const href of [
+      ...PERIODS.map(({ value }) => presetHref(value)),
+      ...(canPage ? [offsetHref(offset + 1)] : []),
+      ...(canPage && offset > 0 ? [offsetHref(offset - 1)] : []),
+    ]) {
+      router.prefetch(href, { kind: "full" });
+    }
+  }
+
   function selectPreset(period: AdminStatsPeriod) {
     setCustomRangeError(undefined);
     setOpen(false);
-    router.push(`${path}?${getPresetSearchParams({ currentQuery, period }).toString()}`);
+    router.push(presetHref(period));
   }
 
   function movePeriod(offset: number) {
     setCustomRangeError(undefined);
-    const searchParams = new URLSearchParams(currentQuery);
-    searchParams.set("period", statsPeriod.period);
-    searchParams.set("offset", offset.toString());
-    router.push(`${path}?${searchParams.toString()}`);
+    router.push(offsetHref(offset));
   }
 
   function submitCustomPeriod(event: SyntheticEvent<HTMLFormElement, SubmitEvent>) {
@@ -107,6 +127,10 @@ export function StatsPeriodPicker({
       onOpenChange={(next) => {
         setOpen(next);
         setCustomRangeError(undefined);
+
+        if (next) {
+          prefetchChoices();
+        }
       }}
       open={open}
     >

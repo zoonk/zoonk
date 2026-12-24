@@ -1,9 +1,12 @@
+import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getLanguageConversation } from "@zoonk/core/language/conversations/get-language-conversation";
+import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
+import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
 import { LearnerProvider } from "../components/learn/learner-provider";
@@ -35,13 +38,30 @@ function ConversationSkeleton() {
   );
 }
 
+/** A call with its feedback no longer changes, so it's kept for the learner's browser and a link's prefetch draws it. Any other is read on each visit. */
+async function loadGradedConversation(conversationId: string) {
+  "use cache: private";
+
+  const session = await getLearnerSession();
+
+  if (session) {
+    cacheTag(getUserProgressCacheTag(session.user.id), getGoalsCacheTag(session.user.id));
+  }
+
+  const result = await getLanguageConversation(conversationId);
+
+  return result.status === "ready" && result.conversation.result?.feedback ? result : null;
+}
+
 async function ConversationContent({ params, searchParams }: Props) {
   const [{ conversationId, lang }, query] = await Promise.all([params, searchParams]);
 
-  const [result, tutor] = await Promise.all([
-    getLanguageConversation(conversationId),
+  const [graded, tutor] = await Promise.all([
+    loadGradedConversation(conversationId),
     getTutorAsker(),
   ]);
+
+  const result = graded ?? (await getLanguageConversation(conversationId));
 
   if (result.status === "unauthorized") {
     return <AuthGateScreen next={{ pathname: `/conversation/${conversationId}`, query }} />;

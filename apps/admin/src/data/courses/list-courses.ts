@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type CourseGetPayload, prisma } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
@@ -16,7 +16,10 @@ export type ListedCourse = Omit<CourseWithOutline, "courseChapters"> & {
   writtenLessonCount: number;
 };
 
-const cachedListCourses = cacheAdminData(async (limit: number, offset: number, search?: string) => {
+async function cachedListCourses(limit: number, offset: number, search?: string) {
+  "use cache: private";
+  await requireAdminRouteAccess();
+
   const where = search
     ? { normalizedTitle: { contains: escapeLike(normalizeString(search)) } }
     : undefined;
@@ -37,7 +40,7 @@ const cachedListCourses = cacheAdminData(async (limit: number, offset: number, s
   );
 
   return { courses: courses.map((course) => addOutlineCounts(course, writtenLessons)), total };
-});
+}
 
 /** A relation `_count` would count every chapter's lessons, not only the page's. */
 async function countWrittenLessons(chapterIds: string[]): Promise<Map<string, number>> {

@@ -4,7 +4,6 @@ import {
   AdminTableColumnsSkeleton,
 } from "@/components/admin-table-columns";
 import { AdminPagination } from "@/components/pagination";
-import { type PromptOutcome } from "@/data/prompts/_utils/prompt-outcomes";
 import { listPrompts } from "@/data/prompts/list-prompts";
 import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
@@ -22,29 +21,7 @@ const columns: AdminTableColumn[] = [
 export async function PromptList({ searchParams }: Pick<PageProps<"/prompts">, "searchParams">) {
   const params = await searchParams;
   const { limit, page, search } = parseSearchParams(params);
-
-  return (
-    <CachedPromptList
-      limit={limit}
-      outcome={parsePromptOutcome(params)}
-      page={page}
-      search={search}
-    />
-  );
-}
-
-async function CachedPromptList({
-  limit,
-  outcome,
-  page,
-  search,
-}: {
-  limit: number;
-  outcome?: PromptOutcome;
-  page: number;
-  search?: string;
-}) {
-  "use cache: private";
+  const outcome = parsePromptOutcome(params);
 
   const {
     prompts,

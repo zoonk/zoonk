@@ -9,6 +9,7 @@ import { MARKDOWN_SITE } from "./src/lib/markdown-site";
 writeKitSources({ app: import.meta.dirname, everything: process.env.NODE_ENV === "development" });
 
 const nextConfig: NextConfig = {
+  cacheComponents: true,
   experimental: {
     agentFeedback: true,
     // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
@@ -19,6 +20,7 @@ const nextConfig: NextConfig = {
   },
   headers: async () => getMarkdownHeaders(MARKDOWN_SITE),
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
+  partialPrefetching: true,
   reactCompiler: true,
   // Pages shared before the image became a static file name it here, and link previews keep that URL.
   redirects: async () => [

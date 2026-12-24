@@ -42,8 +42,6 @@ export const OVERVIEW_DAYS = 5;
 
 /** Their last days of study, a row per goal studied on each. The Overview shows a few (`limit`). */
 export async function UserStudyDays({ limit, userId }: { limit?: number; userId: string }) {
-  "use cache: private";
-
   const all = await listUserStudyDays(userId);
   const days = limit ? all.slice(0, limit) : all;
   const showGoal = new Set(days.map((day) => day.goal?.id)).size > 1;

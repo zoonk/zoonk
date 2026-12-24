@@ -6,8 +6,6 @@ import { sumOf } from "@zoonk/utils/number";
 
 /** How far the learners practicing it are. Accounts left out of analytics aren't counted. */
 export async function SkillLearners({ skillId }: { skillId: string }) {
-  "use cache: private";
-
   const states = await countSkillLearnersByState(skillId);
   const total = sumOf(states.map((row) => row.count));
 
