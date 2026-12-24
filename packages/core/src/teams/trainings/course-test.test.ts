@@ -9,6 +9,7 @@ import { ask, get } from "../_test-utils/ask-teams";
 import { startPaying } from "../_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { systemDb } from "../access/system-db";
+import { openStaleLessons } from "../languages/write-language";
 import { seeCourse } from "../lessons/see-course";
 import { finishWaiting } from "../work/finish-waiting";
 import { finishWork } from "../work/finish-work";
@@ -70,6 +71,26 @@ describe("the test at the end of a company's own course", () => {
     });
 
     await expect(loadLessonSpecInputs(lessonId)).resolves.toMatchObject({ prompt: { houseWords } });
+  });
+
+  it("is added to a language the course got after it, with nobody translating it", async () => {
+    const { db, draft, organizationId } = world;
+    const { spanishId, trainingId } = draft;
+    const spanish = await db.teamsEdition.findFirstOrThrow({ where: { id: spanishId } });
+    const { courseId } = spanish;
+
+    await db.teamsEdition.deleteMany({ where: { id: spanishId } });
+    await get(world, { capability: writeCourseTest, sent: { trainingId } });
+    await db.teamsEdition.create({ data: { courseId, language: "es", trainingId } });
+
+    await expect(findCourseTest(prisma, { courseId, organizationId })).resolves.toBeNull();
+    await openStaleLessons({ courseId, organizationId, trainingId });
+
+    await expect(findCourseTest(prisma, { courseId, organizationId })).resolves.toMatchObject({
+      isPlaced: true,
+      isWritten: false,
+      title: "Las últimas preguntas",
+    });
   });
 
   it("waits outside a course people take until somebody read it, and asks only whoever hasn't begun", async () => {
