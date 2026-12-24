@@ -1,6 +1,8 @@
 import "server-only";
 import { ContentStage, type Item, prisma } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { LIBRARY_OWNER } from "../_utils/content-organization";
+import { type ParsedItemContent, parseItemContent } from "./item-content";
 import { getItemAudienceFilter, getPublicItemFilter } from "./item-field";
 import { ITEM_IMAGE_INCLUDE } from "./item-image";
 import { lessonBank } from "./question-bank";
@@ -46,6 +48,52 @@ export async function readPracticeSkill(
   });
 
   return { candidates, name: skill.name };
+}
+
+/** A skill open to anyone, as its test questions are written from. */
+export function readTestSkill(skillId: string) {
+  return prisma.skill.findUnique({
+    select: { description: true, id: true, language: true, name: true },
+    where: { id: skillId, visibility: "public" },
+  });
+}
+
+/** A question as the bank has it now, whatever happened to the copies of it. Null for one that's gone. */
+export async function readBankQuestion(itemId: string): Promise<ParsedItemContent | null> {
+  const row = await prisma.item.findUnique({ where: { id: itemId } });
+  return row && parseItemContent(row);
+}
+
+/** What a test can ask on paper, on a screen and with cards alike: one right choice, or a number to write. */
+const TEST_FORMATS = ["multipleChoice", "numeric", "trueFalse"] as const;
+const MOST_IN_A_TEST = 400;
+
+/** Every question these skills could have in a test for these ages. */
+export async function readTestCandidates({
+  skillIds,
+  stages,
+}: {
+  skillIds: readonly string[];
+  stages: readonly (ContentStage | null)[];
+}): Promise<PracticeCandidate[]> {
+  const rows = await prisma.item.findMany({
+    orderBy: { id: "asc" },
+    select: { content: true, difficulty: true, format: true, id: true, skillId: true, stage: true },
+    take: MOST_IN_A_TEST,
+    where: {
+      ...askableWhere(stages),
+      format: { in: [...TEST_FORMATS] },
+      setId: null,
+      skillId: { in: [...skillIds] },
+    },
+  });
+
+  return rows.flatMap(({ content, ...row }) => (hasOneRight(content) ? [row] : []));
+}
+
+/** Most choices ask for one. Two marks on one row of a sheet would be a doubt, not an answer. */
+function hasOneRight(content: unknown): boolean {
+  return !isJsonObject(content) || !("select" in content) || content.select === 1;
 }
 
 /** The questions themselves, for a copy of their own. One that can't be asked anymore is left out. */

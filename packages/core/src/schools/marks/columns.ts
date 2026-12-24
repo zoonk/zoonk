@@ -10,7 +10,7 @@ import { toJson } from "../work/to-json";
 import { findTerm, holdSubject, isTermClosed } from "./hold-subject";
 import { type BookColumn, toHomeworkKey } from "./mark-columns";
 import { type MarkBook } from "./read-mark-book";
-import { toColumnKind } from "./read-work-says";
+import { canBeColumn } from "./read-work-says";
 import { isMarkClosed } from "./save-marks";
 
 const MAX_TITLE = 60;
@@ -50,7 +50,7 @@ async function toKey({
 
   const { assignmentId } = source;
   const given = await db.assignment.findFirst({ where: { classSubjectId, id: assignmentId } });
-  return given && toColumnKind(given) ? { assignmentId, key: assignmentId } : refuse("notFound");
+  return given && canBeColumn(given) ? { assignmentId, key: assignmentId } : refuse("notFound");
 }
 
 /** Work that marks itself or that a teacher reads, everything done at home, or one written by hand. */

@@ -6,7 +6,6 @@ import {
   shareTermAction,
   takeBackTermAction,
 } from "@/lib/marks-actions";
-import { getTimeOfDay } from "@/lib/school-clock";
 import { getReportsPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
@@ -17,28 +16,13 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
-import { getIsoDay } from "@zoonk/utils/calendar-day";
-import { formatIsoDate, formatTimeOfDay } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { type GradeColumn, type GradeStudent, findToAsk } from "./sheet-view";
+import { useShownNote } from "./use-shown-note";
 
 const FEW = 2;
 
 type Term = SeenGrades["terms"][number];
-
-/** A weekday and an hour by the school's own clock, wherever the teacher is. */
-function useClock(timeZone: string) {
-  const locale = useAppLocale();
-
-  return (moment: string) => {
-    const isoDate = getIsoDay({ now: new Date(moment), timeZone });
-
-    return [
-      formatIsoDate({ isoDate, locale, role: "weekday", today: isoDate }),
-      formatTimeOfDay({ locale, time: getTimeOfDay(moment, timeZone) }),
-    ].join(" ");
-  };
-}
 
 /** Two are named, and more are counted. */
 function useAskLabel() {
@@ -70,7 +54,7 @@ function SharingBar({
   term: Term;
 }) {
   const t = useExtracted();
-  const clock = useClock(grades.timeZone);
+  const sayShown = useShownNote(grades.timeZone);
   const { classId, classSubjectId } = grades;
 
   const { change, pending } = useChange({
@@ -103,16 +87,7 @@ function SharingBar({
 
   if (term.shown) {
     return (
-      <BottomBar
-        note={t({
-          description: "When a class's results come out. Each is a weekday with a time.",
-          message: "Students see it {student}, families {family}",
-          values: {
-            family: clock(term.shown.familySeesAt),
-            student: clock(term.shown.studentSeesAt),
-          },
-        })}
-      >
+      <BottomBar note={sayShown(term.shown)}>
         <BottomBarActions>
           {reports}
           <Button

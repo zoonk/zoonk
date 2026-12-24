@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { localizedSchema } from "../places/place-schema";
+import { isTryOver } from "../tests/test-clock";
 import { FIRST_VERSION, readAssignmentContent } from "../work/assignment-content";
 import { readAnswerPair } from "../work/grade-question";
 import { openWords } from "../work/own-words";
@@ -74,9 +75,11 @@ export const seeOwnTest = defineSchoolRead({
     const { classId } = target;
     const found = await findStudentInClass({ classId, db, personId: actor.personId });
 
-    const { classSubject, content, kind, resultsAt, title } = await db.assignment.findUniqueOrThrow(
-      { include: { classSubject: { select: { subjectKey: true } } }, where: { id: assignmentId } },
-    );
+    const { classSubject, content, dueAt, kind, resultsAt, title } =
+      await db.assignment.findUniqueOrThrow({
+        include: { classSubject: { select: { subjectKey: true } } },
+        where: { id: assignmentId },
+      });
 
     if (!found || kind !== "test" || !resultsAt || resultsAt > now) {
       return null;
@@ -84,10 +87,12 @@ export const seeOwnTest = defineSchoolRead({
 
     const works = await db.work.findMany({
       include: { answers: { where: { round: 1 } } },
-      where: { assignmentId, enrollmentId: found.student.id, state: { not: "started" } },
+      where: { assignmentId, enrollmentId: found.student.id },
     });
 
-    const work = findLatestTry(works);
+    const work = findLatestTry(
+      works.filter((one) => isTryOver({ closesAt: dueAt, now, work: one })),
+    );
 
     if (!work) {
       return null;

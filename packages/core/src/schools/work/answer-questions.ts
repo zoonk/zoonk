@@ -15,6 +15,8 @@ export type ShownAnswer = Pick<WorkAnswer, "answeredAt" | "via"> & {
   durationMs?: number | null;
   /** The adult who tapped it for the student. */
   markedById?: string | null;
+  /** The name of the work's file that holds what they wrote on paper, for the teacher to read. */
+  picture?: string;
   questionId: string;
   round?: number;
   submissionId: string;
@@ -69,7 +71,8 @@ export async function answerQuestions({
     }
 
     const given = answer && readShownAnswer({ answer, choices: asked.choices, question });
-    const { picked, verdict } = gradeQuestion({ answer: given, question });
+    const { picked, verdict: byCode } = gradeQuestion({ answer: given, question });
+    const verdict = shown.picture ? "waiting" : byCode;
     const words = given && "text" in given ? [given.text] : null;
 
     return {
@@ -77,6 +80,7 @@ export async function answerQuestions({
         durationMs: shown.durationMs ?? null,
         given: words === null ? given : null,
         picked,
+        ...(shown.picture && { picture: shown.picture }),
         score: null,
         teaches: kind !== "test",
         usedHelp: shown.usedHelp ?? false,

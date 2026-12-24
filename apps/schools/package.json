@@ -37,6 +37,7 @@
     "lucide-react": "catalog:",
     "next": "catalog:",
     "next-intl": "catalog:",
+    "pdfjs-dist": "6.5.438",
     "qr": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
