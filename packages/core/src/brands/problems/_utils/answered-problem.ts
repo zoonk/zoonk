@@ -1,3 +1,5 @@
+import { LISTED_COURSE } from "../../academy/listed-course";
+
 export const OFFERED_PRODUCT = { product: { archivedAt: null } };
 
 /**
@@ -24,5 +26,13 @@ const ON_PAGE = { OR: [{ starterPosition: { not: null } }, { publishedAt: { not:
 /** One anyone can see and pick. */
 export const PUBLIC_PROBLEM = { AND: [LISTED_PROBLEM, ON_PAGE] };
 
-/** A course whose lessons may be named to anyone: it answers no problem that isn't on the pages. */
-export const PUBLIC_ANSWER = { brandProblems: { none: { NOT: ON_PAGE } } };
+/**
+ * A course whose lessons may be named to anyone: one on the company's page, whoever's problem leads
+ * to it, or one that answers no problem that isn't on the pages.
+ */
+export const PUBLIC_ANSWER = {
+  OR: [
+    { academyCourse: LISTED_COURSE },
+    { academyCourse: null, brandProblems: { none: { NOT: ON_PAGE } } },
+  ],
+};

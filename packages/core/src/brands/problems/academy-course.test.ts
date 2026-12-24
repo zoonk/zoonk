@@ -1,7 +1,9 @@
 import { prisma } from "@zoonk/db";
+import { lockCourseHome } from "@zoonk/db/course-home";
 import { productFixture } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
+import { searchSite } from "../sites/site-content";
 import { PROMISED, academyCompany, academyCourseFixture } from "./_test-utils/academy-course";
 import {
   answerInSteps,
@@ -122,6 +124,27 @@ describe(startAcademyCourse, () => {
     await expect(start({ ...other, course: unclaimed.course })).resolves.toStrictEqual({
       status: "notFound",
     });
+  });
+
+  it("never makes someone wait for the courses the company is saving meanwhile", async () => {
+    const company = await academyCompany();
+    await visit(company);
+    await startedGoal(company);
+    await visit(company);
+    const saving = Promise.withResolvers<null>();
+    const locked = Promise.withResolvers<null>();
+
+    const save = prisma.$transaction(async (transaction) => {
+      await lockCourseHome({ homeId: company.organizationId, transaction });
+      locked.resolve(null);
+      await saving.promise;
+    });
+
+    await locked.promise;
+    const result = await start(company).finally(() => saving.resolve(null));
+    await save;
+
+    expect(result.status).toBe("created");
   });
 
   it("starts the course in the person's language when the page has it there", async () => {
@@ -274,6 +297,36 @@ describe("a problem that a course on the page solves", () => {
       course: { courseId: course.id },
       target: { id: course.id, kind: "academy" },
     });
+  });
+
+  it("leaves the course's lessons in the site's search, whoever brought the problem", async () => {
+    const { course, organizationId, problem } = await solved();
+    const { chapterId } = await answerInSteps({ id: course.id, kind: "academy" });
+
+    // Nobody at the company put this problem on the page.
+    await prisma.brandProblem.update({
+      data: { publishedAt: null, starterPosition: null },
+      where: { id: problem.id },
+    });
+
+    await prisma.lesson.updateMany({
+      data: { contentStatus: "completed" },
+      where: { homeChapterId: chapterId },
+    });
+
+    const find = async () => {
+      const { lessons } = await searchSite({ language: "en", organizationId, query: "worn chain" });
+      return lessons.map((lesson) => lesson.title);
+    };
+
+    await expect(find()).resolves.toStrictEqual(["Hear a worn chain"]);
+
+    await prisma.academyCourse.update({
+      data: { hiddenAt: new Date() },
+      where: { courseId: course.id },
+    });
+
+    await expect(find()).resolves.toStrictEqual([]);
   });
 
   it("gets an answer of its own once the company hides the course", async () => {

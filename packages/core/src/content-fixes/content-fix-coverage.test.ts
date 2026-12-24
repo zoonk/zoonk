@@ -28,6 +28,10 @@ const BOOKKEEPING = "Generation, grading or operations bookkeeping learners neve
  * is otherwise fixable.
  */
 const NOT_FIXED: Record<string, string> = {
+  AcademyCourse: COMPANY_OWN,
+  AcademyShelf: COMPANY_OWN,
+  AcademyShelfTitle: COMPANY_OWN,
+  AcademyWrite: BOOKKEEPING,
   AccessRecord: SIGN_IN,
   Account: SIGN_IN,
   AccountDeletion: SIGN_IN,
