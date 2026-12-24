@@ -1,0 +1,79 @@
+import { type SendingChannel } from "../plan-delivery";
+
+/** What a family gets, by whatever way: the words in their language and one address to answer at. */
+export type OutgoingMessage = {
+  /** What the button says: "Answer". */
+  action: string;
+  /** The child it's about, for a channel whose words were approved ahead with a place for the name. */
+  child: string | null;
+  /** What a quick answer says, where a channel has buttons, with what comes back for each. */
+  choices: readonly { label: string; payload: string }[];
+  language: string;
+  /** Our own name for this try, which comes back with what became of it. */
+  reference: string;
+  school: string;
+  /** One line under everything that says how to stop these, and where a mail app's own button asks. */
+  stop: { oneClickUrl: string; url: string; words: string };
+  /** The first line, which names the child. */
+  title: string;
+  url: string;
+  words: string;
+};
+
+/**
+ * `busy` took nothing, so it's asked again. `gone` is an address nobody has. `unknown` is no answer, or one
+ * that doesn't say whether it went: it's looked up or reported later, and never sent again. Two messages
+ * about one missing child are worse than one phone call.
+ */
+export type SendOutcome =
+  | { providerId: string | null; result: "sent" }
+  | {
+      providerId?: undefined;
+      result: "busy" | "gone" | "refused" | "returned" | "stopped" | "unknown";
+    };
+
+export type Channel = {
+  kind: SendingChannel;
+  /** Asks the provider what became of a try it never answered for. Not every one can say. */
+  lookUp?: (tried: {
+    address: string;
+    at: Date;
+    /** What's in its words and in no other message's. */
+    url: string;
+  }) => Promise<SendOutcome>;
+  send: (message: OutgoingMessage & { address: string }) => Promise<SendOutcome>;
+};
+
+export type ReportedResult = "gone" | "read" | "returned" | "sent" | "stopped";
+
+/** What a provider tells us by itself. */
+export type ProviderEvent =
+  | { kind: "report"; reference: string; result: ReportedResult }
+  | {
+      /** What a button we sent carries. */
+      choice: string | null;
+      from: string;
+      kind: "reply";
+      /** The provider's name for what they answered, when it says. */
+      quotes: string | null;
+      /** They asked us to stop, in the provider's own way of saying it. */
+      stops: boolean;
+      /** Where their recording is, when they answered by voice. */
+      voice: string | null;
+      words: string;
+    };
+
+/** Longer than a slow provider and shorter than the time after which a try counts as lost. */
+export const PROVIDER_TIMEOUT_MS = 20_000;
+
+const TOO_MANY = 429;
+const SERVER_ERROR = 500;
+
+/** Only a clear no is a no: after a server's own error, it may still have gone. */
+export function readRefusal(status: number): SendOutcome {
+  if (status === TOO_MANY) {
+    return { result: "busy" };
+  }
+
+  return { result: status >= SERVER_ERROR ? "unknown" : "refused" };
+}

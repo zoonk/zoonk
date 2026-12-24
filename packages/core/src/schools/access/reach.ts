@@ -17,6 +17,8 @@ type Scope = {
   recipients: Extract<Grant, { audience: "recipient" }>[];
   schoolIds: string[];
   schools: readonly SchoolFacts[];
+  /** Who they are on the staff. */
+  staffIds: string[];
   subjects: { classId: string; classSubjectId: string }[];
   /** A student's own enrollments, or a child's: they see what's the whole class's, never another student's. */
   own: { classId: string; id: string }[];
@@ -56,6 +58,7 @@ function toScope({
     recipients: grants.filter((grant) => grant.audience === "recipient"),
     schoolIds: staff.flatMap((reach) => (reach.kind === "school" ? reach.schoolIds : [])),
     schools,
+    staffIds: grants.flatMap((grant) => (grant.audience === "staff" ? [grant.personId] : [])),
     subjects: staff.flatMap((reach) =>
       reach.kind === "classSubject"
         ? [{ classId: reach.classId, classSubjectId: reach.classSubjectId }]
@@ -80,6 +83,7 @@ type Listed =
   | "mark"
   | "markColumn"
   | "mastery"
+  | "meetingSlot"
   | "messageDelivery"
   | "personNote"
   | "schoolClass"
@@ -125,16 +129,25 @@ function ownClassIds({ own }: Scope): string[] {
   return own.map(({ classId }) => classId);
 }
 
-/** The deliveries a person got, and for the staff the ones about their students. Never another adult's. */
+/**
+ * What a person got or wrote about a child they may hear about. For the staff, what the school itself said
+ * about their students, and what they and a family wrote each other. Never another adult's or a colleague's.
+ */
 function byMessage(scope: Scope): Where[] {
   const [bySchool = {}, ...rest] = people({ ...scope, personIds: scope.helpedIds });
 
+  const own = { in: scope.staffIds };
+  const isOwn = {
+    OR: [{ message: { senderId: null } }, { message: { senderId: own } }, { personId: own }],
+  };
+
   return [
-    bySchool,
-    ...rest.map((where) => ({ message: { about: where } })),
+    { AND: [bySchool, isOwn] },
+    ...rest.map((where) => ({ AND: [{ message: { about: where } }, isOwn] })),
+    { message: { aboutId: null, senderId: own } },
     ...scope.recipients.map(({ childIds, onlyDeliveryId, personId }) => ({
-      message: { OR: [{ aboutId: null }, { aboutId: { in: childIds } }] },
-      personId,
+      OR: [{ personId }, { message: { senderId: personId } }],
+      childIds: { hasSome: childIds },
       ...(onlyDeliveryId && { id: onlyDeliveryId }),
     })),
   ];
@@ -170,7 +183,8 @@ const FILTERS: Record<Listed, (scope: Scope) => Where[]> = {
     ...byClass(scope),
     { enrollment: { personId: { in: scope.personIds } } },
   ],
-  attendanceRoll: (scope) => byClass(scope),
+  // Holds the ids of everyone who was expected, so a family's list selects its own child's marks.
+  attendanceRoll: (scope) => [...byClass(scope), { classId: { in: ownClassIds(scope) } }],
   classSession: (scope) => [
     ...bySubject(scope, (where) => ("classId" in where ? { classSubject: where } : where)),
     { classSubject: { classId: { in: ownClassIds(scope) } } },
@@ -193,6 +207,12 @@ const FILTERS: Record<Listed, (scope: Scope) => Where[]> = {
   ],
   markColumn: (scope) => bySubject(scope, same),
   mastery: byPerson,
+  // Free for anyone at the school to take, or their own. Who took another one is its teacher's.
+  meetingSlot: ({ recipients, staffIds }) => [
+    { teacherId: { in: staffIds } },
+    { schoolId: { in: recipients.map(({ schoolId }) => schoolId) }, takenById: null },
+    { takenById: { in: recipients.map(({ personId }) => personId) } },
+  ],
   messageDelivery: byMessage,
   personNote: byNote,
   schoolClass: (scope) => [...byClass(scope, "id"), { id: { in: ownClassIds(scope) } }],

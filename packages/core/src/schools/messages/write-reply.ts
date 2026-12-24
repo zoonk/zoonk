@@ -1,0 +1,72 @@
+import "server-only";
+import { type MessageDelivery, type SchoolMessage } from "@zoonk/db";
+import { listAlarmTeam } from "../absences/raise-alarm";
+import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
+import { toJson } from "../work/to-json";
+import { pickLanguage } from "./read-message";
+import { writeMessage } from "./write-message";
+
+/** The voice a message came with, in the language it was spoken in. */
+export function toVoice(language: string, pathname: string | null) {
+  return pathname ? toJson({ [language]: pathname }) : undefined;
+}
+
+/** The record a child's staff find them by, when this copy went out with an older one that was joined to it. */
+export async function findChild(
+  db: SchoolsDb,
+  childIds: readonly string[],
+): Promise<string | null> {
+  const [id] = childIds;
+  const child = id ? await db.schoolPerson.findUnique({ where: { id } }) : null;
+  return child?.mergedIntoId ?? child?.id ?? null;
+}
+
+/** A family's words back, which go to whoever wrote to them and to nobody else. */
+export async function writeReply({
+  adultId,
+  db,
+  delivery: { childIds, message },
+  now,
+  school,
+  voice,
+  words,
+}: {
+  adultId: string;
+  db: SchoolsDb;
+  delivery: MessageDelivery & { message: SchoolMessage };
+  now: Date;
+  school: SchoolFacts;
+  voice: string | null;
+  words: string;
+}): Promise<void> {
+  const person = await db.schoolPerson.findUniqueOrThrow({
+    include: { contacts: true },
+    where: { id: adultId },
+  });
+
+  // What the school's own rules sent is answered to the office.
+  const { first, others } = await listAlarmTeam({ db, now, school });
+  const office = (first.length > 0 ? first : others).map(({ id }) => id);
+  const to = message.senderId ? [message.senderId] : office;
+
+  const language = pickLanguage({ contacts: person.contacts, person, school });
+
+  await writeMessage({
+    db,
+    dueAt: now,
+    isToStaff: true,
+    message: {
+      aboutId: message.aboutId ?? (await findChild(db, childIds)),
+      asks: null,
+      fromFamily: true,
+      language,
+      senderId: adultId,
+      threadId: message.threadId ?? message.id,
+      voice: toVoice(language, voice),
+      words,
+    },
+    recipients: to.map((personId) => ({ childIds, personId })),
+    school,
+  });
+}

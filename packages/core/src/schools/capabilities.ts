@@ -1,3 +1,10 @@
+import {
+  announceAbsence,
+  callFamily,
+  sayWhereTheyAre,
+  seeAbsences,
+  seeAlarms,
+} from "./absences/list-absences";
 import { type SchoolCapability } from "./access/define-school-capability";
 import { changeAiSettings, seeAiSettings } from "./ai/ai-settings";
 import { seeAiHelp } from "./ai/see-ai-help";
@@ -31,6 +38,15 @@ import { sayHowItWent } from "./day/say-how-it-went";
 import { seeClass } from "./day/see-class";
 import { seeClassLearning } from "./day/see-class-learning";
 import { seeStudent, seeStudentFamily, seeStudentLearning } from "./day/see-student";
+import {
+  answerFamilyRequest,
+  askForAdult,
+  chooseLanguage,
+  seeFamily,
+  seeFamilyRequests,
+} from "./families/family-people";
+import { listChildren, listQuestions } from "./families/list-children";
+import { addOwnContact, removeOwnContact } from "./families/own-contacts";
 import { exportHistory, seeHistory } from "./history/see-history";
 import {
   answerImport,
@@ -56,6 +72,22 @@ import {
   seeClassKeys,
 } from "./keys/class-keys";
 import { changeSignInSettings, seeSignInSettings } from "./keys/sign-in-settings";
+import {
+  bookMeeting,
+  bookTogether,
+  listMeetingsTogether,
+  seeMeetingTimes,
+} from "./meetings/book-meeting";
+import { cancelMeeting, offerMeetings, seeMyMeetings } from "./meetings/offer-times";
+import { seeAnswerFile } from "./messages/answer-files";
+import { answerMessage } from "./messages/answer-message";
+import { seeRecipients } from "./messages/find-recipients";
+import { listTalks } from "./messages/list-talks";
+import { openMessage, stopMessages } from "./messages/open-message";
+import { seeMessage } from "./messages/see-message";
+import { seeSentMessage, seeThread } from "./messages/see-thread";
+import { sendMessage, sendToSchool, takeBackMessage, writeInTalk } from "./messages/send-message";
+import { seeTeachers, writeToTeacher } from "./messages/write-to-teacher";
 import { removeNote, saveNote, seeNotes } from "./notes/person-notes";
 import { addStudent, changePerson } from "./people/change-person";
 import { seeClassChoices } from "./people/class-choices";
@@ -309,4 +341,42 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeBoardLesson,
   seeRoom,
   showOnBoard,
+
+  // Families: messages, absences, their own page and meetings.
+  announceAbsence,
+  callFamily,
+  sayWhereTheyAre,
+  seeAbsences,
+  seeAlarms,
+  answerFamilyRequest,
+  askForAdult,
+  chooseLanguage,
+  seeFamily,
+  seeFamilyRequests,
+  listChildren,
+  listQuestions,
+  addOwnContact,
+  removeOwnContact,
+  bookMeeting,
+  bookTogether,
+  listMeetingsTogether,
+  seeMeetingTimes,
+  cancelMeeting,
+  offerMeetings,
+  seeMyMeetings,
+  answerMessage,
+  seeAnswerFile,
+  seeRecipients,
+  listTalks,
+  openMessage,
+  stopMessages,
+  seeMessage,
+  seeSentMessage,
+  seeThread,
+  sendMessage,
+  sendToSchool,
+  takeBackMessage,
+  writeInTalk,
+  seeTeachers,
+  writeToTeacher,
 ];

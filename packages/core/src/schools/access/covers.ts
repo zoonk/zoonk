@@ -78,16 +78,20 @@ export function reaches({
 }): boolean {
   const isAbout = (personId: string) => target.personId === personId;
 
+  const { message } = target;
+
+  // What they got or wrote, for as long as they may hear about one of the children it's for.
   if (grant.audience === "recipient") {
     return (
-      target.recipientId === grant.personId &&
+      message !== null &&
+      (message.recipientId === grant.personId || message.senderId === grant.personId) &&
       (grant.onlyDeliveryId === null || grant.onlyDeliveryId === target.id) &&
-      (target.personId === null || grant.childIds.includes(target.personId))
+      message.childIds.some((id) => grant.childIds.includes(id))
     );
   }
 
   // Another adult's copy of a message about the same child is that adult's own.
-  if (grant.audience !== "staff" && target.recipientId !== null) {
+  if (grant.audience !== "staff" && message !== null) {
     return false;
   }
 
@@ -100,6 +104,15 @@ export function reaches({
   }
 
   const { reach } = grant;
+
+  // What one of the staff and a family wrote each other is theirs, and not every colleague's with the child.
+  if (message?.senderId) {
+    const isTheirs = [message.senderId, message.recipientId].includes(grant.personId);
+
+    if (!isTheirs || target.personId === null) {
+      return isTheirs;
+    }
+  }
 
   if (reach.kind === "school") {
     return reach.schoolIds.includes(target.schoolId);

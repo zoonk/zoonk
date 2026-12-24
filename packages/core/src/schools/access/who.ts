@@ -21,14 +21,7 @@ function toCaller(rows: SchoolSessionRow[]): SchoolCaller | null {
   const isMixed = rows.some(({ kind }) => kind !== first?.kind);
 
   return first && !isMixed
-    ? {
-        kind: first.kind,
-        places: rows.map(({ deliveryId, personId, schoolId }) => ({
-          deliveryId,
-          personId,
-          schoolId,
-        })),
-      }
+    ? { kind: first.kind, places: rows.map(({ personId, schoolId }) => ({ personId, schoolId })) }
     : null;
 }
 

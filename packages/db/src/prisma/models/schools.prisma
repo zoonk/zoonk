@@ -144,6 +144,8 @@ enum SchoolKeyKind {
   card
   pictures
   invitation
+  /// A phone or a sent message, so an answer that comes back finds its delivery.
+  reply
 }
 
 /// Only digests: what opens is never stored. A picture key's digest includes its enrollment, since two
@@ -160,10 +162,10 @@ model SchoolKey {
   /// Whose card or pictures.
   enrollmentId String?         @map("enrollment_id") @db.Uuid
   enrollment   Enrollment?     @relation(fields: [schoolId, enrollmentId], references: [schoolId, id], onDelete: Cascade)
-  /// Whom an invitation is for. Null for one anybody on the staff may take.
+  /// Whom an invitation is for, null for one anybody on the staff may take. For a reply, whose phone it is.
   personId     String?         @map("person_id") @db.Uuid
   person       SchoolPerson?   @relation(fields: [schoolId, personId], references: [schoolId, id], onDelete: Cascade)
-  /// The roles an invitation gives.
+  /// The roles an invitation gives, or the delivery a reply answers.
   offers       Json?
   wrongTries   Int             @default(0) @map("wrong_tries") @db.SmallInt
   stoppedAt    DateTime?       @map("stopped_at")
@@ -201,9 +203,6 @@ model SchoolSession {
   /// The phone or address a family proved, so taking it out ends the session.
   contactId   String?           @map("contact_id") @db.Uuid
   contact     Contact?          @relation(fields: [schoolId, contactId], references: [schoolId, id], onDelete: Cascade)
-  /// The one message a link opened. Null once the contact is proven, which opens the rest.
-  deliveryId  String?           @map("delivery_id") @db.Uuid
-  delivery    MessageDelivery?  @relation(fields: [schoolId, deliveryId], references: [schoolId, id], onDelete: Cascade)
   endsAt      DateTime          @map("ends_at")
   createdAt   DateTime          @default(now()) @map("created_at")
   updatedAt   DateTime          @default(now()) @updatedAt @map("updated_at")
@@ -213,7 +212,6 @@ model SchoolSession {
   @@index([personId])
   @@index([keyId])
   @@index([contactId])
-  @@index([deliveryId])
   @@index([endsAt])
   @@map("school_sessions")
 }
@@ -273,7 +271,8 @@ model SchoolPerson {
   masteries            Mastery[]
   absences             Absence[]
   concerns             Concern[]
-  messagesAbout        SchoolMessage[]
+  messagesAbout        SchoolMessage[]   @relation("messagesAbout")
+  messagesSent         SchoolMessage[]   @relation("messagesSent")
   deliveries           MessageDelivery[]
   offeredSlots         MeetingSlot[]     @relation("offeredSlots")
   slotsAbout           MeetingSlot[]     @relation("slotsAbout")
@@ -370,6 +369,8 @@ model Contact {
   agreedAt   DateTime?       @map("agreed_at")
   agreedHow  Json?           @map("agreed_how")
   stoppedAt  DateTime?       @map("stopped_at")
+  /// What we sent came back: there's nobody there. Emptied when someone writes the address again.
+  returnedAt DateTime?       @map("returned_at")
   createdAt  DateTime        @default(now()) @map("created_at")
   updatedAt  DateTime        @default(now()) @updatedAt @map("updated_at")
   sessions   SchoolSession[]
@@ -1006,13 +1007,18 @@ model SchoolMessage {
   school       School            @relation(fields: [schoolId], references: [id], onDelete: Restrict)
   /// Null when the school's own rules sent it.
   senderId     String?           @map("sender_id") @db.Uuid
+  sender       SchoolPerson?     @relation("messagesSent", fields: [schoolId, senderId], references: [schoolId, id], onDelete: Cascade)
+  /// A family wrote it to the school. A teacher may be a parent here too, so the sender alone doesn't say.
+  fromFamily   Boolean           @default(false) @map("from_family")
+  /// Whom it was sent to, as they were then: a class, some of it, or the whole school.
+  audience     Json?
   words        String
   language     String            @db.VarChar(10)
   /// By language.
   translations Json              @default("{}")
   voice        Json              @default("{}")
   aboutId      String?           @map("about_id") @db.Uuid
-  about        SchoolPerson?     @relation(fields: [schoolId, aboutId], references: [schoolId, id], onDelete: Cascade)
+  about        SchoolPerson?     @relation("messagesAbout", fields: [schoolId, aboutId], references: [schoolId, id], onDelete: Cascade)
   absenceId    String?           @map("absence_id") @db.Uuid
   absence      Absence?          @relation(fields: [schoolId, absenceId], references: [schoolId, id], onDelete: Cascade)
   /// What it asks for: a yes or no, a choice, a file, a signature.
@@ -1029,6 +1035,7 @@ model SchoolMessage {
   @@unique([schoolId, id])
   @@unique([schoolId, absenceId])
   @@index([schoolId, createdAt])
+  @@index([senderId, createdAt])
   @@index([threadId])
   @@index([aboutId])
   @@map("school_messages")
@@ -1047,21 +1054,22 @@ enum DeliveryState {
 
 /// One person's copy. Another channel is another try here, so nobody gets it twice.
 model MessageDelivery {
-  id         String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  schoolId   String          @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
-  messageId  String          @map("message_id") @db.Uuid
-  message    SchoolMessage   @relation(fields: [schoolId, messageId], references: [schoolId, id], onDelete: Cascade)
-  personId   String          @map("person_id") @db.Uuid
-  person     SchoolPerson    @relation(fields: [schoolId, personId], references: [schoolId, id], onDelete: Cascade)
-  state      DeliveryState   @default(waiting)
+  id         String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId   String        @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
+  messageId  String        @map("message_id") @db.Uuid
+  message    SchoolMessage @relation(fields: [schoolId, messageId], references: [schoolId, id], onDelete: Cascade)
+  personId   String        @map("person_id") @db.Uuid
+  person     SchoolPerson  @relation(fields: [schoolId, personId], references: [schoolId, id], onDelete: Cascade)
+  /// The children they got it for, when it isn't about one. Their right to hear about one of them opens it.
+  childIds   String[]      @default([]) @map("child_ids") @db.Uuid
+  state      DeliveryState @default(waiting)
   /// Each with its own id, written before it's sent.
-  tries      Json            @default("[]")
-  openedAt   DateTime?       @map("opened_at")
+  tries      Json          @default("[]")
+  openedAt   DateTime?     @map("opened_at")
   answer     Json?
-  answeredAt DateTime?       @map("answered_at")
-  createdAt  DateTime        @default(now()) @map("created_at")
-  updatedAt  DateTime        @default(now()) @updatedAt @map("updated_at")
-  sessions   SchoolSession[]
+  answeredAt DateTime?     @map("answered_at")
+  createdAt  DateTime      @default(now()) @map("created_at")
+  updatedAt  DateTime      @default(now()) @updatedAt @map("updated_at")
 
   @@unique([schoolId, id])
   @@unique([messageId, personId], name: "messagePerson")
@@ -1077,8 +1085,10 @@ model MeetingSlot {
   teacher   SchoolPerson  @relation("offeredSlots", fields: [schoolId, teacherId], references: [schoolId, id], onDelete: Cascade)
   startsAt  DateTime      @map("starts_at")
   endsAt    DateTime      @map("ends_at")
-  /// In person, by phone or by video.
+  /// `inPerson`, `phone` or `video`.
   how       String
+  /// The room, or the video's address.
+  place     String?
   takenById String?       @map("taken_by_id") @db.Uuid
   childId   String?       @map("child_id") @db.Uuid
   child     SchoolPerson? @relation("slotsAbout", fields: [schoolId, childId], references: [schoolId, id], onDelete: Cascade)

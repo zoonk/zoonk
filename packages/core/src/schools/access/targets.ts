@@ -19,9 +19,9 @@ export type FoundTarget = {
   /** The enrollments a given work is for. Empty when it's for the whole class. */
   forEnrollmentIds: string[];
   id: string;
+  /** Who sent it, whose copy it is and which children they got it for, when it's a message. */
+  message: { childIds: string[]; recipientId: string; senderId: string | null } | null;
   personId: string | null;
-  /** Whose copy of a message it is, when it's one. */
-  recipientId: string | null;
   schoolId: string;
 };
 
@@ -35,8 +35,8 @@ const NOTHING = {
   classId: null,
   classSubjectId: null,
   forEnrollmentIds: [],
+  message: null,
   personId: null,
-  recipientId: null,
 };
 
 const FINDERS: Record<
@@ -80,7 +80,13 @@ const FINDERS: Record<
   },
   delivery: async (db, id) => {
     const row = await db.messageDelivery.findUnique({
-      select: { id: true, message: { select: { aboutId: true } }, personId: true, schoolId: true },
+      select: {
+        childIds: true,
+        id: true,
+        message: { select: { aboutId: true, senderId: true } },
+        personId: true,
+        schoolId: true,
+      },
       where: { id },
     });
 
@@ -88,8 +94,12 @@ const FINDERS: Record<
       row && {
         ...NOTHING,
         id: row.id,
+        message: {
+          childIds: row.childIds,
+          recipientId: row.personId,
+          senderId: row.message.senderId,
+        },
         personId: row.message.aboutId,
-        recipientId: row.personId,
         schoolId: row.schoolId,
       }
     );

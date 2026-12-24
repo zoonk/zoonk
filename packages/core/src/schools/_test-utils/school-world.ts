@@ -10,6 +10,7 @@ import {
   seededSubjectId,
 } from "../seed/seeded-ids";
 import { type SeededAdult, type SeededSchool, writeSchool } from "../seed/write-school";
+import { makeDeliveryLink } from "../sessions/delivery-link";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
 import { type GivenPlace, giveSchoolLesson, writeSchoolCourse } from "./seeded-lesson";
 import {
@@ -21,6 +22,7 @@ import {
   asSomeone,
   signInToSchool,
   signInWithSchoolSession,
+  signOutOfSchool,
 } from "./sign-in";
 
 /** Class 6A is the one everybody below has something to do with, and nobody has anything to do with 7B. */
@@ -70,7 +72,7 @@ const FAMILIES = {
   mother: { children: [{ maySee: true, name: AVA }], name: ["Maya", "Moss"], relation: "mother" },
 } as const;
 
-/** People with no account: a child, a mother on a phone she proved, and whoever holds a message's link. */
+/** People with no account: a child, a mother on a phone she proved, and whoever holds a message's link, who has no session at all. */
 type WithoutAccount = "linkHolder" | "motherByPhone" | "student";
 
 export type Persona = WithoutAccount | keyof typeof FAMILIES | keyof typeof STAFF | "townOffice";
@@ -274,6 +276,7 @@ export async function makeSchoolWorld({ life }: Pick<SeededSchool, "life"> = {})
   const delivery = await workInSchool(home.schoolId, ({ db }) =>
     db.messageDelivery.create({
       data: {
+        childIds: [home.personId],
         message: {
           create: { aboutId: home.personId, language: "en", words: "Is Ava coming today?" },
         },
@@ -284,8 +287,7 @@ export async function makeSchoolWorld({ life }: Pick<SeededSchool, "life"> = {})
 
   const deliveryId = delivery?.id ?? "";
 
-  const withoutAccount: Record<WithoutAccount, SchoolSessionInput> = {
-    linkHolder: { deliveryId, kind: "family", personId: motherId, schoolId: home.schoolId },
+  const withSession: Record<Exclude<WithoutAccount, "linkHolder">, SchoolSessionInput> = {
     motherByPhone: { kind: "family", personId: motherId, schoolId: home.schoolId },
     student: { personId: home.personId, schoolId: home.schoolId },
   };
@@ -293,8 +295,12 @@ export async function makeSchoolWorld({ life }: Pick<SeededSchool, "life"> = {})
   const identified = new Map<Persona, Promise<Identity>>();
 
   async function identify(persona: Persona): Promise<Identity> {
+    if (persona === "linkHolder") {
+      return { account: null, request: new Headers(), sessionId: null };
+    }
+
     if (isWithoutAccount(persona)) {
-      const token = await addSchoolSession(withoutAccount[persona]);
+      const token = await addSchoolSession(withSession[persona]);
       const request = new Headers({ [SCHOOL_SESSION_HEADER]: token });
       return { account: null, request, sessionId: null };
     }
@@ -321,9 +327,10 @@ export async function makeSchoolWorld({ life }: Pick<SeededSchool, "life"> = {})
       return asSomeone({ account, request: new Headers(), sessionId }, act);
     },
     course,
-    /** The mother's copy of a message about the child. */
+    /** The mother's copy of a message about the child, and the address she got it with. */
     deliveryId,
     home,
+    link: makeDeliveryLink({ deliveryId, now: new Date(), schoolId: home.schoolId }),
     /** Another class and another child of the same school. */
     homeElsewhere,
     /** The first school's children besides the one everything is about. */
@@ -331,10 +338,16 @@ export async function makeSchoolWorld({ life }: Pick<SeededSchool, "life"> = {})
     practice,
     sibling,
     /** Signs in as one of the first school's people. */
-    signIn: (persona: Persona) =>
-      isWithoutAccount(persona)
-        ? signInWithSchoolSession(withoutAccount[persona])
-        : signInToSchool(accounts[persona]),
+    signIn: async (persona: Persona): Promise<string> => {
+      if (persona === "linkHolder") {
+        signOutOfSchool();
+        return "";
+      }
+
+      return isWithoutAccount(persona)
+        ? signInWithSchoolSession(withSession[persona])
+        : signInToSchool(accounts[persona]);
+    },
     staffId: (persona: keyof typeof STAFF) => seededPersonId(keys.home, STAFF[persona].name),
     stranger,
     townId: seededId(keys.town, "school"),

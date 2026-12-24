@@ -5,37 +5,18 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
-import { defineSchoolList, defineSchoolRead } from "../access/define-school-capability";
+import { defineSchoolList } from "../access/define-school-capability";
 import { askSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
-import { makeDeliveryLink, readDeliveryLink } from "./delivery-link";
 import { endSchoolSession, purgeEndedSchoolSessions } from "./end-school-session";
 import { SCHOOL_SESSION_COOKIE, digestToken } from "./school-session-token";
 import {
   type StartedSchoolSession,
   startFamilySession,
-  startLinkSession,
   startStudentSession,
 } from "./start-school-session";
 
 const DAY_MS = 86_400_000;
-
-const seeMessage = defineSchoolRead({
-  area: "messages",
-  audiences: ["family", "staff"],
-  input: z.strictObject({ deliveryId: z.string() }),
-  name: "seeMessage",
-  output: z.object({ words: z.string() }),
-  run: async ({ db }, { deliveryId }) => {
-    const delivery = await db.messageDelivery.findUniqueOrThrow({
-      include: { message: true },
-      where: { id: deliveryId },
-    });
-
-    return { words: delivery.message.words };
-  },
-  target: ({ deliveryId }) => ({ delivery: deliveryId }),
-});
 
 const listChildren = defineSchoolList({
   area: "people",
@@ -177,66 +158,8 @@ describe("a student's and a family's session", () => {
     ).resolves.toStrictEqual({ status: "notFound" });
   });
 
-  it("from a message's link opens that message, and nothing else of the child or the school", async () => {
-    const { deliveryId, home } = world;
-    const link = makeDeliveryLink({ deliveryId, schoolId: home.schoolId });
-    carry(await startLinkSession(link));
-
-    await expect(askSchool(seeMessage, { deliveryId })).resolves.toStrictEqual({
-      data: { words: "Is Ava coming today?" },
-      status: "ready",
-    });
-
-    await expect(askSchool(listChildren, {})).resolves.toStrictEqual({ data: [], status: "ready" });
-
-    const other = await workInSchool(home.schoolId, async ({ db }) => {
-      const delivery = await db.messageDelivery.findUniqueOrThrow({ where: { id: deliveryId } });
-
-      return db.messageDelivery.create({
-        data: {
-          message: { create: { aboutId: home.personId, language: "en", words: "Her marks" } },
-          person: { connect: { id: delivery.personId } },
-        },
-      });
-    });
-
-    await expect(askSchool(seeMessage, { deliveryId: other?.id ?? "" })).resolves.toStrictEqual({
-      status: "notFound",
-    });
-  });
-
-  it("from a link opens nothing once custody ended, and no link can be made up", async () => {
-    const { deliveryId, home } = world;
-    const link = makeDeliveryLink({ deliveryId, schoolId: home.schoolId });
-    const [ids = "", signature = ""] = link.split(".");
-    carry(await startLinkSession(link));
-
-    const custody = (maySee: boolean) =>
-      workInSchool(home.schoolId, ({ db }) =>
-        db.guardian.updateMany({
-          data: { getsMessages: maySee, maySee },
-          where: { adult: { deliveries: { some: { id: deliveryId } } } },
-        }),
-      );
-
-    await custody(false);
-
-    await expect(askSchool(seeMessage, { deliveryId })).resolves.toStrictEqual({
-      status: "notFound",
-    });
-
-    await custody(true);
-
-    const other = makeDeliveryLink({ deliveryId: randomUUID(), schoolId: home.schoolId });
-
-    expect(readDeliveryLink(link)).toStrictEqual({ deliveryId, schoolId: home.schoolId });
-    expect(readDeliveryLink(`${other.split(".")[0]}.${signature}`)).toBeNull();
-    expect(readDeliveryLink(ids)).toBeNull();
-    expect(readDeliveryLink("")).toBeNull();
-  });
-
   it("of a family grows only by what the device proves, one school at a time", async () => {
-    const { deliveryId, home, stranger } = world;
+    const { home, stranger } = world;
 
     const [mother, father] = await Promise.all(
       [home, stranger].map(({ personId, schoolId }) =>
@@ -272,11 +195,6 @@ describe("a student's and a family's session", () => {
       new Set([home.personId, stranger.personId]),
     );
 
-    // Opening a link afterwards never takes back what the phone proved.
-    carry(await startLinkSession(makeDeliveryLink({ deliveryId, schoolId: home.schoolId })));
-
-    await expect(askSchool(listChildren, {})).resolves.toMatchObject({ data: { length: 2 } });
-
     // The office takes the number out, and that school is gone from the device at once.
     await workInSchool(stranger.schoolId, ({ db }) =>
       db.contact.delete({ where: { id: contactId } }),
@@ -292,8 +210,14 @@ describe("a student's and a family's session", () => {
     const { home } = world;
     const { started } = await startStudent();
     const child = carry(started);
-    const link = makeDeliveryLink({ deliveryId: world.deliveryId, schoolId: home.schoolId });
-    const family = await startLinkSession(link);
+    const mother = await workInSchool(home.schoolId, ({ db }) =>
+      db.guardian.findFirstOrThrow({ where: { childId: home.personId, maySee: true } }),
+    );
+
+    const family = await startFamilySession({
+      contactId: await addContact(mother?.adultId ?? "", home.schoolId),
+      schoolId: home.schoolId,
+    });
 
     expect(family).toMatchObject({ status: "ready" });
 

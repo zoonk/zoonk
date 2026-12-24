@@ -1,0 +1,168 @@
+import "server-only";
+import { type Contact } from "@zoonk/db";
+import { SCHOOLS_URL } from "@zoonk/utils/url";
+import { type CodeFor, sendCode, tryCode } from "../access/sent-code";
+import { workInSchool } from "../access/work-in-school";
+import { openChannels } from "../messages/channels/open-channels";
+import { readTries } from "../messages/delivery-tries";
+import { getFamilyWords } from "../messages/family-words/family-words";
+import { listWaysToReach } from "../messages/plan-delivery";
+import { pickLanguage } from "../messages/read-message";
+import { readDeliveryLink } from "../sessions/delivery-link";
+import { type StartedSchoolSession, startFamilySession } from "../sessions/start-school-session";
+
+/** Only enough to know which phone or inbox to look at, since whoever holds a link asks. */
+export function hideAddress(address: string): string {
+  const [name = "", domain] = address.split("@");
+  return domain ? `${name.slice(0, 1)}•••@${domain}` : `•••• ${address.slice(-2)}`;
+}
+
+type Known = {
+  contact: Contact;
+  language: string;
+  personId: string;
+  school: string;
+  schoolId: string;
+};
+
+/**
+ * Whose link it is and where to reach them: the way that message went, or another that still works. An old link
+ * still says so, which is how a family gets back in a year later. Null for one nobody signed, or whose person
+ * has no child left here to see.
+ */
+async function findLinkContact(link: string): Promise<Known | null> {
+  const opened = readDeliveryLink(link, new Date());
+
+  if (!opened) {
+    return null;
+  }
+
+  const { deliveryId, schoolId } = opened;
+
+  return workInSchool(schoolId, async ({ db, school }) => {
+    const delivery = await db.messageDelivery.findUnique({
+      include: { person: { include: { contacts: { orderBy: { createdAt: "asc" } } } } },
+      where: { id: deliveryId },
+    });
+
+    const adultId = delivery?.person.mergedIntoId ?? delivery?.personId;
+    const children = adultId ? await db.guardian.count({ where: { adultId, maySee: true } }) : 0;
+
+    if (!delivery || !adultId || children === 0) {
+      return null;
+    }
+
+    const { contacts } = delivery.person;
+    const ways = listWaysToReach({ channels: new Set(openChannels().keys()), contacts });
+    const went = readTries(delivery.tries).at(-1)?.contactId;
+    const contact = ways.find(({ id }) => id === went) ?? ways[0];
+
+    return contact
+      ? {
+          contact,
+          language: pickLanguage({ contacts: [contact], person: delivery.person, school }),
+          personId: adultId,
+          school: school.name,
+          schoolId,
+        }
+      : null;
+  });
+}
+
+const codeFor = ({ contact: { id } }: Pick<Known, "contact">): CodeFor => ({
+  opens: id,
+  owner: id,
+  what: "family-code",
+});
+
+type ToContact = {
+  contact: Pick<Contact, "address" | "channel">;
+  language: string;
+  school: string;
+};
+
+/** A few words of ours to one phone or address, about the person's own way in and never about a child. */
+export async function writeToContact({
+  contact,
+  language,
+  school,
+  title,
+  words,
+}: ToContact & { title: string; words: string }): Promise<void> {
+  const channel = contact.channel === "call" ? undefined : openChannels().get(contact.channel);
+  const { open, stop } = getFamilyWords(language);
+
+  const outcome = await channel?.send({
+    action: open,
+    address: contact.address,
+    child: null,
+    choices: [],
+    language,
+    reference: "",
+    school,
+    stop: { oneClickUrl: "", url: SCHOOLS_URL, words: stop },
+    title,
+    url: SCHOOLS_URL,
+    words,
+  });
+
+  if (outcome?.result !== "sent") {
+    throw new Error(`Words about someone's way in didn't go: ${outcome?.result ?? "no channel"}`);
+  }
+}
+
+/** Six digits, in the reader's own language. Nothing in it opens anything by itself. */
+export function sendFamilyCode({ code, ...to }: ToContact & { code: string }): Promise<void> {
+  const { code: yours, codeEnds } = getFamilyWords(to.language);
+  return writeToContact({ ...to, title: `${yours}: ${code}`, words: codeEnds });
+}
+
+/** Sends a code to the phone or address a link's message went to, and says which without giving it away. */
+export async function askFamilyCode(
+  link: string,
+): Promise<{ sentTo: string; status: "sent" } | { status: "notFound" | "tooMany" }> {
+  const known = await findLinkContact(link);
+
+  if (!known) {
+    return { status: "notFound" };
+  }
+
+  const isSent = await sendCode(codeFor(known), (code) => sendFamilyCode({ code, ...known }));
+
+  return isSent
+    ? { sentTo: hideAddress(known.contact.address), status: "sent" }
+    : { status: "tooMany" };
+}
+
+export type FamilyCodeAnswer =
+  | Extract<StartedSchoolSession, { status: "ready" }>
+  | { status: "adultSignedIn" | "gone" | "notFound" | "tooMany" | "wrong" };
+
+/** The right code opens the family's page on this device, for the children this contact's person may see. */
+export async function passFamilyCode({
+  code,
+  link,
+}: {
+  code: string;
+  link: string;
+}): Promise<FamilyCodeAnswer> {
+  const known = await findLinkContact(link);
+
+  if (!known) {
+    return { status: "notFound" };
+  }
+
+  const tried = await tryCode(codeFor(known), code);
+
+  if (tried !== "right") {
+    return { status: tried };
+  }
+
+  const { contact, schoolId } = known;
+
+  await workInSchool(schoolId, ({ db }) =>
+    db.contact.update({ data: { verifiedAt: new Date() }, where: { id: contact.id } }),
+  );
+
+  return startFamilySession({ contactId: contact.id, schoolId });
+}
