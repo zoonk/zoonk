@@ -14,10 +14,8 @@ import {
   planWorks,
 } from "./_utils/plan-works";
 
-type Returned = {
-  /** Since when they were away, when this is about their coming back. */
-  awayFrom: Date;
-};
+/** Since when they were away and the day they were back, when this is about their coming back. */
+type Returned = { awayFrom: Date; on: Date };
 
 function toHeldRow(given: GivenRow): HeldRow;
 function toHeldRow(given: GivenRow | undefined): HeldRow | null;
@@ -170,7 +168,7 @@ export async function giveMissing(
     const stay = person.stays.find(({ toDay }) => toDay === null);
 
     const planned: PlannedPerson = {
-      back: returned ? { awayFrom: returned.awayFrom, on: today } : null,
+      back: returned ?? null,
       firstDay: person.firstDay,
       groups: person.groups.map(({ createdAt, groupId, joinedOn }) => ({
         addedAt: createdAt,

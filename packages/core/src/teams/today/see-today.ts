@@ -10,6 +10,7 @@ import { type OwnDb } from "../access/own-db";
 import { type ShownTraining, type ShownWork, countMinutes, openCourse } from "../lessons/given";
 import { readNeeds } from "../lessons/read-needs";
 import { readReturns, readTimeZone } from "../lessons/returns";
+import { myMonthTodaySchema, readMyMonthToday } from "../path/my-month";
 import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
 
 const GIVEN_KINDS = ["language", "meeting", "news", "situation", "task", "training"] as const;
@@ -235,6 +236,13 @@ export const seeToday = defineOwnRead({
     comingBack: z.array(z.object({ situationId: uuidSchema(), title: z.string() })),
     /** Their last day, once somebody set it. */
     leavesOn: z.date().nullable(),
+    /** Today's part of their first month, while it lasts. */
+    month: myMonthTodaySchema
+      .extend({
+        /** What opens each course and practice of it. */
+        open: z.array(itemSchema),
+      })
+      .nullable(),
     open: z.array(itemSchema),
     /** Questions they missed on another day, a few at a time. */
     returns: z.int(),
@@ -259,20 +267,26 @@ export const seeToday = defineOwnRead({
     const timeZone = await readTimeZone(db);
     const today = getDateInTimeZone({ date: now, timeZone });
 
-    const [answers, asked, open, returns, person] = await Promise.all([
+    const [answers, asked, everything, returns, person, { month, notListed }] = await Promise.all([
       readAnswersWaiting(db),
       readAsked(db, now),
       readOpenWork(db, { ...actor, now }),
       readReturns(db, { now, timeZone }),
       db.teamsPerson.findFirst(),
+      readMyMonthToday(prisma, { ...actor, today }),
     ]);
 
-    const comingBack = await readComingBack(db, { open, timeZone, today });
+    const open = everything.filter(({ id }) => !notListed.has(id));
+    const comingBack = await readComingBack(db, { open: everything, timeZone, today });
 
     return {
       answers,
       comingBack,
       leavesOn: person?.leavesOn ?? null,
+      month: month && {
+        ...month,
+        open: everything.filter(({ id }) => month.items.some(({ workId }) => workId === id)),
+      },
       open,
       returns: returns.due.length,
       returnsLater: returns.laterToo,

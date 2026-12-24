@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type OwnCase } from "./capability-case";
 import { certificateOf } from "./files-of";
 import { placeAt } from "./given-course";
+import { OWN_PATH_CASES } from "./path-cases";
 import { PRACTICE_OWN_CASES } from "./practice-cases";
 import { type TeamsWorld } from "./teams-world";
 
@@ -27,6 +28,7 @@ function aboutNote(more: More = () => ({})): OwnCase {
 }
 
 export const OWN_CASES: Partial<Record<string, OwnCase>> = {
+  ...OWN_PATH_CASES,
   ...PRACTICE_OWN_CASES,
   answerLesson: aboutLesson(({ refunds }) => ({
     answer: { kind: "check", optionId: "a" },

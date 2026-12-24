@@ -32,6 +32,8 @@ type GivenMonth = {
   groupIds: ReadonlySet<string>;
   month: MonthRow;
   personIds: ReadonlySet<string>;
+  /** Off once nobody new gets it. Whoever is in it goes on. */
+  whoeverJoins: boolean;
 };
 
 /** Whoever worked there already when it was given has nothing to start, wherever they're listed since. */
@@ -40,8 +42,11 @@ function cameAfter({ createdAt, givenOn }: GivenMonth, { firstDay, stay }: NewPe
 }
 
 /** The day somebody starts a first month, or null when it isn't for them. */
-export function findMonthStart(given: GivenMonth, person: NewPerson): Date | null {
-  const { createdAt, forEveryone, groupIds, month, personIds } = given;
+export function findMonthStart(
+  given: GivenMonth,
+  person: NewPerson & { works: readonly { row: HeldRow | null }[] },
+): Date | null {
+  const { createdAt, forEveryone, groupIds, month, personIds, whoeverJoins } = given;
   const { back, firstDay, groups, id, stay } = person;
   const arrived = stay?.fromDay ?? firstDay;
 
@@ -54,7 +59,9 @@ export function findMonthStart(given: GivenMonth, person: NewPerson): Date | nul
       return personIds.has(id) ? month.from : null;
     }
 
-    if (!arrived) {
+    const isInIt = person.works.some(({ row }) => row?.pathId === month.pathId);
+
+    if (!arrived || (!whoeverJoins && !isInIt)) {
       return null;
     }
 

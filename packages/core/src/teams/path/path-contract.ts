@@ -3,7 +3,7 @@ import { z } from "zod";
 
 const MAX_WORDS = 300;
 const MAX_TITLE = 80;
-const MAX_ROWS = 60;
+export const MAX_ROWS = 60;
 
 /** The day before somebody starts, when what they need is made ready. */
 export const BEFORE_DAY_ONE = 0;
@@ -91,7 +91,7 @@ export type SavedRow = z.output<typeof savedRowSchema>;
 export const savedRowsSchema = z.array(savedRowSchema).max(MAX_ROWS);
 
 export const pathTitleSchema = z.string().trim().min(1).max(MAX_TITLE);
-export const pathThingsSchema = z.array(pathThingSchema).min(1).max(MAX_ROWS);
+export const pathThingsSchema = z.array(pathThingSchema).max(MAX_ROWS);
 
 export function isPicked(thing: PathThing): boolean {
   if (thing.kind === "learn") {
