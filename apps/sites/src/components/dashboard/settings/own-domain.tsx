@@ -25,7 +25,7 @@ export function ConnectDomain() {
 
   return (
     <form
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
 
@@ -34,7 +34,7 @@ export function ConnectDomain() {
         }
       }}
     >
-      <Label htmlFor={id}>{t("Use your own address")}</Label>
+      <Label htmlFor={id}>{t("Use your own domain")}</Label>
       <div className="flex gap-2">
         <Input
           autoCapitalize="none"

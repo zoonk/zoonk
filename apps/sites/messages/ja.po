@@ -503,6 +503,48 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "もう一度試す"
 
+#. Under the address someone picks for their company's page, when another company has it, had it, or is known by that name.
+#: src/components/address-field.tsx
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "-Kxezf"
+msgid "Someone else goes by this name. Try another."
+msgstr "この名前はほかの企業が使用しています。別の名前をお試しください。"
+
+#: src/components/address-field.tsx
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "aw3guc"
+msgid "This address can’t be used. Try another."
+msgstr "このアドレスは使用できません。別のアドレスをお試しください。"
+
+#. Under the address someone picks for their company's page. A page keeps its old addresses, and this one already has as many as it can.
+#: src/components/address-field.tsx
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "0892Hs"
+msgid "This page has too many addresses. Write to hello@zoonk.com for another."
+msgstr "このページにはアドレスが多すぎます。別のアドレスが必要な場合は、hello@zoonk.comまでご連絡ください。"
+
+#: src/components/address-field.tsx
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "zc4far"
+msgid "Too many tries. Try again in a while."
+msgstr "試行回数が多すぎます。しばらくしてからもう一度お試しください。"
+
+#: src/components/address-field.tsx
+#: src/components/keep-going-button.tsx
+msgctxt "_8e0dn"
+msgid "Something went wrong. Try again in a moment."
+msgstr "問題が発生しました。少し待ってからもう一度お試しください。"
+
+#: src/components/address-field.tsx
+msgctxt "2WLaH7"
+msgid "Your page’s address"
+msgstr "ページのアドレス"
+
+#: src/components/address-field.tsx
+msgctxt "g8lxJo"
+msgid "You can use this address"
+msgstr "このアドレスは使用できます"
+
 #. On a page we made for a company from its website, which opens only from its private link.
 #: src/components/claim-banner.tsx
 msgctxt "LBBI_l"
@@ -578,17 +620,6 @@ msgstr "続ける"
 msgctxt "gVNObT"
 msgid "How to show it’s your website"
 msgstr "自社のウェブサイトであることを証明する方法"
-
-#: src/components/claim-form.tsx
-msgctxt "2WLaH7"
-msgid "Your page’s address"
-msgstr "ページのアドレス"
-
-#. Under the address a company's page will have, such as acme.zoonk.app. Opens an email to us.
-#: src/components/claim-form.tsx
-msgctxt "tEOsXk"
-msgid "Ask for another"
-msgstr "別のアドレスをリクエストする"
 
 #: src/components/claim-form.tsx
 msgctxt "7x025i"
@@ -680,33 +711,11 @@ msgctxt "i0wGyQ"
 msgid "Code for the page’s head"
 msgstr "ページのheadに入れるコード"
 
-#. Another company already has this address, or one that looks the same.
-#: src/components/claim-words.ts
-msgctxt "YLPLDz"
-msgid "Someone else has this address. Try another."
-msgstr "このアドレスはほかの人が使っています。別のアドレスをお試しください。"
-
-#: src/components/claim-words.ts
-msgctxt "aw3guc"
-msgid "This address can’t be used. Try another."
-msgstr "このアドレスは使用できません。別のアドレスをお試しください。"
-
-#. When someone taking over a company's page asks for an address its website doesn't have, such as famous.zoonk.app for the website acme.com.
-#: src/components/claim-words.ts
-msgctxt "zBHSD3"
-msgid "This address doesn’t match {website}. Write to hello@zoonk.com to ask for it."
-msgstr "このアドレスは{website}と一致しません。使用を希望する場合はhello@zoonk.comまでご連絡ください。"
-
 #. When too many codes were emailed to people at a company today, so only its website can show whose it is.
 #: src/components/claim-words.ts
 msgctxt "cvyX0a"
 msgid "We’ve sent too many codes to {website} today. Show it’s your website in one of these ways."
 msgstr "今日は{website}にコードを送りすぎました。次のいずれかの方法で、自社のウェブサイトであることを証明してください。"
-
-#: src/components/claim-words.ts
-msgctxt "zc4far"
-msgid "Too many tries. Try again in a while."
-msgstr "試行回数が多すぎます。しばらくしてからもう一度お試しください。"
 
 #: src/components/claim-words.ts
 msgctxt "-6jRxa"
@@ -736,12 +745,6 @@ msgstr "このページはすでに誰かが運営しています。ウェブサ
 msgctxt "60gbuH"
 msgid "That code didn’t work. Send a new one."
 msgstr "そのコードは使えませんでした。新しいコードを送信してください。"
-
-#: src/components/claim-words.ts
-#: src/components/keep-going-button.tsx
-msgctxt "_8e0dn"
-msgid "Something went wrong. Try again in a moment."
-msgstr "問題が発生しました。少し待ってからもう一度お試しください。"
 
 #: src/components/claim-words.ts
 msgctxt "JtiPvI"
@@ -1510,9 +1513,9 @@ msgstr "対応言語を選ぶ"
 
 #: src/components/dashboard/fresh-home.tsx
 #: src/components/dashboard/settings/own-domain.tsx
-msgctxt "490lok"
-msgid "Use your own address"
-msgstr "独自ドメインを使う"
+msgctxt "ayl9xI"
+msgid "Use your own domain"
+msgstr "独自ドメインを使用する"
 
 #: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "71mwon"
@@ -2027,6 +2030,12 @@ msgstr "ほかのレコードを読み込めませんでした。数分後にも
 msgctxt "SzUdRd"
 msgid "Disconnect {hostname}"
 msgstr "{hostname}の接続を解除"
+
+#. Moves a company's page to the address typed.
+#: src/components/dashboard/settings/page-address.tsx
+msgctxt "BY343C"
+msgid "Change"
+msgstr "変更"
 
 #. A DNS record's type, such as CNAME.
 #: src/components/dashboard/settings/record-card.tsx

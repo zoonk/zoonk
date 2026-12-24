@@ -19,24 +19,31 @@ export function withTeamLocked<Result>(
   });
 }
 
+/** Read inside the lock, so an owner removed a moment earlier changes nothing. */
+export async function isStillOwner(
+  tx: TransactionClient,
+  { organizationId, userId }: Pick<BrandActor, "organizationId" | "userId">,
+): Promise<boolean> {
+  const member = await tx.member.findUnique({
+    where: { organizationUser: { organizationId, userId } },
+  });
+
+  const role = member && readBrandRole(member.role);
+  return role !== null && holdsRole(role, "owner");
+}
+
 /**
  * An owner's change to their company's team. Changes run one at a time and read again, inside the
  * lock, that the person is still an owner, so an owner removed a moment earlier changes nothing and
  * two changes can't remove the last one.
  */
 export function changeTeam<Result>(
-  { organizationId, userId }: BrandActor,
+  actor: BrandActor,
   run: (tx: TransactionClient) => Promise<Result>,
 ): Promise<BrandActionRefusal | Result> {
-  return withTeamLocked(organizationId, async (tx) => {
-    const member = await tx.member.findUnique({
-      where: { organizationUser: { organizationId, userId } },
-    });
-
-    const role = member && readBrandRole(member.role);
-
-    return role && holdsRole(role, "owner") ? run(tx) : { problem: "gone", status: "refused" };
-  });
+  return withTeamLocked(actor.organizationId, async (tx) =>
+    (await isStillOwner(tx, actor)) ? run(tx) : { problem: "gone", status: "refused" },
+  );
 }
 
 /** An invitation is only as good as the owner who sent it. */
