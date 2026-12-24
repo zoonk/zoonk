@@ -1,17 +1,21 @@
 import "server-only";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { z } from "zod";
+import { askSchool } from "../access/run-school-capability";
 import { listItemNames, listItemPlans, pickPlan } from "../library/shared-items";
-import { askTeaching } from "../library/teaching-tracks";
+import { defineSchoolTask } from "../phone/define-school-task";
+import { listTeaching } from "./list-teaching";
 import { findNewer } from "./newer-plan";
 import { getTeachingLanguage } from "./teaching-days";
 
-export type PlanNews = {
-  className: string;
-  id: string;
+const planNewsSchema = z.object({
+  className: z.string(),
+  id: z.string(),
   /** Somebody wrote what was planned, or put a mistake right in it. */
-  kind: "corrected" | "written";
-  title: string;
-};
+  kind: z.enum(["corrected", "written"]),
+  title: z.string(),
+});
+export type PlanNews = z.output<typeof planNewsSchema>;
 
 const DAYS_BACK = 60;
 const MOST_NEWS = 6;
@@ -20,7 +24,7 @@ const MOST_NEWS = 6;
 export async function getPlanNews(): Promise<PlanNews[]> {
   "use cache: private";
 
-  const answer = await askTeaching({ range: { days: 0, kind: "ahead" } });
+  const answer = await askSchool(listTeaching, { range: { days: 0, kind: "ahead" } });
 
   if (answer.status !== "ready") {
     return [];
@@ -71,3 +75,10 @@ export async function getPlanNews(): Promise<PlanNews[]> {
 
   return [...new Map(news.flat().map((one) => [one.id, one])).values()].slice(0, MOST_NEWS);
 }
+
+export const listPlanNews = defineSchoolTask({
+  input: z.strictObject({}),
+  name: "listPlanNews",
+  output: z.object({ news: z.array(planNewsSchema) }),
+  run: async () => ({ data: { news: await getPlanNews() }, status: "ready" }),
+});

@@ -18,13 +18,14 @@ import { hasWords } from "../../library/sources/source-read-status";
 import { returnTry, takeTry } from "../access/daily-tries";
 import { askSchoolNow, changeSchool } from "../access/run-school-capability";
 import { askAboutContent } from "../ai/ask-about-content";
+import { defineSchoolTask, toTaskAnswer } from "../phone/define-school-task";
 import { readName } from "../places/read-name";
 import { type TeachingTrack } from "../teaching/list-teaching";
 import { seeClassToPlan } from "../teaching/see-plan";
 import { getTeachingLanguage } from "../teaching/teaching-days";
 import { pickStage } from "../work/old-enough";
+import { listedItemSchema } from "./library-contract";
 import { MOST_TOPICS, keepOwnLessons } from "./own-lessons";
-import { type ListedItem } from "./shared-items";
 import { listTrackItems, readTrackNow } from "./teaching-tracks";
 
 /** More than a chapter, and enough to say what a file is about. */
@@ -46,15 +47,20 @@ type TeacherFile = { bytes: Uint8Array; contentType: string };
 type Reason = "failed" | "noWords" | "tooLong" | "tooMany" | "tooYoung";
 type Refused = { reason: Reason; status: "refused" } | { status: "notFound" | "signedOut" };
 
-export type FileTopic = {
-  canDo: string;
-  item: Pick<ListedItem, "code" | "id" | "title"> | null;
-  title: string;
-};
+const fileTopicSchema = z.object({
+  canDo: z.string(),
+  item: listedItemSchema.pick({ code: true, id: true, title: true }).nullable(),
+  title: z.string(),
+});
+export type FileTopic = z.output<typeof fileTopicSchema>;
 
-export type ReadTeacherFile =
-  | { data: { text: string; title: string; topics: FileTopic[] }; status: "ready" }
-  | Refused;
+const readFileSchema = z.object({
+  text: z.string(),
+  title: z.string(),
+  topics: z.array(fileTopicSchema),
+});
+
+export type ReadTeacherFile = { data: z.output<typeof readFileSchema>; status: "ready" } | Refused;
 
 const refused = (reason: Reason) => ({ reason, status: "refused" }) as const;
 
@@ -296,3 +302,23 @@ export async function writeOwnLessons(
 
   return kept.status === "signedOut" ? { status: "signedOut" } : { status: "notFound" };
 }
+
+export const sendTeacherFile = defineSchoolTask({
+  files: "one",
+  input: forClass,
+  name: "sendTeacherFile",
+  output: readFileSchema,
+  run: async (asked, { files: [file] }) =>
+    file
+      ? toTaskAnswer(
+          await readTeacherFile({ ...asked, file: { bytes: file.bytes, contentType: file.type } }),
+        )
+      : { status: "notFound" },
+});
+
+export const askForOwnLessons = defineSchoolTask({
+  input: writeSchema,
+  name: "askForOwnLessons",
+  output: z.object({ lessonIds: z.array(z.string()) }),
+  run: async (asked) => toTaskAnswer(await writeOwnLessons(asked)),
+});

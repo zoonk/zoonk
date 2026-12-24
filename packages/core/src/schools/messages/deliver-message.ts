@@ -13,7 +13,7 @@ import { type DeliveryTry, readTries } from "./delivery-tries";
 import { readAsks, showsMarks } from "./message-asks";
 import { SENDING_MS, type SendingChannel, listWaysToReach, planDelivery } from "./plan-delivery";
 import { afterQuietHours } from "./quiet-hours";
-import { rememberSent } from "./reply-keys";
+import { expectReply, settleReply } from "./reply-keys";
 import { DELIVERY_PARTS, type DeliveryRow, toOutgoing } from "./to-outgoing";
 
 export const DELIVERY_WORK = "sendDelivery";
@@ -75,7 +75,6 @@ type Step =
       address: string;
       channel: Channel;
       outgoing: OutgoingMessage;
-      personId: string;
       tried: DeliveryTry;
       what: "send";
     }
@@ -156,9 +155,16 @@ async function startTry({
   // Sooner than a sweep's own ten minutes: if this worker dies now, someone looks at it right after.
   await waitUntil({ at: new Date(now.getTime() + SENDING_MS), db, delivery });
 
+  const { address } = contact;
+
+  if (contact.channel !== "email") {
+    const way = readTries(delivery.tries).length;
+    const { id: deliveryId, personId } = delivery;
+    await expectReply({ db, deliveryId, personId, phone: address, tried, way });
+  }
+
   const outgoing = await toOutgoing({ childIds, db, delivery, school, tried });
-  const { personId } = delivery;
-  return { address: contact.address, channel, outgoing, personId, tried, what: "send" };
+  return { address, channel, outgoing, tried, what: "send" };
 }
 
 function toLookUp({
@@ -261,14 +267,17 @@ export async function saveTryResult({
 }: {
   db: SchoolsDb;
   now: Date;
-  outcome: { providerId?: string | null; result: NonNullable<DeliveryTry["result"]> };
+  outcome: {
+    phone?: string;
+    providerId?: string | null;
+    result: NonNullable<DeliveryTry["result"]>;
+  };
   rowId: string;
   tryId: string;
-}): Promise<{ isLast: boolean; isUrgent: boolean; way: number } | null> {
+}): Promise<{ isLast: boolean; isUrgent: boolean } | null> {
   const delivery = await holdDelivery(db, rowId);
   const tries = delivery ? readTries(delivery.tries) : [];
-  const way = tries.findIndex(({ id }) => id === tryId);
-  const tried = tries[way];
+  const tried = tries.find(({ id }) => id === tryId);
 
   if (!delivery || !tried) {
     return null;
@@ -287,6 +296,8 @@ export async function saveTryResult({
     where: { id: rowId },
   });
 
+  await settleReply({ db, outcome, tryId });
+
   if (result === "gone" || result === "stopped") {
     await db.contact.updateMany({
       data: result === "gone" ? { returnedAt: now } : { stoppedAt: now },
@@ -294,7 +305,7 @@ export async function saveTryResult({
     });
   }
 
-  return { isLast, isUrgent: delivery.message.isUrgent, way };
+  return { isLast, isUrgent: delivery.message.isUrgent };
 }
 
 async function takeStep(step: Exclude<Step, { what: "over" }>): Promise<SendOutcome> {
@@ -334,22 +345,8 @@ export async function deliverMessage(work: DeliveryWork): Promise<void> {
     const outcome = await takeStep(step);
 
     // oxlint-disable-next-line no-await-in-loop -- As above.
-    const saved = await workInSchool(schoolId, ({ db }) =>
+    await workInSchool(schoolId, ({ db }) =>
       saveTryResult({ db, now: new Date(), outcome, rowId, tryId: step.tried.id }),
     );
-
-    if (
-      saved &&
-      outcome.result === "sent" &&
-      step.what === "send" &&
-      step.channel.kind !== "email"
-    ) {
-      const { address: phone, personId, tried } = step;
-      const { providerId } = outcome;
-      const { way } = saved;
-      const sent = { deliveryId: rowId, now: tried.at, personId, phone, providerId, schoolId, way };
-      // oxlint-disable-next-line no-await-in-loop -- As above.
-      await rememberSent(sent);
-    }
   }
 }

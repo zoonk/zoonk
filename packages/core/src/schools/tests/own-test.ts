@@ -4,6 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { shaped } from "../access/shaped";
 import { findOpenTry } from "../work/open-try";
 import { findStudentInClass } from "../work/student-in-class";
 import { type ReadTest, readTest } from "./hold-test";
@@ -23,7 +24,7 @@ const testToTakeSchema = z.object({
     .object({
       /** By the server's clock, for a page whose own may be wrong. Null for no clock. */
       leftMs: z.number().nullable(),
-      questions: z.array(z.custom<ShownTestQuestion>()),
+      questions: z.array(shaped<ShownTestQuestion>("TestQuestion")),
       workId: uuidSchema(),
     })
     .nullable(),

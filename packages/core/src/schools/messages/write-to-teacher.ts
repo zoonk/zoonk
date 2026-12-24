@@ -7,6 +7,7 @@ import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { getFullName, getInitials } from "../day/shown-name";
 import { heldOn } from "../day/their-subjects";
+import { startSendingMessages } from "../due/start-due-work";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { MAX_WORDS } from "./message-asks";
@@ -130,5 +131,6 @@ export const writeToTeacher = defineSchoolChange({
 
     return { after: { written: true }, before: null, output: { deliveryId: copy.id } };
   },
+  starts: () => startSendingMessages(),
   target,
 });

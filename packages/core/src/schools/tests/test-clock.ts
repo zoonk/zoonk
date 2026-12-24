@@ -81,11 +81,6 @@ export function moveClock({
   };
 }
 
-/** When a try is over for good, once its last minute of grace has passed too. */
-export function getLastMoment(endsAt: Date): Date {
-  return new Date(endsAt.getTime() + GRACE_MS + 1);
-}
-
 export function isTimeUp({ endsAt }: Pick<TestClock, "endsAt">, now: Date): boolean {
   return endsAt !== null && now.getTime() > endsAt.getTime() + GRACE_MS;
 }

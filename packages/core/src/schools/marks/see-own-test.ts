@@ -2,6 +2,7 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { shaped } from "../access/shaped";
 import { localizedSchema } from "../places/place-schema";
 import { isTryOver } from "../tests/test-clock";
 import { FIRST_VERSION, readAssignmentContent } from "../work/assignment-content";
@@ -16,7 +17,7 @@ import { findLatestTry } from "../work/work-decision";
 type ShownQuestion = ReturnType<typeof showQuestion>;
 
 const questionSchema = z.object({
-  asked: z.custom<ShownQuestion>(),
+  asked: shaped<ShownQuestion>("ShownQuestion"),
   id: z.string(),
   outOf: z.number(),
   points: z.number(),

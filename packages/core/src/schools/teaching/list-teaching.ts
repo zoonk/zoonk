@@ -7,7 +7,8 @@ import { defineSchoolList } from "../access/define-school-capability";
 import { type SchoolReach } from "../access/reach";
 import { getSchoolDay } from "../access/school-day";
 import { isAiToolOn } from "../ai/ai-tools";
-import { subjectGradesSchema } from "../classes/class-shape";
+import { roomThingSchema, subjectGradesSchema } from "../classes/class-shape";
+import { nameCoursesOf } from "../classes/name-courses";
 import { listMeetings } from "../day/class-meets";
 import { toDay } from "../day/day-date";
 import { getMainGrade, makeCalendars } from "../day/read-class";
@@ -16,6 +17,7 @@ import { type TaughtSubject, listTaughtSubjects } from "../day/taught-subjects";
 import { findCurriculum } from "../places/curricula-for";
 import { getWeekday } from "../places/date-rules";
 import { localizedSchema } from "../places/place-schema";
+import { classStateSchema, planReviewStateSchema } from "./class-state";
 import { readReview } from "./plan-review";
 
 /** Longer than any holiday but the one between two years. */
@@ -34,73 +36,81 @@ const rangeSchema = z.discriminatedUnion("kind", [
 ]);
 export type TeachingRange = z.output<typeof rangeSchema>;
 
-const timeSchema = z.object({
-  day: z.iso.date(),
-  ends: z.string().nullable(),
-  isOver: z.boolean(),
-  /** Which of its classes of the day it is, from 1. */
-  slot: z.int(),
-  starts: z.string().nullable(),
-});
+export const timeSchema = z
+  .object({
+    day: z.iso.date(),
+    ends: z.string().nullable(),
+    isOver: z.boolean(),
+    /** Which of its classes of the day it is, from 1. */
+    slot: z.int(),
+    starts: z.string().nullable(),
+  })
+  .meta({ id: "ClassTime" });
 export type ClassTime = z.output<typeof timeSchema>;
 
-const plannedSchema = z.object({
-  day: z.iso.date(),
-  hasNote: z.boolean(),
-  id: z.string(),
-  itemIds: z.array(z.string()),
-  planId: z.string().nullable(),
-  review: z.enum(["approved", "asked", "sent"]).nullable(),
-  seenPlanId: z.string().nullable(),
-  slot: z.int(),
-  state: z.enum(["planned", "skipped", "taught"]),
-  taughtItemIds: z.array(z.string()),
-});
+export const plannedSchema = z
+  .object({
+    day: z.iso.date(),
+    hasNote: z.boolean(),
+    id: z.string(),
+    itemIds: z.array(z.string()),
+    planId: z.string().nullable(),
+    review: planReviewStateSchema.nullable(),
+    seenPlanId: z.string().nullable(),
+    slot: z.int(),
+    state: classStateSchema,
+    taughtItemIds: z.array(z.string()),
+  })
+  .meta({ id: "PlannedClass" });
 export type PlannedClass = z.output<typeof plannedSchema>;
 
-const trackSchema = z.object({
-  /** How old the grade's students are. */
-  age: z.int().nullable(),
-  classId: z.string(),
-  className: z.string(),
-  classSubjectId: z.string(),
-  /** The publisher's id of the curriculum it follows. Null for a subject with none. */
-  curriculum: z.string().nullable(),
-  gradeKey: z.string(),
-  gradeName: localizedSchema,
-  /** True in a class with several grades, whose plans are each for one of them. */
-  isOneOfSeveral: z.boolean(),
-  /** Everything it has this year, planned or over, first to last. */
-  planned: z.array(plannedSchema),
-  room: z.array(z.enum(["phone", "projector", "tablets"])),
-  schoolId: z.string(),
-  subjectKey: z.string(),
-  subjectName: localizedSchema,
-  taughtItemIds: z.array(z.string()),
-  /** When it meets in the days asked for. */
-  times: z.array(timeSchema),
-});
+export const trackSchema = z
+  .object({
+    /** How old the grade's students are. */
+    age: z.int().nullable(),
+    classId: z.string(),
+    className: z.string(),
+    classSubjectId: z.string(),
+    /** The publisher's id of the curriculum it follows. Null for a subject with none. */
+    curriculum: z.string().nullable(),
+    gradeKey: z.string(),
+    gradeName: localizedSchema,
+    /** True in a class with several grades, whose plans are each for one of them. */
+    isOneOfSeveral: z.boolean(),
+    /** Everything it has this year, planned or over, first to last. */
+    planned: z.array(plannedSchema),
+    room: z.array(roomThingSchema),
+    schoolId: z.string(),
+    subjectKey: z.string(),
+    subjectName: localizedSchema,
+    taughtItemIds: z.array(z.string()),
+    /** When it meets in the days asked for. */
+    times: z.array(timeSchema),
+  })
+  .meta({ id: "TeachingTrack" });
 export type TeachingTrack = z.output<typeof trackSchema>;
 
-const teachingSchema = z.object({
+export const teachingSchema = z.object({
   /** The days asked for that a school could have class, with why there's none on some. */
   days: z.array(z.object({ date: z.iso.date(), holiday: localizedSchema.nullable() })),
   /** The first and last day asked for. The times start today when that's sooner. */
   range: z.object({ from: z.iso.date(), until: z.iso.date() }),
   schools: z.array(
-    z.object({
-      /** Whether its teachers may ask AI to change a plan or write from a file. */
-      asksAi: z.boolean(),
-      color: z.string().nullable(),
-      crestUrl: z.string().nullable(),
-      id: z.string(),
-      languages: z.array(z.string()),
-      name: z.string(),
-      place: z.string(),
-      readsPlans: z.boolean(),
-      timeZone: z.string(),
-      today: z.iso.date(),
-    }),
+    z
+      .object({
+        /** Whether its teachers may ask AI to change a plan or write from a file. */
+        asksAi: z.boolean(),
+        color: z.string().nullable(),
+        crestUrl: z.string().nullable(),
+        id: z.string(),
+        languages: z.array(z.string()),
+        name: z.string(),
+        place: z.string(),
+        readsPlans: z.boolean(),
+        timeZone: z.string(),
+        today: z.iso.date(),
+      })
+      .meta({ id: "TeachingSchool" }),
   ),
   /** One for each subject of each grade this person teaches. */
   tracks: z.array(trackSchema),
@@ -189,6 +199,10 @@ async function readSessions({
 /** What someone teaches, in one school or all of theirs: each class's times and everything it has had or has planned. */
 export const listTeaching = defineSchoolList({
   area: "teaching",
+  complete: async ({ tracks, ...teaching }) => ({
+    ...teaching,
+    tracks: await nameCoursesOf(tracks),
+  }),
   from: ({ schoolId }) => (schoolId ? { school: schoolId } : "everySchool"),
   input: z.strictObject({
     /** Everything one class has, for whoever looks after it too. */
@@ -197,6 +211,7 @@ export const listTeaching = defineSchoolList({
     schoolId: uuidSchema().optional(),
   }),
   name: "listTeaching",
+  notOnPhone: "step",
   output: teachingSchema,
   run: async ({ now, personIds, reach, schools }, { classId, range: asked }) => {
     const taught = await listTaughtSubjects({ classId, now, personIds, reach, schools });

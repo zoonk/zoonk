@@ -3,14 +3,16 @@ import { storeSheet } from "@zoonk/core/schools/work/store-work-file";
 import { appPostRoute } from "@zoonk/learner-web/lib/http/app-post-route";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { logWarning } from "@zoonk/utils/logger";
+import { isUuid } from "@zoonk/utils/uuid";
 
 function readSheet(form: FormData) {
   const sent = form.get("sheet");
 
   try {
     return saveSheet.input.safeParse(typeof sent === "string" ? JSON.parse(sent) : null);
-  } catch (error) {
-    logWarning("A sheet arrived that isn't JSON:", error);
+  } catch {
+    // The error quotes what was sent.
+    logWarning("A sheet arrived that isn't JSON");
     return saveSheet.input.safeParse(null);
   }
 }
@@ -43,5 +45,6 @@ export const POST = appPostRoute("testSheetsRoute", async (request) => {
     }),
   );
 
-  return storeSheet({ pictures: new Map(sent.flat()), sheet });
+  const key = form.get("key");
+  return storeSheet({ key: isUuid(key) ? key : undefined, pictures: new Map(sent.flat()), sheet });
 });

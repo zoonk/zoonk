@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { getSession } from "../../users/get-session";
 import { listGrants } from "../access/grants";
 import { workInSchool } from "../access/work-in-school";
+import { endSchoolSession } from "./end-school-session";
 import { moveFamilySession } from "./move-family-session";
 import { recordAccess } from "./record-access";
 import { digestToken, readSchoolSessionToken } from "./school-session-token";
@@ -79,6 +80,8 @@ export async function startStudentSession({
     return { status: "notFound" };
   }
 
+  // Whoever was in on this device is out, so nobody's answers are saved as somebody else's.
+  await endSchoolSession();
   await recordAccess({ id, personId, request: await headers() });
   return started;
 }

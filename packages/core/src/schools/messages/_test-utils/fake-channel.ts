@@ -14,6 +14,7 @@ type Answer = SendOutcome | "diesAfter" | "diesBefore";
 export function makeFakeChannel(kind: SendingChannel, { canLookUp = false } = {}) {
   const sent: Sent[] = [];
   const answers = new Map<string, Answer[]>();
+  const writtenBack: { address: string; words: string }[] = [];
 
   const channel: Channel = {
     kind,
@@ -43,6 +44,10 @@ export function makeFakeChannel(kind: SendingChannel, { canLookUp = false } = {}
 
       return answer ?? { providerId: `sid-${sent.length}`, result: "sent" };
     },
+    writeBack: async (words) => {
+      writtenBack.push(words);
+      return { providerId: null, result: "sent" };
+    },
   };
 
   return {
@@ -51,6 +56,7 @@ export function makeFakeChannel(kind: SendingChannel, { canLookUp = false } = {}
     next: (address: string, ...how: Answer[]) => answers.set(address, how),
     sent,
     to: (address: string) => sent.filter((message) => message.address === address),
+    writtenBack,
   };
 }
 

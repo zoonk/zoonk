@@ -49,6 +49,7 @@ export const seeGrading = defineSchoolRead({
   area: "settings",
   input: z.strictObject({ yearId: uuidSchema() }),
   name: "seeGrading",
+  notOnPhone: "setup",
   output: z.object({
     groups: z.array(
       z.object({
@@ -135,6 +136,7 @@ export const previewGrading = defineSchoolRead({
   area: "settings",
   input: changeSchema,
   name: "previewGrading",
+  notOnPhone: "setup",
   output: z.discriminatedUnion("status", [
     z.object({ effects: gradingEffectsSchema, status: z.literal("ready") }),
     /** Marks are already on this scale, so another one starts with the next year. */
@@ -222,6 +224,7 @@ export const changeGrading = defineSchoolChange({
     when: z.enum(["nextYear", "now"]).default("now"),
   }),
   name: "changeGrading",
+  notOnPhone: "setup",
   output: z.object({ effects: gradingEffectsSchema.nullable() }),
   run: async ({ db, school }, { seen, when, yearId, ...asked }) => {
     const { id, rules } = await holdUnclosedYear(db, yearId);

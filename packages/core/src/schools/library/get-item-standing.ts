@@ -1,19 +1,24 @@
 import "server-only";
-import { type z } from "zod";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { listNeededSkills } from "../../library/skills/needed-skills";
 import { askSchool } from "../access/run-school-capability";
+import { defineSchoolTask } from "../phone/define-school-task";
 import { seeStanding } from "../teaching/see-standing";
 import { listItemSkills } from "./item-lessons";
 
 const MOST_BEFORE = 3;
 const MOST_ASKED = 24;
 
-export type ItemStanding = {
-  behind: z.output<typeof seeStanding.output>["behind"];
-  languages: z.output<typeof seeStanding.output>["languages"];
-  skills: { id: string; knows: number; name: string; tried: number }[];
-};
+const itemStandingSchema = z.object({
+  behind: seeStanding.output.shape.behind,
+  languages: seeStanding.output.shape.languages,
+  skills: z.array(
+    z.object({ id: z.string(), knows: z.number(), name: z.string(), tried: z.number() }),
+  ),
+});
+export type ItemStanding = z.output<typeof itemStandingSchema>;
 
 /**
  * How a class stands on what an item builds on: the skills it needs, and those of the last items taught.
@@ -64,3 +69,14 @@ export async function getItemStanding({
     }),
   };
 }
+
+export const openItemStanding = defineSchoolTask({
+  input: z.strictObject({
+    classSubjectId: uuidSchema(),
+    itemId: uuidSchema(),
+    taughtItemIds: z.array(uuidSchema()),
+  }),
+  name: "openItemStanding",
+  output: itemStandingSchema,
+  run: async (asked) => ({ data: await getItemStanding(asked), status: "ready" }),
+});

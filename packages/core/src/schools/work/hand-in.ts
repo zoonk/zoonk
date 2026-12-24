@@ -6,6 +6,7 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { isAiToolOn } from "../ai/ai-tools";
 import { deleteSchoolFiles } from "../data/school-files";
+import { startFirstRead } from "../due/start-due-work";
 import { oweFirstRead } from "../writing/read-writing";
 import { addPaste } from "../writing/text-place";
 import {
@@ -95,6 +96,7 @@ export const addWorkFile = defineSchoolChange({
   input: inAssignment.extend({ ending: z.enum(WORK_FILE_ENDINGS) }),
   isOwnWork: true,
   name: "addWorkFile",
+  notOnPhone: "step",
   output: withFiles.extend({ claimed: claimedFileSchema }),
   run: async (
     { actor: { personId }, db, now, school, target: { classId } },
@@ -194,6 +196,11 @@ export const handIn = defineSchoolChange({
     }
 
     return { after: {}, before: null, output: { isToRead, workId: work.id } };
+  },
+  starts: ({ output }) => {
+    if (output.isToRead) {
+      startFirstRead();
+    }
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });

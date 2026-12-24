@@ -4,6 +4,7 @@ import { z } from "zod";
 import { answerAbsence } from "../absences/settle-absence";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { seal } from "../access/seal";
+import { startSendingMessages } from "../due/start-due-work";
 import { toJson } from "../work/to-json";
 import { mustBeTheirs } from "./may-answer";
 import {
@@ -114,5 +115,7 @@ export const answerMessage = defineSchoolChange({
       output: { next: state === "alarm" ? ("calling" as const) : ("known" as const) },
     };
   },
+  // "I didn't know" rings at the school now.
+  starts: () => startSendingMessages(),
   target: ({ deliveryId }) => ({ delivery: deliveryId }),
 });

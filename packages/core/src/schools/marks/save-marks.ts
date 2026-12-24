@@ -13,13 +13,15 @@ import { type TypedMark, fitMark, isSameMark, toTypedMark, typedMarkSchema } fro
 /** Sixty students and more columns than anyone pastes at once. */
 const MOST_AT_ONCE = 1200;
 
-export const markToSaveSchema = z.strictObject({
-  columnId: uuidSchema(),
-  enrollmentId: uuidSchema(),
-  typed: typedMarkSchema,
-  /** What was there when they typed, so nobody writes over a mark they never saw. */
-  was: typedMarkSchema,
-});
+export const markToSaveSchema = z
+  .strictObject({
+    columnId: uuidSchema(),
+    enrollmentId: uuidSchema(),
+    typed: typedMarkSchema,
+    /** What was there when they typed, so nobody writes over a mark they never saw. */
+    was: typedMarkSchema,
+  })
+  .meta({ id: "MarkToSave" });
 
 type MarkToSave = z.output<typeof markToSaveSchema>;
 

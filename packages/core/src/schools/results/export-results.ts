@@ -13,6 +13,7 @@ export const exportResults = defineSchoolChange({
   area: "exports",
   input: askedResultsSchema.extend({ language: z.string().min(2) }),
   name: "exportResults",
+  notOnPhone: "records",
   output: z.object({ rows: z.array(z.array(z.string())) }),
   run: async ({ db, may, now, school }, { language, ...asked }) => {
     const results = may("see", "results") ? await readResults({ asked, db, now, school }) : null;
