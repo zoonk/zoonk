@@ -8,7 +8,6 @@ import { byName } from "./_utils/by-name";
 import { readToday } from "./_utils/read-today";
 
 const MOST_GROUPS = 50;
-/** More names than these are a number in the history. */
 const NAMED = 3;
 
 const personIdsSchema = z.array(uuidSchema()).max(GIVE_LOT).default([]);
@@ -16,7 +15,6 @@ const personIdsSchema = z.array(uuidSchema()).max(GIVE_LOT).default([]);
 const groupChangeSchema = z.strictObject({
   add: personIdsSchema,
   groupId: uuidSchema(),
-  /** Whoever leads it from now on. Left out, nobody changes. */
   leads: z.array(uuidSchema()).max(GIVE_LOT).optional(),
   remove: personIdsSchema,
 });
@@ -34,7 +32,6 @@ function namesOf(rows: readonly { id: string; name: string }[], ids: readonly st
     .map(({ name }) => name);
 }
 
-/** Every team somebody comes into and every one they go out of, as pairs of a team and a person. */
 function listMoves(groups: readonly GroupChange[]) {
   return {
     coming: groups.flatMap((change) =>
@@ -47,8 +44,8 @@ function listMoves(groups: readonly GroupChange[]) {
 }
 
 /**
- * Who's in each team and who leads it. Whoever comes in gets what the team was given and they lack, and whoever goes
- * out keeps what they started. Leaving one team for another is one change, so what both give stays as it was.
+ * Whoever comes in gets what the team was given and they lack, and whoever goes out keeps what they started.
+ * Leaving one team for another is one change, so what both give stays as it was.
  */
 export const changeGroupPeople = defineTeamsChange({
   changesPeople: true,
@@ -130,7 +127,6 @@ export const changeGroupPeople = defineTeamsChange({
       after: {
         ...toPeople(came),
         into: toGroups(came),
-        /** Whoever came in somewhere is whoever left somewhere else, so it reads as one move. */
         isMove: cameIds.size > 0 && cameIds.symmetricDifference(wentIds).size === 0,
         ...(led.length > 0 && {
           leads: namesOf(

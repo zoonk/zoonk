@@ -27,8 +27,8 @@ function isSameDay(a: Date | null, b: Date | null): boolean {
 type Changes = { doneOn?: string; taughtOn?: string };
 
 /**
- * The day it's done with another day in the room: the last of that one and of what they did here, which nobody can
- * change. Their lessons go 30 days after they leave, and then the record itself says what's left of it.
+ * The last of the day in the room and of what they did here, which nobody can change. Their lessons go 30
+ * days after they leave, and then the record itself says what's left of it.
  */
 async function moveTaught(
   tx: TransactionClient,
@@ -46,7 +46,6 @@ async function moveTaught(
   return others ? latest(taughtOn, others) : taughtOn;
 }
 
-/** The new day of what somebody told us, or null when nobody did: what happened here is the server's own to say. */
 async function readDay(
   tx: TransactionClient,
   { changes, now, proof, today }: { changes: Changes; now: Date; proof: TeamsProof; today: Date },
@@ -69,10 +68,7 @@ async function readDay(
     : { doneOn: day, taughtOn: proof.taughtOn };
 }
 
-/**
- * What follows from the day: until when it's good and how long it's kept. A day somebody typed for the first
- * stays, and a record is never kept for less than it was.
- */
+/** An end date somebody typed stays, and a record is never kept for less than it was. */
 async function moveDates(db: PeopleDb, { doneOn, proof }: { doneOn: Date; proof: TeamsProof }) {
   const [company, work] = await Promise.all([
     readPlacedCompany(db),
@@ -112,13 +108,11 @@ export const correctProof = defineTeamsChange({
   input: z.strictObject({
     changes: z
       .strictObject({
-        /** Of a training from elsewhere or from before Zoonk. */
         doneOn: daySchema.optional(),
         personName: textSchema.optional(),
         personNumber: textSchema.nullable().optional(),
         taughtAt: textSchema.optional(),
         taughtBy: textSchema.optional(),
-        /** Of one of ours that somebody taught in a room, or a part of. */
         taughtOn: daySchema.optional(),
       })
       .refine((changes) => Object.keys(changes).length > 0),

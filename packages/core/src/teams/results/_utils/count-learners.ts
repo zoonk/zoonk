@@ -1,7 +1,6 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type PeopleDb } from "../../access/company-db";
 
-/** How many people started or finished something in each stretch of days, the one that ends today last. */
 export async function countLearners(
   db: PeopleDb,
   { periodDays, periods, today }: { periodDays: number; periods: number; today: Date },

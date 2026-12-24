@@ -31,10 +31,9 @@ import {
 const changeSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("title"), title: pathTitleSchema }),
   z.strictObject({
-    /** The row it goes before. Null: after every other one of its day. Left out, it stays where it is. */
+    /** Null: after every other one of its day. Left out, it stays where it is. */
     before: uuidSchema().nullable().optional(),
     kind: z.literal("row"),
-    /** The one that changes. Left out, it's a new one. */
     rowId: uuidSchema().optional(),
     thing: pathThingSchema,
   }),
@@ -67,8 +66,8 @@ function putIn(
 }
 
 /**
- * Nobody gets it anymore. Only a course or a practice is something to finish once it began: a task without its row
- * would forget who says it's done.
+ * Only a course or a practice is something to finish once it began: a task without its row would forget who
+ * says it's done.
  */
 async function stopRow(
   db: SystemDb,
@@ -88,7 +87,6 @@ async function stopRow(
 
 type RowChange = Exclude<z.output<typeof changeSchema>, { kind: "title" }>;
 
-/** One row changed, added or taken out, in the month and for whoever is in it. Answers how many that is. */
 async function changeRow(
   tx: TransactionClient,
   {
@@ -146,8 +144,8 @@ async function changeRow(
 }
 
 /**
- * One row, or its name. Whoever is still in the month has what they haven't started changed too: a new row on its
- * day, another day, or nothing where one was taken out.
+ * Whoever is still in the month has what they haven't started changed too: a new row on its day, another day,
+ * or nothing where one was taken out.
  */
 export const changePath = defineTeamsChange({
   input: z.strictObject({ change: changeSchema, pathId: uuidSchema() }),

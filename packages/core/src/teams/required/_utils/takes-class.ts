@@ -4,14 +4,13 @@ import { type LawCard } from "../../../requirements/requirement-contract";
 
 /**
  * Whether a class in a room gives somebody anything of a training, so it's worth recording. Of a law's course
- * on a screen, ours or the company's own copy, it gives nothing unless the law has a part only a person teaches: every
- * lesson still has to be done there.
+ * on a screen it gives nothing unless the law has a part only a person teaches: every lesson still has to be
+ * done there.
  */
 export function takesClass({
   law,
   training: { editions, policyHash },
 }: {
-  /** The one it answers, with the company as that law asks about it. */
   law: { card: LawCard; facts: RequirementFacts } | null;
   training: { editions: readonly unknown[]; policyHash: string | null };
 }): boolean {

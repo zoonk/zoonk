@@ -32,7 +32,6 @@ const NEEDS = [
 
 const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
 
-/** One of their own works, which the person's door says is theirs before anything else of it is read. */
 async function readMine({
   actor,
   db,
@@ -57,10 +56,7 @@ async function readMine({
 
 const ownPartSchema = companyPartSchema.pick({ words: true });
 
-/**
- * What's left of something they were given, after its lessons: the time a law fixes, the policy to sign, the part
- * somebody teaches. Their minutes are for them alone; the company sees that the time was reached.
- */
+/** Their minutes are for them alone; the company sees that the time was reached. */
 export const seeWhatsLeft = defineOwnRead({
   input: z.strictObject({ workId: uuidSchema() }),
   name: "seeWhatsLeft",
@@ -70,9 +66,7 @@ export const seeWhatsLeft = defineOwnRead({
     cardId: z.string().nullable(),
     code: z.string().nullable(),
     isDone: z.boolean(),
-    /** Their own, as they sign with it. */
     name: z.string(),
-    /** What only the company can say about it, such as who to tell. */
     part: ownPartSchema,
     policy: z
       .object({
@@ -82,7 +76,6 @@ export const seeWhatsLeft = defineOwnRead({
         words: z.string(),
       })
       .nullable(),
-    /** In whole minutes. Null when no law fixes any, or no lesson here counted them. */
     time: z.object({ done: z.int(), least: z.int() }).nullable(),
     title: z.string(),
     trainingId: uuidSchema().nullable(),
@@ -135,8 +128,8 @@ export const seeWhatsLeft = defineOwnRead({
 });
 
 /**
- * They read the company's policy and sign it: the exact words that were on their screen, their name and the
- * instant, which is ours. Words that changed meanwhile are shown again.
+ * It keeps the exact words that were on their screen, their name and the instant, which is ours. Words that
+ * changed meanwhile are shown again.
  */
 export const signPolicy = defineOwnChange({
   input: z

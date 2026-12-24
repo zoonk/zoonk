@@ -37,7 +37,6 @@ describe("giving", () => {
   });
 
   it("needs a plan from the second person on, even for a lead whose team is one person", async () => {
-    // Elena leads Warehouse, where only Carla and she work.
     const to = { groupIds: [], kind: "some", personIds: [world.people.elena.id] };
 
     await expect(giveTo("elena", to)).resolves.toStrictEqual({
@@ -212,7 +211,6 @@ describe("giving", () => {
     const { trainingId } = refunds;
     const ninas = refunds.workOf("nina");
 
-    // Everybody has it too, so nothing else may bring it back.
     await db.teamsAssignment.create({ data: { forEveryone: true, kind: "training", trainingId } });
     await db.teamsWork.updateMany({ data: { startedOn: new Date() }, where: { id: ninas } });
 

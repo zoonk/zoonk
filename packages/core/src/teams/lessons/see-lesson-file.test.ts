@@ -8,7 +8,6 @@ import { runOwnCapability } from "../access/run-own-capability";
 
 const theirsSchema = z.object({ isTheirs: z.boolean() });
 
-/** A picture on one screen of a lesson, at an address of its own. */
 async function addPicture({
   isStaged = false,
   lessonId,

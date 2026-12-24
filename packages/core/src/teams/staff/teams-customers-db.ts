@@ -5,7 +5,7 @@ import { everyCompanyDb } from "../access/system-db";
 
 const LEARNED_DAYS = 30;
 
-/** What our team sees of every company: its settings and how many people, never who. */
+/** Its settings and how many people, never who. */
 export function readCompanies(db: TransactionClient) {
   return everyCompanyDb(db).teamsCompany.findMany({
     select: {
@@ -24,7 +24,6 @@ export function readCompanies(db: TransactionClient) {
 
 type Counted = { count: number; organizationId: string };
 
-/** How many work at each company now, and how many of them opened a lesson in the last 30 days. */
 export async function countTeams(
   now: Date,
 ): Promise<{

@@ -11,12 +11,10 @@ import { askForFix } from "./ask-for-fix";
 import { checkLessonToKeep, listToKeepRight, openLessonToKeep, seeToKeepRight } from "./keep-right";
 import { sayStillRight } from "./say-still-right";
 
-/** The day it is in New York, before anybody there starts working, and later that morning. */
 const DAY = new Date("2026-06-03");
 const DAWN = new Date("2026-06-03T08:12:00Z");
 const AT_TEN = new Date("2026-06-03T14:00:00Z");
 
-/** Refunds, kept by one of them, with its day to ask on `DAY`. */
 async function makeKept(keeper: Persona) {
   const world = await makeTeamsWorld();
   const { trainingId } = world.refunds;
@@ -91,7 +89,6 @@ describe("a course that's half a year old", () => {
 
     expect(messages.map(({ personId }) => personId)).toStrictEqual([people.victor.id]);
 
-    // Nobody changed it yet, so it isn't right by itself.
     await expect(get(world, { as: "leo", capability: listToKeepRight })).resolves.toHaveLength(1);
 
     await expect(
@@ -134,7 +131,6 @@ describe("a course that's half a year old", () => {
 
     await askKeepers({ now: DAWN, organizationId });
     await askKeepers({ now: DAWN, organizationId });
-    // The day after, it only waits on their Today.
     await askKeepers({ now: new Date("2026-06-04T08:12:00Z"), organizationId });
 
     const messages = await db.teamsMessage.findMany({ where: { kind: "stillRight" } });

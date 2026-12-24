@@ -3,8 +3,8 @@ import { systemDb } from "../../access/system-db";
 import { oweMessages } from "../../messages/owe-message";
 
 /**
- * Another way in for whoever was already invited at an email that turned out to be wrong, since the first one ended
- * with it. Whoever wasn't invited yet gets their first one at the new email by itself.
+ * The first invitation ended with the wrong email it went to. Whoever wasn't invited yet gets their first one
+ * at the new email by itself.
  */
 export async function inviteNewEmails(
   tx: TransactionClient,

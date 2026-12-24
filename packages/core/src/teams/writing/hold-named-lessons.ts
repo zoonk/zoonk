@@ -5,7 +5,6 @@ import { type HeldLesson, type WritingPayer } from "../jobs";
 import { type NotHeld, holdLessons } from "./hold-writing";
 
 type Named = {
-  /** New versions that wait beside the course's own lessons. */
   beside?: readonly string[];
   courseId: string;
   payer: WritingPayer;
@@ -28,8 +27,8 @@ async function listUnwritten({
 }
 
 /**
- * Internal workflow bridge: once a course's lessons are named, what each may cost its payer. One at a time, so
- * a limit with room for three of five writes three. `waiting` ones ask again, and get the same hold.
+ * Internal workflow bridge: one at a time, so a limit with room for three of five writes three. `waiting`
+ * ones ask again, and get the same hold.
  */
 export async function holdNamedLessons({
   beside,

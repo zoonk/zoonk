@@ -5,7 +5,6 @@ import { toPlainWords } from "./plain-words";
 
 export type LessonText = { id: string; text: string; title: string };
 
-/** Everything a lesson says now, in the order of its screens. */
 export async function readLessonTexts(
   db: TransactionClient,
   lessonIds: readonly string[],

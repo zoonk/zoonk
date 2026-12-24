@@ -2,7 +2,6 @@ import { databaseSchema } from "@zoonk/db/schema";
 import { type TeamsCompanyModel, isTeamsCompanyModel } from "@zoonk/db/teams-models";
 import { type Where, and } from "./door-table";
 
-/** Whose records somebody may see: everyone's, their own teams', or nobody's, as whoever only writes courses. */
 export type TeamsReach =
   | { groupIds: readonly string[]; kind: "teams"; personIds: readonly string[] }
   | { kind: "everyone" }
@@ -16,7 +15,7 @@ const NONE: Where = { organizationId: { in: [] } };
 
 const byPerson = ({ personIds }: Within): Where => ({ personId: { in: personIds } });
 
-/** What's left of each table for whoever doesn't reach everybody. Null: it's about the company, not its people. */
+/** For whoever doesn't reach everybody. Null: the table is about the company, not its people. */
 const CUTS: Record<TeamsCompanyModel, ((within: Within) => Where | null) | null> = {
   TeamsAssignment: null,
   TeamsAssignmentTarget: (within) => ({ OR: [{ personId: null }, byPerson(within)] }),
@@ -65,12 +64,7 @@ export function cutFor(
   return CUTS[model]?.({ groupIds, isLead, me, personIds }) ?? null;
 }
 
-type Relation = {
-  /** The person a row is about, in a table already cut to the people somebody reaches. */
-  isAbout: boolean;
-  isList: boolean;
-  model: TeamsCompanyModel;
-};
+type Relation = { isAbout: boolean; isList: boolean; model: TeamsCompanyModel };
 
 const ABOUT_A_PERSON: ReadonlySet<string> = new Set<TeamsCompanyModel>([
   "TeamsAssignmentTarget",
@@ -113,8 +107,8 @@ function isArgs(value: unknown): value is Args {
 const NAME_COLUMNS = new Set(["id", "name"]);
 
 /**
- * One row somebody may not reach, such as whoever keeps a course, another team, or the list a person came in
- * with: a name and no more, since a condition can't be put on it.
+ * For a row somebody may not reach, such as whoever keeps a course, another team, or the list a person came
+ * in with: a name and no more, since a condition can't be put on it.
  */
 function asName(asked: unknown): unknown {
   const columns = isArgs(asked) && isArgs(asked.select) ? Object.keys(asked.select) : [];
@@ -217,7 +211,7 @@ function cutCount({
   return { select: cutColumns({ asked: asked.select, model, scope }) };
 }
 
-/** What a read brings along from other tables, cut to the same people as if each were asked for alone. */
+/** Rows a read brings along from other tables are cut to the same people as if each were asked for alone. */
 export function cutReads(model: TeamsCompanyModel, scope: ReachScope) {
   return (args: Args): Args => {
     const cut = cutNested({ args, model, scope });

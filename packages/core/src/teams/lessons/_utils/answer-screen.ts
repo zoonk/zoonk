@@ -24,19 +24,15 @@ type AnswerOutcome =
   | { result: LessonStepCheckResult; status: "checked" }
   | { status: "invalid" | "notFound" | "runEnded" };
 
-/** What to keep of an answer, or null when it changes nothing. */
 type AnswerToKeep = { answer: LessonStepAnswer; score: number | null; verdict: OwnVerdict };
 
 export type AnsweredScreen = { keep: AnswerToKeep | null; outcome: AnswerOutcome };
 
 type Asked = {
-  /** Every answer of this go at the lesson, oldest first. */
   answers: readonly TeamsOwnAnswer[];
-  /** A finished lesson opened again answers and keeps nothing. */
   isDone: boolean;
   receivedAt: Date;
   screen: LoadedScreen;
-  /** The order this go at the lesson shows its choices in. */
   seed: string;
   sent: SentAnswer;
   startedAt: Date;
@@ -66,13 +62,11 @@ function findStep({
 type Graded = {
   answer: LessonStepAnswer;
   asked: Asked;
-  /** To this screen. */
   earlier: readonly TeamsOwnAnswer[];
   step: PlayableLibraryStep;
   verdict: LessonAnswerVerdict;
 };
 
-/** The same submission again: what it said the first time stands. */
 function repeat({ answer, step, verdict }: Graded, saved: TeamsOwnAnswer): AnswerOutcome {
   const kept = readSavedAnswer(saved);
 
@@ -115,7 +109,6 @@ function decide({ asked, step, verdict }: Graded): OwnVerdict {
   return verdict.isCorrect ? "right" : "wrong";
 }
 
-/** A screen answered right, or missed three times, keeps nothing more. */
 function isClosed({ asked: { receivedAt, sent }, earlier, verdict }: Graded): boolean {
   const isOvertaken = earlier.some(({ createdAt }) => createdAt > receivedAt);
 
@@ -156,7 +149,7 @@ function settle(graded: Graded): AnsweredScreen {
   };
 }
 
-/** Marked by code alone, with Zoonk's own graders. A screen corrected while they looked at it costs nothing. */
+/** By code alone, with Zoonk's own graders. A screen corrected while they looked at it costs nothing. */
 export async function answerScreen(asked: Asked): Promise<AnsweredScreen> {
   const { answers, screen, sent, startedAt } = asked;
   const { fixedAt, loaded, row } = screen;

@@ -20,7 +20,6 @@ import { seeTried } from "./see-tried";
 import { openTriedLesson } from "./try-lesson";
 import { VISITOR_PLACE, findVisitorPlace } from "./visitor";
 
-// The models: what one makes of a sentence, and what a line does. Everything else is real.
 vi.mock("@zoonk/ai/tasks/teams/sort-team-need", () => ({ sortTeamNeed: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/practice/mark-practice-line", () => ({ markPracticeLine: vi.fn() }));
 
@@ -67,7 +66,6 @@ async function ours(): Promise<string> {
   return id;
 }
 
-/** Leaves today this much for visitors. */
 async function leave(micros: number): Promise<void> {
   const organizationId = await ours();
   const day = toUTCMidnight(new Date());
@@ -251,7 +249,6 @@ describe("trying it before an account", () => {
     expect(lines).toBe(1);
     expect(JSON.stringify(mine)).toContain("Hard feedback to someone you like");
 
-    // The rest of the company finds it once somebody gives it or lets anybody practice it.
     await expect(db.teamsSituation.count({ where: { isOpen: true, readyId } })).resolves.toBe(0);
     await expect(db.teamsAssignment.count({ where: { kind: "situation" } })).resolves.toBe(given);
   });

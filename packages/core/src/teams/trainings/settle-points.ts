@@ -7,7 +7,6 @@ import { notThere } from "../access/teams-answer";
 
 const MAX_POINTS = 500;
 const MAX_WHY = 400;
-/** What the history shows of a long list. */
 export const SHOWN = 5;
 
 export const pointIdsSchema = z.array(uuidSchema()).min(1).max(MAX_POINTS);
@@ -22,9 +21,8 @@ export async function findPoints(
 }
 
 /**
- * A person decides what happens to something the documents say and the course doesn't, with their name on it:
- * `leftOut` on purpose, `companyPart` when the company does that one itself, `taught` when they read the lesson
- * and it's there, and `open` to look at it again.
+ * With the person's name on it: `leftOut` on purpose, `companyPart` when the company does that one itself,
+ * `taught` when they read the lesson and it's there, and `open` to look at it again.
  */
 export const settlePoints = defineTeamsChange({
   input: z.strictObject({

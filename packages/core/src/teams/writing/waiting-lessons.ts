@@ -13,15 +13,8 @@ function toWaitingKey({ lessonId, organizationId }: { lessonId: string; organiza
   return scopeCompanyKey({ key: `${WAITING}${lessonId}`, organizationId, teamOnly: true });
 }
 
-export type WaitingLesson = {
-  id: string;
-  isWritten: boolean;
-  /** The lesson it takes the place of. */
-  lessonId: string;
-  title: string;
-};
+export type WaitingLesson = { id: string; isWritten: boolean; lessonId: string; title: string };
 
-/** The new versions that wait for a yes, of these lessons or of any of the company's. */
 export async function listWaitingLessons(
   db: TransactionClient,
   { lessonIds, organizationId }: { lessonIds: readonly string[]; organizationId: string },
@@ -41,7 +34,6 @@ export async function listWaitingLessons(
   });
 }
 
-/** The lesson a waiting one takes the place of. Null for any other lesson. */
 export function readWaitedLessonId({
   identityKey,
   organizationId,
@@ -53,7 +45,6 @@ export function readWaitedLessonId({
   return identityKey.startsWith(prefix) ? identityKey.slice(prefix.length) : null;
 }
 
-/** Makes room for the new version of each lesson, in place of one that waited before. */
 export async function openWaitingLessons(
   tx: TransactionClient,
   { lessonIds, organizationId }: { lessonIds: readonly string[]; organizationId: string },
@@ -97,7 +88,6 @@ export async function openWaitingLessons(
   return made.map(({ id }) => id);
 }
 
-/** Nobody wants the new versions anymore, or newer ones take their place. */
 export async function dropWaitingLessons(
   tx: TransactionClient,
   { lessonIds, organizationId }: { lessonIds: readonly string[]; organizationId: string },
@@ -110,10 +100,7 @@ export async function dropWaitingLessons(
   });
 }
 
-/**
- * Puts a waiting version's screens in the place of the lesson's own, as its next version. Whoever started keeps
- * the one they started with.
- */
+/** As the lesson's next version. Whoever started keeps the one they started with. */
 export async function publishWaitingLesson(
   tx: TransactionClient,
   { id, lessonId }: Pick<WaitingLesson, "id" | "lessonId">,

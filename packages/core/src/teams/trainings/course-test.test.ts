@@ -19,7 +19,6 @@ import { findCourseTest } from "./course-test";
 import { seeTraining } from "./see-training";
 import { setCourseMark, writeCourseTest } from "./set-course-test";
 
-/** What the writer does later, so the test has a question to ask. */
 async function writeQuestions(lessonId: string) {
   await libraryStepFixture({ kind: "check", lessonId });
   await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lessonId } });
@@ -64,7 +63,6 @@ describe("the test at the end of a company's own course", () => {
     expect(new Set(spec?.screens.flatMap(({ skills }) => skills))).toStrictEqual(new Set([0, 1]));
     expect(lesson).toMatchObject({ specStatus: "completed", visibility: "private" });
 
-    // Whoever writes it reads the lessons it asks about, and how the company talks, as any lesson of theirs.
     await expect(loadPublishedLessonInputs(lesson.id)).resolves.toMatchObject({
       courseLessons: expect.stringContaining("Say no and still help") as string,
       houseWords,

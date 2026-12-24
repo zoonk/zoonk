@@ -25,14 +25,9 @@ const TEAMS = ["Support", "Shops", "Drivers", "Finance", "Sales", "Studio"];
 const PEOPLE = 148;
 const WITHOUT_EMAIL = 52;
 const LAST = "Ruth Adler";
-/** Where the last hundred of a long list work, and nobody before them. */
 const LATE_TEAM = "Night shift";
 const LATE_TEAM_FROM = 1100;
 
-/**
- * A payroll file as they come: a title, a row of groups over the headers, headers in three languages, a total at
- * the end, one person on two lines and two who may be one.
- */
 function payroll({ count = PEOPLE, withoutEmail = WITHOUT_EMAIL } = {}): string {
   const people = Array.from({ length: count - 1 }, (_, index) => {
     const given = GIVEN[index % GIVEN.length] ?? "";
@@ -54,7 +49,7 @@ function payroll({ count = PEOPLE, withoutEmail = WITHOUT_EMAIL } = {}): string 
   ].join("\r\n");
 }
 
-/** A last name of its own for each, since two alike would be asked about. */
+/** Two last names alike would be asked about. */
 function letters(index: number): string {
   return [index, Math.floor(index / 26), Math.floor(index / 676)]
     .map((part) => String.fromCodePoint(97 + (part % 26)))
@@ -90,7 +85,6 @@ async function readAs(world: TeamsWorld, text: string) {
   return { listId, plan: plan.status === "ready" ? plan.data : null };
 }
 
-/** What a list can touch, to compare before and after. */
 async function snapshot(world: TeamsWorld) {
   const [groups, members, people, stays] = await Promise.all([
     world.db.teamsGroup.findMany({ orderBy: { id: "asc" }, select: { id: true, name: true } }),
@@ -111,7 +105,6 @@ async function snapshot(world: TeamsWorld) {
   return { groups, members, people, stays };
 }
 
-/** One after another, each in a write of its own. */
 async function times(count: number, act: () => Promise<unknown>): Promise<void> {
   if (count > 0) {
     await act();
@@ -120,8 +113,8 @@ async function times(count: number, act: () => Promise<unknown>): Promise<void> 
 }
 
 /**
- * Has a lot wait for a team somebody else is making, with its people already written, and its connection cut there.
- * The team is never made.
+ * The lot waits for a team somebody else is making, with its people already written, and its connection is
+ * cut there. The team is never made.
  */
 async function dieMakingTeam(
   world: TeamsWorld,
@@ -249,7 +242,6 @@ describe("bringing people from a list", () => {
         addPeopleFromList({
           answers: {},
           company,
-          // Somebody who isn't missing on the list never leaves by it, whatever is sent.
           left: [gone, world.people.nina.id],
           listId: second.listId,
         }),
@@ -524,7 +516,6 @@ describe("bringing people from a list", () => {
 
       const move = () => movePeople({ listId, organizationId });
 
-      // Two runs of the same job take turns, and neither does the other's lot again.
       const finish = async (): Promise<void> => {
         const [one, two] = await Promise.all([move(), move()]);
 

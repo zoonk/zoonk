@@ -10,9 +10,9 @@ const STAY_LOCK_NAMESPACE = 51_888;
 const ordinary = new WeakSet<TransactionClient>();
 
 /**
- * Holds the company alone, for what changes who's there or who may do what: from before anybody is read until the
- * write ends. First in a write, before the people's locks and the bill's. Two ordinary changes that took it halfway
- * would each wait for the other.
+ * For what changes who's there or who may do what: from before anybody is read until the write ends. First in
+ * a write, before the people's locks and the bill's. Two ordinary changes that took it halfway would each
+ * wait for the other.
  */
 export async function lockCompany(tx: TransactionClient, organizationId: string): Promise<void> {
   if (ordinary.has(tx)) {
@@ -25,8 +25,8 @@ export async function lockCompany(tx: TransactionClient, organizationId: string)
 }
 
 /**
- * Holds the company with every other ordinary change, before whoever asks is read, so nobody acts with a role
- * somebody else is taking away. They never wait for each other.
+ * Taken before whoever asks is read, so nobody acts with a role somebody else is taking away. Ordinary
+ * changes never wait for each other.
  */
 export async function shareCompany(tx: TransactionClient, organizationId: string): Promise<void> {
   ordinary.add(tx);
@@ -37,8 +37,8 @@ export async function shareCompany(tx: TransactionClient, organizationId: string
 }
 
 /**
- * Holds somebody's own stay while they change something of theirs. It waits only for that stay to end, and never
- * for what else changes in the company, so a lesson is saved while five hundred people come in.
+ * It waits only for that stay to end, and never for what else changes in the company, so a lesson is saved
+ * while five hundred people come in.
  */
 export async function shareOwnStay(
   tx: TransactionClient,
@@ -52,7 +52,10 @@ export async function shareOwnStay(
       hashtext(${organizationId}::uuid::text || ${userId}::uuid::text))::text`;
 }
 
-/** Waits for what they're saving themselves, and lets them save nothing more. Under the company's lock. */
+/**
+ * Waits for what they're saving themselves, and lets them save nothing more. Call it under the company's
+ * lock.
+ */
 export async function lockStays(
   tx: TransactionClient,
   { organizationId, userIds }: { organizationId: string; userIds: readonly string[] },

@@ -120,8 +120,8 @@ async function apply({ actor, proposal }: Found): Promise<Decided> {
 }
 
 /**
- * The yes, on everything at once. False when something in it was decided or changed a moment before, or whoever
- * says it may not anymore.
+ * On everything at once. False when something in it was decided or changed a moment before, or whoever says
+ * it may not anymore.
  */
 async function saveYes({ actor, proposal }: Found, digest: string): Promise<boolean> {
   const { fixes, id, organizationId } = proposal;
@@ -158,8 +158,8 @@ async function saveYes({ actor, proposal }: Found, digest: string): Promise<bool
 }
 
 /**
- * Approves everything one page showed, by the person's own passkey, and applies it. Without `approval` it answers
- * what the passkey signs. `reviewed` is the page's: `changed` means that isn't what waits now, so they read it again.
+ * By the person's own passkey. Without `approval` it answers what the passkey signs. `reviewed` is the
+ * page's: `changed` means that isn't what waits now, so they read it again.
  */
 export async function approveProposal({
   approval,
@@ -207,7 +207,7 @@ export async function approveProposal({
   return (await saveYes(found, reviewed)) ? apply(found) : { status: "changed" };
 }
 
-/** Goes on with one this same person said yes to, which a crash or a refusal left unfinished. */
+/** Only for the same person who said yes, after a crash or a refusal left it unfinished. */
 export async function resumeProposal(asked: {
   company: string;
   proposalId: string;

@@ -16,7 +16,6 @@ const LAST_QUESTIONS: Requirement["name"] = {
   tr: "Son sorular",
 };
 
-/** What the test's own page and whoever writes it are told it's about. */
 const COVERS_ALL: Requirement["name"] = {
   de: "Der ganze Kurs, nur mit Fragen",
   en: "The whole course, with questions only",
@@ -34,10 +33,8 @@ export function readWords(words: Requirement["name"], language: SupportedLocale)
   return words[language] ?? words.en;
 }
 
-/** Where a law's course is read in English too. */
 const READ_IN_ENGLISH: ReadonlySet<string> = new Set(["EU", "GB", "US"]);
 
-/** What a course's last questions are called, and what they're about. A company's own test goes by the same words. */
 export function readTestWords(language: string): { about: string; title: string } {
   const locale = SUPPORTED_LOCALES.find((known) => known === language) ?? DEFAULT_LOCALE;
   return { about: readWords(COVERS_ALL, locale), title: readWords(LAST_QUESTIONS, locale) };
@@ -49,19 +46,16 @@ export function listCourseLanguages({ languages, places }: Requirement): Support
   return [...new Set([...(isInEnglish ? [DEFAULT_LOCALE] : []), ...languages])];
 }
 
-/** What tells a card's course and its lessons apart from any other's. */
 export function getLawKey({ id }: Requirement): string {
   return `teams-law:${id}`;
 }
 
 const LAW_POINT = "law:";
 
-/** Names a line of a card among the points of a company's own copy. */
 export function toLawPointKey(askId: string): string {
   return `${LAW_POINT}${askId}`;
 }
 
-/** Whether a point is something a law asks, and not something a document says. */
 export function isLawPoint({ key }: { key: string }): boolean {
   return key.startsWith(LAW_POINT);
 }
@@ -69,8 +63,8 @@ export function isLawPoint({ key }: { key: string }): boolean {
 export type LawLesson = { covers: string; identityKey: string; minutes: number; title: string };
 
 /**
- * The lessons of a law's course in one language: the card's own, then the questions about all of it. The lesson a
- * mark is asked in is always the last, so a real one is never without help or a second look.
+ * The card's own, then the questions about all of it. The lesson a mark is asked in is always the last, so a
+ * real one is never without help or a second look.
  */
 export function listLawLessons({
   card,

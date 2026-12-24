@@ -2,7 +2,6 @@ import { type TeamsOwnAnswer } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isMarked, readSavedAnswer } from "./own-answers";
 
-/** A few minutes a day at most, whatever they missed. */
 const MOST_RETURNS_A_DAY = 4;
 
 type Answer = Pick<TeamsOwnAnswer, "answer" | "createdAt" | "isReturn" | "partId" | "stepId">;
@@ -10,8 +9,8 @@ type Answer = Pick<TeamsOwnAnswer, "answer" | "createdAt" | "isReturn" | "partId
 export type MissedQuestion = { partId: string; stepId: string };
 
 /**
- * What they got wrong the first time and haven't got right on a later day, the oldest first. A question waits
- * for the day after its last answer, so it never comes back while they still remember the screen.
+ * A question waits for the day after its last answer, so it never comes back while they still remember the
+ * screen. The oldest first.
  */
 export function findMissed(
   answers: readonly Answer[],

@@ -27,7 +27,6 @@ import { findNotYet, findWhatsLeft } from "./whats-left";
 
 const lessonSchema = z.object({
   id: uuidSchema(),
-  /** Somebody opened it since it last changed. */
   isRead: z.boolean(),
   minutes: z.int(),
   title: z.string(),
@@ -37,16 +36,12 @@ const lessonSchema = z.object({
 const editionSchema = z.object({
   courseId: uuidSchema(),
   id: uuidSchema(),
-  /** Another language changed and this one hasn't followed. */
   isBehind: z.boolean(),
   isReady: z.boolean(),
   language: z.string(),
   lessons: z.array(lessonSchema),
-  /** Whether its lessons are named yet. */
   naming: z.enum(["done", "failed", "going"]),
-  /** The rules the first language teaches and this one doesn't say. */
   untold: z.array(z.string()),
-  /** New versions of its lessons that wait for a yes. */
   waiting: z.int(),
 });
 
@@ -64,7 +59,6 @@ const reasonSchema = z.enum([
 
 const questionSchema = z.object({
   answer: z.string().nullable(),
-  /** Whoever was asked instead, while they haven't answered. */
   asked: z.string().nullable(),
   choices: z.array(z.string()),
   id: uuidSchema(),
@@ -117,7 +111,6 @@ async function readEdition(
   };
 }
 
-/** One of the company's trainings, as whoever writes it reads it: what's in it and what's left before a yes. */
 export const seeTraining = defineTeamsRead({
   input: z.strictObject({ trainingId: uuidSchema() }),
   name: "seeTraining",
@@ -133,12 +126,9 @@ export const seeTraining = defineTeamsRead({
     ),
     editions: z.array(editionSchema),
     id: uuidSchema(),
-    /** The law asks it of a company like this one, so it stays on its list. */
     isAsked: z.boolean(),
     isOpen: z.boolean(),
-    /** Its lessons are the company's to change, not ones of Zoonk's it picked. */
     isOwn: z.boolean(),
-    /** It answers a law. */
     isRequired: z.boolean(),
     keeper: personSchema.nullable(),
     /** A law's course they take as we wrote it: its lessons are ours, so `editions` has none. */
@@ -150,20 +140,14 @@ export const seeTraining = defineTeamsRead({
       unread: z.int(),
       unwritten: z.int(),
     }),
-    /** The first thing between it and somebody's yes. Null once nothing is. */
     notYet: reasonSchema.nullable(),
-    /** The laws and guidelines we wrote it from. Null when it came from their files, their hands or their own AI. */
     official: z.array(z.object({ title: z.string(), url: z.string().nullable() })).nullable(),
     points: z.object({ all: z.int(), leftOut: z.int() }),
-    /** What people read and sign, as it was when somebody put it here. */
     policy: policySchema,
     questions: z.array(questionSchema),
-    /** What people wrote when it ended, for whoever keeps it right and whoever runs the company. */
     said: z.array(z.string()),
-    /** The practice that opens it. */
     situation: situationSchema,
     state: stateSchema,
-    /** The questions at its end: the ones people get, or newer ones that wait for a yes. */
     test: testSchema,
     title: z.string(),
     today: z.date(),

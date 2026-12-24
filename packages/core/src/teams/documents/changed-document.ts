@@ -6,15 +6,14 @@ import { changeBrief, readBrief } from "../trainings/brief";
 import { type PointCourse } from "../trainings/points/read-points";
 
 /**
- * Internal workflow bridge: the courses written from a document whose pages changed, which nobody new gets until
- * they're read against it again. Null for a company with a public page, whose lessons are checked another way.
+ * Internal workflow bridge: nobody new gets these courses until they're read against the document again. Null
+ * for a company with a public page, whose lessons are checked another way.
  */
 export async function openChangedCourses({
   documentId,
   sourceIds,
 }: {
   documentId: string;
-  /** The pages that changed. */
   sourceIds: readonly string[];
 }): Promise<PointCourse[] | null> {
   const { organizationId } = await prisma.brandDocument.findUniqueOrThrow({

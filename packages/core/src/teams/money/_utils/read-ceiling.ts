@@ -11,7 +11,6 @@ const cents = z.int().nonnegative();
 export const ceilingSchema = z.object({
   ceilingCents: cents,
   currency: z.string(),
-  /** Null while it's far. */
   state: z.enum(["near", "reached"]).nullable(),
   /** The day of its first bill. Null once that day passed and nothing was paid. */
   until: z.date().nullable(),
@@ -20,7 +19,6 @@ export const ceilingSchema = z.object({
 
 export type ShownCeiling = z.output<typeof ceilingSchema>;
 
-/** Our ceiling on a company that never paid a bill, in the currency of its month. Null for every other. */
 export async function readShownCeiling(
   db: TransactionClient,
   { now, organizationId }: { now: Date; organizationId: string },

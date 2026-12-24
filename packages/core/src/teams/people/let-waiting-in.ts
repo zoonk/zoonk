@@ -11,10 +11,7 @@ async function openAll(organizationId: string): Promise<number> {
   return opened === 0 ? 0 : opened + (await openAll(organizationId));
 }
 
-/**
- * Everybody who waited for a plan or for a first day that came is let in, some at a time so no write is long.
- * Without a plan they go on waiting. It answers how many came in.
- */
+/** Some at a time, so no write is long. Without a plan they go on waiting. It answers how many came in. */
 export async function letWaitingIn(organizationId: string): Promise<number> {
   return (await hasLivePlan(organizationId)) ? openAll(organizationId) : 0;
 }

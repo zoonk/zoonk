@@ -31,7 +31,6 @@ async function readKnown(db: PeopleDb, { role }: Pick<TeamsActor, "role">): Prom
   }));
 }
 
-/** What the company has, for a list to be read against. */
 export async function readWhatsThere(db: PeopleDb, actor: Pick<TeamsActor, "role">) {
   const [known, groups] = await Promise.all([
     readKnown(db, actor),

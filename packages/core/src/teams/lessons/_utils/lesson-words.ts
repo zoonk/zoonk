@@ -1,9 +1,7 @@
 import { type PlayableLibraryLesson } from "../../../lesson-player/playable-lesson";
 
-/** What a screen says of itself and nobody reads. */
 const UNSAID = new Set(["audience", "kind", "language", "template", "type", "url", "variant"]);
 
-/** What somebody reads first, before the rest of a screen. */
 const FIRST = ["title", "context", "question", "prompt", "text"];
 
 function isSaid(key: string): boolean {
@@ -48,7 +46,6 @@ function readWords(value: unknown): string[] {
   return words.filter(Boolean);
 }
 
-/** An exercise also holds what the player makes of it, such as its words shuffled. */
 function readScreen(step: PlayableLibraryLesson["steps"][number]): string[] {
   if (!("exercise" in step)) {
     return readWords(step.content);
@@ -62,7 +59,6 @@ function readScreen(step: PlayableLibraryLesson["steps"][number]): string[] {
   ];
 }
 
-/** Every word of a lesson at one version, screen by screen, as a proof keeps it for whoever asks years later. */
 export function toLessonWords({ steps, title }: Pick<PlayableLibraryLesson, "steps" | "title">) {
   const screens = steps.map((step, index) => [`${index + 1}.`, ...readScreen(step)].join("\n"));
   return [title, ...screens].join("\n\n");

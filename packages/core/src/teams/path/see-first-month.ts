@@ -12,7 +12,6 @@ import { monthItemSchema } from "./month-contract";
 
 const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
 
-/** One new person, for whoever leads them: what they want to show, the lead's own part, then theirs. */
 export const seeFirstMonth = defineTeamsRead({
   input: z.strictObject({ personId: uuidSchema() }),
   name: "seeFirstMonth",
@@ -23,10 +22,8 @@ export const seeFirstMonth = defineTeamsRead({
     id: uuidSchema(),
     isAway: z.boolean(),
     items: z.array(monthItemSchema),
-    /** Whoever is asking, whose own part comes first. */
     me: uuidSchema(),
     name: z.string(),
-    /** The practices they picked to show whoever asks, with no answer yet. */
     shown: z.array(z.object({ id: uuidSchema(), title: z.string().nullable() })),
     today: z.date(),
     week: z.int(),
@@ -78,7 +75,6 @@ export const seeFirstMonth = defineTeamsRead({
   tool: false,
 });
 
-/** Whoever is in their first month, of the people whoever asks leads. */
 export const listNewPeople = defineTeamsRead({
   input: z.strictObject({}),
   name: "listNewPeople",

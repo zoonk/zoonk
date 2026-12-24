@@ -9,7 +9,6 @@ export const MAX_ROWS = 60;
 const buddySchema = z.strictObject({ kind: z.literal("buddy") });
 const leadSchema = z.strictObject({ kind: z.literal("lead") });
 
-/** Somebody by name, or whoever that is for each new person. */
 const whoSchema = z.discriminatedUnion("kind", [
   buddySchema,
   leadSchema,
@@ -22,7 +21,6 @@ const roleSchema = z.discriminatedUnion("kind", [buddySchema, leadSchema]);
 const wordsSchema = z.string().trim().min(1).max(MAX_WORDS);
 
 const whenShape = {
-  /** The hour of its day, where the person is. */
   at: z
     .string()
     .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/u)
@@ -41,7 +39,7 @@ const lessonsShape = [
   }),
 ] as const;
 
-/** What a row is. A course or a practice nobody picked yet waits, and nobody gets that row. */
+/** A course or a practice nobody picked yet waits, and nobody gets that row. */
 export const pathThingSchema = z.discriminatedUnion("kind", [
   ...lessonsShape,
   z.strictObject({ ...whenShape, kind: z.literal("meet"), who: whoSchema, words: wordsSchema }),
@@ -52,11 +50,9 @@ export const pathThingSchema = z.discriminatedUnion("kind", [
     who: whoSchema.nullable(),
     words: wordsSchema,
   }),
-  /** What only a person can say of somebody, such as whether they're ready for calls. */
   z.strictObject({ ...whenShape, kind: z.literal("say"), who: whoSchema, words: wordsSchema }),
 ]);
 
-/** The same, as a company's AI asks for it. */
 const proposedThingSchema = z.discriminatedUnion("kind", [
   ...lessonsShape,
   z.strictObject({ ...whenShape, kind: z.literal("meet"), who: roleSchema, words: wordsSchema }),
@@ -84,7 +80,6 @@ const givenRowSchema = z.object({
 });
 
 const savedRowSchema = z.object({
-  /** What gives it to people, one for each time the month was given. */
   given: z.array(givenRowSchema).default([]),
   id: uuidSchema(),
   thing: pathThingSchema,
@@ -92,7 +87,6 @@ const savedRowSchema = z.object({
 
 export type SavedRow = z.output<typeof savedRowSchema>;
 
-/** What `TeamsPath.rows` holds. */
 export const savedRowsSchema = z.array(savedRowSchema).max(MAX_ROWS);
 
 export const pathTitleSchema = z.string().trim().min(1).max(MAX_TITLE);

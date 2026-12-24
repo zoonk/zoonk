@@ -28,14 +28,13 @@ function toHistory({ groups, who }: Awaited<ReturnType<typeof read>>) {
   };
 }
 
-/** Who may learn anything they want on the company's plan. Never who does. */
+/** Who may, never who does. */
 export const seeWhoLearnsAlone = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeWhoLearnsAlone",
   needs: "writes",
   output: z.object({
     groups: z.array(z.object({ hasOwnCourses: z.boolean(), id: uuidSchema(), name: z.string() })),
-    /** The company's date, which a sheet that gives something counts from. */
     today: z.date(),
     who: whoSchema,
   }),
@@ -47,12 +46,9 @@ export const seeWhoLearnsAlone = defineTeamsRead({
   tool: true,
 });
 
-/**
- * Everyone, some teams or nobody. Whoever loses it keeps everything they learned, on the free plan everybody has.
- */
+/** Whoever loses it keeps everything they learned, on the free plan everybody has. */
 export const changeWhoLearnsAlone = defineTeamsChange({
   input: z.strictObject({
-    /** The teams, when only some learn. */
     groupIds: z.array(uuidSchema()).max(MAX_GROUPS).default([]),
     who: whoSchema,
   }),

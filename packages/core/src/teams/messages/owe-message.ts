@@ -13,7 +13,6 @@ type Clock = {
   timeZone: string | null;
 };
 
-/** What decides when somebody can be written to. */
 export const CLOCK = {
   company: { select: { closedAt: true, timeZone: true, workingHours: true } },
   groups: {
@@ -32,7 +31,6 @@ export function readClock({ company, groups, timeZone }: Omit<Clock, "awayFrom" 
   };
 }
 
-/** Null while they're away with no day to come back. */
 export function getMessageMoment(person: Clock, after: Date): Date | null {
   const { hours, timeZone } = readClock(person);
   const moment = getWorkingMoment({ after, hours, timeZone });
@@ -55,11 +53,10 @@ export function getMessageMoment(person: Clock, after: Date): Date | null {
 }
 
 type Owed = {
-  /** What it's about, such as a work's id. The same thing is written about once a day. */
+  /** Such as a work's id. The same thing is written about once a day. */
   about: string;
   kind: TeamsMessageKind;
   notBefore?: Date;
-  /** What somebody wrote themselves, in place of the message's own words. */
   words?: string;
 };
 

@@ -39,7 +39,6 @@ async function isTheirs(
     : (await db.teamsSituation.count({ where })) > 0;
 }
 
-/** Why what it asks to give can't be. Null when a person can say yes to it. */
 async function findGiveProblem(
   db: SystemDb,
   { give, lessons }: { give: ProposalPayload["give"]; lessons: Proposal | null },
@@ -109,7 +108,7 @@ async function findProblem(
   return findGiveProblem(db, { give, lessons });
 }
 
-/** Its lessons' own proposal, which only whoever's AI sent them adds to, and only while nobody decided. */
+/** Only whoever's AI sent the lessons adds to their proposal, and only while nobody decided. */
 async function findLessons(
   tx: TransactionClient,
   { batchId, organizationId, userId }: { batchId: string; organizationId: string; userId: string },
@@ -177,7 +176,7 @@ async function store(
   return { proposalId, status: "proposed" };
 }
 
-/** Keeps what a company's AI asks for, for a person to read whole. Nothing happens until one says yes. */
+/** Nothing happens until a person says yes. */
 export function proposeToTeam(asked: {
   caller: CompanyCaller;
   input: Asked;
@@ -185,10 +184,6 @@ export function proposeToTeam(asked: {
   return prisma.$transaction((tx) => store(tx, asked));
 }
 
-/**
- * Lessons an AI sent wait on the same page as whatever else it asks for, so each batch has a proposal from the
- * start. Asked again for the same batch, it's the same one.
- */
 export async function openLessonsProposal({
   batchId,
   caller: { clientId, organizationId, userId },
@@ -222,7 +217,7 @@ export async function openLessonsProposal({
   });
 }
 
-/** Whoever's AI asked takes it back whole, its lessons too, while nobody decided. */
+/** Only by whoever's AI asked, its lessons too, while nobody decided. */
 export async function withdrawProposal({
   id,
   organizationId,

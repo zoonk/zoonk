@@ -24,7 +24,6 @@ const newCompanySchema = z.strictObject({
   name: z.string().trim().min(1).max(MAX_NAME),
   ownerEmail: z.email().transform((email) => email.toLowerCase()),
   ownerName: z.string().trim().min(1).max(MAX_NAME),
-  /** The request it answers, which becomes theirs. */
   requestId: uuidSchema().nullable(),
   timeZone: z.string().refine((zone) => isValidTimeZone(zone)),
 });
@@ -36,7 +35,7 @@ export type OpenedTeamsCompany =
   | { status: "invalid" };
 
 /**
- * A company that never signed up, for one that agreed with our team. Whoever will run it gets an invitation, with
+ * For a company that never signed up and agreed with our team. Whoever will run it gets an invitation, with
  * the account it needs, and never sees a card once the plan is given.
  */
 export async function openTeamsCompany({

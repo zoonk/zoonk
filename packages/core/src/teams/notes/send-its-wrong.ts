@@ -5,10 +5,7 @@ import { keepUploadedBlob } from "../../library/sources/upload-blob";
 import { changeOwn } from "../access/run-own-capability";
 import { sayItsWrong } from "./say-its-wrong";
 
-/**
- * For an action: keeps the photo that arrived, and tells our own team when the lesson is ours, with neither the
- * person nor the company.
- */
+/** Tells our own team when the lesson is ours, with neither the person nor the company. */
 export async function sendItsWrong({
   company,
   input,

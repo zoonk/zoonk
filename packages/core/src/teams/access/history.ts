@@ -17,7 +17,7 @@ async function readToolName(tx: TransactionClient, clientId: string): Promise<st
   return client?.name ?? null;
 }
 
-/** Only the runner writes it, in the transaction of what it records. */
+/** Only the runner calls it, in the transaction of what it records. */
 export async function writeTeamsHistory(
   tx: TransactionClient,
   { actor, entry: { aboutId, after, before, what } }: { actor: TeamsActor; entry: Entry },
@@ -38,7 +38,6 @@ export async function writeTeamsHistory(
   });
 }
 
-/** What Zoonk did by itself for a company, such as a law's course that changed. */
 export async function writeZoonkHistory(
   tx: TransactionClient,
   { entry, organizationId }: { entry: Entry; organizationId: string },

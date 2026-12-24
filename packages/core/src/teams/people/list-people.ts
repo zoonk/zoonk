@@ -9,19 +9,14 @@ const PAGE_SIZE = 50;
 const MAX_SEARCH = 80;
 
 const personSchema = z.object({
-  /** Their first day, while it's ahead. */
   firstDay: z.date().nullable(),
   groups: z.array(z.object({ id: uuidSchema(), leads: z.boolean(), name: z.string() })),
-  /** Whether they came in once. */
   hasCome: z.boolean(),
-  /** Whether an invitation can reach them. Without an email they join with a link. */
   hasEmail: z.boolean(),
   id: uuidSchema(),
-  /** Whoever leads the first of their teams. */
   lead: z.string().nullable(),
   name: z.string(),
   role: z.enum(["learns", "writes", "runs", "owns"]),
-  /** What's open for them, whoever gave it. */
   toGo: z.int().nonnegative(),
 });
 
@@ -38,7 +33,6 @@ function findGroupLeads(db: PeopleDb, groupIds: readonly string[]) {
   });
 }
 
-/** Everybody on the list this person reaches, by name. Whoever waits for a yes is in `listWaitingPeople`. */
 export const listPeople = defineTeamsRead({
   input: z.strictObject({
     after: uuidSchema().optional(),

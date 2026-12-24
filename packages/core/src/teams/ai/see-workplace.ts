@@ -5,20 +5,17 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { hasLivePlan } from "../has-live-plan";
 import { countTeams } from "./count-teams";
 
-/** The company as its AI starts from: what it does, its teams, how it talks, and what waits for a yes. */
 export const seeWorkplace = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeWorkplace",
   needs: "writes",
   output: z.object({
-    /** An owner lets this company's AI suggest things. */
     aiProposes: z.boolean(),
     country: z.string(),
     hasPlan: z.boolean(),
     languages: z.array(z.string()),
     name: z.string(),
     people: z.int(),
-    /** An owner lets it be told who somebody is. */
     seesNames: z.boolean(),
     teams: z.array(z.object({ id: uuidSchema(), name: z.string(), people: z.int() })),
     waiting: z.int(),

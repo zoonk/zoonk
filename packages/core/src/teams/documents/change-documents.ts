@@ -19,7 +19,6 @@ import { isAlone } from "../is-alone";
 const MAX_FILE_NAME = 200;
 const MAX_PATHNAME = 500;
 const MAX_ADDRESS = 2000;
-/** What somebody alone can have read before anybody pays, taken out or not. */
 const MAX_FREE_DOCUMENTS = 5;
 
 const documentSchema = z.strictObject({ documentId: uuidSchema() });
@@ -54,7 +53,7 @@ async function checkMayAdd(
   }
 }
 
-/** A place for one file, which the browser sends straight to our private storage. It writes nothing. */
+/** The browser sends the file straight to our private storage. This writes nothing. */
 export const openDocumentUpload = defineTeamsRead({
   input: z.strictObject({ fileName: z.string().trim().min(1).max(MAX_FILE_NAME) }),
   name: "openDocumentUpload",
@@ -70,7 +69,6 @@ export const openDocumentUpload = defineTeamsRead({
   tool: false,
 });
 
-/** A file that arrived in that place: a document of its own, or a newer one in the place of `replaces`. */
 export const addDocumentFile = defineTeamsChange({
   input: z.strictObject({
     fileName: z.string().trim().min(1).max(MAX_FILE_NAME),
@@ -79,10 +77,7 @@ export const addDocumentFile = defineTeamsChange({
   }),
   name: "addDocumentFile",
   needs: "writes",
-  output: addedSchema.extend({
-    /** A newer file nobody read yet, which this one passed over. */
-    passedOver: z.string().nullable(),
-  }),
+  output: addedSchema.extend({ passedOver: z.string().nullable() }),
   reach: "company",
   run: async ({ actor: { organizationId, userId }, now, tx }, file) => {
     if (!isCompanyFile({ organizationId, pathname: file.pathname })) {
@@ -112,7 +107,6 @@ export const addDocumentFile = defineTeamsChange({
   tool: false,
 });
 
-/** A website, a section of one or a folder on GitHub. One that's there already is the same document. */
 export const addDocumentAddress = defineTeamsChange({
   input: z.strictObject({ url: z.string().trim().min(1).max(MAX_ADDRESS) }),
   name: "addDocumentAddress",
@@ -149,7 +143,6 @@ export const addDocumentAddress = defineTeamsChange({
   tool: false,
 });
 
-/** Reads an address again now, instead of on its day of the week. */
 export const readDocumentAgain = defineTeamsChange({
   input: documentSchema,
   name: "readDocumentAgain",
@@ -166,7 +159,6 @@ export const readDocumentAgain = defineTeamsChange({
   tool: false,
 });
 
-/** Uses a file without the pages nobody could read. Whoever presses it was told which. */
 export const skipUnreadPages = defineTeamsChange({
   input: documentSchema,
   name: "skipUnreadPages",
@@ -187,7 +179,6 @@ export const skipUnreadPages = defineTeamsChange({
   tool: false,
 });
 
-/** Nothing new is written from it. The courses written already stay as they are. */
 export const takeOutDocument = defineTeamsChange({
   input: documentSchema,
   name: "takeOutDocument",

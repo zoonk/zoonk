@@ -7,7 +7,6 @@ import { seeToday } from "../today/see-today";
 import { changeLastDay, seePlace } from "./change-last-day";
 import { seeLeaving } from "./see-leaving";
 
-/** A Wednesday, 10:00 in New York, where the company is. */
 const NOW = new Date("2026-06-03T14:00:00Z");
 const LAST_DAY = "2026-06-12";
 const ON_THE_DAY = new Date("2026-06-12T12:00:00Z");
@@ -48,7 +47,6 @@ describe("somebody who leaves", () => {
     });
 
     await expect(get(world, { as: "nina", capability: seeLeaving })).resolves.toStrictEqual({
-      // Thirty days after they leave, or the day its law lets it go.
       certificates: expect.arrayContaining([
         { code, opensUntil: new Date("2026-07-12") },
         { code: asked.code, opensUntil: new Date("2029-05-20") },
@@ -68,10 +66,8 @@ describe("somebody who leaves", () => {
       status: "notFound",
     });
 
-    // Its code still opens it, whoever left.
     await expect(readCertificate(code)).resolves.toMatchObject({ code, title: "Refunds" });
 
-    // The day their page said is the last one, whatever hour the company's morning comes.
     const closeOn = (now: Date) => {
       vi.setSystemTime(now);
       return closeLastDays({ now, organizationId: world.organizationId });

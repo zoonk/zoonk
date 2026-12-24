@@ -71,7 +71,6 @@ describe("the end of a lesson", () => {
     expect(first?.missed.length).toBeGreaterThan(0);
     await expect(readWork(world)).resolves.toMatchObject({ doneOn: null, result: "notYet" });
 
-    // Nothing is left of the first go, whose answers arrive too late to count.
     await expect(play(world, LAST).open()).resolves.toMatchObject({ answers: [] });
 
     await expect(play(world, LAST).answerAll("right")).resolves.toContainEqual({

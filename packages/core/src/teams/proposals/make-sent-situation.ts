@@ -3,7 +3,6 @@ import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { situationSchema } from "./proposal-contract";
 
-/** Keeps a conversation their AI wrote as a draft, which has to pass its own test before anybody gets it. */
 export const makeSentSituation = defineTeamsChange({
   input: situationSchema,
   name: "makeSentSituation",

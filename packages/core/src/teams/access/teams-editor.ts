@@ -7,7 +7,6 @@ import { hasLivePlan } from "../has-live-plan";
 import { isAlone } from "../is-alone";
 import { type TeamsNeed, findTeamsActor, holdsNeed } from "./teams-actor";
 
-/** What the shared editor calls each role, and what it takes here: whoever writes courses edits them. */
 const NEEDED: Record<BrandRole, TeamsNeed> = { admin: "runs", member: "writes", owner: "owns" };
 
 async function mayPropose(organizationId: string): Promise<boolean> {
@@ -20,9 +19,8 @@ async function mayPropose(organizationId: string): Promise<boolean> {
 }
 
 /**
- * Whoever changes a team's courses, for the editor, the reviews and the change engine that every kind of
- * company shares. Everything a Teams company has is its people's alone, so there's nothing to hide from the
- * AI of somebody who may read it. Whether that AI suggests changes is the company's switch.
+ * Everything a Teams company has is its people's alone, so there's nothing to hide from the AI of somebody
+ * who may read it. Whether that AI suggests changes is the company's switch.
  */
 export async function findTeamsEditor(
   caller: CompanyCaller,

@@ -8,12 +8,11 @@ import { addLot } from "./_utils/add-lot";
 import { agreedSchema, madeSchema } from "./_utils/list-contract";
 import { undoLot } from "./_utils/undo-lot";
 
-/** How many people one write lets in or takes out, as many as a stay's lot. */
 const LOT = 100;
 
 /**
- * Adds or undoes the next lot of a list, in a write of its own, and answers whether more is left. It goes on from
- * what's saved, so it can stop anywhere, start again and be asked by two at once: they take turns.
+ * In a write of its own. It goes on from what's saved, so it can stop anywhere, start again and be asked by
+ * two at once: they take turns. It answers whether more is left.
  */
 export async function movePeople({
   listId,
@@ -47,7 +46,6 @@ export async function movePeople({
       const next = await undoLot(tx, given);
       const isUndone = next.state === "undone";
 
-      // Nobody's facts stay behind once it's all back.
       await teamsImport.updateMany({
         data: isUndone ? { made: DbNull, rows: DbNull } : { made: next },
         where: { id: listId },

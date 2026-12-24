@@ -2,7 +2,6 @@ import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type SystemDb } from "../../access/system-db";
 
-/** Whoever invited them by hand, or else whoever runs it. */
 export async function findInviter(
   db: SystemDb,
   { about, invitedId }: { about: string; invitedId: string },

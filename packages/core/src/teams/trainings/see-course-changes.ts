@@ -12,41 +12,32 @@ import { countWhoTookIt } from "./lock-training";
 
 const changeSchema = z.object({
   document: z.string().nullable(),
-  /** What the page said. Null for a rule that's new there, or that somebody wants added. */
   earlier: z.string().nullable(),
   id: uuidSchema(),
-  /** The lesson that says the old thing, or is getting the new one. */
   lessonId: uuidSchema().nullable(),
-  /** What it says now. Empty when it doesn't say it anymore. */
   now: z.string(),
   page: z.int().nullable(),
-  /** The conversation that says the old thing. */
   situationId: uuidSchema().nullable(),
   state: z.enum(["companyPart", "leftOut", "open", "practiced", "taught"]),
 });
 
 const waitingSchema = z.object({
-  /** The new version's own id, which opens it. */
   id: uuidSchema(),
   isRead: z.boolean(),
-  /** The lesson people have. */
   lessonId: uuidSchema(),
   title: z.string(),
   writing: z.enum(["failed", "going", "written"]),
 });
 
-/** What changed in a course people take, in its documents and its lessons, before somebody says yes to it. */
 export const seeCourseChanges = defineTeamsRead({
   input: z.strictObject({ trainingId: uuidSchema() }),
   name: "seeCourseChanges",
   needs: "writes",
   output: z.object({
     changes: z.array(changeSchema),
-    /** A document changed and the course is being read against it. */
     isReading: z.boolean(),
     lessons: z.array(z.object({ id: uuidSchema(), title: z.string() })),
     title: z.string(),
-    /** How many people finished it. Null for somebody who can't tell them. */
     took: z.int().nullable(),
     waiting: z.array(waitingSchema),
   }),

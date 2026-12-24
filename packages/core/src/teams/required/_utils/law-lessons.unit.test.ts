@@ -15,7 +15,7 @@ describe(listLawLessons, () => {
       expect(lessons.filter(({ identityKey }) => identityKey === last?.identityKey)).toHaveLength(
         1,
       );
-      // Each language names it in its own words.
+
       expect(last?.title === inEnglish?.title).toBe(language === "en");
 
       const taught = lessons.slice(0, -1).map(({ covers }) => covers);

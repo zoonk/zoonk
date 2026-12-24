@@ -10,7 +10,6 @@ import { findWhoIsGone } from "./forget-who-left";
 
 const MAX_SEARCH = 80;
 
-/** Whoever left and can still be brought back with what's theirs, the last to leave first. */
 export const listWhoLeft = defineTeamsRead({
   input: z.strictObject({ search: z.string().trim().max(MAX_SEARCH).optional() }),
   name: "listWhoLeft",

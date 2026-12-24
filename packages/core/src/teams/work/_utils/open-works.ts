@@ -9,7 +9,7 @@ import { type WorkNeed, signatureSchema } from "../work-facts";
 import { latest } from "./days";
 import { type FinishedWork, listNeeds } from "./list-needs";
 
-/** The day it is where the person works, which is the one a certificate prints. */
+/** Where the person works, which is the day a certificate prints. */
 export function getPersonDay({
   company,
   now,
@@ -22,7 +22,6 @@ export function getPersonDay({
   return getDateInTimeZone({ date: now, timeZone: person.timeZone ?? company.timeZone });
 }
 
-/** What the company keeps of a work that says if it's over. */
 export const WITH_ITS_RULES = {
   assignment: true,
   person: { include: { groups: { select: { leads: true } } } },
@@ -33,7 +32,6 @@ type WorkWithRules = Awaited<
   ReturnType<typeof prisma.teamsWork.findMany<{ include: typeof WITH_ITS_RULES }>>
 >[number];
 
-/** Works with everything that decides if they're over. */
 export async function readOpenWorks(
   db: SystemDb,
   { now, workIds }: { now: Date; workIds: readonly string[] },
@@ -47,7 +45,7 @@ export async function readOpenWorks(
   return addTheirs(db, { now, works });
 }
 
-/** The same, for works already read: how far each person is, which only our own code reads. */
+/** How far each person is, which only our own code reads. */
 export async function addTheirs(
   db: SystemDb,
   { now, works }: { now: Date; works: readonly WorkWithRules[] },
@@ -97,9 +95,9 @@ export async function addTheirs(
 export type OpenWork = Awaited<ReturnType<typeof readOpenWorks>>[number];
 
 /**
- * The day the last part of a course happened, where the person works: a lesson, a practice, a policy they signed, the
- * day somebody taught it. A sheet signed by hand only says it did, so the day its photo came in is never one. Null
- * while nothing of it happened.
+ * Where the person works: a lesson, a practice, a policy they signed, the day somebody taught it. A sheet
+ * signed by hand only says it happened, so the day its photo came in is never one. Null while nothing of it
+ * happened.
  */
 export function findLastDay({
   company,
@@ -118,7 +116,6 @@ export function findLastDay({
   return days.length > 0 ? latest(...days) : null;
 }
 
-/** What one of them still waits for, with what a part that just ended says of it. */
 export function listWorkNeeds(
   { card, channels, company, facts, isFirstTime, parts, work }: OpenWork,
   { isTicked = false, saved = {} }: { isTicked?: boolean; saved?: Partial<FinishedWork> } = {},

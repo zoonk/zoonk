@@ -52,7 +52,6 @@ async function saveAnswer(
 
 type AskedNote = Pick<TeamsNote, "id" | "organizationId" | "trainingId">;
 
-/** The question a colleague's note asks. Null once somebody answered it another way, or its course is gone. */
 async function findAskedQuestion(
   db: TransactionClient,
   { id: noteId, organizationId, trainingId }: AskedNote,
@@ -77,10 +76,7 @@ export async function answerFromColleague(
   }
 }
 
-/**
- * What the documents don't say and only somebody there knows. The answer is one more thing the course has to say, so
- * it stays open until a lesson does.
- */
+/** The answer is one more thing the course has to say, so it stays open until a lesson does. */
 export const answerCourseQuestion = defineTeamsChange({
   input: z.strictObject({
     answer: z.string().trim().min(1).max(MAX_ANSWER),

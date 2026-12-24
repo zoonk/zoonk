@@ -2,7 +2,6 @@ import { removeAccents } from "@zoonk/utils/string";
 import { WHO_WORDS } from "./who-words";
 import { WORK_WORDS } from "./work-words";
 
-/** What a column of a list of people can hold. */
 const COLUMNS = [
   "email",
   "familyName",
@@ -20,7 +19,6 @@ export type Column = (typeof COLUMNS)[number];
 
 const WORDS: Record<Column, readonly string[]> = { ...WHO_WORDS, ...WORK_WORDS };
 
-/** A header as it's compared: no accents, marks or doubled spaces, in lowercase. */
 export function normalizeHeader(text: string): string {
   return removeAccents(text.normalize("NFKC"))
     .toLowerCase()
@@ -36,7 +34,6 @@ const BY_WORD: ReadonlyMap<string, Column> = new Map(
   ),
 );
 
-/** What a column holds by its header, which may say it in two languages ("Name / Nombre"). */
 export function readHeader(text: string): Column | null {
   const whole = BY_WORD.get(normalizeHeader(text));
 

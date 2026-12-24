@@ -4,7 +4,7 @@ import { systemDb } from "../access/system-db";
 import { reachedWhere } from "../giving/_utils/reach-people";
 import { byName } from "../people/_utils/by-name";
 
-/** Each team and how many work in it, with nobody's name, for whoever writes the courses and their AI. */
+/** With nobody's name, for whoever writes the courses and their AI. */
 export async function countTeams(
   tx: TransactionClient,
   organizationId: string,
@@ -27,7 +27,6 @@ export async function countTeams(
   };
 }
 
-/** How many work in these teams today, each once, or everywhere with none named. */
 export async function countInTeams(
   tx: TransactionClient,
   { groupIds, organizationId }: { groupIds: string[] | null; organizationId: string },

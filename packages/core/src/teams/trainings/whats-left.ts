@@ -6,18 +6,13 @@ import { readBrief } from "./brief";
 import { type TeachableLesson, findTeachableCourse } from "./find-teachable-course";
 
 export type WhatsLeft = {
-  /** Its lessons aren't named yet, or nobody added one. */
   isEmpty: boolean;
   /** Some page of its documents wasn't read for rules, so nobody knows what the course leaves out. */
   isUnchecked: boolean;
-  /** The practice that opens it was changed and hasn't passed its own test since, so nobody can have it. */
   isUntested: boolean;
-  /** Things its documents say that it doesn't, and nobody settled. */
   openPoints: number;
   openQuestions: number;
-  /** New versions of its lessons that wait for a yes. */
   waiting: number;
-  /** Its lessons, and its practice, that nobody opened since they last changed. */
   unread: string[];
   unwritten: string[];
 };
@@ -49,7 +44,6 @@ function listUnread({
   return asked.filter((id) => !read.has(id));
 }
 
-/** What's between a course and somebody's yes, in its first language. Null when it isn't the company's. */
 export async function findWhatsLeft(
   tx: TransactionClient,
   { organizationId, trainingId }: Asked,
@@ -91,7 +85,6 @@ export async function findWhatsLeft(
   };
 }
 
-/** Why nobody can say yes to it yet, the first of these. */
 export type NotYet =
   | "openPoints"
   | "openQuestions"
@@ -114,9 +107,9 @@ export function findNotYet(left: WhatsLeft): NotYet | null {
 }
 
 /**
- * Why a training can't be given now. Whatever gives one asks here inside its write, whoever asked for it: a person
- * at the company, its AI, a first month or a link. `notReady`: nobody said yes to it. `openPoints`: its documents
- * changed since and nobody settled what that means, or a new version of a lesson waits for a yes.
+ * Whatever gives a training asks here inside its write, whoever asked for it: a person at the company, its
+ * AI, a first month or a link. `notReady`: nobody said yes to it. `openPoints`: its documents changed since
+ * and nobody settled what that means, or a new version of a lesson waits for a yes.
  */
 export async function findGivingProblem(
   tx: TransactionClient,

@@ -7,7 +7,6 @@ import { readToday } from "./_utils/read-today";
 /** A removal can be undone for this long from when it was made, and what's theirs waits for them until then. */
 export const KEPT_DAYS = 30;
 
-/** Everybody ever on the list, by whether they work there, may still come back to what's theirs, or are gone. */
 export async function findWhoIsGone(
   db: SystemDb,
   now: Date,
@@ -49,8 +48,8 @@ export async function findWhoIsGone(
 }
 
 /**
- * What somebody answered and practiced at a company goes 30 days after they left it. What the company knows of
- * them stays: their finished works, and each proof for as long as a law asks for it.
+ * What somebody answered and practiced goes 30 days after they left. What the company knows of them stays:
+ * their finished works, and each proof for as long as a law asks for it.
  */
 export async function forgetWhoLeft(
   tx: TransactionClient,

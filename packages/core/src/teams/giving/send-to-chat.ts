@@ -16,8 +16,8 @@ import { givenThingSchema } from "./_utils/give-contract";
 import { give } from "./give";
 
 /**
- * Whether what somebody gives goes to a group chat by link: nobody else works there yet, and there's no second
- * team to choose from. Otherwise Give asks who gets it.
+ * Only while nobody else works there and there's no second team to choose from. Otherwise Give asks who gets
+ * it.
  */
 export const seeChat = defineTeamsRead({
   input: z.strictObject({}),
@@ -36,7 +36,6 @@ export const seeChat = defineTeamsRead({
   tool: false,
 });
 
-/** One of the company's other changes inside this write, with its own line in the history. */
 async function save<Input extends z.ZodObject, Output extends z.ZodType>(
   { actor, tx }: { actor: TeamsActor; tx: TransactionClient },
   capability: TeamsChange<Input, Output>,
@@ -47,16 +46,14 @@ async function save<Input extends z.ZodObject, Output extends z.ZodType>(
 }
 
 /**
- * Gives something to the one team of a small company and answers with a link to it. Whoever opens the link and is
- * said yes to gets it, and whoever sends it isn't in that team, so it counts the others. Pressed again, it's given
- * once and there's a new link.
+ * Whoever opens the link and is said yes to gets it. Whoever sends it isn't in that team, so it counts the
+ * others. Pressed again, it's given once and there's a new link.
  */
 export const sendToChat = defineTeamsChange({
   // Two presses at once would each make the team and give to it.
   changesPeople: true,
   input: z.strictObject({
     maxPeople: makeJoinLink.input.shape.maxPeople,
-    /** What the team is called when there's none yet, in the page's language. */
     teamName: z.string(),
     what: givenThingSchema.refine(({ kind }) => kind === "situation" || kind === "training"),
   }),

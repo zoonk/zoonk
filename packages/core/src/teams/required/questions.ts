@@ -18,8 +18,8 @@ const DAYS_TO_ANSWER = 2;
 const wordsSchema = z.string().trim().min(1).max(MAX_WORDS);
 
 /**
- * A question about a course to one of the two people who answer it. Whoever asks picks which one, since it may be
- * about the other, and whether their name goes with it.
+ * Whoever asks picks which of the two people answers, since it may be about the other, and whether their name
+ * goes with it.
  */
 export const askAboutTraining = defineOwnChange({
   input: z.strictObject({
@@ -60,14 +60,13 @@ export const askAboutTraining = defineOwnChange({
 const questionSchema = z.object({
   answer: z.string().nullable(),
   answerBy: z.iso.date().nullable(),
-  /** Null when they left their name off. */
   from: z.string().nullable(),
   id: uuidSchema(),
   title: z.string(),
   words: z.string(),
 });
 
-/** Questions waiting for somebody, whatever their role: whoever answers about a course may run nothing. */
+/** Whatever their role: whoever answers about a course may run nothing. */
 export const seeQuestionsToMe = defineOwnRead({
   input: z.strictObject({}),
   name: "seeQuestionsToMe",
@@ -92,7 +91,6 @@ export const seeQuestionsToMe = defineOwnRead({
   },
 });
 
-/** The answer, which waits in the Today of whoever asked and is written to them, name or no name. */
 export const answerQuestionToMe = defineOwnChange({
   input: z.strictObject({ answer: wordsSchema, questionId: uuidSchema() }),
   name: "answerQuestionToMe",

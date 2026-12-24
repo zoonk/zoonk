@@ -3,7 +3,7 @@ import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { byName } from "../people/_utils/by-name";
 
-/** The five things somebody can be, from the least. Leading is a mark on a team, beside the other four. */
+/** From the least. Leading is a mark on a team, beside the other four. */
 const ROLE_ROWS = ["learns", "leads", "writes", "runs", "owns"] as const;
 
 export type RoleRow = (typeof ROLE_ROWS)[number];
@@ -21,7 +21,6 @@ function whereRole(role: RoleRow) {
     : { ...HERE, ...(role !== "learns" && { role }) };
 }
 
-/** How many people are each, and the first few. Everybody learns. */
 export const listRoles = defineTeamsRead({
   input: z.strictObject({}),
   name: "listRoles",
@@ -56,7 +55,6 @@ export const listRoles = defineTeamsRead({
   tool: false,
 });
 
-/** Who has one of them. */
 export const listRolePeople = defineTeamsRead({
   input: z.strictObject({ role: z.enum(ROLE_ROWS).exclude(["learns"]) }),
   name: "listRolePeople",

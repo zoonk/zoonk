@@ -16,7 +16,6 @@ type PointsRun = { analytics?: ContentAnalytics; workflowRunId: string };
 
 export type PointCourse = { courseId: string; organizationId: string; trainingId: string };
 
-/** The course our documents were picked for: the first language of a training, which the others follow. */
 export async function findPointCourse(courseId: string): Promise<PointCourse | null> {
   const course = await prisma.course.findUnique({ where: { id: courseId } });
   const organizationId = course?.organizationId;
@@ -50,7 +49,7 @@ async function findNeed({ courseId, organizationId }: PointCourse) {
   return { language, need: need.summary };
 }
 
-/** Internal workflow bridge, one model call or two: every rule a few pages hold. */
+/** Internal workflow bridge, one model call or two. */
 export async function readPointBatch({
   batch,
   course,
@@ -108,7 +107,6 @@ async function savePointsInWrite(
     course: PointCourse;
     found: readonly FoundPoint[];
     isWhole: boolean;
-    /** Pages that say what they said, so their rules stay as they are. */
     unchanged: readonly Pick<PointPage, "page" | "sourceId" | "textHash">[];
   },
 ): Promise<void> {
@@ -137,7 +135,6 @@ async function savePointsInWrite(
     known: known.filter((point) => !onSamePage.includes(point)),
   });
 
-  // The same words can move to another page.
   const moved = onSamePage.flatMap(({ id, page, sourceId, textHash }) => {
     const now = same.get(`${sourceId}:${textHash}`);
     return now && now.page !== page ? [{ id, page: now.page, textHash }] : [];
@@ -163,12 +160,12 @@ async function savePointsInWrite(
   });
 }
 
-/** Internal workflow bridge: what every lot of pages held, saved together. Saved again, it changes nothing. */
+/** Internal workflow bridge: every lot of pages saved together. Saved again, it changes nothing. */
 export async function savePoints(input: Parameters<typeof savePointsInWrite>[1]): Promise<void> {
   await prisma.$transaction((tx) => savePointsInWrite(tx, input));
 }
 
-/** Internal workflow bridge, one model call: at most two questions, asked once and only when rules were read. */
+/** Internal workflow bridge, one model call: asked once and only when rules were read. */
 export async function askQuestions({
   course,
   ...run

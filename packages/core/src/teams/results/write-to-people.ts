@@ -9,7 +9,6 @@ import { toNudgeAbout } from "../messages/read-work-messages";
 
 const MAX_WORDS = 1000;
 
-/** Everybody at the biggest company there is: a reminder goes to whoever still has a training. */
 const MOST_PEOPLE = 5000;
 
 function findThing(db: PeopleDb, { id, kind }: { id: string; kind: "situation" | "training" }) {
@@ -19,12 +18,11 @@ function findThing(db: PeopleDb, { id, kind }: { id: string; kind: "situation" |
 }
 
 /**
- * What whoever leads them wrote, to each of these people alone and never as a list. It leaves inside their
- * working hours, once a day about the same thing.
+ * To each of these people alone and never as a list. It leaves inside their working hours, once a day about
+ * the same thing.
  */
 export const writeToPeople = defineTeamsChange({
   input: z.strictObject({
-    /** Something they have to do. Left out, it's about whatever the words say. */
     about: z.strictObject({ id: uuidSchema(), kind: z.enum(["situation", "training"]) }).optional(),
     personIds: z.array(uuidSchema()).min(1).max(MOST_PEOPLE),
     words: z.string().trim().min(1).max(MAX_WORDS),

@@ -8,7 +8,6 @@ const MAX_NAME = 80;
 const MAX_CITY = 80;
 const MAX_SIZE = 5_000_000;
 
-/** What a company says of itself. Its place, size and kinds of work decide which laws reach it. */
 export const companyFactsSchema = z.strictObject({
   city: z.string().trim().min(1).max(MAX_CITY).nullable(),
   color: z
@@ -18,7 +17,6 @@ export const companyFactsSchema = z.strictObject({
   country: z.string().refine((code) => isCountryCode(code)),
   languages: z.array(z.enum(SUPPORTED_LOCALES)).min(1).max(SUPPORTED_LOCALES.length),
   name: z.string().trim().min(1).max(MAX_NAME),
-  /** The code after the country's in ISO 3166-2. */
   region: z
     .string()
     .regex(/^[A-Z\d]{1,3}$/u)

@@ -18,18 +18,12 @@ const lawFactsSchema = z.object({
   riskGrade: z.int().min(1).max(MAX_RISK_GRADE).optional(),
   /** It said what it does, even when that was none of what we asked about. */
   saidWork: z.boolean().default(false),
-  /** The questions it couldn't answer, so they aren't asked again. */
   skipped: z.array(z.string()).default([]),
 });
 
 export type LawFacts = z.output<typeof lawFactsSchema>;
 
-type WithHeadcount = {
-  /** How many work there, to show it. Null: nobody said, and only whoever opened it is in. */
-  headcount: number | null;
-  /** How many are on its list. */
-  team: number;
-};
+type WithHeadcount = { headcount: number | null; team: number };
 
 export type PlacedCompany = Pick<
   TeamsCompany,
@@ -37,7 +31,6 @@ export type PlacedCompany = Pick<
 > &
   WithHeadcount;
 
-/** What the company typed, until more people than that are on its list. With nothing typed, whoever is on it. */
 function toHeadcount({ size, team }: { size: number | null; team: number }): number | null {
   if (size !== null) {
     return Math.max(size, team);
@@ -46,7 +39,6 @@ function toHeadcount({ size, team }: { size: number | null; team: number }): num
   return team > 1 ? team : null;
 }
 
-/** A company with its headcount, which is all a law's card needs of it. */
 export async function readPlacedCompany(
   db: CountsTeam & { teamsCompany: TeamsReads<"TeamsCompany"> },
 ): Promise<TeamsCompany & WithHeadcount> {
@@ -62,7 +54,6 @@ function isKindOfWork(kind: string): kind is KindOfWork {
   return KINDS_OF_WORK.some((known) => known === kind);
 }
 
-/** How people write a city whose own law a card names. */
 const CITY_NAMES: Readonly<Record<string, string>> = {
   bronx: "New York",
   brooklyn: "New York",
@@ -80,7 +71,7 @@ function toCity(typed: string): string {
   return CITY_NAMES[name.trim().toLowerCase()] ?? typed;
 }
 
-/** What a company said of itself, as a law's card asks it. A size nobody typed is only what we counted, or more. */
+/** A size nobody typed is only what we counted, or more. */
 export function toRequirementFacts(company: PlacedCompany): RequirementFacts {
   const { city, country, region, size, team } = company;
   const { company: facts, people, riskGrade, saidWork } = readLawFacts(company);
@@ -98,7 +89,6 @@ export function toRequirementFacts(company: PlacedCompany): RequirementFacts {
   };
 }
 
-/** The cities with a law of their own that some words name, such as "Chicago store". */
 function findCities(words: string): string[] {
   const spoken = ` ${words.toLowerCase().replaceAll(/[^a-z]+/gu, " ")} `;
 
@@ -108,8 +98,8 @@ function findCities(words: string): string[] {
 }
 
 /**
- * What a company said of itself, there and in each city that it or where somebody works names. A shop in Chicago is
- * in Chicago whatever state its company is in.
+ * There and in each city that it or where somebody works names. A shop in Chicago is in Chicago whatever
+ * state its company is in.
  */
 export function listPossibleFacts(
   company: PlacedCompany,
@@ -120,7 +110,7 @@ export function listPossibleFacts(
   return places.map((place) => toRequirementFacts(place));
 }
 
-/** The same for one person there. Leading a team is the only thing we know that a law asks more of. */
+/** Leading a team is the only thing we know that a law asks more of. */
 export function toPersonFacts(
   company: PlacedCompany,
   { leads }: { leads: boolean },

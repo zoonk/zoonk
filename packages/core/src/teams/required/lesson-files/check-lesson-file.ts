@@ -17,10 +17,9 @@ const MAX_SCREENS = 12;
 const MIN_CHECKS = 2;
 const LAST_QUESTIONS = 10;
 
-/** More right answers than this that are the longest, and whoever only looks at length does well. */
+/** With more right answers than this that are the longest, whoever only looks at length does well. */
 const MOST_LONGEST = 4;
 
-/** About what a phone shows without scrolling, with room for the buttons. */
 const MAX_TEXT = 320;
 const MAX_OPTION = 90;
 
@@ -29,7 +28,6 @@ const SAME_TEXT_FROM = 40;
 
 const PROMISES = [...LEGAL_PROMISES, /guarant/iu, /\bgarant/iu];
 
-/** A lesson works with words alone, and nothing in it is made or paid for. */
 const WORDS_ONLY = ["citation", "mediaAssetId", "picture"] as const;
 
 type Option = { isCorrect: boolean; text: string };
@@ -51,7 +49,6 @@ function isLongest(options: readonly Option[]): boolean {
   return options.every(({ isCorrect, text }) => isCorrect || text.length < right);
 }
 
-/** The checks every change to a lesson goes through on the server, before there's a server. */
 function serverProblems(lesson: FileLesson, language: string): string[] {
   const parsed = setScreensSchema.safeParse({ ...toScreenList(lesson), version: 0 });
 
@@ -269,7 +266,6 @@ function repeatProblems(file: LessonFile): string[] {
   ];
 }
 
-/** Every problem of a course's file, in plain words. Empty when it can be sent. */
 export function checkLessonFile(file: LessonFile, card: Requirement): string[] {
   const { language } = file;
 

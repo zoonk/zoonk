@@ -3,20 +3,14 @@ import { type TeamsOwnAnswer, type TeamsOwnPart, type TransactionClient } from "
 import { type LessonPlace, lessonPlaceSchema } from "../../../lesson-player/lesson-place-contract";
 import { type OwnDb } from "../../access/own-db";
 
-/** More between two signs of life was spent somewhere else. */
 const LONGEST_GAP_SECONDS = 180;
 
 const MS_PER_SECOND = 1000;
 
-export type HeldPart = {
-  /** Of this go at it, oldest first. */
-  answers: TeamsOwnAnswer[];
-  part: TeamsOwnPart;
-};
+export type HeldPart = { answers: TeamsOwnAnswer[]; part: TeamsOwnPart };
 
 /**
- * One person's part of something, held until the write ends, so two devices, a double tap and an answer that
- * arrives with Finish take turns.
+ * Held until the write ends, so two devices, a double tap and an answer that arrives with Finish take turns.
  */
 export async function holdPart(
   tx: TransactionClient,
@@ -37,7 +31,6 @@ export function readRound(
   });
 }
 
-/** Which go at it they're in. A lesson has one, and a check another after each that wasn't enough. */
 export function getRound(part: Pick<TeamsOwnPart, "tries"> | null): number {
   return (part?.tries ?? 0) + 1;
 }
@@ -46,7 +39,6 @@ export function readAnswers(db: OwnDb, part: TeamsOwnPart): Promise<TeamsOwnAnsw
   return readRound(db, { partId: part.id, round: getRound(part) });
 }
 
-/** What the time and "seen now" become when this person gives a sign of life in the lesson, or leaves it. */
 export function countTime(
   { lastSeenAt, seconds }: Pick<TeamsOwnPart, "lastSeenAt" | "seconds">,
   { isLeaving = false, now }: { isLeaving?: boolean; now: Date },

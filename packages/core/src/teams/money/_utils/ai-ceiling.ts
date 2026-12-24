@@ -21,15 +21,12 @@ export type AiCeiling = {
    * runs it learns what whoever opened it does in others.
    */
   micros: bigint;
-  /** Whoever opened it. Null when our team did. */
   openedById: string | null;
-  /** What its months before the last one used. None of them was paid either. */
   usedBefore: bigint;
 };
 
 type Company = { aiCeilingEndedAt: Date | null; organizationId: string };
 
-/** How many came in to each company, and who came in to the ones that share a ceiling. */
 async function readCameIn(
   db: TransactionClient,
   { sharing, single }: { sharing: string[]; single: string[] },
@@ -78,8 +75,8 @@ function sumUsed(months: readonly Used[]): bigint {
 }
 
 /**
- * The ceiling of each company that still has one, which nearly none does. It reads as many times for a hundred as
- * for one, since our Admin asks for all of them on every page.
+ * Only companies that still have one, which nearly none does. It reads as many times for a hundred as for
+ * one, since our Admin asks for all of them on every page.
  */
 export async function readAiCeilings(
   db: TransactionClient,

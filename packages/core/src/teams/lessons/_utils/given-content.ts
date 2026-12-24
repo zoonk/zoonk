@@ -49,7 +49,6 @@ export async function loadLessonAt({
   return steps.length > 0 ? { ...lesson, steps } : null;
 }
 
-/** What deciding that a lesson is finished needs, and what a place in it is checked against. */
 async function loadScreens({
   lesson,
   version,
@@ -69,7 +68,7 @@ async function loadScreens({
   );
 }
 
-/** Everything a lesson is played from, read before a transaction opens. It says nothing of anybody. */
+/** Read before a transaction opens. It says nothing of anybody. */
 export async function loadToPlay(at: LessonAt) {
   const lesson = await loadLessonAt(at);
   const screens = lesson && (await loadScreens({ lesson, version: at.version }));
@@ -78,7 +77,7 @@ export async function loadToPlay(at: LessonAt) {
 
 export type LoadedLesson = NonNullable<Awaited<ReturnType<typeof loadToPlay>>>;
 
-/** One screen as it's graded. Whoever answers names its id alone, so the caller checks whose lesson it's in. */
+/** Whoever answers names its id alone, so the caller checks whose lesson it's in. */
 export async function loadScreen(stepId: string) {
   const row = await findGivenStepRow(stepId);
 
@@ -98,12 +97,11 @@ export type LoadedScreen = NonNullable<Awaited<ReturnType<typeof loadScreen>>>;
 
 type Seeded = { givenId: string; lessonId: string; round: number; userId: string };
 
-/** Names one go at one lesson, so the order of its choices stays put until it ends. */
 export function getGivenSeed({ givenId, lessonId, round, userId }: Seeded): string {
   return `teams:${userId}:${givenId}:${lessonId}:${round}`;
 }
 
-/** The lesson as this person sees it, with nothing a private screen keeps to itself. */
+/** With nothing a private screen keeps to itself. */
 export function showGivenLesson({
   lesson,
   ...seeded

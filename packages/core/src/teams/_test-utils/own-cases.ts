@@ -8,7 +8,6 @@ import { type TeamsWorld } from "./teams-world";
 
 type More = (world: TeamsWorld) => Record<string, unknown>;
 
-/** The course somebody gave them, and one lesson of it. */
 function aboutCourse(more: More = () => ({})): OwnCase {
   return {
     input: (world, persona) => ({ ...more(world), givenId: world.refunds.workOf(persona) }),
@@ -69,7 +68,6 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     version: 1,
   })),
   listNotes: { input: () => ({}), isAboutTheirs: false },
-  // The company's line changed since, which whoever works there hears.
   markNoticeRead: {
     input: () => ({ language: "en", version: "an older one", words: "What it sees of you." }),
     isAboutTheirs: false,

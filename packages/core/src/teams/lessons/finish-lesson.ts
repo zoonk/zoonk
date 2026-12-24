@@ -26,17 +26,13 @@ import { holdOpenedPart } from "./start-course";
 const PASS_EVERYTHING = 100;
 
 const finishedSchema = z.object({
-  /** Once a course of zoonk.com's is done: where it goes on, on their own Zoonk. */
   keepGoing: z.object({ chapterId: uuidSchema().nullable(), courseId: uuidSchema() }).nullable(),
-  /** What they got wrong the first time, with the lesson's own answer. Theirs alone. */
+  /** With the lesson's own answer. Theirs alone. */
   missed: z.array(z.object({ answer: z.string().nullable(), question: z.string() })),
-  /** The course's next lesson they haven't done. */
   next: z.object({ id: uuidSchema(), minutes: z.int(), title: z.string() }).nullable(),
-  /** Of a check. Null for a lesson. */
   passed: z.boolean().nullable(),
   proofId: uuidSchema().nullable(),
   right: z.int(),
-  /** What the course still asks for besides lessons, in order. Empty with no `next`: it's done. */
   waitsFor: z.array(z.enum(WORK_NEEDS)),
   wrong: z.int(),
 });
@@ -76,7 +72,6 @@ function endsCourse(answer: { status: string } | null, work: OpenedLesson["work"
   return answer?.status === "done" && work?.doneOn === null;
 }
 
-/** Only once their whole course is done, which a work knows and an open course doesn't. */
 async function whereNext(
   { actor: { userId }, db, tx }: Parameters<typeof openForChange>[0],
   {
@@ -100,8 +95,8 @@ async function whereNext(
 }
 
 /**
- * Ends a lesson once, whoever says it twice. A check under its mark starts another go. The work it's part of
- * hears of it in the same write, and nothing of how it went.
+ * Once, whoever says it twice. A check under its mark starts another go. The work it's part of hears of it in
+ * the same write, and nothing of how it went.
  */
 export const finishLesson = defineOwnChange({
   input: z.strictObject({
@@ -111,7 +106,6 @@ export const finishLesson = defineOwnChange({
   }),
   load: loadToPlay,
   name: "finishLesson",
-  /** Null while an answer they gave never arrived, so the lesson goes back to it. */
   output: z.object({ finished: finishedSchema.nullable() }),
   run: async (
     { loaded, now, ...asking },

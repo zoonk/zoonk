@@ -11,21 +11,15 @@ export type Edition = Pick<TeamsEdition, "chapterIds" | "courseId" | "id" | "lan
   /** Whose rows hold it: ours for a law's course the company didn't change. */
   organizationId: string;
   lessons: TeachableCourse["lessons"];
-  /** What the course is called in this language. Null in the company's main one, which the training is named in. */
   title: string | null;
 };
 
-type Asked = {
-  /** What somebody reads. */
-  language: string | null;
-  trainingId: string;
-};
+type Asked = { language: string | null; trainingId: string };
 
 type Holder = { editions: TeamsEdition[]; organizationId: string };
 
 const NONE: TeamsEdition[] = [];
 
-/** By training, the first there was first. */
 async function listEditions(db: SystemDb, trainingIds: string[]) {
   const editions =
     trainingIds.length > 0
@@ -38,7 +32,6 @@ async function listEditions(db: SystemDb, trainingIds: string[]) {
   return Map.groupBy(editions, ({ trainingId }) => trainingId);
 }
 
-/** Ours for these laws, by card. */
 async function findOurs(tx: TransactionClient, cardIds: string[]): Promise<Map<string, Holder>> {
   const ours =
     cardIds.length > 0
@@ -76,7 +69,7 @@ function isOursEnough(cardId: string, company: PlacedCompany): boolean {
   return card !== null && isTaughtHere(card, toRequirementFacts(company));
 }
 
-/** Who holds each training's editions. A law's course that the company took as it is has none, and ours answer. */
+/** A law's course that the company took as it is has no editions, and ours answer. */
 async function findHolders(
   tx: TransactionClient,
   {
@@ -119,7 +112,6 @@ function pickEdition(
 
 type AskedOf = { asked: readonly Asked[]; organizationId: string };
 
-/** The edition each one asked gets, in that order, and the company's main language. */
 async function pickEditions(tx: TransactionClient, { asked, organizationId }: AskedOf) {
   const trainingIds = [...new Set(asked.map(({ trainingId }) => trainingId))];
 
@@ -136,7 +128,6 @@ async function pickEditions(tx: TransactionClient, { asked, organizationId }: As
   return { main, picked };
 }
 
-/** What each course is called in what somebody reads, in the order asked. Null in the company's main language. */
 export async function getEditionTitles(
   ask: AskedOf,
   tx: TransactionClient = prisma,
@@ -160,7 +151,6 @@ export async function getEditionTitles(
   return others.map((id) => (id && titleOf.get(id)) ?? null);
 }
 
-/** The same for many courses of one company, read together: one for each asked, in that order. */
 export async function getEditions(
   { asked, organizationId }: AskedOf,
   tx: TransactionClient = prisma,
@@ -208,9 +198,9 @@ export async function getEditions(
 }
 
 /**
- * The course somebody takes: in their language once every lesson of it is written, else in the company's main
- * one, else in the first there was. Null when none is ready. It says nothing of whether they may take it,
- * which is their work's or the open training's to say.
+ * In their language once every lesson of it is written, else in the company's main one, else in the first
+ * there was. Null when none is ready. It says nothing of whether they may take it, which is their work's or
+ * the open training's to say.
  */
 export async function getEdition(
   { organizationId, ...ask }: Asked & { organizationId: string },

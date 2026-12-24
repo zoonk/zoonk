@@ -4,7 +4,6 @@ import { dropPassedOver } from "../../brands/documents/register-document";
 import { changeTeams } from "../access/run-teams-capability";
 import { addDocumentFile } from "./change-documents";
 
-/** For an action: keeps the file that arrived, and deletes one that waited to be read and never will be. */
 export async function sendDocumentFile({
   company,
   input,

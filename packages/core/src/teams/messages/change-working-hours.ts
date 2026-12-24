@@ -7,7 +7,6 @@ import { notThere } from "../access/teams-answer";
 import { byName } from "../people/_utils/by-name";
 import { pickWorkingHours, workingHoursSchema } from "./working-hours";
 
-/** When messages may leave: the company's hours, and the teams that have their own. */
 export const seeWorkingHours = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeWorkingHours",
@@ -15,7 +14,6 @@ export const seeWorkingHours = defineTeamsRead({
   output: z.object({
     company: workingHoursSchema,
     groups: z.array(
-      /** Null: the company's. */
       z.object({ hours: workingHoursSchema.nullable(), id: uuidSchema(), name: z.string() }),
     ),
   }),
@@ -40,7 +38,6 @@ export const seeWorkingHours = defineTeamsRead({
   tool: false,
 });
 
-/** Of one team, or of the company when `groupId` is null. A team with no hours of its own follows the company's. */
 export const changeWorkingHours = defineTeamsChange({
   input: z.strictObject({ groupId: uuidSchema().nullable(), hours: workingHoursSchema.nullable() }),
   name: "changeWorkingHours",

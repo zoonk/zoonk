@@ -26,11 +26,9 @@ const VERDICTS = ["practice", "right", "unmarked", "wrong"] as const;
 export type OwnVerdict = (typeof VERDICTS)[number];
 
 const savedSchema = z.object({
-  /** Null when it no longer fits what an answer is. */
   answer: z.unknown().transform((value) => lessonStepAnswerSchema.safeParse(value).data ?? null),
   /** A model was asked to mark it, which happens once whoever sends it again. */
   isAsked: z.boolean().default(false),
-  /** As the grader gave it: null for a choice, which is right or wrong. */
   score: z.number().nullable(),
   verdict: z.enum(VERDICTS),
 });
@@ -93,13 +91,11 @@ function toRestoredUnmarked(
   };
 }
 
-/** What a second go replaces on screen: the screen's first answer, whose verdict stands. */
 function findOriginal(rows: readonly Row[], { id, stepId }: Row): Row | null {
   const original = rows.find((other) => other.stepId === stepId);
   return original && original.id !== id ? original : null;
 }
 
-/** Their answers as the shared player reads a lesson it resumes. `lesson` holds its own answers. */
 export async function restoreOwnAnswers({
   answers,
   lesson,

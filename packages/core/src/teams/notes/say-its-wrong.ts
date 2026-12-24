@@ -15,7 +15,6 @@ const MAX_WORDS = 1000;
 const MAX_FILE_NAME = 200;
 const MAX_PATHNAME = 500;
 
-/** Who will read what they're about to write, so the button can say it. */
 export const seeWhoKeeps = defineOwnRead({
   input: z.strictObject({ givenId: uuidSchema() }),
   name: "seeWhoKeeps",
@@ -33,7 +32,6 @@ export const seeWhoKeeps = defineOwnRead({
   },
 });
 
-/** A place for one photo, which the browser sends straight to our private storage. */
 export const openNotePhoto = defineOwnRead({
   input: z.strictObject({ fileName: z.string().trim().min(1).max(MAX_FILE_NAME) }),
   name: "openNotePhoto",
@@ -46,12 +44,10 @@ export const openNotePhoto = defineOwnRead({
     openUploadPlace({ fileName, organizationId }),
 });
 
-/** "This isn't how we do it": it reaches whoever keeps the course, on the screen it's about. */
 export const sayItsWrong = defineOwnChange({
   input: z.strictObject({
     givenId: uuidSchema(),
     lessonId: uuidSchema(),
-    /** Made up by the page once, so the same words sent twice are one note. */
     noteId: uuidSchema(),
     photo: z.string().min(1).max(MAX_PATHNAME).optional(),
     showsName: z.boolean(),

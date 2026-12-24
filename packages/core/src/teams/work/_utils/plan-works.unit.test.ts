@@ -81,7 +81,6 @@ function plan(
   return planWorks({ assignments, person: person(attrs), today });
 }
 
-/** The day of what they'd get, and from which assignment. */
 function gets(...asked: Parameters<typeof plan>) {
   return plan(...asked).create.map(({ assignmentId, dueOn, round }) => [
     assignmentId,
@@ -144,7 +143,6 @@ describe("what somebody is given", () => {
       }).move,
     ).toMatchObject([{ assignmentId: "urgent", dueOn: day("2026-03-20") }]);
 
-    // Its days were added back after a leave: what was there before doesn't take them away.
     expect(plan([everyone, given("older", again)], { ...SUPPORT, works })).toStrictEqual(NOTHING);
   });
 
@@ -205,7 +203,6 @@ describe("whoever joins later", () => {
       ["everyone", "named", "team", "then"].map((id) => [id, "2026-05-14", 1]),
     );
 
-    // Given while they were gone, for whoever was there then.
     expect(
       gets([given("between", { givenOn: day("2026-04-20"), whoeverJoins: false })], returned),
     ).toStrictEqual([]);

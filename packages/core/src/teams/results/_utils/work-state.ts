@@ -9,7 +9,6 @@ export type WorkState = z.output<typeof workStateSchema>;
 
 type Round = { doneOn: Date | null; startedOn: Date | null };
 
-/** Where somebody is in one thing, whatever gave it and however many years it came around: what's open says it. */
 export function toState(rounds: readonly Round[]): WorkState {
   const open = rounds.find(({ doneOn }) => !doneOn);
 

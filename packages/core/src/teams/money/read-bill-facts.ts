@@ -14,7 +14,6 @@ const NOTICES = [
 ] as const satisfies readonly BrandBillNoticeKind[];
 
 export type TeamsBillFacts = {
-  /** What its AI cost this month until now, in cents of `currency`. */
   aiCents: number;
   currency: string;
   limitCents: number | null;
@@ -66,12 +65,10 @@ export async function readTeamsBillFacts({
   };
 }
 
-/** What our own ceiling is, for whoever runs a company that never paid a bill. */
 export type TeamsCeilingFacts = Omit<ShownCeiling, "state"> & {
   state: NonNullable<ShownCeiling["state"]>;
 };
 
-/** Null when it isn't true anymore: the bill was paid, more people came in or our team lifted it. */
 export async function readTeamsCeilingFacts({
   now,
   organizationId,

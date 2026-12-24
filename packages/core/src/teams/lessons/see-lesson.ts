@@ -10,7 +10,6 @@ import { readAnswers } from "./_utils/own-part";
 import { getGivenId, isStrict, openGivenLesson } from "./given";
 import { type OwnRun, toOwnRun } from "./own-run";
 
-/** The lesson as this person's go at it shows it, with what they've answered. It starts nothing. */
 export const seeLesson = defineOwnRead({
   input: z.strictObject({ givenId: uuidSchema(), lessonId: uuidSchema() }),
   name: "seeLesson",
@@ -18,16 +17,12 @@ export const seeLesson = defineOwnRead({
     courseTitle: z.string(),
     givenId: uuidSchema(),
     isCheck: z.boolean(),
-    /** Whether they may ask about it. Never in a check. */
     isHelpOn: z.boolean(),
-    /** A law's course or a check: nothing in it can be skipped. */
     isStrict: z.boolean(),
     learnerId: uuidSchema(),
     lesson: z.custom<PlayableLibraryLesson>(),
     round: z.int(),
-    /** Null while they've only looked. */
     run: z.custom<OwnRun>().nullable(),
-    /** The conversation that opens the course. */
     situationId: uuidSchema().nullable(),
     version: z.int(),
   }),

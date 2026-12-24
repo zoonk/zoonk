@@ -16,7 +16,6 @@ import { SHOWN, findPoints, pointIdsSchema } from "./settle-points";
 
 const MAX_WORDS = 400;
 
-/** One a lesson teaches already isn't added again. */
 const MISSING = new Set<TeamsPoint["state"]>(["companyPart", "leftOut", "open"]);
 
 type LessonForPoint = { lessonId: string; pointIds: string[] };
@@ -65,8 +64,8 @@ function toWritten(point: TeamsPoint, personId: string) {
 type Writing = { actor: TeamsActor; db: CompanyDb; now: Date; tx: TransactionClient };
 
 /**
- * Has the lessons closest to some rules written again with them in, or without what a page dropped. What comes back
- * is read again before anybody's yes, and people who take the course keep what they have until then.
+ * What comes back is read again before anybody's yes, and people who take the course keep what they have
+ * until then.
  */
 async function writeWithPoints(
   { actor, db, now, tx }: Writing,
@@ -117,7 +116,6 @@ async function writeWithPoints(
   return asked.status === "owed" ? asked.lessonIds.length : refuse(asked.status);
 }
 
-/** How many lessons `addPoints` writes again for these, so the press says what they cost in all. */
 export const countLessonsToAdd = defineTeamsRead({
   input: z.strictObject({ pointIds: pointIdsSchema, trainingId: uuidSchema() }),
   name: "countLessonsToAdd",
@@ -144,7 +142,6 @@ export const countLessonsToAdd = defineTeamsRead({
   tool: false,
 });
 
-/** Puts what the documents say and the course doesn't into it. The press showed about what it costs. */
 export const addPoints = defineTeamsChange({
   input: z.strictObject({ pointIds: pointIdsSchema, trainingId: uuidSchema() }),
   name: "addPoints",
@@ -179,8 +176,8 @@ export const addPoints = defineTeamsChange({
 });
 
 /**
- * Changes a course in somebody's own words. What they typed is one more thing it has to say, kept like the ones its
- * documents hold, so nobody loses it when the lesson is written again. Without a lesson it goes to the closest one.
+ * What they typed is one more thing the course has to say, kept like the ones its documents hold, so nobody
+ * loses it when the lesson is written again. Without a lesson it goes to the closest one.
  */
 export const changeInWords = defineTeamsChange({
   input: z.strictObject({

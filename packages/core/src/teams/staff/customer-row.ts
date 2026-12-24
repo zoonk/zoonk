@@ -13,14 +13,12 @@ import {
 export type TeamsNeed =
   | ContractNeed
   | { kind: "aiNearCeiling" }
-  /** Its AI stopped until its first bill is paid, or until our team says so. */
   | { kind: "aiPaused" }
   | { kind: "alone" }
   | { days: number; kind: "cardFailed" };
 
 export type TeamsCustomer = {
   color: string | null;
-  /** Null for a request from somebody we have no company for. */
   country: string | null;
   endsOn: Date | null;
   id: string;
@@ -28,13 +26,11 @@ export type TeamsCustomer = {
   logo: string | null;
   name: string;
   needs: TeamsNeed[];
-  /** `card`, or how the contract is paid. */
   payHow: string | null;
   people: number;
   stage: ContractStage | "none";
 };
 
-/** With what it pays this month, which only the rows on a page need. */
 export type ListedTeamsCustomer = TeamsCustomer & {
   month: { cents: number; currency: string } | null;
 };
@@ -49,7 +45,6 @@ export type TeamsCard = Pick<
 >;
 
 export type StoredTeamsCompany = {
-  /** How close it is to our ceiling, for one that never paid a bill. */
   ceiling: "near" | "reached" | null;
   color: string | null;
   country: string;
@@ -112,7 +107,6 @@ function toPlan({
   }
 
   return {
-    // One that renews has no end to show.
     endsOn: card.cancelAt ?? (card.cancelAtPeriodEnd ? card.periodEnd : card.endedAt),
     payHow: "card",
     stage: getCardStage(card),
@@ -160,7 +154,6 @@ export function toTeamsCustomer({
   };
 }
 
-/** Somebody who asked to talk before they had a company here. */
 export function toTeamsRequest({
   askedFor,
   contactName,
@@ -193,7 +186,6 @@ const STAGE_ORDER: TeamsCustomer["stage"][] = [
   "declined",
 ];
 
-/** What needs our team first, then what runs, then what's over. Each by name. */
 export function compareTeamsCustomers(a: TeamsCustomer, b: TeamsCustomer): number {
   const rank = ({ needs: [first], stage }: TeamsCustomer) =>
     first ? NEED_ORDER.indexOf(first.kind) : NEED_ORDER.length + STAGE_ORDER.indexOf(stage);

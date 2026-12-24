@@ -83,7 +83,6 @@ function callerOf(world: TeamsWorld, persona: Persona = "victor") {
   return { clientId: "their-ai", organizationId, userId: world.people[persona].userId ?? "" };
 }
 
-/** What their AI sends through `propose_changes`. */
 async function sendLessons(world: TeamsWorld, course: object = toCourse()) {
   const { organizationId } = world;
 
@@ -118,7 +117,6 @@ function toSupport(world: TeamsWorld, what: object) {
   return { to: { groupIds: [world.groupId("Support")], kind: "teams" }, what };
 }
 
-/** A new person's first month, as their AI sends it. */
 const month = (trainingId: string | null) => ({
   path: {
     things: [
@@ -129,7 +127,6 @@ const month = (trainingId: string | null) => ({
   },
 });
 
-/** A course their AI wrote, to give to Support, waiting on one page. */
 async function waitingCourse(course?: object) {
   const world = await payingWorld();
   const { batchId, reviewUrl } = await sendLessons(world, course);
@@ -161,7 +158,6 @@ function approve({ proposalId, world }: Waiting, reviewed: string, persona: Pers
   return world.as(persona, () => approveProposal({ company: world.address, proposalId, reviewed }));
 }
 
-/** Signs what the page shows with this person's own passkey. */
 async function sign(waiting: Waiting, persona: Persona = "victor") {
   const { proposalId, see, world } = waiting;
   const key = await passkeyFixture(world.people[persona].userId ?? "");
@@ -230,7 +226,6 @@ describe("what a company's AI asks for", () => {
     expect(training?.state).toBe("ready");
     expect(training?.works.length).toBeGreaterThan(0);
 
-    // The same signature again gives nothing twice.
     await expect(signed()).resolves.toMatchObject({ reason: "closed", status: "notYet" });
 
     await expect(
@@ -255,7 +250,6 @@ describe("what a company's AI asks for", () => {
     await expect(make("nina")).resolves.toMatchObject({ status: "forbidden" });
     await expect(make("writer")).resolves.toStrictEqual({ status: "started" });
 
-    // Asked together with giving them to people, it's the yes of whoever runs the company.
     await prisma.contentFix.updateMany({ data: waits, where: { batchId } });
     await askFor(world, { batchId, give: toSupport(world, { kind: "newCourse" }) });
 
@@ -270,7 +264,6 @@ describe("what a company's AI asks for", () => {
     await openAll();
     const signed = await sign(waiting);
 
-    // The same request, now for everybody and with a conversation nobody saw.
     await askFor(world, {
       batchId,
       give: { to: { kind: "everyone" }, what: { kind: "newCourse" } },
@@ -523,7 +516,6 @@ describe("a course nobody said yes to", () => {
       where: { trainingId },
     });
 
-    // It says it's ready, though something its document says is still open.
     await expect(ask(world, { as: "victor", capability: give, sent })).resolves.toMatchObject({
       reason: "openPoints",
     });

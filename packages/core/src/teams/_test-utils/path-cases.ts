@@ -4,7 +4,6 @@ const WRITE = ["maya", "victor", "writer"] as const;
 const LEAD = ["elena", "leo", "maya", "victor"] as const;
 const THEIR_LEAD = ["leo", "maya", "victor"] as const;
 
-/** Somebody new, and the month they get. */
 export const PATH_CASES: Partial<Record<string, CapabilityCase>> = {
   answerForWhoTheyLead: {
     can: THEIR_LEAD,
@@ -32,7 +31,6 @@ export const PATH_CASES: Partial<Record<string, CapabilityCase>> = {
       pathId,
     }),
   },
-  // Somebody was given it, which whoever may drop one hears.
   dropPath: { can: WRITE, input: ({ pathId }) => ({ pathId }) },
   givePath: {
     can: THEIR_LEAD,

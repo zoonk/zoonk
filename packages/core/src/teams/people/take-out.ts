@@ -11,7 +11,7 @@ import { readToday } from "./_utils/read-today";
 import { bringBack, endStay } from "./stays";
 import { type TakenOut, giveBack, readHeld, readTakenOut } from "./what-they-held";
 
-/** Somebody leaves. Nothing of the company opens for them from their next tap. */
+/** Nothing of the company opens for them from their next tap. */
 export const takeOutPerson = defineTeamsChange({
   changesPeople: true,
   input: z.strictObject({
@@ -57,12 +57,10 @@ export const takeOutPerson = defineTeamsChange({
 
 type Back = { leads: string[]; role: TakenOut["role"] };
 
-/** Whoever runs it gives every role but the owner's, here as anywhere. */
 function mayGive(actor: Pick<TeamsActor, "role">, role: TakenOut["role"]): boolean {
   return role !== "learns" && (role !== "owns" || actor.role === "owns");
 }
 
-/** What bringing them back the same day returns: everything that press took, where nobody chose again since. */
 async function undo(
   tx: TransactionClient,
   { actor, personId, taken }: { actor: TeamsActor; personId: string; taken: TakenOut },
@@ -83,9 +81,8 @@ async function undo(
 }
 
 /**
- * Somebody taken out by mistake, or back at the company, with what they started and finished. The same day it undoes
- * that press whole. Later they come back as somebody who learns, and it answers what they were before. Nobody
- * writes to them: for a mistake of a minute there's nothing to say.
+ * The same day it undoes that press whole. Later they come back as somebody who learns, and it answers what
+ * they were before. Nobody writes to them: for a mistake of a minute there's nothing to say.
  */
 export const bringBackPerson = defineTeamsChange({
   changesPeople: true,
@@ -93,9 +90,7 @@ export const bringBackPerson = defineTeamsChange({
   name: "bringBackPerson",
   needs: "runs",
   output: z.object({
-    /** What they had and don't have now, for whoever may give it again. */
     lost: z.object({
-      /** The teams they led, by name. */
       leads: z.array(z.string()),
       role: z.enum(["writes", "runs", "owns"]).nullable(),
     }),

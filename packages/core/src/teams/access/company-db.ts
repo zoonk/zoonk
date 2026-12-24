@@ -18,7 +18,7 @@ type Look = Pick<Organization, "logo" | "name">;
 const LOOK = { logo: true, name: true } as const;
 const NAMES = ["id", "name"] as const;
 
-/** A person as anybody at the company may be named: who keeps a course, who answers, who gave something. */
+/** All that anybody at the company may see of a colleague. */
 type TeamsNames = ScalarReads<"TeamsPerson", (typeof NAMES)[number]>;
 
 type NoteArgs = {
@@ -30,10 +30,7 @@ type NoteArgs = {
   >;
 };
 
-type SignedNote = Omit<TeamsNote, "fromId" | "showsName"> & {
-  /** Null when they left their name off. */
-  fromId: string | null;
-};
+type SignedNote = Omit<TeamsNote, "fromId" | "showsName"> & { fromId: string | null };
 
 type Notes = Pick<TeamsChanges<"TeamsNote">, "updateMany"> & {
   count: (args?: Pick<NoteArgs, "where">) => Promise<number>;
@@ -44,7 +41,6 @@ type Tables<Model extends TeamsCompanyModel> = {
   [Name in Model as Uncapitalize<Name>]: TeamsReads<Name> & TeamsWrites<Name>;
 };
 
-/** What people did, or what's said about one of them. */
 type RecordModel =
   | "TeamsMessage"
   | "TeamsNote"
@@ -54,7 +50,6 @@ type RecordModel =
   | "TeamsStay"
   | "TeamsWork";
 
-/** The company itself: its settings, its courses and what it gives. */
 export type CompanyDb = Tables<
   Exclude<TeamsCompanyModel, RecordModel | "TeamsCompany" | "TeamsHistory" | "TeamsImport">
 > &
@@ -65,7 +60,7 @@ export type CompanyDb = Tables<
       TeamsReads<"TeamsCompany">;
   };
 
-/** The same, and its people's records, already cut to whoever this person reaches. */
+/** Already cut to whoever this person reaches. */
 export type PeopleDb = CompanyDb &
   Tables<"TeamsImport" | "TeamsMessage" | "TeamsPerson" | "TeamsStay" | "TeamsWork"> & {
     teamsHistory: TeamsReads<"TeamsHistory">;
@@ -113,8 +108,8 @@ function openOrganization(
 export type CompanyScope = ReachScope & { organizationId: string };
 
 /**
- * One company's tables, for whoever acts for it. It adds the company to every query and cuts people's records
- * to the ones this person reaches, so neither can be forgotten, and no person's own table is in it.
+ * It adds the company to every query and cuts people's records to the ones this person reaches, so neither
+ * can be forgotten, and no person's own table is in it.
  */
 export function companyDb(tx: TransactionClient, scope: CompanyScope): PeopleDb {
   const { organizationId } = scope;

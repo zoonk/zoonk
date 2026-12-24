@@ -53,7 +53,6 @@ describe("a company's settings", () => {
 
     await world.as("maya", async () => {
       await expect(askTeams(readNotice, { company, input: {} })).resolves.toMatchObject({
-        // Maya has it open, so she's one of the two.
         data: { people: 10, read: 2, unread: 8 },
       });
 
@@ -67,7 +66,6 @@ describe("a company's settings", () => {
 
     await expect(hasRead()).resolves.toBe(false);
 
-    // A page left open over the change says nothing about the new words.
     await expect(read()).resolves.toStrictEqual({ reason: "changed", status: "refused" });
 
     const texts = await world.db.teamsText.findMany({ where: { kind: "notice" } });

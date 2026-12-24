@@ -1,4 +1,3 @@
-/** What the columns of a list of past training say, in our ten languages. Compared as `normalizeHeader` leaves them. */
 export const PAST_WORDS = {
   doneOn: [
     "completed",

@@ -33,7 +33,6 @@ type Shown<Model extends TeamsModel, Column extends TeamsColumn<Model>> = Pick<
   Extract<Column, keyof TeamsRow<Model>>
 >;
 
-/** Reads of one table that bring back these columns and lead nowhere else. */
 export type ScalarReads<
   Model extends TeamsModel,
   Column extends TeamsColumn<Model> = TeamsColumn<Model>,

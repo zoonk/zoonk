@@ -17,8 +17,8 @@ function byId<Item extends { id: string }>(items: readonly Item[]): Map<string, 
 }
 
 /**
- * Names and titles for a file's rows, each table read once and whole. A join by id would send one parameter for
- * each row, and a company of five thousand has more rows than a query takes.
+ * Each table is read once and whole. A join by id would send one parameter for each row, and a company of
+ * five thousand has more rows than a query takes.
  */
 async function readNamed(db: PeopleDb) {
   const [people, assignments, situations, trainings] = await Promise.all([
@@ -35,7 +35,6 @@ async function readNamed(db: PeopleDb) {
   const nameOf = ({ personId }: TeamsWork) => person.get(personId)?.name ?? "";
 
   return {
-    /** By name, and each person's own by the day it was done, what's open last. */
     inOrder: (works: readonly TeamsWork[]) =>
       works.toSorted(
         (a, b) =>
@@ -59,7 +58,6 @@ async function readNamed(db: PeopleDb) {
   };
 }
 
-/** Who, what and when, in one table: every round of everything given to whoever works there. */
 export const listEverythingGiven = defineTeamsRead({
   input: z.strictObject({}),
   name: "listEverythingGiven",

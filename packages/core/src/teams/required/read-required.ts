@@ -27,7 +27,6 @@ const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
 
 const missingSchema = namedSchema.extend({
   dueOn: daySchema.nullable(),
-  /** Out until they're back, or excused from this one until a day. `until` is null while nobody knows it. */
   excused: z
     .object({ isAway: z.boolean(), until: daySchema.nullable(), why: z.string().nullable() })
     .nullable(),
@@ -44,7 +43,6 @@ function getKeepYears({ proof }: LawCard, facts: RequirementFacts): number | nul
   return years.length > 0 ? Math.max(...years) : null;
 }
 
-/** What its law says to a company like this one. A course of the company's own has none. */
 function readOfLaw(
   card: LawCard | null,
   { facts, today }: { facts: RequirementFacts; today: Date },
@@ -60,17 +58,14 @@ function readOfLaw(
     : { askIds: [], changesOn: null, dates: null, keepYears: null, taught: "here" as const };
 }
 
-/** One thing a law or the company makes its people do: who's missing, and what the company still has to say. */
 export const readRequired = defineTeamsRead({
   input: z.strictObject({ trainingId: uuidSchema() }),
   name: "readRequired",
   needs: "leads",
   output: z.object({
     all: z.int().nonnegative(),
-    /** What the law asks of a company like this one, by the lines of its card. */
     askIds: z.array(z.string()),
     cardId: z.string().nullable(),
-    /** The day its law changes next, or changed not long ago. */
     changesOn: daySchema.nullable(),
     dates: z
       .object({
@@ -80,19 +75,15 @@ export const readRequired = defineTeamsRead({
       })
       .nullable(),
     done: z.int().nonnegative(),
-    /** What the law asks the company to do itself, for whoever runs training. A team's lead has none of it. */
+    /** For whoever runs training. A team's lead has none of it. */
     duties: z.array(dutySchema),
     everyMonths: z.int().nullable(),
     id: uuidSchema(),
-    /** The law asks it of a company like this one, so it stays on its list. */
     isAsked: z.boolean(),
     isGiven: z.boolean(),
-    /** They changed our course, so it's theirs. */
     isOwnCourse: z.boolean(),
     isReady: z.boolean(),
-    /** For how long the law wants the record kept, or null when it doesn't say. */
     keepYears: z.int().nullable(),
-    /** Those our lessons are written in. */
     languages: z.array(z.string()),
     missing: z.array(missingSchema),
     missingNeeds: z.array(z.enum(NEEDS)),
@@ -105,15 +96,11 @@ export const readRequired = defineTeamsRead({
           .object({ language: z.string(), title: z.string().nullable(), words: z.string() })
           .nullable(),
       }),
-    /** Whoever is asking, when somebody else has to record theirs. Null for whoever runs the company. */
     selfId: uuidSchema().nullable(),
-    /** A class in a room counts for something, so who was there can be recorded. */
     takesClass: z.boolean(),
     taught: z.enum(["elsewhere", "here", "inPerson"]),
     title: z.string(),
-    /** The day it is at the company. */
     today: z.date(),
-    /** In their own copy, what the law asks and no lesson is known to teach since somebody changed it. */
     untaughtIds: z.array(z.string()),
   }),
   reach: "people",
@@ -164,7 +151,6 @@ export const readRequired = defineTeamsRead({
       all,
       cardId: training.cardId,
       done,
-      // They're for whoever runs training.
       duties: runs
         ? listDuties({ card, coverage: { all, done }, facts, names: named, part, today })
         : [],

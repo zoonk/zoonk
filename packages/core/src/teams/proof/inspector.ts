@@ -18,7 +18,6 @@ const MAX_DAYS = 30;
 const MAX_NAME = 120;
 const OPENED = "openInspectorLink";
 
-/** What whoever runs it can hand over: who's missing first, then each record and the words of each course. */
 export const readInspectorFile = defineTeamsRead({
   input: z.strictObject({ shown: shownSchema.prefault({}) }),
   name: "readInspectorFile",
@@ -30,7 +29,7 @@ export const readInspectorFile = defineTeamsRead({
   tool: false,
 });
 
-/** A link that shows that file, and nothing else of the company, until a day. Its code is told once, here. */
+/** The link shows that file, and nothing else of the company, until a day. Its code is told once, here. */
 export const makeInspectorLink = defineTeamsChange({
   input: z.strictObject({ days: z.int().min(1).max(MAX_DAYS), shown: shownSchema.prefault({}) }),
   name: "makeInspectorLink",
@@ -75,7 +74,6 @@ const linkSchema = z.object({
   openedBy: z.array(visitSchema),
 });
 
-/** The links made, and who opened each one, by the name they gave. */
 export const listInspectorLinks = defineTeamsRead({
   input: z.strictObject({}),
   name: "listInspectorLinks",
@@ -124,7 +122,7 @@ export const stopInspectorLink = defineTeamsChange({
   tool: false,
 });
 
-/** A link works until its day, while nobody stopped it and whoever made it still runs the company. */
+/** It works until its day, while nobody stopped it and whoever made it still runs the company. */
 async function findOpenLink(token: string, now: Date) {
   const link = await everyCompanyDb(prisma).teamsLink.findFirst({
     include: { madeBy: { select: { id: true, leftOn: true, role: true } } },
@@ -136,7 +134,6 @@ async function findOpenLink(token: string, now: Date) {
   return link && isTheirs ? { ...link, makerId: maker.id } : null;
 }
 
-/** Whose proof a link opens, before anybody says who they are. Null for one that ended or never was. */
 export async function readInspectorLink(token: string): Promise<{ company: string } | null> {
   await io();
   const link = await findOpenLink(token, new Date());
@@ -154,8 +151,8 @@ export async function readInspectorLink(token: string): Promise<{ company: strin
 const visitorSchema = z.string().trim().min(1).max(MAX_NAME);
 
 /**
- * Somebody with the link says who they are, which the company reads, and gets a key to the file. Each person who
- * opens a forwarded link is asked. Null for a link that ended, or for no name.
+ * The company reads who they say they are. Each person who opens a forwarded link is asked. Null for a link
+ * that ended, or for no name.
  */
 export async function openInspectorLink({
   name,
@@ -178,7 +175,7 @@ export async function openInspectorLink({
   return { visitId: visit.id };
 }
 
-/** The file behind a link, for whoever said who they are. It's read again each time, so it ends when the link does. */
+/** For whoever said who they are. It's read again each time, so it ends when the link does. */
 export async function readInspectorVisit({
   token,
   visitId,

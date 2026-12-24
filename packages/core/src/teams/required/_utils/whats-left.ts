@@ -1,9 +1,8 @@
 import { type WorkNeed } from "../../work/work-facts";
 
 /**
- * All a company hears of what's left of something somebody began. `sheet`: only the paper to sign by hand.
- * `signature`: only signatures. `lessons` and `practice` are for whoever was taught it in a room: what that course
- * still has on a screen.
+ * All a company hears of what's left of something somebody began. `lessons` and `practice` are for whoever
+ * was taught it in a room: what that course still has on a screen.
  */
 export const WHATS_LEFT = ["lessons", "practice", "sheet", "signature"] as const;
 

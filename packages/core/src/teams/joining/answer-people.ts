@@ -7,10 +7,8 @@ import { openStays } from "../people/stays";
 
 const MOST_AT_ONCE = 100;
 
-/** `answered`: somebody else said yes or no to all of them a moment ago. */
 const personIdsSchema = z.array(uuidSchema()).min(1).max(MOST_AT_ONCE);
 
-/** Who asked to join and waits for a yes. */
 export const listWaitingPeople = defineTeamsRead({
   input: z.strictObject({}),
   name: "listWaitingPeople",
@@ -42,7 +40,6 @@ export const listWaitingPeople = defineTeamsRead({
   tool: false,
 });
 
-/** One yes lets several in. Whoever can't come in yet waits for the plan or their first day, and it says how many. */
 export const approvePeople = defineTeamsChange({
   changesPeople: true,
   input: z.strictObject({ personIds: personIdsSchema }),
@@ -85,7 +82,6 @@ export const approvePeople = defineTeamsChange({
   tool: false,
 });
 
-/** Somebody nobody there knows. Nothing of them stays. */
 export const declinePeople = defineTeamsChange({
   changesPeople: true,
   input: z.strictObject({ personIds: personIdsSchema }),

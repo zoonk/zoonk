@@ -39,7 +39,6 @@ describe(matchNeed, () => {
     "raise money for the new shop",
     "prepare tax returns",
     "speak English with customers",
-    // Only a person may teach it, so there's no course to open.
     "drive a forklift",
   ])("leaves “%s” for somebody to read", (need) => {
     expect(matchNeed({ locale: "en", need, place: NEW_YORK })).toBeNull();

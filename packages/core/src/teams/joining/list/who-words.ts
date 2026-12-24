@@ -1,7 +1,3 @@
-/**
- * How payroll and spreadsheets name each one, in English, German, Spanish, French, Italian, Japanese, Korean,
- * Polish, Portuguese and Turkish.
- */
 export const WHO_WORDS = {
   email: [
     "email",

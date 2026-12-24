@@ -24,13 +24,11 @@ const languageSchema = z.object({
   state: z.enum(["missing", "onItsWay", "ready"]),
 });
 
-/** Whom this person can give to, for the sheet's list. */
 export const listTargets = defineTeamsRead({
   input: z.strictObject({}),
   name: "listTargets",
   needs: "leads",
   output: z.object({
-    /** Null for whoever leads a team and can't give to everybody. */
     everyone: z.int().nullable(),
     groups: z.array(
       namedSchema.extend({ faces: z.array(namedSchema), people: z.int().nonnegative() }),
@@ -71,7 +69,6 @@ export const listTargets = defineTeamsRead({
   tool: false,
 });
 
-/** Who already did this version, or has it open, so giving it changes nothing for them. */
 async function countHaving(
   db: PeopleDb,
   { people, what }: { people: readonly Pick<TeamsPerson, "id">[]; what: GivenThing },
@@ -121,7 +118,6 @@ function pickChannel({ isByChat, isByPhone }: { isByChat: boolean; isByPhone: bo
   return isByChat ? ("chat" as const) : null;
 }
 
-/** How many lessons one more language is, for whoever may have it written. Null when it can't be, or isn't theirs to ask. */
 async function countToWrite(
   { leads, organizationId, role }: TeamsActor,
   editions: readonly TeamsEdition[],
@@ -136,23 +132,16 @@ async function countToWrite(
   return course?.isOwn ? course.lessons.length : null;
 }
 
-/** What giving this to them does, said before anybody presses: how many, in which languages and with what AI. */
 export const previewGiving = defineTeamsRead({
   input: z.strictObject({ to: givenToSchema, what: givenThingSchema }),
   name: "previewGiving",
   needs: "leads",
   output: z.object({
-    /** What its bill is in, or will be. */
     currency: z.string(),
-    /** Every language they read, with what's ready. Empty when what's given has no language. */
     languages: z.array(languageSchema),
-    /** The lessons one more language takes. Null for whoever can't have it written. */
     lessonsToWrite: z.int().nullable(),
-    /** Who gets something new. */
     people: z.int(),
-    /** How they'd practice, when it has a conversation and the company left it on. */
     practice: z.enum(["chat", "phone"]).nullable(),
-    /** Who did it or has it. */
     whoHaveIt: z.int(),
   }),
   reach: "people",

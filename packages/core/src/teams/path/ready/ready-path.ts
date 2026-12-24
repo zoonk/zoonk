@@ -1,6 +1,5 @@
 import { type PathThing } from "../path-contract";
 
-/** A first month to start from. It names no course or practice, since each company picks its own. */
 export type ReadyPath = {
   id: string;
   words: Record<"en" | "pt", { things: readonly PathThing[]; title: string }>;

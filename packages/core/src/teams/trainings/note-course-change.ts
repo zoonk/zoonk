@@ -7,14 +7,11 @@ import { reopenUntaughtPoints } from "./points/place-points";
 import { putAway } from "./put-away";
 
 type Changed = {
-  /** Somebody typed it, so they saw what they changed. */
   byHand: boolean;
   changes: readonly { id: string; model: string; op: string }[];
-  /** Who said yes to it. */
   deciderId: string;
   now: Date;
   organizationId: string;
-  /** What it touched, the course and the chapters around it included. */
   units: readonly FixUnit[];
 };
 
@@ -31,7 +28,6 @@ function listWholeCourses(changes: Changed["changes"]): string[] {
 
 type Whole = Pick<Changed, "changes" | "deciderId" | "now" | "organizationId">;
 
-/** The trainings of the courses this did one thing to whole, by whether one of their languages is still there. */
 async function readWholeTrainings(
   tx: TransactionClient,
   { changes, op, organizationId }: Whole & { op: "archive" | "restore" },
@@ -85,8 +81,8 @@ async function followArchive(tx: TransactionClient, whole: Whole): Promise<void>
 }
 
 /**
- * What a change to a course means for its training, in the write that applies it: whatever an AI changed has to
- * be read again, and the other languages don't say the same until somebody brings them up to date.
+ * In the write that applies it: whatever an AI changed has to be read again, and the other languages don't
+ * say the same until somebody brings them up to date.
  */
 export async function noteCourseChange(
   tx: TransactionClient,

@@ -11,11 +11,9 @@ export const writingSchema = z.enum(["failed", "notStarted", "written", "writing
 export const testSchema = z
   .object({
     id: uuidSchema(),
-    /** A lesson was written after its questions. */
     isOld: z.boolean(),
     isPlaced: z.boolean(),
     isRead: z.boolean(),
-    /** What it takes to pass, in percent. Null before anybody is asked them. */
     mark: z.int().nullable(),
     title: z.string(),
     writing: writingSchema,
@@ -23,19 +21,12 @@ export const testSchema = z
   .nullable();
 
 export const situationSchema = z
-  .object({
-    id: uuidSchema(),
-    isRead: z.boolean(),
-    /** Whether it passed its own test since it last changed. */
-    isTested: z.boolean(),
-    title: z.string(),
-  })
+  .object({ id: uuidSchema(), isRead: z.boolean(), isTested: z.boolean(), title: z.string() })
   .nullable();
 
 export const policySchema = z
   .object({
     documentId: uuidSchema().nullable(),
-    /** The document says something else by now. */
     isOld: z.boolean(),
     language: z.string(),
     title: z.string(),
@@ -61,7 +52,6 @@ export function toWriting({
   return state === "failed" ? "failed" : "notStarted";
 }
 
-/** Its newest test, whether people get it yet or it waits for a yes. */
 export async function readTest(
   db: TransactionClient,
   {
@@ -102,7 +92,6 @@ export async function readTest(
   };
 }
 
-/** The words people sign, and whether their document still says the same. */
 export async function readPolicy({
   organizationId,
   policy,

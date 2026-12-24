@@ -17,7 +17,6 @@ import { holdForCompany } from "./hold-for-company";
 
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
-// Stripe is an external service; the ledger it's checked against is real.
 vi.mock("@zoonk/auth/stripe/client", () => ({
   stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
 }));
@@ -68,7 +67,6 @@ async function useAi(organizationId: string, micros: number) {
   });
 }
 
-/** In Brazil, a day before its month by card ends. */
 async function companyByCard() {
   const company = await makeCompany();
   const { db, organizationId } = company;
@@ -199,7 +197,7 @@ describe("closing a company's month", () => {
 
     expect(fake.rows.items).toHaveLength(2);
     expect(fake.rows.items.every(({ invoice }) => invoice === draft.id)).toBe(true);
-    // The next month costs what was agreed, and starts from nothing.
+
     await expect(readMonth(organizationId)).resolves.toMatchObject({
       personCents: PRICE,
       settledMicros: 0n,

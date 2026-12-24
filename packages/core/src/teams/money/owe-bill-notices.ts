@@ -4,8 +4,8 @@ import { oweMessages } from "../messages/owe-message";
 import { listOwnerIds, listRunnerIds } from "./_utils/teams-bill-settings";
 
 /**
- * What the owners must hear about a company's bill, once a month each, on the working hours of each of them. Our own
- * ceiling stops the work of whoever runs it, so they hear about that one too.
+ * Each notice once a month, in the working hours of each owner. Our own ceiling stops the work of whoever
+ * runs it, so they hear about that one too.
  */
 export async function oweTeamsBillNotices(organizationId: string): Promise<void> {
   await prisma.$transaction(async (tx) => {

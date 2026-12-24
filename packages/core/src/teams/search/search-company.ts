@@ -10,12 +10,7 @@ const NOTHING_MADE = { courses: [], documents: [], practices: [], required: [] }
 
 type Found = { id: string; title: string };
 
-/** A course or a practice. `workId` is what somebody gave them and they didn't do yet. */
-type FoundWork = Found & {
-  /** It opens where the company makes it, not to take it. */
-  isMade: boolean;
-  workId: string | null;
-};
+type FoundWork = Found & { isMade: boolean; workId: string | null };
 
 type FoundCourse = FoundWork & { isReady: boolean; isRequired: boolean };
 
@@ -28,7 +23,6 @@ export type CompanySearch = {
   required: Found[];
 };
 
-/** What they have to do first, then what the company makes. What's in both opens where it's made. */
 function joinWork<Row extends FoundWork>(mine: readonly Row[], made: readonly Row[]): Row[] {
   const madeIds = new Set(made.map(({ id }) => id));
   const given = mine.filter(({ workId }) => workId !== null);
@@ -37,8 +31,8 @@ function joinWork<Row extends FoundWork>(mine: readonly Row[], made: readonly Ro
 }
 
 /**
- * A company's search for whoever is signed in: each kind from the read that decides it, and nothing for what
- * they may not see, as if it weren't there. Null for whoever doesn't work there.
+ * Each kind comes from the read that decides it, and nothing for what they may not see, as if it weren't
+ * there. Null for whoever doesn't work there.
  */
 export async function searchCompany({
   company,

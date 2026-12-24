@@ -6,7 +6,6 @@ import { findPresentNames } from "./_utils/present-names";
 
 const MAX_SEARCH = 80;
 
-/** Colleagues by name and nothing else, for whoever writes a course to ask one or name who keeps it. */
 export const findColleagues = defineTeamsRead({
   input: z.strictObject({ search: z.string().trim().max(MAX_SEARCH) }),
   name: "findColleagues",

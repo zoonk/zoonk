@@ -15,7 +15,6 @@ const MOST_AT_ONCE = 5000;
 const RETRY_MINUTES = 15;
 const GIVE_UP_DAYS = 3;
 
-/** One message, ready to be put in words. */
 export type TeamsEmail = {
   [Kind in TeamsMessageKind]: {
     company: { address: string; color: string | null; logo: string | null; name: string };
@@ -25,12 +24,10 @@ export type TeamsEmail = {
     locale: string;
     personName: string;
     to: string;
-    /** What somebody wrote themselves, in place of the message's own words. */
     words: string | null;
   };
 }[TeamsMessageKind];
 
-/** What may leave now, the longest waiting first. */
 export async function listDueMessages(now: Date): Promise<string[]> {
   const due = await everyCompanyDb(prisma).teamsMessage.findMany({
     orderBy: [{ notBefore: "asc" }, { id: "asc" }],
@@ -70,8 +67,8 @@ async function drop(db: SystemDb, id: string): Promise<null> {
 }
 
 /**
- * What a message says today. Null when it isn't true anymore, or when they stopped being who may hear it: somebody
- * who ran the company or led that team when it was owed may not when it leaves.
+ * Null when it isn't true anymore, or when they stopped being who may hear it: somebody who ran the company
+ * or led that team when it was owed may not when it leaves.
  */
 async function readFacts(
   tx: TransactionClient,
@@ -115,8 +112,8 @@ async function readFacts(
 }
 
 /**
- * Reads a message as it is now and marks it sent before it leaves, so two runs never send it twice. Null when
- * there's nothing to send: it waits for their hours, or it isn't true anymore and goes.
+ * Marks it sent before it leaves, so two runs never send it twice. Null when there's nothing to send: it
+ * waits for their hours, or it isn't true anymore and goes.
  */
 export function takeMessage({ id, now }: { id: string; now: Date }): Promise<TeamsEmail | null> {
   return prisma.$transaction(async (tx) => {
@@ -185,7 +182,6 @@ export function takeMessage({ id, now }: { id: string; now: Date }): Promise<Tea
   });
 }
 
-/** The mail service refused it: it tries again on a later run, for a few days. */
 export async function returnMessage({ id, now }: { id: string; now: Date }): Promise<void> {
   const message = await everyCompanyDb(prisma).teamsMessage.findFirst({ where: { id } });
 

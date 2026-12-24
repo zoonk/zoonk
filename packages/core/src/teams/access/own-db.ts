@@ -12,7 +12,6 @@ import {
 import { SHOWN, type ShownModel } from "./own-columns";
 import { type ScalarReads, type ScalarWhere, openScalarReads } from "./scalar-reads";
 
-/** Somebody at a company, for themselves. */
 export type OwnScope = {
   organizationId: string;
   personId: string;
@@ -24,7 +23,7 @@ const NAMES = ["id", "name"] as const;
 
 type OwnFilled = "organizationId" | "userId";
 
-/** What they may change of a row the company reads too. */
+/** The company reads these rows too, so nothing else in them is theirs to change. */
 const CHANGED = {
   TeamsNote: ["answerSeenAt"],
   TeamsPerson: ["language", "noticeHash", "noticeReadOn", "timeZone"],
@@ -59,7 +58,6 @@ type ShownTables = {
 
 export type OwnDb = OwnTables &
   ShownTables & {
-    /** The same people as `names`, without whoever left: for sending somebody something. */
     colleagues: ScalarReads<"TeamsPerson", (typeof NAMES)[number]>;
     /** Only of whoever gave them something, keeps it, answers about it, leads them or is their buddy. */
     names: ScalarReads<"TeamsPerson", (typeof NAMES)[number]>;
@@ -71,7 +69,7 @@ export type OwnDb = OwnTables &
   };
 
 type ShownScope = OwnScope & {
-  /** The open courses they began alone. No relation leads from the company's tables to one, so they come by id. */
+  /** No relation leads from the company's tables to a course begun alone, so they come by id. */
   begunIds: readonly string[];
 };
 
@@ -87,8 +85,8 @@ function toTrainings({ begunIds, personId }: Pick<ShownScope, "begunIds" | "pers
 }
 
 /**
- * What they may read of the company, each from something of theirs or open to everybody. Whoever writes its
- * situations finds every one, to practice it too.
+ * Each row comes from something of theirs or open to everybody. Whoever writes the company's situations finds
+ * every one, to practice it too.
  */
 function shownTo({ begunIds, personId, role }: ShownScope): Record<ShownModel, Where> {
   const isTheirs = { works: { some: { personId } } };
@@ -165,7 +163,7 @@ function openShown(
   });
 }
 
-/** All of them, from the list itself, so a table added there is never missing here. */
+/** From the list itself, so a table added there is never missing here. */
 function openEveryShown(tx: TransactionClient, scope: ShownScope): Record<string, object> {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Its own keys.
   const models = Object.keys(SHOWN) as ShownModel[];
@@ -193,8 +191,8 @@ function openChanges(
 }
 
 /**
- * One person's own tables at one company, and what the company shows them. It reads columns alone, so nothing
- * leads from their work to a colleague's. Whoever opens it has checked that they work there.
+ * It reads columns alone, so nothing leads from their work to a colleague's. Whoever opens it has checked
+ * that they work there.
  */
 export function ownDb(
   tx: TransactionClient,

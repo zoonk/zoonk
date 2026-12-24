@@ -20,7 +20,6 @@ const factsShape = {
   place: z.string().nullable(),
 };
 
-/** A list's lines, before somebody adds them. */
 export const listedSchema: z.ZodType<ListedPerson> = z.object({
   ...factsShape,
   row: z.int(),
@@ -66,7 +65,6 @@ const memberSchema = z.object({
 
 export type Member = z.infer<typeof memberSchema>;
 
-/** How far a list got and what was there before, which is all that going on or undoing it needs. */
 export const madeSchema = z.object({
   added: z.array(uuidSchema()),
   changed: z.array(
@@ -77,16 +75,12 @@ export const madeSchema = z.object({
       id: uuidSchema(),
     }),
   ),
-  /** How many of `change` were done, those with nothing to undo among them. */
   changedCount: z.int().nonnegative(),
   ended: z.array(uuidSchema()),
   groups: z.array(uuidSchema()),
   joined: z.array(memberSchema),
-  /** The teams people moved out of. */
   left: z.array(memberSchema),
-  /** How many of `leave` were taken out. */
   leftCount: z.int().nonnegative(),
-  /** Who started to lead a team they were in. */
   promoted: z.array(memberSchema),
   state: z.enum(["adding", "added", "undoing", "undone"]),
 });
@@ -112,7 +106,6 @@ const sideSchema = z.object({
   team: z.string().nullable(),
 });
 
-/** What a list says of somebody. */
 const readPersonSchema = z.object({
   email: z.string().nullable(),
   name: z.string(),
@@ -120,9 +113,7 @@ const readPersonSchema = z.object({
 });
 
 export const planSchema = z.object({
-  /** Everybody new, each with the first line they're on. */
   added: z.array(readPersonSchema.extend({ row: z.int() })),
-  /** Whoever is there already, with only what's new of theirs. */
   changed: z.array(
     readPersonSchema.extend({
       id: uuidSchema(),

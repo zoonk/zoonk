@@ -15,25 +15,20 @@ const daySchema = z.iso.date();
 const rowSchema = z.object({
   all: z.int().nonnegative(),
   cardId: z.string().nullable(),
-  /** The day its law changes next, or changed not long ago. */
   changesOn: daySchema.nullable(),
   done: z.int().nonnegative(),
-  /** Every how many months, as it's given, or as its law wants it before that. Null: once. */
   everyMonths: z.int().nullable(),
   id: uuidSchema(),
-  /** Nobody was given it yet, and its law leaves how often to the company. */
   isCompanysChoice: z.boolean(),
-  /** A law orders it for them, or may while something about them isn't known. */
   isOrdered: z.boolean(),
-  /** What the company has to say first is missing, so it can't be given. */
   isWaiting: z.boolean(),
   taught: z.enum(["elsewhere", "here", "inPerson"]),
   title: z.string(),
 });
 
 /**
- * The soonest day still ahead, and how many have it by then, whoever's day passed or never had one included. With
- * no day ahead there's only how many: nothing here is late.
+ * Of whoever still has it, a day that passed or never was included. With no day ahead there's only how many:
+ * nothing here is late.
  */
 function findNext(counts: readonly Coverage[], today: Date) {
   const waiting = counts.flatMap(({ missing }) => missing.filter(({ excused }) => !excused));
@@ -61,7 +56,6 @@ function getOften(
     : { everyMonths: law.everyMonths, isCompanysChoice: law.isCompanysChoice };
 }
 
-/** What a law or the company makes people do: it has a card, or it comes back every so often. */
 export const REQUIRED_TRAININGS = {
   OR: [
     { cardId: { not: null } },
@@ -70,7 +64,6 @@ export const REQUIRED_TRAININGS = {
   state: { not: "retired" as const },
 };
 
-/** Everything a law or the company makes its people do, and how many have it today. */
 export const listRequired = defineTeamsRead({
   input: z.strictObject({}),
   name: "listRequired",
@@ -79,7 +72,6 @@ export const listRequired = defineTeamsRead({
     /** One for each person and each training here. It says nothing of what else a law asks and nobody set up. */
     given: z.object({ all: z.int().nonnegative(), done: z.int().nonnegative() }),
     next: z.object({ day: daySchema.nullable(), people: z.int().positive() }).nullable(),
-    /** The day it is at the company. */
     today: daySchema,
     trainings: z.array(rowSchema),
   }),

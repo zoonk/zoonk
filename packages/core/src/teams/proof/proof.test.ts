@@ -19,7 +19,6 @@ import {
 } from "./inspector";
 import { readCertificate } from "./read-certificate";
 
-/** Heights, taught in person and signed on paper, for whoever is named. */
 async function makeTrained(...personas: readonly Persona[]) {
   const world = await makeTeamsWorld();
   await world.db.teamsCompany.updateMany({ data: { country: "BR", region: null }, where: {} });
@@ -57,7 +56,6 @@ function readToken(path: string): string {
   return path.split("/").at(-1) ?? "";
 }
 
-/** Whoever has each link says who they are, and gets a way to read it again. */
 function openAll(links: readonly { path: string }[]) {
   return Promise.all(
     links.map(async ({ path }) => {
@@ -127,7 +125,6 @@ describe("a proof", () => {
       ask(world, { capability: correctProof, sent: { proofId: proof.id, ...sent } });
 
     const sent = { changes: { personName: "Carla M. Mendes" }, why: "Her whole name" };
-    // Two people press at once, and one record takes its place.
     const answers = await Promise.all([correct(sent), correct(sent)]);
     const first = answers.find(({ status }) => status === "ready");
 
@@ -191,7 +188,6 @@ describe("a proof", () => {
       validUntil: new Date("2026-02-10"),
     });
 
-    // Those two years are over, so there's a new one to take.
     await expect(
       world.db.teamsWork.count({
         where: { doneOn: null, personId: world.people.carla.id, trainingId },
@@ -240,7 +236,6 @@ describe("a proof", () => {
     const correct = (changes: object) =>
       ask(world, { capability: correctProof, sent: { changes, proofId, why: "Typed wrong" } });
 
-    // The lessons were done on the 12th, and nobody can say otherwise.
     await expect(correct({ doneOn: "2026-04-02" })).resolves.toMatchObject({ reason: "notYours" });
     await expect(correct({ taughtOn: "2026-04-02" })).resolves.toMatchObject({ status: "ready" });
 
@@ -297,7 +292,6 @@ describe("an inspector's link", () => {
     await expect(readInspectorLink(token)).resolves.toStrictEqual({ company: "Finch Home" });
     await expect(openInspectorLink({ name: "  ", token })).resolves.toBeNull();
 
-    // Forwarded: the second person says who they are too.
     const visits = [
       await openInspectorLink({ name: "Ana Rocha, inspector", token }),
       await openInspectorLink({ name: "Rui Costa", token }),

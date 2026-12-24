@@ -33,7 +33,6 @@ export async function checkTargets(
   }
 }
 
-/** Of the people this person reaches, whoever works there and is in one of these. */
 export function reachedWhere(to: GivenTo) {
   return {
     approvedAt: { not: null },

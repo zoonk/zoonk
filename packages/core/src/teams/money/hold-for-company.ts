@@ -19,10 +19,8 @@ const WORK: Record<CompanyUse, HoldWork> = {
   newLesson: "lesson",
 };
 
-/** Help with what a company gave, apart in its key from help with what somebody picked alone. */
 const GIVEN_HELP = "given:";
 
-/** A practice says in its key whether it was by phone, which its charges copy. */
 function toWorkId(use: CompanyUse, id: string): string {
   if (use === "help") {
     return `${GIVEN_HELP}${id}`;
@@ -82,21 +80,21 @@ export async function isOn(
 }
 
 /**
- * `off`: the company turned it off. `full`: its limit has no room. `paused`: ours has none, until its first bill is
- * paid. `unpaid`: no live plan, or it closed. `personFull`: this person had all the new lessons, chats or help they
- * can today. None of them ever falls back to somebody's own plan.
+ * `off`: the company turned it off. `full`: its limit has no room. `paused`: ours has none, until its first
+ * bill is paid. `unpaid`: no live plan, or it closed. `personFull`: this person had all they can today. None
+ * of them ever falls back to somebody's own plan.
  */
 export type CompanyHold =
   | { holdId: string; status: "held" }
   | { status: "full" | "off" | "paused" | "personFull" | "unpaid" };
 
 /**
- * Sets a company's money aside for AI about to start, in the write that starts it, or says why it can't. The hold
- * goes with every call as `holdId`. End it when the work ends: `settleHoldInWrite` for a practice,
- * `settleHoldStep` for a workflow. One for help ends by itself with its first call.
+ * Call it in the write that starts the AI, after any lock of a person's or the company's. The hold goes with
+ * every call as `holdId`. End it when the work ends: `settleHoldInWrite` for a practice, `settleHoldStep` for
+ * a workflow. One for help ends by itself with its first call.
  *
- * `id` names the piece of work, so a retry gets the same hold: a practice's run, a lesson's writing run and never
- * the lesson, one request for help. Call it after any lock of a person's or the company's.
+ * `id` names the piece of work, so a retry gets the same hold: a practice's run, a lesson's writing run and
+ * never the lesson, one request for help.
  */
 export async function holdForCompany(
   tx: TransactionClient,
@@ -112,7 +110,6 @@ export async function holdForCompany(
   }: {
     id: string;
     lessonId?: string;
-    /** A law or a date asks for it. */
     mustStart?: boolean;
     now?: Date;
     organizationId: string;

@@ -14,7 +14,6 @@ const courseSchema = z.object({
   givenId: uuidSchema(),
   isDone: z.boolean(),
   isRequired: z.boolean(),
-  /** What was given counts what's left of it, and what's open all of it. */
   lessons: z.int(),
   minutes: z.int(),
   title: z.string(),
@@ -22,7 +21,6 @@ const courseSchema = z.object({
 
 export type MyCourse = z.output<typeof courseSchema>;
 
-/** What they began alone and didn't finish, there or in what somebody gave them since. */
 async function listBegunIds(db: OwnDb): Promise<string[]> {
   const [parts, done] = await Promise.all([
     db.teamsOwnPart.findMany({ where: { doneAt: null, workId: null } }),
@@ -34,9 +32,8 @@ async function listBegunIds(db: OwnDb): Promise<string[]> {
 }
 
 /**
- * Every course on somebody's list: what they were given and didn't finish, by its day, then the company's open ones
- * by title, with the ones they began while they were open. One nobody can open yet is on it too, until
- * `outlineCourses` says so.
+ * What they were given and didn't finish, by its day, then the company's open ones by title, with the ones
+ * they began while they were open. One nobody can open yet is on it too, until `outlineCourses` says so.
  */
 export async function listMyCourses(db: OwnDb): Promise<Given[]> {
   const [works, begunIds] = await Promise.all([
@@ -67,16 +64,11 @@ export async function listMyCourses(db: OwnDb): Promise<Given[]> {
   ];
 }
 
-/** What somebody gave them, and what the company leaves open to everybody, whose taking it isn't told. */
+/** The company isn't told who takes a course it leaves open to everybody. */
 export const seeMyCourses = defineOwnRead({
   input: z.strictObject({}),
   name: "seeMyCourses",
-  output: z.object({
-    given: z.array(courseSchema),
-    open: z.array(courseSchema),
-    /** Their day, where they are. */
-    today: z.date(),
-  }),
+  output: z.object({ given: z.array(courseSchema), open: z.array(courseSchema), today: z.date() }),
   run: async ({ actor: { organizationId }, db, now }) => {
     const [courses, done, timeZone] = await Promise.all([
       listMyCourses(db).then((given) =>

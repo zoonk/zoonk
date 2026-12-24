@@ -19,13 +19,11 @@ const MAX_WORDS = 2000;
 const SENTENCES_A_DAY = 100;
 
 const inputSchema = z.strictObject({
-  /** They dropped a file, so it's always a course of their own. */
   hasDocuments: z.boolean(),
   words: z.string().trim().min(1).max(MAX_WORDS),
 });
 
 export type Sorted = {
-  /** The library's, when that's the way. */
   chapters: LibraryChapter[];
   language: SupportedLocale | null;
   law: { cardId: string; title: string } | null;
@@ -33,7 +31,6 @@ export type Sorted = {
   way: SortedNeed["way"];
 };
 
-/** The laws that reach this company and whose course is written, in what it reads. */
 async function listLaws(organizationId: string) {
   const company = await readPlacedCompany(systemDb(prisma, organizationId));
   const [main = DEFAULT_LOCALE] = company.languages;
@@ -60,10 +57,8 @@ function claimSentence({ userId }: TeamsActor): Promise<boolean> {
 }
 
 /**
- * Decides once what somebody typed is: something a law asks, a language, a conversation, a subject Zoonk has or a
- * course of their own. It writes nothing. The page shows what it chose, the other ways, and what each costs.
- *
- * It answers somebody who's waiting, so an action calls it, never a page.
+ * It writes nothing: the page shows what it chose, the other ways, and what each costs. It answers somebody
+ * who's waiting, so an action calls it, never a page.
  */
 export async function sortNeed({
   company,

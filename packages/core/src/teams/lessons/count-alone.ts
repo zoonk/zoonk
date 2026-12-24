@@ -12,9 +12,8 @@ import { type OpenedCourse, countMinutes, findGiven, openCourse } from "./given"
 const COUNTS_FOR_DAYS = 365;
 
 /**
- * What they did of an open course before somebody gave it, when it's the same course: every lesson done, at the
- * version it has now, in the last year. A law's course is always taken from its start, since its time and its
- * day are the proof.
+ * When it's the same course: every lesson done, at the version it has now, in the last year. A law's course
+ * is always taken from its start, since its time and its day are the proof.
  */
 export async function readDoneAlone(
   db: OwnDb,

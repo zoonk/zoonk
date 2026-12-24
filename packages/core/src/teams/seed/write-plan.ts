@@ -59,7 +59,6 @@ async function writeContract({
   });
 }
 
-/** Its month opens with the real price, so the first AI used there has a bill to go on. */
 export async function writePlan({
   country,
   now,
@@ -93,7 +92,6 @@ export async function writePlan({
   }
 
   await prisma.$transaction(async (tx) => {
-    // It paid bills before this month, or signed a contract.
     await endAiCeiling(tx, { now, organizationId });
 
     await openPeriod(tx, {

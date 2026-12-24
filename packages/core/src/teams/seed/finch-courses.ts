@@ -14,7 +14,6 @@ type Course = Awaited<ReturnType<CompanyWriter["addCourse"]>>;
 
 const TOOL = { clientId: "seed-claude", name: "Claude" };
 
-/** A file somebody sent, read already. What its pages say is what courses teach. */
 async function addDocument(
   { organizationId }: CompanyWriter,
   { pages, title }: { pages: readonly string[]; title: string },
@@ -68,7 +67,6 @@ const PACKING = [
   { lesson: null, page: 5, words: "Tabletops over 6 feet go in the wooden crate." },
 ] as const;
 
-/** Written from the packing guide, with two of its rules in no lesson and a question only they can answer. */
 async function writeDraft(finch: CompanyWriter, course: Course): Promise<void> {
   const { documentId, sourceId } = await addDocument(finch, {
     pages: [...Map.groupBy(PACKING, ({ page }) => page).values()].map((rules) =>
@@ -112,7 +110,6 @@ async function writeDraft(finch: CompanyWriter, course: Course): Promise<void> {
   });
 }
 
-/** The answering guide says "by 2" since Monday, and a lesson people took says 4. */
 async function changeGuide(finch: CompanyWriter, course: Course): Promise<void> {
   const words = "Write back by 2 the same day.";
 
@@ -213,7 +210,6 @@ const DELIVERY = {
   title: "When a delivery moves",
 };
 
-/** What Claude sent for Maya: two lessons, who gets them and by when, on one page to approve. */
 async function askFromTheirAi(finch: CompanyWriter): Promise<void> {
   const { organizationId } = finch;
 
@@ -266,7 +262,6 @@ async function askFromTheirAi(finch: CompanyWriter): Promise<void> {
   });
 }
 
-/** What whoever writes courses at Finch Home has in front of them. */
 export async function seedFinchCourses(
   finch: CompanyWriter,
   { answering }: { answering: Course },

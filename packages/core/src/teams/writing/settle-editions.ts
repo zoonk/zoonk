@@ -4,8 +4,8 @@ import { everyCompanyDb, systemDb } from "../access/system-db";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
 
 /**
- * Internal workflow bridge: once lessons are written, whoever was given a course that waited for them can take it.
- * One of Zoonk's is ready for every company that gave it, whichever paid. A course still being read before
+ * Internal workflow bridge: whoever was given a course that waited for these lessons can take it. One of
+ * Zoonk's is ready for every company that gave it, whichever paid. A course still being read before
  * somebody's yes stays a draft, and so does another language nobody read.
  */
 export async function settleLibraryEditions(lessonIds: readonly string[]): Promise<void> {

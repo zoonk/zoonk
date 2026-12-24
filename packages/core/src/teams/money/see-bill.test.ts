@@ -173,7 +173,6 @@ describe(finishWaiting, () => {
 
     const workId = refunds.workOf("noah");
 
-    // With no lessons, nothing to sign and taught in person, it waits for nothing but the practice.
     await db.teamsWork.updateMany({ data: { taughtOn: new Date() }, where: { id: workId } });
 
     const readDone = async () => {

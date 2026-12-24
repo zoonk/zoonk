@@ -3,8 +3,8 @@ import { type PeopleDb } from "../../access/company-db";
 import { isAwayOn } from "../../people/_utils/is-away";
 
 /**
- * Why somebody isn't counted. `isAway`: they're out, from everything, until the day they're back or until somebody
- * says so (null). Otherwise it's this one training, until a day and with why, as somebody said.
+ * `isAway`: they're out, from everything, until the day they're back or until somebody says so (null).
+ * Otherwise it's this one training, until a day and with why, as somebody said.
  */
 type Excused = { isAway: boolean; until: Date | null; why: string | null };
 
@@ -26,7 +26,7 @@ export type Coverage = {
 
 const NOBODY: Coverage = { all: 0, done: 0, missing: [] };
 
-/** On whom each training counts today. A proof that's still good counts through the month its next round is open. */
+/** A proof that's still good counts through the month its next round is open. */
 export async function readCoverage(
   db: PeopleDb,
   { today, trainingIds }: { today: Date; trainingIds: readonly string[] },

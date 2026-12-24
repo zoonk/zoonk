@@ -239,7 +239,6 @@ describe("an invitation", () => {
       who: { by: "Maya Torres", team: null },
     });
 
-    // On somebody else's phone, it says whose account a press would use.
     const email = `lender-${randomUUID()}@home.example`;
     const lender = await provenUser({ email });
 
@@ -259,7 +258,6 @@ describe("an invitation", () => {
     const { userId } = await world.db.teamsPerson.findFirstOrThrow({ where: { id: person.id } });
     const forwarded = await userFixture();
 
-    // Their own email is how many people come back.
     await expect(signedInAs(userId, () => readInvitation(token))).resolves.toStrictEqual({
       address: world.address,
       status: "in",

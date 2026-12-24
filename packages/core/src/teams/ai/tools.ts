@@ -26,7 +26,6 @@ const REFUSALS = {
   notFound: "Nothing of this company has that id.",
 } as const;
 
-/** The same capability their own page asks, in the name of the person whose AI it is. */
 async function ask<Input extends z.ZodObject, Output extends z.ZodType>(
   capability: TeamsRead<Input, Output>,
   { organizationId }: CompanyEditor,

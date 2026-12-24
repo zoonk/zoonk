@@ -18,17 +18,12 @@ export type KnownPoint = Pick<
 type Placed = Pick<FoundPoint, "page" | "textHash">;
 
 export type Reconciled = {
-  /** Said as before: whatever somebody settled about them stays. */
   kept: (Placed & { id: string })[];
-  /** The page says it another way now, so each opens again with what it said before. */
   reworded: (Placed & { earlierWords: string; id: string; words: string })[];
-  /** Nobody had read these. */
   added: (Omit<FoundPoint, "isAboutNeed"> & { key: string })[];
-  /** The page stopped saying them. */
   gone: string[];
 };
 
-/** More than half of their words in common, and it's the same rule, changed. */
 const SAME_RULE = 0.5;
 
 function fold(words: string): string {
@@ -98,8 +93,7 @@ function takeReworded(
 }
 
 /**
- * What a new reading of the documents changes in what was read before. Nothing somebody settled is asked twice, and
- * a rule that changed is never taken for one that was settled.
+ * Nothing somebody settled is asked twice, and a rule that changed is never taken for one that was settled.
  */
 export function reconcilePoints({
   found,

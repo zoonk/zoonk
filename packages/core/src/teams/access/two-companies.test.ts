@@ -16,7 +16,6 @@ const MARK = "Quartz";
 /** The company stays open, since a closed one refuses everything after it. */
 const CLOSES = "markClosed";
 
-/** One after another, since each may change what the next one reads. */
 async function askAll<Asked extends { name: string }>(
   all: readonly Asked[],
   ask: (asked: Asked) => Promise<{ status: string }>,
@@ -27,7 +26,6 @@ async function askAll<Asked extends { name: string }>(
   }, Promise.resolve({}));
 }
 
-/** Nina learns at the first company and owns the second, with one account and both open. */
 describe("somebody at two companies", () => {
   let learns: TeamsWorld;
   let owns: TeamsWorld;
@@ -57,7 +55,6 @@ describe("somebody at two companies", () => {
     });
   }, 60_000);
 
-  // Every mock starts over with each test.
   beforeEach(() => {
     signUploadPlaces();
   });

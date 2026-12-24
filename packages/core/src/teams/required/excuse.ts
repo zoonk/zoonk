@@ -7,12 +7,11 @@ import { refuseThemselves } from "./_utils/themselves";
 const MAX_WHY = 200;
 
 /**
- * Somebody doesn't need this one training until a day, such as since they took it elsewhere, with why, for whoever
- * asks to see who's missing. Somebody who's out is `sayAway`, which holds for everything of theirs.
+ * For this one training, such as since they took it elsewhere. Somebody who's out is `sayAway`, which holds
+ * for everything of theirs.
  */
 export const excusePerson = defineTeamsChange({
   input: z.strictObject({
-    /** Null takes it back. */
     until: z.iso.date().nullable(),
     why: z.string().trim().max(MAX_WHY).nullable(),
     workId: uuidSchema(),

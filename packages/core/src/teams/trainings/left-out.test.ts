@@ -30,13 +30,12 @@ const RULES = Array.from(
   { length: 20 },
   (_, index) => `Rule ${index + 1}: wait ${index + 40} days.`,
 );
-/** Taken out of the course on purpose. */
+
 const REMOVED = [RULES[3], RULES[11], RULES[19]];
 const PAY = "The pay table: grade 7 earns 91,400 a year.";
 
 const run = { workflowRunId: "test" };
 
-/** The models as they'd answer if they read well: a rule is taught when a lesson has its words. */
 function mockReading(): void {
   vi.mocked(readDocumentPoints).mockImplementation(
     async ({ pages }) =>
@@ -112,7 +111,6 @@ async function ask(
   return answer as { data?: Record<string, unknown>; reason?: string; status: string };
 }
 
-/** Its lessons as our writer would leave them: every rule but the three. */
 async function writeLessons(world: TeamsWorld, courseId: string) {
   const { organizationId } = world;
   const chapter = await prisma.chapter.findFirstOrThrow({ where: { homeCourseId: courseId } });
@@ -161,7 +159,6 @@ async function writeLessons(world: TeamsWorld, courseId: string) {
   return lessons;
 }
 
-/** What the workflow does, step by step, for a policy of 20 rules picked beside a pay table that wasn't. */
 async function writtenCourse() {
   const world = await makeTeamsWorld();
   await startPaying(world);
@@ -241,7 +238,6 @@ describe("what a course leaves out of its documents", () => {
 
     await expect(giving()).resolves.toBe("notReady");
 
-    // Even one that says it's ready, whoever wrote that.
     await world.db.teamsTraining.updateMany({
       data: { state: "ready" },
       where: { id: trainingId },
@@ -275,7 +271,6 @@ describe("what a course leaves out of its documents", () => {
       trainingId,
     });
 
-    // The answer is one more thing the course has to say.
     const [answered] = await listOpen(world, course.trainingId);
 
     expect(answered?.words).toBe("Who pays? We do");
@@ -353,7 +348,6 @@ describe("what a course leaves out of its documents", () => {
     const states = points.map(({ state }) => state);
 
     expect(states.filter((state) => state === "leftOut")).toHaveLength(1);
-    // The two left of the three, and the nine that lesson taught.
     expect(states.filter((state) => state === "open")).toHaveLength(11);
   });
 
@@ -362,7 +356,6 @@ describe("what a course leaves out of its documents", () => {
     const open = await listOpen(world, trainingId);
     const pointIds = open.map(({ id }) => id);
 
-    // The page says what it costs in all before the press.
     const priced = await ask(world, countLessonsToAdd, { pointIds, trainingId });
     const added = await ask(world, addPoints, { pointIds, trainingId });
 

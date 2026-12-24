@@ -11,7 +11,6 @@ import { finishWhoWaited } from "../trainings/finish-who-waited";
 
 const COLUMN = { calls: "callsOn", chats: "chatsOn", help: "helpOn" } as const;
 
-/** The largest a screen can ask for, in cents: far above any bill, and safe as a number. */
 const MAX_LIMIT_CENTS = 10_000_000_000;
 
 /**

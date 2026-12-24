@@ -6,7 +6,6 @@ import { toRequirementFacts } from "../law-facts";
 import { listAsks } from "./list-asks";
 
 export const lawSchema = z.object({
-  /** What it asks of a company like this one, by the lines of its card. */
   askIds: z.array(z.string()),
   cardId: z.string(),
   everyMonths: z.int().nullable(),
@@ -14,7 +13,6 @@ export const lawSchema = z.object({
   taught: z.enum(["elsewhere", "here", "inPerson"]),
 });
 
-/** The law a course answers while it's still ours, which has no lessons of the company's to list. */
 export function readLaw(
   { cardId }: { cardId: string },
   company: Parameters<typeof toRequirementFacts>[0],

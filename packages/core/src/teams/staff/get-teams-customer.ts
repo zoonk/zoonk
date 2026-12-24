@@ -14,7 +14,6 @@ import { countTeams, readCompanies } from "./teams-customers-db";
 
 const MONTHS_SHOWN = 12;
 
-/** What the AI of each month cost us, in dollars, from the ledger of calls. */
 async function readAiCosts(
   organizationId: string,
   months: readonly TeamMonth[],
@@ -48,12 +47,11 @@ async function readUse(organizationId: string, now: Date) {
     ...month,
     aiCostUsd: costs.get(month.id) ?? 0,
     isRunning: periods[index]?.closedAt === null,
-    /** What a dollar was that month, to set what they pay beside what their AI costs us. */
     perDollar: Number(periods[index]?.usdRate ?? 1),
   }));
 }
 
-/** One company: what was agreed, what came in and what it costs us. Nobody in it is reached from our side. */
+/** Nobody in the company is reached from our side. */
 export async function getTeamsCustomer(id: string) {
   const staff = await getStaffSessionUser();
 
@@ -108,7 +106,6 @@ export async function getTeamsCustomer(id: string) {
   ]);
 
   return {
-    /** Ours, while it never paid a bill. */
     ceiling,
     company: { address, color, country, id, logo: organization.logo, name: organization.name },
     contracts: contracts.map((contract) => ({
@@ -142,7 +139,6 @@ export type TeamsCustomerDetail = Extract<
   { status: "ready" }
 >;
 
-/** Somebody who asked to talk before they had a company here. */
 export async function getTeamsRequest(id: string) {
   const staff = await getStaffSessionUser();
 

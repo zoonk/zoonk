@@ -96,7 +96,6 @@ describe(requestWriting, () => {
     await expect(ask(second.id)).resolves.toStrictEqual({ status: "owed" });
     await expect(readHolds(organizationId)).resolves.toHaveLength(1);
 
-    // It gave up, so asking again is new work.
     await prisma.followUp.updateMany({
       data: { failedAt: new Date() },
       where: { userId: first.id },
@@ -231,7 +230,6 @@ describe(requestCourseWriting, () => {
       userFixture(),
     ]);
 
-    // Two companies of one account, in the same moment.
     const answers = await Promise.all([askCourse(first, user.id), askCourse(second, user.id)]);
 
     expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["freeUsed", "owed"]);

@@ -11,7 +11,7 @@ import { movePeople } from "./move-people";
 import { listPeopleLists, readPeopleList, startPeopleList } from "./people-list";
 import { undoPeopleList } from "./undo-people-list";
 
-/** Reads a list somebody dropped or pasted. The file itself isn't kept. */
+/** The file itself isn't kept. */
 export async function readPeopleFrom({
   company,
   list,
@@ -52,7 +52,6 @@ async function startMoving({ company, listId }: { company: string; listId: strin
   }
 }
 
-/** Agrees to a list, and has its first people in before it answers. */
 export async function addPeopleFromList({
   answers,
   company,

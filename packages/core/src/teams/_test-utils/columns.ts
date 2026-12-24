@@ -8,9 +8,9 @@ export type ColumnsOf<Model extends TeamsCompanyModel> = {
 };
 
 /**
- * What each column of a company's tables shows it about one person, as a line of what every page promises.
- * `internal` is what the company wrote itself, or what only our server needs. A new column or table doesn't
- * compile until somebody says which it is.
+ * What each column shows a company about one person, as a line of what every page promises. `internal` is
+ * what the company wrote itself, or what only our server needs. A new column or table doesn't compile until
+ * somebody says which it is.
  */
 export const TEAMS_COLUMNS: ColumnsOf<TeamsCompanyModel> = {
   ...COMPANY_COLUMNS,

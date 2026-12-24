@@ -21,7 +21,6 @@ const LONGEST_QUESTION = 2000;
 
 const questionSchema = z.string().trim().min(1).max(LONGEST_QUESTION);
 
-/** What the page sends: the question and the last of their talk, which only the page keeps. */
 const askSchema = z.strictObject({
   earlier: z
     .array(z.strictObject({ answer: z.string().max(LONGEST_ANSWER), question: questionSchema }))
@@ -34,7 +33,6 @@ const askSchema = z.strictObject({
   version: z.int().positive(),
 });
 
-/** Sets the company's money aside for one answer, and reads what it's answered from. For `askHelp` alone. */
 const startHelp = defineOwnChange({
   input: askSchema.pick({ givenId: true, lessonId: true, stepId: true, version: true }),
   load: loadToPlay,
@@ -97,8 +95,8 @@ const startHelp = defineOwnChange({
 });
 
 /**
- * Answers a question about the lesson on the screen, from that lesson and the rules picked for its course. Nothing
- * of it is kept: the talk lives on the page.
+ * From the lesson on the screen and the rules picked for its course. Nothing of it is kept: the talk lives on
+ * the page.
  */
 export async function askHelp({
   company,

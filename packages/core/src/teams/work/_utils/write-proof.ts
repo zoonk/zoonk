@@ -13,7 +13,6 @@ const MONTHS_PER_YEAR = 12;
 
 type Finished = NonNullable<Awaited<ReturnType<typeof readFinished>>>;
 
-/** Everything a proof says, as it is this day. */
 export function readFinished(db: SystemDb, workId: string) {
   return db.teamsWork.findFirst({
     include: {
@@ -25,10 +24,8 @@ export function readFinished(db: SystemDb, workId: string) {
   });
 }
 
-/** The law it answers, and the company and the person as that law asks about them. */
 type Law = { card: LawCard | null; facts: RequirementFacts };
 
-/** Until when it's good: the soonest of what the company asked and what the law does. */
 function validUntil({
   assignment,
   card,
@@ -77,7 +74,7 @@ async function readSignedInWith(tx: TransactionClient, userId: string | null) {
   return session ? session.signedInWith : null;
 }
 
-/** Keeps what a law's card said that day, since a card has no version, and returns its hash. */
+/** What a law's card said that day, since a card has no version. Returns its hash. */
 export function keepCard(db: SystemDb, card: LawCard): Promise<string> {
   return keepText(db, {
     kind: "card",

@@ -10,7 +10,6 @@ import { searchOwn } from "./search-own";
 const DAY = new Date("2026-03-02");
 const IN_SPANISH = "Reembolsos después de 30 días";
 
-/** Nina reads Spanish, and what she was given is written in it too. The company's main language is English. */
 async function givenInSpanish() {
   const world = await makeTeamsWorld();
   const { db, organizationId, people, refunds } = world;
@@ -51,7 +50,6 @@ describe("what somebody finds of their own", () => {
 
     await Promise.all([
       db.teamsProof.create({ data: { ...proof, code: randomUUID(), source: "here" } }),
-      // From another school, it's called what its own paper says.
       db.teamsProof.create({
         data: { ...proof, code: randomUUID(), source: "elsewhere", title: "Refund rules" },
       }),

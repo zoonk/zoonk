@@ -11,12 +11,10 @@ import { countWorkingDays } from "./_utils/month-days";
 import { type Month, type MonthItem, isOver, readMonth } from "./_utils/read-month";
 import { monthItemSchema } from "./month-contract";
 
-/** Somebody else makes their place ready, or says something of them: it isn't theirs to do. */
 function isTheirs({ day, kind, who }: Pick<MonthItem, "day" | "kind" | "who">): boolean {
   return kind !== "say" && (day > 0 || who === null);
 }
 
-/** The days of this week they work, from their first one on. */
 function listWeek({ startsOn, workingDays: days }: Month, today: Date): Date[] {
   const monday = addDays(today, 1 - toWeekday(today));
 
@@ -26,23 +24,18 @@ function listWeek({ startsOn, workingDays: days }: Month, today: Date): Date[] {
 }
 
 export const myMonthTodaySchema = z.object({
-  /** Whether it's their first day at the company. */
   isFirstDay: z.boolean(),
-  /** Whether something of it is for another day. */
   isMore: z.boolean(),
-  /** What today needs, what's left from before and what they did today. */
   items: z.array(monthItemSchema),
   week: z.array(z.date()),
 });
 
 type MonthToday = {
-  /** Null once it's over: what's left of it is on their list like anything else. */
   month: z.output<typeof myMonthTodaySchema> | null;
   /** Works that aren't on the rest of their list: today's part has them, another day will, or they aren't theirs. */
   notListed: ReadonlySet<string>;
 };
 
-/** Today's part of somebody's first month. */
 export async function readMyMonthToday(
   client: TransactionClient,
   { organizationId, personId, today }: { organizationId: string; personId: string; today: Date },
@@ -77,7 +70,6 @@ export async function readMyMonthToday(
   };
 }
 
-/** Their whole first month: what they did, what's for today and what comes. Empty for whoever has none. */
 export const seeMyMonth = defineOwnRead({
   input: z.strictObject({}),
   name: "seeMyMonth",

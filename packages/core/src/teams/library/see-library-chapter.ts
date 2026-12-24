@@ -16,7 +16,6 @@ const chapterSchema = z.object({
   title: z.string(),
 });
 
-/** One chapter of zoonk.com's with every lesson in it, and the next one, for whoever may want both. */
 export const seeLibraryChapter = defineTeamsRead({
   input: z.strictObject({ chapterId: uuidSchema() }),
   name: "seeLibraryChapter",
@@ -25,7 +24,6 @@ export const seeLibraryChapter = defineTeamsRead({
     chapter: chapterSchema,
     course: z.object({ id: uuidSchema(), title: z.string() }),
     next: chapterSchema.nullable(),
-    /** The company's date, which the sheet that gives it counts from. */
     today: z.date(),
   }),
   reach: "company",

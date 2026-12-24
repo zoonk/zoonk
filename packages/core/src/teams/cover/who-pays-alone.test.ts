@@ -89,7 +89,6 @@ function startGoal({ language, userId }: { language: string | null; userId: stri
 
 const FREE_GOALS = 3;
 const FREE_MESSAGES = 10;
-/** Past what the free plan has in a day. */
 const LONG_CALL = 600;
 
 function subscribe(userId: string) {
@@ -98,7 +97,6 @@ function subscribe(userId: string) {
   });
 }
 
-/** Everything a limit of one dollar allows is spent. */
 async function fillMonth(organizationId: string) {
   const { id } = await readMonth(organizationId);
 

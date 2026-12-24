@@ -27,7 +27,7 @@ function countOn(day: number, stays: readonly Stay[]): number {
   ).length;
 }
 
-/** The days of each person there, added up. One person alone is free, so that day adds nothing. */
+/** One person alone is free, so that day adds nothing. */
 export function countPersonDays({
   month,
   stays,

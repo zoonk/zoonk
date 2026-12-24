@@ -10,7 +10,6 @@ import { findCompanyId } from "../access/find-company";
 import { runTeamsCapability } from "../access/run-teams-capability";
 import { getTeamsActor, holdsNeed } from "../access/teams-actor";
 
-/** What the company lets its own AI do. */
 export const seeOwnAi = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeOwnAi",
@@ -18,7 +17,6 @@ export const seeOwnAi = defineTeamsRead({
   output: z.object({
     canAllowNames: z.boolean(),
     canChange: z.boolean(),
-    /** The AI this person connected to the company, the one used last. */
     connected: z.string().nullable(),
     proposes: z.boolean(),
     seesNames: z.boolean(),
@@ -50,7 +48,6 @@ export const seeOwnAi = defineTeamsRead({
   tool: false,
 });
 
-/** Lets the AI of whoever writes suggest things. A person still approves each one with a passkey. */
 export const letAiPropose = defineTeamsChange({
   input: z.strictObject({ allowed: z.boolean() }),
   name: "letAiPropose",
@@ -70,7 +67,6 @@ export const letAiPropose = defineTeamsChange({
   tool: false,
 });
 
-/** Stops telling any AI who somebody is, from its next request. */
 export const hideNamesFromAi = defineTeamsChange({
   input: z.strictObject({}),
   name: "hideNamesFromAi",
@@ -109,8 +105,8 @@ const showNames = defineTeamsChange({
 });
 
 /**
- * Lets the company's AI be told who somebody is. The names then reach whoever makes that AI, so an owner says yes
- * with a passkey of their own. Without `approval` it answers what to sign.
+ * The names reach whoever makes that AI, so an owner says yes with a passkey of their own. Without `approval`
+ * it answers what to sign.
  */
 export async function showNamesToAi({
   approval,

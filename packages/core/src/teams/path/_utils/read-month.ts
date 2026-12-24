@@ -6,10 +6,8 @@ import { type PathThing } from "../path-contract";
 import { type Who, findPlaces } from "./find-who";
 import { addWorkingDays, countWorkingDays } from "./month-days";
 
-/** One row of somebody's first month, on the day it's for them. */
 export type MonthItem = Pick<TeamsWork, "doneOn" | "dueOn" | "startedOn"> & {
   at: string | null;
-  /** Its number in the month: 1 is their first day and 0 the one before. */
   day: number;
   isRequired: boolean;
   kind: PathThing["kind"];
@@ -20,7 +18,6 @@ export type MonthItem = Pick<TeamsWork, "doneOn" | "dueOn" | "startedOn"> & {
 
 export type Month = {
   items: MonthItem[];
-  /** The last day something of it is for. */
   lastDay: Date;
   startsOn: Date;
   workingDays: readonly number[];
@@ -39,10 +36,6 @@ function sortItems<Item extends Pick<MonthItem, "at" | "dueOn"> & { index: numbe
   );
 }
 
-/**
- * Somebody's first month as it stands: every row they have, on its day, and who each one names today. Null for
- * whoever has none. Two at once, such as the company's and their team's, are one.
- */
 export async function readMonth(
   db: SystemDb,
   { personId, today }: { personId: string; today: Date },
@@ -137,7 +130,6 @@ export function isOver({ lastDay }: Pick<Month, "lastDay">, today: Date): boolea
   return lastDay < today;
 }
 
-/** Which week of it this is, of how many. 0 before they start. It's longer for whoever was away. */
 export function findWeek(
   { lastDay, startsOn, workingDays: days }: Pick<Month, "lastDay" | "startsOn" | "workingDays">,
   today: Date,

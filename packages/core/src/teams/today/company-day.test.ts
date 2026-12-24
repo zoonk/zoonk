@@ -15,7 +15,6 @@ import {
   renew,
 } from "./company-day";
 
-/** A Wednesday, before work in New York. */
 const WEDNESDAY = new Date("2026-06-03T08:12:00Z");
 const MONDAY = new Date("2026-06-08T08:12:00Z");
 const MONDAY_AT_TEN = new Date("2026-06-08T14:00:00Z");
@@ -184,10 +183,9 @@ describe("a company's morning", () => {
     ]);
 
     expect(noah).toMatchObject({ leavesOn: null, leftOn: yesterday });
-    // The last owner can't go, and doesn't hold back whoever leaves the same day.
     expect(victor?.leftOn).toBeNull();
     expect(runs).toStrictEqual([{ organizationId: elsewhere.organizationId }]);
-    // Whoever is still there keeps theirs.
+
     await expect(db.practiceRun.count({ where: { userId: people.nina.userId } })).resolves.toBe(
       herRuns,
     );
@@ -212,7 +210,6 @@ describe("a company's morning", () => {
     await oweLeadNotes({ monday: monday ?? MONDAY, now: MONDAY, organizationId });
     const messages = await db.teamsMessage.findMany({ where: { kind: "leadWeek" } });
 
-    // Before it leaves, Nina goes to another team and Elena stops leading hers.
     await db.teamsGroupPerson.deleteMany({ where: { personId: people.nina.id } });
 
     await db.teamsGroupPerson.updateMany({

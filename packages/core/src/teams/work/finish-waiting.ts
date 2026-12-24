@@ -3,13 +3,11 @@ import { prisma } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { finishWork } from "./finish-work";
 
-/** How many works one step looks at. */
 const LOT = 50;
 
 /**
- * After a company turned practice off, or took a practice, a signature or a test away from a course: each open
- * course is looked at again, and the ones that waited only for that are done. `finishWork` decides. Null
- * once there's nothing left to look at.
+ * After a company turned practice off, or took a practice, a signature or a test away from a course, the
+ * works that waited only for that are done. `finishWork` decides. Null once there's nothing left to look at.
  */
 export async function finishWaiting({
   after,

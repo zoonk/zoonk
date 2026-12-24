@@ -3,13 +3,11 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 
-/** Every course and conversation ready for people to take, for a sheet opened from a person or a team. */
 export const listGiveable = defineTeamsRead({
   input: z.strictObject({}),
   name: "listGiveable",
   needs: "leads",
   output: z.object({
-    /** First months. */
     paths: z.array(z.object({ id: uuidSchema(), title: z.string() })),
     situations: z.array(z.object({ id: uuidSchema(), title: z.string() })),
     trainings: z.array(z.object({ id: uuidSchema(), isRequired: z.boolean(), title: z.string() })),

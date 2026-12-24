@@ -16,11 +16,9 @@ export type TeamsPath = TeamsRow<"TeamsPath">;
 
 type LiveAssignment = TeamsAssignment & { targets: TeamsRow<"TeamsAssignmentTarget">[] };
 
-/** One time the month was given: to everybody who comes, to teams' new people, or to one person from a day. */
 export type Giving = {
   createdAt: Date;
   forEveryone: boolean;
-  /** The day one person starts it. */
   from: string | null;
   givenById: string | null;
   groupIds: string[];
@@ -45,7 +43,6 @@ function keyOf({ createdAt, from, groupIds, personIds }: Giving): string {
   return [createdAt.getTime(), from, ...groupIds, ...personIds].join("/");
 }
 
-/** Each time a month was given and goes on, with what gives each of its rows. */
 export async function readGivings(db: SystemDb, path: Pick<TeamsPath, "id" | "rows">) {
   const assignments = await db.teamsAssignment.findMany({
     include: { targets: true },
@@ -81,7 +78,6 @@ export async function readGivings(db: SystemDb, path: Pick<TeamsPath, "id" | "ro
   });
 }
 
-/** What an assignment says of a row. Its day is the row's own, which each person's first day turns into a date. */
 function toColumns(thing: PathThing) {
   const { at: atTime } = thing;
 
@@ -95,7 +91,6 @@ function toColumns(thing: PathThing) {
 
   return {
     atTime,
-    // Whoever is named by name. A lead or a buddy is somebody else for each new person.
     checkerId: thing.who?.kind === "person" ? thing.who.personId : null,
     kind: thing.kind === "meet" ? ("meeting" as const) : ("task" as const),
     words: thing.words,
@@ -122,7 +117,6 @@ async function giveRow(
   return { assignmentId, from };
 }
 
-/** Rows that come to be given now, each with what gives it. One nobody picked a course for waits. */
 export async function giveRows(
   db: SystemDb,
   { givings, pathId, rows }: { givings: readonly Giving[]; pathId: string; rows: SavedRow[] },
@@ -157,7 +151,6 @@ export async function saveRows(
   }
 }
 
-/** Whoever has something of it to do, or whose month isn't over. */
 export async function findWhoIsInIt(
   db: SystemDb,
   { pathId, today }: { pathId: string; today: Date },
@@ -180,12 +173,10 @@ export async function findWhoIsInIt(
   };
 }
 
-/** A row's place among the days somebody works, where the day before the first is one back. */
 function toPlace(day: number): number {
   return day === BEFORE_DAY_ONE ? -1 : day - 1;
 }
 
-/** Whoever hasn't done it has it on its new day, as far from the old one as the row moved. */
 export async function moveRow(
   tx: TransactionClient,
   {
@@ -226,7 +217,6 @@ export async function moveRow(
   );
 }
 
-/** What gives a row, brought up to its new words, hour and whoever checks it. */
 export async function updateGiven(
   db: SystemDb,
   { given, thing }: Pick<SavedRow, "given" | "thing">,
@@ -237,7 +227,6 @@ export async function updateGiven(
   });
 }
 
-/** Makes the lists of everybody a change touches what they should be, however many they are. */
 export async function bringUpToDate(
   tx: TransactionClient,
   { now, organizationId, personIds }: { now: Date; organizationId: string; personIds: string[] },

@@ -12,7 +12,6 @@ const MAX_WORD = 60;
 
 const wordsSchema = z.array(z.string().trim().min(1).max(MAX_WORD)).max(MAX_WORDS);
 
-/** Everything about the company that whoever runs it may change, and how it talks. */
 const settingsSchema = companyFactsSchema.extend({
   wordsItAvoids: wordsSchema,
   wordsItUses: wordsSchema,
@@ -48,7 +47,6 @@ function pick(sent: Sent, from: Record<string, unknown>): HistoryFields {
   );
 }
 
-/** Any of its settings, one or several at a time. What isn't sent stays. */
 export const changeCompanySettings = defineTeamsChange({
   input: settingsSchema.partial(),
   name: "changeCompanySettings",

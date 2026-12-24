@@ -11,8 +11,8 @@ const MAX_TITLE = 80;
 const MAX_CHAPTERS = 10;
 
 /**
- * Chapters of Zoonk's library, to give as they are. Whoever gives them says yes to what's in them, so they're ready
- * at once. A lesson nobody wrote yet is written on this press, on the company's bill, once and for everybody.
+ * Whoever gives them says yes to what's in them, so they're ready at once. A lesson nobody wrote yet is
+ * written on this press, on the company's bill, once and for everybody.
  */
 export const takeLibraryCourse = defineTeamsChange({
   input: z.strictObject({

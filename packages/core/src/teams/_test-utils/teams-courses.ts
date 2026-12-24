@@ -11,7 +11,6 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 
-/** A course with one chapter for each list of lessons. A company's is private, the library's is public. */
 export async function makeCourse({
   chapters = [["The day decides", "Say no and still help"]],
   contentStatus = "completed",
@@ -21,7 +20,6 @@ export async function makeCourse({
   chapters?: readonly (readonly string[])[];
   contentStatus?: GenerationStatus;
   language?: string;
-  /** Null: Zoonk's library. */
   organizationId: string | null;
 }) {
   const visibility = organizationId ? ("private" as const) : ("public" as const);

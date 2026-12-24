@@ -12,22 +12,17 @@ const MAX_TRAININGS = 500;
 const trainingSchema = z.object({
   documents: z.int(),
   id: uuidSchema(),
-  /** A law's course they take as we wrote it. While it's a draft, it waits for the company's own part. */
   isOurs: z.boolean(),
-  /** A law asks for it. */
   isRequired: z.boolean(),
   keeper: z.object({ id: uuidSchema(), name: z.string() }).nullable(),
   languages: z.array(z.string()),
   lessons: z.int(),
-  /** Things its documents say, or somebody asked, that nobody settled. For one of ours, what only the company can say. */
   open: z.int(),
   state: z.enum(["draft", "ready"]),
   title: z.string(),
-  /** Still being named or written. */
   writing: z.boolean(),
 });
 
-/** The courses a company has, the drafts included. */
 export const KEPT_TRAININGS = { state: { not: "retired" } } as const;
 
 type CourseSize = { isWriting: boolean; lessons: number };
@@ -82,7 +77,6 @@ export async function measureCourses(
   );
 }
 
-/** Everything the company can give as a course, the drafts included. */
 export const listTrainings = defineTeamsRead({
   input: z.strictObject({}),
   name: "listTrainings",
@@ -120,7 +114,6 @@ export const listTrainings = defineTeamsRead({
         isRequired: cardId !== null,
         keeper: seesNames ? keeper : null,
         languages: editions.map(({ language }) => language),
-        // Ours ends with the questions on all of it.
         lessons: ours ? ours.lessons.length + 1 : (size?.lessons ?? 0),
         open:
           _count.points +

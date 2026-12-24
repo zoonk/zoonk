@@ -3,10 +3,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { type Proposal } from "./find-proposal";
 
-/**
- * Ends one nobody said yes to. One that stopped halfway keeps what it did and drops the rest. Null when somebody
- * decided it first.
- */
+/** One that stopped halfway keeps what it did and drops the rest. Null when somebody decided it first. */
 export async function closeProposal(
   tx: TransactionClient,
   {

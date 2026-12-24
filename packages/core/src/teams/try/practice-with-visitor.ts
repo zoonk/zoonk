@@ -16,7 +16,6 @@ import { notThere } from "../access/teams-answer";
 import { runVisitorCapability } from "./run-visitor";
 import { startVisitor } from "./visitor";
 
-/** One of our ready conversations, by chat, with nobody's situation behind it. */
 const startReadyPractice = defineOwnChange({
   input: z.strictObject({ locale: z.string(), readyId: z.string() }),
   name: "startReadyPractice",
@@ -44,8 +43,8 @@ const startReadyPractice = defineOwnChange({
 });
 
 /**
- * Starts one at a visitor's press. Null when nothing with AI may start, today or for this visitor: the page then
- * offers the same conversation with somebody beside them, which costs nothing.
+ * Null when nothing with AI may start, today or for this visitor: the page then offers the same conversation
+ * with somebody beside them, which costs nothing.
  */
 export async function startVisitorPractice({
   locale,
@@ -71,7 +70,6 @@ export async function startVisitorPractice({
   return started?.status === "ready" ? started.data : null;
 }
 
-/** Theirs as its page shows it, with the help of the country they're in: a visitor has no company to say it. */
 export async function seeVisitorPractice({
   country,
   runId,
@@ -94,7 +92,6 @@ export async function endVisitorPractice(runId: string): Promise<boolean> {
   return ended.status === "ready";
 }
 
-/** From the moment it turned again. Null like a start, once no more may start. */
 export async function goBackAsVisitor(sent: {
   position: number;
   runId: string;
@@ -103,7 +100,6 @@ export async function goBackAsVisitor(sent: {
   return opened.status === "ready" ? opened.data : null;
 }
 
-/** Which of ours a practice came from, by its title in any language. */
 export function findReadyId(title: string): string | null {
   return (
     READY_SITUATIONS.find((ready) =>
@@ -114,7 +110,6 @@ export function findReadyId(title: string): string | null {
   );
 }
 
-/** The same conversation for two people: what each has in their hand. Whoever plays the other person reads it all. */
 export function getReadyRoles({ locale, readyId }: { locale: SupportedLocale; readyId: string }) {
   const ready = READY_SITUATIONS.find(({ id }) => id === readyId);
 

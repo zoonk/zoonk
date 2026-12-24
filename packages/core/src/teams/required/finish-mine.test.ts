@@ -22,7 +22,6 @@ import { readRequired } from "./read-required";
 const MINUTE = 60;
 const POLICY = "Tell Leo or Elena, in person or in writing. Nobody can punish you for telling.";
 
-/** Chicago's two hours in a course of the company's own, given to Nina, with so many minutes behind her. */
 async function makeChicago(minutes: number) {
   const world = await makeTeamsWorld();
   const { elena, leo, nina } = world.people;
@@ -250,7 +249,6 @@ describe("a question that’s about whoever else answers", () => {
 
     await expect(whatLeoSees()).resolves.not.toContain(words);
 
-    // She hears that nobody has it, so she can ask somebody else.
     await expect(
       world.db.teamsMessage.findFirst({ where: { about: id, personId: nina.id } }),
     ).resolves.toMatchObject({ kind: "answer" });
@@ -312,7 +310,6 @@ describe("a certificate from another school", () => {
 
     const { certificates } = await get(world, { as: "nina", capability: seeMyCertificates });
 
-    // It isn't ours to vouch for, so it has no code of ours.
     expect(certificates).toMatchObject([
       { code: null, isWaiting: false, title: "Forklift operator", validUntil: "2028-09-14" },
     ]);

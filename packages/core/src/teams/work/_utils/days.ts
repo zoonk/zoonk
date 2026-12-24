@@ -9,7 +9,6 @@ export function daysBetween(from: Date, to: Date): number {
   return Math.round((to.getTime() - from.getTime()) / MS_PER_DAY);
 }
 
-/** 1 for Monday to 7 for Sunday. */
 export function toWeekday(day: Date): number {
   return day.getUTCDay() || DAYS_PER_WEEK;
 }
@@ -18,7 +17,6 @@ export function isWorkingDay(day: Date, days: readonly number[]): boolean {
   return days.includes(toWeekday(day));
 }
 
-/** The same day some months later, or that month's last when it's shorter. */
 export function addMonths(day: Date, months: number): Date {
   const month = day.getUTCMonth() + months;
   const moved = new Date(Date.UTC(day.getUTCFullYear(), month, day.getUTCDate()));

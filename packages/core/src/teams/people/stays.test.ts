@@ -139,12 +139,10 @@ describe("somebody who comes and goes", () => {
       before: { outOf: ["Support"], who: ["Nina Park", "Noah Fischer"] },
     });
 
-    // One message each, however much the new team brings.
     const told = await db.teamsMessage.findMany({ where: { kind: "given" } });
 
     expect(told.map(({ personId }) => personId).toSorted()).toStrictEqual(both.toSorted());
 
-    // Nobody else moved, and whoever leads each team still does.
     const others = await db.teamsGroupPerson.findMany({
       where: { personId: { in: [people.leo.id, people.elena.id] } },
     });
@@ -282,7 +280,6 @@ describe("somebody who comes and goes", () => {
     await run(takeOutPerson, { personId: soon.id });
     await run(takeOutPerson, { personId: people.noah.id });
 
-    // Somebody who left long ago has nothing to come back to.
     const longAgo = new Date("2026-01-05");
     const { id: personId } = people.former;
     await db.teamsPerson.updateMany({ data: { leftOn: longAgo }, where: { id: personId } });
@@ -300,7 +297,6 @@ describe("somebody who comes and goes", () => {
       status: "ready",
     });
 
-    // The invitation they had works again, and nobody writes to them.
     await expect(db.teamsPerson.findFirst({ where: { id: soon.id } })).resolves.toMatchObject({
       inviteDigest: soon.inviteDigest,
       leftOn: null,
@@ -381,7 +377,6 @@ describe("somebody who comes and goes", () => {
       }
     }
 
-    // Somebody else had the list open too.
     await expect(
       run(bringBackPerson, { personId: people.leo.id }, "victor"),
     ).resolves.toMatchObject({ status: "ready" });
@@ -421,7 +416,6 @@ describe("somebody who comes and goes", () => {
       }),
     ).resolves.toStrictEqual([{ personId: people.marcus.id }]);
 
-    // One owner takes out another, and Maya, who only runs it, brings them back.
     await db.teamsPerson.updateMany({ data: { role: "owns" }, where: { id: noah } });
     await run(takeOutPerson, { personId: noah }, "victor");
 
@@ -443,7 +437,6 @@ describe("somebody who comes and goes", () => {
     await run(bringBackPerson, { personId });
     await run(changeRole, { personId, role: "learns" });
 
-    // The same day, by something that isn't that press, such as a list.
     await prisma.$transaction((tx) => endStay(tx, { now: new Date(), organizationId, personId }));
 
     await expect(run(bringBackPerson, { personId })).resolves.toMatchObject({
@@ -643,7 +636,6 @@ describe("somebody who comes and goes", () => {
       run(changeRole, { personId: maya.id, role: "learns" }, "victor"),
     ]);
 
-    // Whoever is second isn't an owner anymore by the time it's their turn.
     expect(answers.filter(({ status }) => status === "ready")).toHaveLength(1);
     await expect(world.db.teamsPerson.count({ where: { role: "owns" } })).resolves.toBe(1);
 

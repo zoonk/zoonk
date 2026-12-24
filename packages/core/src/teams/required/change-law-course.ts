@@ -16,7 +16,6 @@ import { listLawLessons, readWords, toLawPointKey } from "./_utils/law-lessons";
 import { listAsks } from "./_utils/list-asks";
 import { readPlacedCompany, toRequirementFacts } from "./law-facts";
 
-/** Our course on this law in each language the company reads, its main one first, or in every one there is. */
 async function listOurCourses(
   tx: TransactionClient,
   { cardId, languages }: { cardId: string; languages: readonly string[] },
@@ -41,8 +40,8 @@ async function listOurCourses(
 }
 
 /**
- * What the law asks, each beside the copied lesson that teaches it. Once somebody changes that lesson the line opens
- * again, and the course waits until a person says it's still there.
+ * Each beside the copied lesson that teaches it. Once somebody changes that lesson the line opens again, and
+ * the course waits until a person says it's still there.
  */
 async function savePoints(
   db: CompanyDb,
@@ -79,9 +78,8 @@ async function savePoints(
 }
 
 /**
- * "Change it": a law's course becomes the company's own, to edit like any other. Its dates, its people and its proof
- * go on, and whoever began ours finishes ours. A change we make later isn't in theirs, and the page says so before
- * the press.
+ * The course becomes the company's own. Its dates, its people and its proof go on, and whoever began ours
+ * finishes ours. A change we make later isn't in theirs, and the page says so before the press.
  */
 export const changeLawCourse = defineTeamsChange({
   input: z.strictObject({ trainingId: uuidSchema() }),

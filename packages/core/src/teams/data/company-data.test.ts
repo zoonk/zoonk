@@ -21,19 +21,16 @@ import { listCourseWords, listEveryProof } from "./take-out";
 
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
-// Stripe is an external service; what we keep of it is real.
 vi.mock("@zoonk/auth/stripe/client", () => ({
   stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
 }));
 
-// The API answers in its own process.
 vi.mock("../../follow-ups/ask-api", () => ({
   askApi: async ({ input }: { input: unknown }) => answerBilling(billingAskSchema.parse(input)),
 }));
 
 let fake: ReturnType<typeof createFakeStripe>;
 
-/** Finch Home, ten days into a month it pays by card. */
 async function makePayingWorld() {
   const world = await makeTeamsWorld({ isPaid: false });
   const { organizationId } = world;
@@ -63,7 +60,7 @@ function remove({ address, as }: TeamsWorld, name = "Finch Home") {
   return as("victor", () => deleteCompany({ company: address, name }));
 }
 
-/** Every table the database itself ties to an organization, with how many rows of this one are left. */
+/** Read from the database's own constraints, so a new table is here without anybody adding it. */
 async function countWhatNamesIt(organizationId: string): Promise<Record<string, number>> {
   const tables = await prisma.$queryRaw<{ column: string; table: string }[]>`
     SELECT constraints.conrelid::regclass::text AS "table", columns.attname AS "column"
@@ -116,7 +113,6 @@ describe("a company's data", () => {
     expect(next).toBeNull();
     expect(proofs).toHaveLength(await world.db.teamsProof.count());
     expect(proofs.map(({ corrected }) => corrected)).toContain("The whole name");
-    // A file with a page for each person reads them one after another, and skips what another record replaced.
     expect(proofs.map(({ name }) => name)).toStrictEqual(proofs.map(({ name }) => name).toSorted());
     expect(proofs.filter(({ isReplaced }) => isReplaced)).toHaveLength(1);
   });
@@ -149,7 +145,6 @@ describe("a company's data", () => {
   });
 
   it("leaves a contract for our team to end", async () => {
-    // It comes with a contract.
     const world = await makeTeamsWorld();
 
     await expect(world.as("victor", () => closeCompany(world.address))).resolves.toStrictEqual({

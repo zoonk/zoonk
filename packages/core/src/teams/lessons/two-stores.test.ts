@@ -22,7 +22,6 @@ import { getGivenSeed, loadToPlay } from "./_utils/given-content";
 
 const LAST = { atMap: true };
 
-/** Whoever keeps it, a lesson opened again shows the same answers, with the same results, in the same place. */
 function toNextScreen(run: Pick<LibraryLessonRun, "answers" | "optionalStepIds" | "place"> | null) {
   return {
     answers: (run?.answers ?? []).map(({ answeredAt: _at, result, ...answer }) => ({
@@ -34,7 +33,6 @@ function toNextScreen(run: Pick<LibraryLessonRun, "answers" | "optionalStepIds" 
   };
 }
 
-/** Nothing here fills somebody's own notebook. */
 function withoutNotebook(outcome: { result?: object; status: string }) {
   return outcome.result
     ? { ...outcome, result: { ...outcome.result, savedMistake: false } }
@@ -69,7 +67,6 @@ async function setUp(create: () => Promise<{ lesson: { id: string } }>) {
   const given = playAs(world, "nina", { givenId, lessonId });
 
   return {
-    /** The same press on the same screen, in both. Each lays out its own scene, so each gets its answer. */
     answerBoth: async (step: PlayableLibraryStep, side: keyof AnswerPair) => {
       const [ofOwn, ofGiven] = [
         lessonSeed(userId, lessonId, null),
@@ -160,7 +157,6 @@ describe("a lesson somebody takes alone and one their company gave", () => {
       // oxlint-disable-next-line no-await-in-loop -- It's left and opened again after each screen.
       const next = await both.openBoth();
 
-      // The first screen is only a look, so nothing of it is kept at work.
       const isLook = step.id === both.steps[0]?.id;
 
       expect(next.atWork).toStrictEqual(isLook ? { ...next.own, place: undefined } : next.own);

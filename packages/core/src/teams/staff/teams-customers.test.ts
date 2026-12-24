@@ -19,7 +19,6 @@ import { openTeamsCompany } from "./open-teams-company";
 
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
-// Stripe is an external service, and a passkey is signed by a person.
 vi.mock("@zoonk/auth/stripe/client", () => ({
   stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
 }));
@@ -77,7 +76,6 @@ function contract({
   };
 }
 
-/** One that pays by card and never paid a bill, opened by somebody or by our team. */
 async function openOpal(userId?: string) {
   const company = await makeCompany({ name: "Opal" });
   const { db } = company;
@@ -92,7 +90,6 @@ async function openOpal(userId?: string) {
   }
 }
 
-/** Of the number on every page of our Admin, and of the list. */
 async function countStatements() {
   const frame = await countDatabaseStatements(countTeamsToDo);
 
@@ -144,7 +141,6 @@ describe("a company our team looks after", () => {
       status: "given",
     });
 
-    // Our team knows who it is, so our own ceiling on its AI is gone.
     await expect(db.teamsCompany.findFirst()).resolves.toMatchObject({
       aiCeilingEndedAt: expect.any(Date),
     });

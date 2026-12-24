@@ -2,7 +2,6 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 
-/** The one note a question is. Asked of somebody else since, the first one goes. Null when they don't work there. */
 export async function sendQuestion(
   tx: TransactionClient,
   {
@@ -28,7 +27,6 @@ export async function sendQuestion(
   return { noteId: id, to: to.name };
 }
 
-/** Whoever was asked each of a course's questions, by the note that asked them. */
 export async function readAsked(
   db: TransactionClient,
   { noteIds, organizationId }: { noteIds: readonly string[]; organizationId: string },

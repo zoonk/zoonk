@@ -21,10 +21,6 @@ function toList(rules: readonly (string | null)[]): string[] {
   return rules.flatMap((words) => (words ? [`- ${words.replaceAll(/\s+/gu, " ")}`] : []));
 }
 
-/**
- * The rules somebody wants in this lesson, or that it was seen to teach and has to keep teaching, and what its
- * document said before it changed.
- */
 async function listRules({ id, organizationId }: { id: string; organizationId: string }) {
   const points = await systemDb(prisma, organizationId).teamsPoint.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
@@ -37,7 +33,6 @@ async function listRules({ id, organizationId }: { id: string; organizationId: s
   };
 }
 
-/** The lesson at the same place in the training's first language, whole. */
 async function readFirstLanguage({
   courseId,
   id,
@@ -74,8 +69,8 @@ async function readFirstLanguage({
 }
 
 /**
- * What else the writer of a team's lesson is told: the rules it was given to teach, and in another language, the
- * lesson it repeats. Null for any other lesson.
+ * The rules it was given to teach, and in another language, the lesson it repeats. Null for any lesson that
+ * isn't a team's.
  */
 export async function readTeamLessonBrief({
   homeChapter,

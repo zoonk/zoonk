@@ -85,9 +85,9 @@ async function takeFreeLessons(
 }
 
 /**
- * Has lessons written, in the write that asks for them. Its payer is the caller's to name: it's never worked
- * out from who owns a lesson or who opens it. Every lesson is held for or none is, and one that's written or
- * being written is left out. `notFound` is a lesson this payer has nothing to do with.
+ * In the write that asks for them. The payer is the caller's to name: it's never worked out from who owns a
+ * lesson or who opens it. Every lesson is held for or none is, and one that's written or being written is
+ * left out. `notFound` is a lesson this payer has nothing to do with.
  */
 export async function requestWriting(
   tx: TransactionClient,
@@ -98,13 +98,7 @@ export async function requestWriting(
     now = new Date(),
     payer,
     userId,
-  }: Asked & {
-    /** Writes over what's there, such as to add a rule. Otherwise a written lesson is left out. */
-    again?: boolean;
-    /** The company's own course they're in, to read it against its documents afterwards. */
-    courseId?: string | null;
-    lessons: readonly string[];
-  },
+  }: Asked & { again?: boolean; courseId?: string | null; lessons: readonly string[] },
 ): Promise<WritingRefusal | { lessonIds: string[]; status: "owed" } | { status: "notFound" }> {
   const freeCourseId = payer.kind === "free" ? await findFreeCourseId(tx, payer) : null;
 
@@ -170,7 +164,7 @@ async function isOwnCourse(
   return count > 0;
 }
 
-/** Asked already, whoever asked, and still going: its money is set aside, and the same work isn't paid for twice. */
+/** Whoever asked: its money is set aside already, and the same work isn't paid for twice. */
 async function isBeingNamed(tx: TransactionClient, courseId: string): Promise<boolean> {
   const owed = await tx.followUp.count({
     where: { failedAt: null, key: getCourseWritingKey(courseId), kind: "teams" },
@@ -180,8 +174,8 @@ async function isBeingNamed(tx: TransactionClient, courseId: string): Promise<bo
 }
 
 /**
- * Has a whole course written: its lessons named, then each one. Nobody can say yes to what isn't there, so a
- * course for Teams is never written one lesson ahead of whoever takes it. `notFound` is any but the payer's own.
+ * Nobody can say yes to what isn't there, so a course for Teams is never written one lesson ahead of whoever
+ * takes it. `notFound` is any but the payer's own.
  */
 export async function requestCourseWriting(
   tx: TransactionClient,
@@ -214,10 +208,7 @@ export async function requestCourseWriting(
   return { status: "owed" };
 }
 
-/**
- * Has a training's course said in one more language, or that language brought up to date. It's never part of a free
- * course.
- */
+/** Never part of a free course. */
 export async function requestLanguageWriting(
   tx: TransactionClient,
   { courseId, now = new Date(), payer, userId }: Asked & { courseId: string },

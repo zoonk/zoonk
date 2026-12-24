@@ -6,7 +6,6 @@ const FAR_OFF = new Date("2099-01-08");
 
 type People = Record<Persona, { id: string }>;
 
-/** Each of these says when somebody new did something, and the last one is about the Warehouse. */
 const CHECKS = {
   elena: "carla",
   leo: "noah",
@@ -19,7 +18,6 @@ const CHECKS = {
 
 type Checker = keyof typeof CHECKS;
 
-/** A first month under way in both teams, with something for each of Support to say of somebody new. */
 export async function makeFirstMonth({
   db,
   isEmpty,
@@ -77,7 +75,6 @@ export async function makeFirstMonth({
   await db.teamsPath.updateMany({ data: { rows }, where: { id: pathId } });
 
   return {
-    /** What waits for each one's word about somebody new. */
     checkOf: (persona: Persona) => made.find(({ checker }) => checker === persona)?.workId ?? "",
     pathId,
   };

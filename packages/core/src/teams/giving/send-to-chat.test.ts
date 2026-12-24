@@ -8,7 +8,6 @@ import { changeTeams, readTeams } from "../access/run-teams-capability";
 import { give } from "./give";
 import { seeChat, sendToChat } from "./send-to-chat";
 
-/** A company its owner opened a moment ago, with one conversation in it and nobody else. */
 async function openAlone() {
   const [{ address: company, db }, { id: userId }] = await Promise.all([
     makeCompany(),

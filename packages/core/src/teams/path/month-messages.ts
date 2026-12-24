@@ -19,10 +19,8 @@ import { listForNewPeople } from "./for-new-people";
 
 type OneCompany = { now: Date; organizationId: string };
 
-/** The invitation leaves this long before a first day too. */
 const AHEAD_DAYS = 10;
 
-/** Two weeks before somebody starts, whoever makes their place ready has it on their list. */
 export async function prepareFirstDays({ now, organizationId }: OneCompany): Promise<void> {
   const db = systemDb(prisma, organizationId);
   const { today } = await readToday(db, now);
@@ -44,7 +42,6 @@ export async function prepareFirstDays({ now, organizationId }: OneCompany): Pro
   );
 }
 
-/** What's for today, and what came to be there since yesterday for somebody who hasn't started. */
 async function findWhoToTell({ now, organizationId }: OneCompany): Promise<string[]> {
   const db = systemDb(prisma, organizationId);
   const { today } = await readToday(db, now);
@@ -74,7 +71,6 @@ async function findWhoToTell({ now, organizationId }: OneCompany): Promise<strin
   return [...new Set(told)];
 }
 
-/** Buddies on the first day of a week they work, until the day somebody said. */
 async function findMeetings({ now, organizationId }: OneCompany) {
   const db = systemDb(prisma, organizationId);
   const { today: companyDay } = await readToday(db, now);
@@ -108,8 +104,8 @@ async function findMeetings({ now, organizationId }: OneCompany) {
 }
 
 /**
- * What new people need from others today: one message to each person who has something to make ready, to meet for or
- * to answer, and one a week to each buddy.
+ * One message to each person who has something to make ready, to meet for or to answer, and one a week to
+ * each buddy.
  */
 export async function oweNewPeopleNotes(company: OneCompany): Promise<void> {
   const { now, organizationId } = company;
@@ -132,7 +128,6 @@ export type NewPeopleFacts = { items: { name: string; title: string }[] };
 
 export type BuddyFacts = { name: string };
 
-/** Null once it's over or was taken back. */
 export async function readFirstMonth({
   db,
   now,

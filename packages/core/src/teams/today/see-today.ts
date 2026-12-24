@@ -23,7 +23,6 @@ import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
 const GIVEN_KINDS = ["language", "meeting", "news", "situation", "task", "training"] as const;
 
 const itemSchema = z.object({
-  /** The hour of its day, for something of a first week. */
   atTime: z.string().nullable(),
   dueOn: z.date().nullable(),
   givenBy: z.string().nullable(),
@@ -31,27 +30,19 @@ const itemSchema = z.object({
   isRequired: z.boolean(),
   isStarted: z.boolean(),
   kind: z.enum(GIVEN_KINDS),
-  /** The language to learn. */
   language: z.string().nullable(),
-  /** Of a course. */
   lessons: z.object({ done: z.int(), total: z.int() }).nullable(),
-  /** What's left of it, the same for everybody who is there. */
   minutes: z.int().nullable(),
-  /** The lesson a course goes on with. */
   nextLessonId: uuidSchema().nullable(),
   situationId: uuidSchema().nullable(),
   title: z.string().nullable(),
-  /** Of a course: what comes next in it. */
   waitsFor: z.enum(WORK_NEEDS).nullable(),
-  /** Who says it's done, when it isn't them. */
   waitsForPerson: z.string().nullable(),
-  /** What to do, who to meet or what changed. */
   words: z.string().nullable(),
 });
 
 export type TodayItem = z.output<typeof itemSchema>;
 
-/** What of a first month opens a page. The rest is ticked where it's listed. */
 const OPENED: ReadonlySet<string> = new Set(["learn", "practice"]);
 
 const NO_COURSE = {
@@ -62,7 +53,6 @@ const NO_COURSE = {
   waitsFor: null,
 } satisfies Partial<TodayItem>;
 
-/** What's left of a course, and how long anything else takes. */
 function toLength(
   kind: TodayItem["kind"],
   { course, needs }: { course?: OutlinedCourse; needs: readonly WorkNeed[] },
@@ -82,7 +72,6 @@ function toLength(
   };
 }
 
-/** Each given course as they have it, by its work. One they couldn't open isn't there. */
 async function readCourses(
   db: OwnDb,
   { organizationId, given }: { given: readonly Given[]; organizationId: string },
@@ -96,7 +85,7 @@ async function readCourses(
 
 type Placed = Pick<TodayItem, "atTime" | "dueOn" | "id" | "minutes">;
 
-/** The nearest day first, then the shortest. Something whose day passed stays first until it's done. */
+/** Something whose day passed stays first until it's done. */
 export function byDayThenLength(a: Placed, b: Placed): number {
   const day = ({ dueOn }: Placed) => (dueOn ? Number(dueOn) : Infinity);
   const length = ({ minutes }: Placed) => minutes ?? 0;
@@ -109,7 +98,6 @@ export function byDayThenLength(a: Placed, b: Placed): number {
   );
 }
 
-/** What's open for them, in the order to do it. A course nobody can open yet isn't on it. */
 async function readOpenWork(
   db: OwnDb,
   { now, organizationId }: { now: Date; organizationId: string },
@@ -176,10 +164,8 @@ async function readOpenWork(
 }
 
 const answerSchema = z.object({
-  /** Who answered. */
   from: z.string().nullable(),
   id: uuidSchema(),
-  /** A question or something they said is wrong, or a practice they showed. */
   kind: z.enum(["note", "practice"]),
   words: z.string(),
 });
@@ -238,32 +224,20 @@ async function readComingBack(
   return situations.map(({ id, title }) => ({ situationId: id, title }));
 }
 
-/** What to do now, who gave it and by when. Only what the company gave, and what's theirs from it. */
+/** Only what the company gave, and what's theirs from it. */
 export const seeToday = defineOwnRead({
   input: z.strictObject({}),
   name: "seeToday",
   output: z.object({
     answers: z.array(answerSchema),
-    /** What they practiced days ago, with somebody new. Each comes once. */
     comingBack: z.array(z.object({ situationId: uuidSchema(), title: z.string() })),
-    /** Their last day, once somebody set it. */
     leavesOn: z.date().nullable(),
-    /** Today's part of their first month, while it lasts. */
-    month: myMonthTodaySchema
-      .extend({
-        /** What opens each course and practice of it. */
-        open: z.array(itemSchema),
-      })
-      .nullable(),
+    month: myMonthTodaySchema.extend({ open: z.array(itemSchema) }).nullable(),
     open: z.array(itemSchema),
-    /** Questions they missed on another day, a few at a time. */
     returns: z.int(),
-    /** Whether some come back on another day. */
     returnsLater: z.boolean(),
-    /** Whoever gave something asked to be shown one practice of it, which they pick. */
     toShow: z.array(
       z.object({
-        /** The only one there is. */
         runId: uuidSchema().nullable(),
         runs: z.int(),
         situationId: uuidSchema(),
@@ -272,7 +246,6 @@ export const seeToday = defineOwnRead({
         workId: uuidSchema(),
       }),
     ),
-    /** Their day, where they are. */
     today: z.date(),
   }),
   run: async ({ actor, db, now }) => {

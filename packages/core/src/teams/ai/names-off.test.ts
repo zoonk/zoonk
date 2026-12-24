@@ -16,7 +16,6 @@ vi.mock("@zoonk/auth", () => ({ auth: { api: { verifyBrandAccessToken: verifyTok
 
 const READS = TEAMS_CAPABILITIES.filter(({ kind, tool }) => kind === "read" && tool);
 
-/** Everything the AI its owner connected can read, as text. */
 async function askAsTheirAi({ organizationId, people, ...world }: TeamsWorld): Promise<string> {
   vi.mocked(headers).mockResolvedValue(new Headers({ authorization: "Bearer their-ai" }));
 

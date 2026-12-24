@@ -11,15 +11,13 @@ import { finishWhoWaited } from "./finish-who-waited";
 import { lockTraining } from "./lock-training";
 import { readPolicyDocument } from "./policy-document";
 
-/** What people read before they sign: far above a handbook of a hundred pages. */
 const MAX_WORDS = 300_000;
 
-/** A file's name is what people read over it, without how the file ends. */
 const FILE_ENDING = /\.(?:docx?|md|odt|pdf|pptx?|rtf|txt)$/iu;
 
 type Writing = { actor: TeamsActor; db: CompanyDb; tx: TransactionClient };
 
-/** Keeps the document's words as they are today: what somebody signs never changes with the file. */
+/** The document's words as they are today: what somebody signs never changes with the file. */
 async function keepPolicy(
   { actor: { organizationId }, db, tx }: Writing,
   documentId: string,
@@ -53,7 +51,7 @@ async function keepPolicy(
   return { policyDocumentId: documentId, policyHash, title };
 }
 
-/** Whoever signed the words before is given the new ones. What they signed stays as it was. */
+/** What they signed before stays as it was. */
 async function askAgain(
   { actor: { organizationId, personId, userId }, db, now, tx }: Writing & { now: Date },
   { trainingId, version }: { trainingId: string; version: number },
@@ -75,9 +73,8 @@ async function askAgain(
 }
 
 /**
- * The document a course asks people to read and sign, or none. Whoever hasn't finished signs it as it is now, and
- * whoever has keeps what they signed. When there's nothing but the document, whoever signed the words before signs
- * the new ones too.
+ * Whoever hasn't finished signs the document as it is now, and whoever has keeps what they signed. When
+ * there's nothing but the document, whoever signed the words before signs the new ones too.
  */
 export const setCoursePolicy = defineTeamsChange({
   input: z.strictObject({ documentId: uuidSchema().nullable(), trainingId: uuidSchema() }),
@@ -132,8 +129,8 @@ export const setCoursePolicy = defineTeamsChange({
 });
 
 /**
- * A document people read and sign with no course around it, such as a handbook or a code of conduct. It's ready at
- * once: whoever asks for it picked the words themselves. Asked twice, there's one.
+ * With no course around it, such as a handbook or a code of conduct. It's ready at once: whoever asks for it
+ * picked the words themselves. Asked twice, there's one.
  */
 export const askToSign = defineTeamsChange({
   input: z.strictObject({ documentId: uuidSchema() }),

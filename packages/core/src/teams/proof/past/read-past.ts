@@ -4,14 +4,12 @@ import { findDateOrder, readDate, readPeople } from "../../joining/list/read-peo
 import { PAST_WORDS, type PastColumn } from "./past-words";
 
 export type PastLine = {
-  /** `YYYY-MM-DD`. Null when the line has no day we can read. */
   doneOn: string | null;
   email: string | null;
   name: string;
   number: string | null;
   row: number;
   teacher: string | null;
-  /** What the list calls the training. Null when the whole list is about one. */
   training: string | null;
   validUntil: string | null;
 };
@@ -34,7 +32,6 @@ function readPastHeader(text: string): PastColumn | null {
 
 type PastColumns = Partial<Record<PastColumn, number>>;
 
-/** The row that names the most of what we look for, among the first ones. */
 function findHeader(rows: Rows): { columns: PastColumns; index: number } {
   const [best] = rows
     .slice(0, HEADERS_IN_FIRST)
@@ -45,7 +42,6 @@ function findHeader(rows: Rows): { columns: PastColumns; index: number } {
             const column = readPastHeader(cell);
             return column ? [[column, place]] : [];
           })
-          // The first to name a column wins.
           .toReversed(),
       ),
       index,
@@ -55,10 +51,7 @@ function findHeader(rows: Rows): { columns: PastColumns; index: number } {
   return best && Object.keys(best.columns).length > 0 ? best : { columns: {}, index: -1 };
 }
 
-/**
- * The rows under the header, which says only what's about people: beside a training and its day, one column with
- * names is a header too.
- */
+/** Only what's about people: beside a training and its day, one column with names is a header too. */
 function keepWhoColumns(rows: Rows, header: number): Rows {
   const named = rows[header]?.map((cell) =>
     readHeader(cell) && !readPastHeader(cell) ? cell : "",
@@ -71,8 +64,8 @@ const MOST = 0.6;
 const LETTERS = /\p{L}/u;
 
 /**
- * In a list with nothing over it, a day and a training are known by what's in them: the first column of dates is
- * when, a second one is until when, and the first words that aren't about who somebody is are the training.
+ * For a list with nothing over it: the first column of dates is when, a second one is until when, and the
+ * first words that aren't about who somebody is are the training.
  */
 function guessColumns(people: Rows, { country, who }: { country: string; who: Set<number> }) {
   const width = Math.max(0, ...people.map((row) => row.length));
@@ -100,10 +93,6 @@ function guessColumns(people: Rows, { country, who }: { country: string; who: Se
   return { doneOn, training, validUntil };
 }
 
-/**
- * Every line of a list of past training, as code reads it: who, what, when and until when. Null when no column
- * names people.
- */
 export function readPast(rows: Rows, { country }: { country: string }): PastLine[] | null {
   const { columns: named, index: header } = findHeader(rows);
   const matched = matchColumns(keepWhoColumns(rows, header));

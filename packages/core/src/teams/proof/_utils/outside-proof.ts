@@ -11,7 +11,6 @@ import { ROUND_AHEAD_DAYS } from "../../work/_utils/plan-works";
 import { getKeepUntil, keepCard } from "../../work/_utils/write-proof";
 import { giveMissing } from "../../work/give-missing";
 
-/** Something somebody did that wasn't here, as whoever runs it says. */
 type OutsideProof = {
   doneOn: Date;
   fileName?: string | null;
@@ -19,7 +18,6 @@ type OutsideProof = {
   personId: string;
   taughtBy: string | null;
   title: string;
-  /** Which of the company's own it counts for. */
   trainingId: string | null;
   validUntil: Date | null;
 };
@@ -34,8 +32,8 @@ type Asked = {
 };
 
 /**
- * Keeps training from somewhere else, marked as such for good. A law's own dates say until when it's good when
- * nobody did, and whoever has it isn't asked again before a month from that day.
+ * Marked as from somewhere else for good. A law's own dates say until when it's good when nobody did, and
+ * whoever has it isn't asked again before a month from that day.
  */
 export async function addOutsideProofs(
   tx: TransactionClient,

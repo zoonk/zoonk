@@ -83,7 +83,6 @@ async function openWork(
   return work.id;
 }
 
-/** Reads the whole course, as the lesson's own save does before it says it ended. */
 async function readLessons(
   world: TeamsWorld,
   { persona, trainingId, workId }: { persona: Persona; trainingId: string; workId: string },
@@ -135,7 +134,6 @@ describe("giving something", () => {
     const nina = works.filter(({ personId }) => personId === world.people.nina.id);
     const carla = works.filter(({ personId }) => personId === world.people.carla.id);
 
-    // Everybody who works there but whoever left and whoever waits for a yes.
     expect(works).toHaveLength(10);
     expect(nina).toMatchObject([{ assignmentId: support.id, dueOn: new Date("2026-04-20") }]);
     expect(carla).toMatchObject([{ assignmentId: everyone.id, dueOn: new Date("2026-04-30") }]);
@@ -367,7 +365,6 @@ describe("finishing something", () => {
 
     await expect(finish(world, given.workId)).resolves.toMatchObject({ waitsFor: ["practice"] });
 
-    // With calls off, what was given by phone works by chat.
     await world.db.teamsCompany.updateMany({ data: { callsOn: false }, where: {} });
 
     await expect(finish(world, given.workId)).resolves.toMatchObject({ waitsFor: ["practice"] });
@@ -416,7 +413,6 @@ describe("finishing something", () => {
 
     const told = await newsOf("leo");
 
-    // Whoever never took the old one gets the new course, and no news of it.
     await expect(newsOf("nina")).resolves.toBeNull();
 
     await expect(finish(world, told?.id ?? "", { ticked: true })).resolves.toMatchObject({

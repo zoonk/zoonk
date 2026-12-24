@@ -44,7 +44,6 @@ async function publishAnotherVersion(lessonId: string) {
   });
 }
 
-/** Another round of what they already finished once. */
 async function giveNextRound({ db, people, refunds }: TeamsWorld) {
   await db.teamsWork.updateMany({
     data: { doneOn: DAY_ONE },
@@ -79,7 +78,6 @@ describe("one lesson open four times at once", () => {
     const lessonId = lesson.id;
     const course = await writeCourse(world, { lessons: [lesson], trainingId: refunds.trainingId });
 
-    // The same course, open to everybody, that nobody gave them.
     const alone = await db.teamsTraining.create({
       data: { isOpen: true, state: "ready", title: "Refunds, for anybody" },
     });
@@ -205,7 +203,6 @@ describe("a lesson they left for over a year", () => {
     await expect(play(begun.id, 2).open()).resolves.toBeNull();
     await expect(play(done.id, 2).open()).resolves.toMatchObject({ replay: true });
 
-    // Two devices begin it again at once, and it's one lesson.
     const outcomes = await Promise.all([
       answer(begun.id, now, 2),
       play(begun.id, 2).move(placeAt(now[1]?.id ?? "")),

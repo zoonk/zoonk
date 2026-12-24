@@ -7,12 +7,10 @@ import { readToday } from "./_utils/read-today";
 import { comeBack } from "./away";
 
 /**
- * Somebody is out, from one day until the one they're back, or until somebody says so. Nothing reaches them
- * meanwhile, and their days move by the ones they missed. Why isn't asked: it's theirs.
+ * Nothing reaches them meanwhile, and their days move by the ones they missed. Why isn't asked: it's theirs.
  */
 export const sayAway = defineTeamsChange({
   input: z.strictObject({
-    /** Null when they're back. */
     away: z
       .strictObject({ from: z.iso.date(), until: z.iso.date().nullable() })
       .refine(({ from, until }) => until === null || from < until, { path: ["until"] })
@@ -59,7 +57,6 @@ export const sayAway = defineTeamsChange({
       });
     }
 
-    // Said after the fact, or back today: their days move now.
     if (away ? away.until !== null && away.until <= toIsoDay(today) : !isAhead) {
       await comeBack(tx, { now, organizationId, personId });
     }

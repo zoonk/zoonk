@@ -24,7 +24,7 @@ async function findTeams(db: SystemDb, names: readonly string[]) {
   };
 }
 
-/** One person by the name or the email a list gives for whoever leads. A name two people have is nobody's. */
+/** By name or email. A name two people have is nobody's. */
 async function findLeads(db: SystemDb, written: readonly string[]) {
   if (written.length === 0) {
     return new Map<string, string>();
@@ -51,7 +51,6 @@ function keyOf({ groupId, personId }: Pick<Member, "groupId" | "personId">): str
   return `${groupId}:${personId}`;
 }
 
-/** Puts people in the teams of a list, making the ones that don't exist. */
 export async function addToTeams(
   db: SystemDb,
   { people, today }: { people: readonly InTeams[]; today: Date },
@@ -81,8 +80,8 @@ export async function addToTeams(
 }
 
 /**
- * Whoever a list says leads somebody leads the teams it puts them in. After everybody is in, since the lead can
- * be on the last line. Somebody already in the team keeps their place in it, and only starts to lead.
+ * Call it after everybody is in, since the lead can be on the last line. Somebody already in the team keeps
+ * their place in it, and only starts to lead.
  */
 export async function addLeads(
   db: SystemDb,
@@ -130,7 +129,6 @@ export async function addLeads(
   return { joined, promoted };
 }
 
-/** Whether people already in a team lead it. */
 export async function setLeads(
   db: SystemDb,
   { leads, members }: { leads: boolean; members: readonly Member[] },
@@ -145,7 +143,7 @@ export async function setLeads(
   );
 }
 
-/** Whoever a list puts in one other team left the one they were in, when they were in just one. */
+/** Only when they were in just one: whoever a list puts in another team left that one. */
 export async function moveTo(
   db: SystemDb,
   { joined, people }: { joined: readonly Member[]; people: readonly string[] },

@@ -28,7 +28,6 @@ import { isPicked } from "./path-contract";
 
 const MAX_GROUPS = 200;
 
-/** Whoever comes in from now on, at the company or in some of its teams, or one person from a day. */
 const pathToSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("everyone") }),
   z.strictObject({
@@ -50,7 +49,6 @@ function toTargets(to: PathTo): GivenTo {
     : { groupIds: [], kind: "some", personIds: [to.personId] };
 }
 
-/** One for each team, so each can stop by itself. */
 function toGivings(
   to: PathTo,
   { givenById, now: createdAt }: { givenById: string; now: Date },
@@ -74,7 +72,6 @@ function toGivings(
     : [...new Set(to.groupIds)].map((groupId) => ({ ...giving, groupIds: [groupId] }));
 }
 
-/** Whether whoever this names has it coming already, so nobody gets one month twice. */
 function isGiven(givings: readonly { giving: Giving }[], to: PathTo): boolean {
   const live = givings.map(({ giving }) => giving).filter(({ whoeverJoins }) => whoeverJoins);
 
@@ -90,7 +87,6 @@ function isGiven(givings: readonly { giving: Giving }[], to: PathTo): boolean {
   );
 }
 
-/** Whoever was put on the list before their first day has what makes their place ready to be done. */
 async function prepareWhoIsComing(
   tx: TransactionClient,
   {
@@ -128,7 +124,6 @@ async function readNames(db: SystemDb, to: PathTo): Promise<string[]> {
   return found.toSorted(byName).map(({ name }) => name);
 }
 
-/** Gives a first month to whoever comes in from now on, or to one person from a day. */
 export const givePath = defineTeamsChange({
   input: z.strictObject({ pathId: uuidSchema(), to: pathToSchema }),
   name: "givePath",
@@ -213,10 +208,7 @@ function isFrom(
   return whoeverJoins && (from.kind === "everyone" ? forEveryone : groupIds.includes(from.groupId));
 }
 
-/**
- * Nobody new gets it, and whoever is in it goes on to its end. Taken back from one person, what they haven't
- * started leaves them.
- */
+/** Whoever is in it goes on to its end. Taken back from one person, what they haven't started leaves them. */
 export const stopPath = defineTeamsChange({
   input: z.strictObject({ from: stopSchema, pathId: uuidSchema() }),
   name: "stopPath",

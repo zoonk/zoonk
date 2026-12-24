@@ -10,7 +10,6 @@ import { findTeachableCourse } from "./find-teachable-course";
 import { finishWhoWaited } from "./finish-who-waited";
 import { isGiven, lockTraining } from "./lock-training";
 
-/** Eight right answers in ten, until somebody sets another mark. */
 const USUAL_MARK = 80;
 const LOWEST_MARK = 50;
 const HIGHEST_MARK = 100;
@@ -52,9 +51,8 @@ async function forEachEdition<Answer>(
 }
 
 /**
- * Has the questions at the end of a course written from its lessons, in each of its languages, or again after its
- * lessons changed. The press showed about what it costs. A draft gets them at once. A course people take keeps what
- * it has until somebody reads them and says yes.
+ * In each of the course's languages, or again after its lessons changed. A draft gets the questions at once.
+ * A course people take keeps what it has until somebody reads them and says yes.
  */
 export const writeCourseTest = defineTeamsChange({
   input: z.strictObject({ trainingId: uuidSchema() }),
@@ -98,7 +96,6 @@ export const writeCourseTest = defineTeamsChange({
   tool: false,
 });
 
-/** Puts what waits at the end of the course. A language with no test yet waits until it's brought up to date. */
 async function placeTests(
   tx: TransactionClient,
   { db, now, training }: { db: CompanyDb; now: Date; training: Training },
@@ -139,12 +136,11 @@ async function placeTests(
 }
 
 /**
- * How many of ten somebody needs to pass, which also says yes to a test that waits. Null takes the test out. Whoever
- * began the course without a test finishes it without one, and nobody waits for one that's gone.
+ * Also says yes to a test that waits. Null takes the test out. Whoever began the course without a test
+ * finishes it without one, and nobody waits for one that's gone.
  */
 export const setCourseMark = defineTeamsChange({
   input: z.strictObject({
-    /** In percent. */
     mark: z.int().min(LOWEST_MARK).max(HIGHEST_MARK).nullable(),
     trainingId: uuidSchema(),
   }),

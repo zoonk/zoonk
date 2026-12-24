@@ -20,7 +20,6 @@ import {
 
 const LEVEL = "beginner";
 
-/** Our courses ask for eight right answers in ten, unless a law sets its own mark. */
 const USUAL_MARK = 80;
 const PERCENT = 100;
 
@@ -36,7 +35,6 @@ function getMark({ check }: Requirement): number {
   return asked ? Math.round(asked * PERCENT) : USUAL_MARK;
 }
 
-/** Moves with each change of the law that changed our lessons. */
 function getVersion({ changes = [] }: Requirement): number {
   return 1 + changes.filter(({ inLessons }) => inLessons).length;
 }
@@ -64,7 +62,6 @@ async function findOurCompany(tx: TransactionClient): Promise<string> {
 
 type Outline = { card: Requirement; language: SupportedLocale; organizationId: string };
 
-/** One for each lesson, which its questions train. */
 async function saveSkills(
   tx: TransactionClient,
   {
@@ -98,7 +95,6 @@ async function saveSkills(
   });
 }
 
-/** The course of one card in one language, with its lessons named and none written. */
 async function saveOutline(
   tx: TransactionClient,
   { card, language, organizationId }: Outline,
@@ -171,7 +167,6 @@ async function saveOutline(
   return course.id;
 }
 
-/** One card's training. What's there stays as it is, but for the version a change of the law moved. */
 async function keepTraining(db: SystemDb, card: Requirement): Promise<string> {
   const version = getVersion(card);
 
@@ -187,7 +182,6 @@ async function keepTraining(db: SystemDb, card: Requirement): Promise<string> {
   return id;
 }
 
-/** Its outline in one language, once. */
 async function keepOutline(tx: TransactionClient, outline: Outline): Promise<number> {
   const { card, language, organizationId } = outline;
   await lockCourseHome({ homeId: organizationId, transaction: tx });
@@ -205,7 +199,6 @@ async function keepOutline(tx: TransactionClient, outline: Outline): Promise<num
   return 1;
 }
 
-/** What the cards ask for that isn't there yet, so a day with nothing new writes nothing. */
 async function listMissing(
   organizationId: string,
   cards: readonly Requirement[],
@@ -277,7 +270,7 @@ async function openWritten(tx: TransactionClient, organizationId: string): Promi
   return written.length;
 }
 
-/** After staff's batch wrote lessons of ours. Two at once each look after both are saved, so the last one sees all. */
+/** Two batches at once each look after both are saved, so the last one sees all. */
 export async function openWrittenTrainings(): Promise<void> {
   const ours = await prisma.organization.findUnique({ where: { slug: ZOONK_TEAMS_SLUG } });
 
@@ -289,9 +282,8 @@ export async function openWrittenTrainings(): Promise<void> {
 export type KeptTrainings = { opened: number; outlined: number };
 
 /**
- * Our own company, with one training for each law's card and its outline in each language of its place. It writes
- * no lesson and calls no model. Asked again, it adds only what's new: a card, a language, a course whose last
- * lesson was just written.
+ * It writes no lesson and calls no model. Asked again, it adds only what's new: a card, a language, a course
+ * whose last lesson was just written.
  */
 export async function keepOurTrainings({
   cards = lawCourses,

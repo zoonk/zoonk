@@ -8,15 +8,14 @@ import { oweListMove } from "./_utils/owe-list-move";
 import { planList } from "./list/plan-list";
 
 /**
- * Agrees to a list: works the plan out again under the company's lock, keeps exactly that, and owes the moving,
- * which goes a lot at a time (`movePeople`). Agreed to twice, it moves once.
+ * Works the plan out again under the company's lock, keeps exactly that, and owes the moving (`movePeople`).
+ * Agreed to twice, it moves once.
  */
 export const applyPeopleList = defineTeamsChange({
   changesPeople: true,
   input: z.strictObject({
-    /** The answer to each doubt: whether it's the same person, or the same team. One left out is two. */
+    /** Whether it's the same person, or the same team. One left out is two. */
     answers: z.record(z.string(), z.boolean()).default({}),
-    /** Who, of the ones missing on this list, left. */
     left: z.array(uuidSchema()).max(MAX_ROWS).default([]),
     listId: uuidSchema(),
   }),

@@ -11,26 +11,17 @@ const ROLES = ["learns", "writes", "runs", "owns"] as const;
 
 const idSchema = uuidSchema();
 
-/** Something of theirs, and whom it went to. Null: to nobody. */
 const movedSchema = z.object({ id: idSchema, to: idSchema.nullable() });
 
-/** What leaving took from somebody, by id, kept with the line that says they were taken out. */
 const heldSchema = z.object({
-  /** Whom they were the buddy of. */
   buddyOf: z.array(z.object({ id: idSchema, until: z.iso.date().nullable() })),
   checks: z.array(movedSchema),
-  /** What they kept right or answered about. */
   courses: z.array(movedSchema.extend({ as: z.enum(HANDED) })),
-  /** The teams they led, with whoever led them too. */
   leads: z.array(z.object({ groupId: idSchema, others: z.array(idSchema) })),
-  /** The last day somebody had set for them. */
   leavesOn: z.iso.date().nullable(),
   links: z.array(idSchema),
-  /** What waited for their answer. */
   notes: z.array(movedSchema),
-  /** The instant their links stopped. */
   stoppedAt: z.iso.datetime(),
-  /** What they hadn't begun, which leaves their list: its day, and whether somebody excused them from it. */
   works: z.array(
     z.object({
       assignmentId: idSchema,
@@ -64,7 +55,7 @@ function idsOf(rows: readonly { id: string }[]) {
   return { id: { in: rows.map(({ id }) => id) } };
 }
 
-/** Read before somebody leaves, and again right after: `finish` says where each thing went. */
+/** Call it before somebody leaves, and `finish` right after: it says where each thing went. */
 export async function readHeld(
   tx: TransactionClient,
   { now, organizationId, personId }: Person,
@@ -150,15 +141,10 @@ export async function readHeld(
   };
 }
 
-/** What the history says of somebody's place there. Only the last of them counts. */
 const ABOUT_THEIR_PLACE = ["bringBackPerson", "changeRole", "takeOutPerson"] as const;
 
-export type TakenOut = z.output<typeof takenOutSchema> & {
-  /** Taken out the same day, so bringing them back undoes that press. */
-  isToday: boolean;
-};
+export type TakenOut = z.output<typeof takenOutSchema> & { isToday: boolean };
 
-/** What the press that took them out took from them. Null when they left another way, such as by their last day. */
 export async function readTakenOut(
   tx: TransactionClient,
   { now, organizationId, personId }: Person,
@@ -191,7 +177,6 @@ export async function readTakenOut(
   return { ...taken, isToday: Number(day) === Number(getCompanyDay(company, now)) };
 }
 
-/** The teams where whoever leads now led then, or nobody does. A lead chosen since stays the only one. */
 async function giveBackTeams(
   db: SystemDb,
   { held, personId }: { held: Held; personId: string },
@@ -214,7 +199,7 @@ async function giveBackTeams(
   return back.map(({ groupId }) => groupId);
 }
 
-/** Gives back what leaving handed over, where nobody chose again since. It answers which teams they lead. */
+/** Only where nobody chose again since. It answers which teams they lead. */
 export async function giveBack(
   tx: TransactionClient,
   { held, organizationId, personId }: { held: Held; organizationId: string; personId: string },

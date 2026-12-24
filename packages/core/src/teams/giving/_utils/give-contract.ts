@@ -10,7 +10,6 @@ const MAX_DAYS = 365;
 
 const wordsSchema = z.string().trim().min(1).max(MAX_WORDS);
 
-/** What somebody gives: a course, a conversation to practice, a language, something to do or somebody to meet. */
 export const givenThingSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("training"), trainingId: uuidSchema() }),
   z.strictObject({ kind: z.literal("situation"), situationId: uuidSchema() }),
@@ -36,7 +35,6 @@ export const givenToSchema = z.discriminatedUnion("kind", [
 
 export type GivenTo = z.output<typeof givenToSchema>;
 
-/** One day for everybody, or so many days after each one starts there. */
 export const givenBySchema = z
   .discriminatedUnion("kind", [
     z.strictObject({ day: z.iso.date(), kind: z.literal("day") }),

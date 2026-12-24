@@ -7,7 +7,6 @@ import { withQuestion } from "../trainings/answer-question";
 import { changeBrief, readBrief } from "../trainings/brief";
 import { sendQuestion } from "./send-question";
 
-/** Sends one of a course's questions to a colleague who knows. Their answer goes into the course. */
 export const askColleague = defineTeamsChange({
   input: z.strictObject({
     personId: uuidSchema(),

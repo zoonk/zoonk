@@ -50,7 +50,6 @@ describe("a page of a document", () => {
     ).resolves.toMatchObject({
       next: null,
       page: { number: 3, text: `Big orders.\n${RULE}` },
-      // The second page has no words, so nobody is sent to it.
       previous: 1,
       rule: RULE,
       title: "Policy",

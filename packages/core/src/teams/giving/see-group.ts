@@ -13,7 +13,6 @@ const givenSchema = z.object({
   dueInDays: z.int().nullable(),
   dueOn: z.date().nullable(),
   everyMonths: z.int().nullable(),
-  /** Given to the whole company, so it isn't this team's to stop. */
   forEveryone: z.boolean(),
   id: uuidSchema(),
   isRequired: z.boolean(),
@@ -24,7 +23,6 @@ const givenSchema = z.object({
   whoeverJoins: z.boolean(),
 });
 
-/** A team: who's in it, who leads it and what whoever joins it gets. */
 export const seeGroup = defineTeamsRead({
   input: z.strictObject({ groupId: uuidSchema() }),
   name: "seeGroup",
@@ -35,7 +33,6 @@ export const seeGroup = defineTeamsRead({
     id: uuidSchema(),
     leads: z.array(personSchema),
     name: z.string(),
-    /** The first months whoever joins gets, each a page of its own. */
     paths: z.array(z.object({ id: uuidSchema(), title: z.string() })),
     people: z.int(),
     today: z.date(),

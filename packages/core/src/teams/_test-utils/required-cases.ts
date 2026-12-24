@@ -4,13 +4,10 @@ import { sheetOf } from "./files-of";
 
 const RUN = ["maya", "victor"] as const;
 const LEAD = ["elena", "leo", ...RUN] as const;
-/** Whoever leads Support, about somebody in it. */
 const THEIR_LEAD = ["leo", ...RUN] as const;
 const ROOM = { at: "Albany", by: "Sam Okafor", day: "2026-04-07" };
 
-/** What a law asks, its proof and who may touch it. */
 export const REQUIRED_CASES: Partial<Record<string, CapabilityCase>> = {
-  // One already added, which whoever may add it hears.
   addPastTraining: { can: RUN, input: ({ pastListId }) => ({ listId: pastListId, places: {} }) },
   addSignedSheet: {
     can: THEIR_LEAD,
@@ -33,7 +30,6 @@ export const REQUIRED_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   // One of a law only a person teaches, which has no course of ours to change.
   changeLawCourse: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },
-  // Corrected once already, which whoever may correct one hears.
   correctProof: {
     can: RUN,
     input: ({ correctedProofId }) => ({

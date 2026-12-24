@@ -32,7 +32,7 @@ function listMonthWords(): (readonly [word: string, month: number])[] {
   ).filter(([word]) => word.length >= SHORTEST_MONTH);
 }
 
-/** Every way our languages write a month, less a word that means one in one of them and another in the next. */
+/** Less a word that means one month in one of our languages and another in the next. */
 const MONTH_BY_WORD: ReadonlyMap<string, number> = new Map(
   [...Map.groupBy(listMonthWords(), ([word]) => word)].flatMap(([word, uses]) => {
     const months = new Set(uses.map(([, month]) => month));
@@ -79,8 +79,7 @@ function readNumberedDay(text: string, order: DateOrder): string | null {
 }
 
 /**
- * The day a certificate prints, read by code from its own words. Null for anything but one whole day: a month
- * alone, a length of time, a word of a language we don't know.
+ * Null for anything but one whole day: a month alone, a length of time, a word of a language we don't know.
  */
 export function readPrintedDay(text: string | null, order: DateOrder): string | null {
   return text ? (readWordedDay(text) ?? readNumberedDay(text, order)) : null;

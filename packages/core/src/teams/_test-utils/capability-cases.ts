@@ -8,15 +8,11 @@ import { TRAINING_CASES } from "./training-cases";
 
 const RUN = ["maya", "victor"] as const;
 const LEAD = ["elena", "leo", ...RUN] as const;
-/** Whoever leads Support, about somebody in it. */
 const THEIR_LEAD = ["leo", ...RUN] as const;
 
-/** Whoever keeps every course there right, and whoever runs it. */
 const KEEP = [...RUN, "writer"] as const;
-/** Everybody but whoever left or waits for a yes. */
 const WORK = ["carla", "elena", "leo", "marcus", "nina", "noah", "priya", ...KEEP] as const;
 
-/** Refunds, to one of its teams, by a day far off. */
 function giveTo({ groupId, refunds }: TeamsWorld, group: "Support" | "Warehouse") {
   return {
     by: { day: "2099-01-08", kind: "day" },
@@ -27,15 +23,13 @@ function giveTo({ groupId, refunds }: TeamsWorld, group: "Support" | "Warehouse"
   };
 }
 
-/** One for each capability of the company's. Without one, the permission test fails. */
+/** Without a case, a capability fails the permission test. */
 export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   ...PATH_CASES,
   ...PRACTICE_TEAMS_CASES,
   ...REQUIRED_CASES,
   ...TRAINING_CASES,
-  // One already added, which whoever may add it hears.
   applyPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
-  // Somebody already said yes to her, which whoever may answer hears.
   approvePeople: {
     can: LEAD,
     elsewhere: ({ people }) => ({ personIds: [people.carla.id] }),
@@ -90,12 +84,10 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: (world) => giveTo(world, "Warehouse"),
     input: (world) => giveTo(world, "Support"),
   },
-  // Already in, which whoever may invite hears.
   inviteAgain: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },
   listCourseWords: { can: RUN, input: () => ({}) },
   listEveryProof: { can: RUN, input: () => ({}) },
   listEverythingGiven: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
-  // Courses and conversations are the company's, whoever leads.
   listGiveable: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listGroups: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listJoinLinks: { can: RUN, input: () => ({}) },
@@ -189,7 +181,6 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   seeWhoLearnsAlone: { can: [...RUN, "writer"], input: () => ({}) },
   seeWorkingHours: { can: RUN, input: () => ({}) },
   sendNotice: { can: RUN, input: () => ({}) },
-  // It has two teams, which whoever runs it hears.
   sendToChat: {
     can: RUN,
     input: ({ refunds }) => ({
@@ -207,7 +198,6 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     can: ["elena", ...RUN],
     input: ({ lifting }) => ({ assignmentId: lifting.assignmentId }),
   },
-  // One already stopped, which whoever may stop it hears.
   stopJoinLink: { can: RUN, input: () => ({ linkId: randomUUID() }) },
   switchUse: { can: RUN, input: () => ({ on: false, what: "calls" }) },
   // Their team gives it to them, so it isn't theirs alone to take back, which whoever leads them hears.

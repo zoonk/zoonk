@@ -1,6 +1,6 @@
 /**
- * What the page of a company's history has words for: changes, by their capability's name, and what we do by
- * ourselves. A test fails on a change that isn't here, and the app doesn't compile until it says it.
+ * Changes, by their capability's name, and what we do by ourselves. A test fails on a change that isn't here,
+ * and the app doesn't compile until it says it.
  */
 export const HISTORY_KINDS = [
   "addDocumentAddress",

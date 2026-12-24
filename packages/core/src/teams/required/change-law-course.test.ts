@@ -32,7 +32,6 @@ async function findOurFirstLesson(): Promise<string> {
   return lesson.id;
 }
 
-/** One screen with its picture, and one from before our last change to the lesson. */
 async function writeScreens(lessonId: string) {
   const picture = await prisma.mediaAsset.create({
     data: {
@@ -97,7 +96,6 @@ describe("a law’s course a company changes", () => {
       ours?.lessons.map(({ title }) => title),
     );
 
-    // The other company, and whoever changes nothing, still opens ours.
     await expect(openEdition(other, otherId)).resolves.toMatchObject({ courseId: ours?.courseId });
 
     const copiedId = theirs?.lessons[0]?.id ?? "";
@@ -131,7 +129,6 @@ describe("a law’s course a company changes", () => {
     expect(open.length).toBeGreaterThan(0);
     expect(open.every(({ lessonId }) => lessonId === copiedId)).toBe(true);
 
-    // Whoever read it says it's still there, and it stays said.
     const sent = { as: "taught", pointIds: open.map(({ id }) => id), trainingId };
     await get(world, { capability: settlePoints, sent });
 

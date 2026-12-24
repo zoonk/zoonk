@@ -24,7 +24,6 @@ import { findStaleLessons } from "./find-stale-lessons";
 type Run = { analytics?: ContentAnalytics; workflowRunId: string };
 type Pair = { first: TeachableCourse; other: TeachableCourse };
 
-/** The training's first language and this one, as they are now. */
 async function findPair({
   courseId,
   organizationId,
@@ -56,7 +55,7 @@ function toRun({ analytics, workflowRunId }: Run, organizationId: string) {
   });
 }
 
-/** Internal workflow bridge, one model call: names the course's lessons in its language, once. */
+/** Internal workflow bridge, one model call. */
 export async function nameLanguage({
   course,
   ...run
@@ -138,7 +137,6 @@ export async function nameLanguage({
   });
 }
 
-/** Puts the questions at the end of a language whose first one got them since. */
 async function addTest(course: PointCourse): Promise<void> {
   const pair = await findPair(course);
 
@@ -158,7 +156,7 @@ async function addTest(course: PointCourse): Promise<void> {
   }
 }
 
-/** Internal workflow bridge: the lessons the first language changed since, each with room for its new version. */
+/** Internal workflow bridge: each stale lesson gets room for its new version. */
 export async function openStaleLessons(course: PointCourse): Promise<string[]> {
   await addTest(course);
   const pair = await findPair(course);
@@ -174,7 +172,7 @@ export async function openStaleLessons(course: PointCourse): Promise<string[]> {
     : [];
 }
 
-/** The rules the first language teaches. What was left out there stays out here. */
+/** What was left out in the first language stays out here. */
 async function listTaughtRules({ organizationId, trainingId }: PointCourse) {
   return systemDb(prisma, organizationId).teamsPoint.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
@@ -213,7 +211,7 @@ export async function findUntold({
 }
 
 /**
- * Internal workflow bridge: gives this language to whoever reads it, when every lesson is written and says every
+ * Internal workflow bridge: goes to whoever reads the language when every lesson is written and says every
  * rule. With a rule missing it waits for somebody who speaks it to read it.
  */
 export async function finishLanguage({

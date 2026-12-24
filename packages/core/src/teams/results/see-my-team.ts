@@ -14,19 +14,15 @@ import { toState, workStateSchema } from "./_utils/work-state";
 const MOST_THINGS = 3;
 const RECENT_DAYS = 45;
 
-/** A team is read whole, and one of hundreds is read course by course. */
 const MOST_PEOPLE = 60;
 
 const personSchema = z.object({ id: uuidSchema(), name: z.string() });
 
-/** Whoever still has something, with their own day for it. */
 const waitingSchema = personSchema.extend({ dueOn: z.date().nullable() });
 
-/** One state for each of the page's things, in order. Null for whoever it wasn't given to. */
 const rowSchema = personSchema.extend({ states: z.array(workStateSchema.nullable()) });
 
 const thingSchema = z.object({
-  /** The training's or the situation's. */
   id: uuidSchema(),
   isRequired: z.boolean(),
   kind: z.enum(["situation", "training"]),
@@ -35,7 +31,6 @@ const thingSchema = z.object({
 
 const shownSchema = z.object({ from: z.string(), id: uuidSchema(), title: z.string().nullable() });
 
-/** What it takes. Nobody's work says it before somebody begins, so the course does. */
 async function readMinutes(
   { id, open }: { id: string; open: readonly Pick<TeamsWork, "kind" | "plannedMinutes">[] },
   { organizationId }: Pick<TeamsActor, "organizationId">,
@@ -51,21 +46,17 @@ async function readMinutes(
   return minutes || null;
 }
 
-/** Read in thirty seconds: who still has the nearest thing, then one line for each person. */
 export const seeMyTeam = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeMyTeam",
   needs: "leads",
   output: z.object({
     hard: z.string().nullable(),
-    /** More people than this page lists. */
     more: z.int(),
-    /** The nearest thing somebody still has, and who, each with their day. Null when nothing is open. */
     now: thingSchema
       .extend({ minutes: z.int().nullable(), people: z.array(waitingSchema) })
       .nullable(),
     people: z.array(rowSchema),
-    /** Whoever wants to show them a practice. */
     shown: z.array(shownSchema),
     things: z.array(thingSchema),
     today: z.date(),
@@ -110,7 +101,6 @@ export const seeMyTeam = defineTeamsRead({
       ({ situationId, trainingId }) => trainingId ?? situationId ?? "",
     );
 
-    // What somebody still has comes first, the nearest day before the others.
     const ordered = [...byThing]
       .map(([id, given]) => ({ given, id, open: given.filter(({ doneOn }) => !doneOn) }))
       .toSorted((a, b) => Number(b.open.length > 0) - Number(a.open.length > 0));

@@ -2,7 +2,6 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 
-/** A company's id as we write it, from that id or from the address its pages and links carry. */
 export async function findCompanyId(
   db: Pick<TransactionClient, "teamsCompany">,
   company: string,

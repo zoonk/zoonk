@@ -4,15 +4,12 @@ import { type MatchedColumns, isEmail, splitAddress } from "./match-columns";
 
 export type ListedPerson = {
   email: string | null;
-  /** `YYYY-MM-DD`. */
   firstDay: string | null;
   language: SupportedLocale | null;
-  /** Whoever leads them, by name or email, as written. */
   lead: string | null;
   name: string;
   number: string | null;
   place: string | null;
-  /** The line of the list, to say which one a doubt is about. */
   row: number;
   team: string | null;
 };
@@ -123,7 +120,6 @@ function turnName(name: string): string {
   return given ? `${given} ${family}` : name;
 }
 
-/** "nina.park@…" is Nina Park until somebody says otherwise. */
 function nameFromEmail(email: string): string {
   return toNameCase(
     (email.split("@")[0] ?? "")
@@ -133,7 +129,6 @@ function nameFromEmail(email: string): string {
   );
 }
 
-/** Copies each line as code finds it. A line with neither a name nor an email is nobody. */
 export function readPeople(
   { columns, people }: MatchedColumns,
   { country }: { country: string },

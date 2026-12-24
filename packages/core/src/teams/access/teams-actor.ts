@@ -13,16 +13,13 @@ import { type TeamsReach } from "./reach";
 type TeamsRole = TeamsPerson["role"];
 
 /**
- * What a capability asks for. Leading a team is a mark on that team, and whoever runs the company leads all.
- * `works`: anybody who works there gets to ask, and the capability answers only who it's about, such as whoever
- * keeps a course right.
+ * Leading a team is a mark on that team, and whoever runs the company leads all. `works`: anybody who works
+ * there gets to ask, and the capability answers only who it's about, such as whoever keeps a course right.
  */
 export type TeamsNeed = "leads" | "works" | Exclude<TeamsRole, "learns">;
 
 export type TeamsActor = OwnScope & {
-  /** Who is asking: themselves in the app, or an AI in their name. */
   clientId: string;
-  /** The teams they lead. */
   leads: readonly string[];
   name: string;
   role: TeamsRole;
@@ -47,14 +44,13 @@ export function holdsNeed({ leads, role }: Pick<TeamsActor, "leads" | "role">, n
   }
 }
 
-/** `address` is what the company's pages carry: `/c/<address>`. */
 type FoundActor = TeamsActor & { address: string };
 
 type ActorResult = CompanyRefusal | (TeamsActor & { status: "ready" });
 
 /**
- * What somebody is at a company today: on its list with an open stay, and said yes to. Anybody else gets the
- * answer of a company that doesn't exist.
+ * On the company's list with an open stay, and said yes to. Anybody else gets the answer of a company that
+ * doesn't exist.
  */
 export async function findTeamsActor(
   db: TransactionClient,
@@ -90,7 +86,6 @@ export async function findTeamsActor(
   );
 }
 
-/** Who is asking for a company in this request and what they are there, all read again. */
 export async function getTeamsActor({
   organizationId,
   toolScope,
@@ -109,7 +104,6 @@ export async function getTeamsActor({
   return actor ? { ...actor, status: "ready" } : { status: "notFound" };
 }
 
-/** Whose records a capability about people opens for this person. */
 export async function findReach(
   db: TransactionClient,
   { leads, organizationId, role }: TeamsActor,

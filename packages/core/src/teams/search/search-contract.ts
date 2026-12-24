@@ -8,7 +8,6 @@ const MOST = 5;
 
 export const searchInput = z.strictObject({ search: z.string().trim().min(1).max(MAX_SEARCH) });
 
-/** The few of one kind somebody typed the name of. */
 export function pickTitled<Row extends { title: string }>(
   rows: readonly Row[],
   search: string,

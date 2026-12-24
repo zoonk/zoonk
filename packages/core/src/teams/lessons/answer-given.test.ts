@@ -8,7 +8,6 @@ import { startPaying } from "../_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { runOwnCapability } from "../access/run-own-capability";
 
-/** Nina answers in their own words, which only a reader could judge. */
 async function answerInWords(world: TeamsWorld) {
   const { lesson, steps } = await playableLessonFixture({ steps: ["typedAnswer", "check"] });
   await writeCourse(world, { lessons: [lesson], trainingId: world.refunds.trainingId });
@@ -52,7 +51,6 @@ describe("an answer only a reader could judge", () => {
   });
 
   it("is never read by a model in a check", async () => {
-    // The only lesson of a course with a mark is its check.
     const { start } = await answerInWords(world);
 
     await expect(start()).resolves.toStrictEqual({ data: { asked: null }, status: "ready" });

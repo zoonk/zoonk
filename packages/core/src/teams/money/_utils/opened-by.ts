@@ -10,7 +10,6 @@ export function toOpenedMark(userId: string): string {
   return JSON.stringify({ openedById: userId });
 }
 
-/** The first line of each company's history that says who opened it, oldest first. */
 function listOpenings(
   db: TransactionClient,
   { organizationIds, personIds }: { organizationIds: string[]; personIds?: string[] },
@@ -37,7 +36,6 @@ export async function findOpeners(
 ): Promise<Map<string, string>> {
   const openings = await listOpenings(db, { organizationIds });
 
-  // Read backwards, so the oldest of each company is the one that stays.
   const first = new Map(
     openings
       .toReversed()
@@ -56,7 +54,7 @@ export async function findOpeners(
   );
 }
 
-/** Every company each account opened that never paid a bill, the ones they deleted since included. */
+/** The ones they deleted since included. */
 export async function listUnpaidOpened(
   db: TransactionClient,
   userIds: readonly string[],

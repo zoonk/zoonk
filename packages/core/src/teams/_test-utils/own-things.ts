@@ -11,7 +11,6 @@ function find<Row extends { id: string }>(
 
 const nobodys = () => "";
 
-/** Besides the course: a language, a task, an answered question, one that waits for them and an open course each of them took alone. */
 export async function makeOwnThings<Name extends string>({
   courseId,
   db,
@@ -22,7 +21,6 @@ export async function makeOwnThings<Name extends string>({
 }: {
   courseId: string;
   db: SystemDb;
-  /** Nobody has any, so what a test counts is only what it gave. */
   isEmpty: boolean;
   lessonId: string;
   people: Readonly<Record<string, { id: string; userId: string } | undefined>>;
@@ -101,12 +99,10 @@ export async function makeOwnThings<Name extends string>({
   });
 
   return {
-    /** What waits for their answer. */
     askedOf: (persona: string) => find(asked, ({ toId }) => toId === people[persona]?.id),
     languageOf: (persona: string) =>
       find(languages, ({ personId }) => personId === people[persona]?.id),
     noteOf: (persona: string) => find(notes, ({ fromId }) => fromId === people[persona]?.id),
-    /** Their part of the course they took alone. */
     partOf: (persona: string) => find(parts, ({ userId }) => userId === people[persona]?.userId),
     taskOf: (persona: string) => find(tasks, ({ personId }) => personId === people[persona]?.id),
   };

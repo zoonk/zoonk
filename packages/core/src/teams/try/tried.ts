@@ -10,13 +10,9 @@ const MAX_CHAPTERS = 2;
 
 const titleSchema = z.string().trim().min(1).max(MAX_TITLE);
 
-/** What one sentence opens, before any account. */
 const triedSchema = z.discriminatedUnion("kind", [
-  /** A law's course, by its card. */
   z.strictObject({ cardId: z.string(), kind: z.literal("law") }),
-  /** One of our ready conversations. */
   z.strictObject({ kind: z.literal("practice"), readyId: z.string() }),
-  /** Chapters of zoonk.com's own library. */
   z.strictObject({
     chapterIds: z.array(uuidSchema()).min(1).max(MAX_CHAPTERS),
     courseId: uuidSchema(),
@@ -24,7 +20,6 @@ const triedSchema = z.discriminatedUnion("kind", [
     title: titleSchema,
   }),
   z.strictObject({ kind: z.literal("language"), language: z.enum(SUPPORTED_LOCALES) }),
-  /** A course to write: what it would be called and its lessons, or no lessons when nobody drew them. */
   z.strictObject({
     kind: z.literal("plan"),
     lessons: z.array(titleSchema).max(MAX_LESSONS),
@@ -34,7 +29,6 @@ const triedSchema = z.discriminatedUnion("kind", [
 
 export type Tried = z.infer<typeof triedSchema>;
 
-/** What a visitor typed and what it opened, as their browser keeps it until they have a company. */
 const visitSchema = z.strictObject({
   need: z.string().trim().min(1).max(MAX_NEED),
   tried: triedSchema,

@@ -12,7 +12,6 @@ import { setLeads } from "./list-teams";
 
 type Lot = { made: Made; now: Date; organizationId: string };
 
-/** Takes people out of the teams a list put them in. */
 async function leaveTeams(db: SystemDb, joined: readonly Member[]): Promise<void> {
   await Promise.all(
     [...Map.groupBy(joined, ({ groupId }) => groupId)].map(([groupId, members]) =>
@@ -156,7 +155,6 @@ async function restorePeople(
   };
 }
 
-/** Puts the next people back in the teams they were in, and their lists with them. */
 async function restoreTeams(
   tx: TransactionClient,
   { made, now, organizationId, personIds }: Lot & { personIds: readonly string[] },
@@ -187,7 +185,6 @@ async function restoreTeams(
   };
 }
 
-/** Undoes the next part of what a list did, the last thing it did first. */
 export async function undoLot(
   tx: TransactionClient,
   { size, ...given }: Lot & { size: number },

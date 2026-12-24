@@ -64,7 +64,6 @@ async function toGiving(
   ];
 }
 
-/** Only whoever still has it to do, among the teams it names. */
 async function toMessage(
   tx: TransactionClient,
   { actor: { organizationId }, payload: { message } }: Applying,
@@ -111,8 +110,8 @@ async function toSteps(tx: TransactionClient, applying: Applying): Promise<Step[
 }
 
 /**
- * Applies one part as whoever said yes, through the same capability their own page uses, in the write that counts
- * it. Answers why it couldn't, or null once it's done.
+ * As whoever said yes, through the same capability their own page uses, in the write that counts it. Answers
+ * why it couldn't, or null once it's done.
  */
 export async function applyPart(applying: Applying): Promise<string | null> {
   const { actor, index, proposalId } = applying;

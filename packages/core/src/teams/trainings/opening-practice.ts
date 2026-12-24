@@ -9,7 +9,6 @@ import { lockTraining } from "./lock-training";
 
 const practiceSchema = z.union([
   z.strictObject({ situationId: uuidSchema() }),
-  /** One of ours the company doesn't use yet. */
   z.strictObject({ readyId: z.string() }),
 ]);
 
@@ -27,8 +26,7 @@ async function findSituation(db: CompanyDb, practice: z.output<typeof practiceSc
 }
 
 /**
- * Which practice a course starts with, or none. Whoever hasn't finished gets it as it is now. A law's course is all
- * of its lessons, so nothing opens one.
+ * Whoever hasn't finished gets it as it is now. A law's course is all of its lessons, so nothing opens one.
  */
 export const setOpeningPractice = defineTeamsChange({
   input: z.strictObject({ practice: practiceSchema.nullable(), trainingId: uuidSchema() }),
