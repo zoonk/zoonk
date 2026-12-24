@@ -1,4 +1,5 @@
 import { type DefaultTreeAdapterMap, parse } from "parse5";
+import { isSamePage } from "./site-addresses";
 
 const SIZE = /^(?<width>\d+)x\d+$/iu;
 const SVG = /\.svg(?:$|\?)/iu;
@@ -17,12 +18,9 @@ export type PageTags = {
   links: string[];
   /** Each link with the words that name it: its own, or the nearest heading's for a link with none. */
   namedLinks: { name: string; url: string }[];
-  iconUrl: string | null;
   imageUrl: string | null;
   /** The name the site gives itself in its share tags (`og:site_name`). */
   siteName: string | null;
-  /** The color the site gives a browser's bar (`theme-color`), as written. */
-  themeColor: string | null;
   /** Characters of body text a reader sees, up to 2,000; a script-drawn shell has almost none. */
   textLength: number;
 };
@@ -196,19 +194,7 @@ function rankIcon(element: Element): number {
   return Math.max(0, ...sizes.map((size) => Number(SIZE.exec(size)?.groups?.width ?? 0)));
 }
 
-/** The site's own icon: an apple-touch-icon, else its largest declared icon. */
-function pickIcon(links: Element[]): Element | undefined {
-  const touch = links.find((link) => hasToken(link, { name: "rel", token: "apple-touch-icon" }));
-
-  const [best] = links
-    .filter((link) => hasToken(link, { name: "rel", token: "icon" }))
-    .toSorted((first, second) => rankIcon(second) - rankIcon(first));
-
-  return touch ?? best;
-}
-
-/** From the parsed document, as a browser builds it, so a link it wouldn't show never counts. */
-export function readPageTags({ html, url }: { html: string; url: string }): PageTags {
+function openPage({ html, url }: { html: string; url: string }) {
   const elements = listElements(html);
   const byName = (name: string) => elements.filter((element) => element.tagName === name);
 
@@ -227,12 +213,17 @@ export function readPageTags({ html, url }: { html: string; url: string }): Page
     return tag ? readAttribute(tag, "content")?.trim() : undefined;
   };
 
+  return { byName, elements, readMeta, resolve };
+}
+
+/** From the parsed document, as a browser builds it, so a link it wouldn't show never counts. */
+export function readPageTags({ html, url }: { html: string; url: string }): PageTags {
+  const { byName, elements, readMeta, resolve } = openPage({ html, url });
+
   const links = byName("a").flatMap((anchor) => resolve(readAttribute(anchor, "href")) ?? []);
-  const icon = pickIcon(byName("link"));
 
   return {
     heading: readHeading(elements),
-    iconUrl: icon ? resolve(readAttribute(icon, "href")) : null,
     imageUrl: resolve(readMeta("property", "og:image")),
     links: [...new Set(links)],
     namedLinks: nameLinks({ elements, resolve }),
@@ -241,6 +232,64 @@ export function readPageTags({ html, url }: { html: string; url: string }): Page
       elements.find((element) => element.tagName === "body"),
       { limit: MAX_BODY_TEXT, maxNodes: Number.POSITIVE_INFINITY },
     ).length,
+  };
+}
+
+export type PageIcons = {
+  /** The picture in the first link to the home page that has one, where a header puts its logo. */
+  homeLinkImage: string | null;
+  /** The icon for a phone's home screen first, then the others from the largest. */
+  icons: string[];
+  manifestUrl: string | null;
+  /** The color the site gives a browser's bar (`theme-color`), as written. */
+  themeColor: string | null;
+};
+
+/** One pass, whatever the page nests: a parent is listed before its children. */
+function findHomeLinkImage(
+  elements: Element[],
+  isHome: (link: Element) => boolean,
+): Element | undefined {
+  const inside = new Set<unknown>();
+
+  return elements.find((element) => {
+    if (inside.has(element.parentNode) || (element.tagName === "a" && isHome(element))) {
+      inside.add(element);
+    }
+
+    return element.tagName === "img" && inside.has(element);
+  });
+}
+
+/** The pictures a site declares for itself: what a phone or a browser's tab draws it with. */
+export function readPageIcons({ html, url }: { html: string; url: string }): PageIcons {
+  const { byName, elements, readMeta, resolve } = openPage({ html, url });
+  const links = byName("link");
+
+  const listIcons = (rel: string) =>
+    links
+      .filter((link) => hasToken(link, { name: "rel", token: rel }))
+      .toSorted((first, second) => rankIcon(second) - rankIcon(first));
+
+  const icons = [
+    ...listIcons("apple-touch-icon"),
+    ...listIcons("apple-touch-icon-precomposed"),
+    ...listIcons("icon"),
+  ].flatMap((link) => resolve(readAttribute(link, "href")) ?? []);
+
+  const homeImage = findHomeLinkImage(elements, (link) => {
+    const href = readAttribute(link, "href");
+    // One that jumps within the page (`#gallery`) isn't a way home.
+    const target = href?.includes("#") ? null : resolve(href);
+    return target !== null && [url, new URL(url).origin].some((home) => isSamePage(target, home));
+  });
+
+  const manifest = links.find((link) => hasToken(link, { name: "rel", token: "manifest" }));
+
+  return {
+    homeLinkImage: homeImage ? resolve(readAttribute(homeImage, "src")) : null,
+    icons: [...new Set(icons)],
+    manifestUrl: manifest ? resolve(readAttribute(manifest, "href")) : null,
     themeColor: readMeta("name", "theme-color") || null,
   };
 }

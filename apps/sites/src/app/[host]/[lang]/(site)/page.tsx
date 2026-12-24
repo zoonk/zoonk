@@ -1,4 +1,5 @@
 import { CompanyHome } from "@/components/company-home";
+import { HomeRoom } from "@/components/home-room";
 import { UnclaimedState } from "@/components/unclaimed-state";
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
 import { getCompanySite, readSitePage } from "@/lib/site";
@@ -52,7 +53,7 @@ async function Home() {
 
 export default function SitePage() {
   return (
-    <Suspense>
+    <Suspense fallback={<HomeRoom />}>
       <Home />
     </Suspense>
   );

@@ -33,6 +33,7 @@ struct ChapterView: View {
     }
     .loads(catalog.chapter(chapter.key), course)
     .toolbar {
+      CatalogShareItem(title: chapter.title, url: course.value?.shareURL(chapterID: chapter.id))
       CatalogOptionsMenu(
         label: LocalizedStringResource(
           "Chapter options", table: "Courses", comment: "The chapter page's menu of options"),

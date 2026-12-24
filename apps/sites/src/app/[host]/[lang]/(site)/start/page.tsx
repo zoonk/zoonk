@@ -1,4 +1,5 @@
 import { CompanyHome } from "@/components/company-home";
+import { HomeRoom } from "@/components/home-room";
 import { getCompanySite } from "@/lib/site";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
@@ -20,7 +21,7 @@ async function Start() {
 
 export default function StartPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<HomeRoom />}>
       <Start />
     </Suspense>
   );

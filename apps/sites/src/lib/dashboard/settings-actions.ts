@@ -10,7 +10,6 @@ import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
-import { refresh } from "next/cache";
 import { z } from "zod";
 
 const languageSchema = z.object({ language: z.enum(SUPPORTED_LOCALES), on: z.boolean() });
@@ -25,10 +24,6 @@ export async function setLanguageAction(change: Unchecked<{ language: string; on
   }
 
   const { status } = await setBrandLanguage(parsed.data);
-
-  if (status === "saved") {
-    refresh();
-  }
 
   return { status };
 }
@@ -48,10 +43,6 @@ export async function cancelInvitationAction(invitationId: Unchecked<string>) {
   }
 
   const { status } = await cancelInvitation({ invitationId });
-
-  if (status === "canceled") {
-    refresh();
-  }
 
   return { status };
 }

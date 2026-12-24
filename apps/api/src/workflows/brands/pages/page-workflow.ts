@@ -3,13 +3,13 @@ import { getWorkflowMetadata } from "workflow";
 import { deliverCourseContent } from "../../_shared/course-content-notification";
 import { settleEach } from "../../_shared/workflow-report";
 import { holdPageWorkStep, settleHoldStep } from "../steps/hold-steps";
+import { saveBrandLogoStep } from "../steps/logo-steps";
 import {
   assessPageStep,
   beginPageStep,
   checkPieceStep,
   closePageStep,
   publishWordsStep,
-  saveIdentityStep,
   searchPageStep,
   writePageStep,
   writePieceStep,
@@ -87,8 +87,7 @@ async function makePage({ holdId, ...run }: PageJob & { holdId: string | null; r
     return null;
   }
 
-  const words = await writeWords({ ...run, holdId, site }, start.translation, !start.site);
-  return words && { ...words, translation: start.translation };
+  return writeWords({ ...run, holdId, site }, start.translation, !start.site);
 }
 
 export async function brandPageWorkflow(job: PageJob) {
@@ -107,10 +106,10 @@ export async function brandPageWorkflow(job: PageJob) {
     const made = await makePage({ ...run, holdId });
 
     if (made) {
-      const { pageId, reading, translation } = made;
+      const { pageId, reading } = made;
 
       await settleEach({
-        identity: translation ? null : deliverCourseContent(saveIdentityStep(reading)),
+        logo: deliverCourseContent(saveBrandLogoStep(job.organizationId)),
         piece: finishPiece(reading, pageId),
       });
     }

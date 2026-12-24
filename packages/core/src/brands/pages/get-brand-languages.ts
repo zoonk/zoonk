@@ -4,7 +4,8 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { getRequestInstant } from "../../learner/facts/request-instant";
-import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { type BrandRefusal } from "../_utils/brand-actor";
+import { getBrandReader } from "../_utils/brand-reader";
 
 const DAYS_COUNTED = 30;
 
@@ -25,13 +26,13 @@ export async function getBrandLanguages(
 > {
   "use cache: private";
 
-  const actor = await getBrandActor({ organizationId, role: "member" });
+  const reader = await getBrandReader(organizationId);
 
-  if (actor.status !== "ready") {
-    return actor;
+  if (reader.status !== "ready") {
+    return reader;
   }
 
-  cacheTag(siteTag(actor.organizationId));
+  cacheTag(siteTag(reader.organizationId));
 
   const now = await getRequestInstant();
   const since = new Date(now.getTime() - DAYS_COUNTED * MS_PER_DAY);
@@ -39,16 +40,16 @@ export async function getBrandLanguages(
   const [site, pages, asked] = await Promise.all([
     prisma.brandSite.findUniqueOrThrow({
       select: { languages: true },
-      where: { organizationId: actor.organizationId },
+      where: { organizationId: reader.organizationId },
     }),
     prisma.brandPage.findMany({
       select: { language: true },
-      where: { organizationId: actor.organizationId },
+      where: { organizationId: reader.organizationId },
     }),
     prisma.$queryRaw<{ language: string; people: number }[]>`
       SELECT coalesce(reader_language, language) AS language, count(DISTINCT user_id)::int AS people
       FROM onboarding_drafts
-      WHERE organization_id = ${actor.organizationId}::uuid AND created_at >= ${since}
+      WHERE organization_id = ${reader.organizationId}::uuid AND created_at >= ${since}
       GROUP BY 1
       ORDER BY people DESC, language
     `,

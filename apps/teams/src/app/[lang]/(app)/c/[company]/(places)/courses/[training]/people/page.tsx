@@ -1,7 +1,7 @@
 import { ProgressNames } from "@/components/results/progress";
 import { getProgressPath, getTrainingPath } from "@/lib/lead-paths";
 import { getProgressNames } from "@/lib/lead-reads";
-import { WORK_STATES } from "@zoonk/core/teams/results/work-state";
+import { WORK_STATES } from "@zoonk/core/teams/results/_utils/work-state";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { LearnLink } from "@zoonk/learn/learn-link";

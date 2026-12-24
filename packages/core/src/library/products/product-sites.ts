@@ -246,7 +246,7 @@ export async function loadProductSites({
   });
 
   return {
-    brand: { domain: brand.domain, evidence: null, iconUrl: null, url: brand.website },
+    brand: { domain: brand.domain, evidence: null, url: brand.website },
     product: {
       domain: productDomain,
       imageUrl: null,

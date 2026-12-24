@@ -56,14 +56,7 @@ async function page(): Promise<Save> {
     },
     provenance: { generatedAt: new Date(), model: "test", promptVersion: "one", runId },
     runId,
-    site: {
-      domain,
-      iconUrl: null,
-      pages: "business",
-      siteName: null,
-      themeColor: null,
-      url: `https://${domain}/`,
-    },
+    site: { domain, pages: "business", siteName: null, url: `https://${domain}/` },
     translation: false,
   };
 }

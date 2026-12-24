@@ -1,4 +1,5 @@
 import { ClaimClient } from "@/components/claim-client";
+import { ClaimRoom } from "@/components/claim-room";
 import { CLAIM_METHODS, type ClaimMethod } from "@/lib/claim-methods";
 import { getCompanySite } from "@/lib/site";
 import { listPageNames } from "@zoonk/core/brands/pages/address";
@@ -76,7 +77,7 @@ async function Claim({ searchParams }: Pick<Props, "searchParams">) {
 
 export default function ClaimPage({ searchParams }: Props) {
   return (
-    <Suspense>
+    <Suspense fallback={<ClaimRoom />}>
       <Claim searchParams={searchParams} />
     </Suspense>
   );
