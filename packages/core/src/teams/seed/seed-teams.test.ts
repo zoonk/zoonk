@@ -39,6 +39,19 @@ describe("the seeded companies", () => {
     [finch, ipe] = await Promise.all([openSeeded("finch-home"), openSeeded("clinica-ipe")]);
   }, MS_PER_MINUTE);
 
+  it("pay like real ones: a month open at the price of each person, in their own currency", async () => {
+    const months = await prisma.brandPeriod.findMany({
+      orderBy: { currency: "asc" },
+      select: { closedAt: true, currency: true, personCents: true },
+      where: { organization: { slug: { startsWith: "teams-seed-" } } },
+    });
+
+    expect(months).toStrictEqual([
+      { closedAt: null, currency: "brl", personCents: 1900 },
+      { closedAt: null, currency: "usd", personCents: 500 },
+    ]);
+  });
+
   it("have twelve and eight people at work today, one of them at both", async () => {
     const [atFinch, atIpe] = await Promise.all(
       [finch, ipe].map((db) =>

@@ -16,7 +16,7 @@ export type CompanyLaw = {
 };
 
 export type LawQuestion = Exclude<MissingFact, { kind: "work" }> | WorkQuestion;
-type WorkQuestion = { kind: "work"; options: readonly KindOfWork[] };
+type WorkQuestion = { kind: "work"; options: KindOfWork[] };
 
 /**
  * The cheapest to answer come first, and one that settles a law spares the ones after it: whoever says there's
@@ -36,6 +36,11 @@ function decideOrder({ basis, orderedFor }: LawCard, facts: RequirementFacts) {
   );
 }
 
+/** A law orders it for a company like this one. What isn't known doesn't count as an order. */
+export function isOrderedFor(card: LawCard, facts: RequirementFacts): boolean {
+  return decideOrder(card, facts).reaches === "yes";
+}
+
 /** Everything there's a card for that reaches a company like this one, in the cards' order. */
 export function listCompanyLaws(facts: RequirementFacts): CompanyLaw[] {
   return lawCards.flatMap((card) => {
@@ -43,13 +48,7 @@ export function listCompanyLaws(facts: RequirementFacts): CompanyLaw[] {
 
     return reaches === "no"
       ? []
-      : [
-          {
-            card,
-            isOrdered: decideOrder(card, facts).reaches === "yes",
-            isUnsure: reaches === "maybe",
-          },
-        ];
+      : [{ card, isOrdered: isOrderedFor(card, facts), isUnsure: reaches === "maybe" }];
   });
 }
 

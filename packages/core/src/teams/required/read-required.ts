@@ -1,0 +1,130 @@
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { isOrderedFor } from "../../requirements/company-laws";
+import { NEEDS } from "../../requirements/requirement-contract";
+import { findLawCard } from "../../requirements/requirements";
+import { defineTeamsRead } from "../access/define-teams-capability";
+import { notThere } from "../access/teams-answer";
+import { readCoverage } from "./_utils/coverage";
+import { getCompanyDay, toIsoDay } from "./_utils/today";
+import { listWaitingSheets } from "./_utils/waiting-sheets";
+import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
+import { getLawDates } from "./law-dates";
+import { toRequirementFacts } from "./law-facts";
+import { findOurTrainings } from "./our-trainings";
+
+const daySchema = z.iso.date();
+const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
+
+const missingSchema = namedSchema.extend({
+  dueOn: daySchema.nullable(),
+  excused: z.object({ until: daySchema, why: z.string().nullable() }).nullable(),
+  hasStarted: z.boolean(),
+  waitsForSheet: z.boolean(),
+  workId: uuidSchema().nullable(),
+});
+
+/** One thing a law or the company makes its people do: who's missing, and what the company still has to say. */
+export const readRequired = defineTeamsRead({
+  input: z.strictObject({ trainingId: uuidSchema() }),
+  name: "readRequired",
+  needs: "leads",
+  output: z.object({
+    all: z.int().nonnegative(),
+    cardId: z.string().nullable(),
+    dates: z
+      .object({
+        dueInDays: z.int().nullable(),
+        everyMonths: z.int().nullable(),
+        isCompanysChoice: z.boolean(),
+      })
+      .nullable(),
+    done: z.int().nonnegative(),
+    everyMonths: z.int().nullable(),
+    id: uuidSchema(),
+    isGiven: z.boolean(),
+    isOrdered: z.boolean(),
+    isReady: z.boolean(),
+    /** Those our lessons are written in. */
+    languages: z.array(z.string()),
+    missing: z.array(missingSchema),
+    missingNeeds: z.array(z.enum(NEEDS)),
+    part: companyPartSchema.extend({
+      answerer: namedSchema.nullable(),
+      otherAnswerer: namedSchema.nullable(),
+      policy: z
+        .object({ language: z.string(), title: z.string().nullable(), words: z.string() })
+        .nullable(),
+    }),
+    title: z.string(),
+  }),
+  reach: "people",
+  run: async ({ actor, db, now }, { trainingId }) => {
+    const [company, training, ours] = await Promise.all([
+      db.teamsCompany.findFirstOrThrow(),
+      db.teamsTraining.findFirst({
+        include: {
+          assignments: { select: { everyMonths: true }, where: { stoppedAt: null } },
+          policy: true,
+        },
+        where: { id: trainingId, state: { not: "retired" } },
+      }),
+      findOurTrainings(),
+    ]);
+
+    if (!training) {
+      return notThere();
+    }
+
+    const card = training.cardId ? findLawCard(training.cardId) : null;
+    const facts = toRequirementFacts(company);
+    const answererIds = [training.answererId, training.otherAnswererId].filter((id) => id !== null);
+
+    const [coverage, answerers] = await Promise.all([
+      readCoverage(db, { today: getCompanyDay(company, now), trainingIds: [trainingId] }),
+      db.names.findMany({ where: { id: { in: answererIds } } }),
+    ]);
+
+    const { all, done, missing } = coverage(trainingId);
+
+    const sheets = new Set(
+      await listWaitingSheets({
+        now,
+        organizationId: actor.organizationId,
+        personIds: missing.map(({ id }) => id),
+        trainingId,
+      }),
+    );
+
+    const nameOf = (id: string | null) => answerers.find((person) => person.id === id) ?? null;
+    const { assignments, policy } = training;
+
+    return {
+      all,
+      cardId: training.cardId,
+      dates: card && getLawDates(card, facts),
+      done,
+      everyMonths: assignments.find(({ everyMonths }) => everyMonths)?.everyMonths ?? null,
+      id: trainingId,
+      isGiven: assignments.length > 0,
+      isOrdered: card !== null && isOrderedFor(card, facts),
+      isReady: training.state === "ready",
+      languages: [...((card && ours.get(card.id)?.languages) ?? [])],
+      missing: missing.map(({ dueOn, excused, ...person }) => ({
+        ...person,
+        dueOn: dueOn && toIsoDay(dueOn),
+        excused: excused && { ...excused, until: toIsoDay(excused.until) },
+        waitsForSheet: person.workId !== null && sheets.has(person.workId),
+      })),
+      missingNeeds: card ? listMissingNeeds(card, training) : [],
+      part: {
+        ...readCompanyPart(training),
+        answerer: nameOf(training.answererId),
+        otherAnswerer: nameOf(training.otherAnswererId),
+        policy,
+      },
+      title: training.title,
+    };
+  },
+  tool: false,
+});

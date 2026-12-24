@@ -1,9 +1,10 @@
 import "server-only";
 import { type TeamsOwnPart, type TeamsProof, type TransactionClient } from "@zoonk/db";
 import { createCertificateCode } from "../../../certificates/_utils/certificate-code";
-import { type Requirement } from "../../../requirements/requirement-contract";
+import { type RequirementFacts, holdsFor, pickClause } from "../../../requirements/applies-to";
+import { type LawCard } from "../../../requirements/requirement-contract";
 import { type SystemDb, systemDb } from "../../access/system-db";
-import { hashText } from "../texts";
+import { keepText } from "../texts";
 import { signatureSchema } from "../work-facts";
 import { addMonths } from "./days";
 import { countSeconds, leastSeconds } from "./list-needs";
@@ -17,42 +18,45 @@ export function readFinished(db: SystemDb, workId: string) {
   return db.teamsWork.findFirst({
     include: {
       assignment: true,
-      person: true,
+      person: { include: { groups: { select: { leads: true } } } },
       training: { include: { editions: true, policy: true, situation: true } },
     },
     where: { id: workId },
   });
 }
 
-/** Until when it's good: the soonest of what the company asked and what everybody's law does. */
-function validUntil({
-  card,
-  work: { assignment, doneOn },
-}: {
-  card: Requirement | null;
-  work: Finished;
-}) {
-  const byLaw = (card?.when.again ?? []).flatMap((clause) =>
-    clause.for || clause.months === "companySets" ? [] : [clause.months],
-  );
+/** The law it answers, and the company and the person as that law asks about them. */
+type Law = { card: LawCard | null; facts: RequirementFacts };
 
-  const months = [...byLaw, ...(assignment.everyMonths ? [assignment.everyMonths] : [])];
+/** Until when it's good: the soonest of what the company asked and what the law does. */
+function validUntil({
+  assignment,
+  card,
+  doneOn,
+  facts,
+}: Law & Pick<Finished, "assignment" | "doneOn">): Date | null {
+  const byLaw = pickClause(card?.when.again ?? [], facts)?.months ?? "companySets";
+
+  const months = [
+    ...(byLaw === "companySets" ? [] : [byLaw]),
+    ...(assignment.everyMonths ? [assignment.everyMonths] : []),
+  ];
+
   return doneOn && months.length > 0 ? addMonths(doneOn, Math.min(...months)) : null;
 }
 
 /** The longest a law wants any part of it kept. Null: it goes with the person. */
-function keepUntil({
+export function getKeepUntil({
   card,
   doneOn,
+  facts,
   until,
-}: {
-  card: Requirement | null;
-  doneOn: Date;
-  until: Date | null;
-}): Date | null {
-  const days = (card?.proof.keep ?? []).map(({ after, years }) =>
-    addMonths(after === "expiry" ? (until ?? doneOn) : doneOn, years * MONTHS_PER_YEAR),
-  );
+}: Law & { doneOn: Date; until: Date | null }): Date | null {
+  const days = (card?.proof.keep ?? [])
+    .filter((clause) => !clause.for || holdsFor(clause.for, facts))
+    .map(({ after, years }) =>
+      addMonths(after === "expiry" ? (until ?? doneOn) : doneOn, years * MONTHS_PER_YEAR),
+    );
 
   return days.length > 0 ? new Date(Math.max(...days.map(Number))) : null;
 }
@@ -70,17 +74,29 @@ async function readSignedInWith(tx: TransactionClient, userId: string | null) {
   return session ? session.signedInWith : null;
 }
 
+/** Keeps what a law's card said that day, since a card has no version, and returns its hash. */
+export function keepCard(db: SystemDb, card: LawCard): Promise<string> {
+  return keepText(db, {
+    kind: "card",
+    language: "en",
+    title: card.name.en,
+    words: JSON.stringify(card),
+  });
+}
+
 /** The only place a proof of something done here is made, from a work that was just finished. */
 export async function writeProof(
   tx: TransactionClient,
   {
     card,
+    facts,
+    isFirstTime,
     organizationId,
     parts,
     withoutPractice,
     work,
-  }: {
-    card: Requirement | null;
+  }: Law & {
+    isFirstTime: boolean;
     organizationId: string;
     parts: readonly Pick<TeamsOwnPart, "seconds" | "textHash">[];
     withoutPractice: boolean;
@@ -94,18 +110,10 @@ export async function writeProof(
   }
 
   const db = systemDb(tx, organizationId);
-  const until = validUntil({ card, work });
-  const least = leastSeconds(card);
+  const until = validUntil({ assignment: work.assignment, card, doneOn, facts });
+  const least = leastSeconds({ card, facts, isFirstTime });
   const signature = signatureSchema.safeParse(work.signature).data;
-  const law = card && JSON.stringify(card);
-  const cardHash = law && hashText(law);
-
-  if (law && cardHash) {
-    await db.teamsText.createMany({
-      data: [{ hash: cardHash, kind: "card", language: "en", title: card.name.en, words: law }],
-      skipDuplicates: true,
-    });
-  }
+  const cardHash = card && (await keepCard(db, card));
 
   return db.teamsProof.create({
     data: {
@@ -114,7 +122,7 @@ export async function writeProof(
       code: createCertificateCode(),
       doneOn,
       fileUrl: signature?.sheet?.fileUrl,
-      keepUntil: keepUntil({ card, doneOn, until }),
+      keepUntil: getKeepUntil({ card, doneOn, facts, until }),
       language: work.language,
       lawFields: (card && training.companyFacts) ?? undefined,
       minimumMet: least === null ? null : countSeconds(parts) >= least,

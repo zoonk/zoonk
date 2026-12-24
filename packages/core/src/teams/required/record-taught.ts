@@ -1,0 +1,208 @@
+import "server-only";
+import { type TransactionClient } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { findLawCard } from "../../requirements/requirements";
+import { type PeopleDb } from "../access/company-db";
+import { defineTeamsChange } from "../access/define-teams-capability";
+import { notThere, refuse } from "../access/teams-answer";
+import { isProofFile } from "../proof/proof-files";
+import { type FinishedAnswer, finishWork } from "../work/finish-work";
+import { type WorkFacts } from "../work/work-facts";
+import { refuseThemselves } from "./_utils/themselves";
+import { getCompanyDay } from "./_utils/today";
+import { getLawDates } from "./law-dates";
+import { toRequirementFacts } from "./law-facts";
+
+const MAX_ROOM = 200;
+const MAX_PLACE = 120;
+const MAX_TEACHER = 200;
+
+const placeSchema = z.string().trim().min(1).max(MAX_PLACE);
+
+type Room = {
+  db: PeopleDb;
+  giverId: string;
+  personIds: readonly string[];
+  training: { cardId: string | null; id: string };
+};
+
+/** Everybody in the room has something to finish: whoever wasn't given it, or already had it, gets a round now. */
+async function openRound({ db, giverId, personIds, training }: Room): Promise<void> {
+  const trainingId = training.id;
+
+  const open = await db.teamsWork.findMany({
+    select: { personId: true },
+    where: { doneOn: null, kind: "training", personId: { in: [...personIds] }, trainingId },
+  });
+
+  const given = new Set(open.map(({ personId }) => personId));
+  const without = personIds.filter((id) => !given.has(id));
+
+  if (without.length === 0) {
+    return;
+  }
+
+  const company = await db.teamsCompany.findFirstOrThrow();
+  const card = training.cardId ? findLawCard(training.cardId) : null;
+
+  const assignment = await db.teamsAssignment.create({
+    data: {
+      everyMonths: card && getLawDates(card, toRequirementFacts(company)).everyMonths,
+      givenById: giverId,
+      kind: "training",
+      trainingId,
+      whoeverJoins: false,
+    },
+  });
+
+  await db.teamsAssignmentTarget.createMany({
+    data: without.map((personId) => ({ assignmentId: assignment.id, personId })),
+  });
+
+  await db.teamsWork.createMany({
+    data: without.map((personId) => ({
+      assignmentId: assignment.id,
+      kind: "training" as const,
+      personId,
+      trainingId,
+    })),
+    skipDuplicates: true,
+  });
+}
+
+/** One after another: each holds its person, and two rooms recorded at once would wait on each other. */
+function finishAll(
+  tx: TransactionClient,
+  {
+    facts,
+    now,
+    organizationId,
+    workIds,
+  }: { facts: WorkFacts; now: Date; organizationId: string; workIds: readonly string[] },
+): Promise<FinishedAnswer[]> {
+  return workIds.reduce<Promise<FinishedAnswer[]>>(
+    async (earlier, workId) => [
+      ...(await earlier),
+      await finishWork(tx, { facts, now, organizationId, workId }),
+    ],
+    Promise.resolve([]),
+  );
+}
+
+function countDone(answers: readonly FinishedAnswer[]): number {
+  return answers.filter(({ status }) => status === "done").length;
+}
+
+/** The part a screen can't teach, or all of it: the day, the place, who taught it and who was there. */
+export const recordTaught = defineTeamsChange({
+  input: z.strictObject({
+    at: placeSchema,
+    by: z.string().trim().min(1).max(MAX_TEACHER),
+    day: z.iso.date(),
+    personIds: z.array(uuidSchema()).min(1).max(MAX_ROOM),
+    /** The photo of the signed sheet, where `storeProofFile` put it. */
+    sheet: z.string().optional(),
+    trainingId: uuidSchema(),
+  }),
+  name: "recordTaught",
+  needs: "leads",
+  output: z.object({
+    /** Whose training is over with it. */
+    done: z.int().nonnegative(),
+    /** Who still has something left, such as the lessons or the sheet. */
+    open: z.int().nonnegative(),
+  }),
+  reach: "people",
+  run: async ({ actor, db, now, tx }, { at, by, day, personIds, sheet, trainingId }) => {
+    refuseThemselves(actor, personIds);
+
+    const { organizationId } = actor;
+    const ids = [...new Set(personIds)].toSorted();
+    const taughtOn = new Date(day);
+
+    const [company, here, training] = await Promise.all([
+      db.teamsCompany.findFirstOrThrow(),
+      db.teamsPerson.count({ where: { id: { in: ids }, leftOn: null } }),
+      db.teamsTraining.findFirst({ where: { id: trainingId, state: "ready" } }),
+    ]);
+
+    if (!training || here < ids.length || (sheet && !isProofFile(organizationId, sheet))) {
+      return notThere();
+    }
+
+    if (taughtOn > getCompanyDay(company, now)) {
+      return refuse("notYet");
+    }
+
+    await openRound({ db, giverId: actor.personId, personIds: ids, training });
+
+    const works = await db.teamsWork.findMany({
+      orderBy: { personId: "asc" },
+      select: { id: true },
+      where: { doneOn: null, kind: "training", personId: { in: ids }, trainingId },
+    });
+
+    const signature = sheet && { sheet: { at: now.toISOString(), fileUrl: sheet } };
+
+    const answers = await finishAll(tx, {
+      facts: { taught: { at, by, on: taughtOn }, ...(signature && { signature }) },
+      now,
+      organizationId,
+      workIds: works.map(({ id }) => id),
+    });
+
+    const done = countDone(answers);
+
+    return {
+      aboutId: trainingId,
+      after: { at, by, day, hasSheet: Boolean(sheet), people: ids.length },
+      before: null,
+      output: { done, open: answers.length - done },
+    };
+  },
+  tool: false,
+});
+
+/** The photo of the sheet somebody signed by hand, which ends a course that only waited for it. */
+export const addSignedSheet = defineTeamsChange({
+  input: z.strictObject({ sheet: z.string(), workIds: z.array(uuidSchema()).min(1).max(MAX_ROOM) }),
+  name: "addSignedSheet",
+  needs: "leads",
+  output: z.object({ done: z.int().nonnegative(), open: z.int().nonnegative() }),
+  reach: "people",
+  run: async ({ actor, db, now, tx }, { sheet, workIds }) => {
+    const { organizationId } = actor;
+
+    const works = await db.teamsWork.findMany({
+      orderBy: { personId: "asc" },
+      where: { doneOn: null, id: { in: workIds }, kind: "training" },
+    });
+
+    if (works.length < new Set(workIds).size || !isProofFile(organizationId, sheet)) {
+      return notThere();
+    }
+
+    refuseThemselves(
+      actor,
+      works.map(({ personId }) => personId),
+    );
+
+    const answers = await finishAll(tx, {
+      facts: { signature: { sheet: { at: now.toISOString(), fileUrl: sheet } } },
+      now,
+      organizationId,
+      workIds: works.map(({ id }) => id),
+    });
+
+    const done = countDone(answers);
+
+    return {
+      aboutId: works[0]?.trainingId ?? null,
+      after: { people: works.length, sheet: true },
+      before: { sheet: false },
+      output: { done, open: answers.length - done },
+    };
+  },
+  tool: false,
+});

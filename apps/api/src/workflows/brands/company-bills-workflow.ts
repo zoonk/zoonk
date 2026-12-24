@@ -3,6 +3,7 @@ import { settle } from "../_shared/workflow-report";
 import {
   listBilledCompaniesStep,
   reconcileCompanyBillStep,
+  saveExchangeRatesStep,
   sendBillNoticesStep,
 } from "./steps/company-bill-steps";
 
@@ -18,6 +19,8 @@ async function tendBill(organizationId: string): Promise<void> {
 export async function companyBillsWorkflow() {
   "use workflow";
 
+  // A bank that doesn't answer leaves yesterday's rate, which is enough to open a month.
+  await settle("exchangeRates", [saveExchangeRatesStep()]);
   const companies = await listBilledCompaniesStep();
 
   await settle(

@@ -1,41 +1,11 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
-import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
 import { prisma } from "@zoonk/db";
 import { z } from "zod";
 import { defineBrandAction } from "../approvals/define-brand-action";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
-
-/** Cards, billing details and invoices only: canceling needs the owner's passkey, so it isn't offered here. */
-async function getConfigurationId(): Promise<string> {
-  const { data } = await stripeClient.billingPortal.configurations.list({
-    active: true,
-    limit: 100,
-  });
-
-  const own = data.find(({ metadata }) => metadata?.kind === COMPANY_KIND);
-
-  const configuration =
-    own ??
-    (await stripeClient.billingPortal.configurations.create(
-      {
-        features: {
-          customer_update: {
-            allowed_updates: ["address", "email", "name", "tax_id"],
-            enabled: true,
-          },
-          invoice_history: { enabled: true },
-          payment_method_update: { enabled: true },
-          subscription_cancel: { enabled: false },
-        },
-        metadata: { kind: COMPANY_KIND },
-      },
-      { idempotencyKey: "company-portal" },
-    ));
-
-  return configuration.id;
-}
+import { getPortalConfigurationId } from "./_utils/portal-configuration";
 
 async function findCustomer(organizationId: string): Promise<string | null> {
   const company = await prisma.organization.findUniqueOrThrow({
@@ -63,7 +33,7 @@ export const openBillingPortal = defineBrandAction({
     }
 
     const session = await stripeClient.billingPortal.sessions.create({
-      configuration: await getConfigurationId(),
+      configuration: await getPortalConfigurationId(),
       customer,
       return_url: siteUrl({ path: DASHBOARD_PATHS.billing, slug }),
     });
