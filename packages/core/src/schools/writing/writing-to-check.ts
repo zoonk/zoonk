@@ -8,7 +8,7 @@ import { readFirstRead } from "./first-read";
 import { readPastes } from "./text-place";
 import { decidedPointSchema } from "./writing-points";
 
-/** One text as its teacher reads it, with what was suggested or what they already decided. */
+/** One text as its teacher reads it: what was suggested to say, with no level, or what they already decided. */
 export const writingToCheckSchema = z.object({
   /** Earlier versions, the first one first, each with what the teacher wrote about it. */
   earlier: z.array(z.object({ id: z.string(), reply: z.string(), text: z.string() })),
@@ -47,12 +47,12 @@ export function toWritingToCheck({
     pastedAt: readPastes(work),
     points: rubric.map(
       ({ id }) =>
-        decision?.points?.find((point) => point.id === id) ??
-        suggested?.points.find((point) => point.id === id) ?? {
+        decision?.points?.find((point) => point.id === id) ?? {
           id,
           level: null,
           reason: "",
           span: null,
+          ...suggested?.points.find((point) => point.id === id),
         },
     ),
   };

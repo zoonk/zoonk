@@ -19,19 +19,11 @@ const defaultModel = "meta/muse-ember";
 const defaultReasoning: Reasoning = "high";
 
 const OLDEST_CHILD = 10;
-const TOP_LEVEL = 4;
 
 const schema = z.object({
   canRead: z.boolean(),
   note: z.string(),
-  points: z.array(
-    z.object({
-      id: z.string(),
-      level: z.int().min(1).max(TOP_LEVEL),
-      quote: z.string().nullable(),
-      reason: z.string(),
-    }),
-  ),
+  points: z.array(z.object({ id: z.string(), quote: z.string().nullable(), reason: z.string() })),
 });
 
 export type StudentWritingSchema = z.infer<typeof schema>;
