@@ -2498,7 +2498,7 @@ msgstr "150 kelimeyle sokağım"
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.xI7xvP"
 msgid "Need to talk?"
-msgstr "Konuşman mı gerekiyor?"
+msgstr "Konuşmak ister misin?"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.nZsKcI"

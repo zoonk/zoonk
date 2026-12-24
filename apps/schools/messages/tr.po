@@ -12,7 +12,7 @@ msgstr ""
 #: src/components/search/use-page-tasks.ts
 msgctxt "N2hxSk"
 msgid "Not here"
-msgstr "Bugün okulda olmayanlar"
+msgstr "Bugün gelmeyenler"
 
 #. The day's page, where the app opens.
 #: src/app/[lang]/(app)/absences/page.tsx
@@ -60,7 +60,7 @@ msgstr "Sor"
 #: src/app/[lang]/(app)/asks/page.tsx
 msgctxt "yeR8k0"
 msgid "Who needs you"
-msgstr "Senden yardım isteyenler"
+msgstr "Size ihtiyacı olanlar"
 
 #: src/app/[lang]/(app)/catch-up/page.tsx
 #: src/components/student-app/top-card.tsx
@@ -73,7 +73,7 @@ msgstr "Sen yokken"
 #: src/components/student-app/student-certificate.tsx
 msgctxt "TgalCJ"
 msgid "Your certificate"
-msgstr "Sertifikan"
+msgstr "Sertifika"
 
 #: src/app/[lang]/(app)/certificates/[personId]/[code]/page.tsx
 #: src/app/[lang]/(app)/my-marks/page.tsx
@@ -88,13 +88,13 @@ msgstr "Sertifikan"
 #: src/components/work/give-menu.tsx
 msgctxt "ay-crl"
 msgid "Subjects"
-msgstr "Branşlar"
+msgstr "Dersler"
 
 #: src/app/[lang]/(app)/children/[personId]/family/page.tsx
 #: src/app/[lang]/(app)/children/[personId]/page.tsx
 msgctxt "35iTHY"
 msgid "Your family"
-msgstr "Ailen"
+msgstr "Aileniz"
 
 #. A family's page about one child.
 #: src/app/[lang]/(app)/children/[personId]/family/page.tsx
@@ -103,14 +103,14 @@ msgstr "Ailen"
 #: src/app/[lang]/(app)/children/[personId]/report/paper/page.tsx
 msgctxt "WbToum"
 msgid "Your child"
-msgstr "Çocuğun"
+msgstr "Çocuğunuz"
 
 #. The title of a family's page with how their child is doing at school.
 #: src/app/[lang]/(app)/children/[personId]/page.tsx
 #: src/components/family/child-report.tsx
 msgctxt "an00lm"
 msgid "How {name} is doing"
-msgstr "{name} nasıl?"
+msgstr "{name} okulda nasıl?"
 
 #: src/app/[lang]/(app)/classes/[classId]/attendance/page.tsx
 #: src/components/ask/use-answer-words.ts
@@ -289,7 +289,7 @@ msgstr "İşlenenler"
 #: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
 msgctxt "64qmvT"
 msgid "Give this class’s subjects a curriculum, and what comes next shows up here."
-msgstr "Sınıfın derslerine müfredat ekleyince sıradakiler burada görünür."
+msgstr "Sınıfın derslerine müfredat ekleyin, sıradakiler burada görünsün."
 
 #: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
 #: src/app/[lang]/(app)/library/[itemId]/plan/page.tsx
@@ -335,13 +335,13 @@ msgstr "Yeni sınıf"
 #: src/app/[lang]/(app)/classes/page.tsx
 msgctxt "4ZMgSk"
 msgid "Your classes"
-msgstr "Sınıfların"
+msgstr "Sınıflarınız"
 
 #. A teacher reads students' work.
 #: src/app/[lang]/(app)/given/[assignmentId]/check/page.tsx
 msgctxt "RDZVQL"
 msgid "Check"
-msgstr "Kontrol et"
+msgstr "Değerlendir"
 
 #. [support] The help area for contacting Zoonk.
 #: src/app/[lang]/(app)/help/page.tsx
@@ -436,7 +436,7 @@ msgstr "{count, plural, other {# ders}}"
 #: src/components/search/use-page-tasks.ts
 msgctxt "NHhqXK"
 msgid "A lesson from your own file"
-msgstr "Kendi dosyandan bir ders"
+msgstr "Kendi dosyanızdan bir ders"
 
 #: src/app/[lang]/(app)/library/page.tsx
 #: src/components/room/room-start.tsx
@@ -469,7 +469,7 @@ msgstr "Mesajlar"
 #: src/components/search/use-page-tasks.ts
 msgctxt "dMaTpi"
 msgid "Meetings"
-msgstr "Toplantılar"
+msgstr "Görüşmeler"
 
 #. [button] Writes to families.
 #: src/app/[lang]/(app)/messages/new/page.tsx
@@ -481,7 +481,7 @@ msgstr "Yeni mesaj"
 #: src/app/[lang]/(app)/messages/new/page.tsx
 msgctxt "KCy-Aw"
 msgid "Welcome! {name} is in {className} from now on. Write to me here whenever you need to."
-msgstr "Hoş geldiniz! {name} artık {className} adlı sınıfta. İhtiyaç duyduğunuzda bana buradan yazabilirsiniz."
+msgstr "Hoş geldiniz! {name} artık {className} sınıfında. İhtiyaç duyduğunuzda bana buradan yazabilirsiniz."
 
 #: src/app/[lang]/(app)/messages/page.tsx
 msgctxt "zu9kMq"
@@ -565,7 +565,7 @@ msgstr "Henüz kimse yok"
 #: src/components/today/first-day.tsx
 msgctxt "oHdI9y"
 msgid "Bring your people"
-msgstr "Kişilerini ekle"
+msgstr "Kişilerinizi getirin"
 
 #. The name of a folder with one page for each student.
 #: src/app/[lang]/(app)/people/page.tsx
@@ -615,12 +615,12 @@ msgstr "Davet et"
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "x-6WBL"
 msgid "Nobody by that name or number"
-msgstr "Bu ad veya numarayla kimse bulunamadı"
+msgstr "Bu ad ya da numarayla kimse yok"
 
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "JJNc3c"
 msgid "Previous"
-msgstr "Öncekine dön"
+msgstr "Önceki"
 
 #. [navigation-action] Goes to the next one of a list, a class or a lesson.
 #. [navigation-action] Goes to the next question.
@@ -674,12 +674,12 @@ msgstr "Henüz gösterilecek bir şey yok"
 #: src/app/[lang]/(app)/results/skill/page.tsx
 msgctxt "oG3OD4"
 msgid "Got half or more wrong"
-msgstr "Yarısı veya fazlası yanlış yapıldı"
+msgstr "Yarısını ya da fazlasını yanlış yapanlar"
 
 #: src/app/[lang]/(app)/results/skill/page.tsx
 msgctxt "FPnzoA"
 msgid "Nobody got half or more wrong"
-msgstr "Kimse yarısı veya fazlasını yanlış yapmadı"
+msgstr "Yarısını ya da fazlasını yanlış yapan yok"
 
 #: src/app/[lang]/(app)/settings/ai/page.tsx
 #: src/components/family/ai-choice.tsx
@@ -715,7 +715,7 @@ msgstr "Paket ve faturalandırma"
 #: src/app/[lang]/(app)/settings/contract/page.tsx
 msgctxt "OO6boY"
 msgid "Talk to Zoonk"
-msgstr "Zoonk’la konuş"
+msgstr "Zoonk ile konuşun"
 
 #. The page on how a school's records are kept, and how to take them.
 #: src/app/[lang]/(app)/settings/data/page.tsx
@@ -727,7 +727,7 @@ msgstr "Öğrenci verileri"
 #: src/app/[lang]/(app)/settings/grading/bring/page.tsx
 msgctxt "SFAIXZ"
 msgid "Bring your own curriculum"
-msgstr "Kendi müfredatını getir"
+msgstr "Kendi müfredatınızı ekleyin"
 
 #. A school's settings: the official curriculum it follows and how it marks.
 #: src/app/[lang]/(app)/settings/grading/bring/page.tsx
@@ -742,7 +742,7 @@ msgstr "Müfredat ve notlandırma"
 #: src/app/[lang]/(app)/settings/grading/curriculum/page.tsx
 msgctxt "uNVpgV"
 msgid "What each subject follows"
-msgstr "Her branşın müfredatı"
+msgstr "Her dersin müfredatı"
 
 #. Who saw or changed what in a school.
 #: src/app/[lang]/(app)/settings/history/page.tsx
@@ -776,7 +776,7 @@ msgstr "Tümü"
 #: src/app/[lang]/(app)/settings/history/page.tsx
 msgctxt "BVm-D5"
 msgid "Nothing yet"
-msgstr "Henüz yok"
+msgstr "Henüz bir şey yok"
 
 #. Shows what happened before these.
 #: src/app/[lang]/(app)/settings/history/page.tsx
@@ -799,7 +799,7 @@ msgstr "Ailelere mesajlar"
 #: src/components/settings/use-settings-pages.ts
 msgctxt "0SyKPA"
 msgid "Quick notes"
-msgstr "Hızlı notlar"
+msgstr "Hızlı gözlemler"
 
 #: src/app/[lang]/(app)/settings/roles/[role]/page.tsx
 #: src/app/[lang]/(app)/settings/roles/page.tsx
@@ -823,7 +823,7 @@ msgstr "Birini ekle"
 #: src/components/setup/start-forms.tsx
 msgctxt "IEptVK"
 msgid "Your school"
-msgstr "Okulun"
+msgstr "Okulunuz"
 
 #: src/app/[lang]/(app)/settings/talk/page.tsx
 #: src/components/history/use-history-words.ts
@@ -835,7 +835,7 @@ msgstr "Öğrencilerin yardım isteyebileceği kişiler"
 #: src/app/[lang]/(app)/settings/tools/page.tsx
 msgctxt "LuYJtx"
 msgid "What does your school use?"
-msgstr "Okulunda hangi özellikler kullanılıyor"
+msgstr "Okulunuz neleri kullanıyor?"
 
 #: src/app/[lang]/(app)/settings/year/next/page.tsx
 #: src/components/year/year-steps.tsx
@@ -863,7 +863,7 @@ msgstr "Öğretim yılları"
 #: src/lib/records/record-words.ts
 msgctxt "LLtKhp"
 msgid "Subject"
-msgstr "Branş"
+msgstr "Ders"
 
 #: src/app/[lang]/(app)/subjects/page.tsx
 #: src/components/training/training-view.tsx
@@ -875,7 +875,7 @@ msgstr "Burada henüz bir şey yok"
 #: src/components/goal/class-goal-line.tsx
 msgctxt "GoPlMl"
 msgid "{share, number, percent} done"
-msgstr ""
+msgstr "{share, number, percent} tamamlandı"
 
 #: src/app/[lang]/(app)/subjects/page.tsx
 #: src/components/training/training-view.tsx
@@ -889,7 +889,7 @@ msgstr "Sertifikalar"
 #: src/components/search/use-own-pages.ts
 msgctxt "xI7xvP"
 msgid "Need to talk?"
-msgstr "Konuşman mı gerekiyor?"
+msgstr "Konuşmak ister misin?"
 
 #. [school-test] A test a teacher gives a class.
 #: src/app/[lang]/(app)/tests/[assignmentId]/page.tsx
@@ -901,7 +901,7 @@ msgstr "Sınav"
 #: src/app/[lang]/(app)/today/families/page.tsx
 msgctxt "lkua9n"
 msgid "Families waiting"
-msgstr "Aileler bekliyor"
+msgstr "Bekleyen aileler"
 
 #: src/app/[lang]/(app)/today/families/page.tsx
 msgctxt "du3ExD"
@@ -911,7 +911,7 @@ msgstr "Bekleyen aile yok"
 #: src/app/[lang]/(app)/today/late/page.tsx
 msgctxt "BmfT1Y"
 msgid "Sent after they left"
-msgstr "Okuldan ayrıldıktan sonra gönderilenler"
+msgstr "Ayrıldıktan sonra gönderilenler"
 
 #: src/app/[lang]/(app)/today/not-taken/page.tsx
 #: src/components/today/use-waiting-lines.ts
@@ -930,7 +930,7 @@ msgstr "Hafta"
 #: src/app/[lang]/(app)/today/page.tsx
 msgctxt "oR2d_u"
 msgid "You’re not in a school yet"
-msgstr "Henüz bir okulda değilsin"
+msgstr "Henüz bir okulda değilsiniz"
 
 #. Starts setting up the person's own school.
 #: src/app/[lang]/(app)/today/page.tsx
@@ -977,7 +977,7 @@ msgstr "Kartımı kullan"
 #: src/app/[lang]/(enter)/m/page.tsx
 msgctxt "Qe6eYh"
 msgid "A message from your school"
-msgstr "Okulundan bir mesaj"
+msgstr "Okuldan bir mesaj"
 
 #: src/app/[lang]/(enter)/student/page.tsx
 #: src/components/app/sign-in-gate.tsx
@@ -1788,7 +1788,7 @@ msgstr "Gönderilemedi. Tekrar deneyin."
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "vlKhIl"
 msgid "Your name"
-msgstr "Adın"
+msgstr "Adınız"
 
 #. A field on the page for towns: who the schools belong to.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -2382,7 +2382,7 @@ msgstr "Okulun şu anda Zoonk kullanmıyor. Öğretmenine sor."
 #: src/components/setup/ready-step.tsx
 msgctxt "acWSVG"
 msgid "Log in to continue"
-msgstr "Devam etmek için giriş yap"
+msgstr "Devam etmek için giriş yapın"
 
 #: src/components/app/sign-in-gate.tsx
 #: src/components/codes/answers-row.tsx
@@ -2874,7 +2874,7 @@ msgstr "Hangisi doğru?"
 #: src/components/family/family-details.tsx
 msgctxt "kJ5W29"
 msgid "You"
-msgstr "Sen"
+msgstr "Siz"
 
 #: src/components/attendance/which-is-right.tsx
 #: src/components/people/same-person.tsx
@@ -3062,7 +3062,7 @@ msgstr "{weekday}: son {of, number} haftanın {away, number} haftasında gelmedi
 #: src/components/attention/use-reason-text.ts
 msgctxt "nFCrHZ"
 msgid "{subject} from {from} to {to}"
-msgstr "{subject}: {from} ile {to} arası"
+msgstr "{subject}: önce {from}, şimdi {to}"
 
 #. A student's marks in one subject got worse. The marks aren't shown.
 #: src/components/attention/use-reason-text.ts
@@ -3745,7 +3745,7 @@ msgstr "Kartındaki kod"
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "egXm40"
 msgid "That code isn’t right. Try again."
-msgstr "Bu kod geçerli değil. Tekrar dene."
+msgstr "Bu kod doğru değil. Tekrar deneyin."
 
 #: src/components/enter/card-sign-in.tsx
 msgctxt "StsKKh"
@@ -3784,7 +3784,7 @@ msgstr "Bu kod doğru değil. Tahtaya tekrar bak."
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
-msgstr "İşlem başarısız oldu. Tekrar dene."
+msgstr "Olmadı. Tekrar deneyin."
 
 #: src/components/enter/device-step.tsx
 msgctxt "JJ0sZP"
@@ -4150,7 +4150,7 @@ msgstr "Mesajlar buraya ulaşmıyor"
 #: src/components/year/day-list.tsx
 msgctxt "T0e6Lh"
 msgid "Remove {name}"
-msgstr "{name} öğesini kaldır"
+msgstr "Kaldır: {name}"
 
 #: src/components/family/family-details.tsx
 msgctxt "m0BalH"
@@ -4332,7 +4332,7 @@ msgstr "Fotoğraf ya da dosya gönder"
 #: src/components/family/question-card.tsx
 msgctxt "YAXwBl"
 msgid "Write your answer"
-msgstr "Cevabını yaz"
+msgstr "Cevabınızı yazın"
 
 #. Nothing more is sent to this phone or email.
 #: src/components/family/read-aloud-button.tsx
@@ -6681,7 +6681,7 @@ msgstr "Yaptıkları"
 #: src/components/setup/confirm-school.tsx
 msgctxt "pWjhwg"
 msgid "Looks right"
-msgstr "Onayla"
+msgstr "Uygun"
 
 #. AI writes a first draft of every student's comment.
 #: src/components/marks/reports-screen.tsx
@@ -7683,7 +7683,7 @@ msgstr "{name} başka hangi adla kayıtlı?"
 #: src/components/work/take-back-menu.tsx
 msgctxt "J2RR_D"
 msgid "Taken back"
-msgstr "Geri çekildi"
+msgstr "Geri alındı"
 
 #: src/components/people/undo-import.tsx
 msgctxt "TknpVI"
@@ -7941,7 +7941,7 @@ msgstr "Siz planlayın, {day} tarihinden itibaren hazırlarız."
 #: src/components/writing/texts-first-fields.tsx
 msgctxt "G5e8UX"
 msgid "Remove {title}"
-msgstr "{title} öğesini kaldır"
+msgstr "Kaldır: {title}"
 
 #: src/components/plan/own-links.tsx
 msgctxt "Bem7D1"
@@ -8413,7 +8413,7 @@ msgstr "Ne zaman"
 #: src/components/results/square-readout.tsx
 msgctxt "Mi_UKs"
 msgid "{share} before"
-msgstr "Önceki değer: {share}"
+msgstr "önceki {share}"
 
 #. A grade's result in a subject, and what it was the term before. Shares.
 #: src/components/results/use-change-text.ts
@@ -9063,7 +9063,7 @@ msgstr "Ara veya sor"
 #: src/components/search/search-dialog.tsx
 msgctxt "z5av6z"
 msgid "Go to a page, run an action or ask a question."
-msgstr "Bir sayfaya git, işlem yap veya soru sor."
+msgstr "Bir sayfaya gidin, işlem yapın ya da soru sorun."
 
 #: src/components/search/search-dialog.tsx
 msgctxt "BSij1a"
@@ -9416,7 +9416,7 @@ msgstr "Geçiş anahtarınızı kullanın"
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "xeS9wb"
 msgid "Confirm it’s you"
-msgstr "Kimliğini doğrula"
+msgstr "Kimliğinizi doğrulayın"
 
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "PyqAXi"
@@ -9816,17 +9816,17 @@ msgstr "Faturalar"
 #: src/components/settings/crest-field.tsx
 msgctxt "gnPmty"
 msgid "That picture is over 4 MB. Choose a smaller one."
-msgstr "Bu görsel 4 MB’tan büyük. Daha küçük bir tane seç."
+msgstr "Bu görsel 4 MB’tan büyük. Daha küçük bir tane seçin."
 
 #: src/components/settings/crest-field.tsx
 msgctxt "iWjB4g"
 msgid "That picture is too small to look sharp. Choose a larger one."
-msgstr "Bu görsel net görünemeyecek kadar küçük. Daha büyük bir tane seç."
+msgstr "Bu görsel net görünemeyecek kadar küçük. Daha büyük bir tane seçin."
 
 #: src/components/settings/crest-field.tsx
 msgctxt "G2pojt"
 msgid "We couldn’t open that picture. Try a PNG or JPEG."
-msgstr "Bu görseli açamadık. PNG veya JPEG dene."
+msgstr "Bu görseli açamadık. PNG ya da JPEG deneyin."
 
 #. Replaces a school's crest.
 #: src/components/settings/crest-field.tsx
@@ -10131,7 +10131,7 @@ msgstr "Yalnızca müdür ya da okul adına imza yetkisi olan kişi evet diyebil
 #: src/components/setup/agreement-step.tsx
 msgctxt "m4c_De"
 msgid "Your full name"
-msgstr "Adın ve soyadın"
+msgstr "Adınız ve soyadınız"
 
 #: src/components/setup/agreement-step.tsx
 msgctxt "xV5gJD"
@@ -10246,7 +10246,7 @@ msgstr "Bu dosyayı açamadık. Excel, CSV ya da PDF deneyin veya adları buraya
 #: src/components/setup/bring-people.tsx
 msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
-msgstr "İşlem gerçekleşmedi. Tekrar dene."
+msgstr "İşlem gerçekleşmedi. Tekrar deneyin."
 
 #: src/components/setup/bring-people.tsx
 msgctxt "4VuwTd"
@@ -10991,7 +10991,7 @@ msgstr "Öğrenci başına ödeyin. <em>Başka ücret yok.</em>"
 #: src/components/site/questions.tsx
 msgctxt "publicQuestionsTitle"
 msgid "Questions"
-msgstr "Sorular"
+msgstr "Sık sorulan sorular"
 
 #. Starts the sentence a visitor finishes in the box with their school's name: “Our school is Riverbend”.
 #: src/components/site/school-box.tsx
@@ -11036,7 +11036,7 @@ msgstr "Alt bilgi"
 #: src/components/site/site-footer.tsx
 msgctxt "2OvvJx"
 msgid "Write to us"
-msgstr "Bize yaz"
+msgstr "Bize yazın"
 
 #. [policy-link] A public footer link to Zoonk’s privacy policy.
 #: src/components/site/site-footer.tsx
