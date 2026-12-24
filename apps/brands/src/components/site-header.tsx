@@ -3,6 +3,7 @@ import { type Tone } from "@zoonk/ui/components/poster-field";
 import { SiteLogo } from "@zoonk/ui/components/site-logo";
 import { SiteSheet } from "@zoonk/ui/components/site-sheet";
 import { SiteTop } from "@zoonk/ui/components/site-top";
+import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { BRAND_NAME } from "@zoonk/utils/brand";
 import { BRAND_LOGIN_URL } from "@zoonk/utils/url";
 import { useExtracted } from "next-intl";
@@ -76,9 +77,9 @@ export function SiteHeader({ current, tone }: { current?: SitePlace; tone: Tone 
           <PageLinks className="st-nav-word" current={current} />
         </nav>
         <div className="st-acts">
-          <a className="st-login" href={BRAND_LOGIN_URL}>
+          <PendingLink className="st-login" href={BRAND_LOGIN_URL}>
             {t("Log in")}
-          </a>
+          </PendingLink>
           <SiteSheet closeLabel={t("Close")} label={menu} logo={<HomeLink />}>
             <nav aria-label={menu} className="st-sheet-nav st-wrap">
               <PageLinks className="st-acc st-acc-link" current={current} />

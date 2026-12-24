@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { type BrandRefusal } from "../_utils/brand-actor";
+import { getBrandReader } from "../_utils/brand-reader";
 import { LIST_PAGE_SIZE, countPages, getPageOffset, toListPage } from "../_utils/list-page";
 
 export type ListedCourse = {
@@ -25,10 +26,10 @@ export async function listBrandCourses({
 > {
   "use cache: private";
 
-  const actor = await getBrandActor({ organizationId, role: "member" });
+  const reader = await getBrandReader(organizationId);
 
-  if (actor.status !== "ready") {
-    return actor;
+  if (reader.status !== "ready") {
+    return reader;
   }
 
   const page = toListPage(askedPage);
@@ -59,7 +60,7 @@ export async function listBrandCourses({
     FROM courses course
     LEFT JOIN goals goal
       ON goal.primary_course_id = course.id AND goal.organization_id = course.organization_id
-    WHERE course.organization_id = ${actor.organizationId}::uuid AND course.archived_at IS NULL
+    WHERE course.organization_id = ${reader.organizationId}::uuid AND course.archived_at IS NULL
       AND course.user_id IS NULL
     GROUP BY course.id
     ORDER BY people DESC, course.title, course.id
