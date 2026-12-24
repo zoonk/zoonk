@@ -1,7 +1,7 @@
 /* oxlint-disable no-console -- This CLI prints how to use it. */
 import { spawnSync } from "node:child_process";
-import { realpathSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, realpathSync } from "node:fs";
+import { join, resolve } from "node:path";
 import {
   getDatabaseUrl,
   isLocalDevelopmentDatabase,
@@ -32,6 +32,13 @@ if (given.length === 0 || given.includes("--help")) {
   console.log(USAGE);
 } else {
   const checkout = realpathSync(resolve(import.meta.dirname, "../.."));
+  const environment = join(checkout, "packages/db/.env");
+
+  // Setup and Prisma read the primary checkout's server from here too; the shell's own value wins.
+  if (existsSync(environment)) {
+    process.loadEnvFile(environment);
+  }
+
   const own = await requireDevelopmentDatabase(checkout);
 
   const url = own?.href ?? getDatabaseUrl();
