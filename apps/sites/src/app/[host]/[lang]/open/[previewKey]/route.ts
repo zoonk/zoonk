@@ -1,8 +1,8 @@
 import { FIRST_OPEN_COOKIE } from "@/lib/first-open/first-open-cookie";
-import { PRIVATE_PAGE_COOKIE } from "@/lib/private-page-hint";
+import { PRIVATE_PAGE_COOKIE, type PrivatePageHint } from "@/lib/private-page-hint";
 import {
   STAFF_VIEW_PARAM,
-  checkBrandPreview,
+  findPreviewedPage,
   findPrivatePage,
 } from "@zoonk/core/brands/pages/preview";
 import { siteAddress } from "@zoonk/core/brands/sites/host";
@@ -35,7 +35,9 @@ export async function GET(
     return new Response(null, { status: 404 });
   }
 
-  if (!(await checkBrandPreview({ previewKey, slug: address.slug }))) {
+  const previewed = await findPreviewedPage({ previewKey, slug: address.slug });
+
+  if (!previewed) {
     const page = await findPrivatePage(previewKey);
 
     if (!page) {
@@ -62,7 +64,8 @@ export async function GET(
 
   response.cookies.set(PREVIEW_COOKIE, previewKey, cookie);
 
-  response.cookies.set(PRIVATE_PAGE_COOKIE, "1", { ...cookie, httpOnly: false });
+  const hint: PrivatePageHint = previewed.state === "ready" ? "made" : "setup";
+  response.cookies.set(PRIVATE_PAGE_COOKIE, hint, { ...cookie, httpOnly: false });
 
   if (!isStaff) {
     response.cookies.set(FIRST_OPEN_COOKIE, "1", { ...cookie, maxAge: FIRST_OPEN_SECONDS });

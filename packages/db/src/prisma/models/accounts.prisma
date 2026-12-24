@@ -209,7 +209,7 @@ model Organization {
   /// fetched address and never taken from model output. Only core writes it, never Better Auth.
   domain           String?
   website          String?
-  /// English, one or two neutral sentences.
+  /// One or two neutral sentences. In English, or in its page's language when its website gave it.
   description      String?
   members          Member[]
   invitations      Invitation[]
@@ -239,6 +239,7 @@ model Organization {
   brandDocuments   BrandDocument[]
   brandPeriods     BrandPeriod[]
   brandGuestSpend  BrandGuestSpendDay[]
+  academyShelves   AcademyShelf[]
 
   @@unique([slug])
   @@unique([domain])
@@ -252,6 +253,8 @@ model Member {
   userId         String       @map("user_id") @db.Uuid
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   role           String       @default("member")
+  /// The cards this person put away on the company's dashboard, as `HOME_CARDS` in core.
+  homePutAway    String[]     @default([]) @map("home_put_away")
   createdAt      DateTime     @default(now()) @map("created_at")
 
   @@unique([organizationId, userId], name: "organizationUser")

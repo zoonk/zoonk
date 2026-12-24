@@ -7,7 +7,8 @@ export type OpenBrandSite = { languages: string[]; name: string; organizationId:
 /**
  * The page a person is on: claimed, or one nobody claimed that they opened with its private link,
  * and never one taken down. On a company's own site only that company's exists, and a session there
- * means the request held the link's key, which is checked with it and never sent here.
+ * means the request held the link's key, which is checked with it and never sent here, or, before the
+ * company goes live, that they're on its team (`siteIdentity`).
  */
 export async function findOpenBrandSite({
   brandSlug,
@@ -22,11 +23,17 @@ export async function findOpenBrandSite({
       ...getAddressWhere(brandSlug),
       brandSite: {
         OR: [
-          { claimedAt: { not: null } },
-          ...(session.site ? [{ organizationId: session.site.organizationId }] : []),
+          { claimedAt: { not: null }, state: "ready" },
+          ...(session.site
+            ? [
+                {
+                  organizationId: session.site.organizationId,
+                  state: { in: ["draft" as const, "ready" as const] },
+                },
+              ]
+            : []),
         ],
         removedAt: null,
-        state: "ready",
       },
     },
   });

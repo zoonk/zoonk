@@ -1,8 +1,8 @@
 import Foundation
 
 /// How a live call ends: main's `live-call-ending.ts`, with the same rules and test timelines on
-/// every platform. Google lets only the app end a call, and every text it's sent is answered aloud,
-/// so the app decides when the character says goodbye and when it hangs up. Times are milliseconds.
+/// every platform. Google lets only the app end a call, so the app decides when the character's next
+/// answer is its goodbye and when it hangs up. Times are milliseconds.
 struct LiveCallEnding {
   enum Reason: Equatable {
     /// The talk time ran out.
@@ -21,6 +21,10 @@ struct LiveCallEnding {
 
   enum Command: Equatable {
     case send(Cue)
+    /// The character's answer to the learner's next words is its goodbye.
+    case lastReply
+    /// The character answers once it hears the learner stop, so this ends an answer with no end.
+    case stopListening
     /// Nil: the hard stop.
     case hangUp(Reason?)
   }
@@ -30,6 +34,8 @@ struct LiveCallEnding {
     case turnStarted
     case turnEnded
     case characterSpoke
+    /// The model knows that what the character says next is its last.
+    case lastReplyNext
     /// The learner's own words came back as a transcript: they spoke, a moment before.
     case learnerHeard
     /// A microphone sample, which already holds the hangover.
@@ -42,12 +48,17 @@ struct LiveCallEnding {
   }
 
   typealias Timing = Components.Schemas.LiveCallTiming
+  typealias WrapUp = Components.Schemas.LiveCallWrapUp
 
-  /// `answered`: the learner spoke after it went out, so the character's next words may be for them.
   private struct GoodbyeCue {
-    var answered = false
     let sentAt: Int
     let tries: Int
+  }
+
+  /// The learner's answers, each with the character's next words, timed on this call.
+  private struct Rounds {
+    var count = 0
+    var totalMs = 0
   }
 
   private static let goodbyeTries = 2
@@ -57,9 +68,10 @@ struct LiveCallEnding {
   private(set) var isLearnerSpeaking = false
   private(set) var hasGreeted = false
   private(set) var hasSpokenOutLoud = false
-  private(set) var isGoodbyeSaid = false
+  private var isGoodbyeSaid = false
 
   private let timing: Timing
+  private let wrapUp: WrapUp
   private let talkEndsAt: Int
   private let hardStopAt: Int
   private var activityAt: Int
@@ -67,24 +79,39 @@ struct LiveCallEnding {
   private var hasCheckedIn = false
   private var hasEnded = false
   private var goodbye: GoodbyeCue?
+  private var hasAskedLastReply = false
+  /// The model was told: the character's next words are its goodbye.
+  private var isGoodbyeNext = false
+  private var isListening = true
   /// The character's turn is on: thinking or speaking.
   private var isInTurn = true
   private var learnerAt: Int?
   private var quietFrom: Int
+  private var rounds = Rounds()
   private var turnEndedAt: Int
   private var typingAt: Int?
   /// The last words either side said, heard or typed.
   private var wordsAt: Int
 
   /// The opening goes out as the call goes live, so the first turn is the character's.
-  init(timing: Timing, liveAt: Int, talkEndsAt: Int, hardStopAt: Int) {
+  init(timing: Timing, wrapUp: WrapUp, liveAt: Int, talkEndsAt: Int, hardStopAt: Int) {
     self.timing = timing
+    self.wrapUp = wrapUp
     self.talkEndsAt = talkEndsAt
     self.hardStopAt = hardStopAt
     activityAt = liveAt
     quietFrom = liveAt
     turnEndedAt = liveAt
     wordsAt = liveAt
+  }
+
+  var isSayingGoodbye: Bool {
+    isGoodbyeSaid || (isGoodbyeNext && isCharacterSpeaking)
+  }
+
+  /// Why the character is about to wrap up, once its next answer is the goodbye the screen promises.
+  var wrapUpReason: Reason? {
+    hasAskedLastReply || isGoodbyeSaid ? reason : nil
   }
 
   /// "Take your time." on screen: nobody has made a sound for a while.
@@ -110,7 +137,7 @@ struct LiveCallEnding {
       return [.hangUp(nil)]
     }
 
-    if now >= talkEndsAt {
+    if now >= wrapUpAt(now) {
       arm(.time, at: now)
     }
 
@@ -121,9 +148,20 @@ struct LiveCallEnding {
       commands.append(.send(.checkIn))
     }
 
+    if reason != nil, !isGoodbyeSaid, !hasAskedLastReply, !awaitsReply {
+      hasAskedLastReply = true
+      commands.append(.lastReply)
+    }
+
     if reason != nil, !isGoodbyeSaid, isGoodbyeDue(at: now) {
       goodbye = GoodbyeCue(sentAt: now, tries: (goodbye?.tries ?? 0) + 1)
+      isGoodbyeNext = true
       commands.append(.send(.goodbye))
+    }
+
+    if isLastCall(at: now), isListening, isLearnerSpeaking, !isGoodbyeSaid {
+      isListening = false
+      commands.append(.stopListening)
     }
 
     if isGoodbyeSaid, let reason, isGoodbyeOver(at: now) {
@@ -144,13 +182,16 @@ struct LiveCallEnding {
       isCharacterSpeaking = true
       hasGreeted = true
       wordsAt = now
+    case .lastReplyNext:
+      isGoodbyeNext = true
+      // What it was saying before it knew isn't the goodbye.
+      isCharacterSpeaking = false
     case .turnEnded:
       endTurn(at: now)
     case .speech(let speaking):
       hearSpeech(speaking, at: now)
     case .learnerHeard:
       learnerActed(at: now)
-      goodbye?.answered = true
       hasSpokenOutLoud = true
       wordsAt = now
     case .typing:
@@ -159,7 +200,6 @@ struct LiveCallEnding {
       wordsAt = now
     case .sent:
       learnerActed(at: now)
-      goodbye?.answered = true
       typingAt = nil
       wordsAt = now
     case .checked(let goodbye, let allMet, let snapshotAt):
@@ -169,7 +209,6 @@ struct LiveCallEnding {
     }
   }
 
-  /// Only words or a sent reply answer the goodbye: sound or typing alone doesn't.
   private mutating func learnerActed(at now: Int) {
     activityAt = now
     hasCheckedIn = false
@@ -190,10 +229,11 @@ struct LiveCallEnding {
   }
 
   private mutating func endTurn(at now: Int) {
-    if let goodbye, isCharacterSpeaking,
-      !goodbye.answered || goodbye.tries == Self.goodbyeTries
-    {
-      isGoodbyeSaid = true
+    isGoodbyeSaid = isSayingGoodbye
+
+    if let learnerAt, learnerAt > turnEndedAt {
+      rounds.count += 1
+      rounds.totalMs += now - turnEndedAt
     }
 
     activityAt = now
@@ -247,36 +287,57 @@ struct LiveCallEnding {
     return quiet >= timing.checkInMs && !hasCheckedIn
   }
 
-  /// Measured: a goodbye that met the learner's words was answered as part of them and never said,
-  /// so it goes once more, as does one nothing followed.
+  /// The learner finished, and the character is about to answer. Measured on Gemini Live: a note sent
+  /// by now can reach it as it answers, so it asks its question, then answers that itself.
+  private var awaitsReply: Bool {
+    let isAnswered = learnerAt.map { $0 > turnEndedAt } ?? false
+    return isAnswered && !isLearnerSpeaking && typingAt == nil && !isCharacterSpeaking
+  }
+
+  /// Past this, one more question would leave no time for its answer and the goodbye.
+  private func wrapUpAt(_ now: Int) -> Int {
+    guard let least = wrapUp.roundMs else {
+      return talkEndsAt
+    }
+
+    let measuredMs = rounds.count > 0 ? rounds.totalMs / rounds.count : now - turnEndedAt
+    return talkEndsAt - max(least, measuredMs) - wrapUp.goodbyeMs
+  }
+
+  /// The goodbye still fits before the hard stop, and nothing the learner does holds it anymore.
+  private func isLastCall(at now: Int) -> Bool {
+    now >= hardStopAt - 2 * wrapUp.goodbyeMs
+  }
+
+  /// The learner's next words get the goodbye as their answer; this is for a learner who stays
+  /// quiet.
   private func isGoodbyeDue(at now: Int) -> Bool {
+    if goodbye == nil, !isInTurn, isLastCall(at: now) {
+      return true
+    }
+
     guard canSendCue(at: now) else {
       return false
     }
 
     guard let goodbye else {
-      return hadLastWord(at: now)
+      return gaveUpAnswer(at: now)
     }
 
     let unanswered = now - max(goodbye.sentAt, activityAt) >= timing.goodbyeRetryMs
-    let swallowed = goodbye.answered && turnEndedAt > goodbye.sentAt
-    return goodbye.tries < Self.goodbyeTries && (unanswered || swallowed)
+    return goodbye.tries < Self.goodbyeTries && unanswered
   }
 
-  /// The learner gets to answer the character's last words, and to be answered. The check of that
-  /// exchange gets a moment too: when both just said goodbye, the cue would make it twice.
-  private func hadLastWord(at now: Int) -> Bool {
-    if reason == .quiet || isOnlyNoise(at: now) {
+  /// The character's last question still gets its answer, for as long as there's talk time.
+  private func gaveUpAnswer(at now: Int) -> Bool {
+    let hasTime = reason == .time && now < talkEndsAt
+
+    if reason == .quiet || (!hasTime && isOnlyNoise(at: now)) {
       return true
     }
 
-    let quiet = now - max(turnEndedAt, learnerAt ?? turnEndedAt)
-
-    if let armedAt, let learnerAt, learnerAt >= armedAt, turnEndedAt > learnerAt {
-      return quiet >= timing.goodbyeQuietMs
-    }
-
-    return quiet >= timing.answerWaitMs
+    let wait = hasTime ? timing.checkInMs : timing.answerWaitMs
+    return now - max(turnEndedAt, learnerAt ?? turnEndedAt) >= wait
   }
 
   /// Words come back only once a sentence is over, so sound holds the call long enough for a long

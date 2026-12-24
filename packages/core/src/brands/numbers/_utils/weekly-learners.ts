@@ -1,7 +1,7 @@
 import { prisma, sql } from "@zoonk/db";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { lessonEventsSeenBySql } from "../../_utils/team-only";
+import { isCustomerSql, lessonEventsSeenBySql } from "../../_utils/team-only";
 
 const WEEKS = 8;
 
@@ -61,11 +61,37 @@ export async function countWeeklyFinishers({
   });
 }
 
-/** Everyone who studied with the company in the last seven days, finished or not. */
+/**
+ * Whether anyone else finished a lesson with the company in those weeks: someone trying their own
+ * academy doesn't read as people coming to it.
+ */
+export async function hasOtherFinishers({
+  userId,
+  ...counting
+}: Counting & { userId: string }): Promise<boolean> {
+  const rows = await prisma.$queryRaw<unknown[]>`
+    SELECT 1
+    ${companyEvents({ ...counting, weeks: WEEKS })}
+      AND event.kind = 'lesson'
+      AND event.ended_at IS NOT NULL
+      AND event.user_id <> ${userId}::uuid
+    LIMIT 1
+  `;
+
+  return rows.length > 0;
+}
+
+/**
+ * Every customer who studied with the company in the last seven days, finished or not. What it could
+ * subscribe to see is never its own team.
+ */
 export async function countRecentLearners(counting: Counting): Promise<number> {
+  const { organizationId } = counting;
+
   const [row] = await prisma.$queryRaw<{ people: number }[]>`
     SELECT count(DISTINCT event.user_id)::int AS people
     ${companyEvents({ ...counting, weeks: 1 })}
+      AND ${isCustomerSql({ organizationId, userId: sql`event.user_id` })}
   `;
 
   return row?.people ?? 0;

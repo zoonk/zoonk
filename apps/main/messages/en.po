@@ -1633,6 +1633,11 @@ msgid "Go to the home page"
 msgstr "Go to the home page"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "5HkIPP"
+msgid "Admins edit content, approve changes and download the list of people."
+msgstr "Admins edit content, approve changes and download the list of people."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "0Sx8ME"
 msgid "Owners can do everything, including the team, billing and the domain."
 msgstr "Owners can do everything, including the team, billing and the domain."
@@ -1690,9 +1695,19 @@ msgid "Download names and emails?"
 msgstr "Download names and emails?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "O371c_"
+msgid "Invite an admin?"
+msgstr "Invite an admin?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "JS051V"
 msgid "Invite an owner?"
 msgstr "Invite an owner?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "HKRG5d"
+msgid "Make {name} an admin?"
+msgstr "Make {name} an admin?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "_TFp_e"
@@ -2391,11 +2406,11 @@ msgctxt "W6aCkZ"
 msgid "Made by Zoonk, not by {brand}."
 msgstr "Made by Zoonk, not by {brand}."
 
-#. The question on a company's page when it has none in this language. {brand} is its name.
+#. Under a company's courses, over a box where someone writes what they want to do instead.
 #: src/components/brands/brand-profile-page.tsx
-msgctxt "k-5zwH"
-msgid "What do you want to do with {brand}?"
-msgstr "What do you want to do with {brand}?"
+msgctxt "L-7uUM"
+msgid "Something else in mind?"
+msgstr "Something else in mind?"
 
 #. A link to the company's own learning site. {brand} is its name.
 #: src/components/brands/brand-profile-page.tsx
@@ -2486,7 +2501,6 @@ msgid "Add a file or link"
 msgstr "Add a file or link"
 
 #: src/components/brands/company-box.tsx
-#: src/components/brands/company-scene.tsx
 #: src/components/marketing/marketing-sheet.tsx
 #: src/components/marketing/poster-art.tsx
 #: src/components/public/goal-form.tsx
@@ -2495,7 +2509,6 @@ msgid "I want to"
 msgstr "I want to"
 
 #: src/components/brands/company-box.tsx
-#: src/components/brands/company-scene.tsx
 #: src/components/public/goal-form.tsx
 msgctxt "publicGoal.UTU-oM"
 msgid "Build my plan"

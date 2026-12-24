@@ -20,9 +20,9 @@ msgstr "기업용 Zoonk"
 
 #. The companies' site in search results: what it is and what a company gets.
 #: src/app/[lang]/page.tsx
-msgctxt "jji4HO"
-msgid "Type your company’s website and get a page where customers bring a problem and learn to solve it with your products. See it before you pay."
-msgstr "기업 웹사이트를 입력하면 고객이 문제를 가져와 제품으로 해결하는 방법을 배우는 페이지를 만들 수 있어요. 결제 전에 미리 확인해 보세요."
+msgctxt "r2-YQ5"
+msgid "Type your company’s website and get an academy: courses on your customers’ problems and on how to use your products. See it before you pay."
+msgstr "기업 웹사이트를 입력하면 아카데미를 만들 수 있어요. 고객의 문제를 해결하는 코스와 제품 사용법을 알려 주는 코스를 확인하고, 결제 전에 미리 살펴보세요."
 
 #. The companies' site's title in search results and the browser tab.
 #: src/app/[lang]/page.tsx
@@ -221,53 +221,53 @@ msgctxt "xUFpwA"
 msgid "Fix <em>a slipping chain</em>"
 msgstr "<em>헛도는 체인</em> 고치기"
 
-#. On the companies' site: a company's customers come to its page with a problem to solve. <em> marks the part on its own line.
+#. On the companies' site: a company's academy has courses that show what people can solve with its products. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
-msgctxt "6L9cMk"
-msgid "People bring <em>their problem.</em>"
-msgstr "사람들이 <em>문제를 가져와요.</em>"
+msgctxt "xKrvxf"
+msgid "Show what your product <em>can do.</em>"
+msgstr "제품의 가능성을 <em>보여 주세요.</em>"
 
-#. Under “People bring their problem.”
+#. Under “Show what your product can do.”
 #: src/components/home-ideas.tsx
-msgctxt "-xNcgV"
-msgid "They type it or drop a file. Your page answers with a plan that uses your products."
-msgstr "문제를 입력하거나 파일을 올리면, 페이지가 제품을 활용한 해결 계획을 알려 줘요."
+msgctxt "9h9tw8"
+msgid "Courses on the problems your customers have, with your product doing its part. And how to use it, step by step."
+msgstr "고객이 겪는 문제를 제품으로 해결하는 코스와 제품 사용법을 단계별로 알려 주는 코스예요."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "IzsKWF"
-msgid "A bike shop’s page asks what you want to fix, with a photo attached."
-msgstr "자전거 가게 페이지에서 사진과 함께 어떤 문제를 고치고 싶은지 물어요."
+msgctxt "bh0M8B"
+msgid "A booking app’s academy, opening on a course about clients who don’t show up."
+msgstr "예약 앱 아카데미에서 예약 당일 나타나지 않는 고객에 관한 코스를 열어 둔 모습."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "81dqiR"
+msgid "A robot maker’s academy, opening on a course about running a machine all night."
+msgstr "로봇 제조업체 아카데미에서 기계를 밤새 가동하는 방법에 관한 코스를 열어 둔 모습."
+
+#. On the companies' site: a company's customers can also type a problem no course covers yet. <em> marks the part on its own line.
+#: src/components/home-ideas.tsx
+msgctxt "mf149D"
+msgid "Or they bring <em>their own.</em>"
+msgstr "고객이 직접 <em>문제를 가져오기도 해요.</em>"
+
+#. Under “Or they bring their own.”
+#: src/components/home-ideas.tsx
+msgctxt "-mxSxR"
+msgid "They type a problem or drop a photo. Your academy answers with lessons that use your products."
+msgstr "고객이 문제를 입력하거나 사진을 첨부하면, 아카데미에서 제품을 활용하는 레슨을 제공해요."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-ideas.tsx
+msgctxt "PqEqaF"
+msgid "The box at the end of a bike shop’s academy, with a photo attached."
+msgstr "자전거 가게 아카데미 끝에 사진을 첨부할 수 있는 입력란."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 msgctxt "tUwnK0"
 msgid "What the page understood, and three of the shop’s products that help."
 msgstr "페이지가 파악한 문제와 해결에 도움이 되는 가게의 제품 세 가지."
-
-#. On the companies' site: people learn on a company's page by trying things. <em> marks the part on its own line.
-#: src/components/home-ideas.tsx
-msgctxt "Nq_c2h"
-msgid "They learn it <em>by doing it.</em>"
-msgstr "직접 해 보며 <em>배워요.</em>"
-
-#. Under “They learn it by doing it.”
-#: src/components/home-ideas.tsx
-msgctxt "b8N9Yd"
-msgid "Every page has something to move, built from what your company does."
-msgstr "모든 페이지에는 기업이 하는 일을 바탕으로 만든, 직접 조작해 보는 활동이 있어요."
-
-#. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "kl-EvL"
-msgid "A booking app’s page, with hours to line up in two cities."
-msgstr "두 도시의 시간을 맞춰 보는 예약 앱 페이지."
-
-#. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "TV8uOb"
-msgid "A robot maker’s page, with a robot to move until it reaches both boxes."
-msgstr "로봇 제조사 페이지에서 로봇을 움직여 두 상자에 모두 도달하게 해요."
 
 #. On the companies' site: a company adds its documents and we write lessons from them. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
@@ -353,28 +353,6 @@ msgctxt "AaZazU"
 msgid "The plan to get ready for it, ending in a practice interview."
 msgstr "모의 면접으로 마무리되는 준비 계획."
 
-#: src/components/making-page.tsx
-msgctxt "websiteBox.sGPi0j"
-msgid "Making your page"
-msgstr "페이지 만드는 중"
-
-#. On a page we made for a company from its website, which opens only from its private link.
-#: src/components/making-page.tsx
-msgctxt "websiteBox.LBBI_l"
-msgid "Only people with this link can see this page"
-msgstr "이 링크가 있는 사람만 이 페이지를 볼 수 있어요"
-
-#. The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.
-#: src/components/making-page.tsx
-msgctxt "websiteBox.l2xfg6"
-msgid "Your page’s question"
-msgstr "페이지 질문"
-
-#: src/components/making-page.tsx
-msgctxt "websiteBox.exNObQ"
-msgid "Your first course"
-msgstr "첫 코스"
-
 #. Leads back to the site's first page.
 #: src/components/not-found-page.tsx
 msgctxt "ejEGdx"
@@ -459,11 +437,11 @@ msgctxt "publicQuestionsTitle"
 msgid "Questions"
 msgstr "자주 묻는 질문"
 
-#. On the prices card, what a company gets.
+#. On the prices card, what a company's plan buys first: the company pays for the lessons, so its customers don't.
 #: src/components/prices.tsx
-msgctxt "HIaVfo"
-msgid "Your page, with your name and address"
-msgstr "기업 이름과 웹 주소가 들어간 페이지"
+msgctxt "6wGHqs"
+msgid "Lessons your customers don’t pay for"
+msgstr "고객이 무료로 이용하는 레슨"
 
 #. On the prices card, what a company gets: no limit on learners.
 #: src/components/prices.tsx
@@ -495,17 +473,23 @@ msgctxt "YqQdf_"
 msgid "Any of {count} languages"
 msgstr "{count}개 언어 중 원하는 언어"
 
-#. The button that makes a company's learning page from its website. The page can be seen before paying.
+#. [begin] The button that reads the website a company typed, the first step to its academy.
 #: src/components/prices.tsx
-msgctxt "Em5YyP"
-msgid "Make my page"
-msgstr "내 페이지 만들기"
+msgctxt "startAcademy"
+msgid "Start"
+msgstr "시작하기"
 
 #. Over what a company pays: mostly when people finish lessons. <em> marks the part on its own line.
 #: src/components/prices.tsx
 msgctxt "JZ3Gq7"
 msgid "Pay as <em>they learn.</em>"
 msgstr "배우는 만큼 <em>결제하세요.</em>"
+
+#. Title while we read the website of a company that just typed its address, before we show who we think it is.
+#: src/components/reading-website.tsx
+msgctxt "websiteBox.scpz1-"
+msgid "Reading your website"
+msgstr "웹사이트를 읽고 있어요"
 
 #. The last question on the companies' site, over the box where a visitor types their website. <em> marks the part on its own line.
 #: src/components/site-closing.tsx
@@ -586,11 +570,11 @@ msgctxt "websiteBox.aaFhEl"
 msgid "yourcompany.com"
 msgstr "yourcompany.com"
 
-#. The button that makes a company's learning page from its website. The page can be seen before paying.
+#. [begin] The button that reads the website a company typed, the first step to its academy.
 #: src/components/website-box.tsx
-msgctxt "websiteBox.Em5YyP"
-msgid "Make my page"
-msgstr "내 페이지 만들기"
+msgctxt "websiteBox.startAcademy"
+msgid "Start"
+msgstr "시작하기"
 
 #. Under the box when what was typed isn't a website's address. One short line.
 #: src/components/website-box.tsx
@@ -598,17 +582,17 @@ msgctxt "websiteBox.S1S9xe"
 msgid "Type a website, such as yourcompany.com."
 msgstr "yourcompany.com 같은 웹사이트 주소를 입력해 주세요."
 
-#. Under the box when the page couldn't be made. One short line.
+#. Under the box when the website couldn't be read. One short line.
 #: src/components/website-box.tsx
-msgctxt "websiteBox.VgIr19"
-msgid "We couldn’t make your page. Try again."
-msgstr "페이지를 만들지 못했어요. 다시 시도해 보세요."
+msgctxt "websiteBox.aGNnE2"
+msgid "We couldn’t read your website. Try again."
+msgstr "웹사이트를 읽지 못했어요. 다시 시도해 보세요."
 
-#. Under the box where a visitor types their company's website.
+#. Under the box where a visitor types their company's website: a company's academy opens to everyone without paying.
 #: src/components/website-box.tsx
-msgctxt "websiteBox.bhlcDw"
-msgid "See your page before you pay."
-msgstr "결제 전에 페이지를 확인해 보세요."
+msgctxt "websiteBox.l9VBVT"
+msgid "Going live is free."
+msgstr "무료로 공개할 수 있어요."
 
 #. Describes the picture a shared link to the companies' site shows.
 #: src/lib/page-metadata.ts

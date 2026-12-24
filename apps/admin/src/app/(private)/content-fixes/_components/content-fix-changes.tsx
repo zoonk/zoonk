@@ -2,6 +2,7 @@ import { AdminJson } from "@/components/admin-json";
 import { type ContentFixDetail, rowKeyOf } from "@/data/content-fixes/get-content-fix";
 import { type StoredChange } from "@zoonk/core/content-fixes/contract";
 import { stepMarksKey } from "@zoonk/core/content-fixes/media-schema";
+import { type CompanyChange, CompanyRowChange, isCompanyChange } from "./company-row-change";
 import { CollectionChange } from "./content-fix-collection";
 import { FixMarks } from "./content-fix-marks";
 import { LibraryPicture, type ReviewPictures } from "./content-fix-media-item";
@@ -14,6 +15,8 @@ import { type FieldChange, FieldChanges, type Names } from "./content-fix-values
 type FieldsChange = Exclude<StoredChange, { op: "setPlan" | "setScreens" }>;
 
 const MODEL_LABELS: Record<StoredChange["model"], string> = {
+  AcademyCourse: "Course on the page",
+  AcademyShelf: "Group of courses",
   AnswerExplanation: "Answer explanation",
   BrandDocument: "Document",
   BrandOpening: "Job opening",
@@ -54,6 +57,18 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   WordPronunciation: "Pronunciation guide",
 };
 
+const ORDERED: ReadonlySet<string> = new Set(["setChapters", "setLessons"]);
+
+const PICTURE_WORDS = {
+  attachPicture: "Puts the picture back on this screen.",
+  detachPicture: "Takes the picture off this screen. Other screens that show it keep it.",
+};
+
+const PRACTICE_WORDS = {
+  retire: "Takes this question out of new practice.",
+  unretire: "Puts this question back in new practice.",
+};
+
 function ChangeBody({
   change,
   compact,
@@ -74,6 +89,12 @@ function ChangeBody({
     );
   }
 
+  if (change.op === "setCourses") {
+    return change.fields.map((field) => (
+      <CollectionChange field={field} isOrdered key={field.field} names={names} />
+    ));
+  }
+
   if (isCompanyChange(change)) {
     return <CompanyRowChange change={change} />;
   }
@@ -82,61 +103,6 @@ function ChangeBody({
     <ItemSetChange change={change} />
   ) : (
     <OperationChange change={change} compact={compact} names={names} pictures={pictures} />
-  );
-}
-
-/** Only a company proposes these, and it reviews them itself; staff meet one in a company's history. */
-type CompanyChange = Extract<
-  StoredChange,
-  | { op: "archive" | "create" | "forget" | "moveToRelease" | "putBack" | "remove" | "rewrite" }
-  | { state: unknown }
->;
-
-const COMPANY_OPS: ReadonlySet<string> = new Set([
-  "archive",
-  "create",
-  "forget",
-  "moveToRelease",
-  "putBack",
-  "remove",
-  "rewrite",
-]);
-
-function isCompanyChange(change: FieldsChange): change is CompanyChange {
-  return COMPANY_OPS.has(change.op) || "state" in change;
-}
-
-function CompanyRowChange({ change }: { change: CompanyChange }) {
-  if (change.op === "create") {
-    return <AdminJson label="Added" value={change.row} />;
-  }
-
-  if (change.op === "remove") {
-    return <AdminJson label="Removed" value={change.row} />;
-  }
-
-  if (change.op === "putBack") {
-    return <AdminJson label="Put back" value={change.row} />;
-  }
-
-  if (change.op === "forget") {
-    return <p className="text-sm">Deletes our AI’s explanations here of answers people typed.</p>;
-  }
-
-  if (change.op === "moveToRelease") {
-    return <p className="text-sm">Moves this course to {change.comparison.release}.</p>;
-  }
-
-  if (change.op === "rewrite") {
-    return <p className="text-sm">Writes this lesson again. {change.why}</p>;
-  }
-
-  return (
-    <p className="text-sm">
-      {change.op === "archive"
-        ? "Takes this out of the company’s page and lists."
-        : "Puts this back where the company had it."}
-    </p>
   );
 }
 
@@ -160,7 +126,10 @@ function OperationChange({
   names,
   pictures,
 }: {
-  change: Exclude<FieldsChange, CompanyChange | { model: "ItemSet" } | { op: "mergeInto" }>;
+  change: Exclude<
+    FieldsChange,
+    CompanyChange | { model: "ItemSet" } | { op: "mergeInto" | "setCourses" }
+  >;
   compact: boolean;
   names: Names;
   pictures: ReviewPictures;
@@ -180,15 +149,13 @@ function OperationChange({
     case "setChapters":
     case "setLessons":
     case "setSkills":
-    case "setPrerequisites":
+    case "setPrerequisites": {
+      const isOrdered = ORDERED.has(change.op);
+
       return change.fields.map((field) => (
-        <CollectionChange
-          field={field}
-          isOrdered={change.op === "setChapters" || change.op === "setLessons"}
-          key={field.field}
-          names={names}
-        />
+        <CollectionChange field={field} isOrdered={isOrdered} key={field.field} names={names} />
       ));
+    }
     case "linkEdition":
     case "unlinkEdition":
     case "setCategories":
@@ -219,26 +186,17 @@ function OperationChange({
         </p>
       );
     case "retire":
-      return <p className="text-sm">Takes this question out of new practice.</p>;
     case "unretire":
-      return <p className="text-sm">Puts this question back in new practice.</p>;
+      return <p className="text-sm">{PRACTICE_WORDS[change.op]}</p>;
     case "revoice":
       return <p className="text-sm">Records a new clip of “{change.text}”.</p>;
     case "restoreClip":
       return <Restored change={change} />;
+    case "attachPicture":
     case "detachPicture":
       return (
         <>
-          <p className="text-sm">
-            Takes the picture off this screen. Other screens that show it keep it.
-          </p>
-          <LibraryPicture mediaAssetId={change.mediaAssetId} pictures={pictures} />
-        </>
-      );
-    case "attachPicture":
-      return (
-        <>
-          <p className="text-sm">Puts the picture back on this screen.</p>
+          <p className="text-sm">{PICTURE_WORDS[change.op]}</p>
           <LibraryPicture mediaAssetId={change.mediaAssetId} pictures={pictures} />
         </>
       );

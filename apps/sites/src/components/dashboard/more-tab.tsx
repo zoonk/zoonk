@@ -1,5 +1,6 @@
 "use client";
 
+import { ACADEMY_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
 import {
   ListGroup,
   ListRowContent,
@@ -50,7 +51,12 @@ function MoreRows({ onOpen, pages }: { onOpen: () => void; pages: DashboardPage[
       {pages.map(({ href, icon, label }) => (
         <MoreRow href={href} icon={icon} key={href} label={label} onOpen={onOpen} />
       ))}
-      <MoreRow href="/" icon={ExternalLinkIcon} label={useYourPageLabel()} onOpen={onOpen} />
+      <MoreRow
+        href={ACADEMY_PATH}
+        icon={ExternalLinkIcon}
+        label={useYourPageLabel()}
+        onOpen={onOpen}
+      />
     </ListGroup>
   );
 }

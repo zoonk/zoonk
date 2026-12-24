@@ -75,6 +75,18 @@ export function createGptLiveWire(): LiveCallWire {
   let asked = false;
   /** Whose greeting was dropped: `since` starts the wait for the character's answer instead. */
   let skipped: { since: number | null } | null = null;
+  let note: string | null = null;
+
+  /** Instructions are taken in without a word, so the note only waits for the character's turn. */
+  const sendNoteBetweenTurns = (): WireStep => {
+    if (note === null || turnAt !== null || opening || skipped) {
+      return { events: [], replies: [] };
+    }
+
+    const message = append({ channel: "instructions", text: note });
+    note = null;
+    return { events: [{ type: "lastReplyNext" }], replies: [message] };
+  };
 
   /** The learner spoke or wrote first: the greeting would talk over them, so nobody waits for it. */
   const dropOpening = () => {
@@ -94,7 +106,7 @@ export function createGptLiveWire(): LiveCallWire {
     const paused = last !== null && startMs - last.endMs >= UTTERANCE_PAUSE_MS;
     const stretch = (last?.stretch ?? 0) + (paused ? 1 : 0);
     const id = `${speaker}-${stretch}`;
-    const words: LiveCallEvent = { id, speaker, startMs, text, type: "words" };
+    const words: LiveCallEvent = { id, order: startMs, speaker, text, type: "words" };
     const answered = heard.character !== null && startMs < heard.character.startMs;
     heard[speaker] = { endMs: getNumber(event, "end_ms") ?? startMs, startMs, stretch };
 
@@ -149,8 +161,25 @@ export function createGptLiveWire(): LiveCallWire {
     };
   };
 
+  const settle = (at: number): WireStep => {
+    if (skipped) {
+      return releaseGreeting(skipped, at);
+    }
+
+    if (turnAt !== null && at - turnAt >= TURN_SETTLED_MS) {
+      turnAt = null;
+      return { events: [{ type: "turnEnded" }], replies: [] };
+    }
+
+    return retryOpening(at);
+  };
+
   return {
     instruct: (text) => append({ channel: "instructions", text }),
+    lastReply: (text) => {
+      note = text;
+      return sendNoteBetweenTurns();
+    },
     read: (message, at) => {
       const event: unknown = JSON.parse(message);
 
@@ -172,6 +201,10 @@ export function createGptLiveWire(): LiveCallWire {
           return { events: [], replies: [] };
       }
     },
+    reply: (text) => {
+      dropOpening();
+      return { events: [], replies: [append({ channel: "commentary", text })] };
+    },
     say: (text) => {
       // The first thing the character is asked to say is the call's opening.
       if (!asked) {
@@ -184,16 +217,13 @@ export function createGptLiveWire(): LiveCallWire {
       return append({ channel: "commentary", text });
     },
     tick: (at) => {
-      if (skipped) {
-        return releaseGreeting(skipped, at);
-      }
+      const settled = settle(at);
+      const noted = sendNoteBetweenTurns();
 
-      if (turnAt !== null && at - turnAt >= TURN_SETTLED_MS) {
-        turnAt = null;
-        return { events: [{ type: "turnEnded" }], replies: [] };
-      }
-
-      return retryOpening(at);
+      return {
+        events: [...settled.events, ...noted.events],
+        replies: [...settled.replies, ...noted.replies],
+      };
     },
   };
 }

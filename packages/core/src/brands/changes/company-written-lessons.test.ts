@@ -12,8 +12,8 @@ import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
 import { claimLibraryGeneration } from "../../library/claims/generation-claim";
 import { completeLessonContent } from "../../library/generation/lesson-generation-state";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { LISTED_COURSE } from "../academy/listed-course";
 import { LESSON_GUIDE } from "../capabilities/_utils/lesson-guide";
-import { PUBLIC_PROBLEM } from "../problems/_utils/answered-problem";
 import { startBrandPlan } from "../problems/start-brand-plan";
 import { startBrandRequest } from "../problems/start-brand-request";
 import { saveConsent } from "../sites/_utils/save-consent";
@@ -139,7 +139,7 @@ async function customerOf({ organization, organizationId }: Company, words: stri
   const [user, problem] = await Promise.all([
     userFixture(),
     prisma.brandProblem.findFirstOrThrow({
-      where: { ...PUBLIC_PROBLEM, organizationId, title: words },
+      where: { course: { academyCourse: LISTED_COURSE }, organizationId, title: words },
     }),
   ]);
 

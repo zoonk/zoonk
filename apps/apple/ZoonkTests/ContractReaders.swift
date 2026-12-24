@@ -364,6 +364,9 @@ let contractReaders: [String: ContractReader] = [
     try await BrandsAPI(clients: $0).list(language: "en", query: nil, cursor: nil)
   },
   "getBrand": { try await BrandsAPI(clients: $0).profile(slug: "1", language: "en") },
+  "getBrandCourse": {
+    try await BrandsAPI(clients: $0).course(slug: "1", brandSlug: "1", language: "en")
+  },
   "listBrandOpenings": { try await BrandsAPI(clients: $0).jobs(slug: "1") },
   "getBrandOpening": {
     try await BrandsAPI(clients: $0).job(slug: "1", brandSlug: "1", language: "en")

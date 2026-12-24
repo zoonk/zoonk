@@ -19,12 +19,12 @@ type Archived<Model extends string, Op extends ArchiveOp, State> = {
  * with it, stay.
  */
 export function archiveHandlers<Model extends string, State>(spec: {
-  /** Null when there's no row; `problem` when it can't be archived now. */
+  /** Null when there's no row; `problem` when it can't be archived now, `gone` when it can't come back. */
   load: (
     db: TransactionClient,
     id: string,
     scope: FixScope,
-  ) => Promise<{ archived: boolean; problem?: string; state: State } | null>;
+  ) => Promise<{ archived: boolean; gone?: string; problem?: string; state: State } | null>;
   model: Model;
   planRoots?: (id: string, state: State) => PlanRoots;
   rules: string;
@@ -64,6 +64,10 @@ export function archiveHandlers<Model extends string, State>(spec: {
     scope: FixScope,
   ): Promise<Resolution<Archived<Model, "restore", State>>> {
     const row = await spec.load(db, id, scope);
+
+    if (row?.gone) {
+      return refuse(row.gone);
+    }
 
     return row?.archived
       ? {

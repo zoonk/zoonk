@@ -1,5 +1,7 @@
+import { isDeepStrictEqual } from "node:util";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
+import { readSavedLessonMap } from "../../library/lessons/lesson-map";
 import { type FieldChange } from "./fix-handler";
 
 /** A course may have no description, so a fix can clear one. */
@@ -22,4 +24,40 @@ export function extraData(fields: readonly FieldChange[]) {
       : {}),
     ...("canDo" in values ? { canDo: z.string().nullable().parse(values.canDo) } : {}),
   };
+}
+
+export function summaryProblem({
+  after,
+  before,
+}: {
+  after: unknown;
+  before: unknown;
+}): string | null {
+  const current = readSavedLessonMap(before);
+  const next = readSavedLessonMap(after);
+
+  if (!current) {
+    return "This lesson has no map to fix.";
+  }
+
+  if (!next) {
+    return "summary must be a lesson map: { shape?, ideas: [{ text, label?, about?, iconId? }] }.";
+  }
+
+  if (next.ideas.length !== current.ideas.length || next.shape !== current.shape) {
+    return `summary must keep its shape and its ${String(current.ideas.length)} ideas in order, since screens point at ideas by position.`;
+  }
+
+  const moved = current.ideas.findIndex((idea, index) => {
+    const { label, text: _text, ...kept } = idea;
+    const { label: nextLabel, text: _nextText, ...nextKept } = next.ideas[index] ?? idea;
+
+    return (
+      (label === undefined) !== (nextLabel === undefined) || !isDeepStrictEqual(kept, nextKept)
+    );
+  });
+
+  return moved === -1
+    ? null
+    : `summary.ideas.${String(moved)} may change only its label and text; its icon, its "about" line and the rest stay.`;
 }

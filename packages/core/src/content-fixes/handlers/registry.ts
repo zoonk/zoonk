@@ -2,6 +2,8 @@ import { type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type FixScope } from "../_utils/fix-scope";
 import { type Resolution, refuse } from "../_utils/resolved-change";
+import { academyCourseHide, academyCourseSet, academyCourseShow } from "./academy-course";
+import { academyShelfCourses, academyShelfSet } from "./academy-shelf";
 import { organizationSet, productReleaseSet, productSet } from "./brand-rows";
 import { chapterArchive, courseArchive, lessonArchive } from "./company-content-archive";
 import { documentArchive, documentCreate, documentSet } from "./company-documents";
@@ -59,6 +61,7 @@ import {
   wordRevoice,
 } from "./vocabulary-revoice";
 import { sentenceSet, wordSet } from "./vocabulary-rows";
+import { findingsLeave, findingsTake } from "./website-findings";
 
 /**
  * Every model and operation a content fix can change. Adding one is adding its handler here: its
@@ -142,9 +145,16 @@ export const FIX_HANDLERS = [
   documentSet,
   documentArchive.archive,
   documentArchive.restore,
+  findingsTake,
+  findingsLeave,
   openingCreate,
   openingSet,
   problemSet,
+  academyCourseSet,
+  academyCourseHide,
+  academyCourseShow,
+  academyShelfSet,
+  academyShelfCourses,
   buddyAnswerCreate,
   buddyAnswerRemoval.remove,
   buddyAnswerRemoval.putBack,

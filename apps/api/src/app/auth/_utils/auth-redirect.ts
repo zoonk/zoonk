@@ -62,6 +62,14 @@ export function getReturnPageUrl(redirectTo: string | null) {
     : null;
 }
 
+const TEAM_PAGE = /^(?:\/[a-z]{2})?\/(?:claim|dashboard|setup)(?:[/?]|$)/u;
+
+/** Whether a sign-in goes back to where a company's team sets up and runs its academy. */
+export function isTeamReturn(redirectTo: string | null): boolean {
+  const page = getReturnPageUrl(redirectTo);
+  return page !== null && TEAM_PAGE.test(page.slice(new URL(page).origin.length));
+}
+
 export function getUntrustedOriginHref(locale: SupportedLocale) {
   return `/auth/${locale}/untrusted-origin` as const;
 }

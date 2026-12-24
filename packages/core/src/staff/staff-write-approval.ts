@@ -15,6 +15,7 @@ export type StaffWrite = {
     | "eraseMemoryFact"
     | "freshnessCommand"
     | "makeBrandPages"
+    | "remakeBrandPage"
     | "removeBrandPage"
     | "mergeSkill"
     | "nameBrandPage"

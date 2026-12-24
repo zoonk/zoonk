@@ -1261,7 +1261,13 @@ private struct TopicFrequencySource: View {
     if let url = URL(string: source.url) {
       let publisher = sourceHost(url)
 
-      QuietDisclosure(label: Text("Sources", tableName: "Plan")) {
+      QuietDisclosure(
+        label: Text(
+          "Sources", tableName: "Plan",
+          comment:
+            "[citations] Opens where an exam's numbers come from, for someone who wants to check."
+        )
+      ) {
         Text(
           linkingSource(
             String(

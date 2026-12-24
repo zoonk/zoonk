@@ -4,6 +4,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { findOwnSources } from "../../../library/sources/own-sources";
 import { CSV_CONTENT_TYPE } from "../../../library/sources/source-limits";
 import { type LearnerSession } from "../../../users/get-session";
+import { NOT_PRIVATE } from "../../sites/private-site";
 import { readAnswerCourse } from "../answer-course";
 import {
   type AnswerTarget,
@@ -61,7 +62,7 @@ export async function findOwnedRequest({
   const draft = await prisma.onboardingDraft.findFirst({
     where: {
       id: requestId,
-      organization: { brandSite: { removedAt: null } },
+      organization: { brandSite: { ...NOT_PRIVATE, removedAt: null } },
       organizationId: session.site?.organizationId ?? { not: null },
       userId: session.user.id,
     },

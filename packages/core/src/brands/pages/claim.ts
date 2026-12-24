@@ -1,12 +1,15 @@
 import "server-only";
-import { type BrandClaimProof, type TransactionClient, prisma } from "@zoonk/db";
+import { type BrandClaimProof, type BrandSite, type TransactionClient, prisma } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import { companyNameTag } from "../../cache/tags";
 import { lockBrandProducts } from "../../library/products/brand-lock";
+import { askForAcademy } from "../academy/owe-academy";
+import { DOCUMENT_USES } from "../documents/contract";
 import { sitePageTags } from "../sites/get-site";
 import { siteUrl } from "../sites/site-url";
-import { type AddressOwner, checkAddress, lockNames, moveAddress } from "./address";
-import { checkPickedAddress } from "./check-picked-address";
+import { takeBackDomain } from "../websites/drop-proofs";
+import { lockNames } from "./address";
 import { openClaimDispute } from "./claim-disputes";
 import { finishHandover, tellAboutClaim } from "./claim-news";
 import {
@@ -20,30 +23,14 @@ import {
   saveProof,
 } from "./claim-proof";
 import { findProof, mailVisitorCode } from "./claim-sign-in";
+import { applyCorrections } from "./company-corrections";
+import { type CompanyCorrections } from "./corrections-contract";
 import { HANDOVER_TIMEOUT, giveBrandPage } from "./give-page";
 import { proofInstructions } from "./proofs";
 import { startPages } from "./start-pages";
 
-type Picked = Pick<Context, "domain" | "row" | "slug">;
-
-function ownerOf({ domain, row }: Picked): AddressOwner {
-  return { domain, name: row.organization.name, organizationId: row.organizationId };
-}
-
-/** What's wrong with the address they picked for a page nobody runs yet, before anything is proved. */
-async function findAddressProblem(context: Picked) {
-  const { row, slug } = context;
-
-  if (row.claimedAt) {
-    return null;
-  }
-
-  const status = await checkPickedAddress({ owner: ownerOf(context), slug });
-  return status === "available" ? null : status;
-}
-
 /** Someone with no account proves their address and makes the account with one code, on zoonk.com. */
-async function beginVisitorClaim({ email: typed, organizationId, slug }: Claim) {
+async function beginVisitorClaim({ email: typed, organizationId }: Claim) {
   const page = await findClaimable({ email: typed, method: "email", organizationId, userId: null });
 
   if (page.status !== "ready") {
@@ -51,8 +38,7 @@ async function beginVisitorClaim({ email: typed, organizationId, slug }: Claim) 
   }
 
   const { domain, email } = page;
-  const nameProblem = await findAddressProblem({ ...page, slug });
-  return nameProblem ? { status: nameProblem } : mailVisitorCode({ domain, email, organizationId });
+  return mailVisitorCode({ domain, email, organizationId });
 }
 
 /**
@@ -77,12 +63,6 @@ export async function beginBrandClaim(input: Claim) {
 
   const { domain, email } = context;
   const { method } = input;
-  const nameProblem = await findAddressProblem(context);
-
-  if (nameProblem) {
-    return { status: nameProblem };
-  }
-
   const proof = await saveProof({ context, method });
 
   if (proof.status !== "saved") {
@@ -106,7 +86,8 @@ export async function beginBrandClaim(input: Claim) {
 }
 
 /**
- * Someone alone on a page they claimed with an address loses it to whoever runs the website. A page
+ * Someone alone on a page they claimed with an address loses it to whoever runs the website, and the
+ * other websites they connected say nothing about whose it is. A page
  * with a team, a plan or learners holds other people's data, a domain can change hands, and one that
  * already went to someone else may just have been given back, so staff look at those.
  */
@@ -115,7 +96,9 @@ async function isFreeToTake(tx: TransactionClient, organizationId: string) {
     tx.member.count({ where: { organizationId } }),
     tx.brandPerson.count({ where: { organizationId } }),
     tx.subscription.count({ where: { referenceId: organizationId } }),
-    tx.brandDocument.count({ where: { organizationId } }),
+    tx.brandDocument.count({
+      where: { NOT: { ...DOCUMENT_USES.product, origin: "site" }, organizationId },
+    }),
     tx.invitation.count({ where: { organizationId } }),
     tx.brandProblem.count({ where: { organizationId, ticketCount: { gt: 0 } } }),
     tx.brandHandover.count({ where: { organizationId } }),
@@ -135,17 +118,17 @@ async function settleClaimed({
   organizationId: string;
   tx: TransactionClient;
 }) {
-  const { row, slug, userId } = context;
+  const { row, userId } = context;
   const people = [{ role: "owner", userId }];
 
   if (row.organization.members.length > 0) {
     await tx.brandSite.update({ data: { claimProof: method }, where: { organizationId } });
-    return { former: null, job: null, slug, status: "claimed" as const, tags: [] };
+    return { former: null, job: null, status: "claimed" as const };
   }
 
   if (row.claimProof === "email" && (await isFreeToTake(tx, organizationId))) {
     const former = await giveBrandPage(tx, { organizationId, people, proof: method });
-    return { former, job: null, slug, status: "claimed" as const, tags: [] };
+    return { former, job: null, status: "claimed" as const };
   }
 
   await openClaimDispute({ organizationId, proof: method, tx, userId });
@@ -155,8 +138,25 @@ async function settleClaimed({
 /** The code, line or sign-in that proved the claim, which taking the page uses up. */
 type UsedProof = { id: string; identifier: string; method: BrandClaimProof };
 
-async function takePage(context: Context, { id, identifier, method }: UsedProof) {
-  const { domain, row, slug, userId } = context;
+/**
+ * Where a page goes once it has an owner. One that waited for proof is read now. One we made ahead
+ * becomes its team's to look at: only they show it to anyone else, when they go live.
+ */
+const CLAIMED_STATE: Partial<Record<BrandSite["state"], BrandSite["state"]>> = {
+  needsProof: "reading",
+  ready: "draft",
+};
+
+async function takePage({
+  context,
+  corrections,
+  proof: { id, identifier, method },
+}: {
+  context: Context;
+  corrections: CompanyCorrections | null;
+  proof: UsedProof;
+}) {
+  const { domain, row, userId } = context;
   const { organizationId } = row;
   const people = [{ role: "owner", userId }];
 
@@ -179,15 +179,6 @@ async function takePage(context: Context, { id, identifier, method }: UsedProof)
       return { status: "changed" as const };
     }
 
-    // Someone may have taken it since they picked it.
-    const address = fresh.claimedAt
-      ? "available"
-      : await checkAddress({ owner: ownerOf(context), slug, tx });
-
-    if (address !== "available") {
-      return { status: address === "unchecked" ? ("changed" as const) : address };
-    }
-
     const used = await tx.verification.deleteMany({
       where: { expiresAt: { gt: new Date() }, id, identifier },
     });
@@ -196,43 +187,57 @@ async function takePage(context: Context, { id, identifier, method }: UsedProof)
       return { status: "expired" as const };
     }
 
+    // A mailbox is worth no more than the one another company showed.
+    const retaken = method === "email" ? [] : await takeBackDomain(tx, { domain, organizationId });
+
     if (fresh.claimedAt) {
-      return settleClaimed({ context, method, organizationId, tx });
+      return { ...(await settleClaimed({ context, method, organizationId, tx })), retaken };
     }
 
-    const needsPage = fresh.state === "needsProof";
-    const tags = await moveAddress({ organizationId, slug, tx });
     const former = await giveBrandPage(tx, { organizationId, people, proof: method });
 
-    await tx.brandSite.update({
-      data: { state: needsPage ? "reading" : fresh.state },
+    const { state } = await tx.brandSite.update({
+      data: { state: CLAIMED_STATE[fresh.state] },
       where: { organizationId },
     });
 
+    if (corrections && state === "found") {
+      await applyCorrections(tx, { corrections, organizationId });
+    }
+
+    // We made it ahead, so its courses are there and its first lesson isn't.
+    if (state === "draft") {
+      await askForAcademy(tx, { organizationId, userId });
+    }
+
     return {
       former,
-      job: needsPage ? { language: fresh.languages[0] ?? "en", organizationId } : null,
-      slug,
+      job: state === "reading" ? { language: fresh.languages[0] ?? "en", organizationId } : null,
+      retaken,
       status: "claimed" as const,
-      tags,
     };
   }, HANDOVER_TIMEOUT);
 }
 
-async function finishClaim(context: Context, proof: UsedProof) {
+async function finishClaim(claim: Parameters<typeof takePage>[0]) {
+  const { context, proof } = claim;
   const { domain, email, row } = context;
   const { organizationId } = row;
-  const result = await takePage(context, proof);
+  const { slug } = row.organization;
+  const result = await takePage(claim);
+
+  const retaken = "retaken" in result ? (result.retaken ?? []) : [];
+  revalidateCourseContent(retaken.flatMap((id) => sitePageTags(id)));
 
   if (result.status !== "claimed") {
-    return result;
+    return result.status === "disputed" ? { status: result.status } : result;
   }
 
-  const { former, job, slug, tags } = result;
-
-  revalidateCourseContent([...sitePageTags(organizationId), ...tags]);
+  const { former, job } = result;
+  revalidateCourseContent([...sitePageTags(organizationId), companyNameTag(slug)]);
 
   const news = {
+    // As we read it: what a stranger typed never speaks in an email to the company.
     company: row.organization.name,
     domain,
     email,
@@ -251,26 +256,25 @@ async function finishClaim(context: Context, proof: UsedProof) {
       }),
   ]);
 
-  return { slug, status: "claimed" as const };
+  return { status: "claimed" as const };
 }
+
+/** What they fixed in the company we found, which counts only while nobody runs its page. */
+type Corrected = { corrections?: CompanyCorrections | null };
 
 /**
  * `claimed` makes this person the page's owner. `disputed` means they proved it but the page is
  * someone else's, so staff decide and write to them. `pending` is a proof the website doesn't show
  * yet, and `changed` a page that changed hands meanwhile: both are worth another try.
  */
-export async function finishBrandClaim(input: Claim & { id: string; token: string }) {
+export async function finishBrandClaim({
+  corrections = null,
+  ...input
+}: Claim & Corrected & { id: string; token: string }) {
   const context = await claimContext(input, await readClaimant(input.organizationId));
 
   if (context.status !== "ready") {
     return context;
-  }
-
-  // Before the code is spent, so a name someone just took doesn't cost them another email.
-  const nameProblem = await findAddressProblem(context);
-
-  if (nameProblem) {
-    return { status: nameProblem };
   }
 
   const proof = await checkProof({ ...input, context });
@@ -279,10 +283,10 @@ export async function finishBrandClaim(input: Claim & { id: string; token: strin
     return { status: proof };
   }
 
-  return finishClaim(context, {
-    id: input.id,
-    identifier: context.identifier,
-    method: input.method,
+  return finishClaim({
+    context,
+    corrections,
+    proof: { id: input.id, identifier: context.identifier, method: input.method },
   });
 }
 
@@ -291,9 +295,9 @@ export async function finishBrandClaim(input: Claim & { id: string; token: strin
  * proved none lately, whatever address its account has.
  */
 export async function finishProvenClaim({
+  corrections = null,
   organizationId,
-  slug,
-}: Pick<Claim, "organizationId" | "slug">) {
+}: Corrected & Pick<Claim, "organizationId">) {
   const proof = await findProof(organizationId);
 
   if (!proof) {
@@ -301,15 +305,9 @@ export async function finishProvenClaim({
   }
 
   const { claimant, email, id, identifier } = proof;
-  const context = await claimContext({ email, method: "email", organizationId, slug }, claimant);
+  const context = await claimContext({ email, method: "email", organizationId }, claimant);
 
-  if (context.status !== "ready") {
-    return context;
-  }
-
-  const nameProblem = await findAddressProblem(context);
-
-  return nameProblem
-    ? { status: nameProblem }
-    : finishClaim(context, { id, identifier, method: "email" });
+  return context.status === "ready"
+    ? finishClaim({ context, corrections, proof: { id, identifier, method: "email" } })
+    : context;
 }

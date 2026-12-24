@@ -7,28 +7,34 @@ import { defineApprovedAction, defineBrandAction } from "../approvals/define-bra
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { checkMemberChange } from "./check-member-change";
 import { changeTeam, withdrawInvitationsFrom } from "./lock-team";
-import { type BrandRole, brandRoleSchema } from "./roles";
+import { type BrandRole, brandRoleSchema, holdsRole } from "./roles";
 
+type RoleChange = { direction: "lower" | "raise"; memberId: string; role: BrandRole };
+
+/** `gone` when their role changed meanwhile and this would move them the other way, or nowhere. */
 async function check({
+  direction,
   role,
   ...change
-}: {
-  db?: TransactionClient;
-  memberId: string;
-  organizationId: string;
-  role: BrandRole;
-}) {
+}: RoleChange & { db?: TransactionClient; organizationId: string }) {
   const member = await checkMemberChange(change);
 
-  return member.status === "ready" && member.role === role
-    ? ({ problem: "gone", status: "refused" } as const)
-    : member;
+  if (member.status !== "ready") {
+    return member;
+  }
+
+  const isRaise = !holdsRole(member.role, role);
+
+  return member.role !== role && isRaise === (direction === "raise")
+    ? member
+    : ({ problem: "gone", status: "refused" } as const);
 }
 
-function giveRole(actor: BrandActor, { memberId, role }: { memberId: string; role: BrandRole }) {
+function giveRole(actor: BrandActor, change: RoleChange) {
   return changeTeam(actor, async (tx) => {
     const { organizationId } = actor;
-    const member = await check({ db: tx, memberId, organizationId, role });
+    const { memberId, role } = change;
+    const member = await check({ ...change, db: tx, organizationId });
 
     if (member.status !== "ready") {
       return member;
@@ -44,24 +50,29 @@ function giveRole(actor: BrandActor, { memberId, role }: { memberId: string; rol
   });
 }
 
-/** Any role but the owner's, which takes a passkey (`makeOwner`). */
-export const changeMemberRole = defineBrandAction({
+/** Only takes power away. Giving more takes a passkey (`makeAdmin`, `makeOwner`). */
+export const lowerMemberRole = defineBrandAction({
   input: z.strictObject({ memberId: uuidSchema(), role: brandRoleSchema.exclude(["owner"]) }),
   role: "owner",
-  run: giveRole,
+  run: (actor, input) => giveRole(actor, { ...input, direction: "lower" }),
 });
 
-export const makeOwner = defineApprovedAction({
-  input: z.strictObject({ memberId: uuidSchema() }),
-  passkey: "always",
-  async read({ organizationId }, { memberId }) {
-    const member = await check({ memberId, organizationId, role: "owner" });
+function raiseTo(role: Exclude<BrandRole, "member">) {
+  return defineApprovedAction({
+    input: z.strictObject({ memberId: uuidSchema() }),
+    passkey: "always",
+    async read({ organizationId }, { memberId }) {
+      const member = await check({ direction: "raise", memberId, organizationId, role });
 
-    return member.status === "ready"
-      ? { details: { email: member.email, name: member.name }, status: "ready" }
-      : member;
-  },
-  returnPath: DASHBOARD_PATHS.team,
-  role: "owner",
-  run: (actor, { memberId }) => giveRole(actor, { memberId, role: "owner" }),
-});
+      return member.status === "ready"
+        ? { details: { email: member.email, name: member.name }, status: "ready" }
+        : member;
+    },
+    returnPath: DASHBOARD_PATHS.team,
+    role: "owner",
+    run: (actor, { memberId }) => giveRole(actor, { direction: "raise", memberId, role }),
+  });
+}
+
+export const makeAdmin = raiseTo("admin");
+export const makeOwner = raiseTo("owner");

@@ -12,7 +12,7 @@ const test = base.extend({
 /** The first screen's box; the page ends on a second one. */
 function getBox(page: Page) {
   return {
-    make: page.getByRole("button", { name: "Make my page" }).first(),
+    make: page.getByRole("button", { exact: true, name: "Start" }).first(),
     website: page.getByRole("textbox", { name: "Our website is" }).first(),
   };
 }
@@ -34,7 +34,7 @@ test("a company types its website and its page opens", async ({ page }) => {
   await website.press("Enter");
 
   // The page being made shows from the press, before anything has answered.
-  await expect(page.getByRole("dialog", { name: "Making your page" })).toContainText(
+  await expect(page.getByRole("dialog", { name: "Reading your website" })).toContainText(
     "acme.example",
   );
 
@@ -58,7 +58,7 @@ test("a website that can't be read is explained, and what was typed stays", asyn
   await website.fill("down.example");
   await make.click();
 
-  await expect(page.getByText("We couldn’t make your page. Try again.")).toBeVisible();
+  await expect(page.getByText("We couldn’t read your website. Try again.")).toBeVisible();
   await expect(website).toHaveValue("down.example");
 
   await website.fill("acme.example");
@@ -78,7 +78,7 @@ test("someone who comes back from their page can try another website", async ({ 
   await make.click();
   await opening;
 
-  const wait = page.getByRole("dialog", { name: "Making your page" });
+  const wait = page.getByRole("dialog", { name: "Reading your website" });
 
   await expect(wait).toBeVisible();
   await expect(wait).toContainText("first.example");
