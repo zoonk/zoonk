@@ -1,7 +1,7 @@
 import "server-only";
 import { type Contact } from "@zoonk/db";
 import { SCHOOLS_URL } from "@zoonk/utils/url";
-import { getSession } from "../../users/get-session";
+import { getMyAccount } from "../access/my-account";
 import { type CodeFor, sendCode, tryCode } from "../access/sent-code";
 import { workInSchool } from "../access/work-in-school";
 import { joinProvenPerson } from "../invitations/join-person";
@@ -160,11 +160,11 @@ export async function passFamilyCode({
   joinsAccount: boolean;
   link: string;
 }): Promise<FamilyCodeAnswer> {
-  const session = await getSession();
+  const adult = await getMyAccount();
 
   // Asked before the code is used up: a school's computer may have a teacher signed in.
-  if (session && !session.user.isAnonymous && !joinsAccount) {
-    return { name: session.user.name || session.user.email, status: "adultSignedIn" };
+  if (adult && !joinsAccount) {
+    return { name: adult.name, status: "adultSignedIn" };
   }
 
   const known = await findLinkContact(link);

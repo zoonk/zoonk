@@ -43,6 +43,10 @@ const refusalSchema = errorSchema
   .extend({
     error: errorSchema.shape.error.extend({
       details: z.object({
+        name: z
+          .string()
+          .optional()
+          .meta({ description: "Whose name the words need, such as who is signed in here" }),
         reason: z
           .string()
           .meta({ description: "Why, in one word. A build must accept one it doesn't know" }),

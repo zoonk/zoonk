@@ -15,13 +15,15 @@ const SHARED = ["held", "notFound", "secondStepNeeded", "signedOut", "tooMany"] 
 
 /** What a function of the schools' says in its own words, in the ones every operation answers with. */
 export function toTaskAnswer<Data = never>(
-  answer: { data: Data; status: "ready" } | { message?: string; reason?: string; status: string },
+  answer:
+    | { data: Data; status: "ready" }
+    | { message?: string; name?: string; reason?: string; status: string },
 ): TaskAnswer<Data> {
   if ("data" in answer) {
     return answer;
   }
 
-  const { message, reason, status } = answer;
+  const { message, name, reason, status } = answer;
 
   if (status === "invalid") {
     return { message: message ?? "It isn't what this takes.", status };
@@ -29,7 +31,7 @@ export function toTaskAnswer<Data = never>(
 
   const said = reason ?? status;
   const shared = SHARED.find((one) => one === said);
-  return shared ? { status: shared } : { reason: said, status: "refused" };
+  return shared ? { status: shared } : { reason: said, status: "refused", ...(name && { name }) };
 }
 
 type TaskSpec<Input extends z.ZodObject, Output extends z.ZodType> = {

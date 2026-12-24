@@ -23798,6 +23798,10 @@
               "details": {
                 "type": "object",
                 "properties": {
+                  "name": {
+                    "description": "Whose name the words need, such as who is signed in here",
+                    "type": "string"
+                  },
                   "reason": {
                     "type": "string",
                     "description": "Why, in one word. A build must accept one it doesn't know"
@@ -23904,6 +23908,10 @@
               "details": {
                 "type": "object",
                 "properties": {
+                  "name": {
+                    "description": "Whose name the words need, such as who is signed in here",
+                    "type": "string"
+                  },
                   "reason": {
                     "type": "string",
                     "description": "Why, in one word. A build must accept one it doesn't know"
@@ -25306,6 +25314,10 @@
               "details": {
                 "type": "object",
                 "properties": {
+                  "name": {
+                    "description": "Whose name the words need, such as who is signed in here",
+                    "type": "string"
+                  },
                   "reason": {
                     "type": "string",
                     "description": "Why, in one word. A build must accept one it doesn't know"
@@ -25508,6 +25520,10 @@
               "details": {
                 "type": "object",
                 "properties": {
+                  "name": {
+                    "description": "Whose name the words need, such as who is signed in here",
+                    "type": "string"
+                  },
                   "reason": {
                     "type": "string",
                     "description": "Why, in one word. A build must accept one it doesn't know"
@@ -60099,6 +60115,10 @@
               "details": {
                 "type": "object",
                 "properties": {
+                  "name": {
+                    "description": "Whose name the words need, such as who is signed in here",
+                    "type": "string"
+                  },
                   "reason": {
                     "type": "string",
                     "description": "Why, in one word. A build must accept one it doesn't know"
@@ -74691,6 +74711,10 @@
               "details": {
                 "type": "object",
                 "properties": {
+                  "name": {
+                    "description": "Whose name the words need, such as who is signed in here",
+                    "type": "string"
+                  },
                   "reason": {
                     "type": "string",
                     "description": "Why, in one word. A build must accept one it doesn't know"
@@ -79493,6 +79517,10 @@
               "details": {
                 "type": "object",
                 "properties": {
+                  "name": {
+                    "description": "Whose name the words need, such as who is signed in here",
+                    "type": "string"
+                  },
                   "reason": {
                     "type": "string",
                     "description": "Why, in one word. A build must accept one it doesn't know"
@@ -79564,6 +79592,10 @@
       "WhoAmIOutput": {
         "type": "object",
         "properties": {
+          "accountId": {
+            "nullable": true,
+            "type": "string"
+          },
           "buddy": {
             "nullable": true,
             "allOf": [
@@ -79669,6 +79701,7 @@
           }
         },
         "required": [
+          "accountId",
           "buddy",
           "kind",
           "name",

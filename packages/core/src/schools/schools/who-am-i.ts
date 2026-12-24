@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { schoolAreasSchema } from "../access/areas-schema";
+import { getMyAccount } from "../access/my-account";
 import { readSchoolReader } from "../access/reader";
 import { defineSchoolTask } from "../phone/define-school-task";
 import { studentBuddySchema } from "../student/buddy-schema";
@@ -31,15 +32,18 @@ export const whoAmI = defineSchoolTask({
   input: z.strictObject({}),
   name: "whoAmI",
   output: z.object({
+    /** An adult's Zoonk account, which stays the same whatever school they join or leave. */
+    accountId: z.string().nullable(),
     /** A student's own. Null until they pick one, and for everybody else. */
     buddy: studentBuddySchema.nullable(),
     kind: z.enum(["adult", "family", "student"]),
-    /** Null for an adult's account, which has its own. */
+    /** An adult's is their account's: their name there, or else their email address. */
     name: z.string().nullable(),
     schools: z.array(schoolSchema),
   }),
   run: async () => {
-    const [reader, mine, named] = await Promise.all([
+    const [account, reader, mine, named] = await Promise.all([
+      getMyAccount(),
       readSchoolReader(),
       getMySchools(),
       getMyName(),
@@ -62,7 +66,13 @@ export const whoAmI = defineSchoolTask({
     );
 
     return {
-      data: { buddy: named?.buddy ?? null, kind: mine.kind, name: named?.name ?? null, schools },
+      data: {
+        accountId: account?.id ?? null,
+        buddy: named?.buddy ?? null,
+        kind: mine.kind,
+        name: named?.name ?? account?.name ?? null,
+        schools,
+      },
       status: "ready",
     };
   },
