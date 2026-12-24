@@ -120,6 +120,7 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
     can: WRITE,
     input: ({ draft }) => ({ as: "open", pointIds: [draft.pointId], trainingId: draft.trainingId }),
   },
+  showNamesToAi: { can: ["victor"], input: () => ({}) },
   skipUnreadPages: { can: WRITE, input: ({ draft }) => ({ documentId: draft.addressId }) },
   startBlankCourse: {
     can: WRITE,

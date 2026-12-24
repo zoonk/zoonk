@@ -29,7 +29,7 @@ export const seeClosing = defineTeamsRead({
 });
 
 /** Everything can still be read and taken, and nothing new starts. `closeCompany` ends a card's plan first. */
-export const markClosed = defineTeamsChange({
+const markClosed = defineTeamsChange({
   input: z.strictObject({}),
   name: "markClosed",
   needs: "owns",

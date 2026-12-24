@@ -1,11 +1,11 @@
 import { prisma } from "@zoonk/db";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { signUploadPlaces } from "../../_test-utils/blob-uploads";
+import { OWN_CAPABILITIES, TEAMS_CAPABILITIES } from "../_test-utils/capabilities";
 import { TEAMS_CASES } from "../_test-utils/capability-cases";
 import { OWN_CASES } from "../_test-utils/own-cases";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { readCompany } from "../_test-utils/two-ninas";
-import { OWN_CAPABILITIES, TEAMS_CAPABILITIES } from "../capabilities";
 import { getMyCompanies } from "../company/my-companies";
 import { runOwnCapability } from "./run-own-capability";
 import { runTeamsCapability } from "./run-teams-capability";

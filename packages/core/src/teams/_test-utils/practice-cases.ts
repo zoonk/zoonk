@@ -144,6 +144,10 @@ export const PRACTICE_OWN_CASES: Partial<Record<string, OwnCase>> = {
     }),
     isAboutTheirs: false,
   },
+  startReadyPractice: {
+    input: () => ({ locale: "en", readyId: sofaArrivedTorn.id }),
+    isAboutTheirs: false,
+  },
   takePracticeBack: {
     input: ({ shownBy }, persona) => ({ shownId: shownBy(persona) }),
     isAboutTheirs: true,

@@ -41,7 +41,7 @@ export const askOwnerToPay = defineTeamsChange({
 });
 
 /** What an owner did with the plan at Stripe, kept in the history once Stripe took it. */
-export const recordPlanChange = defineTeamsChange({
+const recordPlanChange = defineTeamsChange({
   input: z.strictObject({ change: z.enum(["canceled", "resumed"]) }),
   name: "recordPlanChange",
   needs: "owns",

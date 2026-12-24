@@ -24,7 +24,7 @@ export const companySituationInput = z.strictObject({
 });
 
 /** Sets the money aside before a word is written. For `makeSituation` alone. */
-export const claimSituation = defineTeamsChange({
+const claimSituation = defineTeamsChange({
   input: companySituationInput.pick({ requestId: true }),
   name: "claimSituation",
   needs: "writes",
@@ -67,7 +67,7 @@ export const claimSituation = defineTeamsChange({
 });
 
 /** Keeps the page as a draft, or nothing when there's none, and gives back what wasn't spent. */
-export const keepSituation = defineTeamsChange({
+const keepSituation = defineTeamsChange({
   input: z.strictObject({
     holdId: uuidSchema(),
     language: z.string(),

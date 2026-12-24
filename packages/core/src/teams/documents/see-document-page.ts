@@ -114,7 +114,7 @@ export const seeDocumentPage = defineTeamsRead({
 });
 
 /** Where a document's own file is in our private storage, for the route that sends it to whoever may read it. */
-export const seeDocumentFile = defineTeamsRead({
+const seeDocumentFile = defineTeamsRead({
   input: z.strictObject({ documentId: uuidSchema() }),
   name: "seeDocumentFile",
   needs: "writes",

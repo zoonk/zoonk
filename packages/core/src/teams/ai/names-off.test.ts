@@ -2,10 +2,11 @@ import { BRAND_PROPOSE_SCOPE, BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-
 import { prisma } from "@zoonk/db";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
+import { TEAMS_CAPABILITIES } from "../_test-utils/capabilities";
 import { TEAMS_CASES } from "../_test-utils/capability-cases";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { runTeamsCapability } from "../access/run-teams-capability";
-import { TEAMS_CAPABILITIES } from "../capabilities";
+import { showNamesToAi } from "./own-ai";
 
 const verifyToken = vi.hoisted(() => vi.fn());
 vi.mock("@zoonk/auth", () => ({ auth: { api: { verifyBrandAccessToken: verifyToken } } }));
@@ -51,5 +52,32 @@ describe("a company's own AI", () => {
     expect(READS.length).toBeGreaterThan(10);
     expect(said(closed)).toStrictEqual([]);
     expect(said(open)).not.toStrictEqual([]);
+  });
+
+  it("is told names only by an owner, with a passkey of their own", async () => {
+    const world = await makeTeamsWorld();
+    const company = world.address;
+
+    const answers = await Promise.all(
+      (["nina", "leo", "writer", "maya", "former"] as const).map((persona) =>
+        world.as(persona, () => showNamesToAi({ company })),
+      ),
+    );
+
+    expect(answers.map(({ status }) => status)).toStrictEqual([
+      "forbidden",
+      "forbidden",
+      "forbidden",
+      "forbidden",
+      "notFound",
+    ]);
+
+    await expect(world.as("victor", () => showNamesToAi({ company }))).resolves.toMatchObject({
+      status: "needsPasskey",
+    });
+
+    await expect(world.db.teamsCompany.findFirstOrThrow()).resolves.toMatchObject({
+      aiSeesNames: false,
+    });
   });
 });

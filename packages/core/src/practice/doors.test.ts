@@ -6,7 +6,7 @@ import { startPaying } from "../teams/_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-world";
 import { endPractice } from "./end-practice";
 import { hearLine } from "./hear-line";
-import { joinColleague, openColleagueCode } from "./join-colleague";
+import { joinColleague, openCode } from "./join-colleague";
 import { listMyPractices } from "./list-practices";
 import { seeColleaguePart } from "./play-colleague";
 import { readHint } from "./practice-hint";
@@ -51,6 +51,12 @@ describe("the doors to a practice", () => {
 
   const join = (as: Persona, tried: string) =>
     get(world, { as, capability: joinColleague, sent: { code: tried } });
+
+  /** What the page of a code shows, before anything starts. */
+  const open = async (as: Persona, code: string) => {
+    const answer = await world.as(as, () => openCode({ code, company: world.address }));
+    return answer.status === "ready" ? answer.data : null;
+  };
 
   const tryIt = (as: Persona) =>
     world.as(as, () =>
@@ -108,11 +114,7 @@ describe("the doors to a practice", () => {
 
     const { code, runId } = await startTogether("nina", "answer");
 
-    const invite = await get(world, {
-      as: "marcus",
-      capability: openColleagueCode,
-      sent: { code },
-    });
+    const invite = await open("marcus", code);
 
     const joined = await join("marcus", code);
     const again = await join("marcus", code);
@@ -169,17 +171,14 @@ describe("the doors to a practice", () => {
       (guess) => guess !== code,
     );
 
-    const guess = (as: Persona, tried: string) =>
-      get(world, { as, capability: openColleagueCode, sent: { code: tried } });
-
-    const guesses = await Promise.all(wrong.map((tried) => guess("writer", tried)));
-    const right = await guess("writer", code);
+    const guesses = await Promise.all(wrong.map((tried) => open("writer", tried)));
+    const right = await open("writer", code);
 
     const joined = await get(world, { as: "writer", capability: joinColleague, sent: { code } });
 
-    const somebodyElse = await guess("noah", code);
+    const somebodyElse = await open("noah", code);
 
-    expect(guesses.filter(({ isPaused }) => !isPaused)).toHaveLength(5);
+    expect(guesses.filter((answer) => answer?.isPaused === false)).toHaveLength(5);
     expect(right).toStrictEqual({ invite: null, isPaused: true });
     expect(joined).toStrictEqual({ runId: null });
     expect(somebodyElse).toMatchObject({ invite: { by: "Leo Martins" }, isPaused: false });

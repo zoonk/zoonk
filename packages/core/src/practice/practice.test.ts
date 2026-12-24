@@ -11,11 +11,11 @@ import { prisma } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_SECOND } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { settleHoldInWrite } from "../brands/billing/holds";
+import { innerOwn } from "../teams/_test-utils/capabilities";
 import { startPaying } from "../teams/_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-world";
 import { runTeamsCapability } from "../teams/access/run-teams-capability";
 import { runOwn } from "./_utils/run-own";
-import { savePracticeAnswer } from "./answer-line";
 import { makeSituation } from "./company-situation";
 import { deletePractice } from "./delete-practice";
 import { dropPracticeLine } from "./drop-line";
@@ -140,7 +140,7 @@ describe("a practice", () => {
 
       await own(() =>
         runOwn({
-          capability: savePracticeAnswer,
+          capability: innerOwn("savePracticeAnswer"),
           company,
           sent: { requestId, runId, words: `To: ${text}` },
         }),

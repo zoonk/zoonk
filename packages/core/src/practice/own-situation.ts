@@ -31,7 +31,7 @@ export const ownSituationInput = z.strictObject({
  * Sets the money aside and keeps the place of one of somebody's own, before a word is written. What they typed
  * isn't kept. For `startOwnSituation` alone.
  */
-export const claimOwnSituation = defineOwnChange({
+const claimOwnSituation = defineOwnChange({
   input: ownSituationInput.pick({ runId: true }),
   name: "claimOwnSituation",
   output: z.object({ holdId: z.string().nullable(), language: z.string(), userId: z.string() }),
@@ -65,7 +65,7 @@ export const claimOwnSituation = defineOwnChange({
 });
 
 /** Opens it with its page, or forgets it when there's none. For `startOwnSituation` alone. */
-export const fillOwnSituation = defineOwnChange({
+const fillOwnSituation = defineOwnChange({
   input: z.strictObject({
     language: z.string(),
     page: practicePageSchema.nullable(),

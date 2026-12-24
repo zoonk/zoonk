@@ -21,7 +21,7 @@ export const tryInput = z.strictObject({
  * Opens a practice with a page somebody is still writing. It's one of their own: no list, count or topic of the
  * company's has it, and it's gone after 30 days. For `startTry` alone, which read the page as whoever may.
  */
-export const openTry = defineOwnChange({
+const openTry = defineOwnChange({
   input: tryInput.extend({ language: z.string(), page: practicePageSchema }),
   name: "openTry",
   output: z.object({ runId: uuidSchema() }),
