@@ -46,7 +46,7 @@ async function page(): Promise<PageToPublish> {
     ],
     provenance: { generatedAt: new Date(), model: "test", promptVersion: "one", runId },
     runId,
-    site: { domain, pages: "business", siteName: null, url: `https://${domain}/` },
+    site: { domain, linked: [], pages: "business", siteName: null, url: `https://${domain}/` },
   };
 }
 

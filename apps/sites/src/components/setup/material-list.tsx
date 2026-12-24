@@ -32,6 +32,7 @@ import { AddQuestions } from "./add-questions";
 import { KnownSoFar } from "./known-so-far";
 import { AddRow, SourceRow } from "./material-rows";
 import { SourceSheet } from "./source-sheet";
+import { SuggestedRow } from "./suggested-row";
 
 const ACCEPTED = [...SOURCE_UPLOAD_CONTENT_TYPES, ".md"].join(",");
 const MAX_ADDRESS = 2000;
@@ -162,7 +163,7 @@ export function useSendFiles() {
 
 /** What we could still read, and why it's worth giving. */
 function AddRows({
-  material: { hasRoom, questions },
+  material: { hasRoom, questions, suggested },
   onAdd,
   onFiles,
 }: {
@@ -209,6 +210,9 @@ function AddRows({
 
   return (
     <>
+      {suggested.map((address) => (
+        <SuggestedRow address={address} key={address} />
+      ))}
       <AddRow
         icon={LifeBuoyIcon}
         line={t({

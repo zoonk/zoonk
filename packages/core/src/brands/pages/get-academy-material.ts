@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
+import { isSamePage } from "../../library/products/site-addresses";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { hasSetupRoom } from "../_utils/setup";
@@ -21,6 +22,8 @@ export type AcademyMaterial = {
   /** What its customers ask, the most common first. */
   questions: { id: string; title: string }[];
   sources: AcademySource[];
+  /** Its own help center and shop, linked from its website and not added yet. */
+  suggested: string[];
 };
 
 /** Everything an academy will be written from, as its team gathers it before pressing Build. */
@@ -38,8 +41,9 @@ export async function getAcademyMaterial(): Promise<
   const { organizationId } = reader;
   cacheTag(siteTag(organizationId));
 
-  const [listed, rows, products, questions, hasRoom] = await Promise.all([
+  const [listed, site, rows, products, questions, hasRoom] = await Promise.all([
     listBrandDocuments(),
+    prisma.brandSite.findUniqueOrThrow({ where: { organizationId } }),
     prisma.brandDocument.findMany({
       select: { findings: true, id: true, isMain: true },
       where: { archivedAt: null, organizationId },
@@ -90,5 +94,8 @@ export async function getAcademyMaterial(): Promise<
       ],
     })),
     status: "ready",
+    suggested: site.linkedSites.filter((address) =>
+      listed.documents.every(({ url }) => url === null || !isSamePage(url, address)),
+    ),
   };
 }

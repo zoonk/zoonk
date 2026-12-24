@@ -30,6 +30,8 @@ model BrandSite {
   color              String?          @db.VarChar(7)
   /// The first is the main one.
   languages          String[]
+  /// The company's own help center and shop its website links to, which its team is offered to add.
+  linkedSites        String[]         @default([]) @map("linked_sites")
   /// Opens an unclaimed page for anyone who holds it.
   previewKey         String           @unique @map("preview_key")
   claimedAt          DateTime?        @map("claimed_at")

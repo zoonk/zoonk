@@ -3189,6 +3189,17 @@ msgctxt "FdXTBo"
 msgid "Is it yours? Show it, and we’ll add what you sell there."
 msgstr "Is it yours? Show it, and we’ll add what you sell there."
 
+#. Under the address of a company's help center or shop, which its website links to.
+#: src/components/setup/suggested-row.tsx
+msgctxt "C9SxsE"
+msgid "Linked from your website"
+msgstr "Linked from your website"
+
+#: src/components/setup/suggested-row.tsx
+msgctxt "jCnGlZ"
+msgid "Add {title}"
+msgstr "Add {title}"
+
 #. The Zoonk logo at the foot of a company's page: Zoonk runs it.
 #: src/components/site-footer.tsx
 msgctxt "l3_6NX"

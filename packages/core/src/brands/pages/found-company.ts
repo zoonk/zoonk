@@ -78,7 +78,7 @@ export async function saveFoundCompany(input: Found): Promise<boolean> {
     });
 
     await tx.brandSite.update({
-      data: { languages: [language], siteKind: kind, state: "found" },
+      data: { languages: [language], linkedSites: site.linked, siteKind: kind, state: "found" },
       where: { organizationId },
     });
 

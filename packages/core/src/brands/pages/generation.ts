@@ -59,7 +59,13 @@ export async function beginPage(run: PageRun) {
     return {
       domain,
       language,
-      site: { domain, pages: described.extractedText, siteName: null, url: `https://${domain}/` },
+      site: {
+        domain,
+        linked: [],
+        pages: described.extractedText,
+        siteName: null,
+        url: `https://${domain}/`,
+      },
       stopsAtCompany,
     };
   }
