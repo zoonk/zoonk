@@ -196,7 +196,6 @@ describe(searchCompany, () => {
     await Promise.all([addZephyrs(world), addZephyrs(stranger)]);
   });
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The keys of `FINDS`.
   it.each(Object.keys(FINDS) as Persona[])(
     "finds what %s can already open and nothing else",
     async (persona) => {
