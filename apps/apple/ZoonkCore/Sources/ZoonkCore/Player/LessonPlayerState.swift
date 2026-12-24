@@ -1723,6 +1723,11 @@ extension LessonStep {
     if case .activity(let content) = content { content.practice } else { nil }
   }
 
+  /// The turns a practice is played in. `play` and `speak` have screens of their own and none.
+  public var guide: PracticeGuide? {
+    if case .activity(let content) = content { content.guide } else { nil }
+  }
+
   /// A set played on an instrument, which no AI wrote.
   public var isPlaySet: Bool {
     if case .activity(let content) = content { content.score != nil } else { false }

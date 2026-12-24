@@ -19,7 +19,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
   public var kind: LessonStepKind { content.kind }
 
   private enum CodingKeys: String, CodingKey {
-    case baseMap, citation, codeLanguage, content, exercise, id, image, imagePending, kind,
+    case baseMap, citation, codeLanguage, content, exercise, guide, id, image, imagePending, kind,
       listening, marks
     case minTolerance, offersSolution, optionPictures, picture, pictureWaitStartedAt, position,
       roundedAnswer, score
@@ -122,6 +122,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       activity.baseMap = Self.baseMap(in: container)
       activity.codeLanguage = Self.codeLanguage(in: container)
       activity.score = try container.decodeIfPresent(PlayScore.self, forKey: .score)
+      activity.guide = try container.decodeIfKnown(PracticeGuide.self, forKey: .guide)
       content = .activity(activity)
     case "summary":
       content = .summary(try container.decode(SummaryContent.self, forKey: .content))
@@ -199,6 +200,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       try container.encode(value.baseMap, forKey: .baseMap)
       try container.encodeIfPresent(value.codeLanguage, forKey: .codeLanguage)
       try container.encodeIfPresent(value.score, forKey: .score)
+      try container.encodeIfPresent(value.guide, forKey: .guide)
     case .summary(let value): try container.encode(value, forKey: .content)
     case .language, .unsupported: break
     }

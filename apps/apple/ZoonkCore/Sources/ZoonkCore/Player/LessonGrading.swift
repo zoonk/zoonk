@@ -95,6 +95,9 @@ public enum LessonGrading {
     readingText: (answer: String?, correct: String?)?,
     gradeInteraction: ((ActivityStepContent, ActivityAnswer) -> Bool)?
   ) -> LocalGrade? {
+    if let played = answer.playedTurns {
+      return content.guide?.grade(played, explanation: content.check.explanation)
+    }
     if content.template == "formulaModel",
       (try? content.fields(as: FormulaModelFields.self))?.setup != nil
     {
