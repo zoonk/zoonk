@@ -627,8 +627,14 @@ model ClassSession {
   /// Null for the whole class.
   gradeKey       String?           @map("grade_key")
   state          ClassSessionState @default(planned)
-  /// The shared plan, whose version never changes. A plain id.
+  /// What it's planned to teach, before anyone says it was.
+  itemIds        String[]          @default([]) @map("item_ids") @db.Uuid
+  /// The shared plan, whose version never changes. A plain id. Null while nobody has written one.
   planId         String?           @map("plan_id") @db.Uuid
+  /// The newest version whoever teaches it has answered: taken, or left. A plain id.
+  seenPlanId     String?           @map("seen_plan_id") @db.Uuid
+  /// A plain id. Null for what only the diary says.
+  plannedById    String?           @map("planned_by_id") @db.Uuid
   /// The school's own copy, once someone edits it.
   ownPlan        Json?             @map("own_plan")
   taughtItemIds  String[]          @default([]) @map("taught_item_ids") @db.Uuid
@@ -1301,6 +1307,25 @@ model CurriculumItemLesson {
   @@unique([itemId, lessonId], name: "itemLesson")
   @@index([lessonId])
   @@map("curriculum_item_lessons")
+}
+
+/// A lesson written from a file one of its teachers brought, which only this school sees.
+model OwnLesson {
+  /// The lesson's own id, which is a plain one.
+  id         String   @id @db.Uuid
+  schoolId   String   @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
+  subjectKey String   @map("subject_key")
+  gradeKey   String   @map("grade_key")
+  title      String
+  /// The official item it teaches, which is mostly everyone's. A plain id. Null for something of the school's own.
+  itemId     String?  @map("item_id") @db.Uuid
+  /// Who brought the file and said they may use it. A plain id.
+  madeById   String   @map("made_by_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@index([schoolId])
+  @@map("own_lessons")
 }
 
 /// One class for one or more items. A row is one version and never changes, so what a teacher printed is

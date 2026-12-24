@@ -4,6 +4,7 @@ import { put } from "@vercel/blob";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { type z } from "zod";
 import { type OwnFile } from "../../files/read-own-file";
+import { servePrivateFile } from "../../files/serve-private-file";
 import { optimizeImage } from "../../images/optimize-image";
 import {
   changeSchool,
@@ -11,7 +12,6 @@ import {
   runSchoolCapability,
 } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { openStoredFile } from "../messages/store-answer-file";
 import { rereadSheet } from "../tests/save-sheet";
 import { addWorkFile } from "./hand-in";
 import { handInFor, seeWorkFile, seeWorkFolder } from "./hand-in-for";
@@ -174,12 +174,12 @@ export async function readWorkFile({
     return { status: "notFound" };
   }
 
-  return openStoredFile(pathname, ifNoneMatch);
+  return servePrivateFile({ ifNoneMatch, pathname });
 }
 
 /** A photo's own bytes, for a step that already asked who may see it. */
 export async function readStoredPhoto(pathname: string): Promise<Uint8Array | null> {
-  const file = await openStoredFile(pathname, null);
+  const file = await servePrivateFile({ ifNoneMatch: null, pathname });
 
   return file.status === "ready"
     ? new Uint8Array(await new Response(file.stream).arrayBuffer())

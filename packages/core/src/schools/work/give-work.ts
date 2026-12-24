@@ -6,8 +6,11 @@ import { readPracticeSkill } from "../../library/items/practice-bank";
 import { readCurrentLessonVersion } from "../../library/lessons/lesson-versions";
 import { isSharedLesson } from "../../library/lessons/read-lesson-stage";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
 import { isAiToolOn } from "../ai/ai-tools";
 import { toInstant } from "../day/school-time";
+import { mayUseLesson } from "../library/own-lessons";
 import { readReadingText } from "../reading/reading-texts";
 import { MOST_POINTS, rubricPointSchema } from "../writing/rubric-point";
 import { FIRST_VERSION, assignmentContentSchemas } from "./assignment-content";
@@ -55,15 +58,15 @@ const givenWorkSchema = z.discriminatedUnion("kind", [
 
 type GivenWork = z.infer<typeof givenWorkSchema>;
 
-/** Zoonk's own lesson, open to everyone: never one a person or a company keeps to itself. */
+/** `isShared` is false for one somebody keeps to themselves, which only its own school may give. */
 async function loadLesson(lessonId: string) {
   const [isShared, version] = await Promise.all([
     isSharedLesson(lessonId),
     readCurrentLessonVersion(lessonId),
   ]);
 
-  const loaded = isShared && version ? await loadToPlay({ lessonId, version }) : null;
-  return loaded && version ? { kind: "lesson" as const, ...loaded, version } : null;
+  const loaded = version ? await loadToPlay({ lessonId, version }) : null;
+  return loaded && version ? { isShared, kind: "lesson" as const, ...loaded, version } : null;
 }
 
 async function loadPractice({ itemIds, skillId }: Extract<GivenWork, { kind: "practice" }>) {
@@ -142,6 +145,26 @@ function toSaved({ id, language, loaded }: { id: string; language: string; loade
   }
 }
 
+/** Whether this school has it to give: a lesson another keeps to itself isn't there, nor a tool it turned off. */
+async function isTheirs({
+  db,
+  loaded,
+  school,
+}: {
+  db: SchoolsDb;
+  loaded: Loaded;
+  school: SchoolFacts;
+}): Promise<boolean> {
+  if (loaded.kind === "readAloud") {
+    return isAiToolOn(school.settings, "readAloud");
+  }
+
+  return (
+    loaded.kind !== "lesson" ||
+    mayUseLesson({ db, isShared: loaded.isShared, lessonId: loaded.lesson.id })
+  );
+}
+
 /** A lesson, practice, writing, a file or a text to read aloud, for a class or some of it, by a day or any day. */
 export const giveWork = defineSchoolChange({
   alsoChanges: ["learning"],
@@ -163,11 +186,7 @@ export const giveWork = defineSchoolChange({
   ) => {
     const { classId } = target;
 
-    if (!classId || !loaded) {
-      return refuse("notThere");
-    }
-
-    if (loaded.kind === "readAloud" && !isAiToolOn(school.settings, "readAloud")) {
+    if (!classId || !loaded || !(await isTheirs({ db, loaded, school }))) {
       return refuse("notThere");
     }
 

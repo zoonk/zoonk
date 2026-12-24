@@ -1,6 +1,7 @@
 import {
   getAskPath,
   getClassPath,
+  getClassPlanPath,
   getClassWorkPath,
   getGivePath,
   getGradesPath,
@@ -35,7 +36,7 @@ export async function ClassPage({
   readout?: React.ReactNode;
   /** The subject on screen, which giving work starts from. */
   subjectId?: string;
-  tab: "grades" | "students" | "work";
+  tab: "grades" | "plan" | "students" | "work";
   seen: Pick<SeenClass, "id" | "may" | "name" | "schoolId">;
 }) {
   const [t, language] = await Promise.all([getExtracted(), getAppLocale()]);
@@ -81,11 +82,16 @@ export async function ClassPage({
       title={name}
     >
       {actions && !readout && <div className="flex gap-2 *:flex-1 sm:hidden">{actions}</div>}
-      {(may.seeWork || may.seeMarks) && (
+      {(may.plan || may.seeWork || may.seeMarks) && (
         <PageTabs label={t({ description: "A page about one class.", message: "Class" })}>
           <PageTab current={tab === "students"} href={getClassPath(id)}>
             {t("Students")}
           </PageTab>
+          {may.plan && (
+            <PageTab current={tab === "plan"} href={getClassPlanPath(id)}>
+              {t({ description: "[noun] What a class is going to be taught.", message: "Plan" })}
+            </PageTab>
+          )}
           {may.seeWork && (
             <PageTab current={tab === "work"} href={getClassWorkPath(id)}>
               {t({ description: "[noun] What a class was given to do.", message: "Work" })}

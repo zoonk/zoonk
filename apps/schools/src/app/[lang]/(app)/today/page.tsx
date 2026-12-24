@@ -14,6 +14,8 @@ import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
 import { getToday } from "@zoonk/core/schools/day/get-day";
 import { getFirstDay } from "@zoonk/core/schools/schools/get-school-start";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
+import { listNextPlans } from "@zoonk/core/schools/teaching/get-plan-list";
+import { getPlanNews } from "@zoonk/core/schools/teaching/plan-news";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import {
@@ -24,7 +26,7 @@ import {
   EmptyTitle,
 } from "@zoonk/ui/components/empty";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { SchoolIcon } from "lucide-react";
+import { CalendarDaysIcon, SchoolIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -38,6 +40,21 @@ export async function generateMetadata(): Promise<Metadata> {
 async function readFirstDay({ areas, school }: CurrentSchool) {
   const answer = areas.settings === "change" ? await getFirstDay({ schoolId: school.id }) : null;
   return answer?.status === "ready" ? answer.data : null;
+}
+
+/** Only someone with classes has a week to look at. */
+async function WeekLink() {
+  const [t, today] = await Promise.all([getExtracted(), getToday()]);
+
+  return (
+    today.status === "ready" &&
+    today.data.hasClasses && (
+      <LearnLink className={buttonVariants({ size: "lg", variant: "outline" })} href="/week">
+        <CalendarDaysIcon aria-hidden="true" data-icon="inline-start" />
+        {t({ description: "[noun] A teacher's classes of one week.", message: "Week" })}
+      </LearnLink>
+    )
+  );
 }
 
 async function Today() {
@@ -78,13 +95,19 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
   const paysFor = canSeeContract(current.areas);
   const firstDay = facts && hasFirstDay({ facts, paysFor }) ? facts : null;
 
-  const { counts, day, schools, steps } = await readWaiting({
-    goneHelper: facts?.needsHelperFor ?? null,
-    mine,
-    ownClassIds: new Set(
-      answer.data.meetings.flatMap(({ classId, roll }) => (roll ? [classId] : [])),
-    ),
-  });
+  const [{ counts, day, schools, steps }, nextPlans, news] = await Promise.all([
+    readWaiting({
+      goneHelper: facts?.needsHelperFor ?? null,
+      mine,
+      ownClassIds: new Set(
+        answer.data.meetings.flatMap(({ classId, roll }) => (roll ? [classId] : [])),
+      ),
+    }),
+    answer.data.hasClasses ? listNextPlans() : [],
+    answer.data.hasClasses ? getPlanNews() : [],
+  ]);
+
+  const own = { news, nextPlans, schools, today: answer.data };
 
   const isNew = firstDay !== null && !answer.data.hasClasses;
 
@@ -93,13 +116,8 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
     <div className="flex flex-col gap-10">
       <LeftSchool />
       {/* What's kept shows at once, and what never is joins it a moment later. */}
-      <Suspense fallback={<TeacherDay hasMore schools={schools} today={answer.data} />}>
-        <TeacherDay
-          counts={counts}
-          hasMore={isNew || steps.length > 0}
-          schools={schools}
-          today={answer.data}
-        />
+      <Suspense fallback={<TeacherDay hasMore {...own} />}>
+        <TeacherDay counts={counts} hasMore={isNew || steps.length > 0} {...own} />
       </Suspense>
       <MySteps steps={steps} />
       {firstDay && <FirstDay facts={firstDay} paysFor={paysFor} schoolId={current.school.id} />}
@@ -154,7 +172,14 @@ export default async function TodayPage() {
   const t = await getExtracted();
 
   return (
-    <SchoolRootPage title={t("Today")}>
+    <SchoolRootPage
+      action={
+        <Suspense fallback={null}>
+          <WeekLink />
+        </Suspense>
+      }
+      title={t("Today")}
+    >
       <Suspense fallback={<TodaySkeleton />}>
         <Today />
       </Suspense>

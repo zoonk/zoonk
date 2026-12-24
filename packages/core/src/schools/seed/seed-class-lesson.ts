@@ -20,7 +20,7 @@ export async function seedClassLesson({
   className: string;
   school: SeededSchool;
   teacher: SeededAdult["name"];
-}): Promise<{ itemIds: string[]; skillName: string }> {
+}): Promise<{ courseId: string; itemIds: string[]; lessonId: string; skillName: string }> {
   const { courseId, lessonId, ...practice } = await writeSeedSchoolLibrary(prisma);
 
   // The app's own reader is cached, which a script can't be.
@@ -60,5 +60,5 @@ export async function seedClassLesson({
     await pinLesson({ db, lessonId, until: schoolClass.year.endsOn, version });
   });
 
-  return practice;
+  return { ...practice, courseId, lessonId };
 }

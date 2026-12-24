@@ -123,6 +123,16 @@ async function fill({ classId, classSubjectId, enrollmentId, personId, schoolId 
       data: { checks: {}, content: {}, itemsKey: "own", language: "en", version: 1 },
     });
 
+    await db.ownLesson.create({
+      data: {
+        gradeKey: "6",
+        id: randomUUID(),
+        madeById: about.personId,
+        subjectKey: "math",
+        title: "Our river",
+      },
+    });
+
     await db.curriculumFramework.create({
       data: {
         items: {

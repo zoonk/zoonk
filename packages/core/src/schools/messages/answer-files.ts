@@ -1,11 +1,11 @@
 import "server-only";
+import { servePrivateFile } from "../../files/serve-private-file";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type OwnFile } from "../../files/read-own-file";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { runSchoolCapability } from "../access/run-school-capability";
 import { readAnswer } from "./message-asks";
-import { openStoredFile } from "./store-answer-file";
 
 const voicesSchema = z.record(z.string(), z.string());
 
@@ -49,5 +49,5 @@ export async function readAnswerFile({
   const pathname =
     found.status === "ready" ? seeAnswerFile.output.parse(found.data).pathname : null;
 
-  return pathname ? openStoredFile(pathname, ifNoneMatch) : { status: "notFound" };
+  return pathname ? servePrivateFile({ ifNoneMatch, pathname }) : { status: "notFound" };
 }

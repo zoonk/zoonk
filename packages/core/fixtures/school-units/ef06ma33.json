@@ -1,0 +1,1360 @@
+{
+  "codes": ["EF06MA33"],
+  "itemSkills": [{ "code": "EF06MA33", "skills": [0, 1, 2] }],
+  "lessons": [
+    {
+      "canDo": "Preparar uma pesquisa e registrar observações sem identificar ninguém.",
+      "description": "Preparar uma pesquisa sobre atividades da turma e combinar como coletar registros sem identificar pessoas.",
+      "minutes": 5,
+      "proofs": [
+        {
+          "asks": "Planejar e coletar dados de pesquisa referente a práticas sociais escolhidas pelos alunos",
+          "code": "EF06MA33",
+          "isTaught": true,
+          "lessonId": null,
+          "model": "openai/gpt-6-astra"
+        }
+      ],
+      "skills": [0, 1],
+      "status": "ready",
+      "steps": [
+        {
+          "content": {
+            "text": "Renan vê a quadra cheia e diz que o futebol é o que mais junta gente no recreio. Jussara aposta que é a conversa. Como descobrir quem tem razão?",
+            "variant": "text"
+          },
+          "contractVersion": 1,
+          "kind": "hook",
+          "marks": null
+        },
+        {
+          "content": {
+            "text": "Davi adora futebol, mas hoje passou o recreio conversando. Se alguém pergunta do que ele gosta, a resposta é futebol. Para saber o que acontece no recreio, é preciso observar o que cada um faz.",
+            "title": "Gostar não é fazer"
+          },
+          "contractVersion": 1,
+          "kind": "explanation",
+          "marks": {
+            "iconId": null,
+            "example": "Davi adora futebol, mas hoje passou o recreio conversando. Se alguém pergunta do que ele gosta, a resposta é futebol.",
+            "iconNeed": {
+              "name": "soccer ball",
+              "description": "A black-and-white soccer ball.",
+              "searchWords": ["football", "sports ball", "soccer"]
+            },
+            "ideaIndex": 0,
+            "underline": "é preciso observar o que cada um faz",
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "reveal": "A equipe que sorteou 10 alunos deve chegar mais perto, mesmo observando menos gente.",
+            "options": [
+              { "id": "a", "text": "A equipe que observou 20 alunos", "isCorrect": false },
+              { "id": "b", "text": "A equipe que observou 10 alunos", "isCorrect": true },
+              { "id": "c", "text": "As duas chegam igualmente perto", "isCorrect": false }
+            ],
+            "variant": "guess",
+            "question": "Duas equipes querem saber o que os 120 alunos do 6º ano fazem no recreio. Uma observa 20 alunos na quadra. A outra sorteia 10 entre os 120 e observa esses. Qual deve chegar mais perto?"
+          },
+          "contractVersion": 1,
+          "kind": "hook",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "iconNeed": null,
+            "ideaIndex": 1,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "text": "A quadra cheia não prova que Renan tem razão, porque faltam os alunos que estão em outros lugares. Observar 20 pessoas só ali repete esse problema. Num sorteio entre todos, qualquer aluno pode aparecer.",
+            "title": "Mais gente nem sempre resolve"
+          },
+          "contractVersion": 1,
+          "kind": "explanation",
+          "marks": {
+            "iconId": null,
+            "example": "A quadra cheia não prova que Renan tem razão, porque faltam os alunos que estão em outros lugares. Observar 20 pessoas só ali repete esse problema.",
+            "iconNeed": {
+              "name": "basketball hoop",
+              "description": "A basketball hoop with a net and backboard.",
+              "searchWords": ["basket", "sports", "court"]
+            },
+            "ideaIndex": 1,
+            "underline": "qualquer aluno pode aparecer",
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "text": "A turma de Renan escreveu esta pergunta: _O que cada aluno da turma faz às 10h no recreio de hoje?_ Ela diz o que observar e quando. Por isso, a resposta mostra só as 10h, não o recreio inteiro.",
+            "title": "O que observar e quando"
+          },
+          "contractVersion": 1,
+          "kind": "explanation",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "iconNeed": null,
+            "ideaIndex": 2,
+            "underline": "Ela diz o que observar e quando.",
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "steps": [
+              { "text": "Primeiro, a turma escolhe o assunto: o que os alunos fazem no recreio." },
+              {
+                "text": "Depois, define a pergunta: _O que cada aluno da turma faz às 10h no recreio de hoje?_ A pergunta _Qual atividade você prefere?_ não serve, porque só mostraria gostos."
+              },
+              {
+                "text": "Por fim, a turma combina observar todos os seus alunos às 10h, para ninguém ficar de fora."
+              }
+            ],
+            "title": "Um plano em três passos",
+            "result": "O plano está pronto, porque diz o que observar, quem observar e quando.",
+            "problem": "A turma de Renan e Jussara quer fazer uma pesquisa. Como preparar o plano?"
+          },
+          "contractVersion": 1,
+          "kind": "worked_example",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "iconNeed": null,
+            "ideaIndex": null,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "basis": {
+              "quote": "Para saber o que acontece no recreio, é preciso observar o que cada um faz.",
+              "position": 1
+            },
+            "context": "Uma turma quer saber quais atividades acontecem na biblioteca durante o intervalo de hoje.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Quais visitantes gostam de ler?",
+                "reason": "Essa pergunta mostra gostos. Alguém que gosta de ler pode ir à biblioteca só para conversar ou fazer um trabalho.",
+                "isCorrect": false
+              },
+              {
+                "id": "b",
+                "text": "O que cada visitante acha da biblioteca?",
+                "reason": "Essa pergunta traz opiniões sobre o lugar. Alguém pode achar a biblioteca ótima, e você ainda não sabe o que a pessoa faz lá.",
+                "isCorrect": false
+              },
+              {
+                "id": "c",
+                "text": "O que cada visitante faz nesse intervalo?",
+                "reason": "Ela leva a turma a observar o que cada pessoa faz ali, e no momento certo.",
+                "isCorrect": true
+              }
+            ],
+            "question": "Que pergunta serve para essa pesquisa?"
+          },
+          "contractVersion": 1,
+          "kind": "check",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "iconNeed": null,
+            "ideaIndex": 2,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "text": "Às 10h, uma aluna está lendo. Na ficha, basta escrever _ler_, sem o nome dela nem o número da chamada. Essas anotações são os **dados** da pesquisa, e elas não precisam mostrar quem fez o quê.",
+            "title": "Anotar sem dizer quem"
+          },
+          "contractVersion": 1,
+          "kind": "explanation",
+          "marks": {
+            "iconId": null,
+            "example": "Às 10h, uma aluna está lendo. Na ficha, basta escrever _ler_, sem o nome dela nem o número da chamada.",
+            "iconNeed": {
+              "name": "book",
+              "description": "An open book with visible pages.",
+              "searchWords": ["reading", "pages"]
+            },
+            "ideaIndex": 3,
+            "underline": "Essas anotações são os dados da pesquisa",
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "steps": [
+              {
+                "text": "Cada aluno recebe um registro, que é a anotação do que ele faz. Para o primeiro, é _jogar bola_."
+              },
+              {
+                "text": "O segundo está perto da quadra, mas não joga. Então o registro dele é _assistir ao jogo_."
+              },
+              { "text": "O terceiro está conversando, então o registro dele é _conversar_." },
+              {
+                "text": "Às 10h03, quem assistia entra no jogo. Ele não recebe outro registro, porque a pergunta trata só das 10h."
+              }
+            ],
+            "title": "A ficha das 10h",
+            "result": "A ficha fica com três registros: _jogar bola_, _assistir ao jogo_ e _conversar_.",
+            "problem": "São 10h. Um aluno joga bola, outro só assiste ao jogo e outro conversa. O que entra na ficha?"
+          },
+          "contractVersion": 1,
+          "kind": "worked_example",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "iconNeed": null,
+            "ideaIndex": 4,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "basis": {
+              "quote": "Ele não recebe outro registro, porque a pergunta trata só das 10h.",
+              "position": 8
+            },
+            "context": "Uma pesquisa quer saber o que cada aluno faz às 10h. Tainá anota que um aluno joga bola às 10h. Às 10h05, ele para e vai conversar.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Jogar bola",
+                "reason": "Era isso que ele fazia às 10h. O que mudou depois não muda aquele momento.",
+                "isCorrect": true
+              },
+              {
+                "id": "b",
+                "text": "Conversar",
+                "reason": "Trocar o registro faria a ficha mostrar as 10h05. A pesquisa quer saber das 10h, quando ele ainda jogava.",
+                "isCorrect": false
+              },
+              {
+                "id": "c",
+                "text": "Jogar bola e conversar",
+                "reason": "Assim o mesmo aluno contaria em duas atividades. Ele fez as duas no recreio, mas só uma delas às 10h.",
+                "isCorrect": false
+              }
+            ],
+            "question": "O que deve ficar na ficha sobre esse aluno?"
+          },
+          "contractVersion": 1,
+          "kind": "check",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "iconNeed": null,
+            "ideaIndex": 4,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "check": {
+              "kind": "interaction",
+              "explanation": "Cada linha guarda o que um aluno fazia às 10h. O que ele fez antes ou depois fica de fora, porque a ficha trata só desse momento."
+            },
+            "fields": {
+              "rows": [
+                {
+                  "id": "r3",
+                  "cells": {
+                    "obs": { "given": { "kind": "label", "text": "3" } },
+                    "ativ": { "cell": "c3", "chip": "p3a" }
+                  }
+                },
+                {
+                  "id": "r1",
+                  "cells": {
+                    "obs": { "given": { "kind": "label", "text": "1" } },
+                    "ativ": { "cell": "c1", "chip": "p1a" }
+                  }
+                },
+                {
+                  "id": "r2",
+                  "cells": {
+                    "obs": { "given": { "kind": "label", "text": "2" } },
+                    "ativ": { "cell": "c2", "chip": "p2b" }
+                  }
+                }
+              ],
+              "chips": [
+                { "id": "p1a", "fact": "f1a" },
+                { "id": "p1b", "fact": "f1b" },
+                { "id": "p2a", "fact": "f2a" },
+                { "id": "p2b", "fact": "f2b" },
+                { "id": "p3a", "fact": "f3a" }
+              ],
+              "source": {
+                "facts": [
+                  {
+                    "id": "f1a",
+                    "label": "Observação 1, às 10h",
+                    "value": { "kind": "label", "text": "ler" }
+                  },
+                  {
+                    "id": "f1b",
+                    "label": "Observação 1, às 10h05",
+                    "value": { "kind": "label", "text": "conversar" }
+                  },
+                  {
+                    "id": "f2a",
+                    "label": "Observação 2, às 9h55",
+                    "value": { "kind": "label", "text": "assistir ao jogo" }
+                  },
+                  {
+                    "id": "f2b",
+                    "label": "Observação 2, às 10h",
+                    "value": { "kind": "label", "text": "brincar com bola" }
+                  },
+                  {
+                    "id": "f3a",
+                    "label": "Observação 3, às 10h",
+                    "value": { "kind": "label", "text": "pular corda" }
+                  }
+                ],
+                "title": "Relato inventado do recreio"
+              },
+              "columns": [
+                { "id": "obs", "header": { "given": "Observação" } },
+                { "id": "ativ", "header": { "given": "Atividade às 10h" } }
+              ],
+              "rowOrder": "fixed"
+            },
+            "prompt": "Complete a ficha das 10h",
+            "practice": {
+              "hints": [
+                { "text": "Toque em um espaço vazio da ficha e depois na atividade que vai nele." },
+                {
+                  "text": "Veja o número da linha e procure esse mesmo número no relato. Depois, confira o horário da anotação."
+                }
+              ],
+              "bridge": {
+                "text": "No recreio, Kauã anotou o que três alunos faziam, sem escrever nomes. Passe para a ficha a atividade de cada um às 10h.",
+                "title": "Preencher a ficha"
+              }
+            },
+            "template": "fillTable"
+          },
+          "contractVersion": 1,
+          "kind": "activity",
+          "marks": null
+        },
+        {
+          "content": {
+            "basis": {
+              "quote": "Por fim, a turma combina observar todos os seus alunos às 10h, para ninguém ficar de fora.",
+              "position": 5
+            },
+            "context": "A sala de Marília tem jogos de tabuleiro. A turma quer saber se muita gente da sala escolhe esses jogos no recreio.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Todos os alunos da sala",
+                "reason": "Você vê quem joga e também quem faz outra coisa. Só assim dá para saber se é muita gente.",
+                "isCorrect": true
+              },
+              {
+                "id": "b",
+                "text": "Só os amigos de quem anota",
+                "reason": "Amigos costumam fazer coisas parecidas. O grupo pode jogar muito enquanto o resto da sala quase não joga.",
+                "isCorrect": false
+              },
+              {
+                "id": "c",
+                "text": "Só quem pegou algum jogo",
+                "reason": "Assim pareceria que todo mundo joga. Quem escolheu outra atividade ficaria escondido.",
+                "isCorrect": false
+              }
+            ],
+            "question": "Quem a turma deve observar?"
+          },
+          "contractVersion": 1,
+          "kind": "check",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "iconNeed": null,
+            "ideaIndex": 1,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "basis": {
+              "quote": "Na ficha, basta escrever _ler_, sem o nome dela nem o número da chamada.",
+              "position": 7
+            },
+            "context": "Raíssa vai montar uma ficha sobre o recreio. Ninguém da turma pode ser reconhecido por ela.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Atividade",
+                "reason": "A pesquisa quer saber o que acontece no recreio. Para isso, a atividade basta, e o registro não aponta para ninguém.",
+                "isCorrect": true
+              },
+              {
+                "id": "b",
+                "text": "Número da chamada e atividade",
+                "reason": "O número parece esconder a pessoa, mas basta olhar a lista de chamada para descobrir quem é.",
+                "isCorrect": false
+              },
+              {
+                "id": "c",
+                "text": "Iniciais do nome e atividade",
+                "reason": "As iniciais encurtam o nome, mas os colegas ainda podem descobrir de quem são.",
+                "isCorrect": false
+              }
+            ],
+            "question": "O que a ficha deve pedir em cada registro?"
+          },
+          "contractVersion": 1,
+          "kind": "check",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "iconNeed": null,
+            "ideaIndex": 3,
+            "underline": null,
+            "iconPending": false
+          }
+        }
+      ],
+      "title": "Que pergunta rende uma pesquisa?"
+    },
+    {
+      "canDo": "Conferir se uma tabela, um gráfico e uma conclusão combinam.",
+      "description": "Registrar votos em planilhas, representá-los em gráficos e conferir o que os resultados permitem concluir.",
+      "minutes": 5,
+      "proofs": [
+        {
+          "asks": "fazer uso de planilhas eletrônicas para registro, representação e interpretação das informações, em tabelas, vários tipos de gráficos e texto.",
+          "code": "EF06MA33",
+          "isTaught": true,
+          "lessonId": null,
+          "model": "openai/gpt-6-astra"
+        }
+      ],
+      "skills": [2],
+      "status": "ready",
+      "steps": [
+        {
+          "content": {
+            "text": "Na votação do recreio, Edson diz que o futebol teve mais votos que as outras escolhas juntas. Marília discorda. Quem tem razão?",
+            "visual": {
+              "kind": "chart",
+              "unit": null,
+              "chart": "bar",
+              "title": "Votação do recreio",
+              "series": [{ "name": "Votos", "values": [5, 4, 3] }],
+              "source": null,
+              "axisStart": 0,
+              "drawnFrom": null,
+              "sourceUrl": null,
+              "categories": ["Futebol", "Música", "Jogos"],
+              "valueLabel": "Votos",
+              "categoryLabel": "Atividade"
+            },
+            "variant": "text"
+          },
+          "contractVersion": 1,
+          "kind": "hook",
+          "marks": null
+        },
+        {
+          "content": {
+            "text": "O futebol recebeu 5 votos, então o 5 fica na mesma linha que ele. As outras escolhas seguem a mesma regra. Uma tabela assim, feita no computador ou no celular, se chama **planilha**.\n\n| Atividade | Votos |\n| --- | ---: |\n| Futebol | 5 |\n| Música | 4 |\n| Jogos | 3 |",
+            "title": "Cada escolha com seus votos"
+          },
+          "contractVersion": 1,
+          "kind": "explanation",
+          "marks": {
+            "iconId": null,
+            "example": "O futebol recebeu 5 votos, então o 5 fica na mesma linha que ele.",
+            "iconNeed": null,
+            "ideaIndex": 0,
+            "underline": "o 5 fica na mesma linha que ele",
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "reveal": "O futebol vai ficar com menos da metade do círculo.",
+            "visual": {
+              "kind": "chart",
+              "unit": null,
+              "chart": "bar",
+              "title": "Votação do recreio",
+              "series": [{ "name": "Votos", "values": [5, 4, 3] }],
+              "source": null,
+              "axisStart": 0,
+              "drawnFrom": null,
+              "sourceUrl": null,
+              "categories": ["Futebol", "Música", "Jogos"],
+              "valueLabel": "Votos",
+              "categoryLabel": "Atividade"
+            },
+            "options": [
+              { "id": "a", "text": "Menos da metade", "isCorrect": true },
+              { "id": "b", "text": "Mais da metade", "isCorrect": false },
+              { "id": "c", "text": "Metade", "isCorrect": false }
+            ],
+            "variant": "guess",
+            "question": "Agora os votos do recreio vão virar um círculo dividido em fatias. Quanto do círculo vai ficar para o futebol?"
+          },
+          "contractVersion": 1,
+          "kind": "hook",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "iconNeed": null,
+            "ideaIndex": 1,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "text": "O círculo inteiro são os 12 votos. O futebol tem a maior fatia, com 5 votos. Mas as outras fatias, juntas, têm 7, então ele ocupa menos da metade. Marília tem razão. Esse é o **gráfico de setores**.",
+            "title": "A maior fatia e a metade"
+          },
+          "contractVersion": 1,
+          "kind": "explanation",
+          "marks": {
+            "iconId": null,
+            "example": "O círculo inteiro são os 12 votos. O futebol tem a maior fatia, com 5 votos. Mas as outras fatias, juntas, têm 7, então ele ocupa menos da metade.",
+            "iconNeed": null,
+            "ideaIndex": 1,
+            "underline": "ele ocupa menos da metade",
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "basis": {
+              "quote": "Mas as outras fatias, juntas, têm 7, então ele ocupa menos da metade.",
+              "position": 3
+            },
+            "visual": {
+              "kind": "chart",
+              "unit": null,
+              "chart": "bar",
+              "title": "Outra votação",
+              "series": [{ "name": "Votos", "values": [4, 2, 2] }],
+              "source": null,
+              "axisStart": 0,
+              "drawnFrom": null,
+              "sourceUrl": null,
+              "categories": ["Leitura", "Desenho", "Conversa"],
+              "valueLabel": "Votos",
+              "categoryLabel": "Atividade"
+            },
+            "context": "Em outra votação, a leitura recebeu 4 votos, o desenho recebeu 2 e a conversa recebeu 2.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Menos da metade",
+                "reason": "Isso aconteceria se as outras duas, juntas, tivessem mais votos que a leitura. Mas 2 mais 2 dá 4, e a leitura também tem 4.",
+                "isCorrect": false
+              },
+              {
+                "id": "b",
+                "text": "Mais da metade",
+                "reason": "A leitura tem mesmo a maior fatia. Mas, para passar da metade, ela precisaria de mais votos que as outras juntas, e elas também somam 4.",
+                "isCorrect": false
+              },
+              {
+                "id": "c",
+                "text": "Metade",
+                "reason": "O desenho e a conversa somam 4 votos, o mesmo que a leitura. Por isso, o círculo se divide em duas partes iguais.",
+                "isCorrect": true
+              }
+            ],
+            "question": "Quando esses votos virarem um gráfico de setores, quanto do círculo vai ficar para a leitura?"
+          },
+          "contractVersion": 1,
+          "kind": "check",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "iconNeed": null,
+            "ideaIndex": 1,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "text": "A faixa do futebol sai do zero e sobe até o 5. A dos jogos também sai do zero, mas só chega ao 3. Cada voto aumenta a altura no mesmo tanto. Esse é o **gráfico de colunas**.",
+            "title": "A altura mostra os votos",
+            "visual": {
+              "kind": "chart",
+              "unit": null,
+              "chart": "bar",
+              "title": "Votação do recreio",
+              "series": [{ "name": "Votos", "values": [5, 4, 3] }],
+              "source": null,
+              "axisStart": 0,
+              "drawnFrom": null,
+              "sourceUrl": null,
+              "categories": ["Futebol", "Música", "Jogos"],
+              "valueLabel": "Votos",
+              "categoryLabel": "Atividade"
+            }
+          },
+          "contractVersion": 1,
+          "kind": "explanation",
+          "marks": {
+            "iconId": null,
+            "example": "A faixa do futebol sai do zero e sobe até o 5. A dos jogos também sai do zero, mas só chega ao 3.",
+            "iconNeed": null,
+            "ideaIndex": 2,
+            "underline": "Cada voto aumenta a altura no mesmo tanto.",
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "steps": [
+              {
+                "text": "Primeiro, ele escreve um título para cada coluna: _Atividade_ e _Votos_."
+              },
+              {
+                "text": "Depois, ele põe cada atividade numa linha, com os votos dela ao lado.\n\n| Atividade | Votos |\n| --- | ---: |\n| Música | 4 |\n| Jogos | 3 |\n| Futebol | 5 |"
+              },
+              {
+                "text": "Por fim, ele compara cada linha com o bilhete: música com 4, jogos com 3 e futebol com 5."
+              }
+            ],
+            "title": "Do bilhete para a planilha",
+            "result": "A planilha está certa, porque cada atividade ficou com os mesmos votos do bilhete.",
+            "problem": "Davi anotou os votos do recreio num bilhete: _música 4, jogos 3, futebol 5_. Como ele passa isso para uma planilha?"
+          },
+          "contractVersion": 1,
+          "kind": "worked_example",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "iconNeed": null,
+            "ideaIndex": null,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "basis": {
+              "quote": "Depois, ele põe cada atividade numa linha, com os votos dela ao lado.",
+              "position": 6
+            },
+            "context": "Um novo bilhete diz: _esporte 6, leitura 2, música 4_. Cíntia começa a planilha pela música, na primeira linha.",
+            "options": [
+              {
+                "id": "a",
+                "text": "2",
+                "reason": "O 2 aparece logo antes da palavra música, mas é da leitura. No bilhete, o número vem depois da atividade.",
+                "isCorrect": false
+              },
+              {
+                "id": "b",
+                "text": "4",
+                "reason": "No bilhete, o 4 está junto de música. A linha pode mudar de lugar, mas o par continua o mesmo.",
+                "isCorrect": true
+              },
+              {
+                "id": "c",
+                "text": "6",
+                "reason": "O 6 é o primeiro número do bilhete, mas é do esporte. Mudar a ordem das linhas não muda os votos de cada atividade.",
+                "isCorrect": false
+              }
+            ],
+            "question": "Que número ela põe ao lado de música?"
+          },
+          "contractVersion": 1,
+          "kind": "check",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "iconNeed": null,
+            "ideaIndex": 0,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "steps": [
+              {
+                "text": "Primeiro, ela seleciona os títulos e as três linhas de votos. O gráfico só usa as linhas selecionadas."
+              },
+              {
+                "text": "Depois, ela usa _Inserir gráfico_ e escolhe _Colunas_. Aparecem três colunas, que chegam a 5, 4 e 3."
+              },
+              {
+                "text": "Ela seleciona tudo de novo, usa _Inserir gráfico_ e agora escolhe _Setores_. Aparece um círculo com fatias de 5, 4 e 3 votos."
+              }
+            ],
+            "title": "Da planilha para os gráficos",
+            "result": "Os dois gráficos mostram os mesmos 12 votos, porque saíram das mesmas linhas.",
+            "problem": "Raíssa quer mostrar os votos do recreio em dois gráficos. Como ela faz isso na planilha?"
+          },
+          "contractVersion": 1,
+          "kind": "worked_example",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "iconNeed": null,
+            "ideaIndex": null,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "basis": { "quote": "O gráfico só usa as linhas selecionadas.", "position": 8 },
+            "context": "Igor vai fazer um gráfico de setores com esta planilha, mas selecionou só duas linhas.\n\n| Atividade | Votos | Selecionada |\n| --- | ---: | --- |\n| Futebol | 5 | Sim |\n| Música | 4 | Sim |\n| Jogos | 3 | Não |",
+            "options": [
+              {
+                "id": "a",
+                "text": "3",
+                "reason": "3 são os votos que ficaram de fora. O círculo é feito com as linhas selecionadas, que são futebol e música.",
+                "isCorrect": false
+              },
+              {
+                "id": "b",
+                "text": "12",
+                "reason": "12 é o total da votação inteira. Mas a linha dos jogos não foi selecionada, então os 3 votos dela não entram no círculo.",
+                "isCorrect": false
+              },
+              {
+                "id": "c",
+                "text": "9",
+                "reason": "O gráfico só recebe as linhas de futebol e música, e 5 mais 4 dá 9. Para mostrar a votação inteira, Igor precisa selecionar jogos também.",
+                "isCorrect": true
+              }
+            ],
+            "question": "Quantos votos vão formar o círculo dele?"
+          },
+          "contractVersion": 1,
+          "kind": "check",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "iconNeed": null,
+            "ideaIndex": 3,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "text": "Marília escreve: _Futebol recebeu 5 votos; música e jogos, juntos, receberam 7_. A frase está certa, porque 4 mais 3 dá 7. Uma conclusão só serve quando tudo o que ela diz combina com os números do gráfico.",
+            "title": "Do gráfico para o texto",
+            "visual": {
+              "kind": "chart",
+              "unit": null,
+              "chart": "bar",
+              "title": "Votação do recreio",
+              "series": [{ "name": "Votos", "values": [5, 4, 3] }],
+              "source": null,
+              "axisStart": 0,
+              "drawnFrom": null,
+              "sourceUrl": null,
+              "categories": ["Futebol", "Música", "Jogos"],
+              "valueLabel": "Votos",
+              "categoryLabel": "Atividade"
+            }
+          },
+          "contractVersion": 1,
+          "kind": "explanation",
+          "marks": {
+            "iconId": null,
+            "example": "Marília escreve: _Futebol recebeu 5 votos; música e jogos, juntos, receberam 7_. A frase está certa, porque 4 mais 3 dá 7.",
+            "iconNeed": null,
+            "ideaIndex": 4,
+            "underline": "combina com os números do gráfico",
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "basis": {
+              "quote": "Uma conclusão só serve quando tudo o que ela diz combina com os números do gráfico.",
+              "position": 10
+            },
+            "visual": {
+              "kind": "chart",
+              "unit": null,
+              "chart": "bar",
+              "title": "Votação das oficinas",
+              "series": [{ "name": "Votos", "values": [6, 3, 3] }],
+              "source": null,
+              "axisStart": 0,
+              "drawnFrom": null,
+              "sourceUrl": null,
+              "categories": ["Dança", "Desenho", "Xadrez"],
+              "valueLabel": "Votos",
+              "categoryLabel": "Oficina"
+            },
+            "context": "Para a semana de oficinas da escola, uma turma votou na sua preferida. O gráfico mostra todos os votos.",
+            "options": [
+              {
+                "id": "a",
+                "text": "A dança empatou com os dois juntos",
+                "reason": "Desenho e xadrez somam 3 mais 3, que dá 6. A dança também tem 6 votos.",
+                "isCorrect": true
+              },
+              {
+                "id": "b",
+                "text": "A dança ficou abaixo dos dois juntos",
+                "reason": "Para isso, desenho e xadrez precisariam somar mais de 6 votos. Eles têm 3 cada um, então somam exatamente 6.",
+                "isCorrect": false
+              },
+              {
+                "id": "c",
+                "text": "A dança superou os dois juntos",
+                "reason": "A dança supera cada um separado, e a coluna mais alta dá essa impressão. Mas, juntos, os dois também chegam a 6 votos.",
+                "isCorrect": false
+              }
+            ],
+            "question": "Que conclusão combina com o gráfico, se você juntar os votos de desenho e xadrez?"
+          },
+          "contractVersion": 1,
+          "kind": "check",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "iconNeed": null,
+            "ideaIndex": 4,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "basis": {
+              "quote": "Uma conclusão só serve quando tudo o que ela diz combina com os números do gráfico.",
+              "position": 10
+            },
+            "visual": {
+              "kind": "chart",
+              "unit": null,
+              "chart": "bar",
+              "title": "Votação do sábado",
+              "series": [{ "name": "Votos", "values": [3, 3, 2] }],
+              "source": null,
+              "axisStart": 0,
+              "drawnFrom": null,
+              "sourceUrl": null,
+              "categories": ["Vôlei", "Dança", "Desenho"],
+              "valueLabel": "Votos",
+              "categoryLabel": "Atividade"
+            },
+            "context": "Um grupo de amigos votou no que fazer no sábado. A planilha com os votos virou este gráfico.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Vôlei e dança empataram",
+                "reason": "As colunas de vôlei e dança têm a mesma altura, com 3 votos cada uma.",
+                "isCorrect": true
+              },
+              {
+                "id": "b",
+                "text": "Desenho recebeu mais votos",
+                "reason": "O desenho tem a coluna mais baixa, com 2 votos. Vôlei e dança têm 3 cada um.",
+                "isCorrect": false
+              },
+              {
+                "id": "c",
+                "text": "Vôlei ficou sozinho na frente",
+                "reason": "O vôlei é a primeira coluna, mas a dança também chega a 3 votos. Então ele divide a frente com ela.",
+                "isCorrect": false
+              }
+            ],
+            "question": "Que conclusão serve para acompanhar o gráfico?"
+          },
+          "contractVersion": 1,
+          "kind": "check",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "iconNeed": null,
+            "ideaIndex": 4,
+            "underline": null,
+            "iconPending": false
+          }
+        }
+      ],
+      "title": "O que os gráficos contam?"
+    }
+  ],
+  "plans": [
+    {
+      "check": [
+        {
+          "parts": [2],
+          "question": "Esta planilha guarda os votos de uma turma sobre a bebida do passeio. Em que célula está o número de votos do suco?",
+          "board": "Desenhe a planilha, com as letras em cima e os números das linhas ao lado:\n     A | B\n1: Bebida | Votos\n2: Água | 9\n3: Suco | 14\n4: Leite | 5",
+          "figure": {
+            "kind": "table",
+            "headers": ["", "A", "B"],
+            "rows": [
+              ["1", "Bebida", "Votos"],
+              ["2", "Água", "9"],
+              ["3", "Suco", "14"],
+              ["4", "Leite", "5"]
+            ]
+          },
+          "options": [
+            {
+              "text": "A3",
+              "isCorrect": false,
+              "shows": "Achou a linha certa, mas apontou o nome da bebida, não o número de votos."
+            },
+            {
+              "text": "B3",
+              "isCorrect": true,
+              "shows": "Cruza a coluna dos votos com a linha do suco."
+            },
+            {
+              "text": "B2",
+              "isCorrect": false,
+              "shows": "Contou o suco como segunda bebida e esqueceu que a linha 1 é o título."
+            }
+          ]
+        },
+        {
+          "parts": [1],
+          "question": "Rafael vai perguntar quantas partidas cada colega jogou ontem. Com as respostas do quadro, quem fica sem lugar para marcar?",
+          "board": "Partidas de ontem:\n1 a 3 | 4 a 6 | 7 ou mais",
+          "figure": null,
+          "options": [
+            {
+              "text": "Quem jogou 5",
+              "isCorrect": false,
+              "shows": "Só procura os números escritos e não vê que o 5 está entre 4 e 6."
+            },
+            {
+              "text": "Quem jogou 10",
+              "isCorrect": false,
+              "shows": "Não percebe que \"7 ou mais\" inclui o 10."
+            },
+            {
+              "text": "Quem jogou 0",
+              "isCorrect": true,
+              "shows": "Testa as respostas antes da coleta e vê que falta lugar para quem não jogou."
+            }
+          ]
+        },
+        {
+          "parts": [2],
+          "question": "Lucas digitou um voto errado e corrigiu a célula B3 de 8 para 12. O que mais muda sozinho na planilha?",
+          "board": "B2: 10\nB3: 8, corrigido para 12\nB4: 6\nB5: =SOMA(B2:B4)\nGráfico de colunas feito com B2 a B4",
+          "figure": null,
+          "options": [
+            {
+              "text": "O total e o gráfico",
+              "isCorrect": true,
+              "shows": "Entende que a fórmula e o gráfico acompanham as células de onde vieram."
+            },
+            {
+              "text": "Só o total",
+              "isCorrect": false,
+              "shows": "Vê a ligação da fórmula, mas trata o gráfico como um desenho parado."
+            },
+            {
+              "text": "Só o gráfico",
+              "isCorrect": false,
+              "shows": "Liga o gráfico às células, mas pensa que a soma precisa ser refeita à mão."
+            },
+            {
+              "text": "Nenhum dos dois",
+              "isCorrect": false,
+              "shows": "Pensa na planilha como papel: cada parte teria de ser corrigida à mão."
+            }
+          ]
+        },
+        {
+          "parts": [2],
+          "question": "Uma turma votou no que fazer na última aula, e filme venceu. No gráfico de setores, a pizza, que tamanho tem a fatia de filme?",
+          "board": "Filme: 14 votos\nSérie: 9 votos\nJogo: 7 votos",
+          "figure": null,
+          "options": [
+            {
+              "text": "Mais da metade",
+              "isCorrect": false,
+              "shows": "Acha que a resposta mais votada sempre tem a maioria. Não somou as outras duas."
+            },
+            {
+              "text": "Igual às outras",
+              "isCorrect": false,
+              "shows": "Divide o círculo pelo número de respostas, não pelos votos de cada uma."
+            },
+            {
+              "text": "Menos da metade",
+              "isCorrect": true,
+              "shows": "Compara 14 com os 16 votos das outras: vencer não é ter mais da metade."
+            }
+          ]
+        },
+        {
+          "parts": [1],
+          "question": "Beatriz quer saber que música os alunos desta escola preferem no recreio. Que grupo ela deve ouvir para falar da escola inteira?",
+          "board": "Escola: 800 alunos",
+          "figure": null,
+          "options": [
+            {
+              "text": "200 alunos do 6º ano",
+              "isCorrect": false,
+              "shows": "Confia na quantidade e não vê que os outros anos ficaram de fora."
+            },
+            {
+              "text": "50 sorteados entre todos",
+              "isCorrect": true,
+              "shows": "Entende que a forma de escolher vale mais que o tamanho: todos tiveram chance."
+            },
+            {
+              "text": "150 que quiserem responder",
+              "isCorrect": false,
+              "shows": "Acha justo ouvir voluntários, mas quem não liga para o assunto fica de fora."
+            }
+          ]
+        }
+      ],
+      "codes": ["EF06MA33"],
+      "findings": [
+        {
+          "piece": "plan",
+          "problem": "Extensão do plano; campos de apoio e variantes de sala, \"Digite na planilha projetada as colunas B e D de uma das folhas. A turma vê os gráficos de setores das duas lado a lado.\": Permanece a extensão apontada na leitura anterior: o plano completo ainda ultrapassa os 4.800 caracteres previstos para uma página. Inclui variantes que não serão usadas nesta sala, além do roteiro principal. Fix: Enxugar o plano até o limite anterior, começando pelas variantes de projetor e tablets. Condensar também os apoios, sem retirar os tempos, a preparação da planilha ou as ações dos alunos nos três atendimentos com o celular.",
+          "reviewer": "teacher",
+          "stops": false,
+          "swap": null
+        },
+        {
+          "piece": "plan",
+          "problem": "The plan has 4969 characters, and one printed page holds 4800. Take out what the teacher would do right without.",
+          "reviewer": "code",
+          "stops": false,
+          "swap": null
+        }
+      ],
+      "fixes": 2,
+      "language": "pt",
+      "minutes": 50,
+      "models": ["anthropic/claude-opus-5.6"],
+      "parts": [
+        {
+          "asks": "Planejar e coletar dados de pesquisa referente a práticas sociais escolhidas pelos alunos",
+          "code": "EF06MA33",
+          "inClass": true,
+          "lesson": 1
+        },
+        {
+          "asks": "fazer uso de planilhas eletrônicas para registro, representação e interpretação das informações, em tabelas, vários tipos de gráficos e texto.",
+          "code": "EF06MA33",
+          "inClass": true,
+          "lesson": 2
+        }
+      ],
+      "plan": {
+        "title": "Quem a pesquisa ouviu?",
+        "goal": "Planejar uma pesquisa, coletar respostas, passá-las para a planilha e escrever nela uma conclusão que os dados sustentam.",
+        "bring": [
+          "32 cartões A, B, C, D (ou uma folha dobrada em quatro por aluno)",
+          "10 folhas de sulfite: 8 para os grupos e 2 de reserva",
+          "Seu celular carregado, com a planilha de 8 abas pronta",
+          "Lápis e caderno dos alunos"
+        ],
+        "steps": [
+          {
+            "kind": "start",
+            "title": "Pedro tem razão?",
+            "minutes": 4,
+            "do": "Escreva o caso no quadro e leia uma vez. Conte os cartões e anote os dois totais, sem dizer quem acertou.",
+            "say": "Os dados do Pedro provam a frase dele? Mostrem A se provam, B se não provam.",
+            "board": "Pedro ouviu 40 alunos na quadra, no recreio.\n30 jogam bola. 10 conversam.\nA escola tem 400 alunos.\nPedro escreveu: \"A maioria da escola joga bola no recreio.\"\nA: prova   B: não prova",
+            "watch": "Muitos A: o 30 de 40 convenceu. O caso volta no fim."
+          },
+          {
+            "kind": "activity",
+            "title": "A folha que viaja",
+            "minutes": 23,
+            "do": "Forme os 8 grupos e siga a atividade abaixo. O celular vai sempre com você.",
+            "say": "Que escolha da turma vocês querem pesquisar: para o recreio, uma festa, um campeonato?",
+            "board": "Pergunta: ____\n     A: Resposta | B: Turma | C: Nossa mesa | D: C × 8\n2:  ____\n3:  ____\n4:  ____\n5:  outra ou em branco\n6:  Total",
+            "watch": "Total 32 em B e em D, e 4 em C: a conta fechou. Outro número: recontem."
+          },
+          {
+            "kind": "discuss",
+            "title": "Mesa contra turma",
+            "minutes": 5,
+            "do": "Copie no quadro B e D de duas folhas: a de menor e a de maior diferença. Depois da pergunta, feche a regra com eles.",
+            "say": "Se não der para ouvir todo mundo, como escolher quem ouvir sem deixar um lado de fora?",
+            "board": "Os dados falam de quem foi ouvido. Para falar de todos, ouça todos ou sorteie entre todos.",
+            "watch": "Quem propõe sorteio entre todos entendeu. Quem propõe só \"mais gente\" ainda não."
+          },
+          {
+            "kind": "practice",
+            "title": "Prova ou passa do ponto?",
+            "minutes": 10,
+            "do": "Cada dupla escreve uma frase que a folha prova e uma que passa do ponto; a outra dupla descobre qual é qual. Após 2 min, leve o celular: cada grupo digita uma frase provada em A8 e a relê com os gráficos (1 min cada).",
+            "say": "Usem números da folha e digam quem foi ouvido.",
+            "board": null,
+            "watch": "A frase provada traz um número e \"desta turma\". Sem isso, peça o que falta."
+          },
+          {
+            "kind": "check",
+            "title": "De volta ao Pedro",
+            "minutes": 8,
+            "do": "Leia as 5 questões, uma por vez; todos mostram o cartão juntos. Depois, vote de novo o caso do Pedro e peça a dois alunos que completem o quadro.",
+            "say": null,
+            "board": "Pedro pode dizer: ____\nPara falar da escola, ele precisa: ____",
+            "watch": "Fecha com \"30 dos 40 ouvidos na quadra jogam bola\" e \"sortear entre os 400\"."
+          }
+        ],
+        "activity": {
+          "title": "A folha que viaja",
+          "groups": "8 grupos de 4, numerados em roda. Todos votam em todas as folhas. Na contagem, dois contam e dois calculam D.",
+          "prepare": "Numa planilha no celular, escreva Resposta em A1, Turma em B1, Outra ou branco em A5 e Total em A6. Ponha respostas e números de teste em A2:A4 e B2:B5, e =SOMA(B2:B5) em B6. Selecione A1:B5 e insira um gráfico de colunas e um de setores (pizza), abaixo da linha 10. Duplique a aba até ter 8, com nomes de 1 a 8. Teste em modo avião se os gráficos de cada aba mudam com ela.",
+          "steps": [
+            "(4 min) Cada grupo escolhe uma prática e pergunta o que a turma deveria ter nela. Escreve na folha a pergunta, três respostas curtas e a tabela do quadro, e copia as respostas no caderno.",
+            "(1 min) Cada um faz um risco em C e outro em B. O grupo anota seu palpite: qual resposta vence na turma?",
+            "(8 min) Ao seu sinal, a cada minuto, a folha vai para o grupo seguinte. Lá, cada aluno faz um risco só em B, até a folha voltar. Enquanto isso, leve o celular a um grupo por minuto: ele abre a aba com seu número e troca A2, A3 e A4 pelas suas respostas.",
+            "(2 min) O grupo conta os riscos e escreve os números. Em D, multiplica C por 8, porque 32 alunos são 8 grupos de 4, e confere os totais.",
+            "(8 min) Leve o celular de novo, 1 min por grupo. Cada aluno digita um número, de B2 a B5. O grupo olha os dois gráficos e anota se a maior fatia passa da metade.",
+            "Durante esse rodízio, os outros comparam B com D e com o palpite, e circulam a maior diferença entre B e D. O grupo 1 faz isso depois de digitar."
+          ],
+          "question": "Se só a sua mesa votasse, a conclusão sobre a turma seria a mesma? Como vocês sabem?",
+          "answer": "\"Não. Dança teve 0 na nossa mesa, e 0 vezes 8 é 0, mas na turma teve 7.\" Ou: \"Deu igual, mas só soubemos porque ouvimos todos.\"",
+          "trouble": "As folhas se acumulam numa mesa. Pare todos, deixe uma folha por grupo e volte a passar ao seu sinal.",
+          "safety": "Leia cada pergunta antes de a folha sair: o voto é sobre o que a turma deveria ter, nunca sobre o que alguém faz ou vive. Ninguém escreve nome nem comenta voto. Se alguém contar algo pessoal, converse depois, a sós."
+        },
+        "mistakes": [
+          {
+            "seen": "\"Música teve 12 dos 32 votos, então a maioria da turma escolheu música.\"",
+            "ask": "Quantos alunos não escolheram música?",
+            "noticed": "São 20, mais que os 12. Música não passou da metade."
+          },
+          {
+            "seen": "\"Música venceu na nossa folha, então é a preferida da escola.\"",
+            "ask": "Que alunos da escola não tiveram chance de marcar nesta folha?",
+            "noticed": "As outras turmas ficaram de fora; a folha só fala desta."
+          }
+        ],
+        "behind": "Escreva no caderno da dupla o começo da frase: \"Dos __ alunos ouvidos, __ escolheram __\". Eles completam com a folha na mão.",
+        "ahead": "Uma escola tem 300 alunos de manhã e 100 à tarde. Sortearam 20 de cada turno: jogam bola 10 da manhã e os 20 da tarde. Se cada turno for como os seus sorteados, quantos dos 400 jogam bola? Resposta: 150 + 100 = 250, e não 300, porque a manhã tem mais alunos.",
+        "rooms": {
+          "projector": [
+            {
+              "step": 3,
+              "change": "Digite na planilha projetada as colunas B e D de uma das folhas. A turma vê os gráficos de setores das duas lado a lado."
+            }
+          ],
+          "tablets": [
+            {
+              "step": 2,
+              "change": "Cada grupo monta a própria planilha: digita a tabela, seleciona as células e insere os gráficos de colunas e de setores."
+            },
+            {
+              "step": 4,
+              "change": "Os grupos digitam a frase provada embaixo dos próprios gráficos, todos ao mesmo tempo, sem esperar o celular."
+            }
+          ]
+        }
+      },
+      "proofs": [
+        {
+          "asks": "Planejar e coletar dados de pesquisa referente a práticas sociais escolhidas pelos alunos",
+          "code": "EF06MA33",
+          "isTaught": true,
+          "lessonId": null,
+          "model": "openai/gpt-6.1-sol"
+        },
+        {
+          "asks": "fazer uso de planilhas eletrônicas para registro, representação e interpretação das informações, em tabelas, vários tipos de gráficos e texto.",
+          "code": "EF06MA33",
+          "isTaught": true,
+          "lessonId": null,
+          "model": "openai/gpt-6.1-sol"
+        }
+      ],
+      "sources": [],
+      "stage": "youngTeens",
+      "status": "ready",
+      "worksheet": {
+        "title": "Da pergunta à conclusão",
+        "exercises": [
+          {
+            "parts": [1, 2],
+            "text": "Uma turma votou no que fazer no ônibus da excursão. Cada risco é um voto. Conte os riscos, complete a coluna C e responda.",
+            "items": [
+              { "text": "Os votos de \"Dormir\" ficam na célula ____.", "options": [] },
+              {
+                "text": "Que fórmula, escrita em C5, soma os votos das três respostas?",
+                "options": ["=SOMA(B2:B4)", "=C2+C4", "=SOMA(C2:C4)"]
+              }
+            ],
+            "figure": {
+              "kind": "table",
+              "headers": ["", "A", "B", "C"],
+              "rows": [
+                ["1", "Resposta", "Riscos", "Votos"],
+                ["2", "Ouvir música", "||||| ||||| ||", ""],
+                ["3", "Conversar", "||||| ||", ""],
+                ["4", "Dormir", "|||||", ""],
+                ["5", "Total", "", ""]
+              ]
+            },
+            "room": "none",
+            "answer": "Coluna C: 12, 7, 5 e total 24. a) C4. b) =SOMA(C2:C4). Os dois pontos querem dizer \"de C2 até C4\".",
+            "watch": "Quem marca =C2+C4 deixa de fora os 7 votos de C3 e chega a 17."
+          },
+          {
+            "parts": [2],
+            "text": "Desenhe o gráfico de colunas dos votos do exercício 1. Comece no zero, na linha de baixo. Cada quadrado de altura vale 2 votos, e o nome da resposta vai embaixo da coluna.",
+            "items": [],
+            "figure": {
+              "kind": "grid",
+              "columns": 11,
+              "rows": 8,
+              "lines": [
+                {
+                  "from": { "column": 1, "row": 0 },
+                  "to": { "column": 1, "row": 7 },
+                  "label": "votos"
+                },
+                {
+                  "from": { "column": 1, "row": 7 },
+                  "to": { "column": 11, "row": 7 },
+                  "label": null
+                }
+              ],
+              "marks": []
+            },
+            "room": "none",
+            "answer": "Três colunas da mesma largura, separadas e com nome. Ouvir música: 6 quadrados de altura. Conversar: 3 quadrados e meio. Dormir: 2 quadrados e meio.",
+            "watch": "Colunas com 12 ou 7 quadrados mostram que o aluno contou 1 voto por quadrado, e a de 12 nem cabe."
+          },
+          {
+            "parts": [1],
+            "text": "João quer perguntar: \"Em quantos dias desta semana você jogou bola?\" As respostas dele são: 1 ou 2 | 2 ou 3 | 4 ou mais. Encontre os dois problemas e conserte.",
+            "items": [
+              { "text": "O número de dias que cabe em duas respostas é ____.", "options": [] },
+              {
+                "text": "O número de dias que não cabe em nenhuma resposta é ____.",
+                "options": []
+              },
+              { "text": "Respostas consertadas: ____ | ____ | ____", "options": [] }
+            ],
+            "figure": null,
+            "room": "none",
+            "answer": "a) 2. b) 0. c) Uma boa resposta: 0 | 1 a 3 | 4 ou mais. Vale qualquer trio em que cada número de 0 a 7 cabe em uma resposta, e só em uma.",
+            "watch": "Quem conserta só o 2 repetido ainda deixa sem resposta quem não jogou."
+          },
+          {
+            "parts": [2],
+            "text": "Uma turma escolheu o esporte do torneio, com um voto por aluno. Leia o gráfico e marque se os dados provam cada frase.",
+            "items": [
+              { "text": "Futsal foi a resposta mais votada.", "options": ["Prova", "Não prova"] },
+              {
+                "text": "Mais da metade da turma votou em futsal.",
+                "options": ["Prova", "Não prova"]
+              },
+              {
+                "text": "Queimada e vôlei, juntos, tiveram mais votos que futsal.",
+                "options": ["Prova", "Não prova"]
+              },
+              {
+                "text": "Quem votou em vôlei não gosta de futsal.",
+                "options": ["Prova", "Não prova"]
+              }
+            ],
+            "figure": {
+              "kind": "bars",
+              "labels": ["Futsal", "Queimada", "Vôlei"],
+              "values": [13, 9, 6],
+              "unit": "votos"
+            },
+            "room": "none",
+            "answer": "a) Prova: 13 é o maior número. b) Não prova: são 28 votos, a metade é 14, e futsal teve 13. c) Prova: 9 + 6 = 15, mais que 13. d) Não prova: a pesquisa perguntou a escolha para o torneio, não do que cada um não gosta.",
+            "watch": "Marcar \"Prova\" na b indica que o aluno trata \"mais votado\" como \"mais da metade\"."
+          },
+          {
+            "parts": [2],
+            "text": "Na votação da barraca da festa junina, pescaria teve 12 votos, argolas 6 e bolo 6. Desenhe um círculo e divida em fatias, conforme os votos. Escreva o nome em cada fatia e, embaixo, uma frase sobre a pescaria.",
+            "items": [],
+            "figure": null,
+            "room": "box",
+            "answer": "São 24 votos. Pescaria ocupa metade do círculo; argolas e bolo ocupam 1/4 cada. Frase possível: \"A pescaria teve metade dos 24 votos.\" Vale círculo à mão livre, com as fatias em qualquer posição, e qualquer frase verdadeira sobre a pescaria.",
+            "watch": "Três fatias iguais mostram que o aluno dividiu pelo número de respostas, não pelos votos."
+          },
+          {
+            "parts": [1, 2],
+            "text": "Camila ouviu 45 alunos na biblioteca, e 36 leem quadrinhos. A escola tem 500 alunos. Ela escreveu: \"Quase toda a escola lê quadrinhos.\" Responda nas linhas.",
+            "items": [
+              { "text": "Por que os dados não provam a frase de Camila?", "options": [] },
+              { "text": "Que frase com números os dados dela provam?", "options": [] },
+              {
+                "text": "Como ela pode escolher 45 alunos para falar da escola toda?",
+                "options": []
+              }
+            ],
+            "figure": null,
+            "room": "lines",
+            "answer": "a) Ela só ouviu quem estava na biblioteca, onde pode haver mais gente que gosta de ler. b) \"Dos 45 alunos ouvidos na biblioteca, 36 leem quadrinhos.\" Toda resposta certa usa os números e diz quem foi ouvido. c) Sortear 45 nomes entre os 500 alunos. Vale outra forma de sorteio que dê chance a todos.",
+            "watch": "Quem responde só \"ouvir mais gente\" ainda não viu que o problema é o lugar da coleta."
+          },
+          {
+            "parts": [1, 2],
+            "text": "Planeje uma pesquisa sobre algo que as pessoas fazem, como jogar, ouvir música ou ir à feira. Deixe fora família, corpo, dinheiro e sentimentos. Escreva três respostas na planilha e use as linhas para a e b.",
+            "items": [
+              { "text": "Qual é a pergunta da pesquisa?", "options": [] },
+              {
+                "text": "De que grupo a conclusão vai falar, e como escolher quem ouvir?",
+                "options": []
+              },
+              { "text": "A fórmula do total, em B6, é ____.", "options": [] }
+            ],
+            "figure": {
+              "kind": "table",
+              "headers": ["", "A", "B"],
+              "rows": [
+                ["1", "Resposta", "Votos"],
+                ["2", "", ""],
+                ["3", "", ""],
+                ["4", "", ""],
+                ["5", "Outra ou prefiro não dizer", ""],
+                ["6", "Total", ""]
+              ]
+            },
+            "room": "lines",
+            "answer": "Exemplo: a) \"O que você mais faz no recreio?\", com jogar, conversar e ler em A2, A3 e A4. b) \"Vai falar do 6º ano. Vou sortear 20 nomes entre todos os alunos do 6º ano.\" c) =SOMA(B2:B5), ou =B2+B3+B4+B5. Toda resposta certa tem uma pergunta só, três respostas que não se repetem e um grupo ouvido por inteiro ou por sorteio. A coluna de votos fica vazia até a coleta.",
+            "watch": "Quem quer falar da escola e ouvir só os amigos repete o problema de Camila."
+          }
+        ]
+      },
+      "icons": []
+    }
+  ],
+  "skills": ["Planejar pesquisas", "Coletar dados", "Representar e interpretar dados"],
+  "unit": {
+    "description": "A turma escolhe práticas sociais para pesquisar, coleta dados e usa planilhas eletrônicas para representar e interpretar os resultados.",
+    "model": "openai/gpt-6.1-sol",
+    "promptVersion": "1d15f32930da",
+    "runId": "94d72243-b623-405f-a585-18b8fc855f1d",
+    "title": "Da pergunta ao gráfico"
+  }
+}

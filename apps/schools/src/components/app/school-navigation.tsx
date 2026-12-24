@@ -50,6 +50,14 @@ function useSchoolPlaces({
       label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
       tab: true,
     },
+    areas.teaching === "change"
+      ? {
+          href: "/library",
+          icon: BookOpenIcon,
+          label: t({ description: "A school's official topics.", message: "Library" }),
+          tab: true,
+        }
+      : undefined,
     hasMessages
       ? { href: "/messages", icon: MessageCircleIcon, label: t("Messages"), tab: true }
       : undefined,

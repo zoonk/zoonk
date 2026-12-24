@@ -7,6 +7,8 @@ import { usePhoneRolls } from "@/offline/use-phone-rolls";
 import { isSameRoll } from "@/offline/waiting-rolls";
 import { type Today, type TodayMeeting } from "@zoonk/core/schools/day/list-today";
 import { readName } from "@zoonk/core/schools/places/read-name";
+import { type NextPlan } from "@zoonk/core/schools/teaching/get-plan-list";
+import { type PlanNews } from "@zoonk/core/schools/teaching/plan-news";
 import {
   ListGroup,
   ListRowContent,
@@ -36,6 +38,7 @@ import { WaitingCard } from "./waiting-card";
 
 type School = Today["schools"][number];
 
+const NOTHING: readonly never[] = [];
 const NO_SCHOOLS: readonly WaitingSchool[] = [];
 
 /** The day with what this phone took since it was read, sent or not. */
@@ -118,11 +121,13 @@ function MeetingRow({
 /** After the day's last class: the next one, whenever it is. */
 function ComingClass({
   meeting,
+  next,
   now,
   school,
   schools,
 }: {
   meeting: NonNullable<Today["next"]>;
+  next: NextPlan | null;
   now: number;
   school: School | null;
   schools: readonly School[];
@@ -140,6 +145,7 @@ function ComingClass({
           : showComingDay({ day: meeting.day, locale, today })
       }
       meeting={meeting}
+      next={next}
       school={school}
     />
   );
@@ -159,6 +165,8 @@ export function TeacherDay({
   counts = null,
   hasMore = false,
   isKept = false,
+  news = NOTHING,
+  nextPlans = NOTHING,
   schools = NO_SCHOOLS,
   today,
 }: {
@@ -167,6 +175,9 @@ export function TeacherDay({
   hasMore?: boolean;
   /** Drawn from what this phone kept, so attendance is all there is to open. */
   isKept?: boolean;
+  news?: readonly PlanNews[];
+  /** What each class would do the next time it's free. */
+  nextPlans?: readonly NextPlan[];
   /** What waits for them besides their classes. */
   schools?: readonly WaitingSchool[];
   today: Today;
@@ -187,12 +198,21 @@ export function TeacherDay({
   const schoolOf = ({ schoolId }: { schoolId: string }) =>
     isOne ? null : (today.schools.find(({ id }) => id === schoolId) ?? null);
 
+  const findNext = ({
+    classSubjectId,
+    day,
+    sessionSlot,
+  }: TodayMeeting | NonNullable<Today["next"]>) =>
+    nextPlans.find(
+      (one) => one.classSubjectId === classSubjectId && one.day === day && one.slot === sessionSlot,
+    ) ?? null;
+
   const { fixedTests, newcomers, next } = today;
   const clocks = getClockNames(today);
   const { others, top } = splitLines({ isOn: current.some((one) => hasBegun(one, now)), lines });
 
-  const isEmpty =
-    current.length + later.length + untaken.length + newcomers.length + fixedTests.length === 0;
+  const toCheck = untaken.length + newcomers.length + fixedTests.length + news.length;
+  const isEmpty = current.length + later.length + toCheck === 0;
 
   const isNothing = isEmpty && lines.length === 0 && next === null && !hasMore;
 
@@ -209,6 +229,7 @@ export function TeacherDay({
               isKept={isKept}
               key={getMeetingKey(meeting)}
               meeting={meeting}
+              next={findNext(meeting)}
               onSaidHowItWent={() => setSaid((earlier) => [...earlier, getMeetingKey(meeting)])}
               school={schoolOf(meeting)}
               step={getStep({ meeting, now })}
@@ -218,7 +239,13 @@ export function TeacherDay({
       )}
 
       {current.length === 0 && next && !isKept && (
-        <ComingClass meeting={next} now={now} school={schoolOf(next)} schools={today.schools} />
+        <ComingClass
+          meeting={next}
+          next={findNext(next)}
+          now={now}
+          school={schoolOf(next)}
+          schools={today.schools}
+        />
       )}
 
       {isNothing && (
@@ -250,6 +277,7 @@ export function TeacherDay({
         isAlone={!top}
         lines={others}
         newcomers={newcomers}
+        news={news}
         untaken={untaken}
       />
     </div>
