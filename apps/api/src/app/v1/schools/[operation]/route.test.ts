@@ -171,9 +171,24 @@ describe("the door the phone apps use", () => {
     await expect(send("seeClass", { classId })).resolves.toMatchObject({ status: 401 });
   });
 
+  it("says who is signed in before a family's children go to that account", async () => {
+    const account = world.accounts.mathTeacher;
+    await signInToSchool(account);
+
+    await expect(
+      send("signInFamily", { code: "123456", joinsAccount: false, link: "made-up" }),
+    ).resolves.toMatchObject({
+      body: { error: { details: { name: account.name, reason: "adultSignedIn" } } },
+      status: 409,
+    });
+  });
+
   it("answers someone of two schools about each as who they are there", async () => {
-    await signInToSchool(world.accounts.teacherAndParent);
+    const account = world.accounts.teacherAndParent;
+    await signInToSchool(account);
     const { body } = await send("whoAmI", {});
+
+    expect(body).toMatchObject({ data: { accountId: account.id, name: account.name } });
 
     const { data } = z
       .object({
