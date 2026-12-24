@@ -18,7 +18,7 @@ function escapePattern(word: string): string {
   return word.replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`);
 }
 
-export function findExactly({ page, words }: { page: string; words: string }): string | null {
+function findExactly({ page, words }: { page: string; words: string }): string | null {
   const parts = words.trim().split(/\s+/u).filter(Boolean);
 
   if (parts.length === 0) {
