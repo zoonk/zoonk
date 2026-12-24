@@ -1,10 +1,10 @@
 import "server-only";
-import { toUTCMidnight } from "@zoonk/utils/date";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
 import { defineOwnChange, defineOwnRead } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { refuse } from "../access/teams-answer";
+import { readToday } from "../people/_utils/read-today";
 import { keepText } from "../work/texts";
 import { getNoticeVersion } from "./notice-version";
 
@@ -44,16 +44,12 @@ export const markNoticeRead = defineOwnChange({
       return refuse("changed");
     }
 
-    await keepText(systemDb(tx, actor.organizationId), {
-      kind: "notice",
-      language,
-      title: version,
-      words,
-    });
+    const theirs = systemDb(tx, actor.organizationId);
+    const { today } = await readToday(theirs, now);
 
-    await db.teamsPerson.updateMany({
-      data: { noticeHash: version, noticeReadOn: toUTCMidnight(now) },
-    });
+    await keepText(theirs, { kind: "notice", language, title: version, words });
+
+    await db.teamsPerson.updateMany({ data: { noticeHash: version, noticeReadOn: today } });
 
     return { hasRead: true as const };
   },

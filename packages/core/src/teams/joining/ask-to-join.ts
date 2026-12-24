@@ -9,6 +9,7 @@ import { getTeamsTag } from "../access/run-teams-capability";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { oweMessages } from "../messages/owe-message";
 import { lockCompany } from "../people/_utils/lock-company";
+import { readToday } from "../people/_utils/read-today";
 import { type OpenedStay, openStay } from "../people/stays";
 import { findWhoAnswers } from "./_utils/people-who-answer";
 import { type Account, readAccount } from "./_utils/read-account";
@@ -111,7 +112,8 @@ async function join(
   });
 
   if (groupId) {
-    await db.teamsGroupPerson.create({ data: { groupId, joinedOn: now, personId: person.id } });
+    const { today } = await readToday(db, now);
+    await db.teamsGroupPerson.create({ data: { groupId, joinedOn: today, personId: person.id } });
   }
 
   await oweMessages(tx, {

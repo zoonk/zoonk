@@ -1,9 +1,9 @@
-import { toUTCMidnight } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { WORKS_THERE, findPeopleByName } from "./_utils/find-by-name";
+import { readToday } from "./_utils/read-today";
 
 const PAGE_SIZE = 50;
 const MAX_SEARCH = 80;
@@ -84,7 +84,7 @@ export const listPeople = defineTeamsRead({
         (lead) => lead.personId !== id && groups.some((own) => own.groupId === lead.groupId),
       )?.person.name ?? null;
 
-    const today = toUTCMidnight(now);
+    const { today } = await readToday(db, now);
 
     return {
       next: found.length > PAGE_SIZE ? (people.at(-1)?.id ?? null) : null,
