@@ -13,7 +13,7 @@ const LEADS_TEACHING = ["coordinator", "principal"] as const;
 const WRITES_NOTES = [...LEADS_TEACHING, ...TEACHES, "counselor", "helper"] as const;
 
 /** What a phone sent after its person left, for whoever looks after the school's people. */
-const onLateAttendance = {
+const onLateChange = {
   can: ["office", "principal"],
   canElsewhere: ["office", "principal"],
   input: ({ schoolId }) => ({ id: schoolId, schoolId }),
@@ -21,8 +21,8 @@ const onLateAttendance = {
 
 /** The teacher's day: a class's attendance, its learning, and what's said about a student. */
 export const DAY_CASES: Partial<Record<string, CapabilityCase>> = {
-  dropLateAttendance: onLateAttendance,
-  keepLateAttendance: onLateAttendance,
+  dropLateChange: onLateChange,
+  keepLateChange: onLateChange,
   listToday: {
     can: TEACHES,
     canElsewhere: TEACHES,
@@ -70,7 +70,7 @@ export const DAY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: [...LEADS_TEACHING, "counselor"],
     input: ({ classSubjectId }) => ({ classSubjectId }),
   },
-  seeLateAttendance: { ...onLateAttendance, input: ({ schoolId }) => ({ schoolId }) },
+  seeLateChanges: { ...onLateChange, input: ({ schoolId }) => ({ schoolId }) },
   seeNewcomer: {
     can: [...LEADS_TEACHING, ...TEACHES],
     canElsewhere: LEADS_TEACHING,

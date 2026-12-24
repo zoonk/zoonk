@@ -2,6 +2,7 @@ import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
 import { unseal } from "../access/seal";
 import { openContent } from "../imports/import-content";
+import { deleteHeldPictures } from "../late/held-changes";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { type NOT_RECORDS, type RecordTable } from "./record-tables";
 
@@ -58,19 +59,21 @@ async function forgetReceipts(
   { adultIds, ids }: Forgotten,
 ): Promise<{ count: number }> {
   const places = await db.enrollment.findMany({ where: { personId: { in: ids } } });
-  const held = await db.schoolReceipt.findMany({ where: { asked: { not: null } } });
+
+  const held = await db.schoolReceipt.findMany({
+    where: { asked: { not: null }, capability: "saveSheet" },
+  });
 
   const theirs = held.filter(({ asked }) => {
     const sent = unseal(asked ?? "");
     return places.some(({ id }) => sent.includes(`"enrollmentId":"${id}"`));
   });
 
+  await deleteHeldPictures(db, theirs);
+
   return db.schoolReceipt.deleteMany({
     where: {
-      OR: [
-        { personId: { in: [...ids, ...adultIds] } },
-        { capability: "saveSheet", id: { in: theirs.map(({ id }) => id) } },
-      ],
+      OR: [{ personId: { in: [...ids, ...adultIds] } }, { id: { in: theirs.map(({ id }) => id) } }],
     },
   });
 }

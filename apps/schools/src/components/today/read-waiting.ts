@@ -1,9 +1,9 @@
 import "server-only";
 import { canKeepClasses } from "@/lib/can-open";
 import { getAlarms, getFamilyRequests } from "@zoonk/core/schools/absences/get-absences";
-import { getLateAttendance } from "@zoonk/core/schools/attendance/get-attendance";
 import { getMySteps } from "@zoonk/core/schools/attention/get-talks";
 import { getLockedOut } from "@zoonk/core/schools/keys/get-class-keys";
+import { getLateChanges } from "@zoonk/core/schools/late/get-late-changes";
 import { getMyAreas, type getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { getPlansToRead } from "@zoonk/core/schools/teaching/get-plans-to-read";
 import { getFamiliesWaiting, getSchoolDay } from "@zoonk/core/schools/today/get-school-day";
@@ -29,7 +29,7 @@ async function countPlans(schoolId: string): Promise<number> {
 }
 
 async function readLate(schoolId: string): Promise<WaitingSchool["late"]> {
-  const answer = await getLateAttendance({ schoolId });
+  const answer = await getLateChanges({ schoolId });
 
   return answer.status === "ready"
     ? answer.data.map(({ by, className }) => ({ by, className }))

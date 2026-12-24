@@ -1,11 +1,6 @@
 import { type SchoolCapability } from "./access/define-school-capability";
 import { changeAiSettings, seeAiSettings } from "./ai/ai-settings";
 import { seeAiHelp } from "./ai/see-ai-help";
-import {
-  dropLateAttendance,
-  keepLateAttendance,
-  seeLateAttendance,
-} from "./attendance/late-attendance";
 import { seeRoll } from "./attendance/see-roll";
 import { seeStudentDays } from "./attendance/see-student-days";
 import { takeAttendance } from "./attendance/take-attendance";
@@ -63,6 +58,7 @@ import {
 } from "./keys/class-keys";
 import { listLockedOut } from "./keys/locked-out";
 import { changeSignInSettings, seeSignInSettings } from "./keys/sign-in-settings";
+import { dropLateChange, keepLateChange, seeLateChanges } from "./late/late-changes";
 import { MARKS_CAPABILITIES } from "./marks/marks-capabilities";
 import { removeNote, saveNote, seeNotes } from "./notes/person-notes";
 import { addStudent, changePerson } from "./people/change-person";
@@ -233,9 +229,9 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   undoEnrollmentChange,
   undoImport,
   // The teacher's day.
-  dropLateAttendance,
-  keepLateAttendance,
-  seeLateAttendance,
+  dropLateChange,
+  keepLateChange,
+  seeLateChanges,
   listToday,
   removeNote,
   saveNote,

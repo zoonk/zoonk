@@ -1,10 +1,7 @@
 "use server";
 
 import { changeSchool, openSchoolRecord } from "@zoonk/core/schools/access/run-school-capability";
-import {
-  dropLateAttendance,
-  keepLateAttendance,
-} from "@zoonk/core/schools/attendance/late-attendance";
+import { dropLateChange, keepLateChange } from "@zoonk/core/schools/late/late-changes";
 import { addStudent, changePerson } from "@zoonk/core/schools/people/change-person";
 import {
   leaveSchool,
@@ -29,7 +26,8 @@ import {
 import { joinPeople, splitPeople } from "@zoonk/core/schools/people/join-people";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
-import { type z } from "zod";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
 import { runChange } from "./run-change";
 
 const INVALID = { status: "invalid" } as const;
@@ -71,12 +69,32 @@ export async function changeCustodyAction(input: Unchecked<z.input<typeof change
   return parsed.success ? changeSchool(changeCustody, parsed.data) : INVALID;
 }
 
-/** Attendance a phone sent after its person left, kept as whoever says yes or thrown away. */
-export async function answerLateAttendanceAction(
-  input: Unchecked<z.input<typeof keepLateAttendance.input>>,
-  isKept: Unchecked<boolean>,
-) {
-  return runChange(isKept === true ? keepLateAttendance : dropLateAttendance, input);
+const lateSchema = z.strictObject({
+  ids: z.array(uuidSchema()).min(1),
+  isKept: z.boolean(),
+  schoolId: uuidSchema(),
+});
+
+/**
+ * What a phone sent after its person left, kept as whoever says yes or thrown away: one by one, so a sheet that
+ * can't be kept leaves the others kept. Says why the first of those couldn't.
+ */
+export async function answerLateChangesAction(sent: Unchecked<z.input<typeof lateSchema>>) {
+  const parsed = lateSchema.safeParse(sent);
+
+  if (!parsed.success) {
+    return INVALID;
+  }
+
+  const { ids, isKept, schoolId } = parsed.data;
+  const answers = [];
+
+  for (const id of ids) {
+    // oxlint-disable-next-line no-await-in-loop -- Two sheets of one test wait for each other anyway.
+    answers.push(await runChange(isKept ? keepLateChange : dropLateChange, { id, schoolId }));
+  }
+
+  return answers.find(({ status }) => status !== "ready") ?? answers[0] ?? INVALID;
 }
 
 /** Opened by a press for the same reason. */

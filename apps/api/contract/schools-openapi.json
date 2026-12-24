@@ -4123,15 +4123,15 @@
         }
       }
     },
-    "/schools/dropLateAttendance": {
+    "/schools/dropLateChange": {
       "post": {
-        "operationId": "dropLateAttendance",
+        "operationId": "dropLateChange",
         "security": [
           {
             "bearerAuth": []
           }
         ],
-        "summary": "Drop late attendance",
+        "summary": "Drop late change",
         "tags": [
           "people"
         ],
@@ -4152,7 +4152,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DropLateAttendanceInput"
+                "$ref": "#/components/schemas/DropLateChangeInput"
               }
             }
           }
@@ -4166,7 +4166,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/DropLateAttendanceOutput"
+                      "$ref": "#/components/schemas/DropLateChangeOutput"
                     }
                   },
                   "required": [
@@ -5738,15 +5738,15 @@
         }
       }
     },
-    "/schools/keepLateAttendance": {
+    "/schools/keepLateChange": {
       "post": {
-        "operationId": "keepLateAttendance",
+        "operationId": "keepLateChange",
         "security": [
           {
             "bearerAuth": []
           }
         ],
-        "summary": "Keep late attendance",
+        "summary": "Keep late change",
         "tags": [
           "people"
         ],
@@ -5767,7 +5767,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/KeepLateAttendanceInput"
+                "$ref": "#/components/schemas/KeepLateChangeInput"
               }
             }
           }
@@ -5781,7 +5781,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/KeepLateAttendanceOutput"
+                      "$ref": "#/components/schemas/KeepLateChangeOutput"
                     }
                   },
                   "required": [
@@ -11173,7 +11173,9 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
               "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
-            }
+            },
+            "required": true,
+            "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
           }
         ],
         "requestBody": {
@@ -11205,6 +11207,9 @@
                 }
               }
             }
+          },
+          "202": {
+            "$ref": "#/components/responses/HeldForOffice"
           },
           "400": {
             "$ref": "#/components/responses/InvalidRequest"
@@ -13623,15 +13628,15 @@
         }
       }
     },
-    "/schools/seeLateAttendance": {
+    "/schools/seeLateChanges": {
       "post": {
-        "operationId": "seeLateAttendance",
+        "operationId": "seeLateChanges",
         "security": [
           {
             "bearerAuth": []
           }
         ],
-        "summary": "See late attendance",
+        "summary": "See late changes",
         "tags": [
           "people"
         ],
@@ -13640,7 +13645,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SeeLateAttendanceInput"
+                "$ref": "#/components/schemas/SeeLateChangesInput"
               }
             }
           }
@@ -13654,7 +13659,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/SeeLateAttendanceOutput"
+                      "$ref": "#/components/schemas/SeeLateChangesOutput"
                     }
                   },
                   "required": [
@@ -24149,7 +24154,7 @@
         ],
         "additionalProperties": false
       },
-      "DropLateAttendanceInput": {
+      "DropLateChangeInput": {
         "type": "object",
         "properties": {
           "id": {
@@ -24169,7 +24174,7 @@
         ],
         "additionalProperties": false
       },
-      "DropLateAttendanceOutput": {
+      "DropLateChangeOutput": {
         "type": "object",
         "properties": {},
         "additionalProperties": false
@@ -26212,7 +26217,7 @@
         ],
         "additionalProperties": false
       },
-      "KeepLateAttendanceInput": {
+      "KeepLateChangeInput": {
         "type": "object",
         "properties": {
           "id": {
@@ -26232,7 +26237,7 @@
         ],
         "additionalProperties": false
       },
-      "KeepLateAttendanceOutput": {
+      "KeepLateChangeOutput": {
         "type": "object",
         "properties": {},
         "additionalProperties": false
@@ -60162,7 +60167,7 @@
         ],
         "additionalProperties": false
       },
-      "SeeLateAttendanceInput": {
+      "SeeLateChangesInput": {
         "type": "object",
         "properties": {
           "schoolId": {
@@ -60176,47 +60181,153 @@
         ],
         "additionalProperties": false
       },
-      "SeeLateAttendanceOutput": {
+      "SeeLateChangesOutput": {
         "type": "array",
         "items": {
-          "type": "object",
-          "properties": {
-            "away": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string"
+                },
+                "className": {
+                  "type": "string"
+                },
+                "day": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "away": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "attendance"
+                  ]
+                },
+                "late": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "by",
+                "className",
+                "day",
+                "id",
+                "away",
+                "kind",
+                "late"
+              ],
+              "additionalProperties": false
             },
-            "by": {
-              "type": "string"
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string"
+                },
+                "className": {
+                  "type": "string"
+                },
+                "day": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "room"
+                  ]
+                },
+                "students": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "by",
+                "className",
+                "day",
+                "id",
+                "kind",
+                "students"
+              ],
+              "additionalProperties": false
             },
-            "className": {
-              "type": "string"
-            },
-            "day": {
-              "type": "string",
-              "format": "date",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-            },
-            "id": {
-              "type": "string"
-            },
-            "late": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string"
+                },
+                "className": {
+                  "type": "string"
+                },
+                "day": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "sheet"
+                  ]
+                },
+                "student": {
+                  "type": "string"
+                },
+                "test": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "by",
+                "className",
+                "day",
+                "id",
+                "kind",
+                "student",
+                "test"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "away",
-            "by",
-            "className",
-            "day",
-            "id",
-            "late"
           ],
-          "additionalProperties": false
+          "type": "object"
         }
       },
       "SeeMeetingTimesInput": {

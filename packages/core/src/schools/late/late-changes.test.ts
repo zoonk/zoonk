@@ -4,9 +4,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
+import { takeAttendance } from "../attendance/take-attendance";
 import { forgetOldRecords } from "../data/forget-old-records";
-import { dropLateAttendance, keepLateAttendance, seeLateAttendance } from "./late-attendance";
-import { takeAttendance } from "./take-attendance";
+import { dropLateChange, keepLateChange, seeLateChanges } from "./late-changes";
 
 const DAY = "2026-09-08";
 const NEXT_MORNING = new Date("2026-09-09T14:00:00Z");
@@ -35,7 +35,7 @@ describe("attendance a phone sends after its person left", () => {
     );
 
   const see = () =>
-    world.as("office", () => askSchool(seeLateAttendance, { schoolId: world.home.schoolId }));
+    world.as("office", () => askSchool(seeLateChanges, { schoolId: world.home.schoolId }));
 
   async function findId(): Promise<string> {
     const seen = await see();
@@ -47,7 +47,7 @@ describe("attendance a phone sends after its person left", () => {
       db.attendanceMark.findMany({ include: { roll: true } }),
     );
 
-  const answerAs = (change: typeof dropLateAttendance, id: string) =>
+  const answerAs = (change: typeof dropLateChange, id: string) =>
     world.as("office", () => changeSchool(change, { id, schoolId: world.home.schoolId }));
 
   const setYear = (state: "closed" | "open") =>
@@ -79,10 +79,7 @@ describe("attendance a phone sends after its person left", () => {
 
     const id = await findId();
 
-    const answers = [
-      await answerAs(keepLateAttendance, id),
-      await answerAs(keepLateAttendance, id),
-    ];
+    const answers = [await answerAs(keepLateChange, id), await answerAs(keepLateChange, id)];
 
     expect(answers).toMatchObject([
       { status: "ready" },
@@ -106,12 +103,12 @@ describe("attendance a phone sends after its person left", () => {
 
     await setYear("closed");
 
-    await expect(answerAs(keepLateAttendance, id)).resolves.toStrictEqual({
+    await expect(answerAs(keepLateChange, id)).resolves.toStrictEqual({
       reason: "yearClosed",
       status: "refused",
     });
 
-    await expect(answerAs(dropLateAttendance, id)).resolves.toMatchObject({ status: "ready" });
+    await expect(answerAs(dropLateChange, id)).resolves.toMatchObject({ status: "ready" });
 
     await expect(see()).resolves.toMatchObject({ data: [] });
 

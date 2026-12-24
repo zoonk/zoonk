@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { readSchoolFacts } from "../access/school-facts";
+import { deleteHeldPictures } from "../late/held-changes";
 import { findPlace } from "../places/find-place";
 import { type Kept } from "../places/place-schema";
 import { type Deleting, deleteBatch } from "./delete-batch";
@@ -26,14 +27,20 @@ async function forgetReceipts(deleting: Deleting): Promise<void> {
 
   await deleteBatch(deleting, ({ db }) =>
     db.schoolReceipt.deleteMany({
-      where: {
-        OR: [
-          { createdAt: { lt: daysAgo(RECEIPT_DAYS) } },
-          { createdAt: { lt: daysAgo(HELD_DAYS) }, outcome: "held" },
-        ],
-      },
+      where: { createdAt: { lt: daysAgo(RECEIPT_DAYS) }, outcome: { not: "held" } },
     }),
   );
+
+  await deleteBatch(deleting, async ({ db }) => {
+    const held = await db.schoolReceipt.findMany({
+      where: { createdAt: { lt: daysAgo(HELD_DAYS) }, outcome: "held" },
+    });
+
+    // Files go before the rows that name them, so one that couldn't be deleted is found again.
+    await deleteHeldPictures(db, held);
+
+    await db.schoolReceipt.deleteMany({ where: { id: { in: held.map(({ id }) => id) } } });
+  });
 }
 
 /**

@@ -46,6 +46,21 @@ const saveSheetInput = z.strictObject({
 
 export type SaveSheet = z.input<typeof saveSheetInput>;
 
+/** Where what was written in a sheet's boxes goes, by answer. */
+export function listSheetPictures({
+  schoolId,
+  sheet: { answers, assignmentId },
+}: {
+  schoolId: string;
+  sheet: Pick<SaveSheet, "answers" | "assignmentId">;
+}): { id: string; pathname: string }[] {
+  const folder = getWorkFolder({ assignmentId, schoolId });
+
+  return answers
+    .filter(({ picture }) => picture)
+    .map(({ id }) => ({ id, pathname: `${folder}/${id}.webp` }));
+}
+
 function findSheet({ rules }: ReadTest, number: number) {
   return rules.sheets.find((sheet) => sheet.number === number) ?? refuse("otherTest");
 }
@@ -101,6 +116,7 @@ async function openSheetWork({
 export const saveSheet = defineSchoolChange({
   alsoChanges: ["learning", "marks", "results"],
   area: "work",
+  fromQueue: true,
   input: saveSheetInput,
   name: "saveSheet",
   notOnPhone: "step",
@@ -131,18 +147,19 @@ export const saveSheet = defineSchoolChange({
     });
 
     const readAt = new Date(at);
-    const folder = getWorkFolder({ assignmentId, schoolId: school.id });
-    const toPicture = (id: string) => `${folder}/${id}.webp`;
+    const schoolId = school.id;
+    const pictures = listSheetPictures({ schoolId, sheet: { answers, assignmentId } });
+    const pathOf = new Map(pictures.map(({ id, pathname }) => [id, pathname]));
 
     const recorded = await answerQuestions({
-      answers: answers.map(({ choice, id, picture, questionId }) => ({
+      answers: answers.map(({ choice, id, questionId }) => ({
         answer: choice === null ? null : { selectedIndex: choice },
         answeredAt: readAt > now ? now : readAt,
         questionId,
         submissionId: id,
         via: "sheet" as const,
         work,
-        ...(picture && { picture: getWorkFileName(toPicture(id)) }),
+        ...(pathOf.has(id) && { picture: getWorkFileName(pathOf.get(id) ?? "") }),
       })),
       assignmentId,
       db,
@@ -150,7 +167,7 @@ export const saveSheet = defineSchoolChange({
     });
 
     const fresh = answers.filter((_, index) => recorded[index]?.status === "recorded");
-    const files = fresh.flatMap(({ id, picture }) => (picture ? [toPicture(id)] : []));
+    const files = fresh.flatMap(({ id }) => pathOf.get(id) ?? []);
 
     if (files.length > 0) {
       await db.work.update({
@@ -164,9 +181,8 @@ export const saveSheet = defineSchoolChange({
       before: null,
       output: {
         isNew: fresh.length > 0,
-        pictures: answers
-          .filter(({ picture }) => picture)
-          .map(({ id }) => toPicture(id))
+        pictures: pictures
+          .map(({ pathname }) => pathname)
           .filter((pathname) => [...work.fileUrls, ...files].includes(pathname)),
       },
     };

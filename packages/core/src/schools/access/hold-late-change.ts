@@ -1,7 +1,7 @@
 import "server-only";
 import { type ChangeCapability } from "./define-school-capability";
 import { findAllowed, toAsked } from "./find-allowed";
-import { type OpenedSchools } from "./in-schools";
+import { type OpenedSchools, type SchoolsDb } from "./in-schools";
 import { type SchoolReader } from "./reader";
 import { holdForOffice } from "./receipts";
 import { NOT_FOUND, type Outcome } from "./school-answer";
@@ -10,7 +10,32 @@ import { type SchoolTarget } from "./targets";
 /** How long a phone keeps what it couldn't send: two days. */
 const QUEUE_MS = 172_800_000;
 
-/** What a role that has just ended would have let through, kept for the office. */
+/** What a role that has just ended would have let through. Null for anything else. */
+export async function findLate({
+  capability,
+  db,
+  now,
+  reader,
+  target,
+}: {
+  capability: ChangeCapability;
+  db: SchoolsDb;
+  now: Date;
+  reader: SchoolReader;
+  target: SchoolTarget;
+}) {
+  if (!capability.fromQueue) {
+    return null;
+  }
+
+  const endedAfter = new Date(now.getTime() - QUEUE_MS);
+  const asked = toAsked(capability);
+  const found = await findAllowed({ asked, db, endedAfter, now, reader, target });
+  const grant = found?.grants.find(({ schoolId }) => schoolId === found.school.id);
+  return found && grant ? { ...found, grant } : null;
+}
+
+/** Keeps it for the office. */
 export async function holdIfLate({
   capability,
   key,
@@ -28,16 +53,9 @@ export async function holdIfLate({
   sent: unknown;
   target: SchoolTarget;
 }): Promise<Outcome> {
-  if (!key || !capability.fromQueue) {
-    return NOT_FOUND;
-  }
+  const found = key ? await findLate({ capability, db, now, reader, target }) : null;
 
-  const endedAfter = new Date(now.getTime() - QUEUE_MS);
-  const asked = toAsked(capability);
-  const found = await findAllowed({ asked, db, endedAfter, now, reader, target });
-  const grant = found?.grants.find(({ schoolId }) => schoolId === found.school.id);
-
-  if (!found || !grant) {
+  if (!key || !found) {
     return NOT_FOUND;
   }
 
@@ -48,7 +66,7 @@ export async function holdIfLate({
     sent: {
       capability: capability.name,
       key,
-      personId: grant.personId,
+      personId: found.grant.personId,
       sent,
       targetId: found.target.id,
     },

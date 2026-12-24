@@ -14,7 +14,7 @@ import {
   toGiven,
 } from "./find-allowed";
 import { holdGrant } from "./hold-grant";
-import { holdIfLate } from "./hold-late-change";
+import { findLate, holdIfLate } from "./hold-late-change";
 import { type OpenedSchools, type SchoolsDb, openSchools } from "./in-schools";
 import { type SchoolReader } from "./reader";
 import { claimReceipt, fillReceipt } from "./receipts";
@@ -199,7 +199,7 @@ function toRefusal(error: unknown): Outcome {
 /**
  * Whether this person may make this change now, with nothing made. For what has to happen before it and
  * outside it, such as storing a file: the change itself checks again. Answers with the school it would change,
- * which nobody has to say.
+ * which nobody has to say. What somebody who has just left sent may be made too: it's kept for the office.
  */
 export async function checkChange({
   capability,
@@ -220,15 +220,14 @@ export async function checkChange({
   const isPast = await isPastSecondStep({ capability, needed, reader });
   const read = reader.schools.map(({ id }) => id);
 
-  const found = await openSchools({ read, writes: false }, ({ db }) =>
-    findAllowed({
-      asked: toAsked(capability),
-      db,
-      now: new Date(),
-      reader,
-      target: prepared.target,
-    }),
-  );
+  const found = await openSchools({ read, writes: false }, async ({ db }) => {
+    const about = { db, now: new Date(), reader, target: prepared.target };
+
+    return (
+      (await findAllowed({ ...about, asked: toAsked(capability) })) ??
+      (await findLate({ ...about, capability }))
+    );
+  });
 
   if (!found) {
     return { status: "notFound" };

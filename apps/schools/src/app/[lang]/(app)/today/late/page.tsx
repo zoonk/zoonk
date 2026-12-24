@@ -1,8 +1,8 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ListSkeleton } from "@/components/student-app/list-skeleton";
-import { LateAttendanceList } from "@/components/today/late-attendance";
+import { LateChangesList } from "@/components/today/late-changes";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getLateAttendance } from "@zoonk/core/schools/attendance/get-attendance";
+import { getLateChanges } from "@zoonk/core/schools/late/get-late-changes";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
@@ -14,7 +14,7 @@ type Props = PageProps<"/[lang]/today/late">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Attendance that came late") };
+  return { title: t("Sent after they left") };
 }
 
 async function Late({ searchParams }: Pick<Props, "searchParams">) {
@@ -24,23 +24,20 @@ async function Late({ searchParams }: Pick<Props, "searchParams">) {
     return notFound();
   }
 
-  const answer = await getLateAttendance({ schoolId: school });
+  const answer = await getLateChanges({ schoolId: school });
 
   return answer.status === "signedOut" ? (
     <SignInGate next="/today" />
   ) : (
-    <LateAttendanceList schoolId={school} sent={readyOrMissing(answer)} />
+    <LateChangesList schoolId={school} sent={readyOrMissing(answer)} />
   );
 }
 
-export default async function LateAttendancePage({ searchParams }: Props) {
+export default async function LateChangesPage({ searchParams }: Props) {
   const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      back={{ href: "/today", label: t("Today") }}
-      title={t("Attendance that came late")}
-    >
+    <PlaceChildPage back={{ href: "/today", label: t("Today") }} title={t("Sent after they left")}>
       <Suspense fallback={<ListSkeleton />}>
         <Late searchParams={searchParams} />
       </Suspense>

@@ -4,8 +4,9 @@ import { getIsoDay } from "@zoonk/utils/calendar-day";
 import sharp from "sharp";
 import { beforeEach, describe, expect, it } from "vitest";
 import { keepBlobStoreInMemory } from "../../_test-utils/blob-uploads";
-import { ANA, BO, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
+import { ANA, BO, CY, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { dropLateChange, keepLateChange, seeLateChanges } from "../late/late-changes";
 import { getTestRoom } from "../room/get-room";
 import { seeTestToTake } from "../tests/own-test";
 import { startTest } from "../tests/take-test";
@@ -130,6 +131,7 @@ describe("what a phone sends late", () => {
     await expect(countAnswers(assignmentId)).resolves.toBe(3);
 
     const other = await school.fill(assignmentId, BO);
+    const third = await school.fill(assignmentId, CY);
     await leave();
 
     await expect(
@@ -137,6 +139,33 @@ describe("what a phone sends late", () => {
     ).resolves.toStrictEqual([{ status: "held" }, { status: "held" }, { status: "held" }]);
 
     await expect(countAnswers(assignmentId)).resolves.toBe(3);
+    expect(blobs.size).toBe(2);
+
+    await send({ ...late, key: randomUUID(), sent: third });
+
+    // Whoever is principal now keeps one and throws the other away.
+    await school.within((db) =>
+      db.schoolRole.updateMany({
+        data: { endsAt: null },
+        where: { personId: school.personId(["Paula", "Nadar"]) },
+      }),
+    );
+
+    const { schoolId } = school;
+    const waiting = await ready(askSchool(seeLateChanges, { schoolId }));
+    const [kept, dropped] = waiting.map(({ id }) => id);
+
+    await ready(changeSchool(keepLateChange, { id: kept ?? "", schoolId }));
+    await ready(changeSchool(dropLateChange, { id: dropped ?? "", schoolId }));
+
+    const works = await school.within((db) => db.work.findMany({ where: { assignmentId } }));
+
+    expect([...blobs.keys()].toSorted()).toStrictEqual(
+      works.flatMap(({ fileUrls }) => fileUrls).toSorted(),
+    );
+
+    await expect(countAnswers(assignmentId)).resolves.toBe(6);
+    expect(blobs.size).toBe(2);
   });
 
   it("saves a student's own test answer once, and nobody's once they've left", async () => {

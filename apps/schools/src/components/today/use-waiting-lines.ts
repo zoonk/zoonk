@@ -34,7 +34,7 @@ export type WaitingSchool = {
   goneHelper: string | null;
   guessedAt: { classId: string; className: string }[];
   id: string;
-  /** Attendance a phone sent after its person left. */
+  /** What a phone sent after its person left. */
   late: { by: string; className: string }[];
   lockedOut: { classId: string; className: string; name: string }[];
   notTaken: Pick<SchoolDay, "today" | "untaken">;
@@ -233,8 +233,8 @@ function useDrawTheRest() {
       quantity: null,
       title: t({
         description:
-          "Attendance that arrived from a teacher's phone after they stopped working with the class. {name} is that teacher.",
-        message: "Attendance sent after {name}’s last day",
+          "Attendance or tests that arrived from a teacher's phone after they stopped working with the class. {name} is that teacher.",
+        message: "Sent after {name}’s last day",
         values: { name },
       }),
     }));
