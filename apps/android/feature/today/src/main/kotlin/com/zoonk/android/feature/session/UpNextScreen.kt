@@ -97,7 +97,6 @@ internal class ShownStop(
     val generationId: String? = null,
 )
 
-/** The way past the lesson limit, for a [TaskActions]. */
 @Composable
 internal fun LessonLimitAction(
     limit: Limit.Reached,

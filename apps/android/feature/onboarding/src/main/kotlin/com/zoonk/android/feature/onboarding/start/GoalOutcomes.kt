@@ -126,7 +126,6 @@ internal fun ColumnScope.GoalFooter(
     OnboardingActions(note = setupNotes(alert, note), content = actions)
 }
 
-/** In place of starting a goal that needs an account: what stopped it, over the ways into one. */
 @Composable
 internal fun AccountErrorActions(
     error: GoalError,

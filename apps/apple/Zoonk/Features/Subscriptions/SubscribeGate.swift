@@ -89,7 +89,7 @@ extension SubscribeGate where Action == EmptyView {
 }
 
 /// `SubscribeGate`'s place for a guest, whose one way on is an account: what stopped, and "Create
-/// a free account", as main's sign-up gate.
+/// a free account" beside "Log in", as main's sign-up gate.
 struct CreateAccountGate: View {
   var title: Text?
   var line: Text?
@@ -98,9 +98,14 @@ struct CreateAccountGate: View {
     VStack(alignment: .leading, spacing: 8) {
       GateWords(title: title, line: line)
 
-      LimitWayOn(limit: .signUpRequired, carriesIcon: true)
-        .buttonStyle(.outline)
-        .controlSize(.small)
+      HStack(spacing: 8) {
+        LimitWayOn(limit: .signUpRequired, carriesIcon: true)
+          .buttonStyle(.outline)
+
+        LogInButton()
+          .buttonStyle(.ghost)
+      }
+      .controlSize(.small)
     }
     .accessibilityElement(children: .contain)
   }

@@ -21,6 +21,7 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.HeldSlot
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.QuietAction
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.scaffold.barNoteAlignment
 import com.zoonk.android.ui.scaffold.barNoteTextAlign
 
@@ -107,7 +108,7 @@ fun SubscribeGate(
     }
 }
 
-/** [SubscribeGate]'s place for a guest, whose one way on is an account: what stopped, and "Create a free account". */
+/** [SubscribeGate]'s place for a guest, whose one way on is an account: what stopped, and "Create a free account" beside "Log in". */
 @Composable
 fun CreateAccountGate(
     title: String?,
@@ -115,7 +116,10 @@ fun CreateAccountGate(
     modifier: Modifier = Modifier,
     line: String? = null,
 ) {
-    GateLayout(title, line, modifier) { CreateAccountButton(onCreateAccount) }
+    GateLayout(title, line, modifier) {
+        CreateAccountButton(onCreateAccount)
+        TextButton(onClick = onCreateAccount, size = ButtonSize.Small) { Text(stringResource(R.string.gate_log_in)) }
+    }
 }
 
 /** [GateWords] over the gate's buttons, read out when it appears. */

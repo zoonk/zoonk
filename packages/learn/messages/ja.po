@@ -275,6 +275,12 @@ msgctxt "d82w2J"
 msgid "Create a free account"
 msgstr "無料アカウントを作成する"
 
+#: src/_components/create-account-link.tsx
+#: src/_components/subscribe-gate.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "ログイン"
+
 #. Under a chart of the person's own numbers. {file} is the name of the file they sent, like “sales.csv”.
 #: src/_components/data-note.tsx
 msgctxt "AZEEHw"
@@ -1294,11 +1300,6 @@ msgstr "{count, plural, other {#レッスン}}"
 msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "登録する"
-
-#: src/_components/subscribe-gate.tsx
-msgctxt "odXlk8"
-msgid "Log in"
-msgstr "ログイン"
 
 #. Opens the certificate the learner just earned.
 #: src/_components/suggestion.tsx
@@ -9233,7 +9234,7 @@ msgstr "まだ{instrument}は教えられません"
 #: src/onboarding/understood/understood-screen.tsx
 msgctxt "XR04oI"
 msgid "More goals at once come with a free account"
-msgstr "無料アカウントを作ると、同時に取り組める目標が増えます"
+msgstr "無料アカウントがあれば、同時に取り組める目標が増えます"
 
 #. Creating an account keeps the plan and progress the learner made as a guest.
 #: src/onboarding/entry/guest-goal-gate.tsx

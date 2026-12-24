@@ -275,6 +275,12 @@ msgctxt "d82w2J"
 msgid "Create a free account"
 msgstr "Kostenloses Konto erstellen"
 
+#: src/_components/create-account-link.tsx
+#: src/_components/subscribe-gate.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "Anmelden"
+
 #. Under a chart of the person's own numbers. {file} is the name of the file they sent, like “sales.csv”.
 #: src/_components/data-note.tsx
 msgctxt "AZEEHw"
@@ -1294,11 +1300,6 @@ msgstr "{count, plural, one {# Lektion} other {# Lektionen}}"
 msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "Abonnieren"
-
-#: src/_components/subscribe-gate.tsx
-msgctxt "odXlk8"
-msgid "Log in"
-msgstr "Anmelden"
 
 #. Opens the certificate the learner just earned.
 #: src/_components/suggestion.tsx

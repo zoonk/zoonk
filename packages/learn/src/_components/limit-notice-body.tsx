@@ -44,7 +44,6 @@ export function LimitMainLink({ limit }: { limit: NoticeLimit }) {
   return subscribingLifts(limit) ? <SubscribeMainLink /> : null;
 }
 
-/** `LimitMainLink`'s other action, which only a guest has. */
 export function LimitLogInLink({ limit }: { limit: NoticeLimit }) {
   const routes = useLearnRoutes();
   return needsAccount(limit) ? <LogInLink href={routes.signUp} /> : null;

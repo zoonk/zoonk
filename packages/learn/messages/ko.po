@@ -275,6 +275,12 @@ msgctxt "d82w2J"
 msgid "Create a free account"
 msgstr "무료 계정 만들기"
 
+#: src/_components/create-account-link.tsx
+#: src/_components/subscribe-gate.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "로그인"
+
 #. Under a chart of the person's own numbers. {file} is the name of the file they sent, like “sales.csv”.
 #: src/_components/data-note.tsx
 msgctxt "AZEEHw"
@@ -1294,11 +1300,6 @@ msgstr "{count, plural, other {레슨 #개}}"
 msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "구독하기"
-
-#: src/_components/subscribe-gate.tsx
-msgctxt "odXlk8"
-msgid "Log in"
-msgstr "로그인"
 
 #. Opens the certificate the learner just earned.
 #: src/_components/suggestion.tsx
@@ -9233,7 +9234,7 @@ msgstr "아직 {instrument}을(를) 가르쳐 드릴 수 없어요"
 #: src/onboarding/understood/understood-screen.tsx
 msgctxt "XR04oI"
 msgid "More goals at once come with a free account"
-msgstr "무료 계정을 만들면 더 많은 목표를 동시에 학습할 수 있어요"
+msgstr "무료 계정이 있으면 더 많은 목표를 동시에 학습할 수 있어요"
 
 #. Creating an account keeps the plan and progress the learner made as a guest.
 #: src/onboarding/entry/guest-goal-gate.tsx
