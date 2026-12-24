@@ -1,4 +1,5 @@
 import { type Requirement } from "../../requirement-contract";
+import { CGU_REPORTING, LEI_13608, PENAL_CODE } from "./lesson-texts";
 import { DECRETO_10889, DECRETO_11129, LEI_12846, LEI_14133 } from "./texts";
 
 const decree = (article: string) => ({ article, text: DECRETO_11129.id });
@@ -83,7 +84,11 @@ export const brCorruption: Requirement = {
   id: "br-corruption",
   languages: ["pt"],
   lessons: [
-    { covers: ["bribes"], title: { en: "“Can you help me out?”", pt: "“Dá para agilizar?”" } },
+    {
+      covers: ["bribes"],
+      from: [{ article: "arts. 317, 332 e 333", text: PENAL_CODE.id }],
+      title: { en: "“Can you help me out?”", pt: "“Dá para agilizar?”" },
+    },
     {
       covers: ["gifts"],
       title: { en: "Gifts, lunches and trips", pt: "Presentes, almoços e viagens" },
@@ -94,6 +99,10 @@ export const brCorruption: Requirement = {
     },
     {
       covers: ["code", "code-of-conduct", "speak-up", "reporting"],
+      from: [
+        { article: "arts. 4º-A a 4º-C", text: LEI_13608.id },
+        { article: "Fala.BR", text: CGU_REPORTING.id },
+      ],
       title: { en: "Our rules, and how to report", pt: "Nossas regras, e como denunciar" },
     },
   ],
@@ -124,7 +133,7 @@ export const brCorruption: Requirement = {
     },
   },
   subject: "corruption",
-  texts: [DECRETO_11129, LEI_12846, DECRETO_10889, LEI_14133],
+  texts: [DECRETO_11129, LEI_12846, DECRETO_10889, LEI_14133, PENAL_CODE, LEI_13608, CGU_REPORTING],
   time: { minimum: [], words: { en: "The rule sets no hours.", pt: "A norma não define horas." } },
   when: {
     again: [{ from: [TRAINING], months: "companySets" }],

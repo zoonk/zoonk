@@ -47,7 +47,17 @@ function listQuestions(
   ];
 }
 
+function idsIn(country: string): string[] {
+  return listCompanyLaws({ place: { country } }).map(({ card }) => card.id);
+}
+
 describe(listCompanyLaws, () => {
+  it("leaves out a member state the European law doesn’t bind", () => {
+    expect(idsIn("SE")).toContain("eu-corruption");
+    expect(idsIn("DK")).not.toContain("eu-corruption");
+    expect(idsIn("DK")).toContain("eu-personal-data");
+  });
+
   it("lists what New York and the country ask of its shops first, and what helps apart", () => {
     expect(listIds(NEW_YORK_SHOP, { isOrdered: true })).toStrictEqual([
       "us-harassment-new-york",

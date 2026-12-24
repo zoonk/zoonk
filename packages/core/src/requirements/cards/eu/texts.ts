@@ -121,3 +121,19 @@ export const PORTUGAL_RGPC: OfficialText = {
     "Regime geral da prevenção da corrupção, anexo ao Decreto-Lei n.º 109-E/2021, de 9 de dezembro",
   url: "https://files.diariodarepublica.pt/1s/2021/12/23701/0001900042.pdf",
 };
+
+export const AI_PROHIBITED: OfficialText = {
+  id: "ai-prohibited-practices",
+  name: "European Commission, banned uses of AI",
+  readOn: "2026-12-24",
+  title: "Commission Guidelines on prohibited artificial intelligence practices, C(2025) 5052",
+  url: "https://ec.europa.eu/newsroom/dae/redirection/document/112367",
+};
+
+export const EU_112: OfficialText = {
+  id: "eu-112",
+  name: "112, the European emergency number",
+  readOn: "2026-12-24",
+  title: "European Commission: 112",
+  url: "https://digital-strategy.ec.europa.eu/en/policies/112",
+};

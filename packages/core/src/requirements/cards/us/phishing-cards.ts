@@ -1,4 +1,5 @@
 import { type Requirement, type RequirementCondition } from "../../requirement-contract";
+import { CISA_PASSWORDS, CISA_SOCIAL } from "./lesson-texts";
 import { MASSACHUSETTS } from "./places";
 import {
   CISA_PHISHING,
@@ -105,10 +106,12 @@ export const usPhishingCards: Requirement = {
     },
     {
       covers: ["calls"],
+      from: [{ article: "caller ID", text: CISA_SOCIAL.id }],
       title: { en: "The caller who knows your name", es: "La llamada que sabe tu nombre" },
     },
     {
       covers: ["passwords"],
+      from: [{ article: "16 characters", text: CISA_PASSWORDS.id }],
       title: { en: "Passwords nobody guesses", es: "Contraseñas que nadie adivina" },
     },
     {
@@ -181,6 +184,8 @@ export const usPhishingCards: Requirement = {
     PCI_AWARENESS,
     FTC_SAFEGUARDS,
     MA_201_CMR_17,
+    CISA_SOCIAL,
+    CISA_PASSWORDS,
   ],
   time: {
     minimum: [],

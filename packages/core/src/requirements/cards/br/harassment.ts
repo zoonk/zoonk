@@ -1,17 +1,14 @@
 import { type Requirement } from "../../requirement-contract";
 import {
-  CLT,
   CONSTITUTION,
   LEI_13146,
-  LEI_14457,
   LEI_7716,
   LEI_9029,
-  NR_1,
-  NR_5,
   PENAL_CODE,
   TST_MORAL,
   TST_SEXUAL,
-} from "./texts";
+} from "./lesson-texts";
+import { CLT, LEI_14457, NR_1, NR_5 } from "./texts";
 
 const TRAINING = [
   { article: "art. 23, IV", text: LEI_14457.id },

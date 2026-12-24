@@ -1,14 +1,7 @@
 import { type Requirement, type RequirementCondition } from "../../requirement-contract";
+import { EEOC_TIME_LIMITS, NYC_COMPLAINTS, NY_MODEL_POLICY, NY_REPORT } from "./lesson-texts";
 import { NEW_YORK, NEW_YORK_CITY } from "./places";
-import {
-  EEOC_TIME_LIMITS,
-  NYC_COMPLAINTS,
-  NYC_HARASSMENT_FAQ,
-  NY_HARASSMENT_FAQ,
-  NY_LABOR_201_G,
-  NY_MODEL_POLICY,
-  NY_REPORT,
-} from "./texts";
+import { NYC_HARASSMENT_FAQ, NY_HARASSMENT_FAQ, NY_LABOR_201_G } from "./texts";
 
 const RECEIPTS_START = "2027-02-18";
 

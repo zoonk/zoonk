@@ -2,7 +2,7 @@
 import { type Requirement } from "../../requirement-contract";
 import { GERMANY_PREVENTION, GERMANY_PREVENTION_GUIDE, GERMANY_WORKPLACES } from "../de/texts";
 import { SPAIN_SAFETY } from "../es/texts";
-import { ITALY_SAFETY, POLAND_SAFETY, SAFETY_DIRECTIVE, SCREEN_DIRECTIVE } from "./texts";
+import { EU_112, ITALY_SAFETY, POLAND_SAFETY, SAFETY_DIRECTIVE, SCREEN_DIRECTIVE } from "./texts";
 import { UNION_LANGUAGES } from "./words";
 
 const safety = (article: string) => ({ article, text: SAFETY_DIRECTIVE.id });
@@ -271,6 +271,7 @@ export const euOfficeSafety: Requirement = {
     },
     {
       covers: ["emergency", "helpers"],
+      from: [{ article: "112", text: EU_112.id }],
       title: {
         de: "Wenn der Alarm losgeht",
         en: "When the alarm goes off",
@@ -389,6 +390,7 @@ export const euOfficeSafety: Requirement = {
     SPAIN_SAFETY,
     ITALY_SAFETY,
     POLAND_SAFETY,
+    EU_112,
   ],
   time: {
     minimum: [],
