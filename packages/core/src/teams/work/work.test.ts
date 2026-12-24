@@ -508,7 +508,7 @@ describe("the law a training answers", () => {
     await world.db.teamsCompany.updateMany({ data: { country: "BR", region: null }, where: {} });
 
     const training = await makeTraining(world, { cardId: "br-heights", hasLessons: false });
-    await give(world, { trainingId: training.id });
+    await give(world, { everyMonths: 24, trainingId: training.id });
     await giveTo(world, [world.people.carla.id]);
     const workId = await openWork(world, { persona: "carla", trainingId: training.id });
 
@@ -518,15 +518,40 @@ describe("the law a training answers", () => {
       }),
     ).resolves.toStrictEqual({ status: "open", waitsFor: ["signedSheet"] });
 
-    await finish(world, workId, {
-      signature: { sheet: { at: NOW.toISOString(), fileUrl: "https://files.example/sheet.jpg" } },
-    });
+    // The photo of the sheet comes in weeks later, and changes no day.
+    const later = new Date("2026-05-20T15:00:00.000Z");
+
+    await prisma.$transaction((tx) =>
+      finishWork(tx, {
+        facts: {
+          signature: { sheet: { at: later.toISOString(), fileUrl: "https://files.example/s.jpg" } },
+        },
+        now: later,
+        organizationId: world.organizationId,
+        workId,
+      }),
+    );
+
+    const taughtOn = new Date("2026-04-07");
 
     await expect(world.db.teamsProof.findFirst({ where: { workId } })).resolves.toMatchObject({
       cardId: "br-heights",
-      fileUrl: "https://files.example/sheet.jpg",
+      doneOn: taughtOn,
+      fileUrl: "https://files.example/s.jpg",
       source: "inPerson",
-      validUntil: new Date("2028-04-08"),
+      startedOn: taughtOn,
+      taughtOn,
+      validUntil: new Date("2028-04-07"),
     });
+
+    await expect(world.db.teamsWork.findFirst({ where: { id: workId } })).resolves.toMatchObject({
+      doneOn: taughtOn,
+      recordedOn: new Date("2026-05-20"),
+    });
+
+    // The next round comes a month before those two years are over, by the same day.
+    const [next] = await giveTo(world, [world.people.carla.id], new Date("2028-03-08T15:00:00Z"));
+
+    expect(next?.dueOn).toStrictEqual(new Date("2028-04-07"));
   });
 });

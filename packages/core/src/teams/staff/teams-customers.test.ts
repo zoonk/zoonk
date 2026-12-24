@@ -11,6 +11,7 @@ import { systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
 import { getTeamsCustomer } from "./get-teams-customer";
 import { endTeamsPlan, giveTeamsPlan, stopTeamsCard } from "./give-teams-plan";
+import { liftAiCeiling } from "./lift-ai-ceiling";
 import { listTeamsCustomers } from "./list-teams-customers";
 import { openTeamsCompany } from "./open-teams-company";
 
@@ -74,6 +75,9 @@ function contract({
   };
 }
 
+const findPaused = () =>
+  listTeamsCustomers({ limit: 10, offset: 0, search: "quartz", view: "all" });
+
 describe("a company our team looks after", () => {
   beforeEach(async () => {
     await setMoney();
@@ -110,6 +114,11 @@ describe("a company our team looks after", () => {
 
     await expect(giveTeamsPlan({ organizationId, sent: contract() })).resolves.toMatchObject({
       status: "given",
+    });
+
+    // Our team knows who it is, so our own ceiling on its AI is gone.
+    await expect(db.teamsCompany.findFirst()).resolves.toMatchObject({
+      aiCeilingEndedAt: expect.any(Date),
     });
 
     await expect(hasLivePlan(organizationId)).resolves.toBe(true);
@@ -205,6 +214,31 @@ describe("a company our team looks after", () => {
     await expect(
       giveTeamsPlan({ organizationId, sent: contract({ startsOn }) }),
     ).resolves.toMatchObject({ status: "given" });
+  });
+
+  it("is on our list while its AI is paused at our ceiling, until our team lifts it", async () => {
+    const company = await makeCompany({ name: "Quartz Paused" });
+    const { db, organizationId } = company;
+    await startPaying(company);
+
+    await prisma.brandPeriod.updateMany({
+      data: { settledMicros: 50_000_000n },
+      where: { organizationId },
+    });
+
+    await expect(findPaused()).resolves.toMatchObject({
+      customers: [{ id: organizationId, needs: [{ kind: "aiPaused" }] }],
+    });
+
+    await expect(liftAiCeiling({ organizationId })).resolves.toStrictEqual({ status: "done" });
+
+    await expect(findPaused()).resolves.toMatchObject({
+      customers: [{ id: organizationId, needs: [] }],
+    });
+
+    await expect(db.teamsHistory.findMany()).resolves.toMatchObject([
+      { by: "zoonk", what: "liftAiCeiling" },
+    ]);
   });
 
   it("comes first on our list when it made a course and is still alone", async () => {

@@ -8,10 +8,13 @@ import { toCents, toMonthCents } from "./_utils/bill-amounts";
 import { readBillTerms } from "./_utils/bill-terms";
 import { PAYMENT_GRACE_DAYS } from "./_utils/company-plan";
 
+/** Our own ceiling is only for companies of Teams, which hear about it their own way. */
+type NoticeKind = Exclude<BrandBillNoticeKind, "ceilingNear" | "ceilingReached">;
+
 export type OwedBillNotice = {
   billingUrl: string;
   company: string;
-  kind: BrandBillNoticeKind;
+  kind: NoticeKind;
   limitCents: number | null;
   /** The company's main language, which its owners read. */
   locale: string;
@@ -57,7 +60,7 @@ export async function claimBillNotices(
   return claimed.flatMap(({ kind, periodId }) => {
     const period = periods.find(({ id }) => id === periodId);
 
-    return period
+    return period && kind !== "ceilingNear" && kind !== "ceilingReached"
       ? [
           {
             billingUrl: siteUrl({ path: DASHBOARD_PATHS.billing, slug: company.slug }),

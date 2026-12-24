@@ -1,9 +1,12 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { oweMessages } from "../messages/owe-message";
-import { listOwnerIds } from "./_utils/teams-bill-settings";
+import { listOwnerIds, listRunnerIds } from "./_utils/teams-bill-settings";
 
-/** What the owners must hear about a company's bill, once a month each, on the working hours of each of them. */
+/**
+ * What the owners must hear about a company's bill, once a month each, on the working hours of each of them. Our own
+ * ceiling stops the work of whoever runs it, so they hear about that one too.
+ */
 export async function oweTeamsBillNotices(organizationId: string): Promise<void> {
   await prisma.$transaction(async (tx) => {
     const notices = await tx.brandBillNotice.updateManyAndReturn({
@@ -18,10 +21,17 @@ export async function oweTeamsBillNotices(organizationId: string): Promise<void>
       return;
     }
 
-    const personIds = await listOwnerIds(tx, organizationId);
+    const [owners, runners] = [
+      await listOwnerIds(tx, organizationId),
+      await listRunnerIds(tx, organizationId),
+    ];
 
     await Promise.all(
-      notices.map(({ kind }) => oweMessages(tx, { about: kind, kind: "bill", personIds })),
+      notices.map(({ kind }) =>
+        kind === "ceilingNear" || kind === "ceilingReached"
+          ? oweMessages(tx, { about: kind, kind: "ceiling", personIds: runners })
+          : oweMessages(tx, { about: kind, kind: "bill", personIds: owners }),
+      ),
     );
   });
 }

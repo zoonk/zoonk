@@ -34,10 +34,10 @@ type Asking = { actor: TeamsActor; db: OwnDb; tx: TransactionClient };
 /** The lesson somebody names, checked again by whatever they do in it. */
 export async function openForChange(
   { actor, db, tx }: Asking,
-  { givenId, lessonId }: { givenId: string; lessonId: string },
+  asked: Parameters<typeof openGivenLesson>[1],
 ): Promise<OpenedLesson> {
   const { organizationId } = actor;
-  const opened = await openGivenLesson({ client: tx, db, organizationId }, { givenId, lessonId });
+  const opened = await openGivenLesson({ client: tx, db, organizationId }, asked);
   return opened ?? notThere();
 }
 
@@ -52,10 +52,10 @@ export const openLesson = defineOwnChange({
   output: z.object({ run: z.custom<OwnRun>().nullable() }),
   run: async ({ loaded, now, ...asking }, { version, ...named }) => {
     const { db, tx } = asking;
-    const { lesson } = await openForChange(asking, named);
+    const { lesson } = await openForChange(asking, { ...named, version });
     const held = lesson.part && (await holdPart(tx, { db, partId: lesson.part.id }));
 
-    if (!loaded || (held && held.part.lessonVersion !== version)) {
+    if (!loaded || (held && lesson.version !== version)) {
       return notThere();
     }
 
@@ -108,7 +108,7 @@ export const answerLesson = defineOwnChange({
       return notThere();
     }
 
-    const opened = await openForChange(asking, named);
+    const opened = await openForChange(asking, { ...named, version });
     const { answers, part } = await holdOpenedPart({ actor, db, now, opened, tx, version });
 
     if (round !== getRound(part)) {
@@ -192,7 +192,7 @@ export const keepPlace = defineOwnChange({
   output: movedSchema,
   run: async ({ loaded, now, ...asking }, { place, round, version, ...named }) => {
     const { actor, db, tx } = asking;
-    const opened = await openForChange(asking, named);
+    const opened = await openForChange(asking, { ...named, version });
 
     if (!loaded || (!opened.lesson.part && isLooking(place, loaded))) {
       return { status: "ignored" as const };

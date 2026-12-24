@@ -204,6 +204,29 @@ describe("closing a company's month", () => {
     });
   });
 
+  it("ends our ceiling on its AI with the first bill its card paid, and not with one that failed", async () => {
+    const { company, organizationId, subscriptionId } = await companyByCard();
+    await Promise.all([addPerson(company, { from: 60 }), addPerson(company, { from: 60 })]);
+    await sync(subscriptionId);
+    // What a checkout leaves: an invoice of zero, paid.
+    const [checkout] = fake.rows.invoices;
+    fake.set("invoices", checkout?.id ?? "", { amount_paid: 0, status: "paid" });
+
+    const draft = fake.renew(subscriptionId);
+    await sync(subscriptionId);
+    const readEnd = () => company.db.teamsCompany.findFirst({ where: { organizationId } });
+
+    fake.set("invoices", draft.id, { amount_paid: 0, status: "open" });
+    await reconcileCompanyBill(organizationId);
+
+    await expect(readEnd()).resolves.toMatchObject({ aiCeilingEndedAt: null });
+
+    fake.set("invoices", draft.id, { amount_paid: 3800, status: "paid" });
+    await sync(subscriptionId);
+
+    await expect(readEnd()).resolves.toMatchObject({ aiCeilingEndedAt: expect.any(Date) });
+  });
+
   it("bills only the AI of somebody left alone", async () => {
     const { company, organizationId, subscriptionId } = await companyByCard();
     await addPerson(company, { from: 60 });

@@ -251,8 +251,8 @@ export const changeTraining = defineTeamsChange({
 });
 
 /**
- * Nobody new gets it, and whoever started it finishes. Ours for a law is turned off in Required instead, where the
- * page says what that means.
+ * Nobody new gets it, it leaves whoever hasn't started, and whoever has finishes. Ours for a law is turned off in
+ * Required instead, where the page says what that means.
  */
 export const retireTraining = defineTeamsChange({
   input: z.strictObject({ trainingId: uuidSchema() }),
@@ -270,7 +270,7 @@ export const retireTraining = defineTeamsChange({
       return refuse("required");
     }
 
-    await db.teamsAssignment.updateMany({
+    const stopped = await db.teamsAssignment.updateManyAndReturn({
       data: { stoppedAt: now },
       where: { stoppedAt: null, trainingId },
     });
@@ -279,6 +279,14 @@ export const retireTraining = defineTeamsChange({
       data: { isOpen: false, state: "retired" },
       where: { id: trainingId },
     });
+
+    const { organizationId, userId } = actor;
+
+    // One after another, since two of them can hold the same people.
+    await stopped.reduce<Promise<unknown>>(async (earlier, { id: assignmentId }) => {
+      await earlier;
+      return giveOut(tx, { assignmentId, now, organizationId, userId });
+    }, Promise.resolve());
 
     return {
       aboutId: trainingId,

@@ -36,7 +36,7 @@ export const seeLesson = defineOwnRead({
     const scope = { client: prisma, db, organizationId };
 
     const [opened, company] = await Promise.all([
-      openGivenLesson(scope, { givenId, lessonId }),
+      openGivenLesson(scope, { givenId, lessonId, version: null }),
       db.teamsCompany.findFirst(),
     ]);
 

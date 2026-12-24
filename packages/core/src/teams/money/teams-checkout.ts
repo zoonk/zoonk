@@ -11,7 +11,7 @@ import { getPortalConfigurationId } from "../../brands/billing/_utils/portal-con
 import { syncCompanySubscription } from "../../brands/billing/handle-company-event";
 import { settleUnsavedCheckout } from "../../brands/billing/settle-checkout";
 import { findLivePlan } from "../../companies/money/find-live-plan";
-import { getTeamsUrl } from "../messages/send-messages";
+import { getTeamsUrl } from "../teams-url";
 import { listTeamsBillSettings } from "./_utils/teams-bill-settings";
 import { PERSON_CENTS_KEY, TEAMS_PLAN } from "./_utils/teams-plan";
 import { PAID_PARAM, getBillingPath, getOwnPagePath } from "./billing-paths";

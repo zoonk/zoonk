@@ -10,9 +10,11 @@ import {
 import { type TeamsCapability } from "../access/define-teams-capability";
 import { runOwnCapability } from "../access/run-own-capability";
 import { runTeamsCapability } from "../access/run-teams-capability";
+import { readToday } from "./_utils/read-today";
 import { comeBack } from "./away";
 import { changeGroupPeople } from "./change-group-people";
 import { changeRole } from "./change-role";
+import { endLastDays } from "./end-last-days";
 import { seeMyPlace } from "./see-my-place";
 import { endStay, openStay, openWaitingStays } from "./stays";
 import { bringBackPerson, takeOutPerson } from "./take-out";
@@ -242,6 +244,43 @@ describe("somebody who comes and goes", () => {
     await expect(worksOf("noah")).resolves.toHaveLength(1);
   });
 
+  it("counts until the day it's said, whatever last day somebody types, and the record says that one", async () => {
+    const { db, people } = world;
+    const { id: personId } = people.noah;
+    const { today } = await readToday(db, new Date());
+
+    await run(takeOutPerson, { day: "2026-03-05", personId });
+
+    await expect(db.teamsStay.findMany({ where: { personId } })).resolves.toMatchObject([
+      { toDay: today },
+    ]);
+
+    await expect(db.teamsPerson.findFirst({ where: { id: personId } })).resolves.toMatchObject({
+      leftOn: new Date("2026-03-05"),
+    });
+
+    await expect(
+      db.teamsHistory.findFirst({ where: { what: "takeOutPerson" } }),
+    ).resolves.toMatchObject({ after: { day: "2026-03-05", there: false } });
+  });
+
+  it("counts until a last day that was set while it was ahead", async () => {
+    const { db, organizationId, people } = world;
+    const { id: personId } = people.noah;
+    const lastDay = new Date("2026-05-01");
+    await db.teamsPerson.updateMany({ data: { leavesOn: lastDay }, where: { id: personId } });
+
+    await endLastDays({ now: NOW, organizationId });
+
+    await expect(db.teamsStay.findMany({ where: { personId } })).resolves.toMatchObject([
+      { toDay: lastDay },
+    ]);
+
+    await expect(db.teamsPerson.findFirst({ where: { id: personId } })).resolves.toMatchObject({
+      leftOn: lastDay,
+    });
+  });
+
   it("can't come back to a number somebody else has by now", async () => {
     const { db, people } = world;
     const { id: personId } = people.noah;
@@ -301,6 +340,37 @@ describe("somebody who comes and goes", () => {
         [task.id, new Date("2026-05-10")],
       ]),
     );
+  });
+
+  it("counts from the day they came onto the list, however long ago they were hired", async () => {
+    const { db, organizationId } = world;
+
+    const [open, closed] = await db.teamsTraining.createManyAndReturn({
+      data: ["Closing the shop", "The spring sale"].map((title) => ({ state: "ready", title })),
+    });
+
+    const given = { createdAt: new Date("2026-03-02T15:00:00Z"), forEveryone: true };
+    const dueOn = new Date("2026-03-12");
+
+    await db.teamsAssignment.createMany({
+      data: [
+        { ...given, dueOn, kind: "training", trainingId: open?.id },
+        { ...given, dueOn, kind: "training", trainingId: closed?.id, whoeverJoins: false },
+      ],
+    });
+
+    const { id: personId } = await db.teamsPerson.create({
+      data: { approvedAt: NOW, firstDay: new Date("2015-02-01"), name: "Rosa Lind" },
+    });
+
+    await prisma.$transaction((tx) => openStay(tx, { now: NOW, organizationId, personId }));
+
+    await expect(
+      db.teamsWork.findMany({
+        select: { dueOn: true, trainingId: true },
+        where: { personId, trainingId: { in: [open?.id ?? "", closed?.id ?? ""] } },
+      }),
+    ).resolves.toStrictEqual([{ dueOn: new Date("2026-05-14"), trainingId: open?.id }]);
   });
 
   it("comes and goes by the date where the company is, late in the evening too", async () => {

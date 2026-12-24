@@ -27,6 +27,7 @@ export const COMPANY_COLUMNS = {
   },
   TeamsCompany: {
     address: "internal",
+    aiCeilingEndedAt: "internal",
     aiLimitMicros: "internal",
     aiProposes: "internal",
     aiSeesNames: "internal",
@@ -106,7 +107,6 @@ export const COMPANY_COLUMNS = {
     updatedAt: "internal",
   },
   TeamsLink: {
-    assignmentId: "internal",
     createdAt: "internal",
     digest: "internal",
     endsAt: "internal",
@@ -168,6 +168,7 @@ export const COMPANY_COLUMNS = {
   TeamsSituation: {
     channels: "internal",
     createdAt: "internal",
+    editedPage: "internal",
     id: "internal",
     isOpen: "internal",
     language: "internal",

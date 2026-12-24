@@ -20,7 +20,6 @@ import { COMPANY_HELP, GROUP_HELP, describeCommand } from "./help.ts";
 import { VERSION, update } from "./update.ts";
 
 const COMPANIES_PATH = "/v1/companies";
-const COMPANIES_REQUEST: ApiRequest = { method: "GET", path: COMPANIES_PATH };
 
 function wrongUsage(message: string): CliError {
   return usageError(message, COMPANY.command);
@@ -114,7 +113,11 @@ type Listed = { id: string; name: string };
 
 /** The companies of one product this login works for, by the name in each one's address. */
 async function listCompanies(place: LoginPlace, group: Group): Promise<unknown[]> {
-  const { companies } = await send(place, COMPANIES_REQUEST);
+  const { companies } = await send(place, {
+    method: "GET",
+    path: `${COMPANIES_PATH}?product=${group.product}`,
+  });
+
   const listed: unknown[] = Array.isArray(companies) ? companies : [];
 
   return listed.filter(
@@ -265,7 +268,8 @@ async function run(argv: string[]) {
   }
 
   await logIn(place);
-  printJson(await send(place, COMPANIES_REQUEST));
+  const lists = await Promise.all(GROUPS.map((each) => listCompanies(place, each)));
+  printJson({ companies: lists.flat() });
 }
 
 try {

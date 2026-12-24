@@ -1,5 +1,6 @@
 import { type TeamsMessageKind } from "@zoonk/core/teams/messages/message-facts";
-import { type TeamsEmail, getTeamsUrl } from "@zoonk/core/teams/messages/send-messages";
+import { type TeamsEmail } from "@zoonk/core/teams/messages/send-messages";
+import { getTeamsUrl } from "@zoonk/core/teams/teams-url";
 import { MailerError, sendEmail } from "@zoonk/mailer";
 import { escapeHtml } from "@zoonk/utils/escape-html";
 import { type MessageWords, type Written } from "./message-parts";

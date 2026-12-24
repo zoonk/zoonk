@@ -6,7 +6,7 @@ import {
   findMonthStart,
   findRowDay,
 } from "../../path/_utils/month-start";
-import { addDays, addMonths, daysBetween, latest } from "./days";
+import { addDays, addMonths, daysBetween, earliest, latest } from "./days";
 
 /** A new round is there this many days before its own day. */
 export const ROUND_AHEAD_DAYS = 30;
@@ -59,8 +59,10 @@ type PlannedProof = { doneOn: Date; trainingId: string; validUntil: Date | null 
 
 export type PlannedPerson = NewPerson & {
   proofs: readonly PlannedProof[];
-  /** Their first day there. */
+  /** Since when they work there now: the day they came in, or came back. */
   since: Date;
+  /** Every time they were there, for what was only for whoever was. */
+  stays: readonly { fromDay: Date; toDay: Date | null }[];
   works: readonly PlannedWork[];
 };
 
@@ -94,22 +96,23 @@ function reachesFrom(assignment: PlannedAssignment, person: PlannedPerson): Date
     return null;
   }
 
-  const [group] = person.groups
-    .filter(({ groupId }) => groupIds.has(groupId))
-    .toSorted((a, b) => Number(a.joinedOn) - Number(b.joinedOn));
+  const isNamed = personIds.has(person.id);
 
   const joined = [
-    ...(personIds.has(person.id) ? [givenOn] : []),
-    ...(forEveryone ? [person.since] : []),
-    ...(group ? [group.joinedOn] : []),
-  ].toSorted((a, b) => Number(a) - Number(b))[0];
+    ...(isNamed || forEveryone ? [person.since] : []),
+    ...person.groups.flatMap(({ groupId, joinedOn }) => (groupIds.has(groupId) ? [joinedOn] : [])),
+  ];
 
-  if (!joined || (joined > givenOn && !whoeverJoins)) {
+  const hadItThen =
+    (forEveryone || joined.some((day) => day <= givenOn)) &&
+    person.stays.some(({ fromDay, toDay }) => fromDay <= givenOn && (!toDay || toDay >= givenOn));
+
+  if (joined.length === 0 || (!whoeverJoins && !isNamed && !hadItThen)) {
     return null;
   }
 
-  // What was given while they were away starts the day they came back.
-  const from = latest(joined, givenOn);
+  // Whoever left or was away starts again the day they're back, in the teams they were in too.
+  const from = latest(earliest(...joined), person.since, givenOn);
   return person.back && from >= person.back.awayFrom ? latest(from, person.back.on) : from;
 }
 

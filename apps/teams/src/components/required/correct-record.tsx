@@ -13,12 +13,18 @@ import { useId, useState } from "react";
 
 const MAX_TEXT = 200;
 
-const KEYS = ["doneOn", "personName", "taughtAt", "taughtBy"] as const;
+const KEYS = ["doneOn", "personName", "taughtAt", "taughtBy", "taughtOn"] as const;
 
 type Said = Record<(typeof KEYS)[number], string>;
 
 function toSaid({ doneOn, name, taught }: ProofRecord): Said {
-  return { doneOn, personName: name, taughtAt: taught?.at ?? "", taughtBy: taught?.by ?? "" };
+  return {
+    doneOn,
+    personName: name,
+    taughtAt: taught?.at ?? "",
+    taughtBy: taught?.by ?? "",
+    taughtOn: taught?.on ?? "",
+  };
 }
 
 /** Only what was wrong. A field left empty says nothing, and what was there stays. */
@@ -49,11 +55,26 @@ function CorrectSheet({
   const [said, setSaid] = useState(before);
   const [why, setWhy] = useState("");
   const changes = listChanges(before, said);
-  const isTaught = record.source === "inPerson";
+  const isFromOutside = record.source === "elsewhere" || record.source === "beforeZoonk";
+  // All of it, or the part of one of ours that somebody taught.
+  const isTaught = !isFromOutside && before.taughtOn !== "";
 
   const fields = [
     { isShown: true, key: "personName", label: t("Name"), type: "text" },
-    { isShown: record.source !== "here", key: "doneOn", label: t("Day"), type: "date" },
+    { isShown: isFromOutside, key: "doneOn", label: t("Day"), type: "date" },
+    {
+      isShown: isTaught,
+      key: "taughtOn",
+      label:
+        record.source === "here"
+          ? t({
+              description:
+                "Label of a field: the day somebody taught a part of a training in a room.",
+              message: "Taught on",
+            })
+          : t("Day"),
+      type: "date",
+    },
     {
       isShown: isTaught,
       key: "taughtAt",
@@ -74,6 +95,8 @@ function CorrectSheet({
     },
   ] as const;
 
+  const isAhead = said.doneOn > today || said.taughtOn > today;
+
   const save = () =>
     change(
       () =>
@@ -92,7 +115,7 @@ function CorrectSheet({
   return (
     <FactSheet
       busy={pending}
-      disabled={Object.keys(changes).length === 0 || why.trim() === "" || said.doneOn > today}
+      disabled={Object.keys(changes).length === 0 || why.trim() === "" || isAhead}
       done={t({
         description: "[button] Saves a corrected training record beside the wrong one.",
         message: "Correct it",

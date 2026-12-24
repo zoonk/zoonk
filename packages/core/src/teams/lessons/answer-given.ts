@@ -44,10 +44,10 @@ export const startMark = defineOwnChange({
       .object({ answer: lessonStepAnswerSchema, holdId: uuidSchema(), userId: uuidSchema() })
       .nullable(),
   }),
-  run: async (asking, { attemptId, givenId, lessonId, stepId }) => {
+  run: async (asking, { attemptId, givenId, lessonId, stepId, version }) => {
     const { actor, db, now, tx } = asking;
     const { organizationId, userId } = actor;
-    const opened = await openForChange(asking, { givenId, lessonId });
+    const opened = await openForChange(asking, { givenId, lessonId, version });
     const partId = opened.lesson.part?.id;
     const found = partId && (await findUnmarked({ db, partId, tx }, { attemptId, stepId }));
 
@@ -84,9 +84,9 @@ export const saveMark = defineOwnChange({
   input: markSchema.extend({ isCorrect: z.boolean(), score: z.number().nullable() }),
   name: "saveMark",
   output: z.object({ isKept: z.boolean() }),
-  run: async (asking, { attemptId, givenId, isCorrect, lessonId, score, stepId }) => {
+  run: async (asking, { attemptId, givenId, isCorrect, lessonId, score, stepId, version }) => {
     const { db, tx } = asking;
-    const { lesson } = await openForChange(asking, { givenId, lessonId });
+    const { lesson } = await openForChange(asking, { givenId, lessonId, version });
     const partId = lesson.part?.id;
     const found = partId && (await findUnmarked({ db, partId, tx }, { attemptId, stepId }));
 

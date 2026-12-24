@@ -1,4 +1,3 @@
-import { getCompanyPath } from "@/lib/company-paths";
 import { getOwnNotice } from "@/lib/reads";
 import { type MyCompany, getMyCompanies } from "@zoonk/core/teams/company/my-companies";
 import { LearnerClock } from "@zoonk/learner-web/components/learner/learner-clock";
@@ -36,20 +35,17 @@ async function NoticeFirst({ company }: { company: MyCompany }) {
 export async function CompanyGate({
   children,
   isTask = true,
-  next,
   params,
 }: {
   children: React.ReactNode;
   /** False for the pages with the sidebar and the ones that only set things up. */
   isTask?: boolean;
-  /** Where somebody signed out comes back to, in place of the company's first page. */
-  next?: string;
   params: Promise<{ company: string }>;
 }) {
   const [{ company: address }, mine] = await Promise.all([params, getMyCompanies()]);
 
   if (!mine) {
-    return <SignInGate next={next ?? getCompanyPath(address)} />;
+    return <SignInGate />;
   }
 
   const current = mine.companies.find((company) => company.address === address);

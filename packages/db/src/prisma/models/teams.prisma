@@ -23,7 +23,7 @@ enum TeamsRole {
 }
 
 enum TeamsLinkKind {
-  /// Lets people ask to join, or lets one invited by a group chat start what it gives.
+  /// Lets people ask to join.
   join
   /// Shows an inspector the proofs it names, and nothing else.
   inspect
@@ -172,6 +172,9 @@ model TeamsCompany {
   helpOn            Boolean                 @default(true) @map("help_on")
   /// The most its AI may cost in a month, in millionths of `currency`. Null: no limit.
   aiLimitMicros     BigInt?                 @map("ai_limit_micros")
+  /// When our own ceiling on its AI ended: its first bill was paid, it signed a contract, or our team lifted it.
+  /// Null: a card that never paid can owe us only so much.
+  aiCeilingEndedAt  DateTime?               @map("ai_ceiling_ended_at")
   /// What it pays in, which its country decides and nobody picks. Fixed by its first plan, by card or by
   /// contract. Null until then.
   currency          String?                 @db.VarChar(3)
@@ -368,35 +371,31 @@ model TeamsGroupPerson {
 
 /// An address with a random code. Only its digest is kept.
 model TeamsLink {
-  id             String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  organizationId String           @map("organization_id") @db.Uuid
-  company        TeamsCompany     @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
+  id             String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String        @map("organization_id") @db.Uuid
+  company        TeamsCompany  @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
   kind           TeamsLinkKind
-  digest         String           @unique
-  endsAt         DateTime         @map("ends_at")
+  digest         String        @unique
+  endsAt         DateTime      @map("ends_at")
   /// When somebody ended it before its day.
-  stoppedAt      DateTime?        @map("stopped_at")
+  stoppedAt      DateTime?     @map("stopped_at")
   /// How many may join with it, as whoever made it said.
-  maxPeople      Int?             @map("max_people")
+  maxPeople      Int?          @map("max_people")
   /// The team whoever joins with it lands in.
-  groupId        String?          @map("group_id") @db.Uuid
-  group          TeamsGroup?      @relation(fields: [organizationId, groupId], references: [organizationId, id], onDelete: NoAction)
-  /// What whoever joins with it gets, before there's a list of people.
-  assignmentId   String?          @map("assignment_id") @db.Uuid
-  assignment     TeamsAssignment? @relation(fields: [organizationId, assignmentId], references: [organizationId, id], onDelete: NoAction)
+  groupId        String?       @map("group_id") @db.Uuid
+  group          TeamsGroup?   @relation(fields: [organizationId, groupId], references: [organizationId, id], onDelete: NoAction)
   /// Who made it: it stops when they leave.
-  madeById       String?          @map("made_by_id") @db.Uuid
-  madeBy         TeamsPerson?     @relation("LinkMaker", fields: [organizationId, madeById], references: [organizationId, id], onDelete: NoAction)
+  madeById       String?       @map("made_by_id") @db.Uuid
+  madeBy         TeamsPerson?  @relation("LinkMaker", fields: [organizationId, madeById], references: [organizationId, id], onDelete: NoAction)
   /// Which proofs an inspector sees: trainings, people and days, as core's required part types it.
   shows          Json?
-  createdAt      DateTime         @default(now()) @map("created_at")
-  updatedAt      DateTime         @default(now()) @updatedAt @map("updated_at")
-  brought        TeamsPerson[]    @relation("LinkBrought")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @default(now()) @updatedAt @map("updated_at")
+  brought        TeamsPerson[] @relation("LinkBrought")
 
   @@unique([organizationId, id])
   @@index([organizationId, kind])
   @@index([organizationId, groupId])
-  @@index([organizationId, assignmentId])
   @@index([organizationId, madeById])
   @@map("teams_links")
 }
@@ -436,8 +435,8 @@ model TeamsTraining {
   company          TeamsCompany      @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
   title            String
   state            TeamsContentState @default(draft)
-  /// Moves only when whoever publishes says a change matters to people who took it. A law's course follows
-  /// ours, and a sweep brings the number here.
+  /// Moves only when whoever publishes says a change matters to people who took it. Of a law's course the company
+  /// took as it is, the version of ours it told its people about, which ours may be ahead of.
   version          Int               @default(1)
   /// The conversation that opens it, when it's about talking to people.
   situationId      String?           @map("situation_id") @db.Uuid
@@ -615,7 +614,6 @@ model TeamsAssignment {
   updatedAt      DateTime                @default(now()) @updatedAt @map("updated_at")
   targets        TeamsAssignmentTarget[]
   works          TeamsWork[]
-  links          TeamsLink[]
   shownPractices TeamsShownPractice[]
 
   @@unique([organizationId, id])
@@ -676,8 +674,10 @@ model TeamsWork {
   dueOn           DateTime?       @map("due_on") @db.Date
   /// The day of their first answer or second screen, never of a peek.
   startedOn       DateTime?       @map("started_on") @db.Date
-  /// Written by `finishWork` and by nothing else.
+  /// The day its last part happened. Written by `finishWork`, and by `correctProof` when somebody typed it wrong.
   doneOn          DateTime?       @map("done_on") @db.Date
+  /// The day `finishWork` heard of it, later than `doneOn` when a paper came in afterwards. Payroll counts by it.
+  recordedOn      DateTime?       @map("recorded_on") @db.Date
   /// Only for a check: the company never sees how many tries.
   result          TeamsResult?
   /// What the course takes, the same for everybody. Never how long this person took.
@@ -718,7 +718,7 @@ model TeamsProof {
   id              String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
   organizationId  String           @map("organization_id") @db.Uuid
   company         TeamsCompany     @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
-  /// Printed on the certificate. Its page says it's real, for good.
+  /// Printed on the certificate. Its page says it's real, for as long as the record is kept.
   code            String           @unique
   source          TeamsProofSource
   personId        String           @map("person_id") @db.Uuid
@@ -760,7 +760,8 @@ model TeamsProof {
   confirmedBy     String?          @map("confirmed_by")
   /// When it has to be done again. Null: never.
   validUntil      DateTime?        @map("valid_until") @db.Date
-  /// How long its law wants it kept. Null: it goes when the person does.
+  /// The last day its law wants it kept. Null: it goes with the person, 30 days after they left. The company's
+  /// morning deletes it, but for one that's still good while they work there.
   keepUntil       DateTime?        @map("keep_until") @db.Date
   /// The list it came in with, which can be undone for 30 days.
   importId        String?          @map("import_id") @db.Uuid
@@ -882,9 +883,11 @@ model TeamsSituation {
   channels       PracticeChannel[]
   /// The page about the other person: who, what they want and hide, their limit, what makes it worse, what can
   /// be offered and what good looks like. Whoever practices is shown only what they may know before it starts.
+  /// Once it's ready, it's the one that passed its test, which people have.
   page           Json
-  /// How 20 tries against three made-up trainees went, and the page they were made with. Another page isn't
-  /// tested, and only a tested one can be given.
+  /// Somebody changed it since: the page as they're writing it, which takes the other's place once it passes.
+  editedPage     Json?                @map("edited_page")
+  /// How 20 tries against three made-up trainees went, and the page they were made with: the one being written.
   test           Json?
   testedHash     String?              @map("tested_hash")
   /// Which of Zoonk's ready ones it was copied from, so it isn't offered again.

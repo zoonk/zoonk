@@ -26,9 +26,16 @@ export type Decision = {
   company: string;
   /** Whoever runs the company decides what reaches people. */
   mayApprove: boolean;
+  /**
+   * Its pictures and recordings, which it can't be approved without. `needed`: they wait for a press, at `price`.
+   * `full`: that press was made, and the month's limit holds them.
+   */
+  media: "full" | "making" | "needed" | null;
   organizationId: string;
+  /** About what they add to the bill. */
+  price: string | null;
   /** Lessons or conversations nobody opened yet. */
-  problem: "closed" | "media" | "unread" | null;
+  isUnread: boolean;
   proposalId: string;
   reviewed: string;
   state: "applied" | "approved" | "declined" | "waiting" | "withdrawn";
@@ -50,6 +57,8 @@ function useNotices(): (reason: string) => string {
     notReady: t("Somebody has to say that course is ready first."),
     notSigned: t("Your passkey didn’t confirm, so nothing changed. Try again."),
     openPoints: t("That course’s documents say something it doesn’t. Decide on that first."),
+    paused: t("AI is paused until your first bill is paid."),
+    subscriptionNeeded: t("Your company needs a plan for this."),
     unread: t("Open everything first."),
     unwritten: t("Some of its lessons aren’t written."),
   };
@@ -61,9 +70,11 @@ function useNotices(): (reason: string) => string {
 export function DecisionBar({
   batchId,
   company,
+  isUnread,
   mayApprove,
+  media,
   organizationId,
-  problem,
+  price,
   proposalId,
   reviewed,
   state,
@@ -113,12 +124,23 @@ export function DecisionBar({
     });
   };
 
-  const makeMedia = () =>
+  const makeMedia = () => {
+    setNotice(null);
+
     startTransition(async () => {
-      if (batchId) {
-        await safeAsync(() => makeMediaAction(organizationId, batchId));
+      const { data } = await safeAsync(() => makeMediaAction(organizationId, batchId ?? ""));
+
+      if (data?.status !== "started") {
+        setNotice(toNotice(data?.status ?? "failed"));
       }
     });
+  };
+
+  const standing =
+    (!mayApprove && toNotice("forbidden")) ||
+    (media === "full" && toNotice("limitFull")) ||
+    (media === "needed" && price) ||
+    null;
 
   if (needsPasskey) {
     return (
@@ -145,7 +167,7 @@ export function DecisionBar({
   }
 
   return (
-    <BottomBar note={notice && <span role="alert">{notice}</span>}>
+    <BottomBar note={notice ? <span role="alert">{notice}</span> : standing}>
       <BottomBarActions
         secondary={
           <Button
@@ -158,14 +180,14 @@ export function DecisionBar({
           </Button>
         }
       >
-        {problem === "media" ? (
-          <EnterButton busy={isBusy} onClick={makeMedia}>
+        {media === "needed" ? (
+          <EnterButton busy={isBusy} disabled={!mayApprove} onClick={makeMedia}>
             {t("Make its pictures")}
           </EnterButton>
         ) : (
           <EnterButton
             busy={isBusy}
-            disabled={!mayApprove || problem === "unread"}
+            disabled={!mayApprove || isUnread || media !== null}
             onClick={approve}
           >
             {state === "approved"

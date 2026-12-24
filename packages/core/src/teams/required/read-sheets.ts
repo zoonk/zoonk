@@ -6,8 +6,8 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
 import { leastSeconds } from "../work/_utils/list-needs";
-import { type OpenWork, readOpenWorks } from "../work/_utils/open-works";
-import { getCompanyDay, toIsoDay } from "./_utils/today";
+import { type OpenWork, findLastDay, readOpenWorks } from "../work/_utils/open-works";
+import { toIsoDay } from "./_utils/today";
 import { listWaitingSheets } from "./_utils/waiting-sheets";
 import { readCompanyPart } from "./company-part";
 
@@ -33,18 +33,14 @@ function listTopicIds(card: LawCard | null): string[] {
   return (card?.asks ?? []).flatMap(({ by, id }) => (by === "company" ? [] : [id]));
 }
 
-function toSheet({ card, company, facts, isFirstTime, parts, today, work }: OpenWork) {
+function toSheet(open: OpenWork) {
+  const { card, company, facts, isFirstTime, today, work } = open;
   const least = leastSeconds({ card, facts, isFirstTime });
-
-  const last = parts.reduce<Date | null>(
-    (latest, { doneAt }) => (doneAt && (!latest || doneAt > latest) ? doneAt : latest),
-    null,
-  );
 
   return {
     at: work.taughtAt ?? company.city,
     by: work.taughtBy,
-    day: toIsoDay(work.taughtOn ?? (last ? getCompanyDay(company, last) : today)),
+    day: toIsoDay(findLastDay(open) ?? today),
     language: work.language,
     minutes: least === null ? work.plannedMinutes : Math.round(least / SECONDS_PER_MINUTE),
     name: work.person.name,

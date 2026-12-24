@@ -18,7 +18,17 @@ export const USE_HOLDS = {
   newLesson: LESSON_HOLD_MICROS,
 } as const;
 
-/** What one person can ask of help in a day, so nobody's script empties their company's month. */
-export const PERSON_DAY_HELP = 200;
+/** What one person can have in a day, so nobody's script empties their company's month. */
+export const PERSON_DAY = {
+  /** Chats to practice, one of their own or written for the company included. A long day has a few. */
+  chat: 30,
+  help: 200,
+} as const;
+
+/**
+ * What has a date starts past a day's most, a full limit and our own ceiling, so it needs an end too: one that's
+ * started and dropped still has its date, and could be started again all day.
+ */
+export const DATED_TIMES = 2;
 
 export type CompanyUse = keyof typeof USE_HOLDS;

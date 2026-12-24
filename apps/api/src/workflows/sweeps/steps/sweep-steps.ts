@@ -20,6 +20,7 @@ import {
 import { countOpenReviewFlags } from "@zoonk/core/library/review-flags/flagged-content";
 import { listOwedSkillLevels } from "@zoonk/core/library/skills/tag-skill-levels";
 import { purgeMemoryFacts } from "@zoonk/core/memory/purge-memory-facts";
+import { closeLeftPractice } from "@zoonk/core/practice/close-left-practice";
 import { forgetOldPractice } from "@zoonk/core/practice/forget-old-practice";
 import { writeTeamTopics } from "@zoonk/core/practice/team-topics";
 import {
@@ -74,6 +75,13 @@ export async function writeTeamTopicsStep(): Promise<number> {
   "use step";
 
   return writeTeamTopics({ now: new Date() });
+}
+
+/** A practice somebody left by closing the page ends, and counts when it was long enough. */
+export async function closeLeftPracticeStep(): Promise<number> {
+  "use step";
+
+  return closeLeftPractice({ now: new Date() });
 }
 
 /** What people said in a practice at work goes after 30 days. */

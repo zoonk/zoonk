@@ -32,13 +32,12 @@ export const askForTeam = defineCapability({
   products,
   role: "member",
   run: async (caller, input) => {
-    const { organizationId } = caller;
     const asked = await proposeToTeam({ caller, input });
 
     return asked.status === "proposed"
       ? {
           data: {
-            approveAt: getProposalUrl({ id: asked.proposalId, organizationId }),
+            approveAt: getProposalUrl({ address: caller.slug, id: asked.proposalId }),
             done: false as const,
             requestId: asked.proposalId,
           },
@@ -75,14 +74,14 @@ export const getRequest = defineCapability({
   path: "/requests/{requestId}",
   products,
   role: "member",
-  run: async ({ organizationId }, { requestId }) => {
+  run: async ({ organizationId, slug }, { requestId }) => {
     const found = await findProposal(prisma, { id: requestId, organizationId });
 
     return found
       ? {
           data: {
             approveAt:
-              found.state === "waiting" ? getProposalUrl({ id: found.id, organizationId }) : null,
+              found.state === "waiting" ? getProposalUrl({ address: slug, id: found.id }) : null,
             state: found.state,
             why: found.why,
           },

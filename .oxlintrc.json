@@ -571,6 +571,7 @@
     {
       "files": [
         "packages/core/src/practice/_utils/claim-free-practice.ts",
+        "packages/core/src/practice/close-left-practice.ts",
         "packages/core/src/practice/forget-old-practice.ts",
         "packages/core/src/practice/join-colleague.ts",
         "packages/core/src/practice/team-topics.ts",
@@ -608,6 +609,7 @@
         "packages/core/src/teams/messages/message-facts.ts",
         "packages/core/src/teams/messages/owe-message.ts",
         "packages/core/src/teams/messages/send-messages.ts",
+        "packages/core/src/teams/money/_utils/ai-ceiling.ts",
         "packages/core/src/teams/money/_utils/teams-bill-settings.ts",
         "packages/core/src/teams/data/delete-company.ts",
         "packages/core/src/teams/notes/find-notes.ts",
@@ -629,6 +631,8 @@
         "packages/core/src/teams/people/forget-who-left.ts",
         "packages/core/src/teams/people/stays.ts",
         "packages/core/src/teams/proof/_utils/outside-proof.ts",
+        "packages/core/src/teams/proof/correct-proof.ts",
+        "packages/core/src/teams/proof/forget-proofs.ts",
         "packages/core/src/teams/proof/inspector.ts",
         "packages/core/src/teams/proof/past-training.ts",
         "packages/core/src/teams/proof/read-certificate.ts",

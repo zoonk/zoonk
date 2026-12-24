@@ -8,10 +8,8 @@ import { VISITOR_CLIENT } from "../teams/try/visitor";
 import { claimVisitorChat } from "../teams/try/visitor-budget";
 import { claimFreePractice } from "./_utils/claim-free-practice";
 import { type InPractice } from "./_utils/close-run";
+import { HOLD_REASONS } from "./_utils/hold-reasons";
 import { type PracticeRun } from "./practice-run";
-
-/** What the page says for each: `off`, `full`, `noPlan`, `talkedToday`. */
-const REASONS = { full: "full", off: "off", personFull: "full", unpaid: "noPlan" } as const;
 
 /** So nobody's day, or a script, empties their company's month. It never touches a call that's on. */
 const TALK_MINUTES_A_DAY = 20;
@@ -61,7 +59,7 @@ export async function payForRun({
   // Whoever tries it has no company to pay: it's ours, by the day.
   if (clientId === VISITOR_CLIENT) {
     if (channel !== "chat" || !(await claimVisitorChat(tx, { now, organizationId, userId }))) {
-      refuse(REASONS.full);
+      refuse(HOLD_REASONS.full);
     }
 
     return;
@@ -79,6 +77,7 @@ export async function payForRun({
     mustStart: Boolean(work?.dueOn && !work.practicedOn && !work.doneOn),
     now,
     organizationId,
+    userId,
     what: channel === "phone" ? "call" : "chat",
   });
 
@@ -93,6 +92,6 @@ export async function payForRun({
     (await claimFreePractice(tx, { organizationId, userId }));
 
   if (!isFree) {
-    refuse(REASONS[held.status]);
+    refuse(HOLD_REASONS[held.status]);
   }
 }

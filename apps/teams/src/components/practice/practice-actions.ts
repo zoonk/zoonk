@@ -12,6 +12,7 @@ import { answerShownPractice } from "@zoonk/core/practice/shown-to-me";
 import { startPractice } from "@zoonk/core/practice/start-practice";
 import { changeOwn } from "@zoonk/core/teams/access/run-own-capability";
 import { changeTeams } from "@zoonk/core/teams/access/run-teams-capability";
+import { type TeamsAnswer } from "@zoonk/core/teams/access/teams-answer";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { refresh } from "next/cache";
 import { z } from "zod";
@@ -34,6 +35,11 @@ const answerSchema = shownSchema.extend({ answer: z.string(), line: z.int() });
 
 type Failed = { isFailed: true; reason?: string };
 const FAILED: Failed = { isFailed: true };
+
+/** With the reason core gave, for the button that has words for it. */
+function toFailed(answer: TeamsAnswer<unknown>): Failed {
+  return { isFailed: true, reason: answer.status === "refused" ? answer.reason : undefined };
+}
 
 /** Where the browser goes next. An action can't read the page's language, so it never redirects itself. */
 function goTo({ company, path }: { company: string; path: string }) {
@@ -61,11 +67,9 @@ async function start(
     input: { channel, isHard, situationId, workId },
   });
 
-  if (started.status === "ready") {
-    return openRun({ company, runId: started.data.runId });
-  }
-
-  return started.status === "refused" ? { ...FAILED, reason: started.reason } : FAILED;
+  return started.status === "ready"
+    ? openRun({ company, runId: started.data.runId })
+    : toFailed(started);
 }
 
 export async function startChatAction(sent: Unchecked<z.infer<typeof startSchema>>) {
@@ -87,7 +91,9 @@ export async function goBackAction(sent: Unchecked<z.infer<typeof lineSchema>>) 
   const { company, position, runId } = parsed.data;
   const opened = await changeOwn(goBackInPractice, { company, input: { position, runId } });
 
-  return opened.status === "ready" ? openRun({ company, runId: opened.data.runId }) : FAILED;
+  return opened.status === "ready"
+    ? openRun({ company, runId: opened.data.runId })
+    : toFailed(opened);
 }
 
 /** Ends a chat, or shows the end of one they left. The moment it turned comes after, from `reviewAction`. */

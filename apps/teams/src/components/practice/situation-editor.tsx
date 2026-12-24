@@ -22,6 +22,8 @@ type Field = {
   /** The page with these words in place, or null when they don't fit it. */
   change: (words: string) => Page | null;
   label: string;
+  /** What people still have there, while the change waits for its test. */
+  now?: string;
   words: string;
 };
 
@@ -32,6 +34,21 @@ function toLines(words: string): string[] {
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
+}
+
+function StillHave({ words }: { words: string }) {
+  const t = useExtracted();
+
+  return (
+    <dd className="text-muted-foreground text-sm wrap-break-word whitespace-pre-line">
+      {t({
+        description:
+          "Under a line somebody changed on the page of a conversation people practice. {words} is the line as people still have it.",
+        message: "People still have: {words}",
+        values: { words },
+      })}
+    </dd>
+  );
 }
 
 function Fields({ fields, onEdit }: { fields: readonly Field[]; onEdit: (field: Field) => void }) {
@@ -47,6 +64,7 @@ function Fields({ fields, onEdit }: { fields: readonly Field[]; onEdit: (field: 
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <dt className="text-muted-foreground text-sm">{field.label}</dt>
             <dd className="leading-7 wrap-break-word whitespace-pre-line">{field.words}</dd>
+            {field.now !== undefined && <StillHave words={field.now} />}
           </div>
           <Button
             aria-label={t({
@@ -135,13 +153,21 @@ function useFields(page: Page) {
   return { about, goals, name, secrets };
 }
 
+function markChanged(fields: readonly Field[], inUse: readonly Field[]): Field[] {
+  return fields.map((field, index) => {
+    const now = inUse[index]?.words;
+    return now === field.words ? field : { ...field, now };
+  });
+}
+
 /** The other person on one page. Every line is plain words that change how they behave. */
 export function SituationEditor({ company, situation }: { company: string; situation: Situation }) {
   const t = useExtracted();
   const [editing, setEditing] = useState<Field | null>(null);
   const save = usePracticeAction();
-  const { channels, costs, id, isOpen, isTested, page } = situation;
+  const { channels, costs, id, inUse, isOpen, isTested, page } = situation;
   const { about, goals, secrets } = useFields(page);
+  const now = useFields(inUse ?? page);
   const situationId = id;
 
   const savePage = async (next: { channels?: Situation["channels"]; page?: Page | null }) => {
@@ -166,7 +192,7 @@ export function SituationEditor({ company, situation }: { company: string; situa
           name={page.person.name}
           relation={[page.person.age, page.person.about].filter(Boolean).join(", ")}
         />
-        <Fields fields={about} onEdit={setEditing} />
+        <Fields fields={markChanged(about, now.about)} onEdit={setEditing} />
         <PageSection>
           <PageSectionTitle>
             {t({
@@ -177,8 +203,12 @@ export function SituationEditor({ company, situation }: { company: string; situa
           </PageSectionTitle>
           <div className="flex flex-col gap-8">
             {secrets.map((fields, index) => (
-              // oxlint-disable-next-line react/no-array-index-key -- A page's secrets never move.
-              <Fields fields={fields} key={index} onEdit={setEditing} />
+              <Fields
+                fields={markChanged(fields, now.secrets[index] ?? [])}
+                // oxlint-disable-next-line react/no-array-index-key -- A page's secrets never move.
+                key={index}
+                onEdit={setEditing}
+              />
             ))}
           </div>
         </PageSection>
@@ -202,11 +232,18 @@ export function SituationEditor({ company, situation }: { company: string; situa
               {goal}
             </span>
           ))}
+          {now.goals.words !== goals.words && (
+            <dl>
+              <dt className="sr-only">{goals.label}</dt>
+              <StillHave words={now.goals.words} />
+            </dl>
+          )}
         </section>
         <SituationTest
           company={company}
           isTested={isTested}
           key={JSON.stringify(page)}
+          onDrop={inUse ? () => savePage({ page: inUse }) : undefined}
           situationId={situationId}
           test={situation.test}
         />
@@ -230,7 +267,7 @@ export function SituationEditor({ company, situation }: { company: string; situa
           />
           <SwitchSettingRow
             checked={isOpen}
-            disabled={save.isBusy || (!isTested && !isOpen)}
+            disabled={save.isBusy || !(isTested || inUse || isOpen)}
             label={t({
               description:
                 "A switch: anybody at the company may practice this conversation without being given it.",

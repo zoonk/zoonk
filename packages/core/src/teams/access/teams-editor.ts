@@ -34,7 +34,7 @@ export async function findTeamsEditor(
     return { status: "notFound" };
   }
 
-  const { clientId, organizationId, userId } = actor;
+  const { address, clientId, organizationId, userId } = actor;
 
   if (!holdsNeed(actor, NEEDED[role]) || (proposes && !(await mayPropose(organizationId)))) {
     return { status: "forbidden" };
@@ -54,7 +54,7 @@ export async function findTeamsEditor(
     product: "teams",
     role: held.find((one) => holdsNeed(actor, NEEDED[one])) ?? "member",
     seesTeam: true,
-    slug: `teams-${organizationId}`,
+    slug: address,
     status: "ready",
     subscribed,
     userId,

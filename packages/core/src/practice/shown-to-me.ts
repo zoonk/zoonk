@@ -11,7 +11,7 @@ const MAX_ANSWER = 1000;
 export const listShownToMe = defineTeamsRead({
   input: z.strictObject({}),
   name: "listShownToMe",
-  needs: "leads",
+  needs: "works",
   output: z.object({
     shown: z.array(
       z.object({ by: z.string(), id: uuidSchema(), isAnswered: z.boolean(), title: z.string() }),
@@ -40,7 +40,7 @@ export const listShownToMe = defineTeamsRead({
 export const seeShownPractice = defineTeamsRead({
   input: z.strictObject({ shownId: uuidSchema() }),
   name: "seeShownPractice",
-  needs: "leads",
+  needs: "works",
   output: z.object({
     answer: z.string().nullable(),
     answerLine: z.int().nullable(),
@@ -73,7 +73,7 @@ export const answerShownPractice = defineTeamsChange({
     shownId: uuidSchema(),
   }),
   name: "answerShownPractice",
-  needs: "leads",
+  needs: "works",
   output: z.object({ shownId: uuidSchema() }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { answer, line, shownId }) => {

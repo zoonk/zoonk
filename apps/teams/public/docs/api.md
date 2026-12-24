@@ -6,7 +6,7 @@ The same reads and requests, over HTTPS.
 https://api.zoonk.com/v1/companies/{company}
 ```
 
-`{company}` is your company's id. `GET https://api.zoonk.com/v1/companies` answers it, for each company you may read: yours says `"product": "teams"`.
+`{company}` is your company's id. `GET https://api.zoonk.com/v1/companies?product=teams` answers it, for each company you may read.
 
 - [Everything it can do](/docs/tools)
 - [OpenAPI document](/docs/openapi.json)

@@ -59,6 +59,8 @@ type ShownTables = {
 
 export type OwnDb = OwnTables &
   ShownTables & {
+    /** The same people as `names`, without whoever left: for sending somebody something. */
+    colleagues: ScalarReads<"TeamsPerson", (typeof NAMES)[number]>;
     /** Only of whoever gave them something, keeps it, answers about it, leads them or is their buddy. */
     names: ScalarReads<"TeamsPerson", (typeof NAMES)[number]>;
     teamsNote: OwnChanges<"TeamsNote"> & TeamsAdds<"TeamsNote", "fromId" | "organizationId">;
@@ -191,6 +193,12 @@ export function ownDb(tx: TransactionClient, scope: OwnScope): OwnDb {
 
   const tables: Record<string, object> = {
     ...shown,
+    colleagues: openScalarReads({
+      columns: NAMES,
+      filter: { leftOn: null, organizationId, ...namesFor(personId) },
+      model: "TeamsPerson",
+      tx,
+    }),
     names: openScalarReads({
       columns: NAMES,
       filter: { organizationId, ...namesFor(personId) },

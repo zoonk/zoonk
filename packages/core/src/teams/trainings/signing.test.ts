@@ -167,6 +167,37 @@ describe("a document people read and sign", () => {
     });
   });
 
+  it("is signed once by whoever hadn't yet signed its new words when they changed again", async () => {
+    const { documentId, sourceId } = await addDocument(FIRST);
+    const { trainingId } = await get(world, { capability: askToSign, sent: { documentId } });
+
+    await get(world, {
+      capability: give,
+      sent: {
+        by: null,
+        everyMonths: null,
+        to: { groupIds: [], kind: "some", personIds: [world.people.marcus.id] },
+        what: { kind: "training", trainingId },
+        whoeverJoins: true,
+      },
+    });
+
+    const first = await findOpen("marcus", trainingId);
+    await sign("marcus", first?.id ?? "");
+
+    for (const extractedText of [SECOND, `${SECOND} Leave by the back door.`]) {
+      // oxlint-disable-next-line no-await-in-loop -- One change after another.
+      await prisma.source.update({ data: { extractedText }, where: { id: sourceId } });
+      // oxlint-disable-next-line no-await-in-loop -- The same.
+      await get(world, { capability: setCoursePolicy, sent: { documentId, trainingId } });
+    }
+
+    const again = await findOpen("marcus", trainingId);
+    await sign("marcus", again?.id ?? "");
+
+    await expect(findOpen("marcus", trainingId)).resolves.toBeNull();
+  });
+
   it("is one more part of a course, for whoever hasn't finished it", async () => {
     const { db, people, refunds } = world;
     const { trainingId } = refunds;

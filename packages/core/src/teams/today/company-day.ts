@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { chunk } from "@zoonk/utils/chunk";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
 import { everyCompanyDb, systemDb } from "../access/system-db";
@@ -9,6 +10,7 @@ import { readToday } from "../people/_utils/read-today";
 import { comeBack } from "../people/away";
 import { endLastDays } from "../people/end-last-days";
 import { forgetWhoLeft } from "../people/forget-who-left";
+import { forgetProofs } from "../proof/forget-proofs";
 import { daysBetween } from "../work/_utils/days";
 import { notExcusedOn } from "../work/_utils/not-excused";
 import { GIVE_LOT } from "../work/give-lot";
@@ -23,6 +25,7 @@ const REMIND_DAYS: ReadonlySet<number> = new Set([WEEK_DAYS, TWO_DAYS]);
 
 const LOOK_AHEAD_DAYS = 9;
 const MONDAY = 1;
+const BACK_AT_ONCE = 5;
 
 type OneCompany = { now: Date; organizationId: string };
 
@@ -43,10 +46,14 @@ export async function listCompaniesAtDawn(
     .map(({ closedAt, organizationId }) => ({ isClosed: closedAt !== null, organizationId }));
 }
 
-/** Whoever's last day passed is out, and what people did there goes 30 days after they left. */
+/**
+ * Whoever's last day passed is out, what people did there goes 30 days after they left, and so does each proof no law
+ * asks for anymore.
+ */
 export async function closeLastDays(company: OneCompany): Promise<void> {
   await endLastDays(company);
   await prisma.$transaction((tx) => forgetWhoLeft(tx, company));
+  await prisma.$transaction((tx) => forgetProofs(tx, company));
 }
 
 /** Whoever said they'd be back today is. */
@@ -58,11 +65,16 @@ export async function bringBackWhoIsDue({ now, organizationId }: OneCompany): Pr
     where: { awayUntil: { lte: today }, leftOn: null },
   });
 
-  await Promise.all(
-    people.map(({ id: personId }) =>
-      prisma.$transaction((tx) => comeBack(tx, { now, organizationId, personId })),
-    ),
-  );
+  // After a week everybody was off, a write for each at once would leave no connection for anything else.
+  await chunk(people, BACK_AT_ONCE).reduce<Promise<unknown>>(async (earlier, some) => {
+    await earlier;
+
+    return Promise.all(
+      some.map(({ id: personId }) =>
+        prisma.$transaction((tx) => comeBack(tx, { now, organizationId, personId })),
+      ),
+    );
+  }, Promise.resolve());
 }
 
 /**

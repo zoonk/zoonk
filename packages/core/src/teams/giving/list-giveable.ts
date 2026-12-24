@@ -2,7 +2,6 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
-import { isTested } from "./_utils/is-tested";
 
 /** Every course and conversation ready for people to take, for a sheet opened from a person or a team. */
 export const listGiveable = defineTeamsRead({
@@ -30,11 +29,9 @@ export const listGiveable = defineTeamsRead({
 
     return {
       paths,
-      situations: situations
-        .filter((situation) => isTested(situation))
-        .map(({ id, title }) => ({ id, title })),
+      situations: situations.map(({ id, title }) => ({ id, title })),
       trainings: trainings
-        .filter(({ situation }) => !situation || isTested(situation))
+        .filter(({ situation }) => !situation || situation.state === "ready")
         .map(({ cardId, id, title }) => ({ id, isRequired: cardId !== null, title })),
     };
   },

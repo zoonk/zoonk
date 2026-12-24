@@ -7,7 +7,7 @@ export const seeLeaving = defineOwnRead({
   input: z.strictObject({}),
   name: "seeLeaving",
   output: z.object({
-    /** The codes of what they can show from here, newest first. Each opens its certificate for good. */
+    /** The codes of what they can show from here, newest first. Each opens while its record is kept. */
     certificates: z.array(z.string()),
     leavesOn: z.date().nullable(),
   }),

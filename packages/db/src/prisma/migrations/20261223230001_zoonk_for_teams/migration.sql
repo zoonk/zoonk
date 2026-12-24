@@ -63,6 +63,11 @@ ALTER TYPE "BrandChargeKind" ADD VALUE 'people';
 
 -- AlterEnum
 -- This migration adds more than one value to an enum.
+ALTER TYPE "BrandBillNoticeKind" ADD VALUE 'ceilingNear';
+ALTER TYPE "BrandBillNoticeKind" ADD VALUE 'ceilingReached';
+
+-- AlterEnum
+-- This migration adds more than one value to an enum.
 -- With PostgreSQL versions 11 and earlier, this is not possible
 -- in a single migration. This can be worked around by creating
 -- multiple migrations, each migration adding only one value to
@@ -184,7 +189,6 @@ CREATE TABLE "practice_runs" (
     "ending" "PracticeEnding",
     "result" JSONB,
     "copied_from_id" UUID,
-    "copied_from_line" INTEGER,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -231,6 +235,7 @@ CREATE TABLE "teams_companies" (
     "chats_on" BOOLEAN NOT NULL DEFAULT true,
     "help_on" BOOLEAN NOT NULL DEFAULT true,
     "ai_limit_micros" BIGINT,
+    "ai_ceiling_ended_at" TIMESTAMP(3),
     "currency" VARCHAR(3),
     "ai_proposes" BOOLEAN NOT NULL DEFAULT false,
     "ai_sees_names" BOOLEAN NOT NULL DEFAULT false,
@@ -327,7 +332,6 @@ CREATE TABLE "teams_links" (
     "stopped_at" TIMESTAMP(3),
     "max_people" INTEGER,
     "group_id" UUID,
-    "assignment_id" UUID,
     "made_by_id" UUID,
     "shows" JSONB,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -484,6 +488,7 @@ CREATE TABLE "teams_works" (
     "due_on" DATE,
     "started_on" DATE,
     "done_on" DATE,
+    "recorded_on" DATE,
     "result" "TeamsResult",
     "planned_minutes" INTEGER,
     "practiced_on" DATE,
@@ -610,6 +615,7 @@ CREATE TABLE "teams_situations" (
     "state" "TeamsContentState" NOT NULL DEFAULT 'draft',
     "channels" "PracticeChannel"[],
     "page" JSONB NOT NULL,
+    "edited_page" JSONB,
     "test" JSONB,
     "tested_hash" TEXT,
     "ready_id" TEXT,
@@ -816,9 +822,6 @@ CREATE INDEX "teams_links_organization_id_kind_idx" ON "teams_links"("organizati
 
 -- CreateIndex
 CREATE INDEX "teams_links_organization_id_group_id_idx" ON "teams_links"("organization_id", "group_id");
-
--- CreateIndex
-CREATE INDEX "teams_links_organization_id_assignment_id_idx" ON "teams_links"("organization_id", "assignment_id");
 
 -- CreateIndex
 CREATE INDEX "teams_links_organization_id_made_by_id_idx" ON "teams_links"("organization_id", "made_by_id");
@@ -1096,9 +1099,6 @@ ALTER TABLE "teams_links" ADD CONSTRAINT "teams_links_organization_id_fkey" FORE
 
 -- AddForeignKey
 ALTER TABLE "teams_links" ADD CONSTRAINT "teams_links_organization_id_group_id_fkey" FOREIGN KEY ("organization_id", "group_id") REFERENCES "teams_groups"("organization_id", "id") ON DELETE NO ACTION ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "teams_links" ADD CONSTRAINT "teams_links_organization_id_assignment_id_fkey" FOREIGN KEY ("organization_id", "assignment_id") REFERENCES "teams_assignments"("organization_id", "id") ON DELETE NO ACTION ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "teams_links" ADD CONSTRAINT "teams_links_organization_id_made_by_id_fkey" FOREIGN KEY ("organization_id", "made_by_id") REFERENCES "teams_people"("organization_id", "id") ON DELETE NO ACTION ON UPDATE CASCADE;

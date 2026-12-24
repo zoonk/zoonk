@@ -3,7 +3,7 @@ import { type SortedNeed, sortTeamNeed } from "@zoonk/ai/tasks/teams/sort-team-n
 import { prisma } from "@zoonk/db";
 import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { z } from "zod";
-import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
+import { countOnceToday } from "../../brands/_utils/daily-count";
 import { listCompanyLaws } from "../../requirements/company-laws";
 import { isTaughtHere } from "../../requirements/course-hours";
 import { findCompanyId } from "../access/find-company";
@@ -16,7 +16,7 @@ import { type LibraryChapter, findLibraryChapters } from "./find-library-chapter
 
 const MAX_WORDS = 2000;
 /** A fraction of a cent each, on us. Nobody types this many in a day. */
-const MAX_A_DAY = 100;
+export const SENTENCES_A_DAY = 100;
 
 const inputSchema = z.strictObject({
   /** They dropped a file, so it's always a course of their own. */
@@ -51,16 +51,12 @@ async function listLaws(organizationId: string) {
   return { language, laws };
 }
 
-async function isOverToday({ userId }: TeamsActor): Promise<boolean> {
-  const asked = await prisma.aiCall.count({
-    where: {
-      createdAt: { gte: getUsagePeriodStarts(new Date()).day },
-      task: "sort-team-need",
-      userId,
-    },
+/** Taken before the work, one press at a time, so many sent at once can't all be the last. */
+function claimSentence({ userId }: TeamsActor): Promise<boolean> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT 1 FROM users WHERE id = ${userId}::uuid FOR NO KEY UPDATE`;
+    return countOnceToday(tx, { key: `teams-sentences:${userId}`, limit: SENTENCES_A_DAY });
   });
-
-  return asked >= MAX_A_DAY;
 }
 
 /**
@@ -98,7 +94,7 @@ export async function sortNeed({
     return { message: z.prettifyError(parsed.error), status: "invalid" };
   }
 
-  if (await isOverToday(actor)) {
+  if (!(await claimSentence(actor))) {
     return { reason: "tooMany", status: "refused" };
   }
 

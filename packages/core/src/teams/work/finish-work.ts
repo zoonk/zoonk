@@ -1,8 +1,16 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
+import { findOurTrainings } from "../required/our-trainings";
+import { earliest } from "./_utils/days";
 import { lockPeople, lockWork } from "./_utils/lock-people";
-import { type OpenWork, getPersonDay, listWorkNeeds, readOpenWorks } from "./_utils/open-works";
+import {
+  type OpenWork,
+  findLastDay,
+  getPersonDay,
+  listWorkNeeds,
+  readOpenWorks,
+} from "./_utils/open-works";
 import { readFinished, writeProof } from "./_utils/write-proof";
 import { giveMissing } from "./give-missing";
 import { type WorkFacts, type WorkNeed, signatureSchema } from "./work-facts";
@@ -33,6 +41,28 @@ function toColumns({ facts, today, work }: { facts: WorkFacts; today: Date; work
 
 function toResult({ passed }: { passed: boolean }) {
   return passed ? ("passed" as const) : ("notYet" as const);
+}
+
+type TakenWork = Pick<Work, "assignment" | "kind" | "training">;
+
+/** What changed names its version. Anything else is the course as it is today. */
+function getVersionToday({ assignment, kind, training }: TakenWork): number | null {
+  return (kind === "news" ? assignment.newsVersion : training?.version) ?? null;
+}
+
+/**
+ * The version of the lessons they begin. A law's course the company took as it is has ours, which may be ahead of what
+ * the company told its people.
+ */
+async function findVersionToTake(tx: TransactionClient, work: TakenWork): Promise<number | null> {
+  const { cardId = null, editions = [] } = work.training ?? {};
+
+  if (work.kind !== "training" || cardId === null || editions.length > 0) {
+    return getVersionToday(work);
+  }
+
+  const ours = await findOurTrainings(tx, [cardId]);
+  return ours.get(cardId)?.version ?? getVersionToday(work);
 }
 
 /** Fixes the version and the language somebody takes, at their first answer or second screen. */
@@ -71,7 +101,7 @@ export async function startWork(
         language,
         plannedMinutes,
         startedOn: work.startedOn ?? getPersonDay({ company, now, person: work.person }),
-        trainingVersion: work.assignment.newsVersion ?? work.training?.version,
+        trainingVersion: await findVersionToTake(tx, work),
       },
       where: { id: workId },
     });
@@ -80,20 +110,26 @@ export async function startWork(
   return true;
 }
 
-/** Nothing is missing: the day, the version they took, the proof, and what changed since they started. */
+/**
+ * Nothing is missing: the day its last part happened, whenever somebody wrote it down, the version they took, the
+ * proof, and what changed since they started.
+ */
 async function saveFinished(
   tx: TransactionClient,
   {
     now,
     organizationId,
-    read: { card, channels, facts, isFirstTime, parts, today, work },
+    read,
     saved,
   }: { now: Date; organizationId: string; read: OpenWork; saved: ReturnType<typeof toColumns> },
 ): Promise<string | null> {
-  const { assignment, id: workId, training } = work;
-  const started = work.trainingVersion ?? assignment.newsVersion;
-  const trainingVersion = started ?? training?.version ?? null;
-  const finished = { ...saved, doneOn: today, trainingVersion };
+  const { card, channels, facts, isFirstTime, parts, today, work } = read;
+  const { id: workId, training } = work;
+  const lastDay = findLastDay({ ...read, work: { ...work, ...saved } });
+  const doneOn = (work.kind === "training" && lastDay) || today;
+  const trainingVersion = work.trainingVersion ?? getVersionToday(work);
+  const startedOn = earliest(saved.startedOn, doneOn);
+  const finished = { ...saved, doneOn, recordedOn: today, startedOn, trainingVersion };
 
   await systemDb(tx, organizationId).teamsWork.updateMany({
     data: finished,

@@ -8,7 +8,12 @@ import { type SystemDb } from "../access/system-db";
 import { type TeamsNeed } from "../access/teams-actor";
 import { hasLivePlan } from "../has-live-plan";
 import { digestToken, newToken } from "../joining/tokens";
-import { type TeamsBillFacts, readTeamsBillFacts } from "../money/read-bill-facts";
+import {
+  type TeamsBillFacts,
+  type TeamsCeilingFacts,
+  readTeamsBillFacts,
+  readTeamsCeilingFacts,
+} from "../money/read-bill-facts";
 import {
   type BuddyFacts,
   type FirstMonthFacts,
@@ -48,6 +53,8 @@ export type TeamsMessageFacts = {
   askedToPay: { from: string | null };
   /** To an owner, about the company's bill. */
   bill: TeamsBillFacts;
+  /** To whoever runs it: AI is close to stopping, or stopped, until its first bill is paid. */
+  ceiling: TeamsCeilingFacts;
   /** Somebody said yes to them. */
   approved: { by: string | null };
   /** To whoever runs it: people wait for a yes. */
@@ -239,6 +246,12 @@ export const MESSAGE_READERS: Readers = {
 
   buddy: { read: readBuddy, to: "themselves" },
 
+  ceiling: {
+    read: ({ message, now }) =>
+      readTeamsCeilingFacts({ now, organizationId: message.organizationId, what: message.about }),
+    to: "runs",
+  },
+
   dueSoon: { read: readDueSoon, to: "themselves" },
 
   firstMonth: { read: readFirstMonth, to: "themselves" },
@@ -314,7 +327,7 @@ export const MESSAGE_READERS: Readers = {
     to: "themselves",
   },
 
-  shown: { read: readShown, to: "leads" },
+  shown: { read: readShown, to: "themselves" },
 
   shownAnswer: { read: readShownAnswer, to: "themselves" },
 

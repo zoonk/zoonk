@@ -270,7 +270,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
 
       return;
     case "teams":
-      return startTeamsJob(followUp.input);
+      return startTeamsJob(followUp.input, `${followUp.id}:${followUp.revision}`);
     case "readUpload":
       await waitForMaterialReading({ kind: "sources", sourceIds: [followUp.input.sourceId] });
       return;

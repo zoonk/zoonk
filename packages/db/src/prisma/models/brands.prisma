@@ -377,6 +377,9 @@ model BrandPeriod {
 }
 
 enum BrandBillNoticeKind {
+  /// Of our own ceiling on a company that never paid a bill, not of the limit it set.
+  ceilingNear
+  ceilingReached
   limitNear
   limitReached
   usageJump

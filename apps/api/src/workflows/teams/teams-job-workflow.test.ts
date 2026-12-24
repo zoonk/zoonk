@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
 import { translateCourseOutline } from "@zoonk/ai/tasks/teams/translate-course-outline";
 import { placeHolds } from "@zoonk/core/brands/billing/holds";
-import { type TeamsJob, type WritingPayer } from "@zoonk/core/teams/jobs";
+import { type TeamsJob, type WritingPayer, getTeamsJobTurn } from "@zoonk/core/teams/jobs";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -18,6 +18,7 @@ import { getStartMock } from "../_test-utils/start-mock";
 import { type LessonPayer } from "../brands/pay-lesson";
 import { answerProblemWorkflow } from "../brands/problems/answer-problem-workflow";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
+import { startTeamsJob } from "./start-teams-job";
 import { teamsJobWorkflow } from "./teams-job-workflow";
 
 vi.mock("@zoonk/ai/tasks/teams/place-document-points", () => ({ placeDocumentPoints: vi.fn() }));
@@ -308,6 +309,28 @@ describe(teamsJobWorkflow, () => {
     // No rule to look for, so no model is asked about any.
     expect(placeDocumentPoints).not.toHaveBeenCalled();
     await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
+  });
+
+  it("runs each ask to stop or to finish what's given, and a course that's paid for once", async () => {
+    const [assignmentId, organizationId] = [randomUUID(), randomUUID()];
+    const giving = { assignmentId, job: "giveToAll" as const, organizationId };
+    const { job } = await askedCourse("company");
+
+    for (const asked of [giving, { job: "finishWaiting" as const, organizationId }, job]) {
+      // oxlint-disable-next-line no-await-in-loop -- One ask after another.
+      await startTeamsJob(asked, "row:0");
+      // oxlint-disable-next-line no-await-in-loop -- The first one's run is still going.
+      await startTeamsJob(asked, "row:1");
+    }
+
+    const tokens = getStartMock().mock.calls.map((call) => {
+      const { hook } = call[2] as { hook: { token: string } };
+      return hook.token;
+    });
+
+    // The same token is one run, whoever asks again. Two are two, and each sees what changed before its turn.
+    expect(new Set(tokens).size).toBe(5);
+    expect(getTeamsJobTurn({ ...giving, isRedated: true })).toBe(getTeamsJobTurn(giving));
   });
 
   it("writes nothing when its lessons couldn't be named", async () => {

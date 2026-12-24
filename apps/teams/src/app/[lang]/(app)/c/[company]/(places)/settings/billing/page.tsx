@@ -1,3 +1,4 @@
+import { AiCeiling } from "@/components/billing/ai-ceiling";
 import { MonthLines, PastBills } from "@/components/billing/bill-lines";
 import { ConfirmingPayment } from "@/components/billing/confirming-payment";
 import { MonthTotal } from "@/components/billing/month-total";
@@ -91,6 +92,7 @@ async function Bill({ params, searchParams }: Props) {
       {plan.kind !== "none" && (
         <>
           <PlanNotice company={company} plan={plan} />
+          {bill.ceiling && <AiCeiling ceiling={bill.ceiling} />}
           {month && (
             <>
               {!isOnePrice && (

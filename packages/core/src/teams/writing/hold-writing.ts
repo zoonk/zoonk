@@ -8,7 +8,16 @@ import { type CompanyHold, holdForCompany } from "../money/hold-for-company";
 /** Naming a course's lessons and reading what its documents ask for, at what it costs us. */
 const COURSE_COST_MICROS = 120_000;
 
-export type NotHeld = { status: "limitFull" | "noPlan" };
+/** `paused`: the company never paid a bill, and used what we let it use before that. */
+export type NotHeld = { status: "limitFull" | "noPlan" | "paused" };
+
+const NOT_HELD: Record<Exclude<CompanyHold["status"], "held">, NotHeld> = {
+  full: { status: "limitFull" },
+  off: { status: "limitFull" },
+  paused: { status: "paused" },
+  personFull: { status: "limitFull" },
+  unpaid: { status: "noPlan" },
+};
 
 type Asked = { now: Date; payer: WritingPayer; requestId: string };
 
@@ -72,7 +81,8 @@ export async function holdLessons(
     await settleHoldInWrite(tx, holdId);
   }
 
-  return { status: asked.at(-1)?.hold.status === "unpaid" ? "noPlan" : "limitFull" };
+  const stop = asked.at(-1)?.hold.status ?? "full";
+  return NOT_HELD[stop === "held" ? "full" : stop];
 }
 
 /** The same for naming a course's lessons, which nobody can count before they're named. */
@@ -100,5 +110,5 @@ export async function holdCourse(
     return { holdId: placed.ids[0] ?? null, status: "held" };
   }
 
-  return { status: placed.status === "unpaid" ? "noPlan" : "limitFull" };
+  return NOT_HELD[placed.status];
 }

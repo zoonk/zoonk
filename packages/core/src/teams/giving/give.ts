@@ -15,7 +15,6 @@ import {
   givenThingSchema,
   givenToSchema,
 } from "./_utils/give-contract";
-import { isTested } from "./_utils/is-tested";
 import { checkTargets } from "./_utils/reach-people";
 import { findNamed, nameSome } from "./_utils/read-giving";
 import { checkDay } from "./change-day";
@@ -53,7 +52,7 @@ export async function readThing(
       return refuse("notReady");
     }
 
-    return training.situation && !isTested(training.situation)
+    return training.situation && training.situation.state !== "ready"
       ? refuse("notTested")
       : { row: { trainingId }, title: training.title };
   }
@@ -66,13 +65,9 @@ export async function readThing(
       return notThere();
     }
 
-    if (!isTested(situation)) {
-      return refuse("notTested");
-    }
-
     return situation.state === "ready"
       ? { row: { situationId }, title: situation.title }
-      : refuse("notReady");
+      : refuse("notTested");
   }
 
   if (thing.kind === "language") {

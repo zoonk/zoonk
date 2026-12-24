@@ -21,10 +21,11 @@ type Shape<Input extends z.ZodObject, Output extends z.ZodType> = {
 /**
  * Who may, and whose records it opens. `people`: the ones this person reaches, everybody's or their own teams'.
  * `company`: nobody's, for what's about the company itself. Whoever writes courses sees nobody's record, so
- * asking for both doesn't compile.
+ * asking for both doesn't compile. Whoever only works there reaches nobody either: `works` with `people` opens what
+ * was sent to them and no more.
  */
 type Access =
-  | { needs: "leads" | "owns" | "runs"; reach: "people" }
+  | { needs: "leads" | "owns" | "runs" | "works"; reach: "people" }
   | { needs: TeamsNeed; reach: "company" };
 
 type Offered = {

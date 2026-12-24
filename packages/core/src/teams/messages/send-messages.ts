@@ -4,7 +4,6 @@ import { type TeamsRow } from "@zoonk/db/teams-models";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE, isValidLocale } from "@zoonk/utils/locale";
 import { reportFailure } from "@zoonk/utils/logger";
-import { TEAMS_URL } from "@zoonk/utils/url";
 import { DASHBOARD_CLIENT } from "../../companies/company-caller";
 import { companyDb } from "../access/company-db";
 import { type SystemDb, everyCompanyDb, systemDb } from "../access/system-db";
@@ -30,11 +29,6 @@ export type TeamsEmail = {
     words: string | null;
   };
 }[TeamsMessageKind];
-
-/** The address of a page of this product, for a link in an email. */
-export function getTeamsUrl(path: string): string {
-  return new URL(path, process.env.TEAMS_APP_URL ?? TEAMS_URL).toString();
-}
 
 /** What may leave now, the longest waiting first. */
 export async function listDueMessages(now: Date): Promise<string[]> {
