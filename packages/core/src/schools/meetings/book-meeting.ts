@@ -9,7 +9,9 @@ import {
   refuse,
 } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
 import { getFullName } from "../day/shown-name";
+import { mustBeTheirs } from "../messages/may-answer";
 import { readAsks } from "../messages/message-asks";
 import { toJson } from "../work/to-json";
 import { pickInARow } from "./meeting-times";
@@ -20,9 +22,9 @@ const target = ({ deliveryId }: { deliveryId: string }) => ({ delivery: delivery
 
 const timeSchema = z.object({ id: z.string(), startsAt: z.iso.datetime() });
 
-/** The meeting a message asks for: with whom, and about which child. */
+/** The meeting a message asks for: with whom, about which child, and whose copy it is. */
 async function readAsked(db: SchoolsDb, deliveryId: string) {
-  const { message, personId } = await db.messageDelivery.findUniqueOrThrow({
+  const { childIds, message, personId } = await db.messageDelivery.findUniqueOrThrow({
     include: { message: { include: { about: true } } },
     where: { id: deliveryId },
   });
@@ -30,11 +32,14 @@ async function readAsked(db: SchoolsDb, deliveryId: string) {
   const asks = readAsks(message.asks);
 
   return asks?.kind === "meeting" && message.about
-    ? { adultId: personId, child: message.about, teacherId: asks.teacherId }
+    ? { adultId: personId, child: message.about, childIds, teacherId: asks.teacherId }
     : null;
 }
 
-/** The times still free for the meeting one message asks for, and the one this family has. */
+/**
+ * The times still free for the meeting one message asks for, and the one this adult has. Where and when the child's
+ * other parent meets the teacher is nobody else's: after a hard separation, knowing it is dangerous.
+ */
 export const seeMeetingTimes = defineSchoolRead({
   area: "messages",
   audiences: ["family"],
@@ -49,7 +54,7 @@ export const seeMeetingTimes = defineSchoolRead({
     timeZone: z.string(),
     times: z.array(timeSchema.extend({ how: z.enum(MEETING_WAYS) })),
   }),
-  run: async ({ db, now, school }, { deliveryId }) => {
+  run: async ({ actor, db, now, school }, { deliveryId }) => {
     const asked = await readAsked(db, deliveryId);
 
     const slots = asked
@@ -63,7 +68,10 @@ export const seeMeetingTimes = defineSchoolRead({
       ? await db.schoolPerson.findUnique({ where: { id: asked.teacherId } })
       : null;
 
-    const taken = slots.find(({ childId }) => childId === asked?.child.id);
+    const taken = slots.find(
+      ({ childId, takenById }) => childId === asked?.child.id && takenById === actor.personId,
+    );
+
     const way = z.enum(MEETING_WAYS);
 
     return {
@@ -96,19 +104,26 @@ async function take({
   db,
   deliveryId,
   now,
+  school,
   slotId,
 }: {
   adultId: string;
   db: SchoolsDb;
   deliveryId: string;
   now: Date;
+  school: SchoolFacts;
   slotId: string | null;
 }): Promise<{ had: string | null; startsAt: string | null }> {
   const asked = (await readAsked(db, deliveryId)) ?? refuse("notFound");
-  const { child, teacherId } = asked;
+  const { child, childIds, teacherId } = asked;
+
+  // Each child's own, since several may be booked behind one door. What they have can always be given back.
+  if (slotId) {
+    await mustBeTheirs({ adultId, childIds, db, now, school });
+  }
 
   const had = await db.meetingSlot.findFirst({
-    where: { childId: child.id, startsAt: { gt: now }, teacherId },
+    where: { childId: child.id, startsAt: { gt: now }, takenById: adultId, teacherId },
   });
 
   if (slotId && slotId !== had?.id) {
@@ -152,8 +167,9 @@ export const bookMeeting = defineSchoolChange({
   input: onDelivery.extend({ slotId: uuidSchema().nullable() }),
   name: "bookMeeting",
   output: z.object({ startsAt: z.iso.datetime().nullable() }),
-  run: async ({ actor, db, now }, { deliveryId, slotId }) => {
-    const { had, startsAt } = await take({ adultId: actor.personId, db, deliveryId, now, slotId });
+  run: async ({ actor, db, now, school }, { deliveryId, slotId }) => {
+    const adultId = actor.personId;
+    const { had, startsAt } = await take({ adultId, db, deliveryId, now, school, slotId });
     return { after: { startsAt }, before: { startsAt: had }, output: { startsAt } };
   },
   target,
@@ -264,7 +280,7 @@ export const bookTogether = defineSchoolChange({
   }),
   name: "bookTogether",
   output: z.object({ booked: z.int() }),
-  run: async ({ actor, db, now }, { deliveryId, others, slotId }) => {
+  run: async ({ actor, db, now, school }, { deliveryId, others, slotId }) => {
     const theirs = await db.messageDelivery.count({
       where: { id: { in: others.map((one) => one.deliveryId) }, personId: actor.personId },
     });
@@ -277,7 +293,7 @@ export const bookTogether = defineSchoolChange({
 
     for (const one of all) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await take({ ...one, adultId: actor.personId, db, now });
+      await take({ ...one, adultId: actor.personId, db, now, school });
     }
 
     return { after: { booked: all.length }, before: null, output: { booked: all.length } };

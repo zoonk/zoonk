@@ -10,6 +10,13 @@ const SCHOOL = toNameWords([
   "Omar",
   "عمر",
   "小明",
+  "Li",
+  "Bo",
+  "Wu",
+  "ana silva",
+  "rosa",
+  "Costa e Silva",
+  "de Souza",
 ]);
 
 describe(hideNames, () => {
@@ -20,6 +27,8 @@ describe(hideNames, () => {
     ["Call +1 (503) 555-0143 or ana@example.com", ["+1 (503) 555-0143", "ana@example.com"]],
     ["小明今天没有来", ["小明"]],
     ["لم يصل عمر اليوم", ["عمر"]],
+    ["Li hit Bo again, and Wu saw it.", ["Li", "Bo", "Wu"]],
+    ["ana silva and ROSA too", ["ana", "silva", "ROSA"]],
   ])("takes everyone's name out of %j and puts it back as written", (text, names) => {
     const hidden = hideNames(text, SCHOOL);
 
@@ -33,9 +42,9 @@ describe(hideNames, () => {
   });
 
   it("leaves the small words between names, and words that only hold one", () => {
-    const { names, text } = hideNames("O livro dos animais, de Omaro", SCHOOL);
+    const words = "O livro dos animais e de Omaro, li e gostei do bo";
 
-    expect({ names, text }).toStrictEqual({ names: [], text: "O livro dos animais, de Omaro" });
+    expect(hideNames(words, SCHOOL)).toStrictEqual({ names: [], text: words });
   });
 
   it("turns down a translation that lost a name or made one up", () => {

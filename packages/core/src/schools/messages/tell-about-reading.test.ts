@@ -1,0 +1,67 @@
+import { forbidAi } from "@zoonk/testing/forbid-ai";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { askSchool, changeSchool } from "../access/run-school-capability";
+import { workInSchool } from "../access/work-in-school";
+import { seeAiSettings } from "../ai/ai-settings";
+import { type FakeChannel, makeFakeChannel } from "./_test-utils/fake-channel";
+import { runSchoolWork } from "./_test-utils/run-school-work";
+import { getReadingNotice } from "./family-words/reading-notice";
+import { tellAboutReading } from "./tell-about-reading";
+
+const channels = vi.hoisted(() => ({ open: new Map() }));
+
+vi.mock("./channels/open-channels", () => ({ openChannels: () => channels.open }));
+
+/** A school day at ten in the morning. */
+const MORNING = new Date("2026-09-08T15:00:00Z");
+
+describe("telling families that a device may listen", { timeout: 60_000 }, () => {
+  let world: SchoolWorld;
+  let mail: FakeChannel;
+
+  const seeSettings = () =>
+    world.as("principal", () => askSchool(seeAiSettings, { schoolId: world.home.schoolId }));
+
+  beforeAll(async () => {
+    forbidAi();
+    vi.useFakeTimers({ now: MORNING, toFake: ["Date"] });
+    world = await makeSchoolWorld();
+    mail = makeFakeChannel("email");
+    channels.open = new Map([["email", mail.channel]]);
+  }, 60_000);
+
+  it("reaches each family in its own language, with words no model wrote", async () => {
+    const { personId, schoolId } = world.home;
+
+    await workInSchool(schoolId, async ({ db }) => {
+      const { adultId } = await db.guardian.findFirstOrThrow({
+        where: { childId: personId, relation: "mother" },
+      });
+
+      await db.contact.updateMany({ data: { language: "pt" }, where: { personId: adultId } });
+    });
+
+    await expect(seeSettings()).resolves.toMatchObject({
+      data: { mayTellFamilies: true, toldAboutReading: null },
+    });
+
+    const told = await world.as("principal", () => changeSchool(tellAboutReading, { schoolId }));
+
+    expect(told).toMatchObject({ data: { people: expect.any(Number) }, status: "ready" });
+
+    // Past the minute it can still be taken back in.
+    vi.setSystemTime(Date.now() + 120_000);
+
+    await expect(runSchoolWork(schoolId)).resolves.toMatchObject({ died: [] });
+
+    const toMother = mail.to(world.accounts.mother.email.toLowerCase());
+
+    expect(toMother).toHaveLength(1);
+    expect(JSON.stringify(toMother)).toContain(getReadingNotice("pt")[0]?.slice(0, 30));
+
+    await expect(seeSettings()).resolves.toMatchObject({
+      data: { toldAboutReading: MORNING.toISOString() },
+    });
+  });
+});

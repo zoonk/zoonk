@@ -1,8 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { get, put } from "@vercel/blob";
+import { put } from "@vercel/blob";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
-import { type OwnFile } from "../../files/read-own-file";
 import { optimizeImage } from "../../images/optimize-image";
 import { takeTry } from "../access/daily-tries";
 import { MAX_WORK_FILE_BYTES, getWorkFileType, pickEnding } from "../work/work-file-names";
@@ -80,26 +79,4 @@ export async function storeSentFile(
   return (await takeTry({ key, limit: MOST_A_DAY }))
     ? storeAnswerFile(sent)
     : { status: "tooMany" };
-}
-
-/** For a capability that already said this person may have it. */
-export async function openStoredFile(
-  pathname: string,
-  ifNoneMatch: string | null,
-): Promise<OwnFile> {
-  const result = await get(pathname, {
-    access: "private",
-    ifNoneMatch: ifNoneMatch ?? undefined,
-    ...getPrivateBlobStore(),
-  });
-
-  if (!result) {
-    return { status: "notFound" };
-  }
-
-  const { contentType, etag } = result.blob;
-
-  return result.stream === null
-    ? { etag, status: "notModified" }
-    : { contentType: contentType ?? "", etag, status: "ready", stream: result.stream };
 }

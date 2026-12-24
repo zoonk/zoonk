@@ -151,6 +151,88 @@ describe("meetings with teachers", { timeout: 60_000 }, () => {
     expect(left.status === "ready" && left.data.filter(({ childId }) => childId)).toHaveLength(0);
   });
 
+  it("shows one parent nothing of the other's meeting, and each books their own", async () => {
+    const father = school.personId(["Olaf", "Holt"]);
+
+    await school.within((db) =>
+      db.guardian.create({
+        data: {
+          adultId: father,
+          childId: school.personId(ANA),
+          getsMessages: true,
+          maySee: true,
+          relation: "father",
+        },
+      }),
+    );
+
+    await offer("ida", "6A");
+
+    const copies = {
+      mother: await copyOf(ANA, ["Rosa", "Reis"]),
+      other: await copyOf(ANA, ["Olaf", "Holt"]),
+    };
+
+    const see = async (person: "mother" | "other") => {
+      const seen = await as(person, () =>
+        askSchool(seeMeetingTimes, { deliveryId: copies[person] }),
+      );
+
+      if (seen.status !== "ready") {
+        throw new Error(seen.status);
+      }
+
+      return seen.data;
+    };
+
+    const book = (person: "mother" | "other", slotId: string | null) =>
+      as(person, () => changeSchool(bookMeeting, { deliveryId: copies[person], slotId }));
+
+    const { times } = await see("mother");
+    const [hers, his] = times;
+
+    await book("mother", hers?.id ?? "");
+
+    await expect(see("other")).resolves.toMatchObject({ taken: null });
+
+    // Neither moving one nor giving one back touches hers.
+    await book("other", his?.id ?? "");
+    await book("other", null);
+
+    await expect(see("mother")).resolves.toMatchObject({ taken: { id: hers?.id } });
+    await expect(see("other")).resolves.toMatchObject({ taken: null });
+  });
+
+  it("asks who may hear about each child, though they're booked together", async () => {
+    await offer("ida", "6A");
+    await offer("max", "7A");
+
+    const suggested = await as("mother", () => askSchool(listMeetingsTogether, {}));
+    const picks = suggested.status === "ready" ? suggested.data : [];
+    const [ana, leo] = ["Ana", "Leo"].map((name) => picks.find(({ child }) => child === name));
+
+    await school.within((db) =>
+      db.guardian.updateMany({
+        data: { getsMessages: false, mayPickUp: false, maySee: false },
+        where: { adultId: school.personId(["Rosa", "Reis"]), childId: school.personId(LEO) },
+      }),
+    );
+
+    await expect(
+      as("mother", () =>
+        changeSchool(bookTogether, {
+          deliveryId: ana?.deliveryId ?? "",
+          others: [{ deliveryId: leo?.deliveryId ?? "", slotId: leo?.slotId ?? "" }],
+          slotId: ana?.slotId ?? "",
+        }),
+      ),
+    ).resolves.toStrictEqual({ reason: "notFound", status: "refused" });
+
+    await expect(
+      school.within((db) => db.meetingSlot.count({ where: { takenById: { not: null } } })),
+    ).resolves.toBe(0);
+  });
+
   it("puts three children's teachers one after another, booked with one tap or not at all", async () => {
     await offer("ida", "6A");
     await offer("max", "7A");

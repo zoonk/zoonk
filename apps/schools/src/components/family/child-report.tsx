@@ -22,7 +22,7 @@ import { FileTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ResultText } from "../marks/mark-text";
 import { ReadAloudButton } from "./read-aloud-button";
-import { HomeIdea, SubjectName } from "./report-lines";
+import { SubjectName } from "./report-lines";
 
 type Report = NonNullable<
   Extract<Awaited<ReturnType<typeof getReport>>, { data: unknown }>["data"]
@@ -46,7 +46,7 @@ function useSaid({ paper, words }: Report, term: Term | undefined) {
     return comment ? { language: paper.language, words: comment } : null;
   };
 
-  return { idea: told?.idea ? { language: told.writtenIn, words: told.idea } : null, say };
+  return say;
 }
 
 function SubjectReport({
@@ -90,7 +90,7 @@ function SubjectReport({
   );
 }
 
-/** How a child is doing, for a tired parent to read or hear: the newest term, one thing to do, the paper. */
+/** How a child is doing, for a tired parent to read or hear: the newest term, and the paper. */
 export function ChildReport({
   backTo,
   name,
@@ -113,10 +113,9 @@ export function ChildReport({
     tests,
   } = report;
 
-  const { idea, say } = useSaid(report, term);
+  const say = useSaid(report, term);
   const subjects = term?.subjects ?? [];
-  const said = subjects.flatMap((subject) => say(subject) ?? []);
-  const heard = [...said, ...(idea ? [idea] : [])];
+  const heard = subjects.flatMap((subject) => say(subject) ?? []);
 
   return (
     <PlaceChildPage
@@ -150,7 +149,6 @@ export function ChildReport({
           ))}
         </ul>
       )}
-      {idea && <HomeIdea {...idea} />}
       {tests.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Tests")}</PageSectionTitle>

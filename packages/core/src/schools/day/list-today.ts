@@ -17,6 +17,8 @@ const meetingSchema = z.object({
   /** The real moment, which two schools' clocks may write differently. */
   endsAt: z.iso.datetime().nullable(),
   languages: z.array(z.string()),
+  /** What's planned then, one for each grade that plans on its own. */
+  plans: z.array(z.object({ id: z.string(), itemId: z.string(), title: z.string().nullable() })),
   schoolId: z.string(),
   sessionSlot: z.int(),
   starts: z.string().nullable(),
@@ -107,17 +109,35 @@ export const listToday = defineSchoolList({
             where: { classId: { in: classIds }, day: onDays },
           });
 
+    const next = listNext(dayOf);
+
     const sessions =
-      meetings.length === 0
+      taught.length === 0
         ? []
         : await reach.classSession.findMany({
             omit: { board: true, ownPlan: true },
             where: {
               classSubjectId: { in: taught.map(({ subject }) => subject.id) },
-              day: onDays,
-              gradeKey: null,
+              day: { in: [...onDays.in, ...(next ? [toDate(next.day)] : [])] },
             },
           });
+
+    const listSessions = (meeting: {
+      classSubjectId: string | null;
+      day: string;
+      sessionSlot: number;
+    }) =>
+      sessions.filter(
+        ({ classSubjectId, day, slot }) =>
+          classSubjectId === meeting.classSubjectId &&
+          slot === meeting.sessionSlot &&
+          toDay(day) === meeting.day,
+      );
+
+    const listPlans = (meeting: Parameters<typeof listSessions>[0]) =>
+      listSessions(meeting).flatMap(({ id, itemIds: [itemId] }) =>
+        itemId ? [{ id, itemId, title: null }] : [],
+      );
 
     const taughtSchools = new Set(taught.map(({ school }) => school.id));
 
@@ -135,17 +155,13 @@ export const listToday = defineSchoolList({
             classId === meeting.classId && slot === rollSlot && toDay(day) === meeting.day,
         );
 
-        const session = sessions.find(
-          ({ classSubjectId, day, slot }) =>
-            classSubjectId === meeting.classSubjectId &&
-            slot === meeting.sessionSlot &&
-            toDay(day) === meeting.day,
-        );
+        const over = listSessions(meeting).find(({ state }) => state !== "planned");
 
         const away = roll?.marks.filter(({ meaning }) => !PRESENT.has(meaning)).length ?? 0;
 
         return {
           ...meeting,
+          plans: listPlans(meeting),
           roll:
             rollSlot === null
               ? null
@@ -155,11 +171,11 @@ export const listToday = defineSchoolList({
                     ? { here: roll.expected.length - away, of: roll.expected.length }
                     : null,
                 },
-          state: session?.state ?? "planned",
+          state: over?.state ?? ("planned" as const),
         };
       }),
       newcomers: await listNewcomers({ classIds, now, reach }),
-      next: listNext(dayOf),
+      next: next && { ...next, plans: listPlans(next) },
       schools: schools.filter(({ id }) => taughtSchools.has(id)),
     };
   },

@@ -10,6 +10,15 @@ const YOUNGEST: Record<ContentStage | "everyoneElse", number> = {
   youngTeens: 11,
 };
 
+/** The oldest readers' words somebody this old can take. Undefined for a child nobody writes for yet. */
+export function pickStage(age: number): ContentStage | null | undefined {
+  return STAGES.find((stage) => isOldEnough({ age, stage }));
+}
+
+export function canWriteFor(age: number): boolean {
+  return pickStage(age) !== undefined;
+}
+
 /** A child never gets a lesson written for someone older. An older student may be given a simpler one. */
 export function isOldEnough({ age, stage }: { age: number; stage: ContentStage | null }): boolean {
   return age >= YOUNGEST[stage ?? "everyoneElse"];

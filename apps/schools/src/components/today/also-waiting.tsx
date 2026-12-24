@@ -1,7 +1,8 @@
 "use client";
 
-import { getNewcomerPath, getRollPath, getTestPath } from "@/lib/school-paths";
+import { getNewcomerPath, getPlanPath, getRollPath, getTestPath } from "@/lib/school-paths";
 import { type Today, type TodayMeeting } from "@zoonk/core/schools/day/list-today";
+import { type PlanNews } from "@zoonk/core/schools/teaching/plan-news";
 import {
   ListGroup,
   ListRowContent,
@@ -13,7 +14,13 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
-import { ClipboardListIcon, KeyRoundIcon, UserPlusIcon } from "lucide-react";
+import {
+  CircleAlertIcon,
+  ClipboardListIcon,
+  FileTextIcon,
+  KeyRoundIcon,
+  UserPlusIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { getMeetingKey } from "./pick-now";
 import { type WaitingLine } from "./use-waiting-lines";
@@ -25,17 +32,20 @@ export function AlsoWaiting({
   isAlone,
   lines,
   newcomers,
+  news,
   untaken,
 }: Pick<Today, "fixedTests" | "newcomers"> & {
   /** Nothing more urgent is above it. */
   isAlone: boolean;
   lines: readonly WaitingLine[];
+  /** What changed in the classes this person planned. */
+  news: readonly PlanNews[];
   untaken: TodayMeeting[];
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
 
-  if (fixedTests.length + lines.length + newcomers.length + untaken.length === 0) {
+  if (fixedTests.length + lines.length + newcomers.length + news.length + untaken.length === 0) {
     return null;
   }
 
@@ -45,6 +55,31 @@ export function AlsoWaiting({
       <ListGroup>
         {lines.map((line) => (
           <WaitingRow key={line.key} line={line} />
+        ))}
+        {news.map(({ className, id, kind, title }) => (
+          <ListRowLink href={getPlanPath(id)} key={id}>
+            <ListRowIcon>
+              {kind === "corrected" ? <CircleAlertIcon /> : <FileTextIcon />}
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>
+                {kind === "corrected"
+                  ? t({
+                      description:
+                        "A mistake was fixed in a class somebody planned. {title} is its topic.",
+                      message: "Mistake fixed: {title}",
+                      values: { title },
+                    })
+                  : t({
+                      description:
+                        "Zoonk finished writing a class somebody planned. {title} is its topic.",
+                      message: "Ready: {title}",
+                      values: { title },
+                    })}
+              </ListRowTitle>
+            </ListRowContent>
+            <ListRowTrailing className="font-sans">{className}</ListRowTrailing>
+          </ListRowLink>
         ))}
         {untaken.map((meeting) => (
           <ListRowLink

@@ -1,6 +1,7 @@
 import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
+import { listWholePerson } from "../people/person-ids";
 import { limitAiHelp } from "../places/ai-help";
 import { yearRulesSchema } from "../places/year-schema";
 import { type AiTool } from "../schools/school-settings";
@@ -9,13 +10,16 @@ import { isAiToolOn } from "./ai-tools";
 /** `SchoolConsent.purpose` for a family's word on AI. */
 export const AI_CONSENT = "ai";
 
-/** A no, until it's taken back, or a yes taken back. Silence is neither: the school answers for turning it on. */
+/**
+ * A no, until it's taken back, or a yes taken back. Silence is neither: the school answers for turning it on.
+ * One said about any record that was joined with this child's counts too.
+ */
 export async function familySaidNo(db: SchoolsDb, personId: string): Promise<boolean> {
-  const consent = await db.schoolConsent.findUnique({
-    where: { personPurpose: { personId, purpose: AI_CONSENT } },
+  const consents = await db.schoolConsent.findMany({
+    where: { personId: { in: await listWholePerson(db, personId) }, purpose: AI_CONSENT },
   });
 
-  return consent !== null && consent.answer === (consent.withdrawnAt !== null);
+  return consents.some(({ answer, withdrawnAt }) => answer === (withdrawnAt !== null));
 }
 
 async function hasClassOpen({

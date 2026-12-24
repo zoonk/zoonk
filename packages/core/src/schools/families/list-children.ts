@@ -222,6 +222,7 @@ export const listQuestions = defineSchoolList({
       const isAsked =
         asks !== null &&
         asks.kind !== "arrived" &&
+        asks.kind !== "readingAloud" &&
         asks.kind !== "report" &&
         (message.absence === null || message.absence.state === "asked");
 

@@ -10,14 +10,17 @@ import { listSkillsToPractice, readPracticeSkill } from "../../library/items/pra
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { nameCourses } from "../classes/name-courses";
+import { listItemSkills } from "../library/item-lessons";
 import { getCourseUnits } from "../student/get-my-day";
+import { getPlan } from "../teaching/get-plan";
 import { seeCardTest } from "../tests/see-card-test";
-import { FIRST_VERSION } from "../work/assignment-content";
+import { FIRST_VERSION, type GivenQuestion } from "../work/assignment-content";
 import { makeVersion } from "../work/make-version";
 import { STAGES, getYoungest, isOldEnough } from "../work/old-enough";
 import { copyBankQuestions } from "../work/practice-questions";
 import { pickStage } from "../work/practice-to-give";
 import { pickRoomItems } from "./pick-room-items";
+import { toRoomQuestions } from "./plan-questions";
 import {
   type RoomQuestion,
   fitsCard,
@@ -44,6 +47,7 @@ export type RoomToAsk = Omit<Seen, "askedItemIds" | "courses" | "lessonIds"> & {
   set: {
     questions: RoomQuestion[];
     sealed: string;
+    /** The skill it's on, or the planned class whose check it is. */
     skillId: string;
     /** Set when they're a test, which says no answer in front of the class. */
     testId?: string;
@@ -92,6 +96,77 @@ async function listSkills({ age, lessonIds }: { age: number; lessonIds: string[]
     .map((id) => ({ id, name: names.find((row) => row.id === id)?.name ?? "" }));
 }
 
+/** Questions sealed for the phone. The order of the choices is this set's own, and saved with it. */
+function toSet({
+  classSubjectId,
+  levels,
+  questions,
+  skillId,
+  title,
+}: {
+  classSubjectId: string;
+  levels: ReadonlyMap<string, number>;
+  questions: GivenQuestion[];
+  skillId: string;
+  title: string;
+}): RoomToAsk["set"] {
+  if (questions.length === 0) {
+    return null;
+  }
+
+  const content = {
+    questions,
+    versions: {
+      [FIRST_VERSION]: makeVersion({
+        assignmentId: crypto.randomUUID(),
+        letter: FIRST_VERSION,
+        questions,
+      }),
+    },
+  };
+
+  return {
+    questions: listAsked({ content }).map((asked) =>
+      toRoomQuestion({ ...asked, level: levels.get(asked.question.itemId ?? "") ?? 0 }),
+    ),
+    sealed: sealRoomSet({ classSubjectId, content, title }),
+    skillId,
+    title,
+  };
+}
+
+/** The quick check of a class's own plan: the same five its printed page has. */
+async function makePlanSet({
+  classSubjectId,
+  sessionId,
+}: {
+  classSubjectId: string;
+  sessionId: string;
+}): Promise<RoomToAsk["set"]> {
+  const answer = await getPlan({ sessionId });
+
+  if (answer.status !== "ready" || answer.data.seen.class.classSubjectId !== classSubjectId) {
+    return null;
+  }
+
+  const { content, item, shared } = answer.data;
+
+  return content?.hasCheck && shared
+    ? toSet({
+        classSubjectId,
+        levels: new Map(),
+        questions: toRoomQuestions({
+          check: content.check,
+          language: shared.language,
+          partCount: Math.max(1, ...content.check.flatMap(({ parts }) => parts)),
+          skillIds: await listItemSkills(item.id),
+        }),
+        skillId: sessionId,
+        title: content.plan.title,
+      })
+    : null;
+}
+
 async function makeSet({
   age,
   room: { askedItemIds, classSubjectId, hasProjector },
@@ -123,28 +198,7 @@ async function makeSet({
     fitsCard(question) && (hasProjector || fitsChalk(question)) ? [question] : [],
   );
 
-  if (questions.length === 0) {
-    return null;
-  }
-
-  // The order of the choices is this set's own, and saved with it.
-  const seed = crypto.randomUUID();
-
-  const content = {
-    questions,
-    versions: {
-      [FIRST_VERSION]: makeVersion({ assignmentId: seed, letter: FIRST_VERSION, questions }),
-    },
-  };
-
-  return {
-    questions: listAsked({ content }).map((asked) =>
-      toRoomQuestion({ ...asked, level: levels.get(asked.question.itemId ?? "") ?? 0 }),
-    ),
-    sealed: sealRoomSet({ classSubjectId, content, title: skill.name }),
-    skillId,
-    title: skill.name,
-  };
+  return toSet({ classSubjectId, levels, questions, skillId, title: skill.name });
 }
 
 /** A test given to be answered with cards, as the class is asked it. Null for any other. */
@@ -187,10 +241,13 @@ export async function getTestRoom(assignmentId: string): Promise<SchoolAnswer<Ro
 export async function getRoom({
   classId,
   classSubjectId,
+  sessionId,
   skillId,
 }: {
   classId: string;
   classSubjectId?: string;
+  /** Asks the quick check of this planned class instead of a skill's questions. */
+  sessionId?: string;
   skillId?: string;
 }): Promise<SchoolAnswer<RoomToAsk | null>> {
   "use cache: private";
@@ -214,6 +271,10 @@ export async function getRoom({
 
   const skill = skills.find(({ id }) => id === skillId) ?? skills[0];
 
+  const planned = sessionId
+    ? await makePlanSet({ classSubjectId: room.classSubjectId, sessionId })
+    : null;
+
   return {
     data: {
       ...rest,
@@ -221,7 +282,8 @@ export async function getRoom({
         const title = names.find((row) => row.id === id)?.title;
         return title ? [{ id, title }] : [];
       }),
-      set: skill && age !== null ? await makeSet({ age, room, skillId: skill.id }) : null,
+      set:
+        planned ?? (skill && age !== null ? await makeSet({ age, room, skillId: skill.id }) : null),
       skills,
       subjects,
     },

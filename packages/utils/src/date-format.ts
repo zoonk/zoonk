@@ -232,3 +232,8 @@ export function formatTimeOfDay({ locale, time }: { locale: string; time: string
     new Date(`1970-01-01T${time}:00.000Z`),
   );
 }
+
+/** "today" for 0 and "tomorrow" for 1, as the language says them in the middle of a line. */
+export function formatNearDay({ days, locale }: { days: number; locale: string }): string {
+  return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(days, "day");
+}

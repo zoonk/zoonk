@@ -1,54 +1,68 @@
 import "server-only";
 import { Output, generateText } from "ai";
 import { z } from "zod";
-import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { fillPromptLanguages } from "../_utils/prompt-language";
-import template from "./write-home-idea.prompt.md";
+import template from "./find-file-topics.prompt.md";
 
-/** Starts from what drafts the comments it reads. Its own cases haven't run yet. */
-const defaultModel = "anthropic/claude-sonnet-5.6";
-const fallbackModels = ["openai/gpt-6-luna"] as const;
+const defaultModel = "openai/gpt-6.1-sol";
+const fallbackModels = ["google/gemini-4-neon"] as const;
 
-const schema = z.object({ idea: z.string().nullable() });
+/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order. */
+const schema = z.object({
+  title: z.string(),
+  topics: z.array(
+    z.object({
+      title: z.string(),
+      canDo: z.string(),
+      item: z.number().int().nullable(),
+      quote: z.string(),
+    }),
+  ),
+});
+/* oxlint-enable eslint/sort-keys */
 
-export type WriteHomeIdeaSchema = z.infer<typeof schema>;
+export type FileTopics = z.infer<typeof schema>;
 
-export type WriteHomeIdeaParams = {
-  /** Null where the place doesn't say how old a grade is. */
-  age: number | null;
+export type FindFileTopicsParams = {
   analytics?: AiGenerationContext;
-  /** What teachers wrote and signed, with every name taken out. */
-  comments: readonly { subject: string; words: string }[];
+  file: string;
+  grade: string;
+  items: readonly string[];
   language: string;
   model?: string;
   reasoning?: Reasoning;
+  subject: string;
   useFallback?: boolean;
 };
 
-/** One thing to do at home about a child's report, from its comments and nothing else. */
-export async function writeHomeIdea({
-  age,
+/** What a teacher's own file can teach. It may be anything they typed, so no provider may train on it. */
+export async function findFileTopics({
   analytics,
-  comments,
+  file,
+  grade,
+  items,
   language,
   model = defaultModel,
-  reasoning = "none",
+  reasoning = "low",
+  subject,
   useFallback = true,
-}: WriteHomeIdeaParams) {
+}: FindFileTopicsParams) {
   const systemPrompt = fillPromptLanguages({
     learnerLanguage: language,
     targetLanguage: undefined,
     template,
   });
 
-  const userPrompt = formatUntrustedInput({
-    ...(age !== null && { AGE: String(age) }),
-    COMMENTS: JSON.stringify(comments, null, 1),
-  });
+  const userPrompt = [
+    `SUBJECT: ${subject}`,
+    `GRADE: ${grade}`,
+    `ITEMS:\n${items.map((item, index) => `${index + 1}. ${item}`).join("\n") || "none"}`,
+    `FILE:\n${file}`,
+  ].join("\n\n");
 
   const { provenance, result } = await runTaskGeneration({
     analytics,
@@ -62,14 +76,15 @@ export async function writeHomeIdea({
           providerOptions: buildProviderOptions({
             fallbackModels,
             model,
-            serviceTier: taskServiceTier("write-home-idea"),
+            serviceTier: taskServiceTier("find-file-topics"),
             useFallback,
           }),
           reasoning,
         }),
       ),
+    libraryInput: false,
     systemPrompt,
-    task: "write-home-idea",
+    task: "find-file-topics",
   });
 
   return { data: result.output, provenance, systemPrompt, usage: result.usage, userPrompt };

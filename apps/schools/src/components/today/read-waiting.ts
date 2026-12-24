@@ -1,8 +1,10 @@
 import "server-only";
+import { canKeepClasses } from "@/lib/can-open";
 import { getAlarms, getFamilyRequests } from "@zoonk/core/schools/absences/get-absences";
 import { getMySteps } from "@zoonk/core/schools/attention/get-talks";
 import { getLockedOut } from "@zoonk/core/schools/keys/get-class-keys";
 import { getMyAreas, type getMySchools } from "@zoonk/core/schools/schools/my-schools";
+import { getPlansToRead } from "@zoonk/core/schools/teaching/get-plans-to-read";
 import { getFamiliesWaiting, getSchoolDay } from "@zoonk/core/schools/today/get-school-day";
 import { type SchoolDay } from "@zoonk/core/schools/today/see-school-day";
 import { readTalkCount } from "../attention/read-talk-count";
@@ -17,6 +19,12 @@ type Mine = NonNullable<Awaited<ReturnType<typeof getMySchools>>>;
 async function readDay({ id, kind }: Mine["schools"][number]): Promise<SchoolDay | null> {
   const answer = kind === "school" ? await getSchoolDay({ schoolId: id }) : null;
   return answer?.status === "ready" ? answer.data : null;
+}
+
+/** Plans waiting for whoever looks after the school's classes. */
+async function countPlans(schoolId: string): Promise<number> {
+  const answer = await getPlansToRead({ schoolId });
+  return answer.status === "ready" ? answer.data.length : 0;
 }
 
 /** What families and the class's attendance left for whoever answers for a whole school. */
@@ -105,6 +113,13 @@ export async function readWaiting({
     }))
     .filter(({ answers, talks }) => answers || talks);
 
+  const plans = await Promise.all(
+    working.map(async ({ id }, index) => {
+      const own = areas[index];
+      return own && canKeepClasses(own) ? countPlans(id) : 0;
+    }),
+  );
+
   const steps = await Promise.all(
     working
       .filter((_, index) => areas[index]?.notes === "change")
@@ -126,6 +141,7 @@ export async function readWaiting({
         today: days[index]?.today ?? "",
         untaken: (days[index]?.untaken ?? []).filter(({ classId }) => !ownClassIds.has(classId)),
       },
+      plansToRead: plans[index] ?? 0,
       reads: getOrder(roles),
     })),
     steps: steps.flatMap((answer) => (answer.status === "ready" ? answer.data.steps : [])),

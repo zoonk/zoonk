@@ -1,8 +1,10 @@
+import { randomUUID } from "node:crypto";
 import { text } from "node:stream/consumers";
 import { prisma } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { workInSchool } from "../src/schools/access/work-in-school";
 import { toDate } from "../src/schools/day/day-date";
+import { type DeliveryTry } from "../src/schools/messages/delivery-tries";
 import { type MessageAsks } from "../src/schools/messages/message-asks";
 import { listFamilies, writeMessage } from "../src/schools/messages/write-message";
 import { makeDeliveryLink } from "../src/schools/sessions/delivery-link";
@@ -67,14 +69,31 @@ async function write({
       where: { id: messageId ?? "" },
     });
 
-    const deliveries = await db.messageDelivery.updateManyAndReturn({
-      data: { state: "sent" },
+    const deliveries = await db.messageDelivery.findMany({
+      include: { person: { include: { contacts: { orderBy: { createdAt: "asc" }, take: 1 } } } },
       where: { messageId: messageId ?? "" },
     });
 
+    for (const { id, person } of deliveries) {
+      const tries: DeliveryTry[] = person.contacts.map(({ channel, id: contactId }) => ({
+        at: now,
+        channel,
+        contactId,
+        id: randomUUID(),
+        providerId: null,
+        result: "sent",
+      }));
+
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await db.messageDelivery.update({
+        data: { state: "sent", tries: toJson(tries) },
+        where: { id },
+      });
+    }
+
     return deliveries.map(({ id, personId }) => ({
       deliveryId: id,
-      link: makeDeliveryLink({ deliveryId: id, now, schoolId }),
+      link: makeDeliveryLink({ deliveryId: id, now, schoolId, way: 0 }),
       personId,
     }));
   });

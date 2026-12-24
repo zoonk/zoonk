@@ -1,0 +1,16 @@
+import { isUuid } from "@zoonk/utils/uuid";
+
+type Value = string | string[] | undefined;
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/u;
+
+/** An id from the address, or nothing when it isn't one. */
+export function readId(value: Value): string | undefined {
+  return typeof value === "string" && isUuid(value) ? value : undefined;
+}
+
+export function readDay(value: Value): string | undefined {
+  return typeof value === "string" && DAY.test(value) && !Number.isNaN(Date.parse(value))
+    ? value
+    : undefined;
+}

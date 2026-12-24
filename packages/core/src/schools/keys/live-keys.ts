@@ -2,12 +2,13 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { type SchoolKeyKind } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
+import { type Offers } from "../invitations/offers";
 import { digestKey } from "./derive-key";
 
 export type KeyOwner = { classId?: string; enrollmentId?: string; personId?: string };
 
-/** An invitation also says which roles it was made for. */
-type NewOwner = KeyOwner & { offers?: { roleIds: string[] } };
+/** An invitation also says what it was made for. */
+type NewOwner = KeyOwner & { offers?: Offers };
 
 /** Two codes can come out the same. Whoever's did tries again with another id. */
 const MOST_TRIES = 5;

@@ -2,7 +2,7 @@ import "server-only";
 import { sendSchoolInvitation } from "@zoonk/auth/school-emails";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
-import { type Invited } from "./invite";
+import { type Invited } from "./make-invitations";
 
 /** After the `#`, so the address book of no server ever holds what opens it. */
 export function getInvitationUrl({ app, link }: { app: string; link: string }): string {

@@ -1,0 +1,343 @@
+{
+  "codes": ["6.RP.A.3.a"],
+  "itemSkills": [],
+  "lessons": [],
+  "plans": [
+    {
+      "check": [
+        {
+          "parts": [1],
+          "question": "One mix has 3 red and 4 white. Which row goes in the same table?",
+          "board": null,
+          "figure": null,
+          "options": [
+            { "text": "6 red, 7 white", "isCorrect": false, "shows": "Adds 3 to both numbers." },
+            {
+              "text": "6 red, 8 white",
+              "isCorrect": true,
+              "shows": "Multiplies both numbers by 2."
+            },
+            {
+              "text": "9 red, 8 white",
+              "isCorrect": false,
+              "shows": "Multiplies each number by a different one."
+            }
+          ]
+        },
+        {
+          "parts": [1],
+          "question": "Look at the table. What number is missing?",
+          "board": null,
+          "figure": {
+            "kind": "table",
+            "headers": ["Cups of rice", "Cups of water"],
+            "rows": [
+              ["2", "5"],
+              ["4", "10"],
+              ["6", "?"]
+            ]
+          },
+          "options": [
+            { "text": "11", "isCorrect": false, "shows": "Counts one more than the row above." },
+            { "text": "12", "isCorrect": false, "shows": "Adds 2, as the rice does." },
+            { "text": "15", "isCorrect": true, "shows": "Sees three times the first row." }
+          ]
+        },
+        {
+          "parts": [2],
+          "question": "The first row of a table is 1 and 4. Which point is on its graph?",
+          "board": null,
+          "figure": null,
+          "options": [
+            { "text": "(3, 12)", "isCorrect": true, "shows": "Multiplies both numbers by 3." },
+            { "text": "(3, 6)", "isCorrect": false, "shows": "Adds 2 to both numbers." },
+            { "text": "(4, 1)", "isCorrect": false, "shows": "Switches the two numbers." }
+          ]
+        },
+        {
+          "parts": [3],
+          "question": "Ana mixes 2 syrup with 6 water. Leo mixes 3 syrup with 8 water. Whose drink is sweeter?",
+          "board": "Ana: 2 syrup, 6 water\nLeo: 3 syrup, 8 water",
+          "figure": null,
+          "options": [
+            { "text": "Ana's", "isCorrect": false, "shows": "Looks only at which has less water." },
+            {
+              "text": "Leo's",
+              "isCorrect": true,
+              "shows": "With 6 syrup each, Ana has 18 water and Leo has 16."
+            },
+            {
+              "text": "The same",
+              "isCorrect": false,
+              "shows": "Thinks one more of each keeps the ratio."
+            }
+          ]
+        },
+        {
+          "parts": [1, 3],
+          "question": "Which mix is not the same green as 2 blue and 3 yellow?",
+          "board": null,
+          "figure": null,
+          "options": [
+            {
+              "text": "8 blue, 12 yellow",
+              "isCorrect": false,
+              "shows": "Doesn't see that both are 4 times as many."
+            },
+            {
+              "text": "10 blue, 15 yellow",
+              "isCorrect": false,
+              "shows": "Doesn't see that both are 5 times as many."
+            },
+            {
+              "text": "12 blue, 13 yellow",
+              "isCorrect": true,
+              "shows": "Sees that 10 was added to both instead of multiplying."
+            },
+            {
+              "text": "6 blue, 9 yellow",
+              "isCorrect": false,
+              "shows": "Doesn't see that both are 3 times as many."
+            }
+          ]
+        }
+      ],
+      "codes": ["6.RP.A.3.a"],
+      "findings": [],
+      "fixes": 0,
+      "icons": [],
+      "language": "en",
+      "minutes": 50,
+      "models": ["seed"],
+      "parts": [
+        {
+          "asks": "Make tables of equivalent ratios relating quantities with whole number measurements, find missing values in the tables",
+          "code": "6.RP.A.3.a",
+          "inClass": true,
+          "lesson": 1
+        },
+        {
+          "asks": "plot the pairs of values on the coordinate plane",
+          "code": "6.RP.A.3.a",
+          "inClass": true,
+          "lesson": null
+        },
+        {
+          "asks": "Use tables to compare ratios",
+          "code": "6.RP.A.3.a",
+          "inClass": true,
+          "lesson": 1
+        }
+      ],
+      "plan": {
+        "title": "Mixes that match",
+        "goal": "Fill in a table of equal ratios and use it to tell whether two mixes are the same color.",
+        "bring": [
+          "52 blue and 78 yellow counters, or two colors of paper squares",
+          "13 worksheets, one for each pair",
+          "26 cards A, B, C, D, or a sheet folded in four for each student",
+          "Pencils and chalk"
+        ],
+        "steps": [
+          {
+            "kind": "start",
+            "title": "Which green is this?",
+            "minutes": 5,
+            "do": "Draw the two mixes. Everyone holds up a card. Write down the count for A and for B, and say nothing about who is right.",
+            "say": "Mix 1 has 2 blue and 3 yellow. Mix 2 has 4 blue and 5 yellow. Same green, or not?",
+            "board": "Mix 1: 2 blue, 3 yellow\nMix 2: 4 blue, 5 yellow\nA: same green\nB: a different green",
+            "watch": "Many A cards: adding 2 to both colors looks fair. It comes back at the end."
+          },
+          {
+            "kind": "activity",
+            "title": "Mix it by hand",
+            "minutes": 17,
+            "do": "Pair students up and hand out the counters. Lead the activity below, one step at a time.",
+            "say": null,
+            "board": "Blue | Yellow\n2 | 3\n__ | __\n__ | __",
+            "watch": "Rows of counters in groups of 2 and 3: they have it. Loose piles: ask for one mix at a time."
+          },
+          {
+            "kind": "discuss",
+            "title": "What the table shows",
+            "minutes": 6,
+            "do": "Put two tables side by side: one that adds the same mix again, and one that adds 1 to each color. Ask the question, then write the rule.",
+            "say": "Both tables grow. Why does only one of them stay the same green?",
+            "board": "Equal ratios: both numbers are multiplied by the same number.",
+            "watch": "Someone says \"another whole mix\" or \"times 2, times 3\": write that word down."
+          },
+          {
+            "kind": "practice",
+            "title": "Paint that matches",
+            "minutes": 14,
+            "do": "Hand out one worksheet for each pair and walk around. Stop at exercise 3 with everyone.",
+            "say": null,
+            "board": null,
+            "watch": "In exercise 3, a 9 where the 10 goes means they added instead of multiplying."
+          },
+          {
+            "kind": "check",
+            "title": "Back to the two greens",
+            "minutes": 8,
+            "do": "Read the 5 questions, one at a time. Everyone shows a card at your signal. Then vote on the first two mixes again.",
+            "say": "So: the same green, or not? Which table shows it?",
+            "board": "Mix 1 table: 2 and 3, 4 and 6, 6 and 9\nMix 2 has 4 and 5",
+            "watch": "They point at 4 and 6 and say it needs 6 yellow, not 5."
+          }
+        ],
+        "activity": {
+          "title": "Mix it by hand",
+          "groups": "13 pairs. One lays out the counters, the other writes the table. They switch after each new mix.",
+          "prepare": "Count out 4 blue and 6 yellow counters for each pair.",
+          "steps": [
+            "Lay out one mix: 2 blue and 3 yellow. Write it in the first row of the table.",
+            "Guess first: how many of each color make twice as much of the same green? Write the guess beside the table.",
+            "Lay out a second mix of 2 and 3 next to the first. Count both colors and write the second row.",
+            "Without counters, write the row for three mixes. Then borrow counters from another pair and check it.",
+            "Now add just 1 blue and 1 yellow to the first mix. Push the counters into groups of 2 blue and 3 yellow. What is left over?",
+            "Compare tables with the pair beside you. Circle a row you both have."
+          ],
+          "question": "What do you do to a row to get another row with the same green?",
+          "answer": "Multiply both numbers by the same number. Adding the same number to both changes the green.",
+          "trouble": "Counters run out at the third mix. Put two pairs together and let one of them write.",
+          "safety": null
+        },
+        "mistakes": [
+          {
+            "seen": "\"4 blue and 5 yellow is the same, because you add 2 to both.\"",
+            "ask": "Make groups of 2 blue and 3 yellow with it. What is missing?",
+            "noticed": "The second group has only 2 yellow, so the mix is bluer."
+          },
+          {
+            "seen": "Fills in 6 blue with 7 yellow, counting up by ones.",
+            "ask": "How many mixes are in 6 blue? How much yellow does each one need?",
+            "noticed": "Three mixes need 9 yellow."
+          }
+        ],
+        "behind": "Fill in the blue column of the table before class, so only the yellow one is left to find.",
+        "ahead": "A mix has 10 blue and 15 yellow. How much yellow goes with 7 blue? Answer: 10.5, since each blue needs 1.5 yellow.",
+        "rooms": {
+          "projector": [
+            {
+              "step": 1,
+              "change": "Show the two mixes as colored dots instead of drawing them, and leave them up until the end of the class."
+            }
+          ],
+          "tablets": [
+            {
+              "step": 4,
+              "change": "Pairs that finish the worksheet do the lesson \"Paint that matches\" on one tablet."
+            }
+          ]
+        }
+      },
+      "proofs": [
+        {
+          "asks": "Make tables of equivalent ratios relating quantities with whole number measurements, find missing values in the tables",
+          "code": "6.RP.A.3.a",
+          "isTaught": true,
+          "lessonId": null,
+          "model": "seed"
+        },
+        {
+          "asks": "plot the pairs of values on the coordinate plane",
+          "code": "6.RP.A.3.a",
+          "isTaught": true,
+          "lessonId": null,
+          "model": "seed"
+        },
+        {
+          "asks": "Use tables to compare ratios",
+          "code": "6.RP.A.3.a",
+          "isTaught": true,
+          "lessonId": null,
+          "model": "seed"
+        }
+      ],
+      "sources": [],
+      "stage": "youngTeens",
+      "status": "ready",
+      "worksheet": {
+        "title": "Which mixes match?",
+        "exercises": [
+          {
+            "parts": [1],
+            "text": "A green is made with 2 blue and 3 yellow. Fill in the table so every row makes the same green.",
+            "items": [],
+            "figure": {
+              "kind": "table",
+              "headers": ["Blue", "Yellow"],
+              "rows": [
+                ["2", "3"],
+                ["4", ""],
+                ["", "9"],
+                ["10", ""],
+                ["", "30"]
+              ]
+            },
+            "room": "none",
+            "answer": "4 and 6, 6 and 9, 10 and 15, 20 and 30.",
+            "watch": "A 5 beside the 4 means the student added instead of multiplying."
+          },
+          {
+            "parts": [3],
+            "text": "Compare each mix with 1 blue and 2 yellow. Check one answer.",
+            "items": [
+              { "text": "3 blue and 6 yellow", "options": ["the same green", "bluer", "yellower"] },
+              { "text": "4 blue and 6 yellow", "options": ["the same green", "bluer", "yellower"] },
+              { "text": "2 blue and 5 yellow", "options": ["the same green", "bluer", "yellower"] }
+            ],
+            "figure": null,
+            "room": "none",
+            "answer": "a) the same green. b) bluer: 4 blue would need 8 yellow. c) yellower: 2 blue would need 4 yellow.",
+            "watch": "\"Bluer\" in c means the student looked only at how many blue there are."
+          },
+          {
+            "parts": [1],
+            "text": "A recipe for 4 people uses 6 eggs. Fill in the table for the other groups.",
+            "items": [],
+            "figure": {
+              "kind": "table",
+              "headers": ["People", "Eggs"],
+              "rows": [
+                ["4", "6"],
+                ["2", ""],
+                ["8", ""],
+                ["10", ""]
+              ]
+            },
+            "room": "none",
+            "answer": "2 people: 3 eggs. 8 people: 12 eggs. 10 people: 15 eggs.",
+            "watch": "A 12 for 10 people means the student added 6 people and 6 eggs."
+          },
+          {
+            "parts": [2],
+            "text": "Mark each row of the table in exercise 3 as a point on the grid. People go across, one for each square. Eggs go up, two for each square. What do you notice about the points?",
+            "items": [],
+            "figure": { "kind": "grid", "columns": 11, "rows": 8, "lines": [], "marks": [] },
+            "room": "lines",
+            "answer": "The points are (4, 6), (2, 3), (8, 12) and (10, 15). They are on one straight line that starts at the bottom left corner.",
+            "watch": "A point off the line usually has its two numbers switched."
+          },
+          {
+            "parts": [3],
+            "text": "Two bottles of lemonade: one has 3 lemons in 5 cups of water, the other has 4 lemons in 7 cups. Which one tastes more of lemon? Use a table to show how you know.",
+            "items": [],
+            "figure": null,
+            "room": "box",
+            "answer": "The first. With 12 lemons each, the first has 20 cups of water and the second has 21. Accept any table that makes one of the numbers equal.",
+            "watch": "\"The second, it has more lemons\" means the water was left out."
+          }
+        ]
+      }
+    }
+  ],
+  "skills": [],
+  "unit": {
+    "description": "Tables of equal ratios",
+    "model": "seed",
+    "promptVersion": "seed",
+    "runId": "seed-6rpa3a",
+    "title": "Ratios in tables"
+  }
+}

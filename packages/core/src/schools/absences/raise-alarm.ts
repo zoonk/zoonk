@@ -12,6 +12,8 @@ import { planAlarm } from "./plan-alarm";
 import { ALARM_WORK, holdAbsence } from "./settle-absence";
 
 export type AlarmTeam = {
+  /** Those with no way in here yet, whom nothing of ours reaches. */
+  away: { id: string; name: string }[];
   first: { id: string; name: string }[];
   others: { id: string; name: string }[];
 };
@@ -21,7 +23,8 @@ const toList = (people: ReadonlyMap<string, string>) =>
 
 /**
  * Who answers for a child the school can't place: whoever keeps the families' phones first, then everyone
- * else who sees the whole school's attendance. It comes from what each role may do, so no school sets it up
+ * else who sees the whole school's attendance. Only people we can write to count, so nobody waits on somebody who
+ * never signed in: with none of the first to reach, everyone hears at once. It comes from what each role may do, so no school sets it up
  * and nobody finds out on the day that it was empty.
  */
 export async function listAlarmTeam({
@@ -38,7 +41,7 @@ export async function listAlarmTeam({
   );
 
   const roles = await db.schoolRole.findMany({
-    include: { person: true },
+    include: { person: { include: { logins: { select: { id: true }, take: 1 } } } },
     orderBy: { startsAt: "asc" },
     where: { ...heldOn(now), reach: "school" },
   });
@@ -47,6 +50,7 @@ export async function listAlarmTeam({
     .map(({ person, role }) => ({
       access: getRoleAccess({ changes, role }),
       id: person.id,
+      isReached: person.logins.length > 0,
       name: getFullName(person),
     }))
     .filter(({ access }) => access.attendance !== undefined);
@@ -54,13 +58,18 @@ export async function listAlarmTeam({
   const isFirst = ({ access }: (typeof team)[number]) =>
     access.contacts === "change" && access.roles === undefined;
 
-  const first = new Map(team.filter((one) => isFirst(one)).map(({ id, name }) => [id, name]));
+  const reached = team.filter(({ isReached }) => isReached);
+  const first = new Map(reached.filter((one) => isFirst(one)).map(({ id, name }) => [id, name]));
 
   const others = new Map(
-    team.filter(({ id }) => !first.has(id)).map(({ id, name }) => [id, name] as const),
+    reached.filter(({ id }) => !first.has(id)).map(({ id, name }) => [id, name] as const),
   );
 
-  return { first: toList(first), others: toList(others) };
+  const away = new Map(
+    team.filter(({ isReached }) => !isReached).map(({ id, name }) => [id, name] as const),
+  );
+
+  return { away: toList(away), first: toList(first), others: toList(others) };
 }
 
 /** Writes down who hears now, before anything is sent, and when to look again. Ids alone come out. */

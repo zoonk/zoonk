@@ -10,6 +10,7 @@ import { type SchoolDay } from "@zoonk/core/schools/today/see-school-day";
 import {
   ClipboardListIcon,
   EarIcon,
+  FileTextIcon,
   HeartHandshakeIcon,
   KeyRoundIcon,
   type LucideIcon,
@@ -33,6 +34,8 @@ export type WaitingSchool = {
   id: string;
   lockedOut: { classId: string; className: string; name: string }[];
   notTaken: Pick<SchoolDay, "today" | "untaken">;
+  /** Plans teachers sent, where somebody reads them before class. */
+  plansToRead: number;
   /** Whose order the page follows. */
   reads: keyof typeof ORDER;
 };
@@ -46,6 +49,7 @@ type LineKind =
   | "lockedOut"
   | "missing"
   | "notTaken"
+  | "plansToRead"
   | "talk";
 
 /**
@@ -62,6 +66,7 @@ const ORDER = {
     "notTaken",
     "guessedAt",
     "lockedOut",
+    "plansToRead",
     "families",
     "goneHelper",
   ],
@@ -74,6 +79,7 @@ const ORDER = {
     "lockedOut",
     "families",
     "talk",
+    "plansToRead",
     "goneHelper",
   ],
   office: [
@@ -85,6 +91,7 @@ const ORDER = {
     "guessedAt",
     "notTaken",
     "talk",
+    "plansToRead",
     "goneHelper",
   ],
 } as const satisfies Record<string, readonly LineKind[]>;
@@ -265,6 +272,27 @@ function useDrawLines() {
   return { absent, ask, families, goneHelper, guessedAt, lockedOut, notTaken, talk };
 }
 
+function useDrawPlans() {
+  const t = useExtracted();
+
+  return ({ plansToRead: count }: WaitingSchool): Drawn[] =>
+    count === 0
+      ? []
+      : [
+          {
+            action: t({
+              description: "[open-action] Opens what waits for someone.",
+              message: "Open",
+            }),
+            end: String(count),
+            href: "/plans",
+            icon: FileTextIcon,
+            quantity: t("{count, plural, one {# class plan} other {# class plans}}", { count }),
+            title: t("Plans to read"),
+          },
+        ];
+}
+
 /** What waits for this person in every school, the most urgent first. */
 export function useWaitingLines({
   counts,
@@ -278,6 +306,7 @@ export function useWaitingLines({
 }): WaitingLine[] {
   const latest = usePrivateCounts(counts);
   const draw = useDrawLines();
+  const drawPlans = useDrawPlans();
 
   const lines = schools.flatMap((school) => {
     const absent = draw.absent(school);
@@ -293,6 +322,7 @@ export function useWaitingLines({
       lockedOut: draw.lockedOut(school),
       missing: school.absent.isAlarm ? absent : [],
       notTaken: draw.notTaken(school, now),
+      plansToRead: drawPlans(school),
       talk: own.flatMap((one) => draw.talk(one)),
     };
 

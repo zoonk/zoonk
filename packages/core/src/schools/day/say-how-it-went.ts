@@ -13,6 +13,8 @@ export const sayHowItWent = defineSchoolChange({
   input: z.strictObject({
     classSubjectId: uuidSchema(),
     day: z.iso.date(),
+    /** False when there's more of it to teach, so it comes again. */
+    isFinished: z.boolean().default(true),
     note: z.string().trim().max(MAX_WORDS),
     /** Which of its classes of the day, from 1. */
     slot: z.int().min(1).max(MOST_IN_A_DAY),
@@ -20,7 +22,7 @@ export const sayHowItWent = defineSchoolChange({
   }),
   name: "sayHowItWent",
   output: z.object({ id: z.string() }),
-  run: async ({ db, now, school }, { classSubjectId, day, note, slot, state }) => {
+  run: async ({ db, now, school }, { classSubjectId, day, isFinished, note, slot, state }) => {
     const date = toDate(day);
 
     if (date > getSchoolDay({ now, timeZone: school.timeZone })) {
@@ -31,6 +33,18 @@ export const sayHowItWent = defineSchoolChange({
     const { count } = await db.classSession.createMany({ data: place, skipDuplicates: true });
     const { id, ...session } = await db.classSession.findFirstOrThrow({ where: place });
     await db.classSession.update({ data: { note: note || null, state }, where: { id } });
+
+    // What was planned becomes what the diary says was taught, for each grade of the class.
+    const planned = await db.classSession.findMany({
+      select: { id: true, itemIds: true },
+      where: { classSubjectId, day: date, itemIds: { isEmpty: false }, slot },
+    });
+
+    for (const { id: plannedId, itemIds } of planned) {
+      const taughtItemIds = state === "taught" && isFinished ? itemIds : [];
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await db.classSession.update({ data: { state, taughtItemIds }, where: { id: plannedId } });
+    }
 
     return {
       after: { note, state },

@@ -57,9 +57,15 @@ export async function askForTeacher<Result>({
   ask: () => Promise<Result>;
   schoolId: string;
 }): Promise<Result | null> {
-  const isOn = await workInSchool(schoolId, ({ db, school }) =>
-    mayTeacherUseAi({ db, enrollmentId, school, tool }),
-  );
+  const isOn = () =>
+    workInSchool(schoolId, ({ db, school }) => mayTeacherUseAi({ db, enrollmentId, school, tool }));
 
-  return isOn ? runWithAiOpen({ allows: "student", schoolId }, ask) : null;
+  if (!(await isOn())) {
+    return null;
+  }
+
+  const answer = await runWithAiOpen({ allows: "student", schoolId }, ask);
+
+  // Asked again, so what came back after a family's no is kept nowhere.
+  return (await isOn()) ? answer : null;
 }

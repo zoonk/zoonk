@@ -14,7 +14,7 @@ import { getSchoolTag } from "../access/school-tags";
 import { workInSchool } from "../access/work-in-school";
 import { writeSchoolHistory } from "../history/write-history";
 import { readPersonName } from "../imports/read-person-name";
-import { type Invited, makeInvitations } from "../invitations/invite";
+import { type Invited, makeInvitations } from "../invitations/make-invitations";
 import { getInvitationUrl, sendInvitations } from "../invitations/send-invitations";
 import { toFullName } from "../keys/key-students";
 import { stopKeys } from "../keys/live-keys";

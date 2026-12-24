@@ -2,6 +2,7 @@ import "server-only";
 import { getLessonNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { seeAiChoice, seeAiNoes } from "../ai/family-no";
 import { seeSharedMarks } from "../marks/shared-marks";
 import { listMeetingsTogether } from "../meetings/book-meeting";
 import { seeTeachers } from "../messages/write-to-teacher";
@@ -70,4 +71,14 @@ export async function getReport({ personId }: { personId: string }) {
 export async function getTeachers({ personId }: { personId: string }) {
   "use cache: private";
   return askSchool(seeTeachers, { personId });
+}
+
+export async function getAiChoice({ personId }: { personId: string }) {
+  "use cache: private";
+  return askSchool(seeAiChoice, { personId });
+}
+
+export async function getAiNoes({ personId }: { personId: string }) {
+  "use cache: private";
+  return askSchool(seeAiNoes, { personId });
 }

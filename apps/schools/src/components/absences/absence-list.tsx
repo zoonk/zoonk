@@ -17,6 +17,7 @@ import {
   CircleDashedIcon,
   ClockIcon,
   MailOpenIcon,
+  MessageSquareTextIcon,
   PhoneIcon,
   TriangleAlertIcon,
 } from "lucide-react";
@@ -31,6 +32,7 @@ const STATE_ICONS = {
   nobody: TriangleAlertIcon,
   opened: MailOpenIcon,
   sent: SendIcon,
+  toRead: MessageSquareTextIcon,
   unreached: TriangleAlertIcon,
   waiting: CircleDashedIcon,
 } as const;
@@ -56,6 +58,11 @@ function useStateNames(): Record<State, string> {
       message: "Read, no answer",
     }),
     sent: t({ description: "A message left and nobody opened it.", message: "Not opened yet" }),
+    toRead: t({
+      description:
+        "The family of a child who isn't at school answered in their own words, which somebody at school reads.",
+      message: "Read their answer",
+    }),
     unreached: t({
       description: "A message about a child who isn't at school reached nobody.",
       message: "Nobody opened it",
