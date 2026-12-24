@@ -45,7 +45,7 @@ const studentTermSchema = z.object({
   where: z.enum(["brought", "elsewhere", "here"]),
 });
 
-export const YEAR_OUTCOMES = ["failed", "passed", "plan", "recovery", "waiting"] as const;
+const YEAR_OUTCOMES = ["failed", "passed", "plan", "recovery", "waiting"] as const;
 
 const gradesSchema = z.object({
   classId: z.string(),

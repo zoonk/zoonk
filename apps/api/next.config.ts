@@ -161,14 +161,6 @@ const nextConfig: NextConfig = {
   // The PDF renderer and lesson code checks load native and WebAssembly assets from disk, and lesson
   // diagrams their fonts, which fontconfig finds through fonts.conf.
   outputFileTracingIncludes: {
-    // Report cards are printed by a browser of our own, with its fonts and the paper's styles.
-    "/internal/school-papers": [
-      "../../node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/*",
-      "../../packages/core/src/images/fonts/**/*",
-      "../../packages/print/fonts/**/*",
-      "../../packages/print/src/print.css",
-      "../../packages/ui/src/styles/math.css",
-    ],
     "/.well-known/workflow/**": [
       "../../packages/core/node_modules/pdfjs-dist/package.json",
       "../../node_modules/.pnpm/pdfjs-dist@*/node_modules/pdfjs-dist/{cmaps,standard_fonts,wasm}/**",
@@ -177,6 +169,14 @@ const nextConfig: NextConfig = {
       "../../node_modules/.pnpm/@napi-rs+canvas-*@*/node_modules/@napi-rs/**",
       "../../packages/core/src/images/fonts/**/*",
       ...PROGRAM_RUNTIMES,
+    ],
+    // Report cards are printed by a browser of our own, with its fonts and the paper's styles.
+    "/internal/school-papers": [
+      "../../node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/*",
+      "../../packages/core/src/images/fonts/**/*",
+      "../../packages/print/fonts/**/*",
+      "../../packages/print/src/print.css",
+      "../../packages/ui/src/styles/math.css",
     ],
   },
   partialPrefetching: true,

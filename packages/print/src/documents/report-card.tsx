@@ -79,7 +79,7 @@ export function ReportCard({
           <p>{text}</p>
         </section>
       ))}
-      {note && <p>{note}</p>}
+      {note && <p data-slot="note">{note}</p>}
       <p data-slot="signatures">
         {signatures.map((signature) => (
           <span key={signature}>{signature}</span>

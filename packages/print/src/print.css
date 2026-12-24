@@ -285,6 +285,10 @@
   margin-top: 5mm !important;
 }
 
+[data-slot="note"] {
+  margin-top: 5mm !important;
+}
+
 [data-slot="signatures"] {
   display: flex;
   gap: 10mm;
