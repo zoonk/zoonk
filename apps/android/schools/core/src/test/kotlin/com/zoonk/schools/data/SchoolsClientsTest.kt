@@ -99,7 +99,7 @@ class SchoolsClientsTest {
             answer(
                 200,
                 """{"data":[{"className":"6A","coming":[{"day":"2026-12-25","kind":"closed","lessonId":null,"name":{"en":"Christmas","pt":"Natal"},
-                "title":null}],"id":"p","initials":"AM","languages":["en"],"name":"Ava","schoolId":"s",
+                "title":null}],"id":"p","initials":"AM","languages":["en"],"name":"Ava","saidAway":[],"schoolId":"s",
                 "today":{"at":"2026-12-24T11:04:00.000Z","day":"2026-12-24","state":"here"}}]}""",
             )
             val child = LiveTodayApi(api).children(AuthenticatedSession("", "token", "a", SessionKind.School)).single()
