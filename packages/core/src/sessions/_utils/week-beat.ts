@@ -1,5 +1,14 @@
 import "server-only";
-import { type Filter, type TransactionClient, asc, db, jsonAt, matching, tables } from "@zoonk/db";
+import {
+  type Filter,
+  type LearningEvent,
+  type TransactionClient,
+  asc,
+  db,
+  jsonAt,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { getString } from "@zoonk/utils/json";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { getActivityDay } from "../../learner/_utils/activity-day";
@@ -7,26 +16,19 @@ import { getRequestInstant } from "../../learner/facts/request-instant";
 import { GLASSES_TARGETS } from "../../milestones/milestone-rules";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { loadLearnerWeek } from "../../progress/_utils/learner-week";
+import { finishedActivities } from "../../progress/_utils/studied-days";
 import { LEARNING_DAY_WHERE } from "../../progress/progress-metrics";
 import { findReminderAsk } from "../../reminders/_utils/reminder-offer";
 import { type CompletionStory, type StoryBeat } from "../completion-story-contract";
 
 export type WeekBeat = Extract<StoryBeat, { kind: "week" }>;
 
-type ActivityDay = { localDate: Date; madeDayStudied: boolean };
-
-function finishedActivities(userId: string) {
-  return {
-    endedAt: { isNotNull: true },
-    kind: { ne: "session" },
-    userId,
-  } satisfies Filter<"learningEvents">;
-}
+type ActivityDay = Pick<LearningEvent, "goalId" | "localDate"> & { madeDayStudied: boolean };
 
 /** `activityId` is the id of the finish's row, its study block or its call. */
 function finishedActivity({ activityId, userId }: { activityId: string; userId: string }) {
   return {
-    ...finishedActivities(userId),
+    ...finishedActivities({ goalId: null, userId }),
     OR: [
       { id: activityId },
       { RAW: (row) => jsonAt(row.contentIds, ["studySessionBlockId"]).eq(activityId) },
@@ -36,8 +38,9 @@ function finishedActivity({ activityId, userId }: { activityId: string; userId: 
 }
 
 /**
- * The day a finished activity belongs to, and whether it's the one that made that day studied. Read
- * from the ledger, where each finish commits with the day's totals, so a replay answers the same.
+ * The day and goal a finished activity belongs to, and whether it's the one that made that day
+ * studied. Read from the ledger, where each finish commits with the day's totals, so a replay
+ * answers the same.
  */
 async function findActivityDay({
   activityId,
@@ -49,7 +52,7 @@ async function findActivityDay({
   userId: string;
 }): Promise<ActivityDay | null> {
   const own = await client.query.learningEvents.findFirst({
-    columns: { id: true, localDate: true },
+    columns: { goalId: true, id: true, localDate: true },
     orderBy: (row) => [asc(row.endedAt), asc(row.id)],
     where: finishedActivity({ activityId, userId }),
   });
@@ -61,24 +64,27 @@ async function findActivityDay({
   const first = await client.query.learningEvents.findFirst({
     columns: { id: true },
     orderBy: (row) => [asc(row.endedAt), asc(row.id)],
-    where: { ...finishedActivities(userId), localDate: { eq: own.localDate } },
+    where: { ...finishedActivities({ goalId: null, userId }), localDate: { eq: own.localDate } },
   });
 
-  return { localDate: own.localDate, madeDayStudied: first?.id === own.id };
+  return { goalId: own.goalId, localDate: own.localDate, madeDayStudied: first?.id === own.id };
 }
 
+/** The week of the goal the activity was studied in, so it shows the rings Today does. */
 export async function loadWeekBeat({
-  client = db,
+  client,
   completionId,
+  goalId,
   localDate,
   userId,
 }: {
   client?: TransactionClient;
   completionId: string;
+  goalId: string | null;
   localDate: Date;
   userId: string;
 }): Promise<WeekBeat> {
-  const { days, today } = await loadLearnerWeek({ client, today: localDate, userId });
+  const { days, today } = await loadLearnerWeek({ client, goalId, today: localDate, userId });
 
   return {
     days: days.map(({ date, studied }) => ({ date, studied })),
@@ -99,9 +105,7 @@ export async function findWeekBeat({
 }): Promise<WeekBeat | null> {
   const day = await findActivityDay({ activityId, userId });
 
-  return day?.madeDayStudied
-    ? loadWeekBeat({ completionId: activityId, localDate: day.localDate, userId })
-    : null;
+  return day?.madeDayStudied ? loadWeekBeat({ ...day, completionId: activityId, userId }) : null;
 }
 
 /** The glasses for days studied belong to the finish that made the last of those days studied. */
@@ -131,12 +135,12 @@ export async function loadStudiedDay(
     return { glasses: [], week: null };
   }
 
-  const { localDate } = day;
+  const { goalId, localDate } = day;
 
   const [glasses, week] = await readDatabaseFacts(
     tx,
     () => findStudiedDayGlasses(tx, { localDate, userId }),
-    () => loadWeekBeat({ client: tx, completionId, localDate, userId }),
+    () => loadWeekBeat({ client: tx, completionId, goalId, localDate, userId }),
   );
 
   return { glasses, week };
@@ -169,7 +173,7 @@ async function isOwnPlanLesson(activity: { activityId: string; userId: string })
     },
   });
 
-  return Boolean(goal);
+  return goal !== undefined;
 }
 
 /** A day already studied has no rings of its own in a lesson's story, so the ask brings them. */
@@ -217,6 +221,6 @@ export async function findLiveWeek({
   const day = await findActivityDay({ activityId: completionId, userId });
 
   return day?.localDate.getTime() === today.getTime()
-    ? { ...(await loadWeekBeat({ completionId, localDate: day.localDate, userId })), reminder }
+    ? { ...(await loadWeekBeat({ ...day, completionId, userId })), reminder }
     : null;
 }

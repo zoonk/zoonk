@@ -36,10 +36,12 @@ export async function applyCorrections(
     organizationId,
   }: { corrections: CompanyCorrections; organizationId: string },
 ): Promise<void> {
-  await tx
-    .update(tables.organizations)
-    .set({ description: line, name })
-    .where(eq(tables.organizations.id, organizationId));
+  if (line !== undefined || name !== undefined) {
+    await tx
+      .update(tables.organizations)
+      .set({ description: line, name })
+      .where(eq(tables.organizations.id, organizationId));
+  }
 
   const company = foundRow(
     await tx.query.organizations.findFirst({

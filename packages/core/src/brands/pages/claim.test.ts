@@ -155,6 +155,14 @@ describe("Page claims", () => {
     ]);
   });
 
+  it("gives a company we found to an owner who had nothing to fix in it", async () => {
+    const [page, owner] = await Promise.all([typedPage({ state: "found" }), userFixture()]);
+
+    await expect(proveWebsite(page, owner, { added: [], removed: [] })).resolves.toStrictEqual({
+      status: "claimed",
+    });
+  });
+
   it("gives a company we found to its owner alone, with what they fixed in it", async () => {
     const [page, owner] = await Promise.all([typedPage({ state: "found" }), userFixture()]);
     const { organizationId } = page;

@@ -164,32 +164,27 @@ describe(getWeeklyRecap, () => {
     const skill = await skillFixture({ name: "Proportions" });
 
     await Promise.all([
-      dailyProgressFixtureMany([
-        {
-          correctAnswers: 20,
-          date: weekDay(0, 0),
-          incorrectAnswers: 5,
-          lessonsCompleted: 2,
-          timeSpentSeconds: 2700,
-          userId: user.id,
-        },
-        {
-          correctAnswers: 10,
-          date: weekDay(2, 0),
-          incorrectAnswers: 2,
-          lessonsCompleted: 1,
-          timeSpentSeconds: 1500,
-          userId: user.id,
-        },
-        {
-          correctAnswers: 5,
-          date: weekDay(-3, 0),
-          incorrectAnswers: 5,
-          lessonsCompleted: 1,
-          timeSpentSeconds: 1800,
-          userId: user.id,
-        },
-      ]),
+      learningEventFixture({
+        correctAnswers: 20,
+        incorrectAnswers: 5,
+        localDate: weekDay(0, 0),
+        seconds: 2700,
+        userId: user.id,
+      }),
+      learningEventFixture({
+        correctAnswers: 10,
+        incorrectAnswers: 2,
+        localDate: weekDay(2, 0),
+        seconds: 1500,
+        userId: user.id,
+      }),
+      learningEventFixture({
+        correctAnswers: 5,
+        incorrectAnswers: 5,
+        localDate: weekDay(-3, 0),
+        seconds: 1800,
+        userId: user.id,
+      }),
       learnerSkillFixture({
         recallDays: 3,
         reps: 5,
@@ -263,9 +258,12 @@ describe(getWeeklyRecap, () => {
     const mondayMorningAhead = new Date("2026-09-27T10:30:00Z");
 
     await Promise.all([
-      dailyProgressFixtureMany([
-        { correctAnswers: 2, date: weekDay(0, 0), timeSpentSeconds: 600, userId: user.id },
-      ]),
+      learningEventFixture({
+        correctAnswers: 2,
+        localDate: weekDay(0, 0),
+        seconds: 600,
+        userId: user.id,
+      }),
       attemptFixture({
         answeredAt: mondayMorningAhead,
         isCorrect: false,
@@ -294,15 +292,19 @@ describe(getWeeklyRecap, () => {
   it("keeps showing the last finished week until the current one ends", async () => {
     const user = await userFixture();
 
-    await dailyProgressFixtureMany([
-      {
+    await Promise.all([
+      learningEventFixture({
         correctAnswers: 4,
-        date: weekDay(1, 0),
-        lessonsCompleted: 1,
-        timeSpentSeconds: 600,
+        localDate: weekDay(1, 0),
+        seconds: 600,
         userId: user.id,
-      },
-      { correctAnswers: 2, date: weekDay(8, 0), timeSpentSeconds: 300, userId: user.id },
+      }),
+      learningEventFixture({
+        correctAnswers: 2,
+        localDate: weekDay(8, 0),
+        seconds: 300,
+        userId: user.id,
+      }),
     ]);
 
     vi.setSystemTime(weekDay(9, 18));
@@ -319,9 +321,12 @@ describe(getWeeklyRecap, () => {
     const user = await userFixture();
     const thisMonday = weekDay(7, 0);
 
-    await dailyProgressFixtureMany([
-      { correctAnswers: 2, date: weekDay(8, 0), timeSpentSeconds: 300, userId: user.id },
-    ]);
+    await learningEventFixture({
+      correctAnswers: 2,
+      localDate: weekDay(8, 0),
+      seconds: 300,
+      userId: user.id,
+    });
 
     vi.setSystemTime(weekDay(9, 18));
     mockSession(user.id);
