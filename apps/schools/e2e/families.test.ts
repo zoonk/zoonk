@@ -116,7 +116,7 @@ test("a mother says why her child is away from the message's link, and one forwa
   await page.getByRole("link", { name: "Send me a code" }).click();
 
   await expect(
-    page.getByRole("textbox", { name: "Which email or phone does the school have" }),
+    page.getByRole("textbox", { name: "Which email does the school have" }),
   ).toBeVisible();
 
   await phone.close();
@@ -131,7 +131,7 @@ test("a mother with no message gets in with the email her school has, and nobody
 
   const phone = await browser.newContext({ baseURL });
   const page = await phone.newPage();
-  const address = page.getByRole("textbox", { name: "Which email or phone does the school have" });
+  const address = page.getByRole("textbox", { name: "Which email does the school have" });
   const code = page.getByRole("textbox", { name: "Your code" });
   const send = page.getByRole("button", { name: "Send me a code" });
 

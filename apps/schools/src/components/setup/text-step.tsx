@@ -15,6 +15,7 @@ export function TextStep({
   action,
   autoComplete,
   busy = false,
+  inputMode,
   onBack,
   onNext,
   problem = null,
@@ -25,6 +26,7 @@ export function TextStep({
   action?: string;
   autoComplete: string;
   busy?: boolean;
+  inputMode?: "email";
   /** Left out where it's the first question. */
   onBack?: () => void;
   onNext: (typed: string) => void;
@@ -77,6 +79,7 @@ export function TextStep({
           autoFocus
           className="keep-touch-size h-14 rounded-xl px-4 text-lg md:text-lg"
           enterKeyHint="next"
+          inputMode={inputMode}
           maxLength={MAX_LENGTH}
           onChange={(event) => setTyped(event.target.value)}
           spellCheck={false}

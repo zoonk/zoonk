@@ -15295,6 +15295,79 @@
         }
       }
     },
+    "/schools/seeFamilyDoor": {
+      "post": {
+        "operationId": "seeFamilyDoor",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "See family door",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeeFamilyDoorInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SeeFamilyDoorOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/seeFamilyRequests": {
       "post": {
         "operationId": "seeFamilyRequests",
@@ -65201,6 +65274,23 @@
         "required": [
           "today",
           "waiting"
+        ],
+        "additionalProperties": false
+      },
+      "SeeFamilyDoorInput": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "SeeFamilyDoorOutput": {
+        "type": "object",
+        "properties": {
+          "takesPhones": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "takesPhones"
         ],
         "additionalProperties": false
       },

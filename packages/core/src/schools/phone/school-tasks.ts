@@ -11,6 +11,7 @@ import { askForNewContact, proveNewContact } from "../families/own-contacts";
 import {
   askForCodeByAddress,
   askForFamilyCode,
+  seeFamilyDoor,
   signInFamily,
   signInFamilyByAddress,
 } from "../families/sign-in-tasks";
@@ -102,6 +103,7 @@ export const SCHOOL_TASKS: readonly SchoolTask[] = [
   readPhotoText,
   sayContentIsWrong,
   searchLibrary,
+  seeFamilyDoor,
   sendAnswerFile,
   sendPieceOfVoice,
   sendSecondStepCode,

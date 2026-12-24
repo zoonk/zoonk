@@ -12,7 +12,7 @@ import { digestSecret } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
 import { type FakeChannel, makeFakeChannel } from "../messages/_test-utils/fake-channel";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
-import { askAtFamilyDoor, passFamilyDoor } from "./family-door";
+import { askAtFamilyDoor, passFamilyDoor, takesPhones } from "./family-door";
 import { listChildren } from "./list-children";
 
 const channels = vi.hoisted(() => ({ open: new Map() }));
@@ -232,7 +232,11 @@ describe("a family that types the phone or email their school has", { timeout: 6
     await expect(ask("+44 113 496 0124", attemptId)).resolves.toBe("cantReach");
     await expect(ask("Maya", attemptId)).resolves.toBe("unreadable");
 
+    expect(takesPhones()).toBe(true);
+
     channels.open = new Map([["email", mail.channel]]);
+
+    expect(takesPhones()).toBe(false);
 
     await expect(ask("(503) 555-0142", randomUUID())).resolves.toBe("cantReach");
     await expect(ask("(503) 555-0143", randomUUID())).resolves.toBe("cantReach");
