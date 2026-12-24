@@ -177,8 +177,9 @@ describe("bringing people from a list", () => {
         missing: [],
         people: 148,
         teams: 6,
-        withoutEmail: 52,
       });
+
+      expect(plan?.withoutEmail).toHaveLength(52);
 
       const pressed = await Promise.all(
         [1, 2].map(() => addPeopleFromList({ answers: {}, company, left: [], listId })),
@@ -509,8 +510,9 @@ describe("bringing people from a list", () => {
         doubts: [{ first: { name: "Dan Cho" }, second: { name: "Daniel Cho" } }],
         people: 1200,
         teams: 7,
-        withoutEmail: 400,
       });
+
+      expect(plan?.withoutEmail).toHaveLength(400);
 
       const press = () => addPeopleFromList({ answers: {}, company, left: [], listId });
       const pressed = await Promise.all([press(), press()]);

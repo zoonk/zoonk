@@ -114,9 +114,14 @@ export const planSchema = z.object({
   doubts: z.array(z.object({ first: sideSchema, id: z.string(), second: sideSchema })),
   fileName: z.string().nullable(),
   id: uuidSchema(),
+  isFirst: z.boolean(),
   missing: z.array(z.object({ id: uuidSchema(), name: z.string() })),
+  newTeams: z.array(z.string()),
   people: z.int().nonnegative(),
   same: z.int().nonnegative(),
+  teamDoubts: z.array(
+    z.object({ id: z.string(), people: z.array(z.string()), sameAs: z.string(), team: z.string() }),
+  ),
   teams: z.int().nonnegative(),
-  withoutEmail: z.int().nonnegative(),
+  withoutEmail: z.array(z.string()),
 });

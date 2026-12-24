@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
-import { findOpenList, readKnown } from "./_utils/known-people";
+import { findOpenList, readWhatsThere } from "./_utils/known-people";
 import {
   MAX_CELL,
   MAX_COLUMNS,
@@ -63,28 +63,25 @@ export const readPeopleList = defineTeamsRead({
       return refuse("alreadyAdded");
     }
 
-    const [open, known] = await Promise.all([findOpenList(db, listId), readKnown(db, actor)]);
+    const [open, there] = await Promise.all([findOpenList(db, listId), readWhatsThere(db, actor)]);
 
     if (!open) {
       return notThere();
     }
 
-    const { added, changed, doubts, missing, people, same, teams, withoutEmail } = planList({
-      known,
+    const { added, changed, teams, ...plan } = planList({
+      ...there,
+      isFile: open.list.fileName !== null,
       listed: open.listed,
     });
 
     return {
+      ...plan,
       added: added.length,
       changed: changed.map(({ id, name }) => ({ id, name })),
-      doubts,
       fileName: open.list.fileName,
       id: listId,
-      missing,
-      people,
-      same,
       teams: teams.length,
-      withoutEmail,
     };
   },
   tool: false,

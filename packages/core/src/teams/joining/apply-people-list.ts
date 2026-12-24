@@ -2,7 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
-import { findOpenList, readKnown } from "./_utils/known-people";
+import { findOpenList, readWhatsThere } from "./_utils/known-people";
 import { type Agreed, MAX_ROWS, NOTHING_MADE } from "./_utils/list-contract";
 import { oweListMove } from "./_utils/owe-list-move";
 import { planList } from "./list/plan-list";
@@ -14,7 +14,7 @@ import { planList } from "./list/plan-list";
 export const applyPeopleList = defineTeamsChange({
   changesPeople: true,
   input: z.strictObject({
-    /** The answer to each doubt: whether it's the same person. One left out is two people. */
+    /** The answer to each doubt: whether it's the same person, or the same team. One left out is two. */
     answers: z.record(z.string(), z.boolean()).default({}),
     /** Who, of the ones missing on this list, left. */
     left: z.array(uuidSchema()).max(MAX_ROWS).default([]),
@@ -39,13 +39,19 @@ export const applyPeopleList = defineTeamsChange({
       return refuse("alreadyAdded");
     }
 
-    const [open, known] = await Promise.all([findOpenList(db, listId), readKnown(db, actor)]);
+    const [open, there] = await Promise.all([findOpenList(db, listId), readWhatsThere(db, actor)]);
 
     if (!open) {
       return notThere();
     }
 
-    const plan = planList({ answers, known, listed: open.listed });
+    const plan = planList({
+      ...there,
+      answers,
+      isFile: list.fileName !== null,
+      listed: open.listed,
+    });
+
     const missing = new Set(plan.missing.map(({ id }) => id));
 
     const agreed: Agreed = {
