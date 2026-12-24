@@ -6,6 +6,7 @@ import { toSnapshotInput } from "../../../mistakes/_utils/answer-notebook";
 import { toChoiceStep } from "../../../mistakes/_utils/choice-step";
 import { type RecordedMistakeSnapshot } from "../../../mistakes/mistake-snapshot";
 import { getLevelBand } from "../../levels/skill-level-rules";
+import { type WrittenFeedback } from "./conversation-feedback";
 import { type ConversationRow } from "./conversation-view";
 import { type SentenceMistake } from "./sentence-mistakes";
 
@@ -17,7 +18,8 @@ function toSnapshot(
 
   return {
     ...said,
-    format: step.kind,
+    // How the learner answered, so their own words are never respelled in another script.
+    format: "spoken",
     replay: {
       kind: "lesson",
       lesson: {
@@ -36,11 +38,13 @@ function toSnapshot(
 export async function saveCallMistakes(
   tx: TransactionClient,
   {
-    mistakes,
+    feedback,
     row,
     saidAt,
-  }: { mistakes: readonly SentenceMistake[]; row: ConversationRow; saidAt: Date },
+  }: { feedback: WrittenFeedback | null; row: ConversationRow; saidAt: Date },
 ): Promise<void> {
+  const mistakes = feedback?.mistakes ?? [];
+
   if (mistakes.length > 0) {
     await tx.mistake.createMany({
       data: mistakes.map((mistake) => ({

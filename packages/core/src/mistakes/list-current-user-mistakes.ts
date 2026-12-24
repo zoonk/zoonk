@@ -58,6 +58,17 @@ export type CurrentUserMistakes =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
+/** A call's mistakes are on no skill, so the call they were said in names them. */
+function toTopic({
+  conversation,
+  skill,
+}: {
+  conversation: { id: string; titleSnapshot: string } | null;
+  skill: MistakeEntry["skill"];
+}): MistakeEntry["skill"] {
+  return skill ?? (conversation && { id: conversation.id, name: conversation.titleSnapshot });
+}
+
 async function countMistakes(where: ReturnType<typeof scopedMistakes>) {
   const groups = await prisma.mistake.groupBy({
     _count: { id: true },
@@ -111,19 +122,20 @@ export async function listCurrentUserMistakes(
   await io();
 
   const [skillIds, structure, readyIds, timeZone] = await Promise.all([
-    getScopeSkillIds({ goalId: input.goalId, skillId: input.skillId, userId }),
+    getScopeSkillIds({ goalId: input.goalId, userId }),
     readMistakeStructure(goal),
     loadMistakePracticeAvailability({ goalId: input.goalId, skillId: input.skillId, userId }),
     getPracticeTimeZone({ goal, timeZone: input.timeZone, userId }),
   ]);
 
-  const scope = scopedMistakes({ goal, learner, skillId: input.skillId, skillIds });
+  const scope = scopedMistakes({ goal, learner, skillIds, topicId: input.skillId });
 
   const filter = filterMistakes(input.status, readyIds);
 
   const [rows, round, counts] = await Promise.all([
     prisma.mistake.findMany({
       include: {
+        conversation: { select: { id: true, titleSnapshot: true } },
         skill: { select: { id: true, name: true } },
         step: { select: { lessonId: true } },
       },
@@ -178,7 +190,7 @@ export async function listCurrentUserMistakes(
             itemId: row.itemId,
             lesson: lessons.get(row.id) ?? null,
             practiceAvailable: readyIds.has(row.id),
-            skill: row.skill,
+            skill: toTopic(row),
             snapshot: toMistakeSnapshotView(row.snapshot),
             status: row.status,
           },

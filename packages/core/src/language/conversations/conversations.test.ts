@@ -67,6 +67,15 @@ const FEEDBACK = {
   strength: null,
 };
 
+/** The review names each quote's line; what a call keeps doesn't. */
+const REVIEW = {
+  ...FEEDBACK,
+  corrections: FEEDBACK.corrections.map((correction) => ({
+    ...correction,
+    occurrences: correction.occurrences.map((occurrence) => ({ ...occurrence, line: 2 })),
+  })),
+};
+
 const TURNS = [
   { speaker: "character" as const, text: "Hi! Are you calling about the apartment?" },
   { speaker: "learner" as const, text: "It is available?" },
@@ -157,7 +166,7 @@ describe("language conversations", () => {
     vi.mocked(checkCallGoodbye).mockResolvedValue(goodbyeAnswer(false));
 
     vi.mocked(writeConversationFeedback).mockResolvedValue({
-      data: { ...FEEDBACK, understood: 2 },
+      data: { ...REVIEW, understood: 2 },
       provenance: PROVENANCE,
       systemPrompt: "",
       usage: undefined as never,
@@ -923,6 +932,7 @@ describe("language conversations", () => {
       counts: { open: 1 },
       mistakes: [
         {
+          skill: { id: conversationId, name: RENTING_SCENARIO.title },
           snapshot: {
             answer: "It is available?",
             correctAnswer: "Is it available?",
@@ -938,6 +948,7 @@ describe("language conversations", () => {
     const practice = await getMistakePractice({
       goalId: goal.id,
       includeAllFormats: true,
+      skillId: conversationId,
       timeZone: "UTC",
     });
 

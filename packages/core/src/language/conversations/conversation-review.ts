@@ -23,7 +23,7 @@ import {
   type SavedScenario,
   readSavedScenario,
 } from "./_utils/conversation-view";
-import { listSentenceMistakes } from "./_utils/sentence-mistakes";
+import { sentenceMistakeSchema } from "./_utils/sentence-mistakes";
 import { settleConversation } from "./_utils/settle-conversation";
 import { getSpeakingEvidence } from "./_utils/speaking-evidence";
 import { type ReviewClaim } from "./claim-conversation-review";
@@ -71,7 +71,11 @@ async function loadReviewedCall({
   return { level: owned.row.level, owned, scenario };
 }
 
-const keptCount = z.object({ understood: z.int().nonnegative().default(0) });
+/** Kept beside a call's feedback until it settles, which stores the feedback alone. */
+const keptCallSchema = z.object({
+  mistakes: z.array(sentenceMistakeSchema).default([]),
+  understood: z.int().nonnegative().default(0),
+});
 
 function readKeptReview(row: ConversationRow): ConversationReview | null {
   const feedback = conversationFeedbackSchema.safeParse(row.feedback);
@@ -83,9 +87,7 @@ function readKeptReview(row: ConversationRow): ConversationReview | null {
   return {
     feedback: {
       feedback: feedback.data,
-      ...(feedback.data.kind === "call" && {
-        understood: keptCount.parse(row.feedback).understood,
-      }),
+      ...(feedback.data.kind === "call" && keptCallSchema.parse(row.feedback)),
       provenance: {
         generatedAt: row.generatedAt,
         model: row.model,
@@ -111,8 +113,13 @@ async function keepReview({
     return;
   }
 
-  const { feedback: content, provenance, understood } = review.feedback;
-  const feedback = understood === undefined ? content : { ...content, understood };
+  const { feedback: content, mistakes, provenance, understood } = review.feedback;
+
+  const feedback = {
+    ...content,
+    ...(mistakes && { mistakes }),
+    ...(understood !== undefined && { understood }),
+  };
 
   await writeLearnerChange({ userId }, async (transaction) => {
     await lockUsageForViewer({ transaction, userId });
@@ -256,21 +263,10 @@ export async function settleConversationReview({
       userId,
     }));
 
-  const mistakes =
-    feedback?.feedback.kind === "call"
-      ? listSentenceMistakes({
-          ...feedback.feedback,
-          language: owned.row.targetLanguage,
-          openingLine: scenario.openingLine,
-          turns,
-        })
-      : [];
-
   const { finished: onboardingFinished, result: progress } = await trackFinishedMissions(() =>
     settleConversation({
       checkpointKind: owned.checkpointKind,
       feedback,
-      mistakes,
       objectivesMet,
       reviewRunId: runId,
       row: owned.row,
@@ -299,7 +295,7 @@ export async function settleConversationReview({
 
   revalidateCacheTags([
     getUserProgressCacheTag(userId),
-    ...(mistakes.length > 0 ? [getLearnerModelCacheTag(userId)] : []),
+    ...(feedback?.mistakes?.length ? [getLearnerModelCacheTag(userId)] : []),
   ]);
 
   return { onboardingFinished, progress, status: "completed", won };

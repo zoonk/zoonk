@@ -22,14 +22,8 @@ const MISTAKE_SKILLS: Partial<Record<string, LanguageMistakeSkill>> = {
 /** Assign every remaining format to Words so the filters partition the unit's full mistake count. */
 const DEFAULT_MISTAKE_SKILL: LanguageMistakeSkill = "words";
 
-function getMistakeSkill({
-  format,
-  inCall,
-}: {
-  format: string | undefined;
-  inCall: boolean;
-}): LanguageMistakeSkill {
-  return inCall ? "speaking" : (format && MISTAKE_SKILLS[format]) || DEFAULT_MISTAKE_SKILL;
+function getMistakeSkill(format: string | undefined): LanguageMistakeSkill {
+  return (format && MISTAKE_SKILLS[format]) || DEFAULT_MISTAKE_SKILL;
 }
 
 /** Returns grammar tips in lesson order. */
@@ -90,7 +84,7 @@ export async function loadUnitMistakes({
 
   const mistakes = await prisma.mistake.findMany({
     orderBy: { createdAt: "desc" },
-    select: { conversationId: true, id: true, snapshot: true },
+    select: { id: true, snapshot: true },
     where: {
       AND: [
         openVisibleMistakeWhere,
@@ -115,7 +109,7 @@ export async function loadUnitMistakes({
       explanation: snapshot.explanation ?? null,
       id: mistake.id,
       question: snapshot.question,
-      skill: getMistakeSkill({ format: snapshot.format, inCall: mistake.conversationId !== null }),
+      skill: getMistakeSkill(snapshot.format),
     };
   });
 }

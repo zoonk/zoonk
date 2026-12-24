@@ -5,7 +5,7 @@ import { type MistakePracticeFinishInput } from "../contract";
 import { listReadyMistakes } from "../mistake-availability";
 import { loadMistakeReplays } from "../mistake-replay";
 import { loadNotebookSkillIds } from "../notebook-skills";
-import { narrowToSkill, scopedMistakes } from "./mistake-scope";
+import { scopedMistakes } from "./mistake-scope";
 import { mockMistakeWhere } from "./mock-practice";
 import { type MistakeGoal, openVisibleMistakeWhere } from "./visible-mistake";
 
@@ -14,16 +14,16 @@ export async function loadPracticeEntries({
   includeAllFormats,
   goal,
   mockId,
-  skillId,
   skillIds,
+  topicId,
   userId,
 }: {
   mistakeIds?: string[];
   includeAllFormats?: boolean;
   goal: MistakeGoal | null;
   mockId?: string;
-  skillId?: string;
   skillIds: string[] | null;
+  topicId?: string;
   userId: string;
 }) {
   if (mistakeIds?.length === 0) {
@@ -37,7 +37,7 @@ export async function loadPracticeEntries({
       ...(mistakeIds && { id: { in: mistakeIds } }),
       ...(mockId
         ? await mockMistakeWhere({ mockId, userId })
-        : scopedMistakes({ goal, learner: { userId }, skillId, skillIds })),
+        : scopedMistakes({ goal, learner: { userId }, skillIds, topicId })),
     },
   });
 
@@ -70,17 +70,14 @@ export async function hasPracticeRemaining({
     return false;
   }
 
-  const skillIds = narrowToSkill({
-    scopeSkillIds: goal && !mockId ? await loadNotebookSkillIds({ goal }) : null,
-    skillId,
-  });
+  const skillIds = goal && !mockId ? await loadNotebookSkillIds({ goal }) : null;
 
   const entries = await loadPracticeEntries({
     goal,
     includeAllFormats,
     mockId,
-    skillId,
     skillIds,
+    topicId: skillId,
     userId,
   });
 

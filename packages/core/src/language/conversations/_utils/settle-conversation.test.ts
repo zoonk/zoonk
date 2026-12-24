@@ -73,7 +73,6 @@ describe("conversation settlement during queue changes", () => {
     await settleConversation({
       checkpointKind: "boss",
       feedback: null,
-      mistakes: [],
       objectivesMet: [],
       reviewRunId: REVIEW_RUN_ID,
       row,
@@ -128,7 +127,6 @@ describe("conversation settlement during queue changes", () => {
       settleConversation({
         checkpointKind: "boss",
         feedback: null,
-        mistakes: [],
         objectivesMet: [],
         reviewRunId: REVIEW_RUN_ID,
         row,
@@ -186,7 +184,6 @@ describe("conversation settlement during queue changes", () => {
       const settlement = settleConversation({
         checkpointKind: "boss",
         feedback: null,
-        mistakes: [],
         objectivesMet: [],
         reviewRunId: REVIEW_RUN_ID,
         row,

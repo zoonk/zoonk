@@ -9,6 +9,7 @@ import { type MistakeGoal, notebookOf, openVisibleMistakeWhere } from "./_utils/
 import { type MistakeReplay, loadMistakeReplays } from "./mistake-replay";
 
 export type PracticeMistake = {
+  conversationId: string | null;
   createdAt: Date;
   id: string;
   missedAt: Date;
@@ -49,10 +50,12 @@ export async function filterMistakesWithPracticeMaterial({
 
   const material = await loadMistakeReplays({ mistakes, userId });
 
-  return mistakes.flatMap(({ createdAt, id, missedAt, skillId }) => {
+  return mistakes.flatMap(({ conversationId, createdAt, id, missedAt, skillId }) => {
     const replay = material.get(id);
 
-    return replay ? [{ createdAt, id, minutes: getReplayMinutes(replay), missedAt, skillId }] : [];
+    return replay
+      ? [{ conversationId, createdAt, id, minutes: getReplayMinutes(replay), missedAt, skillId }]
+      : [];
   });
 }
 

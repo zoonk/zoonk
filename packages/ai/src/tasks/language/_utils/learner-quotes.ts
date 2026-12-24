@@ -49,7 +49,7 @@ function joinsWord(outside: string | undefined, inside: string | undefined): boo
 }
 
 /** Where `needle` sits in `line` on word edges (any edge in a script without spaces), or -1. */
-export function findOnWordEdges(line: string, needle: string, from = 0): number {
+function findOnWordEdges(line: string, needle: string, from = 0): number {
   const index = line.indexOf(needle, from);
 
   if (index === -1) {
@@ -103,83 +103,109 @@ function withEdgePunctuation({
   return source.slice(from, to);
 }
 
+type Range = { end: number; start: number };
+
+/** A learner's line in what they said, under its number in the transcript the review read. */
+export type LearnerLine = Range & { number: number };
+
 /**
- * The learner's own words a review quotes, copied from what they said with their spelling, whatever case, accents or
- * punctuation the model used; null when they never said them word for word.
+ * The learner's lines joined, since speech recognition splits one sentence over lines, sometimes around a short reply
+ * of the character's. `places` is everywhere they said a quote, whatever case, accents or punctuation it has.
  */
-function learnerExcerpt({ learnerLines, said }: { learnerLines: FoldedLine[]; said: string }) {
-  const needle = quoteKey(said);
+export function readLearnerLines(turns: readonly ConversationTurn[]) {
+  const texts = turns.flatMap((turn, index) =>
+    turn.speaker === "learner" ? [{ number: index + 1, text: turn.text.normalize("NFC") }] : [],
+  );
 
-  if (needle === "") {
-    return null;
-  }
+  const lines = texts.map(({ number, text }, index): LearnerLine => {
+    const start = texts.slice(0, index).reduce((length, line) => length + line.text.length + 1, 0);
+    return { end: start + text.length, number, start };
+  });
 
-  for (const line of learnerLines) {
-    const index = findOnWordEdges(line.text, needle);
+  const said = fold(texts.map(({ text }) => text).join(" "));
 
-    if (index !== -1) {
-      return withEdgePunctuation({
-        end: line.ends[index + needle.length - 1] ?? line.source.length,
-        said,
-        source: line.source,
-        start: line.starts[index] ?? 0,
-      });
+  function placesFrom(needle: string, from: number): Range[] {
+    const index = findOnWordEdges(said.text, needle, from);
+
+    if (index === -1) {
+      return [];
     }
+
+    const last = index + needle.length;
+    const end = said.ends[last - 1] ?? said.source.length;
+    return [{ end, start: said.starts[index] ?? 0 }, ...placesFrom(needle, last)];
   }
 
-  return null;
+  return {
+    lines,
+    places: (quote: string): Range[] => {
+      const needle = quoteKey(quote);
+      return needle === "" ? [] : placesFrom(needle, 0);
+    },
+    said: said.source,
+  };
 }
 
-/**
- * Each of the learner's lines, then all of them joined: speech recognition splits one sentence over lines, sometimes
- * around a short reply of the character's, so a quote may run across them.
- */
-function foldLearnerLines(turns: readonly ConversationTurn[]): FoldedLine[] {
-  const lines = turns.filter((turn) => turn.speaker === "learner").map((turn) => turn.text);
-  return [...lines, lines.join(" ")].map((line) => fold(line));
+function startsIn({ end, start }: Range, place: Range): boolean {
+  return place.start >= start && place.start < end;
 }
 
-type Occurrence = { better: string; said: string };
+type Occurrence = { better: string; line?: number | null; said: string };
 
-type CheckedReview = {
-  corrections: { occurrences: Occurrence[]; why: string }[];
+type CheckedReview<TOccurrence> = {
+  corrections: { occurrences: TOccurrence[]; why: string }[];
   pronunciation: { heard: string }[];
   strength: string | null;
 };
 
 /**
  * Keeps only what the learner really said: each quote is copied back from their lines with their own spelling, and one
- * they never said is dropped, with the correction it leaves empty.
+ * they never said is dropped, with the correction it leaves empty. `line` is where the quote is, or null when they said
+ * those words on several lines and not on the one named.
  */
-export function checkLearnerQuotes<TReview extends CheckedReview>({
-  review,
-  turns,
-}: {
-  review: TReview;
-  turns: readonly ConversationTurn[];
-}): TReview {
-  const learnerLines = foldLearnerLines(turns);
-  const excerpt = (said: string) => learnerExcerpt({ learnerLines, said });
+export function checkLearnerQuotes<
+  TOccurrence extends Occurrence,
+  TReview extends CheckedReview<TOccurrence>,
+>({ review, turns }: { review: TReview; turns: readonly ConversationTurn[] }) {
+  const { lines, places, said: source } = readLearnerLines(turns);
+
+  function find(said: string, named?: number | null) {
+    const found = places(said);
+    const line = lines.find(({ number }) => number === named);
+    const there = line && found.find((place) => startsIn(line, place));
+    const place = there ?? found[0];
+
+    if (!place) {
+      return null;
+    }
+
+    const only = there ?? (found.length === 1 ? place : null);
+
+    return {
+      line: (only && lines.find((candidate) => startsIn(candidate, only))?.number) ?? null,
+      said: withEdgePunctuation({ ...place, said, source }),
+    };
+  }
 
   const corrections = review.corrections
     .map((correction) => ({
       ...correction,
       occurrences: correction.occurrences.flatMap((occurrence) => {
-        const said = excerpt(occurrence.said);
-        return said === null ? [] : [{ ...occurrence, said }];
+        const found = find(occurrence.said, occurrence.line);
+        return found ? [{ ...occurrence, ...found }] : [];
       }),
     }))
     .filter((correction) => correction.occurrences.length > 0);
 
   const pronunciation = review.pronunciation.flatMap((item) => {
-    const heard = excerpt(item.heard);
-    return heard === null ? [] : [{ ...item, heard }];
+    const found = find(item.heard);
+    return found ? [{ ...item, heard: found.said }] : [];
   });
 
   return {
     ...review,
     corrections,
     pronunciation,
-    strength: review.strength === null ? null : excerpt(review.strength),
+    strength: (review.strength && find(review.strength)?.said) ?? null,
   };
 }

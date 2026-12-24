@@ -66,7 +66,7 @@ const mistakeSchema = z
       .nullable()
       .meta({
         description:
-          'Its skill; "Practice this skill" is `GET /me/mistake-practice` with its `skillId`',
+          'Its topic: the skill missed, or the practice call it was said in. "Practice this topic" is `GET /me/mistake-practice` with its id as `skillId`',
       }),
     snapshot: mistakeSnapshotSchema,
     status: mistakeStatusSchema,

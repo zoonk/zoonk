@@ -12,7 +12,6 @@ import { QUESTION_CAP } from "../../sessions/question-cap";
 import { type MistakePracticeInput } from "../contract";
 import { listReadyMistakes } from "../mistake-availability";
 import { selectMistakesToPractice } from "../mistake-drills";
-import { narrowToSkill } from "./mistake-scope";
 import { findPracticeMock } from "./mock-practice";
 import { findPracticeBlock, loadPendingBlockMistakes } from "./practice-block";
 import { loadPracticeEntries } from "./practice-entries";
@@ -65,7 +64,7 @@ export async function loadRunMistakes({
 
   const answered = new Set(round ? roundSteps(round).map((step) => step.mistakeId) : []);
   const pending = round?.mistakeIds.filter((id) => !answered.has(id));
-  const skillIds = narrowToSkill({ scopeSkillIds: scope.skillIds, skillId });
+  const { skillIds } = scope;
 
   if (block) {
     const { mistakes, replays } = await loadPendingBlockMistakes({
@@ -90,8 +89,8 @@ export async function loadRunMistakes({
     includeAllFormats: input.includeAllFormats,
     mistakeIds: pending,
     mockId,
-    skillId,
     skillIds,
+    topicId: skillId,
     userId,
   });
 
@@ -115,9 +114,11 @@ export async function loadRunMistakes({
   }
 
   // A miss counts for the skill of the mistake behind the rule, so a run on other skills leaves it out.
-  const questions = skillIds
-    ? ruleQuestions.filter((question) => question.skillId && skillIds.includes(question.skillId))
-    : ruleQuestions;
+  const questions = ruleQuestions.filter(
+    (question) =>
+      (!skillId || question.skillId === skillId) &&
+      (!skillIds || (question.skillId !== null && skillIds.includes(question.skillId))),
+  );
 
   const shared = new Set(questions.length > 0 ? next?.mistakeIds : []);
 

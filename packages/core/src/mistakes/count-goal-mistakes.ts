@@ -38,7 +38,12 @@ export async function countGoalMistakes(input: {
       where: {
         ...visibleMistakeWhere,
         status: "fixed",
-        ...scopedMistakes({ goal: scope.goal, learner: scope.goal, skillIds: scope.skillIds }),
+        ...scopedMistakes({
+          goal: scope.goal,
+          learner: scope.goal,
+          skillIds: scope.skillIds,
+          topicId: undefined,
+        }),
       },
     }),
     readPracticeMistakes(scope.userId, input.goalId),

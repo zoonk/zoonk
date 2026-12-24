@@ -4,8 +4,8 @@ import { listSentenceMistakes } from "./sentence-mistakes";
 const character = (text: string) => ({ speaker: "character" as const, text });
 const learner = (text: string) => ({ speaker: "learner" as const, text });
 
-const correction = (said: string, better: string) => ({
-  occurrences: [{ better, said }],
+const correction = (line: number | null, said: string, better: string) => ({
+  occurrences: [{ better, line, said }],
   why: `${said}: ${better}`,
 });
 
@@ -22,6 +22,9 @@ function listMistakes(
   });
 }
 
+const rightReplies = (...input: Parameters<typeof listMistakes>) =>
+  listMistakes(...input).map(({ correctAnswer, question }) => ({ correctAnswer, question }));
+
 describe(listSentenceMistakes, () => {
   it("asks a sentence again with one mistake left in each wrong reply", () => {
     const [mistake] = listMistakes(
@@ -30,8 +33,8 @@ describe(listSentenceMistakes, () => {
         learner("I'm a nurse. I have 30 years and I work there since two years."),
       ],
       [
-        correction("I have 30 years", "I'm 30 years old"),
-        correction("I work there since", "I've worked there for"),
+        correction(2, "I have 30 years", "I'm 30 years old"),
+        correction(2, "I work there since", "I've worked there for"),
       ],
     );
 
@@ -48,17 +51,47 @@ describe(listSentenceMistakes, () => {
     ]);
   });
 
-  it("never offers a right reply that may still be wrong", () => {
-    const mistakes = listMistakes(
-      [
-        character("Where do you live now?"),
-        learner("I live in São Paulo. I arrive in Monday and she have a car."),
-        character("Does she like it there?"),
-        learner("She like it."),
-      ],
-      [correction("in", "on"), correction("she have", "she has"), correction("like", "likes")],
-    );
+  it("corrects the words on the line the review names, whatever case they're said in elsewhere", () => {
+    const turns = [
+      character("Where do you live?"),
+      learner("In Boston."),
+      character("When do you leave?"),
+      learner("I leave in Monday."),
+    ];
 
-    expect(mistakes.map(({ correctAnswer }) => correctAnswer)).toStrictEqual(["She likes it."]);
+    expect(rightReplies(turns, [correction(4, "in", "on")])).toStrictEqual([
+      { correctAnswer: "I leave on Monday.", question: "When do you leave?" },
+    ]);
+
+    expect(rightReplies(turns, [correction(null, "in", "on")])).toStrictEqual([]);
+  });
+
+  it("leaves out a sentence whose corrections clash", () => {
+    const turns = [character("Does she eat fruit?"), learner("She don't likes apples.")];
+
+    const clash = [
+      correction(2, "She don't", "She doesn't"),
+      correction(2, "don't likes", "doesn't like"),
+    ];
+
+    expect(rightReplies(turns, clash)).toStrictEqual([]);
+  });
+
+  it("asks what the learner was answering, past a listening sound and with a short question's line before it", () => {
+    const turns = [
+      character("What do you do every day?"),
+      learner("My sister"),
+      character("Mm."),
+      learner("study with me."),
+      character("And yesterday?"),
+      learner("I go to school."),
+    ];
+
+    expect(
+      rightReplies(turns, [correction(4, "study", "studies"), correction(6, "I go", "I went")]),
+    ).toStrictEqual([
+      { correctAnswer: "My sister studies with me.", question: "What do you do every day?" },
+      { correctAnswer: "I went to school.", question: "What do you do every day? And yesterday?" },
+    ]);
   });
 });

@@ -1,13 +1,26 @@
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
-import { findOnWordEdges } from "@zoonk/ai/tasks/language/_utils/learner-quotes";
+import { readLearnerLines } from "@zoonk/ai/tasks/language/_utils/learner-quotes";
+import { z } from "zod";
 import { type CallFeedback, type ConversationTurn } from "../conversation-contract";
 
 /** More choices than this read as a list to compare, not a reply to pick. */
 const MAX_WRONG_REPLIES = 3;
 
-const MIN_QUESTION_WORDS = 3;
-const END_PUNCTUATION = /[.?!…。？！]+$/u;
-const PUNCTUATION_NEXT = /^[.?!…。？！]+/u;
+const FULL_LINE_WORDS = 3;
+const ENDING = /[.?!…。？！؟।]+$/u;
+const ENDING_NEXT = /^[.?!…。？！؟।]+/u;
+const QUESTION = /[?？؟]\s*$/u;
+const GAP = /\.{2,}|…/u;
+
+export const sentenceMistakeSchema = z.object({
+  answer: z.string(),
+  correctAnswer: z.string(),
+  explanation: z.string(),
+  options: z.array(z.object({ isCorrect: z.boolean(), reason: z.string(), text: z.string() })),
+  question: z.string(),
+});
+
+export type SentenceMistake = z.infer<typeof sentenceMistakeSchema>;
 
 type Range = { end: number; start: number };
 
@@ -16,70 +29,75 @@ type Fix = Range & { better: string; why: string | null };
 
 type Sentence = Range & { question: string };
 
-export type SentenceMistake = {
-  answer: string;
-  correctAnswer: string;
-  explanation: string;
-  options: { isCorrect: boolean; reason: string; text: string }[];
-  question: string;
+/** `line` is null when the review doesn't say, or can't tell, which line the quote is on. */
+type Quote = { better: string; line: number | null; quote: string; why: string | null };
+
+type PlacedCorrection = Omit<CallFeedback["corrections"][number], "occurrences"> & {
+  occurrences: { better: string; line: number | null; said: string }[];
+};
+
+type Call = {
+  /** The language the call was in. */
+  language: string;
+  openingLine: string;
+  turns: readonly ConversationTurn[];
 };
 
 function overlaps(left: Range, right: Range): boolean {
   return left.start < right.end && right.start < left.end;
 }
 
-function countWords(text: string, language: string): number {
+/** "Mm", "Ah, okay": the character listening, not saying something to answer. */
+function isListening(text: string, language: string): boolean {
   const words = new Intl.Segmenter(language, { granularity: "word" }).segment(text);
-  return [...words].filter((word) => word.isWordLike).length;
+  const count = [...words].filter((word) => word.isWordLike).length;
+  return count < FULL_LINE_WORDS && !QUESTION.test(text);
 }
 
-/** What each line answers: the character's last full line, past an "Mm" or an "Ah, sì?". */
-function listSentences({
-  language,
-  openingLine,
-  turns,
-}: {
-  language: string;
-  openingLine: string;
-  turns: readonly ConversationTurn[];
-}): { said: string; sentences: Sentence[] } {
+/** What the learner was answering: a short question ("And you?") only makes sense after the line before it. */
+function readQuestion({ language, openingLine, turns }: Call): string {
+  const [last, before] = turns
+    .filter(({ speaker, text }) => speaker === "character" && !isListening(text, language))
+    .map(({ text }) => text.trim())
+    .toReversed();
+
+  if (!last) {
+    return openingLine;
+  }
+
+  const isShort = isListening(last.replace(QUESTION, ""), language);
+  return isShort ? `${before ?? openingLine} ${last}` : last;
+}
+
+/**
+ * Speech recognition breaks a sentence over lines, with the character's "Mm" between them, so a
+ * line left unfinished goes on in the next.
+ */
+function listSentences({ language, openingLine, turns }: Call): Sentence[] {
+  const { lines, said } = readLearnerLines(turns);
   const segmenter = new Intl.Segmenter(language, { granularity: "sentence" });
 
-  const lines = turns.flatMap((turn, index) => {
-    const asked = turns
-      .slice(0, index)
-      .findLast(
-        ({ speaker, text }) =>
-          speaker === "character" && countWords(text, language) >= MIN_QUESTION_WORDS,
-      );
+  const starts = lines.filter((line, index) => {
+    const before = lines[index - 1];
 
-    return turn.speaker === "learner"
-      ? [{ question: asked?.text.trim() ?? openingLine, text: turn.text.normalize("NFC") }]
-      : [];
+    return (
+      !before ||
+      ENDING.test(said.slice(before.start, before.end).trimEnd()) ||
+      turns.slice(before.number, line.number - 1).some(({ text }) => !isListening(text, language))
+    );
   });
 
-  const starts = lines.map((_, index) =>
-    lines.slice(0, index).reduce((length, line) => length + line.text.length + 1, 0),
-  );
+  return starts.flatMap(({ number, start }, index) => {
+    const question = readQuestion({ language, openingLine, turns: turns.slice(0, number - 1) });
+    const end = starts[index + 1]?.start ?? said.length;
 
-  return {
-    said: lines.map((line) => line.text).join(" "),
-    sentences: lines.flatMap(({ question, text }, index) =>
-      Array.from(segmenter.segment(text), ({ index: offset, segment }) => {
-        const start = (starts[index] ?? 0) + offset;
-        return { end: start + segment.length, question, start };
-      }),
-    ),
-  };
+    return Array.from(segmenter.segment(said.slice(start, end)), (sentence) => ({
+      end: start + sentence.index + sentence.segment.length,
+      question,
+      start: start + sentence.index,
+    }));
+  });
 }
-
-function findPlaces(said: string, quote: string, from = 0): Range[] {
-  const start = findOnWordEdges(said, quote, from);
-  const place = { end: start + quote.length, start };
-  return start === -1 ? [] : [place, ...findPlaces(said, quote, place.end)];
-}
-
-type Quote = { better: string; quote: string; why: string | null };
 
 /** Whether a longer correction around these words already says them right. */
 function isRewritten({
@@ -91,59 +109,64 @@ function isRewritten({
   place: Range;
   quotes: readonly Quote[];
 }): boolean {
+  const rewritten = ` ${normalizeTypedAnswer(fix.better)} `;
+
   return (
     fix.start <= place.start &&
     fix.end >= place.end &&
-    quotes.some(({ better }) => findOnWordEdges(fix.better, better) !== -1)
+    quotes.some(({ better }) => rewritten.includes(` ${normalizeTypedAnswer(better)} `))
   );
 }
 
 /** A correction with its own ending replaces the learner's too, so none is written twice. */
-function endWith({ fix, place, said }: { fix: Quote; place: Range; said: string }): number {
-  const next = PUNCTUATION_NEXT.exec(said.slice(place.end))?.[0] ?? "";
-  return END_PUNCTUATION.test(fix.better) ? place.end + next.length : place.end;
+function endWith({ better, place, said }: { better: string; place: Range; said: string }): number {
+  const next = ENDING_NEXT.exec(said.slice(place.end))?.[0] ?? "";
+  return ENDING.test(better) ? place.end + next.length : place.end;
 }
 
 /**
- * Where each quote was said. A review quotes only a few words, which can come up more than once in
- * a call; when it isn't certain which it meant, every place they were said is `unsure`.
+ * Where each quote was said. A review quotes only a few words, which can come up more than once;
+ * when it isn't certain which it meant, every place they were said is `unsure`.
  */
-function placeQuotes({ quotes, said }: { quotes: readonly Quote[]; said: string }) {
-  const groups = [...Map.groupBy(quotes, ({ quote }) => quote)].toSorted(
-    ([left], [right]) => right.length - left.length,
+function placeQuotes({ quotes, turns }: Pick<Call, "turns"> & { quotes: readonly Quote[] }): {
+  fixes: Fix[];
+  unsure: Range[];
+} {
+  const { lines, places, said } = readLearnerLines(turns);
+  const fixes: Fix[] = [];
+  const unsure: Range[] = [];
+
+  const groups = Map.groupBy(
+    quotes.toSorted((left, right) => right.quote.length - left.quote.length),
+    ({ line, quote }) => `${line ?? ""} ${normalizeTypedAnswer(quote)}`,
   );
 
-  return groups.reduce<{ fixes: Fix[]; unsure: Range[] }>(
-    ({ fixes, unsure }, [quote, same]) => {
-      const open = findPlaces(said, quote).filter(
-        (place) => !fixes.some((fix) => isRewritten({ fix, place, quotes: same })),
+  for (const same of groups.values()) {
+    const { line = null, quote = "" } = same[0] ?? {};
+    const on = lines.find(({ number }) => number === line);
+
+    const open = places(quote).filter(
+      (place) =>
+        (!on || (place.start >= on.start && place.start < on.end)) &&
+        !fixes.some((fix) => isRewritten({ fix, place, quotes: same })),
+    );
+
+    const clash = open.some((place) => fixes.some((fix) => overlaps(fix, place)));
+    const leavesGap = same.some(({ better }) => GAP.test(better) && !GAP.test(quote));
+
+    if (clash || leavesGap || open.length !== same.length) {
+      unsure.push(...open);
+    } else {
+      fixes.push(
+        ...same.map(({ better, why }, index) => {
+          const place = open[index] ?? { end: 0, start: 0 };
+          return { better, end: endWith({ better, place, said }), start: place.start, why };
+        }),
       );
+    }
+  }
 
-      const clash = open.some((place) => fixes.some((fix) => overlaps(fix, place)));
-
-      if (open.length > 0 && (clash || open.length !== same.length)) {
-        return { fixes, unsure: [...unsure, ...open] };
-      }
-
-      const placed = open.flatMap((place, index) => {
-        const fix = same[index];
-
-        return fix
-          ? [
-              {
-                better: fix.better,
-                end: endWith({ fix, place, said }),
-                start: place.start,
-                why: fix.why,
-              },
-            ]
-          : [];
-      });
-
-      return { fixes: [...fixes, ...placed], unsure };
-    },
-    { fixes: [], unsure: [] },
-  );
+  return { fixes, unsure };
 }
 
 /** A quote can run across two sentences, which are then one reply. */
@@ -174,22 +197,14 @@ function firstWord(text: string): string {
 
 /** Cased and punctuated as the learner's words were, so neither tells which reply is right. */
 function writeAsSaid(better: string, words: string): string {
-  const ending = END_PUNCTUATION.exec(words)?.[0] ?? "";
+  const ending = ENDING.exec(words)?.[0] ?? "";
   const start = firstWord(better) === firstWord(words) ? words.charAt(0) : better.charAt(0);
-  return `${start}${better.slice(1)}${END_PUNCTUATION.test(better) ? "" : ending}`;
+  return `${start}${better.slice(1)}${ENDING.test(better) ? "" : ending}`;
 }
 
-function rewrite({
-  fixes,
-  language,
-  said,
-  sentence,
-}: {
-  fixes: readonly Fix[];
-  language: string;
-  said: string;
-  sentence: Range;
-}): string {
+type Said = { language: string; said: string; sentence: Sentence };
+
+function rewrite({ fixes, language, said, sentence }: Said & { fixes: readonly Fix[] }): string {
   const parts = fixes.map((fix, index) => {
     const before = said.slice(fixes[index - 1]?.end ?? sentence.start, fix.start);
     return `${before}${writeAsSaid(fix.better, said.slice(fix.start, fix.end))}`;
@@ -197,7 +212,6 @@ function rewrite({
 
   const rest = said.slice(fixes.at(-1)?.end ?? sentence.start, sentence.end);
   const text = [...parts, rest].join("").trim();
-
   const [first = ""] = said.slice(sentence.start).trimStart();
 
   return first === first.toLocaleLowerCase(language)
@@ -205,21 +219,11 @@ function rewrite({
     : `${text.charAt(0).toLocaleUpperCase(language)}${text.slice(1)}`;
 }
 
-function toMistake({
-  fixes,
-  language,
-  said,
-  sentence,
-}: {
-  fixes: readonly Fix[];
-  language: string;
-  said: string;
-  sentence: Sentence;
-}): SentenceMistake | null {
+function toMistake({ fixes, ...saying }: Said & { fixes: readonly Fix[] }): SentenceMistake | null {
+  const { said, sentence } = saying;
   const whys = [...new Set(fixes.flatMap(({ why }) => why ?? []))];
   const explanation = whys.join(" ");
-  const write = (applied: readonly Fix[]) => rewrite({ fixes: applied, language, said, sentence });
-  const correctAnswer = write(fixes);
+  const correctAnswer = rewrite({ ...saying, fixes });
 
   // Each wrong reply keeps one of the learner's mistakes, so what they pick shows which one.
   const wrong = whys
@@ -227,14 +231,12 @@ function toMistake({
     .map((why) => ({
       isCorrect: false,
       reason: why,
-      text: write(fixes.filter((fix) => fix.why !== why)),
+      text: rewrite({ ...saying, fixes: fixes.filter((fix) => fix.why !== why) }),
     }));
 
-  const texts = new Set(
-    [correctAnswer, ...wrong.map(({ text }) => text)].map((text) => normalizeTypedAnswer(text)),
-  );
+  const replies = [correctAnswer, ...wrong.map(({ text }) => text)];
 
-  return wrong.length > 0 && texts.size === wrong.length + 1
+  return new Set(replies.map((text) => normalizeTypedAnswer(text))).size === replies.length
     ? {
         answer: said.slice(sentence.start, sentence.end).trim(),
         correctAnswer,
@@ -252,31 +254,33 @@ function toMistake({
  */
 export function listSentenceMistakes({
   corrections,
-  language,
-  openingLine,
   pronunciation,
-  turns,
-}: Pick<CallFeedback, "corrections" | "pronunciation"> & {
-  /** The language the call was in. */
-  language: string;
-  openingLine: string;
-  turns: readonly ConversationTurn[];
+  ...call
+}: Call & {
+  corrections: readonly PlacedCorrection[];
+  pronunciation: CallFeedback["pronunciation"];
 }): SentenceMistake[] {
-  const { said, sentences } = listSentences({ language, openingLine, turns });
+  const { language, turns } = call;
+  const { said } = readLearnerLines(turns);
 
   const { fixes, unsure } = placeQuotes({
     quotes: [
       ...corrections.flatMap(({ occurrences, why }) =>
-        occurrences.map(({ better, said: quote }) => ({ better, quote, why })),
+        occurrences.map(({ better, line, said: quote }) => ({ better, line, quote, why })),
       ),
-      ...pronunciation.map(({ heard, word }) => ({ better: word, quote: heard, why: null })),
+      ...pronunciation.map(({ heard, word }) => ({
+        better: word,
+        line: null,
+        quote: heard,
+        why: null,
+      })),
     ],
-    said,
+    turns,
   });
 
   const seen = new Set<string>();
 
-  return joinSentences({ fixes, sentences }).flatMap((sentence) => {
+  return joinSentences({ fixes, sentences: listSentences(call) }).flatMap((sentence) => {
     const own = fixes
       .filter((fix) => overlaps(fix, sentence))
       .toSorted((left, right) => left.start - right.start);

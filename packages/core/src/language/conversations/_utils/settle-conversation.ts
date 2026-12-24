@@ -21,7 +21,6 @@ import { type CallEnding } from "./call-ending";
 import { type WrittenFeedback } from "./conversation-feedback";
 import { type ConversationRow, getCheckpointOutcome } from "./conversation-view";
 import { saveCallMistakes } from "./save-call-mistakes";
-import { type SentenceMistake } from "./sentence-mistakes";
 
 const LEDGER_KINDS = {
   checkpoint: "checkpoint",
@@ -33,7 +32,6 @@ const LEDGER_KINDS = {
 type ConversationSettlement = {
   checkpointKind: CheckpointKind;
   feedback: WrittenFeedback | null;
-  mistakes: readonly SentenceMistake[];
   testParts: number | null;
   spoke: boolean;
   unitEvidence: boolean;
@@ -219,7 +217,8 @@ export async function settleConversation(
       return unchanged(null);
     }
 
-    await saveCallMistakes(tx, { mistakes: input.mistakes, row, saidAt: lock.completedAt });
+    await saveCallMistakes(tx, { feedback, row, saidAt: lock.completedAt });
+
     const glasses = await grantGlasses(tx, { glasses: "heart", userId });
 
     const planItemId = block ? readPlanItemId(block.payload) : null;
