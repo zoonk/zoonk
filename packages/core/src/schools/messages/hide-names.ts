@@ -15,6 +15,11 @@ const PARTICLES = new Set(
 );
 
 const PLACEHOLDER = /⟦(?<index>\d+)⟧/gu;
+/** "Ana Clara dos Santos" is one person, though each word of it is hidden alone. */
+const WHOLE_NAME = new RegExp(
+  String.raw`⟦\d+⟧(?:[\s-]+(?:(?:${[...PARTICLES].join("|")})\s+)?⟦\d+⟧)*`,
+  "giu",
+);
 /** An address names someone too, and so does a phone. */
 const ADDRESSES = /[^\s@]+@[^\s@]+\.[^\s@]+/gu;
 /** What people write before a teacher's name, so "mr baker" is one and "a baker" isn't. */
@@ -175,7 +180,9 @@ export function showSomeNames(text: string, names: readonly string[]): string | 
     : null;
 }
 
-/** For a voice of ours, which says "your child" instead. */
-export function readNamesAs(text: string, yourChild: string): string {
-  return text.replaceAll(PLACEHOLDER, yourChild);
+/** For a voice of ours: `say` turns the words of each name into what's said instead. */
+export function sayNames({ names, text }: HiddenText, say: (words: string[]) => string): string {
+  return text.replaceAll(WHOLE_NAME, (name) =>
+    say([...name.matchAll(PLACEHOLDER)].map(({ groups }) => names[Number(groups?.index)] ?? "")),
+  );
 }

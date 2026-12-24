@@ -42,8 +42,8 @@ export function QuestionCard({
 
       if (said?.status !== "ready") {
         showErrorToast(t("That didn’t get through. Try again."));
-      } else if (said.data.next === "calling") {
-        // Who is calling is on the message's own page.
+      } else if (said.data.next === "looking") {
+        // What the school does now is on the message's own page.
         router.push(getTalkPath(deliveryId));
       } else {
         router.refresh();

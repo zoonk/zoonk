@@ -48,8 +48,8 @@ export const answerMessage = defineSchoolChange({
   }),
   name: "answerMessage",
   output: z.object({
-    /** What the school does with it: it's calling them now, or it knows. */
-    next: z.enum(["calling", "known"]),
+    /** What the school does with it: it's looking for their child now, or it knows. */
+    next: z.enum(["known", "looking"]),
   }),
   run: async ({ actor, db, now, school }, { choice, deliveryId, file, voice, words: said }) => {
     await db.$queryRaw`SELECT id FROM message_deliveries WHERE id = ${deliveryId}::uuid FOR UPDATE`;
@@ -125,7 +125,7 @@ export const answerMessage = defineSchoolChange({
     return {
       after: { choice: answer.choice, words: sealed },
       before: before && { choice: before.choice, words: before.words },
-      output: { next: state === "alarm" ? ("calling" as const) : ("known" as const) },
+      output: { next: state === "alarm" ? ("looking" as const) : ("known" as const) },
     };
   },
   // "I didn't know" rings at the school now.

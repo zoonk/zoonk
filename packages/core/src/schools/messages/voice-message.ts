@@ -11,7 +11,7 @@ import { workInSchool } from "../access/work-in-school";
 import { askAboutMessage, mayAiReadMessage } from "../ai/ask-about-message";
 import { getSchoolFolder } from "../data/school-files";
 import { getFamilyWords } from "./family-words/family-words";
-import { hideNames, readNamesAs } from "./hide-names";
+import { hideNames, listNamesIn, sayNames, toNameWords } from "./hide-names";
 import { listAboutIds } from "./message-audience";
 import { listNameWords } from "./names-of-school";
 import { type SeenMessage } from "./see-message";
@@ -32,12 +32,43 @@ function toPathname({
   return `${getSchoolFolder(schoolId)}voices/${language}/${digest}.mp3`;
 }
 
-/** Everything the reader sees, in the order it's on the page, with "your child" where a name was. */
-function toSpoken({ message, names }: { message: SeenMessage; names: string[] }): string {
+type Named = { calledName: string | null; familyName: string | null; givenName: string };
+
+const isOneOf = (names: readonly string[], word: string) => listNamesIn(word, names).size > 0;
+
+/** Their own child, by a first name: a family name alone may be a teacher's, or their own. */
+function isTheirChild(children: readonly Named[], words: readonly string[]): boolean {
+  const byFirst = children.flatMap(({ calledName, givenName }) => [calledName, givenName]);
+  const first = toNameWords(byFirst);
+  const every = toNameWords([...byFirst, ...children.map(({ familyName }) => familyName)]);
+
+  return words.some((word) => isOneOf(first, word)) && words.every((word) => isOneOf(every, word));
+}
+
+/**
+ * Everything the reader sees, in the order it's on the page. Their child is "your child", anybody else is
+ * "someone from the school", and a phone or an address isn't read out: it's on the page.
+ */
+function toSpoken({
+  children,
+  message,
+  names,
+}: {
+  children: readonly Named[];
+  message: SeenMessage;
+  names: readonly string[];
+}): string {
   const { choices, language, title, words } = message;
   const lines = [title, words, ...choices.map(({ label }) => label)].filter(Boolean);
-  const { text } = hideNames(lines.join("\n"), names);
-  return readNamesAs(text, getFamilyWords(language).yourChild);
+  const { someone, yourChild } = getFamilyWords(language);
+
+  return sayNames(hideNames(lines.join("\n"), names), (hidden) => {
+    if (isTheirChild(children, hidden)) {
+      return yourChild;
+    }
+
+    return hidden.some((word) => hideNames(word, []).names.length > 0) ? "" : someone;
+  });
 }
 
 async function openVoice(pathname: string): Promise<ReadableStream<Uint8Array> | null> {
@@ -63,15 +94,24 @@ export async function voiceMessage(
 
     const { aboutId, audience } = row.message;
     const childIds = listAboutIds({ audience, childIds: row.childIds });
-    const asked = { aboutId, childIds, db, school };
-    return (await mayAiReadMessage(asked)) ? listNameWords(db) : null;
+
+    if (!(await mayAiReadMessage({ aboutId, childIds, db, school }))) {
+      return null;
+    }
+
+    const children = await db.schoolPerson.findMany({
+      select: { calledName: true, familyName: true, givenName: true },
+      where: { id: { in: row.childIds } },
+    });
+
+    return { children, names: await listNameWords(db) };
   });
 
   if (!known) {
     return null;
   }
 
-  const text = toSpoken({ message, names: known });
+  const text = toSpoken({ message, ...known });
   const pathname = toPathname({ language, schoolId, text });
   // One nobody asked for yet isn't there, and the store says so with an error.
   const { data: earlier, error: isMissing } = await safeAsync(() =>

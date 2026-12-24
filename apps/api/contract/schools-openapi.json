@@ -23808,8 +23808,8 @@
           "next": {
             "type": "string",
             "enum": [
-              "calling",
-              "known"
+              "known",
+              "looking"
             ]
           }
         },
@@ -66508,6 +66508,9 @@
               "thanks": {
                 "type": "string"
               },
+              "waitForCall": {
+                "type": "string"
+              },
               "write": {
                 "type": "string"
               },
@@ -66521,6 +66524,7 @@
               "open",
               "stop",
               "thanks",
+              "waitForCall",
               "write",
               "yourChild"
             ],
