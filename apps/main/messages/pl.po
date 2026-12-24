@@ -7291,6 +7291,12 @@ msgctxt "XmHKKJ"
 msgid "{level} level"
 msgstr "Poziom: {level}"
 
+#. The fine print on a certificate a school gave a student.
+#: src/lib/certificates/certificate-view.ts
+msgctxt "_DA7Wy"
+msgid "Awarded for finishing every lesson of this course on Zoonk."
+msgstr ""
+
 #. The fine print on a certificate a school gave a teacher, with how its study time was counted.
 #: src/lib/certificates/certificate-view.ts
 msgctxt "Aw8XN7"
