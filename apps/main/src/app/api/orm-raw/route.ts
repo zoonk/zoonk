@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { timed } from "../../../orm-bench/page";
+import { isAllowed, timed } from "../../../orm-bench/page";
 import { newPool } from "../../../orm-bench/pool";
 /** Ids for the reads: the plan with the most items, whoever's it is. Nothing else leaves the server. */
 async function inputs() {
@@ -8,4 +8,4 @@ async function inputs() {
   const [c] = await one("select course_id as course from course_chapters group by 1 order by count(*) desc, 1 limit 1");
   return Response.json({ ...g, ...c, skills: (await one("select id from skills order by 1 limit 40")).map((r) => r.id) });
 }
-export const GET = (request) => new URL(request.url).searchParams.has("inputs") ? inputs() : timed(async () => (await import("../../../orm-bench/raw")).reads, request);
+export const GET = (request) => new URL(request.url).searchParams.has("inputs") && isAllowed() ? inputs() : timed(async () => (await import("../../../orm-bench/raw")).reads, request);
