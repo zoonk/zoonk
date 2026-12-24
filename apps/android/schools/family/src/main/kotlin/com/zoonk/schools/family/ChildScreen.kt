@@ -61,6 +61,7 @@ import com.zoonk.schools.data.FamilyStore
 import com.zoonk.schools.ui.DaysAtSchool
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.readName
+import com.zoonk.schools.ui.shownName
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
@@ -170,8 +171,8 @@ private fun Details(
         val today = child.today.day.toJavaLocalDate()
         Section(stringResource(R.string.school_family_notes), details.notes) { note ->
             ListRow(
-                headline = { Text(note.words ?: note.kind.name.orEmpty()) },
-                supporting = listRowDescription(listOf(note.kind.name.takeIf { note.words != null }, note.writtenBy).factsLine()),
+                headline = { Text(note.words ?: note.kind.shownName()) },
+                supporting = listRowDescription(listOf(note.kind.shownName().takeIf { note.words != null }, note.writtenBy).factsLine()),
                 meta = { NoteDay(note.day.toJavaLocalDate(), today) },
             )
         }
