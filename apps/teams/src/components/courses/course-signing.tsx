@@ -216,7 +216,7 @@ export function DocumentToSign({
           <p className="font-medium">
             {t({
               description: "Over a document people sign, once the document itself changed.",
-              message: "This document changed. Whoever signed it would sign the new one.",
+              message: "This document changed after people signed it.",
             })}
           </p>
           <Button

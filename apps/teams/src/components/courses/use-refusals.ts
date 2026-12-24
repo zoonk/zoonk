@@ -14,7 +14,7 @@ export function useCourseRefusals() {
   return {
     badAddress: t("Nobody outside your network can open that address."),
     documentGone: t("One of those documents isn’t there anymore."),
-    documentUnread: t("That document hasn’t been read whole yet."),
+    documentUnread: t("Some pages of that document aren’t read. Open it in Documents."),
     freeUsed: t({
       description: "Somebody trying it alone already used what's free.",
       message: "You used your free course. Bring your team in to write more.",
