@@ -95,7 +95,7 @@ function DocumentRow({ company, document }: { company: string; document: Documen
         <ListRowTitle>{title}</ListRowTitle>
         {line && <ListRowDescription>{line}</ListRowDescription>}
       </ListRowContent>
-      {pages !== null && (
+      {line !== null && pages !== null && (
         <ListRowTrailing className="max-sm:hidden">
           {t("{count, plural, one {# page} other {# pages}}", { count: pages })}
         </ListRowTrailing>
