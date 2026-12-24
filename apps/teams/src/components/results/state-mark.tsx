@@ -1,4 +1,4 @@
-import { type WorkState } from "@zoonk/core/teams/results/work-state";
+import { type WorkState } from "@zoonk/core/teams/results/_utils/work-state";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
