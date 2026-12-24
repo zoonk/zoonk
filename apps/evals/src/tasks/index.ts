@@ -123,6 +123,7 @@ import { readAsStudentTask } from "./read-as-student/task";
 import { readDataTableTask } from "./read-data-table/task";
 import { readJobPostingTask } from "./read-job-posting/task";
 import { readProductPagesTask } from "./read-product-pages/task";
+import { readSchoolQuestionTask } from "./read-school-question/task";
 import { readStudentWritingTask } from "./read-student-writing/task";
 import { readSubjectTopicsTask } from "./read-subject-topics/task";
 import { readWrittenGradingTask } from "./read-written-grading/task";
@@ -201,6 +202,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       checkBrandExplorerTask,
       groupBrandTicketsTask,
       matchListColumnsTask,
+      readSchoolQuestionTask,
       changeSchoolClassTask,
       findFileTopicsTask,
       findChangedLessonsTask,

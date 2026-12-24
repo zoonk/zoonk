@@ -17,7 +17,7 @@ const roleSchema = z.strictObject({
 });
 
 /**
- * `plansAndTests` holds nothing about a student, and `messages` are what a school and a family write to each
+ * `plansAndTests` and `questions` hold nothing about a student, and `messages` are what a school and a family write to each
  * other, translated with every name taken out. The rest read, or listen to, what a student did.
  */
 export const AI_TOOLS = [
@@ -25,6 +25,7 @@ export const AI_TOOLS = [
   "handwriting",
   "messages",
   "plansAndTests",
+  "questions",
   "readAloud",
   "writing",
 ] as const;

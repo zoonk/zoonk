@@ -21,15 +21,24 @@ function toUtc(day: string): Date {
   return new Date(`${day}T00:00:00Z`);
 }
 
-/** What the language calls the last seven days: "today", "ontem", "Tuesday", "segunda" for "segunda-feira". */
-function listDayNames({ locale, today }: { locale: string; today: string }) {
+/** What the language calls seven days: "today", "ontem", "Tuesday", "segunda" for "segunda-feira". */
+function listDayNames({
+  isAhead,
+  locale,
+  today,
+}: {
+  isAhead: boolean;
+  locale: string;
+  today: string;
+}) {
   const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   const weekday = new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: "long" });
 
-  return Array.from({ length: DAYS_PER_WEEK }, (_, back) => {
-    const day = addIsoDays({ day: today, days: -back });
+  return Array.from({ length: DAYS_PER_WEEK }, (_, far) => {
+    const days = isAhead ? far : -far;
+    const day = addIsoDays({ day: today, days });
     const name = toWords(weekday.format(toUtc(day)));
-    const said = relative.format(-back, "day");
+    const said = relative.format(days, "day");
     // Without a word of its own it's "3 days ago", which nobody types.
     const own = /\d/u.test(said) ? [] : [toWords(said)];
     return { day, names: [...own, name, name.slice(0, 1)] };
@@ -37,10 +46,12 @@ function listDayNames({ locale, today }: { locale: string; today: string }) {
 }
 
 function findDate({
+  isAhead,
   locale,
   today,
   words,
 }: {
+  isAhead: boolean;
   locale: string;
   today: string;
   words: readonly string[];
@@ -69,16 +80,21 @@ function findDate({
     new Date(Date.UTC(inYear, month, near.number)).toISOString().slice(0, 10);
 
   const thisYear = toDay(year);
-  return { day: thisYear <= today ? thisYear : toDay(year - 1), used: [at, near.index] };
+  const isThisYear = isAhead ? thisYear >= today : thisYear <= today;
+  const other = isAhead ? year + 1 : year - 1;
+  return { day: isThisYear ? thisYear : toDay(other), used: [at, near.index] };
 }
 
-/** The day a sentence names, today or the last one that was called that. Nobody is counted ahead of time. */
+/** The day a sentence names: today, or the last one that was called that, or the next one for a plan. */
 export function findDay({
+  isAhead = false,
   locale,
   today,
   without = [],
   words: every,
 }: {
+  /** For what comes. Without it, nobody is counted ahead of time. */
+  isAhead?: boolean;
   locale: string;
   today: string;
   /** Words that already said something else: the 6 of "6A" is no day. */
@@ -86,7 +102,7 @@ export function findDay({
   words: readonly string[];
 }): Found | null {
   const words = every.map((word, at) => (without.includes(at) ? "" : word));
-  const given = { locale, today, words };
+  const given = { isAhead, locale, today, words };
 
   const [named] = listDayNames(given).flatMap(({ day, names }) =>
     names.flatMap((name) => {

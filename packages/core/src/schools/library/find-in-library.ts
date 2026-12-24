@@ -17,6 +17,16 @@ const MOST_FOUND = 12;
 
 export const foundItemSchema = z
   .object({
+    /** Theirs that follow it, so it can be planned for them. */
+    classes: z.array(
+      z.object({
+        classId: z.string(),
+        className: z.string(),
+        /** Null for the whole class. */
+        gradeKey: z.string().nullable(),
+        subjectId: z.string(),
+      }),
+    ),
     code: z.string().nullable(),
     /** Null when the title is ours, or its license asks for nothing. */
     credit: creditSchema.nullable(),
@@ -91,14 +101,40 @@ export async function findInLibrary({
   const isMixed = new Set(found.map(({ grades }) => grades.join(" "))).size > 1;
 
   return {
-    data: found.map(({ code, credit, grades, hidesText, id, isExam, shortTitle, text }) => ({
-      code,
-      credit,
-      gradeKey: isMixed ? (grades[0] ?? null) : null,
-      id,
-      isWritten: isExam || written.has(id),
-      title: shortTitle ?? (hidesText ? (code ?? "") : text),
-    })),
+    data: found.map(
+      ({
+        code,
+        credit,
+        curriculum,
+        grades,
+        hidesText,
+        id,
+        isExam,
+        shortTitle,
+        subjects,
+        text,
+      }) => ({
+        classes: tracks
+          .filter(
+            (track) =>
+              track.curriculum === curriculum &&
+              grades.includes(track.gradeKey) &&
+              subjects.includes(track.subjectKey),
+          )
+          .map(({ classId, className, classSubjectId, gradeKey, isOneOfSeveral }) => ({
+            classId,
+            className,
+            gradeKey: isOneOfSeveral ? gradeKey : null,
+            subjectId: classSubjectId,
+          })),
+        code,
+        credit,
+        gradeKey: isMixed ? (grades[0] ?? null) : null,
+        id,
+        isWritten: isExam || written.has(id),
+        title: shortTitle ?? (hidesText ? (code ?? "") : text),
+      }),
+    ),
     status: "ready",
   };
 }

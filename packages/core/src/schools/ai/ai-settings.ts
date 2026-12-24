@@ -97,6 +97,7 @@ export const seeAiSettings = defineSchoolRead({
         handwriting: isAiToolOn(school.settings, "handwriting"),
         messages: isAiToolOn(school.settings, "messages"),
         plansAndTests: isAiToolOn(school.settings, "plansAndTests"),
+        questions: isAiToolOn(school.settings, "questions"),
         readAloud: isAiToolOn(school.settings, "readAloud"),
         writing: isAiToolOn(school.settings, "writing"),
       },

@@ -4,6 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { answerSchoolQuery } from "../ask/ask-school-question";
 import { loadOfficialCurricula } from "../curricula/official-curricula";
 import { findInLibrary } from "../library/find-in-library";
 import { getLibraryPage } from "../library/get-library";
@@ -174,5 +175,29 @@ describe("a test made from an official exam", () => {
       plan: null,
       wait: null,
     });
+
+    // Asked whether its lesson plan is ready, it answers about what the exam asks, which is what gets planned.
+    const asked = await ready(
+      answerSchoolQuery({
+        language: "pt",
+        query: {
+          by: "whole",
+          classIds: [],
+          gradeKeys: [],
+          kind: "topic",
+          point: null,
+          subjectKeys: [],
+          termKey: null,
+          topic: "D16",
+          when: null,
+        },
+        schoolId: school.schoolId,
+      }),
+    );
+
+    const codes = asked.is === "topics" ? asked.items.map(({ code }) => code) : [];
+
+    expect(codes.length).toBeGreaterThan(0);
+    expect(codes).not.toContain("D16");
   });
 });

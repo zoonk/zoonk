@@ -135,6 +135,7 @@ export const TASK_WAITS = {
   "read-job-posting": "later",
   "read-product-pages": "learner",
   /** The teacher may open it in the same class it was written in. */
+  "read-school-question": "learner",
   "read-student-writing": "soon",
   "read-subject-topics": "learner",
   "read-written-grading": "learner",

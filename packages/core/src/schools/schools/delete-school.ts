@@ -3,48 +3,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { isUuid } from "@zoonk/utils/uuid";
 import { deleteAsOwner } from "../data/as-owner";
-
-/** Each before what it points at. The test holds this list to every closed table there is. */
-export const DELETED_IN_ORDER = [
-  "work_answers",
-  "works",
-  "masteries",
-  "marks",
-  "term_results",
-  "mark_columns",
-  "assignments",
-  "attendance_marks",
-  "attendance_rolls",
-  "class_sessions",
-  "message_deliveries",
-  "school_messages",
-  "absences",
-  "concerns",
-  "meeting_slots",
-  "record_holds",
-  "person_notes",
-  "school_consents",
-  "contacts",
-  "guardians",
-  "school_receipts",
-  "school_roles",
-  "enrollments",
-  "class_subjects",
-  "school_classes",
-  "school_years",
-  "school_imports",
-  "training_lessons",
-  "school_people",
-  "own_lessons",
-  "teaching_plans",
-  "writing_tasks",
-  "curriculum_item_lessons",
-  "curriculum_item_skills",
-  "curriculum_items",
-  "curriculum_frameworks",
-  "reading_texts",
-  "school_history",
-] as const;
+import { DELETED_IN_ORDER } from "./deleted-in-order";
 
 /** What was paid stays for our own books, without a name, a phone or a file of anyone's. */
 async function settleContracts(tx: TransactionClient, organizationId: string): Promise<void> {

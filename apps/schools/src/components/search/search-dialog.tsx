@@ -1,10 +1,9 @@
 "use client";
 
-import { keepHelpDraft } from "@/lib/help-draft";
+import { canAsk } from "@/lib/can-open";
 import { type FoundPerson } from "@zoonk/core/schools/ask/find-people";
 import { useTodayInZone } from "@zoonk/learn/_utils/iso-date";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { usePathname } from "@zoonk/learner-web/i18n/navigation";
 import {
   Command,
@@ -15,11 +14,9 @@ import {
   CommandGroup,
   CommandGroupLabel,
   CommandInput,
-  CommandItem,
   CommandKeyHints,
   CommandList,
 } from "@zoonk/ui/components/command";
-import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { listenForCommandPaletteOpen } from "@zoonk/ui/lib/command-palette-event";
@@ -27,16 +24,18 @@ import { useExtracted } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { type SchoolMenu } from "../app/school-navigation";
+import { ListCredits } from "../library/official-text";
 import { type SearchGroup, type SearchRow, buildGroups, listTaskClasses } from "./build-groups";
 import { buildOwnGroups } from "./build-own-groups";
 import { type SearchSchool } from "./school-search";
 import { lookForPeople } from "./search-requests";
 import { SearchOption } from "./search-row";
 import { type ClassTask, useClassTasks } from "./use-class-tasks";
+import { type LibrarySaid, useLibrarySaid } from "./use-library-said";
 import { useOwnPages } from "./use-own-pages";
 import { usePageTasks } from "./use-page-tasks";
 import { type Known, useSearchStart } from "./use-search-start";
-import { useTopics } from "./use-topics";
+import { WordsOption, type WordsRow } from "./words-option";
 
 const SHORTEST = 2;
 const PAUSE_MS = 120;
@@ -45,9 +44,8 @@ const LONG_MS = 600;
 const SENTENCE_WORDS = 3;
 const MAX_TYPED = 200;
 
-type HelpRow = { id: string; kind: "help"; words: string };
-type Row = HelpRow | SearchRow;
-type Group = { id: SearchGroup["id"] | "help"; rows: Row[] };
+type Row = SearchRow | WordsRow;
+type Group = { id: SearchGroup["id"] | WordsRow["kind"]; rows: Row[] };
 type Results = { failed: boolean; people: readonly FoundPerson[]; typed: string };
 
 const NOBODY: readonly FoundPerson[] = [];
@@ -59,6 +57,10 @@ function useGroupNames(): Record<Group["id"], string> {
   const t = useExtracted();
 
   return {
+    ask: t({
+      description: "The field for a question about a school's own numbers, such as attendance.",
+      message: "Ask about your school",
+    }),
     classes: t({ description: "The groups of students a school teaches.", message: "Classes" }),
     help: t({
       description: "Over what somebody typed, to send it to the people who make the app.",
@@ -72,14 +74,45 @@ function useGroupNames(): Record<Group["id"], string> {
   };
 }
 
+const isWordsRow = (row: Row): row is WordsRow => row.kind === "ask" || row.kind === "help";
+
+/** A sentence, or what nothing answers, may be for our own numbers or for our team. */
+function addWordsRows({
+  groups,
+  isAsking,
+  isUnknown,
+  text,
+}: {
+  groups: Group[];
+  /** Whether this person may ask about the school's numbers. */
+  isAsking: boolean;
+  isUnknown: boolean;
+  text: string;
+}): Group[] {
+  const isSentence = text.split(/\s+/u).length >= SENTENCE_WORDS;
+
+  if (text.length < SHORTEST || !(isUnknown || isSentence)) {
+    return groups;
+  }
+
+  const kinds: WordsRow["kind"][] = isAsking && isSentence ? ["ask", "help"] : ["help"];
+
+  return [
+    ...groups,
+    ...kinds.map((kind) => ({ id: kind, rows: [{ id: kind, kind, words: text }] })),
+  ];
+}
+
 function useSearchGroups({
   known: { own, staff },
+  library: { isLooking, items, plan },
   menu,
   picked,
   results,
   school,
   text,
 }: Pick<Props, "known" | "menu" | "school"> & {
+  library: LibrarySaid;
   picked: ClassTask | null;
   results: Results;
   text: string;
@@ -93,12 +126,6 @@ function useSearchGroups({
   const pageTasks = usePageTasks({ menu, school });
   const ownPages = useOwnPages(own?.words ?? null);
 
-  const topics = useTopics({
-    enabled: menu.areas?.teaching === "change" && !picked,
-    schoolId: school.id,
-    typed: text,
-  });
-
   if (menu.isStudent) {
     return buildOwnGroups({ own, pageTasks: ownPages, text });
   }
@@ -110,52 +137,45 @@ function useSearchGroups({
   const groups: Group[] = buildGroups({
     classTasks,
     classes,
-    items: topics.items,
+    items,
     locale,
     pageTasks,
     people: results.typed === text ? results.people : NOBODY,
+    plan,
     text,
     today,
   });
 
-  const isSentence = text.split(/\s+/u).length >= SENTENCE_WORDS;
-
-  return text.length >= SHORTEST && ((groups.length === 0 && !topics.isLooking) || isSentence)
-    ? [...groups, { id: "help", rows: [{ id: "help", kind: "help", words: text }] }]
-    : groups;
+  return addWordsRows({
+    groups,
+    // What it wants is a plan, and nothing about it is a question.
+    isAsking: staff?.asks === true && canAsk(menu.areas ?? {}) && !(plan && items.length > 0),
+    isUnknown: groups.length === 0 && !isLooking,
+    text,
+  });
 }
 
-function HelpOption({ onOpen, row }: { onOpen: () => void; row: HelpRow }) {
-  return (
-    <CommandItem
-      onClick={() => {
-        keepHelpDraft(row.words);
-        onOpen();
-      }}
-      render={<LearnLink href="/help" />}
-      value={row}
-    >
-      <SendIcon aria-hidden="true" />
-      <span className="min-w-0 flex-1 truncate">{row.words}</span>
-    </CommandItem>
-  );
-}
+type Shown = { library: LibrarySaid; results: Results; typed: string };
 
 /**
  * What's shown is always for the words it was found for. While the next ones are looked up the rows stay
  * as they were, so none moves under a finger, and Enter waits for them.
  */
-function useSettledText({ results, typed }: { results: Results; typed: string }) {
+function useSettledText({ library, results, typed }: Shown) {
   const isSettled = typed.length < SHORTEST || results.typed === typed;
   const isLong = useTakingLong({ active: !isSettled, afterMs: LONG_MS });
-  const isShown = isSettled || isLong;
-  const [last, setLast] = useState({ results, typed });
+  // A plan goes over every page, so they wait for each other.
+  const isShown = (isSettled || isLong) && !(library.plan && library.isLooking);
+  const [last, setLast] = useState<Shown>({ library, results, typed });
 
-  if (isShown && (last.typed !== typed || last.results !== results)) {
-    setLast({ results, typed });
+  const isNew =
+    last.typed !== typed || last.results !== results || last.library.items !== library.items;
+
+  if (isShown && isNew) {
+    setLast({ library, results, typed });
   }
 
-  return { isShown, ...(isShown ? { results, typed } : last) };
+  return { isShown, ...(isShown ? { library, results, typed } : last) };
 }
 
 function Palette({ known, menu, onOpen: onOpened, school }: Props) {
@@ -184,11 +204,21 @@ function Palette({ known, menu, onOpen: onOpened, school }: Props) {
       onSearch: search,
     });
 
-  const settled = useSettledText({ results, typed: query.trim() });
+  const typed = query.trim();
+  const library = useLibrarySaid({ menu, school, staff: known.staff, typed });
+  const settled = useSettledText({ library, results, typed });
   const isReady = settled.isShown || picked !== null || isStudent;
-  const text = isReady ? query.trim() : settled.typed;
+  const text = isReady ? typed : settled.typed;
 
-  const groups = useSearchGroups({ known, menu, picked, results: settled.results, school, text });
+  const groups = useSearchGroups({
+    known,
+    library: settled.library,
+    menu,
+    picked,
+    results: settled.results,
+    school,
+    text,
+  });
 
   const close = () => {
     closePalette();
@@ -263,9 +293,16 @@ function Palette({ known, menu, onOpen: onOpened, school }: Props) {
         />
         <CommandList
           after={
-            <p className="text-muted-foreground px-5 pb-4 text-sm empty:hidden" role="status">
-              {status}
-            </p>
+            <>
+              <p className="text-muted-foreground px-5 pb-4 text-sm empty:hidden" role="status">
+                {status}
+              </p>
+              {groups.some(({ id }) => id === "items") && (
+                <div className="px-5 pb-4 empty:hidden">
+                  <ListCredits items={settled.library.items} />
+                </div>
+              )}
+            </>
           }
         >
           {groups.map(({ id, rows }) => (
@@ -273,8 +310,8 @@ function Palette({ known, menu, onOpen: onOpened, school }: Props) {
               <CommandGroupLabel>{picked ? t("Which class?") : names[id]}</CommandGroupLabel>
               <CommandCollection>
                 {(row: Row) =>
-                  row.kind === "help" ? (
-                    <HelpOption key={row.id} onOpen={close} row={row} />
+                  isWordsRow(row) ? (
+                    <WordsOption key={row.id} onOpen={close} row={row} />
                   ) : (
                     <SearchOption
                       key={row.id}

@@ -200,6 +200,8 @@ async function getExamPage(item: LibraryItem): Promise<SchoolAnswer<LibraryPage>
     data: {
       asksAbout: covered.map(({ gradeKeys, ...named }) => ({
         ...named,
+        // Its own page finds them.
+        classes: [],
         // One of several grades says so by its code.
         gradeKey: gradeKeys.length === 1 ? (gradeKeys[0] ?? null) : null,
         isWritten: written.has(named.id),

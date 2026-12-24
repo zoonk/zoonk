@@ -1,41 +1,22 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
 import { sendSchoolJoinRequest } from "@zoonk/auth/school-emails";
 import { prisma } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { logWarning } from "@zoonk/utils/logger";
 import { getBaseUrl } from "@zoonk/utils/origin";
 import { ADMIN_URL } from "@zoonk/utils/url";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getSession } from "../../users/get-session";
+import { getSchoolTag } from "../access/school-tags";
 import { getSchoolCaller } from "../access/who";
 import { workInSchool } from "../access/work-in-school";
+import { keepJoinAsk } from "../invitations/join-asks";
 import { SCHOOLS_TEAM } from "../plans/ask-to-talk";
 
 const DECIDERS = ["principal", "teacherAlone"];
 const MOST_EMAILS = 3;
 
 type Answer = { status: "asked" | "notFound" | "signedOut" };
-
-/** One a day from each person to each school, claimed before anything is sent. */
-function claimAsk({ schoolId, userId }: { schoolId: string; userId: string }): Promise<boolean> {
-  const identifier = `school-join:${schoolId}:${userId}`;
-
-  return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${identifier}, 0))::text`;
-    const now = new Date();
-
-    if (await tx.verification.findFirst({ where: { expiresAt: { gt: now }, identifier } })) {
-      return false;
-    }
-
-    await tx.verification.create({
-      data: { expiresAt: new Date(now.getTime() + MS_PER_DAY), identifier, value: randomUUID() },
-    });
-
-    return true;
-  });
-}
 
 /** With nobody in the school yet, our team opened it and answers. It waits in Admin's Schools too. */
 async function askOurTeam({
@@ -98,30 +79,40 @@ export async function askToJoin({ schoolId }: { schoolId: string }): Promise<Ans
     return { status: "notFound" };
   }
 
-  const deciders = await workInSchool(schoolId, ({ db }) =>
-    db.schoolRole.findMany({
+  const nobodysIn = school.logins.length === 0;
+
+  const kept = await workInSchool(schoolId, async ({ db }) => ({
+    askId: await keepJoinAsk(db, {
+      // Our team answers where nobody can, so it isn't left waiting for whoever comes in first.
+      isAnswered: nobodysIn,
+      now: new Date(),
+      userId: caller.userId,
+    }),
+    deciders: await db.schoolRole.findMany({
       select: { personId: true },
       where: { endsAt: null, reach: "school", role: { in: DECIDERS } },
     }),
-  );
+  }));
+
+  if (!kept?.askId) {
+    return { status: "asked" };
+  }
 
   const logins = await prisma.schoolLogin.findMany({
     orderBy: { createdAt: "asc" },
     select: { user: { select: { email: true } } },
     take: MOST_EMAILS,
-    where: { personId: { in: (deciders ?? []).map(({ personId }) => personId) }, schoolId },
+    where: { personId: { in: kept.deciders.map(({ personId }) => personId) }, schoolId },
   });
-
-  if (!(await claimAsk({ schoolId, userId: caller.userId }))) {
-    return { status: "asked" };
-  }
 
   const { email, name } = session.user;
 
-  if (school.logins.length === 0) {
+  if (nobodysIn) {
     await askOurTeam({ account: { email, name }, school, userId: caller.userId });
     return { status: "asked" };
   }
+
+  revalidateCacheTags([getSchoolTag({ area: "roles", schoolId })]);
 
   await Promise.all(
     logins.map(({ user }) =>
@@ -130,7 +121,7 @@ export async function askToJoin({ schoolId }: { schoolId: string }): Promise<Ans
         person: name.trim() || email,
         personEmail: email,
         school: school.name,
-        url: new URL("/people", getBaseUrl()).toString(),
+        url: new URL(`/people/invite?ask=${kept.askId}`, getBaseUrl()).toString(),
       }),
     ),
   );

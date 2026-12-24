@@ -41,6 +41,7 @@ export const TABLE_READERS: Record<
   school_classes: (db, page) => db.schoolClass.findMany(page),
   school_consents: (db, page) => db.schoolConsent.findMany(page),
   school_history: (db, page) => db.schoolHistory.findMany(page),
+  school_join_asks: (db, page) => db.schoolJoinAsk.findMany(page),
   school_messages: (db, page) => db.schoolMessage.findMany(page),
   school_people: (db, page) => db.schoolPerson.findMany(page),
   school_roles: (db, page) => db.schoolRole.findMany(page),

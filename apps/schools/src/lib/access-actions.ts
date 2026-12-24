@@ -3,6 +3,11 @@
 import { exportHistory } from "@zoonk/core/schools/history/see-history";
 import { emailInvitations } from "@zoonk/core/schools/invitations/email-invitations";
 import { inviteFamilies, inviteStaff } from "@zoonk/core/schools/invitations/invite";
+import {
+  inviteWhoAsked,
+  inviteWhoAskedInput,
+} from "@zoonk/core/schools/invitations/invite-who-asked";
+import { closeJoinAsk } from "@zoonk/core/schools/invitations/join-asks";
 import { changeSignInSettings } from "@zoonk/core/schools/keys/sign-in-settings";
 import { getPeople } from "@zoonk/core/schools/people/get-people";
 import { dropRole, saveRole } from "@zoonk/core/schools/roles/school-roles";
@@ -86,6 +91,15 @@ export async function emailInvitationsAction(sent: Unchecked<z.input<typeof emai
   return parsed.success && school
     ? emailInvitations({ ...parsed.data, school: school.name })
     : { status: "notFound" as const };
+}
+
+export async function inviteWhoAskedAction(sent: Unchecked<z.input<typeof inviteWhoAskedInput>>) {
+  const parsed = inviteWhoAskedInput.safeParse(sent);
+  return parsed.success ? inviteWhoAsked(parsed.data) : { status: "invalid" as const };
+}
+
+export async function closeJoinAskAction(sent: Unchecked<z.input<typeof closeJoinAsk.input>>) {
+  return runChange(closeJoinAsk, sent);
 }
 
 const agreementSchema = z.strictObject({

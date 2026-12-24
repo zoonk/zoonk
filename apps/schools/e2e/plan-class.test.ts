@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { signInMathTeacher } from "./teacher";
 
@@ -43,6 +44,26 @@ test("a class goes from what's next to paper in four taps, and is there to teach
   await page.getByRole("link", { name: /Item 1/u }).click();
 
   await expect(page.getByText("The activity")).toBeVisible();
+});
+
+test("a sentence in the box opens a class's draft, which the teacher saves", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  await signInMathTeacher({ baseURL, context });
+
+  await page.goto("/classes");
+  await expectHydrated(page.getByRole("button", { name: "Search or ask…" }));
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.getByRole("combobox", { name: "Search or ask" }).fill("plan a lesson about item 1");
+
+  // It comes before every page, so Enter alone opens it.
+  await expect(page.getByRole("option").first()).toHaveAccessibleName(/Item 1.*Plan for/u);
+
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByRole("button", { name: /^Save to/u })).toBeVisible();
 });
 
 test("a teacher says what's wrong with a class, and our team reads it without a student's name", async ({
