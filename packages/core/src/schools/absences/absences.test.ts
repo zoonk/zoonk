@@ -855,7 +855,14 @@ describe("an absence nobody explained", () => {
 
       const questions = await world.as("mother", () => askSchool(listQuestions, {}));
 
-      expect(questions).toMatchObject({ data: [{ title: "Tuesday: Ava wasn’t at school." }] });
+      expect(questions).toMatchObject({
+        data: [
+          {
+            choices: [{ key: "sick" }, { key: "unknown" }],
+            title: "Tuesday: Ava wasn’t at school.",
+          },
+        ],
+      });
 
       await expect(answer(mail.sent[0], "unknown")).resolves.toMatchObject({
         data: { next: "known" },
