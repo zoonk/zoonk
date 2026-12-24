@@ -41,7 +41,7 @@ export function CompanySettings({
   ...words
 }: Record<WordsId, string[]> & { company: string; facts: CompanyFacts; logo: string | null }) {
   const t = useExtracted();
-  const { change, pending } = useChange();
+  const { change, pending, save } = useChange();
   const [editing, setEditing] = useState<FactId | null>(null);
   const [writing, setWriting] = useState<WordsId | null>(null);
 
@@ -114,10 +114,7 @@ export function CompanySettings({
           maxLength={MAX_WORDS_TEXT}
           multiline
           onClose={() => setWriting(null)}
-          onSave={async (text) => {
-            const saved = await changeCompanyAction(company, { [writing]: toWords(text) });
-            return saved.status === "ready";
-          }}
+          onSave={(text) => save(() => changeCompanyAction(company, { [writing]: toWords(text) }))}
           title={labels[writing]}
           value={words[writing].join(", ")}
         />

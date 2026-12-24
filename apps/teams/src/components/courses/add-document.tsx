@@ -29,7 +29,7 @@ export function AddDocument({
   const t = useExtracted();
   const refusals = useCourseRefusals();
   const takeReadable = useReadableFiles();
-  const { change, pending } = useChange();
+  const { change, pending, save } = useChange();
   const [isLinking, setIsLinking] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
@@ -91,15 +91,7 @@ export function AddDocument({
           label={t("Address")}
           maxLength={MAX_ADDRESS}
           onClose={() => setIsLinking(false)}
-          onSave={async (url) => {
-            const added = await sendAddress({ company, url });
-
-            if (added.status !== "ready") {
-              change(async () => added, { refusals });
-            }
-
-            return added.status === "ready";
-          }}
+          onSave={(url) => save(() => sendAddress({ company, url }), { refusals })}
           placeholder="docs.example.com"
           title={t("A page or a folder")}
           value=""

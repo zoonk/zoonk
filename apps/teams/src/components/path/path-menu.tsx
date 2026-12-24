@@ -35,7 +35,7 @@ export function PathMenu({
   const t = useExtracted();
   const router = useRouter();
   const refusals = usePathRefusals();
-  const { change, pending } = useChange();
+  const { change, pending, save } = useChange();
   const giveMonth = useGiveMonth({ company, path: { id: pathId, title }, today });
   const [opened, setOpened] = useState<"delete" | "name" | null>(null);
 
@@ -119,14 +119,12 @@ export function PathMenu({
           })}
           maxLength={MAX_TITLE}
           onClose={() => setOpened(null)}
-          onSave={async (name) => {
-            const saved = await changePathAction(company, {
-              change: { kind: "title", title: name },
-              pathId,
-            });
-
-            return saved.status === "ready";
-          }}
+          onSave={(name) =>
+            save(
+              () => changePathAction(company, { change: { kind: "title", title: name }, pathId }),
+              { refusals },
+            )
+          }
           title={t("Change its name")}
           value={title}
         />

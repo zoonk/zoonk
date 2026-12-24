@@ -29,6 +29,16 @@ function fillIn(said: Said, read: CertificateReading["said"]): Said {
   };
 }
 
+/** Without what another photo said, unless they put it right by hand. */
+function takeOut(said: Said, read: Said): Said {
+  return {
+    doneOn: said.doneOn === read.doneOn ? "" : said.doneOn,
+    givenBy: said.givenBy === read.givenBy ? "" : said.givenBy,
+    title: said.title === read.title ? "" : said.title,
+    validUntil: said.validUntil === read.validUntil ? "" : said.validUntil,
+  };
+}
+
 /** Reads the photo while they look at it. It never says a certificate is good: it copies, and asks about the name. */
 function useReading({
   company,
@@ -43,6 +53,7 @@ function useReading({
   const [reading, setReading] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const typed = useRef(said);
+  const last = useRef({ said: NOTHING_SAID, url: "" });
 
   useEffect(() => {
     typed.current = said;
@@ -74,9 +85,17 @@ function useReading({
   };
 
   const read = async (url: string) => {
+    onRead(takeOut(typed.current, last.current.said));
+    last.current = { said: NOTHING_SAID, url };
     setNote(null);
     setReading(true);
     const { data: answer, error } = await safeAsync(() => readCertificatePhotoAction(company, url));
+
+    // They took another one while this was read.
+    if (last.current.url !== url) {
+      return;
+    }
+
     setReading(false);
 
     // Nothing is lost: the fields are there to type.
@@ -84,6 +103,7 @@ function useReading({
       return;
     }
 
+    last.current.said = fillIn(NOTHING_SAID, answer.data.said);
     setNote(toNote(answer.data));
     onRead(fillIn(typed.current, answer.data.said));
   };

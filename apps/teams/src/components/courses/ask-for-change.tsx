@@ -62,7 +62,7 @@ export function AskForChangeSheet({
   const t = useExtracted();
   const refusals = useCourseRefusals();
   const toPrice = useWritingPrice(cost);
-  const { change } = useChange();
+  const { save } = useChange();
   const { push } = useRouter();
 
   return (
@@ -82,17 +82,16 @@ export function AskForChangeSheet({
       maxLength={MAX_CHANGE_WORDS}
       multiline
       onClose={onClose}
-      onSave={async (words) => {
-        const asked = await changeInWordsAction(company, { lessonId, trainingId, words });
-
-        if (asked.status !== "ready") {
-          change(async () => asked, { refusals });
-        } else if (opensCourse) {
-          push(getDraftPath({ company, trainingId }));
-        }
-
-        return asked.status === "ready";
-      }}
+      onSave={(words) =>
+        save(() => changeInWordsAction(company, { lessonId, trainingId, words }), {
+          onReady: () => {
+            if (opensCourse) {
+              push(getDraftPath({ company, trainingId }));
+            }
+          },
+          refusals,
+        })
+      }
       title={title}
       value=""
     />

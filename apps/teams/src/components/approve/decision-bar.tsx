@@ -82,7 +82,7 @@ export function DecisionBar({
   const t = useExtracted();
   const router = useRouter();
   const toNotice = useNotices();
-  const { change } = useChange();
+  const { save } = useChange();
   const [isBusy, startTransition] = useTransition();
   const [notice, setNotice] = useState<string | null>(null);
   const [needsPasskey, setNeedsPasskey] = useState(false);
@@ -206,17 +206,12 @@ export function DecisionBar({
           maxLength={MAX_WHY}
           multiline
           onClose={() => setIsDeclining(false)}
-          onSave={async (why) => {
-            const declined = await declineAction(company, { proposalId, why });
-
-            if (declined.status !== "ready") {
-              change(async () => declined, { refusals: { notYours: toNotice("forbidden") } });
-              return false;
-            }
-
-            router.push(getCompanyPath(company, "/courses"));
-            return true;
-          }}
+          onSave={(why) =>
+            save(() => declineAction(company, { proposalId, why }), {
+              onReady: () => router.push(getCompanyPath(company, "/courses")),
+              refusals: { notYours: toNotice("forbidden") },
+            })
+          }
           title={t({ description: "[pass-option] Turns down what an AI asks for.", message: "No" })}
           value=""
         />

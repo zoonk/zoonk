@@ -105,7 +105,6 @@ export function GiveWhen({
       {when.kind === "day" && isPicking && (
         <Input
           aria-label={label}
-          autoFocus
           className="w-44"
           min={toIsoDay(today)}
           onChange={(event) =>

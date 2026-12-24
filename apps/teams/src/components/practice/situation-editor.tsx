@@ -5,9 +5,11 @@ import { type seeSituationPage } from "@zoonk/core/practice/situations";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { Button } from "@zoonk/ui/components/button";
+import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -122,16 +124,19 @@ export function SituationEditor({ company, situation }: { company: string; situa
   const t = useExtracted();
   const [editing, setEditing] = useState<Field | null>(null);
   const save = usePracticeAction();
+  const showFailed = useChangeSaveFailed();
   const { channels, costs, id, inUse, isOpen, isTested, page } = situation;
   const { about, goals, secrets } = useFields(page);
   const now = useFields(inUse ?? page);
   const situationId = id;
 
-  const savePage = async (next: { channels?: Situation["channels"]; page?: Page | null }) => {
-    if (next.page === null) {
-      return false;
-    }
+  const threeLines = t({
+    description:
+      "Under “What good looks like”: how to write its three lines. “They” is whoever practices.",
+    message: "Three things you could hear them do, one on each line",
+  });
 
+  const savePage = async (next: { channels?: Situation["channels"]; page?: Page }) => {
     const failed = await saveSituationAction({
       channels: next.channels ?? channels,
       company,
@@ -243,20 +248,27 @@ export function SituationEditor({ company, situation }: { company: string; situa
 
       {editing && (
         <EditTextDialog
-          description={
-            editing === goals
-              ? t({
-                  description:
-                    "Under “What good looks like”: how to write its three lines. “They” is whoever practices.",
-                  message: "Three things you could hear them do, one on each line",
-                })
-              : undefined
-          }
+          description={editing.label === goals.label ? threeLines : undefined}
           label={editing.label}
           maxLength={MAX_CHARACTERS}
           multiline
           onClose={() => setEditing(null)}
-          onSave={(words) => savePage({ page: editing.change(words) })}
+          onSave={async (words) => {
+            const changed = editing.change(words);
+
+            if (!changed) {
+              showErrorToast(threeLines);
+              return false;
+            }
+
+            const isSaved = await savePage({ page: changed });
+
+            if (!isSaved) {
+              showFailed();
+            }
+
+            return isSaved;
+          }}
           title={editing.label}
           value={editing.words}
         />

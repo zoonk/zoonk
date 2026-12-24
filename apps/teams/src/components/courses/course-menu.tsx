@@ -32,7 +32,7 @@ export function CourseMenu({
 }) {
   const t = useExtracted();
   const refusals = useCourseRefusals();
-  const { change, pending } = useChange();
+  const { change, pending, save } = useChange();
   const [opened, setOpened] = useState<"keeper" | "name" | null>(null);
   const close = () => setOpened(null);
 
@@ -101,10 +101,9 @@ export function CourseMenu({
           })}
           maxLength={MAX_TITLE}
           onClose={close}
-          onSave={async (name) => {
-            const saved = await changeTrainingAction(company, { title: name, trainingId });
-            return saved.status === "ready";
-          }}
+          onSave={(name) =>
+            save(() => changeTrainingAction(company, { title: name, trainingId }), { refusals })
+          }
           title={t("Change its name")}
           value={title}
         />

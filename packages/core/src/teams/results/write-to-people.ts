@@ -6,9 +6,11 @@ import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { oweMessages } from "../messages/owe-message";
 import { toNudgeAbout } from "../messages/read-work-messages";
-import { GIVE_LOT } from "../work/give-lot";
 
 const MAX_WORDS = 1000;
+
+/** Everybody at the biggest company there is: a reminder goes to whoever still has a training. */
+const MOST_PEOPLE = 5000;
 
 function findThing(db: PeopleDb, { id, kind }: { id: string; kind: "situation" | "training" }) {
   return kind === "training"
@@ -24,7 +26,7 @@ export const writeToPeople = defineTeamsChange({
   input: z.strictObject({
     /** Something they have to do. Left out, it's about whatever the words say. */
     about: z.strictObject({ id: uuidSchema(), kind: z.enum(["situation", "training"]) }).optional(),
-    personIds: z.array(uuidSchema()).min(1).max(GIVE_LOT),
+    personIds: z.array(uuidSchema()).min(1).max(MOST_PEOPLE),
     words: z.string().trim().min(1).max(MAX_WORDS),
   }),
   name: "writeToPeople",

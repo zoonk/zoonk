@@ -36,7 +36,7 @@ export function CourseQuestion({
 }) {
   const t = useExtracted();
   const refusals = useCourseRefusals();
-  const { change, pending } = useChange();
+  const { change, pending, save } = useChange();
   const [opened, setOpened] = useState<"colleague" | "words" | null>(null);
   const close = () => setOpened(null);
 
@@ -104,15 +104,11 @@ export function CourseQuestion({
           maxLength={MAX_ANSWER}
           multiline
           onClose={close}
-          onSave={async (words) => {
-            const saved = await answerQuestionAction(company, {
-              answer: words,
-              questionId,
-              trainingId,
-            });
-
-            return saved.status === "ready";
-          }}
+          onSave={(words) =>
+            save(() => answerQuestionAction(company, { answer: words, questionId, trainingId }), {
+              refusals,
+            })
+          }
           title={question}
           value=""
         />

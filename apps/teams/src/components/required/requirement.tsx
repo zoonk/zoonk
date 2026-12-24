@@ -1,5 +1,6 @@
 import { Give } from "@/components/give/give";
 import { type GiveFrom } from "@/components/give/giving";
+import { findWhoseDay } from "@/components/results/whose-day";
 import { toIsoDay } from "@/lib/days";
 import { readWords } from "@/lib/laws";
 import { getRequirementPath } from "@/lib/required-paths";
@@ -44,16 +45,6 @@ function isTaughtHere({ isOwnCourse, taught }: Requirement): boolean {
 /** Whoever has something to do, and not only a paper to sign. */
 function listOpen({ missing }: Requirement) {
   return missing.filter(({ excused, left }) => !excused && left !== "sheet");
-}
-
-/** The day most of them share is the soonest one that hasn't passed. */
-function getNextDay({ missing, today }: Requirement): Date | null {
-  const [first] = missing
-    .flatMap(({ dueOn, excused }) => (dueOn && !excused ? [new Date(dueOn)] : []))
-    .filter((day) => day >= today)
-    .toSorted((one, two) => Number(one) - Number(two));
-
-  return first ?? null;
 }
 
 /** How many have it. */
@@ -120,7 +111,7 @@ function RecordAction({ company, required }: Shown) {
   );
 }
 
-/** The one next step: write to whoever still has it, give it, or say who was in the room. */
+/** The one next step: write to whoever still has it and whose day it is, give it, or say who was in the room. */
 function NextStep({ company, required }: Shown) {
   const { id, isGiven, isReady, title, today } = required;
   const open = listOpen(required);
@@ -137,14 +128,19 @@ function NextStep({ company, required }: Shown) {
     return <Give company={company} from={getGiveFrom(required)} isMain today={today} />;
   }
 
+  const { dueOn, people } = findWhoseDay(
+    open.map((person) => ({ ...person, dueOn: person.dueOn ? new Date(person.dueOn) : null })),
+    today,
+  );
+
   return (
-    open.length > 0 && (
+    people.length > 0 && (
       <Reminder
         company={company}
-        dueOn={getNextDay(required)}
+        dueOn={dueOn}
         id={id}
         isMain
-        people={open.map((person) => ({ id: person.id, name: person.name }))}
+        people={people.map((person) => ({ id: person.id, name: person.name }))}
         title={title}
         today={today}
       />

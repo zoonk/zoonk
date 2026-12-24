@@ -40,7 +40,7 @@ export function StartFrom({
   const t = useExtracted();
   const router = useRouter();
   const refusals = useCourseRefusals();
-  const { change } = useChange();
+  const { save } = useChange();
   const [opened, setOpened] = useState<Opened>(null);
   const close = () => setOpened(null);
 
@@ -114,17 +114,12 @@ export function StartFrom({
           })}
           maxLength={MAX_TITLE}
           onClose={close}
-          onSave={async (title) => {
-            const made = await startBlankAction(company, { requestId: crypto.randomUUID(), title });
-
-            if (made.status !== "ready") {
-              change(async () => made, { refusals });
-              return false;
-            }
-
-            router.push(getDraftPath({ company, trainingId: made.data.trainingId }));
-            return true;
-          }}
+          onSave={(title) =>
+            save(() => startBlankAction(company, { requestId: crypto.randomUUID(), title }), {
+              onReady: ({ trainingId }) => router.push(getDraftPath({ company, trainingId })),
+              refusals,
+            })
+          }
           title={t("New course")}
           value=""
         />
