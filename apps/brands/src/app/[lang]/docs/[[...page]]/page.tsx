@@ -17,6 +17,7 @@ import {
 import { BRANDS_URL } from "@zoonk/utils/url";
 import { type Metadata, type Route } from "next";
 import { notFound } from "next/navigation";
+import "./docs.css";
 
 type Props = PageProps<"/[lang]/docs/[[...page]]">;
 

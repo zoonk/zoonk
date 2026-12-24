@@ -1,10 +1,12 @@
 "use client";
 
+import { useAddedPrice } from "@/components/billing/use-added-price";
 import { CompanyName } from "@/components/steps/company-name";
-import { Count, YesNo } from "@/components/steps/list-parts";
+import { YesNo } from "@/components/steps/list-parts";
 import { StepPage } from "@/components/steps/step-page";
 import { useChange } from "@/components/use-change";
 import { addListAction } from "@/lib/actions/company-actions";
+import { type Offer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { type getPeopleList } from "@zoonk/core/teams/joining/import-people";
@@ -17,10 +19,13 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { ListNotes, useNames } from "./list-notes";
+import { ListedPeople } from "./listed-people";
 
 type List = Extract<Awaited<ReturnType<typeof getPeopleList>>, { status: "ready" }>["data"];
 
@@ -28,21 +33,25 @@ function toWords({ name, team }: { name: string; team: string | null }): string 
   return team ? `${name}, ${team}` : name;
 }
 
+type Doubt = { first: string; id: string; second: string };
+
+/** Two that look alike, each answered with one press. */
 function Doubts({
   answers,
   doubts,
   onAnswer,
+  title,
 }: {
   answers: Readonly<Record<string, boolean>>;
-  doubts: List["doubts"];
+  doubts: readonly Doubt[];
   onAnswer: (id: string, isSame: boolean) => void;
+  title: string;
 }) {
   const t = useExtracted();
 
-  const title = t(
-    "{count, plural, one {Is this the same person?} other {Are these the same person?}}",
-    { count: doubts.length },
-  );
+  if (doubts.length === 0) {
+    return null;
+  }
 
   return (
     <PageSection>
@@ -51,12 +60,12 @@ function Doubts({
         {doubts.map(({ first, id, second }) => (
           <ListRow key={id}>
             <ListRowContent>
-              <ListRowTitle>{toWords(first)}</ListRowTitle>
-              <ListRowDescription>{toWords(second)}</ListRowDescription>
+              <ListRowTitle>{first}</ListRowTitle>
+              <ListRowDescription>{second}</ListRowDescription>
             </ListRowContent>
             <YesNo
               isYes={answers[id] ?? false}
-              label={`${toWords(first)}, ${toWords(second)}`}
+              label={`${first}, ${second}`}
               no={t("No")}
               onChange={(isSame) => onAnswer(id, isSame)}
               yes={t("Yes")}
@@ -67,6 +76,9 @@ function Doubts({
     </PageSection>
   );
 }
+
+/** More than these are folded, so somebody with nothing to say of them gets past in one step. */
+const FEW_MISSING = 3;
 
 function Missing({
   left,
@@ -79,48 +91,103 @@ function Missing({
 }) {
   const t = useExtracted();
 
+  if (missing.length === 0) {
+    return null;
+  }
+
+  const rows = (
+    <ListGroup>
+      {missing.map(({ id, name }) => (
+        <ListRow key={id}>
+          <ListRowContent>
+            <ListRowTitle>{name}</ListRowTitle>
+          </ListRowContent>
+          <YesNo
+            isYes={left.has(id)}
+            label={name}
+            no={t({
+              description: "Somebody missing on a new list still works there.",
+              message: "Still here",
+            })}
+            onChange={(isGone) => onChange(id, isGone)}
+            yes={t({
+              description: "Somebody missing on a new list stopped working there.",
+              message: "Left",
+            })}
+          />
+        </ListRow>
+      ))}
+    </ListGroup>
+  );
+
   return (
     <PageSection>
       <PageSectionTitle>{t("Not on this list")}</PageSectionTitle>
-      <ListGroup>
-        {missing.map(({ id, name }) => (
-          <ListRow key={id}>
-            <ListRowContent>
-              <ListRowTitle>{name}</ListRowTitle>
-            </ListRowContent>
-            <YesNo
-              isYes={left.has(id)}
-              label={name}
-              no={t({
-                description: "Somebody missing on a new list still works there.",
-                message: "Still here",
-              })}
-              onChange={(isGone) => onChange(id, isGone)}
-              yes={t({
-                description: "Somebody missing on a new list stopped working there.",
-                message: "Left",
-              })}
-            />
-          </ListRow>
-        ))}
-      </ListGroup>
+      {missing.length > FEW_MISSING ? (
+        <QuietDisclosure
+          label={t({
+            description:
+              "Opens the people a company has who aren't on its new list, to say who left. Everybody stays unless somebody says so.",
+            message:
+              "{count, plural, one {# person. Did they leave?} other {# people. Did any leave?}}",
+            values: { count: missing.length },
+          })}
+        >
+          {rows}
+        </QuietDisclosure>
+      ) : (
+        rows
+      )}
     </PageSection>
   );
 }
 
 /** What a list would do, and only what we can't know from it. Nothing changes before the press. */
-export function PeopleFound({ company, list }: { company: MyCompany; list: List }) {
+export function PeopleFound({
+  company,
+  list,
+  offer,
+}: {
+  company: MyCompany;
+  list: List;
+  offer: Offer;
+}) {
   const t = useExtracted();
   const router = useRouter();
   const { change, pending } = useChange();
+  const toNames = useNames();
   const [answers, setAnswers] = useState<Record<string, boolean>>({});
   const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
   const { address } = company;
-  const { added, changed, doubts, missing, people, same, teams, withoutEmail } = list;
-  const isFirst = changed.length + same + missing.length === 0;
-  const isSame = added === 0 && changed.length === 0 && missing.length === 0 && doubts.length === 0;
+
+  const { added, changed, doubts, isFirst, newTeams, same, teamDoubts } = list;
+
+  const isYes = ({ id }: { id: string }) => answers[id] === true;
+  const joinedDoubts = doubts.filter((doubt) => isYes(doubt));
+  const joined = new Set(joinedDoubts.map(({ row }) => row));
+  const here = new Set(joinedDoubts.map(({ knownId }) => knownId));
+  const coming = added.filter(({ row }) => !joined.has(row));
+  const missing = list.missing.filter(({ id }) => !here.has(id));
+  const isOnlyNew = !isFirst && coming.length > 0 && changed.length + missing.length === 0;
+  const isSame = added.length + changed.length + missing.length + doubts.length === 0;
+  const price = useAddedPrice(offer, coming.length);
+
+  /** The team they go into, once somebody said two are one. */
+  const toTeam = (name: string | null) =>
+    teamDoubts.find((doubt) => doubt.team === name && isYes(doubt))?.sameAs ?? name;
 
   const toPeople = getCompanyPath(address, "/people");
+  const updateWords = isFirst ? t("Add everyone") : t("Update everyone");
+
+  const addWords = isOnlyNew
+    ? t({
+        description: "[button] Adds the people somebody just pasted or typed to their company.",
+        message: "{count, plural, one {Add # person} other {Add # people}}",
+        values: { count: coming.length },
+      })
+    : updateWords;
+
+  const answer = (id: string, isOne: boolean) => setAnswers({ ...answers, [id]: isOne });
 
   const apply = () =>
     change(() => addListAction(address, { answers, left: [...left], listId: list.id }), {
@@ -131,13 +198,23 @@ export function PeopleFound({ company, list }: { company: MyCompany; list: List 
   return (
     <StepPage
       bar={
-        <BottomBar>
+        <BottomBar
+          note={
+            price &&
+            t({
+              description:
+                "Over the button that adds people to a company. {price} is what they add to its bill.",
+              message: "{price} more a month",
+              values: { price },
+            })
+          }
+        >
           <BottomBarActions>
             {isSame ? (
               <EnterLink href={toPeople}>{t("Back to people")}</EnterLink>
             ) : (
               <EnterButton busy={pending} onClick={apply}>
-                {isFirst ? t("Add everyone") : t("Update everyone")}
+                {addWords}
               </EnterButton>
             )}
           </BottomBarActions>
@@ -147,62 +224,72 @@ export function PeopleFound({ company, list }: { company: MyCompany; list: List 
       mark={<CompanyName {...company} />}
       title={isSame ? t("Nothing changed") : t("We read your list")}
     >
-      <div className="grid grid-cols-3 gap-6">
-        {isFirst ? (
-          <>
-            <Count count={people}>
-              {t("{count, plural, one {person} other {people}}", { count: people })}
-            </Count>
-            <Count count={teams}>
-              {t("{count, plural, one {team} other {teams}}", { count: teams })}
-            </Count>
-            <Count count={withoutEmail}>{t("without an email")}</Count>
-          </>
-        ) : (
-          <>
-            <Count count={added}>
-              {t({ description: "Under a number of people a new list adds.", message: "new" })}
-            </Count>
-            <Count count={changed.length}>
-              {t({
-                description: "Under a number of people a new list changes.",
-                message: "changed",
-              })}
-            </Count>
-            <Count count={same}>
-              {t({
-                description: "Under a number of people a new list leaves as they are.",
-                message: "the same",
-              })}
-            </Count>
-          </>
+      <Doubts
+        answers={answers}
+        doubts={teamDoubts.map(({ id, people: inIt, sameAs, team }) => ({
+          first: sameAs,
+          id,
+          second: `${team}: ${toNames(inIt)}`,
+        }))}
+        onAnswer={answer}
+        title={t("{count, plural, one {Is this the same team?} other {Are these the same team?}}", {
+          count: teamDoubts.length,
+        })}
+      />
+      <Doubts
+        answers={answers}
+        doubts={doubts.map(({ first, id, second }) => ({
+          first: toWords(first),
+          id,
+          second: toWords(second),
+        }))}
+        onAnswer={answer}
+        title={t(
+          "{count, plural, one {Is this the same person?} other {Are these the same person?}}",
+          { count: doubts.length },
         )}
-      </div>
-      {withoutEmail > 0 && isFirst && (
-        <p className="text-muted-foreground text-sm">
-          {t(
-            "{count, plural, one {They get in with a link you send to your group chat.} other {Those # get in with a link you send to your group chat.}}",
-            { count: withoutEmail },
-          )}
-        </p>
-      )}
-      {doubts.length > 0 && (
-        <Doubts
-          answers={answers}
-          doubts={doubts}
-          onAnswer={(id, isOne) => setAnswers({ ...answers, [id]: isOne })}
-        />
-      )}
-      {missing.length > 0 && (
-        <Missing
-          left={left}
-          missing={missing}
-          onChange={(id, isGone) => {
-            const others = [...left].filter((other) => other !== id);
-            setLeft(new Set(isGone ? [...others, id] : others));
-          }}
-        />
-      )}
+      />
+      <ListedPeople
+        people={coming.map(({ email, name, row, team }) => ({
+          facts: [toTeam(team), email],
+          key: row,
+          name,
+        }))}
+        title={
+          isFirst
+            ? t("{count, plural, one {# person} other {# people}}", { count: coming.length })
+            : t({
+                description: "Over the people a new list adds to a company.",
+                message: "{count, number} new",
+                values: { count: coming.length },
+              })
+        }
+      />
+      <ListedPeople
+        people={changed.map(({ email, id, name, number, place, team }) => ({
+          facts: [toTeam(team), email, place, number],
+          key: id,
+          name,
+        }))}
+        title={t({
+          description: "Over the people a new list changes, such as their team or email.",
+          message: "{count, number} changed",
+          values: { count: changed.length },
+        })}
+      />
+      <ListNotes
+        newTeams={newTeams.filter((team) => toTeam(team) === team)}
+        same={same}
+        withoutEmail={coming.flatMap(({ email, name }) => (email ? [] : [name]))}
+      />
+      <Missing
+        left={left}
+        missing={missing}
+        onChange={(id, isGone) => {
+          const others = [...left].filter((other) => other !== id);
+          setLeft(new Set(isGone ? [...others, id] : others));
+        }}
+      />
     </StepPage>
   );
 }

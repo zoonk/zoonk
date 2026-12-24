@@ -196,6 +196,45 @@ test("somebody taken out by mistake is back in one press, with their course wher
   await expect(page.getByRole("link", { name: new RegExp(worker, "u") })).toBeVisible();
 });
 
+test("a list with a misspelled team asks once, and one press puts them in the right one", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  const { company, group } = await openCompany({ baseURL, browser, context });
+  const misspelled = group.replace("Shop", "Shopp");
+
+  await page.goto(`/c/${company}/people/add`);
+
+  await page
+    .getByRole("textbox", { name: "Or paste their names" })
+    .fill(`Name,Email,Team\nAna Chen,ana@finch.example,${misspelled}\nMia Sol,,Night crew`);
+
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  await expect(page.getByRole("heading", { name: "Is this the same team?" })).toBeVisible();
+  await expect(page.getByText(`New teams: ${misspelled} and Night crew`)).toBeVisible();
+  await expect(page.getByText(/^Mia Sol has no email/u)).toBeVisible();
+  // Two pasted names say nothing of everybody else.
+  await expect(page.getByRole("heading", { name: "Not on this list" })).toHaveCount(0);
+
+  await page.getByRole("button", { exact: true, name: "Yes" }).click();
+
+  await expect(page.getByText("New team: Night crew")).toBeVisible();
+
+  await page.getByRole("button", { name: "Add 2 people" }).click();
+
+  await expect(
+    page.getByRole("link", { name: new RegExp(`Ana Chen.*${group}`, "u") }),
+  ).toBeVisible();
+
+  await page.goto(`/c/${company}/people/teams`);
+
+  await expect(page.getByRole("link", { name: /Night crew/u })).toBeVisible();
+  await expect(page.getByText(misspelled)).toHaveCount(0);
+});
+
 test("somebody invited lands on the first lesson of what their team already has", async ({
   baseURL,
   browser,

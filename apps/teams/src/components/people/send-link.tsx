@@ -1,9 +1,11 @@
 "use client";
 
+import { useAddedPrice } from "@/components/billing/use-added-price";
 import { CompanyName } from "@/components/steps/company-name";
 import { StepPage } from "@/components/steps/step-page";
 import { useChange } from "@/components/use-change";
 import { makeLinkAction } from "@/lib/actions/company-actions";
+import { type Offer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
@@ -67,9 +69,12 @@ function LinkReady({ company, made }: { company: MyCompany; made: Made }) {
 export function SendLink({
   company,
   groups,
+  offer,
 }: {
   company: MyCompany;
   groups: readonly { id: string; name: string }[];
+  /** For whoever runs it, who answers for the bill. */
+  offer: Offer | null;
 }) {
   const t = useExtracted();
   const id = useId();
@@ -78,6 +83,7 @@ export function SendLink({
   const [people, setPeople] = useState(USUAL);
   const [groupId, setGroupId] = useState(runs ? "" : (groups[0]?.id ?? ""));
   const [made, setMade] = useState<Made | null>(null);
+  const price = useAddedPrice(offer, Number(people));
 
   if (made) {
     return <LinkReady company={company} made={made} />;
@@ -120,14 +126,19 @@ export function SendLink({
       >
         <Field>
           <FieldLabel htmlFor={`${id}-people`}>{t("How many people are in it?")}</FieldLabel>
-          <Input
-            className="max-w-32"
-            id={`${id}-people`}
-            inputMode="numeric"
-            maxLength={4}
-            onChange={(event) => setPeople(event.target.value.replaceAll(DIGITS, ""))}
-            value={people}
-          />
+          <div className="flex items-center gap-4">
+            <Input
+              className="max-w-32"
+              id={`${id}-people`}
+              inputMode="numeric"
+              maxLength={4}
+              onChange={(event) => setPeople(event.target.value.replaceAll(DIGITS, ""))}
+              value={people}
+            />
+            <span aria-live="polite" className="text-muted-foreground text-sm">
+              {price && t("{price} a month", { price })}
+            </span>
+          </div>
         </Field>
         {groups.length > 0 && (
           <Field>

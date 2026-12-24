@@ -60,7 +60,7 @@ export function SendToChat({
           description:
             "Before a small company sends a link to its group chat. {count} counts whoever reads it too, and {price} is for all of them for a month.",
           message:
-            "{count, plural, one {# person} other {# people}}, with you: {price} a month, plus the AI you use.",
+            "{count, plural, one {# person} other {# people}}, with you: {price} a month, plus new lessons and practice.",
           values: { count: people, price: money(people * offer.personCents) },
         });
 

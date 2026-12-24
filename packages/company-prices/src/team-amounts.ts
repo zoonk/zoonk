@@ -15,7 +15,7 @@ export const TEAM_PRICES = {
   { call: number; chat: number; lesson: number; person: number }
 >;
 
-/** How the example month's AI, counted in US cents, reads in each currency. */
+/** What AI counted in US cents reads as in each currency. */
 const PER_DOLLAR: Record<BillCurrency, number> = {
   brl: 5.68,
   eur: 0.94,
@@ -31,17 +31,14 @@ export function toBillCents({ currency, usdCents }: { currency: BillCurrency; us
 
 /** An example, until companies use it: 3 in 10 people learn something in a month, and what each of them uses. */
 const LEARNING_SHARE = 0.3;
-const EACH = { calls: 2, lessons: 2.9 };
-const AI_CENTS = { call: 42, chatsAndHelp: 12, lesson: 65 };
+const EACH = { calls: 2, chats: 4, lessons: 2.9 };
 
 const UNIT = 100;
 
-/** Whole units of the currency, as nobody reads an estimate's cents, unless that would say it's nothing. */
-function roundEstimate(cents: number) {
-  return cents < UNIT ? Math.round(cents) : Math.round(cents / UNIT) * UNIT;
-}
-
-/** An example month for a team of this size, in cents. One person alone pays nothing. */
+/**
+ * An example month for a team of this size, in cents. Each line is a count times the price the page says, so
+ * anybody can check it by hand. One person alone pays nothing.
+ */
 export function estimateTeamMonth({
   currency,
   people,
@@ -53,19 +50,20 @@ export function estimateTeamMonth({
 }) {
   const alone = people <= 1;
   const learners = alone ? 0 : Math.round(people * LEARNING_SHARE);
-  const rate = PER_DOLLAR[currency];
+  const price = TEAM_PRICES[currency];
 
-  const lessons = learners * EACH.lessons * AI_CENTS.lesson * rate;
-  const calls = withCalls ? learners * EACH.calls * AI_CENTS.call * rate : 0;
-  const chatsAndHelp = learners * AI_CENTS.chatsAndHelp * rate;
-  const team = alone ? 0 : people * TEAM_PRICES[currency].person;
+  const calls = learners * EACH.calls;
+  const chats = learners * EACH.chats;
+  const lessons = Math.round(learners * EACH.lessons);
 
-  return {
-    calls: { amount: roundEstimate(calls), count: learners * EACH.calls },
-    chatsAndHelp: roundEstimate(chatsAndHelp),
-    learners,
-    lessons: { amount: roundEstimate(lessons), count: Math.round(learners * EACH.lessons) },
-    team,
-    total: roundEstimate(team + lessons + calls + chatsAndHelp),
+  const amounts = {
+    calls: withCalls ? calls * price.call : 0,
+    chats: chats * price.chat,
+    lessons: lessons * price.lesson,
+    team: alone ? 0 : people * price.person,
   };
+
+  const sum = Object.values(amounts).reduce((total, amount) => total + amount, 0);
+
+  return { amounts, counts: { calls, chats, lessons }, total: Math.round(sum / UNIT) * UNIT };
 }

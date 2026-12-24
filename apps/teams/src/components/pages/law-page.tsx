@@ -68,7 +68,7 @@ function useLead(card: LawCard, isReady: boolean): string {
       description:
         "Under the name of a law whose training is longer than any course of ours. It says what the page and our product do.",
       message:
-        "What the law asks of your company, in plain words. We keep who took the training and when to do it again.",
+        "What the law asks of your company, in plain words. Zoonk keeps who took the training and when to do it again.",
     });
   }
 
@@ -77,7 +77,7 @@ function useLead(card: LawCard, isReady: boolean): string {
       description:
         "Under the name of a law whose training only a person can teach. It says what the page and our product do.",
       message:
-        "What the law asks of your company, in plain words. A person has to teach it, and we keep who took it and when to do it again.",
+        "What the law asks of your company, in plain words. A person has to teach it, and Zoonk keeps who took it and when to do it again.",
     });
   }
 
@@ -86,13 +86,13 @@ function useLead(card: LawCard, isReady: boolean): string {
       ? t({
           description: "Under the name of a law on training, while our course on it isn't written.",
           message:
-            "What the law asks of your company, in plain words, with a link to the official text.",
+            "Zoonk says what the law asks of your company in plain words, with a link to the official text.",
         })
       : t({
           description:
             "Under the name of a training that official guides speak of and no law orders for every company, while our course on it isn't written.",
           message:
-            "No law orders it for every company. Here’s what the official texts say, in plain words.",
+            "No law orders it for every company. Zoonk says what the official texts do, in plain words.",
         });
   }
 
@@ -100,13 +100,13 @@ function useLead(card: LawCard, isReady: boolean): string {
     ? t({
         description: "Under the name of a law on training.",
         message:
-          "What the law asks of your company, in plain words, and a course ready to give to your team.",
+          "What the law asks of your company, in plain words, and a Zoonk course ready to give to your team.",
       })
     : t({
         description:
           "Under the name of a training that official guides speak of and no law orders for every company.",
         message:
-          "No law orders it for every company. Here’s what the official texts say, in plain words, and a course ready to give to your team.",
+          "No law orders it for every company. Here’s what the official texts say, in plain words, and a Zoonk course ready to give to your team.",
       });
 }
 
