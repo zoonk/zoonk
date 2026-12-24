@@ -36,3 +36,5 @@ In a page, export a function of your own with `"use cache: private"` and plain v
 ## Tests every capability joins
 
 Add its case to [capability-cases.ts](_test-utils/capability-cases.ts), or [own-cases.ts](_test-utils/own-cases.ts) for something of a person’s own, with who may written by hand, or the permission test fails. What your screens keep of somebody goes in [two-ninas.ts](_test-utils/two-ninas.ts), the good and the bad: the leak test plays the same course as a perfect Nina and as an awful one, and everything the company gets has to be the same, word for word. What's said of a team comes from [same-without-anyone.ts](work/same-without-anyone.ts), which keeps only what no single person changed.
+
+A change also needs its words on the company's history page: its name in [history-kinds.ts](settings/history-kinds.ts) and what it says in `apps/teams/src/lib/history/`, short and in the company's words ("gave Refunds after 30 days to Support"). A step on the way to a change with its own line goes in `SILENT_KINDS` instead.
