@@ -7,7 +7,7 @@
   "schedules": {
     "company-bills": { "schedule": "20 * * * *", "function": "cron/company-bills" },
     "daily-sweeps": { "schedule": "0 6 * * *", "function": "cron/daily-sweeps" },
-    "school-asks": { "schedule": "* * * * *", "function": "cron/school-asks" },
+    "school-work": { "schedule": "* * * * *", "function": "cron/school-work" },
     "study-reminders": { "schedule": "*/15 * * * *", "function": "cron/study-reminders" }
   },
   "functions": {
@@ -17,7 +17,7 @@
     "src/app/cron/daily-sweeps/route.ts": {
       "experimentalTriggers": [{ "type": "schedule/v1beta" }]
     },
-    "src/app/cron/school-asks/route.ts": {
+    "src/app/cron/school-work/route.ts": {
       "experimentalTriggers": [{ "type": "schedule/v1beta" }]
     },
     "src/app/cron/study-reminders/route.ts": {
