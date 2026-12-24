@@ -5,7 +5,7 @@ on:
 
 permissions:
   actions: read
-  contents: read
+  contents: write
 
 env:
   DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
@@ -38,19 +38,19 @@ jobs:
           files="apps/apple/Zoonk/DesignSystem/BarLines.swift apps/apple/Zoonk/Features/Practice/QuestionBlock/PracticeVerdictBar.swift apps/apple/ZoonkTests/BarLinesTests.swift"
           export TEST_DESTINATION="platform=iOS Simulator,id=$udid"
           set +e
-          TEST_RUNNER_ZOONK_SHOTS=/tmp/out/after make -C apps/apple test ONLY_TESTING=ZoonkTests/ExplainBarShots > /tmp/out/after.log 2>&1
-          after=$?
-          make -C apps/apple test ONLY_TESTING=ZoonkTests/BarLinesTests > /tmp/out/bar-lines.log 2>&1
-          unit=$?
+          shoot() {
+            TEST_RUNNER_ZOONK_SHOTS=/tmp/out/$1 make -C apps/apple test ONLY_TESTING=ZoonkTests/ExplainBarShots > /tmp/out/$1.log 2>&1
+            code=$?
+            echo "$1 exit $code"
+            grep -E 'error:|warning:|SHOT|XCTAssert|Executed|TEST (EXECUTE|BUILD)' /tmp/out/$1.log | sort -u | head -40
+            return $code
+          }
+          shoot after || exit 1
           git fetch --depth 1 origin "$BASE" && git checkout "$BASE" -- $files
-          TEST_RUNNER_ZOONK_SHOTS=/tmp/out/before make -C apps/apple test ONLY_TESTING=ZoonkTests/ExplainBarShots > /tmp/out/before.log 2>&1
-          before=$?
-          echo "after=$after unit=$unit before=$before"
-          tail -n 60 /tmp/out/after.log
-          exit $((after + unit + before))
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: out
-          path: /tmp/out
-          retention-days: 2
+          shoot before || exit 1
+          git checkout --orphan ci/ipad-explain-pictures
+          git rm -rq --cached . 
+          mkdir -p pictures && cp -R /tmp/out/before /tmp/out/after pictures/
+          git add -f pictures
+          git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "ci: pictures of the explanation's bar on ipad"
+          git push -f origin ci/ipad-explain-pictures

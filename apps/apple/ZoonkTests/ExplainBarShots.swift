@@ -7,8 +7,8 @@
   @MainActor
   final class ExplainBarShots: XCTestCase {
     func testWritesPictures() async throws {
-      let folder = URL(
-        fileURLWithPath: try XCTUnwrap(ProcessInfo.processInfo.environment["ZOONK_SHOTS"]))
+      let path = try XCTUnwrap(ProcessInfo.processInfo.environment["ZOONK_SHOTS"])
+      let folder = URL(fileURLWithPath: path)
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
       let landscape = CGSize(width: 1376, height: 1032)
@@ -79,7 +79,7 @@
         window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
       }
       try XCTUnwrap(image.pngData()).write(to: folder.appending(path: "\(name).png"))
-      print("SHOT \(name) window=\(window.bounds.size) screen=\(UIScreen.main.bounds.size)")
+      print("SHOT \(name) window=\(window.bounds.size)")
       window.rootViewController?.dismiss(animated: false)
       window.isHidden = true
     }
