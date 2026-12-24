@@ -10,6 +10,7 @@ android {
 dependencies {
     api(project(":schools:api"))
     implementation(project(":schools:resources"))
+    implementation(libs.androidx.core)
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.coil.compose)
 

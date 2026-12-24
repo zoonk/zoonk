@@ -16,7 +16,8 @@ private const val PHOTO_KEPT_BYTES = 4L * 1024 * 1024
 
 private const val PHOTO_QUALITY = 85
 
-private val PHOTO_TYPES = setOf("image/jpeg", "image/png", "image/webp", "image/heic", "image/heif")
+private val HEIC_TYPES = setOf("image/heic", "image/heif")
+private val PHOTO_TYPES = setOf("image/jpeg", "image/png", "image/webp") + HEIC_TYPES
 
 /** Only a photo is decoded and shrunk; any other file goes as picked, with no work to move off the caller's thread. */
 val PickedFile.isPhoto: Boolean
@@ -25,9 +26,13 @@ val PickedFile.isPhoto: Boolean
 /**
  * A photo shrunk on the device before it's sent: its long side to [PHOTO_LONG_SIDE] as a JPEG, upright, so a camera's
  * 12-megapixel shot is never refused for its size. A file that isn't a photo, or one already small, is sent as it is;
- * one the device can't decode goes as picked, for the server to say what it makes of it.
+ * one the device can't decode goes as picked, for the server to say what it makes of it. [redrawsHeic] is for a server that
+ * can't read a HEIC, however small.
  */
-fun PickedFile.shrunkPhoto(sketch: Boolean = false): PickedFile {
+fun PickedFile.shrunkPhoto(
+    sketch: Boolean = false,
+    redrawsHeic: Boolean = false,
+): PickedFile {
     val edge = if (sketch) 1024 else PHOTO_LONG_SIDE
     if (!isPhoto) return this
     val bytes = open().use { it.readBytes() }
@@ -37,7 +42,8 @@ fun PickedFile.shrunkPhoto(sketch: Boolean = false): PickedFile {
     val turn = bytes.rotation()
     val kept = PickedFile(name, mimeType, bytes.size.toLong()) { ByteArrayInputStream(bytes) }
     if (longSide <= 0) return kept
-    if (!sketch && longSide <= edge && bytes.size <= PHOTO_KEPT_BYTES && turn == 0) return kept
+    val isUnread = redrawsHeic && mimeType in HEIC_TYPES
+    if (!sketch && !isUnread && longSide <= edge && bytes.size <= PHOTO_KEPT_BYTES && turn == 0) return kept
 
     var sample = 1
     while (longSide / (sample * 2) >= edge) sample *= 2

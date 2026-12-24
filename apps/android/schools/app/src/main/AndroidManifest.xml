@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- A student's card; asked on the screen that reads it. -->
+    <!-- A student's card, and the photo of a page to hand in; asked on the screen that needs it. -->
     <uses-permission android:name="android.permission.CAMERA" />
 
     <!-- A Chromebook or a tablet with no camera signs a student in with their class's code. -->
@@ -46,5 +46,16 @@
                 <data android:pathPattern="/../m" />
             </intent-filter>
         </activity>
+
+        <!-- Lends the camera a file for the photo of a page. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shared_files" />
+        </provider>
     </application>
 </manifest>
