@@ -17,6 +17,7 @@ type SeedChannel = PromiseWithResolvers<LearnerSummarySeedValue | null>;
 
 type Frame = {
   channel: SeedChannel;
+  pageShown: PromiseWithResolvers<null>;
   keepVisitor: (value: boolean) => void;
   startingAsVisitor: boolean;
 };
@@ -37,10 +38,11 @@ export function useKeepVisitorFrame() {
 /** The frame is drawn before the page under it, so it waits for the page's answer. */
 export function LearnerSeedChannel({ children }: { children: React.ReactNode }) {
   const channel = useFirstValue(() => Promise.withResolvers<LearnerSummarySeedValue | null>());
+  const pageShown = useFirstValue(() => Promise.withResolvers<null>());
   const [startingAsVisitor, keepVisitor] = useOptimistic(false);
 
   return (
-    <LearnerSeedContext value={{ channel, keepVisitor, startingAsVisitor }}>
+    <LearnerSeedContext value={{ channel, keepVisitor, pageShown, startingAsVisitor }}>
       {children}
     </LearnerSeedContext>
   );
@@ -87,7 +89,19 @@ export function FramePart({
   children: React.ReactNode;
   fallback: React.ReactNode;
 }) {
-  return useIsMounted() ? <Suspense fallback={fallback}>{children}</Suspense> : fallback;
+  return (
+    <Suspense fallback={fallback}>
+      <InFrameContext value>{children}</InFrameContext>
+    </Suspense>
+  );
+}
+
+const InFrameContext = createContext(false);
+
+/** The page's content draws it, so the frame's parts come with it. */
+export function PageShown() {
+  use(LearnerSeedContext)?.pageShown.resolve(null);
+  return null;
 }
 
 /** Only server rendering and hydration need the seed. A client mount follows the store from its first render. */
@@ -95,8 +109,13 @@ export function useFrameLearner(): LearnerSummaryState {
   const state = useLearnerSummary();
   const frame = use(LearnerSeedContext);
   const mounted = useIsMounted();
+  const inFrame = use(InFrameContext);
 
   if (!mounted && frame) {
+    if (inFrame) {
+      use(frame.pageShown.promise);
+    }
+
     return use(frame.channel.promise) ?? state;
   }
 
