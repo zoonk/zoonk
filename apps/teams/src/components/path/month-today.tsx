@@ -10,7 +10,6 @@ import {
   ListGroup,
   ListRow,
   ListRowContent,
-  ListRowDescription,
   ListRowIcon,
   ListRowLink,
   ListRowTitle,
@@ -24,9 +23,8 @@ import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { Hour } from "./hour";
 import { MonthBars } from "./month-bars";
-import { MonthIcon } from "./month-icon";
+import { MonthRowWords } from "./month-row-words";
 import { RoundTick } from "./round-tick";
-import { useWhoWords } from "./who-words";
 
 type Month = NonNullable<z.output<typeof seeToday.output>["month"]>;
 
@@ -42,23 +40,6 @@ function isTicked({ kind, who }: ShownMonthItem): boolean {
   return kind === "meet" || (kind === "do" && who === null);
 }
 
-function RowWords({ item }: { item: ShownMonthItem }) {
-  const wordsOf = useWhoWords();
-  const words = wordsOf(item);
-
-  return (
-    <>
-      <ListRowIcon>
-        <MonthIcon {...item} />
-      </ListRowIcon>
-      <ListRowContent>
-        <ListRowTitle>{item.title}</ListRowTitle>
-        {words && <ListRowDescription>{words}</ListRowDescription>}
-      </ListRowContent>
-    </>
-  );
-}
-
 function TodayRow({
   company,
   isCurrent,
@@ -68,7 +49,7 @@ function TodayRow({
 }: Row & { isCurrent: boolean; lead: React.ReactNode }) {
   const t = useExtracted();
   const href = open ? getHref(company, open) : null;
-  const words = <RowWords item={item} />;
+  const words = <MonthRowWords item={item} />;
 
   if (href && !item.doneOn && !isCurrent) {
     return (
