@@ -118,6 +118,14 @@ describe("requirement cards", () => {
     expect(cited).toStrictEqual(new Set(card.texts.map(({ id }) => id)));
   });
 
+  it.each(lawCards)("$id asks who signs when somebody has to sign its certificate", (card) => {
+    const isSigned = card.proof.shows.some(({ fields }) =>
+      fields.includes("technicalLeadSignature"),
+    );
+
+    expect(card.needs.some(({ id }) => id === "technicalLead")).toBe(isSigned);
+  });
+
   it.each(lawCards)("$id never promises that the law is met", (card) => {
     const promises = collectJsonStrings(collectWords(card)).filter((text) =>
       LEGAL_PROMISES.some((promise) => promise.test(text)),
