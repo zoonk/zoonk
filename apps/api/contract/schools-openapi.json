@@ -25647,7 +25647,7 @@
             "maxItems": 20,
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PlanLink"
+              "$ref": "#/components/schemas/OwnPlanLink"
             }
           },
           "planId": {
@@ -26410,7 +26410,7 @@
             "maxItems": 20,
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PlanLink"
+              "$ref": "#/components/schemas/OwnPlanLink"
             }
           }
         },
@@ -41250,7 +41250,7 @@
             "maxItems": 20,
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PlanLink"
+              "$ref": "#/components/schemas/OwnPlanLink"
             }
           },
           "minutes": {
@@ -41269,6 +41269,32 @@
           "links",
           "minutes",
           "plan"
+        ],
+        "additionalProperties": false
+      },
+      "OwnPlanLink": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2000,
+            "format": "uri"
+          }
+        },
+        "required": [
+          "step",
+          "title",
+          "url"
         ],
         "additionalProperties": false
       },
@@ -42296,32 +42322,6 @@
         "required": [
           "language",
           "planId"
-        ],
-        "additionalProperties": false
-      },
-      "PlanLink": {
-        "type": "object",
-        "properties": {
-          "step": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "title": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 120
-          },
-          "url": {
-            "type": "string",
-            "maxLength": 2000,
-            "format": "uri"
-          }
-        },
-        "required": [
-          "step",
-          "title",
-          "url"
         ],
         "additionalProperties": false
       },

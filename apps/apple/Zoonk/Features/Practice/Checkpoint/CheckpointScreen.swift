@@ -143,7 +143,7 @@ struct CheckpointScreen: View {
     }
 
     return PracticeTaskLayout(
-      hasPassage: question?.hasPassage == true,
+      reading: question?.reading ?? .init(),
       index: state.verdicts.count,
       band: feedback.map { band($0, state: state) }
     ) {

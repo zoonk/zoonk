@@ -169,7 +169,7 @@
     var body: some View {
       // The player's spread on wide screens, so a canvas shows on the page and at the width the
       // player gives it.
-      PaneSplit {
+      PaneSplit(isSpread: true, reading: step.reading) {
         ScrollView {
           VStack(alignment: .leading, spacing: 16) {
             title

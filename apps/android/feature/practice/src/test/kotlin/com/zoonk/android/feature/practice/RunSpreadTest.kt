@@ -129,6 +129,22 @@ class RunSpreadTest {
         rule.onNodeWithText(appString(R.string.practice_check)).assertIsEnabled()
     }
 
+    /** Without a fold, a title alone sits over its answers; only something to read beside them splits a tablet's screen. */
+    @Test
+    @Config(qualifiers = TABLET)
+    fun aTabletSplitsOnlyForAPassage() {
+        show(planet(), star())
+        assertTrue("the options start with their question", text("Mars").left < TABLET_MIDDLE)
+        assertTrue("the options sit under their question", text("Mars").top >= text("Which is a planet?").bottom)
+    }
+
+    @Test
+    @Config(qualifiers = TABLET)
+    fun aTabletKeepsAPassageBesideItsAnswers() {
+        show(planet("set" to PASSAGE), star())
+        assertTrue("the options face the passage", text("Mars").left >= TABLET_MIDDLE)
+    }
+
     private fun planet(vararg fields: Pair<String, Any?>) =
         blockQuestion(FIRST, "question" to "Which is a planet?", "options" to strings("Mars", "Moon"), *fields)
 
@@ -144,5 +160,8 @@ class RunSpreadTest {
         /** A Galaxy Z Fold's inner display, whose fold runs down its middle: without one it's one column, as a narrower book. */
         const val BOOK = "w707dp-h823dp"
         val FOLD: Dp = 353.5.dp
+
+        const val TABLET = "w1280dp-h800dp-land"
+        val TABLET_MIDDLE: Dp = 640.dp
     }
 }

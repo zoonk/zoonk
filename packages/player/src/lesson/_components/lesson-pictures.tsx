@@ -142,6 +142,11 @@ function useStepPicture(step: PlayableLibraryStep) {
   return getStepPicture(use(LessonPicturesContext), step);
 }
 
+export function useHasStepPicture(step: PlayableLibraryStep): boolean {
+  const { image, pending } = useStepPicture(step);
+  return Boolean(image) || pending;
+}
+
 export function useOptionPicture(step: PlayableLibraryStep, optionId: string) {
   const { drawn, pending: waiting } = use(LessonPicturesContext);
   const own = "optionPictures" in step ? step.optionPictures?.[optionId] : undefined;

@@ -355,7 +355,7 @@ internal fun MindMapStudy(
     val onSettled by rememberUpdatedState(actions.settled)
     LaunchedEffect(pager, deck) { snapshotFlow { pager.settledPage }.collect { deck.getOrNull(it)?.let(onSettled) } }
 
-    SpreadScreen {
+    SpreadScreen(fillsPage = true) {
         TaskScaffold(
             onClose = actions.close,
             modifier =

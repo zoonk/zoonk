@@ -59,6 +59,8 @@ export type ActivityStepProps = {
   readings?: ActivityReadings;
   answer: ActivityAnswer | null;
   content: ActivityStepContent;
+  /** Whether `picture` draws one, or holds its place. */
+  hasPicture?: boolean;
   picture: React.ReactNode;
   before?: React.ReactNode;
   after?: React.ReactNode;

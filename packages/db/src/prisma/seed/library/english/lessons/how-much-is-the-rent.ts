@@ -130,7 +130,7 @@ export const howMuchIsTheRentLesson: SeedLesson = {
         context: pt("O proprietário diz: “The rent is $2,400 a month, utilities not included.”"),
         options: [
           {
-            feedback: pt("Isso. “Not included” quer dizer que água, luz e gás são à parte."),
+            feedback: pt("“Not included” quer dizer que água, luz e gás são à parte."),
             id: "extra",
             isCorrect: true,
             text: pt("O aluguel é 2.400 dólares e as contas são à parte"),
