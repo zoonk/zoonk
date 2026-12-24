@@ -335,26 +335,35 @@ describe("closing a company's month", () => {
     );
   });
 
-  it("stops a card's plan when our team already agreed on those days", async () => {
-    const { organizationId, subscriptionId } = await companyByCard();
+  it.each([
+    ["with days left", -300],
+    ["past its last day, which our team hasn't ended", 1],
+  ])(
+    "stops a card's plan beside a contract %s, and looks at it again in peace",
+    async (_, ends) => {
+      const { organizationId, subscriptionId } = await companyByCard();
+      const cancel = vi.spyOn(fake.client.subscriptions, "cancel");
 
-    await prisma.subscription.create({
-      data: {
-        periodEnd: daysAgo(-300),
-        periodStart: daysAgo(40),
-        plan: "teams",
-        provider: "zoonk",
-        referenceId: organizationId,
-        status: "active",
-      },
-    });
+      await prisma.subscription.create({
+        data: {
+          periodEnd: daysAgo(ends),
+          periodStart: daysAgo(40),
+          plan: "teams",
+          provider: "zoonk",
+          referenceId: organizationId,
+          status: "active",
+        },
+      });
 
-    await sync(subscriptionId);
+      await sync(subscriptionId);
+      await reconcileCompanyBill(organizationId);
 
-    expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
+      expect(cancel).toHaveBeenCalledOnce();
+      expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
 
-    await expect(
-      prisma.subscription.count({ where: { provider: "stripe", referenceId: organizationId } }),
-    ).resolves.toBe(0);
-  });
+      await expect(
+        prisma.subscription.count({ where: { provider: "stripe", referenceId: organizationId } }),
+      ).resolves.toBe(0);
+    },
+  );
 });

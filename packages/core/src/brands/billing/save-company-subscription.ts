@@ -5,6 +5,7 @@ import { isUnpaid, toDate } from "@zoonk/auth/stripe/stop-web-plus";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import { findLivePlan } from "../../companies/money/find-live-plan";
 import { claimPlanDays } from "../../contracts/claim-plan-days";
 import { getTeamsTag } from "../../teams/access/run-teams-capability";
 import { fixTeamsCurrency } from "../../teams/money/_utils/teams-bill-settings";
@@ -73,7 +74,12 @@ export async function saveCompanySubscription(
     return null;
   }
 
+  if (saved === "alreadyEnded") {
+    return null;
+  }
+
   if (saved === "underContract") {
+    // Its first invoice was zero, so nobody paid anything to give back.
     await stripeClient.subscriptions.cancel(subscriptionId, { prorate: false });
 
     reportFailure("A company with a contract paid by card too, so the card's plan was stopped", {
@@ -110,7 +116,18 @@ async function isUnderContract(
     tx,
   });
 
-  return held.some((plan) => plan.provider === "zoonk");
+  if (held.some((plan) => plan.provider === "zoonk")) {
+    return true;
+  }
+
+  // Past its last day a contract still counts, until our team ends it.
+  const live = await findLivePlan(tx, {
+    now: new Date(),
+    organizationId,
+    planName: terms.planName,
+  });
+
+  return live?.provider === "zoonk";
 }
 
 async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription) {
@@ -133,7 +150,7 @@ async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription
   });
 
   if (!saved && (await isUnderContract(tx, { organizationId, startsAt: row.periodStart, terms }))) {
-    return "underContract" as const;
+    return row.endedAt ? ("alreadyEnded" as const) : ("underContract" as const);
   }
 
   if (terms.product === "teams") {
