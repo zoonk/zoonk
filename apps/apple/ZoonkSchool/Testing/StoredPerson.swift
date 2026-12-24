@@ -38,7 +38,10 @@
       let version: Int
     }
 
-    let door: AuthenticatedSession.Door
+    /// Nil starts with nobody signed in.
+    let door: AuthenticatedSession.Door?
+    /// When the answers were recorded, which the app's day stands still at.
+    private let now: Date?
     /// The lesson that's open as the app starts.
     private let lesson: Lesson?
     /// The first that fits answers.
@@ -46,7 +49,9 @@
 
     static let launched: StoredPerson? = debugLaunchValue("ZOONK_STORED_PERSON").map {
       do {
-        return try JSONDecoder().decode(StoredPerson.self, from: Data($0.utf8))
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try decoder.decode(StoredPerson.self, from: Data($0.utf8))
       } catch {
         fatalError("ZOONK_STORED_PERSON isn't a person and their answers: \(error)")
       }
@@ -77,11 +82,13 @@
 
       return SchoolDependencies(
         client: client, people: people,
-        files: keeps ? SealedFolder.live : SealedFolder.empty())
+        files: keeps ? SealedFolder.live : SealedFolder.empty(), clock: SchoolClock(stoppedAt: now),
+        fetch: { _ in throw URLError(.notConnectedToInternet) })
     }
 
     private var person: PersonHere? {
-      guard let body = answers.first(where: { $0.operation == "whoAmI" && $0.status == 200 })?.body,
+      guard let door,
+        let body = answers.first(where: { $0.operation == "whoAmI" && $0.status == 200 })?.body,
         let known = try? JSONDecoder().decode(Known.self, from: JSONEncoder().encode(body))
       else {
         return nil

@@ -20,8 +20,16 @@ final class SchoolDependencies {
   let kept: KeptThings
   let waiting: WaitingChanges
   let waitingKinds: [any SchoolWaitingKind]
+  let waysIn: LiveWaysIn
+  let images: ImageLoader
+  let clock: SchoolClock
+  let today: TodayStore
 
-  init(client: SchoolsClient, people: any PeopleHereStoring, files: any KeptFiles) {
+  init(
+    client: SchoolsClient, people: any PeopleHereStoring, files: any KeptFiles,
+    clock: SchoolClock = SchoolClock(),
+    fetch: @escaping ImageLoader.Fetch = { try await URLSession.shared.data(for: $0) }
+  ) {
     let sessions = SchoolSessions(api: LiveSchoolSessionAPI(client: client), store: people)
     self.client = client
     self.sessions = sessions
@@ -31,6 +39,10 @@ final class SchoolDependencies {
     // Each part of the app adds its kind of change here.
     waitingKinds = []
     waiting = WaitingChanges(kinds: waitingKinds, kept: kept, sessions: sessions)
+    waysIn = LiveWaysIn(client: client)
+    images = ImageLoader(apiBaseURL: client.baseURL, fetch: fetch)
+    self.clock = clock
+    today = TodayStore(client: client, cache: cache)
     // Whoever left can't prove anything anymore, and what waited for it is theirs.
     sessions.whenLeft { [secondStep] _ in secondStep.settle(passed: false) }
   }

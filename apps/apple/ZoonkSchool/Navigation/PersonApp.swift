@@ -17,7 +17,7 @@ struct PersonApp: View {
     TabView(selection: $router.place) {
       ForEach(places, id: \.self) { place in
         Tab(value: place) {
-          PlaceRoot(place: place)
+          PlaceRoot(place: place, person: person)
         } label: {
           Label {
             Text(place.title)
@@ -45,11 +45,21 @@ struct PersonApp: View {
 private struct PlaceRoot: View {
   @Environment(SchoolRouter.self) private var router
 
+  @Environment(\.horizontalSizeClass) private var sizeClass
+  @State private var barWidth: CGFloat = 0
+
   let place: SchoolPlace
+  let person: PersonHere
+
+  /// Beside the name: the bar's margins, the mark, the chevron and the account. An iPad's tabs sit in
+  /// the middle of the same bar.
+  private var nameWidth: CGFloat { sizeClass == .regular ? 220 : max(barWidth - 172, 96) }
 
   var body: some View {
     NavigationStack(path: router.path(of: place)) {
-      place.root
+      place.root(for: person.who)
+        .onGeometryChange(for: CGFloat.self, of: \.size.width) { barWidth = $0 }
+        .toolbar { PersonBar(person: person, nameWidth: nameWidth) }
         .failureScreen(place.failureScreen)
         .navigationDestination(for: AnySchoolPage.self) { $0.screen }
     }
