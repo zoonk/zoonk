@@ -93,13 +93,10 @@ msgstr ""
 #: src/app/[lang]/(app)/classes/[classId]/attendance/page.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/class/class-menu.tsx
-#: src/components/grading/grading-screen.tsx
-#: src/components/grading/passing-sheets.tsx
 #: src/components/history/use-history-words.ts
 #: src/components/roles/use-area-names.ts
 #: src/components/search/use-class-tasks.ts
 #: src/components/settings/tool-switches.tsx
-#: src/components/student/student-days.tsx
 #: src/components/today/class-card.tsx
 #: src/components/today/late-changes.tsx
 msgctxt "nZEB7q"
@@ -168,11 +165,8 @@ msgstr ""
 #: src/app/[lang]/(app)/classes/[classId]/grades/page.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/courses/course-shelf.tsx
-#: src/components/grading/curriculum-choices.tsx
-#: src/components/grading/grading-screen.tsx
 #: src/components/results/results-view.tsx
 #: src/components/settings/ai-settings.tsx
-#: src/components/year/year-screen.tsx
 #: src/lib/records/record-words.ts
 msgctxt "bRxa7J"
 msgid "Grades"
@@ -4450,6 +4444,13 @@ msgid "Remove it"
 msgstr ""
 
 #: src/components/grading/curriculum-choices.tsx
+#: src/components/grading/grading-screen.tsx
+#: src/components/year/year-screen.tsx
+msgctxt "gNmJyR"
+msgid "Grade levels"
+msgstr ""
+
+#: src/components/grading/curriculum-choices.tsx
 msgctxt "n47VHr"
 msgid "Your school’s own"
 msgstr ""
@@ -4492,20 +4493,8 @@ msgid "{share}, but nobody fails"
 msgstr ""
 
 #: src/components/grading/grading-screen.tsx
-#: src/components/marks/column-sheets.tsx
-msgctxt "ifXil_"
-msgid "Second exam"
-msgstr ""
-
-#: src/components/grading/grading-screen.tsx
 msgctxt "3DsTUo"
 msgid "{count, plural, one {# failed subject goes along} other {# failed subjects go along}}"
-msgstr ""
-
-#. Teachers decide a student's year together.
-#: src/components/grading/grading-screen.tsx
-msgctxt "nrstsa"
-msgid "Teachers decide"
 msgstr ""
 
 #: src/components/grading/grading-screen.tsx
@@ -6191,6 +6180,11 @@ msgstr ""
 #: src/components/marks/column-sheets.tsx
 msgctxt "0DUbiY"
 msgid "Homework"
+msgstr ""
+
+#: src/components/marks/column-sheets.tsx
+msgctxt "ifXil_"
+msgid "Second exam"
 msgstr ""
 
 #: src/components/marks/column-sheets.tsx
@@ -10141,11 +10135,6 @@ msgctxt "F6zB-x"
 msgid "The class’s grade"
 msgstr ""
 
-#: src/components/setup/confirm-school.tsx
-msgctxt "Tqp1CX"
-msgid "{count, plural, one {# term} other {# terms}}"
-msgstr ""
-
 #. Under how a school's year, grades and marks work, in a country whose own rules we haven't added.
 #: src/components/setup/confirm-school.tsx
 msgctxt "UA5NYa"
@@ -10463,18 +10452,6 @@ msgctxt "_GfVAZ"
 msgid "Which town is it in?"
 msgstr ""
 
-#. Over a class in the United States, one in Brazil and a school with its own curriculum. <em> marks the part on its own line.
-#: src/components/site/home-countries.tsx
-msgctxt "xVe9CG"
-msgid "Your country. <em>Your curriculum.</em>"
-msgstr ""
-
-#. Names a row of posters, one per country, for screen readers.
-#: src/components/site/home-countries.tsx
-msgctxt "hBfExS"
-msgid "Curricula"
-msgstr ""
-
 #. On a poster: a country and a code from its curriculum. Keep the code. <em> marks the part on its own line.
 #: src/components/site/home-countries.tsx
 msgctxt "XYkfhi"
@@ -10485,6 +10462,18 @@ msgstr ""
 #: src/components/site/home-countries.tsx
 msgctxt "BoohjA"
 msgid "Brazil <em>EF06MA07</em>"
+msgstr ""
+
+#. Over a class in the United States, one in Brazil and a school with its own curriculum. <em> marks the part on its own line.
+#: src/components/site/home-countries.tsx
+msgctxt "xVe9CG"
+msgid "Your country. <em>Your curriculum.</em>"
+msgstr ""
+
+#. Names a row of posters, one per country, for screen readers.
+#: src/components/site/home-countries.tsx
+msgctxt "hBfExS"
+msgid "Curricula"
 msgstr ""
 
 #. On a poster: a school in any other country uses its own curriculum. <em> marks the part on its own line.
@@ -10952,6 +10941,11 @@ msgstr "Completado"
 #: src/components/student/seat-beside.tsx
 msgctxt "a_Xhs5"
 msgid "Who sits beside them?"
+msgstr ""
+
+#: src/components/student/student-days.tsx
+msgctxt "IOrHLC"
+msgid "Days at school"
 msgstr ""
 
 #. A student's days this term.

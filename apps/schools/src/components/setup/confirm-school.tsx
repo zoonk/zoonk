@@ -86,10 +86,13 @@ export function ConfirmSchool({
   school,
   schoolId,
   start,
+  terms,
 }: {
   school: StepSchool;
   schoolId: string;
   start: SchoolStart;
+  /** How many its year has, by their name there, such as "4 bimestres". */
+  terms: string;
 }) {
   const t = useExtracted();
   const router = useRouter();
@@ -171,7 +174,7 @@ export function ConfirmSchool({
           <Fact icon={FlagIcon} label={`${toName(start.scale.from)} – ${toName(start.scale.to)}`} />
         )}
         <Fact
-          end={t("{count, plural, one {# term} other {# terms}}", { count: start.terms })}
+          end={terms}
           icon={CalendarDaysIcon}
           label={days}
           onEdit={start.isDone ? undefined : () => setEditing("dates")}

@@ -93,13 +93,10 @@ msgstr "Como {name} está indo"
 #: src/app/[lang]/(app)/classes/[classId]/attendance/page.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/class/class-menu.tsx
-#: src/components/grading/grading-screen.tsx
-#: src/components/grading/passing-sheets.tsx
 #: src/components/history/use-history-words.ts
 #: src/components/roles/use-area-names.ts
 #: src/components/search/use-class-tasks.ts
 #: src/components/settings/tool-switches.tsx
-#: src/components/student/student-days.tsx
 #: src/components/today/class-card.tsx
 #: src/components/today/late-changes.tsx
 msgctxt "nZEB7q"
@@ -168,11 +165,8 @@ msgstr "Leitura em voz alta"
 #: src/app/[lang]/(app)/classes/[classId]/grades/page.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/courses/course-shelf.tsx
-#: src/components/grading/curriculum-choices.tsx
-#: src/components/grading/grading-screen.tsx
 #: src/components/results/results-view.tsx
 #: src/components/settings/ai-settings.tsx
-#: src/components/year/year-screen.tsx
 #: src/lib/records/record-words.ts
 msgctxt "bRxa7J"
 msgid "Grades"
@@ -536,7 +530,7 @@ msgstr "Ainda não tem ninguém por aqui"
 #: src/components/today/first-day.tsx
 msgctxt "oHdI9y"
 msgid "Bring your people"
-msgstr "Convide as pessoas"
+msgstr "Traga todo mundo"
 
 #. The name of a folder with one page for each student.
 #: src/app/[lang]/(app)/people/page.tsx
@@ -4450,6 +4444,13 @@ msgid "Remove it"
 msgstr "Remover"
 
 #: src/components/grading/curriculum-choices.tsx
+#: src/components/grading/grading-screen.tsx
+#: src/components/year/year-screen.tsx
+msgctxt "gNmJyR"
+msgid "Grade levels"
+msgstr "Anos"
+
+#: src/components/grading/curriculum-choices.tsx
 msgctxt "n47VHr"
 msgid "Your school’s own"
 msgstr "Da sua escola"
@@ -4492,21 +4493,9 @@ msgid "{share}, but nobody fails"
 msgstr "{share}, mas ninguém reprova"
 
 #: src/components/grading/grading-screen.tsx
-#: src/components/marks/column-sheets.tsx
-msgctxt "ifXil_"
-msgid "Second exam"
-msgstr "Recuperação"
-
-#: src/components/grading/grading-screen.tsx
 msgctxt "3DsTUo"
 msgid "{count, plural, one {# failed subject goes along} other {# failed subjects go along}}"
 msgstr "{count, plural, one {# matéria em dependência} other {# matérias em dependência}}"
-
-#. Teachers decide a student's year together.
-#: src/components/grading/grading-screen.tsx
-msgctxt "nrstsa"
-msgid "Teachers decide"
-msgstr "Decisão dos professores"
 
 #: src/components/grading/grading-screen.tsx
 msgctxt "lmM7sl"
@@ -5555,7 +5544,7 @@ msgstr "Notas alteradas"
 #: src/components/history/use-records-history-words.ts
 msgctxt "vBLIo8"
 msgid "List of people being prepared"
-msgstr "Lista de pessoas sendo preparada"
+msgstr "Lista de pessoas enviada"
 
 #: src/components/history/use-records-history-words.ts
 msgctxt "AdKTZz"
@@ -6151,7 +6140,7 @@ msgstr "Criado com IA e conferido por outros dois sistemas de IA. Leia antes de 
 #: src/components/marks/calm-time.tsx
 msgctxt "dpPCOw"
 msgid "Students see them at"
-msgstr "Alunos veem nesse horário"
+msgstr "Alunos veem às"
 
 #: src/components/marks/calm-time.tsx
 msgctxt "MyVHeF"
@@ -6192,6 +6181,11 @@ msgstr "Não conta"
 msgctxt "0DUbiY"
 msgid "Homework"
 msgstr "Tarefa de casa"
+
+#: src/components/marks/column-sheets.tsx
+msgctxt "ifXil_"
+msgid "Second exam"
+msgstr "Recuperação"
 
 #: src/components/marks/column-sheets.tsx
 msgctxt "gBkHPT"
@@ -6988,7 +6982,7 @@ msgstr "Saiu da sala"
 #: src/lib/records/record-words.ts
 msgctxt "TkWRDz"
 msgid "On the phone"
-msgstr "Ao telefone"
+msgstr "No celular"
 
 #: src/components/notes/note-kind-name.ts
 #: src/lib/records/record-words.ts
@@ -10141,11 +10135,6 @@ msgctxt "F6zB-x"
 msgid "The class’s grade"
 msgstr "Ano da turma"
 
-#: src/components/setup/confirm-school.tsx
-msgctxt "Tqp1CX"
-msgid "{count, plural, one {# term} other {# terms}}"
-msgstr "{count, plural, =0 {# períodos} one {# período} other {# períodos}}"
-
 #. Under how a school's year, grades and marks work, in a country whose own rules we haven't added.
 #: src/components/setup/confirm-school.tsx
 msgctxt "UA5NYa"
@@ -10463,18 +10452,6 @@ msgctxt "_GfVAZ"
 msgid "Which town is it in?"
 msgstr "Em que município fica?"
 
-#. Over a class in the United States, one in Brazil and a school with its own curriculum. <em> marks the part on its own line.
-#: src/components/site/home-countries.tsx
-msgctxt "xVe9CG"
-msgid "Your country. <em>Your curriculum.</em>"
-msgstr "Seu país. <em>Seu currículo.</em>"
-
-#. Names a row of posters, one per country, for screen readers.
-#: src/components/site/home-countries.tsx
-msgctxt "hBfExS"
-msgid "Curricula"
-msgstr "Currículos"
-
 #. On a poster: a country and a code from its curriculum. Keep the code. <em> marks the part on its own line.
 #: src/components/site/home-countries.tsx
 msgctxt "XYkfhi"
@@ -10486,6 +10463,18 @@ msgstr "Estados Unidos <em>6.RP.A.3a</em>"
 msgctxt "BoohjA"
 msgid "Brazil <em>EF06MA07</em>"
 msgstr "Brasil <em>EF06MA07</em>"
+
+#. Over a class in the United States, one in Brazil and a school with its own curriculum. <em> marks the part on its own line.
+#: src/components/site/home-countries.tsx
+msgctxt "xVe9CG"
+msgid "Your country. <em>Your curriculum.</em>"
+msgstr "Seu país. <em>Seu currículo.</em>"
+
+#. Names a row of posters, one per country, for screen readers.
+#: src/components/site/home-countries.tsx
+msgctxt "hBfExS"
+msgid "Curricula"
+msgstr "Currículos"
 
 #. On a poster: a school in any other country uses its own curriculum. <em> marks the part on its own line.
 #: src/components/site/home-countries.tsx
@@ -10953,6 +10942,11 @@ msgstr "Concluído"
 msgctxt "a_Xhs5"
 msgid "Who sits beside them?"
 msgstr "Quem senta ao lado?"
+
+#: src/components/student/student-days.tsx
+msgctxt "IOrHLC"
+msgid "Days at school"
+msgstr "Frequência"
 
 #. A student's days this term.
 #: src/components/student/student-days.tsx

@@ -29,7 +29,7 @@ export async function StudentDays({ personId }: { personId: string }) {
   return (
     <PageSection className="gap-4">
       <PageSectionHeader>
-        <PageSectionTitle>{t("Attendance")}</PageSectionTitle>
+        <PageSectionTitle>{t("Days at school")}</PageSectionTitle>
         <PageSectionDetail>
           {t({
             description: "A student's days this term.",
