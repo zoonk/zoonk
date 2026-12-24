@@ -8711,11 +8711,11 @@ msgctxt "VEb-Et"
 msgid "Not in your company here"
 msgstr "Nie ma ich w twojej firmie w Zoonku"
 
-#. Under names on a list of past training whose lines have no date.
+#. Under names on a list of past training whose lines have no date, or one in the future.
 #: src/components/required/past-found.tsx
-msgctxt "zJ1ZV1"
-msgid "No date on the list"
-msgstr "Brak daty na liście"
+msgctxt "h3GFf9"
+msgid "No date, or one that hasn’t come yet"
+msgstr "Brak daty lub data, która jeszcze nie nadeszła"
 
 #. A list of past training can be taken back for 30 days only.
 #: src/components/required/past-found.tsx

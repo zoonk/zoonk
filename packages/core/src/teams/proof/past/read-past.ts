@@ -93,7 +93,11 @@ function guessColumns(people: Rows, { country, who }: { country: string; who: Se
   return { doneOn, training, validUntil };
 }
 
-export function readPast(rows: Rows, { country }: { country: string }): PastLine[] | null {
+/** A day that hasn't come is no day anybody took it, such as one with a wrong year: it's left blank. */
+export function readPast(
+  rows: Rows,
+  { country, today }: { country: string; today: string },
+): PastLine[] | null {
   const { columns: named, index: header } = findHeader(rows);
   const matched = matchColumns(keepWhoColumns(rows, header));
 
@@ -123,9 +127,10 @@ export function readPast(rows: Rows, { country }: { country: string }): PastLine
 
   return people.map(({ email, name, number, row: index }) => {
     const row = matched.people[index];
+    const doneOn = readDate(cell(row, "doneOn"), order);
 
     return {
-      doneOn: readDate(cell(row, "doneOn"), order),
+      doneOn: doneOn && doneOn <= today ? doneOn : null,
       email,
       name,
       number,

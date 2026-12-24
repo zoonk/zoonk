@@ -241,7 +241,7 @@ describe("what somebody has, while more is given to them", () => {
     const workId = refunds.workOf("noah");
 
     const proof = {
-      doneOn: new Date(),
+      doneOn: new Date("2026-04-07"),
       personId: people.noah.id,
       taughtBy: null,
       title: "Refunds after 30 days",

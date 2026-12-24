@@ -293,10 +293,17 @@ describe("a certificate from another school", () => {
     expect(hers).toMatchObject({ ...said, person: { name: "Nina Park" } });
     await expect(world.db.teamsProof.count({ where: { personId: nina.id } })).resolves.toBe(0);
 
-    await get(world, {
-      capability: answerCertificate,
-      sent: { certificateId: hers?.id, counts: { said, trainingId: world.forklifts.trainingId } },
-    });
+    const accept = (doneOn: string) =>
+      ask(world, {
+        capability: answerCertificate,
+        sent: {
+          certificateId: hers?.id,
+          counts: { said: { ...said, doneOn }, trainingId: world.forklifts.trainingId },
+        },
+      });
+
+    await expect(accept("2062-09-14")).resolves.toMatchObject({ status: "refused" });
+    await expect(accept(said.doneOn)).resolves.toMatchObject({ status: "ready" });
 
     await expect(
       world.db.teamsProof.findFirst({ where: { personId: nina.id } }),

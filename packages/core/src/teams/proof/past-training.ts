@@ -17,6 +17,7 @@ import {
   UNDO_DAYS,
 } from "../joining/_utils/list-contract";
 import { type SentList, readSentRows } from "../joining/list/read-sent-rows";
+import { getCompanyDay, toIsoDay } from "../required/_utils/today";
 import { dropUnbegun } from "../work/_utils/drop-unbegun";
 import { lockPeople } from "../work/_utils/lock-people";
 import { giveMissing } from "../work/give-missing";
@@ -74,9 +75,13 @@ const startPastTraining = defineTeamsChange({
   needs: "runs",
   output: z.object({ id: uuidSchema() }),
   reach: "people",
-  run: async ({ db }, { fileName, rows }) => {
-    const { country } = await db.teamsCompany.findFirstOrThrow({ select: { country: true } });
-    const lines = readPast(rows, { country });
+  run: async ({ db, now }, { fileName, rows }) => {
+    const { country, timeZone } = await db.teamsCompany.findFirstOrThrow({
+      select: { country: true, timeZone: true },
+    });
+
+    const today = toIsoDay(getCompanyDay({ timeZone }, now));
+    const lines = readPast(rows, { country, today });
 
     if (!lines?.length) {
       return refuse("nobodyFound");

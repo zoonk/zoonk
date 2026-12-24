@@ -29,6 +29,8 @@ function line(name: string, attrs: object = {}) {
   };
 }
 
+const TODAY = "2026-12-24";
+
 describe(readPast, () => {
   it("reads who, what and when from under a title and headers in any of our languages", () => {
     const lines = readPast(
@@ -39,7 +41,7 @@ describe(readPast, () => {
         ["", "Osei, Grace", "NR-35 Trabalho em altura", "25/04/2025", ""],
         ["", "Total", "2", "", ""],
       ],
-      { country: "BR" },
+      { country: "BR", today: TODAY },
     );
 
     expect(lines).toStrictEqual([
@@ -64,8 +66,9 @@ describe(readPast, () => {
         ["Grace Osei", "Forklifts", "04/11/2025", "04/11/2028"],
         ["Daniel Cho", "Forklifts", "02/10/2025"],
         ["Marcus Lee", "Forklifts", "soon"],
+        ["Priya Raman", "Forklifts", "14/03/2062"],
       ],
-      { country: "US" },
+      { country: "US", today: TODAY },
     );
 
     expect(
@@ -75,6 +78,7 @@ describe(readPast, () => {
       ["Grace Osei", "Forklifts", "2025-11-04", "2028-11-04"],
       ["Daniel Cho", "Forklifts", "2025-10-02", null],
       ["Marcus Lee", "Forklifts", null, null],
+      ["Priya Raman", "Forklifts", null, null],
     ]);
   });
 
@@ -85,11 +89,11 @@ describe(readPast, () => {
           ["Employee", "Shift", "Date completed"],
           ["Nina Park", "Nights", "3/14/2026"],
         ],
-        { country: "US" },
+        { country: "US", today: TODAY },
       ),
     ).toMatchObject([{ doneOn: "2026-03-14", training: null }]);
 
-    expect(readPast([["Salary"], ["52000"]], { country: "US" })).toBeNull();
+    expect(readPast([["Salary"], ["52000"]], { country: "US", today: TODAY })).toBeNull();
   });
 });
 

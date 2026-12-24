@@ -165,8 +165,9 @@ function LeftOut({ strangers, withoutDay }: Pick<List, "strangers" | "withoutDay
           </LeftOutRow>
           <LeftOutRow names={withoutDay}>
             {t({
-              description: "Under names on a list of past training whose lines have no date.",
-              message: "No date on the list",
+              description:
+                "Under names on a list of past training whose lines have no date, or one in the future.",
+              message: "No date, or one that hasn’t come yet",
             })}
           </LeftOutRow>
         </ListGroup>

@@ -4,6 +4,7 @@ import { createCertificateCode } from "../../../certificates/_utils/certificate-
 import { pickClause } from "../../../requirements/applies-to";
 import { findLawCard } from "../../../requirements/requirements";
 import { systemDb } from "../../access/system-db";
+import { refuse } from "../../access/teams-answer";
 import { getCompanyDay } from "../../required/_utils/today";
 import { readPlacedCompany, toRequirementFacts } from "../../required/law-facts";
 import { addDays, addMonths } from "../../work/_utils/days";
@@ -50,6 +51,12 @@ export async function addOutsideProofs(
       where: { id: { in: proofs.flatMap(({ trainingId }) => trainingId ?? []) } },
     }),
   ]);
+
+  const today = getCompanyDay(company, now);
+
+  if (proofs.some(({ doneOn }) => doneOn > today)) {
+    return refuse("notYet");
+  }
 
   const facts = toRequirementFacts(company);
   const personOf = new Map(people.map((person) => [person.id, person]));
@@ -98,7 +105,7 @@ export async function addOutsideProofs(
   await lockPeople(tx, { organizationId, personIds });
 
   // What nobody opened yet leaves the list of whoever has it for longer than a month.
-  const soon = addDays(getCompanyDay(company, now), ROUND_AHEAD_DAYS);
+  const soon = addDays(today, ROUND_AHEAD_DAYS);
 
   await Promise.all(
     trainings.map(({ id }) => {
