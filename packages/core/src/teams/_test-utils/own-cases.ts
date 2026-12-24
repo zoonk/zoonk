@@ -58,6 +58,11 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     round: 1,
     version: 1,
   })),
+  // The company's line changed since, which whoever works there hears.
+  markNoticeRead: {
+    input: () => ({ language: "en", version: "an older one", words: "What it sees of you." }),
+    isAboutTheirs: false,
+  },
   openLesson: aboutLesson(() => ({ version: 1 })),
   sayItHelped: aboutCourse(() => ({ helped: true })),
   seeAnswer: {
@@ -74,6 +79,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     input: ({ refunds }, persona) => ({ workId: refunds.workOf(persona) }),
     isAboutTheirs: true,
   },
+  seeNotice: { input: () => ({}), isAboutTheirs: false },
   seeQuestionsToMe: { input: () => ({}), isAboutTheirs: false },
   seeReturns: { input: () => ({}), isAboutTheirs: false },
   seeToday: { input: () => ({}), isAboutTheirs: false },

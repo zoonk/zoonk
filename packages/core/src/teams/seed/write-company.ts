@@ -87,7 +87,7 @@ export class CompanyWriter {
     const groupId = group && groupIds.get(group);
 
     const user = await prisma.user.upsert({
-      create: { email, emailVerified: true, name },
+      create: { email, emailVerified: true, name, username: email.split("@")[0] },
       update: {},
       where: { email },
     });
