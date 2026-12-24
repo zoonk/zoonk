@@ -53,7 +53,7 @@ export const seeClassReading = defineSchoolRead({
       {
         include: {
           classSubject: { include: { schoolClass: { include: { year: true } } } },
-          works: { where: { state: { not: "started" } } },
+          works: { orderBy: { id: "asc" }, where: { state: { not: "started" } } },
         },
         where: { id: assignmentId },
       },
