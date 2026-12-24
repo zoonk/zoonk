@@ -123,7 +123,8 @@ export const listChildren = defineSchoolList({
 
         const calendar = buildCalendar({ grade: gradeKey, rules });
         const ahead = calendar.filter((one) => one.date > today && one.date <= last);
-        const isOff = calendar.some((one) => one.date === today && !hasClasses(one));
+        // Before the first day and after the last one the calendar has no day at all.
+        const isOff = !calendar.some((one) => one.date === today && hasClasses(one));
 
         const closed = ahead
           .filter((one) => !hasClasses(one) && (one.holiday ?? one.title))
