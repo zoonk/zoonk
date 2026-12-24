@@ -154,7 +154,7 @@ struct ZoonkSchoolUITests {
   /// Drags the number line's dot from 0, then again by what it's still off, since the line's end
   /// isn't known to the test.
   private func placeDot(at answer: Int, of end: Int) throws {
-    let dot = app.descendants(matching: .any)["Your answer on the number line"].firstMatch
+    let dot = app.otherElements["Your answer on the number line"].firstMatch
     try #require(dot.waitForExistence(timeout: 10))
     let step = (app.windows.firstMatch.frame.width - 2 * dot.frame.midX) / CGFloat(end)
 
@@ -172,23 +172,28 @@ struct ZoonkSchoolUITests {
   }
 
   private func write(_ words: String) throws {
-    let field = app.descendants(matching: .any).matching(
-      NSPredicate(
-        format: "elementType == %d OR elementType == %d",
-        XCUIElement.ElementType.textField.rawValue,
-        XCUIElement.ElementType.textView.rawValue)
-    ).firstMatch
-    try #require(field.waitForExistence(timeout: 10))
-    field.tap()
-    field.typeText(words)
+    let field = app.textFields.firstMatch
+    let box = app.textViews.firstMatch
+    try waitUntil("a field to write in") { field.exists || box.exists }
+    let shown = field.exists ? field : box
+    shown.tap()
+    shown.typeText(words)
     try press("Check")
   }
 
+  /// Asked of the two types a line can have: a search through every element makes the app walk its
+  /// whole tree, and the runner loses it on a slow Mac.
   private func verdict(_ words: String) throws {
-    let line = app.descendants(matching: .any).matching(
-      NSPredicate(format: "label CONTAINS %@", words)
-    ).firstMatch
-    try #require(line.waitForExistence(timeout: 10), "Expected “\(words)”")
+    let holds = NSPredicate(format: "label CONTAINS %@", words)
+    let line = app.staticTexts.matching(holds).firstMatch
+    let group = app.otherElements.matching(holds).firstMatch
+    try waitUntil("“\(words)”") { line.exists || group.exists }
+  }
+
+  private func waitUntil(_ what: String, _ isTrue: () -> Bool) throws {
+    let end = Date.now.addingTimeInterval(10)
+    while !isTrue(), .now < end { RunLoop.current.run(until: .now.addingTimeInterval(0.25)) }
+    try #require(isTrue(), "Expected \(what)")
   }
 
   private func look(_ name: String) {
