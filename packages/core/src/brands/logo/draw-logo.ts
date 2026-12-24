@@ -9,6 +9,8 @@ const MOST_PIXELS = 50_000_000;
 /** The density an SVG's own size is written for, and the most sharp takes. */
 const DENSITY = { max: 100_000, own: 72 };
 const MAX_SVG_BYTES = 500_000;
+/** Neither compressed nor in another encoding, so what we check is what the renderer reads. */
+const PLAIN_XML = /^\s*<(?!\?xml[^>]*encoding\s*=\s*["'](?!utf-8["']))/iu;
 /**
  * Stacked filters hold the renderer for minutes, and nothing stops it once it starts. The rest are
  * ways to write one that this wouldn't see.
@@ -52,7 +54,8 @@ function isAtLeast({ blue, green, red }: Pixel, level: number): boolean {
 }
 
 function isCostlySvg(file: Uint8Array): boolean {
-  return file.length > MAX_SVG_BYTES || SVG_FILTER.test(new TextDecoder().decode(file));
+  const text = new TextDecoder().decode(file);
+  return file.length > MAX_SVG_BYTES || !PLAIN_XML.test(text) || SVG_FILTER.test(text);
 }
 
 async function open(file: Uint8Array, limitInputPixels: number) {

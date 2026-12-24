@@ -2,6 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { gzipSync } from "node:zlib";
 import sharp from "sharp";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { drawLogo } from "./draw-logo";
@@ -110,6 +111,7 @@ describe(drawLogo, () => {
     const filter = `<filter id="f"><feGaussianBlur stdDeviation="500"/></filter><rect filter="url(#f)"/>`;
 
     await expect(drawLogo(svg(filter))).rejects.toThrow("too long");
+    await expect(drawLogo(gzipSync(svg(filter)))).rejects.toThrow("too long");
   });
 
   it("never opens a file of ours that an SVG points at", async () => {
