@@ -3,9 +3,7 @@ import { type BrowserContext, type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { prisma } from "../../../packages/db/src/index";
-import { HEAVY, openShop } from "./_test-utils/shop";
-
-type Shop = Awaited<ReturnType<typeof openShop>>;
+import { HEAVY, giveCourse, openShop } from "./_test-utils/shop";
 
 /** Lena runs the whole company, and somebody new was invited and never came in. */
 async function openCompany({
@@ -52,15 +50,6 @@ async function pick(page: Page, { company, names }: { company: string; names: st
     await earlier;
     await page.getByRole("checkbox", { name }).click();
   }, Promise.resolve());
-}
-
-async function giveCourse(page: Page, { company, group, trainingId }: Shop) {
-  await page.goto(`/c/${company}/courses/${trainingId}`);
-  await page.getByRole("button", { name: "Give" }).click();
-  await page.getByRole("checkbox", { name: group }).check({ force: true });
-  await page.getByRole("button", { name: /^Give it to/u }).click();
-
-  await expect(page.getByText("2 people have it")).toBeVisible();
 }
 
 test("whoever runs a company moves several people at once, and renames their team", async ({
@@ -166,7 +155,7 @@ test("somebody invited lands on the first lesson of what their team already has"
   await page.getByRole("checkbox", { name: group }).click();
   await page.getByRole("button", { name: "Save" }).click();
 
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Select" })).toBeVisible();
 
   const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
   const theirs = await phone.newPage();
