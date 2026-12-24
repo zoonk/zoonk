@@ -193,8 +193,7 @@ function TurnWords({ id, opens, turn }: { id: string; opens: boolean; turn: Guid
   }
 
   return (
-    // Two lines' room on a phone, so a drawing stays put between a turn told in one line and in two.
-    <div className="flex flex-col gap-3 max-lg:min-h-13" id={id}>
+    <div className="flex flex-col gap-3" id={id}>
       {opens && (
         <Eyebrow>
           {t({
