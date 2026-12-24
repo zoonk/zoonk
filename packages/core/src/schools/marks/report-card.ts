@@ -40,9 +40,13 @@ type Sheet = Asked & {
 };
 
 function sayValue(
-  { facts: { language }, student: { scale } }: Sheet,
+  { facts: { language, scales }, student }: Sheet,
   value: number | null | undefined,
+  /** The grade it was earned in, when it isn't the year's. */
+  gradeKey?: string,
 ): { label: string; whole: string } {
+  const scale = gradeKey === undefined ? student.scale : (scales[gradeKey] ?? null);
+
   if (!isMarked(scale) || value === null || value === undefined) {
     return { label: NOTHING, whole: NOTHING };
   }
@@ -55,7 +59,7 @@ function sayValue(
 function findLatest<Value>(
   { listed }: Sheet,
   subject: Subject,
-  read: (term: Subject["terms"][string]) => Value | null,
+  read: (term: NonNullable<Subject["terms"][string]>) => Value | null,
 ): Value | null {
   return (
     listed
@@ -68,10 +72,16 @@ function findLatest<Value>(
 }
 
 /** What stands for the subject on this paper: the term's result, or the year's, or the last one there is. */
-function getMain(sheet: Sheet, subject: Subject): number | null {
-  return sheet.term
-    ? (subject.terms[sheet.term.key]?.value ?? null)
-    : (subject.year ?? findLatest(sheet, subject, ({ value }) => value));
+function sayMain(sheet: Sheet, subject: Subject): { label: string; whole: string } {
+  if (!sheet.term && subject.year !== null) {
+    return sayValue(sheet, subject.year);
+  }
+
+  const term = sheet.term
+    ? subject.terms[sheet.term.key]
+    : findLatest(sheet, subject, (one) => (one.value === null ? null : one));
+
+  return sayValue(sheet, term?.value, term?.gradeKey);
 }
 
 function isUpToTheEnd({ facts: { terms }, termKey }: Sheet): boolean {
@@ -92,7 +102,7 @@ function listTermColumns(sheet: Sheet): Column[] {
   return [
     ...listed.map((term): Column => ({
       label: name(term.name),
-      read: ({ terms }) => sayValue(sheet, terms[term.key]?.value).whole,
+      read: ({ terms }) => sayValue(sheet, terms[term.key]?.value, terms[term.key]?.gradeKey).whole,
     })),
     ...(hasYear ? [year] : []),
   ];
@@ -102,7 +112,7 @@ function listTermColumns(sheet: Sheet): Column[] {
 function listMarkColumns(sheet: Sheet): Column[] {
   const { facts, shows, student } = sheet;
   const { scale } = student;
-  const read = (subject: Subject) => sayValue(sheet, getMain(sheet, subject));
+  const read = (subject: Subject) => sayMain(sheet, subject);
 
   if (!shows.has("bands") || scale?.kind !== "number" || !scale.bands) {
     return [{ isResult: true, label: facts.words.mark, read: (subject) => read(subject).whole }];

@@ -112,11 +112,12 @@ export async function getMySubject({
 
   const others = mine.work
     .filter(
-      ({ classSubjectId: id, isGiven, kind, lessonId }) =>
+      ({ classSubjectId: id, isGiven, isOpen: canTake, kind, lessonId }) =>
         id === subject.id &&
         isGiven &&
         kind !== "quickCheck" &&
-        kind !== "test" &&
+        // A test shows while they can take it. How it went is with their marks.
+        (kind !== "test" || canTake) &&
         !(lessonId && inCourse.has(lessonId)),
     )
     .toReversed();
@@ -127,7 +128,9 @@ export async function getMySubject({
       others: others.map((given) => ({
         dueOn: given.dueOn,
         hasWords: given.repliedAt !== null,
+        isAgain: given.kind === "test" && given.isDone,
         isDone: given.isDone,
+        isMissed: false,
         isOpen: true,
         isStarted: given.isStarted,
         key: given.id,

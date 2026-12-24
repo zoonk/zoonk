@@ -91,6 +91,18 @@ describe("what everyone with a child must know", () => {
     ).resolves.toStrictEqual({ data: {}, status: "ready" });
 
     await expect(readAlerts("mother")).resolves.toMatchObject({ data: [{ words: WORDS }] });
+
+    // Another child's isn't hers to talk about.
+    const { personId: otherId, schoolId } = world.homeElsewhere;
+    const data = { area: "health" as const, happenedOn: new Date(), kind: "allergy" };
+
+    const other = await workInSchool(schoolId, ({ db }) =>
+      db.personNote.create({ data: { ...data, isAlert: true, personId: otherId } }),
+    );
+
+    await expect(
+      changeSchool(askToCorrectAlert, { noteId: other?.id, personId, words: "It's sesame" }),
+    ).resolves.toStrictEqual({ reason: "notFound", status: "refused" });
   });
 
   it("takes two of one parent's changes at the same moment, from two devices", async () => {

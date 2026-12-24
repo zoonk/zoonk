@@ -2,10 +2,20 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ANA, BO, DEE, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
+import {
+  ANA,
+  BO,
+  CY,
+  DEE,
+  type TestSchool,
+  makeTestSchool,
+  ready,
+} from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { readAssignmentContent } from "../work/assignment-content";
-import { giveMoreTime } from "./give-test";
+import { checkAnswer, seeToCheck } from "../work/check-work";
+import { seeClassWork } from "../work/see-class-work";
+import { giveMoreTime, giveTest } from "./give-test";
 import { seeTestToTake } from "./own-test";
 import { seeStudentTest } from "./see-student-test";
 import { answerTest, beatTest, handInTest, startTest } from "./take-test";
@@ -25,14 +35,19 @@ function giveOnScreens(school: TestSchool, minutes: number | null = 30) {
 
 const see = (assignmentId: string) => ready(askSchool(seeTestToTake, { assignmentId }));
 
-function answer(workId: string, questionId: string, submissionId: string = randomUUID()) {
-  return changeSchool(answerTest, {
-    answer: { selectedIndex: 0 },
+function say(workId: string, questionId: string, selectedIndex = 0) {
+  return {
+    answer: { selectedIndex },
+    at: new Date().toISOString(),
     durationMs: 5000,
     questionId,
-    submissionId,
+    submissionId: randomUUID(),
     workId,
-  });
+  };
+}
+
+function answer(workId: string, questionId: string) {
+  return changeSchool(answerTest, say(workId, questionId));
 }
 
 describe("a test on a screen", () => {
@@ -133,6 +148,158 @@ describe("a test on a screen", () => {
     });
   });
 
+  it("closes for everybody else when one student gets longer than the class", async () => {
+    const assignmentId = await school.draft([
+      { kind: "way", way: "screens" },
+      { kind: "minutes", minutes: 30 },
+    ]);
+
+    // From 10:00 to 10:05 at school, five minutes of it with everybody there.
+    await ready(
+      changeSchool(giveTest, {
+        assignmentId,
+        when: { day: "2026-09-15", ends: "10:05", starts: "09:00" },
+      }),
+    );
+
+    const start = () => changeSchool(startTest, { assignmentId });
+    const { workId } = await school.asStudent(ANA, () => ready(start()));
+    await school.asStudent(BO, start);
+    at(4);
+
+    await ready(
+      changeSchool(giveMoreTime, {
+        assignmentId,
+        enrollmentId: school.enrollmentId(ANA),
+        minutes: 10,
+      }),
+    );
+
+    at(8);
+
+    // Bo's page comes back from a lost line, whose time is never given back past the end.
+    await expect(school.asStudent(BO, () => see(assignmentId))).resolves.toMatchObject({
+      state: "done",
+    });
+
+    await expect(school.asStudent(CY, start)).resolves.toMatchObject({ reason: "closed" });
+
+    await expect(
+      school.asStudent(ANA, () => ready(changeSchool(beatTest, { workId }))),
+    ).resolves.toMatchObject({ isOver: false });
+  });
+
+  it("goes by when each answer was said, whichever arrives last, and never by an earlier try", async () => {
+    const assignmentId = await school.give([
+      { kind: "way", way: "screens" },
+      { kind: "tries", tries: 2 },
+      { kind: "minutes", minutes: 30 },
+    ]);
+
+    const { first, workId } = await school.asStudent(ANA, async () => {
+      const started = await ready(changeSchool(startTest, { assignmentId }));
+      const { open } = await see(assignmentId);
+      const questionId = open?.questions[0]?.questionId ?? "";
+      const lost = say(started.workId, questionId, 0);
+      at(1);
+      const newer = say(started.workId, questionId, 1);
+
+      const own = async () => {
+        const seen = await see(assignmentId);
+        return seen.open?.questions[0]?.own;
+      };
+
+      await ready(changeSchool(answerTest, newer));
+      // One that never got through until now, and one sent twice.
+      await ready(changeSchool(answerTest, lost));
+      await ready(changeSchool(answerTest, newer));
+
+      await expect(own()).resolves.toStrictEqual({ selectedIndex: 1 });
+
+      await ready(changeSchool(handInTest, { workId: started.workId }));
+      return { first: lost, workId: started.workId };
+    });
+
+    // Another try is there for them, as one.
+    await expect(school.asStudent(ANA, () => see(assignmentId))).resolves.toMatchObject({
+      isAgain: true,
+      state: "open",
+    });
+
+    await school.asStudent(ANA, () => changeSchool(startTest, { assignmentId }));
+
+    // Their teacher gives them longer, which is for the try they're in.
+    await expect(
+      ready(
+        changeSchool(giveMoreTime, {
+          assignmentId,
+          enrollmentId: school.enrollmentId(ANA),
+          minutes: 5,
+        }),
+      ),
+    ).resolves.toStrictEqual({ works: 1 });
+
+    at(2);
+
+    await expect(
+      school.asStudent(ANA, () =>
+        changeSchool(answerTest, { ...first, at: new Date().toISOString(), workId }),
+      ),
+    ).resolves.toMatchObject({ data: { isOver: true } });
+  });
+
+  it("leaves what a student is still writing to them, and asks the teacher once it's over", async () => {
+    const assignmentId = await school.give([
+      { kind: "way", way: "screens" },
+      { kind: "minutes", minutes: 30 },
+      {
+        kind: "own",
+        question: { kind: "written", sample: "It has wheels", text: "Why does it roll?" },
+        skillId: null,
+      },
+    ]);
+
+    const { questionId, workId } = await school.asStudent(ANA, async () => {
+      const started = await ready(changeSchool(startTest, { assignmentId }));
+      const { open } = await see(assignmentId);
+      const written = open?.questions.find(({ format }) => format === "typed");
+      const said = say(started.workId, written?.questionId ?? "");
+      await ready(changeSchool(answerTest, { ...said, answer: { text: "Because it's rou" } }));
+      return said;
+    });
+
+    const readList = async () => {
+      const { work } = await ready(askSchool(seeClassWork, { classId: school.classId("6A") }));
+      return work.find(({ id }) => id === assignmentId);
+    };
+
+    const readQueue = () => ready(askSchool(seeToCheck, { assignmentId }));
+
+    await expect(readList()).resolves.toMatchObject({ done: 0, toCheck: 0 });
+    await expect(readQueue()).resolves.toMatchObject({ items: [] });
+
+    const { id: answerId } = await school.within((db) =>
+      db.workAnswer.findFirstOrThrow({ where: { questionKey: questionId, workId } }),
+    );
+
+    const check = () =>
+      changeSchool(checkAnswer, { answerId, verdict: "right", words: "Good", workId });
+
+    await expect(check()).resolves.toMatchObject({ reason: "notHandedIn" });
+
+    // The lid stays closed. A week later its time is long over, though nobody handed it in.
+    vi.setSystemTime(new Date("2026-09-22T15:00:00Z"));
+    await school.signIn();
+
+    await expect(readList()).resolves.toMatchObject({ done: 1, toCheck: 1 });
+    await expect(readQueue()).resolves.toMatchObject({ items: [{ text: "Because it's rou" }] });
+
+    await ready(check());
+
+    await expect(readList()).resolves.toMatchObject({ done: 1, toCheck: 0 });
+    await expect(readQueue()).resolves.toMatchObject({ items: [] });
+  });
+
   it("keeps the last answer to each question, says nothing of what's right, and is done once", async () => {
     const assignmentId = await giveOnScreens(school, null);
 
@@ -190,6 +357,7 @@ describe("the year's first test", () => {
 
   it("asks each student the next question their last answer calls for, and never twice the same", async () => {
     const levels = [-1, 0, 1];
+    const enrollmentId = school.enrollmentId(ANA);
 
     await Promise.all(
       school.itemIds.map((id, index) =>
@@ -197,7 +365,14 @@ describe("the year's first test", () => {
       ),
     );
 
-    const assignmentId = await school.give([{ kind: "way", way: "screens" }], true);
+    // Their teacher asked for fewer questions when it was on paper, and a screen already asks fewer.
+    const assignmentId = await school.give(
+      [
+        { enrollmentId, isLarge: true, isShort: true, kind: "fit" },
+        { kind: "way", way: "screens" },
+      ],
+      true,
+    );
 
     await school.asStudent(ANA, async () => {
       const { workId } = await ready(changeSchool(startTest, { assignmentId }));
@@ -219,6 +394,7 @@ describe("the year's first test", () => {
       const { next } = await ready(
         changeSchool(answerTest, {
           answer: { selectedIndex: place },
+          at: new Date().toISOString(),
           durationMs: 5000,
           questionId: first?.questionId ?? "",
           submissionId: randomUUID(),
@@ -231,6 +407,7 @@ describe("the year's first test", () => {
       await expect(
         changeSchool(answerTest, {
           answer: { selectedIndex: 0 },
+          at: new Date().toISOString(),
           durationMs: 5000,
           questionId: first?.questionId ?? "",
           submissionId: randomUUID(),
@@ -242,6 +419,7 @@ describe("the year's first test", () => {
         ready(
           changeSchool(answerTest, {
             answer: { selectedIndex: 0 },
+            at: new Date().toISOString(),
             durationMs: 5000,
             questionId: next?.questionId ?? "",
             submissionId: randomUUID(),

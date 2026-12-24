@@ -57,7 +57,7 @@ async function readToDraft({
   const book = await readMarkBook({ classId, classSubjectIds: [classSubjectId], db, now, school });
   const term = book.rules.terms.find(({ key }) => key === termKey);
   const [subject] = book.subjects;
-  const student = book.students.find((one) => one.enrollmentId === enrollmentId);
+  const student = book.students.find(({ personId }) => personId === enrollment.personId);
 
   if (!term || !subject || !student) {
     return null;

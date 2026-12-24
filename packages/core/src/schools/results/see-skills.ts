@@ -1,11 +1,10 @@
-import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { openOn } from "../access/school-day";
-import { toDate } from "../day/day-date";
 import { getFullName, getInitials } from "../day/shown-name";
+import { getTermSpan } from "../marks/term-days";
 import { countSkills } from "./count-results";
 import { FEWEST_STUDENTS, readResultsYear } from "./see-results";
 
@@ -47,7 +46,15 @@ export const seeResultSkills = defineSchoolRead({
     const term = year?.terms.find(({ key }) => key === termKey) ?? year?.terms.at(-1);
 
     const rows =
-      year && term ? await countSkills(db, { gradeKey, subjectKey, term, yearId: year.id }) : [];
+      year && term
+        ? await countSkills(db, {
+            gradeKey,
+            subjectKey,
+            term,
+            timeZone: school.timeZone,
+            yearId: year.id,
+          })
+        : [];
 
     return {
       canSeeStudents: may("see", "learning") && may("see", "people"),
@@ -97,6 +104,8 @@ export const seeStuckStudents = defineSchoolRead({
       return { students: [] };
     }
 
+    const { after, from } = getTermSpan({ term, timeZone: school.timeZone });
+
     const rows = await db.$queryRaw<StuckRow[]>`
       SELECT answer.person_id AS "personId", asked.class_id AS "classId", count(*)::int AS count,
         (count(*) FILTER (WHERE answer.verdict = 'right'))::int AS "right"
@@ -109,8 +118,8 @@ export const seeStuckStudents = defineSchoolRead({
       WHERE class.year_id = ${year.id}::uuid AND enrollment.grade_key = ${gradeKey}
         AND answer.skill_id = ${skillId}::uuid AND answer.round = 1
         AND answer.verdict IN ('right', 'wrong')
-        AND answer.answered_at >= ${toDate(term.starts)}::timestamp
-        AND answer.answered_at < ${toDate(addIsoDays({ day: term.ends, days: 1 }))}::timestamp
+        AND answer.answered_at >= ${from}::timestamp
+        AND answer.answered_at < ${after}::timestamp
       GROUP BY 1, 2`;
 
     const stuck = rows.filter(({ count, right }) => count >= FEWEST_ANSWERS && right * 2 <= count);

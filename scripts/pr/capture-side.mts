@@ -2,7 +2,7 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { assertBrowserLaunchAllowed } from "../../packages/testing/src/browser-preflight.ts";
-import { getMailboxCaptureUrl, getServiceUrl } from "../dev/config.mts";
+import { getAppUrl } from "../dev/service-port.mts";
 import { launchCaptureBrowser } from "../verify/screenshot.mts";
 import { signIn } from "../verify/sign-in.mts";
 import { SCHEMES, VIEWPORT_NAMES, pick } from "../verify/viewports.mts";
@@ -68,20 +68,11 @@ export async function captureFrom({
   assertBrowserLaunchAllowed();
 
   const video = options.video ? await videoFormat() : undefined;
-  const baseUrl = options.url ?? getServiceUrl({ currentDirectory: checkout, serviceName: app });
+  const baseUrl = options.url ?? getAppUrl({ app, checkout });
   const visit = wait && path ? capturePersonaWait(path) : visitPaths(paths);
   const steps = stepsFile ? await readSteps(stepsFile) : visit;
 
-  const signedIn = email
-    ? await signIn({
-        app,
-        baseUrl,
-        email,
-        mailboxUrl: getMailboxCaptureUrl(
-          getServiceUrl({ currentDirectory: checkout, serviceName: "mailbox" }),
-        ),
-      })
-    : undefined;
+  const signedIn = email ? await signIn({ app, baseUrl, checkout, email }) : undefined;
 
   const browser = await launchCaptureBrowser(options.browser === "webkit" ? "webkit" : "chromium");
 

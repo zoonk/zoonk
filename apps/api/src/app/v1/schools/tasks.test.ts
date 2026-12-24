@@ -8,6 +8,7 @@ import {
   makeSchoolWorld,
 } from "@zoonk/core/schools/_test-utils/school-world";
 import { signOutOfSchool } from "@zoonk/core/schools/_test-utils/sign-in";
+import { ANA, makeTestSchool } from "@zoonk/core/schools/_test-utils/test-school";
 import { SCHOOL_TASKS } from "@zoonk/core/schools/phone/school-tasks";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -265,6 +266,20 @@ describe("what a phone asks for that isn't one capability", () => {
 
   it.each(Object.entries(CASES))("answers %s", async (name, test) => {
     await expect(run(name, test)).resolves.toBe(test.says ?? "ready");
+  });
+
+  it("answers a student in the middle of a test with what an app can read", async () => {
+    forbidAi();
+    const school = await makeTestSchool();
+    const assignmentId = await school.give([{ kind: "way", way: "screens" }]);
+
+    const [started, seen] = await school.asStudent(ANA, async () => [
+      await sendToDoor("startTest", { input: { assignmentId }, key: randomUUID() }),
+      await sendToDoor("seeTestToTake", { input: { assignmentId } }),
+    ]);
+
+    expect(started?.status).toBe(200);
+    expect(seen).toMatchObject({ body: { data: { open: { questions: [{}, {}, {}] } } } });
   });
 
   it("is nobody's who isn't signed in, except to get in", async () => {

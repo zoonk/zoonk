@@ -88,7 +88,7 @@ describe("a file a student hands in", () => {
 
     expect(sent.filter(({ status }) => status === "ready")).toHaveLength(MOST_FILES);
 
-    expect(sent.filter((one) => "reason" in one && one.reason === "tooMany")).toHaveLength(3);
+    expect(sent.filter((one) => "reason" in one && one.reason === "tooManyFiles")).toHaveLength(3);
     expect(listFiles(assignmentId)).toHaveLength(MOST_FILES);
 
     const { assignmentId: lessonId } = world.home.given;

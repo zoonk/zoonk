@@ -3,6 +3,7 @@
 import { openNextLesson } from "@/lib/lesson/student-lesson-requests";
 import {
   getLessonPath,
+  getOwnTestPath,
   getOwnWorkPath,
   getPracticePath,
   getReadPath,
@@ -16,8 +17,16 @@ import { useTransition } from "react";
 
 /** Null for a lesson the class hasn't opened yet, which has no address until a press makes it. */
 export function getItemHref({ hasWords, kind, opens }: DayItem) {
+  if ("resultsOf" in opens) {
+    return getOwnTestPath(opens.resultsOf);
+  }
+
   if (!("assignmentId" in opens)) {
     return null;
+  }
+
+  if (kind === "test") {
+    return getTestToTakePath(opens.assignmentId);
   }
 
   if (hasWords || kind === "file" || kind === "writing") {
@@ -26,10 +35,6 @@ export function getItemHref({ hasWords, kind, opens }: DayItem) {
 
   if (kind === "readAloud") {
     return getReadPath(opens.assignmentId);
-  }
-
-  if (kind === "test") {
-    return getTestToTakePath(opens.assignmentId);
   }
 
   return kind === "practice"
@@ -50,7 +55,7 @@ export function useOpenItem(item: DayItem): {
 
   const open = () =>
     startOpening(async () => {
-      if ("assignmentId" in opens) {
+      if (!("lessonId" in opens)) {
         return;
       }
 

@@ -21,7 +21,7 @@ import { storeSheet } from "../work/store-work-file";
 import { changeTest } from "./draft-test";
 import { giveTest } from "./give-test";
 import { rereadSheet, saveSheet } from "./save-sheet";
-import { listTestsByNumber } from "./see-paper";
+import { listTestsByNumber } from "./see-pile";
 import { swapSheets } from "./swap-sheets";
 
 describe("a test on paper", () => {
@@ -84,6 +84,61 @@ describe("a test on paper", () => {
 
     await expect(school.scoreOf(assignmentId, ANA)).resolves.toMatchObject({ got: 3, of: 3 });
     await expect(school.scoreOf(assignmentId, BO)).resolves.toMatchObject({ got: 2, of: 3 });
+  });
+
+  it("is in once every page is, and each page goes to whoever has its sheet by then", async () => {
+    const assignmentId = await school.give();
+    const { answers, ...sheet } = await school.fill(assignmentId, ANA);
+    const [firstPage, secondPage] = [answers.slice(0, 2), answers.slice(2)];
+
+    await ready(changeSchool(saveSheet, { ...sheet, answers: firstPage }));
+
+    // Half a sheet is a page that's missing, never a grade.
+    await expect(school.scoreOf(assignmentId, ANA)).resolves.toBeNull();
+
+    const number = sheet.sheet;
+
+    const findSheet = async () => {
+      const { sheets } = await school.pileOf(assignmentId);
+      return sheets.find((one) => one.number === number);
+    };
+
+    await expect(findSheet()).resolves.toMatchObject({ rowsRead: [1, 2] });
+
+    await ready(
+      changeSchool(swapSheets, {
+        assignmentId,
+        fromId: school.enrollmentId(ANA),
+        toId: school.enrollmentId(BO),
+      }),
+    );
+
+    // The phone still thinks it's Ana's, whose name is printed on it.
+    await ready(changeSchool(saveSheet, { ...sheet, answers: secondPage }));
+
+    await expect(school.scoreOf(assignmentId, BO)).resolves.toMatchObject({ got: 3, of: 3 });
+
+    await expect(findSheet()).resolves.toMatchObject({
+      enrollmentId: school.enrollmentId(BO),
+      rowsRead: [1, 2, 3],
+    });
+
+    // Bo's own sheet is nobody's now, and the one Ana's name is on, read again, gives her nothing.
+    const own = await school.fill(assignmentId, BO);
+    const { sheets } = await school.pileOf(assignmentId);
+
+    expect(sheets.find((one) => one.number === own.sheet)).toMatchObject({ enrollmentId: null });
+
+    await expect(
+      changeSchool(saveSheet, await school.fill(assignmentId, ANA)),
+    ).resolves.toMatchObject({ data: { isNew: false } });
+
+    await expect(school.scoreOf(assignmentId, ANA)).resolves.toBeNull();
+
+    await expect(changeSchool(saveSheet, own)).resolves.toMatchObject({
+      reason: "otherSheet",
+      status: "refused",
+    });
   });
 
   it("puts a row right that a phone read wrong, in the score and in what they know", async () => {

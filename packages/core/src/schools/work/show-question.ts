@@ -41,6 +41,7 @@ function toView(question: GivenQuestion, choices: readonly number[]) {
         context: item.content.context,
         format: item.format,
         image: null,
+        itemId: item.id,
         options: null,
         question: item.content.question,
         visual: null,
@@ -72,12 +73,14 @@ export function showQuestion({
   choices: readonly number[];
   question: GivenQuestion;
 }) {
+  const { itemId: questionId, ...view } = toView(question, choices);
+
   return {
     ...NO_EXTRAS,
-    ...toView(question, choices),
+    ...view,
     citation: question.citation,
     points: question.points,
-    questionId: question.id,
+    questionId,
     set: hideWords(question.set),
     skillId: question.skillId,
   };

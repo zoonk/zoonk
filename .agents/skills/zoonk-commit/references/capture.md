@@ -10,6 +10,7 @@ How to take the proof a PR shows ([show the change](show-the-change.md)): both s
 pnpm pr:prove /today /plan --email <learner>@zoonk.test                    # a screen
 pnpm pr:prove --steps tmp/pr-media/steps.mts --video --viewports phone    # a screen behind taps, or a flow
 pnpm pr:prove --measure /today --email <learner>@zoonk.test                # page numbers
+pnpm pr:prove / /dashboard --app sites --email company-owner@zoonk.test    # a company's page and dashboard
 ```
 
 - **A screen:** paths or `--steps`, captured by `pr:capture`'s engine from a `pnpm start` build of each side that the command starts with paid AI blocked, and stops after; it refuses while your own stack serves this checkout, so stop that first. Steps that change what the learner has take `--persona "<dev:persona args>"`, which makes the same learner on each side. It exits 1 when no pair differs.

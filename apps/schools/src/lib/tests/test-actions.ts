@@ -3,7 +3,9 @@
 import { type ChangeAnswer, runChange } from "@/lib/run-change";
 import { askSchoolNow } from "@zoonk/core/schools/access/run-school-capability";
 import { type SchoolAnswer } from "@zoonk/core/schools/access/school-answer";
+import { countLateTest } from "@zoonk/core/schools/tests/count-late";
 import { type TestChange, changeTest, dropTest } from "@zoonk/core/schools/tests/draft-test";
+import { endTest } from "@zoonk/core/schools/tests/end-test";
 import { fixKey } from "@zoonk/core/schools/tests/fix-key";
 import { giveMoreTime, giveTest } from "@zoonk/core/schools/tests/give-test";
 import {
@@ -14,11 +16,8 @@ import {
 } from "@zoonk/core/schools/tests/make-test";
 import { type OwnQuestion } from "@zoonk/core/schools/tests/own-question";
 import { rereadSheet } from "@zoonk/core/schools/tests/save-sheet";
-import {
-  type TestOnPaper,
-  listTestsByNumber,
-  seeTestPaper,
-} from "@zoonk/core/schools/tests/see-paper";
+import { type TestOnPaper, seeTestPaper } from "@zoonk/core/schools/tests/see-paper";
+import { listTestsByNumber } from "@zoonk/core/schools/tests/see-pile";
 import { type StudentSheet, seeStudentTest } from "@zoonk/core/schools/tests/see-student-test";
 import { shareTest, takeBackTest } from "@zoonk/core/schools/tests/share-test";
 import { swapSheets } from "@zoonk/core/schools/tests/swap-sheets";
@@ -90,6 +89,18 @@ export async function giveMoreTimeAction(
   input: Unchecked<z.input<typeof giveMoreTime.input>>,
 ): Promise<ChangeAnswer<{ works: number }>> {
   return runChange(giveMoreTime, input);
+}
+
+export async function endTestAction(
+  input: Unchecked<z.input<typeof endTest.input>>,
+): Promise<ChangeAnswer<unknown>> {
+  return runChange(endTest, input);
+}
+
+export async function countLateTestAction(
+  input: Unchecked<z.input<typeof countLateTest.input>>,
+): Promise<ChangeAnswer<unknown>> {
+  return runChange(countLateTest, input);
 }
 
 export async function fixKeyAction(

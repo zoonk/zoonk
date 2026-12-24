@@ -2,7 +2,7 @@ import "server-only";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { type TestToTake, seeTestToTake } from "./own-test";
-import { type TestOnPaper, seeTestPaper } from "./see-paper";
+import { type TestPile, seePile } from "./see-pile";
 import { type SeenTest, seeTest } from "./see-test";
 
 export type TestPage = SeenTest;
@@ -14,12 +14,10 @@ export async function getTest(assignmentId: string): Promise<SchoolAnswer<TestPa
   return askSchool(seeTest, { assignmentId });
 }
 
-export async function getTestPaper(
-  assignmentId: string,
-): Promise<SchoolAnswer<TestOnPaper | null>> {
+export async function getTestPile(assignmentId: string): Promise<SchoolAnswer<TestPile | null>> {
   "use cache: private";
 
-  return askSchool(seeTestPaper, { assignmentId });
+  return askSchool(seePile, { assignmentId });
 }
 
 export async function getTestToTake(

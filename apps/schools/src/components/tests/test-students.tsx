@@ -6,6 +6,7 @@ import {
   ListGroup,
   ListRow,
   ListRowContent,
+  ListRowDescription,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -20,7 +21,15 @@ import { StudentTest } from "./student-test";
 
 type Student = TestPage["students"][number];
 
-function StudentMark({ isFirst, student }: { isFirst: boolean; student: Student }) {
+function StudentMark({
+  isFirst,
+  isPaper,
+  student,
+}: {
+  isFirst: boolean;
+  isPaper: boolean;
+  student: Student;
+}) {
   const t = useExtracted();
   const { score, state, wasAway } = student;
 
@@ -32,6 +41,13 @@ function StudentMark({ isFirst, student }: { isFirst: boolean; student: Student 
   }
 
   if (state === "started") {
+    if (isPaper) {
+      return t({
+        description: "Not every page of a student's paper test was read yet.",
+        message: "A page is missing",
+      });
+    }
+
     return t({
       description: "A student who began the work and hasn't ended it.",
       message: "Started",
@@ -75,8 +91,12 @@ export function TestStudents({
   assignmentId,
   isFirst,
   mayChange,
+  mayCountLate,
   students,
-}: Pick<TestPage, "isFirst" | "mayChange" | "students"> & { assignmentId: string }) {
+  way,
+}: Pick<TestPage, "isFirst" | "mayChange" | "mayCountLate" | "students" | "way"> & {
+  assignmentId: string;
+}) {
   const t = useExtracted();
   const [openId, setOpenId] = useState<string | null>(null);
   const open = students.find(({ enrollmentId }) => enrollmentId === openId);
@@ -93,9 +113,12 @@ export function TestStudents({
               <Face className="self-center" initials={name.initials} />
               <ListRowContent className="min-h-13">
                 <ListRowTitle>{name.full}</ListRowTitle>
+                {student.cameAfter && (
+                  <ListRowDescription>{t("Came in after the term closed")}</ListRowDescription>
+                )}
               </ListRowContent>
               <ListRowTrailing className="font-sans">
-                <StudentMark isFirst={isFirst} student={student} />
+                <StudentMark isFirst={isFirst} isPaper={way === "paper"} student={student} />
               </ListRowTrailing>
             </>
           );
@@ -119,6 +142,7 @@ export function TestStudents({
           assignmentId={assignmentId}
           isFirst={isFirst}
           mayChange={mayChange}
+          mayCountLate={mayCountLate}
           onClose={() => setOpenId(null)}
           student={open}
           students={students}

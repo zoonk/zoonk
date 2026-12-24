@@ -4,11 +4,12 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type Scale } from "../places/place-schema";
-import { holdSubject, isTermClosed } from "./hold-subject";
-import { readSavedYears } from "./judge-year";
+import { holdSubject } from "./hold-subject";
+import { readClosedYears } from "./judge-year";
 import { type BookColumn } from "./mark-columns";
 import { type BookStudent, type MarkBook } from "./read-mark-book";
 import { type TypedMark, fitMark, isSameMark, toTypedMark, typedMarkSchema } from "./typed-mark";
+import { endAskedWork } from "./work-columns";
 
 /** Sixty students and more columns than anyone pastes at once. */
 const MOST_AT_ONCE = 1200;
@@ -25,39 +26,52 @@ export const markToSaveSchema = z
 
 type MarkToSave = z.output<typeof markToSaveSchema>;
 
-type Found = MarkToSave & { column: BookColumn; student: BookStudent };
+type Found = MarkToSave & {
+  column: BookColumn;
+  /** Which of their stays in the class it's written on. */
+  placeId: string;
+  student: BookStudent;
+};
 
 export function findMark(book: MarkBook, mark: MarkToSave): Found {
   const column = book.columns.find(({ id }) => id === mark.columnId);
   const student = book.students.find(({ enrollmentId }) => enrollmentId === mark.enrollmentId);
-  return column && student ? { ...mark, column, student } : refuse("notFound");
+  const part = book.partOf(mark.enrollmentId, mark.columnId);
+
+  return column && student && part
+    ? { ...mark, column, placeId: part.enrollmentId, student }
+    : refuse("notFound");
 }
 
-/** Whether somebody already wrote down how this class ended the year. */
-export async function isYearClosed(db: SchoolsDb, book: MarkBook): Promise<boolean> {
-  const years = await readSavedYears(
-    db,
-    book.students.map(({ enrollmentId }) => enrollmentId),
-  );
-
-  return [...years.values()].some(({ calculated }) => calculated !== null);
-}
-
-/** Whether the mark's term, or the year for a second exam, was already closed for this student's class. */
-export async function isMarkClosed({
+/** Whether somebody already wrote down how these students ended the year, in whichever class. */
+export async function isYearClosed({
   book,
-  column,
   db,
-  subjectKey,
+  personIds,
 }: {
   book: MarkBook;
-  column: BookColumn;
+  db: SchoolsDb;
+  personIds: readonly string[];
+}): Promise<boolean> {
+  const closed = await readClosedYears(db, { personIds, yearId: book.year.id });
+  return closed.length > 0;
+}
+
+/** Whether a mark's term, or the year for a second exam, was already closed for its student. */
+export async function isMarkClosed({
+  book,
+  column: { isRecovery, termKey },
+  db,
+  student: { personId },
+  subjectKey,
+}: Pick<Found, "column" | "student"> & {
+  book: MarkBook;
   db: SchoolsDb;
   subjectKey: string;
 }): Promise<boolean> {
-  return column.isRecovery
-    ? isYearClosed(db, book)
-    : isTermClosed({ book, subjectKey, termKey: column.termKey });
+  return isRecovery
+    ? isYearClosed({ book, db, personIds: [personId] })
+    : book.termOf(personId, { subjectKey, termKey }).closedAt !== null;
 }
 
 /** On this scale, or refused: no screen offers a mark the scale can't hold. */
@@ -87,17 +101,19 @@ export async function writeMarks({
   classId,
   db,
   marks,
+  now,
 }: {
   actorId: string;
   classId: string;
   db: SchoolsDb;
-  marks: readonly MarkToSave[];
+  marks: readonly Pick<Found, "columnId" | "placeId" | "typed">[];
+  now: Date;
 }): Promise<void> {
-  const places = marks.map(({ columnId, enrollmentId }) => ({ columnId, enrollmentId }));
+  const places = marks.map(({ columnId, placeId }) => ({ columnId, enrollmentId: placeId }));
   await db.mark.deleteMany({ where: { OR: places } });
 
   await db.mark.createMany({
-    data: marks.flatMap(({ columnId, enrollmentId, typed }) =>
+    data: marks.flatMap(({ columnId, placeId, typed }) =>
       typed.is === "blank"
         ? []
         : [
@@ -105,7 +121,8 @@ export async function writeMarks({
               changedById: actorId,
               classId,
               columnId,
-              enrollmentId,
+              createdAt: now,
+              enrollmentId: placeId,
               isExcused: typed.is === "excused",
               level: typed.is === "mark" && typeof typed.value === "string" ? typed.value : null,
               number: typed.is === "mark" && typeof typed.value === "number" ? typed.value : null,
@@ -117,6 +134,7 @@ export async function writeMarks({
 
 /** One mark typed, or a whole column pasted. A mark somebody else changed meanwhile stays theirs. */
 export const saveMarks = defineSchoolChange({
+  alsoChanges: ["learning", "work"],
   area: "marks",
   input: z.strictObject({
     classSubjectId: uuidSchema(),
@@ -132,21 +150,25 @@ export const saveMarks = defineSchoolChange({
     const { book, subjectKey } = held;
     const found = marks.map((mark) => findMark(book, mark));
 
-    for (const column of new Set(found.map((mark) => mark.column))) {
-      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      if (await isMarkClosed({ book, column, db, subjectKey })) {
-        return refuse("termClosed");
-      }
+    const second = found.filter(({ column }) => column.isRecovery);
+    const inTerm = found.filter(({ column }) => !column.isRecovery);
+
+    if (
+      inTerm.some(
+        ({ column: { termKey }, student: { personId } }) =>
+          book.termOf(personId, { subjectKey, termKey }).closedAt,
+      ) ||
+      (await isYearClosed({ book, db, personIds: second.map(({ student }) => student.personId) }))
+    ) {
+      return refuse("termClosed");
     }
 
     const saved = await db.mark.findMany({
       where: { columnId: { in: [...new Set(found.map(({ column }) => column.id))] } },
     });
 
-    const asSaved = ({ columnId, enrollmentId }: MarkToSave) =>
-      toTypedMark(
-        saved.find((one) => one.columnId === columnId && one.enrollmentId === enrollmentId),
-      );
+    const asSaved = ({ columnId, placeId }: Found) =>
+      toTypedMark(saved.find((one) => one.columnId === columnId && one.enrollmentId === placeId));
 
     const fitted = found.map((mark) => ({
       ...mark,
@@ -161,7 +183,8 @@ export const saveMarks = defineSchoolChange({
     const [first] = kept;
 
     if (first) {
-      await writeMarks({ actorId: actor.personId, classId: book.classId, db, marks: kept });
+      await writeMarks({ actorId: actor.personId, classId: book.classId, db, marks: kept, now });
+      await endAskedWork({ db, marks: kept, now });
     }
 
     const one = first && kept.length === 1 ? first : null;

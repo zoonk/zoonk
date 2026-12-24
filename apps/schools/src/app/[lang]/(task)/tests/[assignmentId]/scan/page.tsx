@@ -2,7 +2,7 @@ import { LessonSignIn } from "@/components/lesson/lesson-stops";
 import { LazyScan } from "@/components/scan/lazy-scan";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getScanPath } from "@/lib/school-paths";
-import { getTestPaper } from "@zoonk/core/schools/tests/get-test";
+import { getTestPile } from "@zoonk/core/schools/tests/get-test";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
@@ -30,7 +30,7 @@ async function Scan({ params }: Props) {
     notFound();
   }
 
-  const answer = await getTestPaper(assignmentId);
+  const answer = await getTestPile(assignmentId);
 
   return answer.status === "signedOut" ? (
     <LessonSignIn next={getScanPath(assignmentId)} />

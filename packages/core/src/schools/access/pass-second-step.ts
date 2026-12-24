@@ -81,7 +81,7 @@ export type SecondStepProof = { approval: PasskeyAssertion } | { code: string };
 /** Lets this very session past the second step for twelve hours, once its proof is right. */
 export async function passSecondStep(
   proof: SecondStepProof,
-): Promise<{ status: "gone" | "passed" | "signedOut" | "tooMany" | "wrong" }> {
+): Promise<{ status: "gone" | "passed" | "signedOut" | "wrong" }> {
   const person = await getPerson();
 
   if (!person) {

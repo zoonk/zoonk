@@ -4,7 +4,7 @@ import { changeTestAction } from "@/lib/tests/test-actions";
 import { useChange } from "@/lib/use-change";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { Button } from "@zoonk/ui/components/button";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
+import { Field, FieldContent, FieldDescription, FieldLabel } from "@zoonk/ui/components/field";
 import { Switch } from "@zoonk/ui/components/switch";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { PlusIcon } from "lucide-react";
@@ -18,11 +18,13 @@ type Student = TestPage["students"][number];
 
 function FitSheet({
   assignmentId,
+  mayBeShort,
   onClose,
   startId,
   students,
 }: {
   assignmentId: string;
+  mayBeShort: boolean;
   onClose: () => void;
   startId: string | null;
   students: readonly Student[];
@@ -33,7 +35,7 @@ function FitSheet({
   const [enrollmentId, setEnrollmentId] = useState(startId);
   const picked = students.find((student) => student.enrollmentId === enrollmentId);
 
-  const [fit, setFit] = useState(picked?.fit ?? { isLarge: true, isShort: true });
+  const [fit, setFit] = useState(picked?.fit ?? { isLarge: true, isShort: mayBeShort });
   const { isLarge, isShort } = fit;
 
   const free = students.filter((student) => student.fit === null);
@@ -76,10 +78,16 @@ function FitSheet({
         </div>
       )}
       <div className="flex flex-col gap-4">
-        <Field orientation="horizontal">
-          <FieldLabel htmlFor={shortId}>{t("Fewer questions")}</FieldLabel>
+        <Field data-disabled={!mayBeShort || undefined} orientation="horizontal">
+          <FieldContent>
+            <FieldLabel htmlFor={shortId}>{t("Fewer questions")}</FieldLabel>
+            {!mayBeShort && (
+              <FieldDescription>{t("Everyone already gets fewer on a screen")}</FieldDescription>
+            )}
+          </FieldContent>
           <Switch
-            checked={isShort}
+            checked={isShort && mayBeShort}
+            disabled={!mayBeShort}
             id={shortId}
             onCheckedChange={(next) => setFit({ isLarge, isShort: next })}
           />
@@ -100,9 +108,12 @@ function FitSheet({
 /** Students whose test is made another way, so it shows what they know. Only their teacher sees who. */
 export function FitStudents({
   assignmentId,
+  mayBeShort,
   students,
 }: {
   assignmentId: string;
+  /** False for a test that picks each student's questions by itself. */
+  mayBeShort: boolean;
   students: readonly Student[];
 }) {
   const t = useExtracted();
@@ -110,7 +121,7 @@ export function FitStudents({
   const fitted = students.filter(({ fit }) => fit !== null);
 
   const toWords = ({ fit }: Student) =>
-    [fit?.isShort && t("Fewer questions"), fit?.isLarge && t("Larger print")]
+    [fit?.isShort && mayBeShort && t("Fewer questions"), fit?.isLarge && t("Larger print")]
       .filter(Boolean)
       .join(" · ");
 
@@ -148,6 +159,7 @@ export function FitStudents({
       {open && (
         <FitSheet
           assignmentId={assignmentId}
+          mayBeShort={mayBeShort}
           onClose={() => setOpen(null)}
           startId={open.id}
           students={students}
