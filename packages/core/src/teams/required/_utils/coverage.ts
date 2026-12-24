@@ -1,6 +1,7 @@
 import "server-only";
 import { type PeopleDb } from "../../access/company-db";
 import { isAwayOn } from "../../people/_utils/is-away";
+import { addMonths } from "../../work/_utils/days";
 
 /**
  * `isAway`: they're out, from everything, until the day they're back or until somebody says so (null).
@@ -26,20 +27,26 @@ export type Coverage = {
 
 const NOBODY: Coverage = { all: 0, done: 0, missing: [] };
 
-/** A proof that's still good counts through the month its next round is open. */
+/**
+ * A proof that's still good counts through the month its next round is open. One with no last day of its own is good
+ * for as long as the company's own round is, as `giveMissing` counts it, and for good when nobody asks again.
+ */
 export async function readCoverage(
   db: PeopleDb,
   { today, trainingIds }: { today: Date; trainingIds: readonly string[] },
 ): Promise<(trainingId: string) => Coverage> {
   const ids = [...trainingIds];
 
-  const [people, works, proofs] = await Promise.all([
+  const where = { correctedBy: { none: {} }, trainingId: { in: ids } };
+
+  const [people, works, dated, undated] = await Promise.all([
     db.teamsPerson.findMany({
       select: { awayFrom: true, awayUntil: true, id: true, name: true },
       where: { approvedAt: { not: null }, leftOn: null, stays: { some: { toDay: null } } },
     }),
     db.teamsWork.findMany({
       select: {
+        assignment: { select: { everyMonths: true } },
         dueOn: true,
         excusedUntil: true,
         excusedWhy: true,
@@ -52,16 +59,21 @@ export async function readCoverage(
       where: { doneOn: null, kind: "training", trainingId: { in: ids } },
     }),
     db.teamsProof.groupBy({
-      _count: { id: true, validUntil: true },
       _max: { validUntil: true },
       by: ["trainingId", "personId"],
-      where: { correctedBy: { none: {} }, trainingId: { in: ids } },
+      where: { ...where, validUntil: { not: null } },
+    }),
+    db.teamsProof.groupBy({
+      _max: { doneOn: true },
+      by: ["trainingId", "personId"],
+      where: { ...where, validUntil: null },
     }),
   ]);
 
   const personOf = new Map(people.map((person) => [person.id, person]));
   const worksOf = Map.groupBy(works, ({ trainingId }) => trainingId);
-  const proofsOf = Map.groupBy(proofs, ({ trainingId }) => trainingId);
+  const datedOf = Map.groupBy(dated, ({ trainingId }) => trainingId);
+  const undatedOf = Map.groupBy(undated, ({ trainingId }) => trainingId);
 
   type Open = (typeof works)[number] | undefined;
 
@@ -86,23 +98,28 @@ export async function readCoverage(
 
   const count = (trainingId: string): Coverage => {
     const given = worksOf.get(trainingId) ?? [];
-    const kept = proofsOf.get(trainingId) ?? [];
+    const openOf = new Map(given.map((work) => [work.personId, work]));
+
+    const proofs = [
+      ...(datedOf.get(trainingId) ?? []).map(({ _max, personId }) => ({
+        personId,
+        until: _max.validUntil,
+      })),
+      ...(undatedOf.get(trainingId) ?? []).map(({ _max: { doneOn }, personId }) => {
+        const every = openOf.get(personId)?.assignment.everyMonths;
+        return { personId, until: doneOn && every ? addMonths(doneOn, every) : null };
+      }),
+    ];
 
     const reached = new Set(
-      [...given, ...kept].flatMap(({ personId }) => personOf.get(personId) ?? []),
+      [...given, ...proofs].flatMap(({ personId }) => personOf.get(personId) ?? []),
     );
 
     const covered = new Set(
-      kept
-        // One with no last day is good for good.
-        .filter(
-          ({ _count, _max: { validUntil } }) =>
-            _count.validUntil < _count.id || (validUntil !== null && validUntil >= today),
-        )
+      proofs
+        .filter(({ until }) => until === null || until >= today)
         .map(({ personId }) => personId),
     );
-
-    const openOf = new Map(given.map((work) => [work.personId, work]));
 
     const missing = [...reached]
       .filter(({ id }) => !covered.has(id))

@@ -1,6 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { createCertificateCode } from "../../certificates/_utils/certificate-code";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
 import { moveOurVersion, writeOurTrainings } from "../_test-utils/our-trainings";
@@ -17,7 +18,7 @@ import { getEdition } from "../trainings/get-edition";
 import { listTrainings } from "../trainings/list-trainings";
 import { seeTraining } from "../trainings/see-training";
 import { listOurLessons } from "../try/our-lessons";
-import { addDays } from "../work/_utils/days";
+import { addDays, addMonths } from "../work/_utils/days";
 import { startWork } from "../work/finish-work";
 import { getCompanyDay, toIsoDay } from "./_utils/today";
 import { changeLawCourse } from "./change-law-course";
@@ -817,6 +818,42 @@ describe("a year later", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("asks whoever did it elsewhere too, by the company's own year when the paper has no last day", async () => {
+    const world = await makeTeamsWorld();
+    const { db, organizationId, people, refunds } = world;
+    const { trainingId } = refunds;
+    const today = getCompanyDay(NEW_YORK, new Date());
+
+    await db.teamsAssignment.updateMany({ data: { everyMonths: 12 }, where: { trainingId } });
+    await db.teamsWork.deleteMany({ where: { trainingId } });
+
+    await db.teamsProof.createMany({
+      data: (
+        [
+          ["nina", 11],
+          ["noah", 12],
+          ["priya", 13],
+        ] as const
+      ).map(([persona, monthsAgo]) => ({
+        code: createCertificateCode(),
+        doneOn: addMonths(today, -monthsAgo),
+        personId: people[persona].id,
+        personName: persona,
+        source: "elsewhere",
+        title: "Refunds",
+        trainingId,
+      })),
+    });
+
+    const personIds = [people.nina.id, people.noah.id, people.priya.id];
+    await renew({ now: new Date(), organizationId, personIds });
+
+    // Only whoever's year is over hasn't got it.
+    await expect(
+      get(world, { capability: readRequired, sent: { trainingId } }),
+    ).resolves.toMatchObject({ all: 3, done: 2, missing: [{ id: people.priya.id }] });
   });
 });
 
