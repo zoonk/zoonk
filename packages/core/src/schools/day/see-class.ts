@@ -22,6 +22,7 @@ const classSchema = z.object({
   /** What this person may also do here, so the page offers only that. */
   may: z.object({
     askRoom: z.boolean(),
+    changeClass: z.boolean(),
     giveWork: z.boolean(),
     plan: z.boolean(),
     seeAttendance: z.boolean(),
@@ -105,6 +106,7 @@ export const seeClass = defineSchoolRead({
       languages,
       may: {
         askRoom: !isClosed && may("change", "teaching"),
+        changeClass: !isClosed && may("change", "classes"),
         giveWork: !isClosed && may("change", "work"),
         plan: !isClosed && may("change", "teaching"),
         seeAttendance: may("see", "attendance"),

@@ -13,6 +13,7 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
+  CalendarClockIcon,
   ClockIcon,
   FileTextIcon,
   HeartHandshakeIcon,
@@ -59,6 +60,7 @@ export function hasFirstDay({
     facts.needsRest ||
     facts.needsAgreement ||
     facts.needsHelpers ||
+    facts.needsHours ||
     facts.needsTeam ||
     facts.isChecking
   );
@@ -130,6 +132,13 @@ export async function FirstDay({
         href: "/people/invite",
         icon: UserPlusIcon,
         label: t("Invite your team"),
+      },
+    facts.needsHours &&
+      facts.students > 0 && {
+        action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
+        href: "/classes",
+        icon: CalendarClockIcon,
+        label: t("Say when your classes meet, and who teaches them"),
       },
     facts.needsHelpers &&
       facts.students > 0 && {

@@ -1,9 +1,13 @@
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getFullName } from "../day/shown-name";
 import { heldOn } from "../day/their-subjects";
 import { listHelpers } from "../safety/helpers";
+
+/** How long after it was confirmed Today still leads a school through what it could set up. */
+const NEW_FOR_DAYS = 60;
 
 const firstDaySchema = z.object({
   /** A school that never had a plan, so attendance, grades and messages wait for one. */
@@ -18,6 +22,8 @@ const firstDaySchema = z.object({
   needsHelperFor: z.string().nullable(),
   /** Nobody was named to answer when a student asks for a person, so no student gets in yet. */
   needsHelpers: z.boolean(),
+  /** No class says when it meets, so Today can't say which one is on. */
+  needsHours: z.boolean(),
   /** The last list came in with first names only, and now the school may keep the rest of it. */
   needsRest: z.boolean(),
   /** Nobody but the person who opened the school has ever logged in to it. */
@@ -48,6 +54,11 @@ export const seeFirstDay = defineSchoolRead({
       where: { id: school.id },
     });
 
+    // Some schools never want hours, or a student logging in, and shouldn't read about it for good.
+    const isNew =
+      school.kind === "school" &&
+      (!confirmedAt || now.getTime() - confirmedAt.getTime() < NEW_FOR_DAYS * MS_PER_DAY);
+
     const lastList = await db.schoolImport.findFirst({
       orderBy: { savedAt: "desc" },
       select: { savedAt: true },
@@ -63,13 +74,17 @@ export const seeFirstDay = defineSchoolRead({
       isSolo: school.kind === "solo",
       needsAgreement: !school.isConfirmed && !isAccepted,
       needsHelperFor: await findGoneHelper({ db, now, school }),
-      needsHelpers:
-        school.kind === "school" && school.keepsRecords && school.settings.helpers.length === 0,
+      needsHelpers: isNew && school.keepsRecords && school.settings.helpers.length === 0,
+      needsHours:
+        isNew &&
+        (await db.classSubject.count({
+          where: { meets: { not: [] }, schoolClass: { year: { state: "open" } } },
+        })) === 0,
       needsRest: Boolean(
         school.keepsRecords && confirmedAt && lastList?.savedAt && lastList.savedAt < confirmedAt,
       ),
       needsTeam:
-        school.kind === "school" &&
+        isNew &&
         (await db.schoolPerson.count({
           where: { logins: { some: {} }, roles: { some: heldOn(now) } },
         })) < 2,

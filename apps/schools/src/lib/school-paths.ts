@@ -71,6 +71,11 @@ export function getClassKeysPath(classId: string) {
   return `/classes/${classId}/keys` as const;
 }
 
+/** A class's name, teachers, subjects and hours. */
+export function getClassSetupPath(classId: string) {
+  return `/classes/${classId}/edit` as const;
+}
+
 /** Asking the whole class at once, in one of its subjects and on one skill. */
 export function getAskPath({
   classId,
