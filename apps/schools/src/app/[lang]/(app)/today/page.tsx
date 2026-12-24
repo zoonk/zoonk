@@ -1,10 +1,10 @@
 import { LeftSchool } from "@/components/app/left-school";
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { LockedOut } from "@/components/keys/locked-out";
-import { AsksForMe } from "@/components/safety/asks-for-me";
 import { StudentToday } from "@/components/student-app/student-today";
 import { FirstDay, hasFirstDay } from "@/components/today/first-day";
+import { readWaiting } from "@/components/today/read-waiting";
+import { SchoolPicture } from "@/components/today/school-picture";
 import { TeacherDay } from "@/components/today/teacher-day";
 import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
@@ -34,35 +34,46 @@ export async function generateMetadata(): Promise<Metadata> {
 /** What's left to set up, for whoever sets this school up. */
 async function readFirstDay({ areas, school }: CurrentSchool) {
   const answer = areas.settings === "change" ? await getFirstDay({ schoolId: school.id }) : null;
-  return answer?.status === "ready" && hasFirstDay(answer.data) ? answer.data : null;
+  return answer?.status === "ready" ? answer.data : null;
 }
 
 async function Today() {
   const mine = await getMySchools();
 
-  return mine?.kind === "student" ? <StudentToday /> : <StaffToday />;
+  return mine?.kind === "student" ? <StudentToday /> : <StaffToday mine={mine} />;
 }
 
-async function StaffToday() {
+async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchools>> }) {
   const [answer, current] = await Promise.all([getToday(), getCurrentSchool()]);
 
   if (answer.status !== "ready") {
     return <SignInGate next="/today" />;
   }
 
-  if (!current) {
+  if (!current || !mine) {
     return <NoSchool />;
   }
 
-  const firstDay = await readFirstDay(current);
+  const facts = await readFirstDay(current);
+  const firstDay = facts && hasFirstDay(facts) ? facts : null;
+
+  const { asks, day, schools } = await readWaiting({
+    goneHelper: facts?.needsHelperFor ?? null,
+    mine,
+    ownClassIds: new Set(
+      answer.data.meetings.flatMap(({ classId, roll }) => (roll ? [classId] : [])),
+    ),
+  });
+
+  const isNew = firstDay !== null && !answer.data.hasClasses;
 
   // Someone who teaches has their day first: a class is on now, and the rest can wait.
   return (
     <div className="flex flex-col gap-10">
       <LeftSchool />
-      <LockedOut />
-      {(answer.data.hasClasses || !firstDay) && <TeacherDay today={answer.data} />}
+      <TeacherDay asks={asks} hasMore={isNew} schools={schools} today={answer.data} />
       {firstDay && <FirstDay facts={firstDay} schoolId={current.school.id} />}
+      {day && <SchoolPicture day={day} />}
     </div>
   );
 }
@@ -114,9 +125,6 @@ export default async function TodayPage() {
 
   return (
     <SchoolRootPage title={t("Today")}>
-      <Suspense fallback={null}>
-        <AsksForMe />
-      </Suspense>
       <Suspense fallback={<TodaySkeleton />}>
         <Today />
       </Suspense>

@@ -29,10 +29,14 @@ import { useState } from "react";
 import { SavedOnPhone } from "../attendance/saved-on-phone";
 import { SchoolCrest } from "../class/school-crest";
 import { ClassCard, NextClassCard } from "./class-card";
-import { getStep, overlaps, pickNow } from "./pick-now";
+import { getStep, hasBegun, overlaps, pickNow } from "./pick-now";
 import { useNow } from "./use-now";
+import { type WaitingLine, type WaitingSchool, useWaitingLines } from "./use-waiting-lines";
+import { WaitingCard, WaitingRow } from "./waiting-card";
 
 type School = Today["schools"][number];
+
+const NO_SCHOOLS: readonly WaitingSchool[] = [];
 
 function toKey({ classId, classSubjectId, day, starts }: TodayMeeting): string {
   return `${classId}:${classSubjectId}:${day}:${starts}`;
@@ -115,14 +119,32 @@ function MeetingRow({
   );
 }
 
-function ToCheck({ newcomers, untaken }: Pick<Today, "newcomers"> & { untaken: TodayMeeting[] }) {
+/** What waits besides the card: the school's own lines first, then this person's classes. */
+function AlsoWaiting({
+  isAlone,
+  lines,
+  newcomers,
+  untaken,
+}: Pick<Today, "newcomers"> & {
+  /** Nothing more urgent is above it. */
+  isAlone: boolean;
+  lines: readonly WaitingLine[];
+  untaken: TodayMeeting[];
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
 
+  if (lines.length + newcomers.length + untaken.length === 0) {
+    return null;
+  }
+
   return (
     <PageSection>
-      <PageSectionTitle>{t("To check")}</PageSectionTitle>
+      <PageSectionTitle>{isAlone ? t("To check") : t("Also waiting")}</PageSectionTitle>
       <ListGroup>
+        {lines.map((line) => (
+          <WaitingRow key={line.key} line={line} />
+        ))}
         {untaken.map((meeting) => (
           <ListRowLink
             href={getRollPath({
@@ -170,18 +192,63 @@ function ToCheck({ newcomers, untaken }: Pick<Today, "newcomers"> & { untaken: T
   );
 }
 
-/** A teacher's day in every school they work at: the class on now, the rest, and what waits for them. */
-export function TeacherDay({
-  isKept = false,
-  today,
+/** After the day's last class: the next one, whenever it is. */
+function ComingClass({
+  meeting,
+  now,
+  school,
+  schools,
 }: {
-  /** Drawn from what this phone kept, so attendance is all there is to open. */
-  isKept?: boolean;
-  today: Today;
+  meeting: NonNullable<Today["next"]>;
+  now: number;
+  school: School | null;
+  schools: readonly School[];
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const timeZone = schools.find(({ id }) => id === meeting.schoolId)?.timeZone ?? "UTC";
+  const today = getIsoDay({ now: new Date(now), timeZone });
+
+  return (
+    <NextClassCard
+      day={
+        meeting.day === addIsoDays({ day: today, days: 1 })
+          ? t("Tomorrow")
+          : showComingDay({ day: meeting.day, locale, today })
+      }
+      meeting={meeting}
+      school={school}
+    />
+  );
+}
+
+/** A class that's on comes before anything but a child who needs somebody. */
+function splitLines({ isOn, lines }: { isOn: boolean; lines: readonly WaitingLine[] }) {
+  const [first] = lines;
+  const top = first && (first.kind === "ask" || !isOn) ? first : null;
+  return { others: lines.filter((line) => line !== top), top };
+}
+
+/** A teacher's day in every school they work at: the class on now, the rest, and what waits for them. */
+export function TeacherDay({
+  asks = null,
+  hasMore = false,
+  isKept = false,
+  schools = NO_SCHOOLS,
+  today,
+}: {
+  asks?: Parameters<typeof useWaitingLines>[0]["asks"];
+  /** Something else on the page is to do, so an empty day says nothing. */
+  hasMore?: boolean;
+  /** Drawn from what this phone kept, so attendance is all there is to open. */
+  isKept?: boolean;
+  /** What waits for them besides their classes. */
+  schools?: readonly WaitingSchool[];
+  today: Today;
+}) {
+  const t = useExtracted();
   const now = useNow(today.asOf);
+  const lines = useWaitingLines({ asks, now, schools });
   const { waiting } = usePhoneRolls();
   const [said, setSaid] = useState<readonly string[]>([]);
 
@@ -195,16 +262,17 @@ export function TeacherDay({
   const schoolOf = ({ schoolId }: { schoolId: string }) =>
     isOne ? null : (today.schools.find(({ id }) => id === schoolId) ?? null);
 
-  const { next } = today;
+  const { newcomers, next } = today;
   const clocks = getClockNames(today);
-  const nextZone = today.schools.find(({ id }) => id === next?.schoolId)?.timeZone ?? "UTC";
-  const nextToday = getIsoDay({ now: new Date(now), timeZone: nextZone });
-  const isTomorrow = next?.day === addIsoDays({ day: nextToday, days: 1 });
-  const hasMore = later.length + untaken.length + today.newcomers.length > 0;
+  const { others, top } = splitLines({ isOn: current.some((one) => hasBegun(one, now)), lines });
+  const isEmpty = current.length + later.length + untaken.length + newcomers.length === 0;
+  const isNothing = isEmpty && lines.length === 0 && next === null && !hasMore;
 
   return (
     <div className="flex flex-col gap-10">
       {waiting.some(({ tried }) => tried) && <SavedOnPhone />}
+
+      {top && <WaitingCard line={top} />}
 
       {current.length > 0 && (
         <div className="flex flex-col gap-3">
@@ -222,19 +290,12 @@ export function TeacherDay({
       )}
 
       {current.length === 0 && next && !isKept && (
-        <NextClassCard
-          day={
-            isTomorrow ? t("Tomorrow") : showComingDay({ day: next.day, locale, today: nextToday })
-          }
-          meeting={next}
-          school={schoolOf(next)}
-        />
+        <ComingClass meeting={next} now={now} school={schoolOf(next)} schools={today.schools} />
       )}
 
-      {current.length === 0 && !next && !hasMore && (
-        // Not under a student who needs them: that is something to do.
-        <p className="text-muted-foreground text-sm [[data-slot=asks-card]~*_&]:hidden">
-          {today.hasClasses ? t("No classes coming up") : t("Nothing to do today")}
+      {isNothing && (
+        <p className="text-muted-foreground text-sm">
+          {today.hasClasses ? t("No classes coming up") : t("Nothing waiting for you")}
         </p>
       )}
 
@@ -256,9 +317,7 @@ export function TeacherDay({
         </PageSection>
       )}
 
-      {untaken.length + today.newcomers.length > 0 && (
-        <ToCheck newcomers={today.newcomers} untaken={untaken} />
-      )}
+      <AlsoWaiting isAlone={!top} lines={others} newcomers={newcomers} untaken={untaken} />
     </div>
   );
 }

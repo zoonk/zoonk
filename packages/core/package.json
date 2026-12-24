@@ -1166,6 +1166,8 @@
     "./schools/student/get-my-day": "./src/schools/student/get-my-day.ts",
     "./schools/student/get-my-subjects": "./src/schools/student/get-my-subjects.ts",
     "./schools/student/plan-day": "./src/schools/student/plan-day.ts",
+    "./schools/today/get-school-day": "./src/schools/today/get-school-day.ts",
+    "./schools/today/see-school-day": "./src/schools/today/see-school-day.ts",
     "./schools/work/check-work": "./src/schools/work/check-work.ts",
     "./schools/work/file-answers": "./src/schools/work/file-answers.ts",
     "./schools/work/finish-lesson": "./src/schools/work/finish-lesson.ts",

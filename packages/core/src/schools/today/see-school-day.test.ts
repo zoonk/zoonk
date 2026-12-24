@@ -1,0 +1,148 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { makeOneSchool } from "../_test-utils/one-school";
+import { type OneSchool } from "../_test-utils/term-marks";
+import { askSchool } from "../access/run-school-capability";
+import { toDate } from "../day/day-date";
+import { type SeededName } from "../seed/seeded-ids";
+import { type SchoolDay, seeSchoolDay } from "./see-school-day";
+
+const TUESDAY = "2026-09-08";
+const FRIDAY = "2026-09-04";
+/** 8:20 in Chicago. */
+const MORNING = new Date("2026-09-08T13:20:00Z");
+
+const AVA = ["Ava", "Moss"] as const;
+const BEN = ["Ben", "Ito"] as const;
+const CHLOE = ["Chloe", "Adeyemi"] as const;
+const NOAH = ["Noah", "Reyes"] as const;
+
+type Mark = readonly [SeededName, "excused" | "late" | "notExpected" | "unexcused"];
+
+describe("a school's day", () => {
+  let school: OneSchool;
+
+  function takeRoll({
+    className,
+    day,
+    marks = [],
+    slot = 1,
+    students,
+  }: {
+    className: string;
+    day: string;
+    marks?: readonly Mark[];
+    slot?: number;
+    students: readonly SeededName[];
+  }) {
+    const classId = school.classId(className);
+
+    return school.within((db) =>
+      db.attendanceRoll.create({
+        data: {
+          classId,
+          day: toDate(day),
+          expected: students.map((name) => school.enrollmentId(name)),
+          marks: {
+            create: marks.map(([name, meaning]) => ({
+              code: meaning,
+              enrollmentId: school.enrollmentId(name),
+              meaning,
+            })),
+          },
+          slot,
+          takenAt: MORNING,
+        },
+      }),
+    );
+  }
+
+  async function see(): Promise<SchoolDay> {
+    const answer = await askSchool(seeSchoolDay, { schoolId: school.schoolId });
+
+    if (answer.status !== "ready") {
+      throw new Error(`Expected the day, got ${answer.status}`);
+    }
+
+    return answer.data;
+  }
+
+  beforeAll(async () => {
+    vi.useFakeTimers({ now: MORNING, toFake: ["Date"] });
+
+    school = await makeOneSchool({
+      classes: [
+        { grade: "6", name: "6A", students: [AVA, BEN, CHLOE], subjects: ["math"] },
+        { grade: "7", name: "7B", students: [NOAH], subjects: ["math"] },
+      ],
+    });
+  });
+
+  beforeEach(() => school.signIn());
+
+  afterAll(() => vi.useRealTimers());
+
+  it("counts each student once, only in the classes that said, and names the ones that didn't", async () => {
+    await takeRoll({
+      className: "7B",
+      day: FRIDAY,
+      marks: [[NOAH, "unexcused"]],
+      students: [NOAH],
+    });
+
+    // Ava missed only the first of two lessons, Ben both, and nobody waited for Chloe.
+    await takeRoll({
+      className: "6A",
+      day: TUESDAY,
+      marks: [
+        [AVA, "unexcused"],
+        [BEN, "excused"],
+        [CHLOE, "notExpected"],
+      ],
+      students: [AVA, BEN, CHLOE],
+    });
+
+    await takeRoll({
+      className: "6A",
+      day: TUESDAY,
+      marks: [
+        [BEN, "unexcused"],
+        [CHLOE, "notExpected"],
+      ],
+      slot: 2,
+      students: [AVA, BEN, CHLOE],
+    });
+
+    const day = await see();
+
+    expect(day.counted).toBe(1);
+
+    expect(day.days).toStrictEqual([
+      { day: FRIDAY, here: 0, of: 1 },
+      { day: TUESDAY, here: 1, of: 2 },
+    ]);
+
+    // Nobody gave 7B a timetable, so it's late ten minutes after nine by the school's clock.
+    expect(day.untaken).toMatchObject([{ className: "7B", lateAt: "2026-09-08T14:10:00.000Z" }]);
+  });
+
+  it("asks a class with a timetable ten minutes after its first lesson begins", async () => {
+    await school.within((db) =>
+      db.classSubject.update({
+        data: { meets: [1, 2, 3, 4, 5].map((day) => ({ day, ends: "08:50", starts: "08:00" })) },
+        where: { id: school.subjectId("7B", "math") },
+      }),
+    );
+
+    const { untaken } = await see();
+
+    expect(untaken).toMatchObject([{ className: "7B", lateAt: "2026-09-08T13:10:00.000Z" }]);
+  });
+
+  it("asks nobody on a day without classes", async () => {
+    vi.setSystemTime(new Date("2026-09-06T15:00:00Z"));
+    const { untaken } = await see();
+    vi.setSystemTime(MORNING);
+
+    expect(untaken).toStrictEqual([]);
+  });
+});

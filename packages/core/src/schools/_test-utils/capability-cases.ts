@@ -3,6 +3,7 @@ import { prisma } from "@zoonk/db";
 import { AGREEMENT_VERSION } from "../schools/agreement-version";
 import { DAY_CASES } from "./day-cases";
 import { GETTING_IN_CASES } from "./getting-in-cases";
+import { LEADER_CASES } from "./leader-cases";
 import { LESSON_CASES } from "./lesson-cases";
 import { MARKS_CASES } from "./marks-cases";
 import { ROOM_CASES } from "./room-cases";
@@ -99,6 +100,7 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
   ...DAY_CASES,
   ...LESSON_CASES,
   ...GETTING_IN_CASES,
+  ...LEADER_CASES,
   ...MARKS_CASES,
   ...ROOM_CASES,
   ...WORK_CASES,

@@ -1,0 +1,196 @@
+"use client";
+
+import { getClassKeysPath, getNotTakenPath, getRollPath } from "@/lib/school-paths";
+import { type SchoolDay } from "@zoonk/core/schools/today/see-school-day";
+import {
+  ClipboardListIcon,
+  HeartHandshakeIcon,
+  KeyRoundIcon,
+  type LucideIcon,
+  ShieldAlertIcon,
+} from "lucide-react";
+import { useExtracted } from "next-intl";
+import { type AskCount, useAskCounts } from "./use-ask-counts";
+
+/** Everything of one school that may wait for this person today. A part is empty where it isn't theirs. */
+export type WaitingSchool = {
+  crest: { color: string | null; crestUrl: string | null; name: string };
+  /** Someone students could ask for, who doesn't work there anymore. */
+  goneHelper: string | null;
+  guessedAt: { classId: string; className: string }[];
+  id: string;
+  lockedOut: { classId: string; className: string; name: string }[];
+  notTaken: Pick<SchoolDay, "today" | "untaken">;
+  /** Whose order the page follows. */
+  reads: keyof typeof ORDER;
+};
+
+type LineKind = "ask" | "goneHelper" | "guessedAt" | "lockedOut" | "notTaken";
+
+/**
+ * What comes first, by a fixed rule and never by a guess: a child who needs somebody, then what's unsafe,
+ * then what stops a class or a child today, then the rest. A new kind of line takes its place here.
+ */
+const ORDER = {
+  lead: ["ask", "guessedAt", "notTaken", "lockedOut", "goneHelper"],
+  office: ["ask", "guessedAt", "lockedOut", "notTaken", "goneHelper"],
+} as const satisfies Record<string, readonly LineKind[]>;
+
+export type WaitingLine = {
+  action: string;
+  /** Which class, or how many. */
+  end: string | null;
+  href: string;
+  icon: LucideIcon;
+  key: string;
+  kind: LineKind;
+  /** How much of it there is, said big when it comes first. */
+  quantity: string | null;
+  school: WaitingSchool["crest"] | null;
+  title: string;
+};
+
+const MOST_NAMED = 3;
+
+function nameSome(names: readonly string[]): string {
+  const more = names.length - MOST_NAMED;
+  return [names.slice(0, MOST_NAMED).join(", "), more > 0 && `+${more}`].filter(Boolean).join(" ");
+}
+
+type Drawn = Omit<WaitingLine, "key" | "kind" | "school">;
+
+function useDrawLines() {
+  const t = useExtracted();
+
+  const open = t({ description: "[open-action] Opens what waits for someone.", message: "Open" });
+
+  const countClasses = (count: number) =>
+    t("{count, plural, one {# class} other {# classes}}", { count });
+
+  const ask = ({ schoolId, waiting }: AskCount): Drawn[] =>
+    waiting === 0
+      ? []
+      : [
+          {
+            action: t({
+              description: "[button] Opens who asked for this person.",
+              message: "See who",
+            }),
+            end: null,
+            href: `/asks?school=${schoolId}`,
+            icon: HeartHandshakeIcon,
+            quantity: null,
+            title: t({
+              description: "To an adult at school whom students asked for.",
+              message: "{count, plural, one {A student needs you} other {# students need you}}",
+              values: { count: waiting },
+            }),
+          },
+        ];
+
+  const goneHelper = ({ goneHelper: name }: WaitingSchool): Drawn[] =>
+    name === null
+      ? []
+      : [
+          {
+            action: t("Pick someone"),
+            end: null,
+            href: "/settings/talk",
+            icon: HeartHandshakeIcon,
+            quantity: null,
+            title: t({
+              description:
+                "To whoever runs a school. {name} was one of the adults students can ask to talk to, and doesn't work there anymore.",
+              message: "Who can students ask for instead of {name}?",
+              values: { name },
+            }),
+          },
+        ];
+
+  const guessedAt = ({ guessedAt: classes }: WaitingSchool): Drawn[] =>
+    classes.map(({ classId, className }) => ({
+      action: open,
+      end: className,
+      href: getClassKeysPath(classId),
+      icon: ShieldAlertIcon,
+      quantity: null,
+      title: t("Too many wrong tries to sign in today"),
+    }));
+
+  const lockedOut = ({ lockedOut: students }: WaitingSchool): Drawn[] =>
+    [...Map.groupBy(students, ({ classId }) => classId)].map(([classId, own]) => ({
+      action: open,
+      end: own[0]?.className ?? null,
+      href: getClassKeysPath(classId),
+      icon: KeyRoundIcon,
+      quantity: null,
+      title:
+        own.length === 1
+          ? t("{name} can’t sign in", { name: own[0]?.name ?? "" })
+          : t("{count, plural, one {# student} other {# students}} can’t sign in", {
+              count: own.length,
+            }),
+    }));
+
+  const notTaken = (school: WaitingSchool, now: number): Drawn[] => {
+    const { today, untaken } = school.notTaken;
+    const late = untaken.filter(({ lateAt }) => Date.parse(lateAt) <= now);
+    const names = [...new Set(late.map(({ className }) => className))];
+    const [first] = late;
+
+    return first
+      ? [
+          {
+            action: open,
+            end: nameSome(names),
+            href:
+              names.length === 1
+                ? getRollPath({ classId: first.classId, day: today, slot: first.slot })
+                : getNotTakenPath(school.id),
+            icon: ClipboardListIcon,
+            quantity: countClasses(names.length),
+            title: t("Attendance not taken"),
+          },
+        ]
+      : [];
+  };
+
+  return { ask, goneHelper, guessedAt, lockedOut, notTaken };
+}
+
+/** What waits for this person in every school, the most urgent first. */
+export function useWaitingLines({
+  asks,
+  now,
+  schools,
+}: {
+  /** Read apart from the rest and never kept. Null for whoever students don't ask for. */
+  asks: Promise<AskCount[]> | null;
+  now: number;
+  schools: readonly WaitingSchool[];
+}): WaitingLine[] {
+  const counts = useAskCounts(asks);
+  const draw = useDrawLines();
+
+  const lines = schools.flatMap((school) => {
+    const drawn: Record<LineKind, Drawn[]> = {
+      ask: counts.filter(({ schoolId }) => schoolId === school.id).flatMap((one) => draw.ask(one)),
+      goneHelper: draw.goneHelper(school),
+      guessedAt: draw.guessedAt(school),
+      lockedOut: draw.lockedOut(school),
+      notTaken: draw.notTaken(school, now),
+    };
+
+    return ORDER[school.reads].flatMap((kind, rank) =>
+      drawn[kind].map((line, index) => ({
+        ...line,
+        key: `${school.id}:${kind}:${index}`,
+        kind,
+        rank,
+        school: schools.length > 1 ? school.crest : null,
+      })),
+    );
+  });
+
+  return lines.toSorted((a, b) => a.rank - b.rank);
+}
