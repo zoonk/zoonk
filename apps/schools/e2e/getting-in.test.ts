@@ -31,7 +31,11 @@ async function openKeys(page: Page, classId: string) {
 
   const pictures = async (name: string) => {
     const words = await page.getByRole("button", { name }).textContent();
-    return /\w+, \w+, \w+/u.exec(words?.replace(name, "") ?? "")?.[0].split(", ") ?? [];
+    return (
+      /[A-Z][a-z]+, [A-Z][a-z]+, [A-Z][a-z]+/u
+        .exec(words?.replace(name, "") ?? "")?.[0]
+        .split(", ") ?? []
+    );
   };
 
   await expect(page.getByRole("button", { name: "Hide their pictures" })).toBeVisible();
@@ -86,7 +90,7 @@ test("two children take turns on one tablet, and the second finds nothing of the
   const { page } = tablet;
 
   await page.goto("/student");
-  await page.getByRole("textbox", { name: "Your class’s code" }).fill(code);
+  await page.getByRole("textbox", { name: "Your class’s code" }).pressSequentially(code);
 
   await expect(page.getByRole("heading", { name: "What’s your number?" })).toBeVisible();
   await expect(page.getByText(/Ava|Ben/u)).toHaveCount(0);
@@ -143,7 +147,7 @@ test("five wrong tries send a child to their teacher, whose Today says who can�
   const { page } = tablet;
 
   await page.goto("/student");
-  await page.getByRole("textbox", { name: "Your class’s code" }).fill(code);
+  await page.getByRole("textbox", { name: "Your class’s code" }).pressSequentially(code);
   await page.getByRole("button", { exact: true, name: "1" }).click();
 
   const missOnce = async () => {

@@ -27,7 +27,7 @@ test("the principal renames the school and picks its color, and the menu shows b
   await page.getByRole("radio", { exact: true, name: "Green" }).click();
   await page.getByRole("button", { name: "Save" }).click();
 
-  await expect(page.getByRole("link", { name: "Riverbend Day School" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Riverbend Day School/u })).toBeVisible();
 
   await page.reload();
 
@@ -50,7 +50,7 @@ test("a teacher has no settings, in the menu or at their address", async ({
 
   await page.goto("/today");
 
-  await expect(page.getByRole("link", { name: "Riverbend School" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Riverbend School/u })).toBeVisible();
   await expect(page.getByRole("link", { name: "Settings" })).toHaveCount(0);
 
   await page.goto("/settings/school");
