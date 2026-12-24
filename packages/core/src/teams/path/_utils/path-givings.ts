@@ -4,7 +4,6 @@ import { type TeamsRow } from "@zoonk/db/teams-models";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { refuse } from "../../access/teams-answer";
 import { CLOCK, readClock } from "../../messages/owe-message";
-import { readToday } from "../../people/_utils/read-today";
 import { latest } from "../../work/_utils/days";
 import { GIVE_LOT } from "../../work/give-lot";
 import { giveMissing } from "../../work/give-missing";
@@ -192,9 +191,9 @@ export async function moveRow(
   {
     after,
     before,
-    now,
     organizationId,
-  }: { after: SavedRow; before: SavedRow; now: Date; organizationId: string },
+    today,
+  }: { after: SavedRow; before: SavedRow; organizationId: string; today: Date },
 ): Promise<void> {
   const moved = toPlace(after.thing.day) - toPlace(before.thing.day);
 
@@ -204,27 +203,26 @@ export async function moveRow(
 
   const db = systemDb(tx, organizationId);
 
-  const [{ today }, works] = await Promise.all([
-    readToday(db, now),
-    db.teamsWork.findMany({
-      include: { person: { include: CLOCK } },
-      where: {
-        assignmentId: { in: before.given.map(({ assignmentId }) => assignmentId) },
-        doneOn: null,
-        startedOn: null,
-      },
-    }),
-  ]);
+  const works = await db.teamsWork.findMany({
+    include: { person: { include: CLOCK } },
+    where: {
+      assignmentId: { in: before.given.map(({ assignmentId }) => assignmentId) },
+      doneOn: null,
+      startedOn: null,
+    },
+  });
 
+  const toNewDay = ({ dueOn, person }: (typeof works)[number]) =>
+    Number(latest(addWorkingDays(dueOn ?? today, moved, readClock(person).hours.days), today));
+
+  // Whoever started on one day moves to one day, so hundreds of people are a few writes.
   await Promise.all(
-    works.map(async ({ dueOn, id, person }) => {
-      const { days } = readClock(person).hours;
-
-      await db.teamsWork.updateMany({
-        data: { dueOn: dueOn && latest(addWorkingDays(dueOn, moved, days), today) },
-        where: { id },
-      });
-    }),
+    [...Map.groupBy(works, (work) => toNewDay(work))].map(([day, them]) =>
+      db.teamsWork.updateMany({
+        data: { dueOn: new Date(day) },
+        where: { id: { in: them.map(({ id }) => id) } },
+      }),
+    ),
   );
 }
 

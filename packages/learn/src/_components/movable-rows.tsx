@@ -22,6 +22,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { GripVerticalIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
+import { ListGroup } from "./list-group";
 
 const POINTER_DISTANCE = 5;
 const TOUCH_DELAY_MS = 200;
@@ -73,12 +74,10 @@ export function MovableRows({
 /** One part. It takes a row at its end too, so an empty one can get its first. */
 export function MovablePart({
   children,
-  className,
   ids,
   part,
 }: {
   children: React.ReactNode;
-  className?: string;
   ids: readonly string[];
   part: string;
 }) {
@@ -86,13 +85,12 @@ export function MovablePart({
 
   return (
     <SortableContext items={[...ids]} strategy={verticalListSortingStrategy}>
-      {children}
+      <ListGroup>{children}</ListGroup>
       <div
         className={cn(
           "h-3 rounded-md",
-          ids.length === 0 && "h-control",
+          ids.length === 0 && "h-11 border border-dashed",
           isOver && "bg-muted",
-          className,
         )}
         ref={setNodeRef}
       />
@@ -141,7 +139,7 @@ export function MovableRow({
           message: "Move {item}",
           values: { item: label },
         })}
-        className="text-muted-foreground/60 hover:text-foreground focus-visible:ring-ring/50 hit-area flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md outline-none focus-visible:ring-[3px] active:cursor-grabbing"
+        className="text-muted-foreground/60 hover:text-foreground focus-visible:ring-ring/50 hit-area relative flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md outline-none focus-visible:ring-[3px] active:cursor-grabbing"
         ref={setActivatorNodeRef}
         type="button"
       >
