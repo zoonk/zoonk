@@ -104,6 +104,22 @@ export function findLibraryItem(
   });
 }
 
+/** One code of an exam's own list. Nobody plans from it, so it's never a library item to whoever plans. */
+export async function getExamAsk(itemId: string): Promise<LibraryItem | null> {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag(SCHOOL_LIBRARY_CACHE_TAG);
+
+  const row = await readSharedLibrary((db) =>
+    db.curriculumItem.findFirst({
+      select: ITEM_SELECT,
+      where: { code: { not: null }, framework: { isExam: true }, id: itemId },
+    }),
+  );
+
+  return row && toLibraryItem(row);
+}
+
 /** One of everyone's items. Null for a school's own, which only its people may read. */
 export async function getSharedItem(itemId: string): Promise<LibraryItem | null> {
   "use cache";

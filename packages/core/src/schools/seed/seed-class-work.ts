@@ -67,15 +67,34 @@ async function beAway({ classId, db, key, name }: Given & { name: SeededName }):
   return rolls.map(({ day }) => new Date(day.getTime() + NOON_MS)).toReversed();
 }
 
-/** Answers a set of questions for these students, some of them wrong and most of them missing the last. */
+/** Some of them miss the first question, and most of them the last. */
+function missesEnds({
+  isLast,
+  question,
+  student,
+}: {
+  isLast: boolean;
+  question: number;
+  student: number;
+}) {
+  return isLast ? student % GETS_LAST === 0 : question > 0 || student % MISSES_FIRST !== 1;
+}
+
+/** Answers a set of questions for these students. */
 export async function answerPractice({
   assignmentId,
   classId,
   db,
+  isRight = missesEnds,
   key,
   students,
   timeZone,
-}: Given & { assignmentId: string; students: readonly SeededName[]; timeZone: string }) {
+}: Given & {
+  assignmentId: string;
+  isRight?: typeof missesEnds;
+  students: readonly SeededName[];
+  timeZone: string;
+}) {
   const { content } = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
   // A test's questions have the same shape.
   const { questions, versions } = readAssignmentContent({ content, kind: "practice" });
@@ -110,12 +129,8 @@ export async function answerPractice({
 
         const { options } = question.content;
         const isLast = index === questions.length - 1;
-
-        const isRight = isLast
-          ? student % GETS_LAST === 0
-          : index > 0 || student % MISSES_FIRST !== 1;
-
-        const picked = options.findIndex(({ isCorrect }) => isCorrect === isRight);
+        const knows = isRight({ isLast, question: index, student });
+        const picked = options.findIndex(({ isCorrect }) => isCorrect === knows);
 
         return [
           {

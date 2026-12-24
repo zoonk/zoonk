@@ -1,7 +1,8 @@
 import { type Place } from "./find-place";
-import { type AttendanceMinimum, type Grade, type Source } from "./place-schema";
+import { type AttendanceMinimum, type Grade } from "./place-schema";
 import { matchGrade, ruleFor, rulesFor } from "./rule-for";
 import { getPassMark, getPassShare, isMarked } from "./scale-values";
+import { type Source } from "./source-schema";
 
 /** A rule of the place the school's own changes would go below. */
 export type BrokenRule = {

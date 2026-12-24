@@ -11,23 +11,17 @@ import { showShown, shownSchema } from "../marks/plan-sharing";
 import { listCameAfter } from "../marks/settle-test";
 import { findPlace } from "../places/find-place";
 import { fitsCard } from "../room/room-set";
-import { type GivenQuestion } from "../work/assignment-content";
 import { listAskedItems } from "../work/class-place";
 import { WAITING_ANSWERS, WORK_STATES, findWorkState, toSchoolDay } from "../work/given-rows";
 import { getYoungestInClass, readClassToGive } from "../work/given-to";
 import { showQuestion } from "../work/show-question";
 import { findLatestTry } from "../work/work-decision";
 import { readTest } from "./hold-test";
+import { showFound } from "./show-found";
+import { fillSkillLists, findSkillLists, skillListSchema } from "./skill-lists";
 import { listBlanks, toTallied } from "./tallied-answer";
-import {
-  type TalliedAnswer,
-  findMostMissed,
-  scoreStudent,
-  tallyQuestion,
-  tallySkills,
-  weighFirst,
-} from "./tally-test";
-import { TEST_WAYS, type TestRules } from "./test-rules";
+import { findMostMissed, scoreStudent, tallyQuestion, tallySkills, weighFirst } from "./tally-test";
+import { TEST_WAYS, madeFromExamSchema } from "./test-rules";
 
 const AWAY = ["excused", "unexcused"] as const;
 
@@ -77,9 +71,13 @@ const testSchema = z.object({
   classSubjectId: z.string(),
   /** Null for any day. */
   day: z.iso.date().nullable(),
+  /** The official exam it was drafted from. */
+  exam: madeFromExamSchema.nullable(),
   isFirst: z.boolean(),
   isGiven: z.boolean(),
   languages: z.array(z.string()),
+  /** The same results by official lists. When it was made from an exam, that exam's goes first. */
+  lists: z.array(skillListSchema),
   mayChange: z.boolean(),
   /** Whether this person may count what came in after a term closed. */
   mayCountLate: z.boolean(),
@@ -122,38 +120,6 @@ const testSchema = z.object({
 
 export type SeenTest = z.output<typeof testSchema>;
 
-function showFound({
-  all,
-  question: { id, points },
-  rules,
-  students,
-}: {
-  all: readonly TalliedAnswer[];
-  question: GivenQuestion;
-  rules: TestRules;
-  students: readonly { enrollmentId: string; name: { short: string } }[];
-}) {
-  const found = rules.found.find(({ questionId }) => questionId === id);
-
-  if (!found) {
-    return null;
-  }
-
-  // Everyone gets the points of a question whose key was wrong, so whoever missed any moves up.
-  const lost = new Set(
-    all.flatMap((answer) =>
-      answer.questionId === id && (answer.points ?? 0) < points ? [answer.enrollmentId] : [],
-    ),
-  );
-
-  return {
-    moves: students.flatMap(({ enrollmentId, name }) =>
-      lost.has(enrollmentId) ? [name.short] : [],
-    ),
-    right: found.right,
-  };
-}
-
 /** A test, from its first draft to what its class answered. */
 export const seeTest = defineSchoolRead({
   area: "work",
@@ -167,6 +133,7 @@ export const seeTest = defineSchoolRead({
 
     return {
       ...test,
+      lists: await fillSkillLists(test),
       skillNames,
       skills: test.skills.map((skill) => ({ ...skill, name: skillNames[skill.skillId] ?? "" })),
     };
@@ -253,9 +220,11 @@ export const seeTest = defineSchoolRead({
       className: schoolClass.name,
       classSubjectId,
       day: row.opensAt && toSchoolDay(row.opensAt, school.timeZone),
+      exam: rules.exam,
       isFirst: rules.isFirst,
       isGiven,
       languages: given.rules.languages,
+      lists: findSkillLists({ place: school.place, test, yearRules: given.rules }),
       mayChange,
       mayCountLate: mayChange && may("see", "results"),
       mayShare: may("change", "marks") && !rules.isFirst,

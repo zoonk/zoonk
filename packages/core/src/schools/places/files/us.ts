@@ -1,4 +1,5 @@
-import { type PlaceFile, type Source } from "../place-schema";
+import { type PlaceFile } from "../place-schema";
+import { type Source } from "../source-schema";
 import { numberedGrades } from "./numbered-grades";
 
 const READ_ON = "2026-12-23";
@@ -58,6 +59,32 @@ export const UNITED_STATES: PlaceFile = {
   ],
   code: "US",
   dayLength: [{ minutes: 390 }],
+  exams: [
+    {
+      for: ["11", "12"],
+      key: "sat",
+      kind: "prepared",
+      name: "SAT",
+      names: ["SAT", "Digital SAT"],
+      parts: { english: "Reading and Writing", math: "Math" },
+      source: {
+        readOn: "2026-12-24",
+        url: "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure",
+      },
+    },
+    {
+      for: ["11", "12"],
+      key: "act",
+      kind: "prepared",
+      name: "ACT",
+      names: ["ACT", "ACT Test"],
+      parts: { english: "English", math: "Math", science: "Science" },
+      source: {
+        readOn: "2026-12-24",
+        url: "https://www.act.org/content/act/en/products-and-services/the-act/test-preparation/act-exam-sections-and-structure.html",
+      },
+    },
+  ],
   help: [
     {
       allDay: true,

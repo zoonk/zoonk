@@ -7,14 +7,14 @@ import { defineSchoolList } from "../access/define-school-capability";
 import { type SchoolReach } from "../access/reach";
 import { getSchoolDay } from "../access/school-day";
 import { isAiToolOn } from "../ai/ai-tools";
-import { roomThingSchema, subjectGradesSchema } from "../classes/class-shape";
+import { roomThingSchema } from "../classes/class-shape";
+import { findFollowed } from "../classes/find-followed";
 import { nameCoursesOf } from "../classes/name-courses";
 import { listMeetings } from "../day/class-meets";
 import { toDay } from "../day/day-date";
 import { getMainGrade, makeCalendars } from "../day/read-class";
 import { toInstant } from "../day/school-time";
 import { type TaughtSubject, listTaughtSubjects } from "../day/taught-subjects";
-import { findCurriculum } from "../places/curricula-for";
 import { getWeekday } from "../places/date-rules";
 import { localizedSchema } from "../places/place-schema";
 import { classStateSchema, planReviewStateSchema } from "./class-state";
@@ -130,7 +130,6 @@ function findRange({ asked, today }: { asked: TeachingRange; today: string }) {
 
 /** One grade of one subject, with the curriculum it follows. */
 function toGradeTracks({ gradeKeys, rules, subject }: TaughtSubject) {
-  const own = subjectGradesSchema.parse(subject.grades);
   const grades = rules.stages.flatMap((stage) => stage.grades);
 
   return gradeKeys.map((gradeKey) => {
@@ -138,14 +137,7 @@ function toGradeTracks({ gradeKeys, rules, subject }: TaughtSubject) {
 
     return {
       age: grade?.age ?? null,
-      curriculum:
-        own.find((one) => one.grade === gradeKey)?.curriculum ??
-        findCurriculum({
-          day: rules.starts,
-          grade: gradeKey,
-          place: rules,
-          subject: subject.subjectKey,
-        }),
+      curriculum: findFollowed({ gradeKey, rules, subject }),
       gradeKey,
       gradeName: grade?.name ?? { en: gradeKey },
     };

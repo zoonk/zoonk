@@ -7,7 +7,7 @@ import { type SearchedItem } from "./list-own-items";
 /** A country's whole curriculum is a few megabytes, and a server rarely serves more than a few countries. */
 const MOST_KEPT = 12;
 
-type Index = ItemIndex<SearchedItem & { hidesText: boolean }>;
+type Index = ItemIndex<SearchedItem & { hidesText: boolean; isExam: boolean }>;
 type Kept = { index: Promise<Index>; stamp: string };
 
 /** Made once by each server and kept, since a curriculum never changes between two loads of it. */
@@ -16,7 +16,7 @@ const kept = new Map<string, Kept>();
 async function readIndex(frameworkId: string): Promise<Index> {
   const rows = await readSharedLibrary((db) =>
     db.curriculumItem.findMany({
-      include: { framework: { select: { publisherId: true, textUse: true } } },
+      include: { framework: { select: { isExam: true, publisherId: true, textUse: true } } },
       orderBy: { position: "asc" },
       where: { frameworkId, schoolId: SHARED_LIBRARY },
     }),
@@ -29,11 +29,13 @@ async function readIndex(frameworkId: string): Promise<Index> {
       grades: row.gradeKeys,
       hidesText: row.framework.textUse === "ownWords",
       id: row.id,
+      isExam: row.framework.isExam,
       otherCodes: row.otherCodes,
       parent: row.parentId,
       shortTitle: row.shortTitle,
       subjects: row.subjectKeys,
-      teachable: row.isTeachable,
+      // Nobody teaches from an exam's list, and teachers look for its codes all the same.
+      teachable: row.isTeachable || (row.framework.isExam && row.code !== null),
       text: row.text,
     })),
   );
