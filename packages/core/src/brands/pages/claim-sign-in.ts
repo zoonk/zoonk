@@ -209,6 +209,8 @@ export async function findProof(organizationId: string) {
 
 /** The work address this session has just proved for this company's page, or null. */
 export async function getProvenEmail(organizationId: string): Promise<string | null> {
+  "use cache: private";
+
   const proof = await findProof(organizationId);
   return proof?.email ?? null;
 }

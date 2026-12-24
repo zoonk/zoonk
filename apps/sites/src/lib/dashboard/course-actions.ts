@@ -6,7 +6,6 @@ import { type CourseAsk, requestCourse } from "@zoonk/core/brands/problems/reque
 import { answerTimeZoneSchema } from "@zoonk/core/learner/contract";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
-import { refresh } from "next/cache";
 import { z } from "zod";
 
 export async function requestCourseAction(ask: Unchecked<CourseAsk>) {
@@ -15,13 +14,7 @@ export async function requestCourseAction(ask: Unchecked<CourseAsk>) {
 
 /** Adds a lesson, a chapter or a course by hand, and says which lesson to open. */
 export async function addPartAction(input: Unchecked<{ part: NewCoursePart; requestKey: string }>) {
-  const answer = await addCoursePart({ input });
-
-  if (answer.status === "published") {
-    refresh();
-  }
-
-  return answer;
+  return addCoursePart({ input });
 }
 
 const startSchema = z.object({ courseId: uuidSchema(), timeZone: answerTimeZoneSchema });

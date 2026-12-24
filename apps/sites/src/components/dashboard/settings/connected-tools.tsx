@@ -9,6 +9,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { getLearnerClock } from "@zoonk/learner-web/lib/learner/learner-clock";
 import { AIToolIcon } from "@zoonk/ui/components/ai-tool-icon";
 import { getExtracted } from "next-intl/server";
 import { DisconnectTool } from "./disconnect-tool";
@@ -16,8 +17,9 @@ import { getConnectionKind } from "./tool-kinds";
 
 /** The tools that can reach the company now: which, whose, and since when they've been quiet. */
 export async function ConnectedTools({ connections }: { connections: BrandConnection[] }) {
-  const [t, day] = await Promise.all([getExtracted(), getViewerDay()]);
-  const today = day(new Date(), { dateStyle: "short" });
+  const [t, day, { now }] = await Promise.all([getExtracted(), getViewerDay(), getLearnerClock()]);
+
+  const today = day(new Date(now), { dateStyle: "short" });
 
   const toLastUse = (date: Date) =>
     day(date, { dateStyle: "short" }) === today

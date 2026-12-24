@@ -423,12 +423,7 @@ describe(inspectProductSites, () => {
     });
 
     expect(tied.sites).toMatchObject({
-      brand: {
-        domain: "lumen.example",
-        evidence: null,
-        iconUrl: null,
-        url: "https://lumen.example/",
-      },
+      brand: { domain: "lumen.example", evidence: null, url: "https://lumen.example/" },
       product: { url: "https://developer.lumen.example/orbit-api" },
     });
 
@@ -545,12 +540,7 @@ describe(readJudgedPage, () => {
 
 describe(needsOwnerJudgment, () => {
   const sites: ProductSites = {
-    brand: {
-      domain: "lumen.example",
-      evidence: null,
-      iconUrl: null,
-      url: "https://lumen.example/",
-    },
+    brand: { domain: "lumen.example", evidence: null, url: "https://lumen.example/" },
     product: { domain: "orbit.example", imageUrl: null, links: [], url: "https://orbit.example/" },
   };
 
@@ -568,12 +558,7 @@ describe(needsOwnerJudgment, () => {
 
 describe(isOfficialPage, () => {
   const sites: ProductSites = {
-    brand: {
-      domain: "lumen.example",
-      evidence: null,
-      iconUrl: null,
-      url: "https://lumen.example/",
-    },
+    brand: { domain: "lumen.example", evidence: null, url: "https://lumen.example/" },
     product: {
       domain: "orbit.example",
       imageUrl: null,

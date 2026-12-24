@@ -1,8 +1,8 @@
 import "server-only";
 import { type BrandDocument, type BrandDocumentInclude, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { cacheTag } from "next/cache";
-import { siteTag } from "../../cache/tags";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { brandTeamTag } from "../../cache/tags";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { toRegistrableDomain } from "../../library/products/registrable-domain";
@@ -118,8 +118,6 @@ export async function listBrandDocuments({
     return reader;
   }
 
-  cacheTag(siteTag(reader.organizationId));
-
   const page = toListPage(asked);
   const where = { archivedAt: null, organizationId: reader.organizationId };
 
@@ -179,8 +177,6 @@ export async function getBrandDocument({
   if (reader.status !== "ready") {
     return reader;
   }
-
-  cacheTag(siteTag(reader.organizationId));
 
   const row = isUuid(documentId)
     ? await prisma.brandDocument.findFirst({
@@ -298,6 +294,7 @@ export async function readDocumentAgain({
       })
     : 0;
 
+  revalidateCacheTags([brandTeamTag(organizationId)]);
   return started > 0 ? { status: "started" } : { status: "notFound" };
 }
 
@@ -342,5 +339,6 @@ export async function skipUnreadPages({
       return count > 0;
     }));
 
+  revalidateCacheTags([brandTeamTag(organizationId)]);
   return { status: isStarted ? "started" : "notFound" };
 }

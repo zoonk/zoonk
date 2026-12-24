@@ -2,8 +2,11 @@ import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { brandTeamTag } from "../../cache/tags";
 import { getSession } from "../../users/get-session";
 import { getBrandActor } from "../_utils/brand-actor";
+import { getBrandReader } from "../_utils/brand-reader";
 import { getPersonName } from "../_utils/person-name";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
@@ -141,7 +144,9 @@ export async function joinTeam(
  * only they get an invitation's id.
  */
 export async function getTeam(organizationId?: string) {
-  const actor = await getBrandActor({ organizationId, role: "member" });
+  "use cache: private";
+
+  const actor = await getBrandReader(organizationId);
 
   if (actor.status !== "ready") {
     return actor;
@@ -203,5 +208,10 @@ export async function cancelInvitation({
       })
     : { count: 0 };
 
-  return { status: count > 0 ? ("canceled" as const) : ("notFound" as const) };
+  if (count === 0) {
+    return { status: "notFound" as const };
+  }
+
+  revalidateCacheTags([brandTeamTag(actor.organizationId)]);
+  return { status: "canceled" as const };
 }

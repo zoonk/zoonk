@@ -1,9 +1,9 @@
 import { instant } from "@next/playwright";
 import { prisma } from "@zoonk/db";
+import { waitForStaticPagePrefetch } from "@zoonk/e2e/full-prefetch";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { type Page, expect, test } from "./fixtures";
-import { waitForStaticPagePrefetch } from "./full-prefetch";
 import { stopRuns } from "./generation-run";
 import { LONG_NOTES, LONG_NOTES_TITLE, pasteInto } from "./paste";
 

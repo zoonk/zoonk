@@ -11,7 +11,6 @@ import {
 } from "@/lib/dashboard/website-proof-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
-import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
@@ -20,7 +19,6 @@ import { useState, useTransition } from "react";
 type Step = { id: string; kind: "code" } | { kind: "form" } | { kind: "proof"; proof: Proof };
 
 function useProof({ documentId, domain }: { documentId: string; domain: string }) {
-  const router = useRouter();
   const [method, setMethod] = useState<ClaimMethod>("email");
   const [name, setName] = useState("");
   const [step, setStep] = useState<Step>({ kind: "form" });
@@ -65,8 +63,8 @@ function useProof({ documentId, domain }: { documentId: string; domain: string }
     startTransition(async () => {
       const { data } = await safeAsync(() => finishWebsiteProofAction({ ...asked, ...proof }));
 
+      // The page comes back with the answer, as the company's own.
       if (data?.status === "proved") {
-        router.refresh();
         return;
       }
 

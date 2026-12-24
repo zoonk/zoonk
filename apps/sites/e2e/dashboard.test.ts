@@ -1,5 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { instant } from "@next/playwright";
 import { prisma } from "@zoonk/db";
+import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -133,6 +136,45 @@ test.describe("someone on the team of two companies", () => {
 
       // A full-screen page names its record in its header, outside `main`.
       await expect(page.locator("body")).toContainText(CURRENT);
+    });
+  });
+
+  // A read that isn't in the link's prefetch leaves a skeleton on every press.
+  [
+    { links: ["problems", "courses", "sources", "people", "jobs", "settings"], page: "/dashboard" },
+    {
+      links: [
+        "settings/page",
+        "settings/languages",
+        "settings/domain",
+        "settings/team",
+        "settings/ai-tools",
+        "settings/billing",
+        "changes",
+      ],
+      page: "/dashboard/settings",
+    },
+    { links: [""], page: "/dashboard/people" },
+  ].forEach(({ links, page: from }) => {
+    links.forEach((link) => {
+      const to = ["/dashboard", link].filter(Boolean).join("/");
+
+      test(`shows ${to} at once from ${from}`, async ({ page, visitSite }) => {
+        const origin = await visitSite({ cookie: account.cookies, host });
+        const prefetched = waitForFullPrefetch(page, to);
+        await page.goto(`${origin}${from}`);
+        const pressed = page.locator(`a[href="${to}"]:visible`).first();
+        await expectHydrated(pressed);
+        await prefetched;
+
+        await instant(page, async () => {
+          await pressed.click();
+
+          await expect(page).toHaveURL(`${origin}${to}`);
+          await expect(page.locator("main [data-slot=skeleton]:visible")).toHaveCount(0);
+          await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        });
+      });
     });
   });
 

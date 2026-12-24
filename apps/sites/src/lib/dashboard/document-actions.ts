@@ -42,7 +42,6 @@ export async function readDocumentAgainAction(documentId: Unchecked<string>) {
   }
 
   const { status } = await readDocumentAgain({ documentId });
-  refresh();
   return { status };
 }
 
@@ -52,7 +51,6 @@ export async function skipUnreadPagesAction(documentId: Unchecked<string>) {
   }
 
   const { status } = await skipUnreadPages({ documentId });
-  refresh();
   return { status };
 }
 
@@ -66,7 +64,11 @@ export async function takeFindingsAction(
     await publishBrandChanges({ input: { fixes: [{ changes: [change] }] } }),
   );
 
-  refresh();
+  // Read again since, so there's something else to choose from.
+  if (answer.status === "changed" || answer.status === "invalid") {
+    refresh();
+  }
+
   return answer;
 }
 

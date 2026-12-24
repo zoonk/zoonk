@@ -47,7 +47,7 @@ struct PlanToolbar: ViewModifier {
     }
 
     if context.plan.shareable != false {
-      ShareLink(item: shareURL) {
+      ShareLink(item: shareURL, preview: SharePreview(link: context.goal.displayName)) {
         Label {
           Text("Share the plan", tableName: "Plan", comment: "Shares a link to the plan")
         } icon: {
