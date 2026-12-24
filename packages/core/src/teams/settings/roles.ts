@@ -3,7 +3,7 @@ import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 
 /** The five things somebody can be, from the least. Leading is a mark on a team, beside the other four. */
-export const ROLE_ROWS = ["learns", "leads", "writes", "runs", "owns"] as const;
+const ROLE_ROWS = ["learns", "leads", "writes", "runs", "owns"] as const;
 
 export type RoleRow = (typeof ROLE_ROWS)[number];
 

@@ -1,0 +1,160 @@
+import { type TransactionClient } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { type CompanyDb } from "../access/company-db";
+import { defineTeamsChange } from "../access/define-teams-capability";
+import { type TeamsActor, holdsNeed } from "../access/teams-actor";
+import { notThere, refuse } from "../access/teams-answer";
+import { giveOut } from "../giving/give-out";
+import { dropWaitingLessons, listWaitingLessons } from "../writing/waiting-lessons";
+import { findTeachableCourse } from "./find-teachable-course";
+import { lockTraining } from "./lock-training";
+import { publishWaitingLessons } from "./publish-waiting-lessons";
+
+const MAX_NEWS = 400;
+
+type Given = { organizationId: string; trainingId: string };
+
+async function findWaiting(tx: TransactionClient, given: Given) {
+  const training = await lockTraining(tx, given);
+  const [edition] = training?.editions ?? [];
+
+  if (!training || !edition || training.state === "retired") {
+    return notThere();
+  }
+
+  const { organizationId } = given;
+  const course = await findTeachableCourse(tx, { ...edition, organizationId });
+
+  const waiting = await listWaitingLessons(tx, {
+    lessonIds: course?.lessons.map(({ id }) => id) ?? [],
+    organizationId,
+  });
+
+  return waiting.length > 0 ? { edition, training, waiting } : refuse("nothingWaits");
+}
+
+/** Only whoever took the version before hears what changed. Everybody else gets the new course. */
+async function tellWhoTookIt(
+  { actor, db, now, tx }: { actor: TeamsActor; db: CompanyDb; now: Date; tx: TransactionClient },
+  { trainingId, version, words }: { trainingId: string; version: number; words: string },
+): Promise<void> {
+  const { organizationId, personId, userId } = actor;
+
+  await db.teamsTraining.updateMany({ data: { version }, where: { id: trainingId } });
+
+  const { id: assignmentId } = await db.teamsAssignment.create({
+    data: {
+      forEveryone: true,
+      givenById: personId,
+      kind: "news",
+      newsVersion: version,
+      trainingId,
+      whoeverJoins: false,
+      words,
+    },
+  });
+
+  await giveOut(tx, { assignmentId, now, organizationId, userId });
+}
+
+/**
+ * Somebody says yes to the new versions of a course's lessons, once each was opened and nothing its documents say
+ * is open. `news` is what whoever took the version before is told, in a line. Whoever is in the middle of it
+ * finishes the one they started.
+ */
+export const publishCourseChanges = defineTeamsChange({
+  input: z.strictObject({
+    news: z.string().trim().min(1).max(MAX_NEWS).nullable(),
+    trainingId: uuidSchema(),
+  }),
+  name: "publishCourseChanges",
+  needs: "writes",
+  output: z.object({ lessons: z.int() }),
+  reach: "company",
+  run: async ({ actor, db, now, tx }, { news, trainingId }) => {
+    const { organizationId } = actor;
+    const { edition, training, waiting } = await findWaiting(tx, { organizationId, trainingId });
+    const read = new Set(edition.readLessonIds);
+
+    if (news !== null && !holdsNeed(actor, "runs") && training.keeperId !== actor.personId) {
+      return refuse("keeperOnly");
+    }
+
+    if (waiting.some(({ isWritten }) => !isWritten)) {
+      return refuse("unwritten");
+    }
+
+    if (waiting.some(({ id }) => !read.has(id))) {
+      return refuse("unread");
+    }
+
+    if ((await db.teamsPoint.count({ where: { state: "open", trainingId } })) > 0) {
+      return refuse("openPoints");
+    }
+
+    await publishWaitingLessons(tx, { edition, waiting });
+    const published = waiting.map(({ lessonId }) => lessonId);
+
+    await db.teamsEdition.updateMany({
+      data: { behindSince: now },
+      where: { behindSince: null, id: { not: edition.id }, trainingId },
+    });
+
+    await db.teamsPoint.deleteMany({
+      where: { lessonId: { in: published }, trainingId, words: "" },
+    });
+
+    await db.teamsPoint.updateMany({
+      data: { earlierWords: null },
+      where: { lessonId: { in: published }, trainingId },
+    });
+
+    if (news !== null) {
+      await tellWhoTookIt(
+        { actor, db, now, tx },
+        { trainingId, version: training.version + 1, words: news },
+      );
+    }
+
+    return {
+      aboutId: trainingId,
+      after: { lessons: waiting.map(({ title }) => title), news },
+      before: null,
+      output: { lessons: waiting.length },
+    };
+  },
+  tool: false,
+});
+
+/** Nobody wants the new versions. The course stays as people have it, and what the documents say stays open. */
+export const dropCourseChanges = defineTeamsChange({
+  input: z.strictObject({ trainingId: uuidSchema() }),
+  name: "dropCourseChanges",
+  needs: "writes",
+  output: z.object({ dropped: z.int() }),
+  reach: "company",
+  run: async ({ actor: { organizationId }, db, tx }, { trainingId }) => {
+    const { waiting } = await findWaiting(tx, { organizationId, trainingId });
+    const lessonIds = waiting.map(({ lessonId }) => lessonId);
+    await dropWaitingLessons(tx, { lessonIds, organizationId });
+
+    // They were seen to be taught, or taken out, by a version that's gone.
+    await db.teamsPoint.updateMany({
+      data: { settledById: null, state: "open", why: null },
+      where: {
+        OR: [{ settledById: null, state: "taught" }, { words: "" }],
+        lessonId: { in: lessonIds },
+        trainingId,
+      },
+    });
+
+    return {
+      aboutId: trainingId,
+      after: { dropped: waiting.map(({ title }) => title) },
+      before: null,
+      output: { dropped: waiting.length },
+    };
+  },
+  tool: false,
+});

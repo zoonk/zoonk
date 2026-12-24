@@ -112,4 +112,6 @@ export async function seedClinicaIpe(now: Date): Promise<void> {
       facts: { practiced: true },
     });
   }, Promise.resolve());
+
+  await ipe.openMonth();
 }

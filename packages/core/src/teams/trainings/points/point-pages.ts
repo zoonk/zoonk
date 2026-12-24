@@ -4,6 +4,7 @@ import { prisma } from "@zoonk/db";
 import { loadCompanySources } from "../../../brands/problems/_utils/company-sources";
 import { findAnsweringCompany } from "../../../brands/problems/company-pages";
 import { type MaterialPage, toMaterialPages } from "../../../library/sources/material-pages";
+import { systemDb } from "../../access/system-db";
 
 /** What one call reads well: a few pages, whole. */
 const BATCH_CHARACTERS = 10_000;
@@ -35,10 +36,26 @@ function toBatches(pages: readonly PointPage[]): PointPage[][] {
   return batches;
 }
 
-/** Every page of the documents picked for a course, in lots one call can read. */
-export async function listPointBatches(
-  courseId: string,
-): Promise<{ batches: PointPage[][]; isWhole: boolean }> {
+/** A page some rule was found on, by its words. */
+type ReadPage = Pick<PointPage, "page" | "sourceId" | "textHash">;
+
+function toPageKey({ sourceId, textHash }: { sourceId: string | null; textHash: string }): string {
+  return `${sourceId}:${textHash}`;
+}
+
+/**
+ * Every page of the documents picked for a course, in lots one call can read. A page that says what it said when
+ * its rules were found isn't read again: another reading could only lose one of them.
+ */
+export async function listPointBatches({
+  courseId,
+  organizationId,
+  trainingId,
+}: {
+  courseId: string;
+  organizationId: string;
+  trainingId: string;
+}): Promise<{ batches: PointPage[][]; isWhole: boolean; unchanged: ReadPage[] }> {
   const reading = await findAnsweringCompany(courseId);
   const sources = reading?.pickedOnly ? await loadCompanySources(reading) : [];
 
@@ -50,8 +67,21 @@ export async function listPointBatches(
     title,
   }));
 
-  const batches = toBatches(pages);
-  return { batches: batches.slice(0, MAX_BATCHES), isWhole: batches.length <= MAX_BATCHES };
+  const known = await systemDb(prisma, organizationId).teamsPoint.findMany({
+    select: { sourceId: true, textHash: true },
+    where: { sourceId: { not: null }, trainingId, words: { not: "" } },
+  });
+
+  const read = new Set(known.map((point) => toPageKey(point)));
+  const batches = toBatches(pages.filter((page) => !read.has(toPageKey(page))));
+
+  return {
+    batches: batches.slice(0, MAX_BATCHES),
+    isWhole: batches.length <= MAX_BATCHES,
+    unchanged: pages.flatMap(({ page, sourceId, textHash }) =>
+      read.has(toPageKey({ sourceId, textHash })) ? [{ page, sourceId, textHash }] : [],
+    ),
+  };
 }
 
 /** The course's documents that a run has to wait for: just added, and still being read. */

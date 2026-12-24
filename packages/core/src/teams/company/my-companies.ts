@@ -3,6 +3,7 @@ import { type TeamsPerson, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getUserSessionCacheTag } from "../../cache/tags";
 import { getSession } from "../../users/get-session";
+import { getTeamsTag } from "../access/run-teams-capability";
 import { getNoticeVersion } from "../settings/notice-version";
 
 /** A company somebody works at, and what they are there. */
@@ -23,7 +24,7 @@ export type MyCompany = {
 };
 
 /** `yes`: somebody there has to say it. `day`: their first one is ahead. `plan`: the company isn't set up yet. */
-export type WaitsFor = { day: Date; for: "day" } | { for: "plan" | "yes" };
+type WaitsFor = { day: Date; for: "day" } | { for: "plan" | "yes" };
 
 export type MyCompanies = {
   account: { email: string; image: string | null; name: string };
@@ -62,6 +63,9 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
     },
     where: { leftOn: null, userId },
   });
+
+  // Somebody else lets them in, takes them out and changes what they are there.
+  cacheTag(...people.map(({ organizationId }) => getTeamsTag(organizationId)));
 
   const looks = await prisma.organization.findMany({
     select: { id: true, logo: true, name: true },

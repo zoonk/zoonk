@@ -6,6 +6,7 @@ import { defineOwnChange, defineOwnRead } from "../access/define-teams-capabilit
 import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
 import { oweMessage } from "../messages/owe-message";
+import { answerFromColleague } from "../trainings/answer-question";
 import { addDays } from "../work/_utils/days";
 import { getCompanyDay, toIsoDay } from "./_utils/today";
 
@@ -108,6 +109,8 @@ export const answerQuestionToMe = defineOwnChange({
       return notThere();
     }
 
+    // Whoever writes a course asked it, so the answer is one more thing the course says.
+    await answerFromColleague(tx, { answer, answeredById: actor.personId, note });
     await oweMessage(tx, { about: note.id, kind: "answer", personId: note.fromId });
     return { id: note.id };
   },

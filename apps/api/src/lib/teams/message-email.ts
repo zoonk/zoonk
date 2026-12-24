@@ -96,6 +96,12 @@ function writeMessage(message: TeamsEmail): Promise<MessageWords> {
     case "leadWeek":
       return MESSAGE_WRITERS.leadWeek(message);
 
+    case "wrong":
+      return MESSAGE_WRITERS.wrong(message);
+
+    case "wrongAnswer":
+      return MESSAGE_WRITERS.wrongAnswer(message);
+
     case "notice":
       return MESSAGE_WRITERS.notice(message);
 

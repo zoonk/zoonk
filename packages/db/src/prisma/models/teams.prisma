@@ -100,6 +100,8 @@ enum TeamsNoteKind {
 }
 
 enum TeamsProposalKind {
+  /// Lessons with nothing beside them.
+  lessons
   give
   situation
   path
@@ -172,7 +174,8 @@ model TeamsCompany {
   helpOn            Boolean                 @default(true) @map("help_on")
   /// The most its AI may cost in a month, in millionths of `currency`. Null: no limit.
   aiLimitMicros     BigInt?                 @map("ai_limit_micros")
-  /// Fixed by its first plan, by card or by contract. Null until then.
+  /// What it pays in, which its country decides and nobody picks. Fixed by its first plan, by card or by
+  /// contract. Null until then.
   currency          String?                 @db.VarChar(3)
   /// Whether its own AI may suggest changes. Reading needs no switch.
   aiProposes        Boolean                 @default(false) @map("ai_proposes")
@@ -303,7 +306,7 @@ model TeamsPerson {
   @@map("teams_people")
 }
 
-/// Whole UTC days somebody was on the list, the first and the last included. An open one is what "works
+/// Whole days somebody was on the list, by the date where the company is, the first and the last included. An open one is what "works
 /// here" means, and these days are what the bill counts.
 model TeamsStay {
   id             String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
@@ -857,6 +860,8 @@ model TeamsProposal {
   clientId       String             @map("client_id")
   /// What whoever decided was shown. Another one means it changed since, and the yes doesn't hold.
   digest         String?
+  /// The lessons and the practice of it that somebody opened. A yes waits for all of them.
+  openedIds      String[]           @default([]) @map("opened_ids") @db.Uuid
   decidedById    String?            @map("decided_by_id") @db.Uuid
   decidedAt      DateTime?          @map("decided_at")
   /// What the AI is told when somebody says no.

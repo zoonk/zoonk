@@ -1,34 +1,22 @@
 import "server-only";
-import { issueSignedToken, presignUrl } from "@vercel/blob";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
-import { reportFailure } from "@zoonk/utils/logger";
-import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
-import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
-import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
-import {
-  MAX_SOURCE_UPLOAD_BYTES,
-  SOURCE_UPLOAD_CONTENT_TYPES,
-} from "../../library/sources/source-limits";
 import { keepUploadedBlob } from "../../library/sources/upload-blob";
 import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { isCompanyFile } from "./_utils/company-file";
 import { toDocumentAddress } from "./_utils/document-address";
 import { DOCUMENT_USES, documentAddressSchema, documentFileSchema } from "./contract";
-import { discardUnreadFile } from "./document-file";
-import { NOTHING_UNREAD } from "./document-reading";
-
-const TOKEN_LIFETIME_MS = 900_000;
-const UNREGISTERED_UPLOAD_DAYS = 1;
-/** What the SDK sends with its own uploads; a request without it is refused. */
-const BLOB_API_VERSION = "13";
+import {
+  type DocumentUpload,
+  dropPassedOver,
+  openUploadPlace,
+  registerDocumentFile,
+} from "./register-document";
 
 type EditorRefusal = BrandRefusal | { status: "subscriptionNeeded" };
 
 type Added = { documentId: string; status: "added" };
-
-export type DocumentUpload = { headers: Record<string, string>; pathname: string; url: string };
 
 /**
  * A place for one file of the company's, which the browser sends straight to our private storage.
@@ -47,60 +35,8 @@ export async function createDocumentUpload({
     return actor;
   }
 
-  const pathname = getSourceUploadPathname({ fileName, userId: actor.organizationId });
-  const store = getPrivateBlobStore();
-  const validUntil = Date.now() + TOKEN_LIFETIME_MS;
-
-  const token = await issueSignedToken({
-    allowedContentTypes: [...SOURCE_UPLOAD_CONTENT_TYPES],
-    maximumSizeInBytes: MAX_SOURCE_UPLOAD_BYTES,
-    operations: ["put"],
-    pathname,
-    validUntil,
-    ...store,
-  });
-
-  const { presignedUrl } = await presignUrl(token, {
-    access: "private",
-    addRandomSuffix: false,
-    allowOverwrite: false,
-    operation: "put",
-    pathname,
-    ttlDays: UNREGISTERED_UPLOAD_DAYS,
-    validUntil,
-  });
-
-  return {
-    status: "ready",
-    upload: {
-      headers: {
-        "x-api-version": BLOB_API_VERSION,
-        "x-vercel-blob-access": "private",
-        "x-vercel-blob-store-id": store.storeId.replace(/^store_/u, ""),
-      },
-      pathname,
-      url: presignedUrl,
-    },
-  };
-}
-
-/** The file that waits to replace the document's, unless a run is reading it, which deletes it itself. */
-async function lockWaitingFile(
-  tx: TransactionClient,
-  { documentId, organizationId }: { documentId: string; organizationId: string },
-): Promise<string | null> {
-  await tx.$queryRaw`
-    SELECT id FROM brand_documents
-    WHERE id = ${documentId}::uuid AND organization_id = ${organizationId}::uuid
-    FOR UPDATE
-  `;
-
-  const document = await tx.brandDocument.findFirst({
-    select: { replacementUrl: true },
-    where: { id: documentId, organizationId, runId: null },
-  });
-
-  return document?.replacementUrl ?? null;
+  const upload = await openUploadPlace({ fileName, organizationId: actor.organizationId });
+  return { status: "ready", upload };
 }
 
 /**
@@ -137,59 +73,17 @@ export async function addDocumentFile({
     return { status: "invalid" };
   }
 
-  const { documentId, passedOver } = await prisma.$transaction(async (tx) => {
-    const waiting = replaced
-      ? await lockWaitingFile(tx, { documentId: replaced, organizationId })
-      : null;
-
-    if (replaced) {
-      const { count } = await tx.brandDocument.updateMany({
-        // A reading still going on is of an older file, so it no longer holds the document.
-        data: {
-          ...NOTHING_UNREAD,
-          problem: null,
-          replacementTitle: fileName,
-          replacementUrl: pathname,
-          runId: null,
-          state: "owed",
-        },
-        where: { archivedAt: null, id: replaced, organizationId, origin: "upload" },
-      });
-
-      if (count === 0) {
-        return { documentId: null, passedOver: null };
-      }
-    }
-
-    const created = replaced
-      ? { id: replaced }
-      : await tx.brandDocument.create({
-          data: {
-            ...DOCUMENT_USES[use],
-            organizationId,
-            origin: "upload",
-            title: fileName,
-            url: pathname,
-          },
-        });
-
-    await oweFollowUps({
-      db: tx,
-      followUps: [{ input: { documentId: created.id }, kind: "readBrandDocument" }],
+  const { documentId, passedOver } = await prisma.$transaction((tx) =>
+    registerDocumentFile(tx, {
+      file: { fileName, pathname, replaces: replaced },
+      organizationId,
+      use: DOCUMENT_USES[use],
       userId,
-    });
-
-    return { documentId: created.id, passedOver: waiting };
-  });
+    }),
+  );
 
   if (documentId && passedOver) {
-    const { error } = await safeAsync(() =>
-      discardUnreadFile({ documentId, pathname: passedOver }),
-    );
-
-    if (error) {
-      reportFailure("A company's private file stayed after a newer one replaced it", { error });
-    }
+    await dropPassedOver({ documentId, pathname: passedOver });
   }
 
   return documentId ? { documentId, status: "added" } : { status: "notFound" };

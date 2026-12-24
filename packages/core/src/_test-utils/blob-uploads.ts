@@ -1,5 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { type GetBlobResult, type PutBlobResult, get, put } from "@vercel/blob";
+import {
+  type GetBlobResult,
+  type PutBlobResult,
+  get,
+  issueSignedToken,
+  presignUrl,
+  put,
+} from "@vercel/blob";
 import { vi } from "vitest";
 
 export function storedAt({ pathname, url }: { pathname: string; url: string }): PutBlobResult {
@@ -17,6 +24,18 @@ export function storeBlobUploads({ url }: { url?: string } = {}): void {
   vi.mocked(put).mockImplementation(async (pathname) =>
     storedAt({ pathname, url: url ?? `https://blob.test/${randomUUID()}-${pathname}` }),
   );
+}
+
+/** A place a browser could send a file to, for whoever asks for one. */
+export function signUploadPlaces(): void {
+  vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
+
+  vi.mocked(issueSignedToken).mockResolvedValue({
+    clientSigningToken: "test",
+    delegationToken: "test",
+  } as unknown as Awaited<ReturnType<typeof issueSignedToken>>);
+
+  vi.mocked(presignUrl).mockResolvedValue({ presignedUrl: "https://blob.test/place" });
 }
 
 export function serveStoredFile(file: { data: Uint8Array; mediaType: string }) {

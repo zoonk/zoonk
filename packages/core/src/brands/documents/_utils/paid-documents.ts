@@ -4,7 +4,7 @@ import {
   type BrandDocumentWhereInput,
   prisma,
 } from "@zoonk/db";
-import { findSubscribedBrands } from "../../sites/subscription";
+import { findReadingCompanies } from "./reading-companies";
 
 const MAX_DOCUMENTS = 200;
 
@@ -16,9 +16,9 @@ export async function listPaidDocuments({
   orderBy: BrandDocumentOrderByWithRelationInput[];
   where: BrandDocumentWhereInput;
 }): Promise<string[]> {
-  const owed = { ...where, archivedAt: null, organization: { brandSite: { removedAt: null } } };
+  const owed = { ...where, archivedAt: null };
   const companies = await prisma.brandDocument.groupBy({ by: ["organizationId"], where: owed });
-  const paying = await findSubscribedBrands(companies.map((company) => company.organizationId));
+  const paying = await findReadingCompanies(companies.map((company) => company.organizationId));
 
   const documents = await prisma.brandDocument.findMany({
     orderBy,

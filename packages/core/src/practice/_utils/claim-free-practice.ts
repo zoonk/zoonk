@@ -1,6 +1,5 @@
 import { type TransactionClient } from "@zoonk/db";
 import { everyCompanyDb, systemDb } from "../../teams/access/system-db";
-import { lockCompany } from "../../teams/people/_utils/lock-company";
 
 /** The free one, and the ways back into it. */
 const FREE_RUNS = 3;
@@ -15,7 +14,6 @@ export async function claimFreePractice(
 ): Promise<boolean> {
   // One account asking for two companies at once would break the unique key and with it the whole write.
   await tx.$queryRaw`SELECT 1 FROM users WHERE id = ${userId}::uuid FOR NO KEY UPDATE`;
-  await lockCompany(tx, organizationId);
   const db = systemDb(tx, organizationId);
 
   const [company, elsewhere, runs] = await Promise.all([
@@ -35,6 +33,10 @@ export async function claimFreePractice(
     return false;
   }
 
-  await db.teamsCompany.updateMany({ data: { freePracticeById: userId }, where: {} });
-  return true;
+  const { count } = await db.teamsCompany.updateMany({
+    data: { freePracticeById: userId },
+    where: { freePracticeById: null },
+  });
+
+  return count > 0;
 }

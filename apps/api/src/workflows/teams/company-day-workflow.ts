@@ -2,6 +2,7 @@ import { chunk } from "@zoonk/utils/chunk";
 import { settle } from "../_shared/workflow-report";
 import {
   bringBackWhoIsDueStep,
+  closeLastDaysStep,
   findMondayStep,
   listRenewalLotsStep,
   listTopicsToMakeStep,
@@ -50,19 +51,28 @@ async function openWeek({
 }
 
 /**
- * What a company's morning brings before anybody starts: who's back, next year's round of what comes around,
- * and who has something due in a week or in two days. Run twice the same day, it changes nothing.
+ * What a company's morning brings before anybody starts: who's out, who's back, next year's round of what comes around,
+ * and who has something due in a week or in two days. A closed one only has who's out. Run twice the same day, it
+ * changes nothing.
  */
 export async function companyDayWorkflow({
+  isClosed,
   now,
   organizationId,
 }: {
+  isClosed: boolean;
   now: Date;
   organizationId: string;
 }): Promise<void> {
   "use workflow";
 
   const company = { now, organizationId };
+  await closeLastDaysStep(company);
+
+  if (isClosed) {
+    return;
+  }
+
   await bringBackWhoIsDueStep(company);
 
   const lots = await listRenewalLotsStep(organizationId);

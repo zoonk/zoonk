@@ -214,4 +214,6 @@ export async function seedFinchHome(now: Date): Promise<void> {
   await prisma.$transaction((tx) =>
     endStay(tx, { now: finch.at(3), organizationId, personId: finch.person("Paula Reyes").id }),
   );
+
+  await finch.openMonth();
 }

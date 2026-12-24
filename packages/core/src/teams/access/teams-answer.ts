@@ -34,6 +34,11 @@ export function notThere(): never {
   throw new TeamsStopError(NOT_FOUND);
 }
 
+/** Ends a write because another one inside it was refused. */
+export function stopWith(outcome: Outcome): never {
+  throw new TeamsStopError(outcome);
+}
+
 export function toOutcome(error: unknown): Outcome {
   if (error instanceof TeamsStopError) {
     return error.outcome;

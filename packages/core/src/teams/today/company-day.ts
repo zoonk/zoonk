@@ -1,10 +1,13 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { oweMessages } from "../messages/owe-message";
+import { readToday } from "../people/_utils/read-today";
 import { comeBack } from "../people/away";
+import { endLastDays } from "../people/end-last-days";
+import { forgetWhoLeft } from "../people/forget-who-left";
 import { daysBetween } from "../work/_utils/days";
 import { GIVE_LOT } from "../work/give-lot";
 import { giveMissing } from "../work/give-missing";
@@ -21,30 +24,32 @@ const MONDAY = 1;
 
 type OneCompany = { now: Date; organizationId: string };
 
-/** Companies where the day is starting now. A closed one has no days. */
-export async function listCompaniesAtDawn(now: Date): Promise<string[]> {
+/**
+ * Companies where the day is starting now. A closed one only has whoever leaves it: last days still end there,
+ * and what people did there still goes.
+ */
+export async function listCompaniesAtDawn(
+  now: Date,
+): Promise<{ isClosed: boolean; organizationId: string }[]> {
   const companies = await everyCompanyDb(prisma).teamsCompany.findMany({
     orderBy: { organizationId: "asc" },
-    select: { organizationId: true, timeZone: true },
-    where: { closedAt: null },
+    select: { closedAt: true, organizationId: true, timeZone: true },
   });
 
   return companies
     .filter(({ timeZone }) => getHourInTimeZone({ date: now, timeZone }) === DAY_STARTS_AT)
-    .map(({ organizationId }) => organizationId);
+    .map(({ closedAt, organizationId }) => ({ isClosed: closedAt !== null, organizationId }));
 }
 
-async function readToday(tx: TransactionClient, { now, organizationId }: OneCompany) {
-  const { timeZone } = await systemDb(tx, organizationId).teamsCompany.findFirstOrThrow({
-    select: { timeZone: true },
-  });
-
-  return { timeZone, today: getDateInTimeZone({ date: now, timeZone }) };
+/** Whoever's last day passed is out, and what people did there goes 30 days after they left. */
+export async function closeLastDays(company: OneCompany): Promise<void> {
+  await endLastDays(company);
+  await prisma.$transaction((tx) => forgetWhoLeft(tx, company));
 }
 
 /** Whoever said they'd be back today is. */
 export async function bringBackWhoIsDue({ now, organizationId }: OneCompany): Promise<void> {
-  const { today } = await readToday(prisma, { now, organizationId });
+  const { today } = await readToday(systemDb(prisma, organizationId), now);
 
   const people = await systemDb(prisma, organizationId).teamsPerson.findMany({
     select: { id: true },
@@ -105,7 +110,7 @@ export async function renew({
 /** One message for each day somebody has things due, however many. Nothing on the day they were given it. */
 export async function oweReminders({ now, organizationId }: OneCompany): Promise<void> {
   const db = systemDb(prisma, organizationId);
-  const { timeZone, today } = await readToday(prisma, { now, organizationId });
+  const { timeZone, today } = await readToday(systemDb(prisma, organizationId), now);
 
   const works = await db.teamsWork.findMany({
     select: { dueOn: true, person: { select: { id: true, timeZone: true } } },
@@ -141,7 +146,7 @@ export async function oweReminders({ now, organizationId }: OneCompany): Promise
 
 /** The Monday it is there, or null on any other day. */
 export async function findMonday(company: OneCompany): Promise<Date | null> {
-  const { today } = await readToday(prisma, company);
+  const { today } = await readToday(systemDb(prisma, company.organizationId), company.now);
   return today.getUTCDay() === MONDAY ? today : null;
 }
 

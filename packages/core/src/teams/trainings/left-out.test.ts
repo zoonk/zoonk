@@ -21,9 +21,10 @@ import { listPointsToPlace, placePoints } from "./points/place-points";
 import { listPointBatches } from "./points/point-pages";
 import { askQuestions, findPointCourse, readPointBatch, savePoints } from "./points/read-points";
 import { seeTraining } from "./see-training";
-import { addPoints, settlePoints } from "./settle-points";
+import { settlePoints } from "./settle-points";
 import { startCourse } from "./start-course";
 import { findGivingProblem } from "./whats-left";
+import { addPoints } from "./write-points";
 
 const RULES = Array.from(
   { length: 20 },
@@ -188,13 +189,13 @@ async function writtenCourse() {
   }
 
   await linkPickedDocuments({ ...run, course });
-  const { batches, isWhole } = await listPointBatches(requestId);
+  const { batches, isWhole, unchanged } = await listPointBatches(course);
 
   const found = await Promise.all(
     batches.map((batch) => readPointBatch({ ...run, batch, course })),
   );
 
-  await savePoints({ course, found: found.flat(), isWhole });
+  await savePoints({ course, found: found.flat(), isWhole, unchanged });
   await askQuestions({ ...run, course });
   const lessonIds = await writeLessons(world, requestId);
 
