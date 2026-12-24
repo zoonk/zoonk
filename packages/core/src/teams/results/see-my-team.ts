@@ -18,6 +18,9 @@ const MOST_PEOPLE = 60;
 
 const personSchema = z.object({ id: uuidSchema(), name: z.string() });
 
+/** Whoever still has something, with their own day for it. */
+const waitingSchema = personSchema.extend({ dueOn: z.date().nullable() });
+
 /** One state for each of the page's things, in order. Null for whoever it wasn't given to. */
 const rowSchema = personSchema.extend({ states: z.array(workStateSchema.nullable()) });
 
@@ -56,13 +59,9 @@ export const seeMyTeam = defineTeamsRead({
     hard: z.string().nullable(),
     /** More people than this page lists. */
     more: z.int(),
-    /** The nearest thing somebody still has, and who. Null when nothing is open. */
+    /** The nearest thing somebody still has, and who, each with their day. Null when nothing is open. */
     now: thingSchema
-      .extend({
-        dueOn: z.date().nullable(),
-        minutes: z.int().nullable(),
-        people: z.array(personSchema),
-      })
+      .extend({ minutes: z.int().nullable(), people: z.array(waitingSchema) })
       .nullable(),
     people: z.array(rowSchema),
     /** Whoever wants to show them a practice. */
@@ -128,7 +127,6 @@ export const seeMyTeam = defineTeamsRead({
 
     const things = ordered.slice(0, MOST_THINGS);
     const nearest = ordered.find(({ open }) => open.length > 0);
-    const dueOn = nearest?.open[0]?.dueOn ?? null;
 
     return {
       hard: topics.hard[0] ?? null,
@@ -136,10 +134,9 @@ export const seeMyTeam = defineTeamsRead({
       now: nearest
         ? {
             ...toThing(nearest),
-            dueOn,
             minutes: await readMinutes(nearest, actor),
             people: nearest.open
-              .map(({ person }) => person)
+              .map(({ dueOn, person }) => ({ ...person, dueOn }))
               .toSorted((a, b) => a.name.localeCompare(b.name)),
           }
         : null,

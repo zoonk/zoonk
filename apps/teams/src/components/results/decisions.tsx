@@ -1,8 +1,9 @@
+import { useToFillWords } from "@/components/courses/to-fill-words";
 import { Day } from "@/components/given/day";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getTrainingPath } from "@/lib/lead-paths";
 import { getRequirementPath } from "@/lib/required-paths";
-import { getDraftPath, getStillRightPath } from "@/lib/training-paths";
+import { getDraftPath, getProposalPath, getStillRightPath } from "@/lib/training-paths";
 import { type Decision } from "@zoonk/core/teams/results/see-home";
 import {
   ListGroup,
@@ -24,6 +25,7 @@ import {
   UserPlusIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useSuggestedWords } from "./suggested-words";
 
 type OnHome = { company: string; today: Date };
 
@@ -39,6 +41,8 @@ type Row = {
 /** Every row arrives with the work done: a yes, an answer or a look is all that's left. */
 function useRow({ company, today }: OnHome): (decision: Decision) => Row {
   const t = useExtracted();
+  const suggested = useSuggestedWords();
+  const toFill = useToFillWords();
 
   return (decision) => {
     if (decision.kind === "join") {
@@ -54,14 +58,16 @@ function useRow({ company, today }: OnHome): (decision: Decision) => Row {
     }
 
     if (decision.kind === "proposals") {
+      const { count, one, via } = decision;
+
       return {
-        href: getCompanyPath(company, "/courses"),
+        description: one?.title,
+        href: one
+          ? getProposalPath({ company, proposalId: one.id })
+          : getCompanyPath(company, "/courses"),
         icon: SparklesIcon,
         key: "proposals",
-        title: t(
-          "{count, plural, one {Your AI asks for # thing} other {Your AI asks for # things}}",
-          { count: decision.count },
-        ),
+        title: suggested({ count, kind: one?.kind ?? null, via }),
       };
     }
 
@@ -80,11 +86,7 @@ function useRow({ company, today }: OnHome): (decision: Decision) => Row {
 
     if (decision.kind === "yourPart") {
       return {
-        description: t({
-          description:
-            "Beside a law's course that can't be given yet, since the company has to say something first, such as its policy.",
-          message: "Needs your part",
-        }),
+        description: toFill(decision.left),
         href: getRequirementPath(company, decision.id),
         icon: ShieldCheckIcon,
         key: decision.id,
@@ -146,8 +148,8 @@ export function Decisions({
     <PageSection>
       <PageSectionTitle>
         {t({
-          description: "Title over what waits for somebody's yes or answer.",
-          message: "To decide",
+          description: "Title over what waits for somebody: a yes, an answer or a look.",
+          message: "Waiting for you",
         })}
       </PageSectionTitle>
       <ListGroup>

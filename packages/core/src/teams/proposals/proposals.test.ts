@@ -19,6 +19,7 @@ import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/te
 import { actWhileDeciding } from "../_test-utils/while-deciding";
 import { give } from "../giving/give";
 import { stopGiving } from "../giving/stop-giving";
+import { seeHome } from "../results/see-home";
 import { approveProposal, resumeProposal } from "./approve-proposal";
 import { proposalInput } from "./proposal-contract";
 import { proposeToTeam } from "./propose";
@@ -199,6 +200,15 @@ describe("what a company's AI asks for", () => {
     expect(reviewUrl).toContain(`/c/${world.address}/approve/`);
     expect(shown.parts.map(({ title }) => title)).toStrictEqual(LESSONS);
     expect(shown.give?.groups?.map(({ name }) => name)).toStrictEqual(["Support"]);
+
+    const { decisions } = await get(world, { capability: seeHome });
+
+    expect(decisions).toContainEqual(
+      expect.objectContaining({
+        kind: "proposals",
+        one: { id: proposalId, kind: "course", title: "Refund a late order" },
+      }),
+    );
 
     await expect(approve(waiting, shown.reviewed)).resolves.toStrictEqual({
       reason: "unread",

@@ -64,6 +64,18 @@ function hasNeed(training: Given, need: LawNeed): boolean {
   return others[need];
 }
 
+/** How many things are left to say. Two people who answer are two, though one need asks for both. */
+export function countMissing(card: LawCard, training: Given): number {
+  const answerers = [training.answererId, training.otherAnswererId];
+
+  return listMissingNeeds(card, training).reduce(
+    (sum, need) =>
+      sum +
+      (need === "contacts" ? answerers.filter((answererId) => answererId === null).length : 1),
+    0,
+  );
+}
+
 /** What still keeps a law's course from being given. */
 export function listMissingNeeds(card: LawCard, training: Given): LawNeed[] {
   return card.needs

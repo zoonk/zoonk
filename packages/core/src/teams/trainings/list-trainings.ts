@@ -2,7 +2,9 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { findLawCourse } from "../../requirements/course-hours";
+import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { countMissing } from "../required/company-part";
 import { readBrief } from "./brief";
 
 const MAX_TRAININGS = 500;
@@ -17,7 +19,7 @@ const trainingSchema = z.object({
   keeper: z.object({ id: uuidSchema(), name: z.string() }).nullable(),
   languages: z.array(z.string()),
   lessons: z.int(),
-  /** Things its documents say, or somebody asked, that nobody settled. */
+  /** Things its documents say, or somebody asked, that nobody settled. For one of ours, what only the company can say. */
   open: z.int(),
   state: z.enum(["draft", "ready"]),
   title: z.string(),
@@ -104,10 +106,12 @@ export const listTrainings = defineTeamsRead({
       trainings.flatMap(({ editions }) => editions.slice(0, 1)),
     );
 
-    return trainings.map(({ _count, brief, cardId, editions, id, keeper, state, title }) => {
+    return trainings.map((training) => {
+      const { _count, brief, cardId, editions, id, keeper, state, title } = training;
       const { documentIds, questions } = readBrief(brief);
       const size = sizes.get(editions[0]?.courseId ?? "");
       const ours = cardId && editions.length === 0 ? findLawCourse({ id: cardId }) : null;
+      const card = ours && cardId ? findLawCard(cardId) : null;
 
       return {
         documents: documentIds.length,
@@ -118,7 +122,10 @@ export const listTrainings = defineTeamsRead({
         languages: editions.map(({ language }) => language),
         // Ours ends with the questions on all of it.
         lessons: ours ? ours.lessons.length + 1 : (size?.lessons ?? 0),
-        open: _count.points + questions.filter(({ answer }) => answer === null).length,
+        open:
+          _count.points +
+          questions.filter(({ answer }) => answer === null).length +
+          (card && state === "draft" ? countMissing(card, training) : 0),
         state: state === "ready" ? ("ready" as const) : ("draft" as const),
         title,
         writing: size?.isWriting ?? false,
