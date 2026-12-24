@@ -4,6 +4,7 @@ import "server-only";
 import { sameInput } from "../../library/activities/programs/program-input";
 import { isSandboxLanguage } from "../../library/activities/programs/program-languages";
 import { type LessonStepAnswer, lessonStepAnswerSchema } from "../contract";
+import { playedTurns } from "../lesson-run";
 import { type PlayableLibraryStep } from "../playable-lesson";
 import { needsPrivateCheck } from "./private-check";
 
@@ -24,9 +25,10 @@ function isRevealed(answer: LessonStepAnswer): boolean {
   return answer.kind === "activity" && answer.answer.kind === "revealed";
 }
 
-function usesSavedAnswer(step: PlayableLibraryStep) {
+function usesSavedAnswer(step: PlayableLibraryStep, answer: LessonStepAnswer) {
   return (
-    needsPrivateCheck(step) || (step.kind === "activity" && step.content.template === "timeline")
+    needsPrivateCheck(step, answer) ||
+    (step.kind === "activity" && step.content.template === "timeline")
   );
 }
 
@@ -41,17 +43,17 @@ export async function resolveMeasuredOutput({
   step: PlayableLibraryStep;
   userId: string;
 }): Promise<LessonStepAnswer | null> {
-  if (usesSavedAnswer(step) && savedAnswer) {
+  if (usesSavedAnswer(step, answer) && savedAnswer) {
     const saved = lessonStepAnswerSchema.safeParse(savedAnswer);
 
-    if (needsPrivateCheck(step) && !isDeepStrictEqual(saved.data, answer)) {
+    if (needsPrivateCheck(step, answer) && !isDeepStrictEqual(saved.data, answer)) {
       return null;
     }
 
     return saved.success ? saved.data : null;
   }
 
-  if (!runsOnServer(step) || isRevealed(answer)) {
+  if (!runsOnServer(step) || isRevealed(answer) || playedTurns(answer)) {
     return answer;
   }
 

@@ -1,6 +1,7 @@
 import { getScreenPicture } from "@zoonk/core/lesson-player/picture-policy";
 import { type PlayableLibraryStep } from "@zoonk/core/lesson-player/playable-lesson";
 import { getBaseMapView } from "@zoonk/core/library/activities/base-maps/base-map-view";
+import { withCasesInWords } from "@zoonk/core/library/activities/guide/case-in-words";
 import { describeCodeLanguage } from "@zoonk/core/library/activities/programs/program-languages";
 
 function mapFields(step: PlayableLibraryStep) {
@@ -43,10 +44,20 @@ async function withActivityDetails(step: PlayableLibraryStep) {
  * Apps read from each step what the web player works out from core's rules and its own map
  * drawings, so they keep no copy of either.
  */
-export async function toAppSteps(steps: readonly PlayableLibraryStep[]) {
+export async function toAppSteps({
+  language,
+  steps,
+}: {
+  language: string;
+  steps: readonly PlayableLibraryStep[];
+}) {
   return Promise.all(
     steps.map(async (step) => {
-      const withMap = await withActivityDetails(step);
+      const withMap = await withActivityDetails(
+        step.kind === "activity"
+          ? { ...step, content: withCasesInWords(step.content, language) }
+          : step,
+      );
 
       return "content" in withMap ? { ...withMap, picture: getScreenPicture(withMap) } : withMap;
     }),

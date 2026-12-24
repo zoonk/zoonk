@@ -1,0 +1,301 @@
+import { type ActivityContentFor } from "../../activity-templates";
+import { GAP, type GapStep, fillGap } from "../../templates/_utils/gap-steps";
+import { compileSafeRegex, testFormulaExamples } from "../../templates/_utils/pattern-checks";
+import { type GuideBlock, type GuidePartState, type GuideTurn } from "../guide-contract";
+import {
+  type GuideBuilder,
+  type GuideInput,
+  cell,
+  freeTool,
+  pick,
+  table,
+  tool,
+} from "../guide-turns";
+
+type StepWithResults<TShown> = Omit<GapStep, "others"> & {
+  others: (GapStep["others"][number] & { shows?: TShown })[];
+  shows?: TShown;
+};
+
+/** What's drawn around one step: the code with something in its gap, and what running it shows. */
+type Draw<TShown> = (
+  code: { filled: string | null; state?: GuidePartState; text: string },
+  shows?: TShown,
+) => GuideBlock[];
+
+/** A program, a query or a pattern, with its gap open or holding what was put in it. */
+function codeBlock(
+  language: string,
+  label: string | null,
+  { filled, state = "plain", text }: Parameters<Draw<unknown>>[0],
+): GuideBlock {
+  return {
+    kind: "code",
+    label,
+    language,
+    lines: text.split("\n").map((line) => {
+      const at = line.indexOf(GAP);
+
+      return at === -1
+        ? { gap: null, state: "plain", text: line }
+        : { gap: { at, text: filled }, state, text: line.replace(GAP, "") };
+    }),
+    values: [],
+  };
+}
+
+/** One step: one piece to pick, or a few to press in order. */
+function gapTurn<TShown>(
+  { answer, ask, code, others, shows, tell, why }: StepWithResults<TShown>,
+  index: number,
+  {
+    draw,
+    order,
+    sofar,
+  }: {
+    draw: Draw<TShown>;
+    order: GuideInput<"codeRunner">["order"];
+    /** What it showed before this step, for something each step only adds to. */
+    sofar?: TShown;
+  },
+): GuideTurn {
+  const id = `step:${index}`;
+  const right = answer.map((text, place) => ({ id: `right:${place}`, text }));
+  const wrong = others.map((other, place) => ({ ...other, id: `other:${place}` }));
+  const base = { ask, id, scene: draw({ filled: null, text: code }, sofar), tell };
+  const done = draw({ filled: answer.join(""), text: code }, shows);
+
+  if (answer.length === 1) {
+    return {
+      ...base,
+      move: pick(
+        order(
+          [
+            ...right.map((piece) => ({ ...piece, isCorrect: true, line: why, scene: done })),
+            ...wrong.map(({ id: other, line, shows: result, text }) => ({
+              id: other,
+              line,
+              scene: draw({ filled: text, state: "wrong", text: code }, result),
+              text,
+            })),
+          ],
+          id,
+        ),
+        true,
+      ),
+    };
+  }
+
+  return {
+    ...base,
+    move: {
+      kind: "build",
+      line: why,
+      order: right.map((piece, place) => ({
+        id: piece.id,
+        scene:
+          place === right.length - 1
+            ? done
+            : draw({ filled: answer.slice(0, place + 1).join(""), text: code }, sofar),
+      })),
+      pieces: order(
+        [
+          ...right.map((piece) => ({ ...piece, line: ask })),
+          ...wrong.map(({ id: other, line, text }) => ({ id: other, line, text })),
+        ],
+        id,
+      ),
+    },
+  };
+}
+
+function screen(label: string | null, shows = ""): GuideBlock {
+  return { kind: "screen", label, lines: shows.split("\n") };
+}
+
+export const codeRunnerGuide: GuideBuilder<"codeRunner"> = ({ content, order, words }) => {
+  const { example, fileName = null, free, language, steps } = content.fields;
+
+  if (!steps) {
+    return { turns: [] };
+  }
+
+  const draw: Draw<string> = (code, shows) => [
+    codeBlock(language, fileName, code),
+    screen(null, shows),
+  ];
+
+  const first = example && draw({ filled: null, text: example.code });
+
+  return {
+    ...(example &&
+      first && {
+        after: draw({ filled: null, text: example.code }, example.shows),
+        opening: first,
+        press: "run" as const,
+      }),
+    turns: [
+      ...steps.map((step, index) =>
+        gapTurn(step, index, { draw, order, sofar: steps[index - 1]?.shows ?? example?.shows }),
+      ),
+      {
+        ...freeTool(free ?? words.free),
+        tell: "explanation" in content.check ? content.check.explanation : null,
+      },
+    ],
+  };
+};
+
+type SqlFields = ActivityContentFor<"sqlPlayground">["fields"];
+type QueryRows = Omit<SqlFields["expected"], "orderMatters">;
+
+function dataTable(id: string, title: string | null, { columns, rows }: QueryRows): GuideBlock {
+  return {
+    columns: columns.map((text) => ({ id: `${id}:${text}`, state: "plain", text })),
+    id,
+    isCode: true,
+    kind: "table",
+    rows: rows.map((row, index) =>
+      row.map((value, column) =>
+        cell(
+          `${id}:${index}:${column}`,
+          value === null ? "NULL" : String(value),
+          "plain",
+          typeof value === "number",
+        ),
+      ),
+    ),
+    state: "plain",
+    title,
+  };
+}
+
+export const sqlPlaygroundGuide: GuideBuilder<"sqlPlayground"> = ({ content, order, words }) => {
+  const { example, free, steps, tables } = content.fields;
+
+  if (!steps) {
+    return { turns: [] };
+  }
+
+  const sources = tables.map(({ columns, name, rows }) =>
+    dataTable(name, name, { columns: columns.map((column) => column.name), rows }),
+  );
+
+  const draw: Draw<QueryRows> = (code, shows) => [
+    ...sources,
+    codeBlock("sql", null, code),
+    ...(shows ? [dataTable("result", null, shows)] : []),
+  ];
+
+  return {
+    ...(example && {
+      after: draw({ filled: null, text: example.code }, example.shows),
+      opening: draw({ filled: null, text: example.code }),
+      press: "run" as const,
+    }),
+    turns: [
+      ...steps.map((step, index) => gapTurn(step, index, { draw, order })),
+      {
+        ...freeTool(free ?? words.free),
+        tell: "explanation" in content.check ? content.check.explanation : null,
+      },
+    ],
+  };
+};
+
+type PatternFields = ActivityContentFor<"patternTester">["fields"];
+
+const FITS = "✓";
+const MISSES = "✗";
+
+function outcome(isRight: boolean): GuidePartState {
+  return isRight ? "done" : "wrong";
+}
+
+/** Which examples a pattern lets in, or what a formula gives for each, and whether it should. */
+function results(
+  fields: PatternFields,
+  pattern: string,
+  format: GuideInput<"patternTester">["format"],
+): GuideBlock {
+  if (fields.mode === "regex") {
+    const regex = compileSafeRegex(pattern);
+
+    const check = (sample: string, isWanted: boolean) => {
+      const isAccepted = regex?.test(sample) ?? false;
+
+      return {
+        label: `\`${sample}\``,
+        state: outcome(isAccepted === isWanted),
+        value: isAccepted ? FITS : MISSES,
+      };
+    };
+
+    return {
+      facts: [
+        ...fields.shouldMatch.map((sample) => check(sample, true)),
+        ...fields.shouldNotMatch.map((sample) => check(sample, false)),
+      ],
+      kind: "facts",
+    };
+  }
+
+  const { examples, tolerance } = fields;
+
+  const tested = testFormulaExamples(pattern, {
+    examples: examples.map(({ inputs, output }) => ({
+      inputs: Object.fromEntries(inputs.map(({ name, value }) => [name, value])),
+      output,
+    })),
+    tolerance,
+  });
+
+  const names = examples[0]?.inputs.map(({ name }) => name) ?? [];
+
+  return table(
+    [...names, "="],
+    examples.map(({ inputs }, index) => {
+      const { passes = false, value = null } = tested[index] ?? {};
+
+      return [
+        ...inputs.map(({ name, value: input }) =>
+          cell(`${index}:${name}`, format(input), "plain", true),
+        ),
+        cell(`${index}:result`, value === null ? null : format(value), outcome(passes), true),
+      ];
+    }),
+  );
+}
+
+export const patternTesterGuide: GuideBuilder<"patternTester"> = ({
+  content,
+  format,
+  order,
+  words,
+}) => {
+  const { fields } = content;
+  const { example, free, steps } = fields;
+
+  if (!steps) {
+    return { turns: [] };
+  }
+
+  /** While a gap is open, what's shown is what the pattern did before it. */
+  const draw: Draw<string | null> = (code, before) => {
+    const pattern = code.filled === null ? before : fillGap(code.text, [code.filled]);
+    return [codeBlock("text", null, code), ...(pattern ? [results(fields, pattern, format)] : [])];
+  };
+
+  const before = [example?.code, ...steps.map(({ answer, code }) => fillGap(code, answer))];
+
+  return {
+    ...(example && { opening: draw({ filled: null, text: example.code }, example.code) }),
+    turns: [
+      ...steps.map((step, index) => gapTurn(step, index, { draw, order, sofar: before[index] })),
+      {
+        ...freeTool(free ?? words.free, [tool({ explores: true })]),
+        tell: "explanation" in content.check ? content.check.explanation : null,
+      },
+    ],
+  };
+};

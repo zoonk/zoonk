@@ -4,6 +4,7 @@ import { type LessonStepAnswer } from "../contract";
 import { type PlayableLibraryStep } from "../playable-lesson";
 import { type LessonAnswerVerdict } from "./grade-lesson-answer";
 import { getMistakeCorrectAnswer } from "./mistake-correct-answer";
+import { missedTurns, withPracticeGuide, withoutGuide } from "./practice-guide";
 import { getStepQuestion } from "./step-question";
 
 /** A spoken screen's fallbacks train what the learner did: typing is writing, listening is listening. */
@@ -24,17 +25,20 @@ export function getAnsweredKind({
 
 /** Null for a screen that asks no question, which never becomes a mistake. */
 export function lessonMistakeSnapshot({
+  answer,
   answeredKind,
   lesson,
   step,
   verdict,
 }: {
+  answer: LessonStepAnswer;
   answeredKind: StepKind;
   lesson: { id: string; language: string; level: CourseLevel; targetLanguage: string | null };
   step: PlayableLibraryStep;
   verdict: LessonAnswerVerdict;
 }): (RecordedMistakeSnapshot & { question: string }) | null {
-  const question = getStepQuestion(step);
+  const missed = missedTurns(step, answer);
+  const question = getStepQuestion(withPracticeGuide(step, { language: lesson.language, missed }));
 
   if (!question) {
     return null;
@@ -56,7 +60,8 @@ export function lessonMistakeSnapshot({
         language: lesson.language,
         lessonId: lesson.id,
         level: lesson.level,
-        step,
+        ...(missed.length > 0 && { missed }),
+        step: withoutGuide(step),
         targetLanguage: lesson.targetLanguage,
       },
     },

@@ -31601,6 +31601,30 @@
               "kind": {
                 "type": "string",
                 "enum": [
+                  "turns"
+                ]
+              },
+              "turns": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PlayedTurn"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "turns"
+            ],
+            "additionalProperties": false,
+            "description": "A practice played through its `guide`"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
                   "timeline"
                 ]
               },
@@ -31807,6 +31831,34 @@
           "rest"
         ],
         "description": "How a step went. `along`: the app played it. `helped`: only help got through it. `missed`: the beat went on without it"
+      },
+      "PlayedTurn": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "presses": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "description": "Every option, place, piece or value pressed, in order"
+          },
+          "shown": {
+            "type": "boolean",
+            "description": "The app did the turn for the learner"
+          }
+        },
+        "required": [
+          "id",
+          "presses",
+          "shown"
+        ],
+        "additionalProperties": false
       },
       "LessonPlaceExample": {
         "type": "object",
@@ -59423,6 +59475,24 @@
                     },
                     "description": "Aim for 10 or fewer."
                   },
+                  "example": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 2000 characters or fewer."
+                      },
+                      "shows": {
+                        "type": "string",
+                        "description": "Aim for 500 characters or fewer."
+                      }
+                    },
+                    "required": [
+                      "code"
+                    ],
+                    "additionalProperties": false
+                  },
                   "expectedOutput": {
                     "type": "string",
                     "minLength": 1,
@@ -59432,6 +59502,11 @@
                     "type": "string",
                     "minLength": 1,
                     "description": "Aim for 40 characters or fewer."
+                  },
+                  "free": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 240 characters or fewer."
                   },
                   "input": {
                     "type": "array",
@@ -59476,6 +59551,89 @@
                     "type": "string",
                     "minLength": 1,
                     "description": "Aim for 2000 characters or fewer."
+                  },
+                  "steps": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "answer": {
+                          "minItems": 1,
+                          "maxItems": 3,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^[^\\r\\n]+$",
+                            "description": "Aim for 40 characters or fewer."
+                          }
+                        },
+                        "ask": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 240 characters or fewer."
+                        },
+                        "code": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 2000 characters or fewer."
+                        },
+                        "others": {
+                          "minItems": 1,
+                          "maxItems": 3,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "line": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 400 characters or fewer."
+                              },
+                              "shows": {
+                                "type": "string",
+                                "description": "Aim for 500 characters or fewer."
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "pattern": "^[^\\r\\n]+$",
+                                "description": "Aim for 40 characters or fewer."
+                              }
+                            },
+                            "required": [
+                              "line",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "shows": {
+                          "type": "string",
+                          "description": "Aim for 500 characters or fewer."
+                        },
+                        "tell": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 400 characters or fewer."
+                        },
+                        "why": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 400 characters or fewer."
+                        }
+                      },
+                      "required": [
+                        "answer",
+                        "ask",
+                        "code",
+                        "others",
+                        "tell",
+                        "why"
+                      ],
+                      "additionalProperties": false
+                    }
                   }
                 },
                 "required": [
@@ -59683,6 +59841,27 @@
               "fields": {
                 "type": "object",
                 "properties": {
+                  "example": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 2000 characters or fewer."
+                      },
+                      "shows": {
+                        "allOf": [
+                          {
+                            "$ref": "#/components/schemas/QueryRows"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "code"
+                    ],
+                    "additionalProperties": false
+                  },
                   "expected": {
                     "type": "object",
                     "properties": {
@@ -59732,6 +59911,11 @@
                     ],
                     "additionalProperties": false
                   },
+                  "free": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 240 characters or fewer."
+                  },
                   "mistakes": {
                     "type": "array",
                     "items": {
@@ -59760,6 +59944,95 @@
                     "type": "string",
                     "minLength": 1,
                     "description": "Aim for 2000 characters or fewer."
+                  },
+                  "steps": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "answer": {
+                          "minItems": 1,
+                          "maxItems": 3,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^[^\\r\\n]+$",
+                            "description": "Aim for 40 characters or fewer."
+                          }
+                        },
+                        "ask": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 240 characters or fewer."
+                        },
+                        "code": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 2000 characters or fewer."
+                        },
+                        "others": {
+                          "minItems": 1,
+                          "maxItems": 3,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "line": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 400 characters or fewer."
+                              },
+                              "shows": {
+                                "allOf": [
+                                  {
+                                    "$ref": "#/components/schemas/QueryRows"
+                                  }
+                                ]
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "pattern": "^[^\\r\\n]+$",
+                                "description": "Aim for 40 characters or fewer."
+                              }
+                            },
+                            "required": [
+                              "line",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "shows": {
+                          "allOf": [
+                            {
+                              "$ref": "#/components/schemas/QueryRows"
+                            }
+                          ]
+                        },
+                        "tell": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 400 characters or fewer."
+                        },
+                        "why": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 400 characters or fewer."
+                        }
+                      },
+                      "required": [
+                        "answer",
+                        "ask",
+                        "code",
+                        "others",
+                        "tell",
+                        "why"
+                      ],
+                      "additionalProperties": false
+                    }
                   },
                   "tables": {
                     "minItems": 1,
@@ -59871,6 +60144,114 @@
                   {
                     "type": "object",
                     "properties": {
+                      "example": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          }
+                        },
+                        "required": [
+                          "code"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "free": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 240 characters or fewer."
+                      },
+                      "steps": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "answer": {
+                              "minItems": 1,
+                              "maxItems": 3,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "pattern": "^[^\\r\\n]+$",
+                                "description": "Aim for 40 characters or fewer."
+                              }
+                            },
+                            "ask": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Aim for 240 characters or fewer."
+                            },
+                            "code": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            },
+                            "others": {
+                              "minItems": 1,
+                              "maxItems": 3,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "line": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Aim for 400 characters or fewer."
+                                  },
+                                  "shows": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "enum": [
+                                      null
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "pattern": "^[^\\r\\n]+$",
+                                    "description": "Aim for 40 characters or fewer."
+                                  }
+                                },
+                                "required": [
+                                  "line",
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "shows": {
+                              "type": "string",
+                              "nullable": true,
+                              "enum": [
+                                null
+                              ]
+                            },
+                            "tell": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Aim for 400 characters or fewer."
+                            },
+                            "why": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Aim for 400 characters or fewer."
+                            }
+                          },
+                          "required": [
+                            "answer",
+                            "ask",
+                            "code",
+                            "others",
+                            "tell",
+                            "why"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
                       "hints": {
                         "type": "array",
                         "items": {
@@ -59967,6 +60348,114 @@
                           "additionalProperties": false
                         },
                         "description": "Aim for 6 or fewer."
+                      },
+                      "example": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          }
+                        },
+                        "required": [
+                          "code"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "free": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 240 characters or fewer."
+                      },
+                      "steps": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "answer": {
+                              "minItems": 1,
+                              "maxItems": 3,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "pattern": "^[^\\r\\n]+$",
+                                "description": "Aim for 40 characters or fewer."
+                              }
+                            },
+                            "ask": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Aim for 240 characters or fewer."
+                            },
+                            "code": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            },
+                            "others": {
+                              "minItems": 1,
+                              "maxItems": 3,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "line": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Aim for 400 characters or fewer."
+                                  },
+                                  "shows": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "enum": [
+                                      null
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "pattern": "^[^\\r\\n]+$",
+                                    "description": "Aim for 40 characters or fewer."
+                                  }
+                                },
+                                "required": [
+                                  "line",
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "shows": {
+                              "type": "string",
+                              "nullable": true,
+                              "enum": [
+                                null
+                              ]
+                            },
+                            "tell": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Aim for 400 characters or fewer."
+                            },
+                            "why": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "Aim for 400 characters or fewer."
+                            }
+                          },
+                          "required": [
+                            "answer",
+                            "ask",
+                            "code",
+                            "others",
+                            "tell",
+                            "why"
+                          ],
+                          "additionalProperties": false
+                        }
                       },
                       "hints": {
                         "type": "array",
@@ -60732,6 +61221,46 @@
         ],
         "additionalProperties": false,
         "description": "The confirmed table and its cells the values were copied from, in the order the template lists its values"
+      },
+      "QueryRows": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "Aim for 60 characters or fewer."
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string",
+                    "nullable": true,
+                    "enum": [
+                      null
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "required": [
+          "columns",
+          "rows"
+        ],
+        "additionalProperties": false
       },
       "KeyboardTarget": {
         "oneOf": [
@@ -64565,6 +65094,24 @@
                             },
                             "description": "Aim for 10 or fewer."
                           },
+                          "example": {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 2000 characters or fewer."
+                              },
+                              "shows": {
+                                "type": "string",
+                                "description": "Aim for 500 characters or fewer."
+                              }
+                            },
+                            "required": [
+                              "code"
+                            ],
+                            "additionalProperties": false
+                          },
                           "expectedOutput": {
                             "type": "string",
                             "minLength": 1,
@@ -64574,6 +65121,11 @@
                             "type": "string",
                             "minLength": 1,
                             "description": "Aim for 40 characters or fewer."
+                          },
+                          "free": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 240 characters or fewer."
                           },
                           "input": {
                             "type": "array",
@@ -64618,6 +65170,89 @@
                             "type": "string",
                             "minLength": 1,
                             "description": "Aim for 2000 characters or fewer."
+                          },
+                          "steps": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "answer": {
+                                  "minItems": 1,
+                                  "maxItems": 3,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "pattern": "^[^\\r\\n]+$",
+                                    "description": "Aim for 40 characters or fewer."
+                                  }
+                                },
+                                "ask": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Aim for 240 characters or fewer."
+                                },
+                                "code": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Aim for 2000 characters or fewer."
+                                },
+                                "others": {
+                                  "minItems": 1,
+                                  "maxItems": 3,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "line": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Aim for 400 characters or fewer."
+                                      },
+                                      "shows": {
+                                        "type": "string",
+                                        "description": "Aim for 500 characters or fewer."
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "pattern": "^[^\\r\\n]+$",
+                                        "description": "Aim for 40 characters or fewer."
+                                      }
+                                    },
+                                    "required": [
+                                      "line",
+                                      "text"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "shows": {
+                                  "type": "string",
+                                  "description": "Aim for 500 characters or fewer."
+                                },
+                                "tell": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Aim for 400 characters or fewer."
+                                },
+                                "why": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Aim for 400 characters or fewer."
+                                }
+                              },
+                              "required": [
+                                "answer",
+                                "ask",
+                                "code",
+                                "others",
+                                "tell",
+                                "why"
+                              ],
+                              "additionalProperties": false
+                            }
                           }
                         },
                         "required": [
@@ -64917,6 +65552,27 @@
                       "fields": {
                         "type": "object",
                         "properties": {
+                          "example": {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 2000 characters or fewer."
+                              },
+                              "shows": {
+                                "allOf": [
+                                  {
+                                    "$ref": "#/components/schemas/QueryRows"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "code"
+                            ],
+                            "additionalProperties": false
+                          },
                           "expected": {
                             "type": "object",
                             "properties": {
@@ -64966,6 +65622,11 @@
                             ],
                             "additionalProperties": false
                           },
+                          "free": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 240 characters or fewer."
+                          },
                           "mistakes": {
                             "type": "array",
                             "items": {
@@ -64994,6 +65655,95 @@
                             "type": "string",
                             "minLength": 1,
                             "description": "Aim for 2000 characters or fewer."
+                          },
+                          "steps": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "answer": {
+                                  "minItems": 1,
+                                  "maxItems": 3,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "pattern": "^[^\\r\\n]+$",
+                                    "description": "Aim for 40 characters or fewer."
+                                  }
+                                },
+                                "ask": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Aim for 240 characters or fewer."
+                                },
+                                "code": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Aim for 2000 characters or fewer."
+                                },
+                                "others": {
+                                  "minItems": 1,
+                                  "maxItems": 3,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "line": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Aim for 400 characters or fewer."
+                                      },
+                                      "shows": {
+                                        "allOf": [
+                                          {
+                                            "$ref": "#/components/schemas/QueryRows"
+                                          }
+                                        ]
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "pattern": "^[^\\r\\n]+$",
+                                        "description": "Aim for 40 characters or fewer."
+                                      }
+                                    },
+                                    "required": [
+                                      "line",
+                                      "text"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "shows": {
+                                  "allOf": [
+                                    {
+                                      "$ref": "#/components/schemas/QueryRows"
+                                    }
+                                  ]
+                                },
+                                "tell": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Aim for 400 characters or fewer."
+                                },
+                                "why": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Aim for 400 characters or fewer."
+                                }
+                              },
+                              "required": [
+                                "answer",
+                                "ask",
+                                "code",
+                                "others",
+                                "tell",
+                                "why"
+                              ],
+                              "additionalProperties": false
+                            }
                           },
                           "tables": {
                             "minItems": 1,
@@ -65151,6 +65901,114 @@
                           {
                             "type": "object",
                             "properties": {
+                              "example": {
+                                "type": "object",
+                                "properties": {
+                                  "code": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "code"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "free": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 240 characters or fewer."
+                              },
+                              "steps": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "answer": {
+                                      "minItems": 1,
+                                      "maxItems": 3,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "pattern": "^[^\\r\\n]+$",
+                                        "description": "Aim for 40 characters or fewer."
+                                      }
+                                    },
+                                    "ask": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Aim for 240 characters or fewer."
+                                    },
+                                    "code": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 200
+                                    },
+                                    "others": {
+                                      "minItems": 1,
+                                      "maxItems": 3,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "line": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "description": "Aim for 400 characters or fewer."
+                                          },
+                                          "shows": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                              null
+                                            ]
+                                          },
+                                          "text": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "pattern": "^[^\\r\\n]+$",
+                                            "description": "Aim for 40 characters or fewer."
+                                          }
+                                        },
+                                        "required": [
+                                          "line",
+                                          "text"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "shows": {
+                                      "type": "string",
+                                      "nullable": true,
+                                      "enum": [
+                                        null
+                                      ]
+                                    },
+                                    "tell": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Aim for 400 characters or fewer."
+                                    },
+                                    "why": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Aim for 400 characters or fewer."
+                                    }
+                                  },
+                                  "required": [
+                                    "answer",
+                                    "ask",
+                                    "code",
+                                    "others",
+                                    "tell",
+                                    "why"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
                               "hints": {
                                 "type": "array",
                                 "items": {
@@ -65247,6 +66105,114 @@
                                   "additionalProperties": false
                                 },
                                 "description": "Aim for 6 or fewer."
+                              },
+                              "example": {
+                                "type": "object",
+                                "properties": {
+                                  "code": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "code"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "free": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 240 characters or fewer."
+                              },
+                              "steps": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "answer": {
+                                      "minItems": 1,
+                                      "maxItems": 3,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "pattern": "^[^\\r\\n]+$",
+                                        "description": "Aim for 40 characters or fewer."
+                                      }
+                                    },
+                                    "ask": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Aim for 240 characters or fewer."
+                                    },
+                                    "code": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 200
+                                    },
+                                    "others": {
+                                      "minItems": 1,
+                                      "maxItems": 3,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "line": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "description": "Aim for 400 characters or fewer."
+                                          },
+                                          "shows": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "enum": [
+                                              null
+                                            ]
+                                          },
+                                          "text": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "pattern": "^[^\\r\\n]+$",
+                                            "description": "Aim for 40 characters or fewer."
+                                          }
+                                        },
+                                        "required": [
+                                          "line",
+                                          "text"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "shows": {
+                                      "type": "string",
+                                      "nullable": true,
+                                      "enum": [
+                                        null
+                                      ]
+                                    },
+                                    "tell": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Aim for 400 characters or fewer."
+                                    },
+                                    "why": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Aim for 400 characters or fewer."
+                                    }
+                                  },
+                                  "required": [
+                                    "answer",
+                                    "ask",
+                                    "code",
+                                    "others",
+                                    "tell",
+                                    "why"
+                                  ],
+                                  "additionalProperties": false
+                                }
                               },
                               "hints": {
                                 "type": "array",
@@ -66226,6 +67192,11 @@
                                   "description": "Present only on words to find. The reason explains their effect, and a shared side groups related targets.",
                                   "type": "object",
                                   "properties": {
+                                    "ask": {
+                                      "description": "What to find, as one short question about this target alone, without its words. Every target has one.",
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
                                     "reason": {
                                       "type": "string",
                                       "minLength": 1,
@@ -66343,11 +67314,85 @@
                       "fields": {
                         "type": "object",
                         "properties": {
+                          "example": {
+                            "type": "object",
+                            "properties": {
+                              "amounts": {
+                                "description": "For a case that compares amounts: the app draws them as bars.",
+                                "allOf": [
+                                  {
+                                    "$ref": "#/components/schemas/CaseAmounts"
+                                  }
+                                ]
+                              },
+                              "clue": {
+                                "description": "What settles the answer, lit once the learner answers: one fact's label, or words copied exactly from the quote or the excerpt.",
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "facts": {
+                                "description": "The case as a short record, a few words on each side: what each thing is (`Bought by`) and what it is here (`The shop`). Every case in the practice has the same labels in the same order.",
+                                "minItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "label": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Aim for 40 characters or fewer."
+                                    },
+                                    "value": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Aim for 40 characters or fewer."
+                                    }
+                                  },
+                                  "required": [
+                                    "label",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "quote": {
+                                "description": "For a case about words or an expression: the words themselves, without formatting.",
+                                "type": "object",
+                                "properties": {
+                                  "mark": {
+                                    "description": "The part the question is about, copied exactly, lit from the start.",
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Aim for 240 characters or fewer."
+                                  },
+                                  "title": {
+                                    "description": "Whose or which text it is, when the screen has another one beside it.",
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "additionalProperties": false
+                          },
                           "excerpt": {
                             "type": "string",
                             "minLength": 1,
                             "pattern": "\\S",
                             "description": "Aim for 240 characters or fewer."
+                          },
+                          "excerptTitle": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 40 characters or fewer."
                           },
                           "groups": {
                             "minItems": 2,
@@ -66366,6 +67411,7 @@
                                   "description": "Aim for 40 characters or fewer."
                                 },
                                 "rule": {
+                                  "default": " ",
                                   "type": "string",
                                   "minLength": 1,
                                   "description": "Aim for 400 characters or fewer."
@@ -66377,8 +67423,7 @@
                                 "rule"
                               ],
                               "additionalProperties": false
-                            },
-                            "description": "Aim for 4 or fewer."
+                            }
                           },
                           "items": {
                             "minItems": 3,
@@ -66386,6 +67431,69 @@
                             "items": {
                               "type": "object",
                               "properties": {
+                                "amounts": {
+                                  "description": "For a case that compares amounts: the app draws them as bars.",
+                                  "allOf": [
+                                    {
+                                      "$ref": "#/components/schemas/CaseAmounts"
+                                    }
+                                  ]
+                                },
+                                "clue": {
+                                  "description": "What settles the answer, lit once the learner answers: one fact's label, or words copied exactly from the quote or the excerpt.",
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "facts": {
+                                  "description": "The case as a short record, a few words on each side: what each thing is (`Bought by`) and what it is here (`The shop`). Every case in the practice has the same labels in the same order.",
+                                  "minItems": 2,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "label": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Aim for 40 characters or fewer."
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Aim for 40 characters or fewer."
+                                      }
+                                    },
+                                    "required": [
+                                      "label",
+                                      "value"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "quote": {
+                                  "description": "For a case about words or an expression: the words themselves, without formatting.",
+                                  "type": "object",
+                                  "properties": {
+                                    "mark": {
+                                      "description": "The part the question is about, copied exactly, lit from the start.",
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "text": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Aim for 240 characters or fewer."
+                                    },
+                                    "title": {
+                                      "description": "Whose or which text it is, when the screen has another one beside it.",
+                                      "type": "string",
+                                      "minLength": 1
+                                    }
+                                  },
+                                  "required": [
+                                    "text"
+                                  ],
+                                  "additionalProperties": false
+                                },
                                 "groupId": {
                                   "type": "string",
                                   "minLength": 1,
@@ -66395,6 +67503,34 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 40
+                                },
+                                "misses": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "groupId": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 40
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Aim for 400 characters or fewer."
+                                      }
+                                    },
+                                    "required": [
+                                      "groupId",
+                                      "text"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "description": "Aim for 40 characters or fewer."
                                 },
                                 "text": {
                                   "type": "string",
@@ -66414,8 +67550,7 @@
                                 "why"
                               ],
                               "additionalProperties": false
-                            },
-                            "description": "Aim for 10 or fewer."
+                            }
                           }
                         },
                         "required": [
@@ -68437,6 +69572,13 @@
                 "allOf": [
                   {
                     "$ref": "#/components/schemas/PlayScore"
+                  }
+                ]
+              },
+              "guide": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PracticeGuide"
                   }
                 ]
               },
@@ -71846,6 +72988,24 @@
                                 },
                                 "description": "Aim for 10 or fewer."
                               },
+                              "example": {
+                                "type": "object",
+                                "properties": {
+                                  "code": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Aim for 2000 characters or fewer."
+                                  },
+                                  "shows": {
+                                    "type": "string",
+                                    "description": "Aim for 500 characters or fewer."
+                                  }
+                                },
+                                "required": [
+                                  "code"
+                                ],
+                                "additionalProperties": false
+                              },
                               "expectedOutput": {
                                 "type": "string",
                                 "minLength": 1,
@@ -71855,6 +73015,11 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "description": "Aim for 40 characters or fewer."
+                              },
+                              "free": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 240 characters or fewer."
                               },
                               "input": {
                                 "type": "array",
@@ -71899,6 +73064,89 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "description": "Aim for 2000 characters or fewer."
+                              },
+                              "steps": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "answer": {
+                                      "minItems": 1,
+                                      "maxItems": 3,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "pattern": "^[^\\r\\n]+$",
+                                        "description": "Aim for 40 characters or fewer."
+                                      }
+                                    },
+                                    "ask": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Aim for 240 characters or fewer."
+                                    },
+                                    "code": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Aim for 2000 characters or fewer."
+                                    },
+                                    "others": {
+                                      "minItems": 1,
+                                      "maxItems": 3,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "line": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "description": "Aim for 400 characters or fewer."
+                                          },
+                                          "shows": {
+                                            "type": "string",
+                                            "description": "Aim for 500 characters or fewer."
+                                          },
+                                          "text": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "pattern": "^[^\\r\\n]+$",
+                                            "description": "Aim for 40 characters or fewer."
+                                          }
+                                        },
+                                        "required": [
+                                          "line",
+                                          "text"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "shows": {
+                                      "type": "string",
+                                      "description": "Aim for 500 characters or fewer."
+                                    },
+                                    "tell": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Aim for 400 characters or fewer."
+                                    },
+                                    "why": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Aim for 400 characters or fewer."
+                                    }
+                                  },
+                                  "required": [
+                                    "answer",
+                                    "ask",
+                                    "code",
+                                    "others",
+                                    "tell",
+                                    "why"
+                                  ],
+                                  "additionalProperties": false
+                                }
                               }
                             },
                             "required": [
@@ -72106,6 +73354,27 @@
                           "fields": {
                             "type": "object",
                             "properties": {
+                              "example": {
+                                "type": "object",
+                                "properties": {
+                                  "code": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Aim for 2000 characters or fewer."
+                                  },
+                                  "shows": {
+                                    "allOf": [
+                                      {
+                                        "$ref": "#/components/schemas/QueryRows"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "code"
+                                ],
+                                "additionalProperties": false
+                              },
                               "expected": {
                                 "type": "object",
                                 "properties": {
@@ -72155,6 +73424,11 @@
                                 ],
                                 "additionalProperties": false
                               },
+                              "free": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 240 characters or fewer."
+                              },
                               "mistakes": {
                                 "type": "array",
                                 "items": {
@@ -72183,6 +73457,95 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "description": "Aim for 2000 characters or fewer."
+                              },
+                              "steps": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "answer": {
+                                      "minItems": 1,
+                                      "maxItems": 3,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "pattern": "^[^\\r\\n]+$",
+                                        "description": "Aim for 40 characters or fewer."
+                                      }
+                                    },
+                                    "ask": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Aim for 240 characters or fewer."
+                                    },
+                                    "code": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Aim for 2000 characters or fewer."
+                                    },
+                                    "others": {
+                                      "minItems": 1,
+                                      "maxItems": 3,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "line": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "description": "Aim for 400 characters or fewer."
+                                          },
+                                          "shows": {
+                                            "allOf": [
+                                              {
+                                                "$ref": "#/components/schemas/QueryRows"
+                                              }
+                                            ]
+                                          },
+                                          "text": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "pattern": "^[^\\r\\n]+$",
+                                            "description": "Aim for 40 characters or fewer."
+                                          }
+                                        },
+                                        "required": [
+                                          "line",
+                                          "text"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "shows": {
+                                      "allOf": [
+                                        {
+                                          "$ref": "#/components/schemas/QueryRows"
+                                        }
+                                      ]
+                                    },
+                                    "tell": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Aim for 400 characters or fewer."
+                                    },
+                                    "why": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "description": "Aim for 400 characters or fewer."
+                                    }
+                                  },
+                                  "required": [
+                                    "answer",
+                                    "ask",
+                                    "code",
+                                    "others",
+                                    "tell",
+                                    "why"
+                                  ],
+                                  "additionalProperties": false
+                                }
                               },
                               "tables": {
                                 "minItems": 1,
@@ -72294,6 +73657,114 @@
                               {
                                 "type": "object",
                                 "properties": {
+                                  "example": {
+                                    "type": "object",
+                                    "properties": {
+                                      "code": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "required": [
+                                      "code"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "free": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Aim for 240 characters or fewer."
+                                  },
+                                  "steps": {
+                                    "minItems": 1,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "answer": {
+                                          "minItems": 1,
+                                          "maxItems": 3,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "pattern": "^[^\\r\\n]+$",
+                                            "description": "Aim for 40 characters or fewer."
+                                          }
+                                        },
+                                        "ask": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "description": "Aim for 240 characters or fewer."
+                                        },
+                                        "code": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        },
+                                        "others": {
+                                          "minItems": 1,
+                                          "maxItems": 3,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "line": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "description": "Aim for 400 characters or fewer."
+                                              },
+                                              "shows": {
+                                                "type": "string",
+                                                "nullable": true,
+                                                "enum": [
+                                                  null
+                                                ]
+                                              },
+                                              "text": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "pattern": "^[^\\r\\n]+$",
+                                                "description": "Aim for 40 characters or fewer."
+                                              }
+                                            },
+                                            "required": [
+                                              "line",
+                                              "text"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        },
+                                        "shows": {
+                                          "type": "string",
+                                          "nullable": true,
+                                          "enum": [
+                                            null
+                                          ]
+                                        },
+                                        "tell": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "description": "Aim for 400 characters or fewer."
+                                        },
+                                        "why": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "description": "Aim for 400 characters or fewer."
+                                        }
+                                      },
+                                      "required": [
+                                        "answer",
+                                        "ask",
+                                        "code",
+                                        "others",
+                                        "tell",
+                                        "why"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
                                   "hints": {
                                     "type": "array",
                                     "items": {
@@ -72390,6 +73861,114 @@
                                       "additionalProperties": false
                                     },
                                     "description": "Aim for 6 or fewer."
+                                  },
+                                  "example": {
+                                    "type": "object",
+                                    "properties": {
+                                      "code": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "required": [
+                                      "code"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "free": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "Aim for 240 characters or fewer."
+                                  },
+                                  "steps": {
+                                    "minItems": 1,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "answer": {
+                                          "minItems": 1,
+                                          "maxItems": 3,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "pattern": "^[^\\r\\n]+$",
+                                            "description": "Aim for 40 characters or fewer."
+                                          }
+                                        },
+                                        "ask": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "description": "Aim for 240 characters or fewer."
+                                        },
+                                        "code": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        },
+                                        "others": {
+                                          "minItems": 1,
+                                          "maxItems": 3,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "line": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "description": "Aim for 400 characters or fewer."
+                                              },
+                                              "shows": {
+                                                "type": "string",
+                                                "nullable": true,
+                                                "enum": [
+                                                  null
+                                                ]
+                                              },
+                                              "text": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "pattern": "^[^\\r\\n]+$",
+                                                "description": "Aim for 40 characters or fewer."
+                                              }
+                                            },
+                                            "required": [
+                                              "line",
+                                              "text"
+                                            ],
+                                            "additionalProperties": false
+                                          }
+                                        },
+                                        "shows": {
+                                          "type": "string",
+                                          "nullable": true,
+                                          "enum": [
+                                            null
+                                          ]
+                                        },
+                                        "tell": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "description": "Aim for 400 characters or fewer."
+                                        },
+                                        "why": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "description": "Aim for 400 characters or fewer."
+                                        }
+                                      },
+                                      "required": [
+                                        "answer",
+                                        "ask",
+                                        "code",
+                                        "others",
+                                        "tell",
+                                        "why"
+                                      ],
+                                      "additionalProperties": false
+                                    }
                                   },
                                   "hints": {
                                     "type": "array",
@@ -77980,6 +79559,71 @@
         ],
         "additionalProperties": false
       },
+      "CaseAmounts": {
+        "type": "object",
+        "properties": {
+          "bars": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "limit": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              },
+              "side": {
+                "type": "string",
+                "enum": [
+                  "over",
+                  "under"
+                ],
+                "description": "Which bars settle the answer, marked once the learner answers: `under` when an amount has to reach the line (money for a payment), `over` when it mustn't pass it (a spending limit)."
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "label",
+              "side",
+              "value"
+            ],
+            "additionalProperties": false,
+            "description": "The amount every bar is compared with, drawn as a line across them."
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 16 characters or fewer."
+          }
+        },
+        "required": [
+          "bars",
+          "limit"
+        ],
+        "additionalProperties": false
+      },
       "BoardPlacement": {
         "type": "object",
         "properties": {
@@ -79176,6 +80820,1186 @@
           "kind"
         ],
         "additionalProperties": false
+      },
+      "PracticeGuide": {
+        "type": "object",
+        "properties": {
+          "help": {
+            "$ref": "#/components/schemas/GuideHelp"
+          },
+          "turns": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideTurn"
+            }
+          }
+        },
+        "required": [
+          "help",
+          "turns"
+        ],
+        "additionalProperties": false,
+        "description": "A practice as the turns it's played in: computed from its content on every read, so a better guide reaches every lesson"
+      },
+      "GuideHelp": {
+        "type": "object",
+        "properties": {
+          "nudgeAfterMs": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Idle time before what's live moves once"
+          },
+          "showAfterMs": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Idle time before the app offers to do the turn"
+          }
+        },
+        "required": [
+          "nudgeAfterMs",
+          "showAfterMs"
+        ],
+        "additionalProperties": false
+      },
+      "GuideTurn": {
+        "type": "object",
+        "properties": {
+          "ask": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "move": {
+            "$ref": "#/components/schemas/GuideMove"
+          },
+          "scene": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideBlock"
+            },
+            "description": "What the turn draws, from top to bottom"
+          },
+          "tell": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "ask",
+          "id",
+          "move",
+          "scene",
+          "tell"
+        ],
+        "additionalProperties": false
+      },
+      "GuideMove": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/GuideLook"
+          },
+          {
+            "$ref": "#/components/schemas/GuidePick"
+          },
+          {
+            "$ref": "#/components/schemas/GuideBuild"
+          },
+          {
+            "$ref": "#/components/schemas/GuideTap"
+          },
+          {
+            "$ref": "#/components/schemas/GuideSet"
+          },
+          {
+            "$ref": "#/components/schemas/GuideType"
+          },
+          {
+            "$ref": "#/components/schemas/GuideWholeTool"
+          }
+        ],
+        "type": "object",
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "look": "#/components/schemas/GuideLook",
+            "pick": "#/components/schemas/GuidePick",
+            "build": "#/components/schemas/GuideBuild",
+            "tap": "#/components/schemas/GuideTap",
+            "set": "#/components/schemas/GuideSet",
+            "type": "#/components/schemas/GuideType",
+            "tool": "#/components/schemas/GuideWholeTool"
+          }
+        }
+      },
+      "GuideLook": {
+        "type": "object",
+        "properties": {
+          "after": {
+            "nullable": true,
+            "description": "What pressing Listen or Run draws",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideBlock"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "look"
+            ]
+          },
+          "press": {
+            "type": "string",
+            "enum": [
+              "continue",
+              "listen",
+              "run"
+            ],
+            "description": "Run and Listen are pressed once, and then the turn goes on. Listen sounds the keys in the tool's `work.pressed`, as every right press on a keyboard does"
+          }
+        },
+        "required": [
+          "after",
+          "kind",
+          "press"
+        ],
+        "additionalProperties": false,
+        "description": "Nothing to answer"
+      },
+      "GuideBlock": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/GuideAmounts"
+          },
+          {
+            "$ref": "#/components/schemas/GuideCode"
+          },
+          {
+            "$ref": "#/components/schemas/GuideFacts"
+          },
+          {
+            "$ref": "#/components/schemas/GuidePassage"
+          },
+          {
+            "$ref": "#/components/schemas/GuidePicture"
+          },
+          {
+            "$ref": "#/components/schemas/GuideRows"
+          },
+          {
+            "$ref": "#/components/schemas/GuideScreen"
+          },
+          {
+            "$ref": "#/components/schemas/GuideTable"
+          },
+          {
+            "$ref": "#/components/schemas/GuideTool"
+          }
+        ],
+        "type": "object",
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "amounts": "#/components/schemas/GuideAmounts",
+            "code": "#/components/schemas/GuideCode",
+            "facts": "#/components/schemas/GuideFacts",
+            "passage": "#/components/schemas/GuidePassage",
+            "picture": "#/components/schemas/GuidePicture",
+            "rows": "#/components/schemas/GuideRows",
+            "screen": "#/components/schemas/GuideScreen",
+            "table": "#/components/schemas/GuideTable",
+            "tool": "#/components/schemas/GuideTool"
+          }
+        }
+      },
+      "GuideAmounts": {
+        "type": "object",
+        "properties": {
+          "bars": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideAmount"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "amounts"
+            ]
+          },
+          "limit": {
+            "nullable": true,
+            "description": "What every bar is compared with, drawn as a line across them",
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "bars",
+          "kind",
+          "limit",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "GuideAmount": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "state": {
+            "description": "`now` marks how far the bar is from the line",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GuidePartState"
+              }
+            ]
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "state",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "GuidePartState": {
+        "type": "string",
+        "enum": [
+          "dim",
+          "done",
+          "now",
+          "plain",
+          "wrong"
+        ],
+        "description": "`now` is what to look at, `done` is settled, `wrong` is what a miss put there, `dim` is out of play"
+      },
+      "GuideCode": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "code"
+            ]
+          },
+          "label": {
+            "nullable": true,
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideCodeLine"
+            }
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideValue"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "language",
+          "lines",
+          "values"
+        ],
+        "additionalProperties": false
+      },
+      "GuideCodeLine": {
+        "type": "object",
+        "properties": {
+          "gap": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "UTF-16 offset in `text`"
+              },
+              "text": {
+                "nullable": true,
+                "description": "Null while the gap is still to fill",
+                "type": "string"
+              }
+            },
+            "required": [
+              "at",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "state": {
+            "$ref": "#/components/schemas/GuidePartState"
+          },
+          "text": {
+            "type": "string",
+            "description": "The line without what goes in its gap"
+          }
+        },
+        "required": [
+          "gap",
+          "state",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "GuideValue": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/GuidePartState"
+          },
+          "value": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "state",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "What a name holds now. Null before it's set"
+      },
+      "GuideFacts": {
+        "type": "object",
+        "properties": {
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideFact"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "facts"
+            ]
+          }
+        },
+        "required": [
+          "facts",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "One case as a short record: what each thing is, beside it"
+      },
+      "GuideFact": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/GuidePartState"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "state",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "GuidePassage": {
+        "type": "object",
+        "properties": {
+          "author": {
+            "nullable": true,
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "passage"
+            ]
+          },
+          "marks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuidePassageMark"
+            }
+          },
+          "text": {
+            "type": "string",
+            "description": "Never rich text, so the marks' offsets hold"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "author",
+          "kind",
+          "marks",
+          "text",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "GuidePassageMark": {
+        "type": "object",
+        "properties": {
+          "end": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "id": {
+            "type": "string"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "state": {
+            "$ref": "#/components/schemas/GuidePartState"
+          }
+        },
+        "required": [
+          "end",
+          "id",
+          "start",
+          "state"
+        ],
+        "additionalProperties": false,
+        "description": "A part of `text`, by UTF-16 offsets"
+      },
+      "GuidePicture": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "picture"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "The step's own picture"
+      },
+      "GuideRows": {
+        "type": "object",
+        "properties": {
+          "join": {
+            "type": "string",
+            "enum": [
+              "arrow",
+              "none",
+              "number"
+            ],
+            "description": "How a row follows the one before it. A row alone, joined by `none`, is what the turn is about, drawn large"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rows"
+            ]
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideRow"
+            }
+          }
+        },
+        "required": [
+          "join",
+          "kind",
+          "rows"
+        ],
+        "additionalProperties": false
+      },
+      "GuideRow": {
+        "type": "object",
+        "properties": {
+          "icon": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "activity",
+              "apple",
+              "arrow-right-left",
+              "atom",
+              "baby",
+              "banknote",
+              "battery",
+              "battery-charging",
+              "beaker",
+              "bird",
+              "bone",
+              "book-open",
+              "brain",
+              "bug",
+              "calculator",
+              "check",
+              "clock",
+              "cloud",
+              "cloud-lightning",
+              "cloud-rain",
+              "cloud-snow",
+              "code",
+              "coins",
+              "cpu",
+              "database",
+              "dna",
+              "droplet",
+              "droplets",
+              "earth",
+              "egg",
+              "eye",
+              "factory",
+              "feather",
+              "file-text",
+              "filter",
+              "fish",
+              "flag",
+              "flame",
+              "flask-conical",
+              "flower",
+              "footprints",
+              "gauge",
+              "gavel",
+              "gem",
+              "globe",
+              "hammer",
+              "hand",
+              "handshake",
+              "heart",
+              "heart-pulse",
+              "hourglass",
+              "key",
+              "landmark",
+              "layers",
+              "leaf",
+              "lightbulb",
+              "lock",
+              "magnet",
+              "mail",
+              "megaphone",
+              "merge",
+              "microscope",
+              "moon",
+              "mountain",
+              "mountain-snow",
+              "orbit",
+              "package",
+              "pencil",
+              "person-standing",
+              "pickaxe",
+              "pill",
+              "plug",
+              "rabbit",
+              "radiation",
+              "rainbow",
+              "recycle",
+              "refresh-cw",
+              "repeat",
+              "rocket",
+              "satellite",
+              "scale",
+              "scroll",
+              "search",
+              "send",
+              "server",
+              "shell",
+              "ship",
+              "shopping-cart",
+              "snowflake",
+              "split",
+              "sprout",
+              "stethoscope",
+              "store",
+              "sun",
+              "sunrise",
+              "sunset",
+              "syringe",
+              "telescope",
+              "test-tube",
+              "thermometer",
+              "timer",
+              "tornado",
+              "trash",
+              "tree-deciduous",
+              "tree-pine",
+              "truck",
+              "users",
+              "utensils",
+              "vote",
+              "waves",
+              "wheat",
+              "wind",
+              "workflow",
+              "worm",
+              "wrench",
+              "zap"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "note": {
+            "nullable": true,
+            "description": "Said under the row's text",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/GuidePartState"
+          },
+          "text": {
+            "nullable": true,
+            "description": "Null while the row is still to fill",
+            "type": "string"
+          }
+        },
+        "required": [
+          "icon",
+          "id",
+          "note",
+          "state",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "GuideScreen": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "screen"
+            ]
+          },
+          "label": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "lines"
+        ],
+        "additionalProperties": false,
+        "description": "What the person using a program sees"
+      },
+      "GuideTable": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideColumn"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "isCode": {
+            "type": "boolean",
+            "description": "The table's words are names in a program"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "table"
+            ]
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/GuideCell"
+              }
+            }
+          },
+          "state": {
+            "$ref": "#/components/schemas/GuidePartState"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "columns",
+          "id",
+          "isCode",
+          "kind",
+          "rows",
+          "state",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "GuideColumn": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/GuidePartState"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "GuideCell": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "isNumber": {
+            "type": "boolean"
+          },
+          "state": {
+            "$ref": "#/components/schemas/GuidePartState"
+          },
+          "text": {
+            "nullable": true,
+            "description": "Null while the cell is still to fill",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "isNumber",
+          "state",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "GuideTool": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswer"
+              }
+            ]
+          },
+          "explores": {
+            "type": "boolean",
+            "description": "Drawn as an explanation's tool is: nothing asked, and what has one right end is there"
+          },
+          "fields": {
+            "nullable": true,
+            "description": "The template's fields for this turn. Null for the activity's own",
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tool"
+            ]
+          },
+          "work": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Where the tool stands, by the keys its saved work uses"
+          }
+        },
+        "required": [
+          "answer",
+          "explores",
+          "fields",
+          "kind",
+          "work"
+        ],
+        "additionalProperties": false,
+        "description": "The template's own drawing"
+      },
+      "GuidePick": {
+        "type": "object",
+        "properties": {
+          "isCode": {
+            "type": "boolean",
+            "description": "The options are code, not rich text"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pick"
+            ]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideOption"
+            }
+          }
+        },
+        "required": [
+          "isCode",
+          "kind",
+          "options"
+        ],
+        "additionalProperties": false
+      },
+      "GuideOption": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "isCorrect": {
+            "type": "boolean"
+          },
+          "line": {
+            "nullable": true,
+            "description": "Null when a right press needs no reason",
+            "type": "string"
+          },
+          "scene": {
+            "nullable": true,
+            "description": "What the turn draws once this is pressed. Null when nothing changes",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideBlock"
+            }
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "isCorrect",
+          "line",
+          "scene",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "GuideBuild": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "build"
+            ]
+          },
+          "line": {
+            "nullable": true,
+            "description": "Null when a right press needs no reason",
+            "type": "string"
+          },
+          "order": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuidePlacedPiece"
+            },
+            "description": "The right pieces, as they're pressed"
+          },
+          "pieces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuidePiece"
+            },
+            "description": "Parts of a line of code, in the order they're offered"
+          }
+        },
+        "required": [
+          "kind",
+          "line",
+          "order",
+          "pieces"
+        ],
+        "additionalProperties": false
+      },
+      "GuidePlacedPiece": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "scene": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideBlock"
+            },
+            "description": "What the turn draws with this in place"
+          }
+        },
+        "required": [
+          "id",
+          "scene"
+        ],
+        "additionalProperties": false
+      },
+      "GuidePiece": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "line": {
+            "type": "string",
+            "description": "One sentence about this press"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "line",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "GuideTap": {
+        "type": "object",
+        "properties": {
+          "elsewhere": {
+            "type": "string",
+            "description": "One sentence about this press"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tap"
+            ]
+          },
+          "need": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "How many right places finish the turn"
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideOption"
+            },
+            "description": "Parts of the drawing. A block's part goes by the id the block gives it. A tool's part is what a press adds to or takes from the canvas's saved work or selection: a key's pitch, a region's id. `text` names the part for a screen reader"
+          }
+        },
+        "required": [
+          "elsewhere",
+          "kind",
+          "need",
+          "places"
+        ],
+        "additionalProperties": false,
+        "description": "A right place is drawn `done` once pressed, and a wrong one `wrong`"
+      },
+      "GuideSet": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "number"
+          },
+          "control": {
+            "type": "string",
+            "description": "The tool's own control, by its name. The others stay where they are"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "set"
+            ]
+          },
+          "line": {
+            "nullable": true,
+            "description": "Null when a right press needs no reason",
+            "type": "string"
+          },
+          "right": {
+            "$ref": "#/components/schemas/GuideRange"
+          }
+        },
+        "required": [
+          "answer",
+          "control",
+          "kind",
+          "line",
+          "right"
+        ],
+        "additionalProperties": false
+      },
+      "GuideRange": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "number"
+          },
+          "to": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false,
+        "description": "Where the control rests to finish the turn. It rests once it stays there for 450 ms"
+      },
+      "GuideType": {
+        "type": "object",
+        "properties": {
+          "accepts": {
+            "$ref": "#/components/schemas/GuideNumber"
+          },
+          "after": {
+            "nullable": true,
+            "description": "What the turn draws once it's right. Null when nothing changes",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuideBlock"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "type"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "line": {
+            "nullable": true,
+            "description": "Null when a right press needs no reason",
+            "type": "string"
+          },
+          "miss": {
+            "nullable": true,
+            "type": "string",
+            "description": "One sentence about this press"
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "accepts",
+          "after",
+          "kind",
+          "label",
+          "line",
+          "miss",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "GuideNumber": {
+        "type": "object",
+        "properties": {
+          "also": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Roundings of the answer that count, only as they're written"
+          },
+          "value": {
+            "type": "number"
+          },
+          "within": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How far from `value` still counts"
+          }
+        },
+        "required": [
+          "also",
+          "value",
+          "within"
+        ],
+        "additionalProperties": false
+      },
+      "GuideWholeTool": {
+        "type": "object",
+        "properties": {
+          "hasGoal": {
+            "type": "boolean",
+            "description": "The activity's check grades it. Without one it's free to use"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tool"
+            ]
+          }
+        },
+        "required": [
+          "hasGoal",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "The template's own canvas and controls"
       },
       "ActivityRoundedAnswer": {
         "nullable": true,

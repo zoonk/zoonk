@@ -1,6 +1,4 @@
-import { PRACTICE_PROMPT_CHARACTERS } from "@zoonk/ai/tasks/_utils/screen-length";
 import { type DataObservation } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
-import { aimForCharacters } from "@zoonk/utils/character-target";
 import { z } from "zod";
 import { promptSchema, stepImageRequestSchema } from "../steps/contract/content-schemas";
 import { type ActivityAnswer, submittedControls } from "./activity-answer-schema";
@@ -13,10 +11,9 @@ import {
   activityCheckSchema,
   activityDataSchema,
   practiceSchema,
-  writtenActivityDataSchema,
-  writtenPracticeSchema,
 } from "./activity-schemas";
 import { type ExpressionRange } from "./expression/sample-expression";
+import { writtenPracticeSchemas } from "./written-practice-schemas";
 
 export type ActivityIssueCode =
   | "answerMismatch"
@@ -129,7 +126,7 @@ type ActivityTemplateDefinition<
   /** Without it, the data a template shows can only be an example (`{ isExample: true }`). */
   drawsData?: DataDrawing<z.output<TFields>>;
   fields: TFields;
-  writtenFields?: z.ZodType<z.output<TFields>>;
+  writtenFields?: z.ZodType<z.input<TFields>>;
   id: TId;
   minTolerance?: ActivityTolerance;
   needsData: FieldsRule<z.output<TFields>>;
@@ -151,8 +148,6 @@ function withoutUnowedData<TContent extends { data?: unknown; fields?: unknown }
     ? content
     : { ...content, data: undefined };
 }
-
-const exampleDataSchema = z.object({ isExample: z.literal(true) }).strict();
 
 function buildContentSchema<TId extends string, TFields extends z.ZodType>(
   id: TId,
@@ -325,10 +320,10 @@ export function defineActivityTemplate<const TId extends string, TFields extends
       return parsed === null || !verify ? [] : verify(parsed);
     },
     writtenByCode: definition.writtenBy === "code",
-    writtenContent: buildContentSchema(definition.id, writtenFields).extend({
-      data: (drawsData ? writtenActivityDataSchema : exampleDataSchema).optional(),
-      practice: writtenPracticeSchema,
-      prompt: aimForCharacters(promptSchema, PRACTICE_PROMPT_CHARACTERS),
+    ...writtenPracticeSchemas({
+      drawsData: Boolean(drawsData),
+      fields: writtenFields,
+      id: definition.id,
     }),
   };
 }

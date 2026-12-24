@@ -46,7 +46,11 @@ export function isDominantPhenotype(cell: string): boolean {
   return cell !== cell.toLowerCase();
 }
 
-function combine(fields: CombinationGridFields, row: string | number, column: string | number) {
+export function combine(
+  fields: CombinationGridFields,
+  row: string | number,
+  column: string | number,
+) {
   if (fields.rule === "alleles") {
     return genotype(String(row), String(column));
   }

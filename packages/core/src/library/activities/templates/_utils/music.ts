@@ -171,6 +171,35 @@ export function notesPitchClasses(notes: readonly string[]): number[] | null {
   return classes.every((value) => value !== null) ? classes : null;
 }
 
+export type NoteTarget =
+  | { kind: "chord"; quality: ChordQuality; root: string }
+  | { kind: "notes"; notes: string[] };
+
+export function targetSpelling(target: NoteTarget | undefined): string[] {
+  if (!target) {
+    return [];
+  }
+
+  return target.kind === "chord"
+    ? spellChord(target.root, target.quality)
+    : target.notes.map((note) => rootName(note));
+}
+
+/** Each key by the name the notes asked for give it, and by its plain name otherwise. */
+export function pitchSpelling(targets: readonly (NoteTarget | undefined)[]) {
+  const spelled = new Map(
+    targets
+      .toReversed()
+      .flatMap((target) => targetSpelling(target))
+      .flatMap((name) => {
+        const pitch = pitchClass(name);
+        return pitch === null ? [] : [[pitch, name] as const];
+      }),
+  );
+
+  return (pitch: number): string => spelled.get(pitch % PITCH_CLASSES) ?? pitchClassName(pitch);
+}
+
 const GUITAR_STRINGS = 6;
 
 export function isKeyboardMelody(fields: {

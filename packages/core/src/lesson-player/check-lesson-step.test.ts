@@ -7,6 +7,7 @@ import { prisma } from "@zoonk/db";
 import {
   activityContentFixtures,
   engineModeFixtures,
+  writtenPracticeFixtures,
 } from "@zoonk/testing/fixtures/activity-contents";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -21,13 +22,14 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { settleWithin } from "@zoonk/utils/timeout";
 import sharp from "sharp";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import { mockSession } from "../_test-utils/mock-session";
 import { getUsagePeriodStarts } from "../entitlements/_utils/usage-periods";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS, getUsageRule } from "../entitlements/limits";
 import { applyLevelEvidence } from "../language/levels/skill-level-rules";
+import { validateWrittenActivity } from "../library/activities/validate-activity";
 import { generatedProvenance } from "../library/items/_test-utils/generated-items";
 import { readUploadedBlob } from "../library/sources/upload-blob";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
@@ -446,6 +448,64 @@ describe(checkLessonStep, () => {
     });
   });
 
+  it("closes a guided practice on its first answer and brings back only the screens missed", async () => {
+    const practice = validateWrittenActivity(writtenPracticeFixtures.plants);
+    assert(practice.ok);
+
+    const { run, steps, user } = await setupRun({
+      steps: [{ content: practice.content, kind: "activity" }],
+    });
+
+    const { id: stepId } = stepOfKind(steps, "activity");
+
+    const send = (presses: Record<string, string[]>) =>
+      check({
+        answer: {
+          answer: {
+            kind: "turns",
+            turns: Object.entries(presses).map(([id, pressed]) => ({
+              id,
+              presses: pressed,
+              shown: false,
+            })),
+          },
+          kind: "activity",
+        },
+        runId: run.id,
+        stepId,
+      });
+
+    const right = {
+      "case:basil": ["water"],
+      "case:fern": ["wait"],
+      "case:ivy": ["water"],
+      "case:lily": ["wait"],
+    };
+
+    const missed = { ...right, "case:basil": ["wait", "water"], "case:fern": ["water", "wait"] };
+
+    await expect(send(missed)).resolves.toMatchObject({
+      result: { isCorrect: false, savedMistake: true, score: 0.5 },
+    });
+
+    await send(right);
+
+    await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(1);
+
+    await prisma.mistake.updateMany({
+      data: { missedAt: new Date(Date.now() - MS_PER_DAY) },
+      where: { userId: user.id },
+    });
+
+    const notebook = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
+    assert(notebook.status === "ready");
+
+    const [entry] = notebook.practice;
+    const asked = entry?.lesson?.step.kind === "activity" ? entry.lesson.step.guide?.turns : null;
+
+    expect(asked?.map(({ id }) => id)).toStrictEqual(["case:fern", "case:basil"]);
+  });
+
   it.each(["never sent", "lost reply"])(
     "keeps a guest miss once after signup (%s)",
     async (delivery) => {
@@ -557,7 +617,7 @@ describe(checkLessonStep, () => {
       loaded?.status === "ready" && loaded.lesson.steps.find((step) => step.id === send.stepId);
 
     expect(shown).toMatchObject({ content: { fields: { grid: expect.any(Array) } } });
-    expect(JSON.stringify(shown)).not.toMatch(/rowOrder|chip|Cada linha/u);
+    expect(JSON.stringify({ ...shown, guide: undefined })).not.toMatch(/rowOrder|chip|Cada linha/u);
 
     const pairs = { r1c0: "p5", r1c1: "p2", r2c0: "p1", r2c1: "p0" };
     const answer = { answer: { kind: "assignment", pairs }, kind: "activity" } as const;

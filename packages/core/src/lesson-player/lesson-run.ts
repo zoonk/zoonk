@@ -1,4 +1,6 @@
 import { type StepKind } from "@zoonk/db";
+import { type ActivityAnswer } from "../library/activities/activity-answer-schema";
+import { type LessonStepAnswer } from "./contract";
 import { type PlayableLibraryStep } from "./playable-lesson";
 
 const READ_ONLY_KINDS = new Set<StepKind>([
@@ -17,6 +19,17 @@ export function isAnswerableStep(step: { kind: StepKind }): boolean {
 
 export function isRetryStep(step: { kind: StepKind }): boolean {
   return step.kind === "activity" || step.kind === "check";
+}
+
+/**
+ * What the learner did on a practice played through its guide, or null for any other answer. Every
+ * miss was put right on the spot, so its first answer closes it and the lesson's end doesn't ask it
+ * again.
+ */
+export function playedTurns(
+  answer: LessonStepAnswer | { kind: "hook" } | null | undefined,
+): Extract<ActivityAnswer, { kind: "turns" }> | null {
+  return answer?.kind === "activity" && answer.answer.kind === "turns" ? answer.answer : null;
 }
 
 export type RunAttempt = { isCorrect: boolean; stepId: string | null };

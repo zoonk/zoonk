@@ -116,7 +116,7 @@ export async function lessonData(
   { lessonId, title, step }: Sample["lessons"][number],
   language: string,
 ) {
-  const steps = await toAppSteps([step]);
+  const steps = await toAppSteps({ language, steps: [step] });
 
   return {
     goalConnection: null,

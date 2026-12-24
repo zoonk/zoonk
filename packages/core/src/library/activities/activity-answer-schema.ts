@@ -121,6 +121,24 @@ export const activityAnswerSchema = z
       .strict(),
     z.object({ ids: answerIdsSchema, kind: z.literal("selection") }).strict(),
     z
+      .strictObject({
+        kind: z.literal("turns"),
+        turns: z
+          .array(
+            z
+              .strictObject({
+                id: answerTextSchema,
+                presses: answerIdsSchema.meta({
+                  description: "Every option, place, piece or value pressed, in order",
+                }),
+                shown: z.boolean().meta({ description: "The app did the turn for the learner" }),
+              })
+              .meta({ id: "PlayedTurn" }),
+          )
+          .max(MAX_ANSWER_ITEMS),
+      })
+      .meta({ description: "A practice played through its `guide`" }),
+    z
       .object({
         kind: z.literal("timeline"),
         placements: z

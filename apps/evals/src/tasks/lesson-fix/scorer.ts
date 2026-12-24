@@ -137,8 +137,9 @@ export const scoreLessonFix: TaskScorer<LessonFixExpected> = async ({ output, te
   }
 
   const checked = checkLesson(input, lesson);
+  const programs = await checkLessonPrograms(checked.screens);
 
-  const problems = [...checked.problems, ...(await checkLessonPrograms(checked.screens))].map(
+  const problems = [...checked.problems, ...programs.problems].map(
     (problem) => `Screen ${problem.screen === null ? "-" : problem.screen + 1}: ${problem.problem}`,
   );
 

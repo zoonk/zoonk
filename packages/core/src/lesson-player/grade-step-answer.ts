@@ -4,6 +4,7 @@ import { getActivityExpected } from "../library/activities/activity-expected";
 import { type ActivityExpected } from "../library/activities/activity-expected-answer";
 import { type ActivityReadings } from "../library/activities/activity-readings";
 import { getActivityTemplate } from "../library/activities/activity-templates";
+import { gradeTurns } from "../library/activities/guide/grade-turns";
 import { matchActivityCredit } from "../library/activities/match-attempts";
 import { displayNoteName } from "../library/activities/templates/_utils/note-names";
 import { timelineOrder } from "../library/activities/templates/_utils/timeline";
@@ -15,6 +16,7 @@ import { gradeNumericActivity } from "./_utils/grade-numeric-activity";
 import { gradeExploration, interactionFeedback, revealPractice } from "./_utils/grade-practice";
 import { type LessonStepAnswer } from "./contract";
 import {
+  type PlayableActivityStep,
   type PlayableLanguageStep,
   type PlayableLibraryStep,
   type PlayableSpokenAnswerStep,
@@ -128,14 +130,31 @@ function gradeInteraction({
   };
 }
 
+function gradeGuided(
+  step: PlayableActivityStep,
+  answer: Extract<Grade<"activity">["answer"]["answer"], { kind: "turns" }>,
+): GradedStepAnswer | null {
+  const graded = step.guide && gradeTurns(step.guide, answer);
+  const { check } = step.content;
+
+  return graded
+    ? {
+        answerText: graded.onlyMiss?.pressed ?? null,
+        ...(!graded.isJudged && { checked: false }),
+        correctAnswer: graded.onlyMiss?.right ?? null,
+        expected: null,
+        feedback: check.kind === "choice" ? null : check.explanation,
+        isCorrect: graded.isJudged && graded.isCorrect,
+        ...(graded.score !== null && { score: graded.score }),
+      }
+    : null;
+}
+
 function gradeActivity({
   answer,
   language,
   step,
-}: Grade<"activity"> & {
-  language: string;
-  step: PlayableTeachingStepOf<"activity">;
-}): GradedStepAnswer | null {
+}: Grade<"activity"> & { language: string; step: PlayableActivityStep }): GradedStepAnswer | null {
   const { check } = step.content;
 
   if (
@@ -279,6 +298,10 @@ export function gradeStepAnswer({
   if (step.kind === "activity") {
     if (answer.kind !== "activity") {
       return null;
+    }
+
+    if (answer.answer.kind === "turns") {
+      return gradeGuided(step, answer.answer);
     }
 
     if (

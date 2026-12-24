@@ -54,7 +54,7 @@ function newThing(fields: unknown): PlayableLibraryStep {
 }
 
 async function toWire(step: PlayableLibraryStep) {
-  const [sent] = await toAppSteps([step]);
+  const [sent] = await toAppSteps({ language: "en", steps: [step] });
   // oxlint-disable-next-line unicorn/prefer-structured-clone -- JSON drops undefined fields, as the response does.
   const wire: unknown = JSON.parse(JSON.stringify(sent));
 

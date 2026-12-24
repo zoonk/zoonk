@@ -4,6 +4,7 @@ import {
   idSchema,
   labelSchema,
   optionTextSchema,
+  promptSchema,
   uniqueIdsSchema,
 } from "../../steps/contract/content-schemas";
 import { MAX_ANSWER_ITEMS } from "../answer-limits";
@@ -25,6 +26,11 @@ const passage = z.strictObject({
     ),
   target: z
     .strictObject({
+      ask: promptSchema
+        .optional()
+        .describe(
+          "What to find, as one short question about this target alone, without its words. Every target has one.",
+        ),
       reason: optionTextSchema.regex(/\S/u),
       side: labelSchema.regex(/\S/u).optional(),
     })

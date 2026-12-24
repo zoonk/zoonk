@@ -1,5 +1,4 @@
 import { activityContentFixtures as fixtures } from "@zoonk/testing/fixtures/activity-contents";
-import { numericCheck } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it } from "vitest";
 import { numberLineActivity } from "../quality/_test-utils/number-line-activity";
 import {
@@ -21,30 +20,6 @@ function screenAt(index: number) {
   return screen;
 }
 
-function convertSort(labels: string[], language: string) {
-  const fields = {
-    ...fixtures.categorize.fields,
-    items: labels.map((text, index) => ({
-      groupId: fixtures.categorize.fields.groups[index % 2]?.id,
-      id: `card${index}`,
-      text,
-      why: "Follow the table.",
-    })),
-  };
-
-  const content = JSON.stringify({
-    ...fixtures.categorize,
-    fields,
-    practice: numberLineActivity.practice,
-    prompt: "Sort the cards.",
-  });
-
-  return toStepContent(drawnScreen({ content, kind: "activity", template: "categorize" }), {
-    allowImage: false,
-    language,
-  });
-}
-
 function convertPracticePrompt(prompt: string) {
   const content = JSON.stringify({ ...numberLineActivity, prompt });
   const screen = drawnScreen({ content, kind: "activity", template: "numberLine" });
@@ -52,8 +27,8 @@ function convertPracticePrompt(prompt: string) {
 }
 
 describe(toStepContent, () => {
-  it("refuses a newly written activity without its bridge and hints", () => {
-    const content = JSON.stringify({ ...numberLineActivity, practice: undefined });
+  it("refuses a newly written activity without its opening", () => {
+    const content = JSON.stringify({ ...numberLineActivity, opening: undefined });
     const activity = { content, kind: "activity", template: "numberLine" } as const;
 
     expect(
@@ -72,165 +47,10 @@ describe(toStepContent, () => {
     ).toBe(false);
   });
 
-  it("allows a stated output target but keeps the control setting out of the bridge and hints", () => {
-    const check = {
-      answer: 0.5,
-      explanation: "A corrente cai quando a resistência sobe.",
-      inputs: [{ name: "R", value: 12 }],
-      kind: "numeric",
-      question: "Ajuste a corrente.",
-      tolerance: { kind: "absolute", value: 0 },
-    };
-
-    const fields = {
-      outputs: [{ formula: "6/R", id: "i", label: "Corrente" }],
-      variables: [{ initial: 30, label: "Resistência", max: 30, min: 10, name: "R", step: 2 }],
-    };
-
-    function convert(text: string) {
-      const practice = {
-        ...numberLineActivity.practice,
-        hints: [{ text: "Mova o controle." }, { text }],
-      };
-
-      const content = JSON.stringify({
-        ...fixtures.formulaModel,
-        check,
-        fields,
-        practice,
-        prompt: "Chegue a 0,5 A.",
-      });
-
-      return toStepContent(drawnScreen({ content, kind: "activity", template: "formulaModel" }), {
-        allowImage: false,
-        language: "pt",
-      });
-    }
-
-    expect(convert("Compare com a meta de 0,5 A.").ok).toBe(true);
-    expect(convert("Pare em 12,0 Ω.").ok).toBe(false);
-  });
-
-  it("lets a hint name a scale without revealing the measured answer", () => {
-    const fields = {
-      outputs: [{ formula: "length", id: "reading", label: "Your measurement" }],
-      shapes: {
-        alt: "A movable guide on a scale",
-        items: [{ kind: "line", x: "guide", x2: "guide+20", y: "30", y2: "30" }],
-      },
-      variables: [
-        { initial: 0, label: "Guide", max: 4, min: 0, name: "guide", step: 1 },
-        { initial: 1, label: "Length", max: 10, min: 1, name: "length", step: 1 },
-      ],
-    };
-
-    function convert(text: string) {
-      const content = JSON.stringify({
-        check: numericCheck(6, {
-          inputs: [
-            { name: "guide", value: 2 },
-            { name: "length", value: 6 },
-          ],
-          unit: "cm",
-        }),
-        fields,
-        practice: {
-          ...numberLineActivity.practice,
-          hints: [{ text: "Slide the guide." }, { text }],
-        },
-        prompt: "Measure the length.",
-      });
-
-      return toStepContent(drawnScreen({ content, kind: "activity", template: "formulaModel" }), {
-        allowImage: false,
-        language: "en",
-      });
-    }
-
-    expect(convert("Each division is 2 cm.").ok).toBe(true);
-    expect(convert("Set the length to 6 cm.").ok).toBe(false);
-  });
-
-  it("sends a two-way sort back for repair when a single card token sorts it", () => {
-    expect(convertSort(["5,1 g A", "5,2 g B", "5,3 g C", "5,4 g D"], "pt").ok).toBe(true);
-    expect(convertSort(["5,1 g A", "5,2 g B", "5,1 g C", "5,4 g D"], "pt").ok).toBe(false);
-    expect(convertSort(["não sai", "chega", "não entra", "volta"], "pt").ok).toBe(false);
-    expect(convertSort(["5 kg", "2 L", "3 kg", "1 L"], "en").ok).toBe(false);
-    expect(convertSort(["not cold", "warm", "not wet", "dry"], "en").ok).toBe(false);
-    expect(convertSort(["Store A", "Moved B", "Stores C", "Sold D"], "en").ok).toBe(false);
-  });
-
-  it("rejects practice cues and choices that give away the target", () => {
-    const practice = numberLineActivity.practice;
-    const groups = fixtures.categorize.fields;
-    const solver = fixtures.stepSolver.fields;
-
-    const cases = [
-      {
-        ...fixtures.markText,
-        practice: {
-          ...fixtures.markText.practice,
-          hints: [{ text: "Tap one word per line." }, { text: "Start with “here”." }],
-        },
-      },
-      ...["A NEW substance forms.", "Burning wood: something new forms!"].map((text) => ({
-        ...fixtures.categorize,
-        fields: {
-          ...groups,
-          items: groups.items.map((item) => ({
-            ...item,
-            text: item.groupId === "chemical" ? text : item.text,
-          })),
-        },
-        practice,
-        prompt: "Group the changes.",
-      })),
-      {
-        ...fixtures.stepSolver,
-        check: { ...numberLineActivity.check, answer: solver.steps.at(-1)?.value },
-        practice,
-        prompt: "Choose each operation.",
-      },
-      {
-        ...fixtures.stepSolver,
-        fields: {
-          ...solver,
-          steps: solver.steps.map((step) => ({
-            ...step,
-            choices: step.choices.map((choice) => ({
-              ...choice,
-              text: choice.isCorrect ? `${step.expression} = ${step.value}` : choice.text,
-            })),
-          })),
-        },
-        practice,
-        prompt: "Choose each operation.",
-      },
-    ];
-
-    for (const content of cases) {
-      const activity = drawnScreen({
-        content: JSON.stringify(content),
-        kind: "activity",
-        template: content.template,
-      });
-
-      expect(toStepContent(activity, { allowImage: false, language: "en" })).toMatchObject({
-        ok: false,
-        problems: [expect.stringContaining("practice:")],
-      });
-    }
-  });
-
-  it("keeps the correct choice out of the invitation", () => {
-    const practice = {
-      ...numberLineActivity.practice,
-      bridge: { text: "It moves BY STEPS. Listen for the change.", title: "Listen to the tune" },
-    };
-
+  it("keeps the correct choice out of the opening", () => {
     const content = JSON.stringify({
       ...fixtures.notationPlayer,
-      practice,
+      opening: "Nora hums a tune. It moves BY STEPS.",
       prompt: "Play the notes.",
     });
 

@@ -10,6 +10,7 @@ import { mistakeShowing, shownMistakeOptions } from "../_test-utils/shown-choice
 import { parseMathItem } from "../learner/_utils/math-items";
 import { discountMath, discountQuestion } from "../library/items/_test-utils/math-problems";
 import { withRecordedNumbers } from "../library/items/item-math";
+import { toSnapshotInput } from "../mistakes/_utils/answer-notebook";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
 import { getMistakePractice } from "../mistakes/get-mistake-practice";
 import { loadMistakeReplay } from "../mistakes/mistake-replay";
@@ -37,7 +38,13 @@ async function setup() {
   const replay = await loadMistakeReplay({ mistake, userId: user.id });
 
   await prisma.mistake.update({
-    data: { snapshot: { answer: "Wrong", question: playableStepContent.check.question, replay } },
+    data: {
+      snapshot: toSnapshotInput({
+        answer: "Wrong",
+        question: playableStepContent.check.question,
+        replay,
+      }),
+    },
     where: { id: mistake.id },
   });
 
@@ -268,7 +275,9 @@ describe("Original notebook questions", () => {
     const replay = await loadMistakeReplay({ mistake, userId: user.id });
 
     await prisma.mistake.update({
-      data: { snapshot: { answer: "Wrong", question: "Original question", replay } },
+      data: {
+        snapshot: toSnapshotInput({ answer: "Wrong", question: "Original question", replay }),
+      },
       where: { id: mistake.id },
     });
 

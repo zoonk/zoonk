@@ -2,11 +2,7 @@ import { z } from "zod";
 import { beforeAfterTemplate } from "./templates/any-subject";
 import { balanceTemplate } from "./templates/balance";
 import { combinationGridTemplate } from "./templates/combination-grid";
-import {
-  codeRunnerTemplate,
-  codeTracerTemplate,
-  sqlPlaygroundTemplate,
-} from "./templates/computing";
+import { codeRunnerTemplate, codeTracerTemplate } from "./templates/computing";
 import { formulaModelTemplate } from "./templates/formula-model";
 import { geometryBoardTemplate, unitCircleTemplate } from "./templates/geometry";
 import { causeEffectChainTemplate, timelineTemplate } from "./templates/history-society";
@@ -20,6 +16,7 @@ import { playTemplate } from "./templates/play";
 import { chartReaderTemplate, distributionExplorerTemplate } from "./templates/probability-data";
 import { randomSimulationTemplate } from "./templates/random-simulation";
 import { moleculeBuilderTemplate, processOrderTemplate } from "./templates/science";
+import { sqlPlaygroundTemplate } from "./templates/sql-playground";
 
 /** What a prompt can write, which is every one except a tune to play. */
 export const writtenExploreActivitySchema = z.discriminatedUnion("template", [

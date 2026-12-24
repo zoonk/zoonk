@@ -11,67 +11,9 @@ import { aimForItems, expressionSchema } from "../activity-schemas";
 import { defineActivityTemplate } from "../define-activity-template";
 import { duplicateIssues, evaluateOrNull, isClose, issue } from "./_utils/template-helpers";
 
-const GROUPS_TARGET = 4;
-const ITEMS_TARGET = 10;
 const PAIRS_TARGET = 6;
 const CANDIDATES_TARGET = 4;
 const STEPS_TARGET = 6;
-
-const categorizeFields = z
-  .object({
-    excerpt: promptSchema.regex(/\S/u).optional(),
-    groups: uniqueIdsSchema(
-      z.object({ id: idSchema, label: labelSchema, rule: explanationSchema }).strict(),
-      { min: 2 },
-    ).describe(aimForItems(GROUPS_TARGET)),
-    items: uniqueIdsSchema(
-      z
-        .object({ groupId: idSchema, id: idSchema, text: optionTextSchema, why: explanationSchema })
-        .strict(),
-      { min: 3 },
-    ).describe(aimForItems(ITEMS_TARGET)),
-  })
-  .strict();
-
-export const categorizeTemplate = defineActivityTemplate({
-  checks: ["interaction"],
-  description:
-    "Sort short text cards (no pictures or cutouts) into named groups, including two contrasting types or the different roles parts play in one example. For decisions, sort whole cases by the action each calls for. Give evidence without naming the group. A shared picture or optional read-only excerpt can supply the evidence for all decisions. Vary cases so each essential detail changes a placement. Test whether a single repeated fragment or counting tokens sorts every card without applying the rule. Require an actual shortcut that works on the whole set before rejecting it. Make each destination label sufficient on its own. Never put a necessary fact only in a group rule. Each item belongs unambiguously to one group. Fills: group names and rules, items with their right group and why each belongs.",
-  expected: (fields) => ({
-    kind: "assignment",
-    pairs: Object.fromEntries(fields.items.map((item) => [item.id, item.groupId])),
-  }),
-  fields: categorizeFields,
-  id: "categorize",
-  needsData: false,
-  presentation: {
-    exercise:
-      "Shared picture or excerpt above one card at a time. The bridge previews a card. During sorting only destination labels and prior placements appear, never rules. Submit a group for every card.",
-    result: "Placements, corrections and reasons. Rules are for review only.",
-  },
-  readAnswer: (fields, answer) => {
-    if (
-      answer.kind !== "assignment" ||
-      Object.keys(answer.pairs).length !== fields.items.length ||
-      !fields.items.every((item) =>
-        fields.groups.some((group) => group.id === answer.pairs[item.id]),
-      )
-    ) {
-      return null;
-    }
-  },
-  verify: (fields) => {
-    const groupIds = new Set(fields.groups.map((group) => group.id));
-    const used = new Set(fields.items.map((item) => item.groupId));
-
-    return [
-      fields.items.some((item) => !groupIds.has(item.groupId)) &&
-        issue("inconsistentFields", "fields.items", "An item points to a group that doesn't exist"),
-      fields.groups.some((group) => !used.has(group.id)) &&
-        issue("inconsistentFields", "fields.groups", "Every group needs at least one item"),
-    ].filter((item) => item !== false);
-  },
-});
 
 const matchPairsFields = z
   .object({

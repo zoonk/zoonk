@@ -2,7 +2,7 @@ import { type LessonVisual } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { type StepKind } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getOptionId, shuffleAnswerOptions } from "../_utils/answer-options";
-import { validateActivity, validateExploreActivity } from "../activities/validate-activity";
+import { validateExploreActivity, validateWrittenActivity } from "../activities/validate-activity";
 import { type DrawnScreen } from "../quality/drawn-screens";
 import { type SourceVersion } from "../sources/content-review-flags";
 import { type MathCheckInput, toMathCheckContent } from "./_utils/math-check-content";
@@ -217,7 +217,7 @@ function toActivityStep({
   }
 
   const value = typeof parsed.value === "object" && parsed.value !== null ? parsed.value : {};
-  const validated = validateActivity({ ...value, template: screen.template });
+  const validated = validateWrittenActivity({ ...value, template: screen.template });
 
   const problem =
     validated.ok && practiceAnswerProblem({ content: validated.content, locale: language });

@@ -117,7 +117,7 @@ export function practiceAnswerProblem({
   const { check, practice } = content;
 
   if (!practice) {
-    return "practice: Include a bridge and two or three hints.";
+    return "practice: Write its opening.";
   }
 
   const lines = [
@@ -139,7 +139,7 @@ export function practiceAnswerProblem({
     const answer = words(choice.text);
 
     if (answer && lines.some((line) => ` ${words(line)} `.includes(` ${answer} `))) {
-      return "practice: Keep the correct option out of the bridge and hints.";
+      return "practice: Keep the correct option out of the opening.";
     }
   }
 
@@ -154,6 +154,6 @@ export function practiceAnswerProblem({
   }
 
   return lines.some((line) => numbers(line, locale).some((value) => solution.has(value)))
-    ? "practice: Keep the answer and control settings out of the bridge and hints."
+    ? "practice: Keep the answer and control settings out of the opening."
     : null;
 }

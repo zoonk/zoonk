@@ -90,6 +90,24 @@ function ruleIssues(content: ActivityStepContent): ActivityIssue[] {
   return [...fieldIssues(template, content), ...checkIssues(template, content)];
 }
 
+/** A practice as its writer sends it, turned into the activity that's stored, then checked. */
+export function validateWrittenActivity(input: unknown): ActivityValidationResult {
+  const template =
+    isJsonObject(input) && typeof input.template === "string"
+      ? getActivityTemplate(input.template)
+      : null;
+
+  if (!template || !isJsonObject(input) || input.check === undefined || input.check === null) {
+    return validateActivity(input);
+  }
+
+  const written = template.storedContent.safeParse(input);
+
+  return written.success
+    ? validateActivity(written.data)
+    : { issues: written.error.issues.map((zodIssue) => toIssue(zodIssue)), ok: false };
+}
+
 export function validateActivity(input: unknown): ActivityValidationResult {
   if (!isJsonObject(input)) {
     return { issues: [issue("invalidSchema", "", "An activity must be an object")], ok: false };

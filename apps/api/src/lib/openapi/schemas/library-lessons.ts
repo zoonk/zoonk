@@ -5,6 +5,7 @@ import { lessonTutorSuggestionSchema } from "@zoonk/core/lesson-questions/contra
 import { appliedFigureSchema } from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { activityExpectedSchema } from "@zoonk/core/library/activities/activity-expected-answer";
 import { toleranceSchema } from "@zoonk/core/library/activities/activity-schemas";
+import { practiceGuideSchema } from "@zoonk/core/library/activities/guide/guide-contract";
 import { lessonMapSchema } from "@zoonk/core/library/lessons/lesson-map";
 import { stepMarksSchema } from "@zoonk/core/library/marks/step-marks-contract";
 import { stepContentSchemas } from "@zoonk/core/library/steps/contract/step-contract";
@@ -131,6 +132,7 @@ const languageStepSchema = z
 
 const activityStepSchema = teachingStepSchema("activity").extend({
   ...activityDetails,
+  guide: practiceGuideSchema.optional(),
   minTolerance: toleranceSchema
     .nullable()
     .meta({

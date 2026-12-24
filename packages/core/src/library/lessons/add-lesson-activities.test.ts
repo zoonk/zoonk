@@ -49,18 +49,35 @@ function provenance(model = "anthropic/claude-opus-5.5") {
   };
 }
 
-function runner(expectedOutput = "2") {
+/** A line that sets no `rise` makes every step's program fail. */
+function runner(rise = "const rise = 5;") {
   return {
     check: { explanation: "A rise adds to the start: −3 + 5 is 2.", kind: "interaction" },
     fields: {
-      editableLines: [3],
-      expectedOutput,
+      example: { code: "const start = -3;\nconsole.log(start);" },
+      free: "Change the rise and run it again.",
       language: "javascript",
-      mistakes: [{ feedback: "A rise adds degrees; it doesn't take them away.", output: "-8" }],
-      solution: "const start = -3;\nconst rise = 5;\nconsole.log(start + rise);",
-      starterCode: "const start = -3;\nconst rise = 5;\nconsole.log(start - rise);",
+      steps: [
+        {
+          answer: ["+"],
+          ask: "Pick the sign.",
+          code: `const start = -3;\n${rise}\nconsole.log(start ____ rise);`,
+          others: [{ line: "That goes colder, to −8.", text: "-" }],
+          tell: "It warms up 5 degrees by noon.",
+          why: "A rise adds degrees.",
+        },
+        {
+          answer: ['"°C"'],
+          ask: "Show the unit too.",
+          code: `const start = -3;\n${rise}\nconsole.log(start + rise, ____);`,
+          others: [{ line: "That repeats the starting temperature.", text: "start" }],
+          tell: "The number alone doesn't say what it measures.",
+          why: "Quotes hold the words to show.",
+        },
+      ],
     },
-    prompt: "Fix the rise and run the code.",
+    opening: "A small weather station shows the temperature at 6 am.",
+    prompt: "Show the noon temperature.",
   };
 }
 
@@ -112,26 +129,7 @@ function mockPlan(changes?: PlannedActivityChange[]) {
 function mockWrite(content: object, template = "codeRunner") {
   vi.mocked(writeLessonActivities).mockResolvedValueOnce({
     data: [
-      {
-        index: PRACTICE,
-        screen: {
-          content: JSON.stringify({
-            ...content,
-            practice: {
-              bridge: {
-                text: "Work through this example. Follow the result as it changes.",
-                title: "Try it",
-              },
-              hints: [
-                { text: "Start with the given values." },
-                { text: "Compare your result with the goal." },
-              ],
-            },
-          }),
-          kind: "activity",
-          template,
-        },
-      },
+      { index: PRACTICE, screen: { content: JSON.stringify(content), kind: "activity", template } },
     ],
     provenance: provenance(),
     systemPrompt: "",
@@ -273,6 +271,7 @@ describe(advanceLessonActivitiesDraft, () => {
       {
         ...chartReader,
         data: { observations: observations.map(({ id }) => id), table: table.id },
+        opening: "Nora reads her thermometer each morning.",
         prompt: "Measure each rise.",
       },
       "chartReader",
@@ -336,7 +335,7 @@ describe(advanceLessonActivitiesDraft, () => {
   it("writes an activity again once when its program fails, with what failed", async () => {
     const { lesson } = await publishLesson();
     mockPlan();
-    mockWrite(runner("8"));
+    mockWrite(runner("const fall = 5;"));
     mockWrite(runner());
     mockReview();
 
@@ -350,20 +349,17 @@ describe(advanceLessonActivitiesDraft, () => {
     expect(vi.mocked(writeLessonActivities).mock.lastCall?.[0]).toMatchObject({
       indexes: [PRACTICE],
       model: "anthropic/claude-opus-5.5",
-      problems: [
-        expect.objectContaining({
-          problem: expect.stringContaining("expectedOutput"),
-          screen: PRACTICE,
-        }),
-      ],
+      problems: ["fields.steps.0", "fields.steps.1"].map((step) =>
+        expect.objectContaining({ problem: expect.stringContaining(step), screen: PRACTICE }),
+      ),
     });
   });
 
   it("counts the practice lost when a second program still fails and the live check stays", async () => {
     const { lesson } = await publishLesson();
     mockPlan();
-    mockWrite(runner("8"));
-    mockWrite(runner("8"));
+    mockWrite(runner("const fall = 5;"));
+    mockWrite(runner("const fall = 5;"));
 
     await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toMatchObject({
       status: "skipped",

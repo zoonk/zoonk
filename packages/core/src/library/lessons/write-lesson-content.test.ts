@@ -259,7 +259,11 @@ describe(writeLessonContent, () => {
 
     const draft = mockDraft(
       withScreen(withScreen(written, 1, framed), 5, {
-        content: JSON.stringify({ ...numberLineActivity, prompt: "Move the dot to 5." }),
+        content: JSON.stringify({
+          ...numberLineActivity,
+          opening: "The morning starts below zero and warms up.",
+          prompt: "Move the dot to 5.",
+        }),
         kind: "activity",
         template: "numberLine",
       }),

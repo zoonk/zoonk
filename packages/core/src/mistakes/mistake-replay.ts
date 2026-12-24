@@ -6,6 +6,7 @@ import { readDatabaseFacts } from "../_utils/read-database-facts";
 import { readRecordedMath } from "../learner/_utils/math-items";
 import { findPlayableStepRows } from "../lesson-player/_utils/lesson-rows";
 import { loadPlayableSteps } from "../lesson-player/_utils/load-playable-steps";
+import { withPracticeGuide } from "../lesson-player/_utils/practice-guide";
 import { isAnswerableStep } from "../lesson-player/lesson-run";
 import { type PlayableLibraryStep } from "../lesson-player/playable-lesson";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
@@ -20,6 +21,8 @@ export type MistakeLessonReplay = {
   level: CourseLevel;
   language: string;
   lessonId: string;
+  /** The turns of a guided practice the learner missed, which are what comes back. */
+  missed?: string[];
   step: PlayableLibraryStep;
   targetLanguage: string | null;
 };
@@ -40,35 +43,33 @@ const storedReplaySchema = z.custom<MistakeReplay>(
       (value.kind === "lesson" && isJsonObject(value.lesson) && isJsonObject(value.lesson.step))),
 );
 
+/** What code works out again on every read: an item's numbers, and the turns a practice is played in. */
+function workedOut(replay: MistakeReplay): MistakeReplay {
+  if (replay.kind === "lesson") {
+    const { lesson } = replay;
+    return { ...replay, lesson: { ...lesson, step: withPracticeGuide(lesson.step, lesson) } };
+  }
+
+  if (replay.item.format !== "numeric" || !replay.math) {
+    return replay;
+  }
+
+  const math = withRecordedNumbers({
+    ...replay.item.content,
+    language: replay.item.language,
+    values: replay.math.values,
+  });
+
+  return math ? { ...replay, math } : replay;
+}
+
 /** Private payloads are written only by core; public snapshot parsing strips this field. */
 export function readMistakeReplay(snapshot: unknown): MistakeReplay | null {
-  if (!snapshot || typeof snapshot !== "object" || !("replay" in snapshot)) {
-    return null;
-  }
+  const replay = isJsonObject(snapshot) ? snapshot.replay : null;
 
-  const replay = snapshot.replay;
-
-  if (!replay || typeof replay !== "object" || !("kind" in replay)) {
-    return null;
-  }
-
-  if (replay.kind === "item" && "item" in replay) {
-    const saved = storedReplaySchema.parse(replay);
-
-    if (saved.kind === "item" && saved.item.format === "numeric" && saved.math) {
-      const math = withRecordedNumbers({
-        ...saved.item.content,
-        language: saved.item.language,
-        values: saved.math.values,
-      });
-
-      return math ? { ...saved, math } : saved;
-    }
-
-    return saved;
-  }
-
-  return replay.kind === "lesson" && "lesson" in replay ? storedReplaySchema.parse(replay) : null;
+  return isJsonObject(replay) && typeof replay.kind === "string" && replay.kind in replay
+    ? workedOut(storedReplaySchema.parse(replay))
+    : null;
 }
 
 type LoadedReplay = MistakeReplay & { tutorAvailable: boolean };

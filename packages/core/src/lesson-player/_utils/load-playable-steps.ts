@@ -16,6 +16,7 @@ import {
   toExerciseInput,
   toPlayableSteps,
 } from "./playable-step";
+import { withPracticeGuide } from "./practice-guide";
 
 const NO_RESOURCES: LessonPairResources = {
   distractorWords: [],
@@ -274,5 +275,6 @@ export async function loadPlayableSteps({
     targetLanguage: lesson.targetLanguage ?? lesson.language,
   };
 
-  return toPlayableSteps({ languages, resources, rows, sameLanguage });
+  const steps = toPlayableSteps({ languages, resources, rows, sameLanguage });
+  return steps.map((step) => withPracticeGuide(step, languages));
 }

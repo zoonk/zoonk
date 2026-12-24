@@ -120,6 +120,17 @@
         ]
       },
       "why": "Only a tune has this answer. iOS keeps an activity's answer as JSON it reads only for templates it knows, and Android has an unknown answer. A lesson half played elsewhere opens in both and keeps its notes."
+    },
+    {
+      "builds": ["ios-v2.14.0"],
+      "changes": {
+        "LessonStepAnswerActivityAnswer kind=turns": [
+          "GET /library/lessons/{lessonId}",
+          "POST /library/lessons/{lessonId}/starts",
+          "GET /me/mistake-practice"
+        ]
+      },
+      "why": "Only a newer app or the web sends it. iOS keeps an activity's answer as JSON it reads only for kinds it knows, so a practice finished elsewhere opens there with its result and nothing placed."
     }
   ]
 }

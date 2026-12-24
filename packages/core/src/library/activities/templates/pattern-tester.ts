@@ -13,6 +13,7 @@ import {
   toleranceSchema,
 } from "../activity-schemas";
 import { defineActivityTemplate } from "../define-activity-template";
+import { type GapStep, fillGap, gapIssues, gapSteps, writtenGapSteps } from "./_utils/gap-steps";
 import {
   MAX_PATTERN_LENGTH,
   compileSafeRegex,
@@ -31,9 +32,19 @@ const hintsSchema = z
   .array(z.object({ hint: explanationSchema, mistake: optionTextSchema }).strict())
   .describe(aimForItems(HINTS_TARGET));
 
+const patternSchema = z.string().min(1).max(MAX_PATTERN_LENGTH);
+
+/** What the examples say about a piece is worked out where it's drawn, so a step stores no result. */
+const builtUp = {
+  example: z.strictObject({ code: patternSchema }).optional(),
+  free: promptSchema.optional(),
+  steps: gapSteps(patternSchema, z.null()).optional(),
+};
+
 const patternTesterFields = z.discriminatedUnion("mode", [
   z
     .object({
+      ...builtUp,
       hints: hintsSchema,
       mode: z.literal("regex"),
       shouldMatch: z.array(sampleSchema).min(1).describe(aimForItems(SAMPLE_COUNT_TARGET)),
@@ -48,6 +59,7 @@ const patternTesterFields = z.discriminatedUnion("mode", [
         .array(z.object({ inputs: z.array(namedValueSchema).min(1), output: z.number() }).strict())
         .min(2)
         .describe(aimForItems(SAMPLE_COUNT_TARGET)),
+      ...builtUp,
       hints: hintsSchema,
       mode: z.literal("formula"),
       solution: expressionSchema,
@@ -56,6 +68,54 @@ const patternTesterFields = z.discriminatedUnion("mode", [
     })
     .strict(),
 ]);
+
+/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the examples first, then the pattern that grows to fit them. */
+
+const writtenBuiltUp = {
+  example: z
+    .strictObject({ code: patternSchema })
+    .describe(
+      "A short pattern that already works for part of this. The opening tells what it does.",
+    ),
+  steps: writtenGapSteps(patternSchema).describe(
+    "Each step's code is the whole pattern at that point. The last one is the finished pattern.",
+  ),
+  free: promptSchema.describe(
+    "One sentence that hands the finished pattern over and suggests one small change to try.",
+  ),
+};
+
+function finished<TWritten extends { steps: GapStep[] }>(written: TWritten) {
+  const last = written.steps.at(-1);
+  return { ...written, hints: [], solution: fillGap(last?.code ?? "", last?.answer ?? []) };
+}
+
+/** A pattern that grows one piece at a time until it fits every example. */
+const writtenPattern = z.discriminatedUnion("mode", [
+  z
+    .strictObject({
+      mode: z.literal("regex"),
+      task: promptSchema,
+      shouldMatch: z.array(sampleSchema).min(1).describe(aimForItems(SAMPLE_COUNT_TARGET)),
+      shouldNotMatch: z.array(sampleSchema).min(1).describe(aimForItems(SAMPLE_COUNT_TARGET)),
+      ...writtenBuiltUp,
+    })
+    .transform((written) => finished(written)),
+  z
+    .strictObject({
+      mode: z.literal("formula"),
+      task: promptSchema,
+      examples: z
+        .array(z.object({ inputs: z.array(namedValueSchema).min(1), output: z.number() }).strict())
+        .min(2)
+        .describe(aimForItems(SAMPLE_COUNT_TARGET)),
+      tolerance: toleranceSchema,
+      ...writtenBuiltUp,
+    })
+    .transform((written) => finished(written)),
+]);
+
+/* oxlint-enable eslint/sort-keys */
 
 type FormulaFields = Extract<z.output<typeof patternTesterFields>, { mode: "formula" }>;
 
@@ -90,6 +150,12 @@ export const patternTesterTemplate = defineActivityTemplate({
     result: "Solution and explanation.",
   },
   verify: (fields) => {
+    const steps = gapIssues(fields.steps);
+
+    if (steps.length > 0) {
+      return steps;
+    }
+
     if (fields.mode === "formula" && !sharesInputNames(fields)) {
       return [
         issue(
@@ -131,4 +197,5 @@ export const patternTesterTemplate = defineActivityTemplate({
           ),
         ];
   },
+  writtenFields: writtenPattern,
 });

@@ -31,7 +31,7 @@ async function getGoalExplanation(
   }
 
   const [steps, tutorSuggestions] = await Promise.all([
-    toAppSteps(lesson.steps),
+    toAppSteps(lesson),
     wordTutorSuggestions(lesson.language),
   ]);
 

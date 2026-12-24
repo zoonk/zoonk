@@ -125,10 +125,10 @@ export async function runLessonQualityGate({
     spec: context.spec,
   });
 
-  const programProblems = await checkLessonPrograms(checked.screens);
+  const programs = await checkLessonPrograms(checked.screens);
   const firstDraft = fallbackScreens === undefined;
 
-  const codeProblems = [...checked.problems, ...programProblems].map((problem) => ({
+  const codeProblems = [...checked.problems, ...programs.problems].map((problem) => ({
     isMinor: ADVISORY_CODES.has(problem.code) || (!firstDraft && problem.code === "longSentence"),
     problem: {
       code: problem.code,
@@ -146,7 +146,7 @@ export async function runLessonQualityGate({
           screen.activityTemplate ||
           (screen.kind === "explanation" && screens[index - 1]?.kind === "application"),
       ) ||
-        checked.screens.some(
+        programs.screens.some(
           (screen) =>
             screen.ok &&
             (screen.kind === "activity" ||
@@ -159,7 +159,7 @@ export async function runLessonQualityGate({
         analytics,
         context,
         lesson,
-        screens: checked.screens,
+        screens: programs.screens,
         serviceTier,
         writerModel,
       })
@@ -172,6 +172,6 @@ export async function runLessonQualityGate({
     ],
     minor: codeProblems.filter((entry) => entry.isMinor).map((entry) => entry.problem),
     reviewerRunId: reviewer?.runId ?? null,
-    screens: checked.screens,
+    screens: programs.screens,
   };
 }

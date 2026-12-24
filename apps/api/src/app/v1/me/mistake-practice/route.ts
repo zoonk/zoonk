@@ -22,7 +22,7 @@ async function getPractice(request: Request) {
         return entry;
       }
 
-      const [step] = await toAppSteps([entry.lesson.step]);
+      const [step] = await toAppSteps({ ...entry.lesson, steps: [entry.lesson.step] });
       return { ...entry, lesson: { ...entry.lesson, step } };
     }),
   );

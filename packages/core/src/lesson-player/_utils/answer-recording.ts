@@ -6,6 +6,7 @@ import { getUserProgressCacheTag } from "../../cache/tags";
 import { findSavedAttempt, getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
+import { playedTurns } from "../lesson-run";
 import { loadProgressRuns, lockOpenRun } from "./lesson-runs";
 import { type PracticeAnswer, practiceAnswers } from "./practice-answers";
 import { readDeferredStepIds } from "./unchecked-answers";
@@ -17,6 +18,7 @@ const MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW = 3;
 export async function findClosingAnswer({
   attemptId,
   client = prisma,
+  isAnsweredOnce = false,
   isCorrect,
   lessonId,
   organizationId,
@@ -26,6 +28,8 @@ export async function findClosingAnswer({
 }: {
   attemptId?: string;
   client?: TransactionClient;
+  /** Its first answer closes it, right or wrong. */
+  isAnsweredOnce?: boolean;
   isCorrect?: boolean;
   lessonId: string;
   organizationId?: string;
@@ -41,11 +45,12 @@ export async function findClosingAnswer({
   }
 
   const since = runs[0]?.startedAt ?? until;
+  const most = isAnsweredOnce ? 1 : MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW;
 
   const answers = await client.attempt.findMany({
     orderBy: [{ isCorrect: "desc" }, { answeredAt: "desc" }, { id: "desc" }],
     select: { id: true, isCorrect: true },
-    take: MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW,
+    take: most,
     where: {
       ...NOT_MISTAKE_PRACTICE,
       answeredAt: { gte: since },
@@ -61,8 +66,7 @@ export async function findClosingAnswer({
     return right.id;
   }
 
-  const missedEnough =
-    isCorrect === false && answers.length >= MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW;
+  const missedEnough = (isAnsweredOnce || isCorrect === false) && answers.length >= most;
 
   return missedEnough ? (answers[0]?.id ?? null) : null;
 }
@@ -256,7 +260,12 @@ export async function savePracticeAnswer({
         return unchanged("invalid");
       }
     } else {
-      const closing = await findClosingAnswer({ ...scope, client: tx, until: run.startedAt });
+      const closing = await findClosingAnswer({
+        ...scope,
+        client: tx,
+        isAnsweredOnce: playedTurns(submission.answer) !== null,
+        until: run.startedAt,
+      });
 
       if (closing) {
         return unchanged("closed");

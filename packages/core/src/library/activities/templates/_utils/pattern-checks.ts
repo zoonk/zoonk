@@ -108,6 +108,10 @@ export function regexPassesExamples(
   return regex !== null && runRegexExamples(regex, examples);
 }
 
+function allowedDistance(expected: number, tolerance: ActivityTolerance): number {
+  return tolerance.kind === "absolute" ? tolerance.value : tolerance.value * Math.abs(expected);
+}
+
 export function withinTolerance({
   expected,
   tolerance,
@@ -117,13 +121,17 @@ export function withinTolerance({
   tolerance: ActivityTolerance;
   value: number;
 }): boolean {
-  const allowed =
-    tolerance.kind === "absolute" ? tolerance.value : tolerance.value * Math.abs(expected);
-
+  const allowed = allowedDistance(expected, tolerance);
   const distance = Math.abs(value - expected);
   const slack = RELATIVE_TOLERANCE_SLACK * Math.max(Math.abs(expected), Math.abs(value), allowed);
 
   return distance <= allowed + slack || isClose(value, expected);
+}
+
+/** How far from the answer still counts, as one number every app can compare with. */
+export function toleranceDistance(expected: number, tolerance: ActivityTolerance): number {
+  const allowed = allowedDistance(expected, tolerance);
+  return allowed + RELATIVE_TOLERANCE_SLACK * Math.max(Math.abs(expected), allowed);
 }
 
 function stripFormulaSign(formula: string): string {

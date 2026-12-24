@@ -19,6 +19,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { answerPronunciationReview } from "../../language/pronunciation/answer-pronunciation-review";
 import { gradeSpokenAnswer } from "../../library/language/grade-spoken-answer";
 import { matchSpokenAnswer } from "../../library/language/spoken-answer-match";
+import { toSnapshotInput } from "../../mistakes/_utils/answer-notebook";
 import { loadMistakeReplay } from "../../mistakes/mistake-replay";
 
 export const SENTENCE = "How much is the rent?";
@@ -180,7 +181,7 @@ export async function spokenMistake(userId: string) {
   const replay = await loadMistakeReplay({ mistake, userId });
 
   await prisma.mistake.update({
-    data: { snapshot: { ...snapshot, replay } },
+    data: { snapshot: toSnapshotInput({ ...snapshot, replay }) },
     where: { id: mistake.id },
   });
 
