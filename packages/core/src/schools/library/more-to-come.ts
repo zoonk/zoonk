@@ -6,9 +6,10 @@ export async function readMoreToCome({
   hasLessons,
   saysMore,
   ...asked
-}: Parameters<typeof listPiecesToCome>[0] & { hasLessons: boolean; saysMore: boolean }): Promise<
-  Pick<LibraryPage, "moreLessons" | "moreWriting">
-> {
+}: Parameters<typeof listPiecesToCome>[0] & { hasLessons: boolean; saysMore: boolean }): Promise<{
+  moreLessons: boolean;
+  moreWriting: boolean;
+}> {
   const toCome = saysMore ? await listPiecesToCome(asked) : [];
 
   return {
