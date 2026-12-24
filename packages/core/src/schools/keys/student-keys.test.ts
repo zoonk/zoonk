@@ -209,20 +209,12 @@ describe("how a student gets in", () => {
 
     expect(ready(keys).students.map(({ isLockedOut }) => isLockedOut)).toStrictEqual([false, true]);
 
-    const concerns = () =>
-      workInSchool(world.home.schoolId, ({ db }) =>
-        db.concern.count({ where: { closedAt: null } }),
-      );
-
-    await expect(concerns()).resolves.toBe(1);
-
-    const fresh = await openPictures(enrollmentId);
-
-    await expect(concerns()).resolves.toBe(0);
+    // A wrong try never showed anybody the right ones, so the child has nothing new to learn.
+    await expect(openPictures(enrollmentId)).resolves.toStrictEqual(pictures);
 
     signOutOfSchool();
 
-    await expect(tap(code, BEN, fresh.join(" "))).resolves.toMatchObject({ status: "ready" });
+    await expect(tap(code, BEN, pictures.join(" "))).resolves.toMatchObject({ status: "ready" });
 
     const after = await world.as("mathTeacher", () => askSchool(listLockedOut, {}));
 
@@ -304,6 +296,61 @@ describe("how a student gets in", () => {
     await expect(seeGuessed()).resolves.toStrictEqual([]);
   });
 
+  it("again with a new code, however many others were tried out, and never with what was taken back", async () => {
+    const { classId, enrollmentId, schoolId } = world.home;
+    const code = await openCode(classId);
+    const pictures = await openPictures(enrollmentId);
+    signOutOfSchool();
+
+    const guess = (classCode: string) =>
+      Promise.all(Array.from({ length: WRONG_TRIES }, () => tap(classCode, AVA, others(pictures))));
+
+    await guess(code);
+
+    await expect(tap(code, AVA, pictures.join(" "))).resolves.toStrictEqual({ status: "stopped" });
+
+    const next = await openCode(classId, true);
+    signOutOfSchool();
+
+    await expect(tap(next, AVA, pictures.join(" "))).resolves.toMatchObject({ status: "ready" });
+
+    await guess(next);
+    await openPictures(enrollmentId, true);
+    await openCode(classId, true);
+
+    const keys = await workInSchool(schoolId, ({ db }) =>
+      db.schoolKey.findMany({
+        orderBy: { createdAt: "desc" },
+        select: { stoppedAt: true, wrongTries: true },
+        take: 2,
+        where: { enrollmentId, kind: "pictures" },
+      }),
+    );
+
+    expect(keys).toStrictEqual([
+      { stoppedAt: null, wrongTries: 0 },
+      { stoppedAt: expect.any(Date), wrongTries: 0 },
+    ]);
+  });
+
+  it("with pictures only until the day ends, whatever the device says it is", async () => {
+    const code = await openCode(world.home.classId);
+    const pictures = await openPictures(world.home.enrollmentId);
+    signOutOfSchool();
+
+    const session = await signInWithNumber({
+      classCode: code,
+      given: pictures.join(" "),
+      isSharedDevice: false,
+      number: AVA,
+    });
+
+    const lasts = "endsAt" in session ? session.endsAt.getTime() - Date.now() : null;
+
+    // The day the clocks go back has 25 hours.
+    expect(lasts).toBeLessThan(2 * MS_PER_DAY);
+  });
+
   it("with nothing of the class they left, nor what it had opened", async () => {
     const LIA = ["Lia", "Fontes"] as const;
 
@@ -357,7 +404,7 @@ describe("how a student gets in", () => {
 
     asLia();
 
-    await expect(getMySchools()).resolves.toMatchObject({ current: null, schools: [] });
+    await expect(getMySchools()).resolves.toBeNull();
   });
 
   it("not at all in a practice space, nor before two people are named to answer", async () => {
@@ -478,7 +525,7 @@ describe("what opened a class whose year is over", () => {
 
     vi.mocked(headers).mockResolvedValue(new Headers({ [SCHOOL_SESSION_HEADER]: token }));
 
-    await expect(getMySchools()).resolves.toMatchObject({ current: null, schools: [] });
+    await expect(getMySchools()).resolves.toBeNull();
   });
 
   it("stops the day it's closed, for a child who has another card in their new class", async () => {
@@ -523,7 +570,7 @@ describe("what opened a class whose year is over", () => {
     // Nor does whoever was already in with it stay.
     vi.mocked(headers).mockResolvedValue(new Headers({ [SCHOOL_SESSION_HEADER]: token }));
 
-    await expect(getMySchools()).resolves.toMatchObject({ current: null, schools: [] });
+    await expect(getMySchools()).resolves.toBeNull();
   });
 });
 

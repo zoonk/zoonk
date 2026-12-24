@@ -239,14 +239,14 @@ export async function joinSchool(
     return { status: found };
   }
 
-  const { holderId, personId, schoolId } = found;
+  const { holderId, keyId, personId, schoolId } = found;
 
   // The school wrote this very account's address on them, which is what a code would prove.
   const isWritten = await workInSchool(schoolId, ({ db }) => isWrittenAsThem({ db, personId }));
 
   const holder: HolderAnswer = isWritten
     ? { status: "notNeeded" }
-    : await checkHolder({ code, holderId, personId, schoolId });
+    : await checkHolder({ code, holderId, keyId, personId, schoolId });
 
   if (holder.status !== "notNeeded" && holder.status !== "proven") {
     return holder;

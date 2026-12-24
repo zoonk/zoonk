@@ -31,21 +31,21 @@ type Card = Extract<
   { status: "ready" }
 >["data"]["card"];
 
-/** The three, in order, only once somebody asks: this page may be on the room's wall. */
+/** The four, in order, only once somebody asks: this page may be on the room's wall. */
 function Pictures({ onOpen, pictures }: { onOpen: () => void; pictures: KeyPicture[] | null }) {
   const t = useExtracted();
   const names = usePictureNames();
 
   return pictures ? (
-    <ol className="grid grid-cols-3 gap-3">
+    <ol className="grid grid-cols-4 gap-2">
       {pictures.map((name, index) => (
         <li
-          className="bg-muted/60 flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl"
+          className="bg-muted/60 flex aspect-square items-center justify-center rounded-2xl"
           // oxlint-disable-next-line react/no-array-index-key -- The same picture can come twice.
           key={index}
         >
-          <KeyPictureArt className="size-1/2" name={name} />
-          <span className="text-sm font-medium">{names[name]}</span>
+          <KeyPictureArt className="size-3/5" name={name} />
+          <span className="sr-only">{names[name]}</span>
         </li>
       ))}
     </ol>

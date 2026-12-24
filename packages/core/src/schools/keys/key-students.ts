@@ -5,9 +5,6 @@ import { type SchoolFacts } from "../access/school-facts";
 
 export const MOST_WRONG_TRIES = 5;
 
-/** Why a concern opens when a child tried too many times. */
-export const KEY_STOPPED = "keyStopped";
-
 const PERSON = { calledName: true, familyName: true, givenName: true } as const;
 
 type Name = { calledName: string | null; familyName: string | null; givenName: string };
@@ -57,23 +54,4 @@ export async function numberStudents(input: Parameters<typeof listKeyStudents>[0
   }
 
   return without.length > 0 ? listKeyStudents(input) : students;
-}
-
-export async function closeKeyConcern({
-  db,
-  enrollmentId,
-  now,
-}: {
-  db: SchoolsDb;
-  enrollmentId: string;
-  now: Date;
-}): Promise<void> {
-  await db.concern.updateMany({
-    data: { closedAt: now, helped: true },
-    where: {
-      closedAt: null,
-      person: { enrollments: { some: { id: enrollmentId } } },
-      why: KEY_STOPPED,
-    },
-  });
 }

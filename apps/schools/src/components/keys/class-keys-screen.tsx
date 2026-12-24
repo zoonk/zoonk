@@ -45,7 +45,16 @@ function toCard({ code, link, name, number }: MadeCard): CardToPrint {
 }
 
 /** What goes on the board. The first time, one press makes it. */
-function ClassCode({ classId, code }: { classId: string; code: string | null }) {
+function ClassCode({
+  classId,
+  code,
+  letsBackIn,
+}: {
+  classId: string;
+  code: string | null;
+  /** Several can't get in, which is what somebody guessing does, and a new code ends it for all of them. */
+  letsBackIn: boolean;
+}) {
   const t = useExtracted();
   const router = useRouter();
   const { change, pending } = useChange();
@@ -68,7 +77,7 @@ function ClassCode({ classId, code }: { classId: string; code: string | null }) 
         type="button"
         variant="outline"
       >
-        {t("New code")}
+        {letsBackIn ? t("New code, and let everyone in") : t("New code")}
       </Button>
     </div>
   ) : (
@@ -79,7 +88,7 @@ function ClassCode({ classId, code }: { classId: string; code: string | null }) 
       size="lg"
       type="button"
     >
-      {t("Make a code for the board")}
+      {letsBackIn ? t("New code, and let everyone in") : t("Make a code for the board")}
     </Button>
   );
 }
@@ -157,7 +166,7 @@ export function ClassKeysScreen({ classId, keys }: { classId: string; keys: Seen
 
   return (
     <>
-      <ClassCode classId={classId} code={code} />
+      <ClassCode classId={classId} code={code} letsBackIn={lockedOut.length > 1} />
       <ListGroup>
         {[...lockedOut, ...others].map((student) => (
           <StudentRow

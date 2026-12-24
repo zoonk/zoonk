@@ -63,7 +63,7 @@ function TaskText({
     <>
       <Icon aria-hidden="true" />
       <RowText
-        detail={[person ?? className, subject, day && formatDate(day, "row")]
+        detail={[person, className, subject, day && formatDate(day, "row")]
           .filter(Boolean)
           .join(", ")}
       >

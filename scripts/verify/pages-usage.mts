@@ -37,7 +37,8 @@ Who, and which app
   --email <address>       sign in as this learner, with the newest code the dev mailbox received
   --intruder <address>    also open every path as this other learner; with --email every path is also
                           opened signed out, and neither may receive the learner's email, id or name
-  --app <name>            main by default, or api or admin, signed in at that app's own auth routes
+  --app <name>            main by default, or api or admin, signed in at that app's own auth routes, or
+                          sites, at the seeded company
   --url <url>             the app's URL; this checkout's Portless URL by default
   --checkout <dir>        measure another checkout's running app, with its build's action names and
                           type scale, by this checkout's scripts

@@ -13,22 +13,23 @@ export async function startPersonaWriting({
   email: string;
   lessonId: string;
 }): Promise<string> {
-  const mailboxUrl = process.env.MAILBOX_URL;
-
-  if (!mailboxUrl) {
+  if (!process.env.MAILBOX_URL) {
     throw new Error(
-      "Run it as pnpm dev:persona, which names the dev mailbox for the sign-in code.",
+      "Run it as pnpm dev:persona, which names the local API and mailbox to sign in with.",
     );
   }
 
-  const { storageState } = await signIn({ app: "api", baseUrl: API_URL, email, mailboxUrl }).catch(
-    (error: unknown) => {
-      throw new Error(
-        `Couldn't sign in as ${email} on ${API_URL} to start the lesson's writing. Start the apps first (ZOONK_NO_AI_SPEND=hold pnpm start main api).`,
-        { cause: error },
-      );
-    },
-  );
+  const { storageState } = await signIn({
+    app: "api",
+    baseUrl: API_URL,
+    checkout: process.cwd(),
+    email,
+  }).catch((error: unknown) => {
+    throw new Error(
+      `Couldn't sign in as ${email} on ${API_URL} to start the lesson's writing. Start the apps first (ZOONK_NO_AI_SPEND=hold pnpm start main api).`,
+      { cause: error },
+    );
+  });
 
   const response = await fetch(new URL(`/v1/library/lessons/${lessonId}/generations`, API_URL), {
     headers: {
