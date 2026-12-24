@@ -229,6 +229,10 @@ describe(placeDocumentPoints, () => {
     ],
     ["Open the box? No", "Open the box?\nA parcel came wet.\n✓ Yes\n✗ No\nNow sign for it."],
     [
+      "May a customer get their money back without a receipt? Yes",
+      "May a customer get their money back without a receipt?\n✓ No\n✗ Yes",
+    ],
+    [
       "What do they get? Store credit",
       "What do they get?\n✓ Money\n✗ Store credit\nStore credit cards are in the drawer.",
     ],
@@ -238,6 +242,28 @@ describe(placeDocumentPoints, () => {
       const rule = "Keep callers happy.";
 
       await expect(placeOne({ lessonWords: quote, rule, text })).resolves.toBe("missing");
+    },
+  );
+
+  it.each([
+    [
+      "May a customer get their money back without a receipt? No",
+      "May a customer get their money back without a receipt?\n✗ Yes\n✓ No",
+    ],
+    [
+      "May a customer get their money back without a receipt?\n✓ No",
+      "May a customer get their money back without a receipt?\n✗ Yes\n✓ No",
+    ],
+    [
+      "Who has to sign for a parcel that arrives wet? The driver",
+      "Who has to sign for a parcel that arrives wet?\n✗ Anyone\n✓ The driver",
+    ],
+  ])(
+    "takes a question with its right answer, wherever the wrong one stands: %s",
+    async (quote, text) => {
+      const rule = "A receipt or a signature first.";
+
+      await expect(placeOne({ lessonWords: quote, rule, text })).resolves.toBe("taught");
     },
   );
 });

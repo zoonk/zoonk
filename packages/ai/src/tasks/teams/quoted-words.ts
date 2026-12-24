@@ -102,19 +102,33 @@ export const GAP = " … ";
 
 const JOINED_AT = /(?<=[.!?])\s+|(?<=[。！？])|\s*…\s*|\n+/u;
 
+/** A slip is forgiven inside a line, never from a question into the answer after it. */
+function findSentence({ page, words }: { page: string; words: string }): string[] {
+  const exact = findExactly({ page, words });
+
+  if (exact) {
+    return [exact];
+  }
+
+  return page
+    .split("\n")
+    .flatMap((line) => findNearCopy({ page: line, words }) ?? [])
+    .slice(0, 1);
+}
+
 /**
  * A rule can take two screens, one for its exception. A quote that joins them is looked for sentence by
  * sentence, and it's nowhere unless each one is there.
  */
 function findParts({ page, words }: { page: string; words: string }): string[] {
-  const whole = findOnPage({ page, words });
+  const whole = findExactly({ page, words });
 
   if (whole) {
     return [whole];
   }
 
   const sentences = words.split(JOINED_AT).filter(Boolean);
-  const found = sentences.flatMap((sentence) => findOnPage({ page, words: sentence }) ?? []);
+  const found = sentences.flatMap((sentence) => findSentence({ page, words: sentence }));
   return found.length === sentences.length ? found : [];
 }
 
