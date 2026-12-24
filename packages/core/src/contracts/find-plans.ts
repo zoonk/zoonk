@@ -1,17 +1,7 @@
 import "server-only";
 import { type ContractProduct, type TransactionClient, prisma } from "@zoonk/db";
 import { CONTRACT_PLANS } from "./contract-terms";
-import { HELD_PLAN_FIELDS, type HeldPlan, isHeldAt, toHeldPlan } from "./plan-days";
-
-/** `lenderId` is who may lend it a plan, such as a school's network. */
-type Holder = { id: string; lenderId: string | null };
-
-export type PlanNow = {
-  /** The one it has now. */
-  current: HeldPlan | null;
-  /** The one that ended last, when it has none now. */
-  last: HeldPlan | null;
-};
+import { HELD_PLAN_FIELDS, type HeldPlan, toHeldPlan } from "./plan-days";
 
 export async function readHeldPlans({
   db = prisma,
@@ -32,58 +22,4 @@ export async function readHeldPlans({
   });
 
   return rows.map((row) => toHeldPlan(row)).filter((plan) => plan !== null);
-}
-
-function reaches(plan: HeldPlan, { id, lenderId }: Holder): boolean {
-  return (
-    plan.referenceId === id ||
-    (plan.referenceId === lenderId &&
-      (plan.coveredIds.length === 0 || plan.coveredIds.includes(id)))
-  );
-}
-
-function pickNow(plans: readonly HeldPlan[], now: Date): PlanNow {
-  const current = plans.find((plan) => isHeldAt(plan, now)) ?? null;
-
-  const over = plans
-    .filter(({ endsAt, startsAt }) => endsAt !== null && startsAt < endsAt && endsAt <= now)
-    .toSorted((a, b) => Number(b.endsAt) - Number(a.endsAt));
-
-  return { current, last: current ? null : (over[0] ?? null) };
-}
-
-/**
- * The one question that decides what's open: does it have a plan of this product now, its own or lent, given
- * by our team or paid by card? How it's paid, or whether it was, is never asked.
- */
-export async function findPlans<Id extends string>({
-  db,
-  holders,
-  now,
-  product,
-}: {
-  db?: Pick<TransactionClient, "subscription">;
-  holders: readonly (Holder & { id: Id })[];
-  now: Date;
-  product: ContractProduct;
-}): Promise<Map<Id, PlanNow>> {
-  const organizationIds = holders.flatMap(({ id, lenderId }) => (lenderId ? [id, lenderId] : [id]));
-
-  const plans = await readHeldPlans({
-    db,
-    organizationIds: [...new Set(organizationIds)],
-    product,
-  });
-
-  return new Map(
-    holders.map((holder) => {
-      const own = plans.filter((plan) => reaches(plan, holder));
-      // Its own comes first, in case it joined a network that lends one too.
-      const sorted = own.toSorted(
-        (a, b) => Number(b.referenceId === holder.id) - Number(a.referenceId === holder.id),
-      );
-
-      return [holder.id, pickNow(sorted, now)];
-    }),
-  );
 }
