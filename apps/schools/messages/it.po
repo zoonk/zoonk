@@ -469,7 +469,7 @@ msgstr "Messaggi"
 #: src/components/search/use-page-tasks.ts
 msgctxt "dMaTpi"
 msgid "Meetings"
-msgstr "Riunioni"
+msgstr "Colloqui"
 
 #. [button] Writes to families.
 #: src/app/[lang]/(app)/messages/new/page.tsx
@@ -12253,7 +12253,7 @@ msgstr "Ancora nessun compito"
 #: src/components/work/given-work.tsx
 msgctxt "A7P3Er"
 msgid "By {day}"
-msgstr "Scadenza: {day}"
+msgstr "Entro {day}"
 
 #: src/components/work/class-work-list.tsx
 msgctxt "X7ESCB"
