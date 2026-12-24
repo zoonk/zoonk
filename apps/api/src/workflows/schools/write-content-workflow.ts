@@ -7,8 +7,10 @@ import {
 } from "@zoonk/core/library/official-units/school-unit-contract";
 import { toTaughtParts } from "@zoonk/core/library/official-units/unit-parts";
 import { type WritingRun } from "@zoonk/core/schools/content/writing-run";
+import { sleep } from "workflow";
 import { start } from "workflow/api";
 import { resolveIdentities } from "../_shared/library-identity";
+import { repeatUntil } from "../_shared/repeat-until";
 import { joinRun } from "../_shared/run-token";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
@@ -201,7 +203,7 @@ async function writeClass({
 
   const plan = await writeSchoolClass(
     { ...read, code, parts: toTaughtParts({ code, unit: planned.unit }), unit: input },
-    keepOn({ ids: [classPlanId], saved: run.saved }),
+    { canWait: run.canWait, keep: keepOn({ ids: [classPlanId], saved: run.saved }) },
   );
 
   await storeWrittenStep({
@@ -221,6 +223,40 @@ async function writeClass({
   }
 }
 
+async function writePieces(run: Run): Promise<void> {
+  const { classPlanId, lessonsId } = run;
+  const planned = await planItem(run);
+
+  const lessonIds = lessonsId
+    ? await writeLessons({ lessonsId, planned, run })
+    : await listReadyLessons(run);
+
+  if (classPlanId) {
+    await writeClass({ classPlanId, lessonIds, planned, run });
+  }
+}
+
+const TOUCH_EVERY = "10m";
+/** Nine days, longer than every batch of a class one after the other. */
+const MAX_TOUCHES = 1296;
+
+/** Says every few minutes that this run is alive, since a quiet one is taken for dead and started again. */
+async function touchUntil({ ids, work }: { ids: string[]; work: Promise<void> }): Promise<void> {
+  const isOver = () => Promise.race([work.then(() => true), sleep(TOUCH_EVERY).then(() => false)]);
+
+  await repeatUntil<boolean>({
+    done: (over) => over,
+    run: async (previous) => {
+      if (previous !== undefined) {
+        await saveWritingStep({ ids, part: {} });
+      }
+
+      return isOver();
+    },
+    times: MAX_TOUCHES,
+  });
+}
+
 /**
  * Writes what a school asked for of one official item: its lessons, its class, or both. Everything it pays for
  * is kept on its rows, so a run that takes over goes on from there.
@@ -235,14 +271,6 @@ export async function writeContentWorkflow(key: WritingKey): Promise<void> {
   }
 
   const { classPlanId, lessonsId } = begun;
-  const run = { ...begun, ids: [classPlanId, lessonsId].filter((id) => id !== null) };
-  const planned = await planItem(run);
-
-  const lessonIds = lessonsId
-    ? await writeLessons({ lessonsId, planned, run })
-    : await listReadyLessons(run);
-
-  if (classPlanId) {
-    await writeClass({ classPlanId, lessonIds, planned, run });
-  }
+  const ids = [classPlanId, lessonsId].filter((id) => id !== null);
+  await touchUntil({ ids, work: writePieces({ ...begun, ids }) });
 }

@@ -9,9 +9,8 @@ import {
   type ContentPayment,
   type WantedItem,
   type WritingKey,
-  claimWriting,
 } from "../../library/official-units/claim-writing";
-import { countRunning, hasQuietRuns } from "../../library/official-units/writing-rows";
+import { hasQuietRuns } from "../../library/official-units/writing-rows";
 import { readSharedLibrary } from "../access/shared-library";
 import { workInSchool } from "../access/work-in-school";
 import {
@@ -22,6 +21,7 @@ import {
   takeDueSchoolWork,
 } from "../due/school-due";
 import { listGradeItems } from "../library/shared-items";
+import { type Wish, claimWishes } from "./claim-wishes";
 import { findPayment, listPieces } from "./content-payment";
 import { type ItemState, readContentState } from "./content-state";
 import { listFamilyLanguages } from "./family-languages";
@@ -32,8 +32,6 @@ import { type AskedTrack, addGiven, readAskedCourse, readAskedItem } from "./rea
 
 const KINDS = ["writeItem", "writeCourse"] as const;
 const MOST_TAKEN = 200;
-/** Each is a few minutes of many calls, and nobody waits for more than the first few. */
-const MOST_AT_ONCE = 12;
 const LOOK_AGAIN_MS = 600_000;
 /** Needed later than this, a unit may wait for the cheaper price. */
 const DAYS_TO_WAIT = 7;
@@ -41,8 +39,6 @@ const DAYS_TO_WAIT = 7;
 const NO_DAY = "9999-12-31";
 
 /** One unit somebody asked for, with who'd pay and the day it's needed. */
-type Wish = { canWait: boolean; items: WantedItem[]; neededOn: string; payment: ContentPayment };
-
 /** `turn`: it's being written, or soon will be. `money`: nobody pays for it today. */
 type Wait = "money" | "nothing" | "turn";
 
@@ -270,38 +266,6 @@ async function answerCourse({ now, work }: { now: Date; work: TakenWork }): Prom
     wishes,
     work,
   };
-}
-
-/** Whoever needs it first goes first, up to what may run at once and what each payer has left. */
-async function claimWishes({
-  now,
-  wishes,
-}: {
-  now: Date;
-  wishes: readonly Wish[];
-}): Promise<{ full: Set<string>; runs: WritingKey[] }> {
-  const full = new Set<string>();
-  const runs: WritingKey[] = [];
-  const alreadyRunning = await countRunning();
-
-  for (const { canWait, items, payment } of wishes.toSorted((a, b) =>
-    a.neededOn.localeCompare(b.neededOn),
-  )) {
-    if (alreadyRunning + runs.length >= MOST_AT_ONCE) {
-      break;
-    }
-
-    // oxlint-disable-next-line no-await-in-loop -- Each claim counts what the one before set aside.
-    const claim = await claimWriting({ canWait, items, now, payment });
-
-    if (claim.status === "claimed") {
-      runs.push(...claim.runs);
-    } else if (claim.status === "full") {
-      full.add(payment.organizationId);
-    }
-  }
-
-  return { full, runs };
 }
 
 const WAIT_MS = { money: MS_PER_DAY, turn: LOOK_AGAIN_MS } as const;

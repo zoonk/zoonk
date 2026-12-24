@@ -117,12 +117,12 @@ export async function hasQuietRuns(now: Date): Promise<boolean> {
   return (await prisma.contentWriting.count({ take: 1, where: whereQuiet(now) })) > 0;
 }
 
-/** How many items are being written now, whoever asked. */
-export async function countRunning(): Promise<number> {
+/** How many items are being written now, whoever asked: for soon, or for a week nobody has reached. */
+export async function countRunning({ canWait }: { canWait: boolean }): Promise<number> {
   const running = await prisma.contentWriting.findMany({
     distinct: ["itemId", "language", "stage"],
     select: { id: true },
-    where: { state: "writing" },
+    where: { canWait, state: "writing" },
   });
 
   return running.length;

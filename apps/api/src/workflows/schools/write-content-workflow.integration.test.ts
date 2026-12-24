@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { isBatchPending, takeCallTurn } from "@zoonk/ai/batched-call";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { solveItems } from "@zoonk/ai/tasks/items/solve-items";
 import { planSchoolUnit } from "@zoonk/ai/tasks/schools/plan-school-unit";
@@ -19,8 +20,10 @@ import { start } from "workflow/api";
 import { makeCurriculum } from "../../../../../packages/core/src/schools/_test-utils/followed-items";
 import { readSharedLibrary } from "../../../../../packages/core/src/schools/access/shared-library";
 import { taskResult } from "../_test-utils/recorded-outputs";
+import { wakeUntilEnded } from "../_test-utils/wake-until-ended";
 import { writeContentWorkflow } from "./write-content-workflow";
 
+vi.mock("@zoonk/ai/batched-call", () => ({ isBatchPending: vi.fn(), takeCallTurn: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/identity/library-search-terms", () => ({ generateSearchTerms: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/items/solve-items", () => ({ solveItems: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/schools/plan-school-unit", () => ({ planSchoolUnit: vi.fn() }));
@@ -70,13 +73,16 @@ async function paid<T>({ analytics }: Analytics, data: T) {
   return { ...taskResult(data), userPrompt: "" };
 }
 
-async function claimItem(pieces: ("classPlan" | "lessons")[]) {
+async function claimItem(
+  pieces: ("classPlan" | "lessons")[],
+  { canWait = false }: { canWait?: boolean } = {},
+) {
   const { itemIds } = await makeCurriculum({ items: 1, place: "BR" });
   const [itemId = ""] = itemIds;
   const organizationId = randomUUID();
 
   const claim = await claimWriting({
-    canWait: false,
+    canWait,
     items: [
       {
         gradeKey: "6",
@@ -111,6 +117,15 @@ const PARTS = plan.parts.map(({ asks, inClass, lesson }) => ({ asks, inClass, le
 
 describe("writing what a school asked for", () => {
   beforeEach(() => {
+    // A batch is sent on its first turn, and the task runs on the one that reads it.
+    vi.mocked(takeCallTurn)
+      .mockReset()
+      .mockImplementation(async ({ ask, turn }) =>
+        turn === "start" ? { batchId: "batch" } : { answer: await ask() },
+      );
+
+    vi.mocked(isBatchPending).mockReset().mockResolvedValueOnce(true).mockResolvedValue(false);
+
     vi.mocked(generateSearchTerms).mockImplementation(async ({ subjects }) =>
       taskResult({ subjects: subjects.map(() => ({ terms: [randomUUID()] })) }),
     );
@@ -226,6 +241,28 @@ describe("writing what a school asked for", () => {
     await run(key);
 
     expect(reviewSchoolClass).toHaveBeenCalledOnce();
+  });
+
+  it("writes a class nobody needs this week in batches, and stays awake while they wait", async () => {
+    const { itemId, key, readRows } = await claimItem(["classPlan"], { canWait: true });
+    const [before] = await readRows();
+
+    const waiting = await start(writeContentWorkflow, [key]);
+    await wakeUntilEnded(waiting);
+    await waiting.returnValue;
+
+    const turns = vi.mocked(takeCallTurn).mock.calls.map(([{ key: whose, turn }]) => [whose, turn]);
+
+    expect(turns).toStrictEqual([
+      [before?.id, "start"],
+      [before?.id, { batchId: "batch" }],
+      [before?.id, "start"],
+      [before?.id, { batchId: "batch" }],
+    ]);
+
+    expect(writeSchoolClass).toHaveBeenCalledOnce();
+    expect(isBatchPending).toHaveBeenCalledTimes(3);
+    await expect(listItemPlans(itemId)).resolves.toHaveLength(1);
   });
 
   it("gives schools the lessons before the class is written, by what each was proven to teach", async () => {

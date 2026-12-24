@@ -1,3 +1,4 @@
+import { type CallTurn, takeCallTurn } from "@zoonk/ai/batched-call";
 import {
   checkClass,
   readClassAsStudent,
@@ -6,14 +7,22 @@ import {
 } from "@zoonk/core/library/official-units/judge-class";
 import { writePlan, writeQuestions } from "@zoonk/core/library/official-units/write-class";
 
-export async function writePlanStep(input: Parameters<typeof writePlan>[0]) {
-  "use step";
-  return writePlan(input);
+/** What a class's writing is paid for, so one batch is never started twice for it. */
+function keyOf({ input: { code, unit } }: Pick<Parameters<typeof writePlan>[0], "input">): string {
+  return unit.analytics?.writingId ?? code;
 }
 
-export async function writeQuestionsStep(input: Parameters<typeof writeQuestions>[0]) {
+export async function writePlanStep(input: Parameters<typeof writePlan>[0], turn: CallTurn) {
   "use step";
-  return writeQuestions(input);
+  return takeCallTurn({ ask: () => writePlan(input), key: keyOf(input), turn });
+}
+
+export async function writeQuestionsStep(
+  input: Parameters<typeof writeQuestions>[0],
+  turn: CallTurn,
+) {
+  "use step";
+  return takeCallTurn({ ask: () => writeQuestions(input), key: keyOf(input), turn });
 }
 
 export async function checkClassStep(input: Parameters<typeof checkClass>[0]) {
