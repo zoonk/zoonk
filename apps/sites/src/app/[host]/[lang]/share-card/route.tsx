@@ -19,7 +19,7 @@ const MARK = { borderRadius: 16, height: 72, width: 72 };
 
 async function readLogo(url: string | null) {
   const image = url && (await fetchImage(url));
-  return image ? getPngDataUrl({ image }) : null;
+  return image ? getPngDataUrl({ image, maxEdge: MARK.width * 2 }) : null;
 }
 
 /** `CompanyMark`, as `next/og` can draw it. */

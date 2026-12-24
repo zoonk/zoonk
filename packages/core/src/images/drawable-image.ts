@@ -21,9 +21,18 @@ export async function fetchImage(url: string): Promise<Buffer | null> {
   return data;
 }
 
-/** `next/og` leaves a WebP blank without an error, and every picture we store is one. */
-export async function getPngDataUrl({ image }: { image: Buffer }): Promise<string | null> {
-  const { data, error } = await optimizeImage({ format: "png", image, quality: 92 });
+/**
+ * `next/og` leaves a WebP blank without an error, and every picture we store is one. It also shrinks
+ * a picture with jagged edges, so a small drawing passes twice its size as `maxEdge`.
+ */
+export async function getPngDataUrl({
+  image,
+  maxEdge,
+}: {
+  image: Buffer;
+  maxEdge?: number;
+}): Promise<string | null> {
+  const { data, error } = await optimizeImage({ format: "png", image, maxEdge, quality: 92 });
 
   if (error) {
     logWarning("Share card image couldn't be converted; drawing without it:", error);
