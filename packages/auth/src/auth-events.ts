@@ -1,6 +1,6 @@
 import { safeAsync } from "@zoonk/utils/error";
 
-export type SignInMethod = "apple" | "google" | "otp";
+export type SignInMethod = "apple" | "google" | "microsoft" | "otp";
 
 export type AuthEvent =
   | { method: SignInMethod; name: "sign-in"; userId: string }

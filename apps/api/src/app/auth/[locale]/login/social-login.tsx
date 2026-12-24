@@ -1,6 +1,11 @@
 "use client";
 
-import { LoginSocial, LoginWithApple, LoginWithGoogle } from "@/components/login";
+import {
+  LoginSocial,
+  LoginWithApple,
+  LoginWithGoogle,
+  LoginWithMicrosoft,
+} from "@/components/login";
 import { authClient } from "@zoonk/auth/client";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -9,18 +14,14 @@ import { useState } from "react";
 import { getCallbackHref } from "../../_utils/auth-redirect";
 import { readPageRedirectTo } from "./page-url";
 
-type SocialState = "initial" | "loadingGoogle" | "loadingApple";
+type Provider = "apple" | "google" | "microsoft";
 
-function getLoadingState(provider: "google" | "apple"): SocialState {
-  return provider === "google" ? "loadingGoogle" : "loadingApple";
-}
-
-export function SocialLogin() {
-  const [state, setState] = useState<SocialState>("initial");
+export function SocialLogin({ hasMicrosoft }: { hasMicrosoft: boolean }) {
+  const [opening, setOpening] = useState<Provider | null>(null);
   const t = useExtracted();
 
-  const signIn = async (provider: "google" | "apple") => {
-    setState(getLoadingState(provider));
+  const signIn = async (provider: Provider) => {
+    setOpening(provider);
 
     const { error } = await authClient.signIn.social({
       callbackURL: getCallbackHref(readPageRedirectTo()),
@@ -29,20 +30,26 @@ export function SocialLogin() {
 
     if (error) {
       reportFailure("Social login failed", { error, key: provider });
-      setState("initial");
+      setOpening(null);
       showErrorToast(t("We couldn’t log you in. Try again."));
     }
   };
 
   return (
     <LoginSocial>
-      <LoginWithGoogle isLoading={state === "loadingGoogle"} onClick={() => signIn("google")}>
+      <LoginWithGoogle isLoading={opening === "google"} onClick={() => signIn("google")}>
         {t("Continue with Google")}
       </LoginWithGoogle>
 
-      <LoginWithApple isLoading={state === "loadingApple"} onClick={() => signIn("apple")}>
+      <LoginWithApple isLoading={opening === "apple"} onClick={() => signIn("apple")}>
         {t("Continue with Apple")}
       </LoginWithApple>
+
+      {hasMicrosoft && (
+        <LoginWithMicrosoft isLoading={opening === "microsoft"} onClick={() => signIn("microsoft")}>
+          {t("Continue with Microsoft")}
+        </LoginWithMicrosoft>
+      )}
     </LoginSocial>
   );
 }

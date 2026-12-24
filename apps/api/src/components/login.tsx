@@ -2,6 +2,7 @@ import {
   AppleBrandIcon,
   type BrandIconComponent,
   GoogleBrandIcon,
+  MicrosoftBrandIcon,
 } from "@zoonk/ui/components/brand-icons";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
@@ -63,6 +64,14 @@ export function LoginWithGoogle({ children, ...props }: LoginWithProviderProps) 
 export function LoginWithApple({ children, ...props }: LoginWithProviderProps) {
   return (
     <LoginWithProvider icon={AppleBrandIcon} {...props}>
+      {children}
+    </LoginWithProvider>
+  );
+}
+
+export function LoginWithMicrosoft({ children, ...props }: LoginWithProviderProps) {
+  return (
+    <LoginWithProvider icon={MicrosoftBrandIcon} {...props}>
       {children}
     </LoginWithProvider>
   );

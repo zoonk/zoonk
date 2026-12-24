@@ -52,6 +52,7 @@ import { trustedOriginPlugin } from "./plugins/trusted-origin";
 import { nameProviderAccount } from "./provider-username";
 import { appleProvider } from "./providers/apple";
 import { googleProvider } from "./providers/google";
+import { microsoftProvider } from "./providers/microsoft";
 import { getRequestIp } from "./request-ip";
 import { grantStoreReviewPlus, reviewIdentifierStorage } from "./store-review";
 import { stripePlugin } from "./stripe/plugin";
@@ -194,4 +195,4 @@ export const fullPlugins = [
   nextCookies(),
 ] as const;
 
-export const socialProviders = { ...appleProvider, ...googleProvider };
+export const socialProviders = { ...appleProvider, ...googleProvider, ...microsoftProvider };

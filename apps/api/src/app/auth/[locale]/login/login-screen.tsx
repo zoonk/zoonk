@@ -2,13 +2,15 @@ import { AuthDescription, AuthHeader, AuthTitle } from "@/components/auth-form";
 import { AuthFrame } from "@/components/auth-frame";
 import { Login, LoginDivider, LoginFooter } from "@/components/login";
 import { getAuthPageLocale } from "@/i18n/page-locale";
+import { hasMicrosoft } from "@zoonk/auth/providers/microsoft";
 import { InlineScript } from "@zoonk/ui/components/inline-script";
 import { getMainPageUrl } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
-import { type ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 import { readRedirectTo } from "../../_utils/auth-redirect";
 import { getReturnAppUrl } from "../../_utils/return-app";
 import { EmailLoginForm } from "./email-login-form";
+import { SchoolWays } from "./school-ways";
 import { SocialLogin } from "./social-login";
 import { USAGE_DATA_SCRIPT } from "./usage-data-script";
 
@@ -64,7 +66,7 @@ export async function LoginScreen({
           )}
         </AuthHeader>
 
-        <SocialLogin />
+        <SocialLogin hasMicrosoft={hasMicrosoft} />
 
         <LoginDivider>{t("Or")}</LoginDivider>
 
@@ -79,6 +81,10 @@ export async function LoginScreen({
             },
           )}
         </LoginFooter>
+
+        <Suspense fallback={null}>
+          <SchoolWays appUrl={appUrl} />
+        </Suspense>
       </Login>
     </AuthFrame>
   );

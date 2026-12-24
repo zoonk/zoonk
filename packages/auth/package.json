@@ -46,6 +46,7 @@
     "./play-integrity/play-integrity-contract": "./src/play-integrity/play-integrity-contract.ts",
     "./profile-update": "./src/profile-update.ts",
     "./proven-email-session": "./src/proven-email-session.ts",
+    "./providers/microsoft": "./src/providers/microsoft.ts",
     "./request-ip": "./src/request-ip.ts",
     "./restore-keys/restore-key-contract": "./src/restore-keys/restore-key-contract.ts",
     "./school-emails": "./src/school-emails.ts",
