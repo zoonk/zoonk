@@ -2477,7 +2477,7 @@ msgstr ""
 #: src/demo/school-share-card.tsx
 msgctxt "schoolDemo.sLZgkv"
 msgid "for schools"
-msgstr ""
+msgstr "okullar için"
 
 #. The schools' site's headline: what a school does with it. <em> marks the part on its own line.
 #: src/demo/school-share-card.tsx

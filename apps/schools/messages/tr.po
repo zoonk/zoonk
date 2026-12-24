@@ -1053,7 +1053,7 @@ msgstr "Mesaj hangi çocuk olduğunu söyler. Aile tek dokunuşla ne olduğunu �
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "EurBaz"
 msgid "What happened, with three answers to tap."
-msgstr "\"Ne oldu?\" sorusu ve seçilecek üç cevap."
+msgstr "“Ne oldu?” sorusu ve seçilecek üç cevap."
 
 #. A child's school report can be read or listened to. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/families/page.tsx
@@ -10080,37 +10080,37 @@ msgstr "Kart reddedildi. Değiştirip tekrar deneyin."
 #: src/components/settings/use-plan-change.ts
 msgctxt "QjpEnG"
 msgid "Your school already has a plan or had its trial."
-msgstr ""
+msgstr "Okulunuzun zaten bir paketi var ya da denemesini kullandı."
 
 #: src/components/settings/use-plan-change.ts
 msgctxt "UpeyCy"
 msgid "Your plan changed meanwhile. Open this page again."
-msgstr ""
+msgstr "Bu arada paketiniz değişti. Bu sayfayı yeniden açın."
 
 #: src/components/settings/use-plan-change.ts
 msgctxt "zCpmJJ"
 msgid "We’re still checking your other school. Try this one after that."
-msgstr ""
+msgstr "Diğer okulunuzu hâlâ kontrol ediyoruz. Bunu ondan sonra deneyin."
 
 #: src/components/setup/agreement-step.tsx
 msgctxt "F1wL1Q"
 msgid "Your school is confirmed"
-msgstr ""
+msgstr "Okulunuz onaylandı"
 
 #: src/components/setup/agreement-step.tsx
 msgctxt "fZ0Vs1"
 msgid "We’re checking with your school"
-msgstr ""
+msgstr "Okulunuzla görüşüyoruz"
 
 #: src/components/setup/agreement-step.tsx
 msgctxt "AXcEQe"
 msgid "You can add families, birth dates and student logins."
-msgstr ""
+msgstr "Aileleri, doğum tarihlerini ve öğrenci girişlerini ekleyebilirsiniz."
 
 #: src/components/setup/agreement-step.tsx
 msgctxt "HA9dLP"
 msgid "Until then, add first names and classes. Families, birth dates and student logins open once it’s done."
-msgstr ""
+msgstr "O zamana kadar adları ve sınıfları ekleyin. Aileler, doğum tarihleri ve öğrenci girişleri onaydan sonra açılır."
 
 #. Goes on without agreeing yet. It's asked again later.
 #: src/components/setup/agreement-step.tsx
@@ -10121,12 +10121,12 @@ msgstr "Şimdi değil"
 #: src/components/setup/agreement-step.tsx
 msgctxt "5h3TFE"
 msgid "I agree"
-msgstr ""
+msgstr "Kabul ediyorum"
 
 #: src/components/setup/agreement-step.tsx
 msgctxt "nsJP7d"
 msgid "Only the principal, or whoever signs for the school, can say yes. We check with your school, and until then it holds first names only."
-msgstr ""
+msgstr "Yalnızca müdür ya da okul adına imza yetkisi olan kişi evet diyebilir. Okulunuzla görüşürüz. O zamana kadar yalnızca adlar tutulur, soyadları tutulmaz."
 
 #: src/components/setup/agreement-step.tsx
 msgctxt "m4c_De"
@@ -10136,112 +10136,112 @@ msgstr "Adın ve soyadın"
 #: src/components/setup/agreement-step.tsx
 msgctxt "xV5gJD"
 msgid "Your job at the school"
-msgstr ""
+msgstr "Okuldaki göreviniz"
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "GrcRzh"
 msgid "They stay your school’s"
-msgstr ""
+msgstr "Kayıtlar okulunuzun kalır"
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "3SloEh"
 msgid "We keep your students’ records only to run Zoonk for Schools for you, and do only what your school asks with them."
-msgstr ""
+msgstr "Öğrencilerinizin kayıtlarını yalnızca Okullar için Zoonk’u sizin için çalıştırmak üzere tutar, onlarla yalnızca okulunuzun istediğini yaparız."
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "I9mHg2"
 msgid "What we keep"
-msgstr ""
+msgstr "Neleri tutuyoruz"
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "4Cfq2t"
 msgid "What your school adds: names, birth dates, families and how to reach them, attendance, work and grades. Health notes only if you write them."
-msgstr ""
+msgstr "Okulunuzun ekledikleri: adlar, doğum tarihleri, aileler ve iletişim bilgileri, devam, ödevler ve notlar. Sağlık bilgileri yalnızca siz yazarsanız."
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "rZLNN8"
 msgid "Never sold, never for ads, never to train AI"
-msgstr ""
+msgstr "Asla satılmaz, reklamda ya da yapay zekâ eğitiminde kullanılmaz"
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "eoCdzy"
 msgid "Not even without names. This doesn’t change after you leave."
-msgstr ""
+msgstr "İsimler çıkarılsa bile. Siz ayrıldıktan sonra da bu değişmez."
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "eSeOL7"
 msgid "Who can see them"
-msgstr ""
+msgstr "Kimler görebilir"
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "h0iGqp"
 msgid "Only the people your school gives a role to. On our side, only who needs to fix something you asked about. Everyone keeps them private."
-msgstr ""
+msgstr "Yalnızca okulunuzun rol verdiği kişiler. Bizim tarafta ise yalnızca bildirdiğiniz bir sorunu çözmesi gerekenler. Herkes bunları gizli tutar."
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "2Cxk5s"
 msgid "Who helps us"
-msgstr ""
+msgstr "Bize kimler yardım ediyor"
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "dCd2pK"
 msgid "The companies that run our servers hold the records for us and may use them for nothing else. We tell you before we add another one, and you can say no."
-msgstr ""
+msgstr "Sunucularımızı işleten şirketler kayıtları bizim için saklar, başka hiçbir şey için kullanamaz. Yeni bir şirket eklemeden önce size haber veririz, hayır diyebilirsiniz."
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "wtCBlz"
 msgid "How we protect them"
-msgstr ""
+msgstr "Nasıl koruyoruz"
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "jYCVWC"
 msgid "Each school’s records are kept apart, and scrambled on their way and where they’re stored. If something goes wrong with yours, we tell you as soon as we know, with what happened and what we’re doing."
-msgstr ""
+msgstr "Her okulun kayıtları ayrı tutulur, hem iletilirken hem saklanırken şifrelenir. Sizinkilerle ilgili bir sorun olursa öğrenir öğrenmez ne olduğunu ve ne yaptığımızı size bildiririz."
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "ZsNtUO"
 msgid "Yours to take or delete"
-msgstr ""
+msgstr "İstediğinizde alın ya da silin"
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "pKXn-N"
 msgid "Ask us any day to see, correct, take or delete them. After you leave you have 90 days to take them, and then we delete them."
-msgstr ""
+msgstr "Kayıtları görmek, düzeltmek, almak ya da silmek için bize istediğiniz gün yazın. Ayrıldıktan sonra almak için 90 gününüz olur, sonra sileriz."
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "O2f9ms"
 msgid "Your part"
-msgstr ""
+msgstr "Sizin payınıza düşen"
 
 #: src/components/setup/agreement-words.tsx
 msgctxt "nlkhXq"
 msgid "Your school has the right to keep these records, tells families what the law asks it to, and brings only what it needs."
-msgstr ""
+msgstr "Okulunuzun bu kayıtları tutma hakkı vardır, ailelere yasanın istediği bilgiyi verir ve yalnızca gerekeni getirir."
 
 #: src/components/setup/bring-people.tsx
 msgctxt "CBgAOx"
 msgid "We didn’t find any names. Check that one column says “Name” at the top."
-msgstr ""
+msgstr "Hiç ad bulamadık. Bir sütunun başında “Ad” yazdığından emin olun."
 
 #: src/components/setup/bring-people.tsx
 msgctxt "XEb6e2"
 msgid "That list is too big. Bring one part of your school at a time."
-msgstr ""
+msgstr "Bu liste çok büyük. Okulunuzu parça parça getirin."
 
 #: src/components/setup/bring-people.tsx
 msgctxt "i_SG4h"
 msgid "We can’t open this kind of Excel file. Select everything in it, copy it, and paste it here."
-msgstr ""
+msgstr "Bu tür Excel dosyasını açamıyoruz. İçindeki her şeyi seçip kopyalayın ve buraya yapıştırın."
 
 #: src/components/setup/bring-people.tsx
 msgctxt "Z8K64b"
 msgid "We don’t read children’s names from pictures. Bring the file it came from, or type the names here."
-msgstr ""
+msgstr "Çocukların adlarını resimlerden okumuyoruz. Asıl dosyayı getirin ya da adları buraya yazın."
 
 #: src/components/setup/bring-people.tsx
 msgctxt "YMjMfb"
 msgid "We can’t open that file. Try Excel, CSV or PDF, or paste the names here."
-msgstr ""
+msgstr "Bu dosyayı açamadık. Excel, CSV ya da PDF deneyin veya adları buraya yapıştırın."
 
 #: src/components/setup/bring-people.tsx
 msgctxt "qmok0Y"
@@ -10251,86 +10251,86 @@ msgstr "İşlem gerçekleşmedi. Tekrar dene."
 #: src/components/setup/bring-people.tsx
 msgctxt "4VuwTd"
 msgid "Names, one on each line"
-msgstr ""
+msgstr "Her satıra bir ad"
 
 #. An example of names typed one on each line. Keep the line breaks.
 #: src/components/setup/bring-people.tsx
 msgctxt "DQ0dRf"
 msgid "Ava\nBen\nCamila"
-msgstr ""
+msgstr "Ayşe\nBora\nCem"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "J-TQQI"
 msgid "Use these names"
-msgstr ""
+msgstr "Bu adları kullan"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "yZ0yrB"
 msgid "Who’s in your class?"
-msgstr ""
+msgstr "Sınıfınızda kimler var?"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "niC1qK"
 msgid "Reading your list…"
-msgstr ""
+msgstr "Listeniz okunuyor…"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "KYtLt-"
 msgid "Drop any list"
-msgstr ""
+msgstr "Bir liste bırakın"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "Ahm0HD"
 msgid "Or paste it"
-msgstr ""
+msgstr "Ya da yapıştırın"
 
 #. Last choice of a list of school grades, for a class that has several together.
 #: src/components/setup/class-doubts.tsx
 msgctxt "tyMZQz"
 msgid "More than one"
-msgstr ""
+msgstr "Birden fazla"
 
 #: src/components/setup/class-doubts.tsx
 msgctxt "crI1wA"
 msgid "Grades in {name}"
-msgstr ""
+msgstr "{name}: sınıf düzeyleri"
 
 #: src/components/setup/class-doubts.tsx
 msgctxt "WHDGwP"
 msgid "Which grade are these classes?"
-msgstr ""
+msgstr "Bu sınıflar hangi düzeyde?"
 
 #: src/components/setup/class-doubts.tsx
 msgctxt "iQtMvg"
 msgid "{count, plural, one {Which class is # student in?} other {Which class are # students in?}}"
-msgstr ""
+msgstr "{count, plural, one {# öğrenci hangi sınıfta?} other {# öğrenci hangi sınıfta?}}"
 
 #: src/components/setup/class-doubts.tsx
 msgctxt "89bTQ1"
 msgid "The class’s name"
-msgstr ""
+msgstr "Sınıfın adı"
 
 #. An example of what a class is called, in an empty box.
 #: src/components/setup/class-doubts.tsx
 msgctxt "ZNr4PF"
 msgid "6A"
-msgstr ""
+msgstr "6/A"
 
 #: src/components/setup/class-doubts.tsx
 msgctxt "F6zB-x"
 msgid "The class’s grade"
-msgstr ""
+msgstr "Sınıfın düzeyi"
 
 #. Under how a school's year, grades and marks work, in a country whose own rules we haven't added.
 #: src/components/setup/confirm-school.tsx
 msgctxt "UA5NYa"
 msgid "These are the usual ones. Your school decides."
-msgstr ""
+msgstr "Bunlar en yaygın olanlar. Okulunuz karar verir."
 
 #: src/components/setup/country-step.tsx
 msgctxt "5d2KQa"
 msgid "Which country is it in?"
-msgstr ""
+msgstr "Hangi ülkede?"
 
 #: src/components/setup/country-step.tsx
 #: src/components/site/prices.tsx
@@ -10346,114 +10346,114 @@ msgstr "Ülke"
 #: src/components/setup/grade-doubts.tsx
 msgctxt "O30Cor"
 msgid "What is {name}?"
-msgstr ""
+msgstr "{name} hangi sınıf düzeyi?"
 
 #: src/components/setup/grade-doubts.tsx
 msgctxt "NxyA0A"
 msgid "{grade}, class {number}"
-msgstr ""
+msgstr "{grade}, şube {number}"
 
 #: src/components/setup/grade-doubts.tsx
 msgctxt "f44pol"
 msgid "Is {name} one class, or one in each grade?"
-msgstr ""
+msgstr "{name} tek bir sınıf mı, yoksa her düzeyde bir sınıf mı?"
 
 #: src/components/setup/grade-doubts.tsx
 msgctxt "BQChUj"
 msgid "One class"
-msgstr ""
+msgstr "Tek sınıf"
 
 #: src/components/setup/grade-doubts.tsx
 msgctxt "_BIwwI"
 msgid "One in each grade"
-msgstr ""
+msgstr "Her düzeyde bir sınıf"
 
 #: src/components/setup/grade-doubts.tsx
 msgctxt "g-GmuF"
 msgid "Which grade is each in?"
-msgstr ""
+msgstr "Her biri hangi düzeyde?"
 
 #: src/components/setup/people-found.tsx
 msgctxt "64J6QL"
 msgid "{count, plural, one {student} other {students}}"
-msgstr ""
+msgstr "{count, plural, one {öğrenci} other {öğrenci}}"
 
 #: src/components/setup/people-found.tsx
 msgctxt "2ShLRY"
 msgid "{count, plural, one {class} other {classes}}"
-msgstr ""
+msgstr "{count, plural, one {sınıf} other {sınıf}}"
 
 #: src/components/setup/people-found.tsx
 msgctxt "kEChnO"
 msgid "staff"
-msgstr ""
+msgstr "personel"
 
 #: src/components/setup/people-found.tsx
 msgctxt "7nBG3X"
 msgid "{count, plural, one {parent} other {parents}}"
-msgstr ""
+msgstr "{count, plural, one {veli} other {veli}}"
 
 #: src/components/setup/people-found.tsx
 msgctxt "_njtJJ"
 msgid "First names and classes for now. Bring the same list again once your school is confirmed, and the rest fills in."
-msgstr ""
+msgstr "Şimdilik yalnızca adlar ve sınıflar. Okulunuz onaylanınca aynı listeyi yeniden getirin, gerisi dolar."
 
 #: src/components/setup/people-found.tsx
 msgctxt "EJW7cs"
 msgid "{count, plural, one {# person who left} other {# people who left}}"
-msgstr ""
+msgstr "{count, plural, one {Ayrılmış # kişi} other {Ayrılmış # kişi}}"
 
 #: src/components/setup/people-found.tsx
 msgctxt "avH_h7"
 msgid "Columns we didn’t need: {columns}"
-msgstr ""
+msgstr "Gerek duymadığımız sütunlar: {columns}"
 
 #: src/components/setup/people-found.tsx
 msgctxt "qUTboa"
 msgid "Phones we couldn’t read: {phones}"
-msgstr ""
+msgstr "Okuyamadığımız telefonlar: {phones}"
 
 #: src/components/setup/people-found.tsx
 msgctxt "itM5Mr"
 msgid "Add everyone"
-msgstr ""
+msgstr "Herkesi ekle"
 
 #. Starts a school's own space.
 #: src/components/setup/ready-step.tsx
 msgctxt "QJSqf1"
 msgid "Open my school"
-msgstr ""
+msgstr "Okulumu aç"
 
 #: src/components/setup/row-doubts.tsx
 msgctxt "hvEemP"
 msgid "{where}. Born {value}?"
-msgstr ""
+msgstr "{where}. Doğum tarihi {value} mi?"
 
 #: src/components/setup/row-doubts.tsx
 msgctxt "hZJ4eM"
 msgid "{where}. A letter is missing."
-msgstr ""
+msgstr "{where}. Bir harf eksik."
 
 #. Where a person is in the file: {sheet} is a spreadsheet tab's name.
 #: src/components/setup/row-doubts.tsx
 msgctxt "ollvJS"
 msgid "{sheet}, line {line}"
-msgstr ""
+msgstr "{sheet}, satır {line}"
 
 #: src/components/setup/row-doubts.tsx
 msgctxt "qtx2KQ"
 msgid "Line {line}"
-msgstr ""
+msgstr "Satır {line}"
 
 #: src/components/setup/row-doubts.tsx
 msgctxt "vCnVAs"
 msgid "When {name} was born"
-msgstr ""
+msgstr "{name}: doğum tarihi"
 
 #: src/components/setup/row-doubts.tsx
 msgctxt "4_UWth"
 msgid "The full name on line {line}"
-msgstr ""
+msgstr "Tam ad, satır {line}"
 
 #. Adds a person without the date we couldn't read.
 #: src/components/setup/row-doubts.tsx
@@ -10465,38 +10465,38 @@ msgstr "Atla"
 #: src/components/setup/row-doubts.tsx
 msgctxt "3AjdQG"
 msgid "Leave out"
-msgstr ""
+msgstr "Dışarıda bırak"
 
 #: src/components/setup/row-doubts.tsx
 msgctxt "Ys7_W5"
 msgid "We couldn’t read these"
-msgstr ""
+msgstr "Bunları okuyamadık"
 
 #. Beside someone the school already had, next to someone in the new list who may be them.
 #: src/components/setup/same-person-doubts.tsx
 msgctxt "zx1O4b"
 msgid "already here"
-msgstr ""
+msgstr "zaten burada"
 
 #: src/components/setup/same-person-doubts.tsx
 msgctxt "BiiNAa"
 msgid "Are these the same person?"
-msgstr ""
+msgstr "Bunlar aynı kişi mi?"
 
 #: src/components/setup/same-person-doubts.tsx
 msgctxt "1y3dY0"
 msgid "{count, plural, one {# line} other {# lines}} of your list"
-msgstr ""
+msgstr "Listenizden {count, plural, one {# satır} other {# satır}}"
 
 #: src/components/setup/same-person-doubts.tsx
 msgctxt "FieBVF"
 msgid "No, {person} isn’t one person"
-msgstr ""
+msgstr "Hayır, {person} farklı kişiler"
 
 #: src/components/setup/same-person-doubts.tsx
 msgctxt "AeyvGy"
 msgid "Yes, {person} is one person"
-msgstr ""
+msgstr "Evet, {person} aynı kişi"
 
 #: src/components/setup/same-person-doubts.tsx
 msgctxt "aWpBzj"
@@ -10506,298 +10506,298 @@ msgstr "Daha fazla göster"
 #: src/components/setup/search-step.tsx
 msgctxt "2Di06q"
 msgid "Your school’s name"
-msgstr ""
+msgstr "Okulunuzun adı"
 
 #: src/components/setup/search-step.tsx
 msgctxt "QfVdAB"
 msgid "My school isn’t here"
-msgstr ""
+msgstr "Okulum burada yok"
 
 #. The name a teacher alone starts with in place of a school's. They can change it.
 #: src/components/setup/search-step.tsx
 msgctxt "L2M2E7"
 msgid "My classes"
-msgstr ""
+msgstr "Sınıflarım"
 
 #. A teacher who sets this up for their own classes, with no school behind them.
 #: src/components/setup/search-step.tsx
 msgctxt "vKSsR3"
 msgid "It’s just me and my students"
-msgstr ""
+msgstr "Yalnızca ben ve öğrencilerim"
 
 #: src/components/setup/send-agreement.tsx
 msgctxt "p58y2p"
 msgid "We couldn’t email them. Try again from People, then Invite."
-msgstr ""
+msgstr "E-posta gönderemedik. Kişiler’den Davet et’e girip tekrar deneyin."
 
 #: src/components/setup/send-agreement.tsx
 msgctxt "Bts1JN"
 msgid "Sent to {name}"
-msgstr ""
+msgstr "Gönderildi: {name}"
 
 #: src/components/setup/send-agreement.tsx
 msgctxt "1cBSJp"
 msgid "Send it to the right person"
-msgstr ""
+msgstr "Doğru kişiye gönder"
 
 #: src/components/setup/send-agreement.tsx
 msgctxt "7uc5Z2"
 msgid "Who can say yes for your school?"
-msgstr ""
+msgstr "Okulunuz adına kim evet diyebilir?"
 
 #: src/components/setup/send-agreement.tsx
 msgctxt "OYjdum"
 msgid "Their name"
-msgstr ""
+msgstr "Adı ve soyadı"
 
 #: src/components/setup/send-agreement.tsx
 msgctxt "3VdMRb"
 msgid "Their email"
-msgstr ""
+msgstr "E-postası"
 
 #: src/components/setup/start-forms.tsx
 msgctxt "wYMg2j"
 msgid "Town"
-msgstr ""
+msgstr "İlçe"
 
 #: src/components/setup/start-forms.tsx
 msgctxt "Z6kf1-"
 msgid "Your grades"
-msgstr ""
+msgstr "Sınıf düzeyleriniz"
 
 #. The first year of school it teaches, such as kindergarten.
 #: src/components/setup/start-forms.tsx
 msgctxt "JFKCkH"
 msgid "Lowest grade"
-msgstr ""
+msgstr "En alt düzey"
 
 #. The last year of school it teaches, such as grade 8.
 #: src/components/setup/start-forms.tsx
 msgctxt "Ln7gcf"
 msgid "Highest grade"
-msgstr ""
+msgstr "En üst düzey"
 
 #: src/components/setup/start-forms.tsx
 msgctxt "QWwe7a"
 msgid "Your school year"
-msgstr ""
+msgstr "Öğretim yılınız"
 
 #: src/components/setup/start-forms.tsx
 msgctxt "frhG1G"
 msgid "Parts of the year"
-msgstr ""
+msgstr "Yılın dönemleri"
 
 #: src/components/setup/taken-step.tsx
 msgctxt "t0-gtq"
 msgid "We got it"
-msgstr ""
+msgstr "Bize ulaştı"
 
 #: src/components/setup/taken-step.tsx
 msgctxt "lUvbc8"
 msgid "We let them know"
-msgstr ""
+msgstr "Onlara haber verdik"
 
 #: src/components/setup/taken-step.tsx
 msgctxt "t00Bn_"
 msgid "We call the school first. Then your invitation comes to your email."
-msgstr ""
+msgstr "Önce okulu ararız. Sonra davetiniz e-postanıza gelir."
 
 #: src/components/setup/taken-step.tsx
 msgctxt "FOJswd"
 msgid "Their invitation comes to your email."
-msgstr ""
+msgstr "Davetleri e-postanıza gelir."
 
 #. A second person opens their own separate space for a school someone else opened already.
 #: src/components/setup/taken-step.tsx
 msgctxt "xmHkcv"
 msgid "Start my own"
-msgstr ""
+msgstr "Kendiminkini aç"
 
 #: src/components/setup/taken-step.tsx
 msgctxt "TC-rht"
 msgid "Ask to join"
-msgstr ""
+msgstr "Katılmak iste"
 
 #: src/components/setup/taken-step.tsx
 msgctxt "INtPk8"
 msgid "{school} is already here"
-msgstr ""
+msgstr "{school} zaten burada"
 
 #: src/components/setup/taken-step.tsx
 msgctxt "pkrchj"
 msgid "Someone at {school} is already here"
-msgstr ""
+msgstr "{school}: burada zaten biri var"
 
 #: src/components/setup/text-step.tsx
 msgctxt "7-Qs3l"
 msgid "What’s its full name?"
-msgstr ""
+msgstr "Tam adı ne?"
 
 #: src/components/setup/text-step.tsx
 msgctxt "_GfVAZ"
 msgid "Which town is it in?"
-msgstr ""
+msgstr "Hangi ilçede?"
 
 #: src/components/signing/sign-words.tsx
 msgctxt "i2hMHD"
 msgid "It didn’t open. Check the connection and try again."
-msgstr ""
+msgstr "Açılmadı. Bağlantıyı kontrol edip tekrar deneyin."
 
 #. On a poster: a country and a code from its curriculum. Keep the code. <em> marks the part on its own line.
 #: src/components/site/home-countries.tsx
 msgctxt "XYkfhi"
 msgid "United States <em>6.RP.A.3a</em>"
-msgstr ""
+msgstr "Amerika Birleşik Devletleri <em>6.RP.A.3a</em>"
 
 #. On a poster: a country and a code from its curriculum. Keep the code. <em> marks the part on its own line.
 #: src/components/site/home-countries.tsx
 msgctxt "BoohjA"
 msgid "Brazil <em>EF06MA07</em>"
-msgstr ""
+msgstr "Brezilya <em>EF06MA07</em>"
 
 #. Over a class in the United States, one in Brazil and a school with its own curriculum. <em> marks the part on its own line.
 #: src/components/site/home-countries.tsx
 msgctxt "xVe9CG"
 msgid "Your country. <em>Your curriculum.</em>"
-msgstr ""
+msgstr "Sizin ülkeniz. <em>Sizin müfredatınız.</em>"
 
 #. Names a row of posters, one per country, for screen readers.
 #: src/components/site/home-countries.tsx
 msgctxt "hBfExS"
 msgid "Curricula"
-msgstr ""
+msgstr "Müfredatlar"
 
 #. On a poster: a school in any other country uses its own curriculum. <em> marks the part on its own line.
 #: src/components/site/home-countries.tsx
 msgctxt "u2vNgk"
 msgid "Anywhere else <em>bring your own</em>"
-msgstr ""
+msgstr "Diğer her yerde <em>kendi müfredatınız</em>"
 
 #. To a teacher: they type a code from their official curriculum and get everything for that class. <em> marks the part on its own line.
 #: src/components/site/home-ideas.tsx
 msgctxt "CuGoQl"
 msgid "Type the code. <em>Get the class.</em>"
-msgstr ""
+msgstr "Kodu yazın. <em>Ders hazır olsun.</em>"
 
 #. Under “Type the code. Get the class.”
 #: src/components/site/home-ideas.tsx
 msgctxt "_IM3DS"
 msgid "A lesson, something to do without screens, a worksheet and a quick check, all matched to your official curriculum. The first time anyone asks for a code, we write it for you."
-msgstr ""
+msgstr "Bir ders, ekransız bir etkinlik, bir çalışma kâğıdı ve hızlı bir kontrol. Hepsi resmî müfredatınıza uygun. Bir kod ilk kez istendiğinde sizin için hazırlarız."
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/home-ideas.tsx
 msgctxt "j8gyx1"
 msgid "A curriculum code typed in the library, and what it finds."
-msgstr ""
+msgstr "Kütüphaneye yazılmış bir müfredat kodu ve bulunanlar."
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/home-ideas.tsx
 msgctxt "5pDhEm"
 msgid "A lesson, an activity, a worksheet and a quick check for that code."
-msgstr ""
+msgstr "O kod için bir ders, bir etkinlik, bir çalışma kâğıdı ve hızlı bir kontrol."
 
 #. A class can answer questions together without any device of its own. <em> marks the part on its own line.
 #: src/components/site/home-ideas.tsx
 msgctxt "UBKGeV"
 msgid "No tablets? <em>No problem.</em>"
-msgstr ""
+msgstr "Tablet yok mu? <em>Sorun değil.</em>"
 
 #. Under “No tablets? No problem.”
 #: src/components/site/home-ideas.tsx
 msgctxt "5b76NP"
 msgid "Every student holds up a paper card. One phone reads the whole class, so everyone answers, not only the loudest."
-msgstr ""
+msgstr "Her öğrenci bir kâğıt kart kaldırır. Tek telefon bütün sınıfı okur. Böylece yalnızca sesi çok çıkanlar değil, herkes cevap verir."
 
 #. Under “No tablets? No problem.”, where a class answers on paper
 #: src/components/site/home-ideas.tsx
 msgctxt "05Cqa0"
 msgid "Every student answers on a sheet. One phone reads the whole pile, so you know what everyone thinks, not only the loudest."
-msgstr ""
+msgstr "Her öğrenci bir kâğıda cevap verir. Tek telefon hepsini okur. Böylece yalnızca sesi çok çıkanların değil, herkesin ne düşündüğünü bilirsiniz."
 
 #. Taking attendance: the teacher taps only the students who aren't there. <em> marks the part on its own line.
 #: src/components/site/home-ideas.tsx
 msgctxt "fozjAN"
 msgid "Tap who’s missing. <em>Done.</em>"
-msgstr ""
+msgstr "Gelmeyene dokunun. <em>Yoklama tamam.</em>"
 
 #. Under “Tap who’s missing. Done.”
 #: src/components/site/home-ideas.tsx
 msgctxt "k-Z-bK"
 msgid "Everyone starts as here. The family of a student who isn’t gets a message, and answers with a tap."
-msgstr ""
+msgstr "Başta herkes geldi sayılır. Gelmeyen öğrencinin ailesine mesaj gider, tek dokunuşla cevap verirler."
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/home-ideas.tsx
 msgctxt "I4-iMY"
 msgid "What the family sees: what happened, with three answers to tap."
-msgstr ""
+msgstr "Ailenin gördüğü: “Ne oldu?” sorusu ve seçilecek üç cevap."
 
 #. A teacher prints a test, students answer on paper, and a phone marks it. <em> marks the part on its own line.
 #: src/components/site/home-ideas.tsx
 msgctxt "B5qrmo"
 msgid "Test on paper. <em>Grade by phone.</em>"
-msgstr ""
+msgstr "Sınav kâğıtta. <em>Okuması telefonda.</em>"
 
 #. Under “Test on paper. Grade by phone.” {exams} names official exams, such as “SAT or ACT”.
 #: src/components/site/home-ideas.tsx
 msgctxt "4UF3qQ"
 msgid "Print a test on what you taught, or one like the {exams}. Point your phone at the pile and see what to teach again."
-msgstr ""
+msgstr "İşlediklerinizden bir sınav ya da {exams} tarzında bir deneme yazdırın. Telefonunuzu kâğıtlara tutun, neyi tekrar anlatacağınızı görün."
 
 #. Under “Test on paper. Grade by phone.”
 #: src/components/site/home-ideas.tsx
 msgctxt "fNFuXI"
 msgid "Print the test with each student’s name on it. Point your phone at the pile and see what to teach again."
-msgstr ""
+msgstr "Sınavı her öğrencinin adıyla yazdırın. Telefonunuzu kâğıtlara tutun, neyi tekrar anlatacağınızı görün."
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for schools”.
 #: src/components/site/home-link.tsx
 msgctxt "sLZgkv"
 msgid "for schools"
-msgstr ""
+msgstr "okullar için"
 
 #. Families hear from the school without installing anything. <em> marks the part on its own line.
 #: src/components/site/home-school-ideas.tsx
 msgctxt "1V7kRq"
 msgid "Families know. <em>No app needed.</em>"
-msgstr ""
+msgstr "Ailelerin haberi olur. <em>Uygulama gerekmez.</em>"
 
 #. Under “Families know. No app needed.”
 #: src/components/site/home-school-ideas.tsx
 msgctxt "_By4_l"
 msgid "Reports arrive in the language they read. A grandmother can listen to hers."
-msgstr ""
+msgstr "Raporlar ailenin okuduğu dilde gelir. Bir büyükanne isterse dinleyebilir."
 
 #. What a principal gets when they open the app in the morning. <em> marks the part on its own line.
 #: src/components/site/home-school-ideas.tsx
 msgctxt "e2A_UW"
 msgid "Open the day. <em>See who needs you.</em>"
-msgstr ""
+msgstr "Güne başlayın. <em>Kimin size ihtiyacı var, görün.</em>"
 
 #. Under “Open the day. See who needs you.”
 #: src/components/site/home-school-ideas.tsx
 msgctxt "JTyzlw"
 msgid "The child nobody has heard from comes first. Then what’s waiting for you, and nothing else."
-msgstr ""
+msgstr "Önce kimsenin haber alamadığı çocuk gelir. Sonra sizi bekleyenler, başka hiçbir şey değil."
 
 #. What a school's students write and do belongs to the school. <em> marks the part on its own line.
 #: src/components/site/home-school-ideas.tsx
 msgctxt "5gnzaH"
 msgid "Their data <em>stays theirs.</em>"
-msgstr ""
+msgstr "Öğrencilerin verileri <em>okulda kalır.</em>"
 
 #. Under “Their data stays theirs.”
 #: src/components/site/home-school-ideas.tsx
 msgctxt "r84pe0"
 msgid "No ads, nothing sold, and no AI trained on students’ work. You decide which grades can use AI, and a teacher has the last word."
-msgstr ""
+msgstr "Reklam yok, satılan bir şey yok, öğrenci ödevleriyle eğitilen yapay zekâ yok. Hangi sınıf düzeylerinin yapay zekâ kullanabileceğine siz karar verirsiniz, son sözü öğretmen söyler."
 
 #. Leads to how students and their data are protected.
 #: src/components/site/home-school-ideas.tsx
 msgctxt "IP-eUa"
 msgid "How we protect students"
-msgstr ""
+msgstr "Öğrencileri nasıl koruyoruz"
 
 #. Leads back to the site's first page.
 #: src/components/site/not-found-page.tsx
@@ -10809,78 +10809,78 @@ msgstr "Ana sayfa"
 #: src/components/site/person-posters.tsx
 msgctxt "UQoi5M"
 msgid "Teachers <em>plan in minutes</em>"
-msgstr ""
+msgstr "Öğretmenler <em>dakikalar içinde planlar</em>"
 
 #. On a poster that opens the students' page. <em> marks the part on its own line.
 #: src/components/site/person-posters.tsx
 msgctxt "TnHr8l"
 msgid "Students <em>know what’s next</em>"
-msgstr ""
+msgstr "Öğrenciler <em>sırada ne var bilir</em>"
 
 #. On a poster that opens the families' page. <em> marks the part on its own line.
 #: src/components/site/person-posters.tsx
 msgctxt "U5BgSN"
 msgid "Families <em>hear what matters</em>"
-msgstr ""
+msgstr "Aileler <em>önemli olanı öğrenir</em>"
 
 #. On a poster that opens the principals' page. <em> marks the part on its own line.
 #: src/components/site/person-posters.tsx
 msgctxt "ZlZCQ0"
 msgid "Principals <em>see who needs them</em>"
-msgstr ""
+msgstr "Müdürler <em>kimin ihtiyacı var görür</em>"
 
 #. On a price card, for a small school: the least a school pays.
 #: src/components/site/price-board.tsx
 msgctxt "prices.OU4F97"
 msgid "{bill} a year, the smallest bill"
-msgstr ""
+msgstr "yılda {bill}, en düşük fatura"
 
 #. On a price card: a year for a large school, already with its discount.
 #: src/components/site/price-board.tsx
 msgctxt "prices.YCVCK8"
 msgid "{bill} a year, with a third off"
-msgstr ""
+msgstr "yılda {bill}, üçte bir indirimli"
 
 #. On a price card: a year for the number of students chosen above.
 #: src/components/site/price-board.tsx
 msgctxt "prices.CxF2Ur"
 msgid "{bill} a year"
-msgstr ""
+msgstr "yılda {bill}"
 
 #. The button that starts setting up a school.
 #: src/components/site/price-board.tsx
 msgctxt "prices.QJSqf1"
 msgid "Open my school"
-msgstr ""
+msgstr "Okulumu aç"
 
 #. Beside a price: what it pays for, one student for one year.
 #: src/components/site/price-board.tsx
 msgctxt "prices.7XND07"
 msgid "a student, a year"
-msgstr ""
+msgstr "öğrenci başına, yıllık"
 
 #. Over a slider on the prices page: how many students a school has. {amount} is the same number, written the language's way.
 #: src/components/site/price-board.tsx
 msgctxt "prices.3GWiE4"
 msgid "{count, plural, one {{amount} student} other {{amount} students}}"
-msgstr ""
+msgstr "{count, plural, one {{amount} öğrenci} other {{amount} öğrenci}}"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.ebCmYb"
 msgid "Students in your school"
-msgstr ""
+msgstr "Okulunuzdaki öğrenciler"
 
 #. Under the prices: the least a school pays in a year.
 #: src/components/site/price-board.tsx
 msgctxt "prices.StbI8V"
 msgid "The smallest bill is {bill} a year."
-msgstr ""
+msgstr "En düşük fatura yılda {bill}."
 
 #. Under the prices: a plan costs less for large schools and networks.
 #: src/components/site/price-board.tsx
 msgctxt "prices.6-1aBt"
 msgid "From {count} students, School and lessons is a third off."
-msgstr ""
+msgstr "{count} öğrenciden itibaren Okul ve dersler üçte bir indirimli."
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.vONi-O"
@@ -10896,48 +10896,48 @@ msgstr "Başla"
 #: src/components/site/price-board.tsx
 msgctxt "prices.2tnKBy"
 msgid "Lessons and plans for your curriculum"
-msgstr ""
+msgstr "Müfredatınıza uygun dersler ve planlar"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.d6fuvN"
 msgid "Worksheets and tests on paper"
-msgstr ""
+msgstr "Kâğıt üzerinde çalışma kâğıtları ve sınavlar"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.LF4vOS"
 msgid "Your own classes"
-msgstr ""
+msgstr "Kendi sınıflarınız"
 
 #. The name of the plan for a teacher on their own.
 #: src/components/site/price-board.tsx
 msgctxt "prices.z7Gdsr"
 msgid "One teacher"
-msgstr ""
+msgstr "Tek öğretmen"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.tVmper"
 msgid "Nothing to pay"
-msgstr ""
+msgstr "Ödenecek bir şey yok"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.786C_E"
 msgid "Attendance, grades, report cards and class records"
-msgstr ""
+msgstr "Yoklama, notlar, karneler ve sınıf defterleri"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.kL4Izv"
 msgid "Messages to families, in their language"
-msgstr ""
+msgstr "Ailelere kendi dillerinde mesajlar"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.oDvJVo"
 msgid "Results for the whole school"
-msgstr ""
+msgstr "Bütün okulun sonuçları"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.1rHMy0"
 msgid "Everything a teacher alone has"
-msgstr ""
+msgstr "Tek öğretmenin sahip olduğu her şey"
 
 #. The name of the plan that runs a school, without lessons for students.
 #: src/components/site/price-board.tsx
@@ -10948,44 +10948,44 @@ msgstr "Okul"
 #: src/components/site/price-board.tsx
 msgctxt "prices.00sbfF"
 msgid "Everything in School"
-msgstr ""
+msgstr "Okul paketindeki her şey"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.hpDbto"
 msgid "Lessons each student does on their own"
-msgstr ""
+msgstr "Her öğrencinin kendi başına yaptığı dersler"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.xJ4px2"
 msgid "Homework and writing they hand in on a screen"
-msgstr ""
+msgstr "Ekrandan teslim edilen ödevler ve yazılar"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.0Oy5Za"
 msgid "Practice from each student’s own mistakes"
-msgstr ""
+msgstr "Her öğrencinin kendi yanlışlarından alıştırmalar"
 
 #. The name of the plan that runs a school and teaches every student.
 #: src/components/site/price-board.tsx
 msgctxt "prices.QOVJWy"
 msgid "School and lessons"
-msgstr ""
+msgstr "Okul ve dersler"
 
 #: src/components/site/prices.tsx
 msgctxt "gaeSOx"
 msgid "{country}, public schools"
-msgstr ""
+msgstr "{country}, devlet okulları"
 
 #: src/components/site/prices.tsx
 msgctxt "2h4hZ8"
 msgid "{country}, private schools"
-msgstr ""
+msgstr "{country}, özel okullar"
 
 #. Over the schools' prices: each student has one price, and there is no other charge. <em> marks the part on its own line.
 #: src/components/site/prices.tsx
 msgctxt "Ry9frX"
 msgid "Pay per student. <em>Nothing else.</em>"
-msgstr ""
+msgstr "Öğrenci başına ödeyin. <em>Başka ücret yok.</em>"
 
 #. [faq-heading] The heading over a public page's frequently asked questions.
 #: src/components/site/questions.tsx
@@ -10997,31 +10997,31 @@ msgstr "Sorular"
 #: src/components/site/school-box.tsx
 msgctxt "Gkl7iU"
 msgid "Our school is"
-msgstr ""
+msgstr "Okulumuzun adı"
 
 #. An example in an empty box: the name of a made-up school.
 #: src/components/site/school-box.tsx
 msgctxt "122RBY"
 msgid "Riverbend School"
-msgstr ""
+msgstr "Irmak Dönemeci Okulu"
 
 #. The button that starts setting up the school whose name was typed.
 #: src/components/site/school-box.tsx
 msgctxt "6zfkGJ"
 msgid "Open it"
-msgstr ""
+msgstr "Aç"
 
 #. Under the box where a visitor types their school's name. {price} is the lowest price, such as $8.
 #: src/components/site/school-box.tsx
 msgctxt "JEvmAW"
 msgid "See it with your own curriculum. From {price} a student, a year."
-msgstr ""
+msgstr "Kendi müfredatınızla görün. Öğrenci başına yılda en az {price}."
 
 #. The last question on the schools' site, over the box where a visitor types their school's name. <em> marks the part on its own line.
 #: src/components/site/site-closing.tsx
 msgctxt "jBLrWo"
 msgid "So, which one is <em>your school?</em>"
-msgstr ""
+msgstr "Peki, sizin okulunuz <em>hangisi?</em>"
 
 #: src/components/site/site-footer.tsx
 msgctxt "k7JNE3"
@@ -11059,13 +11059,13 @@ msgstr "Dil"
 #: src/components/site/site-header.tsx
 msgctxt "w3RciS"
 msgid "For towns"
-msgstr ""
+msgstr "İlçeler için"
 
 #. In the site's menu: leads to how students and their data are protected.
 #: src/components/site/site-header.tsx
 msgctxt "wXVN4_"
 msgid "Safety"
-msgstr ""
+msgstr "Güvenlik"
 
 #: src/components/site/site-header.tsx
 msgctxt "tKMlOc"
@@ -11076,43 +11076,43 @@ msgstr "Menü"
 #: src/components/site/work-ideas.tsx
 msgctxt "t9R7hz"
 msgid "Practice the exam. <em>In your own class.</em>"
-msgstr ""
+msgstr "Sınavın provası. <em>Kendi sınıfınızda.</em>"
 
 #. Under “Practice the exam. In your own class.” {exams} names official exams, such as “SAT or ACT”.
 #: src/components/site/work-ideas.tsx
 msgctxt "yEQMMr"
 msgid "One tap makes a test like the {exams}, at the exam’s own pace. Then you see what your class still has to learn."
-msgstr ""
+msgstr "Tek dokunuşla {exams} tarzında, gerçek sınavın temposunda bir deneme hazırlanır. Sonra sınıfınızın daha neyi öğrenmesi gerektiğini görürsünüz."
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/work-ideas.tsx
 msgctxt "ePDrZb"
 msgid "Choosing a test for a class, with the official exam ready to give."
-msgstr ""
+msgstr "Bir sınıf için sınav seçimi. Resmî sınav vermeye hazır."
 
 #. The official record of a class (its attendance, what was taught and the marks) prints already filled in. <em> marks the part on its own line.
 #: src/components/site/work-ideas.tsx
 msgctxt "mfu_Mc"
 msgid "The paperwork? <em>Already filled in.</em>"
-msgstr ""
+msgstr "Sınıf defteri mi? <em>Doldurulmuş bile.</em>"
 
 #. Under “The paperwork? Already filled in.” Use the name schools give the class's official record.
 #: src/components/site/work-ideas.tsx
 msgctxt "oJdsCv"
 msgid "Attendance, what you taught and the grades go onto the class record your school files. Print it and sign."
-msgstr ""
+msgstr "Yoklama, işledikleriniz ve notlar okulunuzun sakladığı sınıf defterine geçer. Yazdırıp imzalamanız yeter."
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/work-ideas.tsx
 msgctxt "Ur4Aaj"
 msgid "A class record for one month, filled in and ready to print."
-msgstr ""
+msgstr "Bir ayın sınıf defteri, doldurulmuş ve yazdırmaya hazır."
 
 #. A student who was away has done everything their class did.
 #: src/components/student-app/catch-up.tsx
 msgctxt "M35rhM"
 msgid "You’re back with your class"
-msgstr ""
+msgstr "Sınıfına yetiştin"
 
 #. Above a certificate's link and QR code, which open the page that proves it's real.
 #: src/components/student-app/student-certificate.tsx
@@ -11130,7 +11130,7 @@ msgstr "Tamamlama sertifikası"
 #: src/components/student-app/student-day.tsx
 msgctxt "RdZ_Ae"
 msgid "With your teacher"
-msgstr ""
+msgstr "Öğretmeninle"
 
 #: src/components/student-app/student-day.tsx
 #: src/components/student-app/subject-units.tsx
@@ -11138,29 +11138,29 @@ msgstr ""
 #: src/components/work/teacher-reply.tsx
 msgctxt "i2VJvX"
 msgid "From your teacher"
-msgstr ""
+msgstr "Öğretmeninden"
 
 #. On a student's Today when nothing is left to do.
 #: src/components/student-app/student-day.tsx
 msgctxt "kLKmZf"
 msgid "All done"
-msgstr ""
+msgstr "Hepsi tamam"
 
 #: src/components/student-app/student-day.tsx
 msgctxt "vwqEeH"
 msgid "To do"
-msgstr ""
+msgstr "Yapılacaklar"
 
 #: src/components/student-app/student-day.tsx
 #: src/components/work/give-menu.tsx
 msgctxt "cD9Yz0"
 msgid "Next lessons"
-msgstr ""
+msgstr "Sonraki dersler"
 
 #: src/components/student-app/subject-units.tsx
 msgctxt "bOMlw8"
 msgid "Your class isn’t there yet"
-msgstr ""
+msgstr "Sınıfın henüz buraya gelmedi"
 
 #. A lesson or a test the student has finished.
 #. A student finished what they were given.
@@ -11174,59 +11174,59 @@ msgstr "Tamamlandı"
 #: src/components/student/seat-beside.tsx
 msgctxt "a_Xhs5"
 msgid "Who sits beside them?"
-msgstr ""
+msgstr "Yanında kim oturuyor?"
 
 #: src/components/student/student-days.tsx
 msgctxt "IOrHLC"
 msgid "Days at school"
-msgstr ""
+msgstr "Okula geldiği günler"
 
 #. A student's days this term.
 #: src/components/student/student-days.tsx
 msgctxt "8R0PHU"
 msgid "{away, number} away, {late, number} late"
-msgstr ""
+msgstr "{away, number} gün gelmedi, {late, number} gün geç geldi"
 
 #: src/components/student/student-days.tsx
 msgctxt "m0BHUW"
 msgid "{here, number} here"
-msgstr ""
+msgstr "{here, number} gün geldi"
 
 #: src/components/student/student-family.tsx
 msgctxt "SS8KSq"
 msgid "can pick up"
-msgstr ""
+msgstr "okuldan alabilir"
 
 #: src/components/student/student-learning.tsx
 #: src/components/tests/first-results.tsx
 msgctxt "VFDgZi"
 msgid "What they know"
-msgstr ""
+msgstr "Bildikleri"
 
 #: src/components/student/student-notes.tsx
 msgctxt "dTW4m3"
 msgid "Add a note"
-msgstr ""
+msgstr "Gözlem ekle"
 
 #: src/components/student/student-notes.tsx
 msgctxt "lTGyNy"
 msgid "Their family can read it"
-msgstr ""
+msgstr "Ailesi okuyabilir"
 
 #: src/components/student/teacher-parts.tsx
 msgctxt "G_e8HE"
 msgid "Good to know"
-msgstr ""
+msgstr "Bilmekte fayda var"
 
 #: src/components/tests/add-question.tsx
 msgctxt "I1ZErY"
 msgid "Add this question"
-msgstr ""
+msgstr "Bu soruyu ekle"
 
 #: src/components/tests/add-question.tsx
 msgctxt "YEBlS4"
 msgid "Add to the test"
-msgstr ""
+msgstr "Sınava ekle"
 
 #. A question a teacher wrote for a test.
 #. A question a teacher writes for a test.
@@ -11234,24 +11234,24 @@ msgstr ""
 #: src/components/tests/own-question-form.tsx
 msgctxt "2AjhLQ"
 msgid "Your own question"
-msgstr ""
+msgstr "Kendi sorunuz"
 
 #. [test-question] Puts one more question in a test.
 #: src/components/tests/add-question.tsx
 #: src/components/tests/test-draft.tsx
 msgctxt "addTestQuestion"
 msgid "Add a question"
-msgstr ""
+msgstr "Soru ekle"
 
 #: src/components/tests/add-question.tsx
 msgctxt "fTfcPY"
 msgid "Write your own"
-msgstr ""
+msgstr "Kendiniz yazın"
 
 #: src/components/tests/add-question.tsx
 msgctxt "nACXY1"
 msgid "Write one for me"
-msgstr ""
+msgstr "Benim için bir tane yaz"
 
 #: src/components/tests/by-skill.tsx
 msgctxt "s0s9cE"
@@ -11261,22 +11261,22 @@ msgstr "Tümünü göster ({count, number})"
 #: src/components/tests/by-skill.tsx
 msgctxt "_rE8i8"
 msgid "By skill"
-msgstr ""
+msgstr "Beceriye göre"
 
 #: src/components/tests/draft-questions.tsx
 msgctxt "o9zWRO"
 msgid "Another question like this"
-msgstr ""
+msgstr "Buna benzer başka bir soru"
 
 #: src/components/tests/draft-questions.tsx
 msgctxt "Gi35t_"
 msgid "Remove this question"
-msgstr ""
+msgstr "Bu soruyu kaldır"
 
 #: src/components/tests/first-results.tsx
 msgctxt "qcc_OR"
 msgid "{full, number} know it, {half, number} know part of it, {empty, number} don’t yet"
-msgstr ""
+msgstr "{full, number} kişi biliyor, {half, number} kişi bir kısmını biliyor, {empty, number} kişi henüz bilmiyor"
 
 #. How many students need something, of how many took the test.
 #: src/components/tests/first-results.tsx
@@ -11288,69 +11288,69 @@ msgstr "{need, number} / {of, number}"
 #: src/components/tests/first-results.tsx
 msgctxt "TXj-nG"
 msgid "still need: {skill}"
-msgstr ""
+msgstr "kişinin eksiği: {skill}"
 
 #: src/components/tests/first-results.tsx
 msgctxt "USL5YM"
 msgid "Start with this"
-msgstr ""
+msgstr "Bununla başlayın"
 
 #: src/components/tests/fit-students.tsx
 msgctxt "MuPXPf"
 msgid "Who needs it another way?"
-msgstr ""
+msgstr "Kimin farklı bir düzenlemeye ihtiyacı var?"
 
 #: src/components/tests/fit-students.tsx
 msgctxt "8D8Mpx"
 msgid "Fewer questions"
-msgstr ""
+msgstr "Daha az soru"
 
 #: src/components/tests/fit-students.tsx
 msgctxt "XDwo0c"
 msgid "Everyone already gets fewer on a screen"
-msgstr ""
+msgstr "Ekranda herkese zaten daha az soru gelir"
 
 #: src/components/tests/fit-students.tsx
 msgctxt "may8I7"
 msgid "Larger print"
-msgstr ""
+msgstr "Daha büyük yazı"
 
 #: src/components/tests/fix-key.tsx
 msgctxt "QLomw5"
 msgid "Give everyone the point"
-msgstr ""
+msgstr "Herkese puanı ver"
 
 #: src/components/tests/fix-key.tsx
 msgctxt "fuUo0s"
 msgid "Which one is right?"
-msgstr ""
+msgstr "Doğrusu hangisi?"
 
 #: src/components/tests/fix-key.tsx
 msgctxt "ZO6Jz7"
 msgid "None of them"
-msgstr ""
+msgstr "Hiçbiri"
 
 #: src/components/tests/fix-key.tsx
 msgctxt "YSIEN5"
 msgid "{count, plural, one {# test goes up} other {# tests go up}}: {names}"
-msgstr ""
+msgstr "{count, plural, one {# sınavın puanı artıyor} other {# sınavın puanı artıyor}}: {names}"
 
 #. The year's first test, which shows what a class remembers from earlier years. {name} is the class, such as 6A.
 #: src/components/tests/give-test.tsx
 msgctxt "5mPrO9"
 msgid "What {name} already knows"
-msgstr ""
+msgstr "{name} sınıfının bildikleri"
 
 #. A new test's name. {subject} is a school subject, such as Math.
 #: src/components/tests/give-test.tsx
 msgctxt "r8u-F4"
 msgid "{subject} test"
-msgstr ""
+msgstr "{subject} sınavı"
 
 #: src/components/tests/give-test.tsx
 msgctxt "hvqCl4"
 msgid "New test"
-msgstr ""
+msgstr "Yeni sınav"
 
 #. [button] Gives the work to the students.
 #: src/components/tests/more-time.tsx
@@ -11358,31 +11358,31 @@ msgstr ""
 #: src/components/work/give-work.tsx
 msgctxt "fivYeE"
 msgid "Give it"
-msgstr ""
+msgstr "Ver"
 
 #: src/components/tests/more-time.tsx
 #: src/components/work/use-give-work.ts
 msgctxt "aJC9Hf"
 msgid "Given"
-msgstr ""
+msgstr "Verildi"
 
 #: src/components/tests/more-time.tsx
 #: src/components/tests/test-results.tsx
 msgctxt "rdrFUn"
 msgid "More time"
-msgstr ""
+msgstr "Ek süre"
 
 #: src/components/tests/more-time.tsx
 #: src/components/tests/test-ways.tsx
 #: src/components/year/year-sheets.tsx
 msgctxt "FY6igM"
 msgid "Minutes"
-msgstr ""
+msgstr "Dakika"
 
 #: src/components/tests/own-question-form.tsx
 msgctxt "7T6KBK"
 msgid "Answers, with the right one picked"
-msgstr ""
+msgstr "Cevaplar, doğrusu seçili"
 
 #: src/components/tests/own-question-form.tsx
 msgctxt "_g2zOj"
@@ -11392,104 +11392,104 @@ msgstr "Doğru cevap"
 #: src/components/tests/own-question-form.tsx
 msgctxt "ju3D1q"
 msgid "{letter} is right"
-msgstr ""
+msgstr "Doğru cevap {letter}"
 
 #: src/components/tests/own-question-form.tsx
 msgctxt "xr2njY"
 msgid "Answer {letter}"
-msgstr ""
+msgstr "{letter} seçeneği"
 
 #: src/components/tests/own-question-form.tsx
 msgctxt "THU6Cp"
 msgid "They answer by"
-msgstr ""
+msgstr "Cevap verme şekli"
 
 #. How students answer a question.
 #: src/components/tests/own-question-form.tsx
 msgctxt "H9AXsq"
 msgid "Picking one"
-msgstr ""
+msgstr "Seçerek"
 
 #. How students answer a question.
 #: src/components/tests/own-question-form.tsx
 msgctxt "I3ACMm"
 msgid "Writing it"
-msgstr ""
+msgstr "Yazarak"
 
 #: src/components/tests/own-question-form.tsx
 msgctxt "AIaZfU"
 msgid "A good answer, for when you check"
-msgstr ""
+msgstr "Değerlendirirken bakacağınız iyi bir cevap"
 
 #: src/components/tests/print-test.tsx
 msgctxt "K3Rq92"
 msgid "Version {letter}"
-msgstr ""
+msgstr "{letter} kitapçığı"
 
 #: src/components/tests/print-test.tsx
 msgctxt "EQQXlX"
 msgid "Mark your answers on the last page, the one with the circles."
-msgstr ""
+msgstr "Cevaplarını yuvarlakların olduğu son sayfaya işaretle."
 
 #: src/components/tests/print-test.tsx
 msgctxt "AoVE4y"
 msgid "Circles to fill in, one row for each question"
-msgstr ""
+msgstr "Doldurulacak yuvarlaklar, her soru için bir satır"
 
 #. The page with a test's right answers. {title} is the test's name.
 #: src/components/tests/print-test.tsx
 msgctxt "KUEisy"
 msgid "{title}: answers"
-msgstr ""
+msgstr "{title}: cevap anahtarı"
 
 #. An answer that isn't right.
 #: src/components/tests/student-test.tsx
 msgctxt "NegoE_"
 msgid "Got wrong"
-msgstr ""
+msgstr "Yanlış yapılanlar"
 
 #: src/components/tests/student-test.tsx
 msgctxt "9hUcsH"
 msgid "What they marked on question {number, number}"
-msgstr ""
+msgstr "{number, number}. soruda işaretlenen"
 
 #: src/components/tests/student-test.tsx
 msgctxt "ldJBtH"
 msgid "Someone else’s sheet"
-msgstr ""
+msgstr "Başka birinin kâğıdı"
 
 #: src/components/tests/student-test.tsx
 msgctxt "VM-5Mb"
 msgid "Their screen was off for {minutes, plural, one {# minute} other {# minutes}}. The clock waited."
-msgstr ""
+msgstr "Ekranı {minutes, plural, one {# dakika} other {# dakika}} kapalı kaldı. Süre bekledi."
 
 #: src/components/tests/student-test.tsx
 #: src/components/tests/test-students.tsx
 msgctxt "H5nny-"
 msgid "Came in after grades closed"
-msgstr ""
+msgstr "Notlar kapandıktan sonra geldi"
 
 #. [button] Puts a late test's score in a term that's closed.
 #: src/components/tests/student-test.tsx
 msgctxt "3091EZ"
 msgid "Count it"
-msgstr ""
+msgstr "Say"
 
 #. [button] Two students' answers trade places.
 #: src/components/tests/swap-sheet.tsx
 msgctxt "s8BnAC"
 msgid "Swap"
-msgstr ""
+msgstr "Değiştir"
 
 #: src/components/tests/swap-sheet.tsx
 msgctxt "iSKG0l"
 msgid "Who wrote on it?"
-msgstr ""
+msgstr "Bunu kim doldurdu?"
 
 #: src/components/tests/test-draft.tsx
 msgctxt "jvlYTt"
 msgid "Rename the test"
-msgstr ""
+msgstr "Sınavın adını değiştir"
 
 #: src/components/tests/test-draft.tsx
 msgctxt "iXNbPf"
@@ -11500,92 +11500,92 @@ msgstr "Yeniden adlandır"
 #: src/components/tests/test-draft.tsx
 msgctxt "V5kEl6"
 msgid "{count, plural, one {Print # test} other {Print # tests}}"
-msgstr ""
+msgstr "{count, plural, one {# sınav yazdır} other {# sınav yazdır}}"
 
 #: src/components/tests/test-questions.tsx
 msgctxt "x_gHBy"
 msgid "Its answer key was wrong. Everyone got the point."
-msgstr ""
+msgstr "Cevap anahtarı yanlıştı. Herkes puan aldı."
 
 #: src/components/tests/test-questions.tsx
 msgctxt "HwTPfT"
 msgid "Its answer key is wrong. Those grades are closed, so nothing changed yet."
-msgstr ""
+msgstr "Cevap anahtarı yanlış. Bu notlar kapandığı için henüz bir şey değişmedi."
 
 #. [button] Opens the wrong answer key of a question, to mend it.
 #: src/components/tests/test-questions.tsx
 msgctxt "mCuppt"
 msgid "Correct it"
-msgstr ""
+msgstr "Düzelt"
 
 #: src/components/tests/test-questions.tsx
 msgctxt "CAezQP"
 msgid "The answer key is wrong"
-msgstr ""
+msgstr "Cevap anahtarı yanlış"
 
 #: src/components/tests/test-results.tsx
 msgctxt "CWq0hi"
 msgid "Hardest question"
-msgstr ""
+msgstr "En zor soru"
 
 #. [button] Reads tests that came in later with the phone's camera.
 #: src/components/tests/test-results.tsx
 msgctxt "S--WdB"
 msgid "Read more"
-msgstr ""
+msgstr "Devamını oku"
 
 #: src/components/tests/test-results.tsx
 msgctxt "FouD20"
 msgid "{count, plural, one {# test} other {# tests}}"
-msgstr ""
+msgstr "{count, plural, one {# sınav} other {# sınav}}"
 
 #: src/components/tests/test-steps.tsx
 msgctxt "frukT2"
 msgid "Ask with cards"
-msgstr ""
+msgstr "Kartlarla sor"
 
 #: src/components/tests/test-steps.tsx
 #: src/components/work/given-work.tsx
 msgctxt "lJn7b1"
 msgid "{count, plural, one {Check #} other {Check #}}"
-msgstr ""
+msgstr "{count, plural, one {# tanesini değerlendir} other {# tanesini değerlendir}}"
 
 #: src/components/tests/test-steps.tsx
 msgctxt "n1Oje6"
 msgid "Teach it again"
-msgstr ""
+msgstr "Yeniden anlat"
 
 #. A student who wasn't at school the day work was given.
 #: src/components/tests/test-students.tsx
 #: src/components/work/given-students.tsx
 msgctxt "OnxICu"
 msgid "Was away"
-msgstr ""
+msgstr "Gelmemişti"
 
 #. A student who began the work and hasn't ended it.
 #: src/components/tests/test-students.tsx
 #: src/components/work/given-students.tsx
 msgctxt "TDUfVk"
 msgid "Started"
-msgstr ""
+msgstr "Başladı"
 
 #: src/components/tests/test-students.tsx
 #: src/components/work/given-students.tsx
 msgctxt "zeRX9M"
 msgid "To check"
-msgstr ""
+msgstr "Değerlendirilecek"
 
 #. A student's points in a test, of how many there were.
 #: src/components/tests/test-students.tsx
 msgctxt "7xUNXz"
 msgid "{got, number}/{of, number}"
-msgstr ""
+msgstr "{got, number}/{of, number}"
 
 #. Students answer a test on paper.
 #: src/components/tests/test-ways.tsx
 msgctxt "lrdFIK"
 msgid "Paper"
-msgstr ""
+msgstr "Kâğıt"
 
 #. Students answer a test on their screens.
 #: src/components/tests/test-ways.tsx
@@ -11596,126 +11596,126 @@ msgstr "Ekranlar"
 #: src/components/tests/test-ways.tsx
 msgctxt "I2PlUc"
 msgid "They answer on"
-msgstr ""
+msgstr "Nerede cevaplanacak"
 
 #. How many versions of a test there are, so neighbors get different ones.
 #: src/components/tests/test-ways.tsx
 #: src/components/writing/writing-to-read.tsx
 msgctxt "4SJxF5"
 msgid "Versions"
-msgstr ""
+msgstr "Kitapçık türleri"
 
 #: src/components/tests/test-ways.tsx
 msgctxt "BIbTiJ"
 msgid "No clock"
-msgstr ""
+msgstr "Süre sınırı yok"
 
 #. How many times a student may take a test.
 #: src/components/tests/test-ways.tsx
 msgctxt "KfdZ48"
 msgid "Tries"
-msgstr ""
+msgstr "Deneme hakkı"
 
 #. The time a test opens.
 #: src/components/tests/test-when.tsx
 msgctxt "mBXwAK"
 msgid "Opens"
-msgstr ""
+msgstr "Açılış"
 
 #. The time a test closes.
 #: src/components/tests/test-when.tsx
 msgctxt "MITUe6"
 msgid "Closes"
-msgstr ""
+msgstr "Kapanış"
 
 #. A test shorter than the official exam it copies, such as 30 of 45 questions. {count} is how many it has, {of} how many the real one has.
 #: src/components/tests/use-test-length.ts
 msgctxt "7EVexX"
 msgid "{count, number} of {of, plural, one {# question} other {# questions}}"
-msgstr ""
+msgstr "{of, plural, one {# sorunun} other {# sorunun}} {count, number} tanesi"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "vtEaj7"
 msgid "Your school turned this off"
-msgstr ""
+msgstr "Okulunuz bunu kapattı"
 
 #: src/components/tests/use-test-reasons.ts
 #: src/components/work/use-give-work.ts
 msgctxt "7H8Fvk"
 msgid "That day has passed. Pick another."
-msgstr ""
+msgstr "O gün geçti. Başka bir gün seçin."
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "Kd3QT6"
 msgid "That’s all the new questions for this test. Write your own or pick one."
-msgstr ""
+msgstr "Bu sınav için yeni soru kalmadı. Kendiniz yazın ya da birini seçin."
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "kJSp6q"
 msgid "This test was given already, so its questions stay as they are"
-msgstr ""
+msgstr "Bu sınav verildi bile, o yüzden soruları olduğu gibi kalır"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "QLebtb"
 msgid "Give a grade for it first, or say it doesn’t count."
-msgstr ""
+msgstr "Önce not verin ya da sayılmadığını belirtin."
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "qpPdLB"
 msgid "Add a question first"
-msgstr ""
+msgstr "Önce bir soru ekleyin"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "sHdPn-"
 msgid "Nobody is in this class yet"
-msgstr ""
+msgstr "Bu sınıfta henüz kimse yok"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "0yfdof"
 msgid "Cards are for questions with up to 4 choices, {most, number} questions at most"
-msgstr ""
+msgstr "Kartlar en fazla 4 seçenekli sorular içindir, en çok {most, number} soru"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "f0YH1R"
 msgid "That one didn’t come out right. Try again."
-msgstr ""
+msgstr "Bu iyi olmadı. Tekrar deneyin."
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "Afx2WW"
 msgid "No other question like this one"
-msgstr ""
+msgstr "Buna benzer başka soru yok"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "T10vnB"
 msgid "It counts already"
-msgstr ""
+msgstr "Zaten sayılıyor"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "jRrxDu"
 msgid "One of them answered on a screen, so those answers are theirs"
-msgstr ""
+msgstr "Biri ekranda cevapladı, o cevaplar kesin olarak onun"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "1h70kV"
 msgid "Their sheet is another version of the test"
-msgstr ""
+msgstr "Kâğıdı sınavın başka bir kitapçığından"
 
 #: src/components/tests/use-test-reasons.ts
 msgctxt "ibHFK8"
 msgid "That’s as many questions as a test takes"
-msgstr ""
+msgstr "Bir sınavda en fazla bu kadar soru olabilir"
 
 #: src/components/tests/use-test-reasons.ts
 #: src/components/work/use-give-work.ts
 msgctxt "i2iCMK"
 msgid "This is for older students"
-msgstr ""
+msgstr "Bu, daha büyük öğrenciler için"
 
 #: src/components/tests/use-test-reasons.ts
 #: src/components/work/use-give-work.ts
 msgctxt "EgsN8R"
 msgid "This year is closed"
-msgstr ""
+msgstr "Bu yıl kapatıldı"
 
 #: src/components/today/also-waiting.tsx
 msgctxt "7ifcSk"
