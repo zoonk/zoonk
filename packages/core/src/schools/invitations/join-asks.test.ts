@@ -119,10 +119,9 @@ describe("asking to join a school", () => {
     const job = { classId: school.classId("6A"), role: "teacher" };
     const omarId = school.personId(["Omar", "Haddad"]);
 
-    await expect(inviteWhoAsked({ ...asked, as: { personId: omarId } })).resolves.toStrictEqual({
-      reason: "changed",
-      status: "refused",
-    });
+    await expect(
+      inviteWhoAsked({ ...asked, as: { email: account.email, personId: omarId } }),
+    ).resolves.toStrictEqual({ reason: "changed", status: "refused" });
 
     await prisma.user.update({ data: { name: "Paula Nadar" }, where: { id: account.id } });
 
@@ -139,6 +138,33 @@ describe("asking to join a school", () => {
     });
 
     expect(sendEmail).toHaveBeenLastCalledWith(expect.objectContaining({ to: account.email }));
+  });
+
+  it("sends a listed person's invitation where the school knows them, whoever has their name", async () => {
+    const account = await ask("Omar Haddad");
+    const { schoolId } = school;
+    const asks = await see();
+    const askId = asks.find(({ email }) => email === account.email)?.id ?? "";
+    const personId = school.personId(["Omar", "Haddad"]);
+    const seen = { email: account.email, name: "Omar Haddad" };
+    const known = "omar@riverside.example";
+
+    const invite = (email: string | null) =>
+      inviteWhoAsked({ as: { email, personId }, askId, schoolId, seen });
+
+    sendEmail.mockClear();
+
+    await expect(invite(null)).resolves.toStrictEqual({ reason: "changed", status: "refused" });
+
+    expect(sendEmail).not.toHaveBeenCalled();
+
+    await expect(invite(known)).resolves.toStrictEqual({ data: { sent: true }, status: "ready" });
+
+    expect(sendEmail).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ to: known }));
+
+    const left = await see();
+
+    expect(left.map(({ id }) => id)).not.toContain(askId);
   });
 
   it("takes each in once, and leaves the list", async () => {

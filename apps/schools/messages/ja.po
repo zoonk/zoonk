@@ -168,9 +168,9 @@ msgid "All subjects"
 msgstr "全科目"
 
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
-msgctxt "iCJbcZ"
-msgid "{count, plural, one {# day without attendance} other {# days without attendance}}"
-msgstr "{count, plural, other {出席をとっていない日が#日}}"
+msgctxt "hXd9K-"
+msgid "{count, plural, one {# day of attendance to finish} other {# days of attendance to finish}}"
+msgstr "{count, plural, other {出席の記録が終わっていない日が#日}}"
 
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
 #: src/components/marks/no-papers.tsx
@@ -607,6 +607,7 @@ msgstr "話し合う生徒"
 #. Emails an invitation to one person.
 #: src/app/[lang]/(app)/people/page.tsx
 #: src/components/invite/asked-to-join.tsx
+#: src/components/invite/invite-who-asked.tsx
 #: src/components/today/first-day.tsx
 #: src/components/today/use-office-lines.ts
 msgctxt "hYOE-U"
@@ -2881,9 +2882,7 @@ msgctxt "KllSbw"
 msgid "Which is right?"
 msgstr "どちらが正しいですか？"
 
-#. Beside the reader's own name.
 #: src/components/attendance/which-is-right.tsx
-#: src/components/family/family-details.tsx
 msgctxt "kJ5W29"
 msgid "You"
 msgstr "自分"
@@ -3229,17 +3228,17 @@ msgctxt "p5Uo0N"
 msgid "What the room has"
 msgstr "教室にあるもの"
 
-#. For screen readers, on a class: how much of the year's curriculum was taught.
-#: src/components/classes/class-list.tsx
-msgctxt "ajUnbQ"
-msgid "{share} taught"
-msgstr "{share}実施済み"
-
 #: src/components/classes/class-list.tsx
 #: src/components/classes/class-setup.tsx
 msgctxt "LdbbXy"
 msgid "{count, plural, =0 {# students} one {# student} other {# students}}"
 msgstr "{count, plural, =0 {生徒#人} other {生徒#人}}"
+
+#. For screen readers, on a class: how much of the year's curriculum was taught.
+#: src/components/classes/class-list.tsx
+msgctxt "ajUnbQ"
+msgid "{share} taught"
+msgstr "{share}実施済み"
 
 #: src/components/classes/class-setup.tsx
 msgctxt "0vPBRg"
@@ -3727,6 +3726,7 @@ msgid "We couldn’t log {name} out. Try again."
 msgstr "{name}さんをログアウトできませんでした。もう一度お試しください。"
 
 #: src/components/enter/adult-here.tsx
+#: src/components/family/account-here.tsx
 msgctxt "Kvj7BS"
 msgid "Stay logged in"
 msgstr "ログインしたままにする"
@@ -3982,6 +3982,21 @@ msgctxt "QYXWXe"
 msgid "Tap your pictures"
 msgstr "自分の絵をタップしてね"
 
+#: src/components/family/account-here.tsx
+msgctxt "ODCVcF"
+msgid "Log out and open it"
+msgstr "ログアウトして開く"
+
+#: src/components/family/account-here.tsx
+msgctxt "7Pap06"
+msgid "You’re already here as {name}"
+msgstr "{name}さんとしてすでに登録されています"
+
+#: src/components/family/account-here.tsx
+msgctxt "SE3ahN"
+msgid "This code opens another page. If it’s yours too, ask the school to join both."
+msgstr "このコードで開くのは別のページです。それもご自身のものなら、1つにまとめるよう学校に頼んでください。"
+
 #: src/components/family/add-to-family.tsx
 msgctxt "i_qPE-"
 msgid "We can’t send a code there yet. Ask the school’s office to add it."
@@ -4212,6 +4227,11 @@ msgstr "保存済み"
 msgctxt "_MShY6"
 msgid "Who can pick them up"
 msgstr "お迎えに来られる方"
+
+#: src/components/family/family-details.tsx
+msgctxt "m0eWew"
+msgid "This is you"
+msgstr "ご本人"
 
 #: src/components/family/family-details.tsx
 msgctxt "wDcNcK"
@@ -5018,8 +5038,8 @@ msgid "It doesn’t say what they learn"
 msgstr "学習内容が書かれていません"
 
 #: src/components/grading/sheet-problems.tsx
-msgctxt "l_WGqx"
-msgid "“{value}” isn’t a grade here"
+msgctxt "AaL1Kc"
+msgid "“{value}” isn’t a grade level here"
 msgstr "「{value}」という学年はありません"
 
 #. Which line of a spreadsheet.
@@ -5811,62 +5831,6 @@ msgctxt "P3xf8z"
 msgid "Add someone who works here"
 msgstr "教職員を追加"
 
-#: src/components/invite/asked-to-join.tsx
-#: src/components/roles/give-role.tsx
-#: src/components/search/search-dialog.tsx
-msgctxt "bHpDGi"
-msgid "Which class?"
-msgstr "どのクラスですか？"
-
-#. Somebody asked to join a school with the same name as someone on its list.
-#: src/components/invite/asked-to-join.tsx
-msgctxt "i-5jPd"
-msgid "Is this someone on your list?"
-msgstr "名簿にある人ですか？"
-
-#. Nothing is picked yet in a list.
-#: src/components/invite/asked-to-join.tsx
-#: src/components/student/seat-beside.tsx
-msgctxt "TuQ18m"
-msgid "Choose"
-msgstr "選ぶ"
-
-#. Nobody on the school's list.
-#: src/components/invite/asked-to-join.tsx
-msgctxt "L6EbQf"
-msgid "No, someone new"
-msgstr "いいえ、新しい人です"
-
-#: src/components/invite/asked-to-join.tsx
-msgctxt "4gXpPi"
-msgid "Invitation sent to {email}"
-msgstr "{email}に招待を送りました"
-
-#: src/components/invite/asked-to-join.tsx
-#: src/components/invite/invite-staff.tsx
-msgctxt "Ws3ymq"
-msgid "We couldn’t email {names}. Try again."
-msgstr "{names}さんにメールを送れませんでした。もう一度お試しください。"
-
-#. Another person already invited or turned down who asked to join.
-#: src/components/invite/asked-to-join.tsx
-msgctxt "-q9mG6"
-msgid "Someone answered this already."
-msgstr "ほかの人がもう返事をしました。"
-
-#. Somebody who asked to join a school changed their name or email meanwhile.
-#: src/components/invite/asked-to-join.tsx
-msgctxt "6SD8zX"
-msgid "Their name or email changed. Look again."
-msgstr "名前かメールアドレスが変わりました。もう一度ご確認ください。"
-
-#. Over someone's jobs at a school.
-#: src/components/invite/asked-to-join.tsx
-#: src/components/people/adult-parts.tsx
-msgctxt "d7YYDC"
-msgid "Works here as"
-msgstr "学校での役割"
-
 #. Somebody who asked to join a school was turned down.
 #: src/components/invite/asked-to-join.tsx
 msgctxt "hk0ctN"
@@ -5923,6 +5887,12 @@ msgid "Email of {name}"
 msgstr "{name}さんのメールアドレス"
 
 #: src/components/invite/invite-staff.tsx
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "Ws3ymq"
+msgid "We couldn’t email {names}. Try again."
+msgstr "{names}さんにメールを送れませんでした。もう一度お試しください。"
+
+#: src/components/invite/invite-staff.tsx
 msgctxt "G6Q2j7"
 msgid "{count, plural, one {# invitation sent} other {# invitations sent}}"
 msgstr "{count, plural, other {#件の招待を送りました}}"
@@ -5936,6 +5906,62 @@ msgstr "{count, plural, =0 {メールを送る} other {#人にメールを送る
 msgctxt "vHJ7u1"
 msgid "Your code to join. Cut along the lines."
 msgstr "参加用のコードです。線に沿って切ってください。"
+
+#: src/components/invite/invite-who-asked.tsx
+#: src/components/roles/give-role.tsx
+#: src/components/search/search-dialog.tsx
+msgctxt "bHpDGi"
+msgid "Which class?"
+msgstr "どのクラスですか？"
+
+#. Somebody asked to join a school with the same name as someone on its list.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "i-5jPd"
+msgid "Is this someone on your list?"
+msgstr "名簿にある人ですか？"
+
+#. Nothing is picked yet in a list.
+#: src/components/invite/invite-who-asked.tsx
+#: src/components/student/seat-beside.tsx
+msgctxt "TuQ18m"
+msgid "Choose"
+msgstr "選ぶ"
+
+#. Nobody on the school's list.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "L6EbQf"
+msgid "No, someone new"
+msgstr "いいえ、新しい人です"
+
+#. The office invites someone on its list, at the address it already knows is theirs.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "V75O_O"
+msgid "Which email do you have for {name}?"
+msgstr "学校が知っている{name}さんのメールアドレスは？"
+
+#. Over someone's jobs at a school.
+#: src/components/invite/invite-who-asked.tsx
+#: src/components/people/adult-parts.tsx
+msgctxt "d7YYDC"
+msgid "Works here as"
+msgstr "学校での役割"
+
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "4gXpPi"
+msgid "Invitation sent to {email}"
+msgstr "{email}に招待を送りました"
+
+#. Another person already invited or turned down who asked to join.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "-q9mG6"
+msgid "Someone answered this already."
+msgstr "ほかの人がもう返事をしました。"
+
+#. Somebody who asked to join a school changed their name or email meanwhile.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "6SD8zX"
+msgid "Their name or email changed. Look again."
+msgstr "名前かメールアドレスが変わりました。もう一度ご確認ください。"
 
 #: src/components/keys/class-keys-screen.tsx
 msgctxt "K3kPdC"
@@ -6357,6 +6383,16 @@ msgstr "宿題"
 msgctxt "ifXil_"
 msgid "Second exam"
 msgstr "追試"
+
+#. New columns of grades, one for each official skill, where report cards go by skill.
+#. Reads a test's results by what each question asks.
+#: src/components/marks/column-sheets.tsx
+#: src/components/room/room-start.tsx
+#: src/components/tests/add-question.tsx
+#: src/components/tests/by-skill.tsx
+msgctxt "EJSVsO"
+msgid "Skills"
+msgstr "スキル"
 
 #: src/components/marks/column-sheets.tsx
 #: src/components/marks/skill-sheet.tsx
@@ -8853,14 +8889,6 @@ msgstr "終了"
 msgctxt "WMgEi4"
 msgid "Read the cards"
 msgstr "カードを読み取る"
-
-#. Reads a test's results by what each question asks.
-#: src/components/room/room-start.tsx
-#: src/components/tests/add-question.tsx
-#: src/components/tests/by-skill.tsx
-msgctxt "EJSVsO"
-msgid "Skills"
-msgstr "スキル"
 
 #: src/components/room/room-start.tsx
 msgctxt "vETeHr"
@@ -11630,17 +11658,17 @@ msgctxt "7xUNXz"
 msgid "{got, number}/{of, number}"
 msgstr "{got, number}/{of, number}"
 
-#. Students answer a test on paper.
 #: src/components/tests/test-ways.tsx
-msgctxt "lrdFIK"
-msgid "Paper"
-msgstr "紙"
+#: src/components/work/check-work.tsx
+msgctxt "L-bXqo"
+msgid "On paper"
+msgstr "紙で"
 
 #. Students answer a test on their screens.
 #: src/components/tests/test-ways.tsx
-msgctxt "iwp2S0"
-msgid "Screens"
-msgstr "画面"
+msgctxt "0PMm4L"
+msgid "On screens"
+msgstr "画面で"
 
 #: src/components/tests/test-ways.tsx
 msgctxt "I2PlUc"
@@ -12175,11 +12203,6 @@ msgctxt "66cCwR"
 msgid "{count, plural, one {# for your teacher} other {# for your teacher}}"
 msgstr "{count, plural, other {先生が見る問題#問}}"
 
-#: src/components/work/check-work.tsx
-msgctxt "L-bXqo"
-msgid "On paper"
-msgstr "紙で"
-
 #. An answer the lesson would accept, for the teacher who compares.
 #: src/components/work/check-work.tsx
 msgctxt "vCB3Gm"
@@ -12541,11 +12564,10 @@ msgctxt "0QGq_h"
 msgid "Change these"
 msgstr "観点を変更する"
 
-#. One more thing to read a text for.
 #: src/components/writing/rubric-fields.tsx
-msgctxt "JVsiOv"
-msgid "Add a point"
-msgstr "ポイントを追加"
+msgctxt "xYKkQd"
+msgid "Add something to look for"
+msgstr "観点を追加"
 
 #. How much of what a teacher reads a text for is in it: one part is missing.
 #: src/components/writing/step-picker.tsx

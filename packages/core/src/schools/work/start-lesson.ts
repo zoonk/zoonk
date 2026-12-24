@@ -136,7 +136,7 @@ export async function toLessonRun({
   readsNext,
   replay,
   runId,
-  screens,
+  rows,
   sitting: { openedAt, place },
   startedAt,
 }: {
@@ -146,7 +146,7 @@ export async function toLessonRun({
   readsNext: ReadsNext;
   replay: boolean;
   runId: string;
-  screens: GivenScreens;
+  rows: GivenScreens["rows"];
   sitting: WorkPlace;
   startedAt: Date;
 }): Promise<GivenLessonRun> {
@@ -155,7 +155,7 @@ export async function toLessonRun({
 
   return {
     answers: await restoreWorkAnswers({ answers, lesson, readsNext }),
-    optionalStepIds: [...getLatePictureStepIds({ rows: screens.rows, runStartedAt: openedAt })],
+    optionalStepIds: [...getLatePictureStepIds({ rows, runStartedAt: openedAt })],
     place: mergeLessonPlaces({ places, stepIds }),
     replay,
     runId,
@@ -166,7 +166,7 @@ export async function toLessonRun({
 export function toGivenRun({
   work,
   ...played
-}: Pick<Parameters<typeof toLessonRun>[0], "answers" | "lesson" | "screens"> & {
+}: Pick<Parameters<typeof toLessonRun>[0], "answers" | "lesson" | "rows"> & {
   work: Work;
 }): Promise<GivenLessonRun> {
   return toLessonRun({

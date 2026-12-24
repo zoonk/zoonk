@@ -156,8 +156,8 @@ describe("a test shaped like an official exam", () => {
 
     const picked = pickListed({ askedItemIds: NOBODY, asks, candidates, questions: 5 });
 
-    expect(new Set(picked).size).toBe(5);
-    expect(picked.filter((id) => id.startsWith("charts"))).toHaveLength(1);
+    expect(new Set(picked.map(({ itemId }) => itemId)).size).toBe(5);
+    expect(picked.filter(({ itemId }) => itemId.startsWith("charts"))).toHaveLength(1);
 
     // With nothing on space, data fills it as far as it goes.
     const charts = candidates.filter(({ skillId }) => skillId === "charts");

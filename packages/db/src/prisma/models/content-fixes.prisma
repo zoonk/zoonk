@@ -88,6 +88,7 @@ model ContentFix {
 
   @@unique([organizationId, requestKey], name: "organizationRequest")
   @@index([status, createdAt])
+  @@index([status, decidedAt])
   @@index([organizationId, status, createdAt], map: "content_fixes_organization_id_status_created_at_idx", where: raw("organization_id IS NOT NULL"))
   @@index([batchId])
   @@index([unit, unitId])

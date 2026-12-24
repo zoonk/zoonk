@@ -41,27 +41,44 @@ type Ask = { id: string; skillIds: readonly string[]; topic: string | null };
 
 /**
  * An exam's paper from its own list: each topic gets as much of it as it has of the list, and its codes take
- * turns. What a topic has no questions for goes to the others. In the list's order.
+ * turns. What a topic has no questions for goes to the others. In the list's order, each with the code it was
+ * picked for, which is the only one its answers say anything of.
  */
 export function pickListed({
   askedItemIds,
   asks,
   candidates,
   questions,
-}: Bank<TestCandidate> & { asks: readonly Ask[]; questions: number }): string[] {
+}: Bank<TestCandidate> & { asks: readonly Ask[]; questions: number }): {
+  askId: string;
+  itemId: string;
+}[] {
   const topics = [...Map.groupBy(asks, ({ topic }) => topic).values()];
   const quotas = apportion({ total: questions, weights: topics.map((topic) => topic.length) });
   const bySkill = Map.groupBy(candidates, ({ skillId }) => skillId);
   const picked = new Map<string, string>();
 
+  const codesOf = Map.groupBy(
+    asks.flatMap(({ skillIds }) => skillIds),
+    (skillId) => skillId,
+  );
+
+  /** Of a skill several codes share, nobody knows which one a question is about: one of the code's own goes first. */
+  const countCodes = ({ skillId }: TestCandidate) => codesOf.get(skillId)?.length ?? 0;
+
+  const toOwnQueue = (skillIds: readonly string[]) =>
+    toQueue(
+      skillIds.flatMap((id) => bySkill.get(id) ?? []),
+      askedItemIds,
+    ).toSorted(
+      (a, b) =>
+        Number(askedItemIds.has(a.id)) - Number(askedItemIds.has(b.id)) ||
+        countCodes(a) - countCodes(b),
+    );
+
   // One question can answer to several codes, and is asked once.
   const takeFrom = (own: readonly Ask[], most: number) => {
-    const queues = own.map(({ skillIds }) =>
-      toQueue(
-        skillIds.flatMap((id) => bySkill.get(id) ?? []),
-        askedItemIds,
-      ),
-    );
+    const queues = own.map(({ skillIds }) => toOwnQueue(skillIds));
 
     let left = most;
     let took = true;
@@ -91,5 +108,5 @@ export function pickListed({
 
   return [...picked]
     .toSorted(([, a], [, b]) => (places.get(a) ?? 0) - (places.get(b) ?? 0))
-    .map(([itemId]) => itemId);
+    .map(([itemId, askId]) => ({ askId, itemId }));
 }

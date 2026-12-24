@@ -1,7 +1,9 @@
 import { z } from "zod";
+import { NOT_IN_CLASS } from "./attendance";
 import { officialExamSchema } from "./official-exam-schema";
 import {
   AI_HELP,
+  attendanceSchema,
   levelScaleSchema,
   localizedSchema,
   reach,
@@ -78,6 +80,11 @@ export const placeFileSchema = schoolChangesSchema.extend({
     .literal(false)
     .optional()
     .describe("Set where paper cards aren't offered. A teacher counts hands there"),
+  attendance: attendanceSchema
+    .refine(({ codes }) => codes.every(({ short }) => short !== NOT_IN_CLASS), {
+      error: `${NOT_IN_CLASS} is for somebody who isn't in the class. Give the code a letter of its own`,
+    })
+    .optional(),
   childMissing: z
     .array(
       z.strictObject({ name: z.string().min(1), phone: z.string().min(1), source: sourceSchema }),

@@ -89,7 +89,7 @@ export const seeGivenLesson = defineSchoolRead({
       return { given: null, learnerId: personId };
     }
 
-    const { lesson, screens } = loaded;
+    const { lesson, rows } = loaded;
     const enrollmentId = found.student.id;
     const { answers, round, work } = await readGivenLesson({ assignmentId, db, enrollmentId });
 
@@ -97,7 +97,7 @@ export const seeGivenLesson = defineSchoolRead({
       given: {
         isAiOn: await mayUseAi({ db, enrollmentId, now, school }),
         lesson: showGivenLesson({ enrollmentId, lesson, round }),
-        run: work && (await toGivenRun({ answers, lesson, screens, work })),
+        run: work && (await toGivenRun({ answers, lesson, rows, work })),
         signing:
           (await db.ownLesson.count({ where: { id: lessonId } })) === 0
             ? await readSigning({
@@ -135,4 +135,23 @@ export const seeNextLesson = defineSchoolRead({
     return { lesson: next };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
+});
+
+export const seeLessonStart = defineSchoolRead({
+  area: "learning",
+  audiences: STUDENT,
+  forChangers: true,
+  input: z.strictObject({ workId: uuidSchema() }),
+  name: "seeLessonStart",
+  notOnPhone: "step",
+  output: z.date(),
+  run: async ({ db }, { workId }) => {
+    const work = await db.work.findUniqueOrThrow({
+      select: { startedAt: true },
+      where: { id: workId },
+    });
+
+    return work.startedAt;
+  },
+  target: ({ workId }) => ({ work: workId }),
 });

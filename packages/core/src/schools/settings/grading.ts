@@ -7,6 +7,7 @@ import { type SchoolFacts } from "../access/school-facts";
 import { findColumnScale } from "../marks/book-cell";
 import { checkYearRules, toSchoolChanges } from "../places/check-rules";
 import { findPlace } from "../places/find-place";
+import { isBySkill } from "../places/passing-rule";
 import { skillReportsSchema } from "../places/place-file-schema";
 import {
   attendanceMinimumSchema,
@@ -45,7 +46,7 @@ function readGrading({ grade, rules }: { grade: string; rules: YearRules }) {
   return {
     attendance: ruleFor({ grade, rules: attendance.minimums, stages }),
     habits: ruleFor({ grade, rules: reportCard.habits, stages })?.levels ?? null,
-    isBySkill: ruleFor({ grade, rules: reportCard.bySkill, stages }) !== null,
+    isBySkill: isBySkill({ grade, rules }),
     passing: ruleFor({ grade, rules: passing, stages }),
     scale: ruleFor({ grade, rules: scales, stages }),
   };

@@ -5,7 +5,7 @@ import {
   type GivenCertificate,
   giveSchoolCertificate,
 } from "../../certificates/give-school-certificate";
-import { type TrainingCourse } from "../../courses/training-courses";
+import { type TrainingCourse, loadCatalogCourse } from "../../courses/training-courses";
 import { advanceLessonPlace } from "../../lesson-player/_utils/advance-lesson-place";
 import { moveClock } from "../../lesson-player/_utils/move-clock";
 import {
@@ -17,6 +17,7 @@ import { lessonPlaceSchema } from "../../lesson-player/lesson-place-contract";
 import { toStudiedMinutes } from "../../progress/studied-minutes";
 import { type SchoolActor, defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { askSchoolNow } from "../access/run-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { shaped } from "../access/shaped";
@@ -25,9 +26,10 @@ import { getFullName } from "../day/shown-name";
 import { listPersonIds } from "../people/person-ids";
 import { answerLessonTry, loadScreen } from "../work/answer-lesson";
 import { stopSitting, tallyLessonTry } from "../work/finish-lesson";
-import { loadGivenRows } from "../work/given-lesson";
+import { loadGivenRows, loadGivenScreens } from "../work/given-lesson";
 import { openSitting, toLessonRun } from "../work/start-lesson";
 import { loadLessonToTake, mayTakeLesson } from "./find-course-to-take";
+import { seeTrainingStart } from "./see-training";
 import { holdTraining, readOpenTraining, toOpenPlace } from "./training-try";
 
 const atSchool = { schoolId: uuidSchema() };
@@ -78,15 +80,15 @@ export const startTraining = defineSchoolChange({
       where: { id: row.id },
     });
 
-    const { lesson, screens } = played;
+    const { lesson, rows } = played;
 
     const run = await toLessonRun({
       answers,
       lesson,
       readsNext: "nobody",
       replay: row.finishedAt !== null,
+      rows,
       runId: row.id,
-      screens,
       sitting,
       startedAt,
     });
@@ -256,7 +258,20 @@ export const finishTraining = defineSchoolChange({
     version: z.int().positive(),
   }),
   isOwnWork: true,
-  load: loadLessonToTake,
+  load: async ({ courseId, lessonId, runId, schoolId, version }) => {
+    const start = await askSchoolNow(seeTrainingStart, { runId, schoolId });
+
+    if (start.status !== "ready" || !start.data) {
+      return null;
+    }
+
+    const [course, screens] = await Promise.all([
+      loadCatalogCourse(courseId),
+      loadGivenScreens({ lessonId, since: start.data, version }),
+    ]);
+
+    return course && screens ? { course, screens } : null;
+  },
   name: "finishTraining",
   output: z.object({
     /** Once the last lesson of the course is done. */
@@ -269,14 +284,13 @@ export const finishTraining = defineSchoolChange({
     hadEnded: z.boolean(),
   }),
   run: async (
-    { actor, db, loaded: { course, played }, now, school },
+    { actor, db, loaded, now, school },
     { courseId, lessonId, runId, skippedWritingStepIds, version },
   ) => {
     const held = await holdTraining({ db, id: runId, personId: actor.personId });
 
     if (
-      !played ||
-      !course ||
+      !loaded ||
       held?.row.courseId !== courseId ||
       held.lesson.id !== lessonId ||
       held.lesson.version !== version
@@ -284,12 +298,13 @@ export const finishTraining = defineSchoolChange({
       return refuse("notForYou");
     }
 
+    const { course, screens } = loaded;
     const { answers, isOpen, row, sitting } = held;
 
     const tallied = tallyLessonTry({
       answers,
       openedAt: sitting.openedAt,
-      screens: played.screens,
+      screens,
       skippedWritingStepIds,
     });
 

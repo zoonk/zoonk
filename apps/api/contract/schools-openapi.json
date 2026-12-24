@@ -26536,9 +26536,6 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "id": {
-                        "type": "string"
-                      },
                       "title": {
                         "type": "string"
                       },
@@ -26547,7 +26544,6 @@
                       }
                     },
                     "required": [
-                      "id",
                       "title",
                       "weight"
                     ],
@@ -26559,9 +26555,6 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "enrollmentId": {
-                        "type": "string"
-                      },
                       "name": {
                         "type": "string"
                       },
@@ -26570,7 +26563,6 @@
                       }
                     },
                     "required": [
-                      "enrollmentId",
                       "name",
                       "text"
                     ],
@@ -26601,9 +26593,6 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "enrollmentId": {
-                        "type": "string"
-                      },
                       "name": {
                         "type": "string"
                       },
@@ -26624,7 +26613,6 @@
                       }
                     },
                     "required": [
-                      "enrollmentId",
                       "name",
                       "number",
                       "cells",
@@ -26657,9 +26645,6 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "enrollmentId": {
-                        "type": "string"
-                      },
                       "name": {
                         "type": "string"
                       },
@@ -26675,6 +26660,9 @@
                           "type": "string"
                         }
                       },
+                      "enrollmentId": {
+                        "type": "string"
+                      },
                       "missed": {
                         "type": "integer",
                         "minimum": -9007199254740991,
@@ -26682,10 +26670,10 @@
                       }
                     },
                     "required": [
-                      "enrollmentId",
                       "name",
                       "number",
                       "cells",
+                      "enrollmentId",
                       "missed"
                     ],
                     "additionalProperties": false
@@ -26701,7 +26689,7 @@
                         "format": "date",
                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                       },
-                      "isTaken": {
+                      "isWhole": {
                         "type": "boolean"
                       },
                       "nth": {
@@ -26713,7 +26701,7 @@
                     },
                     "required": [
                       "day",
-                      "isTaken",
+                      "isWhole",
                       "nth"
                     ],
                     "additionalProperties": false
@@ -65854,9 +65842,6 @@
           "hasRecovery": {
             "type": "boolean"
           },
-          "isBySkill": {
-            "type": "boolean"
-          },
           "languages": {
             "type": "array",
             "items": {
@@ -65898,6 +65883,12 @@
           },
           "shownTerm": {
             "type": "string"
+          },
+          "skillGrades": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "students": {
             "type": "array",
@@ -66129,12 +66120,12 @@
           "hasComments",
           "hasHomework",
           "hasRecovery",
-          "isBySkill",
           "languages",
           "may",
           "needsAttendance",
           "scales",
           "shownTerm",
+          "skillGrades",
           "students",
           "subjectKey",
           "subjectName",
@@ -70177,6 +70168,9 @@
                 "nullable": true,
                 "type": "string"
               },
+              "gradeKey": {
+                "type": "string"
+              },
               "name": {
                 "type": "string"
               },
@@ -70189,6 +70183,7 @@
             "required": [
               "examBlueprintId",
               "framework",
+              "gradeKey",
               "name",
               "questions"
             ],

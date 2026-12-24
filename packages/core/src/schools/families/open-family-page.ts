@@ -1,6 +1,6 @@
 import "server-only";
 import { workInSchool } from "../access/work-in-school";
-import { getAdult, joinProvenPerson } from "../invitations/join-person";
+import { type JoinedFamily, joinProvenPerson } from "../invitations/join-person";
 import {
   type ProvenContact,
   type StartedSchoolSession,
@@ -10,47 +10,24 @@ import {
 export type FamilyCodeAnswer =
   /** `adultSignedIn` says first whether the children go to that account. */
   | Extract<StartedSchoolSession, { status: "adultSignedIn" | "ready" }>
+  /** Already somebody else at that school, by name, so nothing was saved. The same code opens the page without the account. */
+  | Extract<JoinedFamily, { status: "otherPerson" }>
   | { status: "gone" | "joined" | "notFound" | "wrong" };
 
 type ProvenPerson = ProvenContact & { personId: string };
 
-/**
- * Two parents who share an address are still two people, so an account becomes one of them at a school: who it is
- * there already, or the first. Joining both would make one record of the two.
- */
-async function joinOneOf({
-  people,
-  schoolId,
-  userId,
-}: {
-  people: readonly ProvenPerson[];
-  schoolId: string;
-  userId: string;
-}): Promise<boolean> {
-  const own = await workInSchool(schoolId, ({ db }) =>
-    db.schoolLogin.count({
-      where: { personId: { in: people.map(({ personId }) => personId) }, userId },
-    }),
-  );
-
-  const [first] = people;
-  return Boolean(own) || (first !== undefined && joinProvenPerson(first));
-}
-
-async function joinAccount(proven: readonly ProvenPerson[]): Promise<boolean> {
-  const adult = await getAdult();
-
-  if (!adult) {
-    return false;
-  }
-
+async function joinAccount(proven: readonly ProvenPerson[]): Promise<JoinedFamily | null> {
   const joined = await Promise.all(
     [...Map.groupBy(proven, ({ schoolId }) => schoolId)].map(([schoolId, people]) =>
-      joinOneOf({ people, schoolId, userId: adult.userId }),
+      joinProvenPerson({ personIds: people.map(({ personId }) => personId), schoolId }),
     ),
   );
 
-  return joined.includes(true);
+  return (
+    joined.find(({ status }) => status === "joined") ??
+    joined.find(({ status }) => status === "otherPerson") ??
+    null
+  );
 }
 
 /** For whoever proved a phone or address is theirs: their children, on this device or in their own account. */
@@ -70,8 +47,10 @@ export async function openFamilyPage({
   );
 
   // Someone signed in as a teacher elsewhere stays signed in, and finds their children beside their classes.
-  if (joinsAccount && (await joinAccount(proven))) {
-    return { status: "joined" };
+  const joined = joinsAccount ? await joinAccount(proven) : null;
+
+  if (joined) {
+    return joined;
   }
 
   const started = await startFamilySession(proven);
