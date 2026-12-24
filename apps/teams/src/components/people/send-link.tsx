@@ -11,22 +11,18 @@ import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
-import { CopyIcon } from "lucide-react";
+import { NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { useShare } from "./use-share";
+import { MessageReady, type MadeLink } from "./message-ready";
+import { TeamField } from "./team-field";
 
 const USUAL = "10";
 const DIGITS = /\D/gu;
 
-type Made = { endsAt: Date; url: string };
-
-/** The message is written: they only pick the chat. */
-function LinkReady({ company, made }: { company: MyCompany; made: Made }) {
+function LinkReady({ company, made }: { company: MyCompany; made: MadeLink }) {
   const t = useExtracted();
   const formatDate = useFormatMomentDate();
 
@@ -35,29 +31,12 @@ function LinkReady({ company, made }: { company: MyCompany; made: Made }) {
     url: made.url,
   });
 
-  const { copy, send } = useShare(words);
-
   return (
-    <StepPage
-      bar={
-        <BottomBar>
-          <BottomBarActions
-            secondary={
-              <Button icon={<CopyIcon aria-hidden="true" />} onClick={copy} variant="outline">
-                {t("Copy")}
-              </Button>
-            }
-          >
-            <EnterButton onClick={send}>{t("Send it")}</EnterButton>
-          </BottomBarActions>
-        </BottomBar>
-      }
-      end={{
-        href: getCompanyPath(company.address),
-        label: t({ description: "[button] Leaves a finished screen.", message: "Done" }),
-      }}
-      mark={<CompanyName {...company} />}
+    <MessageReady
+      company={company}
+      send={t("Send it")}
       title={t("Your link is ready")}
+      words={words}
     >
       <p className="bg-muted rounded-xl p-5 leading-7 wrap-anywhere select-all">{words}</p>
       <p className="text-muted-foreground text-sm">
@@ -65,7 +44,7 @@ function LinkReady({ company, made }: { company: MyCompany; made: Made }) {
           day: formatDate(made.endsAt, "sentence"),
         })}
       </p>
-    </StepPage>
+    </MessageReady>
   );
 }
 
@@ -85,7 +64,7 @@ export function SendLink({
   const runs = company.role === "runs" || company.role === "owns";
   const [people, setPeople] = useState(USUAL);
   const [groupId, setGroupId] = useState(runs ? "" : (groups[0]?.id ?? ""));
-  const [made, setMade] = useState<Made | null>(null);
+  const [made, setMade] = useState<MadeLink | null>(null);
   const price = useAddedPrice(offer, Number(people));
 
   if (made) {
@@ -128,11 +107,11 @@ export function SendLink({
         title={t("A link for your group chat")}
       >
         <Field>
-          <FieldLabel htmlFor={`${id}-people`}>{t("How many people are in it?")}</FieldLabel>
+          <FieldLabel htmlFor={id}>{t("How many people are in it?")}</FieldLabel>
           <div className="flex items-center gap-4">
             <Input
               className="max-w-32"
-              id={`${id}-people`}
+              id={id}
               inputMode="numeric"
               maxLength={4}
               onChange={(event) => setPeople(event.target.value.replaceAll(DIGITS, ""))}
@@ -144,21 +123,9 @@ export function SendLink({
           </div>
         </Field>
         {groups.length > 0 && (
-          <Field>
-            <FieldLabel htmlFor={`${id}-team`}>{t("Their team")}</FieldLabel>
-            <NativeSelect
-              id={`${id}-team`}
-              onChange={(event) => setGroupId(event.target.value)}
-              value={groupId}
-            >
-              {runs && <NativeSelectOption value="">{t("No team")}</NativeSelectOption>}
-              {groups.map((group) => (
-                <NativeSelectOption key={group.id} value={group.id}>
-                  {group.name}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </Field>
+          <TeamField label={t("Their team")} onChange={setGroupId} teams={groups} value={groupId}>
+            {runs && <NativeSelectOption value="">{t("No team")}</NativeSelectOption>}
+          </TeamField>
         )}
       </StepPage>
     </form>

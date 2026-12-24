@@ -3,6 +3,7 @@
 import { StartPaying } from "@/components/billing/start-paying";
 import { useMoney } from "@/components/billing/use-money";
 import { sendToChatAction } from "@/components/give/give-actions";
+import { type MadeLink } from "@/components/people/message-ready";
 import { CompanyName } from "@/components/steps/company-name";
 import { StepPage } from "@/components/steps/step-page";
 import { useChange } from "@/components/use-change";
@@ -16,7 +17,7 @@ import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { LinkSent, type Made } from "./link-sent";
+import { LinkSent } from "./link-sent";
 import { SendParts } from "./send-parts";
 import { type Sending } from "./sending";
 
@@ -48,7 +49,7 @@ export function SendToChat({
   const money = useMoney(offer.currency);
   const { change, pending } = useChange();
   const [typed, setTyped] = useState(String(asked ?? Math.max(offer.people, USUAL)));
-  const [made, setMade] = useState<Made | null>(null);
+  const [made, setMade] = useState<MadeLink | null>(null);
   const [isPaying, setIsPaying] = useState(false);
   const people = Math.min(Number(typed), MOST);
   const canSend = people >= 2;

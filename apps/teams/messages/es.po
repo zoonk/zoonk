@@ -4534,12 +4534,11 @@ msgstr "Practicarlo"
 #. [button] Leaves a finished screen.
 #: src/components/lesson/lesson-end.tsx
 #: src/components/lesson/returns-player.tsx
-#: src/components/people/send-link.tsx
+#: src/components/people/message-ready.tsx
 #: src/components/practice/practice-end.tsx
 #: src/components/practice/practice-help.tsx
 #: src/components/required/after-room.tsx
 #: src/components/required/finish-work.tsx
-#: src/components/send/link-sent.tsx
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "Listo"
@@ -4767,8 +4766,7 @@ msgstr "Copiar la dirección"
 
 #: src/components/own-ai/connect-own-ai.tsx
 #: src/components/own-ai/paste-this.tsx
-#: src/components/people/send-link.tsx
-#: src/components/send/link-sent.tsx
+#: src/components/people/message-ready.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "Copiar"

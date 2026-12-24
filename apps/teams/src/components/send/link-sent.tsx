@@ -1,17 +1,8 @@
-import { useShare } from "@/components/people/use-share";
-import { CompanyName } from "@/components/steps/company-name";
-import { StepPage } from "@/components/steps/step-page";
-import { getCompanyPath } from "@/lib/company-paths";
+import { MessageReady, type MadeLink } from "@/components/people/message-ready";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
-import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
-import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { Button } from "@zoonk/ui/components/button";
-import { CopyIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type Sending } from "./sending";
-
-export type Made = { endsAt: Date; url: string };
 
 /** Where whoever sent it sees how many are done. */
 function getProgressPath({ what }: Sending): string {
@@ -58,42 +49,25 @@ export function LinkSent({
   sending,
 }: {
   company: MyCompany;
-  made: Made;
+  made: MadeLink;
   priceLine: string | null;
   sending: Sending;
 }) {
   const t = useExtracted();
   const formatDate = useFormatMomentDate();
   const words = useMessage(sending, made.url);
-  const { copy, send } = useShare(words);
 
   return (
-    <StepPage
-      bar={
-        <BottomBar>
-          <BottomBarActions
-            secondary={
-              <Button icon={<CopyIcon aria-hidden="true" />} onClick={copy} variant="outline">
-                {t("Copy")}
-              </Button>
-            }
-          >
-            <EnterButton onClick={send}>
-              {t({
-                description:
-                  "A button. Opens a phone's own list of chats, to send a message that's already written.",
-                message: "Send it to the group",
-              })}
-            </EnterButton>
-          </BottomBarActions>
-        </BottomBar>
-      }
-      end={{
-        href: getCompanyPath(company.address, getProgressPath(sending)),
-        label: t({ description: "[button] Leaves a finished screen.", message: "Done" }),
-      }}
-      mark={<CompanyName {...company} />}
+    <MessageReady
+      backTo={getProgressPath(sending)}
+      company={company}
+      send={t({
+        description:
+          "A button. Opens a phone's own list of chats, to send a message that's already written.",
+        message: "Send it to the group",
+      })}
       title={sending.title}
+      words={words}
     >
       <p className="bg-muted rounded-2xl p-5 leading-7 wrap-anywhere select-all">{words}</p>
       <div className="text-muted-foreground flex flex-col gap-2 text-sm">
@@ -104,6 +78,6 @@ export function LinkSent({
         </p>
         {priceLine && <p>{priceLine}</p>}
       </div>
-    </StepPage>
+    </MessageReady>
   );
 }
