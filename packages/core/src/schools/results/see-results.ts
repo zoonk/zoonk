@@ -106,9 +106,8 @@ function toShareOf({
 }): number | null {
   const [first] = rows;
   const count = rows.reduce((total, row) => total + row.count, 0);
-  const students = rows.reduce((total, row) => total + row.students, 0);
 
-  if (!first || count === 0 || students < FEWEST_STUDENTS) {
+  if (!first || count === 0 || countStudents(rows) < FEWEST_STUDENTS) {
     return null;
   }
 
@@ -125,7 +124,7 @@ function toShareOf({
 const keyOf = ({ gradeKey, subjectKey }: ResultRow) => `${gradeKey}:${subjectKey}`;
 
 const countStudents = (rows: readonly ResultRow[]) =>
-  rows.reduce((total, row) => total + row.students, 0);
+  new Set(rows.flatMap(({ people }) => people)).size;
 
 /**
  * The classes that are shown, square by square. A handful of students stays out, and so does the next smallest
@@ -133,8 +132,12 @@ const countStudents = (rows: readonly ResultRow[]) =>
  */
 function listShown(rows: readonly ResultRow[]): ResultRow[] {
   return [...Map.groupBy(rows, keyOf).values()].flatMap((own) => {
-    const bySize = own.toSorted((a, b) => a.students - b.students);
-    const few = bySize.filter(({ students }) => students < FEWEST_STUDENTS);
+    // The same one each time when two are as small, or two looks would show both.
+    const bySize = own.toSorted(
+      (a, b) => a.people.length - b.people.length || a.classId.localeCompare(b.classId),
+    );
+
+    const few = bySize.filter(({ people }) => people.length < FEWEST_STUDENTS);
     const isGivenAway = few.length > 0 && countStudents(few) < FEWEST_STUDENTS;
     return bySize.slice(few.length + (isGivenAway ? 1 : 0));
   });
@@ -217,7 +220,7 @@ export async function readResults({
         id: row.classId,
         name: names.get(row.classId) ?? "",
         share: shown.includes(row) ? share([row]) : null,
-        students: row.students,
+        students: row.people.length,
         subjectKey: row.subjectKey,
       }))
       .toSorted((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })),

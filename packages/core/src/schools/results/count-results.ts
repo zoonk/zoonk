@@ -5,14 +5,15 @@ import { type SchoolsDb } from "../access/in-schools";
 import { toDate } from "../day/day-date";
 import { type YearRules } from "../places/year-schema";
 
-/** One class in one subject and grade: `sum` over `count` is its average, and `students` how many it's from. */
+/** One class in one subject and grade: `sum` over `count` is its average. */
 export type ResultRow = {
   classId: string;
   count: number;
   gradeKey: string;
   /** False for the term before. */
   isNow: boolean;
-  students: number;
+  /** Who it's from, to count a student who changed class once. They never leave the server. */
+  people: string[];
   subjectKey: string;
   sum: number;
 };
@@ -27,7 +28,7 @@ export function countMarks(
   return db.$queryRaw<ResultRow[]>`
     SELECT result.term_key = ${term.key} AS "isNow", result.class_id AS "classId",
       enrollment.grade_key AS "gradeKey", subject.subject_key AS "subjectKey",
-      count(*)::int AS count, count(*)::int AS students,
+      count(*)::int AS count, array_agg(DISTINCT enrollment.person_id::text) AS people,
       sum((result.calculated->>'value')::float) AS sum
     FROM term_results result
       JOIN enrollments enrollment ON enrollment.id = result.enrollment_id
@@ -70,7 +71,7 @@ export function countAnswers(
   return db.$queryRaw<ResultRow[]>`
     SELECT own.is_now AS "isNow", asked.class_id AS "classId", placed.grade_key AS "gradeKey",
       asked.subject_key AS "subjectKey", sum(own.count)::int AS count,
-      count(DISTINCT placed.person_id)::int AS students, sum(own.right_count)::int AS sum
+      array_agg(DISTINCT placed.person_id::text) AS people, sum(own.right_count)::int AS sum
     FROM ${askedIn(yearId)}
       CROSS JOIN LATERAL (
         SELECT answer.work_id, answer.answered_at >= ${span.from}::timestamp AS is_now,
