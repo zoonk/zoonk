@@ -1,11 +1,11 @@
 import "server-only";
 import { type Absence, type AbsenceWhereInput, type MessageDelivery } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { unseal } from "../access/seal";
-import { toDay } from "../day/day-date";
 import { getFullName, getInitials } from "../day/shown-name";
 import { showAddress } from "../imports/read-contacts";
 import { mayOpenSickNotes } from "../messages/may-answer";
@@ -255,7 +255,7 @@ export const seeAbsences = defineSchoolRead({
         calling: nameOf.get(calling ?? "") ?? null,
         classId: place?.classId ?? null,
         className: place?.schoolClass.name ?? null,
-        day: toDay(absence.day),
+        day: toIsoDay(absence.day),
         gradeKey: place?.gradeKey ?? null,
         heard: listHeard({ nameOf, story }),
         initials: getInitials(person),
@@ -289,7 +289,7 @@ export const seeAbsences = defineSchoolRead({
       help: findPlace({ code: school.place }).childMissing ?? [],
       mayOpenFiles: mayOpenSickNotes(may),
       timeZone: school.timeZone,
-      today: toDay(today),
+      today: toIsoDay(today),
     };
   },
   target: ({ schoolId }) => ({ school: schoolId }),

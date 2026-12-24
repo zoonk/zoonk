@@ -2,12 +2,11 @@ import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { toDate } from "@zoonk/auth/stripe/stop-web-plus";
 import { type Subscription, type TransactionClient, prisma } from "@zoonk/db";
-import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { reportFailure } from "@zoonk/utils/logger";
 import { lockPlan } from "../../brands/billing/_utils/lock-bill";
 import { claimPlanDays } from "../../contracts/claim-plan-days";
 import { type HeldPlan, isNeverPaid } from "../../contracts/plan-days";
-import { toDay } from "../../contracts/shorten-contract";
 import { findSigner } from "../staff/give-school-plan";
 import { type CardPlan, readCardPlan } from "./card-plan";
 import type Stripe from "stripe";
@@ -64,7 +63,11 @@ async function endTrials({
   await tx.subscription.updateMany({ data: { periodEnd: now }, where: { id: { in: ids } } });
 
   await tx.organizationContract.updateMany({
-    data: { endedAt: now, endedWhy: "Pays by card", endsOn: toDay(getIsoDay({ now, timeZone })) },
+    data: {
+      endedAt: now,
+      endedWhy: "Pays by card",
+      endsOn: parseIsoDay(getIsoDay({ now, timeZone })),
+    },
     where: { subscriptionId: { in: ids } },
   });
 }

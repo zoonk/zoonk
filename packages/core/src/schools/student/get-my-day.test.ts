@@ -1,11 +1,11 @@
 import { forbidAi } from "@zoonk/testing/forbid-ai";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { changeSchool } from "../access/run-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { workInSchool } from "../access/work-in-school";
-import { toDay } from "../day/day-date";
 import { giveWork } from "../work/give-work";
 import { handIn } from "../work/hand-in";
 import { getMyDay } from "./get-my-day";
@@ -76,7 +76,9 @@ describe("a student who was away", () => {
 
     const before = await readMyDay();
 
-    expect(before.catchUp).toMatchObject([{ day: toDay(day), items: [{ title: "Two plants" }] }]);
+    expect(before.catchUp).toMatchObject([
+      { day: toIsoDay(day), items: [{ title: "Two plants" }] },
+    ]);
 
     // What they missed is in one place, never on Today as something owed too.
     const elsewhere = [before.top, ...before.due].map((item) => item?.key);

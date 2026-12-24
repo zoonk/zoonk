@@ -6,6 +6,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
+import { AWAY_MEANINGS } from "../attendance/away";
 import { readInClassNow } from "../attendance/expected-students";
 import { nameClassmates } from "../day/shown-name";
 import { WORK_STATE_FIELDS, findWorkState } from "../work/given-rows";
@@ -179,7 +180,7 @@ export const seeRecipients = defineSchoolRead({
 
     const away = await db.attendanceMark.findMany({
       select: { enrollmentId: true },
-      where: { meaning: { in: ["excused", "unexcused"] }, roll: { classId, day } },
+      where: { meaning: { in: [...AWAY_MEANINGS] }, roll: { classId, day } },
     });
 
     const isAway = new Set(away.map(({ enrollmentId }) => enrollmentId));

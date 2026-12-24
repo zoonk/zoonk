@@ -1,8 +1,8 @@
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type OneSchool } from "../_test-utils/term-marks";
 import { openSchoolRecord } from "../access/run-school-capability";
-import { toDate } from "../day/day-date";
 import { seeAbsenceNotice } from "./absence-notice";
 import { seeToTalk } from "./see-to-talk";
 
@@ -35,7 +35,7 @@ describe("the letter about a student who missed too much", () => {
         enrollmentId: school.enrollmentId(name),
         meaning: "unexcused" as const,
       })),
-      day: toDate(`2026-10-${String(day).padStart(2, "0")}`),
+      day: parseIsoDay(`2026-10-${String(day).padStart(2, "0")}`),
     }));
 
     await school.within(async (db) => {
@@ -68,7 +68,7 @@ describe("the letter about a student who missed too much", () => {
       db.attendanceRoll.create({
         data: {
           classId: school.classId("6A"),
-          day: toDate("2026-10-26"),
+          day: parseIsoDay("2026-10-26"),
           expected: [school.enrollmentId(CAIO)],
           slot: 2,
           takenAt: new Date(),

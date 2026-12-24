@@ -1,3 +1,4 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -8,13 +9,14 @@ import { whyNotForget } from "../data/may-forget";
 import { readAlerts } from "../day/read-alerts";
 import { shownNameSchema } from "../day/see-class";
 import { nameClassmates } from "../day/shown-name";
+import { NAME_PARTS } from "../keys/key-students";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { toShownName } from "./list-people";
 import { numbersSchema } from "./person-fields";
 import { listPersonIds } from "./person-ids";
 
-const NAMES = { calledName: true, familyName: true, givenName: true, id: true } as const;
+const NAMES = { ...NAME_PARTS, id: true } as const;
 
 const enrollmentSchema = z.object({
   classId: z.string(),
@@ -70,10 +72,6 @@ const studentSchema = z.object({
 export type SeenStudent = z.output<typeof studentSchema>;
 
 export type SeenPerson = z.output<typeof personSchema>;
-
-function toIsoDay(day: Date | null): string | null {
-  return day?.toISOString().slice(0, 10) ?? null;
-}
 
 /** The grades of each year somebody was here, by the year's own names. */
 async function readGradeNames(db: SchoolsDb, yearIds: readonly string[]) {
@@ -140,7 +138,7 @@ export const seePerson = defineSchoolRead({
     );
 
     return {
-      birthDate: toIsoDay(person.birthDate),
+      birthDate: person.birthDate ? toIsoDay(person.birthDate) : null,
       calledName: person.calledName,
       children: person.children.map(({ child, relation }) => ({
         id: child.id,
@@ -150,7 +148,7 @@ export const seePerson = defineSchoolRead({
       enrollments: enrollments.map((row) => ({
         classId: row.classId,
         className: row.schoolClass.name,
-        endsOn: toIsoDay(row.endsOn),
+        endsOn: row.endsOn ? toIsoDay(row.endsOn) : null,
         gradeKey: row.gradeKey,
         grades: (gradesOf.get(row.schoolClass.yearId) ?? []).filter(({ key }) =>
           row.schoolClass.gradeKeys.includes(key),
@@ -158,7 +156,7 @@ export const seePerson = defineSchoolRead({
         id: row.id,
         kind: row.kind,
         number: row.number,
-        startsOn: toIsoDay(row.startsOn) ?? "",
+        startsOn: toIsoDay(row.startsOn),
         whyEnded: row.whyEnded,
       })),
       familyName: person.familyName,

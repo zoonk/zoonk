@@ -1,6 +1,5 @@
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, getWeekday } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
-import { getWeekday } from "../places/date-rules";
 
 /** A short lesson for everybody, before the class has a week to go by. */
 const FIRST_FOR_EACH = 5;

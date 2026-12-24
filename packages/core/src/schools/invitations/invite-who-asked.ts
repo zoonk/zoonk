@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { splitName } from "../people/split-name";
 import { getMySchools } from "../schools/my-schools";
 import { emailInvitations } from "./email-invitations";
 import { type WhoAsked, getJoinAsks } from "./get-join-asks";
@@ -26,9 +27,9 @@ export const inviteWhoAskedInput = z.strictObject({
   seen: z.strictObject({ email: z.string(), name: z.string() }),
 });
 
-function splitName(name: string) {
-  const [givenName = "", ...rest] = name.split(/\s+/u);
-  return { familyName: rest.join(" ").slice(0, MAX_NAME), givenName: givenName.slice(0, MAX_NAME) };
+function toName(typed: string) {
+  const { familyName, givenName } = splitName(typed);
+  return { familyName: familyName.slice(0, MAX_NAME), givenName: givenName.slice(0, MAX_NAME) };
 }
 
 /** Where the invitation goes, or null for somebody the school can't tell is theirs. */
@@ -79,7 +80,7 @@ export async function inviteWhoAsked({
           askId,
           schoolId,
           studentId: null,
-          who: splitName(ask.name),
+          who: toName(ask.name),
         });
 
   if (taken.status !== "ready") {

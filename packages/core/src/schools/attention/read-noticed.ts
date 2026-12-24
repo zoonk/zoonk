@@ -1,10 +1,9 @@
 import "server-only";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay, openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { readAttendanceCounts } from "../attendance/count-attendance";
-import { toDate, toDay } from "../day/day-date";
 import { getMainGrade, makeCalendars } from "../day/read-class";
 import { findScale, haveOneScale } from "../marks/book-cell";
 import { closedTermSchema } from "../marks/closed-term";
@@ -44,7 +43,7 @@ type Enrolled = {
 
 /** Each student's days with attendance taken, away when every roll of that day says so. */
 async function readDays(db: SchoolsDb, { ids, today }: { ids: string[]; today: string }) {
-  const from = toDate(addIsoDays({ day: today, days: -DAYS_BACK }));
+  const from = parseIsoDay(addIsoDays({ day: today, days: -DAYS_BACK }));
 
   const rows = await db.$queryRaw<{ away: boolean[]; days: string[]; personId: string }[]>`
     WITH candidates AS (
@@ -84,7 +83,7 @@ async function readLateWork(
   db: SchoolsDb,
   { ids, now, today }: { ids: string[]; now: Date; today: string },
 ) {
-  const from = toDate(addIsoDays({ day: today, days: -WORK_DAYS_BACK }));
+  const from = parseIsoDay(addIsoDays({ day: today, days: -WORK_DAYS_BACK }));
 
   const rows = await db.$queryRaw<{ due: Date[]; personId: string }[]>`
     SELECT enrollment.person_id AS "personId", array_agg(asked.due_at) AS due
@@ -277,7 +276,7 @@ export async function readNoticed({
   school: SchoolFacts;
   talked: TalkedAbout;
 }): Promise<Map<string, Seen[]>> {
-  const today = toDay(getSchoolDay({ now, timeZone: school.timeZone }));
+  const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
 
   const students = await db.enrollment.findMany({
     select: {
@@ -318,7 +317,7 @@ export async function readNoticed({
       }
 
       const awaySince = [since("awayOften"), since("awayWeekday")]
-        .flatMap((at) => (at ? [toDay(at)] : []))
+        .flatMap((at) => (at ? [toIsoDay(at)] : []))
         .toSorted()
         .at(-1);
 

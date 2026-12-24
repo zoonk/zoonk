@@ -1,3 +1,4 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -5,7 +6,6 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { nameCourses } from "../classes/name-courses";
-import { toDay } from "../day/day-date";
 import { localizedSchema } from "../places/place-schema";
 import { ruleFor } from "../places/rule-for";
 import { isMarked, toShare } from "../places/scale-values";
@@ -86,7 +86,7 @@ export async function readResultsYear({
   }
 
   const rules = yearRulesSchema.parse(year.rules);
-  const terms = rules.terms.filter(({ starts }) => starts <= toDay(day));
+  const terms = rules.terms.filter(({ starts }) => starts <= toIsoDay(day));
   return { id: year.id, rules, terms: terms.length > 0 ? terms : rules.terms.slice(0, 1) };
 }
 

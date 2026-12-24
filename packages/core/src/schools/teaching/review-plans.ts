@@ -1,10 +1,10 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolList, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
-import { toDay } from "../day/day-date";
 import { nameClassmates } from "../day/shown-name";
 import { nameItems } from "../library/name-items";
 import { localizedSchema } from "../places/place-schema";
@@ -199,7 +199,7 @@ export const listPlansToRead = defineSchoolList({
 
           return {
             className: schoolClass.name,
-            day: toDay(day),
+            day: toIsoDay(day),
             id,
             itemIds,
             languages,

@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type SchoolAction, type SchoolArea } from "../access/areas";
@@ -7,7 +8,6 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { nameCourses } from "../classes/name-courses";
-import { toDay } from "../day/day-date";
 import { readTheirSubjects } from "../day/their-subjects";
 import { findCurrentTerm } from "../marks/term-days";
 import { yearRulesSchema } from "../places/year-schema";
@@ -83,7 +83,7 @@ export const seeDiary = defineSchoolRead({
     }
 
     const { terms } = yearRulesSchema.parse(year.rules);
-    const today = toDay(getSchoolDay({ now, timeZone: school.timeZone }));
+    const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
     const term = asked ?? findCurrentTerm({ terms, today })?.key ?? WHOLE_YEAR;
 
     const facts = await readDiary({

@@ -4,6 +4,7 @@ import {
   readSchoolQuestion,
 } from "@zoonk/ai/tasks/schools/read-school-question";
 import { QUESTION_REFUSALS } from "@zoonk/ai/tasks/schools/school-query-words";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -71,7 +72,7 @@ async function askModel({
   );
 
   const weekday = new Intl.DateTimeFormat("en", { timeZone: "UTC", weekday: "long" }).format(
-    new Date(`${today}T00:00:00Z`),
+    parseIsoDay(today),
   );
 
   const hidden = hideNames(said, names);

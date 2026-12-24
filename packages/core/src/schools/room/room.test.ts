@@ -2,11 +2,11 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeEach, describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { writeSchoolCourse } from "../_test-utils/seeded-lesson";
 import { askSchool, changeSchool } from "../access/run-school-capability";
-import { toDate } from "../day/day-date";
 import { FIRST_VERSION, type GivenQuestion } from "../work/assignment-content";
 import { seeAssignment } from "../work/see-class-work";
 import { type ShowOnBoard, showOnBoard } from "./board";
@@ -169,7 +169,7 @@ describe("a room that answers together", () => {
       const roll = await db.attendanceRoll.create({
         data: {
           classId: school.classId("6A"),
-          day: toDate(day),
+          day: parseIsoDay(day),
           expected: [ANA, BO, CY].map((name) => school.enrollmentId(name)),
           slot: 1,
           takenAt: new Date(AT),

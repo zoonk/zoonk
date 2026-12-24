@@ -1,10 +1,9 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { WaitingPage } from "@/components/app/waiting-page";
 import { TalkList } from "@/components/attention/talks";
-import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { getCurrentSchool } from "@/lib/current-school";
 import { getSignedInPerson } from "@/lib/signed-in-person";
 import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -37,17 +36,9 @@ async function Talks({ searchParams }: Pick<Props, "searchParams">) {
   return schoolId && areas.care ? <TalkList key={schoolId} schoolId={schoolId} /> : notFound();
 }
 
-export default async function TalksPage({ searchParams }: Props) {
-  const t = await getExtracted();
-
+export default function TalksPage({ searchParams }: Props) {
   return (
-    <Suspense
-      fallback={
-        <PlaceChildPage back={{ href: "/today", label: t("Today") }} title={<PendingTitle />}>
-          <ListSkeleton />
-        </PlaceChildPage>
-      }
-    >
+    <Suspense fallback={<WaitingPage from="today" />}>
       <Talks searchParams={searchParams} />
     </Suspense>
   );

@@ -1,7 +1,7 @@
 import "server-only";
 import { type AttendanceMeaning } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
-import { toDay } from "../day/day-date";
 import { toInstant } from "../day/school-time";
 import { getLessonTime } from "./roll-slots";
 
@@ -70,7 +70,7 @@ export async function readSeenDays({
 
   const toSeenAt = ({ slot, takenAt }: Row) => {
     const time = getLessonTime(slot);
-    return time ? toInstant({ day: toDay(day), time, timeZone }) : takenAt;
+    return time ? toInstant({ day: toIsoDay(day), time, timeZone }) : takenAt;
   };
 
   return new Map(

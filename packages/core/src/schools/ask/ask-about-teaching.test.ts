@@ -1,10 +1,10 @@
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WEDNESDAY, makeMathTeacher } from "../_test-utils/math-teacher";
 import { makeSchoolWorld } from "../_test-utils/school-world";
 import { startCase } from "../absences/hold-absence";
 import { changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
-import { toDate } from "../day/day-date";
 import { writeToTeacher } from "../messages/write-to-teacher";
 import { answerSchoolQuery } from "./ask-school-question";
 import { type SchoolQuery } from "./school-query";
@@ -98,7 +98,7 @@ describe("a question about what's taught", () => {
     // Friday's, which nobody asked about in time, is no absence of today's.
     await school.within((db) =>
       db.absence.createMany({
-        data: [MONDAY, LAST_FRIDAY].map((day) => ({ day: toDate(day), personId, ...away })),
+        data: [MONDAY, LAST_FRIDAY].map((day) => ({ day: parseIsoDay(day), personId, ...away })),
       }),
     );
 
@@ -131,7 +131,7 @@ describe("a question about what's taught", () => {
 
     await workInSchool(schoolId, ({ db }) =>
       db.schoolMessage.updateMany({
-        data: { createdAt: toDate(LAST_FRIDAY) },
+        data: { createdAt: parseIsoDay(LAST_FRIDAY) },
         where: { fromFamily: true },
       }),
     );

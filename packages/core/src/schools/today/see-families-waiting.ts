@@ -1,9 +1,9 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
-import { toDay } from "../day/day-date";
 import { toInstant } from "../day/school-time";
 import { getFullName } from "../day/shown-name";
 
@@ -37,7 +37,7 @@ export const seeFamiliesWaiting = defineSchoolRead({
     waiting: z.array(waitingSchema),
   }),
   run: async ({ actor, db, now, school: { timeZone } }) => {
-    const today = toDay(getSchoolDay({ now, timeZone }));
+    const today = toIsoDay(getSchoolDay({ now, timeZone }));
 
     const copies = await db.messageDelivery.findMany({
       include: {
@@ -88,7 +88,7 @@ export const seeFamiliesWaiting = defineSchoolRead({
                 ),
                 id: first.id,
                 isMine: first.personId === actor.personId,
-                since: toDay(getSchoolDay({ now: first.message.createdAt, timeZone })),
+                since: toIsoDay(getSchoolDay({ now: first.message.createdAt, timeZone })),
                 to: getFullName(first.person),
               },
             ]

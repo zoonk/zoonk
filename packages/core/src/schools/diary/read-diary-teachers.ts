@@ -1,7 +1,7 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
-import { toDay } from "../day/day-date";
 import { getFullName } from "../day/shown-name";
 
 /** Whoever gives classes, by the role a school gives them. */
@@ -26,7 +26,7 @@ export async function readDiaryRoles({
     },
   });
 
-  const toSchoolDay = (moment: Date) => toDay(getSchoolDay({ now: moment, timeZone }));
+  const toSchoolDay = (moment: Date) => toIsoDay(getSchoolDay({ now: moment, timeZone }));
 
   return roles.map(({ classSubjectId, endsAt, person, role, startsAt }) => ({
     classSubjectId,

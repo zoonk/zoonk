@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
@@ -208,7 +209,7 @@ export const listClasses = defineSchoolList({
     });
 
     const rules = yearRulesSchema.parse(ofYear?.year.rules);
-    const today = day.toISOString().slice(0, 10);
+    const today = toIsoDay(day);
     const order = rules.subjects.map(({ key }) => key);
 
     const subjects = rows.flatMap(({ gradeKeys, id: classId, roles, subjects: inClass }) =>

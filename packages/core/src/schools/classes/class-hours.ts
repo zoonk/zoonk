@@ -1,7 +1,8 @@
-import { DAYS_PER_WEEK } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MINUTES_PER_DAY } from "@zoonk/utils/date";
 import { formatTimeOfDay } from "@zoonk/utils/date-format";
 import { type z } from "zod";
 import { type classMeetsSchema } from "../day/class-meets";
+import { toClock, toMinutes } from "../day/clock-time";
 import { type Cycle } from "../places/place-schema";
 import { type HourToken, nameWeekday, readHourTokens, toLetter } from "./hour-tokens";
 
@@ -14,15 +15,8 @@ export type ReadHours = {
 };
 
 const DEFAULT_MINUTES = 50;
-const MINUTES_IN_AN_HOUR = 60;
-const MINUTES_IN_A_DAY = 1440;
 const HALF_A_DAY = 720;
 const SCHOOL_WEEK: readonly number[] = Array.from({ length: 5 }, (_, index) => index + 1);
-
-function toClock(minutes: number): string {
-  const [hour, minute] = [Math.floor(minutes / MINUTES_IN_AN_HOUR), minutes % MINUTES_IN_AN_HOUR];
-  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-}
 
 type Group = { days: number[]; slots: number[]; times: { ends: number | null; starts: number }[] };
 
@@ -117,7 +111,7 @@ export function readHours({
     toCycleDays({ cycle, group }).flatMap((day) =>
       group.times
         .map(({ ends, starts }) => ({ day, ends: ends ?? starts + minutes, starts }))
-        .filter(({ ends, starts }) => ends > starts && ends < MINUTES_IN_A_DAY),
+        .filter(({ ends, starts }) => ends > starts && ends < MINUTES_PER_DAY),
     ),
   );
 
@@ -145,12 +139,7 @@ export function getUsualMinutes(meets: ClassMeets): number {
     return DEFAULT_MINUTES;
   }
 
-  const [starts = 0, ends = 0] = [last.starts, last.ends].map((time) => {
-    const [hour = 0, minute = 0] = time.split(":").map(Number);
-    return hour * MINUTES_IN_AN_HOUR + minute;
-  });
-
-  return ends - starts;
+  return toMinutes(last.ends) - toMinutes(last.starts);
 }
 
 const isEnglish = (language: string) => language.split("-", 1)[0] === "en";

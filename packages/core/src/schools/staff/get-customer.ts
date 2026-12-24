@@ -1,6 +1,6 @@
 import "server-only";
 import { type OrganizationContract, prisma } from "@zoonk/db";
-import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { getIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
 import { pickContract } from "../../contracts/contract-needs";
@@ -229,10 +229,7 @@ export async function getContractRequest(id: string) {
 
   return organizationId
     ? { isWaiting: state === "asked", organizationId, status: "opened" as const }
-    : {
-        request: toShownContract(request, createdAt.toISOString().slice(0, 10)),
-        status: "ready" as const,
-      };
+    : { request: toShownContract(request, toIsoDay(createdAt)), status: "ready" as const };
 }
 
 /** What each of a customer's schools did, month by month, and what our AI cost for it. */

@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
 import { type SchoolPerson } from "@zoonk/db";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { normalizeString } from "@zoonk/utils/string";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type SchoolsDb } from "../access/in-schools";
@@ -10,10 +11,6 @@ import { type Filled } from "./import-content";
 import { type ListAdult, type ListStaff, type ListStudent } from "./list-contract";
 import { namePractice } from "./practice-names";
 import { type Ids, type Saving, pickMade } from "./saving";
-
-function toDay(iso: string | null): Date | null {
-  return iso ? new Date(`${iso}T00:00:00Z`) : null;
-}
 
 type Numbers = { officialNumberDigest: string | null; officialNumbers: string | null };
 type NumberBook = (numbers: Numbers) => Numbers;
@@ -136,7 +133,7 @@ export async function savePeople({
       ? toNameFields(student)
       : toNameFields({ calledName: null, familyName: null, givenName: practiceName })),
     ...(keepsRecords && {
-      birthDate: toDay(student.birthDate),
+      birthDate: student.birthDate ? parseIsoDay(student.birthDate) : null,
       ...toOwnNumber(toNumberFields(student.numbers)),
     }),
     languages: keepsRecords ? student.languages : [],

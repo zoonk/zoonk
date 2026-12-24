@@ -1,9 +1,8 @@
 import "server-only";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { getTaken } from "../attendance/roll-slots";
-import { toDate, toDay } from "../day/day-date";
 import { readClassDays } from "../day/read-class";
 import { tellFullNamesApart } from "../day/shown-name";
 import { type MarkBook, readMarkBook } from "../marks/read-mark-book";
@@ -100,7 +99,11 @@ export async function readDiary({
   const range: DiaryRange = { from: terms[0]?.starts ?? today, until: today };
 
   // Before the class was in Zoonk, and today until it's over, nothing is missing.
-  const due: DiaryRange = { from: toDay(createdAt), until: addIsoDays({ day: today, days: -1 }) };
+  const due: DiaryRange = {
+    from: toIsoDay(createdAt),
+    until: addIsoDays({ day: today, days: -1 }),
+  };
+
   const subjectIds = onlySubjectId ? [onlySubjectId] : subjects.map(({ id }) => id);
   const rolls = await readRolls({ classId, classSubjectIds: subjectIds, db, range });
   const { credits, taught } = await readTaught({ classSubjectIds: subjectIds, db, range });
@@ -148,7 +151,7 @@ export async function readDiary({
     const here = students.filter(({ stays: own }) =>
       own.some(
         ({ endsOn, startsOn }) =>
-          startsOn <= toDate(term.ends) && (!endsOn || endsOn >= toDate(term.starts)),
+          startsOn <= parseIsoDay(term.ends) && (!endsOn || endsOn >= parseIsoDay(term.starts)),
       ),
     );
 

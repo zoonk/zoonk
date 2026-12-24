@@ -1,7 +1,7 @@
 import { showsCards } from "@/components/site/own-place";
-import { SheetScene } from "@/components/site/paper-check";
 import { Piece } from "@/components/site/pieces";
 import { Questions } from "@/components/site/questions";
+import { SheetScene } from "@/components/site/scenes";
 import { SitePage } from "@/components/site/site-page";
 import { TalkForm, type TalkWords } from "@/components/site/talk-form";
 import { getPageMetadata } from "@/lib/page-metadata";

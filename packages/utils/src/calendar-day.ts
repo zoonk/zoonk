@@ -1,16 +1,30 @@
 import { DAYS_PER_WEEK, MS_PER_DAY } from "./date";
 import { getDateInTimeZone } from "./time-zone";
 
+/** A day as a date column holds it. */
+export function parseIsoDay(day: string): Date {
+  return new Date(`${day}T00:00:00Z`);
+}
+
+export function toIsoDay(date: Date): string {
+  return date.toISOString().slice(0, "YYYY-MM-DD".length);
+}
+
+/** Sunday is 0. */
+export function getWeekday(day: string): number {
+  return parseIsoDay(day).getUTCDay();
+}
+
 export function getIsoDay({ now, timeZone }: { now: Date; timeZone: string }): string {
-  return getDateInTimeZone({ date: now, timeZone }).toISOString().slice(0, 10);
+  return toIsoDay(getDateInTimeZone({ date: now, timeZone }));
 }
 
 export function daysBetweenIsoDays({ from, to }: { from: string; to: string }): number {
-  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / MS_PER_DAY);
+  return Math.round((parseIsoDay(to).getTime() - parseIsoDay(from).getTime()) / MS_PER_DAY);
 }
 
 export function addIsoDays({ day, days }: { day: string; days: number }): string {
-  return new Date(Date.parse(`${day}T00:00:00Z`) + days * MS_PER_DAY).toISOString().slice(0, 10);
+  return toIsoDay(new Date(parseIsoDay(day).getTime() + days * MS_PER_DAY));
 }
 
 /** A date in another year carries its year: "Nov 14" a year ahead reads as today. */

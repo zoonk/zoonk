@@ -1,5 +1,5 @@
 import "server-only";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -8,7 +8,6 @@ import { getRoleAccess } from "../access/roles";
 import { getSchoolDay, openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { unseal } from "../access/seal";
-import { toDay } from "../day/day-date";
 import { getFullName, getInitials } from "../day/shown-name";
 import { heldOn } from "../day/their-subjects";
 import { findPlace } from "../places/find-place";
@@ -87,7 +86,7 @@ function getState([first]: Opened, today: string): TalkRow["state"] {
     return "planned";
   }
 
-  return toDay(first.lookAgainOn) <= today ? "back" : "done";
+  return toIsoDay(first.lookAgainOn) <= today ? "back" : "done";
 }
 
 /**
@@ -95,7 +94,7 @@ function getState([first]: Opened, today: string): TalkRow["state"] {
  * one for whatever nobody decided about yet, so a new worry never waits behind an older step.
  */
 async function readTalks({ db, now, school }: { db: SchoolsDb; now: Date; school: SchoolFacts }) {
-  const today = toDay(getSchoolDay({ now, timeZone: school.timeZone }));
+  const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
   const [talked, waiting] = await Promise.all([readTalked(db), listOpenTalks(db)]);
   const noticed = await readNoticed({ db, now, school, talked });
   const openOf = Map.groupBy(waiting, ({ personId }) => personId);
@@ -122,7 +121,7 @@ async function readTalks({ db, now, school }: { db: SchoolsDb; now: Date; school
         state === "done" &&
         ticked !== undefined &&
         ticked !== null &&
-        toDay(ticked) < addIsoDays({ day: today, days: DAYS_TO_HELP - DAYS_TICKED });
+        toIsoDay(ticked) < addIsoDays({ day: today, days: DAYS_TO_HELP - DAYS_TICKED });
 
       const about = new Set(open.map(({ why }) => why));
 
@@ -236,7 +235,7 @@ export const seeToTalk = defineSchoolRead({
             place.absenceNotice !== undefined && seen.some(({ is }) => is === "nearMinimum"),
           className: schoolClass.name,
           initials: getInitials(person),
-          lookAgainOn: planned?.lookAgainOn ? toDay(planned.lookAgainOn) : null,
+          lookAgainOn: planned?.lookAgainOn ? toIsoDay(planned.lookAgainOn) : null,
           name: getFullName(person),
           nextStep: planned?.nextStep ?? null,
           owner: owner

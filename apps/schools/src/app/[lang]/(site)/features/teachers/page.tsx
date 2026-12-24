@@ -1,7 +1,7 @@
 import { showsCards } from "@/components/site/own-place";
-import { ResultsScene, SheetScene } from "@/components/site/paper-check";
 import { PersonPosters } from "@/components/site/person-posters";
 import { Piece } from "@/components/site/pieces";
+import { PaperScene, SheetScene } from "@/components/site/scenes";
 import { SchoolBox } from "@/components/site/school-box";
 import { SitePage } from "@/components/site/site-page";
 import { ExamIdea, RecordIdea } from "@/components/site/work-ideas";
@@ -124,7 +124,7 @@ async function AttendanceIdea() {
 }
 
 async function PaperIdea() {
-  const [t, hasCards] = await Promise.all([getExtracted(), showsCards()]);
+  const t = await getExtracted();
 
   return (
     <IdeaField
@@ -140,34 +140,7 @@ async function PaperIdea() {
         message:
           "Make a test from what you taught. Your phone reads each sheet and stops only when a mark isn’t clear.",
       })}
-      scene={
-        hasCards ? (
-          <Scene height={880} phone={640}>
-            <Piece
-              alt={t({
-                description: "Describes a picture for people who can't see it.",
-                message: "A phone reading a paper test.",
-              })}
-              at={[0, 80, 330, -5]}
-              name="paper"
-              phone={[14, 20, 220, -5]}
-            />
-            <Piece
-              alt={t({
-                description: "Describes a picture for people who can't see it.",
-                message: "The test’s results, with the question to teach again first.",
-              })}
-              at={[280, 200, 330, 4]}
-              cut={652}
-              layer={3}
-              name="results"
-              phone={[156, 180, 215, 4]}
-            />
-          </Scene>
-        ) : (
-          <ResultsScene />
-        )
-      }
+      scene={<PaperScene />}
       tone="violet"
     />
   );

@@ -1,4 +1,4 @@
-import { addIsoDays, daysBetweenIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
+import { addIsoDays, daysBetweenIsoDays, getIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { CONTRACT_PLANS } from "../../contracts/contract-terms";
@@ -79,10 +79,6 @@ const outputSchema = z.object({
 });
 
 export type SchoolContract = z.output<typeof outputSchema>;
-
-function toIsoDay(date: Date): string {
-  return date.toISOString().slice(0, "YYYY-MM-DD".length);
-}
 
 /** None picked is all of them. */
 function countCovered(coveredIds: readonly string[], schoolCount: number): number {

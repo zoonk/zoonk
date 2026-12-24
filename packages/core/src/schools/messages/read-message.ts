@@ -1,9 +1,8 @@
 import "server-only";
 import { type Contact, type SchoolMessage, type SchoolPerson } from "@zoonk/db";
-import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { getIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
-import { toDay } from "../day/day-date";
 import { getFullName } from "../day/shown-name";
 import { findLanguage } from "../people/read-language";
 import { findPlace } from "../places/find-place";
@@ -56,7 +55,7 @@ export function getPastDay({
   timeZone: string;
 }): PastDay | null {
   const today = getIsoDay({ now, timeZone });
-  const day = absence && toDay(absence.day);
+  const day = absence && toIsoDay(absence.day);
   return day && day < today ? { day, today } : null;
 }
 

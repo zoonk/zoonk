@@ -1,4 +1,4 @@
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MINUTES_PER_HOUR, MS_PER_DAY } from "@zoonk/utils/date";
 import { normalizeString } from "@zoonk/utils/string";
 import { type Cycle } from "../places/place-schema";
 
@@ -26,7 +26,6 @@ const WEEKDAYS: readonly number[] = Array.from({ length: 7 }, (_, index) => inde
 /** A Monday, to ask each language what it calls the days from there. */
 const A_MONDAY = Date.parse("2024-01-01T00:00:00Z");
 const SHORTEST_DAY = 2;
-const MINUTES_IN_AN_HOUR = 60;
 const HOURS_IN_A_DAY = 24;
 const NOON = 12;
 /** With no morning or afternoon said, no school starts at 3 in the night. */
@@ -151,10 +150,10 @@ function readTime({ rest, uses12Hours }: Place): Found | null {
 
   const hours = toHours({ half: half?.toLowerCase(), typed: Number(hour), uses12Hours });
 
-  return hours < HOURS_IN_A_DAY && Number(minute) < MINUTES_IN_AN_HOUR
+  return hours < HOURS_IN_A_DAY && Number(minute) < MINUTES_PER_HOUR
     ? {
         length: found[0].length,
-        token: { kind: "time", minutes: hours * MINUTES_IN_AN_HOUR + Number(minute) },
+        token: { kind: "time", minutes: hours * MINUTES_PER_HOUR + Number(minute) },
       }
     : null;
 }

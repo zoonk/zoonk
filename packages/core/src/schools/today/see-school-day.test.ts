@@ -1,8 +1,8 @@
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type OneSchool } from "../_test-utils/term-marks";
 import { askSchool } from "../access/run-school-capability";
-import { toDate } from "../day/day-date";
 import { type SeededName } from "../seed/seeded-ids";
 import { type SchoolDay, seeSchoolDay } from "./see-school-day";
 
@@ -40,7 +40,7 @@ describe("a school's day", () => {
       db.attendanceRoll.create({
         data: {
           classId,
-          day: toDate(day),
+          day: parseIsoDay(day),
           expected: students.map((name) => school.enrollmentId(name)),
           marks: {
             create: marks.map(([name, meaning]) => ({

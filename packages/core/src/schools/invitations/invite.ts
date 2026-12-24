@@ -4,7 +4,7 @@ import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-s
 import { type SchoolsDb } from "../access/in-schools";
 import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
-import { toFullName } from "../keys/key-students";
+import { NAME_PARTS, toFullName } from "../keys/key-students";
 import { TOWN_ROLE, getSchoolRole } from "../roles/role-list";
 import { type May, liveRole, mustNotGiveMore } from "../roles/role-rules";
 import { invitedSchema, listOpenInvitations, makeInvitations } from "./make-invitations";
@@ -12,8 +12,6 @@ import { listHandedOver } from "./may-go-home";
 
 /** A large school's whole staff at once. */
 const MOST_AT_ONCE = 400;
-
-const NAMES = { calledName: true, familyName: true, givenName: true } as const;
 
 /** Someone with nothing to sign in with yet, whom the school already knows. */
 const NOT_IN = { logins: { none: {} }, mergedIntoId: null } as const;
@@ -178,7 +176,7 @@ async function listFamiliesNotIn({
   return db.schoolPerson.findMany({
     include: {
       children: {
-        include: { child: { select: NAMES } },
+        include: { child: { select: NAME_PARTS } },
         where: { child: { enrollments: inClass }, maySee: true },
       },
       contacts: true,

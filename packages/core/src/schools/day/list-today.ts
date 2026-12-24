@@ -1,3 +1,4 @@
+import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import { toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolList } from "../access/define-school-capability";
@@ -6,7 +7,6 @@ import { listItemNames } from "../library/shared-items";
 import { localizedSchema } from "../places/place-schema";
 import { classStateSchema } from "../teaching/class-state";
 import { listFixedTests } from "../tests/list-fixed-tests";
-import { toDate, toDay } from "./day-date";
 import { makeDayMeetings } from "./day-meetings";
 import { listNewcomers } from "./list-newcomers";
 import { listToCheck, toCheckSchema } from "./list-to-check";
@@ -122,14 +122,14 @@ export const listToday = defineSchoolList({
     const taught = await listTaughtSubjects({ now, personIds, reach, schools });
 
     const days = new Map(
-      schools.map(({ id, timeZone }) => [id, toDay(getSchoolDay({ now, timeZone }))]),
+      schools.map(({ id, timeZone }) => [id, toIsoDay(getSchoolDay({ now, timeZone }))]),
     );
 
-    const dayOf = (schoolId: string) => days.get(schoolId) ?? toDay(now);
+    const dayOf = (schoolId: string) => days.get(schoolId) ?? toIsoDay(now);
     const { listNext, listOn } = makeDayMeetings(taught);
     const meetings = listOn(dayOf);
     const classIds = [...new Set(taught.map(({ subject }) => subject.classId))];
-    const onDays = { in: [...new Set(days.values())].map((day) => toDate(day)) };
+    const onDays = { in: [...new Set(days.values())].map((day) => parseIsoDay(day)) };
 
     const next = listNext(dayOf);
 
@@ -147,7 +147,7 @@ export const listToday = defineSchoolList({
             omit: { board: true, ownPlan: true },
             where: {
               classSubjectId: { in: taught.map(({ subject }) => subject.id) },
-              day: { in: [...onDays.in, ...(next ? [toDate(next.day)] : [])] },
+              day: { in: [...onDays.in, ...(next ? [parseIsoDay(next.day)] : [])] },
             },
           }),
       listFixedTests({ classSubjectIds: taught.map(({ subject }) => subject.id), now, reach }),
@@ -164,7 +164,7 @@ export const listToday = defineSchoolList({
         ({ classSubjectId, day, slot }) =>
           classSubjectId === meeting.classSubjectId &&
           slot === meeting.sessionSlot &&
-          toDay(day) === meeting.day,
+          toIsoDay(day) === meeting.day,
       );
 
     const listPlans = (meeting: Parameters<typeof listSessions>[0]) =>
@@ -181,7 +181,7 @@ export const listToday = defineSchoolList({
       meetings: meetings.map(({ rollSlot, ...meeting }) => {
         const roll = rolls.find(
           ({ classId, day, slot }) =>
-            classId === meeting.classId && slot === rollSlot && toDay(day) === meeting.day,
+            classId === meeting.classId && slot === rollSlot && toIsoDay(day) === meeting.day,
         );
 
         const over = listSessions(meeting).find(({ state }) => state !== "planned");
