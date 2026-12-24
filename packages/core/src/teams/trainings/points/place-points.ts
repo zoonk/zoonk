@@ -46,7 +46,7 @@ async function readPractice({ organizationId, trainingId }: PointCourse) {
   return situation ? { id: situation.id, text: toPlainWords(situation.page) } : null;
 }
 
-export type CourseText = {
+type CourseText = {
   language: string;
   lessons: LessonText[];
   practice: Awaited<ReturnType<typeof readPractice>>;
@@ -56,7 +56,7 @@ export type CourseText = {
  * A course's own words, whole: every lesson's screens and the conversation people practice in it. A new version that
  * waits for a yes is read in the place of its lesson, since it's what the yes is about.
  */
-export async function readCourseText(course: PointCourse): Promise<CourseText> {
+async function readCourseText(course: PointCourse): Promise<CourseText> {
   const { courseId, organizationId } = course;
   const found = await findTeachableCourse(prisma, { courseId, organizationId });
   const lessonIds = found?.lessons.map(({ id }) => id) ?? [];
