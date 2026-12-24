@@ -8,6 +8,7 @@ import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
 import { type SchoolsDb } from "../access/in-schools";
 import { askSchool } from "../access/run-school-capability";
+import { YEAR_ENDED } from "../access/school-day";
 import { digestSecret } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
 import { type FakeChannel, makeFakeChannel } from "../messages/_test-utils/fake-channel";
@@ -268,6 +269,12 @@ describe("a family that types the phone or email their school has", { timeout: 6
 
     const changes = [
       (db: SchoolsDb) => db.enrollment.update({ data: ended, where: { id: enrollmentId } }),
+      // The year ended long ago, and they never came back for the next.
+      (db: SchoolsDb) =>
+        db.enrollment.update({
+          data: { ...ended, whyEnded: YEAR_ENDED },
+          where: { id: enrollmentId },
+        }),
       (db: SchoolsDb) => db.guardian.deleteMany({ where: { childId } }),
     ];
 

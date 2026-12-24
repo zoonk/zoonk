@@ -18,6 +18,11 @@ export function inClassOn(day: Date) {
   return { OR: [{ endsOn: null }, { endsOn: { gte: day } }, { whyEnded: YEAR_ENDED }] };
 }
 
+/** The last day of the oldest year there's still time to finish. */
+export function getOldestToFinish(day: string): Date {
+  return toDate(addIsoDays({ day, days: -DAYS_TO_FINISH }));
+}
+
 /**
  * Enrollments open on a day, in the schools given with it. Their last day still counts. Holidays put nobody
  * out: a year that's over keeps its students until it's closed or there was time to finish it, and one
@@ -34,7 +39,7 @@ export function openOn({
     OR: schools.map(({ id, timeZone }) => {
       const today = getIsoDay({ now, timeZone });
       const day = toDate(today);
-      const lastToFinish = toDate(addIsoDays({ day: today, days: -DAYS_TO_FINISH }));
+      const lastToFinish = getOldestToFinish(today);
 
       return {
         OR: [
