@@ -13,6 +13,12 @@ export async function startPersonaWriting({
   email: string;
   lessonId: string;
 }): Promise<string> {
+  if (!process.env.MAILBOX_URL) {
+    throw new Error(
+      "Run it as pnpm dev:persona, which names the local API and mailbox to sign in with.",
+    );
+  }
+
   const { storageState } = await signIn({
     app: "api",
     baseUrl: API_URL,

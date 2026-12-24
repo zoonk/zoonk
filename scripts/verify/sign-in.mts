@@ -131,7 +131,7 @@ async function openCompanySession({
     const response = await context.get(new URL("/login?next=/dashboard", baseUrl).href);
 
     // A login that fails stays on the API's own pages.
-    if (new URL(response.url()).origin !== new URL(baseUrl).origin) {
+    if (!response.ok() || new URL(response.url()).origin !== new URL(baseUrl).origin) {
       throw new Error(
         `Signing in to ${baseUrl} ended at ${redactQuery(response.url())} with ${response.status()}.`,
       );
