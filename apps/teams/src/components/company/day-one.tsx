@@ -3,7 +3,7 @@ import { PlanWaitsRow } from "@/components/people/plan-waits-row";
 import { type Offer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { type getDayOne } from "@/lib/reads";
-import { NEED_PARAM } from "@/lib/site-paths";
+import { NEW_COURSE_PATH } from "@/lib/training-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import {
   ListGroup,
@@ -26,6 +26,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { NeedLink } from "./need-link";
 
 type Day = NonNullable<Awaited<ReturnType<typeof getDayOne>>>;
 
@@ -50,14 +51,16 @@ function Faces({ names, total }: Day["others"]) {
   );
 }
 
+type Now = { action: string; need?: string; path: string; title: string };
+
 /** The one thing that comes next: the course they started, what they came for, or their people. */
-async function readNow({ course, need, others }: Day) {
+async function readNow({ course, need, others }: Day): Promise<Now> {
   const t = await getExtracted();
 
   if (course) {
     return {
       action: course.isReady ? t("Give it to them") : t("Look it over"),
-      path: `/courses/${course.id}`,
+      path: `/courses/${course.id}${course.isReady ? "" : "/draft"}`,
       title: course.isReady
         ? t({
             description: "On a company's first day. {course} is the course they made.",
@@ -71,7 +74,8 @@ async function readNow({ course, need, others }: Day) {
   if (need) {
     return {
       action: t("Get it ready"),
-      path: `/courses?${NEED_PARAM}=${encodeURIComponent(need)}`,
+      need,
+      path: NEW_COURSE_PATH,
       title: t({
         description:
           "On a company's first day. {need} is what they typed, ending the sentence “Our team needs …”, such as “calm angry customers”.",
@@ -139,12 +143,18 @@ export async function DayOne({
       <div className="flex flex-col gap-4">
         <NowCard
           action={
-            <LearnLink
-              className={buttonVariants({ size: "lg" })}
-              href={getCompanyPath(company.address, now.path)}
-            >
-              {now.action}
-            </LearnLink>
+            now.need ? (
+              <NeedLink href={getCompanyPath(company.address, now.path)} need={now.need}>
+                {now.action}
+              </NeedLink>
+            ) : (
+              <LearnLink
+                className={buttonVariants({ size: "lg" })}
+                href={getCompanyPath(company.address, now.path)}
+              >
+                {now.action}
+              </LearnLink>
+            )
           }
         >
           {day.others.total > 0 && <Faces {...day.others} />}

@@ -7,6 +7,7 @@ import { WAITING_PATH, getCompanyPath } from "@/lib/company-paths";
 import { getFirstName } from "@/lib/first-name";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
+import { UseAnotherAccount } from "@zoonk/learner-web/company/use-another-account";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { showErrorToast } from "@zoonk/ui/components/toast";
@@ -19,12 +20,18 @@ export function InvitationScreen({
   company,
   loginHref,
   name,
+  pageHref,
+  signedInAs,
   token,
 }: {
   company: { color: string | null; logo: string | null; name: string };
   /** For an email that has an account already, which comes back here signed in. */
   loginHref: string;
   name: string;
+  /** This page, for whoever signs out to use the invitation's own email. */
+  pageHref: string;
+  /** The account a press would use, when it isn't the one it was sent to. */
+  signedInAs: string | null;
   token: string;
 }) {
   const t = useExtracted();
@@ -69,6 +76,15 @@ export function InvitationScreen({
         message: "Welcome, {name}",
         values: { name: getFirstName(name) },
       })}
-    />
+    >
+      {signedInAs && (
+        <div className="flex flex-col items-start gap-4">
+          <p className="wrap-anywhere">
+            {t("You’re signed in as {email}.", { email: signedInAs })}
+          </p>
+          <UseAnotherAccount nextHref={pageHref} />
+        </div>
+      )}
+    </StepPage>
   );
 }
