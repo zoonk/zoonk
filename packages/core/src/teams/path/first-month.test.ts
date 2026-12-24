@@ -10,7 +10,7 @@ import { takeMessage } from "../messages/send-messages";
 import { changeGroupPeople } from "../people/change-group-people";
 import { letWaitingIn } from "../people/let-waiting-in";
 import { sayAway } from "../people/say-away";
-import { bringBackWhoIsDue } from "../today/company-day";
+import { bringBackWhoIsDue, oweReminders, renew } from "../today/company-day";
 import { tickWork } from "../today/do-it";
 import { seeToday } from "../today/see-today";
 import { startWork } from "../work/finish-work";
@@ -24,6 +24,7 @@ import { type PathThing } from "./path-contract";
 import { listNewPeople, seeFirstMonth } from "./see-first-month";
 import { seePath } from "./see-paths";
 
+const YORK = "us-harassment-new-york";
 const DAWN = "T08:12:00Z";
 const NINE_THIRTY = "T13:30:00Z";
 
@@ -539,6 +540,61 @@ describe("somebody's first month", () => {
     });
 
     await expect(world.db.teamsWork.count({ where: { assignment: { pathId } } })).resolves.toBe(0);
+  });
+
+  it("asks for a law's course again a year later, like any other, and starts no month again", async () => {
+    const world = await makeTeamsWorld();
+    const { db, organizationId } = world;
+    const trainingId = await addCourse(world, "Harassment at work");
+    await db.teamsTraining.updateMany({ data: { cardId: YORK }, where: { id: trainingId } });
+
+    const pathId = await makeMonth(world, "First month in Support", [
+      todo("Get your headset", { day: 1 }),
+      learn(trainingId, 2),
+    ]);
+
+    await giveTo(world, pathId, "Support");
+    const theo = await hire(world, { firstDay: "2026-06-03", name: "Theo Lang" });
+    setDay("2026-06-03");
+    await letWaitingIn(organizationId);
+    await theo.tick("Get your headset");
+
+    setDay("2026-06-04");
+    const course = await workOf(world, { personId: theo.id, title: "Harassment at work" });
+
+    await db.teamsWork.updateMany({
+      data: { doneOn: new Date("2026-06-04"), startedOn: new Date("2026-06-04") },
+      where: { id: course.id },
+    });
+
+    const now = setDay("2027-05-07", DAWN);
+    await renew({ now, organizationId, personIds: [theo.id] });
+
+    await expect(
+      db.teamsWork.findMany({ where: { doneOn: null, personId: theo.id, trainingId } }),
+    ).resolves.toMatchObject([{ dueOn: new Date("2027-06-04"), round: 2 }]);
+
+    const { month, open } = await theo.today();
+
+    expect(month).toBeNull();
+    expect(open.map(({ title }) => title)).toContain("Harassment at work");
+
+    await expect(get(world, { capability: listNewPeople })).resolves.toStrictEqual([]);
+
+    await expect(get(world, { capability: seePath, sent: { pathId } })).resolves.toMatchObject({
+      people: 0,
+    });
+
+    // Two days before it's due they hear of it, which nothing in a month does.
+    await oweReminders({ now: setDay("2027-06-02", DAWN), organizationId });
+
+    const reminder = await db.teamsMessage.findFirst({
+      where: { kind: "dueSoon", personId: theo.id },
+    });
+
+    await expect(
+      takeMessage({ id: reminder?.id ?? "", now: setDay("2027-06-02") }),
+    ).resolves.toMatchObject({ facts: { titles: ["Harassment at work"] } });
   });
 
   it("gives two hundred people who join on one day the same month, each once", async () => {

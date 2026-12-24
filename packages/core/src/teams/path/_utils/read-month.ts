@@ -4,6 +4,7 @@ import { type SystemDb } from "../../access/system-db";
 import { CLOCK, readClock } from "../../messages/owe-message";
 import { type PathThing } from "../path-contract";
 import { type Who, findPlaces } from "./find-who";
+import { IN_A_MONTH } from "./in-a-month";
 import { addWorkingDays, countWorkingDays } from "./month-days";
 
 export type MonthItem = Pick<TeamsWork, "doneOn" | "dueOn" | "startedOn"> & {
@@ -56,7 +57,7 @@ export async function readMonths(
       training: { select: { cardId: true, title: true } },
     },
     orderBy: { id: "asc" },
-    where: { assignment: { pathId: { not: null } }, personId: { in: [...personIds] } },
+    where: { ...IN_A_MONTH, personId: { in: [...personIds] } },
   });
 
   const places = await findPlaces(db, works);

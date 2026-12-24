@@ -7,6 +7,7 @@ import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
 import { isAwayOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
+import { IN_A_MONTH } from "./_utils/in-a-month";
 import { findWeek, isOver, readMonth, readMonths } from "./_utils/read-month";
 import { monthItemSchema } from "./month-contract";
 
@@ -90,7 +91,7 @@ export const listNewPeople = defineTeamsRead({
       where: {
         id: { not: me },
         leftOn: null,
-        works: { some: { assignment: { pathId: { not: null } }, dueOn: { gte: today } } },
+        works: { some: { ...IN_A_MONTH, dueOn: { gte: today } } },
       },
     });
 

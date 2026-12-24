@@ -3,6 +3,7 @@ import { type TeamsAssignment, type TransactionClient } from "@zoonk/db";
 import { type TeamsRow } from "@zoonk/db/teams-models";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { refuse } from "../../access/teams-answer";
+import { readOften } from "../../giving/_utils/law-giving";
 import { CLOCK, readClock } from "../../messages/owe-message";
 import { latest } from "../../work/_utils/days";
 import { lockPeople } from "../../work/_utils/lock-people";
@@ -100,12 +101,25 @@ function toColumns(thing: PathThing) {
 
 async function giveRow(
   db: SystemDb,
-  { giving, pathId, row }: { giving: Giving; pathId: string; row: SavedRow },
+  {
+    everyMonths,
+    giving,
+    pathId,
+    row,
+  }: { everyMonths: number | null; giving: Giving; pathId: string; row: SavedRow },
 ): Promise<SavedRow["given"][number]> {
   const { createdAt, forEveryone, from, givenById, groupIds, personIds, whoeverJoins } = giving;
 
   const { id: assignmentId } = await db.teamsAssignment.create({
-    data: { ...toColumns(row.thing), createdAt, forEveryone, givenById, pathId, whoeverJoins },
+    data: {
+      ...toColumns(row.thing),
+      createdAt,
+      everyMonths,
+      forEveryone,
+      givenById,
+      pathId,
+      whoeverJoins,
+    },
   });
 
   await db.teamsAssignmentTarget.createMany({
@@ -123,17 +137,24 @@ export async function giveRows(
   { givings, pathId, rows }: { givings: readonly Giving[]; pathId: string; rows: SavedRow[] },
 ): Promise<SavedRow[]> {
   return Promise.all(
-    rows.map(async (row) =>
-      isPicked(row.thing)
-        ? {
-            ...row,
-            given: [
-              ...row.given,
-              ...(await Promise.all(givings.map((giving) => giveRow(db, { giving, pathId, row })))),
-            ],
-          }
-        : row,
-    ),
+    rows.map(async (row) => {
+      const { given, thing } = row;
+
+      if (!isPicked(thing)) {
+        return row;
+      }
+
+      const everyMonths =
+        thing.kind === "learn"
+          ? await readOften(db, { what: { kind: "training", trainingId: thing.trainingId } })
+          : null;
+
+      const made = await Promise.all(
+        givings.map((giving) => giveRow(db, { everyMonths, giving, pathId, row })),
+      );
+
+      return { ...row, given: [...given, ...made] };
+    }),
   );
 }
 
@@ -158,7 +179,7 @@ export async function findWhoIsInIt(db: SystemDb, { pathId, today }: OneMonth): 
   const works = await db.teamsWork.findMany({
     distinct: ["personId"],
     select: { personId: true },
-    where: { assignment: { pathId }, dueOn: { gte: today }, person: { leftOn: null } },
+    where: { assignment: { pathId }, dueOn: { gte: today }, person: { leftOn: null }, round: 1 },
   });
 
   return works.map(({ personId }) => personId);
@@ -213,6 +234,7 @@ export async function moveRow(
     where: {
       assignmentId: { in: before.given.map(({ assignmentId }) => assignmentId) },
       doneOn: null,
+      round: 1,
       startedOn: null,
     },
   });

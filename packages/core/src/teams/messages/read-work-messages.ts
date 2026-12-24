@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { type PeopleDb } from "../access/company-db";
 import { type SystemDb } from "../access/system-db";
+import { IN_NO_MONTH } from "../path/_utils/in-a-month";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { notExcusedOn } from "../work/_utils/not-excused";
@@ -80,13 +81,7 @@ export async function readDueSoon({
   const works = await db.teamsWork.findMany({
     include: { assignment: true, situation: true, training: true },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: {
-      assignment: { pathId: null },
-      doneOn: null,
-      dueOn,
-      personId: person.id,
-      ...notExcusedOn(today),
-    },
+    where: { AND: [IN_NO_MONTH], doneOn: null, dueOn, personId: person.id, ...notExcusedOn(today) },
   });
 
   const titles = works.flatMap(
@@ -171,7 +166,7 @@ export async function readLeadWeek({
     include: { assignment: true, situation: true, training: true },
     orderBy: [{ dueOn: "asc" }, { id: "asc" }],
     where: {
-      assignment: { pathId: null },
+      AND: [IN_NO_MONTH],
       doneOn: null,
       dueOn: { lt: new Date(monday.getTime() + MS_PER_WEEK) },
       personId: { in: await listLedPeople(db, { now, personId: person.id }) },

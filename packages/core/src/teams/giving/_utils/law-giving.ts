@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { type RequirementFacts } from "../../../requirements/applies-to";
 import { findLawCard } from "../../../requirements/requirements";
-import { type CompanyDb } from "../../access/company-db";
+import { type TeamsReads } from "../../access/door-table";
 import { getLawDates } from "../../required/law-dates";
 import { readPlacedCompany, toRequirementFacts } from "../../required/law-facts";
 
@@ -29,17 +29,21 @@ export function getLawGiving(cardId: string | null, facts: RequirementFacts): La
   };
 }
 
-export async function readLawGiving(db: CompanyDb, cardId: string | null): Promise<LawGiving> {
+type LawsDb = Parameters<typeof readPlacedCompany>[0] & {
+  teamsTraining: Pick<TeamsReads<"TeamsTraining">, "findFirst">;
+};
+
+export async function readLawGiving(db: LawsDb, cardId: string | null): Promise<LawGiving> {
   return cardId ? getLawGiving(cardId, toRequirementFacts(await readPlacedCompany(db))) : null;
 }
 
 /** Every so many months as somebody said, or, when nobody did, as its law asks. Null: once. */
 export async function readOften(
-  db: CompanyDb,
+  db: LawsDb,
   {
     everyMonths,
     what,
-  }: { everyMonths?: number | null; what: { kind: string; trainingId?: string } },
+  }: { everyMonths?: number | null; what: { kind: string; trainingId?: string | null } },
 ): Promise<number | null> {
   if (everyMonths !== undefined || !what.trainingId) {
     return everyMonths ?? null;

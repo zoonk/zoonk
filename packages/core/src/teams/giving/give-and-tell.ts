@@ -3,6 +3,7 @@ import { type TeamsWork, type TransactionClient } from "@zoonk/db";
 import { chunk } from "@zoonk/utils/chunk";
 import { systemDb } from "../access/system-db";
 import { oweMessages } from "../messages/owe-message";
+import { IN_A_MONTH } from "../path/_utils/in-a-month";
 import { GIVE_LOT } from "../work/give-lot";
 import { giveMissing } from "../work/give-missing";
 
@@ -40,7 +41,11 @@ async function pickWhatToTell(
   return [...Map.groupBy(works, ({ personId }) => personId)]
     .filter(([personId]) => isThere.has(personId))
     .flatMap(([personId, theirs]): Told[] => {
-      const pathId = theirs.map(({ assignmentId }) => pathOf.get(assignmentId)).find(Boolean);
+      const pathId = theirs
+        .map(({ assignmentId, round }) =>
+          round === IN_A_MONTH.round ? pathOf.get(assignmentId) : null,
+        )
+        .find(Boolean);
 
       if (pathId) {
         return [{ about: pathId, kind: "firstMonth", personId }];

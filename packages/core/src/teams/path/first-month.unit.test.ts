@@ -294,3 +294,42 @@ describe("who gets a first month", () => {
     ]);
   });
 });
+
+describe("a law's course in a first month", () => {
+  const course = { everyMonths: 12, kind: "training" as const, trainingId: "harassment" };
+  const assignments = [...month(), row(3, { ...course, id: "course" })];
+  const nextYear = day("2027-05-10");
+
+  const took = {
+    ...heldOn(3, "course", "2026-06-05", "learn"),
+    doneOn: day("2026-06-05"),
+    kind: "training" as const,
+    startedOn: day("2026-06-05"),
+    trainingId: "harassment",
+    trainingVersion: 1,
+  };
+
+  const comes = (person: PlannedPerson, today = nextYear) =>
+    planWorks({ assignments, person, today }).create.map(({ assignmentId, dueOn, round }) => [
+      assignmentId,
+      toIso(dueOn),
+      round,
+    ]);
+
+  it("comes back a month before its year is over, and none of the month's other days do", () => {
+    expect(comes(noah({ works: [took] }), day("2027-05-05"))).toStrictEqual([]);
+    expect(comes(noah({ works: [took] }))).toStrictEqual([["course", "2027-06-05", 2]]);
+  });
+
+  it("comes as no part of the month for whoever took it somewhere else before", () => {
+    const proofs = [
+      { doneOn: day("2025-06-01"), trainingId: "harassment", validUntil: day("2027-06-01") },
+    ];
+
+    expect(comes(noah({ proofs }))).toStrictEqual([["course", "2027-06-01", 2]]);
+  });
+
+  it("doesn't come for somebody who left that team", () => {
+    expect(comes(noah({ groups: [], works: [took] }))).toStrictEqual([]);
+  });
+});

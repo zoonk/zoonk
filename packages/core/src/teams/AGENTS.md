@@ -52,6 +52,7 @@ Two functions decide what's on somebody's list, and nothing else writes a `Teams
 
 - **A first month (`TeamsPath`) is rows, and giving it makes one ordinary assignment for each.** Each row keeps which assignments give it ([path-contract.ts](path/path-contract.ts)), so its day is the row's, never `dueOn` or `dueInDays` on the assignment.
 - **Its days are days of work, from each person's first one** ([month-days.ts](path/_utils/month-days.ts)), and move by the days of work somebody missed. Whoever was there before it was given never gets it, unless they change teams ([month-start.ts](path/_utils/month-start.ts)).
+- **What a month gave is its first round** ([in-a-month.ts](path/_utils/in-a-month.ts)). A law's course in it comes back later like any other, in no month, so whatever reads a month asks for that round alone.
 - **"Their lead" and "their buddy" are worked out when they're read** ([find-who.ts](path/_utils/find-who.ts)), so a new lead has them the same day. Never save whom that was.
 - **Whether somebody is ready is a person's yes.** "Not yet" is kept nowhere: the question comes back a week later.
 

@@ -3,6 +3,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { systemDb } from "../access/system-db";
 import { CLOCK, readClock } from "../messages/owe-message";
+import { IN_A_MONTH } from "../path/_utils/in-a-month";
 import { moveByAway } from "../path/_utils/month-days";
 import { addDays, daysBetween, latest } from "../work/_utils/days";
 import { lockPeople } from "../work/_utils/lock-people";
@@ -44,9 +45,9 @@ export async function comeBack(
   const { days } = readClock(person).hours;
 
   await Promise.all(
-    works.map(async ({ assignment, createdAt, dueOn, id }) => {
+    works.map(async ({ assignment, createdAt, dueOn, id, round }) => {
       // Each day of a first month is one they work, so it moves by the days of work they missed.
-      if (dueOn && assignment.pathId) {
+      if (dueOn && assignment.pathId && round === IN_A_MONTH.round) {
         const moved = moveByAway(dueOn, { awayFrom, back, days });
         await db.teamsWork.updateMany({ data: { dueOn: moved }, where: { id } });
         return;

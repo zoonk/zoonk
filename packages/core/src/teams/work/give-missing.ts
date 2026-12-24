@@ -4,6 +4,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
 import { pickWorkingHours } from "../messages/working-hours";
+import { IN_A_MONTH } from "../path/_utils/in-a-month";
 import { type GivenRow, readGivenRows } from "../path/_utils/month-rows";
 import { type HeldRow } from "../path/_utils/month-start";
 import { isAwayOn } from "../people/_utils/is-away";
@@ -186,7 +187,7 @@ async function planPeople(
       works: person.works.map(({ assignment, ...work }) => ({
         ...work,
         language: assignment.language,
-        row: toHeldRow(rows.get(work.assignmentId)),
+        row: work.round === IN_A_MONTH.round ? toHeldRow(rows.get(work.assignmentId)) : null,
       })),
     };
 

@@ -6,6 +6,7 @@ import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { hasLateLanguage } from "../languages/language-on-its-way";
 import { oweMessages } from "../messages/owe-message";
+import { IN_NO_MONTH } from "../path/_utils/in-a-month";
 import { readToday } from "../people/_utils/read-today";
 import { comeBack } from "../people/away";
 import { endLastDays } from "../people/end-last-days";
@@ -126,7 +127,7 @@ export async function oweReminders({ now, organizationId }: OneCompany): Promise
   const works = await db.teamsWork.findMany({
     select: { dueOn: true, person: { select: { id: true, timeZone: true } } },
     where: {
-      assignment: { pathId: null },
+      AND: [IN_NO_MONTH],
       createdAt: { lt: new Date(now.getTime() - MS_PER_DAY) },
       doneOn: null,
       dueOn: { gt: today, lte: new Date(today.getTime() + LOOK_AHEAD_DAYS * MS_PER_DAY) },

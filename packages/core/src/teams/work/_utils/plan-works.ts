@@ -72,6 +72,8 @@ type Finish = { doneOn: Date; validUntil: Date | null; version: number | null };
 type Offer = {
   assignment: PlannedAssignment;
   dueOn: Date | null;
+  /** They took it before, and it comes around again. */
+  isAgain?: boolean;
   /** Its day is the one somebody just picked for everybody who has it. */
   isRedated?: boolean;
 };
@@ -168,12 +170,9 @@ function nextOffer({
     return null;
   }
 
-  if (next >= today) {
-    return { assignment, dueOn: next };
-  }
-
   const given = firstDue(assignment, from);
-  return { assignment, dueOn: given && given >= today ? given : addDays(today, ROUND_AHEAD_DAYS) };
+  const late = given && given >= today ? given : addDays(today, ROUND_AHEAD_DAYS);
+  return { assignment, dueOn: next >= today ? next : late, isAgain: true };
 }
 
 /** Only whoever took an older version hears what changed, or signs the new words. Everybody else gets the new course. */
@@ -248,9 +247,13 @@ function byDue(a: Offer, b: Offer): number {
   );
 }
 
-function nextRound({ works }: PlannedPerson, assignmentId: string): number {
-  const rounds = works.filter((work) => work.assignmentId === assignmentId);
-  return Math.max(0, ...rounds.map(({ round }) => round)) + 1;
+/** Never the first of a first month for whoever took it before: that's the month itself. */
+function nextRound(
+  { works }: PlannedPerson,
+  { assignment: { id, month }, isAgain }: Offer,
+): number {
+  const rounds = works.filter(({ assignmentId }) => assignmentId === id);
+  return Math.max(month && isAgain ? 1 : 0, ...rounds.map(({ round }) => round)) + 1;
 }
 
 function isSooner(a: Date | null, b: Date | null): boolean {
@@ -294,7 +297,7 @@ function planOpen({
     const isSameRow = month !== null && month.rowId === work.row?.rowId;
     const dueOn = isSameRow ? work.dueOn : best.dueOn;
 
-    return { move: [{ assignmentId, dueOn, id: work.id, round: nextRound(person, assignmentId) }] };
+    return { move: [{ assignmentId, dueOn, id: work.id, round: nextRound(person, best) }] };
   }
 
   // What nobody gives them anymore leaves their list, unless they started it.
@@ -317,7 +320,7 @@ function planNew(person: PlannedPerson, offers: readonly Offer[]): Partial<WorkP
         dueOn: best.dueOn,
         kind,
         personId: person.id,
-        round: nextRound(person, assignmentId),
+        round: nextRound(person, best),
         situationId: kind === "situation" ? situationId : null,
         trainingId: kind === "training" || kind === "news" ? trainingId : null,
       },
