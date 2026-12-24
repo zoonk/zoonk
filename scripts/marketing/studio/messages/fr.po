@@ -2519,7 +2519,7 @@ msgstr "Donner du travail"
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.PR2IV_"
 msgid "Give it to {name}"
-msgstr "Donner à {name}"
+msgstr "Donner à la classe {name}"
 
 #: src/demo/school-writing.tsx
 msgctxt "schoolDemo.Im3Sir"

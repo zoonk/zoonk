@@ -1184,7 +1184,7 @@ msgstr "Okunmuş bir liste: 412 öğrenci ve iki soru."
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "f2mwE7"
 msgid "Your rules. <em>Already filled in.</em>"
-msgstr "Sizin kurallarınız. <em>Doldurulmuş hâlde.</em>"
+msgstr "Sizin kurallarınız. <em>Hazır doldurulmuş.</em>"
 
 #. Under “Your rules. Already filled in.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -1387,20 +1387,20 @@ msgstr "24 öğrenci. <em>İki dokunuş.</em>"
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "AfMxye"
 msgid "Everyone starts as here, so you tap only who isn’t. Or they hold up their cards, and your phone marks who’s here. It works with no signal."
-msgstr "Başta herkes geldi sayılır, yalnızca gelmeyenlere dokunursunuz. Ya da öğrenciler kartlarını kaldırır, gelenleri telefonunuz işaretler. İnternet olmadan da çalışır."
+msgstr "Başta herkes geldi sayılır, yalnızca gelmeyenleri işaretlersiniz. Ya da öğrenciler kartlarını kaldırır, gelenleri telefonunuz işaretler. İnternet olmadan da çalışır."
 
 #. Under “24 students. Two taps.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "ALmQlO"
 msgid "Everyone starts as here, so you tap only who isn’t. With no signal, it saves on your phone and sends itself later."
-msgstr "Başta herkes geldi sayılır, yalnızca gelmeyenlere dokunursunuz. İnternet yoksa yoklama telefonunuzda kalır, sonra kendiliğinden gönderilir."
+msgstr "Başta herkes geldi sayılır, yalnızca gelmeyenleri işaretlersiniz. İnternet yoksa yoklama telefonunuzda kalır, sonra kendiliğinden gönderilir."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 #: src/components/site/home-ideas.tsx
 msgctxt "56l5Q_"
 msgid "Taking attendance by tapping who is missing."
-msgstr "Yalnızca gelmeyenlere dokunarak yoklama alma."
+msgstr "Yalnızca gelmeyenleri işaretleyerek yoklama alma."
 
 #. A phone reads a pile of paper tests, and the teacher sees what the class didn't learn. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1600,7 +1600,7 @@ msgstr "Öğrencilere de ailelere de, isimler çıkarılsa bile."
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "iW-0B0"
 msgid "Never used to train AI."
-msgstr "Yapay zekâ eğitmek için asla kullanılmaz."
+msgstr "Yapay zekâ eğitiminde asla kullanılmaz."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "g4IhZ2"
@@ -2075,7 +2075,7 @@ msgstr "Henüz açılmadı"
 #: src/components/absences/absence-list.tsx
 msgctxt "Vf5Edi"
 msgid "Read their answer"
-msgstr "Cevabı okunacak"
+msgstr "Cevabını okuyun"
 
 #. A message about a child who isn't at school reached nobody.
 #: src/components/absences/absence-list.tsx
@@ -2099,7 +2099,7 @@ msgstr "Bununla biri ilgilendi bile"
 #: src/components/absences/absence-list.tsx
 msgctxt "Kq-FNG"
 msgid "In class until {time}"
-msgstr "Son görüldüğü ders: {time}"
+msgstr "Derste en son görüldüğü saat: {time}"
 
 #: src/components/absences/absence-list.tsx
 msgctxt "ArBEyJ"
@@ -2199,7 +2199,7 @@ msgstr "Bu ailenin telefonu kayıtlı değil. Kayıt formuna bakın."
 #: src/components/absences/family-requests.tsx
 msgctxt "NUjTqp"
 msgid "Change what everyone knows about {child}’s health?"
-msgstr "{child}: sağlığı hakkında herkesin bildikleri değiştirilsin mi?"
+msgstr "{child}: sağlık bilgileri değiştirilsin mi?"
 
 #: src/components/absences/family-requests.tsx
 #: src/components/people/person-health.tsx
@@ -2223,7 +2223,7 @@ msgstr "Ailelerin istekleri"
 #: src/components/absences/family-requests.tsx
 msgctxt "-iE8sY"
 msgid "{name} can pick up {child}?"
-msgstr "{name} şu çocuğu okuldan alabilsin mi: {child}?"
+msgstr "{name}, {child} adlı öğrenciyi okuldan alabilsin mi?"
 
 #. A family asks the office to take an adult off a child.
 #: src/components/absences/family-requests.tsx
@@ -2534,7 +2534,7 @@ msgstr "karşılaştırılan: {before}"
 #: src/components/today/use-waiting-lines.ts
 msgctxt "IKaBOt"
 msgid "See who"
-msgstr "Kim olduğunu gör"
+msgstr "Kimler olduğunu gör"
 
 #. {day} is the next day a class has nothing planned, such as “tomorrow”.
 #: src/components/ask/plans-found.tsx
@@ -2818,7 +2818,7 @@ msgstr "Kim yok?"
 #: src/components/attendance/attendance-screen.tsx
 msgctxt "vGBfVh"
 msgid "No class this day"
-msgstr "Bu gün ders yok"
+msgstr "O gün ders yok"
 
 #. How many students are here, of how many in the class.
 #. How many students answered, of how many in the class.
@@ -3146,7 +3146,7 @@ msgstr "{all, number} becerinin {known, number} tanesini biliyor, {learning, num
 #: src/components/classes/class-facts.tsx
 msgctxt "KA_0MA"
 msgid "Someone else has to make you this class’s teacher."
-msgstr "Sizi bu sınıfın öğretmeni yapması gereken başka biri olmalı."
+msgstr "Bu sınıfın öğretmeni olmanız için sizi başka birinin eklemesi gerekir."
 
 #. The teacher who has a class for everything.
 #: src/components/classes/class-facts.tsx
@@ -3209,7 +3209,7 @@ msgstr "Sınıf düzeyi"
 #: src/components/classes/class-sheets.tsx
 msgctxt "98b4l9"
 msgid "When they’re at school"
-msgstr "Okulda oldukları zaman"
+msgstr "Okulda oldukları saatler"
 
 #: src/components/classes/class-facts.tsx
 #: src/components/classes/class-sheets.tsx
@@ -4160,7 +4160,7 @@ msgstr "Önce size ulaşabileceğimiz başka bir yol ekleyin."
 #: src/components/family/family-details.tsx
 msgctxt "YUjaN2"
 msgid "Try again in a minute. We’re telling this one about the new one first."
-msgstr "Bir dakika sonra tekrar deneyin. Önce buraya yeni iletişim bilgisini haber veriyoruz."
+msgstr "Bir dakika sonra tekrar deneyin. Önce bu adrese yenisinin eklendiğini bildiriyoruz."
 
 #: src/components/family/family-details.tsx
 msgctxt "1Sy3HJ"
@@ -4739,7 +4739,7 @@ msgstr "En yüksek"
 #: src/components/grading/number-fields.tsx
 msgctxt "hdudXE"
 msgid "In steps of"
-msgstr "Artış"
+msgstr "Artış adımı"
 
 #: src/components/grading/number-fields.tsx
 msgctxt "Jb60vy"
@@ -5587,13 +5587,13 @@ msgstr "Not sütunu"
 #: src/components/history/use-marks-history-words.ts
 msgctxt "kHNwlq"
 msgid "Results shared"
-msgstr "Sonuçlar paylaşıldı"
+msgstr "Sonuçlar açıklandı"
 
 #. [history] Results stopped from coming out before anyone saw them.
 #: src/components/history/use-marks-history-words.ts
 msgctxt "oJfs9K"
 msgid "Sharing stopped"
-msgstr "Paylaşım durduruldu"
+msgstr "Sonuçların açıklanması durduruldu"
 
 #: src/components/history/use-marks-history-words.ts
 msgctxt "Uc1Shn"
@@ -6073,7 +6073,7 @@ msgstr "Bu ders burada değil"
 #: src/components/library/class-standing.tsx
 msgctxt "Bz_MdF"
 msgid "{name} so far"
-msgstr "{name}: şimdiye kadar"
+msgstr "{name} sınıfı, şimdiye kadar"
 
 #. How many students know something, of how many worked on it, such as 24 of 26.
 #: src/components/library/class-standing.tsx
@@ -6197,7 +6197,7 @@ msgstr "Yazma ödevi yolda"
 #: src/components/library/teacher-file.tsx
 msgctxt "s6rd8Z"
 msgid "We couldn’t read that file. Try again, or try a PDF."
-msgstr "Bu dosyayı okuyamadık. Tekrar deneyin ya da PDF deneyin."
+msgstr "Bu dosyayı okuyamadık. Tekrar deneyin ya da PDF kullanın."
 
 #: src/components/library/teacher-file.tsx
 msgctxt "5lSLSJ"
@@ -6367,7 +6367,7 @@ msgstr "Öğretmenlerin gördükleri"
 #: src/components/marks/council-screen.tsx
 msgctxt "TEUfhj"
 msgid "Already shared. A change is shared again."
-msgstr "Zaten paylaşıldı. Değişiklik yaparsanız o da paylaşılır."
+msgstr "Zaten açıklandı. Değişiklik yaparsanız o da açıklanır."
 
 #. Prints what a council of teachers decided, to sign.
 #: src/components/marks/council-screen.tsx
@@ -6383,7 +6383,7 @@ msgstr "Bu yılın nasıl bittiğini notlar zaten gösteriyor."
 #: src/components/marks/council-screen.tsx
 msgctxt "-PLWte"
 msgid "It was just shared. Open it again."
-msgstr "Az önce paylaşıldı. Yeniden açın."
+msgstr "Az önce açıklandı. Yeniden açın."
 
 #: src/components/marks/council-screen.tsx
 msgctxt "lMIt-G"
@@ -6427,14 +6427,14 @@ msgstr "Önce kapatın."
 #: src/components/tests/test-steps.tsx
 msgctxt "bYvs95"
 msgid "Don’t share yet"
-msgstr "Henüz paylaşma"
+msgstr "Açıklamayı beklet"
 
 #. Sends a class's results to students, then families.
 #: src/components/marks/grades-bar.tsx
 #: src/components/tests/test-steps.tsx
 msgctxt "Pkx-Wj"
 msgid "Share results"
-msgstr "Sonuçları paylaş"
+msgstr "Sonuçları açıkla"
 
 #: src/components/marks/grades-bar.tsx
 msgctxt "-VNbSZ"
@@ -6521,7 +6521,7 @@ msgstr "Nedenini gör"
 #: src/components/marks/my-marks.tsx
 msgctxt "lD8gEb"
 msgid "They show up here when your teacher shares them."
-msgstr "Öğretmenin paylaşınca burada görünürler."
+msgstr "Öğretmenin açıklayınca burada görünürler."
 
 #. On a young student's page, in place of how their year ended, when they repeat the grade or have more to do.
 #: src/components/marks/my-year.tsx
@@ -6787,7 +6787,7 @@ msgstr "Öğrenciler: {student}. Aileler: {family}"
 #: src/components/marks/year-bar.tsx
 msgctxt "Et7j0m"
 msgid "Share the year"
-msgstr "Yıl sonucunu paylaş"
+msgstr "Yıl sonucunu açıkla"
 
 #: src/components/marks/year-bar.tsx
 msgctxt "Y4wJBs"
@@ -6906,7 +6906,7 @@ msgstr "Görüntülü görüşme bağlantısı"
 #: src/components/messages/meetings.tsx
 msgctxt "2Ml_7i"
 msgid "Room"
-msgstr "Sınıf ya da oda"
+msgstr "Yer"
 
 #. [button] A teacher says when they can meet.
 #: src/components/messages/meetings.tsx
@@ -6946,7 +6946,7 @@ msgstr "Cevap ekle"
 #: src/components/messages/new-message.tsx
 msgctxt "uC6AEf"
 msgid "Pick one"
-msgstr "Birini seçmeleri"
+msgstr "Seçenekli cevap"
 
 #. What a message to families asks back.
 #: src/components/messages/new-message.tsx
@@ -7053,7 +7053,7 @@ msgstr "Bu aileden şu anda kimse mesaj almıyor. Okul sekreterliği bunu deği�
 #: src/components/plan/review-words.tsx
 msgctxt "RAa0ul"
 msgid "Write to {name}"
-msgstr "{name} için mesaj yazın"
+msgstr "Mesaj yazın: {name}"
 
 #: src/components/messages/their-file.tsx
 msgctxt "devF_B"
@@ -7918,7 +7918,7 @@ msgstr "Bu yaş için henüz içerik hazırlamıyoruz. Yine de planlayabilirsini
 #: src/components/plan/not-written.tsx
 msgctxt "MXnlZE"
 msgid "Your school has used this year’s new lesson plans. You can still plan this one."
-msgstr "Okulunuz bu yılın yeni ders planlarını kullandı. Bunu yine de planlayabilirsiniz."
+msgstr "Okulunuz bu yılın yeni ders planı hakkını kullandı. Bunu yine de planlayabilirsiniz."
 
 #: src/components/plan/not-written.tsx
 msgctxt "0j3Zb0"
@@ -8719,7 +8719,7 @@ msgstr "{count, plural, other {# masa}}"
 #: src/components/room/print-answer-cards.tsx
 msgctxt "3FxlkT"
 msgid "Answer cards for {name}"
-msgstr "{name} için cevap kartları"
+msgstr "{name} sınıfı için cevap kartları"
 
 #. [button] Prints the paper cards a class holds up to answer questions.
 #: src/components/room/print-answer-cards.tsx
@@ -8759,7 +8759,7 @@ msgstr "Soruyu gör"
 #: src/components/room/room-cards-screen.tsx
 msgctxt "4etghu"
 msgid "Tap a student"
-msgstr "Bir öğrenciye dokun"
+msgstr "Öğrenci seç"
 
 #: src/components/room/room-cards-screen.tsx
 msgctxt "dwXxfI"
@@ -9749,7 +9749,7 @@ msgstr "{count, plural, one {# gün} other {# gün}}"
 #: src/components/settings/contract-view.tsx
 msgctxt "CfWBwi"
 msgid "left in your trial, until {day}"
-msgstr "deneme kaldı, son gün {day}"
+msgstr "deneme süresi, son gün {day}"
 
 #: src/components/settings/contract-view.tsx
 msgctxt "2iJ3jX"
@@ -10719,7 +10719,7 @@ msgstr "Her öğrenci bir kâğıda cevap verir. Tek telefon hepsini okur. Böyl
 #: src/components/site/home-ideas.tsx
 msgctxt "fozjAN"
 msgid "Tap who’s missing. <em>Done.</em>"
-msgstr "Gelmeyene dokunun. <em>Yoklama tamam.</em>"
+msgstr "Gelmeyeni işaretleyin. <em>Yoklama tamam.</em>"
 
 #. Under “Tap who’s missing. Done.”
 #: src/components/site/home-ideas.tsx
@@ -10737,7 +10737,7 @@ msgstr "Ailenin gördüğü: “Ne oldu?” sorusu ve seçilecek üç cevap."
 #: src/components/site/home-ideas.tsx
 msgctxt "B5qrmo"
 msgid "Test on paper. <em>Grade by phone.</em>"
-msgstr "Sınav kâğıtta. <em>Okuması telefonda.</em>"
+msgstr "Sınav kâğıtta. <em>Telefon okur.</em>"
 
 #. Under “Test on paper. Grade by phone.” {exams} names official exams, such as “SAT or ACT”.
 #: src/components/site/home-ideas.tsx
@@ -10815,7 +10815,7 @@ msgstr "Öğretmenler <em>dakikalar içinde planlar</em>"
 #: src/components/site/person-posters.tsx
 msgctxt "TnHr8l"
 msgid "Students <em>know what’s next</em>"
-msgstr "Öğrenciler <em>sırada ne var bilir</em>"
+msgstr "Öğrenciler <em>sıradakini bilir</em>"
 
 #. On a poster that opens the families' page. <em> marks the part on its own line.
 #: src/components/site/person-posters.tsx
@@ -10827,7 +10827,7 @@ msgstr "Aileler <em>önemli olanı öğrenir</em>"
 #: src/components/site/person-posters.tsx
 msgctxt "ZlZCQ0"
 msgid "Principals <em>see who needs them</em>"
-msgstr "Müdürler <em>kimin ihtiyacı var görür</em>"
+msgstr "Müdürler <em>kendilerini bekleyeni görür</em>"
 
 #. On a price card, for a small school: the least a school pays.
 #: src/components/site/price-board.tsx
@@ -10901,7 +10901,7 @@ msgstr "Müfredatınıza uygun dersler ve planlar"
 #: src/components/site/price-board.tsx
 msgctxt "prices.d6fuvN"
 msgid "Worksheets and tests on paper"
-msgstr "Kâğıt üzerinde çalışma kâğıtları ve sınavlar"
+msgstr "Çalışma kâğıtları ve kâğıt üzerinde sınavlar"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.LF4vOS"
@@ -11473,7 +11473,7 @@ msgstr "Notlar kapandıktan sonra geldi"
 #: src/components/tests/student-test.tsx
 msgctxt "3091EZ"
 msgid "Count it"
-msgstr "Say"
+msgstr "Sayılsın"
 
 #. [button] Two students' answers trade places.
 #: src/components/tests/swap-sheet.tsx
@@ -12018,7 +12018,7 @@ msgstr "{count, plural, one {# öğrencinin size ihtiyacı var} other {# öğren
 #: src/components/today/use-waiting-lines.ts
 msgctxt "OwCgQe"
 msgid "Not here, and nobody said why"
-msgstr "Gelmeyen, nedeni bilinmeyen"
+msgstr "Habersiz gelmeyenler"
 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "d_sMKK"
@@ -12207,7 +12207,7 @@ msgstr "Son gün: {day}"
 #: src/components/work/class-work-list.tsx
 msgctxt "X7ESCB"
 msgid "{count, plural, one {# to check} other {# to check}}"
-msgstr "{count, plural, one {değerlendirilecek #} other {değerlendirilecek #}}"
+msgstr "{count, plural, one {# değerlendirilecek} other {# değerlendirilecek}}"
 
 #: src/components/work/class-work-list.tsx
 msgctxt "syznXi"
