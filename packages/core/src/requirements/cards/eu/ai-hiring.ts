@@ -34,7 +34,7 @@ export const euAiHiring: Requirement = {
       words: {
         de: "Die Gefühle von Bewerbenden liest keine KI aus: Das ist schon heute verboten, auch im Gespräch",
         en: "No AI reads a candidate’s emotions: it’s banned already, in interviews too",
-        es: "Ninguna IA lee las emociones de quien se postula: ya está prohibido, también en la entrevista",
+        es: "Ninguna IA lee las emociones de quien se presenta: ya está prohibido, también en la entrevista",
         fr: "Aucune IA ne lit les émotions des candidats : c’est déjà interdit, en entretien aussi",
         it: "Nessuna IA legge le emozioni di chi si candida: è già vietato, anche al colloquio",
         pl: "Żadna AI nie odczytuje emocji kandydatów: to już zakazane, także na rozmowie",
@@ -124,7 +124,7 @@ export const euAiHiring: Requirement = {
       words: {
         de: "Bewerbenden sagen, dass eine KI mitwirkt, und ihnen eine Entscheidung erklären",
         en: "Telling candidates an AI is involved, and explaining a decision to them",
-        es: "Decir a quien se postula que participa una IA, y explicarle una decisión",
+        es: "Decir a quien se presenta que participa una IA, y explicarle una decisión",
         fr: "Dire aux candidats qu’une IA intervient, et leur expliquer une décision",
         it: "Dire a chi si candida che c’è un’IA, e spiegare una decisione",
         pl: "Mówić kandydatom, że bierze w tym udział AI, i wyjaśniać im decyzję",
@@ -201,8 +201,8 @@ export const euAiHiring: Requirement = {
       title: {
         de: "Warum es hier strenger zugeht",
         en: "Why the rules are stricter here",
-        es: "Por qué aquí las reglas son más estrictas",
-        fr: "Pourquoi les règles sont plus strictes ici",
+        es: "Aquí las reglas son más estrictas",
+        fr: "Des règles plus strictes ici",
         it: "Perché qui le regole sono più severe",
         pl: "Dlaczego tu zasady są surowsze",
         pt: "Por que aqui as regras são mais rígidas",
@@ -249,7 +249,7 @@ export const euAiHiring: Requirement = {
       title: {
         de: "„Hat das eine KI entschieden?“",
         en: "“Did an AI decide this?”",
-        es: "“¿Esto lo decidió una IA?”",
+        es: "“¿Esto lo ha decidido una IA?”",
         fr: "« C’est une IA qui a décidé ? »",
         it: "“L’ha deciso un’IA?”",
         pl: "„Czy zdecydowała o tym AI?”",
@@ -357,7 +357,7 @@ export const euAiHiring: Requirement = {
     words: {
       de: "Firmen, deren KI Stellenanzeigen gezielt ausspielt, Bewerbungen filtert oder Menschen bewertet. Kleine Hilfen, die das Ergebnis nicht beeinflussen, zählen nicht, außer sie erstellen Profile von Menschen. Diese Regeln gelten ab dem 2. Dezember 2027. Ein Tool, das schon vorher auf dem Markt war, fällt erst darunter, wenn es stark verändert wird.",
       en: "Companies whose AI targets job ads, filters applications or rates candidates. Small helpers that don’t sway the result don’t count, unless they build a profile of a person. These rules start on December 2, 2027. A tool already on the market by then is only included once its design changes in a big way.",
-      es: "Empresas cuya IA dirige anuncios de empleo, filtra solicitudes o evalúa a quien se postula. Las ayudas pequeñas que no influyen en el resultado no cuentan, salvo que creen perfiles de personas. Estas reglas empiezan el 2 de diciembre de 2027. Una herramienta que ya estaba en el mercado solo entra cuando su diseño cambia mucho.",
+      es: "Empresas cuya IA dirige anuncios de empleo, filtra solicitudes o evalúa a quien se presenta. Las ayudas pequeñas que no influyen en el resultado no cuentan, salvo que creen perfiles de personas. Estas reglas empiezan el 2 de diciembre de 2027. Una herramienta que ya estaba en el mercado solo entra cuando su diseño cambia mucho.",
       fr: "Les entreprises dont l’IA cible des offres d’emploi, trie des candidatures ou évalue des candidats. Les petites aides sans effet sur le résultat ne comptent pas, sauf si elles dressent le profil de personnes. Ces règles commencent le 2 décembre 2027. Un outil déjà sur le marché n’est concerné qu’après un changement important de sa conception.",
       it: "Aziende la cui IA indirizza annunci di lavoro, filtra candidature o valuta chi si candida. I piccoli aiuti che non influiscono sul risultato non contano, a meno che creino profili di persone. Queste regole iniziano il 2 dicembre 2027. Uno strumento già sul mercato rientra solo quando la sua progettazione cambia molto.",
       pl: "Firmy, których AI kieruje ogłoszenia o pracę, filtruje zgłoszenia lub ocenia kandydatów. Drobne ułatwienia bez wpływu na wynik się nie liczą, chyba że tworzą profile osób. Te zasady zaczną obowiązywać 2 grudnia 2027 r. Narzędzie, które było już wtedy na rynku, podlega im dopiero po dużej zmianie projektu.",

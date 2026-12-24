@@ -158,7 +158,7 @@ export const euCyberDirectors: Requirement = {
         de: "Fragen an dein IT-Team",
         en: "Questions for your IT team",
         es: "Preguntas para tu equipo de TI",
-        fr: "Les questions à poser à ton équipe informatique",
+        fr: "Que demander à l’informatique ?",
         it: "Le domande da fare al tuo team IT",
         pl: "Pytania do twojego działu IT",
         pt: "Perguntas para a sua equipe de TI",

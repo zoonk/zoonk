@@ -109,7 +109,7 @@ export const euAiAtWork: Requirement = {
       words: {
         de: "Wann du sagen musst, dass ein Bild, ein Video oder ein Text von KI ist",
         en: "When to say that a picture, a video or a text was made with AI",
-        es: "Cuándo decir que una imagen, un video o un texto se hizo con IA",
+        es: "Cuándo decir que una imagen, un vídeo o un texto se ha hecho con IA",
         fr: "Quand dire qu’une image, une vidéo ou un texte vient d’une IA",
         it: "Quando dire che un’immagine, un video o un testo è fatto con l’IA",
         pl: "Kiedy powiedzieć, że obraz, film lub tekst powstał z AI",
@@ -139,10 +139,10 @@ export const euAiAtWork: Requirement = {
     {
       covers: ["what-ai-is"],
       title: {
-        de: "Klingt sicher, ist es aber nicht immer",
+        de: "Klingt sicher, stimmt nicht immer",
         en: "It sounds sure. It isn’t always right",
-        es: "Suena segura, pero no siempre acierta",
-        fr: "Elle a l’air sûre, mais elle se trompe",
+        es: "Suena segura, y a veces falla",
+        fr: "Sûre d’elle, mais elle se trompe",
         it: "Sembra sicura, ma a volte sbaglia",
         pl: "Brzmi pewnie, ale czasem się myli",
         pt: "Parece segura, mas nem sempre acerta",

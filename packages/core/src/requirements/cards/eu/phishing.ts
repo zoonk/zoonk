@@ -163,7 +163,7 @@ export const euPhishing: Requirement = {
         de: "Passwörter, die niemand errät",
         en: "Passwords nobody guesses",
         es: "Contraseñas que nadie adivina",
-        fr: "Des mots de passe introuvables",
+        fr: "Des mots de passe solides",
         it: "Password che nessuno indovina",
         pl: "Hasła, których nikt nie zgadnie",
         pt: "Senhas que ninguém adivinha",
@@ -174,7 +174,7 @@ export const euPhishing: Requirement = {
       title: {
         de: "Geklickt? Sag sofort Bescheid",
         en: "Clicked? Tell us now",
-        es: "¿Hiciste clic? Avisa ya",
+        es: "¿Has hecho clic? Avisa ya",
         fr: "Tu as cliqué ? Préviens-nous",
         it: "Hai cliccato? Avvisaci subito",
         pl: "Klik? Daj znać od razu",
