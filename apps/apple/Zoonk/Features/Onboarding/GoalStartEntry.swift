@@ -22,6 +22,8 @@ struct GoalStartEntry: View {
   var example: LocalizedStringResource?
   /// One quiet line under the box, such as who made the page it's on.
   var note: Text?
+  /// The company that pays for what they learn alone.
+  var coveredBy: String?
 
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
@@ -31,7 +33,7 @@ struct GoalStartEntry: View {
     GoalEntrySections(
       words: $goal.words, isSection: part != .box && keepsTitle, showsLessons: part == .whole,
       notesFreeStart: notesFreeStart, composer: part != .box ? composer : nil, example: example,
-      note: note, onSubmit: send)
+      note: note, coveredBy: coveredBy, onSubmit: send)
   }
 
   private func send(_ words: String) {
@@ -296,6 +298,7 @@ struct GoalEntrySections: View {
   var composer: MaterialComposer?
   var example: LocalizedStringResource?
   var note: Text?
+  var coveredBy: String?
   let onSubmit: (String) -> Void
 
   @Environment(AppRouter.self) private var router
@@ -349,6 +352,12 @@ struct GoalEntrySections: View {
         note
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
+          .listRowSeparator(.hidden)
+          .rowInsets(.top, 4)
+      }
+
+      if let coveredBy {
+        PaidByNote(company: coveredBy)
           .listRowSeparator(.hidden)
           .rowInsets(.top, 4)
       }

@@ -236,6 +236,10 @@ private val Limit.Reached.rolling: Boolean
 private val Limit.Reached.usedUp: Boolean
     get() = rolling || period == LimitPeriod.Total
 
+/** The company that pays for the learner has no room, so they used nothing up: it's only paused until its day. */
+val Limit.Reached.paused: Boolean
+    get() = tier == LimitTier.Plus && rolling
+
 private val Limit.Reached.freeLessons: Boolean
     get() = tier == LimitTier.Free && rolling
 
@@ -336,17 +340,20 @@ fun liveLimit(limit: Limit?): Limit? {
     return limit.takeUnless { over }
 }
 
-/** Whether a free learner's next lesson has opened since the refusal: the server then gets asked again (main's `useFreeLessonReady`). */
+/** Whether new lessons have opened since the refusal: the server then gets asked again (main's `useFreeLessonReady`). */
 @Composable
-fun freeLessonReady(limit: Limit): Boolean = limit is Limit.Reached && limit.freeLessons && limitLifted(limit)
+fun lessonReady(limit: Limit): Boolean = limit is Limit.Reached && limitLifted(limit)
 
-/** Main's `useLessonLimitWords`: the free learner's month with the day more comes back, a guest's, or the day's. */
+/** Main's `useLessonLimitWords`: the free learner's month or their company's with the day more comes back, a guest's, or the day's. */
 @Composable
-private fun lessonWords(limit: Limit.Reached): LimitWords {
-    val opens = rememberOpeningDay(limit.availableAt.takeIf { limit.freeLessons })
-    return when {
-        opens == OpeningDay.Open -> {
-            LimitWords(stringResource(R.string.limit_lesson_ready), line = null, opened = true)
+private fun lessonWords(limit: Limit.Reached): LimitWords =
+    when {
+        limitLifted(limit) -> {
+            LimitWords(
+                stringResource(if (limit.paused) R.string.limit_lessons_back else R.string.limit_lesson_ready),
+                line = null,
+                opened = true,
+            )
         }
 
         limit.freeLessons -> {
@@ -363,13 +370,12 @@ private fun lessonWords(limit: Limit.Reached): LimitWords {
 
         else -> {
             LimitWords(
-                stringResource(R.string.limit_lessons_day),
+                stringResource(if (limit.paused) R.string.limit_lessons_paused else R.string.limit_lessons_day),
                 comesBackLine(limit),
                 label = stringResource(R.string.limit_label_new_lessons),
             )
         }
     }
-}
 
 @Composable
 fun limitWords(
@@ -533,6 +539,7 @@ private fun reachedTitle(
     limit: Limit.Reached,
     subject: LimitSubject,
 ): Int? {
+    if (limit.paused) return R.string.limit_paused
     val used = limit.usedUp
     val guest = limit.tier == LimitTier.Guest
 

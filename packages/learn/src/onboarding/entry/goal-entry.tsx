@@ -3,6 +3,7 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
+import { useCoveredBy } from "../../_components/allowance-context";
 import { PageSectionTitle } from "../../_components/page";
 import { TryLessonRow } from "../../ready-lessons/ready-lessons-sheet";
 import { FreeStartNote } from "../free-start-note";
@@ -54,6 +55,7 @@ export function GoalEntry({
   signUpHref: string;
 }) {
   const t = useExtracted();
+  const coveredBy = useCoveredBy();
   const host = useOnboardingHost();
   const section = host?.kind === "section";
   const formId = useId();
@@ -95,7 +97,7 @@ export function GoalEntry({
         </GoalBox>
 
         {notices}
-        <PaidByNote />
+        <PaidByNote company={coveredBy} />
       </div>
 
       {section && !hasAccount && !asksAccount && <FreeStartNote className="min-[72rem]:hidden" />}

@@ -177,6 +177,8 @@ struct PlanAllowance: Equatable, Sendable {
   }
 
   let tier: Tier
+  /// The company that pays for anything they learn on their own.
+  var coveredBy: String?
   let buddyMessagesToday: Int
   let buddyMessagesDailyLimit: Int?
   /// Goals followed at once.
@@ -242,6 +244,7 @@ extension PlanAllowance {
 
     self.init(
       tier: Tier(rawValue: allowance.tier.rawValue) ?? .free,
+      coveredBy: allowance.coveredBy,
       buddyMessagesToday: messages?.usedToday ?? 0,
       buddyMessagesDailyLimit: messages?.dailyLimit,
       activeGoals: Cap(limit: allowance.activeGoals.limit, used: allowance.activeGoals.used),

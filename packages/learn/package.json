@@ -279,6 +279,7 @@
     "./onboarding/onboarding-actions": "./src/onboarding/onboarding-actions.ts",
     "./onboarding/onboarding-frame": "./src/onboarding/onboarding-frame.tsx",
     "./onboarding/onboarding-skeletons": "./src/onboarding/onboarding-skeletons.tsx",
+    "./onboarding/paid-by-note": "./src/onboarding/paid-by-note.tsx",
     "./onboarding/personalize-detail": "./src/onboarding/personalize-detail.ts",
     "./onboarding/start-flow": "./src/onboarding/start-flow.tsx",
     "./onboarding/steps-flow": "./src/onboarding/steps-flow.tsx",
