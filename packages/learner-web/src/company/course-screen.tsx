@@ -11,10 +11,11 @@ import {
 import { SignUpMainLink } from "@zoonk/learn/_components/subscribe-gate";
 import { GoalErrorMessage } from "@zoonk/learn/onboarding/entry/goal-error";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { Button } from "@zoonk/ui/components/button";
+import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useSignUpHref } from "../components/learn/use-sign-up-href";
+import { Link } from "../i18n/navigation";
 import { CompanyMain } from "./company-main";
 import { CoursePicture } from "./course-card";
 import { useStartAcademyCourse } from "./start-academy-course";
@@ -43,10 +44,16 @@ export function CourseScreen({
   color,
   companySlug,
   course: { id, imageUrl, lessons, line, title },
+  tryHref,
 }: {
   color: string | null;
   companySlug: string;
   course: Pick<BrandCourse, "id" | "imageUrl" | "lessons" | "line" | "title">;
+  /**
+   * For the company's own team before anyone else can start it: where its first lesson plays without
+   * a plan, or null while it has none.
+   */
+  tryHref?: string | null;
 }) {
   const t = useExtracted();
   const signUpHref = useSignUpHref();
@@ -59,24 +66,35 @@ export function CourseScreen({
 
   const problem = error && <GoalErrorMessage error={error} />;
 
-  // Where a plan needs an account, creating one is the only way on, so it takes Start's place.
-  const drawAction = (className: string) =>
-    error?.needsAccount ? (
+  const drawAction = (className: string) => {
+    if (tryHref) {
+      return (
+        <Link className={cn(buttonVariants({ size: "lg" }), className)} href={tryHref}>
+          {words}
+        </Link>
+      );
+    }
+
+    // Where a plan needs an account, creating one is the only way on, so it takes Start's place.
+    return error?.needsAccount ? (
       <SignUpMainLink href={signUpHref} />
     ) : (
       <Button busy={busy} className={className} onClick={start} size="lg">
         {words}
       </Button>
     );
+  };
 
   return (
     <CompanyMain
       bar={
-        <div className="contents lg:hidden">
-          <BottomBar note={problem}>
-            <BottomBarActions>{drawAction("w-full")}</BottomBarActions>
-          </BottomBar>
-        </div>
+        tryHref !== null && (
+          <div className="contents lg:hidden">
+            <BottomBar note={problem}>
+              <BottomBarActions>{drawAction("w-full")}</BottomBarActions>
+            </BottomBar>
+          </div>
+        )
       }
       className={cn(
         "grid content-start gap-8 pt-2 lg:gap-14 lg:pt-12",
@@ -95,10 +113,12 @@ export function CourseScreen({
           <h1 className="text-headline wrap-anywhere">{title}</h1>
           <p className="text-muted-foreground text-lg">{line}</p>
         </div>
-        <div className="flex flex-col items-start gap-4 max-lg:hidden">
-          {drawAction("px-8")}
-          {problem}
-        </div>
+        {tryHref !== null && (
+          <div className="flex flex-col items-start gap-4 max-lg:hidden">
+            {drawAction("px-8")}
+            {problem}
+          </div>
+        )}
         <Lessons lessons={lessons} />
       </div>
     </CompanyMain>

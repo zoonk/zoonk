@@ -17,8 +17,9 @@ function PriceCard() {
 
   const included = [
     t({
-      description: "On the prices card, what a company gets.",
-      message: "Your page, with your name and address",
+      description:
+        "On the prices card, what a company's plan buys first: the company pays for the lessons, so its customers don't.",
+      message: "Lessons your customers don’t pay for",
     }),
     t({
       description: "On the prices card, what a company gets: no limit on learners.",

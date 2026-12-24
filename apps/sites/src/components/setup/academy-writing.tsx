@@ -13,6 +13,9 @@ import { SetupScreen } from "./setup-screen";
 import { WritingProgress } from "./writing-progress";
 import { WritingWait } from "./writing-wait";
 
+/** Between what four real companies took: 62, 87, 134 and 135 seconds (24 Dec 2026). */
+const USUAL_SECONDS = 110;
+
 /** Rows the list starts with, so the first courses land where they were awaited. */
 const ROOM = 5;
 
@@ -25,9 +28,17 @@ function Row({ children, picture }: { children: React.ReactNode; picture: React.
   );
 }
 
-async function WrittenCourse({ color, course }: { color: string | null; course: AcademyCourse }) {
+async function WrittenCourse({
+  color,
+  course: { imageUrl, title },
+  source,
+}: {
+  color: string | null;
+  course: AcademyCourse;
+  /** What it was written from, where they come from more than one place. */
+  source: AcademyCourse["source"];
+}) {
   const t = await getExtracted();
-  const { imageUrl, source, title } = course;
 
   return (
     <Row picture={<CoursePicture className="size-20" color={color} imageUrl={imageUrl} />}>
@@ -75,6 +86,7 @@ export async function AcademyWriting({ site }: { site: LiveSite }) {
     return redirect({ href: "/dashboard/courses", locale: language });
   }
 
+  const sources = new Set(courses.map(({ source }) => JSON.stringify(source)));
   const rooms = writing.isWriting ? Math.max(ROOM - courses.length, 1) : 0;
 
   return (
@@ -99,15 +111,27 @@ export async function AcademyWriting({ site }: { site: LiveSite }) {
       {writing.isWriting && (
         <WritingProgress
           company={toCompany(site)}
-          courses={courses.length}
           now={now}
           startedAt={writing.startedAt}
-        />
+          usualSeconds={USUAL_SECONDS}
+        >
+          {courses.length > 0 &&
+            t({
+              description: "How many courses of a company's academy are written so far.",
+              message: "{count, plural, one {# course} other {# courses}}",
+              values: { count: courses.length },
+            })}
+        </WritingProgress>
       )}
       {(courses.length > 0 || rooms > 0) && (
         <ul className="flex flex-col gap-5">
           {courses.map((course) => (
-            <WrittenCourse color={site.color} course={course} key={course.id} />
+            <WrittenCourse
+              color={site.color}
+              course={course}
+              key={course.id}
+              source={sources.size > 1 ? course.source : null}
+            />
           ))}
           {Array.from({ length: rooms }, (_, index) => (
             <CourseRoom key={courses.length + index} />

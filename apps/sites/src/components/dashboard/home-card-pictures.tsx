@@ -2,9 +2,8 @@
 
 import { type AcademyCourse } from "@zoonk/core/brands/academy/get-academy";
 import { type HomeCard } from "@zoonk/core/brands/numbers/home-cards";
-import { CoursePicture } from "@zoonk/learner-web/company/course-card";
+import { useWantLabel } from "@zoonk/learn/company/want-label";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, PlusIcon } from "lucide-react";
@@ -14,28 +13,18 @@ import { useDashboard } from "./dashboard-context";
 /** What a picture is drawn from: the company's own courses. */
 export type HomePictureCourse = Pick<AcademyCourse, "id" | "imageUrl" | "lessons" | "title">;
 
-const SHARES = { few: 0.28, most: 0.82, some: 0.55 };
 const PANEL_CLASS = "bg-background rounded-2xl px-4 py-3.5 text-sm shadow-xs";
 
-/** How far people got in each course, some less than others. */
-function StuckPicture({ courses }: { courses: readonly HomePictureCourse[] }) {
-  const color = useDashboard()?.company.color ?? null;
+/** Someone types what they want to do, the way the academy's box asks. */
+function AskedPicture({ example }: { example: string }) {
+  const label = useWantLabel();
 
   return (
-    <div className="flex w-full flex-col gap-4">
-      {[SHARES.most, SHARES.some, SHARES.few].map((share, index) => (
-        <div className="flex items-center gap-3" key={share}>
-          <CoursePicture
-            className="size-9 rounded-lg"
-            color={color}
-            imageUrl={courses[index]?.imageUrl ?? null}
-          />
-          <Meter className="bg-background h-2 flex-1">
-            <MeterFill className="bg-success" share={share} />
-          </Meter>
-        </div>
-      ))}
-    </div>
+    <p className={cn(PANEL_CLASS, "w-full text-base")}>
+      <span className="line-clamp-2 wrap-anywhere">
+        <span className="font-medium">{label}</span> {example}
+      </span>
+    </p>
   );
 }
 
@@ -129,15 +118,17 @@ function JobPicture() {
 export function HomeCardPicture({
   card,
   courses,
+  example,
 }: {
   card: HomeCard;
   courses: readonly HomePictureCourse[];
+  example: string;
 }) {
   const pictures: Record<HomeCard, React.ReactNode> = {
     ai: <AiPicture />,
     jobs: <JobPicture />,
     lessons: <LessonPicture courses={courses} />,
-    problems: <StuckPicture courses={courses} />,
+    problems: <AskedPicture example={example} />,
     team: <TeamPicture />,
   };
 

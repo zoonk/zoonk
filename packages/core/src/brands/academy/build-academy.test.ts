@@ -9,7 +9,7 @@ import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { claimReadyMail, claimWaitingMail, returnSetupMail } from "../pages/setup-mail";
 import { academyCourseFixture } from "../problems/_test-utils/academy-course";
 import { buildAcademy } from "./build-academy";
-import { findFirstLesson, findLeadCourse } from "./first-lesson";
+import { findFirstLesson, findLeadCourse, getTeamFirstLesson } from "./first-lesson";
 import { endAcademyWork, takeAcademyWork } from "./owe-academy";
 import { takeSetupFindings } from "./take-setup-findings";
 
@@ -219,6 +219,44 @@ describe(findLeadCourse, () => {
     await prisma.brandSite.update({ data: { state: "ready" }, where: { organizationId } });
 
     await expect(findLeadCourse(organizationId)).resolves.toBeNull();
+  });
+});
+
+describe(getTeamFirstLesson, () => {
+  it("lets a team play the one lesson written for it, and wait for it, but no other course", async () => {
+    const { organizationId, product } = await gathered();
+    await buildAcademy({ organizationId });
+    const place = { organizationId, productId: product.id };
+    const lead = await academyCourseFixture(place);
+    const other = await academyCourseFixture({ ...place, title: "Quiet a loud chain" });
+    const read = (courseId: string) => getTeamFirstLesson({ courseId, organizationId });
+
+    await expect(read(lead.id)).resolves.toStrictEqual({ startedAt: null, status: "writing" });
+    await expect(read(other.id)).resolves.toStrictEqual({ status: "none" });
+
+    const { chapter, course, lessons } = await companyCourseFixture({ organizationId });
+    const lessonId = lessons[0]?.lesson.id ?? "";
+
+    await prisma.courseChapter.update({
+      data: { courseId: lead.id },
+      where: { courseId_chapterId: { chapterId: chapter.id, courseId: course.id } },
+    });
+
+    await prisma.lesson.update({ data: { contentStatus: "running" }, where: { id: lessonId } });
+
+    await expect(read(lead.id)).resolves.toMatchObject({ status: "writing" });
+
+    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lessonId } });
+
+    await expect(read(lead.id)).resolves.toStrictEqual({ lessonId, status: "ready" });
+
+    await prisma.lesson.update({ data: { contentStatus: "failed" }, where: { id: lessonId } });
+
+    await expect(read(lead.id)).resolves.toStrictEqual({ status: "none" });
+
+    await signInAs(await userFixture());
+
+    await expect(read(lead.id)).resolves.toMatchObject({ status: "notFound" });
   });
 });
 

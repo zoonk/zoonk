@@ -43,6 +43,7 @@ msgctxt "7NFfmz"
 msgid "Products"
 msgstr "Prodotti"
 
+#: src/app/[host]/[lang]/(site)/(preview)/courses/[courseSlug]/try/page.tsx
 #: src/app/[host]/[lang]/(site)/(preview)/dashboard/courses/[courseId]/[lessonId]/try/page.tsx
 msgctxt "TJo5E6"
 msgid "Preview"
@@ -1633,9 +1634,9 @@ msgstr "Modifica qualsiasi lezione"
 
 #. What a company can do with its academy: read which problems its customers bring most.
 #: src/components/dashboard/home-cards.tsx
-msgctxt "z18W2R"
-msgid "See where people get stuck"
-msgstr "Scopri dove le persone si bloccano"
+msgctxt "qcSwOf"
+msgid "See what people ask"
+msgstr "Scopri cosa chiedono le persone"
 
 #: src/components/dashboard/home-cards.tsx
 msgctxt "6g-RkT"
@@ -2888,6 +2889,12 @@ msgctxt "JiaScE"
 msgid "Keep going"
 msgstr "Continua"
 
+#. Title while the first lesson of a company's new academy is written, over its name and the time left.
+#: src/components/lesson-writing.tsx
+msgctxt "FGtKWd"
+msgid "Writing your first lesson"
+msgstr "Stiamo preparando la tua prima lezione"
+
 #: src/components/making-steps.tsx
 msgctxt "wNnnFa"
 msgid "Your first courses"
@@ -2953,6 +2960,12 @@ msgstr "Puoi uscire. Ti manderemo un’email quando sarà tutto pronto."
 msgctxt "H_prue"
 msgid "Writing your academy"
 msgstr "Stiamo preparando la tua accademia"
+
+#. How many courses of a company's academy are written so far.
+#: src/components/setup/academy-writing.tsx
+msgctxt "ebYCdR"
+msgid "{count, plural, one {# course} other {# courses}}"
+msgstr "{count, plural, one {# corso} other {# corsi}}"
 
 #. When what a company typed or sent has no question about using what it sells.
 #: src/components/setup/add-questions.tsx
@@ -3205,12 +3218,6 @@ msgstr "Collegato dal tuo sito web"
 msgctxt "jCnGlZ"
 msgid "Add {title}"
 msgstr "Aggiungi {title}"
-
-#. How many courses of a company's academy are written so far.
-#: src/components/setup/writing-progress.tsx
-msgctxt "ebYCdR"
-msgid "{count, plural, one {# course} other {# courses}}"
-msgstr "{count, plural, one {# corso} other {# corsi}}"
 
 #. The Zoonk logo at the foot of a company's page: Zoonk runs it.
 #: src/components/site-footer.tsx

@@ -1,5 +1,6 @@
 "use client";
 
+import { ACADEMY_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
 import { useShareLink } from "@zoonk/learn/_utils/use-share-link";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { CoursePicture } from "@zoonk/learner-web/company/course-card";
@@ -31,8 +32,8 @@ export function FreshHome({
     <section className="bg-muted flex max-w-5xl flex-col items-start gap-6 rounded-2xl p-5 sm:flex-row sm:items-center sm:gap-10 lg:p-8">
       <a
         className="bg-background focus-visible:ring-ring/50 press flex w-full shrink-0 flex-col overflow-hidden rounded-xl shadow-md outline-none [--press-scale:0.99] focus-visible:ring-[3px] sm:w-64"
-        href="/"
-        rel="noopener"
+        href={ACADEMY_PATH}
+        rel="noreferrer"
         target="_blank"
       >
         <CoursePicture

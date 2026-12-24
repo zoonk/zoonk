@@ -98,8 +98,9 @@ export function WebsiteBox({ id }: { id: string }) {
           </span>
         ) : (
           t({
-            description: "Under the box where a visitor types their company's website.",
-            message: "See your academy before you pay.",
+            description:
+              "Under the box where a visitor types their company's website: a company's academy opens to everyone without paying.",
+            message: "Going live is free.",
           })
         )}
       </p>

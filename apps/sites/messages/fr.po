@@ -43,6 +43,7 @@ msgctxt "7NFfmz"
 msgid "Products"
 msgstr "Produits"
 
+#: src/app/[host]/[lang]/(site)/(preview)/courses/[courseSlug]/try/page.tsx
 #: src/app/[host]/[lang]/(site)/(preview)/dashboard/courses/[courseId]/[lessonId]/try/page.tsx
 msgctxt "TJo5E6"
 msgid "Preview"
@@ -1633,9 +1634,9 @@ msgstr "Modifier n’importe quelle leçon"
 
 #. What a company can do with its academy: read which problems its customers bring most.
 #: src/components/dashboard/home-cards.tsx
-msgctxt "z18W2R"
-msgid "See where people get stuck"
-msgstr "Voir où les gens bloquent"
+msgctxt "qcSwOf"
+msgid "See what people ask"
+msgstr "Voir les questions"
 
 #: src/components/dashboard/home-cards.tsx
 msgctxt "6g-RkT"
@@ -2888,6 +2889,12 @@ msgctxt "JiaScE"
 msgid "Keep going"
 msgstr "Continuer"
 
+#. Title while the first lesson of a company's new academy is written, over its name and the time left.
+#: src/components/lesson-writing.tsx
+msgctxt "FGtKWd"
+msgid "Writing your first lesson"
+msgstr "Préparation de ta première leçon"
+
 #: src/components/making-steps.tsx
 msgctxt "wNnnFa"
 msgid "Your first courses"
@@ -2953,6 +2960,12 @@ msgstr "Tu peux partir. On t’enverra un e-mail quand ce sera prêt."
 msgctxt "H_prue"
 msgid "Writing your academy"
 msgstr "Préparation de ton académie"
+
+#. How many courses of a company's academy are written so far.
+#: src/components/setup/academy-writing.tsx
+msgctxt "ebYCdR"
+msgid "{count, plural, one {# course} other {# courses}}"
+msgstr "{count, plural, one {# cours} other {# cours}}"
 
 #. When what a company typed or sent has no question about using what it sells.
 #: src/components/setup/add-questions.tsx
@@ -3205,12 +3218,6 @@ msgstr "Lien depuis ton site"
 msgctxt "jCnGlZ"
 msgid "Add {title}"
 msgstr "Ajouter {title}"
-
-#. How many courses of a company's academy are written so far.
-#: src/components/setup/writing-progress.tsx
-msgctxt "ebYCdR"
-msgid "{count, plural, one {# course} other {# courses}}"
-msgstr "{count, plural, one {# cours} other {# cours}}"
 
 #. The Zoonk logo at the foot of a company's page: Zoonk runs it.
 #: src/components/site-footer.tsx

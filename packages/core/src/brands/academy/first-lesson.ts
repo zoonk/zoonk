@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { LISTED_COURSE } from "./listed-course";
 
 /**
@@ -28,17 +29,88 @@ export async function findLeadCourse(organizationId: string): Promise<string | n
   return site && started === 0 ? (lead?.courseId ?? null) : null;
 }
 
-/** Internal workflow bridge. Null until its lessons have names. */
-export async function findFirstLesson(courseId: string): Promise<string | null> {
+async function readFirstLesson(courseId: string) {
   const first = await prisma.courseChapter.findFirst({
     orderBy: [{ level: "asc" }, { position: "asc" }],
     select: {
       chapter: {
-        select: { lessons: { orderBy: { position: "asc" }, select: { lessonId: true }, take: 1 } },
+        select: {
+          lessons: {
+            orderBy: { position: "asc" },
+            select: { lesson: { select: { contentStatus: true, createdAt: true, id: true } } },
+            take: 1,
+          },
+        },
       },
     },
     where: { courseId },
   });
 
-  return first?.chapter.lessons[0]?.lessonId ?? null;
+  return first?.chapter.lessons[0]?.lesson ?? null;
+}
+
+/** Internal workflow bridge. Null until its lessons have names. */
+export async function findFirstLesson(courseId: string): Promise<string | null> {
+  const lesson = await readFirstLesson(courseId);
+  return lesson?.id ?? null;
+}
+
+export type TeamFirstLesson =
+  | { lessonId: string; status: "ready" }
+  | { startedAt: Date | null; status: "writing" };
+
+/**
+ * The lesson someone on the team can play from a course before the academy is live. Trying it makes
+ * nobody a learner, so it never writes the next one; a course with none written yet has none to try.
+ */
+export async function getTeamFirstLesson({
+  courseId,
+  organizationId: company,
+}: {
+  courseId: string;
+  organizationId?: string;
+}): Promise<BrandRefusal | TeamFirstLesson | { status: "none" }> {
+  const actor = await getBrandActor({ organizationId: company, role: "member" });
+
+  if (actor.status !== "ready") {
+    return actor;
+  }
+
+  const { organizationId } = actor;
+
+  const [course, lead] = await Promise.all([
+    prisma.course.findUnique({ where: { id: courseId, organizationId } }),
+    findLeadCourse(organizationId),
+  ]);
+
+  if (!course) {
+    return { status: "none" };
+  }
+
+  const lesson = await readFirstLesson(course.id);
+
+  if (!lesson) {
+    return lead === course.id && course.outlineStatus !== "failed"
+      ? { startedAt: null, status: "writing" }
+      : { status: "none" };
+  }
+
+  switch (lesson.contentStatus) {
+    case "completed":
+      return { lessonId: lesson.id, status: "ready" };
+    case "failed":
+      return { status: "none" };
+    case "pending":
+    case "running":
+      return { startedAt: lesson.createdAt, status: "writing" };
+    default:
+      return lesson.contentStatus satisfies never;
+  }
+}
+
+/** How many of a company's lessons are written or can't be, for a screen that waits for the next. */
+export async function countEndedLessons(organizationId: string): Promise<number> {
+  return prisma.lesson.count({
+    where: { contentStatus: { in: ["completed", "failed"] }, organizationId },
+  });
 }

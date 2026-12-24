@@ -43,6 +43,7 @@ msgctxt "7NFfmz"
 msgid "Products"
 msgstr "제품"
 
+#: src/app/[host]/[lang]/(site)/(preview)/courses/[courseSlug]/try/page.tsx
 #: src/app/[host]/[lang]/(site)/(preview)/dashboard/courses/[courseId]/[lessonId]/try/page.tsx
 msgctxt "TJo5E6"
 msgid "Preview"
@@ -1633,9 +1634,9 @@ msgstr "레슨 수정하기"
 
 #. What a company can do with its academy: read which problems its customers bring most.
 #: src/components/dashboard/home-cards.tsx
-msgctxt "z18W2R"
-msgid "See where people get stuck"
-msgstr "이용자가 어려워하는 부분 확인하기"
+msgctxt "qcSwOf"
+msgid "See what people ask"
+msgstr "이용자 질문 확인하기"
 
 #: src/components/dashboard/home-cards.tsx
 msgctxt "6g-RkT"
@@ -2888,6 +2889,12 @@ msgctxt "JiaScE"
 msgid "Keep going"
 msgstr "계속하기"
 
+#. Title while the first lesson of a company's new academy is written, over its name and the time left.
+#: src/components/lesson-writing.tsx
+msgctxt "FGtKWd"
+msgid "Writing your first lesson"
+msgstr "첫 레슨을 만들고 있어요"
+
 #: src/components/making-steps.tsx
 msgctxt "wNnnFa"
 msgid "Your first courses"
@@ -2953,6 +2960,12 @@ msgstr "페이지를 닫아도 돼요. 코스가 준비되면 이메일로 알�
 msgctxt "H_prue"
 msgid "Writing your academy"
 msgstr "아카데미를 만들고 있어요"
+
+#. How many courses of a company's academy are written so far.
+#: src/components/setup/academy-writing.tsx
+msgctxt "ebYCdR"
+msgid "{count, plural, one {# course} other {# courses}}"
+msgstr "{count, plural, other {#개 코스}}"
 
 #. When what a company typed or sent has no question about using what it sells.
 #: src/components/setup/add-questions.tsx
@@ -3205,12 +3218,6 @@ msgstr "웹사이트에서 연결됨"
 msgctxt "jCnGlZ"
 msgid "Add {title}"
 msgstr "{title} 추가"
-
-#. How many courses of a company's academy are written so far.
-#: src/components/setup/writing-progress.tsx
-msgctxt "ebYCdR"
-msgid "{count, plural, one {# course} other {# courses}}"
-msgstr "{count, plural, other {#개 코스}}"
 
 #. The Zoonk logo at the foot of a company's page: Zoonk runs it.
 #: src/components/site-footer.tsx
