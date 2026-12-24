@@ -20,7 +20,8 @@ export type DocumentToRead = {
   isWebsite: boolean;
   /**
    * How much of it is read: whole for a company that pays, and again each week, a good part while one
-   * sets up its academy, and otherwise nothing past a website's first pages (0).
+   * sets up its academy, and otherwise nothing past a website's first pages (0), as for a website
+   * nobody showed is the one's that sets up.
    */
   maxPages: number;
   /** The domain it has to stay on, since it speaks for the company. Null for any other address. */
@@ -70,8 +71,13 @@ export async function startDocumentReading({
 
   const isSite = document !== null && isWebsite(document);
 
+  const isOwn =
+    document !== null && isOwnWebsite({ domain: document.organization.domain, website: document });
+
   const setupPages =
-    document && (await isInSetup(document.organizationId)) ? SETUP_LIMITS.pages : 0;
+    document && (isOwn || !isSite) && (await isInSetup(document.organizationId))
+      ? SETUP_LIMITS.pages
+      : 0;
 
   const maxPages = subscription ? MAX_DOCUMENT_PAGES : setupPages;
 
@@ -91,10 +97,7 @@ export async function startDocumentReading({
     maxPages,
     organizationId: document.organizationId,
     origin,
-    ownDomain:
-      isSite && url && isOwnWebsite({ domain: document.organization.domain, website: document })
-        ? toRegistrableDomain(url)
-        : null,
+    ownDomain: isSite && url && isOwn ? toRegistrableDomain(url) : null,
     pagesRead: skipUnread ? pageReadingsSchema.nullable().parse(pagesRead) : null,
     title: replacementTitle ?? title,
     url: replacementUrl ?? url,

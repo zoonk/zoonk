@@ -150,8 +150,14 @@ async function read(reading: Reading): Promise<ReadingOutcome> {
   const started =
     document.isWebsite && (isAsked || document.maxPages === 0) ? await startWebsite(reading) : null;
 
-  return document.maxPages > 0
-    ? readDocumentAddressStep({ document, documentId, runId })
+  // A website's first pages can show it's the company's, which opens the rest of it.
+  const open =
+    document.maxPages === 0 && started?.status === "started"
+      ? await startDocumentReadingStep({ documentId, runId })
+      : document;
+
+  return open && open.maxPages > 0
+    ? readDocumentAddressStep({ document: open, documentId, runId })
     : (started ?? NOT_FOUND);
 }
 
