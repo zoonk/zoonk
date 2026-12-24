@@ -5,6 +5,7 @@ import { askSchoolNow, openSchoolRecord } from "@zoonk/core/schools/access/run-s
 import { seeAbsenceNotice } from "@zoonk/core/schools/attention/absence-notice";
 import {
   addToTalk,
+  bringTalkBack,
   endTalk,
   planTalk,
   sayItHelped,
@@ -71,4 +72,8 @@ export async function sayItHelpedAction(sent: Unchecked<z.input<typeof sayItHelp
 
 export async function endTalkAction(sent: Unchecked<z.input<typeof endTalk.input>>) {
   return runChange(endTalk, sent);
+}
+
+export async function bringTalkBackAction(sent: Unchecked<z.input<typeof bringTalkBack.input>>) {
+  return runChange(bringTalkBack, sent);
 }

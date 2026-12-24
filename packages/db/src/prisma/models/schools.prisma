@@ -1023,7 +1023,8 @@ model Concern {
   createdAt   DateTime     @default(now()) @map("created_at")
   updatedAt   DateTime     @default(now()) @updatedAt @map("updated_at")
 
-  @@unique([personId, why], map: "concerns_open_key", where: raw("closed_at IS NULL"))
+  /// One with nothing decided. A new worry sits beside an older one whose step is still being tried.
+  @@unique([personId, why], map: "concerns_open_key", where: raw("closed_at IS NULL AND next_step IS NULL"))
   @@index([personId])
   @@index([schoolId], map: "concerns_open_idx", where: raw("closed_at IS NULL"))
   @@map("concerns")
@@ -1056,6 +1057,8 @@ model SchoolMessage {
   thread       SchoolMessage?    @relation("thread", fields: [schoolId, threadId], references: [schoolId, id], onDelete: Cascade)
   replies      SchoolMessage[]   @relation("thread")
   isUrgent     Boolean           @default(false) @map("is_urgent")
+  /// Until then its sender may take it back, and nobody else sees it. Null for what can't be taken back.
+  undoUntil    DateTime?         @map("undo_until")
   createdAt    DateTime          @default(now()) @map("created_at")
   updatedAt    DateTime          @default(now()) @updatedAt @map("updated_at")
   deliveries   MessageDelivery[]
@@ -1088,6 +1091,9 @@ model MessageDelivery {
   message    SchoolMessage @relation(fields: [schoolId, messageId], references: [schoolId, id], onDelete: Cascade)
   personId   String        @map("person_id") @db.Uuid
   person     SchoolPerson  @relation(fields: [schoolId, personId], references: [schoolId, id], onDelete: Cascade)
+  /// One conversation between a family and the school: a first message's copy starts it, and every copy after it,
+  /// of either side, has the same.
+  talkId     String        @default(dbgenerated("uuidv7()")) @map("talk_id") @db.Uuid
   /// The children they got it for, when it isn't about one. Their right to hear about one of them opens it.
   childIds   String[]      @default([]) @map("child_ids") @db.Uuid
   state      DeliveryState @default(waiting)
@@ -1102,6 +1108,7 @@ model MessageDelivery {
   @@unique([schoolId, id])
   @@unique([messageId, personId], name: "messagePerson")
   @@index([personId, createdAt])
+  @@index([talkId])
   @@map("message_deliveries")
 }
 

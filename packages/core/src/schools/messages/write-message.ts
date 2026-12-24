@@ -16,6 +16,8 @@ export type Recipient = {
   /** The children they get it for, by the ids this adult reaches them with. */
   childIds: string[];
   personId: string;
+  /** The talk it goes on. Without one, their copy starts a talk of its own. */
+  talkId?: string;
 };
 
 type NewMessage = {
@@ -29,6 +31,8 @@ type NewMessage = {
   /** Null when the school's own rules wrote it. */
   senderId: string | null;
   threadId?: string | null;
+  /** Nobody but its sender sees it before then. */
+  undoUntil?: Date;
   /** Recordings by language. */
   voice?: JsonObject;
   words: string;

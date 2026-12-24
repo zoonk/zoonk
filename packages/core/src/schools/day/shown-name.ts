@@ -17,21 +17,61 @@ export function getInitials(person: Named): string {
   return `${firstLetter(getFirst(person))}${firstLetter(last)}`;
 }
 
-/** What each student of a class is called there: two Anas are told apart by their family's letter. */
-export function nameClassmates<Person extends Named>(
+type Classmate = Named & {
+  /** Their number in the class, which tells apart two with the very same name. */
+  number?: number | null;
+};
+
+export type ShownName = { full: string; initials: string; kept: string; short: string };
+
+const join = (parts: readonly (number | string | null)[], separator: string) =>
+  parts.filter(Boolean).join(separator);
+
+/** From the shortest up, ending with what says the most. */
+function listNames(person: Classmate) {
+  const first = getFirst(person);
+  const letter = firstLetter(person.familyName);
+  const withLetter = letter ? `${first} ${letter}.` : first;
+  const full = getFullName(person);
+  const { number = null } = person;
+
+  return {
+    kept: [first, withLetter, join([withLetter, number], " · ")],
+    short: [first, withLetter, full, join([full, number], " · ")],
+  };
+}
+
+/** Finds the shortest name nobody else there has. */
+function tellApart(all: readonly (readonly string[])[]): (names: readonly string[]) => string {
+  const counts = Map.groupBy(
+    all.flatMap((names) => [...new Set(names.map((name) => name.toLowerCase()))]),
+    (name) => name,
+  );
+
+  return (names) =>
+    names.find((name) => (counts.get(name.toLowerCase())?.length ?? 0) <= 1) ?? names.at(-1) ?? "";
+}
+
+/**
+ * What each student of a class is called there: two Anas are told apart by their family's letter, and by all of
+ * their name when the letter is the same too. A phone keeps no family name, so `kept` goes from the letter to the
+ * number.
+ */
+export function nameClassmates<Person extends Classmate>(
   people: readonly Person[],
-): (person: Person) => { full: string; initials: string; short: string } {
-  const counts = Map.groupBy(people, (person) => getFirst(person).toLowerCase());
+): (person: Person) => ShownName {
+  const all = people.map((person) => listNames(person));
+  const findKept = tellApart(all.map(({ kept }) => kept));
+  const findShort = tellApart(all.map(({ short }) => short));
 
   return (person) => {
-    const first = getFirst(person);
-    const isShared = (counts.get(first.toLowerCase())?.length ?? 0) > 1;
-    const letter = firstLetter(person.familyName);
+    const { kept, short } = listNames(person);
 
     return {
       full: getFullName(person),
       initials: getInitials(person),
-      short: isShared && letter ? `${first} ${letter}.` : first,
+      kept: findKept(kept),
+      short: findShort(short),
     };
   };
 }

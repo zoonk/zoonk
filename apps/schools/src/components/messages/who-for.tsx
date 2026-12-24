@@ -33,7 +33,7 @@ function useGroupName() {
         })
       : t({
           description:
-            "Students whose family didn't say yes to an earlier message, as people to write to.",
+            "Students whose family didn't answer an earlier message, as people to write to.",
           message: "{count, number} haven’t answered “{title}”",
           values: { count, title: title ?? "" },
         });

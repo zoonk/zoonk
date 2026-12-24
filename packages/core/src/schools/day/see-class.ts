@@ -13,7 +13,13 @@ import { readAlerts } from "./read-alerts";
 import { readTheirSubjects } from "./their-subjects";
 
 export const shownNameSchema = z
-  .object({ full: z.string(), initials: z.string(), short: z.string() })
+  .object({
+    full: z.string(),
+    initials: z.string(),
+    /** All a phone may keep of it for later: the first name, with what tells two apart. */
+    kept: z.string(),
+    short: z.string(),
+  })
   .meta({ id: "ShownName" });
 
 const classSchema = z.object({

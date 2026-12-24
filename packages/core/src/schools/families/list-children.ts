@@ -9,7 +9,7 @@ import { toDay } from "../day/day-date";
 import { getFullName, getInitials } from "../day/shown-name";
 import { answerChoiceSchema } from "../messages/answer-choice";
 import { composeMessage } from "../messages/compose-message";
-import { readAsks, readTranslations, showsMarks } from "../messages/message-asks";
+import { asksBack, readAsks, readTranslations } from "../messages/message-asks";
 import { getPastDay, pickLanguage } from "../messages/read-message";
 import { buildCalendar } from "../places/calendar";
 import { hasClasses } from "../places/cycle";
@@ -243,18 +243,30 @@ export const listQuestions = defineSchoolList({
       children.map(({ calledName, givenName, id }) => [id, calledName ?? givenName]),
     );
 
-    const waiting = rows.flatMap((copy) => {
+    // A teacher who asked twice about one child wants one meeting, so the last time is the one that waits.
+    const once = new Map(
+      rows.toReversed().map((row) => {
+        const asks = readAsks(row.message.asks);
+        const isMeeting = asks?.kind === "meeting";
+
+        return [
+          isMeeting ? `${row.message.aboutId}:${asks.teacherId}:${row.personId}` : row.id,
+          row,
+        ];
+      }),
+    );
+
+    const asked = [...once.values()].toSorted(
+      (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+    );
+
+    const waiting = asked.flatMap((copy) => {
       const { childIds, id, message, person, schoolId } = copy;
       const { absence } = message;
       const asks = readAsks(message.asks);
       const school = schools.find((one) => one.id === schoolId);
 
-      const isAsked =
-        asks !== null &&
-        asks.kind !== "arrived" &&
-        asks.kind !== "readingAloud" &&
-        !showsMarks(asks) &&
-        (absence === null || isStillNews({ absence, asks, copy }));
+      const isAsked = asksBack(asks) && (absence === null || isStillNews({ absence, asks, copy }));
 
       if (!isAsked || !school) {
         return [];

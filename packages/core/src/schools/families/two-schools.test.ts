@@ -15,6 +15,7 @@ import { type FakeChannel, makeFakeChannel } from "../messages/_test-utils/fake-
 import { runSchoolWork } from "../messages/_test-utils/run-school-work";
 import { answerMessage } from "../messages/answer-message";
 import { receiveEvents } from "../messages/receive-events";
+import { sendMessage } from "../messages/send-message";
 import { readDeliveryLink } from "../sessions/delivery-link";
 import { listChildren, listQuestions } from "./list-children";
 
@@ -39,6 +40,8 @@ const REPLY = {
   stops: false,
   voice: null,
 } as const;
+
+const pass = (days: number) => vi.setSystemTime(Date.now() + days * DAY);
 
 type School = Awaited<ReturnType<typeof makeOneSchool>>;
 
@@ -67,11 +70,11 @@ describe("a mother with a child in each of two schools", { timeout: 60_000 }, ()
       name,
     });
 
-  const markAway = (school: School, child: Name) =>
+  const markAway = (school: School, child: Name, day = toDate(toDay(new Date()))) =>
     school.within(async (db) => {
       const { id } = await db.absence.create({
         data: {
-          day: toDate(toDay(new Date())),
+          day,
           personId: school.personId(child),
           ...startCase([{ at: new Date(), personId: null, step: "away" }]),
         },
@@ -80,28 +83,45 @@ describe("a mother with a child in each of two schools", { timeout: 60_000 }, ()
       await oweSchoolWork(db, { dueAt: new Date(), kind: TELL_WORK, rowId: id });
     });
 
-  const ask = async (school: School, child: Name) => {
-    await markAway(school, child);
+  const ask = async (school: School, child: Name, day?: Date) => {
+    await markAway(school, child, day);
     await runSchoolWork(school.schoolId);
   };
 
-  /** What the family wrote, by whose absence it's kept under. */
-  const listWords = async () => {
+  const listAbsences = async () => {
     const kept = await Promise.all(
       [river, hill].map((school) =>
         school.within((db) => db.absence.findMany({ include: { person: true } })),
       ),
     );
 
-    return kept
-      .flat()
-      .flatMap(({ person, story }) =>
-        readStory(story).flatMap((step) =>
-          step.step === "answered" && step.words
-            ? [`${person.givenName}: ${unseal(step.words)}`]
-            : [],
+    return kept.flat();
+  };
+
+  /** What the family wrote, by whose absence it's kept under. */
+  const listWords = async () => {
+    const absences = await listAbsences();
+
+    return absences.flatMap(({ person, story }) =>
+      readStory(story).flatMap((step) =>
+        step.step === "answered" && step.words
+          ? [`${person.givenName}: ${unseal(step.words)}`]
+          : [],
+      ),
+    );
+  };
+
+  /** What reached whoever wrote to them. */
+  const listReplies = async () => {
+    const kept = await Promise.all(
+      [river, hill].map((school) =>
+        school.within((db) =>
+          db.schoolMessage.findMany({ orderBy: { createdAt: "asc" }, where: { fromFamily: true } }),
         ),
-      );
+      ),
+    );
+
+    return kept.flat().map(({ words }) => words);
   };
 
   beforeEach(async () => {
@@ -193,45 +213,119 @@ describe("a mother with a child in each of two schools", { timeout: 60_000 }, ()
       expect(texts.writtenBack).toStrictEqual([]);
     });
 
-    it("never has a reply guessed among three children: it's asked once, with a link to each", async () => {
+    it("reaches both offices at once when both children are missing, and asks which with a link to each", async () => {
       await ask(river, ANA);
-      vi.setSystemTime(Date.now() + DAY);
       await ask(hill, LEO);
-      await ask(river, LIV);
-
-      // Written about Ana yesterday, and with us only now.
-      await say("SM1", "Ana is with her aunt");
-      await say("SM2", "She'll be back tomorrow");
+      await say("SM1", "She is with her aunt");
+      await say("SM2", "Back tomorrow");
       await say("SM3", "This one", "a-message-nobody-sent");
 
-      await expect(listWords()).resolves.toStrictEqual([]);
+      const words = ["She is with her aunt", "Back tomorrow", "This one"];
+
+      await expect(listWords()).resolves.toStrictEqual([
+        ...words.map((one) => `Ana: ${one}`),
+        ...words.map((one) => `Leo: ${one}`),
+      ]);
+
+      // Nothing is settled by them, and she's still asked about each.
+      await expect(listAbsences()).resolves.toMatchObject([
+        { state: "toRead" },
+        { state: "toRead" },
+      ]);
+
+      await signInToSchool(mother);
+
+      await expect(readQuestions()).resolves.toHaveLength(2);
+
       expect(texts.writtenBack).toHaveLength(1);
 
-      const [{ address, words } = { address: "", words: "" }] = texts.writtenBack;
-      const links = [...words.matchAll(/#(?<link>\S+)/gu)].map(({ groups }) => groups?.link);
+      const [{ address, words: back } = { address: "", words: "" }] = texts.writtenBack;
+
+      const links = [...back.matchAll(/#(?<link>\S+)/gu)].flatMap(
+        ({ groups }) => groups?.link ?? [],
+      );
 
       expect(address).toBe(phone);
-      expect(words).toMatch(/Liv.*Hill School: Leo.*River School: Tuesday: Ana/su);
-      expect(links).toHaveLength(3);
+      expect(back).toMatch(/Hill School: Leo.*River School: Ana/su);
+      expect(links).toHaveLength(2);
 
-      const deliveryId = readDeliveryLink(links[2] ?? "", new Date())?.deliveryId ?? "";
+      const [ofLeo = ""] = links;
+      const deliveryId = readDeliveryLink(ofLeo, new Date())?.deliveryId ?? "";
+      await changeByLink(ofLeo, answerMessage, { choice: "sick", deliveryId, words: null });
 
-      await changeByLink(links[2] ?? "", answerMessage, {
-        choice: null,
-        deliveryId,
-        words: "Ana is with her aunt",
-      });
+      await expect(listAbsences()).resolves.toMatchObject([
+        { reason: null, state: "toRead" },
+        { reason: "sick", state: "toRead" },
+      ]);
+    });
 
-      await expect(listWords()).resolves.toStrictEqual(["Ana: Ana is with her aunt"]);
+    it("adds what she writes after her tap to the same day's case, and asks nothing", async () => {
+      await ask(river, ANA);
+
+      const [sent] = texts.sent;
+      const link = sent?.url.split("#")[1] ?? "";
+      const deliveryId = readDeliveryLink(link, new Date())?.deliveryId ?? "";
+      await changeByLink(link, answerMessage, { choice: "sick", deliveryId, words: null });
+      await say("SM1", "She has a fever too");
+
+      await expect(listWords()).resolves.toStrictEqual(["Ana: She has a fever too"]);
+      expect(texts.writtenBack).toStrictEqual([]);
+    });
+
+    it("answers what's still talked about, through the days of one family", async () => {
+      const write = async (words: string, personIds: string[] | null) => {
+        await river.signIn();
+
+        const sent = await changeSchool(
+          sendMessage,
+          personIds
+            ? { asks: null, classId: river.classId("6A"), personIds, words }
+            : { asks: null, classId: river.classId("6A"), personIds: null, words },
+        );
+
+        expect(sent.status).toBe("ready");
+
+        vi.setSystemTime(Date.now() + 60_000);
+        await runSchoolWork(river.schoolId);
+      };
+
+      await write("The school year starts on Monday.", null);
+      await say("SM1", "Thank you");
+      pass(13);
+      await write("Ana forgot her book.", [river.personId(ANA)]);
+      await say("SM2", "She'll have it on Tuesday");
+
+      // Two weeks after the letter and a day after the teacher's, she's missing.
+      pass(1);
+      await ask(river, ANA, new Date("2026-09-22"));
+      await say("SM3", "She's ill");
+
+      await expect(listReplies()).resolves.toStrictEqual([
+        "Thank you",
+        "She'll have it on Tuesday",
+      ]);
+
+      await expect(listWords()).resolves.toStrictEqual(["Ana: She's ill"]);
+
+      expect(texts.writtenBack).toHaveLength(1);
+      expect(texts.writtenBack[0]?.words).toMatch(/isn’t at school.*About Ana\n“Ana forgot/su);
+      expect(texts.writtenBack[0]?.words).not.toContain("school year");
+
+      // Two weeks later nothing is open, so what she writes is nobody's answer.
+      pass(14);
+      await say("SM4", "Is there school tomorrow?");
+
+      await expect(listReplies()).resolves.toHaveLength(2);
+      expect(texts.writtenBack).toHaveLength(2);
     });
 
     it("counts a text whose sending nobody confirmed as one it may be about", async () => {
       await ask(river, ANA);
       texts.next(phone, "diesAfter");
       await ask(hill, LEO);
-      await say("SM1", "He is ill");
+      await say("SM1", "At home");
 
-      await expect(listWords()).resolves.toStrictEqual([]);
+      await expect(listWords()).resolves.toStrictEqual(["Ana: At home", "Leo: At home"]);
       expect(texts.writtenBack).toHaveLength(1);
     });
 
