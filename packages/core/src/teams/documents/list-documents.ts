@@ -5,6 +5,7 @@ import { z } from "zod";
 import { sourceStructureSchema } from "../../library/sources/source-contract";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { readBrief } from "../trainings/brief";
+import { findPartlyRead } from "../trainings/policy-document";
 
 const MAX_DOCUMENTS = 500;
 
@@ -14,6 +15,8 @@ const documentSchema = z.object({
   id: uuidSchema(),
   isFile: z.boolean(),
   isReading: z.boolean(),
+  /** Every page of it was read, so people can sign it. */
+  isWhole: z.boolean(),
   /** Of a file, or how many were read of an address. Null while there are none. */
   pages: z.int().nullable(),
   /** Why it couldn't be read. */
@@ -64,6 +67,11 @@ export const listDocuments = defineTeamsRead({
       documentIds: new Set(readBrief(brief).documentIds),
     }));
 
+    const partly = await findPartlyRead(prisma, {
+      documentIds: rows.map(({ id }) => id),
+      organizationId,
+    });
+
     return rows.map((row) => {
       const isReading = row.state === "owed" || row.state === "reading";
 
@@ -74,6 +82,7 @@ export const listDocuments = defineTeamsRead({
         id: row.id,
         isFile: row.origin === "upload",
         isReading,
+        isWhole: row.state === "ready" && !partly.has(row.id),
         pages: countPages(row),
         problem: row.state === "failed" ? row.problem : null,
         readAt: row.readAt?.toISOString() ?? null,

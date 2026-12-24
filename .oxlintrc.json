@@ -664,6 +664,7 @@
         "packages/core/src/teams/trainings/points/place-points.ts",
         "packages/core/src/teams/trainings/points/point-pages.ts",
         "packages/core/src/teams/trainings/points/read-points.ts",
+        "packages/core/src/teams/trainings/policy-document.ts",
         "packages/core/src/teams/trainings/publish-waiting-lessons.ts",
         "packages/core/src/teams/trainings/sort-need.ts",
         "packages/core/src/teams/trainings/team-lesson-brief.ts",

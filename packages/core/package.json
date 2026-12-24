@@ -728,6 +728,7 @@
     "./library/language/write-owed-sentence-orders": "./src/library/language/write-owed-sentence-orders.ts",
     "./library/lessons/_utils/stored-lesson-spec": "./src/library/lessons/_utils/stored-lesson-spec.ts",
     "./library/lessons/_utils/written-activities": "./src/library/lessons/_utils/written-activities.ts",
+    "./library/lessons/course-test/course-test-spec": "./src/library/lessons/course-test/course-test-spec.ts",
     "./library/lessons/get-public-library-lesson": "./src/library/lessons/get-public-library-lesson.ts",
     "./library/lessons/image-scope": "./src/library/lessons/image-scope.ts",
     "./library/lessons/lesson-laws": "./src/library/lessons/lesson-laws.ts",

@@ -37,8 +37,10 @@ describe("after a practice", () => {
     return seen.data;
   };
 
-  const own = (persona: "marcus" | "nina" | "noah" | "priya", ask: Parameters<typeof runOwn>[0]) =>
-    world.as(persona, () => runOwn(ask));
+  const own = (
+    persona: "leo" | "marcus" | "nina" | "noah" | "priya",
+    ask: Parameters<typeof runOwn>[0],
+  ) => world.as(persona, () => runOwn(ask));
 
   it("asks for one to show until they show it, keeps the work done, and asks again once it's taken back", async () => {
     const { address: company, db, people, practice } = world;
@@ -239,18 +241,18 @@ describe("after a practice", () => {
     });
 
     // A colleague's practice keeps no words, so on its own it finishes nothing but its part.
-    const noah = refunds.workOf("noah");
+    const leo = refunds.workOf("leo");
 
-    const together = practice.colleagueRunOf("noah");
+    const together = practice.colleagueRunOf("leo");
 
     await db.practiceRun.updateMany({
-      data: { endedAt: null, ending: null, workId: noah },
+      data: { endedAt: null, ending: null, workId: leo },
       where: { id: together },
     });
 
-    await own("noah", { capability: endPractice, company, sent: { runId: together } });
+    await own("leo", { capability: endPractice, company, sent: { runId: together } });
 
-    await expect(db.teamsWork.findFirst({ where: { id: noah } })).resolves.toMatchObject({
+    await expect(db.teamsWork.findFirst({ where: { id: leo } })).resolves.toMatchObject({
       doneOn: null,
       practicedOn: expect.any(Date) as Date,
     });

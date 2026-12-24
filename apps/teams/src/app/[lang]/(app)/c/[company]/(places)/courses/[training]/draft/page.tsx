@@ -46,7 +46,7 @@ async function Draft({ params }: Pick<Props, "params">) {
         company={company}
         cost={cost}
         signable={documents
-          .filter(({ isReading, problem }) => !isReading && problem === null)
+          .filter(({ isWhole }) => isWhole)
           .map(({ id, title }) => ({ id, title }))}
         situations={situations}
         training={training}

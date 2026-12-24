@@ -87,6 +87,19 @@ describe("a document people read and sign", () => {
       },
     });
 
+    // Nobody signs a part of something: used without a page nobody could read, it can't be signed.
+    await world.db.teamsHistory.create({
+      data: { aboutId: documentId, by: "person", what: "skipUnreadPages" },
+    });
+
+    await expect(
+      ask(world, { capability: setCoursePolicy, sent: { documentId, trainingId } }),
+    ).resolves.toMatchObject({ reason: "documentUnread" });
+
+    await world.db.teamsHistory.create({
+      data: { aboutId: documentId, by: "person", what: "addDocumentFile" },
+    });
+
     const work = await findOpen("nina", trainingId);
     const today = await get(world, { as: "nina", capability: seeToday });
 
