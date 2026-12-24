@@ -9,9 +9,9 @@ import { getPersonName } from "../_utils/person-name";
 import { defineApprovedAction, defineBrandAction } from "../approvals/define-brand-action";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { changeTeam } from "./lock-team";
-import { type BrandRole, brandRoleSchema } from "./roles";
+import { type BrandRole } from "./roles";
 
-const emailSchema = z.string().trim().toLowerCase().pipe(z.email());
+const inputSchema = z.strictObject({ email: z.string().trim().toLowerCase().pipe(z.email()) });
 
 async function isMember({
   db = prisma,
@@ -74,22 +74,27 @@ async function invite(actor: BrandActor, { email, role }: { email: string; role:
   return { status: "done" } as const;
 }
 
-/** Any role but the owner's, which takes a passkey (`inviteOwner`). */
 export const inviteMember = defineBrandAction({
-  input: z.strictObject({ email: emailSchema, role: brandRoleSchema.exclude(["owner"]) }),
+  input: inputSchema,
   role: "owner",
-  run: invite,
+  run: (actor, { email }) => invite(actor, { email, role: "member" }),
 });
 
-export const inviteOwner = defineApprovedAction({
-  input: z.strictObject({ email: emailSchema }),
-  passkey: "always",
-  async read({ organizationId }, { email }) {
-    return (await isMember({ email, organizationId }))
-      ? { problem: "alreadyMember", status: "refused" }
-      : { details: { email }, status: "ready" };
-  },
-  returnPath: DASHBOARD_PATHS.team,
-  role: "owner",
-  run: (actor, { email }) => invite(actor, { email, role: "owner" }),
-});
+/** An admin or an owner can do what waits for a passkey, so inviting one waits too. */
+function inviteAs(role: Exclude<BrandRole, "member">) {
+  return defineApprovedAction({
+    input: inputSchema,
+    passkey: "always",
+    async read({ organizationId }, { email }) {
+      return (await isMember({ email, organizationId }))
+        ? { problem: "alreadyMember", status: "refused" }
+        : { details: { email }, status: "ready" };
+    },
+    returnPath: DASHBOARD_PATHS.team,
+    role: "owner",
+    run: (actor, { email }) => invite(actor, { email, role }),
+  });
+}
+
+export const inviteAdmin = inviteAs("admin");
+export const inviteOwner = inviteAs("owner");

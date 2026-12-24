@@ -1,7 +1,9 @@
 "use client";
 
 import { cancelInvitationAction } from "@/lib/dashboard/settings-actions";
+import { type BrandActionInput } from "@zoonk/core/brands/approvals/brand-actions";
 import { type getTeam } from "@zoonk/core/brands/team/invitations";
+import { type BrandRole } from "@zoonk/core/brands/team/roles";
 import {
   ListGroup,
   ListRow,
@@ -33,7 +35,17 @@ import { ROLES, useRoleWords } from "./role-words";
 type Team = Extract<Awaited<ReturnType<typeof getTeam>>, { status: "ready" }>;
 type Member = Team["members"][number];
 
-/** What an owner does with one person. Making them an owner too opens zoonk.com for a passkey. */
+function toRoleChange({ id: memberId, role: held }: Member, role: BrandRole): BrandActionInput {
+  if (role === "owner") {
+    return { input: { memberId }, kind: "makeOwner" };
+  }
+
+  return role === "member" || held === "owner"
+    ? { input: { memberId, role }, kind: "lowerMemberRole" }
+    : { input: { memberId }, kind: "makeAdmin" };
+}
+
+/** What an owner does with one person. Giving them a higher role opens zoonk.com for a passkey. */
 function MemberMenu({ member }: { member: Member }) {
   const t = useExtracted();
   const roles = useRoleWords();
@@ -64,16 +76,7 @@ function MemberMenu({ member }: { member: Member }) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-72">
           {ROLES.filter((role) => role !== member.role).map((role) => (
-            <DropdownMenuItem
-              key={role}
-              onClick={() =>
-                run(
-                  role === "owner"
-                    ? { input: { memberId }, kind: "makeOwner" }
-                    : { input: { memberId, role }, kind: "changeMemberRole" },
-                )
-              }
-            >
+            <DropdownMenuItem key={role} onClick={() => run(toRoleChange(member, role))}>
               <span className="flex flex-col">
                 {t("Make {role}", { role: roles[role].name })}
                 <span className="text-muted-foreground text-xs">{roles[role].can}</span>
