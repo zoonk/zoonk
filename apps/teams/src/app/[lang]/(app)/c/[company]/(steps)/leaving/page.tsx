@@ -3,6 +3,7 @@ import { StepPage } from "@/components/steps/step-page";
 import { toIsoDay } from "@/lib/days";
 import { getMyCompany } from "@/lib/my-company";
 import { getLeaving } from "@/lib/my-learning";
+import { readCertificate } from "@zoonk/core/teams/proof/read-certificate";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -28,9 +29,13 @@ async function Mine({ params }: Pick<Props, "params">) {
     notFound();
   }
 
+  const certificates = await Promise.all(
+    seen.data.certificates.map((code) => readCertificate(code)),
+  );
+
   return (
     <Leaving
-      certificates={seen.data.certificates}
+      certificates={certificates.filter((certificate) => certificate !== null)}
       company={company}
       day={toIsoDay(seen.data.leavesOn)}
     />
