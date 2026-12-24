@@ -56,8 +56,13 @@ test("a text is read point by point, and the student sees what their teacher sen
   await page.getByRole("link", { name: "Two plants" }).click();
   await page.getByRole("link", { exact: true, name: "Check 1" }).click();
 
-  // The first point is open, and each step tapped opens the next one.
-  await page.getByRole("button", { name: /mostly with words such as/u }).click();
+  // The first point is open, and each step tapped opens the next one. A double tap grades only the first.
+  await page.getByRole("button", { name: /exact facts or numbers for everything/u }).dblclick();
+
+  await expect(
+    page.getByRole("button", { name: /claims no more than they show/u }),
+  ).toHaveAttribute("aria-pressed", "false");
+
   await page.getByRole("textbox", { name: "Why, for The why" }).fill("Says what, not yet why");
 
   // Sent too soon, it stays, and the points left out say so.

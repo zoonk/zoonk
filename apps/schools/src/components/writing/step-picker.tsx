@@ -65,7 +65,12 @@ export function StepPicker({
               isMissing && "border-warning",
             )}
             key={step}
-            onClick={() => onPick(isSet ? null : step)}
+            onClick={({ detail }) => {
+              // The next point opens under the finger, so a double tap would grade that one too.
+              if (detail < 2) {
+                onPick(isSet ? null : step);
+              }
+            }}
             type="button"
           >
             <span className="flex h-5 items-center">
