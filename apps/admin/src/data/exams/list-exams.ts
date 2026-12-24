@@ -8,7 +8,6 @@ function readEditionYear(edition: unknown): number | null {
   return examEditionSchema.safeParse(edition).data?.year ?? null;
 }
 
-/** A relation `totals` would count every exam's rows, not only the page's. */
 async function countExamRows(examIds: string[]) {
   const [goals, items] = await Promise.all([
     db

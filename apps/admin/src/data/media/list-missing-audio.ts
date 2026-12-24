@@ -81,8 +81,6 @@ export async function listMissingAudio() {
     db.$count(tables.sentences, matching.sentences(where)),
   ]);
 
-  // Counted for the listed words and sentences only: a relation `totals` would count every
-  // word's and sentence's lessons.
   const [wordLessons, sentenceLessons] = await Promise.all([
     db
       .select({ lessons: count(), wordId: tables.lessonWords.wordId })

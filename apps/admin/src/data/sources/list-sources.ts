@@ -35,7 +35,6 @@ function buildSourceWhere({
   } satisfies Filter<"sources">;
 }
 
-/** A relation `totals` would count every source's rows, not only the page's. */
 async function countSourceRows(sourceIds: string[]) {
   const [examBlueprints, learnerSources] = await Promise.all([
     db

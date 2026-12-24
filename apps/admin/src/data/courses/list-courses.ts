@@ -51,7 +51,6 @@ async function cachedListCourses(limit: number, offset: number, search?: string)
   return { courses: courses.map((course) => addOutlineCounts(course, writtenLessons)), total };
 }
 
-/** A relation `totals` would count every chapter's lessons, not only the page's. */
 async function countWrittenLessons(chapterIds: string[]): Promise<Map<string, number>> {
   const counts = await db
     .select({ chapterId: tables.chapterLessons.chapterId, lessons: count() })

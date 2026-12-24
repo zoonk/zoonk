@@ -47,7 +47,6 @@ export async function listUserGoals(userId: string) {
 
   const planIds = goals.flatMap((goal) => (goal.plan ? [goal.plan.id] : []));
 
-  // Counted for these plans only: a relation `totals` would count every plan's items.
   const itemCounts = await db
     .select({ planId: tables.planItems.planId, status: tables.planItems.status, total: count() })
     .from(tables.planItems)

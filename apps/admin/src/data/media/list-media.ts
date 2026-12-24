@@ -42,7 +42,6 @@ async function cachedListMedia(
 
   const assetIds = assets.map((asset) => asset.id);
 
-  // For the page's assets only: a relation `totals` would count every asset's screens.
   const [counts, firstUses] = await Promise.all([
     db
       .select({ mediaAssetId: tables.steps.mediaAssetId, total: count() })

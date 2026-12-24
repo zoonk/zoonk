@@ -76,7 +76,6 @@ function countsByStep(rows: readonly StepCountRow[]): Map<string | null, number>
   return new Map(rows.map((row) => [row.stepId, row.total]));
 }
 
-/** A relation `totals` would count every screen's rows, not only this lesson's. */
 async function countStepRows(stepIds: string[]) {
   const [answerExplanations, exampleLines, mistakes] = await Promise.all([
     db

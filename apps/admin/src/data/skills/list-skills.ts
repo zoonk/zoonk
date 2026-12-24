@@ -15,7 +15,6 @@ import {
 import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 
-/** A relation `totals` would count every skill's rows, not only the page's. */
 async function countSkillRows(skillIds: string[]) {
   const [items, learnerSkills, lessons, prerequisites] = await Promise.all([
     db

@@ -2,7 +2,6 @@ import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { asc, count, db, inArray, tables } from "@zoonk/db";
 
-/** A relation `totals` would count every chapter's and lesson's places, not only these. */
 async function countPlaces({
   chapterIds,
   lessonIds,

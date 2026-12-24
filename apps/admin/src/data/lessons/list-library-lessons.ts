@@ -62,7 +62,6 @@ function buildLibraryLessonWhere({ model, promptVersion, search, status }: Libra
   } satisfies Filter<"lessons">;
 }
 
-/** A relation `totals` would count every lesson's rows, not only the page's. */
 async function countLessonRows(lessonIds: string[]) {
   const [chapters, steps] = await Promise.all([
     db
