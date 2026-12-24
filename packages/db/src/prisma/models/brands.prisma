@@ -68,7 +68,8 @@ model BrandPage {
   language       String       @db.VarChar(10)
   /// Says what the company offers, under its academy's name. Required once released.
   line           String?
-  question       String?
+  /// Unused.
+  question       String?      @ignore
   example        String
   /// Unused.
   explorer       Json?        @ignore
@@ -189,11 +190,10 @@ model BrandProblem {
   answerable       Boolean
   courseId         String?               @map("course_id") @db.Uuid
   course           Course?               @relation(fields: [courseId], references: [id], onDelete: SetNull)
-  /// Its place among the page's suggestions; null outside them.
-  starterPosition  Int?                  @map("starter_position") @db.SmallInt
-  /// When someone on the team put it on the company's pages. Null for one a visitor brought, which only
-  /// the dashboard shows.
-  publishedAt      DateTime?             @map("published_at")
+  /// Unused.
+  starterPosition  Int?                  @map("starter_position") @db.SmallInt @ignore
+  /// Unused.
+  publishedAt      DateTime?             @map("published_at") @ignore
   /// Support tickets the company imported about it.
   ticketCount      Int                   @default(0) @map("ticket_count")
   model            String?

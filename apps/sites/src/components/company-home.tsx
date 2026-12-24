@@ -12,9 +12,17 @@ import { KeepFirst } from "@zoonk/learner-web/company/keep-first";
 import { ProblemStart } from "@zoonk/learner-web/company/problem-start";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import {
+  COMPANY_PAGE_MARK_CLASS,
+  CompanyPageCoursesRoom,
+  CompanyPageMain,
+  CompanyPageOpening,
+  CompanyPageTitle,
+} from "@zoonk/ui/patterns/company-page/company-page";
 import { getExtracted } from "next-intl/server";
 import { ArrivingParts } from "./arriving-parts";
 import { JobList } from "./job-list";
+import { MakingSteps } from "./making-steps";
 import { NewsList } from "./news-list";
 import { SitePageFrame } from "./site-page";
 
@@ -90,29 +98,33 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
 
   return (
     <SitePageFrame home site={site}>
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-(--page-gutter) pb-10 lg:gap-16 lg:px-8">
-        <div
-          className="flex flex-col items-center gap-3 text-center lg:-mb-6 lg:gap-4"
-          data-slot="poster-words"
+      <CompanyPageMain>
+        <CompanyPageOpening
+          mark={<CompanyMark className={COMPANY_PAGE_MARK_CLASS} {...toCompany(site)} />}
         >
-          <CompanyMark className="size-12 lg:size-14" {...toCompany(site)} />
-          <div className="flex flex-col gap-1.5 lg:gap-2">
-            <h1 className="text-headline wrap-anywhere">{name}</h1>
-            <KeepFirst arriving={arriving}>
-              {page?.line && (
-                <p className="text-muted-foreground text-lg text-balance lg:text-xl">{page.line}</p>
-              )}
-              <AcademyPartLinks shelves={shelves} />
-            </KeepFirst>
-          </div>
-        </div>
+          <CompanyPageTitle>{name}</CompanyPageTitle>
+          <KeepFirst arriving={arriving}>
+            {page?.line && (
+              <p className="text-muted-foreground text-lg text-balance lg:text-xl">{page.line}</p>
+            )}
+            <AcademyPartLinks shelves={shelves} />
+          </KeepFirst>
+        </CompanyPageOpening>
         <ArrivingParts
           arriving={arriving}
           parts={parts}
           progress={progress}
+          room={
+            writing.isWriting &&
+            pictured.length === 0 && (
+              <CompanyPageCoursesRoom>
+                <MakingSteps website={site.website ?? site.name} />
+              </CompanyPageCoursesRoom>
+            )
+          }
           since={writing.startedAt ?? page?.writtenAt ?? null}
         />
-      </main>
+      </CompanyPageMain>
     </SitePageFrame>
   );
 }

@@ -101,10 +101,6 @@ describe("what a company's site shows", () => {
 
     await expect(search("LAMPS")).resolves.toMatchObject({ products: [{ id: mine.product.id }] });
 
-    await expect(search("invoices")).resolves.toMatchObject({
-      problems: [{ id: mine.problem.id }],
-    });
-
     const lessons = await search(lesson?.lesson.title ?? "");
 
     expect(lessons.lessons.map((found) => found.id)).toContain(lesson?.lesson.id);
@@ -116,7 +112,6 @@ describe("what a company's site shows", () => {
     await expect(search("fjord")).resolves.toStrictEqual({
       courses: [],
       lessons: [],
-      problems: [],
       products: [],
     });
   });

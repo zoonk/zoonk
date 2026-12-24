@@ -18,7 +18,8 @@ const KEY_BYTES = 32;
  */
 const MAX_DAILY_PAGES = 125;
 const MAX_BATCH = 50;
-export type PageJob = { organizationId: string; language: string };
+/** `again` finds the products and writes the courses of a page that is up already. */
+export type PageJob = { again?: boolean; language: string; organizationId: string };
 type Admission =
   | { status: "invalid" | "limited" }
   | { status: "accepted"; slug: string; previewKey: string | null; job: PageJob | null };

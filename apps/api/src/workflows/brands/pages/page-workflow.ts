@@ -11,10 +11,13 @@ import {
   closePageStep,
   describeCompanyStep,
   findPageProductsStep,
+  findProductsAgainStep,
   publishPageStep,
   publishTranslatedPageStep,
+  readSiteAgainStep,
   saveFoundCompanyStep,
   searchPageStep,
+  swapProductsStep,
   translatePageStep,
 } from "./steps";
 
@@ -105,6 +108,20 @@ async function addLanguage({ holdId, ...run }: Run): Promise<boolean> {
   return translated !== null;
 }
 
+/** Whether a page is up, new or in one more language. */
+async function makePage(run: Run): Promise<boolean> {
+  const read = await readWebsite(run);
+  return read === "page" || (read === null && (await addLanguage(run)));
+}
+
+/** A page that's up keeps what it has until its products are found again. Whether they were. */
+async function remakePage({ language, organizationId, runId }: Run): Promise<boolean> {
+  const run = { organizationId, runId };
+  const site = await readSiteAgainStep(run);
+  const found = site && (await findProductsAgainStep({ ...run, site }));
+  return found !== null && deliverCourseContent(swapProductsStep({ ...run, found, language }));
+}
+
 export async function brandPageWorkflow(job: PageJob) {
   "use workflow";
   const { workflowRunId: runId } = getWorkflowMetadata();
@@ -118,9 +135,9 @@ export async function brandPageWorkflow(job: PageJob) {
   const run = { ...job, holdId, runId };
 
   try {
-    const read = await readWebsite(run);
+    const isReady = job.again ? await remakePage(run) : await makePage(run);
 
-    if (read === "page" || (read === null && (await addLanguage(run)))) {
+    if (isReady) {
       await settleEach({
         academy: startAcademy(job.organizationId),
         logo: deliverCourseContent(saveBrandLogoStep(job.organizationId)),

@@ -156,6 +156,7 @@
     "./brands/pages/page-limits": "./src/brands/pages/page-limits.ts",
     "./brands/pages/preview": "./src/brands/pages/preview.ts",
     "./brands/pages/publish-brand-page": "./src/brands/pages/publish-brand-page.ts",
+    "./brands/pages/remake-page": "./src/brands/pages/remake-page.ts",
     "./brands/pages/request-page": "./src/brands/pages/request-page.ts",
     "./brands/pages/resume-page": "./src/brands/pages/resume-page.ts",
     "./brands/pages/site-address": "./src/brands/pages/site-address.ts",

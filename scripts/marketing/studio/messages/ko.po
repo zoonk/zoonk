@@ -335,40 +335,156 @@ msgctxt "brandDemo.UTU-oM"
 msgid "Build my plan"
 msgstr "내 계획 만들기"
 
+#. The title of an example page: the visitor's own academy.
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.a9Ylns"
-msgid "make iced coffee that isn’t watery…"
-msgstr "묽지 않은 아이스 커피 만들기…"
+msgctxt "brandDemo.8Q42cN"
+msgid "Your Academy"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.1GvxNf"
+msgid "Brew it stronger. The ice is part of your water."
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.IwG5N0"
+msgid "Iced coffee that isn’t watery"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.JIrnwP"
+msgid "Sour means it’s under-brewed. Grind finer first."
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.F9tk2m"
+msgid "Why today’s cup tastes sour"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.BG2-cG"
+msgid "Keep the bag shut and out of the fridge."
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.pYpuL8"
+msgid "Make a bag taste good to the end"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.A9RIHF"
+msgid "Fresh coffee, and how to brew it at home."
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.ettKmz"
+msgid "One tray lasts minutes. Count how many a night needs."
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.xIZJzJ"
+msgid "Keep a machine running all night"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.1lFnf7"
+msgid "Move the base before you buy a longer arm."
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.sJShii"
+msgid "The arm can’t reach the second box"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.6kPtKa"
+msgid "Rubber fingers hold with less force than steel ones."
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.R_zPQe"
+msgid "Pick up a part without marking it"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.eDpB3s"
+msgid "Robot arms for small factories, and how to put them to work."
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.HlgEAK"
+msgid "Remind them the day before, while they can still move it."
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.Ww0nna"
+msgid "Clients who don’t show up"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.XyrHly"
+msgid "Show your hours in their time, not yours."
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.e1UrqY"
+msgid "Get booked by clients in other cities"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.36rbMU"
+msgid "Block the break first, then open the rest of the day."
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.AWnM4b"
+msgid "Stop working through lunch"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.KqtelU"
+msgid "A booking page for people who work by the hour."
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.cqG62o"
+msgid "Ease off the pedals for one turn as you shift."
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.DyfdsT"
+msgid "Shift before the hill, not on it"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.VEQN10"
+msgid "Find what’s in the tire first, or it goes flat again."
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.sw4MsJ"
+msgid "Fix a flat without a shop"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.hYmq2D"
+msgid "Clean the rim or the disc before you buy new pads."
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.W49SrD"
+msgid "Brakes that scream in the rain"
+msgstr ""
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.L-7uUM"
+msgid "Something else in mind?"
+msgstr ""
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.lnZvgd"
 msgid "I want to"
 msgstr "하고 싶은 것"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.Lm22xE"
-msgid "What do you want your coffee to taste like?"
-msgstr "커피 맛은 어떤 걸 원하세요?"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.E_LbZs"
-msgid "load a machine overnight…"
-msgstr "밤새 기계 작동시키기…"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.cvr2V8"
-msgid "What do you want to automate?"
-msgstr "무엇을 자동화하고 싶으세요?"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.9pb2fs"
-msgid "get paid before every call…"
-msgstr "통화할 때마다 미리 결제받기…"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.xAcgfq"
-msgid "What do you want to schedule?"
-msgstr "무엇을 예약하고 싶으세요?"
 
 #. A photo's file name.
 #: src/demo/brand-pages.tsx
@@ -380,11 +496,6 @@ msgstr "my-chain.jpg"
 msgctxt "brandDemo.141KTD"
 msgid "stop my chain slipping on hills"
 msgstr "언덕에서 체인이 헛돌지 않게 하기"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.qYRSfL"
-msgid "What do you want to fix?"
-msgstr "무엇을 고치고 싶으세요?"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.z0Gr_R"
@@ -497,42 +608,6 @@ msgstr "결제가 실패한 이유 확인"
 msgctxt "brandDemo.jhePPC"
 msgid "Turn answers into docs"
 msgstr "답변을 문서로 정리"
-
-#: src/demo/brand-pieces.tsx
-msgctxt "brandDemo.RSYh_h"
-msgid "You, in Berlin"
-msgstr "베를린에 있는 나"
-
-#: src/demo/brand-pieces.tsx
-msgctxt "brandDemo.OT08i2"
-msgid "Your guest, in São Paulo"
-msgstr "상파울루에 있는 손님"
-
-#: src/demo/brand-pieces.tsx
-msgctxt "brandDemo.-ACR1E"
-msgid "Find hours that work in both cities"
-msgstr "두 도시에서 모두 가능한 시간 찾기"
-
-#: src/demo/brand-pieces.tsx
-msgctxt "brandDemo.-khQS7"
-msgid "How strong do you like it?"
-msgstr "커피는 얼마나 진한 게 좋으세요?"
-
-#. How strong a coffee is.
-#: src/demo/brand-pieces.tsx
-msgctxt "brandDemo.r0q_a1"
-msgid "Balanced"
-msgstr "적당한 진하기"
-
-#: src/demo/brand-pieces.tsx
-msgctxt "brandDemo.79UOw1"
-msgid "20 g coffee, 320 g water"
-msgstr "커피 20g, 물 320g"
-
-#: src/demo/brand-pieces.tsx
-msgctxt "brandDemo.M7KMFG"
-msgid "Move the robot until it reaches both boxes"
-msgstr "로봇을 움직여 두 상자에 모두 닿게 하세요"
 
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.QU002v"

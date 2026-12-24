@@ -321,14 +321,8 @@ describe("a problem that a course on the page solves", () => {
   });
 
   it("leaves the course's lessons in the site's search, whoever brought the problem", async () => {
-    const { course, organizationId, problem } = await solved();
+    const { course, organizationId } = await solved();
     const { chapterId } = await answerInSteps({ id: course.id, kind: "academy" });
-
-    // Nobody at the company put this problem on the page.
-    await prisma.brandProblem.update({
-      data: { publishedAt: null, starterPosition: null },
-      where: { id: problem.id },
-    });
 
     await prisma.lesson.updateMany({
       data: { contentStatus: "completed" },
@@ -359,6 +353,20 @@ describe("a problem that a course on the page solves", () => {
     });
 
     await expect(startBrandPlan({ requestId })).resolves.toMatchObject({ status: "created" });
+    await expect(prisma.goal.count({ where: { primaryCourseId: course.id } })).resolves.toBe(0);
+  });
+
+  it("never opens, by the box, a course the company wrote whole and hid", async () => {
+    const { course, requestId } = await solved();
+    await answerInSteps({ id: course.id, kind: "academy" });
+
+    await prisma.course.update({
+      data: { academyCourse: { update: { hiddenAt: new Date() } }, model: "company" },
+      where: { id: course.id },
+    });
+
+    await startBrandPlan({ requestId });
+
     await expect(prisma.goal.count({ where: { primaryCourseId: course.id } })).resolves.toBe(0);
   });
 

@@ -22,6 +22,9 @@ const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "none";
 const fallbackModels = ["anthropic/claude-sonnet-5.6"] as const;
 
+/** What the prompt asks for at most. Each product gets courses of its own, which cost far more. */
+const MAX_PRODUCTS = 6;
+
 /* oxlint-disable sort-keys -- Models write fields in this order, and each builds on the ones before. */
 function buildSchema({ isFirst, languages }: { isFirst: boolean; languages: readonly string[] }) {
   const lines = Object.fromEntries(languages.map((language) => [language, z.string()]));
@@ -121,14 +124,16 @@ export async function findOnBrandSite({
   const data: BrandSiteFindings = {
     company: typeof company === "string" ? toPlainLine(company) : null,
     customersGet: toPlainLine(output.customersGet),
-    products: output.products.map(({ customersKnow, lines, name, quote }) => ({
-      customersKnow: toPlainLine(customersKnow),
-      lines: Object.fromEntries(
-        Object.entries(lines).map(([language, line]) => [language, toPlainLine(line)]),
-      ),
-      name: toPlainLine(name),
-      quote,
-    })),
+    products: output.products
+      .slice(0, MAX_PRODUCTS)
+      .map(({ customersKnow, lines, name, quote }) => ({
+        customersKnow: toPlainLine(customersKnow),
+        lines: Object.fromEntries(
+          Object.entries(lines).map(([language, line]) => [language, toPlainLine(line)]),
+        ),
+        name: toPlainLine(name),
+        quote,
+      })),
   };
 
   return { data, provenance, systemPrompt, usage: result.usage, userPrompt };

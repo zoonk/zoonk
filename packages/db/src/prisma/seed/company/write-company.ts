@@ -5,6 +5,7 @@ import { seedId } from "../_utils/seed-id";
 import { seedAccounts } from "../accounts";
 import { libraryIds } from "../library/library-ids";
 import { writeLibraryCourse } from "../library/write-course";
+import { writeAcademy } from "./company-academy";
 import { PAID_ON_TIME, paidOnTimeCourse } from "./company-course";
 
 const LANGUAGE = "en";
@@ -159,8 +160,8 @@ async function writePage({
 
   const page = {
     example: "get paid by my customers on time",
+    line: "Invoices for people who work for themselves, and how to get them paid.",
     productLines: [{ line: "Sends the invoice and reminds your customer for you.", productId }],
-    question: "What’s keeping you from getting paid?",
     ...SEED_PROVENANCE,
   };
 
@@ -204,7 +205,6 @@ async function writeProblem({
     identityKey: normalizeString(PAID_ON_TIME.title),
     language: LANGUAGE,
     organizationId,
-    starterPosition: 0,
     // The dashboard lists what someone asked or a support ticket brought.
     ticketCount: 12,
     ...SEED_PROVENANCE,
@@ -218,6 +218,15 @@ async function writeProblem({
     create: { ...product, problemId: id, productId },
     update: product,
     where: { problemId_productId: { problemId: id, productId } },
+  });
+
+  await writeAcademy({
+    companyId,
+    language: LANGUAGE,
+    leadId: data.courseId,
+    organizationId,
+    prisma,
+    productId,
   });
 }
 

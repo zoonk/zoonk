@@ -18,6 +18,8 @@ enum AppRoute: Hashable, Identifiable {
   /// The brands the learner follows, and more to follow.
   case brands
   case brand(slug: String)
+  /// One of the courses on a company's page.
+  case brandCourse(slug: String, brandSlug: String)
   case job(slug: String, brandSlug: String)
   case certificates
   case certificate(code: String)
@@ -110,7 +112,7 @@ enum AppRoute: Hashable, Identifiable {
     switch self {
     case .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser, .mistakes,
       .lessons, .speaking, .statistics, .certificates, .certificate,
-      .catalog, .course, .search, .collection, .brands, .brand, .job:
+      .catalog, .course, .search, .collection, .brands, .brand, .brandCourse, .job:
       .push
     default:
       .task

@@ -17,9 +17,9 @@ Your AI sees names, emails and questions only from people who agreed that your c
 
 > - Add our new return policy to the course.
 > - Write a course for the most common problem.
-> - Our shop has its own website. Add what it sells to our page.
 > - Put the course on late deliveries first on our page.
 > - Hide the course about the summer sale.
+> - Our shop has its own website. Add what it sells to our page.
 > - Rename this product everywhere on our page.
 > - Fix the third screen of this lesson: the bag holds 4 liters, not 2.
 > - Close the support opening.

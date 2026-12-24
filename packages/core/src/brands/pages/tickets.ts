@@ -75,11 +75,7 @@ async function reserveImport(actor: BrandActor, isTyped: boolean) {
     });
 
     const problems = await tx.brandProblem.findMany({
-      orderBy: [
-        { starterPosition: { nulls: "last", sort: "asc" } },
-        { ticketCount: "desc" },
-        { id: "asc" },
-      ],
+      orderBy: [{ ticketCount: "desc" }, { id: "asc" }],
       select: { id: true, identityKey: true, title: true },
       take: MATCH_LIMIT,
       where: { language, organizationId },

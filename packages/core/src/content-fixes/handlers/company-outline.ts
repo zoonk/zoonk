@@ -151,7 +151,6 @@ export const courseCreate = createHandler({
 
       await offerCourse(tx, {
         course: { description, id, language, organizationId, productId, title },
-        now: context.now,
         problemId,
       });
     }

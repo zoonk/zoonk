@@ -5,6 +5,8 @@ import SwiftUI
 struct CompanyBox: View {
   @Environment(OnboardingStore.self) private var onboarding
 
+  /// Over the box, on a page that says something else first.
+  var title: Text?
   @Binding var words: String
   let composer: MaterialComposer
   let example: String
@@ -41,6 +43,10 @@ struct CompanyBox: View {
           .foregroundStyle(.mutedForeground)
           .listRowSeparator(.hidden)
           .rowInsets(.top, 4)
+      }
+    } header: {
+      if let title {
+        SectionTitle(title, role: .section)
       }
     }
   }

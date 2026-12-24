@@ -161,6 +161,7 @@ msgid "Ask your own AI"
 msgstr "Ask your own AI"
 
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
+#: src/components/making-steps.tsx
 msgctxt "02JUKM"
 msgid "Your products"
 msgstr "Your products"
@@ -2879,6 +2880,11 @@ msgstr "That’s all we can read today. Try again tomorrow."
 msgctxt "JiaScE"
 msgid "Keep going"
 msgstr "Keep going"
+
+#: src/components/making-steps.tsx
+msgctxt "wNnnFa"
+msgid "Your first courses"
+msgstr "Your first courses"
 
 #. On an address where no company has a page: opens the site where a company builds its own.
 #: src/components/no-company.tsx

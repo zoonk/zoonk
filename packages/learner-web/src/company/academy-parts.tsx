@@ -1,6 +1,7 @@
 import { type BrandCourse, type BrandShelf } from "@zoonk/core/brands/directory/contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
+import { COURSE_GRID_CLASS, LEAD_COURSE_CLASS } from "@zoonk/ui/patterns/company-page/company-page";
 import { getExtracted } from "next-intl/server";
 import { type ComponentProps, type ReactNode } from "react";
 import { CourseCard, toCourseHref } from "./course-card";
@@ -98,9 +99,9 @@ function ShelfCourses({
   return (
     <section aria-label={title ?? undefined} className="flex scroll-mt-6 flex-col gap-6" id={id}>
       {children}
-      <ul className="grid gap-6 lg:grid-cols-3 lg:gap-y-10">
+      <ul className={COURSE_GRID_CLASS}>
         {courses.map((course, index) => (
-          <li className={cn(index === 0 && "lg:col-span-2 lg:row-span-2")} key={course.id}>
+          <li className={cn(index === 0 && LEAD_COURSE_CLASS)} key={course.id}>
             <CourseCard
               color={color}
               course={course}
@@ -167,7 +168,7 @@ async function FirstCourses({
           message: "Get started",
         })}
       </PartTitle>
-      <ul className="grid gap-6 lg:grid-cols-3 lg:gap-y-10">
+      <ul className={COURSE_GRID_CLASS}>
         {courses.map((course) => (
           <li key={course.id}>
             <CourseCard

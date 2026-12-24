@@ -8,6 +8,11 @@ import {
   publishPage,
   searchPage,
 } from "@zoonk/core/brands/pages/generation";
+import {
+  findProductsAgain,
+  readSiteAgain,
+  swapProducts,
+} from "@zoonk/core/brands/pages/remake-page";
 import { publishTranslatedPage, translatePage } from "@zoonk/core/brands/pages/translate-page";
 import { collectCourseContentTags } from "@zoonk/core/cache/revalidate-course-content";
 
@@ -33,6 +38,18 @@ export async function describeCompanyStep(input: Parameters<typeof describeCompa
 export async function saveFoundCompanyStep(input: Parameters<typeof saveFoundCompany>[0]) {
   "use step";
   return collectCourseContentTags(() => saveFoundCompany(input));
+}
+export async function findProductsAgainStep(input: Parameters<typeof findProductsAgain>[0]) {
+  "use step";
+  return findProductsAgain(input);
+}
+export async function readSiteAgainStep(input: Parameters<typeof readSiteAgain>[0]) {
+  "use step";
+  return readSiteAgain(input);
+}
+export async function swapProductsStep(input: Parameters<typeof swapProducts>[0]) {
+  "use step";
+  return collectCourseContentTags(() => swapProducts(input));
 }
 export async function findPageProductsStep({
   holdId,

@@ -21,7 +21,11 @@ async function loadUntranslated({
   organizationId,
   productIds,
 }: AcademyWork & { organizationId: string }) {
-  const [originals, shelves, pages, site] = await Promise.all([
+  const [offered, originals, shelves, pages, site] = await Promise.all([
+    prisma.product.findMany({
+      select: { id: true },
+      where: { archivedAt: null, id: { in: productIds } },
+    }),
     prisma.academyCourse.findMany({
       include: { course: { select: { title: true } } },
       orderBy: [{ shelfId: "asc" }, { kind: "asc" }, { position: "asc" }],
@@ -56,6 +60,7 @@ async function loadUntranslated({
     })),
     main: pages.find((page) => page.language === main) ?? null,
     page: pages.find((page) => page.language === language) ?? null,
+    productIds: offered.map(({ id }) => id),
     shelves: shelves.flatMap(({ id, titles }) => {
       const title = titles.find((own) => own.language === main)?.title;
       return title ? [{ id, title }] : [];
@@ -130,7 +135,10 @@ function toTranslated({
   };
 }
 
-/** Internal workflow bridge. Null when the page has everything in this language. */
+/**
+ * Internal workflow bridge. `translated` is null when the page has everything in this language, and
+ * a product taken off the page meanwhile isn't among `productIds`.
+ */
 export async function translateAcademy({
   organizationId,
   runId,
@@ -139,12 +147,13 @@ export async function translateAcademy({
   organizationId: string;
   runId: string;
   work: AcademyWork;
-}): Promise<TranslatedAcademy | null> {
+}): Promise<{ productIds: string[]; translated: TranslatedAcademy | null }> {
   const untranslated = await loadUntranslated({ ...work, organizationId });
   const lines = toLines(untranslated);
+  const { productIds } = untranslated;
 
   if (lines.length === 0) {
-    return null;
+    return { productIds, translated: null };
   }
 
   const { data, provenance } = await translateLines({
@@ -154,7 +163,7 @@ export async function translateAcademy({
     lines,
   });
 
-  return toTranslated({ lines: data.lines, provenance, untranslated });
+  return { productIds, translated: toTranslated({ lines: data.lines, provenance, untranslated }) };
 }
 
 async function addTranslation(

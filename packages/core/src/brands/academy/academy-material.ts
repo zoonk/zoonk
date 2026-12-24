@@ -8,6 +8,8 @@ import { shareRoom } from "./share-room";
 /** What the writer reads of everything a company published, about 15 long pages. */
 const MAX_CHARACTERS = 60_000;
 const MAX_QUESTIONS = 30;
+/** Fewer than this, and one visitor could choose what a company's page teaches. */
+const MIN_PEOPLE = 3;
 
 /** One page or file, under the name the company knows its website or document by. */
 export type AcademySource = { name: string; sourceId: string; text: string };
@@ -39,10 +41,11 @@ async function readDocuments(organizationId: string): Promise<Published[]> {
   }));
 }
 
-/** What its customers asked, in the general words everyone reads, the most asked first. */
+/** What the company says its customers ask, and what several people brought, the most asked first. */
 function readQuestions(organizationId: string) {
   return prisma.$queryRaw<Pick<AskedProblem, "id" | "title">[]>`
     SELECT id, title FROM (${askedProblems(organizationId)}) asked
+    WHERE tickets > 0 OR people >= ${MIN_PEOPLE}
     ORDER BY people + tickets DESC, id
     LIMIT ${MAX_QUESTIONS}
   `;
