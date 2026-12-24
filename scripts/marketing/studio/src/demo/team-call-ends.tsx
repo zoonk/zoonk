@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoney } from "@/components/billing/use-money";
 import { ComesBackRow, LessonRow, ShowRow } from "@/components/practice/after-rows";
 import { PracticeResult } from "@/components/practice/practice-result";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
@@ -11,6 +12,7 @@ import { type ComponentProps } from "react";
 import { DemoHost } from "./demo-host";
 import { ADDRESS, TODAY, toId } from "./team-frame";
 import { useHotelGoals, useSofaGoals } from "./team-goals";
+import { useBillCurrency } from "./team-local";
 
 type ResultProps = ComponentProps<typeof PracticeResult>;
 type Side = ResultProps["practice"]["lines"][number]["side"];
@@ -143,9 +145,13 @@ export function SofaCallEnd() {
   );
 }
 
+/** What came off the hotel's price, in cents: with nobody asking, and in all. */
+const HOTEL_DEAL = { fell: 300_000, off: 700_000 } as const;
+
 /** A deal that closed, and the price that fell without anybody asking. */
 export function HotelCallEnd() {
   const t = useExtracted("teamDemo");
+  const money = useMoney(useBillCurrency());
 
   return (
     <CallEnd
@@ -156,8 +162,13 @@ export function HotelCallEnd() {
       met={[true, false, true]}
       name="Helen Marsh"
       review={{
-        note: t("She didn’t say no. Your price fell {amount} anyway.", { amount: "$3,000" }),
-        title: t("{name} signed, with {amount} off", { amount: "$7,000", name: "Helen" }),
+        note: t("She didn’t say no. Your price fell {amount} anyway.", {
+          amount: money(HOTEL_DEAL.fell),
+        }),
+        title: t("{name} signed, with {amount} off", {
+          amount: money(HOTEL_DEAL.off),
+          name: "Helen",
+        }),
         tryThis: t("After you say a number, wait."),
       }}
       said={[

@@ -19,7 +19,7 @@ import { LearnShell, LearnShellContent, LearnShellMain } from "@zoonk/learn/shel
 import { PlaceBarAccount } from "@zoonk/learn/shell/place-account";
 import { PlaceTabBar } from "@zoonk/learn/shell/place-navigation";
 import { PlaceChildPage, PlaceRootPage } from "@zoonk/learn/shell/place-page";
-import { type ComponentProps, type ComponentType, type ReactNode, useMemo } from "react";
+import { type ComponentProps, type ComponentType, type ReactNode } from "react";
 import { type Company, FINCH_HOME, type Person } from "./team-people";
 
 /** The day it is in every picture: a Tuesday. */
@@ -37,6 +37,11 @@ export function toId(number: number): string {
 }
 
 const ignore = () => null;
+
+/** React reads a promise marked as fulfilled at once. It would start the page over for one that's new at each render. */
+function openAlready(value: OpenedCompany): Promise<OpenedCompany> {
+  return Object.assign(Promise.resolve(value), { status: "fulfilled", value });
+}
 
 function TeamTabs({ at, name }: { at: PlaceId; name: string }) {
   const mine = useCompanyPlaces();
@@ -61,31 +66,29 @@ type FrameProps = {
 
 /** The app's own frame, for whoever is signed in at a made-up company. */
 function TeamFrame({ at, children, company = FINCH_HOME, person: { name, role } }: FrameProps) {
-  const opening = useMemo(() => {
-    const current = {
-      ...company,
-      address: ADDRESS,
-      hasReadNotice: true,
-      id: toId(0),
-      isClosed: false,
-      language: null,
-      leads: role === "leads",
-      logo: null,
-      personName: name,
-      role: role === "leads" ? ("learns" as const) : role,
-    };
+  const current = {
+    ...company,
+    address: ADDRESS,
+    hasReadNotice: true,
+    id: toId(0),
+    isClosed: false,
+    language: null,
+    leads: role === "leads",
+    logo: null,
+    personName: name,
+    role: role === "leads" ? ("learns" as const) : role,
+  };
 
-    return Promise.resolve<OpenedCompany>({
-      company: {
-        account: { email: "", image: null, name },
-        companies: [current],
-        current,
-        ownZoonkUrl: "#",
-        waiting: [],
-      },
-      status: "open",
-    });
-  }, [company, name, role]);
+  const opening = openAlready({
+    company: {
+      account: { email: "", image: null, name },
+      companies: [current],
+      current,
+      ownZoonkUrl: "#",
+      waiting: [],
+    },
+    status: "open",
+  });
 
   return (
     <DemoLearnProvider>

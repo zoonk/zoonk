@@ -132,6 +132,9 @@ export async function loadCapture(page: Page, url: string) {
     }
   });
 
+  // A page that broke still draws something: its error, which would become the picture.
+  page.on("pageerror", (error) => failures.push(error.message));
+
   const response = await page.goto(url);
 
   if (!response?.ok()) {
@@ -142,7 +145,7 @@ export async function loadCapture(page: Page, url: string) {
     const image = await page.screenshot(options);
 
     if (failures.length > 0) {
-      throw new Error(`Failed assets for ${url}: ${failures.join(", ")}`);
+      throw new Error(`Cannot capture ${url}: ${failures.join(", ")}`);
     }
 
     return image;

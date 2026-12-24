@@ -7,21 +7,11 @@ import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { type SupportedLocale } from "@zoonk/utils/locale";
 import { CircleXIcon, CreditCardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ADDRESS, Row, TeamChildPage, toId } from "./team-frame";
+import { useBillCurrency } from "./team-local";
 import { VICTOR } from "./team-people";
-
-/** Where most readers of each language pay. */
-const BILL_CURRENCY: Partial<Record<SupportedLocale, BillCurrency>> = {
-  de: "eur",
-  es: "mxn",
-  fr: "eur",
-  it: "eur",
-  pt: "brl",
-};
 
 /** What the people of each month used, the one that's running last. A month starts on the day the company paid. */
 const MONTHS = [
@@ -56,7 +46,7 @@ const PAGES = new Map(MONTHS.map(({ days: [from] }) => [toId(Date.parse(from)), 
 
 export function BillingPage() {
   const t = useExtracted("teamDemo");
-  const currency = BILL_CURRENCY[useAppLocale()] ?? "usd";
+  const currency = useBillCurrency();
   const [month, ...bills] = MONTHS.map((each) => toMonth(each, currency)).toReversed();
 
   return (

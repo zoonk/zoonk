@@ -3,10 +3,10 @@
 import { GivenIcon } from "@/components/given/given-icon";
 import { NowCard, NowTitle } from "@/components/given/now-card";
 import { OwnZoonkRow } from "@/components/given/own-zoonk-row";
+import { Hour } from "@/components/path/hour";
 import { MonthBars } from "@/components/path/month-bars";
 import { StateMark } from "@/components/results/state-mark";
 import { readWords } from "@/lib/laws";
-import { findLawCard } from "@zoonk/core/requirements/requirements";
 import {
   CURRENT_ROW_CLASS,
   ListGroup,
@@ -21,10 +21,11 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { formatTimeOfDay, formatWeekdayName } from "@zoonk/utils/date-format";
+import { formatWeekdayName } from "@zoonk/utils/date-format";
 import { CalendarDaysIcon, EllipsisIcon, UserCheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Row, TeamChildPage, TeamPage } from "./team-frame";
+import { useMainLaw } from "./team-local";
 import { LEO, NINA, NOAH } from "./team-people";
 
 /** Monday to Friday, as `Date` counts them. */
@@ -50,7 +51,7 @@ function Week() {
 export function FirstDay() {
   const t = useExtracted("teamDemo");
   const locale = useAppLocale();
-  const law = findLawCard("us-harassment-new-york");
+  const law = useMainLaw();
 
   const items = [
     {
@@ -89,9 +90,7 @@ export function FirstDay() {
                 className={isNext ? `items-center ${CURRENT_ROW_CLASS}` : "items-center"}
                 key={at}
               >
-                <span className="text-muted-foreground w-16 shrink-0 self-center font-mono text-xs tabular-nums">
-                  {formatTimeOfDay({ locale, time: at })}
-                </span>
+                <Hour at={at} />
                 <ListRowIcon>
                   <GivenIcon isRequired={false} kind={kind} />
                 </ListRowIcon>
@@ -125,7 +124,7 @@ export function FirstDay() {
             }
             opens
           >
-            {law && readWords(law.name, locale)}
+            {readWords(law.name, locale)}
           </Row>
         </ListGroup>
       </PageSection>

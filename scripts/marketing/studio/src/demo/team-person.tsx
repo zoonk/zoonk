@@ -3,7 +3,6 @@
 import { GivenIcon } from "@/components/given/given-icon";
 import { StateMark } from "@/components/results/state-mark";
 import { readWords } from "@/lib/laws";
-import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { type WorkState } from "@zoonk/core/teams/results/_utils/work-state";
 import { ListGroup, ListRowIcon } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -13,21 +12,17 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { AwardIcon, EllipsisIcon, EyeOffIcon, MessagesSquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Row, TeamChildPage } from "./team-frame";
+import { useMainLaw } from "./team-local";
 import { LEO, NINA } from "./team-people";
 
 /** What a lead sees about one person: everything on the list, and nothing else. */
 export function PersonPage() {
   const t = useExtracted("teamDemo");
   const locale = useAppLocale();
-  const law = findLawCard("us-harassment-new-york");
+  const law = useMainLaw();
 
   const works: { day: string; isRequired: boolean; name: string; state: WorkState }[] = [
-    {
-      day: t("by Jan 15"),
-      isRequired: true,
-      name: law ? readWords(law.name, locale) : "",
-      state: "started",
-    },
+    { day: t("by Jan 15"), isRequired: true, name: readWords(law.name, locale), state: "started" },
     { day: t("passed Dec 18"), isRequired: false, name: t("Refunds after 30 days"), state: "done" },
     {
       day: t("finished Nov 12"),
