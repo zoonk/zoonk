@@ -203,7 +203,7 @@ describe("after a practice", () => {
         { ...done, personId: people.nina.id },
         { ...done, personId: people.priya.id },
         // This year's, which Priya still has to practice.
-        { ...round, personId: people.priya.id },
+        { ...round, personId: people.priya.id, round: 2 },
       ],
     });
 
