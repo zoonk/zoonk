@@ -7,7 +7,7 @@ import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { readAlerts } from "./read-alerts";
 import { shownNameSchema } from "./see-class";
-import { getFullName, getInitials } from "./shown-name";
+import { nameClassmates } from "./shown-name";
 
 const ofPerson = z.strictObject({ personId: uuidSchema() });
 
@@ -53,11 +53,7 @@ export const seeStudent = defineSchoolRead({
         seeNotes: may("see", "notes"),
         writeNotes: may("change", "notes"),
       },
-      name: {
-        full: getFullName(person),
-        initials: getInitials(person),
-        short: person.calledName ?? person.givenName,
-      },
+      name: nameClassmates([person])(person),
       schoolId: school.id,
     };
   },
@@ -138,11 +134,7 @@ export const seeStudentFamily = defineSchoolRead({
     return guardians.map(({ adult, id, mayPickUp, relation }) => ({
       id,
       mayPickUp,
-      name: {
-        full: getFullName(adult),
-        initials: getInitials(adult),
-        short: adult.calledName ?? adult.givenName,
-      },
+      name: nameClassmates([adult])(adult),
       relation,
     }));
   },

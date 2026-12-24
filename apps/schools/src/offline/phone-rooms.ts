@@ -183,7 +183,7 @@ function toKept(room: RoomToAsk): RoomToAsk {
     ...room,
     students: room.students.map((student) => ({
       ...student,
-      name: { ...student.name, full: student.name.short },
+      name: { ...student.name, full: student.name.kept, short: student.name.kept },
     })),
   };
 }

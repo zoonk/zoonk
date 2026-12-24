@@ -32,7 +32,7 @@ export async function listExpectedStudents({
   });
 
   const { languages, rollOrder } = findPlace({ changes: settings.place, code });
-  const nameOf = nameClassmates(enrollments.map(({ person }) => person));
+  const nameOf = nameClassmates(enrollments.map(({ number, person }) => ({ ...person, number })));
 
   return sortClassmates({
     language: languages[0] ?? "en",
@@ -40,7 +40,7 @@ export async function listExpectedStudents({
     students: enrollments,
   }).map(({ id, number, person }) => ({
     enrollmentId: id,
-    name: nameOf(person),
+    name: nameOf({ ...person, number }),
     number,
     personId: person.id,
   }));
