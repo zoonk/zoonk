@@ -12,10 +12,7 @@ import {
 import {
   type ContentOwner,
   LESSON_IN_USE_SQL,
-  LESSON_ORGANIZATION_SELECT,
   LIBRARY_OWNER,
-  getContentOrganizationId,
-  toLessonOwnedBySql,
 } from "../../_utils/content-organization";
 import { getContentCountryScope } from "../../content-country";
 import { INSTRUMENT_IDENTITY_PREFIX } from "../../instruments/contract";
@@ -52,7 +49,7 @@ async function findExactLesson({
   const home = { homeChapter: { homeCourse: { audience } } };
 
   const lesson = await prisma.lesson.findUnique({
-    select: { ...LESSON_ORGANIZATION_SELECT, id: true, ownerId: true, visibility: true },
+    select: { id: true, organizationId: true, ownerId: true, visibility: true },
     where: {
       languageIdentity: { identityKey, language: request.language },
       ...(audience
@@ -76,7 +73,7 @@ async function findExactLesson({
     isInRequestScope({
       contentOwner: getRequestOwner(request),
       ownerId: request.ownerId,
-      row: { ...lesson, organizationId: getContentOrganizationId(lesson) },
+      row: lesson,
     })
     ? lesson.id
     : null;
@@ -129,7 +126,7 @@ function toEligibleLessonSql(request: LessonIdentityRequest): Sql {
     )
     AND l.level = ${request.level}::"CourseLevel"
     AND ${toSharedRowsSql({ contentOwner, row: sql`l` })}
-    AND ${toLessonOwnedBySql(contentOwner.organizationId)}
+    AND l.organization_id IS NOT DISTINCT FROM ${contentOwner.organizationId}::uuid
     AND ${LESSON_IN_USE_SQL}
     AND l.target_language IS NOT DISTINCT FROM ${request.targetLanguage}
     AND l.identity_key !~ ${QUICK_LESSON_KEY_SQL_PATTERN}

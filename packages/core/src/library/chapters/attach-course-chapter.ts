@@ -3,9 +3,7 @@ import { type CourseChapter, type CourseLevel, type TransactionClient, prisma } 
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getCourseCurriculumCacheTag } from "../../cache/tags";
 import {
-  CHAPTER_ORGANIZATION_SELECT,
   COURSE_ORGANIZATION_SELECT,
-  getContentOrganizationId,
   getCourseOrganizationId,
 } from "../_utils/content-organization";
 import { assertPlacementVisibility } from "../_utils/placement-visibility";
@@ -32,7 +30,7 @@ export async function attachChapterToCourse({
 }): Promise<CourseChapter & { kept: boolean }> {
   const [chapter, course] = await Promise.all([
     prisma.chapter.findUniqueOrThrow({
-      select: { ...CHAPTER_ORGANIZATION_SELECT, ownerId: true, visibility: true },
+      select: { organizationId: true, ownerId: true, visibility: true },
       where: { id: chapterId },
     }),
     prisma.course.findUniqueOrThrow({
@@ -42,7 +40,7 @@ export async function attachChapterToCourse({
   ]);
 
   assertPlacementVisibility({
-    child: { ...chapter, organizationId: getContentOrganizationId(chapter) },
+    child: chapter,
     container: {
       organizationId: getCourseOrganizationId(course),
       ownerId: course.userId,

@@ -1,4 +1,4 @@
-import { buildSkillIdentityKey } from "@zoonk/utils/identity-key";
+import { buildSkillIdentityKey, scopeCompanyKey } from "@zoonk/utils/identity-key";
 import { isJsonObject } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";
 import { type Prisma, type PrismaClient } from "../../../generated/prisma/client";
@@ -7,7 +7,17 @@ import { SEED_PROVENANCE } from "../_utils/provenance";
 import { libraryIds } from "./library-ids";
 import { type SeedCourse, type SeedItem, type SeedSkill } from "./types";
 
-type CourseLanguage = { course: SeedCourse; language: SeedLanguage; prisma: PrismaClient };
+type CourseLanguage = {
+  /** Whose private course it is, when it's a company's own. */
+  company?: { isPrivate?: boolean; organizationId: string };
+  course: SeedCourse;
+  language: SeedLanguage;
+  prisma: PrismaClient;
+};
+
+function privateOwnerOf({ company }: Pick<CourseLanguage, "company">): string | null {
+  return company?.isPrivate ? company.organizationId : null;
+}
 
 export type SkillIds = ReadonlyMap<string, string>;
 
@@ -15,10 +25,17 @@ function targetLanguageOf(course: SeedCourse): string | null {
   return course.targetLanguage ?? null;
 }
 
-function identityKeyOf(course: SeedCourse, skill: SeedSkill, language: SeedLanguage): string {
-  return buildSkillIdentityKey({
-    name: skill.name.in(language),
-    targetLanguage: targetLanguageOf(course),
+function identityKeyOf(
+  { company, course, language }: Omit<CourseLanguage, "prisma">,
+  skill: SeedSkill,
+): string {
+  return scopeCompanyKey({
+    key: buildSkillIdentityKey({
+      name: skill.name.in(language),
+      targetLanguage: targetLanguageOf(course),
+    }),
+    organizationId: privateOwnerOf({ company }),
+    teamOnly: true,
   });
 }
 
@@ -36,13 +53,11 @@ export function skillIdOf(course: SeedCourse, skillIds: SkillIds, key: string): 
  * Identity search keeps one skill per identity, so a skill the app already wrote under the same
  * name is the seed's skill too, under the app's id.
  */
-export async function findSkillIds({
-  course,
-  language,
-  prisma,
-}: CourseLanguage): Promise<SkillIds> {
+export async function findSkillIds(context: CourseLanguage): Promise<SkillIds> {
+  const { course, language, prisma } = context;
+
   const skills = course.skills.map((skill) => ({
-    identityKey: identityKeyOf(course, skill, language),
+    identityKey: identityKeyOf(context, skill),
     key: skill.key,
   }));
 
@@ -61,7 +76,8 @@ export async function findSkillIds({
   );
 }
 
-async function upsertSkill({ course, language, prisma }: CourseLanguage, skill: SeedSkill) {
+async function upsertSkill(context: CourseLanguage, skill: SeedSkill) {
+  const { course, language, prisma } = context;
   const id = libraryIds.skill(course.key, skill.key, language);
   const name = skill.name.in(language);
   const targetLanguage = targetLanguageOf(course);
@@ -69,12 +85,14 @@ async function upsertSkill({ course, language, prisma }: CourseLanguage, skill: 
   const data = {
     description: skill.description.in(language),
     example: skill.example?.in(language) ?? null,
-    identityKey: identityKeyOf(course, skill, language),
+    identityKey: identityKeyOf(context, skill),
     language,
     level: skill.level,
     name,
     normalizedName: normalizeString(name),
+    organizationId: privateOwnerOf(context),
     targetLanguage,
+    visibility: privateOwnerOf(context) ? ("private" as const) : ("public" as const),
     ...SEED_PROVENANCE,
   };
 
