@@ -17,7 +17,7 @@ const stepSchema = z.object({
 });
 
 /** Who needs a thing. The class is the teacher's own, and what's there once. */
-export const BRING_FOR = ["class", "group", "pair", "student"] as const;
+const BRING_FOR = ["class", "group", "pair", "student"] as const;
 
 /** What one of them needs, and never a total: nobody writing it knows how many students there are. */
 const bringSchema = z.object({ who: z.enum(BRING_FOR), thing: z.string() });
