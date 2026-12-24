@@ -35,6 +35,7 @@ import com.zoonk.schools.data.AttendanceStore
 import com.zoonk.schools.data.ClassesStore
 import com.zoonk.schools.data.GivenLessonStore
 import com.zoonk.schools.data.KeptDay
+import com.zoonk.schools.data.KeptOwnDay
 import com.zoonk.schools.data.KeptThings
 import com.zoonk.schools.data.LiveAttendanceApi
 import com.zoonk.schools.data.LiveGivenLessonApi
@@ -168,12 +169,14 @@ class SchoolsContainer(
     val waiting: WaitingChanges =
         WaitingChanges(kinds = listOf(rollKind, testAnswerKind), kept, sessions, scope, onWaiting = { SendWaitingJob.follow(context, it) })
     val ownTests: OwnTestStore = OwnTestStore(ownTestApi, cache, kept, waiting, testAnswerKind, ServerClock(SystemClock::elapsedRealtime))
+    private val keptOwnDay = KeptOwnDay(kept, sessions, today)
     private val keptDay: KeptDay =
         KeptDay({ session -> api.ask(session) { tasks.openKeptDay(NOTHING_SENT) }.data }, kept, sessions, today)
     val attendance: AttendanceStore = AttendanceStore(attendanceApi, cache, today, waiting, rollKind, keptRolls = { keptDay.rolls })
 
     init {
         scope.launch { waiting.load() }
+        scope.launch { keptOwnDay.follow() }
         lessons.places.reconnect(drafts, networkAvailable(context))
         scope.launch {
             withContext(Dispatchers.IO) {
@@ -184,6 +187,7 @@ class SchoolsContainer(
             launch {
                 sessions.state.map { sessions.current }.distinctUntilChanged().collectLatest {
                     waiting.send()
+                    keptOwnDay.restore()
                     keptDay.restore()
                     keptDay.renew()
                 }
