@@ -268,6 +268,7 @@
     "./onboarding/entry/carried-material": "./src/onboarding/entry/carried-material.ts",
     "./onboarding/entry/goal-box": "./src/onboarding/entry/goal-box.tsx",
     "./onboarding/entry/goal-error": "./src/onboarding/entry/goal-error.tsx",
+    "./onboarding/entry/goal-entry": "./src/onboarding/entry/goal-entry.tsx",
     "./onboarding/entry/goal-field": "./src/onboarding/entry/goal-field.tsx",
     "./onboarding/entry/goal-outcomes": "./src/onboarding/entry/goal-outcomes.tsx",
     "./onboarding/entry/job-step": "./src/onboarding/entry/job-step.tsx",

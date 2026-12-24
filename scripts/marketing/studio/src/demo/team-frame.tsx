@@ -1,248 +1,192 @@
 "use client";
 
+import { CompanyProvider } from "@/components/app/company-context";
+import { CompanyIdentity } from "@/components/app/company-identity";
+import { useCompanyPlaces } from "@/components/app/company-places";
 import { DemoLearnProvider } from "@/components/demo/demo-learn-provider";
+import { type PlaceId } from "@/lib/places";
 import {
   ListRow,
   ListRowContent,
   ListRowDescription,
   ListRowIcon,
-  ListRowLeading,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/_components/page";
-import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { CompanyMark } from "@zoonk/ui/components/company-mark";
-import { cn } from "@zoonk/ui/lib/utils";
-import {
-  BookOpenIcon,
-  CheckIcon,
-  ChevronDownIcon,
-  ChevronLeftIcon,
-  EllipsisIcon,
-  type LucideIcon,
-  MessagesSquareIcon,
-  SunIcon,
-  UsersIcon,
-} from "lucide-react";
-import { useExtracted } from "next-intl";
-import { type ComponentType, type ReactNode } from "react";
-import { Face, type Tab, Tabs } from "./brand-frame";
+import { LearnerClockProvider } from "@zoonk/learn/_utils/learner-clock";
+import { LearnShell, LearnShellContent, LearnShellMain } from "@zoonk/learn/shell/learn-shell";
+import { PlaceBarAccount } from "@zoonk/learn/shell/place-account";
+import { PlaceTabBar } from "@zoonk/learn/shell/place-navigation";
+import { PlaceChildPage, PlaceRootPage } from "@zoonk/learn/shell/place-page";
+import { type ComponentProps, type ComponentType, type ReactNode } from "react";
+import { type Company, FINCH_HOME, type Person } from "./team-people";
 
-/** The one company in these pictures. It and everybody in it are made up. */
-export const FINCH_HOME = { color: "#1f6b52", name: "Finch Home" };
+/** The day it is in every picture: a Tuesday. */
+export const TODAY = "2027-01-05";
 
-export const LEO = { name: "Leo Martins", role: "lead" } as const;
-export const MAYA = { name: "Maya Torres", role: "runs" } as const;
-export const NINA = { name: "Nina Park", role: "learns" } as const;
-export const NOAH = { name: "Noah Fischer", role: "learns" } as const;
-/** Whoever owns the company is the one who sees its bill. */
-export const VICTOR = { name: "Victor Hale", role: "runs" } as const;
+/** The same day for what reads a clock, so a picture taken any day says the same. */
+const CLOCK = Promise.resolve({ now: Date.parse(TODAY), timeZone: "UTC" });
 
-type PlaceId = "courses" | "more" | "people" | "practice" | "team" | "today";
-type Role = "lead" | "learns" | "runs";
-type Person = { name: string; role: Role };
+/** Part of an address nothing in a picture opens. */
+export const ADDRESS = "demo";
 
-const PLACES: Record<Role, readonly PlaceId[]> = {
-  lead: ["today", "courses", "practice", "team"],
-  learns: ["today", "courses", "practice"],
-  runs: ["today", "people", "courses", "practice", "more"],
-};
-
-function usePlaces({ current, role }: { current: PlaceId; role: Role }): Tab[] {
-  const t = useExtracted("teamDemo");
-
-  const all: Record<PlaceId, { icon: LucideIcon; label: string }> = {
-    courses: { icon: BookOpenIcon, label: t("Courses") },
-    more: { icon: EllipsisIcon, label: t("More") },
-    people: { icon: UsersIcon, label: t("People") },
-    practice: { icon: MessagesSquareIcon, label: t("Practice") },
-    team: { icon: UsersIcon, label: t("My team") },
-    today: { icon: SunIcon, label: t("Today") },
-  };
-
-  return PLACES[role].map((id) => ({ ...all[id], current: id === current }));
+/** An id the app's own rows ask for. */
+export function toId(number: number): string {
+  return `00000000-0000-4000-8000-${String(number).padStart(12, "0")}`;
 }
 
-/** A screen a phone tall, whose capture is all of it. */
-export function TeamScreen({ children }: { children: ReactNode }) {
+const ignore = () => null;
+
+function TeamTabs({ at, name }: { at: PlaceId; name: string }) {
+  const mine = useCompanyPlaces();
+
+  if (!mine) {
+    return null;
+  }
+
+  const places = mine.settings ? [...mine.places, mine.settings] : mine.places;
+  const place = places.find(({ href }) => href.endsWith(at === "today" ? ADDRESS : `/${at}`));
+
+  return <PlaceTabBar label={name} pathname={place?.href ?? null} places={places} />;
+}
+
+type FrameProps = {
+  /** The place whose tab is marked. */
+  at: PlaceId;
+  children: ReactNode;
+  company?: Company;
+  person: Person;
+};
+
+/** The app's own frame, for whoever is signed in at a made-up company. */
+function TeamFrame({ at, children, company = FINCH_HOME, person: { name, role } }: FrameProps) {
+  const current = {
+    ...company,
+    address: ADDRESS,
+    hasReadNotice: true,
+    id: toId(0),
+    language: null,
+    leads: role === "leads",
+    logo: null,
+    personName: name,
+    role: role === "leads" ? ("learns" as const) : role,
+  };
+
   return (
     <DemoLearnProvider>
-      <div
-        className="bg-background text-foreground flex h-dvh flex-col overflow-hidden [--page-bottom:0px] [--page-gutter:--spacing(4)]"
-        data-slot="demo-content"
+      <CompanyProvider
+        value={{
+          account: { email: "", image: null, name },
+          companies: [current],
+          current,
+          ownZoonkUrl: "#",
+          waiting: [],
+        }}
       >
-        {children}
-      </div>
+        <LearnerClockProvider clock={CLOCK}>
+          <LearnShell className="overflow-x-clip">
+            <LearnShellContent>
+              <LearnShellMain>{children}</LearnShellMain>
+              <TeamTabs at={at} name={company.name} />
+            </LearnShellContent>
+          </LearnShell>
+        </LearnerClockProvider>
+      </CompanyProvider>
     </DemoLearnProvider>
   );
 }
 
-/** A signed-in page on a phone, with its tabs or, in their place, its one action. */
+/** One of the pages the tabs lead to. */
 export function TeamPage({
   action,
   children,
-  company = FINCH_HOME,
-  current,
-  own = false,
-  person,
-}: {
-  /** The page's main action, pinned under it. */
-  action?: ReactNode;
-  children: ReactNode;
-  company?: { color: string; name: string };
-  current: PlaceId;
-  /** The person's own space, where no company is. */
-  own?: boolean;
-  person: Person;
-}) {
-  const t = useExtracted("teamDemo");
-  const tabs = usePlaces({ current, role: person.role });
-
+  title,
+  ...frame
+}: FrameProps & Pick<ComponentProps<typeof PlaceRootPage>, "action" | "title">) {
   return (
-    <TeamScreen>
-      <header className="flex h-14 shrink-0 items-center justify-between px-4">
-        <span className="flex min-w-0 items-center gap-2.5">
-          {own ? (
-            <Face className="size-7 text-[10px]" name={person.name} />
-          ) : (
-            <CompanyMark className="size-7" {...company} />
-          )}
-          <span className="truncate text-sm font-semibold">
-            {own ? t("Your own Zoonk") : company.name}
-          </span>
-          <ChevronDownIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
-        </span>
-        {!own && <Face name={person.name} />}
-      </header>
-      <main className="flex min-h-0 flex-1 flex-col gap-8 overflow-hidden px-4 pt-2">
+    <TeamFrame {...frame}>
+      <PlaceRootPage
+        account={<PlaceBarAccount onLogout={ignore} person={{ email: "", ...frame.person }} />}
+        action={action}
+        identity={<CompanyIdentity />}
+        title={title}
+      >
         {children}
-      </main>
-      {action ? (
-        <div className="bg-background relative z-10 shrink-0 px-4">
-          <BottomBar>
-            <BottomBarActions>{action}</BottomBarActions>
-          </BottomBar>
-        </div>
-      ) : (
-        <Tabs tabs={tabs} />
-      )}
-    </TeamScreen>
+      </PlaceRootPage>
+    </TeamFrame>
   );
 }
 
-/** A page's title. One opened from another has the way back over it, and its own action beside. */
-export function PageHead({
+/** A page opened from another one, whose name is its way back. */
+export function TeamChildPage({
+  actions,
   back,
+  bar,
   children,
-  end,
-}: {
-  back?: string;
-  children: ReactNode;
-  end?: ReactNode;
-}) {
+  subtitle,
+  title,
+  ...frame
+}: FrameProps &
+  Pick<ComponentProps<typeof PlaceChildPage>, "actions" | "bar" | "subtitle" | "title"> & {
+    back: string;
+  }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      {back && (
-        <span className="flex min-h-9 items-center justify-between gap-4">
-          <span className="text-muted-foreground -ml-1.5 flex items-center gap-0.5 text-sm font-medium">
-            <ChevronLeftIcon aria-hidden="true" className="size-4" />
-            {back}
-          </span>
-          {end}
-        </span>
-      )}
-      <PageHeader className="items-center">
-        <PageHeaderContent>
-          <PageTitle>{children}</PageTitle>
-        </PageHeaderContent>
-      </PageHeader>
-    </div>
+    <TeamFrame {...frame}>
+      <PlaceChildPage
+        actions={actions}
+        back={{ href: "#", label: back }}
+        bar={bar}
+        subtitle={subtitle}
+        title={title}
+      >
+        {children}
+      </PlaceChildPage>
+    </TeamFrame>
   );
 }
 
-export type RowIcon = ComponentType<{ className?: string }>;
-
+/** One of the kit's rows, for a list the app reads from its server. */
 export function Row({
   children,
-  current,
   end,
-  face,
   icon: Icon,
   lead,
+  mark,
+  opens = false,
   sub,
-  tail,
 }: {
   children: ReactNode;
-  current?: boolean;
   end?: ReactNode;
-  face?: string;
-  icon?: RowIcon;
+  icon?: ComponentType<{ className?: string }>;
+  /** In the icon's place. */
   lead?: ReactNode;
-  sub?: string;
-  /** In place of the chevron; `null` for a row that opens nothing. */
-  tail?: ReactNode;
+  /** At the row's end, after its words. */
+  mark?: ReactNode;
+  /** It leads somewhere, so it ends in a chevron. */
+  opens?: boolean;
+  sub?: ReactNode;
 }) {
   const content = (
     <>
       {lead}
-      {face && (
-        <ListRowLeading>
-          <Face name={face} />
-        </ListRowLeading>
-      )}
       {Icon && (
         <ListRowIcon>
           <Icon aria-hidden="true" />
         </ListRowIcon>
       )}
-      <ListRowContent className={face || sub ? "py-2.5" : undefined}>
+      <ListRowContent>
         <ListRowTitle>{children}</ListRowTitle>
         {sub && <ListRowDescription>{sub}</ListRowDescription>}
       </ListRowContent>
       {end !== undefined && <ListRowTrailing>{end}</ListRowTrailing>}
+      {mark}
     </>
   );
 
-  return tail === null ? (
-    <ListRow>{content}</ListRow>
+  return opens ? (
+    <ListRowLink href="#">{content}</ListRowLink>
   ) : (
-    <ListRowLink current={current} end={tail} href="#">
-      {content}
-    </ListRowLink>
-  );
-}
-
-/** Done, or still open. */
-export function Mark({ done = false }: { done?: boolean }) {
-  return done ? (
-    <span className="bg-success flex size-5 shrink-0 items-center justify-center self-center rounded-full text-white">
-      <CheckIcon aria-hidden="true" className="size-3" strokeWidth={3.5} />
-    </span>
-  ) : (
-    <span className="ring-input block size-5 shrink-0 self-center rounded-full ring-[1.5px] ring-inset" />
-  );
-}
-
-export function Chip({
-  children,
-  icon: Icon,
-  on = false,
-}: {
-  children: ReactNode;
-  icon?: LucideIcon;
-  on?: boolean;
-}) {
-  return (
-    <span
-      className={cn(
-        "border-input flex h-10 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium whitespace-nowrap",
-        on && "bg-muted border-foreground ring-foreground ring-1 ring-inset",
-      )}
-    >
-      {Icon && <Icon aria-hidden="true" className="text-muted-foreground size-4" />}
-      {children}
-    </span>
+    <ListRow className="items-center">{content}</ListRow>
   );
 }

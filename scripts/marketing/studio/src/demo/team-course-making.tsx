@@ -1,71 +1,103 @@
 "use client";
 
+import { BOX_CLASSES } from "@/components/app/box-link";
+import { OpenPointsWords } from "@/components/courses/open-points-words";
+import { DemoLearnProvider } from "@/components/demo/demo-learn-provider";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { ListGroup } from "@zoonk/learn/_components/list-group";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowIcon,
+  ListRowLeading,
+  ListRowLink,
+  ListRowNumber,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { StatusMark } from "@zoonk/learn/_components/status-mark";
+import { Surface } from "@zoonk/learn/_components/surface";
+import { CompanyBoxButton } from "@zoonk/learn/company/problem-box";
+import { AttachedChips } from "@zoonk/learn/onboarding/entry/attached-chips";
+import { ComposerBox } from "@zoonk/learn/onboarding/entry/goal-box";
+import { useGoalFieldAction } from "@zoonk/learn/onboarding/entry/goal-field";
+import { Paperclip } from "@zoonk/learn/onboarding/entry/paperclip";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { LearnerBubble } from "@zoonk/ui/components/message";
 import {
-  BanknoteIcon,
   BookOpenIcon,
-  ChevronRightIcon,
   CircleAlertIcon,
-  FileTextIcon,
-  FingerprintIcon,
-  LinkIcon,
-  MicIcon,
+  EllipsisIcon,
+  FolderIcon,
+  MessagesSquareIcon,
   PhoneIcon,
   PlusIcon,
   SparklesIcon,
   UsersIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { Chip, FINCH_HOME, MAYA, PageHead, Row, TeamPage, TeamScreen } from "./team-frame";
-import { SayBox } from "./team-parts";
+import { Row, TeamChildPage, toId } from "./team-frame";
+import { FINCH_HOME, MAYA } from "./team-people";
+
+const ignore = () => null;
 
 /** What a company can start a course from. */
 export function CourseStart() {
   const t = useExtracted("teamDemo");
+  const goal = useGoalFieldAction({ onSend: ignore });
 
   return (
-    <TeamPage current="courses" person={MAYA}>
-      <PageHead back={t("Courses")}>{t("New course")}</PageHead>
-      <SayBox
-        file={t({ description: "A file's name.", message: "Refund policy 2027.pdf" })}
-        go={t("Make it")}
-        label={t("Our team needs")}
-        typed={t({
+    <TeamChildPage at="courses" back={t("Courses")} person={MAYA} title={t("New course")}>
+      <ComposerBox
+        classNames={BOX_CLASSES}
+        defaultValue={t({
           description: "Ends the sentence “Our team needs …”.",
           message: "to handle refunds after 30 days the new way",
         })}
-      />
+        example=""
+        goal={goal}
+        label={t("Our team needs")}
+        material={
+          <AttachedChips
+            items={[
+              {
+                id: toId(1),
+                kind: "file",
+                readStatus: "readable",
+                title: t({ description: "A file's name.", message: "Refund policy 2027.pdf" }),
+              },
+            ]}
+            onRemove={ignore}
+          />
+        }
+      >
+        <Paperclip canAttach full={false} onAsk={ignore} onFiles={ignore} />
+        <CompanyBoxButton busy={false}>{t("Continue")}</CompanyBoxButton>
+      </ComposerBox>
       <PageSection>
         <PageSectionTitle>{t("Or start from")}</PageSectionTitle>
         <ListGroup>
-          <Row icon={MicIcon}>{t("Someone who knows it")}</Row>
-          <Row icon={SparklesIcon}>{t("Your own AI")}</Row>
-          <Row icon={LinkIcon}>{t("A page or a folder")}</Row>
-          <Row icon={PlusIcon}>{t("A blank one")}</Row>
+          <Row icon={FolderIcon} opens>
+            {t("Your documents")}
+          </Row>
+          <Row icon={SparklesIcon} opens>
+            {t("Your own AI")}
+          </Row>
+          <Row icon={PlusIcon} opens>
+            {t("A blank one")}
+          </Row>
         </ListGroup>
       </PageSection>
-    </TeamPage>
+    </TeamChildPage>
   );
 }
 
-/** Something needs a person: a shape as well as a color. */
-function NeedsYou() {
-  return (
-    <CircleAlertIcon
-      aria-hidden="true"
-      className="text-warning mt-1 size-4 shrink-0"
-      strokeWidth={2.5}
-    />
-  );
-}
+/** Two things its one file says that the course doesn't. */
+const OPEN_POINTS = 2;
 
-/** Before anybody gets it: what the file says and the course leaves out. */
+/** Before anybody gets it: what the file says and the course leaves out, and what only they know. */
 export function CourseDraft() {
   const t = useExtracted("teamDemo");
 
@@ -79,70 +111,75 @@ export function CourseDraft() {
     { name: t("Write it on the order"), time: t("{count} min", { count: "3" }) },
   ];
 
+  const answers = [t("We do"), t("The customer"), t("Something else"), t("Ask a colleague")];
+
   return (
-    <TeamPage
-      action={
-        <>
-          <Button size="lg" variant="outline">
-            {t("Change it")}
-          </Button>
-          <EnterButton className="w-full">{t("See what’s missing")}</EnterButton>
-        </>
+    <TeamChildPage
+      actions={
+        <Button
+          aria-label={t("More")}
+          edge="end"
+          icon={<EllipsisIcon aria-hidden="true" />}
+          size="icon-bar"
+          variant="ghost"
+        />
       }
-      current="courses"
+      at="courses"
+      back={t("Courses")}
+      bar={
+        <BottomBar>
+          <BottomBarActions secondary={<Button variant="outline">{t("Ask for a change")}</Button>}>
+            <EnterButton>{t("Give it to…")}</EnterButton>
+          </BottomBarActions>
+        </BottomBar>
+      }
       person={MAYA}
+      title={t("Refunds after 30 days")}
     >
-      <PageHead back={t("Courses")}>{t("Refunds after 30 days")}</PageHead>
-      <section className="ring-border flex flex-col rounded-2xl ring-1 ring-inset">
-        <div className="flex gap-3 p-5">
-          <NeedsYou />
-          <span className="flex-1 font-semibold">
-            {t("2 things in your file aren’t in the course")}
-          </span>
-          <ChevronRightIcon aria-hidden="true" className="text-muted-foreground mt-1 size-4" />
-        </div>
-        <div className="border-border mx-5 flex flex-col gap-3 border-t py-5">
-          <span className="flex gap-3">
-            <NeedsYou />
-            <span className="font-semibold">
-              {t("Who pays to send it back? Your file doesn’t say")}
-            </span>
-          </span>
-          <span className="flex flex-wrap gap-2">
-            <Chip>{t("We do")}</Chip>
-            <Chip>{t("The customer")}</Chip>
-            <Chip>{t("Ask {name}", { name: "Leo" })}</Chip>
-          </span>
-        </div>
-      </section>
-      <ListGroup as="ol">
-        {lessons.map(({ name, time }, index) => (
-          <Row
-            current={index === 0}
-            end={time}
-            key={name}
-            lead={
-              <span className="text-muted-foreground w-4 self-center font-mono text-xs">
-                {index + 1}
+      <Surface className="px-4 sm:px-5">
+        <ListGroup>
+          <ListRowLink href="#">
+            <ListRowIcon>
+              <CircleAlertIcon className="text-warning" />
+            </ListRowIcon>
+            <ListRowContent className="py-3">
+              <ListRowTitle className="text-base">
+                <OpenPointsWords count={OPEN_POINTS} files={1} />
+              </ListRowTitle>
+            </ListRowContent>
+          </ListRowLink>
+          <ListRow>
+            <ListRowIcon className="mt-4 self-start">
+              <CircleAlertIcon className="text-warning" />
+            </ListRowIcon>
+            <ListRowContent className="gap-3 py-3">
+              <ListRowTitle className="text-base">{t("Who pays to send it back?")}</ListRowTitle>
+              <span className="flex flex-wrap gap-2">
+                {answers.map((answer) => (
+                  <Button className="min-h-control" key={answer} variant="outline">
+                    {answer}
+                  </Button>
+                ))}
               </span>
-            }
-          >
-            {name}
+            </ListRowContent>
+          </ListRow>
+        </ListGroup>
+      </Surface>
+      <ListGroup as="ol">
+        <li>
+          <Row icon={MessagesSquareIcon} opens>
+            {t("{name} wants her money back", { name: "Diane" })}
           </Row>
+        </li>
+        {lessons.map(({ name, time }, index) => (
+          <li key={name}>
+            <Row end={time} lead={<ListRowNumber>{index + 1}</ListRowNumber>} opens>
+              {name}
+            </Row>
+          </li>
         ))}
-        <Row
-          end={t("{count} min", { count: "4" })}
-          lead={
-            <PhoneIcon
-              aria-hidden="true"
-              className="text-muted-foreground size-4 shrink-0 self-center"
-            />
-          }
-        >
-          {t("{name} wants her money back", { name: "Diane" })}
-        </Row>
       </ListGroup>
-    </TeamPage>
+    </TeamChildPage>
   );
 }
 
@@ -160,27 +197,37 @@ export function ApproveCourse() {
     { name: t("Write it on the order"), size: t("{count} screens", { count: "6" }) },
     {
       name: t("{name} wants her money back", { name: "Diane" }),
-      size: t({ description: "Beside a course's part: it's a phone call.", message: "a call" }),
+      size: t({
+        description: "Beside a course's part: it's a conversation to practice.",
+        message: "a conversation",
+      }),
     },
   ];
 
   return (
-    <TeamPage
-      action={
-        <>
-          <Button size="lg" variant="outline">
-            {t({ description: "Turns down a course an AI wrote.", message: "No" })}
-          </Button>
-          <Button className="w-full" size="lg">
-            <FingerprintIcon aria-hidden="true" data-icon="inline-start" />
-            {t("Approve")}
-          </Button>
-        </>
+    <TeamChildPage
+      at="courses"
+      back={t("Courses")}
+      bar={
+        <BottomBar>
+          <BottomBarActions
+            secondary={
+              <Button variant="outline">
+                {t({ description: "Turns down a course an AI wrote.", message: "No" })}
+              </Button>
+            }
+          >
+            <EnterButton>{t("Approve")}</EnterButton>
+          </BottomBarActions>
+        </BottomBar>
       }
-      current="courses"
       person={MAYA}
+      title={t("Refunds after 30 days")}
     >
-      <PageHead back={t("Courses")}>{t("Your AI made this")}</PageHead>
+      <p className="text-muted-foreground flex items-center gap-2">
+        <SparklesIcon aria-hidden="true" className="size-4 shrink-0" />
+        {t("Your AI made this")}
+      </p>
       <PageSection>
         <PageSectionTitle>{t("You read it all")}</PageSectionTitle>
         <ListGroup>
@@ -189,24 +236,15 @@ export function ApproveCourse() {
               end={size}
               key={name}
               lead={
-                <span className="flex w-5 items-center">
-                  <DoneMark />
-                </span>
+                <ListRowLeading>
+                  <StatusMark status="done" />
+                </ListRowLeading>
               }
+              opens
             >
               {name}
             </Row>
           ))}
-          <Row
-            end={t("you left it out")}
-            lead={
-              <span className="flex w-5 items-center">
-                <FileTextIcon aria-hidden="true" className="text-muted-foreground size-4" />
-              </span>
-            }
-          >
-            {t("Gifts can be changed without the card")}
-          </Row>
         </ListGroup>
       </PageSection>
       <PageSection>
@@ -214,20 +252,16 @@ export function ApproveCourse() {
           {t({ description: "Over who gets a course.", message: "For" })}
         </PageSectionTitle>
         <ListGroup>
-          <Row end={t("{count} people, by Fri", { count: "12" })} icon={UsersIcon} tail={null}>
-            {t({ description: "A team that answers customers.", message: "Support" })}
-          </Row>
           <Row
-            end={t("about {price}", { price: "$2.50" })}
-            icon={BanknoteIcon}
-            sub={t("12 practice calls. Writing it cost nothing")}
-            tail={null}
+            end={<>{t("by {day}", { day: t("Fri") })}</>}
+            icon={UsersIcon}
+            sub={t("{count} people", { count: "12" })}
           >
-            {t("AI")}
+            {t({ description: "A team that answers customers.", message: "Support" })}
           </Row>
         </ListGroup>
       </PageSection>
-    </TeamPage>
+    </TeamChildPage>
   );
 }
 
@@ -236,8 +270,8 @@ export function OwnAi() {
   const t = useExtracted("teamDemo");
 
   return (
-    <TeamScreen>
-      <main className="flex min-h-0 flex-1 flex-col gap-6 overflow-hidden px-4 pt-6">
+    <DemoLearnProvider>
+      <main className="bg-background text-foreground flex h-dvh flex-col gap-6 overflow-hidden px-4 pt-6">
         <LearnerBubble className="max-w-[88%]!">
           {t(
             "Our return policy changed (it’s in Drive). Make a short course for Support with a practice call at the end, and give it to them by Friday.",
@@ -254,13 +288,13 @@ export function OwnAi() {
             <span className="text-sm font-semibold">{t("Refunds after 30 days")}</span>
           </span>
           <ListGroup>
-            <Row end="4" icon={BookOpenIcon} tail={null}>
+            <Row end="4" icon={BookOpenIcon}>
               {t("Lessons")}
             </Row>
-            <Row end="1" icon={PhoneIcon} tail={null}>
+            <Row end="1" icon={PhoneIcon}>
               {t("Practice call")}
             </Row>
-            <Row end={t("{count} people, by Fri", { count: "12" })} icon={UsersIcon} tail={null}>
+            <Row end={t("{count} people, by Fri", { count: "12" })} icon={UsersIcon}>
               {t({ description: "A team that answers customers.", message: "Support" })}
             </Row>
           </ListGroup>
@@ -270,6 +304,6 @@ export function OwnAi() {
         </div>
         <p className="text-muted-foreground text-sm">{t("Nobody gets it until you approve it.")}</p>
       </main>
-    </TeamScreen>
+    </DemoLearnProvider>
   );
 }

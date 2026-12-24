@@ -2,3 +2,4 @@
 @import "@zoonk/ui/styles/posters.css";
 @import "@zoonk/ui/styles/site-frame.css";
 @source "../../";
+@source "../../../../../../apps/teams/src/components";

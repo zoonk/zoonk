@@ -6,7 +6,7 @@ import { ApproveCourse, CourseDraft, CourseStart, OwnAi } from "./team-course-ma
 import { GivenCourses, OwnCourses, ZoonkCourses } from "./team-courses";
 import { FirstDay, NewHire } from "./team-first-month";
 import { FormulaLesson } from "./team-lesson";
-import { PersonPage, WhatTheySee } from "./team-person";
+import { PersonPage } from "./team-person";
 import { RequiredCourse, RequiredLibrary } from "./team-required";
 import {
   RequiredBrazil,
@@ -16,6 +16,7 @@ import {
 } from "./team-required-places";
 import { TeamShareCard } from "./team-share-card";
 import { ColleagueAnswers, ColleaguePlays, OwnSituation, SituationPage } from "./team-situations";
+import { WhoSeesWhat } from "./team-who-sees-what";
 
 /** The screens the teams' site pictures (`apps/teams/src/lib/pieces.ts`), and its share card. */
 export const TEAM_SCREENS: Readonly<Record<string, ComponentType>> = {
@@ -44,7 +45,7 @@ export const TEAM_SCREENS: Readonly<Record<string, ComponentType>> = {
   "team-sales-end": HotelCallEnd,
   "team-share-card": TeamShareCard,
   "team-situation": SituationPage,
-  "team-what-they-see": WhatTheySee,
+  "team-what-they-see": WhoSeesWhat,
   "team-zoonk-courses": ZoonkCourses,
   "team-zoonk-lesson": FormulaLesson,
 };

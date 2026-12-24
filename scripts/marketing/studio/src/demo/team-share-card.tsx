@@ -1,13 +1,13 @@
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { SiteLogo } from "@zoonk/ui/components/site-logo";
 import { useExtracted } from "next-intl";
-import { SharePhone } from "./share-phone";
-import { ZoonkCourses } from "./team-courses";
-import { FirstDay } from "./team-first-month";
+import { SharePhoneScreen } from "./share-phone";
 
 /** What a shared link to the teams' site shows: its headline beside two of its screens. */
 export function TeamShareCard() {
   const t = useExtracted("teamDemo");
+  const locale = useAppLocale();
 
   return (
     <div className="st h-[630px] w-[1200px] overflow-hidden" data-slot="demo-content">
@@ -28,12 +28,16 @@ export function TeamShareCard() {
             values: { em },
           })}
         </Headline>
-        <SharePhone className="top-20 right-68 -rotate-6">
-          <ZoonkCourses />
-        </SharePhone>
-        <SharePhone className="top-40 -right-24 rotate-6">
-          <FirstDay />
-        </SharePhone>
+        <SharePhoneScreen
+          className="top-20 right-68 -rotate-6"
+          locale={locale}
+          screen="team-zoonk-courses"
+        />
+        <SharePhoneScreen
+          className="top-40 -right-24 rotate-6"
+          locale={locale}
+          screen="team-first-day"
+        />
       </Field>
     </div>
   );
