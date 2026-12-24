@@ -1,22 +1,20 @@
 "use client";
 
+import { NameField } from "@/components/steps/name-field";
 import { StepPage } from "@/components/steps/step-page";
 import { openInspectorLinkAction } from "@/lib/actions/inspector-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 
 const MAX_NAME = 120;
 
 /** Whose records these are, and who's asking. The company reads the name, and the screen says so. */
 export function InspectorName({ company, token }: { company: string; token: string }) {
   const t = useExtracted();
-  const id = useId();
   const failed = useChangeSaveFailed();
   const [name, setName] = useState("");
   const [pending, startTransition] = useTransition();
@@ -57,15 +55,7 @@ export function InspectorName({ company, token }: { company: string; token: stri
           values: { company },
         })}
       >
-        <Field>
-          <FieldLabel htmlFor={id}>{t("Your name")}</FieldLabel>
-          <Input
-            autoComplete="name"
-            id={id}
-            maxLength={MAX_NAME}
-            onChange={(event) => setName(event.target.value)}
-            value={name}
-          />
+        <NameField maxLength={MAX_NAME} onChange={setName} value={name}>
           <p className="text-muted-foreground text-sm">
             {t({
               description:
@@ -74,7 +64,7 @@ export function InspectorName({ company, token }: { company: string; token: stri
               values: { company },
             })}
           </p>
-        </Field>
+        </NameField>
       </StepPage>
     </form>
   );

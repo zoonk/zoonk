@@ -1746,14 +1746,6 @@ msgctxt "QGEFzC"
 msgid "{company} is already here"
 msgstr "{company} è già qui"
 
-#: src/components/company/already-open.tsx
-#: src/components/company/check-company.tsx
-#: src/components/join/join-form.tsx
-#: src/components/required/inspector-name.tsx
-msgctxt "vlKhIl"
-msgid "Your name"
-msgstr "Il tuo nome"
-
 #: src/components/company/check-company.tsx
 msgctxt "9555IQ"
 msgid "You opened five companies today. Open more tomorrow."
@@ -9991,6 +9983,11 @@ msgstr "Stiamo leggendo il tuo elenco…"
 msgctxt "KYtLt-"
 msgid "Drop any list"
 msgstr "Trascina qui un elenco qualsiasi"
+
+#: src/components/steps/name-field.tsx
+msgctxt "vlKhIl"
+msgid "Your name"
+msgstr "Il tuo nome"
 
 #. The button beside “Our team needs …”: it shows the course for what was typed, before any account.
 #: src/components/team-box.tsx
