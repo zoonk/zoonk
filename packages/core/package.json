@@ -1185,6 +1185,7 @@
     "./schools/notes/note-settings": "./src/schools/notes/note-settings.ts",
     "./schools/notes/person-notes": "./src/schools/notes/person-notes.ts",
     "./schools/official-schools/find-official-schools": "./src/schools/official-schools/find-official-schools.ts",
+    "./schools/people/change-grade": "./src/schools/people/change-grade.ts",
     "./schools/people/change-person": "./src/schools/people/change-person.ts",
     "./schools/people/class-choices": "./src/schools/people/class-choices.ts",
     "./schools/people/enrollments": "./src/schools/people/enrollments.ts",
