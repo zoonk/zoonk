@@ -1,11 +1,11 @@
-import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
+import { addIsoDays, getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { SCHOOL_AREAS, type SchoolArea, asksSecondStep, isPrivateArea } from "../access/areas";
+import { AREA_NAMES, type SchoolArea, asksSecondStep, isPrivateArea } from "../access/areas";
 import { defineSchoolChange, defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { toFullName } from "../keys/key-students";
+import { NAME_PARTS, toFullName } from "../keys/key-students";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { type May } from "../roles/role-rules";
 import { isSealed, toShownChanges } from "./shown-changes";
@@ -13,8 +13,6 @@ import { isSealed, toShownChanges } from "./shown-changes";
 const PAGE = 50;
 const MAX_NAME = 80;
 const MOST_ROWS_A_DAY = 50_000;
-const AREAS = Object.keys(SCHOOL_AREAS).filter((area): area is SchoolArea => area in SCHOOL_AREAS);
-
 /** The kinds the page sorts it by. A kind this reader may see none of isn't offered. */
 export const HISTORY_KINDS = {
   access: ["exports", "keys", "roles", "settings"],
@@ -30,12 +28,12 @@ const KINDS = Object.keys(HISTORY_KINDS).filter(
 
 /** That it was opened or changed is for this page. What it says is for whoever opens it there. */
 function hidesChanges(area: string): boolean {
-  const known = AREAS.find((key) => key === area);
+  const known = AREA_NAMES.find((key) => key === area);
   return !known || isPrivateArea(known) || asksSecondStep({ action: "see", area: known });
 }
 
 /** What someone may not read isn't in their history either. */
-function listAreas(may: May, among: readonly SchoolArea[] = AREAS): SchoolArea[] {
+function listAreas(may: May, among: readonly SchoolArea[] = AREA_NAMES): SchoolArea[] {
   return among.filter((area) => may("see", area));
 }
 
@@ -51,7 +49,7 @@ async function readNames({
 
   const [people, classes] = [
     await db.schoolPerson.findMany({
-      select: { calledName: true, familyName: true, givenName: true, id: true },
+      select: { ...NAME_PARTS, id: true },
       where: { id: { in: personIds } },
     }),
     await db.schoolClass.findMany({
@@ -119,7 +117,7 @@ export const seeHistory = defineSchoolRead({
     today: z.iso.date(),
   }),
   run: async ({ db, may, now, school }, { after, kind, name }) => {
-    const areas = listAreas(may, kind ? HISTORY_KINDS[kind] : AREAS);
+    const areas = listAreas(may, kind ? HISTORY_KINDS[kind] : AREA_NAMES);
 
     const found = await db.schoolHistory.findMany({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -173,7 +171,7 @@ export const exportHistory = defineSchoolChange({
     const { timeZone } = school;
 
     const startOf = (isoDay: string) =>
-      getStartOfLocalDay({ localDate: new Date(`${isoDay}T00:00:00Z`), timeZone });
+      getStartOfLocalDay({ localDate: parseIsoDay(isoDay), timeZone });
 
     const found = await db.schoolHistory.findMany({
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],

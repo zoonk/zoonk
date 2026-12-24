@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { startCase } from "../absences/hold-absence";
 import { type SchoolsDb } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
-import { toDate } from "../day/day-date";
 import { getKeptDay } from "../day/get-kept-day";
 import { type Roll, seeRoll } from "./see-roll";
 import { type TakeAttendance, takeAttendance } from "./take-attendance";
@@ -135,6 +135,12 @@ describe("taking attendance", () => {
     await take(atSameTime, { [ava]: "excused", [ben]: "unexcused" }, { by: "office" });
 
     await expect(listCodes()).resolves.toStrictEqual({ Ava: "excused", Ben: "tardy" });
+
+    // The teacher took it first, and hears who said the other thing since.
+    await expect(take(later, { [ava]: "tardy", [ben]: "tardy" })).resolves.toMatchObject({
+      now: { takenBy: "Olga Rossi" },
+      reason: "changed",
+    });
   });
 
   it("tells nobody about a wrong tap put right in time, and closes one already told", async () => {
@@ -172,7 +178,7 @@ describe("taking attendance", () => {
           gradeKey: "6",
           person: { create: { givenName: "Lee", searchName: "lee" } },
           schoolClass: { connect: { id: world.home.classId } },
-          startsOn: toDate(TODAY),
+          startsOn: parseIsoDay(TODAY),
         },
       }),
     );
@@ -196,7 +202,7 @@ describe("taking attendance", () => {
     await atHome((db) =>
       db.absence.create({
         data: {
-          day: toDate(TODAY),
+          day: parseIsoDay(TODAY),
           personId: world.home.personId,
           ...startCase([{ at: new Date(), choice: "sick", personId: null, step: "announced" }]),
         },
@@ -270,7 +276,7 @@ describe("taking attendance", () => {
     await atHome((db) =>
       db.absence.create({
         data: {
-          day: toDate(TODAY),
+          day: parseIsoDay(TODAY),
           personId: world.home.personId,
           ...startCase([
             { at: new Date(), choice: "sick", personId: null, step: "announced", words: null },
@@ -294,11 +300,11 @@ describe("taking attendance", () => {
 
     await atHome(async (db) => {
       await db.enrollment.update({
-        data: { endsOn: toDate(YESTERDAY) },
+        data: { endsOn: parseIsoDay(YESTERDAY) },
         where: { id: world.home.enrollmentId },
       });
 
-      await db.enrollment.update({ data: { startsOn: toDate(TODAY) }, where: { id: ben } });
+      await db.enrollment.update({ data: { startsOn: parseIsoDay(TODAY) }, where: { id: ben } });
     });
 
     await expect(listCodes()).resolves.toStrictEqual({ Ben: null });

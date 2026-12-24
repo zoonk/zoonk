@@ -1,11 +1,12 @@
 import { type AttendanceRoll } from "@zoonk/db";
+import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
+import { MINUTES_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { BEFORE_TELLING_MS, followRoll } from "../absences/follow-roll";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
-import { toDate, toDay } from "../day/day-date";
 import { type ClassDays, readClassDays } from "../day/read-class";
 import { startSendingMessages } from "../due/start-due-work";
 import { toMeaning } from "./attendance-codes";
@@ -22,7 +23,6 @@ import {
 import { getTaken, listRollSlots } from "./roll-slots";
 import { seeRoll } from "./see-roll";
 
-const MINUTES_IN_A_DAY = 1440;
 const MOST_SAVES = 50;
 
 const takeAttendanceInput = z.strictObject({
@@ -37,7 +37,7 @@ const takeAttendanceInput = z.strictObject({
   /** Everyone who isn't here. */
   marks: marksSchema,
   seen: seenSchema,
-  slot: z.int().min(1).max(MINUTES_IN_A_DAY),
+  slot: z.int().min(1).max(MINUTES_PER_DAY),
   /** When the teacher said it, which may be long before it gets here. */
   takenAt: z.iso.datetime(),
 });
@@ -164,8 +164,8 @@ export const takeAttendance = defineSchoolChange({
       refuse("otherPerson");
     }
 
-    const date = toDate(day);
-    const today = toDay(getSchoolDay({ now, timeZone: school.timeZone }));
+    const date = parseIsoDay(day);
+    const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
     const schoolClass = await readClassDays({ classId, db });
     const { grade, rules } = schoolClass;
     const classSubjectId = getTaken({ grade, rules }).every === "lesson" ? asked : null;
@@ -225,7 +225,11 @@ export const takeAttendance = defineSchoolChange({
 
     if (!isSame) {
       await saveMarks({ current, db, marks, roll, rules });
-      await db.attendanceRoll.update({ data: { expected, revision }, where: { id: roll.id } });
+      // Whoever disagrees next is told who said this, not who took it first.
+      await db.attendanceRoll.update({
+        data: { expected, revision, takenById: actor.personId },
+        where: { id: roll.id },
+      });
     }
 
     const { isRinging } =

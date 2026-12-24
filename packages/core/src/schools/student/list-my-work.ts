@@ -1,9 +1,10 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay, openOn } from "../access/school-day";
+import { AWAY_MEANINGS } from "../attendance/away";
 import { nameCourses } from "../classes/name-courses";
-import { toDay } from "../day/day-date";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
@@ -18,8 +19,6 @@ import { findLatestTry, hasReply, isWorkDone } from "../work/work-decision";
 
 /** After this, a day away is a while ago and what's left of it is ordinary work. */
 const CATCH_UP_DAYS = 14;
-const AWAY = ["excused", "unexcused"] as const;
-
 const taughtSchema = z.object({ day: z.iso.date(), itemIds: z.array(z.string()) });
 
 export const mySubjectSchema = z.object({
@@ -111,7 +110,7 @@ export const listMyWork = defineSchoolList({
         languages: [],
         now: now.toISOString(),
         subjects: [],
-        today: toDay(today),
+        today: toIsoDay(today),
         work: [],
       };
     }
@@ -151,7 +150,7 @@ export const listMyWork = defineSchoolList({
 
     const away = await reach.attendanceMark.findMany({
       select: { roll: { select: { day: true } } },
-      where: { meaning: { in: [...AWAY] }, roll: { day: { gte: since } } },
+      where: { meaning: { in: [...AWAY_MEANINGS] }, roll: { day: { gte: since } } },
     });
 
     const gradeOf = new Map(enrollments.map(({ classId, gradeKey }) => [classId, gradeKey]));
@@ -159,7 +158,7 @@ export const listMyWork = defineSchoolList({
     const triesOf = Map.groupBy(works, ({ assignmentId }) => assignmentId);
 
     return {
-      awayOn: [...new Set(away.map(({ roll }) => toDay(roll.day)))].toSorted(),
+      awayOn: [...new Set(away.map(({ roll }) => toIsoDay(roll.day)))].toSorted(),
       classId: main.classId,
       isYearOpen: main.schoolClass.year.state === "open",
       languages: rules.languages,
@@ -178,12 +177,12 @@ export const listMyWork = defineSchoolList({
             mayGoAhead,
             name: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
             taught: own.flatMap(({ day, state, taughtItemIds }) =>
-              state === "taught" ? [{ day: toDay(day), itemIds: taughtItemIds }] : [],
+              state === "taught" ? [{ day: toIsoDay(day), itemIds: taughtItemIds }] : [],
             ),
           };
         },
       ),
-      today: toDay(today),
+      today: toIsoDay(today),
       work: assignments.map((row) => {
         const tries = triesOf.get(row.id) ?? [];
         const latest = findLatestTry(tries);

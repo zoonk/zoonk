@@ -16,6 +16,8 @@ class KeptDay(
     private val kept: KeptThings,
     private val sessions: SchoolSessions,
     private val today: TodayStore,
+    /** What else a day of these classes needs with no signal. */
+    private val onRenewed: suspend (OpenKeptDayOutput) -> Unit,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private var held: Pair<String, OpenKeptDayOutput>? = null
@@ -57,6 +59,7 @@ class KeptDay(
             if (sessions.current?.accountId != account) return
             show(account, day)
             kept.keep(nameOf(account), account, OpenKeptDayOutput.serializer(), day)
+            if (!isChanged) onRenewed(day)
         } catch (_: ApiException) {
             // It's the one this phone already had.
         } catch (_: IOException) {

@@ -71,9 +71,9 @@ class KeptThings(
 
     suspend fun forget(name: String) = files.delete(name)
 
-    /** They logged out, so nothing they left waits for the next person. */
-    suspend fun forgetAllOf(accountId: String) =
-        files.readAll("").forEach { (name, bytes) ->
+    /** They logged out, so what they had here to read is gone. What they did and the school doesn't have yet stays for them. */
+    suspend fun forgetCopiesOf(accountId: String) =
+        files.readAll("").filterKeys { !it.startsWith(UNSENT) }.forEach { (name, bytes) ->
             if (decode(bytes, JsonElement.serializer())?.accountId in listOf(accountId, null)) files.delete(name)
         }
 
@@ -87,7 +87,10 @@ class KeptThings(
             null
         }
 
-    private companion object {
-        val KEPT_FOR = 2.days.inWholeMilliseconds
+    companion object {
+        /** What the name of each unsent change starts with. */
+        const val UNSENT = "waiting:"
+
+        private val KEPT_FOR = 2.days.inWholeMilliseconds
     }
 }

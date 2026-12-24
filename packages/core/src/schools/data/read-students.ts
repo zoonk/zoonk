@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { unseal } from "../access/seal";
@@ -19,33 +20,31 @@ export type StudentsAsked = {
   schoolId: string;
 };
 
-type Day = string;
-
 export type StudentRecord = {
   adults: { contacts: string[]; name: string; relation: string }[];
-  birthDate: Day | null;
+  birthDate: string | null;
   id: string;
   name: string;
-  notes: { kind: string; on: Day; words: string }[];
+  notes: { kind: string; on: string; words: string }[];
   numbers: { label: string; value: string }[];
   /** Newest first. */
   years: {
     className: string;
     /** Only the days they weren't simply there. */
     days: {
-      day: Day;
+      day: string;
       meaning: "excused" | "late" | "notExpected" | "present" | "unexcused";
       reason: string;
     }[];
-    endsOn: Day | null;
+    endsOn: string | null;
     /** Each term's result and what the teacher wrote about it. */
     results: RecordResult[];
     marks: RecordMark[];
     rolls: number;
-    startsOn: Day;
+    startsOn: string;
     work: {
       files: string[];
-      on: Day;
+      on: string;
       reply: string;
       subject: string;
       title: string;
@@ -54,8 +53,6 @@ export type StudentRecord = {
     year: string;
   }[];
 };
-
-const toDay = (date: Date): Day => date.toISOString().slice(0, "YYYY-MM-DD".length);
 
 function readBatch(
   db: SchoolsDb,
@@ -126,7 +123,7 @@ function toWork({
 }): StudentRecord["years"][number]["work"] {
   return works.map((work) => ({
     files: work.fileUrls,
-    on: toDay(work.finishedAt ?? work.startedAt),
+    on: toIsoDay(work.finishedAt ?? work.startedAt),
     // A teacher's words reach a family only once they reached the student.
     reply: isForFamily && !work.sentAt ? "" : (work.reply ?? ""),
     subject: toSubject(work.assignment.classSubject.subjectKey),
@@ -153,12 +150,16 @@ function toYear({
   return {
     className: schoolClass.name,
     days: row.absentMarks
-      .map(({ meaning, reason, roll }) => ({ day: toDay(roll.day), meaning, reason: reason ?? "" }))
+      .map(({ meaning, reason, roll }) => ({
+        day: toIsoDay(roll.day),
+        meaning,
+        reason: reason ?? "",
+      }))
       .toSorted((a, b) => a.day.localeCompare(b.day)),
-    endsOn: row.endsOn && toDay(row.endsOn),
+    endsOn: row.endsOn && toIsoDay(row.endsOn),
     ...marks,
     rolls: schoolClass.rolls.filter(({ expected }) => expected.includes(row.id)).length,
-    startsOn: toDay(row.startsOn),
+    startsOn: toIsoDay(row.startsOn),
     work: toWork({ isForFamily, row, writers }),
     year: schoolClass.year.name,
   };
@@ -240,14 +241,14 @@ function toRecord({
           name: toFullName(adult),
           relation,
         })),
-    birthDate: person.birthDate && toDay(person.birthDate),
+    birthDate: person.birthDate && toIsoDay(person.birthDate),
     id: person.id,
     name: toFullName(person),
     notes: person.notes
       .filter(({ familySees }) => familySees || !isForFamily)
       .map(({ happenedOn, kind, words }) => ({
         kind,
-        on: toDay(happenedOn),
+        on: toIsoDay(happenedOn),
         words: words ? unseal(words) : "",
       })),
     numbers: person.officialNumbers

@@ -1,5 +1,6 @@
 "use client";
 
+import { isUnder } from "@zoonk/learn/shell/places";
 import { SIDEBAR_ITEM_CLASS } from "@zoonk/ui/components/sidebar";
 import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { Suspense } from "react";
@@ -8,10 +9,6 @@ import { Link, usePathname } from "../i18n/navigation";
 import { getMenu } from "../lib/menu";
 
 export type StudyMenu = "exam" | "lessons" | "mistakes" | "mock" | "speaking";
-
-function isUnder(pathname: string, href: string): boolean {
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
 
 export type SidebarLinkProps = {
   href: string;

@@ -3,6 +3,7 @@ import { type Homography, mapPoint } from "./homography.ts";
 import { sampleAt } from "./image.ts";
 import { FRAME, INSIDE, PAPER, SIDES, SPAN, fitPlane, planeAt } from "./mark-cells.ts";
 import { INNER_CELLS, MARK_CELLS } from "./mark-shape.ts";
+import { median } from "./median";
 
 const MIN_CONTRAST = 20;
 /** Of the 6 cells along a side: a thumb can cover one of the frame, and two thumbs the paper. */
@@ -187,10 +188,6 @@ function paperCenter(index: number) {
   }
 
   return index === SPAN - 1 ? MARK_CELLS + PAPER_AWAY : index - 0.5;
-}
-
-function median(values: number[]) {
-  return [...values].toSorted((a, b) => a - b)[values.length >> 1]!;
 }
 
 const SHARPEN = 0.25;

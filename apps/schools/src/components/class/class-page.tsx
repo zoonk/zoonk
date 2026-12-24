@@ -20,20 +20,20 @@ import { ClassMenu } from "./class-menu";
 /** The top of every page about one class. */
 export async function ClassPage({
   askedSubjectId,
+  action,
   bar,
   children,
-  readout,
   seen: { id, may, name, schoolId },
   subjectId,
   tab,
 }: {
   /** The subject this person picked themselves, when they did. */
   askedSubjectId?: string;
+  /** What ends the title's row, in place of attendance and giving work. */
+  action?: React.ReactNode;
   /** The page's main action, in a `BottomBar`. */
   bar?: React.ReactNode;
   children: React.ReactNode;
-  /** What ends the title's row, in place of attendance and giving work. */
-  readout?: React.ReactNode;
   /** The subject on screen, which giving work starts from. */
   subjectId?: string;
   tab: "grades" | "plan" | "students" | "work";
@@ -76,12 +76,12 @@ export async function ClassPage({
         label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
       }}
       bar={bar}
-      readout={
-        readout ?? (actions && <div className="flex shrink-0 gap-2 max-sm:hidden">{actions}</div>)
+      action={
+        action ?? (actions && <div className="flex shrink-0 gap-2 max-sm:hidden">{actions}</div>)
       }
       title={name}
     >
-      {actions && !readout && <div className="flex gap-2 *:flex-1 sm:hidden">{actions}</div>}
+      {actions && !action && <div className="flex gap-2 *:flex-1 sm:hidden">{actions}</div>}
       {(may.plan || may.seeWork || may.seeMarks) && (
         <PageTabs label={t({ description: "A page about one class.", message: "Class" })}>
           <PageTab current={tab === "students"} href={getClassPath(id)}>

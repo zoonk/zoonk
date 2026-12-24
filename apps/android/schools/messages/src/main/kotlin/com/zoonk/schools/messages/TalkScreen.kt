@@ -58,6 +58,7 @@ import com.zoonk.schools.api.models.SeeThreadOutputMessagesInner
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.data.TalksStore
 import com.zoonk.schools.ui.ColumnList
+import com.zoonk.schools.ui.PAGE_WIDTH
 import com.zoonk.schools.ui.showSchoolMoment
 import com.zoonk.schools.ui.writtenIn
 import kotlinx.coroutines.launch
@@ -65,7 +66,6 @@ import java.util.UUID
 import kotlin.time.toJavaInstant
 import com.zoonk.android.R as ZoonkR
 
-private val TALK_WIDTH = 720.dp
 private const val MAX_WORDS = 2000
 private const val MOST_LINES = 6
 
@@ -121,7 +121,7 @@ private fun Talk(
     PageScaffold(
         onBack = onBack,
         title = { Text(title) },
-        columnWidth = TALK_WIDTH,
+        columnWidth = PAGE_WIDTH,
         bottomBar =
             if (canWrite) {
                 { WriteBar(model, title.substringBefore(' ')) }
@@ -129,7 +129,7 @@ private fun Talk(
                 null
             },
     ) { padding ->
-        ColumnList(TALK_WIDTH, Modifier.padding(padding).consumeWindowInsets(padding).imePadding(), list, gap = 20.dp) {
+        ColumnList(PAGE_WIDTH, Modifier.padding(padding).consumeWindowInsets(padding).imePadding(), list, gap = 20.dp) {
             item(contentType = "title") {
                 val children = formatList(talk.children.map { it.name }, currentLocale()).takeIf { talk.children.isNotEmpty() }
                 PageHeader(title, listOfNotNull(children, talk.className).joinToString(", ").ifEmpty { null })

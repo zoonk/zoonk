@@ -4,6 +4,7 @@ import { defineSchoolList } from "../access/define-school-capability";
 import { openOn } from "../access/school-day";
 import { digestSecret } from "../access/seal";
 import { toNumberKey } from "../imports/compare-people";
+import { NAME_PARTS } from "../keys/key-students";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { toShownName } from "../people/list-people";
 import { toWords } from "./words";
@@ -17,7 +18,7 @@ const MOST_NAMED = 200;
 /** Shorter ones are "do" and "of" far more often than somebody's name. */
 const SHORTEST_NAME = 3;
 
-const NAMES = { calledName: true, familyName: true, givenName: true, id: true } as const;
+const NAMES = { ...NAME_PARTS, id: true } as const;
 
 const foundPersonSchema = z.object({
   /** Whose parent they are here. */

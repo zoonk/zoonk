@@ -67,6 +67,7 @@ import com.zoonk.schools.ui.CodeBoxes
 import com.zoonk.schools.ui.CodeKind
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.cursorHere
+import com.zoonk.schools.ui.relationName
 import kotlinx.coroutines.launch
 import java.util.Locale
 import java.util.UUID
@@ -81,20 +82,6 @@ private const val MAX_WORDS = 2000
 private enum class Adding { Contact, Adult, Alert }
 
 private val RELATIONS = listOf("mother", "father", "grandmother", "grandfather", "aunt", "uncle", "guardian")
-
-/** Who an adult is to a child. A word the school wrote itself stays as it is. */
-@Composable
-private fun relationName(relation: String): String =
-    when (relation) {
-        "aunt" -> stringResource(R.string.school_family_aunt)
-        "father" -> stringResource(R.string.school_family_father)
-        "grandfather" -> stringResource(R.string.school_family_grandfather)
-        "grandmother" -> stringResource(R.string.school_family_grandmother)
-        "guardian" -> stringResource(R.string.school_family_guardian)
-        "mother" -> stringResource(R.string.school_family_mother)
-        "uncle" -> stringResource(R.string.school_family_uncle)
-        else -> relation
-    }
 
 /** What a family keeps about itself for one child. */
 @Composable
@@ -168,7 +155,7 @@ private fun ColumnScope.Kept(
                     "lastOne" -> R.string.school_family_reach_last
                     "tellingThem" -> R.string.school_family_reach_telling
                     "tooMany" -> R.string.school_family_too_many
-                    else -> R.string.school_family_change_failed
+                    else -> R.string.school_not_saved
                 },
             ),
         )
@@ -427,7 +414,7 @@ private fun ContactSheet(
                     "wrong" -> R.string.school_enter_code_wrong
                     "gone" -> R.string.school_enter_code_gone
                     "tellingThem" -> R.string.school_family_reach_telling
-                    else -> R.string.school_family_change_failed
+                    else -> R.string.school_not_saved
                 },
             )
         }
@@ -482,7 +469,7 @@ private fun AdultSheet(
         canSend = model.givenName.text.isNotBlank(),
         problem =
             model.problem?.let {
-                stringResource(if (it.reason == "tooMany") R.string.school_family_too_many else R.string.school_family_change_failed)
+                stringResource(if (it.reason == "tooMany") R.string.school_family_too_many else R.string.school_not_saved)
             },
         onSend = { model.askForAdult(relation) },
         onClose = onClose,
@@ -526,7 +513,7 @@ private fun AlertSheet(
         action = stringResource(R.string.school_family_known_send),
         busy = model.busy != null,
         canSend = model.alert.text.isNotBlank(),
-        problem = model.problem?.let { stringResource(R.string.school_family_change_failed) },
+        problem = model.problem?.let { stringResource(R.string.school_not_saved) },
         onSend = model::correctAlert,
         onClose = onClose,
     ) {

@@ -1,10 +1,9 @@
 import { listMeetings } from "../day/class-meets";
+import { toClock, toMinutes } from "../day/clock-time";
 import { type ClassDays } from "../day/read-class";
 import { hasClasses } from "../places/cycle";
 import { ruleFor } from "../places/rule-for";
 import { type YearRules } from "../places/year-schema";
-
-const MINUTES_IN_AN_HOUR = 60;
 
 export type RollSlot = {
   classSubjectId: string | null;
@@ -30,21 +29,12 @@ export function getTaken({
   );
 }
 
-export function getLessonSlot(starts: string): number {
-  const [hours = 0, minutes = 0] = starts.split(":").map(Number);
-  return hours * MINUTES_IN_AN_HOUR + minutes;
-}
-
 /** No school has a session or a lesson without a time past this number, and no lesson starts before it. */
 const FIRST_LESSON_MINUTE = 60;
 
 /** The clock time of a lesson's slot. Null for a day's or a session's, which are only counted. */
 export function getLessonTime(slot: number): string | null {
-  const [hours, minutes] = [Math.floor(slot / MINUTES_IN_AN_HOUR), slot % MINUTES_IN_AN_HOUR];
-
-  return slot < FIRST_LESSON_MINUTE
-    ? null
-    : [hours, minutes].map((part) => String(part).padStart(2, "0")).join(":");
+  return slot < FIRST_LESSON_MINUTE ? null : toClock(slot);
 }
 
 /** Each time a class takes attendance on a day, in order. Empty on a day without classes. */
@@ -75,7 +65,7 @@ export function listRollSlots({
       listMeetings({ calendar, date, meets, rules }).map(({ starts }) => ({
         classSubjectId: id,
         // A lesson nobody gave a time takes its subject's place, before any real minute of a school day.
-        slot: starts === null ? index + 1 : getLessonSlot(starts),
+        slot: starts === null ? index + 1 : toMinutes(starts),
         starts,
         subjectKey,
       })),

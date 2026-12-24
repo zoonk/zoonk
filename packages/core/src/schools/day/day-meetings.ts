@@ -1,5 +1,6 @@
 import { addIsoDays } from "@zoonk/utils/calendar-day";
-import { getLessonSlot, getTaken } from "../attendance/roll-slots";
+import { getTaken } from "../attendance/roll-slots";
+import { toMinutes } from "../day/clock-time";
 import { type Localized } from "../places/place-schema";
 import { listMeetings } from "./class-meets";
 import { getMainGrade, makeCalendars } from "./read-class";
@@ -46,7 +47,7 @@ function getRollSlot({
   const { every, sessionsADay } = getTaken({ grade: getMainGrade({ gradeKeys }), rules });
 
   if (every === "lesson") {
-    return starts === null ? place : getLessonSlot(starts);
+    return starts === null ? place : toMinutes(starts);
   }
 
   return every === "session" && sessionsADay > 1 && starts !== null && starts >= NOON ? 2 : 1;

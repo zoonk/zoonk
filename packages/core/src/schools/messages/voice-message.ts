@@ -10,6 +10,7 @@ import { takeTry } from "../access/daily-tries";
 import { workInSchool } from "../access/work-in-school";
 import { askAboutMessage, mayAiReadMessage } from "../ai/ask-about-message";
 import { getSchoolFolder } from "../data/school-files";
+import { NAME_PARTS } from "../keys/key-students";
 import { getFamilyWords } from "./family-words/family-words";
 import { hideNames, listNamesIn, sayNames, toNameWords } from "./hide-names";
 import { listAboutIds } from "./message-audience";
@@ -100,7 +101,7 @@ export async function voiceMessage(
     }
 
     const children = await db.schoolPerson.findMany({
-      select: { calledName: true, familyName: true, givenName: true },
+      select: NAME_PARTS,
       where: { id: { in: row.childIds } },
     });
 

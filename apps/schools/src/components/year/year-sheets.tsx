@@ -12,6 +12,7 @@ import {
 import { ChoiceRows } from "@zoonk/learn/_components/choice-rows";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
+import { MINUTES_PER_HOUR } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type YearCalendar, type YearView } from "./year-view";
@@ -137,7 +138,6 @@ export function SplitSheet({ onClose, year }: SheetProps) {
   );
 }
 
-const MINUTES_IN_AN_HOUR = 60;
 const LONGEST_DAY = 16;
 
 /** For whoever keeps the calendar on the screen, and nobody else. */
@@ -150,9 +150,9 @@ export function DayLengthSheet({
   const t = useExtracted();
   const ids = { hours: useId(), minutes: useId() };
   const { change, pending } = useChange();
-  const [hours, setHours] = useState(String(Math.floor(minutes / MINUTES_IN_AN_HOUR)));
-  const [rest, setRest] = useState(String(minutes % MINUTES_IN_AN_HOUR));
-  const total = Number(hours) * MINUTES_IN_AN_HOUR + Number(rest);
+  const [hours, setHours] = useState(String(Math.floor(minutes / MINUTES_PER_HOUR)));
+  const [rest, setRest] = useState(String(minutes % MINUTES_PER_HOUR));
+  const total = Number(hours) * MINUTES_PER_HOUR + Number(rest);
 
   return (
     <FormSheet
@@ -191,7 +191,7 @@ export function DayLengthSheet({
           <Input
             id={ids.minutes}
             inputMode="numeric"
-            max={MINUTES_IN_AN_HOUR - 1}
+            max={MINUTES_PER_HOUR - 1}
             min={0}
             onChange={(event) => setRest(event.target.value)}
             required

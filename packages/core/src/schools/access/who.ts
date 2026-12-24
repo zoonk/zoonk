@@ -39,15 +39,16 @@ async function getAdult(): Promise<SchoolCaller | null> {
   }
 
   // The cookie can outlive a session by an hour, so the row decides.
-  const [session, places] = await Promise.all([
-    prisma.session.findUnique({
-      select: {
-        expiresAt: true,
-        impersonatedBy: true,
-        user: { select: { banned: true } },
-        userId: true,
+  const [live, places] = await Promise.all([
+    prisma.session.findFirst({
+      select: { id: true },
+      where: {
+        expiresAt: { gt: new Date() },
+        id: account.session.id,
+        impersonatedBy: null,
+        user: { OR: [{ banned: null }, { banned: false }] },
+        userId: account.user.id,
       },
-      where: { id: account.session.id },
     }),
     prisma.schoolLogin.findMany({
       select: { personId: true, schoolId: true },
@@ -55,14 +56,7 @@ async function getAdult(): Promise<SchoolCaller | null> {
     }),
   ]);
 
-  const isLive =
-    session &&
-    session.userId === account.user.id &&
-    session.expiresAt > new Date() &&
-    !session.impersonatedBy &&
-    !session.user.banned;
-
-  return isLive
+  return live
     ? { kind: "adult", places, sessionId: account.session.id, userId: account.user.id }
     : null;
 }

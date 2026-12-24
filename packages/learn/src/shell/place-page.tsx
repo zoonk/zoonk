@@ -25,6 +25,14 @@ function RootBar({ account, identity }: { account: React.ReactNode; identity: Re
   );
 }
 
+/**
+ * Centered on the title's first line. A button is taller than its room here on a phone, so every page's title
+ * starts at one height.
+ */
+function TitleAction({ children }: { children: React.ReactNode }) {
+  return children && <div className="mt-1.5 flex h-8 items-center self-start">{children}</div>;
+}
+
 /** One of the pages the sidebar lists. Its own action ends its title's row. */
 export function PlaceRootPage({
   account,
@@ -47,7 +55,7 @@ export function PlaceRootPage({
           <PageHeaderContent>
             <PageTitle>{title}</PageTitle>
           </PageHeaderContent>
-          {action}
+          <TitleAction>{action}</TitleAction>
         </PageHeader>
         {children}
       </Page>
@@ -57,6 +65,7 @@ export function PlaceRootPage({
 
 /** A page opened from another one, which its way back names. Its actions end the bar. */
 export function PlaceChildPage({
+  action,
   actions,
   back,
   bar,
@@ -67,6 +76,8 @@ export function PlaceChildPage({
   title,
   ...page
 }: PageProps & {
+  /** What can be pressed at the end of the title's row, in place of a `readout`. */
+  action?: React.ReactNode;
   actions?: React.ReactNode;
   back: { href: string; label: string };
   /** The page's main action, in a `BottomBar`. */
@@ -89,6 +100,7 @@ export function PlaceChildPage({
               {subtitle && <PageSubtitle>{subtitle}</PageSubtitle>}
             </PageHeaderContent>
             {readout}
+            <TitleAction>{action}</TitleAction>
           </PageHeader>
         )}
         {children}

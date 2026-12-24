@@ -10,6 +10,7 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { afterEach, describe, expect, it } from "vitest";
 import { endWriting } from "../../library/official-units/writing-rows";
 import { followCurriculum, makeCurriculum } from "../_test-utils/followed-items";
@@ -18,7 +19,6 @@ import { makeOneSchool } from "../_test-utils/one-school";
 import { writePlan } from "../_test-utils/written-item";
 import { changeSharedLibrary } from "../access/shared-library";
 import { workInSchool } from "../access/work-in-school";
-import { toDate } from "../day/day-date";
 import { type TakenWork, oweSchoolWork } from "../due/school-due";
 import { listItemLessons } from "../library/item-lessons";
 import { listItemPlans } from "../library/shared-items";
@@ -70,7 +70,7 @@ async function planOn(
 ) {
   await school.within((db) =>
     db.classSession.create({
-      data: { classSubjectId, day: toDate(day), itemIds: [itemId], state: "planned" },
+      data: { classSubjectId, day: parseIsoDay(day), itemIds: [itemId], state: "planned" },
     }),
   );
 }

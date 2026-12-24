@@ -1,7 +1,7 @@
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cookies } from "next/headers";
-import { SCHOOL_AREAS, type SchoolAction, type SchoolArea } from "../access/areas";
+import { AREA_NAMES, type SchoolAction, type SchoolArea } from "../access/areas";
 import { checkOpen } from "../access/check-open";
 import { givesArea, reaches } from "../access/covers";
 import { type Grant, HELPER_ROLE } from "../access/grants";
@@ -111,8 +111,6 @@ export async function getMySchools(): Promise<MySchools | null> {
   };
 }
 
-const AREAS = Object.keys(SCHOOL_AREAS).filter((area): area is SchoolArea => area in SCHOOL_AREAS);
-
 export type SchoolAreas = Partial<Record<SchoolArea, SchoolAction>>;
 
 /** What these grants open at a school with the plan it has and what it uses. */
@@ -136,7 +134,7 @@ function listOpenAreas({
   };
 
   return Object.fromEntries(
-    AREAS.flatMap((area): [SchoolArea, SchoolAction][] => {
+    AREA_NAMES.flatMap((area): [SchoolArea, SchoolAction][] => {
       if (can(area, "change")) {
         return [[area, "change"]];
       }

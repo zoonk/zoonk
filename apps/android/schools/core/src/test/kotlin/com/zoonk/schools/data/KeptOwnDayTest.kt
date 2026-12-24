@@ -7,10 +7,6 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.SessionKind
 import com.zoonk.android.data.value
 import com.zoonk.api.ApiJson
-import com.zoonk.schools.api.models.ListChildrenOutputInner
-import com.zoonk.schools.api.models.ListMeetingsTogetherOutputInner
-import com.zoonk.schools.api.models.ListQuestionsOutputInner
-import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.OpenMyDayOutput
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -27,21 +23,13 @@ private val DAY =
             "today":"2026-03-02","top":null}""",
     )
 
-private class OwnDays : TodayApi {
+private class OwnDays : TodayApi by NoDay {
     var isOffline = false
 
     override suspend fun student(session: AuthenticatedSession): OpenMyDayOutput {
         if (isOffline) throw ApiException(ApiError.Network)
         return DAY
     }
-
-    override suspend fun teacher(session: AuthenticatedSession): ListTodayOutput = error("Not asked")
-
-    override suspend fun children(session: AuthenticatedSession): List<ListChildrenOutputInner> = error("Not asked")
-
-    override suspend fun questions(session: AuthenticatedSession): List<ListQuestionsOutputInner> = error("Not asked")
-
-    override suspend fun meetingsTogether(session: AuthenticatedSession): List<ListMeetingsTogetherOutputInner> = error("Not asked")
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -63,7 +51,7 @@ class KeptOwnDayTest {
                     backgroundScope,
                     onChange = { cache.followSession() },
                     onLeft = {},
-                    onSignedOut = { backgroundScope.launch { kept.forgetAllOf(it.accountId) } },
+                    onSignedOut = { backgroundScope.launch { kept.forgetCopiesOf(it.accountId) } },
                 )
             cache = AppCache(sessions, backgroundScope)
             val today = TodayStore(api, cache)

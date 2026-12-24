@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
+import { AWAY_MEANINGS } from "../attendance/away";
 import { inClassNow, listClassmates } from "../attendance/expected-students";
 import { nameCourse, nameCourses } from "../classes/name-courses";
 import { shownNameSchema } from "../day/see-class";
@@ -12,6 +13,7 @@ import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { countHands, tallyRoom } from "../room/tally-room";
+import { TEST_WAYS, readTestRules } from "../tests/test-rules";
 import { textToReadFirstSchema } from "../writing/text-to-read-first";
 import { assignmentKindSchema } from "./assignment-kind";
 import { readSubjectGrades } from "./class-course";
@@ -30,8 +32,6 @@ import { findLatestTry } from "./work-decision";
 const MOST_WORK = 60;
 const MOST_STUCK = 3;
 const FEWEST_STUCK = 2;
-
-const AWAY = ["excused", "unexcused"] as const;
 
 const givenSchema = z.object({
   classSubjectId: z.string(),
@@ -66,6 +66,8 @@ const classWorkSchema = z.object({
       of: z.int(),
       /** Students with something only a teacher can read. */
       toCheck: z.int(),
+      /** How a class takes a test: on paper, on screens or holding up cards. Null for any other work. */
+      way: z.enum(TEST_WAYS).nullable(),
     }),
   ),
 });
@@ -165,6 +167,7 @@ export const seeClassWork = defineSchoolRead({
           subjectKey: own.find(({ id }) => id === row.classSubjectId)?.subjectKey ?? "",
           title: row.title ?? "",
           toCheck: states.filter((state) => state === "toCheck").length,
+          way: row.kind === "test" ? readTestRules(row.rules).way : null,
         };
       }),
     };
@@ -248,7 +251,7 @@ export const seeAssignment = defineSchoolRead({
 
     const away = await db.attendanceMark.findMany({
       select: { enrollmentId: true },
-      where: { classId: row.classId, meaning: { in: [...AWAY] }, roll: { day: givenDay } },
+      where: { classId: row.classId, meaning: { in: [...AWAY_MEANINGS] }, roll: { day: givenDay } },
     });
 
     const task = await readHandInTask(db, assignmentId);

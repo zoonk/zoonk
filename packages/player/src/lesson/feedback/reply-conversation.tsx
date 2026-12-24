@@ -4,8 +4,8 @@ import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contra
 import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";
 import { LearnerBubble } from "@zoonk/ui/components/message";
 import { useHugLines } from "@zoonk/ui/hooks/use-hug-lines";
+import { getTextDirection } from "@zoonk/utils/text-direction";
 import { useExtracted } from "next-intl";
-import { getTextDirection } from "../../components/_utils/text-direction";
 import { RomanizationText } from "../../components/romanization-text";
 import { getSentReplies, getSentReply } from "../_utils/sent-replies";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";

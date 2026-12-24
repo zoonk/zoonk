@@ -1,11 +1,9 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { SCHOOL_AREAS, type SchoolArea } from "../access/areas";
+import { AREA_NAMES } from "../access/areas";
 import { AI_HELP, schoolChangesSchema } from "../places/place-schema";
 
-const areas = Object.keys(SCHOOL_AREAS).filter((area): area is SchoolArea => area in SCHOOL_AREAS);
-
-export const roleAccessSchema = z.partialRecord(z.enum(areas), z.enum(["see", "change"]));
+export const roleAccessSchema = z.partialRecord(z.enum(AREA_NAMES), z.enum(["see", "change"]));
 
 const roleSchema = z.strictObject({
   access: roleAccessSchema,

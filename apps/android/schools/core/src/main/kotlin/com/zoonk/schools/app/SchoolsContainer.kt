@@ -28,6 +28,7 @@ import com.zoonk.android.feature.audio.AudioOutput
 import com.zoonk.android.feature.audio.ExoAudioOutput
 import com.zoonk.android.feature.audio.Sounds
 import com.zoonk.android.feature.audio.SpeechPlayer
+import com.zoonk.android.feature.audio.SpeechState
 import com.zoonk.android.feature.audio.VoiceFiles
 import com.zoonk.android.feature.maps.BaseMapStore
 import com.zoonk.android.feature.maps.LiveBaseMapApi
@@ -59,18 +60,24 @@ import com.zoonk.schools.data.OwnWorkStore
 import com.zoonk.schools.data.PracticeStore
 import com.zoonk.schools.data.ReadingStore
 import com.zoonk.schools.data.RollKind
+import com.zoonk.schools.data.RoomKind
+import com.zoonk.schools.data.RoomPlace
+import com.zoonk.schools.data.RoomStore
 import com.zoonk.schools.data.SchoolSessions
 import com.zoonk.schools.data.SchoolsClients
 import com.zoonk.schools.data.SealedKeptFiles
 import com.zoonk.schools.data.SealedPeople
 import com.zoonk.schools.data.SecondStep
 import com.zoonk.schools.data.ServerClock
+import com.zoonk.schools.data.SheetKind
 import com.zoonk.schools.data.StudentStore
 import com.zoonk.schools.data.TalksStore
 import com.zoonk.schools.data.TestAnswerKind
+import com.zoonk.schools.data.TestsStore
 import com.zoonk.schools.data.TodayStore
 import com.zoonk.schools.data.WaitingChanges
 import com.zoonk.schools.data.WaysIn
+import com.zoonk.schools.data.WritingStore
 import com.zoonk.schools.files.OpenedFiles
 import com.zoonk.schools.files.PaperFiles
 import kotlinx.coroutines.CoroutineScope
@@ -85,6 +92,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import java.io.File
+import java.io.IOException
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
 
@@ -123,10 +131,7 @@ class SchoolsContainer(
                 voices.forget(it)
                 openedFiles.forget(it)
             },
-            onSignedOut = {
-                waiting.forgetAllOf(it.accountId)
-                followDrafts(forget = it.accountId)
-            },
+            onSignedOut = { session -> scope.launch { forgetCopies(session.accountId) } },
         )
     val cache = AppCache(sessions, scope)
 
@@ -134,6 +139,7 @@ class SchoolsContainer(
     val today = TodayStore(LiveTodayApi(api), cache)
 
     val classes = ClassesStore(api, cache)
+    val writing = WritingStore(api, cache)
     val talks = TalksStore(LiveTalksApi(api), cache)
     val family = FamilyStore(LiveFamilyApi(api), cache)
     val familyMessages = FamilyMessages(LiveFamilyMessagesApi(api), cache)
@@ -171,7 +177,7 @@ class SchoolsContainer(
             sessions = sessions,
             scope = scope,
         )
-    val sounds = Sounds(context, speech)
+    val sounds = Sounds(context, isTalking = { speech.playback.value?.state in listOf(SpeechState.Loading, SpeechState.Playing) })
 
     private val attendanceApi = LiveAttendanceApi(api)
     private val rollKind: RollKind =
@@ -182,14 +188,34 @@ class SchoolsContainer(
     private val ownTestApi = LiveOwnTestApi(api, maps)
     private val testAnswerKind: TestAnswerKind = TestAnswerKind(ownTestApi) { workId, beat -> ownTests.hear(workId, beat) }
 
-    private val kept = KeptThings(SealedKeptFiles(SealedFolder(context, "kept", KEPT_SEAL)))
+    private val roomKind = RoomKind(api)
+    private val sheetKind: SheetKind = SheetKind(api, onSaved = { tests.settle() })
+
+    private val kept: KeptThings = KeptThings(SealedKeptFiles(SealedFolder(context, "kept", KEPT_SEAL)))
     val waiting: WaitingChanges =
-        WaitingChanges(kinds = listOf(rollKind, testAnswerKind), kept, sessions, scope, onWaiting = { SendWaitingJob.follow(context, it) })
+        WaitingChanges(
+            kinds = listOf(rollKind, roomKind, sheetKind, testAnswerKind),
+            kept,
+            sessions,
+            scope,
+            onWaiting = { SendWaitingJob.follow(context, it) },
+        )
     val ownTests: OwnTestStore = OwnTestStore(ownTestApi, cache, kept, waiting, testAnswerKind, ServerClock(SystemClock::elapsedRealtime))
     private val keptOwnDay = KeptOwnDay(kept, sessions, today)
     private val keptDay: KeptDay =
-        KeptDay({ session -> api.ask(session) { tasks.openKeptDay(NOTHING_SENT) }.data }, kept, sessions, today)
+        KeptDay(
+            { session -> api.ask(session) { tasks.openKeptDay(NOTHING_SENT) }.data },
+            kept,
+            sessions,
+            today,
+            onRenewed = { day ->
+                room.keepReady(day.today.meetings.mapNotNull { one -> one.classSubjectId?.let { RoomPlace(one.classId, it) } })
+            },
+        )
     val attendance: AttendanceStore = AttendanceStore(attendanceApi, cache, today, waiting, rollKind, keptRolls = { keptDay.rolls })
+    val room: RoomStore = RoomStore(api, cache, kept, waiting, roomKind, scope)
+
+    val tests: TestsStore = TestsStore(api, cache, kept, waiting, sheetKind)
 
     init {
         scope.launch(Dispatchers.IO) { papers.forget() }
@@ -227,10 +253,17 @@ class SchoolsContainer(
         }
     }
 
-    /** Whoever is on the screens has their own open. [forget] is one who logged out, whose are deleted. */
-    private fun followDrafts(forget: String? = null) {
-        scope.launch { drafts.follow { DraftsChange(next = sessions.current?.accountId, forget = forget) } }
+    /** Whoever is on the screens has their own open. */
+    private fun followDrafts() {
+        scope.launch { drafts.follow { DraftsChange(next = sessions.current?.accountId) } }
     }
+
+    private suspend fun forgetCopies(accountId: String) =
+        try {
+            kept.forgetCopiesOf(accountId)
+        } catch (_: IOException) {
+            // They're gone within two days.
+        }
 
     private companion object {
         /** A line that says it's there and carries nothing never says when it's back. */
@@ -254,6 +287,6 @@ class SchoolsContainer(
     }
 }
 
-/** Somebody whose session the school ended has two days to come back to what they wrote, as with everything a phone keeps. */
+/** Whoever left, logging out too, has two days to come back to what they wrote, as with everything a phone keeps. */
 private fun File.forgetOld() =
     listFiles().orEmpty().filter { it.lastModified() < System.currentTimeMillis() - 2.days.inWholeMilliseconds }.forEach { it.delete() }

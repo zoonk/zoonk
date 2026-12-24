@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { listFullLimits } from "../../library/official-units/claim-writing";
 import { readSchoolFacts } from "../access/school-facts";
 import { type ItemWait } from "../library/library-contract";
@@ -110,7 +111,7 @@ export async function getItemWait({
 
   if (room.isFull) {
     return room.opensAt
-      ? { kind: "notWritten", opensOn: room.opensAt.toISOString().slice(0, 10) }
+      ? { kind: "notWritten", opensOn: toIsoDay(room.opensAt) }
       : { kind: "noneLeft" };
   }
 

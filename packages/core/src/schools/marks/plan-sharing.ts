@@ -1,9 +1,8 @@
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { z } from "zod";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
-import { toDay } from "../day/day-date";
 import { toInstant } from "../day/school-time";
 
 /** Time to look at it, and to be the one who tells them. */
@@ -49,7 +48,7 @@ export function planSharing({
   now: Date;
   school: Pick<SchoolFacts, "settings" | "timeZone">;
 }): Sharing {
-  const today = toDay(getSchoolDay({ now, timeZone }));
+  const today = toIsoDay(getSchoolDay({ now, timeZone }));
   const at = (day: string) => toInstant({ day, time: settings.calmTime, timeZone });
   const isAhead = at(today) > now;
   const studentSeesAt = isAhead ? at(today) : at(addIsoDays({ day: today, days: 1 }));

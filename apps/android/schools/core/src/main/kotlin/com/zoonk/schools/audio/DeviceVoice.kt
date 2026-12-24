@@ -2,7 +2,20 @@ package com.zoonk.schools.audio
 
 import android.content.Context
 import android.speech.tts.TextToSpeech
+import android.speech.tts.Voice
 import java.util.Locale
+
+/** One that isn't on the phone sends the words to somebody's server, and these may name a child. Null where the phone has none. */
+fun TextToSpeech.offlineVoice(language: String): Voice? {
+    val wanted = Locale.forLanguageTag(language).language
+    val here =
+        voices.orEmpty().filter {
+            it.locale.language == wanted &&
+                !it.isNetworkConnectionRequired &&
+                TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features
+        }
+    return here.firstOrNull { it == defaultVoice } ?: here.maxByOrNull { it.quality }
+}
 
 /** Says a few words with a voice that lives on the device, so nothing about a child leaves it. */
 class DeviceVoice(
@@ -17,15 +30,10 @@ class DeviceVoice(
     ) {
         val say = {
             speech?.apply {
-                language = locale
-                // One that needs the network would send the words somewhere.
-                if (voice?.isNetworkConnectionRequired == true) {
-                    voices.orEmpty().firstOrNull { !it.isNetworkConnectionRequired && it.locale.language == locale.language }?.let {
-                        voice =
-                            it
-                    }
+                offlineVoice(locale.language)?.let {
+                    voice = it
+                    speak(words, TextToSpeech.QUEUE_FLUSH, null, words)
                 }
-                if (voice?.isNetworkConnectionRequired != true) speak(words, TextToSpeech.QUEUE_FLUSH, null, words)
             }
             Unit
         }

@@ -1,7 +1,7 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { prisma } from "@zoonk/db";
-import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
 import { keepUploadedBlob } from "../library/sources/upload-blob";
@@ -9,7 +9,7 @@ import { type StaffSessionRefusal, getStaffSessionUser } from "../staff/_utils/s
 import { approveStaffWrite } from "../staff/staff-write-approval";
 import { type StaffWriteHold } from "../staff/staff-write-hold";
 import { contractFactsSchema, contractFileSchema } from "./contract-terms";
-import { shortenContract, toDay } from "./shorten-contract";
+import { shortenContract } from "./shorten-contract";
 
 type Changed = StaffSessionRefusal | { status: "done" | "invalid" | "notFound" };
 
@@ -123,7 +123,7 @@ export async function recordContractPayment({
 
   // Only from the other state, so a second tap keeps the first day and name.
   await prisma.contractPayment.updateMany({
-    data: { paidOn: paidOn && toDay(paidOn), saidById: paidOn && staff.userId },
+    data: { paidOn: paidOn && parseIsoDay(paidOn), saidById: paidOn && staff.userId },
     where: { id: paymentId, paidOn: paidOn ? null : { not: null } },
   });
 

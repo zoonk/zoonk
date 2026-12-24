@@ -1,11 +1,11 @@
 import "server-only";
 import { type ClassSession } from "@zoonk/db";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { listMeetings } from "../day/class-meets";
-import { toDate } from "../day/day-date";
 import { type ClassDays, readClassDays } from "../day/read-class";
 
 const MOST_IN_A_DAY = 20;
@@ -67,7 +67,7 @@ export async function holdSession({
   gradeKey: string | null;
   place: PlanPlace;
 }): Promise<ClassSession> {
-  const where = { classSubjectId, day: toDate(day), gradeKey, slot };
+  const where = { classSubjectId, day: parseIsoDay(day), gradeKey, slot };
   await db.classSession.createMany({ data: where, skipDuplicates: true });
   const { id } = await db.classSession.findFirstOrThrow({ select: { id: true }, where });
   return lockSession(db, id);

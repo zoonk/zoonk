@@ -1,6 +1,6 @@
 import "server-only";
 import { type TermResult } from "@zoonk/db";
-import { toDate } from "../day/day-date";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { type YearRules } from "../places/year-schema";
 import { findCellScale, findScale, haveOneScale, readContribution } from "./book-cell";
 import { type BookRows, type ColumnRow, type Place } from "./book-rows";
@@ -101,9 +101,9 @@ function wasElsewhere(places: readonly Place[], term: YearRules["terms"][number]
   const last = places.at(-1);
 
   return (
-    (first !== undefined && toDate(term.ends) < first.startsOn) ||
+    (first !== undefined && parseIsoDay(term.ends) < first.startsOn) ||
     (places.every(({ endsOn }) => endsOn) &&
-      Boolean(last?.endsOn && toDate(term.starts) > last.endsOn))
+      Boolean(last?.endsOn && parseIsoDay(term.starts) > last.endsOn))
   );
 }
 
@@ -150,7 +150,7 @@ export function readTerm({
   // in, it's the last one of the term.
   const here =
     places.findLast((place) => findRow(place)?.closedAt) ??
-    places.findLast(({ startsOn }) => term && startsOn <= toDate(term.ends)) ??
+    places.findLast(({ startsOn }) => term && startsOn <= parseIsoDay(term.ends)) ??
     places[0];
 
   const row = findRow(here);

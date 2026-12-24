@@ -195,7 +195,7 @@ fun MeetingsTogether(
             }
             model.problem?.let {
                 InlineFailure(
-                    stringResource(if (it.reason == "taken") R.string.school_family_meet_all_taken else R.string.school_family_not_sent),
+                    stringResource(if (it.reason == "taken") R.string.school_family_meet_all_taken else R.string.school_messages_failed),
                 )
             }
             Button(onClick = { model.book(ordered) }, busy = model.busy != null) {

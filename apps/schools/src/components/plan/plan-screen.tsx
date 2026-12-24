@@ -204,7 +204,7 @@ export function PlanScreen({ fit, ...view }: PlanView & { fit: React.ReactNode }
       actions={<PlanMenu onPick={() => setIsPicking(true)} onRemove={actions.remove} view={view} />}
       back={back}
       bar={<PlanBar {...view} actions={actions} onDone={() => setWords("")} words={words} />}
-      readout={
+      action={
         content && (
           <Button
             busy={actions.busyWith === "print"}

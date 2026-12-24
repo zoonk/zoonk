@@ -31,6 +31,7 @@ import { useId, useOptimistic, useState, useTransition } from "react";
 import { type z } from "zod";
 import { useSecondStep } from "../second-step/second-step-provider";
 import { type SeenContacts } from "./contact-rows";
+import { NameFields } from "./name-fields";
 import { useRelationName } from "./role-name";
 import { usePersonReasons } from "./use-person-reasons";
 
@@ -163,25 +164,10 @@ function AddAdult({
       open={open}
       title={t("Add an adult")}
     >
-      <Field>
-        <FieldLabel htmlFor={`${id}-given`}>{t("First name")}</FieldLabel>
-        <Input
-          autoComplete="off"
-          id={`${id}-given`}
-          onChange={(event) => setGivenName(event.target.value)}
-          required
-          value={givenName}
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-family`}>{t("Last name")}</FieldLabel>
-        <Input
-          autoComplete="off"
-          id={`${id}-family`}
-          onChange={(event) => setFamilyName(event.target.value)}
-          value={familyName}
-        />
-      </Field>
+      <NameFields
+        family={{ onChange: setFamilyName, value: familyName }}
+        given={{ onChange: setGivenName, value: givenName }}
+      />
       <Field>
         <FieldLabel htmlFor={`${id}-relation`}>{t("Who they are to the child")}</FieldLabel>
         <Input

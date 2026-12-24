@@ -1,3 +1,4 @@
+import { toMinutes } from "@zoonk/core/schools/day/clock-time";
 import { type PlanPage } from "@zoonk/core/schools/teaching/get-plan";
 import { type PlanClass, type SeenPlan } from "@zoonk/core/schools/teaching/see-plan";
 
@@ -21,13 +22,6 @@ export type PlanView = {
   schoolClass: PlanClass;
   seen: SeenPlan | null;
 };
-
-const MINUTES_IN_AN_HOUR = 60;
-
-function toMinutes(time: string): number {
-  const [hours = 0, minutes = 0] = time.split(":").map(Number);
-  return hours * MINUTES_IN_AN_HOUR + minutes;
-}
 
 /** How long the class lasts then. Null for one nobody gave a time. */
 export function getLength(

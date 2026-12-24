@@ -5,7 +5,7 @@ import { readProposal } from "@zoonk/core/contracts/contract-proposal";
 import { type ContractFacts } from "@zoonk/core/contracts/contract-terms";
 import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
 import { type SchoolCustomerDetail } from "@zoonk/core/schools/staff/get-customer";
-import { daysBetweenIsoDays } from "@zoonk/utils/calendar-day";
+import { daysBetweenIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { getContentCurrency } from "@zoonk/utils/countries";
 
 /** This close to its end, a new plan is the next one and not a change to this one. */
@@ -44,10 +44,6 @@ export function toFacts(contract: ShownContract): ContractFacts {
     notes,
     orderNumber,
   };
-}
-
-function toIsoDay(day: Date): string {
-  return day.toISOString().slice(0, "YYYY-MM-DD".length);
 }
 
 function getStart(running: ShownContract | null, today: string): string {

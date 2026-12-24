@@ -52,6 +52,10 @@ class AttendanceViewModel(
     internal var pickedId by mutableStateOf<String?>(saved[PICKED])
         private set
 
+    /** Whose cards the camera has seen. Null while it's closed. */
+    internal var seen by mutableStateOf<Set<String>?>(null)
+        private set
+
     internal val onPhone = store.onPhone
 
     internal fun roll() = store.roll(place)
@@ -66,6 +70,28 @@ class AttendanceViewModel(
         val before = marksOver(base)
         edit(if (code == null) before - enrollmentId else before + (enrollmentId to code.key))
         pick(enrollmentId.takeIf { code != null })
+    }
+
+    internal fun openCards() {
+        pick(null)
+        seen = emptySet()
+    }
+
+    internal fun see(enrollmentIds: Collection<String>) {
+        seen = seen?.plus(enrollmentIds)
+    }
+
+    internal fun closeCards() {
+        seen = null
+    }
+
+    /** The faces then say who's missing, to be put right with a tap before "Done". */
+    internal fun keepCards(
+        roll: SeeRollOutput,
+        base: RollBase,
+    ) {
+        seen?.let { edit(roll.markFromCards(marksOver(base), it)) }
+        seen = null
     }
 
     internal fun open(

@@ -1,8 +1,9 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { type ContractFacts, type ContractPrice } from "../../contracts/contract-terms";
 import { listPayments } from "../../contracts/payment-days";
-import { toDay, toMoments } from "../../contracts/shorten-contract";
+import { toMoments } from "../../contracts/shorten-contract";
 import { type SchoolPlanName } from "../plans/school-plan";
 
 export type SeededContract = Partial<ContractFacts> & {
@@ -44,7 +45,7 @@ export async function writeContract({
     data: {
       ...facts,
       currency: price?.currency,
-      endsOn: toDay(endsOn),
+      endsOn: parseIsoDay(endsOn),
       givenAt: startsAt,
       id: contractId,
       organizationId,
@@ -53,7 +54,7 @@ export async function writeContract({
       people,
       price: price && BigInt(price.amount),
       product: "schools",
-      startsOn: toDay(startsOn),
+      startsOn: parseIsoDay(startsOn),
       state: "agreed",
       subscriptionId,
     },
@@ -70,8 +71,8 @@ export async function writeContract({
       ({ amount, dueOn }) => ({
         amount,
         contractId,
-        dueOn: toDay(dueOn),
-        paidOn: dueOn < paidUntil ? toDay(dueOn) : null,
+        dueOn: parseIsoDay(dueOn),
+        paidOn: dueOn < paidUntil ? parseIsoDay(dueOn) : null,
       }),
     ),
     skipDuplicates: true,

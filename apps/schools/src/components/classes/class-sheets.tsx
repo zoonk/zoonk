@@ -3,6 +3,7 @@
 import { FormSheet } from "@/components/app/form-sheet";
 import { changeClassAction } from "@/lib/class-actions";
 import { useChange } from "@/lib/use-change";
+import { ROOM_THINGS } from "@zoonk/core/schools/classes/room-things";
 import { ChoiceRows } from "@zoonk/learn/_components/choice-rows";
 import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
@@ -44,8 +45,6 @@ export function useRoomNames(): Record<RoomThing, string> {
 }
 
 const SHIFTS = ["morning", "afternoon", "evening", "fullDay"] as const;
-const ROOM_THINGS = ["projector", "tablets", "phone"] as const;
-
 export function NameSheet({ onClose, schoolClass: { id, name } }: SheetProps) {
   const t = useExtracted();
   const { change, pending } = useChange();

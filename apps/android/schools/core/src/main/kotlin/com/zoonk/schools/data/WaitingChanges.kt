@@ -10,8 +10,6 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -77,6 +75,8 @@ abstract class WaitingKind<T : Any>(
 
 data class RefusedChange(
     val key: String,
+    val accountId: String,
+    val place: String,
     val label: String,
     @param:StringRes val words: Int,
 )
@@ -85,8 +85,8 @@ data class RefusedChange(
  * Everything done with no signal, sealed on the phone until the school has it. In memory first, so a screen never waits for the
  * disk, and sent one at a time in the order it was said: a slow line carries one.
  *
- * Only the person who did it sees it or sends it. One whose session the school ended finds it again when they're back within two
- * days, and one who logs out leaves nothing.
+ * Only the person who did it sees it or sends it. However they left, logging out too, it's theirs again when they're back within two
+ * days, since a shared tablet with no signal may be logged out of before the school has a morning's attendance.
  *
  * Call it on the main thread, where [scope] runs.
  */
@@ -110,8 +110,10 @@ class WaitingChanges(
     /** What waits here of whoever's screens these are. Another person signed in on the same phone has theirs sent, and never shown. */
     val waiting: Flow<List<Waiting<*>>> = combine(all, sessions.state) { _, _ -> listOwn() }.distinctUntilChanged()
 
-    /** The ones the school turned down, until the screen has said so. */
-    val refused: StateFlow<List<RefusedChange>> = mutableRefused.asStateFlow()
+    /** The ones of whoever's screens these are that the school turned down, until the screen has said so. Another person's wait for them. */
+    val refused: Flow<List<RefusedChange>> =
+        combine(mutableRefused, sessions.state) { all, _ -> all.filter { it.accountId == sessions.current?.accountId } }
+            .distinctUntilChanged()
 
     @Suppress("UNCHECKED_CAST") // A kind's name is only ever put beside its own content.
     fun <T : Any> of(kind: WaitingKind<T>): Flow<List<Waiting<T>>> =
@@ -149,7 +151,7 @@ class WaitingChanges(
     }
 
     private suspend fun <T : Any> read(kind: WaitingKind<T>): List<Waiting<T>> =
-        kept.read("$PREFIX${kind.name}:", Waiting.serializer(kind.content)).map { it.value }
+        kept.read("${KeptThings.UNSENT}${kind.name}:", Waiting.serializer(kind.content)).map { it.value }
 
     /** Keeps what [session]'s person just said and sends it. [content] is given what still waited about the same thing. */
     fun <T : Any> put(
@@ -175,13 +177,6 @@ class WaitingChanges(
         kind: WaitingKind<*>,
         isGone: (place: String) -> Boolean,
     ) = all.value.filter { it.kind == kind.name && isGone(it.place) }.forEach(::remove)
-
-    /** They logged out: what they left goes with them. */
-    fun forgetAllOf(accountId: String) {
-        all.value = all.value.filter { it.accountId != accountId }
-        if (all.value.isEmpty()) onWaiting(false)
-        onDisk { kept.forgetAllOf(accountId) }
-    }
 
     val hasSomethingToSend: Boolean get() = all.value.any(::canGo)
 
@@ -233,7 +228,7 @@ class WaitingChanges(
 
             Sent.Refused -> {
                 remove(one)
-                mutableRefused.value += RefusedChange(one.key, one.label, kind.refusedWords)
+                mutableRefused.value += RefusedChange(one.key, one.accountId, one.place, one.label, kind.refusedWords)
             }
 
             Sent.NotYet -> {
@@ -282,7 +277,7 @@ class WaitingChanges(
     /** Puts on the disk what waits about the same thing as [one] when its turn comes, which is the last thing said. */
     private fun write(one: Waiting<*>) =
         onDisk {
-            val name = "$PREFIX${one.kind}:${one.accountId}:${one.place}"
+            val name = "${KeptThings.UNSENT}${one.kind}:${one.accountId}:${one.place}"
             val latest = latest(one)
             if (latest == null) kept.forget(name) else keep(name, kinds.getValue(one.kind), latest)
         }
@@ -304,10 +299,6 @@ class WaitingChanges(
                 }
             }
         }
-    }
-
-    private companion object {
-        const val PREFIX = "waiting:"
     }
 }
 

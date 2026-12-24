@@ -4,7 +4,7 @@ import { StateMark } from "@/components/state-mark";
 import { formatCount, formatDay } from "@/lib/format";
 import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
 import { TableCell } from "@zoonk/ui/components/table";
-import { daysBetweenIsoDays } from "@zoonk/utils/calendar-day";
+import { daysBetweenIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { formatMoney } from "./contract-words";
 import { InvoiceCell } from "./invoice-cell";
 import { PaidButton } from "./paid-button";
@@ -18,10 +18,6 @@ const COLUMNS: AdminTableColumn[] = [
   { label: "Invoice", phone: "hide" },
   { align: "right", label: "" },
 ];
-
-function toIsoDay(day: Date): string {
-  return day.toISOString().slice(0, "YYYY-MM-DD".length);
-}
 
 function PaymentState({
   isNext,

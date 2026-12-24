@@ -41,6 +41,10 @@ export const SCHOOL_AREAS = {
 
 export type SchoolArea = keyof typeof SCHOOL_AREAS;
 
+export const AREA_NAMES = Object.keys(SCHOOL_AREAS).filter(
+  (area): area is SchoolArea => area in SCHOOL_AREAS,
+);
+
 export type PrivateArea = {
   [Area in SchoolArea]: (typeof SCHOOL_AREAS)[Area] extends { isPrivate: true } ? Area : never;
 }[SchoolArea];

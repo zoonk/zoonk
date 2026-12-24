@@ -17,4 +17,5 @@ enum class SchoolDomain : CacheDomain {
     /** What a student was given and did: their day, their subjects and what's in them. */
     OwnWork,
     Students,
+    Work,
 }

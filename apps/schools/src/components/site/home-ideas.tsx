@@ -3,8 +3,8 @@ import { Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
 import { getCodePiece, nameOfficialExams, showsCards } from "./own-place";
-import { ResultsScene, SheetScene } from "./paper-check";
 import { Cast, Piece } from "./pieces";
+import { PaperScene, SheetScene } from "./scenes";
 
 export async function CodeIdea() {
   const [t, codePiece] = await Promise.all([getExtracted(), getCodePiece()]);
@@ -147,11 +147,7 @@ export async function AttendanceIdea() {
 }
 
 export async function PaperIdea() {
-  const [t, hasCards, exams] = await Promise.all([
-    getExtracted(),
-    showsCards(),
-    nameOfficialExams(),
-  ]);
+  const [t, exams] = await Promise.all([getExtracted(), nameOfficialExams()]);
 
   return (
     <IdeaField
@@ -177,34 +173,7 @@ export async function PaperIdea() {
                 "Print the test with each student’s name on it. Point your phone at the pile and see what to teach again.",
             })
       }
-      scene={
-        hasCards ? (
-          <Scene height={880} phone={640}>
-            <Piece
-              alt={t({
-                description: "Describes a picture for people who can't see it.",
-                message: "A phone reading a paper test.",
-              })}
-              at={[0, 80, 330, -5]}
-              name="paper"
-              phone={[14, 20, 220, -5]}
-            />
-            <Piece
-              alt={t({
-                description: "Describes a picture for people who can't see it.",
-                message: "The test’s results, with the question to teach again first.",
-              })}
-              at={[280, 200, 330, 4]}
-              cut={652}
-              layer={3}
-              name="results"
-              phone={[156, 180, 215, 4]}
-            />
-          </Scene>
-        ) : (
-          <ResultsScene />
-        )
-      }
+      scene={<PaperScene />}
       tone="violet"
     />
   );

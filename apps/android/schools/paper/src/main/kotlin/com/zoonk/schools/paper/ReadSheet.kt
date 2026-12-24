@@ -12,11 +12,13 @@ class FoundSheet(
     val toPicture: PageMap,
 )
 
-class WrittenAnswer(
+class WrittenAnswer internal constructor(
     val number: Int,
-    /** What's in its box, cut out straight. */
-    val picture: GrayImage,
-)
+    cut: () -> GrayImage,
+) {
+    /** What's in its box, cut out straight, once it's asked for: a camera's frames mostly aren't. */
+    val picture by lazy(LazyThreadSafetyMode.NONE, cut)
+}
 
 class ReadSheet(
     val questions: List<ReadQuestion>,
@@ -43,7 +45,7 @@ fun readSheet(
 ): ReadSheet {
     val questions =
         if (page.bubbles.isEmpty()) emptyList() else readBubbles(image, page, alignRows(image, page.bubbles, toPicture), toPicture)
-    return ReadSheet(questions, page.written.map { WrittenAnswer(it.number, cutOut(image, it.box, toPicture)) })
+    return ReadSheet(questions, page.written.map { WrittenAnswer(it.number) { cutOut(image, it.box, toPicture) } })
 }
 
 private const val CUT_PIXELS_PER_MM = 8
@@ -63,6 +65,23 @@ fun cutOut(
         }
     }
     return GrayImage(data, width, height)
+}
+
+/** Left of the bubbles, so a person knows which row they look at. */
+private const val PIECE_NUMBER = 10.0
+
+/** With a little of the rows above and below, as an eye needs. */
+private const val PIECE_HEIGHT = ROW * 1.3
+
+/** The row itself, cut out for a person to look at. */
+fun cutRow(
+    image: GrayImage,
+    row: BubbleRow,
+    toPicture: PageMap,
+): GrayImage {
+    val (first, last) = row.bubbles.first() to row.bubbles.last()
+    val box = Box(first.x - PIECE_NUMBER, first.y - PIECE_HEIGHT / 2, last.x - first.x + PIECE_NUMBER + ROW, PIECE_HEIGHT)
+    return cutOut(image, box, toPicture)
 }
 
 /** Shade changes slowly across a page, so each small square is judged against its own paper. */
@@ -89,11 +108,22 @@ fun hasInk(image: GrayImage): Boolean {
         for (start in edge until image.width - edge step SQUARE) {
             val rows = top until minOf(top + SQUARE, image.height - edge)
             val columns = start until minOf(start + SQUARE, image.width - edge)
-            val pixels = rows.flatMap { y -> columns.map { x -> image[y * image.width + x] } }
-            val paper = pixels.sorted()[(pixels.size * 0.75).toInt()]
-            dark += pixels.count { it < paper * (1 - DARKER) }
-            seen += pixels.size
+            val counts = IntArray(256)
+            for (y in rows) for (x in columns) counts[image[y * image.width + x]]++
+            val size = rows.count() * columns.count()
+            val paper = counts.valueAt((size * 0.75).toInt())
+            for (value in counts.indices) if (value < paper * (1 - DARKER)) dark += counts[value]
+            seen += size
         }
     }
     return seen > 0 && dark.toDouble() / seen > LEAST_SHARE
+}
+
+/** The value in place [index] if each were written down in order. */
+private fun IntArray.valueAt(index: Int): Int {
+    var before = 0
+    return indices.first { value ->
+        before += this[value]
+        before > index
+    }
 }

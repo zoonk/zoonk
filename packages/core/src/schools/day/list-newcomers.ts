@@ -1,9 +1,9 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type SchoolReach } from "../access/reach";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
-import { toDay } from "./day-date";
 import { getFullName } from "./shown-name";
 
 const DAYS_BEFORE = 14;
@@ -76,6 +76,6 @@ export async function listNewcomers({
       className: schoolClass.name,
       enrollmentId: id,
       name: getFullName(person),
-      startsOn: toDay(startsOn),
+      startsOn: toIsoDay(startsOn),
     }));
 }

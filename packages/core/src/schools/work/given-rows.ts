@@ -1,14 +1,14 @@
 import "server-only";
 import { type Assignment, type Work } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getSchoolDay } from "../access/school-day";
-import { toDay } from "../day/day-date";
 import { isTryOver } from "../tests/test-clock";
 import { findLatestTry, readWorkDecision } from "./work-decision";
 
 /** The school's own day for a moment, as a page shows it. */
 export function toSchoolDay(date: Date, timeZone: string): string {
-  return toDay(getSchoolDay({ now: date, timeZone }));
+  return toIsoDay(getSchoolDay({ now: date, timeZone }));
 }
 
 /** How many answers of a try wait for a teacher. */

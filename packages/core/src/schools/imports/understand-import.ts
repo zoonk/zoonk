@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
@@ -30,7 +31,7 @@ export async function understandImport({
     existing,
     place,
     sheets: content.sheets,
-    today: today.toISOString().slice(0, 10),
+    today: toIsoDay(today),
   });
 
   return { existing, list, place };

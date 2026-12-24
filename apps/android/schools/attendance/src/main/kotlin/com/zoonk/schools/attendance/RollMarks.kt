@@ -15,6 +15,22 @@ internal val List<SeeRollOutputCodesInner>.away get() = find(Meaning.UNEXCUSED) 
 /** Whoever is here all the same, such as someone late or on a school trip. */
 internal val SeeRollOutputCodesInner?.isHere get() = this == null || meaning == Meaning.LATE || meaning == Meaning.PRESENT
 
+/**
+ * What a look at a class holding up its cards says: whoever was seen is here, and whoever wasn't is away unless they had a mark already,
+ * such as a family's word that they'd be out. The teacher still puts it right by hand, and nothing counts until "Done".
+ */
+internal fun SeeRollOutput.markFromCards(
+    marks: RollMarks,
+    seen: Set<String>,
+): RollMarks =
+    students
+        .mapNotNull { student ->
+            val id = student.enrollmentId
+            val code = marks[id]
+            val after = if (id in seen) code?.takeIf { codes.of(it).isHere } else code ?: codes.away?.key
+            after?.let { id to it }
+        }.toMap()
+
 /** Everyone but who's away, for any reason. */
 internal fun SeeRollOutput.countHere(marks: RollMarks): Int = students.count { student -> codes.of(marks[student.enrollmentId]).isHere }
 

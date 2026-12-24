@@ -1,5 +1,5 @@
 import "server-only";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -8,7 +8,6 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { inClassOn } from "../attendance/expected-students";
-import { toDate, toDay } from "../day/day-date";
 import { yearRulesSchema } from "../places/year-schema";
 import { tallyRoom } from "../room/tally-room";
 import { getWeekStart, pickGoal, toShare } from "./goal-rules";
@@ -100,11 +99,13 @@ export async function readClassGoal({
     where: { id: classId },
   });
 
-  const start = getWeekStart({ day: toDay(day), week: yearRulesSchema.parse(year.rules).week });
+  const start = getWeekStart({ day: toIsoDay(day), week: yearRulesSchema.parse(year.rules).week });
 
   const starts = Array.from({ length: WEEKS_BEFORE + 1 }, (_, week) =>
     getStartOfLocalDay({
-      localDate: toDate(addIsoDays({ day: start, days: (week - WEEKS_BEFORE) * DAYS_PER_WEEK })),
+      localDate: parseIsoDay(
+        addIsoDays({ day: start, days: (week - WEEKS_BEFORE) * DAYS_PER_WEEK }),
+      ),
       timeZone,
     }),
   );

@@ -4,13 +4,14 @@ import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { digestSecret } from "../access/seal";
 import { toNumberKey } from "../imports/compare-people";
+import { NAME_PARTS } from "../keys/key-students";
 import { toSchoolSearch } from "../official-schools/official-school";
 
 const PAGE = 60;
 const MAX_QUERY = 80;
 const MAX_SKIP = 20_000;
 
-const NAMES = { calledName: true, familyName: true, givenName: true, id: true } as const;
+const NAMES = { ...NAME_PARTS, id: true } as const;
 
 type Named = { calledName: string | null; familyName: string | null; givenName: string };
 

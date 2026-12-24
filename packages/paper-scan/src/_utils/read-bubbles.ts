@@ -2,6 +2,7 @@ import { type GrayImage } from "../gray-image.ts";
 import { BUBBLE_RADIUS, type SheetPage } from "../layout-sheet.ts";
 import { type AlignedRow } from "./align-rows.ts";
 import { type Point, sampleAt } from "./image.ts";
+import { median } from "./median";
 import { type PageMap, type Spot, placeIn } from "./page-map.ts";
 
 type ReadBubble = {
@@ -155,10 +156,6 @@ function withoutLetters(rows: number[][]) {
   return rows.map((row) =>
     row.map((value, choice) => value - Math.min(low[choice]!, lightest + LETTER_SPREAD)),
   );
-}
-
-function median(values: number[]) {
-  return values.toSorted((a, b) => a - b)[values.length >> 1]!;
 }
 
 const INSIDE: Point[] = grid(BUBBLE_RADIUS * 0.78);
