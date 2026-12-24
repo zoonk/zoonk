@@ -1,0 +1,170 @@
+{
+  "door": "school",
+  "answers": [
+    {
+      "operation": "whoAmI",
+      "body": {
+        "data": {
+          "accountId": null,
+          "buddy": null,
+          "kind": "family",
+          "name": "Jill Moss",
+          "schools": [
+            {
+              "areas": {},
+              "color": "#1d4ed8",
+              "crestUrl": null,
+              "id": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+              "isFamily": true,
+              "keepsRecords": true,
+              "kind": "school",
+              "name": "Riverbend School",
+              "personId": "cca04820-ee78-72b6-8d77-11aa12362e11",
+              "place": "US-OR",
+              "roles": [],
+              "timeZone": "America/Los_Angeles"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "operation": "listChildren",
+      "body": {
+        "data": [
+          {
+            "className": "6A",
+            "coming": [
+              {
+                "day": "2026-12-25",
+                "kind": "closed",
+                "lessonId": null,
+                "name": {
+                  "en": "Christmas",
+                  "es": "Navidad"
+                },
+                "title": null
+              },
+              {
+                "day": "2026-12-28",
+                "kind": "work",
+                "lessonId": null,
+                "name": null,
+                "title": "Find equal ratios"
+              }
+            ],
+            "id": "399a0647-5594-7eb8-8dc5-f5b20d432ea1",
+            "initials": "AM",
+            "languages": [
+              "en"
+            ],
+            "name": "Ava",
+            "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+            "today": {
+              "at": "2026-12-24T14:10:00.000Z",
+              "day": "2026-12-24",
+              "state": "here"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "operation": "listQuestions",
+      "body": {
+        "data": [
+          {
+            "choices": [
+              {
+                "key": "yes",
+                "label": "Yes"
+              },
+              {
+                "key": "no",
+                "label": "No"
+              }
+            ],
+            "deliveryId": "7c4b22eb-5d4b-7f01-8eed-e475cdc803a7",
+            "kind": "yesNo",
+            "language": "en",
+            "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+            "title": "About Ava",
+            "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?"
+          },
+          {
+            "choices": [],
+            "deliveryId": "040fe9e0-71ee-7bd8-8b3b-21bb8cd875d6",
+            "kind": "meeting",
+            "language": "en",
+            "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+            "title": "When can you talk with Grace Lin about Ava?",
+            "words": ""
+          }
+        ]
+      }
+    },
+    {
+      "operation": "listTalks",
+      "body": {
+        "data": [
+          {
+            "at": "2026-12-24T13:06:48.629Z",
+            "audience": null,
+            "children": [
+              "Ava"
+            ],
+            "id": "040fe9e0-71ee-7bd8-8b3b-21bb8cd875d6",
+            "initials": "GL",
+            "isNew": true,
+            "language": "en",
+            "name": "Grace Lin",
+            "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+            "words": "When can you talk with Grace Lin about Ava?"
+          },
+          {
+            "at": "2026-12-24T12:06:48.629Z",
+            "audience": null,
+            "children": [
+              "Ava"
+            ],
+            "id": "7c4b22eb-5d4b-7f01-8eed-e475cdc803a7",
+            "initials": "GL",
+            "isNew": true,
+            "language": "en",
+            "name": "Grace Lin",
+            "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+            "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?"
+          },
+          {
+            "at": "2026-12-23T14:06:48.629Z",
+            "audience": null,
+            "children": [
+              "Ava"
+            ],
+            "id": "42c5dc92-5efe-77e9-8533-e560ae3b6752",
+            "initials": "GL",
+            "isNew": false,
+            "language": "en",
+            "name": "Grace Lin",
+            "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+            "words": "It is, all of it. The book will be on the front desk tomorrow."
+          },
+          {
+            "at": "2026-12-22T13:06:48.629Z",
+            "audience": null,
+            "children": [
+              "Ava"
+            ],
+            "id": "cb4e6f12-aef3-7e38-8284-1272b0b5cd8a",
+            "initials": "GL",
+            "isNew": false,
+            "language": "en",
+            "name": "Grace Lin",
+            "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+            "words": "We visit the science museum on Friday. The bus leaves at 8:30. Please send lunch and a jacket."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Code two apps share
 
-`Zoonk` is the learner's app and `ZoonkSchool` the one for a school's teachers, students and families. `ZoonkShared` is a folder both targets compile, so a fix to a lesson is made once and nothing is looked up in another bundle.
+`Zoonk` is the learner's app and `ZoonkSchool` the one for a school's teachers, students and families ([how it's built](school-app.md)). `ZoonkShared` is a folder both targets compile, so a fix to a lesson is made once and nothing is looked up in another bundle.
 
 - **What's in it:** the player, every activity, the audio, the design system, the question views, and the small pieces they need (loading a read, a failure's report, a picture's loader). A file keeps the path it would have in an app (`Features/Player/…`). A new piece starts in the app that needs it and moves when the other does.
 - **It names nothing of one app.** `scripts/shared-folder.test.mts` refuses a learner's store, router, client or analytics there, and the schools' build refuses everything else that's only in `Zoonk`. The same test refuses an activity in an app's own folder.

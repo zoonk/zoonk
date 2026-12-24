@@ -368,6 +368,10 @@
           "product-name": "ZoonkWire",
           "build-phase": { "build-phase": "frameworks" },
         }, {
+          "package": "ZoonkCore",
+          "product-name": "ZoonkSchoolCore",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "package": "ZoonkSchoolsAPI",
           "product-name": "ZoonkSchoolsAPI",
           "build-phase": { "build-phase": "frameworks" },

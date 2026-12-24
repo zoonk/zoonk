@@ -1,0 +1,12 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Classes" : {
+      "comment" : "The groups of students a school teaches."
+    },
+    "Messages" : {},
+    "Subjects" : {},
+    "Today" : {}
+  },
+  "version" : "1.0"
+}

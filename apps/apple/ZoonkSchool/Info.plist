@@ -44,6 +44,8 @@
 	<true/>
 	<key>UILaunchScreen</key>
 	<dict/>
+	<key>ZoonkAPIBaseURL</key>
+	<string>$(ZOONK_API_BASE_URL)</string>
 	<key>UIStatusBarStyle</key>
 	<string>UIStatusBarStyleDefault</string>
 	<key>UISupportedInterfaceOrientations~ipad</key>

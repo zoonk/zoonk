@@ -1,0 +1,15 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Code from the email" : {},
+    "Confirm it’s you" : {},
+    "Send a new code" : {},
+    "That code isn’t right. Try again." : {},
+    "That code no longer works." : {},
+    "That didn’t work. Try again." : {},
+    "Too many tries today. Try again tomorrow." : {},
+    "Try again" : {},
+    "Type the code we sent to %@." : {}
+  },
+  "version" : "1.0"
+}

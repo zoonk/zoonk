@@ -1,0 +1,126 @@
+{
+  "door": "account",
+  "answers": [
+    {
+      "operation": "whoAmI",
+      "body": {
+        "data": {
+          "accountId": "01a2a897-0a8c-77d1-9e24-956c8f8fed8e",
+          "buddy": null,
+          "kind": "adult",
+          "name": "Grace Lin",
+          "schools": [
+            {
+              "areas": {
+                "attendance": "change",
+                "classes": "see",
+                "contacts": "see",
+                "keys": "change",
+                "learning": "see",
+                "marks": "change",
+                "messages": "change",
+                "notes": "change",
+                "people": "see",
+                "teaching": "change",
+                "work": "change"
+              },
+              "color": "#1d4ed8",
+              "crestUrl": null,
+              "id": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+              "isFamily": false,
+              "keepsRecords": true,
+              "kind": "school",
+              "name": "Riverbend School",
+              "personId": "5b9e50f3-031b-7417-80c0-11cb3f001997",
+              "place": "US-OR",
+              "roles": [
+                {
+                  "name": null,
+                  "role": "teacher"
+                }
+              ],
+              "timeZone": "America/Los_Angeles"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "operation": "listToday",
+      "body": {
+        "data": {
+          "asOf": "2026-12-24T17:43:21.483Z",
+          "fixedTests": [],
+          "hasClasses": true,
+          "meetings": [
+            {
+              "classId": "f5e62574-9725-7d10-8fa2-933f6fc5af08",
+              "className": "6A",
+              "classSubjectId": null,
+              "day": "2026-12-24",
+              "ends": null,
+              "endsAt": null,
+              "languages": [
+                "en"
+              ],
+              "plans": [],
+              "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+              "sessionSlot": 1,
+              "starts": null,
+              "startsAt": null,
+              "subjectKey": null,
+              "subjectName": null,
+              "roll": {
+                "slot": 1,
+                "taken": {
+                  "here": 25,
+                  "of": 26
+                }
+              },
+              "state": "planned"
+            }
+          ],
+          "newcomers": [],
+          "next": {
+            "classId": "f5e62574-9725-7d10-8fa2-933f6fc5af08",
+            "className": "6A",
+            "classSubjectId": "6a69be74-632b-734f-8767-c1656aa11477",
+            "day": "2026-12-28",
+            "ends": "09:50",
+            "endsAt": "2026-12-28T17:50:00.000Z",
+            "languages": [
+              "en"
+            ],
+            "plans": [],
+            "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+            "sessionSlot": 1,
+            "starts": "09:00",
+            "startsAt": "2026-12-28T17:00:00.000Z",
+            "subjectKey": "math",
+            "subjectName": {
+              "en": "Mathematics",
+              "es": "Matemáticas"
+            }
+          },
+          "schools": [
+            {
+              "color": "#1d4ed8",
+              "crestUrl": null,
+              "id": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+              "name": "Riverbend School",
+              "timeZone": "America/Los_Angeles"
+            }
+          ],
+          "toCheck": [
+            {
+              "assignmentId": null,
+              "classId": "f5e62574-9725-7d10-8fa2-933f6fc5af08",
+              "className": "6A",
+              "count": 8
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

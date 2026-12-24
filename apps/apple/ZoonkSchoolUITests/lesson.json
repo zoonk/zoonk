@@ -1,0 +1,414 @@
+{
+  "door": "school",
+  "lesson": {
+    "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905",
+    "lessonId": "6925802f-526e-89db-8db9-5be51201e481",
+    "version": 1
+  },
+  "answers": [
+    {
+      "operation": "whoAmI",
+      "body": {
+        "data": {
+          "accountId": null,
+          "buddy": null,
+          "kind": "student",
+          "name": "Amara Osei",
+          "schools": [
+            {
+              "areas": {},
+              "color": "#1d4ed8",
+              "crestUrl": null,
+              "id": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+              "isFamily": false,
+              "keepsRecords": true,
+              "kind": "school",
+              "name": "Riverbend School",
+              "personId": "533123f3-cc16-79a0-82f9-3e710a18d578",
+              "place": "US-OR",
+              "roles": [],
+              "timeZone": "America/Los_Angeles"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "operation": "checkLessonAnswer",
+      "sent": {
+        "stepId": "67c74d38-9a0f-8cb8-89ee-4d6035624823"
+      },
+      "body": {
+        "data": {
+          "result": {
+            "checked": true,
+            "correctAnswer": null,
+            "corrections": [],
+            "expected": null,
+            "feedback": "8 is four times 2, so yellow is four times 3.",
+            "isCorrect": true,
+            "keyPoints": null,
+            "savedMistake": false,
+            "score": null,
+            "spelling": null
+          }
+        }
+      }
+    },
+    {
+      "operation": "checkLessonAnswer",
+      "sent": {
+        "stepId": "82f75df8-e869-81dc-8110-0625cfda1999"
+      },
+      "body": {
+        "data": {
+          "result": {
+            "checked": true,
+            "correctAnswer": null,
+            "corrections": [],
+            "expected": {
+              "kind": "numeric",
+              "value": 9
+            },
+            "feedback": "6 is three times 2, so yellow takes three jumps of 3: 9 cups.",
+            "isCorrect": true,
+            "keyPoints": null,
+            "savedMistake": false,
+            "score": null,
+            "spelling": null
+          }
+        }
+      }
+    },
+    {
+      "operation": "checkLessonAnswer",
+      "sent": {
+        "stepId": "3ea05ceb-4143-8365-877e-a4a2aa19a9a5"
+      },
+      "body": {
+        "data": {
+          "result": {
+            "checked": true,
+            "correctAnswer": null,
+            "corrections": [],
+            "expected": null,
+            "feedback": null,
+            "isCorrect": true,
+            "keyPoints": null,
+            "savedMistake": false,
+            "score": 1,
+            "spelling": null
+          }
+        }
+      }
+    },
+    {
+      "operation": "checkLessonAnswer",
+      "sent": {
+        "stepId": "5708de67-f135-84c5-8b1d-31ce17a47435"
+      },
+      "body": {
+        "data": {
+          "result": {
+            "checked": false,
+            "correctAnswer": "2 to 3 becomes 3 to 4, which has more blue for each yellow. To keep the green, both have to be multiplied by the same number.",
+            "corrections": [],
+            "expected": null,
+            "feedback": null,
+            "isCorrect": false,
+            "keyPoints": null,
+            "savedMistake": false,
+            "score": null,
+            "spelling": null,
+            "waitsForTeacher": true
+          }
+        }
+      }
+    },
+    {
+      "operation": "seeGivenLesson",
+      "body": {
+        "data": {
+          "learnerId": "399a0647-5594-7eb8-8dc5-f5b20d432ea1",
+          "given": {
+            "isAiOn": true,
+            "lesson": {
+              "description": "Make more of a mix without changing it.",
+              "id": "6925802f-526e-89db-8db9-5be51201e481",
+              "language": "en",
+              "title": "Paint that matches",
+              "canDo": "You'll scale a mix up and keep it the same.",
+              "chapter": {
+                "id": "8f2e48b1-89ae-8cff-8374-0dc298732acf",
+                "title": "Mixes and recipes"
+              },
+              "level": "beginner",
+              "skills": [
+                {
+                  "id": "d806e963-cf54-855e-8592-0cc61a59ece1",
+                  "name": "Find equal ratios"
+                }
+              ],
+              "steps": [
+                {
+                  "content": {
+                    "text": "One jug of lemonade takes 2 lemons and 3 cups of water. Two jugs take 4 and 6, three take 6 and 9. Both grow together, so it never tastes different.",
+                    "title": "More jugs, same taste",
+                    "visual": {
+                      "kind": "chart",
+                      "chart": "bar",
+                      "title": "In the jug",
+                      "categoryLabel": "Jugs",
+                      "valueLabel": "Amount",
+                      "unit": null,
+                      "axisStart": null,
+                      "categories": [
+                        "1 jug",
+                        "2 jugs",
+                        "3 jugs"
+                      ],
+                      "series": [
+                        {
+                          "name": "Lemons",
+                          "values": [
+                            2,
+                            4,
+                            6
+                          ]
+                        },
+                        {
+                          "name": "Cups of water",
+                          "values": [
+                            3,
+                            6,
+                            9
+                          ]
+                        }
+                      ],
+                      "source": null
+                    }
+                  },
+                  "image": null,
+                  "imagePending": false,
+                  "pictureWaitStartedAt": 1798124805291,
+                  "citation": null,
+                  "id": "d906a349-6213-8ef8-8f30-8fa61edb72c8",
+                  "kind": "explanation",
+                  "marks": null,
+                  "position": 0,
+                  "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
+                  "baseMap": null,
+                  "picture": null
+                },
+                {
+                  "content": {
+                    "basis": null,
+                    "options": [
+                      {
+                        "id": "eight",
+                        "isCorrect": false,
+                        "reason": "Equal cups make a bluer green. Each 2 blue needs 3 yellow.",
+                        "text": "8 cups"
+                      },
+                      {
+                        "id": "nine",
+                        "isCorrect": false,
+                        "reason": "That goes with 6 cups of blue, not 8.",
+                        "text": "9 cups"
+                      },
+                      {
+                        "id": "twelve",
+                        "isCorrect": true,
+                        "reason": "8 is four times 2, so yellow is four times 3.",
+                        "text": "12 cups"
+                      }
+                    ],
+                    "question": "Your green is 2 cups of blue to 3 of yellow. You pour 8 cups of blue. How much yellow keeps the same green?"
+                  },
+                  "image": null,
+                  "imagePending": false,
+                  "pictureWaitStartedAt": 1798124805460,
+                  "citation": null,
+                  "id": "67c74d38-9a0f-8cb8-89ee-4d6035624823",
+                  "kind": "check",
+                  "marks": null,
+                  "position": 1,
+                  "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
+                  "picture": null
+                },
+                {
+                  "content": {
+                    "check": {
+                      "answer": 9,
+                      "explanation": "6 is three times 2, so yellow takes three jumps of 3: 9 cups.",
+                      "kind": "numeric",
+                      "question": "How much yellow is that?",
+                      "tolerance": {
+                        "kind": "absolute",
+                        "value": 0.01
+                      },
+                      "unit": "cups"
+                    },
+                    "fields": {
+                      "label": "Cups of yellow",
+                      "max": 12,
+                      "min": 0,
+                      "moves": [
+                        {
+                          "by": 3
+                        },
+                        {
+                          "by": 3
+                        },
+                        {
+                          "by": 3
+                        }
+                      ],
+                      "start": 0,
+                      "step": 1,
+                      "unit": "cups"
+                    },
+                    "prompt": "Every 2 cups of blue need 3 of yellow. You pour 6 cups of blue.",
+                    "template": "numberLine"
+                  },
+                  "image": null,
+                  "imagePending": false,
+                  "pictureWaitStartedAt": 1798124805463,
+                  "citation": null,
+                  "id": "82f75df8-e869-81dc-8110-0625cfda1999",
+                  "kind": "activity",
+                  "marks": null,
+                  "position": 2,
+                  "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
+                  "minTolerance": null,
+                  "offersSolution": true,
+                  "roundedAnswer": {
+                    "places": null,
+                    "value": 9
+                  },
+                  "baseMap": null,
+                  "picture": null
+                },
+                {
+                  "content": {
+                    "acceptedAnswers": [
+                      "10"
+                    ],
+                    "basis": null,
+                    "keyPoints": [
+                      "15 is five times 3, so blue is five times 2: 10"
+                    ],
+                    "question": "You have 15 cups of yellow. How many cups of blue make the same green?",
+                    "sampleAnswer": "10 cups"
+                  },
+                  "image": null,
+                  "imagePending": false,
+                  "pictureWaitStartedAt": 1798124805464,
+                  "citation": null,
+                  "id": "3ea05ceb-4143-8365-877e-a4a2aa19a9a5",
+                  "kind": "typedAnswer",
+                  "marks": null,
+                  "position": 3,
+                  "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
+                  "picture": null
+                },
+                {
+                  "content": {
+                    "acceptedAnswers": [
+                      "Because the blue and the yellow no longer grow together"
+                    ],
+                    "basis": null,
+                    "keyPoints": [
+                      "Adding the same amount to both changes how they compare",
+                      "Both have to be multiplied by the same number"
+                    ],
+                    "question": "Sam adds 1 cup of blue and 1 cup of yellow to the mix. Why does the green change?",
+                    "sampleAnswer": "2 to 3 becomes 3 to 4, which has more blue for each yellow. To keep the green, both have to be multiplied by the same number."
+                  },
+                  "image": null,
+                  "imagePending": false,
+                  "pictureWaitStartedAt": 1798124805469,
+                  "citation": null,
+                  "id": "5708de67-f135-84c5-8b1d-31ce17a47435",
+                  "kind": "typedAnswer",
+                  "marks": null,
+                  "position": 4,
+                  "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
+                  "picture": null
+                },
+                {
+                  "content": {
+                    "ideas": [
+                      {
+                        "text": "A mix stays the same when every part grows by the same number of times."
+                      },
+                      {
+                        "text": "Adding the same amount to each part changes the mix."
+                      }
+                    ]
+                  },
+                  "image": null,
+                  "imagePending": false,
+                  "pictureWaitStartedAt": 1798124805469,
+                  "citation": null,
+                  "id": "7cbfb15f-feb8-84ae-8041-2178efe57d43",
+                  "kind": "summary",
+                  "marks": null,
+                  "position": 5,
+                  "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
+                  "picture": null
+                }
+              ],
+              "summary": null,
+              "targetLanguage": null
+            },
+            "run": null
+          }
+        }
+      }
+    },
+    {
+      "operation": "startLesson",
+      "body": {
+        "data": {
+          "clockId": "965cb5d4-8427-4c16-92e9-4971b22eb05b",
+          "run": {
+            "answers": [],
+            "optionalStepIds": [],
+            "replay": false,
+            "runId": "01a2a898-1555-7ba3-a6fe-cd83a482a3bb",
+            "startedAt": "2026-12-24T15:07:48.923Z"
+          }
+        }
+      }
+    },
+    {
+      "operation": "keepLessonPlace",
+      "body": {
+        "data": {
+          "status": "updated"
+        }
+      }
+    },
+    {
+      "operation": "keepLessonClock",
+      "body": {
+        "data": {
+          "status": "updated"
+        }
+      }
+    },
+    {
+      "operation": "finishLesson",
+      "body": {
+        "data": {
+          "finished": {
+            "right": 3,
+            "waiting": 1,
+            "wrong": 0
+          }
+        }
+      }
+    }
+  ]
+}

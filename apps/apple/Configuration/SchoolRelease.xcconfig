@@ -1,2 +1,3 @@
 #include "Shared.xcconfig"
 PRODUCT_BUNDLE_IDENTIFIER = com.zoonk.schools
+ZOONK_API_BASE_URL = https:/$()/api.zoonk.com

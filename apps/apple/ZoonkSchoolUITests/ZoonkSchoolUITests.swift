@@ -2,18 +2,83 @@ import Foundation
 import Testing
 import XCUIAutomation
 
-/// A class's lesson from its first screen to its end, on the seeded school's own lesson and the
-/// answers the API gave to it.
+/// The app as each of the three, on a seeded school's own answers.
 @Suite(.serialized)
 @MainActor
 struct ZoonkSchoolUITests {
   private let app = XCUIApplication()
 
-  @Test func aStudentPlaysTheirClassLessonToItsEnd() throws {
-    let bundle = Bundle(for: BundleToken.self)
-    let stored = try #require(bundle.url(forResource: "stored-lesson", withExtension: "json"))
-    app.launchEnvironment["ZOONK_STORED_LESSON"] = try String(contentsOf: stored, encoding: .utf8)
+  @Test(arguments: [
+    ("teacher", ["Today", "Classes", "Messages"]), ("student", ["Today", "Subjects"]),
+    ("family", ["Today", "Messages"]),
+  ])
+  func eachPersonHasTheirOwnPlaces(person: String, places: [String]) throws {
+    try start(as: person)
+    defer { app.terminate() }
+
+    try #require(app.staticTexts["Today"].waitForExistence(timeout: 30))
+    #expect(app.tabBars.buttons.allElementsBoundByIndex.map(\.label) == places)
+    look(person)
+
+    for place in places.dropFirst() {
+      app.tabBars.buttons[place].tap()
+      #expect(app.navigationBars[place].waitForExistence(timeout: 5))
+    }
+  }
+
+  @Test func theSecondStepAsksOverWhateverIsOpen() throws {
+    try start(
+      as: "teacher",
+      with: [
+        ["operation": "whoAmI", "status": 428, "body": refusal("SECOND_STEP_NEEDED")],
+        [
+          "operation": "sendSecondStepCode",
+          "body": ["data": ["email": "g…@riverbend.example"]],
+        ],
+        [
+          "operation": "proveSecondStep", "sent": ["code": "111111"], "status": 409,
+          "body": refusal("REFUSED", reason: "wrong"),
+        ],
+        ["operation": "proveSecondStep", "body": ["data": [String: Any]()]],
+      ])
+    defer { app.terminate() }
+
+    let field = app.textFields["Code from the email"]
+    try #require(field.waitForExistence(timeout: 30))
+    field.typeText("111111")
+    try verdict("That code isn’t right. Try again.")
+    look("second-step")
+    field.typeText("123456")
+    #expect(field.waitForNonExistence(timeout: 10))
+    #expect(app.staticTexts["Today"].isHittable)
+  }
+
+  @Test func theAppOpensAgainAsWhoeverWasHereUntilTheSchoolEndsIt() throws {
+    app.launchEnvironment["ZOONK_KEEPS_PEOPLE"] = "1"
+    try start(as: "teacher")
+    try #require(app.tabBars.buttons["Classes"].waitForExistence(timeout: 30))
+    app.terminate()
+
+    let offline: [String: Any] = ["operation": "whoAmI", "status": 0]
+    app.launchEnvironment["ZOONK_STORED_PERSON"] = try json([
+      "door": "account", "answers": [offline],
+    ])
     app.launch()
+    #expect(app.tabBars.buttons["Classes"].waitForExistence(timeout: 30))
+    app.terminate()
+
+    let ended: [String: Any] = [
+      "operation": "whoAmI", "status": 401, "body": refusal("UNAUTHORIZED"),
+    ]
+    app.launchEnvironment["ZOONK_STORED_PERSON"] = try json(["door": "account", "answers": [ended]])
+    app.launch()
+    defer { app.terminate() }
+    #expect(app.tabBars.firstMatch.waitForNonExistence(timeout: 10))
+    #expect(app.staticTexts["Zoonk"].waitForExistence(timeout: 10))
+  }
+
+  @Test func aStudentPlaysTheirClassLessonToItsEnd() throws {
+    try start(as: "lesson")
     defer { app.terminate() }
 
     try #require(app.staticTexts["More jugs, same taste"].waitForExistence(timeout: 30))
@@ -56,6 +121,30 @@ struct ZoonkSchoolUITests {
     look("5-end")
   }
 
+  /// Opens the app as somebody from this folder. `answers` come before theirs.
+  private func start(as person: String, with answers: [[String: Any]] = []) throws {
+    let file = try #require(
+      Bundle(for: BundleToken.self).url(forResource: person, withExtension: "json"))
+    var stored = try #require(
+      JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+    let theirs = try #require(stored["answers"] as? [[String: Any]])
+    stored["answers"] = answers + theirs
+    app.launchEnvironment["ZOONK_STORED_PERSON"] = try json(stored)
+    app.launch()
+  }
+
+  private func json(_ value: [String: Any]) throws -> String {
+    String(decoding: try JSONSerialization.data(withJSONObject: value), as: UTF8.self)
+  }
+
+  private func refusal(_ code: String, reason: String? = nil) -> [String: Any] {
+    [
+      "error": [
+        "code": code, "message": "", "details": reason.map { ["reason": $0] } ?? [:],
+      ] as [String: Any]
+    ]
+  }
+
   private func press(_ label: String) throws {
     let button = app.buttons[label].firstMatch
     try #require(button.waitForExistence(timeout: 10), "Expected a “\(label)” button")
@@ -70,6 +159,7 @@ struct ZoonkSchoolUITests {
     let step = (app.windows.firstMatch.frame.width - 2 * dot.frame.midX) / CGFloat(end)
 
     for _ in 0..<3 {
+      try #require(dot.exists, "The number line went away, or the app did")
       let placed = Int((dot.value as? String ?? "").prefix { $0.isNumber }) ?? 0
       if placed == answer { return }
       let center = dot.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
