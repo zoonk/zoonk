@@ -5,19 +5,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.feature.brands.BrandMark
 import com.zoonk.android.ui.components.CompanyMark
+import com.zoonk.android.ui.components.LetterMark
 import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.components.glyphScale
@@ -42,22 +39,24 @@ fun SchoolCrest(
     Box(named) { CompanyMark(BrandMark(school.name, school.crestUrl, school.color), modifier, companyMarkSize(size)) }
 }
 
-/** A person as their initials. Their name is always beside it, so TalkBack hears nothing for it. */
+/** A person as their initials, which keep to their circle at any text size. Their name is always beside it, so TalkBack hears nothing. */
 @Composable
 fun Face(
     initials: String,
     modifier: Modifier = Modifier,
-    size: Dp = 32.dp,
-    style: TextStyle = MaterialTheme.typography.labelMedium,
+    size: Dp = 32.dp * glyphScale(),
 ) {
-    Box(
-        modifier
-            .size(size * glyphScale())
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
-            .clearAndSetSemantics {},
-        contentAlignment = Alignment.Center,
-    ) { Text(initials, color = MaterialTheme.colorScheme.onSurface, style = style, maxLines = 1) }
+    LetterMark(
+        letter = initials,
+        size = size,
+        share = INITIALS_SHARE,
+        color = MaterialTheme.colorScheme.onSurface,
+        style = MaterialTheme.typography.labelMedium,
+        modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+    )
 }
+
+private const val INITIALS_SHARE = 0.36f
 
 /** The first letters of a person's first and last names. */
 fun initialsOf(name: String): String {

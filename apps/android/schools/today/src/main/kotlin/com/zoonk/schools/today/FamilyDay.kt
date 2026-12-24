@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListChildrenOutputInner
@@ -54,7 +55,7 @@ private fun ChildSection(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
-            Face(child.initials, size = 48.dp, style = MaterialTheme.typography.titleSmall)
+            Face(child.initials, size = 48.dp * glyphScale())
             Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
                 Text(child.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

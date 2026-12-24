@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.DropdownMenu
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -109,7 +110,7 @@ private fun SchoolOption(
     isCurrent: Boolean,
     onPick: () -> Unit,
 ) {
-    val jobs = school.roles.map { role -> role.name ?: roleName(role.role)?.let { stringResource(it) } ?: role.role }.distinct()
+    val jobs = school.roles.mapNotNull { role -> role.name ?: roleName(role.role)?.let { stringResource(it) } }.distinct()
     val what = jobs + listOfNotNull(stringResource(R.string.school_family).takeIf { school.isFamily })
     Row(
         Modifier
@@ -134,7 +135,7 @@ private fun SchoolOption(
     }
 }
 
-/** Null for a job this build has no word for, shown as the school's side names it. */
+/** Null for a job this build has no word for, which then goes unsaid. */
 @StringRes
 private fun roleName(role: String): Int? =
     when (role) {
@@ -160,7 +161,7 @@ internal fun AccountMenu(
     var isOpen by rememberSaveable { mutableStateOf(false) }
     Box {
         IconButton(onClick = { isOpen = true }, modifier = Modifier.semantics { contentDescription = "$label, $name" }) {
-            Face(initialsOf(name))
+            Face(initialsOf(name), size = 32.dp)
         }
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }, modifier = Modifier.widthIn(min = 240.dp)) {
             Row(
@@ -168,7 +169,7 @@ internal fun AccountMenu(
                 Arrangement.spacedBy(12.dp),
                 Alignment.CenterVertically,
             ) {
-                Face(initialsOf(name))
+                Face(initialsOf(name), size = 32.dp * glyphScale())
                 Text(name, style = MaterialTheme.typography.titleSmall)
             }
             HorizontalDivider()

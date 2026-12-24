@@ -20,6 +20,7 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.SubjectGlyph
 import com.zoonk.android.ui.components.SubjectLabel
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -213,7 +214,7 @@ private fun MeetingRow(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     meeting.starts?.let { showClockTime(it) }.orEmpty(),
-                    Modifier.widthIn(min = 48.dp),
+                    Modifier.widthIn(min = 64.dp * glyphScale()),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.zoonkType.data,
                 )

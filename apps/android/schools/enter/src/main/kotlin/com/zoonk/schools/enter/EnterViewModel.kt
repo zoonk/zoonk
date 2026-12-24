@@ -3,6 +3,7 @@ package com.zoonk.schools.enter
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
@@ -46,6 +47,10 @@ class EnterViewModel(
 
     /** The boxes of whichever code this step asks for, emptied with each try. */
     val code = TextFieldState()
+
+    /** A child's pictures so far, in memory only, where turning the tablet halfway doesn't lose them. */
+    private val tapped = mutableStateListOf<String>()
+    val tappedCount get() = tapped.size
 
     var problem by mutableStateOf<EnterProblem?>(null)
         private set
@@ -110,6 +115,7 @@ class EnterViewModel(
         problem = null
         asksWhose = null
         code.clearText()
+        tapped.clear()
         if (next !is EnterStep.Device) given = null
         step = next
         if (next.needsClasses && classes == null) loadClasses()
@@ -214,6 +220,17 @@ class EnterViewModel(
                 EnterStep.CardCode(picked.number)
             },
         )
+    }
+
+    fun tapPicture(name: String) {
+        if (isBusy) return
+        problem = null
+        tapped += name
+        if (tapped.size == PICTURES_TO_TAP) {
+            val all = tapped.joinToString(" ")
+            tapped.clear()
+            give(all)
+        }
     }
 
     /** [what] is the pictures by name, in the order they were tapped, or the code on a card. */

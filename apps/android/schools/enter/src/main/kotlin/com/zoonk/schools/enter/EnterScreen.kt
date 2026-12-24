@@ -8,14 +8,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.Icon
@@ -43,6 +41,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -62,7 +61,6 @@ import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.FindClassOutput
-import com.zoonk.schools.api.models.FindClassOutputNumbersInner
 import com.zoonk.schools.ui.CodeBoxes
 import com.zoonk.schools.ui.CodeKind
 import com.zoonk.schools.ui.ShownSchool
@@ -105,7 +103,15 @@ fun EnterScreen(
 
         is EnterStep.Pictures -> {
             WithClass(model) {
-                PictureStep(step.number, it.name, model.problem, model.isBusy, onBack = { leave?.invoke() }, onTapped = model::give)
+                PictureStep(
+                    step.number,
+                    it.name,
+                    model.tappedCount,
+                    model.problem,
+                    model.isBusy,
+                    onBack = { leave?.invoke() },
+                    onTap = model::tapPicture,
+                )
             }
         }
 
@@ -208,7 +214,7 @@ private fun EmailCodeStep(
             codeProblem(model.problem),
             model::checkEmailCode,
         )
-        TextButton(onClick = model::sendEmailCodeAgain, enabled = !model.isBusy) {
+        TextButton(onClick = model::sendEmailCodeAgain, enabled = !model.isBusy, edge = ButtonEdge.Start) {
             Text(stringResource(R.string.school_enter_send_new_code))
         }
     }
@@ -257,9 +263,14 @@ private fun NumberStep(
         } else {
             Text(group.name, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            group.numbers.forEach { picked -> NumberTile(picked) { model.pickNumber(picked) } }
-        }
+        TapTiles(
+            items = group.numbers,
+            columns = tilesOf(72.dp),
+            corner = 16.dp,
+            label = { it.number.toString() },
+            enabled = true,
+            onTap = { picked, _ -> model.pickNumber(picked) },
+        ) { Text(it.number.toString(), style = MaterialTheme.typography.headlineSmall.withTabularFigures()) }
         Ways {
             WayRow(R.drawable.ic_qr_code_scanner, stringResource(R.string.school_enter_use_card)) { model.go(EnterStep.Camera) }
             ListDivider()
@@ -280,29 +291,13 @@ private fun ClassPill(
     Box(
         Modifier
             .clip(CircleShape)
-            .background(if (isShown) colors.onSurface else colors.surfaceContainerLow)
+            .background(if (isShown) colors.onSurface else tileColor)
             .clickable(role = Role.Tab, onClick = onPick)
             .semantics { selected = isShown }
             .defaultMinSize(minHeight = 48.dp, minWidth = 56.dp)
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) { Text(name, color = if (isShown) colors.surface else colors.onSurface, style = MaterialTheme.typography.titleSmall) }
-}
-
-@Composable
-private fun NumberTile(
-    picked: FindClassOutputNumbersInner,
-    onPick: () -> Unit,
-) {
-    Box(
-        Modifier
-            .size(TILE)
-            .aspectRatio(1f)
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .clickable(role = Role.Button, onClick = onPick),
-        contentAlignment = Alignment.Center,
-    ) { Text(picked.number.toString(), style = MaterialTheme.typography.headlineSmall.withTabularFigures()) }
 }
 
 /** An older student without a camera types what's printed under their name. */
@@ -454,7 +449,7 @@ private fun FamilyStep(
         sentTo != null && problem != EnterProblem.Gone && problem != EnterProblem.TooMany -> {
             StepPage(title = stringResource(R.string.school_enter_code_sent, sentTo), onBack = onBack) {
                 CodeOf(model, CodeKind.Digits, stringResource(R.string.school_enter_code), codeProblem(problem), model::checkFamilyCode)
-                TextButton(onClick = model::sendFamilyCode, enabled = !model.isBusy) {
+                TextButton(onClick = model::sendFamilyCode, enabled = !model.isBusy, edge = ButtonEdge.Start) {
                     Text(stringResource(R.string.school_enter_send_new_code))
                 }
             }
@@ -491,7 +486,8 @@ private fun CodeOf(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         CodeBoxes(model.code, kind, label, onFull, problem = problem, busy = model.isBusy)
-        problem?.let { ProblemLine(it) }
+        // Its room is there before it is, so nothing under it moves.
+        Box(Modifier.heightIn(min = 20.dp)) { problem?.let { ProblemLine(it) } }
     }
 }
 
@@ -552,5 +548,3 @@ private fun emailProblem(problem: EnterProblem): String =
             else -> R.string.school_enter_failed
         },
     )
-
-private val TILE = 72.dp
