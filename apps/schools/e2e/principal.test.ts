@@ -1,6 +1,8 @@
+import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
+import { skillFixture } from "../../../packages/testing/src/fixtures/skills";
 import { signInTeacher } from "./teacher";
 
 const NOON = 12;
@@ -42,4 +44,63 @@ test("a principal finds the class that didn't take attendance, and then how many
   await expect(page.getByText("2 of 3")).toBeVisible();
   await expect(page.getByText("here, in the one class counted so far")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Attendance not taken" })).toBeHidden();
+});
+
+test("a principal opens the school's results, from the picture to who needs a hand", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { classId, schoolId } = await signInTeacher({
+    baseURL,
+    context,
+    isPrincipal: true,
+    students: 5,
+  });
+
+  const skill = await skillFixture();
+
+  await asSchool(schoolId, async (db) => {
+    const subject = await db.classSubject.findFirstOrThrow({ where: { classId } });
+    const people = await db.enrollment.findMany({ orderBy: { number: "asc" }, where: { classId } });
+
+    const { id: assignmentId } = await db.assignment.create({
+      data: { classId, classSubjectId: subject.id, content: {}, kind: "lesson", title: "Practice" },
+    });
+
+    const works = await db.work.createManyAndReturn({
+      data: people.map(({ id, personId }) => ({
+        assignmentId,
+        classId,
+        enrollmentId: id,
+        personId,
+      })),
+    });
+
+    // Two questions each, and only the first student got them wrong.
+    await db.workAnswer.createMany({
+      data: works.flatMap(({ enrollmentId, id, personId }) =>
+        ["one", "two"].map((questionKey) => ({
+          answeredAt: new Date(),
+          assignmentId,
+          personId,
+          questionKey,
+          skillId: skill.id,
+          submissionId: randomUUID(),
+          verdict: enrollmentId === people[0]?.id ? ("wrong" as const) : ("right" as const),
+          via: "screen" as const,
+          workId: id,
+        })),
+      ),
+    });
+  });
+
+  await page.goto("/today");
+  await page.getByRole("link", { name: "Results" }).click();
+  await page.getByRole("link", { name: /80%/u }).click();
+  await page.getByRole("link", { name: skill.name }).click();
+
+  await expect(page.getByRole("heading", { name: "Got half or more wrong" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Student 1" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Student 2" })).toBeHidden();
 });

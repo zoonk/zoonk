@@ -89,6 +89,11 @@ export async function readResultsYear({
   return { id: year.id, rules, terms: terms.length > 0 ? terms : rules.terms.slice(0, 1) };
 }
 
+const PERCENT = 100;
+
+/** A whole percent, as it's shown: a finer number says more about who's in the group than about how it is. */
+const toWhole = (share: number) => Math.round(share * PERCENT) / PERCENT;
+
 /** Adds up rows that are one group, as one share of the best there could be. */
 function toShareOf({
   measure: by,
@@ -110,17 +115,30 @@ function toShareOf({
   const average = rows.reduce((total, row) => total + row.sum, 0) / count;
 
   if (by === "answers") {
-    return average;
+    return toWhole(average);
   }
 
   const scale = ruleFor({ grade: first.gradeKey, rules: rules.scales, stages: rules.stages });
-  return isMarked(scale) ? toShare({ scale, value: average }) : null;
+  return isMarked(scale) ? toWhole(toShare({ scale, value: average })) : null;
 }
 
 const keyOf = ({ gradeKey, subjectKey }: ResultRow) => `${gradeKey}:${subjectKey}`;
 
 const countStudents = (rows: readonly ResultRow[]) =>
   rows.reduce((total, row) => total + row.students, 0);
+
+/**
+ * The classes that are shown, square by square. A handful of students stays out, and so does the next smallest
+ * class while what's left out is still a handful, since the square's own number would give it away.
+ */
+function listShown(rows: readonly ResultRow[]): ResultRow[] {
+  return [...Map.groupBy(rows, keyOf).values()].flatMap((own) => {
+    const bySize = own.toSorted((a, b) => a.students - b.students);
+    const few = bySize.filter(({ students }) => students < FEWEST_STUDENTS);
+    const isGivenAway = few.length > 0 && countStudents(few) < FEWEST_STUDENTS;
+    return bySize.slice(few.length + (isGivenAway ? 1 : 0));
+  });
+}
 
 /**
  * The whole school in one picture, by grade and subject, beside the term before. It never says who teaches
@@ -164,6 +182,9 @@ export async function readResults({
   const share = (some: readonly ResultRow[]) => toShareOf({ measure: by, rows: some, rules });
   const beforeOf = Map.groupBy(before, keyOf);
 
+  const shown = listShown(rows);
+  const shownBefore = listShown(before);
+
   const present = {
     grades: new Set(rows.map(({ gradeKey }) => gradeKey)),
     subjects: new Set(rows.map(({ subjectKey }) => subjectKey)),
@@ -190,12 +211,12 @@ export async function readResults({
     classes: rows
       .map((row) => ({
         before: share(
-          (beforeOf.get(keyOf(row)) ?? []).filter(({ classId }) => classId === row.classId),
+          shownBefore.filter((one) => one.classId === row.classId && keyOf(one) === keyOf(row)),
         ),
         gradeKey: row.gradeKey,
         id: row.classId,
         name: names.get(row.classId) ?? "",
-        share: share([row]),
+        share: shown.includes(row) ? share([row]) : null,
         students: row.students,
         subjectKey: row.subjectKey,
       }))

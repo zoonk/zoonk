@@ -11,6 +11,9 @@ const SIX_A = nameStudents("6A", 6);
 const SIX_B = nameStudents("6B", 5);
 /** One fewer than a group can be shown with. */
 const SEVEN = nameStudents("7A", 4);
+const EIGHT = nameStudents("8A", 4);
+
+const SEVEN_B = nameStudents("7B", 8);
 
 /** In the last of Brazil's four terms, where marks go to 10. */
 const NOW = new Date("2026-12-10T18:00:00Z");
@@ -26,6 +29,8 @@ describe("a school's results in one picture", () => {
         { grade: "6", name: "6A", students: SIX_A, subjects: ["math"] },
         { grade: "6", name: "6B", students: SIX_B, subjects: ["math"] },
         { grade: "7", name: "7A", students: SEVEN, subjects: ["math"] },
+        { grade: "7", name: "7B", students: SEVEN_B, subjects: ["math"] },
+        { grade: "8", name: "8A", students: EIGHT, subjects: ["math"] },
       ],
       place: "BR",
       timeZone: "America/Sao_Paulo",
@@ -79,6 +84,8 @@ describe("a school's results in one picture", () => {
     await close({ className: "6B", students: SIX_B, termKey: now, value: 7.9 });
     await close({ className: "6B", isClosed: false, students: SIX_B, termKey: before, value: 1 });
     await close({ className: "7A", students: SEVEN, termKey: now, value: 5 });
+    await close({ className: "7B", students: SEVEN_B, termKey: now, value: 8 });
+    await close({ className: "8A", students: EIGHT, termKey: now, value: 5 });
 
     await expect(
       askSchool(seeResults, { measure: null, schoolId, termKey: null }),
@@ -86,19 +93,17 @@ describe("a school's results in one picture", () => {
       data: {
         cells: expect.arrayContaining([
           // Six at 9 and five at 7.9 is 8.5, by student and not by class.
-          {
-            before: expect.closeTo(0.7),
-            gradeKey: "6",
-            share: expect.closeTo(0.85),
-            students: 11,
-            subjectKey: "math",
-          },
-          { before: null, gradeKey: "7", share: null, students: 4, subjectKey: "math" },
+          { before: 0.7, gradeKey: "6", share: 0.85, students: 11, subjectKey: "math" },
+          { before: null, gradeKey: "7", share: 0.7, students: 12, subjectKey: "math" },
+          { before: null, gradeKey: "8", share: null, students: 4, subjectKey: "math" },
         ]),
         classes: [
-          { before: expect.closeTo(0.7), name: "6A", share: expect.closeTo(0.9) },
-          { before: null, name: "6B", share: expect.closeTo(0.79) },
+          { before: 0.7, name: "6A", share: 0.9 },
+          { before: null, name: "6B", share: 0.79 },
+          // With the grade's 70% beside it, 7B's own number would give 7A's four students away.
           { name: "7A", share: null },
+          { name: "7B", share: null },
+          { name: "8A", share: null },
         ],
         measure: "marks",
         measures: ["marks"],
