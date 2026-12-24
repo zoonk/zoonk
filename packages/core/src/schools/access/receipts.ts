@@ -108,8 +108,8 @@ export async function holdForOffice({
     skipDuplicates: true,
   });
 
+  const earlier = count === 1 ? null : await readEarlier(db, sent);
+
   // Someone who left isn't told what came of the first one.
-  return count === 1 || (await readEarlier(db, sent)).status !== "other"
-    ? { status: "held" }
-    : ALREADY_SENT;
+  return earlier?.status === "other" ? ALREADY_SENT : { status: "held" };
 }
