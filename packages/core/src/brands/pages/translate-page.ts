@@ -3,7 +3,7 @@ import { type AcademyLine, translateAcademy } from "@zoonk/ai/tasks/brands/trans
 import { prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { type LibraryProvenance, toProvenanceData } from "../../library/_utils/library-rows";
-import { oweAcademy } from "../academy/owe-academy";
+import { owePageAcademy } from "../academy/owe-academy";
 import { getProductLines } from "../directory/_utils/page-line";
 import { sitePageTags } from "../sites/get-site";
 import { type PageRun } from "./generation";
@@ -90,12 +90,7 @@ export async function publishTranslatedPage({
       skipDuplicates: true,
     });
 
-    const products = await tx.product.findMany({
-      select: { id: true },
-      where: { academyWrites: { some: {} }, archivedAt: null, organizationId },
-    });
-
-    await oweAcademy(tx, { organizationId, productIds: products.map((product) => product.id) });
+    await owePageAcademy(tx, { organizationId });
   });
 
   revalidateCourseContent(sitePageTags(organizationId));

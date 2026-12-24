@@ -9,6 +9,7 @@ import { lockBrandProducts } from "../../library/products/brand-lock";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
+import { owePageAcademy } from "../academy/owe-academy";
 import { endPlanOfLostPage } from "../billing/handle-company-event";
 import { finishDomain, oweDomain } from "../domains/lifecycle";
 import { siteHostTag, sitePageTags } from "../sites/get-site";
@@ -158,6 +159,11 @@ export async function switchLanguage(
     });
 
     await tx.brandSite.update({ data: { languages: enabled }, where: { organizationId } });
+
+    // What the page got while it was out of this language. A new page owes its own once it's written.
+    if (on && pages.some((page) => page.language === language)) {
+      await owePageAcademy(tx, { organizationId, userId });
+    }
 
     const jobs = enabled
       .filter((code) => !pages.some((page) => page.language === code))
