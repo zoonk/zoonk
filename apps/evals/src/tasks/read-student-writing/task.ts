@@ -36,6 +36,8 @@ function listFlaws({ note, points }: StudentWritingSchema, text: string): string
       "a passage that isn’t there",
     NOT_SAID.test(note) && "a note that marks or cheers",
     countWords(note) > LONGEST_NOTE && "a long note",
+    [note, ...points.map(({ reason }) => reason)].some((words) => words.includes("⟦")) &&
+      "a mark for a name",
     points.some(({ reason }) => countWords(reason) > LONGEST_REASON) && "a long reason",
   ].filter((flaw) => flaw !== false);
 }
