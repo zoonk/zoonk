@@ -977,6 +977,7 @@
     "./player/contracts/prepare-lesson-data": "./src/player/contracts/prepare-lesson-data.ts",
     "./player/contracts/sent-reply": "./src/player/contracts/sent-reply.ts",
     "./practice/answer-line": "./src/practice/answer-line.ts",
+    "./practice/asked-to-show": "./src/practice/asked-to-show.ts",
     "./practice/claim-line": "./src/practice/claim-line.ts",
     "./practice/company-situation": "./src/practice/company-situation.ts",
     "./practice/delete-practice": "./src/practice/delete-practice.ts",

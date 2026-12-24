@@ -9,12 +9,44 @@ const PRACTICED_ON = new Date("2026-03-02");
 /** The request of the one line each of Support said in their chat. */
 export const SAID_ID = "019b4d5e-7a10-7c3e-9f00-0000000000a1";
 
+async function askToShow({
+  db,
+  people,
+  practiced,
+  situationId,
+}: {
+  db: SystemDb;
+  people: Record<Persona, { id: string }>;
+  practiced: readonly Persona[];
+  situationId: string;
+}) {
+  const { id: assignmentId } = await db.teamsAssignment.create({
+    data: { givenById: people.maya.id, kind: "situation", showOne: true, situationId },
+  });
+
+  const today = new Date();
+
+  return db.teamsWork.createManyAndReturn({
+    data: practiced.map((persona) => ({
+      assignmentId,
+      doneOn: today,
+      kind: "situation" as const,
+      personId: people[persona].id,
+      practicedOn: today,
+      situationId,
+    })),
+  });
+}
+
 /** One of everything a practice leaves behind, for each of Support. */
 export async function makePractices({
   db,
+  isAsked,
   people,
 }: {
   db: SystemDb;
+  /** Each of Support practiced something whose giver asked to see one. */
+  isAsked: boolean;
   people: Record<Persona, { id: string; userId: string }>;
 }) {
   const situation = await db.teamsSituation.create({
@@ -106,9 +138,15 @@ export async function makePractices({
     })),
   });
 
+  const asked = isAsked
+    ? await askToShow({ db, people, practiced, situationId: situation.id })
+    : [];
+
   return {
     /** A situation open to everybody, and for each of Support a chat where they said one line. */
     practice: {
+      askedWorkOf: (persona: Persona) =>
+        asked.find(({ personId }) => personId === people[persona].id)?.id ?? "",
       colleagueRunOf: (persona: Persona) =>
         withColleagues.find(({ userId }) => userId === people[persona].userId)?.id ?? "",
       deletedRunOf: (persona: Persona) =>

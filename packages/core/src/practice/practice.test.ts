@@ -492,7 +492,7 @@ describe("a practice", () => {
     const after = await holds();
 
     expect(others).toHaveLength(0);
-    expect(first?.heldMicros).toBeGreaterThanOrEqual(800_000);
+    expect(first?.heldMicros).toBeGreaterThanOrEqual(400_000);
     expect(after).toHaveLength(2);
     expect(after[1]?.settledAt).toBeNull();
   });

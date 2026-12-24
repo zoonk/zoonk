@@ -3,6 +3,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnRead } from "../teams/access/define-teams-capability";
 import { notThere } from "../teams/access/teams-answer";
+import { readWhoAsked } from "./asked-to-show";
+import { countTimes, pickNextScene } from "./next-scene";
 import { runPageSchema, runResultSchema } from "./practice-run";
 
 const personSchema = z.object({ about: z.string(), name: z.string(), relation: z.string() });
@@ -68,7 +70,13 @@ export const listMyPractices = defineOwnRead({
             {
               dueOn,
               givenBy: givenBy(assignmentId),
-              person: practicePageSchema.parse(situation.page).person,
+              person: pickNextScene({
+                language: situation.language,
+                page: practicePageSchema.parse(situation.page),
+                timesBefore: runs.filter(
+                  (run) => run.situationId === situation.id && !run.copiedFromId,
+                ).length,
+              }).person,
               situationId: situation.id,
               title: situation.title,
               workId,
@@ -97,7 +105,7 @@ export const listMyPractices = defineOwnRead({
 
 /** The page before a practice: everything a good answer needs, and nothing of what the other person hides. */
 export const seeSituation = defineOwnRead({
-  input: z.strictObject({ situationId: uuidSchema() }),
+  input: z.strictObject({ situationId: uuidSchema(), workId: uuidSchema().nullable() }),
   name: "seeSituation",
   output: z.object({
     canChat: z.boolean(),
@@ -106,18 +114,27 @@ export const seeSituation = defineOwnRead({
     person: personSchema,
     story: z.string(),
     title: z.string(),
+    /** Who gave it and asked to be shown one. */
+    whoAsked: z.string().nullable(),
   }),
-  run: async ({ db }, { situationId }) => {
-    const [company, situation] = await Promise.all([
+  run: async ({ db }, { situationId, workId }) => {
+    const [company, situation, timesBefore, whoAsked] = await Promise.all([
       db.teamsCompany.findFirst(),
       db.teamsSituation.findFirst({ where: { id: situationId, state: "ready" } }),
+      countTimes(db, situationId),
+      readWhoAsked(db, workId),
     ]);
 
     if (!situation) {
       return notThere();
     }
 
-    const { goals, offer, person, story, title } = practicePageSchema.parse(situation.page);
-    return { canChat: company?.chatsOn ?? false, goals, offer, person, story, title };
+    const { goals, offer, person, story, title } = pickNextScene({
+      language: situation.language,
+      page: practicePageSchema.parse(situation.page),
+      timesBefore,
+    });
+
+    return { canChat: company?.chatsOn ?? false, goals, offer, person, story, title, whoAsked };
   },
 });

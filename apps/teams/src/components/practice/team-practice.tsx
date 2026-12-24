@@ -16,10 +16,15 @@ import {
 } from "@zoonk/learn/_components/page";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { getExtracted } from "next-intl/server";
+import { GiveSituation } from "./give-situation";
 
 type Team = Extract<Awaited<ReturnType<typeof getTeamPractice>>, { status: "ready" }>["data"];
 
-async function PracticedList({ situations }: Pick<Team, "situations">) {
+async function PracticedList({
+  company,
+  situations,
+  today,
+}: Pick<Team, "situations"> & { company: string; today: Date }) {
   const t = await getExtracted();
 
   return (
@@ -28,7 +33,7 @@ async function PracticedList({ situations }: Pick<Team, "situations">) {
         <PageSectionTitle>{t("Your team has practiced")}</PageSectionTitle>
         <ListGroup>
           {situations.map(({ done, given, id, title }) => (
-            <ListRow key={id}>
+            <ListRow className="items-center" key={id}>
               <ListRowContent>
                 <ListRowTitle>{title}</ListRowTitle>
               </ListRowContent>
@@ -38,6 +43,7 @@ async function PracticedList({ situations }: Pick<Team, "situations">) {
                 </Meter>
                 {t("{done} of {given}", { done: String(done), given: String(given) })}
               </ListRowTrailing>
+              <GiveSituation company={company} situation={{ id, title }} today={today} />
             </ListRow>
           ))}
         </ListGroup>
@@ -69,15 +75,16 @@ function HardTopic({
 /** For whoever leads a team: how many have practiced what they were given, and what's hard. */
 export async function TeamPractice({ company }: { company: string }) {
   const [t, found] = await Promise.all([getExtracted(), getTeamPractice(company)]);
-  const { hard, situations } = found.status === "ready" ? found.data : { hard: [], situations: [] };
 
-  if (situations.length === 0 && hard.length === 0) {
+  if (found.status !== "ready") {
     return null;
   }
 
+  const { hard, situations, today } = found.data;
+
   return (
     <>
-      <PracticedList situations={situations} />
+      <PracticedList company={company} situations={situations} today={today} />
       {hard.map(({ group, topics }) => (
         <PageSection key={group}>
           <PageSectionHeader>

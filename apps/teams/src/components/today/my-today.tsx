@@ -3,6 +3,7 @@ import { type seeToday } from "@zoonk/core/teams/today/see-today";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { AnswerRow } from "./answer-row";
+import { PracticeRows } from "./practice-rows";
 import { TodayNext, TodayNow } from "./today-list";
 
 type Props = z.output<typeof seeToday.output> & { company: string; companyName: string };
@@ -49,7 +50,13 @@ export function MyTodayAfterHome({
 }) {
   const t = useExtracted();
   const nothing = useNothingWords(companyName);
-  const hasNone = open.length === 0 && rest.answers.length === 0 && rest.returns === 0;
+
+  const hasNone =
+    open.length === 0 &&
+    rest.answers.length === 0 &&
+    rest.comingBack.length === 0 &&
+    rest.returns === 0 &&
+    rest.toShow.length === 0;
 
   return (
     <>
@@ -71,20 +78,29 @@ export function MyTodayAfterHome({
 
 function MyRows({
   answers,
+  comingBack,
   company,
   items,
   returns,
   title,
+  toShow,
   today,
-}: Pick<Props, "answers" | "company" | "returns" | "today"> & {
+}: Pick<Props, "answers" | "comingBack" | "company" | "returns" | "toShow" | "today"> & {
   items: Props["open"];
   title?: string;
 }) {
-  return items.length > 0 || answers.length > 0 || returns > 0 ? (
+  const hasPractice = comingBack.length > 0 || toShow.length > 0;
+
+  return items.length > 0 || answers.length > 0 || returns > 0 || hasPractice ? (
     <TodayNext
-      answers={answers.map((answer) => (
-        <AnswerRow answer={answer} company={company} key={answer.id} />
-      ))}
+      answers={
+        <>
+          {answers.map((answer) => (
+            <AnswerRow answer={answer} company={company} key={answer.id} />
+          ))}
+          <PracticeRows comingBack={comingBack} company={company} toShow={toShow} />
+        </>
+      }
       company={company}
       items={items}
       returns={returns}

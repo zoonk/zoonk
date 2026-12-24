@@ -3,6 +3,8 @@ import { prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { readAsked } from "../../practice/asked-to-show";
+import { isBack, listComingBack } from "../../practice/coming-back";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import { type ShownTraining, type ShownWork, countMinutes, openCourse } from "../lessons/given";
@@ -197,35 +199,88 @@ async function readAnswersWaiting(db: OwnDb): Promise<z.output<typeof answerSche
   ];
 }
 
+/** Something they still have open is already on the page, so it doesn't come twice. */
+async function readComingBack(
+  db: OwnDb,
+  { open, timeZone, today }: { open: readonly TodayItem[]; timeZone: string; today: Date },
+): Promise<{ situationId: string; title: string }[]> {
+  const [company, runs] = await Promise.all([
+    db.teamsCompany.findFirst(),
+    db.practiceRun.findMany({ where: { situationId: { not: null } } }),
+  ]);
+
+  const isOpen = new Set(open.map(({ situationId }) => situationId));
+
+  const back = company?.chatsOn
+    ? listComingBack(runs, timeZone).filter((one) => isBack(one, today))
+    : [];
+
+  const ids = back.map(({ situationId }) => situationId).filter((id) => !isOpen.has(id));
+
+  const situations = await db.teamsSituation.findMany({
+    orderBy: [{ title: "asc" }, { id: "asc" }],
+    where: { id: { in: ids }, state: "ready" },
+  });
+
+  return situations.map(({ id, title }) => ({ situationId: id, title }));
+}
+
 /** What to do now, who gave it and by when. Only what the company gave, and what's theirs from it. */
 export const seeToday = defineOwnRead({
   input: z.strictObject({}),
   name: "seeToday",
   output: z.object({
     answers: z.array(answerSchema),
+    /** What they practiced days ago, with somebody new. Each comes once. */
+    comingBack: z.array(z.object({ situationId: uuidSchema(), title: z.string() })),
     open: z.array(itemSchema),
     /** Questions they missed on another day, a few at a time. */
     returns: z.int(),
     /** Whether some come back on another day. */
     returnsLater: z.boolean(),
     /** Their day, where they are. */
+    /** Whoever gave something asked to be shown one practice of it, which they pick. */
+    toShow: z.array(
+      z.object({
+        /** The only one there is. */
+        runId: uuidSchema().nullable(),
+        runs: z.int(),
+        situationId: uuidSchema(),
+        title: z.string(),
+        to: z.string(),
+        workId: uuidSchema(),
+      }),
+    ),
     today: z.date(),
   }),
   run: async ({ actor, db, now }) => {
     const timeZone = await readTimeZone(db);
+    const today = getDateInTimeZone({ date: now, timeZone });
 
-    const [answers, open, returns] = await Promise.all([
+    const [answers, asked, open, returns] = await Promise.all([
       readAnswersWaiting(db),
+      readAsked(db, now),
       readOpenWork(db, { ...actor, now }),
       readReturns(db, { now, timeZone }),
     ]);
 
+    const comingBack = await readComingBack(db, { open, timeZone, today });
+
     return {
       answers,
+      comingBack,
       open,
       returns: returns.due.length,
       returnsLater: returns.laterToo,
-      today: getDateInTimeZone({ date: now, timeZone }),
+      toShow: asked.map(({ runs, situationId, title, to, workId }) => ({
+        runId: runs.length === 1 ? (runs[0]?.runId ?? null) : null,
+        runs: runs.length,
+        situationId,
+        title,
+        to,
+        workId,
+      })),
+      today,
     };
   },
 });

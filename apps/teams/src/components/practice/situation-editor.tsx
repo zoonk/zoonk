@@ -10,6 +10,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
 import { GoalMark, OtherPerson } from "./practice-parts";
+import { PracticePrice } from "./practice-price";
 import { openSituationAction, saveSituationAction } from "./situation-actions";
 import { SituationTest } from "./situation-test";
 import { usePracticeAction } from "./use-practice-action";
@@ -117,7 +118,7 @@ export function SituationEditor({ company, situation }: { company: string; situa
   const t = useExtracted();
   const [editing, setEditing] = useState<Field | null>(null);
   const save = usePracticeAction();
-  const { channels, id, isOpen, isTested, page } = situation;
+  const { channels, costs, id, isOpen, isTested, page } = situation;
   const { about, goals, secrets } = useFields(page);
   const situationId = id;
 
@@ -204,6 +205,9 @@ export function SituationEditor({ company, situation }: { company: string; situa
               save.run(() => openSituationAction({ company, isOpen: next, situationId }))
             }
           />
+          <p className="text-muted-foreground pt-3 text-sm">
+            <PracticePrice {...costs} callsOn={costs.callsOn && channels.includes("phone")} />
+          </p>
         </section>
       </aside>
 

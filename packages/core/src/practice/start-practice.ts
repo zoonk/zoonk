@@ -8,8 +8,8 @@ import { notThere, refuse } from "../teams/access/teams-answer";
 import { type InPractice, closeRun } from "./_utils/close-run";
 import { payForRun } from "./may-practice";
 import { startMood } from "./mood";
+import { countTimes, pickNextScene } from "./next-scene";
 import { type PracticeRun, type RunLine, type RunPage, lockRun } from "./practice-run";
-import { pickScene } from "./scene";
 
 type Copied = {
   fromId: string;
@@ -135,7 +135,7 @@ export const startPractice = defineOwnChange({
       refuse("chatOnly");
     }
 
-    const timesBefore = await db.practiceRun.count({ where: { copiedFromId: null, situationId } });
+    const timesBefore = await countTimes(db, situationId);
 
     return openRun({
       actor,
@@ -145,7 +145,11 @@ export const startPractice = defineOwnChange({
       page: {
         isHard,
         language: situation.language,
-        scene: pickScene({ page: practicePageSchema.parse(situation.page), timesBefore }),
+        scene: pickNextScene({
+          language: situation.language,
+          page: practicePageSchema.parse(situation.page),
+          timesBefore,
+        }),
       },
       tx,
     });

@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 import { type PracticePage, practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
+import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { type CompanyDb } from "../teams/access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../teams/access/define-teams-capability";
 import { notThere, refuse } from "../teams/access/teams-answer";
 import { READY_SITUATIONS } from "./ready/ready-situations";
@@ -33,6 +36,14 @@ export function hasPassed({ page, ...tested }: Tested & { page: PracticePage }):
   );
 }
 
+/** What the page needs to say about what one costs: the company's currency, and what it left on. */
+const costsSchema = z.object({ callsOn: z.boolean(), chatsOn: z.boolean(), currency: z.string() });
+
+async function readCosts(db: CompanyDb): Promise<z.output<typeof costsSchema>> {
+  const { callsOn, chatsOn, country, currency } = await db.teamsCompany.findFirstOrThrow();
+  return { callsOn, chatsOn, currency: currency ?? getBillCurrency(country) };
+}
+
 /**
  * What a company wants its people ready for, and what of ours it doesn't use yet. How many practiced each is
  * `seeTeamPractice`'s to say: whoever only writes sees nobody's record.
@@ -42,16 +53,21 @@ export const listSituations = defineTeamsRead({
   name: "listSituations",
   needs: "writes",
   output: z.object({
+    costs: costsSchema,
     ready: z.array(z.object({ id: z.string(), title: z.string() })),
     yours: z.array(z.object({ id: uuidSchema(), isDraft: z.boolean(), title: z.string() })),
   }),
   reach: "company",
   run: async ({ db }) => {
-    const situations = await db.teamsSituation.findMany({ orderBy: { createdAt: "desc" } });
+    const [costs, situations] = await Promise.all([
+      readCosts(db),
+      db.teamsSituation.findMany({ orderBy: { createdAt: "desc" } }),
+    ]);
 
     const used = new Set(situations.map(({ readyId }) => readyId));
 
     return {
+      costs,
       ready: READY_SITUATIONS.filter(({ id }) => !used.has(id)).map(({ id, page }) => ({
         id,
         title: page.title,
@@ -99,15 +115,17 @@ export const seeSituationPage = defineTeamsRead({
   needs: "writes",
   output: z.object({
     channels: z.array(channelSchema),
+    costs: costsSchema,
     id: uuidSchema(),
     isOpen: z.boolean(),
     /** Only a tested page can be given: another one has to play itself again. */
     isTested: z.boolean(),
     page: practicePageSchema,
     test: practiceTestSchema.nullable(),
+    today: z.date(),
   }),
   reach: "company",
-  run: async ({ db }, { situationId }) => {
+  run: async ({ db, now }, { situationId }) => {
     const situation = await db.teamsSituation.findFirst({ where: { id: situationId } });
 
     if (!situation) {
@@ -115,15 +133,18 @@ export const seeSituationPage = defineTeamsRead({
     }
 
     const { channels, id, isOpen } = situation;
+    const { timeZone } = await db.teamsCompany.findFirstOrThrow({ select: { timeZone: true } });
     const page = practicePageSchema.parse(situation.page);
 
     return {
       channels: channels.filter((channel) => channel !== "colleague"),
+      costs: await readCosts(db),
       id,
       isOpen,
       isTested: hasPassed({ ...situation, page }),
       page,
       test: readTest({ ...situation, page }),
+      today: getDateInTimeZone({ date: now, timeZone }),
     };
   },
   tool: false,
