@@ -1,9 +1,10 @@
 "use client";
 
+import { listLetters } from "@zoonk/core/schools/places/level-letters";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
-import { type GradingScale, type NumberScale } from "./grading-view";
+import { type GradingScale, type LevelScale, type NumberScale } from "./grading-view";
 
 const LIGHTEST = 14;
 const DARKEST = 92;
@@ -81,7 +82,14 @@ function PlainScale({ format, scale }: { format: (value: number) => string; scal
   );
 }
 
-function Parts({ parts }: { parts: readonly Part[] }) {
+function Parts({
+  isUnderWords = false,
+  parts,
+}: {
+  /** What's under each is what its letter stands for, and not a mark. */
+  isUnderWords?: boolean;
+  parts: readonly Part[];
+}) {
   const step = parts.length > 1 ? (DARKEST - LIGHTEST) / (parts.length - 1) : 0;
 
   return (
@@ -97,7 +105,7 @@ function Parts({ parts }: { parts: readonly Part[] }) {
           >
             <span
               className={cn(
-                "flex h-14 min-w-0 items-center justify-center rounded-lg px-1 text-center text-sm leading-tight font-semibold text-balance",
+                "flex h-14 min-w-0 items-center justify-center rounded-lg px-1 text-center text-sm leading-tight font-semibold text-balance wrap-anywhere hyphens-auto max-sm:text-xs",
                 fill > TURNS_LIGHT && "dark:text-background",
               )}
               style={{
@@ -107,12 +115,45 @@ function Parts({ parts }: { parts: readonly Part[] }) {
               {label}
             </span>
             {from && (
-              <span className="text-muted-foreground font-mono text-xs tabular-nums">{from}</span>
+              <span
+                className={cn(
+                  "text-muted-foreground text-xs",
+                  isUnderWords
+                    ? "text-center text-balance wrap-anywhere hyphens-auto"
+                    : "font-mono tabular-nums",
+                )}
+              >
+                {from}
+              </span>
             )}
           </span>
         );
       })}
     </div>
+  );
+}
+
+/** The levels of a habit of work: the letter a report prints, and its word under it. */
+export function LetterBar({ levels }: { levels: LevelScale["levels"] }) {
+  const locale = useAppLocale();
+
+  const letters = listLetters({
+    language: locale,
+    scale: { key: "habits", kind: "levels", levels },
+  });
+
+  return (
+    <Parts
+      isUnderWords
+      parts={letters
+        .toReversed()
+        .map(({ key, letter, word }) => ({
+          from: letter === word ? "" : word,
+          key,
+          label: letter,
+          width: 1,
+        }))}
+    />
   );
 }
 

@@ -80,7 +80,14 @@ export const seeRoom = defineSchoolRead({
       return null;
     }
 
-    const isTheirs = await readTheirSubjects({ classId, db, now, personId: actor.personId });
+    const isTheirs = await readTheirSubjects({
+      area: "teaching",
+      classId,
+      db,
+      now,
+      personId: actor.personId,
+      school,
+    });
 
     const subjects = await db.classSubject.findMany({
       include: { assignments: { select: { id: true }, take: 1 } },

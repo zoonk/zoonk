@@ -30,6 +30,9 @@ function reportCard(student: string): PrintItem {
         rows={[{ label: "Matemática", values: ["8,0"] }]}
         school={SCHOOL}
         signatures={["Responsável"]}
+        skillColumns={[]}
+        skillKey={[]}
+        skills={[]}
         student={student}
       />
     ),

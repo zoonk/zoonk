@@ -9,39 +9,22 @@ import {
 } from "@zoonk/core/schools/imports/import-capabilities";
 import { type ListAnswers } from "@zoonk/core/schools/imports/list-contract";
 import { askToJoin } from "@zoonk/core/schools/schools/ask-to-join";
-import { CURRENT_SCHOOL_COOKIE } from "@zoonk/core/schools/schools/my-schools";
 import { type OpenSchoolInput, openSchool } from "@zoonk/core/schools/schools/open-school";
 import { acceptAgreement } from "@zoonk/core/schools/schools/school-agreement";
 import { changeSchoolStart, openFirstYear } from "@zoonk/core/schools/schools/school-start";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
-import { cookies } from "next/headers";
 import { type z } from "zod";
+import { rememberSchool } from "./open-school";
 
-/** As long as a browser keeps a cookie. */
-const COOKIE_DAYS = 400;
 const INVALID = { status: "invalid" } as const;
-
-/** The app's own pages show this school from here on. */
-async function goToSchool(schoolId: string): Promise<void> {
-  const jar = await cookies();
-
-  jar.set(CURRENT_SCHOOL_COOKIE, schoolId, {
-    httpOnly: true,
-    maxAge: (COOKIE_DAYS * MS_PER_DAY) / 1000,
-    path: "/",
-    sameSite: "lax",
-    secure: true,
-  });
-}
 
 export async function openSchoolAction(input: Unchecked<OpenSchoolInput>) {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `openSchool` checks every field itself.
   const answer = await openSchool(input as OpenSchoolInput);
 
   if (answer.status === "opened") {
-    await goToSchool(answer.schoolId);
+    await rememberSchool(answer.schoolId);
   }
 
   return answer;
@@ -112,7 +95,7 @@ export async function saveImportAction(about: Unchecked<About>) {
   const answer = await changeSchool(saveImport, parsed.data);
 
   if (answer.status === "ready") {
-    await goToSchool(parsed.data.schoolId);
+    await rememberSchool(parsed.data.schoolId);
   }
 
   return answer;

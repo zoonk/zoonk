@@ -420,6 +420,7 @@ msgid "Your customers learn for free"
 msgstr "Tes clients apprennent gratuitement"
 
 #: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
+#: src/components/dashboard/billing/billing-actions.tsx
 msgctxt "AoIa2C"
 msgid "Subscription canceled"
 msgstr "Abonnement résilié"
@@ -479,6 +480,48 @@ msgstr "Cette page ne s’est pas chargée"
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Réessayer"
+
+#. Under the address someone picks for their company's page, when another company has it, had it, or is known by that name.
+#: src/components/address-field.tsx
+#: src/components/dashboard/use-brand-action.ts
+msgctxt "-Kxezf"
+msgid "Someone else goes by this name. Try another."
+msgstr "Une autre entreprise utilise déjà ce nom. Essaie-en un autre."
+
+#: src/components/address-field.tsx
+#: src/components/dashboard/use-brand-action.ts
+msgctxt "aw3guc"
+msgid "This address can’t be used. Try another."
+msgstr "Cette adresse ne peut pas être utilisée. Essaie-en une autre."
+
+#. Under the address someone picks for their company's page. A page keeps its old addresses, and this one already has as many as it can.
+#: src/components/address-field.tsx
+#: src/components/dashboard/use-brand-action.ts
+msgctxt "0892Hs"
+msgid "This page has too many addresses. Write to hello@zoonk.com for another."
+msgstr "Cette page a déjà trop d’adresses. Écris à hello@zoonk.com pour en obtenir une autre."
+
+#: src/components/address-field.tsx
+#: src/components/dashboard/use-brand-action.ts
+msgctxt "zc4far"
+msgid "Too many tries. Try again in a while."
+msgstr "Trop de tentatives. Réessaie dans quelque temps."
+
+#: src/components/address-field.tsx
+#: src/components/keep-going-button.tsx
+msgctxt "_8e0dn"
+msgid "Something went wrong. Try again in a moment."
+msgstr "Une erreur s’est produite. Réessaie dans un instant."
+
+#: src/components/address-field.tsx
+msgctxt "2WLaH7"
+msgid "Your page’s address"
+msgstr "Adresse de ta page"
+
+#: src/components/address-field.tsx
+msgctxt "g8lxJo"
+msgid "You can use this address"
+msgstr "Tu peux utiliser cette adresse"
 
 #. On a page we made for a company from its website, which opens only from its private link.
 #: src/components/claim-banner.tsx
@@ -550,17 +593,6 @@ msgstr "Continuer"
 msgctxt "gVNObT"
 msgid "How to show it’s your website"
 msgstr "Comment prouver que ce site est à toi"
-
-#: src/components/claim-form.tsx
-msgctxt "2WLaH7"
-msgid "Your page’s address"
-msgstr "Adresse de ta page"
-
-#. Under the address a company's page will have, such as acme.zoonk.app. Opens an email to us.
-#: src/components/claim-form.tsx
-msgctxt "tEOsXk"
-msgid "Ask for another"
-msgstr "En demander une autre"
 
 #: src/components/claim-form.tsx
 msgctxt "7x025i"
@@ -649,33 +681,11 @@ msgctxt "i0wGyQ"
 msgid "Code for the page’s head"
 msgstr "Code pour la balise head de la page"
 
-#. Another company already has this address, or one that looks the same.
-#: src/components/claim-words.ts
-msgctxt "YLPLDz"
-msgid "Someone else has this address. Try another."
-msgstr "Cette adresse est déjà utilisée par une autre entreprise. Essaie-en une autre."
-
-#: src/components/claim-words.ts
-msgctxt "aw3guc"
-msgid "This address can’t be used. Try another."
-msgstr "Cette adresse ne peut pas être utilisée. Essaie-en une autre."
-
-#. When someone taking over a company's page asks for an address its website doesn't have, such as famous.zoonk.app for the website acme.com.
-#: src/components/claim-words.ts
-msgctxt "zBHSD3"
-msgid "This address doesn’t match {website}. Write to hello@zoonk.com to ask for it."
-msgstr "Cette adresse ne correspond pas à {website}. Écris à hello@zoonk.com pour la demander."
-
 #. When too many codes were emailed to people at a company today, so only its website can show whose it is.
 #: src/components/claim-words.ts
 msgctxt "cvyX0a"
 msgid "We’ve sent too many codes to {website} today. Show it’s your website in one of these ways."
 msgstr "Nous avons envoyé trop de codes à {website} aujourd’hui. Prouve que ce site est à toi de l’une de ces façons."
-
-#: src/components/claim-words.ts
-msgctxt "zc4far"
-msgid "Too many tries. Try again in a while."
-msgstr "Trop de tentatives. Réessaie dans quelque temps."
 
 #: src/components/claim-words.ts
 msgctxt "-6jRxa"
@@ -705,12 +715,6 @@ msgstr "Quelqu’un gère déjà cette page. Utilise ton site pour prouver qu’
 msgctxt "60gbuH"
 msgid "That code didn’t work. Send a new one."
 msgstr "Ce code n’a pas fonctionné. Envoie-en un nouveau."
-
-#: src/components/claim-words.ts
-#: src/components/keep-going-button.tsx
-msgctxt "_8e0dn"
-msgid "Something went wrong. Try again in a moment."
-msgstr "Une erreur s’est produite. Réessaie dans un instant."
 
 #: src/components/claim-words.ts
 msgctxt "JtiPvI"
@@ -893,6 +897,12 @@ msgctxt "xj8tI1"
 msgid "From {date}, new lessons use each learner’s own Zoonk plan."
 msgstr "À partir du {date}, les nouvelles leçons utilisent la formule Zoonk de chaque personne."
 
+#. Under the price of a company's subscription, over the Subscribe button. <terms> is a link to what the company agrees to.
+#: src/components/dashboard/billing/plan-terms.tsx
+msgctxt "TUOTmG"
+msgid "By subscribing, you agree to our <terms>terms for companies</terms>."
+msgstr "En souscrivant, tu acceptes nos <terms>conditions pour les entreprises</terms>."
+
 #: src/components/dashboard/billing/public-address.tsx
 msgctxt "eVUCtr"
 msgid "Still open. Learners use their own Zoonk plan."
@@ -903,7 +913,7 @@ msgstr "Toujours en ligne. Les apprenants utilisent leur propre formule Zoonk."
 #: src/components/dashboard/courses/use-write-course.ts
 #: src/components/dashboard/jobs/jobs-options.tsx
 #: src/components/dashboard/settings/disconnect-tool.tsx
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
 msgstr "Ça n’a pas marché. Réessaie."
@@ -976,6 +986,13 @@ msgstr "Modifications précédentes"
 msgctxt "k4m7GM"
 msgid "Changes waiting"
 msgstr "Modifications en attente"
+
+#: src/components/dashboard/confirm-dialog.tsx
+#: src/components/dashboard/settings/team-list.tsx
+#: src/components/site-palette.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Annuler"
 
 #: src/components/dashboard/copy-button.tsx
 msgctxt "Hkv-rQ"
@@ -1274,6 +1291,7 @@ msgstr "Ton IA"
 #. Saves the address of a company's own jobs page.
 #: src/components/dashboard/courses/order-drawer.tsx
 #: src/components/dashboard/jobs/jobs-page-form.tsx
+#: src/components/dashboard/settings/page-address.tsx
 msgctxt "jvo0vs"
 msgid "Save"
 msgstr "Enregistrer"
@@ -1462,22 +1480,14 @@ msgid "Remove"
 msgstr "Retirer"
 
 #: src/components/dashboard/docs/document-actions.tsx
-msgctxt "V8W-gN"
-msgid "Remove {title}?"
-msgstr "Retirer {title} ?"
-
-#: src/components/dashboard/docs/document-actions.tsx
 msgctxt "2teyvl"
 msgid "{count, plural, =0 {New lessons won’t use it.} one {The lesson written from it stays. New ones won’t use it.} other {The # lessons written from it stay. New ones won’t use it.}}"
 msgstr "{count, plural, =0 {Les nouvelles leçons ne l’utiliseront pas.} one {La leçon préparée à partir de ce document reste. Les nouvelles ne l’utiliseront pas.} other {Les # leçons préparées à partir de ce document restent. Les nouvelles ne l’utiliseront pas.}}"
 
 #: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/jobs/jobs-page-settings.tsx
-#: src/components/dashboard/settings/team-list.tsx
-#: src/components/site-palette.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "Annuler"
+msgctxt "V8W-gN"
+msgid "Remove {title}?"
+msgstr "Retirer {title} ?"
 
 #. [audience] Whom a company's document is for, such as its customers.
 #: src/components/dashboard/docs/document-facts.tsx
@@ -1700,9 +1710,9 @@ msgstr "Choisir tes langues"
 
 #: src/components/dashboard/fresh-home.tsx
 #: src/components/dashboard/settings/own-domain.tsx
-msgctxt "490lok"
-msgid "Use your own address"
-msgstr "Utiliser ta propre adresse"
+msgctxt "ayl9xI"
+msgid "Use your own domain"
+msgstr "Utiliser ton propre domaine"
 
 #: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "71mwon"
@@ -1822,6 +1832,18 @@ msgctxt "rO8MVo"
 msgid "Pay for applicants’ lessons"
 msgstr "Payer les leçons des candidats"
 
+#. Agrees that the company pays for its job applicants’ lessons.
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "bQ0RwO"
+msgid "Pay for lessons"
+msgstr "Payer les leçons"
+
+#. A company's owner agrees to pay for the lessons people take to get ready for its jobs.
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "D6GNlN"
+msgid "Pay for applicants’ lessons?"
+msgstr "Payer les leçons des candidats ?"
+
 #: src/components/dashboard/jobs/jobs-page-form.tsx
 msgctxt "Grvdwy"
 msgid "We found no open jobs on this page."
@@ -1844,14 +1866,14 @@ msgid "Stop reading it"
 msgstr "Arrêter de la consulter"
 
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
-msgctxt "AVS9BE"
-msgid "Stop reading your jobs page?"
-msgstr "Arrêter de consulter ta page d’offres d’emploi ?"
-
-#: src/components/dashboard/jobs/jobs-page-settings.tsx
 msgctxt "2bmzTT"
 msgid "The jobs that came from it close. The ones you added stay."
 msgstr "Les offres d’emploi qui en viennent seront fermées. Celles que tu as ajoutées resteront."
+
+#: src/components/dashboard/jobs/jobs-page-settings.tsx
+msgctxt "AVS9BE"
+msgid "Stop reading your jobs page?"
+msgstr "Arrêter de consulter ta page d’offres d’emploi ?"
 
 #: src/components/dashboard/jobs/no-jobs.tsx
 msgctxt "yFe6xf"
@@ -2183,6 +2205,16 @@ msgctxt "SzUdRd"
 msgid "Disconnect {hostname}"
 msgstr "Déconnecter {hostname}"
 
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "L1WmMM"
+msgid "Links to it stop working. Your zoonk.app address stays."
+msgstr "Les liens vers ce domaine ne fonctionneront plus. Ton adresse zoonk.app restera disponible."
+
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "6eX0Ms"
+msgid "Stop using this domain?"
+msgstr "Ne plus utiliser ce domaine ?"
+
 #. A DNS record's type, such as CNAME.
 #: src/components/dashboard/settings/record-card.tsx
 msgctxt "-U6ozc"
@@ -2233,6 +2265,23 @@ msgctxt "fg1Emc"
 msgid "Let your tools see team-only courses and docs"
 msgstr "Autoriser tes outils à accéder aux cours et documents réservés à l’équipe"
 
+#. Lets a company's AI tools read what only its team sees.
+#: src/components/dashboard/settings/team-access.tsx
+msgctxt "W2B2TC"
+msgid "Let them see it"
+msgstr "Leur donner accès"
+
+#. Under “Let your AI tools see team-only courses and docs?”.
+#: src/components/dashboard/settings/team-access.tsx
+msgctxt "avqzSA"
+msgid "Everything in those courses and docs can then reach the companies that make the tools."
+msgstr "Tout ce qui se trouve dans ces cours et documents peut alors parvenir aux entreprises qui créent les outils."
+
+#: src/components/dashboard/settings/team-access.tsx
+msgctxt "gYn2xN"
+msgid "Let your AI tools see team-only courses and docs?"
+msgstr "Autoriser tes outils d’IA à consulter les cours et documents réservés à l’équipe ?"
+
 #. [team-member] Names the menu that changes a teammate's role or takes them off the team. {name} is a person.
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "36I5wj"
@@ -2249,6 +2298,17 @@ msgstr "Passer au rôle {role}"
 msgctxt "Ly4uhK"
 msgid "Remove from team"
 msgstr "Retirer de l’équipe"
+
+#. Under “Remove Ana from the team?”. One person, whose gender we don't know.
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "8qaepB"
+msgid "They lose access to your dashboard right away."
+msgstr "Cette personne perdra immédiatement l’accès à ton tableau de bord."
+
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "dmrInH"
+msgid "Remove {name} from the team?"
+msgstr "Retirer {name} de l’équipe ?"
 
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "x-ICEY"
@@ -2387,38 +2447,38 @@ msgctxt "b1GSJE"
 msgid "Couldn’t log you out. Try again."
 msgstr "Impossible de te déconnecter. Réessaie."
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "Xo33TH"
 msgid "Only an owner or an admin can do this."
 msgstr "Seul un propriétaire ou un administrateur peut faire ça."
 
 #. Why someone can't be invited. One person, whose gender we don't know.
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "1bAcQc"
 msgid "They’re already on the team."
 msgstr "Cette personne fait déjà partie de l’équipe."
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "8NTsDL"
 msgid "You’re already subscribed."
 msgstr "Tu as déjà un abonnement."
 
-#: src/components/dashboard/use-protected-action.ts
-msgctxt "tEYDk2"
-msgid "This changed since you opened the page. Reload it and try again."
-msgstr "Cette page a changé depuis que tu l’as ouverte. Recharge-la et réessaie."
+#: src/components/dashboard/use-brand-action.ts
+msgctxt "JbTbZy"
+msgid "This changed since you opened the page. Try again."
+msgstr "Ça a changé depuis que tu as ouvert la page. Réessaie."
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "aE6NgL"
 msgid "Your page is already in this language."
 msgstr "Ta page est déjà dans cette langue."
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "Poq8aW"
 msgid "Make someone else an owner first."
 msgstr "Désigne d’abord une autre personne comme propriétaire."
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "e5Lw9y"
 msgid "Subscribing isn’t open yet. Try again soon."
 msgstr "Les abonnements ne sont pas encore disponibles. Réessaie bientôt."

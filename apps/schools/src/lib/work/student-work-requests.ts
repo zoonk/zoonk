@@ -1,6 +1,7 @@
 import { type SchoolAnswer } from "@zoonk/core/schools/access/school-answer";
 import { type HeardPiece } from "@zoonk/core/schools/reading/hear-piece";
 import { type finishReading, type startReading } from "@zoonk/core/schools/reading/read-aloud";
+import { type switchSigning } from "@zoonk/core/schools/signing/switch-signing";
 import {
   type answerTest,
   type beatTest,
@@ -38,6 +39,7 @@ type Changes = {
   startPractice: typeof startPractice;
   startReading: typeof startReading;
   startTest: typeof startTest;
+  switchSigning: typeof switchSigning;
   takeBackHandIn: typeof takeBackHandIn;
 };
 

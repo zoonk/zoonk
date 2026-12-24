@@ -220,6 +220,7 @@ describe("a rule changed in week ten", () => {
                 columnId: randomUUID(),
                 enrollmentId,
                 kind: "byHand",
+                line: null,
                 title: "Fractions",
                 weight: 1,
               },
@@ -262,6 +263,61 @@ describe("a rule changed in week ten", () => {
       { max: 100 },
       { max: 20 },
     ]);
+  });
+
+  it("turns habits of work on beside numbers, and keeps their levels once somebody has one", async () => {
+    const levels = [
+      { key: "low", label: { en: "Needs improvement" }, value: 1 },
+      { key: "high", label: { en: "Satisfactory" }, value: 2 },
+    ];
+
+    const ask = (habits: { levels: typeof levels } | null) => ({
+      change: { habits },
+      grades: ["6"],
+      yearId: school.yearId,
+    });
+
+    // The marks out of 100 that are already there have nothing to do with it.
+    await expect(askSchool(previewGrading, ask({ levels }))).resolves.toMatchObject({
+      data: { effects: NOTHING, status: "ready" },
+    });
+
+    await changeSchool(changeGrading, { ...ask({ levels }), seen: null });
+
+    await school.within(async (db) => {
+      const classId = school.classId("6A");
+      const classSubjectId = school.subjectId("6A", "math");
+
+      const { id } = await db.markColumn.create({
+        data: { classId, classSubjectId, key: "habit:1:listens", termKey: "1", title: "Listens" },
+      });
+
+      await db.mark.create({
+        data: { classId, columnId: id, enrollmentId: school.enrollmentId(AVA), level: "high" },
+      });
+    });
+
+    const renamed = levels.map((level) =>
+      level.key === "high" ? { ...level, label: { en: "Does it well" } } : level,
+    );
+
+    await expect(askSchool(previewGrading, ask({ levels: renamed }))).resolves.toMatchObject({
+      data: { effects: { ...NOTHING, labels: 1 }, status: "ready" },
+    });
+
+    const others = renamed.map((level, index) => ({ ...level, key: `other-${index}` }));
+
+    for (const habits of [{ levels: others }, null]) {
+      // oxlint-disable-next-line no-await-in-loop -- One school, asked twice.
+      await expect(askSchool(previewGrading, ask(habits))).resolves.toMatchObject({
+        data: { marks: 1, status: "nextYear" },
+      });
+    }
+
+    // A pass mark still moves without them.
+    await expect(
+      askSchool(previewGrading, { change: toScale(10), grades: ["6"], yearId: school.yearId }),
+    ).resolves.toMatchObject({ data: { marks: 2, status: "nextYear" } });
   });
 
   it("counts who falls under a new attendance line", async () => {

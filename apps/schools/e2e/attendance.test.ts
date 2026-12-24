@@ -1,5 +1,7 @@
+import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
+import { holdUpCards } from "./hold-up-cards";
 import { signInTeacher } from "./teacher";
 
 test("attendance taken with no signal stays on the phone and reaches the school by itself", async ({
@@ -41,4 +43,34 @@ test("attendance taken with no signal stays on the phone and reaches the school 
   await expect.poll(listMarks).toMatchObject([{ code: "unexcused" }]);
   await expect(page.getByText("Saved on this phone")).toBeHidden();
   await expect(page.getByText("2 of 3")).toBeVisible();
+});
+
+test("a class holds up its cards, and only whoever has none up is missing", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { classId, enrollments, schoolId } = await signInTeacher({ baseURL, context });
+  const listMarks = () => asSchool(schoolId, (db) => db.attendanceMark.findMany());
+
+  await prisma.school.update({ data: { place: "GB" }, where: { id: schoolId } });
+
+  // Any side up will do.
+  await holdUpCards(page, ["C", "A"]);
+  await page.goto(`/classes/${classId}/attendance`);
+  await page.getByRole("button", { name: "Use their cards" }).click();
+
+  await expect(page.getByText("2 of 3")).toBeVisible();
+
+  await page.getByRole("button", { name: "See who’s missing" }).click();
+
+  await expect(page.getByRole("checkbox", { name: "Student 3" })).toBeEnabled();
+  await expect(page.getByText("2 of 3")).toBeVisible();
+  await expect(listMarks()).resolves.toStrictEqual([]);
+
+  await page.getByRole("button", { name: "Done" }).click();
+
+  await expect
+    .poll(listMarks)
+    .toMatchObject([{ code: "unexcused", enrollmentId: enrollments[2]?.id }]);
 });

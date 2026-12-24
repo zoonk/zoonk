@@ -143,6 +143,10 @@ export const WORK_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ given: { workId } }) => ({ name: "photo.webp", workId }),
   },
   startPractice: { ...OWN, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
+  switchSigning: {
+    ...OWN,
+    input: ({ classSubjectId, personId }) => ({ classSubjectId, isOn: false, personId }),
+  },
   takeBackHandIn: { ...OWN, input: ({ given: { workId } }) => ({ workId }) },
   takeBackWork: {
     can: GIVES,

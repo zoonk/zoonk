@@ -3,7 +3,7 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { toFullName } from "../keys/key-students";
 import { findPlace } from "../places/find-place";
-import { KEPT } from "../places/place-schema";
+import { KEPT } from "../places/place-file-schema";
 import { heldNow } from "./hold-records";
 
 /** How long the school's records stay, by the rules of its place today. */

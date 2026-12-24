@@ -1,7 +1,5 @@
-import { type Page } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { type Answer, CARD_ANSWERS, drawCard } from "@zoonk/paper-scan/draw-card";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { courseFixture } from "../../../packages/testing/src/fixtures/courses";
 import { libraryChapterFixture } from "../../../packages/testing/src/fixtures/library-chapters";
@@ -11,6 +9,7 @@ import {
 } from "../../../packages/testing/src/fixtures/library-lessons";
 import { playableLessonFixture } from "../../../packages/testing/src/fixtures/playable-lessons";
 import { itemFixture, skillFixture } from "../../../packages/testing/src/fixtures/skills";
+import { holdUpCards } from "./hold-up-cards";
 import { signInTeacher } from "./teacher";
 
 const QUESTION = "Which one rolls?";
@@ -63,46 +62,6 @@ async function signInWithQuestions(input: Parameters<typeof signInTeacher>[0]) {
   );
 
   return schoolClass;
-}
-
-/** The room in place of the camera: a card for each number, with the side that says its answer up. */
-async function holdUpCards(page: Page, answers: readonly Answer[]) {
-  const cards = answers.map((answer, index) => {
-    const { cut, shapes } = drawCard({ number: index + 1, side: 100 });
-    const marks = shapes.flatMap((shape) => (shape.kind === "fill" ? [shape.path] : []));
-    return { cut, marks, turns: CARD_ANSWERS.indexOf(answer) };
-  });
-
-  await page.addInitScript((held) => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 1280;
-    canvas.height = 720;
-    const context = canvas.getContext("2d");
-
-    setInterval(() => {
-      if (context) {
-        context.fillStyle = "#777";
-        context.fillRect(0, 0, canvas.width, canvas.height);
-
-        held.forEach(({ cut, marks, turns }, index) => {
-          context.save();
-          context.translate(220 + index * 380, 360);
-          context.rotate((-turns * Math.PI) / 2);
-          context.scale(2.4, 2.4);
-          context.translate(-50, -50);
-          context.fillStyle = "white";
-          // oxlint-disable-next-line unicorn/no-array-fill-with-reference-type -- A canvas fills a shape.
-          context.fill(new Path2D(cut));
-          context.fillStyle = "black";
-          // oxlint-disable-next-line unicorn/no-array-fill-with-reference-type -- The same.
-          marks.forEach((mark) => context.fill(new Path2D(mark)));
-          context.restore();
-        });
-      }
-    }, 100);
-
-    navigator.mediaDevices.getUserMedia = async () => canvas.captureStream();
-  }, cards);
 }
 
 test("cards read with no signal reach each student's own record by themselves", async ({

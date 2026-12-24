@@ -111,6 +111,7 @@ msgstr ""
 
 #. The groups of students a school teaches.
 #: src/app/[lang]/(app)/classes/[classId]/council/page.tsx
+#: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
 #: src/app/[lang]/(app)/classes/[classId]/edit/page.tsx
 #: src/app/[lang]/(app)/classes/[classId]/grades/page.tsx
 #: src/app/[lang]/(app)/classes/[classId]/page.tsx
@@ -130,6 +131,29 @@ msgstr ""
 #: src/components/search/search-dialog.tsx
 msgctxt "bl-aGA"
 msgid "Classes"
+msgstr ""
+
+#. What a teacher hands in: who was there, what was taught and the grades.
+#: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
+msgctxt "eBNimN"
+msgid "Class record"
+msgstr ""
+
+#. [option] Every subject a teacher teaches in a class.
+#: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
+msgctxt "QoGaoN"
+msgid "All subjects"
+msgstr ""
+
+#: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
+msgctxt "iCJbcZ"
+msgid "{count, plural, one {# day without attendance} other {# days without attendance}}"
+msgstr ""
+
+#: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
+#: src/components/marks/no-papers.tsx
+msgctxt "9ZgaME"
+msgid "Nothing to print yet"
 msgstr ""
 
 #. The page that sets up one class.
@@ -173,10 +197,12 @@ msgid "Grades"
 msgstr ""
 
 #. Prints this page.
+#. Prints what's on the page.
 #. Prints report cards.
 #: src/app/[lang]/(app)/classes/[classId]/grades/page.tsx
 #: src/components/attention/notice-sheet.tsx
 #: src/components/codes/code-view.tsx
+#: src/components/diary/diary-print.tsx
 #: src/components/family/official-paper.tsx
 #: src/components/marks/papers-screen.tsx
 #: src/components/marks/print-sheet.tsx
@@ -2075,8 +2101,9 @@ msgstr ""
 #. [button] Something was taken care of.
 #. [button] Closes a sheet, keeping what was picked.
 #: src/components/absences/absence-list.tsx
-#: src/components/attendance/attendance-screen.tsx
+#: src/components/attendance/attendance-bar.tsx
 #: src/components/lesson/lesson-end.tsx
+#: src/components/marks/column-sheets.tsx
 #: src/components/marks/council-present.tsx
 #: src/components/marks/reports-screen.tsx
 #: src/components/people/person-health.tsx
@@ -2664,6 +2691,36 @@ msgctxt "53rQ76"
 msgid "{name} has the highest: {value}"
 msgstr ""
 
+#: src/components/attendance/attendance-bar.tsx
+msgctxt "_wHs5y"
+msgid "Everyone’s here"
+msgstr ""
+
+#: src/components/attendance/attendance-bar.tsx
+msgctxt "Xnn5fD"
+msgid "Not taken yet"
+msgstr ""
+
+#: src/components/attendance/attendance-bar.tsx
+#: src/components/data/family-asks.tsx
+#: src/components/grading/curriculum-choices.tsx
+#: src/components/grading/use-grading-change.tsx
+#: src/components/people/undo-import.tsx
+#: src/components/roles/role-people.tsx
+#: src/components/search/search-dialog.tsx
+#: src/components/settings/add-lessons.tsx
+#: src/components/settings/renew-switch.tsx
+#: src/components/year/year-steps.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Cancelar"
+
+#. [button] Closes the camera and shows which students no card was seen of.
+#: src/components/attendance/attendance-bar.tsx
+msgctxt "_GrwRF"
+msgid "See who’s missing"
+msgstr ""
+
 #: src/components/attendance/attendance-day.tsx
 #: src/components/work/give-choices.tsx
 msgctxt "FjXjZg"
@@ -2705,27 +2762,6 @@ msgid "Evening"
 msgstr "Noche"
 
 #: src/components/attendance/attendance-screen.tsx
-msgctxt "_wHs5y"
-msgid "Everyone’s here"
-msgstr ""
-
-#: src/components/attendance/attendance-screen.tsx
-msgctxt "Xnn5fD"
-msgid "Not taken yet"
-msgstr ""
-
-#. How many students are here, of how many in the class.
-#. How many students answered, of how many in the class.
-#. How many students are at school today, of how many were expected.
-#: src/components/attendance/attendance-screen.tsx
-#: src/components/room/room-cards-screen.tsx
-#: src/components/today/class-card.tsx
-#: src/components/today/school-picture.tsx
-msgctxt "4R2Lii"
-msgid "{here, number} of {of, number}"
-msgstr "{here, number} de {of, number}"
-
-#: src/components/attendance/attendance-screen.tsx
 msgctxt "5TfgmK"
 msgid "Who’s missing?"
 msgstr ""
@@ -2735,9 +2771,26 @@ msgctxt "vGBfVh"
 msgid "No class this day"
 msgstr ""
 
+#. How many students are here, of how many in the class.
+#. How many students answered, of how many in the class.
+#. How many students are at school today, of how many were expected.
+#: src/components/attendance/here-readout.tsx
+#: src/components/room/room-cards-screen.tsx
+#: src/components/today/class-card.tsx
+#: src/components/today/school-picture.tsx
+msgctxt "4R2Lii"
+msgid "{here, number} of {of, number}"
+msgstr "{here, number} de {of, number}"
+
 #: src/components/attendance/picked-student.tsx
 msgctxt "D1cXis"
 msgid "Why…"
+msgstr ""
+
+#. [button] Takes attendance from the paper cards a class holds up.
+#: src/components/attendance/roll-actions.tsx
+msgctxt "qQXGj-"
+msgid "Use their cards"
 msgstr ""
 
 #: src/components/attendance/saved-on-phone.tsx
@@ -2790,14 +2843,17 @@ msgstr ""
 #. Puts more students in a class.
 #. Gives a course to a class.
 #. Saves a new column of marks.
+#. Adds a link to a class plan.
 #. Gives someone a role.
 #. Saves a day someone is adding to the school year.
 #: src/components/attention/add-sheet.tsx
 #: src/components/classes/class-setup.tsx
 #: src/components/courses/course-card.tsx
 #: src/components/marks/column-sheets.tsx
+#: src/components/marks/skill-sheet.tsx
 #: src/components/people/add-people.tsx
 #: src/components/people/person-family.tsx
+#: src/components/plan/own-links.tsx
 #: src/components/roles/give-role.tsx
 #: src/components/settings/note-settings.tsx
 #: src/components/year/add-days.tsx
@@ -2914,6 +2970,7 @@ msgstr ""
 #: src/components/people/undo-import.tsx
 #: src/components/plan/change-it.tsx
 #: src/components/plan/use-plan-actions.ts
+#: src/components/plan/use-plan-links.ts
 #: src/components/safety/asks.tsx
 #: src/components/work/use-give-work.ts
 #: src/components/year/add-days.tsx
@@ -3471,19 +3528,6 @@ msgctxt "XTkuuY"
 msgid "Their work, notes, messages and family go for good. Their classes, grades and attendance stay, since your school may have to prove them."
 msgstr ""
 
-#: src/components/data/family-asks.tsx
-#: src/components/grading/curriculum-choices.tsx
-#: src/components/grading/use-grading-change.tsx
-#: src/components/people/undo-import.tsx
-#: src/components/roles/role-people.tsx
-#: src/components/search/search-dialog.tsx
-#: src/components/settings/add-lessons.tsx
-#: src/components/settings/renew-switch.tsx
-#: src/components/year/year-steps.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "Cancelar"
-
 #: src/components/data/hold-sheet.tsx
 msgctxt "8EFtmI"
 msgid "Records are being deleted right now. Try again in a few minutes."
@@ -3602,6 +3646,18 @@ msgstr ""
 #: src/components/data/how-long.tsx
 msgctxt "nGwuM2"
 msgid "Who logged in, and from where"
+msgstr ""
+
+#. A message went to every family of the school.
+#. A message goes to every family of the school.
+#. How far a role goes.
+#: src/components/diary/diary-print.tsx
+#: src/components/marks/papers-screen.tsx
+#: src/components/messages/audience-name.tsx
+#: src/components/messages/new-message-menu.tsx
+#: src/components/roles/use-area-names.ts
+msgctxt "wF2fN7"
+msgid "Whole school"
 msgstr ""
 
 #: src/components/enter/adult-here.tsx
@@ -4546,6 +4602,7 @@ msgstr ""
 #. What a role may do with part of a school's records.
 #. Opens a fact about the school to change it.
 #: src/components/grading/grading-screen.tsx
+#: src/components/grading/habits-of-work.tsx
 #: src/components/roles/level-choice.tsx
 #: src/components/setup/confirm-school.tsx
 msgctxt "BY343C"
@@ -4555,6 +4612,33 @@ msgstr "Cambiar"
 #: src/components/grading/grading-screen.tsx
 msgctxt "R3TOFv"
 msgid "Teachers write how each student is doing."
+msgstr ""
+
+#. [switch] How students work, such as listening to others: each habit gets its own level, apart from the grade.
+#: src/components/grading/habits-of-work.tsx
+#: src/components/marks/column-sheets.tsx
+msgctxt "E9KTp4"
+msgid "Habits of work"
+msgstr ""
+
+#. The lowest of three words a teacher marks with.
+#. How much of what a teacher reads a text for is in it: nothing so far.
+#: src/components/grading/level-fields.tsx
+#: src/components/writing/step-picker.tsx
+msgctxt "gB-lhd"
+msgid "Not there yet"
+msgstr ""
+
+#. The middle of three words a teacher marks with.
+#: src/components/grading/level-fields.tsx
+msgctxt "oUT5Xq"
+msgid "Nearly there"
+msgstr ""
+
+#. The highest of three words a teacher marks with.
+#: src/components/grading/level-fields.tsx
+msgctxt "0KPvCr"
+msgid "Can do it"
 msgstr ""
 
 #: src/components/grading/level-fields.tsx
@@ -4761,26 +4845,6 @@ msgctxt "h_ftND"
 msgid "Choose a file"
 msgstr "Elegir un archivo"
 
-#. The lowest of three words a teacher marks with.
-#. How much of what a teacher reads a text for is in it: nothing so far.
-#: src/components/grading/scale-sheet.tsx
-#: src/components/writing/step-picker.tsx
-msgctxt "gB-lhd"
-msgid "Not there yet"
-msgstr ""
-
-#. The middle of three words a teacher marks with.
-#: src/components/grading/scale-sheet.tsx
-msgctxt "oUT5Xq"
-msgid "Nearly there"
-msgstr ""
-
-#. The highest of three words a teacher marks with.
-#: src/components/grading/scale-sheet.tsx
-msgctxt "0KPvCr"
-msgid "Can do it"
-msgstr ""
-
 #: src/components/grading/scale-sheet.tsx
 msgctxt "YL6Hqs"
 msgid "Numbers"
@@ -4860,6 +4924,12 @@ msgstr ""
 #: src/components/grading/sheet-problems.tsx
 msgctxt "up-Lh8"
 msgid "Row {number}"
+msgstr ""
+
+#. [switch] A report card gives a level for each official skill, and no grade for the subject.
+#: src/components/grading/skill-reports.tsx
+msgctxt "ib7bXw"
+msgid "Report cards by skill"
 msgstr ""
 
 #: src/components/grading/use-grading-change.tsx
@@ -6182,6 +6252,7 @@ msgid "Second exam"
 msgstr ""
 
 #: src/components/marks/column-sheets.tsx
+#: src/components/marks/skill-sheet.tsx
 msgctxt "gBkHPT"
 msgid "This term is closed."
 msgstr ""
@@ -6333,6 +6404,17 @@ msgctxt "vq6cgR"
 msgid "See what’s missing"
 msgstr ""
 
+#. How students work, such as listening to others: each habit gets its own level in a report.
+#: src/components/marks/habits-field.tsx
+msgctxt "qd8m83"
+msgid "Habits of work, one on each line"
+msgstr ""
+
+#: src/components/marks/habits-field.tsx
+msgctxt "x4ymP9"
+msgid "Works well with others"
+msgstr ""
+
 #. How many times one mark counts in the average. {weight} is a number, such as ×2.
 #: src/components/marks/how-made.tsx
 msgctxt "G2CfT7"
@@ -6387,11 +6469,6 @@ msgstr ""
 #: src/components/marks/my-year.tsx
 msgctxt "QvuG3r"
 msgid "Your teacher will talk to you"
-msgstr ""
-
-#: src/components/marks/no-papers.tsx
-msgctxt "9ZgaME"
-msgid "Nothing to print yet"
 msgstr ""
 
 #. A student in the middle of a test.
@@ -6488,17 +6565,6 @@ msgstr ""
 #: src/components/marks/papers-screen.tsx
 msgctxt "_N4ojV"
 msgid "Next student"
-msgstr ""
-
-#. A message went to every family of the school.
-#. A message goes to every family of the school.
-#. How far a role goes.
-#: src/components/marks/print-sheet.tsx
-#: src/components/messages/audience-name.tsx
-#: src/components/messages/new-message-menu.tsx
-#: src/components/roles/use-area-names.ts
-msgctxt "wF2fN7"
-msgid "Whole school"
 msgstr ""
 
 #: src/components/marks/print-sheet.tsx
@@ -6608,6 +6674,11 @@ msgstr ""
 #: src/components/marks/result-sheet.tsx
 msgctxt "sjBl5S"
 msgid "Don’t count it"
+msgstr ""
+
+#: src/components/marks/skill-sheet.tsx
+msgctxt "rSrcej"
+msgid "What do you grade this term?"
 msgstr ""
 
 #. Over the names of the students who repeat the grade or have more to do, before the school shares how the year ended.
@@ -7806,6 +7877,34 @@ msgctxt "FkRPGp"
 msgid "Plan it, and we write it from {day}."
 msgstr ""
 
+#. Takes a link off a class plan.
+#. Takes a text out of what a class reads first.
+#: src/components/plan/own-links.tsx
+#: src/components/writing/texts-first-fields.tsx
+msgctxt "G5e8UX"
+msgid "Remove {title}"
+msgstr ""
+
+#: src/components/plan/own-links.tsx
+msgctxt "Bem7D1"
+msgid "Add a link"
+msgstr ""
+
+#. The web address of a page or a video.
+#: src/components/plan/own-links.tsx
+msgctxt "e6Ph5-"
+msgid "Address"
+msgstr ""
+
+#. What a link to a page or a video is called.
+#: src/components/plan/own-links.tsx
+#: src/components/tests/test-draft.tsx
+#: src/components/work/own-work-fields.tsx
+#: src/components/writing/texts-first-fields.tsx
+msgctxt "9a9-ww"
+msgid "Title"
+msgstr "Título"
+
 #. [date-and-time] A day and the time a class starts, such as Thursday at 9:00.
 #: src/components/plan/pick-time.tsx
 msgctxt "glROtB"
@@ -7949,6 +8048,11 @@ msgid "Before:"
 msgstr ""
 
 #: src/components/plan/step-list.tsx
+msgctxt "fYg-Y3"
+msgid "Has a link"
+msgstr ""
+
+#: src/components/plan/step-list.tsx
 msgctxt "-EzTFR"
 msgid "Taken out"
 msgstr ""
@@ -8043,6 +8147,11 @@ msgstr ""
 #: src/components/plan/use-plan-actions.ts
 msgctxt "tVU_xe"
 msgid "Taken off the calendar"
+msgstr ""
+
+#: src/components/plan/use-plan-links.ts
+msgctxt "rAJHJ7"
+msgid "Link removed"
 msgstr ""
 
 #: src/components/plan/use-plan-reasons.ts
@@ -8943,6 +9052,12 @@ msgctxt "dRujrI"
 msgid "write comments, report card comments, remarks, feedback for families"
 msgstr ""
 
+#. [search-words] What people at a school type to find the page that prints what a teacher hands in for each term: every day's attendance, what was taught and the grades. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
+#: src/components/search/use-class-words.ts
+msgctxt "0-3bjA"
+msgid "print class diary, class record, record book, print attendance, attendance sheet, print lessons taught, print grades, hand in"
+msgstr ""
+
 #. [search-words] What people at a school type to find the page where a teacher gives a class something to do. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
 msgctxt "osyNB6"
@@ -8981,8 +9096,8 @@ msgstr ""
 
 #. [search-words] What people at a school type to find what a class will be taught and what it was taught already. Not shown: list the words teachers really use in this language, with commas between them, the ones this app itself never uses too, such as “class plan” for a lesson plan, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
-msgctxt "faWGXW"
-msgid "lesson plan, class plan, plan class, next class, already taught, diary, covered topics, syllabus"
+msgctxt "rqqlAF"
+msgid "lesson plan, class plan, plan class, next class, already taught, covered topics, syllabus"
 msgstr ""
 
 #. [search-words] What people at a school type to find the page that sets up one class: its subjects, its teachers and when it meets. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
@@ -10465,6 +10580,11 @@ msgctxt "_GfVAZ"
 msgid "Which town is it in?"
 msgstr ""
 
+#: src/components/signing/sign-words.tsx
+msgctxt "i2hMHD"
+msgid "It didn’t open. Check the connection and try again."
+msgstr ""
+
 #. On a poster: a country and a code from its curriculum. Keep the code. <em> marks the part on its own line.
 #: src/components/site/home-countries.tsx
 msgctxt "XYkfhi"
@@ -10748,8 +10868,8 @@ msgid "Nothing to pay"
 msgstr ""
 
 #: src/components/site/price-board.tsx
-msgctxt "prices.2VfP6L"
-msgid "Attendance, grades and report cards"
+msgctxt "prices.786C_E"
+msgid "Attendance, grades, report cards and class records"
 msgstr ""
 
 #: src/components/site/price-board.tsx
@@ -11270,13 +11390,6 @@ msgstr ""
 msgctxt "jvlYTt"
 msgid "Rename the test"
 msgstr ""
-
-#: src/components/tests/test-draft.tsx
-#: src/components/work/own-work-fields.tsx
-#: src/components/writing/texts-first-fields.tsx
-msgctxt "9a9-ww"
-msgid "Title"
-msgstr "Título"
 
 #: src/components/tests/test-draft.tsx
 msgctxt "iXNbPf"
@@ -12325,12 +12438,6 @@ msgstr ""
 #: src/components/writing/texts-first-fields.tsx
 msgctxt "SN1NMD"
 msgid "Read first"
-msgstr ""
-
-#. Takes a text out of what a class reads first.
-#: src/components/writing/texts-first-fields.tsx
-msgctxt "G5e8UX"
-msgid "Remove {title}"
 msgstr ""
 
 #. [button] Lets a teacher rewrite a text a class reads first.

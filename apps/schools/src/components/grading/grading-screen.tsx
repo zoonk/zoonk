@@ -21,9 +21,11 @@ import { ClipboardCheckIcon, FlagIcon, type LucideIcon, RotateCcwIcon } from "lu
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type GradingGroup, type GradingScale } from "./grading-view";
+import { HabitsOfWork } from "./habits-of-work";
 import { AttendanceSheet, PassingSheet } from "./passing-sheets";
 import { ScaleBar } from "./scale-bar";
 import { ScaleSheet } from "./scale-sheet";
+import { SkillReportsSwitch } from "./skill-reports";
 
 type Sheet = "attendance" | "passing" | "scale";
 
@@ -99,7 +101,9 @@ function PassingRules({
   const format = useFormatNumber();
   const formatShare = useFormatShare();
   const toPassMark = useToPassMark();
-  const { attendance, passing, scale } = group;
+  const { attendance, isBySkill, passing: rule, scale } = group;
+  // Nothing adds up where each skill has its level, so no number holds anybody back.
+  const passing = isBySkill ? null : rule;
   const open = (sheet: Sheet) => onOpen && (() => onOpen(sheet));
 
   const toAttendanceWords = (minimum: GradingGroup["attendance"]) => {
@@ -131,6 +135,7 @@ function PassingRules({
     <PageSection>
       <PageSectionTitle>{t("To pass the year")}</PageSectionTitle>
       <ListGroup>
+        {isBySkill && <RuleRow icon={FlagIcon} label={t("Everyone moves on")} />}
         {passing?.kind === "always" && (
           <RuleRow icon={FlagIcon} label={t("Everyone moves on")} onOpen={open("passing")} />
         )}
@@ -248,6 +253,13 @@ export function GradingScreen({
         ) : (
           group.scale && <ScaleBar scale={group.scale} />
         )}
+        <SkillReportsSwitch canChange={canChange} group={group} key={group.name} yearId={yearId} />
+        <HabitsOfWork
+          canChange={canChange}
+          group={group}
+          key={`${group.name} habits`}
+          yearId={yearId}
+        />
       </PageSection>
       <PassingRules group={group} onOpen={canChange ? setSheet : undefined} words={words} />
       {sheet === "scale" && (

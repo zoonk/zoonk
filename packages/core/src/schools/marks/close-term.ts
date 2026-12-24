@@ -4,7 +4,7 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { isMarked, toNumber } from "../places/scale-values";
 import { toJson } from "../work/to-json";
-import { findScale } from "./book-cell";
+import { findColumnScale } from "./book-cell";
 import { writeBroughtMark } from "./brought-marks";
 import { changeClosed, toClosedTerm, whySchema } from "./change-closed";
 import { findTerm, holdSubject, isTermClosed, saveResult } from "./hold-subject";
@@ -133,7 +133,8 @@ export const changeClosedMark = defineSchoolChange({
     }
 
     const term = book.termOf(student.personId, { subjectKey, termKey: column.termKey });
-    const scale = column.isRecovery ? student.scale : findScale(book.rules, term);
+    const earnedIn = column.isRecovery ? student : term;
+    const scale = findColumnScale(book.rules, earnedIn, column.kind);
     const typed = fitTyped(scale, sent.typed);
     const { classId } = book;
     const marks = [{ columnId: column.id, placeId, typed }];

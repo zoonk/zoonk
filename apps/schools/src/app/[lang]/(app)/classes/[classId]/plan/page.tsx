@@ -4,10 +4,15 @@ import { LibraryChildSkeleton } from "@/components/library/page-skeleton";
 import { ComingPlans, DiaryRows } from "@/components/plan/plan-rows";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getClassPlanPath } from "@/lib/school-paths";
+import { getClassPlanPath, getDiaryPath } from "@/lib/school-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
+import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getPlanList } from "@zoonk/core/schools/teaching/get-plan-list";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { buttonVariants } from "@zoonk/ui/components/button";
+import { PrinterIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -35,16 +40,33 @@ async function ClassPlans({ params }: Props) {
     notFound();
   }
 
+  const words = await getSchoolWords({
+    language: await getAppLocale(),
+    schoolId: schoolClass.schoolId,
+  });
+
+  const mayPrint = schoolClass.may.seeMarks && schoolClass.may.seeAttendance;
   const { coming, past, suggested, today } = readyOrMissing(answer);
   const isEmpty = coming.length + suggested.length + past.length === 0;
 
   return (
     <ClassPage seen={schoolClass} tab="plan">
       <ComingPlans plans={{ coming, suggested, today }} showsClass={false} />
-      {past.length > 0 && (
+      {(past.length > 0 || mayPrint) && (
         <PageSection>
-          <PageSectionTitle>{t("Taught")}</PageSectionTitle>
-          <DiaryRows past={past} showsClass={false} today={today} />
+          <PageSectionHeader>
+            <PageSectionTitle>{t("Taught")}</PageSectionTitle>
+            {mayPrint && (
+              <LearnLink
+                className={buttonVariants({ size: "sm", variant: "outline" })}
+                href={getDiaryPath({ classId })}
+              >
+                <PrinterIcon aria-hidden="true" data-icon="inline-start" />
+                {words?.diary}
+              </LearnLink>
+            )}
+          </PageSectionHeader>
+          {past.length > 0 && <DiaryRows past={past} showsClass={false} today={today} />}
         </PageSection>
       )}
       {isEmpty && (

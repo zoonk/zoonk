@@ -1,4 +1,4 @@
-import { assert, describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
 import { moveWithKeyboard } from "../_test-utils/keyboard";
 import { atLargeTextOnSmallPhone } from "../_test-utils/large-text";
@@ -23,6 +23,19 @@ function verdict() {
 async function openExplain() {
   await verdict().getByRole("button", { name: "Explain" }).click();
   return page.getByRole("dialog", { name: "Explain" });
+}
+
+/** Stops the verdict's bar partway up, until a press starts. */
+function holdRise({ propertyName, target }: TransitionEvent) {
+  if (propertyName !== "grid-template-rows" || !(target instanceof HTMLElement)) {
+    return;
+  }
+
+  const [rise] = target.getAnimations();
+  assert(rise);
+  rise.pause();
+  rise.currentTime = 80;
+  document.addEventListener("pointerdown", () => rise.finish(), { once: true });
 }
 
 describe("exact standalone bank mistake practice", () => {
@@ -90,6 +103,23 @@ describe("exact standalone bank mistake practice", () => {
     const explain = await openExplain();
 
     await expect.element(explain.getByText("40 × 0.2 = 8")).toBeVisible();
+  });
+
+  it("opens Explain from a press that starts while the verdict is still rising", async () => {
+    const feedback = { ...bankFeedback(), workedSteps: ["40 × 0.2 = 8"] };
+    openPractice(null, { answer: async () => feedback }, question("numeric"));
+
+    document.addEventListener("transitionrun", holdRise);
+    onTestFinished(() => document.removeEventListener("transitionrun", holdRise));
+
+    await page.getByRole("textbox").fill("8");
+    await page.getByRole("button", { name: /^Check/u }).click();
+
+    await verdict()
+      .getByRole("button", { name: "Explain" })
+      .click({ delay: 50, position: { x: 40, y: 32 } });
+
+    await expect.element(page.getByRole("dialog", { name: "Explain" })).toBeVisible();
   });
 
   it("reads a Portuguese grouped number and shows the correction in the question's language", async () => {

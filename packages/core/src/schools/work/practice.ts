@@ -6,6 +6,8 @@ import { studyAnswerInputSchema } from "../../sessions/contract";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { shaped } from "../access/shaped";
+import { signedQuestionsSchema } from "../places/signing-schema";
+import { readSignedQuestions } from "../signing/read-signing";
 import { answerQuestions } from "./answer-questions";
 import { FIRST_VERSION, readAssignmentContent } from "./assignment-content";
 import { explainAnswer } from "./explain-answer";
@@ -20,6 +22,7 @@ const LONGEST_ANSWER_MS = 3_600_000;
 
 const practiceSchema = z.object({
   questions: z.array(shaped("PracticeQuestion")),
+  signed: signedQuestionsSchema.nullable(),
   title: z.string(),
   /** Null before they start. */
   workId: uuidSchema().nullable(),
@@ -85,6 +88,13 @@ export const seePractice = defineSchoolRead({
           ...showQuestion({ choices, question }),
           answered: answer ? { isCorrect: answer.verdict === "right" } : null,
         };
+      }),
+      signed: await readSignedQuestions({
+        classSubjectId: practice.classSubjectId,
+        db,
+        personId: actor.personId,
+        questions: practice.asked.map(({ question }) => question),
+        school,
       }),
       title: practice.title,
       workId: latest?.id ?? null,

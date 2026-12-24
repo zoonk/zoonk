@@ -5,6 +5,7 @@ import {
   getClassPath,
   getClassPlanPath,
   getClassWorkPath,
+  getDiaryPath,
   getGivePath,
   getGradesPath,
   getNewMessagePath,
@@ -98,6 +99,15 @@ export function useClassTasks({
       label: words.reportCard,
       toPath: ({ id }, { personId }) => getPapersPath(id, personId),
       words: said.papers,
+    },
+    words && {
+      canIn: (one) => seesMarks(one) && one.areas.attendance !== undefined,
+      fills: ["subjectId"],
+      icon: PrinterIcon,
+      id: "diary",
+      label: words.diary,
+      toPath: ({ id }, { subjectId }) => getDiaryPath({ classId: id, subjectId }),
+      words: said.diary,
     },
     {
       canIn: (one) => seesMarks(one) && one.areas.marks === "change",

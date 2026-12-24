@@ -2,7 +2,7 @@ import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { isUnpaid } from "@zoonk/auth/stripe/stop-web-plus";
 import { prisma } from "@zoonk/db";
-import { getPortalConfigurationId } from "../../brands/billing/open-billing-portal";
+import { getPortalConfigurationId } from "../../brands/billing/open-portal";
 import { findPlan } from "../../contracts/find-plans";
 import { type SchoolPlanName } from "../plans/school-plan";
 import { getSchoolsApp } from "../schools-app";

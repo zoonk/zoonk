@@ -420,6 +420,7 @@ msgid "Your customers learn for free"
 msgstr "お客さまは無料で学べます"
 
 #: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
+#: src/components/dashboard/billing/billing-actions.tsx
 msgctxt "AoIa2C"
 msgid "Subscription canceled"
 msgstr "サブスクリプションを解約しました"
@@ -479,6 +480,48 @@ msgstr "このページを読み込めませんでした"
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "もう一度試す"
+
+#. Under the address someone picks for their company's page, when another company has it, had it, or is known by that name.
+#: src/components/address-field.tsx
+#: src/components/dashboard/use-brand-action.ts
+msgctxt "-Kxezf"
+msgid "Someone else goes by this name. Try another."
+msgstr "この名前はほかの企業が使用しています。別の名前をお試しください。"
+
+#: src/components/address-field.tsx
+#: src/components/dashboard/use-brand-action.ts
+msgctxt "aw3guc"
+msgid "This address can’t be used. Try another."
+msgstr "このアドレスは使用できません。別のアドレスをお試しください。"
+
+#. Under the address someone picks for their company's page. A page keeps its old addresses, and this one already has as many as it can.
+#: src/components/address-field.tsx
+#: src/components/dashboard/use-brand-action.ts
+msgctxt "0892Hs"
+msgid "This page has too many addresses. Write to hello@zoonk.com for another."
+msgstr "このページにはアドレスが多すぎます。別のアドレスが必要な場合は、hello@zoonk.comまでご連絡ください。"
+
+#: src/components/address-field.tsx
+#: src/components/dashboard/use-brand-action.ts
+msgctxt "zc4far"
+msgid "Too many tries. Try again in a while."
+msgstr "試行回数が多すぎます。しばらくしてからもう一度お試しください。"
+
+#: src/components/address-field.tsx
+#: src/components/keep-going-button.tsx
+msgctxt "_8e0dn"
+msgid "Something went wrong. Try again in a moment."
+msgstr "問題が発生しました。少し待ってからもう一度お試しください。"
+
+#: src/components/address-field.tsx
+msgctxt "2WLaH7"
+msgid "Your page’s address"
+msgstr "ページのアドレス"
+
+#: src/components/address-field.tsx
+msgctxt "g8lxJo"
+msgid "You can use this address"
+msgstr "このアドレスは使用できます"
 
 #. On a page we made for a company from its website, which opens only from its private link.
 #: src/components/claim-banner.tsx
@@ -550,17 +593,6 @@ msgstr "続ける"
 msgctxt "gVNObT"
 msgid "How to show it’s your website"
 msgstr "自社のウェブサイトであることを証明する方法"
-
-#: src/components/claim-form.tsx
-msgctxt "2WLaH7"
-msgid "Your page’s address"
-msgstr "ページのアドレス"
-
-#. Under the address a company's page will have, such as acme.zoonk.app. Opens an email to us.
-#: src/components/claim-form.tsx
-msgctxt "tEOsXk"
-msgid "Ask for another"
-msgstr "別のアドレスをリクエストする"
 
 #: src/components/claim-form.tsx
 msgctxt "7x025i"
@@ -649,33 +681,11 @@ msgctxt "i0wGyQ"
 msgid "Code for the page’s head"
 msgstr "ページのheadに入れるコード"
 
-#. Another company already has this address, or one that looks the same.
-#: src/components/claim-words.ts
-msgctxt "YLPLDz"
-msgid "Someone else has this address. Try another."
-msgstr "このアドレスはほかの人が使っています。別のアドレスをお試しください。"
-
-#: src/components/claim-words.ts
-msgctxt "aw3guc"
-msgid "This address can’t be used. Try another."
-msgstr "このアドレスは使用できません。別のアドレスをお試しください。"
-
-#. When someone taking over a company's page asks for an address its website doesn't have, such as famous.zoonk.app for the website acme.com.
-#: src/components/claim-words.ts
-msgctxt "zBHSD3"
-msgid "This address doesn’t match {website}. Write to hello@zoonk.com to ask for it."
-msgstr "このアドレスは{website}と一致しません。使用を希望する場合はhello@zoonk.comまでご連絡ください。"
-
 #. When too many codes were emailed to people at a company today, so only its website can show whose it is.
 #: src/components/claim-words.ts
 msgctxt "cvyX0a"
 msgid "We’ve sent too many codes to {website} today. Show it’s your website in one of these ways."
 msgstr "今日は{website}にコードを送りすぎました。次のいずれかの方法で、自社のウェブサイトであることを証明してください。"
-
-#: src/components/claim-words.ts
-msgctxt "zc4far"
-msgid "Too many tries. Try again in a while."
-msgstr "試行回数が多すぎます。しばらくしてからもう一度お試しください。"
 
 #: src/components/claim-words.ts
 msgctxt "-6jRxa"
@@ -705,12 +715,6 @@ msgstr "このページはすでに誰かが運営しています。ウェブサ
 msgctxt "60gbuH"
 msgid "That code didn’t work. Send a new one."
 msgstr "そのコードは使えませんでした。新しいコードを送信してください。"
-
-#: src/components/claim-words.ts
-#: src/components/keep-going-button.tsx
-msgctxt "_8e0dn"
-msgid "Something went wrong. Try again in a moment."
-msgstr "問題が発生しました。少し待ってからもう一度お試しください。"
 
 #: src/components/claim-words.ts
 msgctxt "JtiPvI"
@@ -893,6 +897,12 @@ msgctxt "xj8tI1"
 msgid "From {date}, new lessons use each learner’s own Zoonk plan."
 msgstr "{date}以降、新しいレッスンには各学習者のZoonkプランが使われます。"
 
+#. Under the price of a company's subscription, over the Subscribe button. <terms> is a link to what the company agrees to.
+#: src/components/dashboard/billing/plan-terms.tsx
+msgctxt "TUOTmG"
+msgid "By subscribing, you agree to our <terms>terms for companies</terms>."
+msgstr "サブスクリプションに登録すると、<terms>企業向け利用規約</terms>に同意したことになります。"
+
 #: src/components/dashboard/billing/public-address.tsx
 msgctxt "eVUCtr"
 msgid "Still open. Learners use their own Zoonk plan."
@@ -903,7 +913,7 @@ msgstr "引き続き公開中です。学習者はそれぞれのZoonkプラン�
 #: src/components/dashboard/courses/use-write-course.ts
 #: src/components/dashboard/jobs/jobs-options.tsx
 #: src/components/dashboard/settings/disconnect-tool.tsx
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
 msgstr "うまくいきませんでした。もう一度お試しください。"
@@ -976,6 +986,13 @@ msgstr "変更履歴"
 msgctxt "k4m7GM"
 msgid "Changes waiting"
 msgstr "承認待ちの変更"
+
+#: src/components/dashboard/confirm-dialog.tsx
+#: src/components/dashboard/settings/team-list.tsx
+#: src/components/site-palette.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "キャンセル"
 
 #: src/components/dashboard/copy-button.tsx
 msgctxt "Hkv-rQ"
@@ -1274,6 +1291,7 @@ msgstr "自社のAI"
 #. Saves the address of a company's own jobs page.
 #: src/components/dashboard/courses/order-drawer.tsx
 #: src/components/dashboard/jobs/jobs-page-form.tsx
+#: src/components/dashboard/settings/page-address.tsx
 msgctxt "jvo0vs"
 msgid "Save"
 msgstr "保存"
@@ -1462,22 +1480,14 @@ msgid "Remove"
 msgstr "削除"
 
 #: src/components/dashboard/docs/document-actions.tsx
-msgctxt "V8W-gN"
-msgid "Remove {title}?"
-msgstr "「{title}」を削除しますか？"
-
-#: src/components/dashboard/docs/document-actions.tsx
 msgctxt "2teyvl"
 msgid "{count, plural, =0 {New lessons won’t use it.} one {The lesson written from it stays. New ones won’t use it.} other {The # lessons written from it stay. New ones won’t use it.}}"
 msgstr "{count, plural, =0 {新しいレッスンには使われません。} =1 {この資料をもとに作成したレッスンは残ります。新しいレッスンには使われません。} other {この資料をもとに作成した#レッスンは残ります。新しいレッスンには使われません。}}"
 
 #: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/jobs/jobs-page-settings.tsx
-#: src/components/dashboard/settings/team-list.tsx
-#: src/components/site-palette.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "キャンセル"
+msgctxt "V8W-gN"
+msgid "Remove {title}?"
+msgstr "「{title}」を削除しますか？"
 
 #. [audience] Whom a company's document is for, such as its customers.
 #: src/components/dashboard/docs/document-facts.tsx
@@ -1700,9 +1710,9 @@ msgstr "対応言語を選ぶ"
 
 #: src/components/dashboard/fresh-home.tsx
 #: src/components/dashboard/settings/own-domain.tsx
-msgctxt "490lok"
-msgid "Use your own address"
-msgstr "独自ドメインを使う"
+msgctxt "ayl9xI"
+msgid "Use your own domain"
+msgstr "独自ドメインを使用する"
 
 #: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "71mwon"
@@ -1822,6 +1832,18 @@ msgctxt "rO8MVo"
 msgid "Pay for applicants’ lessons"
 msgstr "応募者のレッスン費用を負担する"
 
+#. Agrees that the company pays for its job applicants’ lessons.
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "bQ0RwO"
+msgid "Pay for lessons"
+msgstr "レッスン料金を支払う"
+
+#. A company's owner agrees to pay for the lessons people take to get ready for its jobs.
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "D6GNlN"
+msgid "Pay for applicants’ lessons?"
+msgstr "応募者のレッスン費用を負担しますか？"
+
 #: src/components/dashboard/jobs/jobs-page-form.tsx
 msgctxt "Grvdwy"
 msgid "We found no open jobs on this page."
@@ -1844,14 +1866,14 @@ msgid "Stop reading it"
 msgstr "求人情報の読み取りを停止"
 
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
-msgctxt "AVS9BE"
-msgid "Stop reading your jobs page?"
-msgstr "求人ページの読み取りを停止しますか？"
-
-#: src/components/dashboard/jobs/jobs-page-settings.tsx
 msgctxt "2bmzTT"
 msgid "The jobs that came from it close. The ones you added stay."
 msgstr "このページから取得した求人は募集終了になります。自分で追加した求人はそのままです。"
+
+#: src/components/dashboard/jobs/jobs-page-settings.tsx
+msgctxt "AVS9BE"
+msgid "Stop reading your jobs page?"
+msgstr "求人ページの読み取りを停止しますか？"
 
 #: src/components/dashboard/jobs/no-jobs.tsx
 msgctxt "yFe6xf"
@@ -2183,6 +2205,16 @@ msgctxt "SzUdRd"
 msgid "Disconnect {hostname}"
 msgstr "{hostname}の接続を解除"
 
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "L1WmMM"
+msgid "Links to it stop working. Your zoonk.app address stays."
+msgstr "このドメインへのリンクは使えなくなります。zoonk.appのアドレスは引き続き使えます。"
+
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "6eX0Ms"
+msgid "Stop using this domain?"
+msgstr "このドメインの使用をやめますか？"
+
 #. A DNS record's type, such as CNAME.
 #: src/components/dashboard/settings/record-card.tsx
 msgctxt "-U6ozc"
@@ -2233,6 +2265,23 @@ msgctxt "fg1Emc"
 msgid "Let your tools see team-only courses and docs"
 msgstr "ツールにチーム限定のコースや資料を見せる"
 
+#. Lets a company's AI tools read what only its team sees.
+#: src/components/dashboard/settings/team-access.tsx
+msgctxt "W2B2TC"
+msgid "Let them see it"
+msgstr "閲覧を許可する"
+
+#. Under “Let your AI tools see team-only courses and docs?”.
+#: src/components/dashboard/settings/team-access.tsx
+msgctxt "avqzSA"
+msgid "Everything in those courses and docs can then reach the companies that make the tools."
+msgstr "その場合、これらのコースや資料の内容はすべて、ツールを開発する企業に届く可能性があります。"
+
+#: src/components/dashboard/settings/team-access.tsx
+msgctxt "gYn2xN"
+msgid "Let your AI tools see team-only courses and docs?"
+msgstr "AIツールにチーム限定のコースや資料を見せますか？"
+
 #. [team-member] Names the menu that changes a teammate's role or takes them off the team. {name} is a person.
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "36I5wj"
@@ -2249,6 +2298,17 @@ msgstr "{role}に変更"
 msgctxt "Ly4uhK"
 msgid "Remove from team"
 msgstr "チームから削除"
+
+#. Under “Remove Ana from the team?”. One person, whose gender we don't know.
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "8qaepB"
+msgid "They lose access to your dashboard right away."
+msgstr "この人は、すぐにダッシュボードにアクセスできなくなります。"
+
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "dmrInH"
+msgid "Remove {name} from the team?"
+msgstr "チームから{name}さんを削除しますか？"
 
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "x-ICEY"
@@ -2387,38 +2447,38 @@ msgctxt "b1GSJE"
 msgid "Couldn’t log you out. Try again."
 msgstr "ログアウトできませんでした。もう一度お試しください。"
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "Xo33TH"
 msgid "Only an owner or an admin can do this."
 msgstr "オーナーまたは管理者のみが実行できます。"
 
 #. Why someone can't be invited. One person, whose gender we don't know.
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "1bAcQc"
 msgid "They’re already on the team."
 msgstr "すでにチームに参加しています。"
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "8NTsDL"
 msgid "You’re already subscribed."
 msgstr "すでにサブスクリプションに登録しています。"
 
-#: src/components/dashboard/use-protected-action.ts
-msgctxt "tEYDk2"
-msgid "This changed since you opened the page. Reload it and try again."
-msgstr "ページを開いてから内容が変更されました。再読み込みして、もう一度お試しください。"
+#: src/components/dashboard/use-brand-action.ts
+msgctxt "JbTbZy"
+msgid "This changed since you opened the page. Try again."
+msgstr "ページを開いてから内容が変わりました。もう一度お試しください。"
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "aE6NgL"
 msgid "Your page is already in this language."
 msgstr "ページはすでにこの言語に対応しています。"
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "Poq8aW"
 msgid "Make someone else an owner first."
 msgstr "先に別の人をオーナーにしてください。"
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "e5Lw9y"
 msgid "Subscribing isn’t open yet. Try again soon."
 msgstr "サブスクリプションの登録はまだ始まっていません。しばらくしてからもう一度お試しください。"

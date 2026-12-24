@@ -1,56 +1,64 @@
 "use client";
 
-import { checkDomainAction, requestProtectedAction } from "@/lib/dashboard/settings-actions";
+import { checkDomainAction } from "@/lib/dashboard/settings-actions";
 import { type DomainRecord } from "@zoonk/core/brands/domains/actions";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Button } from "@zoonk/ui/components/button";
+import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
-import { Label } from "@zoonk/ui/components/label";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
-import { useProtectedAction } from "../use-protected-action";
+import { ConfirmDialog } from "../confirm-dialog";
+import { useBrandAction } from "../use-brand-action";
 import { RecordCard } from "./record-card";
 
 const EXAMPLE = "learn.example.com";
 
-/** Asks for an address of the company's own; connecting it is approved on zoonk.com. */
+/** Asks for an address of the company's own. The page then shows the record that proves it. */
 export function ConnectDomain() {
   const t = useExtracted();
   const id = useId();
   const [hostname, setHostname] = useState("");
-  const { ask, pending } = useProtectedAction();
+  const { pending, run } = useBrandAction();
   const value = hostname.trim().toLowerCase();
 
   return (
     <form
-      className="flex flex-col gap-2"
       onSubmit={(event) => {
         event.preventDefault();
 
         if (value) {
-          ask(() => requestProtectedAction({ input: { hostname: value }, kind: "connectDomain" }));
+          run({ input: { hostname: value }, kind: "connectDomain" });
         }
       }}
     >
-      <Label htmlFor={id}>{t("Use your own address")}</Label>
-      <div className="flex gap-2">
-        <Input
-          autoCapitalize="none"
-          autoComplete="off"
-          className="flex-1"
-          id={id}
-          inputMode="url"
-          onChange={(event) => setHostname(event.target.value)}
-          placeholder={EXAMPLE}
-          spellCheck={false}
-          value={hostname}
-        />
-        <Button busy={pending} disabled={!value} type="submit" variant="outline">
-          {t({ description: "Connects a company's own web address.", message: "Connect" })}
-        </Button>
-      </div>
+      <Field>
+        <FieldLabel htmlFor={id}>{t("Use your own domain")}</FieldLabel>
+        <div className="flex gap-2">
+          <Input
+            autoCapitalize="none"
+            autoComplete="off"
+            className="flex-1"
+            id={id}
+            inputMode="url"
+            onChange={(event) => setHostname(event.target.value)}
+            placeholder={EXAMPLE}
+            spellCheck={false}
+            value={hostname}
+          />
+          <Button
+            busy={pending}
+            className="min-w-24"
+            disabled={!value}
+            type="submit"
+            variant="outline"
+          >
+            {t({ description: "Connects a company's own web address.", message: "Connect" })}
+          </Button>
+        </div>
+      </Field>
     </form>
   );
 }
@@ -105,17 +113,36 @@ export function PendingRecords({
 
 export function DisconnectDomain({ hostname, id }: { hostname: string; id: string }) {
   const t = useExtracted();
-  const { ask, pending } = useProtectedAction();
+  const { pending, run } = useBrandAction();
+  const [asking, setAsking] = useState(false);
+
+  const label = t({
+    description: "Stops using a company's own web address.",
+    message: "Disconnect",
+  });
 
   return (
-    <Button
-      aria-label={t("Disconnect {hostname}", { hostname })}
-      busy={pending}
-      onClick={() => ask(() => requestProtectedAction({ input: { id }, kind: "disconnectDomain" }))}
-      size="sm"
-      variant="outline"
-    >
-      {t({ description: "Stops using a company's own web address.", message: "Disconnect" })}
-    </Button>
+    <>
+      <Button
+        aria-label={t("Disconnect {hostname}", { hostname })}
+        onClick={() => setAsking(true)}
+        size="sm"
+        variant="outline"
+      >
+        {label}
+      </Button>
+      <ConfirmDialog
+        busy={pending}
+        confirm={label}
+        description={t("Links to it stop working. Your zoonk.app address stays.")}
+        onConfirm={() =>
+          run({ input: { id }, kind: "disconnectDomain" }, { onDone: () => setAsking(false) })
+        }
+        onOpenChange={setAsking}
+        open={asking}
+        title={t("Stop using this domain?")}
+        variant="destructive"
+      />
+    </>
   );
 }

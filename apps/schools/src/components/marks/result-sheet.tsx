@@ -5,6 +5,7 @@ import { saveBroughtAction } from "@/lib/marks-actions";
 import { getStudentPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { type Cell } from "@zoonk/core/schools/marks/cell";
+import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
 import { type Scale } from "@zoonk/core/schools/places/place-schema";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -20,7 +21,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { HowMade } from "./how-made";
 import { MarkField, readField } from "./mark-field";
-import { type GradeColumn, type GradeStudent } from "./sheet-view";
+import { type GradeColumn, type GradeStudent, getCellScale } from "./sheet-view";
 
 /** A term from before they came: what their last school gave, or nothing. */
 function BroughtSheet({
@@ -88,6 +89,7 @@ function BroughtSheet({
 export function ResultSheet({
   classSubjectId,
   columns,
+  grades,
   mayChange,
   onClose,
   onExcuse,
@@ -99,6 +101,7 @@ export function ResultSheet({
 }: {
   classSubjectId: string;
   columns: readonly GradeColumn[];
+  grades: SeenGrades;
   mayChange: boolean;
   onClose: () => void;
   onExcuse: (columnId: string, cell: Cell) => void;
@@ -125,8 +128,12 @@ export function ResultSheet({
   }
 
   const parts = [
-    ...(term?.fromBefore ?? []).map((part) => ({ ...part, key: part.id })),
-    ...columns.flatMap(({ id, title, weight }) => {
+    ...(term?.fromBefore ?? []).map((part) => ({
+      ...part,
+      key: part.id,
+      scale: getCellScale({ grades, kind: part.kind, student, termKey }),
+    })),
+    ...columns.flatMap(({ id, kind, title, weight }) => {
       const cell = student.cells[id];
 
       return cell && cell.state !== "notOwed"
@@ -142,6 +149,7 @@ export function ResultSheet({
               ),
               cell,
               key: id,
+              scale: getCellScale({ grades, kind, student, termKey }),
               title,
               weight,
             },

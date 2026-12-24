@@ -131,6 +131,15 @@ const PROGRAM_RUNTIMES = [
   "../../node_modules/.pnpm/sql.js@*/node_modules/sql.js/{package.json,dist/sql-wasm.*}",
 ];
 
+/** What prints a school's papers: a browser, its fonts and the paper's styles. */
+const PAPER_FILES = [
+  "../../node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/*",
+  "../../packages/core/src/images/fonts/**/*",
+  "../../packages/print/fonts/**/*",
+  "../../packages/print/src/print.css",
+  "../../packages/ui/src/styles/math.css",
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   cacheLife: appCatalogCacheLife,
@@ -167,14 +176,9 @@ const nextConfig: NextConfig = {
       "../../packages/core/src/images/fonts/**/*",
       ...PROGRAM_RUNTIMES,
     ],
-    // Report cards are printed by a browser of our own, with its fonts and the paper's styles.
-    "/internal/school-papers": [
-      "../../node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/*",
-      "../../packages/core/src/images/fonts/**/*",
-      "../../packages/print/fonts/**/*",
-      "../../packages/print/src/print.css",
-      "../../packages/ui/src/styles/math.css",
-    ],
+    // Report cards and class diaries are printed by a browser of our own.
+    "/internal/school-diaries": PAPER_FILES,
+    "/internal/school-papers": PAPER_FILES,
     // A teacher's own file is read here, a page at a time. A route's brackets would be a glob's.
     "/v1/schools/*": PDF_RENDER_FILES,
   },

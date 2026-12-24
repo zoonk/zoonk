@@ -1,6 +1,5 @@
 "use client";
 
-import { requestProtectedAction } from "@/lib/dashboard/settings-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
@@ -10,31 +9,37 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { closeToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { CircleXIcon, CreditCardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useProtectedAction } from "../use-protected-action";
+import { useBrandAction } from "../use-brand-action";
 
-/** Stripe's own page for the card, the billing details and past invoices, once a passkey approves it. */
+/** What "Cancel subscription" said, which stops being true once they keep it. */
+let canceledToast = "";
+
+/** Stripe's own page for the card, the billing details and past invoices. */
 function usePortal() {
-  const { ask, pending } = useProtectedAction();
-
-  return {
-    open: () => ask(() => requestProtectedAction({ input: {}, kind: "openBillingPortal" })),
-    pending,
-  };
+  const { pending, run } = useBrandAction();
+  return { open: () => run({ input: {}, kind: "openBillingPortal" }), pending };
 }
 
-/** `resumes` for a plan that was canceled and whose paid month still runs. */
+/**
+ * One press opens Stripe's page, which is where they confirm. `resumes` for a plan that was canceled
+ * and whose paid month still runs: the press turns it back on.
+ */
 export function SubscribeBar({ resumes = false }: { resumes?: boolean }) {
   const t = useExtracted();
-  const { ask, pending } = useProtectedAction();
+  const { pending, run } = useBrandAction();
 
   return (
     <BottomBar>
       <BottomBarActions>
         <EnterButton
           busy={pending}
-          onClick={() => ask(() => requestProtectedAction({ input: {}, kind: "subscribeCompany" }))}
+          onClick={() => {
+            closeToast(canceledToast);
+            run({ input: {}, kind: resumes ? "resumeCompanyPlan" : "subscribeCompany" });
+          }}
         >
           {resumes ? t("Keep subscription") : t("Subscribe")}
         </EnterButton>
@@ -58,11 +63,11 @@ export function UpdatePaymentBar() {
   );
 }
 
-/** Both ask for the owner's passkey first. Canceling keeps the paid month. */
+/** Canceling keeps the paid month, and "Keep subscription" takes its place to undo it. */
 export function ManagePlan({ canCancel }: { canCancel: boolean }) {
   const t = useExtracted();
   const portal = usePortal();
-  const { ask, pending } = useProtectedAction();
+  const { pending, run } = useBrandAction();
 
   return (
     <ListGroup>
@@ -78,7 +83,14 @@ export function ManagePlan({ canCancel }: { canCancel: boolean }) {
         <ListRowButton
           aria-busy={pending || undefined}
           onClick={() =>
-            ask(() => requestProtectedAction({ input: {}, kind: "cancelCompanyPlan" }))
+            run(
+              { input: {}, kind: "cancelCompanyPlan" },
+              {
+                onDone: () => {
+                  canceledToast = showSuccessToast(t("Subscription canceled"));
+                },
+              },
+            )
           }
         >
           <ListRowIcon>

@@ -1,4 +1,10 @@
-import { getSiteLanguages, keepToSiteLanguages, readSitePage, toCompany } from "@/lib/site";
+import {
+  getSiteLanguages,
+  keepToAddress,
+  keepToSiteLanguages,
+  readSitePage,
+  toCompany,
+} from "@/lib/site";
 import { SiteProvider } from "@/lib/site-provider";
 import { getDashboardHref } from "@zoonk/core/brands/sites/dashboard-link";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
@@ -22,6 +28,7 @@ export async function SiteFrame({ children }: { children: React.ReactNode }) {
     return <NoCompany />;
   }
 
+  await keepToAddress(site);
   await keepToSiteLanguages(site);
   const { jobs, news, products } = await readSitePage(site);
 

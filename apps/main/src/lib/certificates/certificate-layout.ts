@@ -1,3 +1,4 @@
+import { countEms } from "@zoonk/learner-web/lib/open-graph/text-size";
 import { SHARE, SHEET, lineBox } from "./certificate-spec";
 import { type CertificateGraph } from "./certificate-view";
 
@@ -14,20 +15,8 @@ export const TOPIC_COLUMN_WIDTH =
 
 const TOPIC_TEXT_WIDTH = TOPIC_COLUMN_WIDTH - SHEET.topics.check - SHEET.topics.checkGap;
 
-/** Wide scripts take a full em; Geist's Latin averages a little over half of one. */
-const WIDE_CHARACTER =
-  /[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}＀-￯]/u;
-
-const EM_WIDTH = { narrow: 0.56, wide: 1 };
-
-const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-
-export function countEms({ narrow, text }: { narrow: number; text: string }): number {
-  return Array.from(graphemes.segment(text), ({ segment }) => segment).reduce(
-    (sum, char) => sum + (WIDE_CHARACTER.test(char) ? EM_WIDTH.wide : narrow),
-    0,
-  );
-}
+/** Geist's Latin averages a little over half of an em. */
+const NARROW_EM = 0.56;
 
 /** A rough line count for text Satori wraps, used only to decide what fits. */
 function estimateLines({
@@ -39,7 +28,7 @@ function estimateLines({
   text: string;
   width: number;
 }): number {
-  const ems = countEms({ narrow: EM_WIDTH.narrow, text });
+  const ems = countEms({ narrow: NARROW_EM, text });
   return Math.max(1, Math.ceil((ems * fontSize) / width));
 }
 

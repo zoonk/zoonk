@@ -11,6 +11,7 @@ import {
 } from "@zoonk/ui/components/collapsible";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
+  LinkIcon,
   ListChecksIcon,
   type LucideIcon,
   MessagesSquareIcon,
@@ -84,6 +85,7 @@ function StepWords({
   change,
   language,
   links,
+  ownLinks,
   step: { board, kind, say, watch },
   students,
 }: {
@@ -91,6 +93,7 @@ function StepWords({
   change: string | null;
   language: string;
   links: React.ReactNode;
+  ownLinks: React.ReactNode;
   step: Step;
   students: number;
 }) {
@@ -123,6 +126,7 @@ function StepWords({
       </p>
       {kind === "activity" && <ActivityWords activity={activity} students={students} />}
       {links}
+      {ownLinks && <div lang="">{ownLinks}</div>}
     </div>
   );
 }
@@ -130,19 +134,23 @@ function StepWords({
 function StepCard({
   change,
   content,
+  hasOwnLinks,
   index,
   language,
   links,
   moved,
+  ownLinks,
   step,
   students,
 }: {
   change: string | null;
   content: Content;
+  hasOwnLinks: boolean;
   index: number;
   language: string;
   links: React.ReactNode;
   moved: PlanChanges["steps"][number];
+  ownLinks: React.ReactNode;
   step: Step;
   students: number;
 }) {
@@ -164,6 +172,13 @@ function StepCard({
           <Icon aria-hidden="true" className="text-muted-foreground mt-0.5 size-4" />
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 text-sm font-medium">
             <span lang={language}>{step.title}</span>
+            {hasOwnLinks && (
+              <LinkIcon
+                aria-label={t("Has a link")}
+                className="text-muted-foreground size-3.5"
+                role="img"
+              />
+            )}
             {moved?.isNew && (
               <span className="text-success text-xs">
                 {t({ description: "A step that wasn't in the class before.", message: "New" })}
@@ -187,6 +202,7 @@ function StepCard({
             key={index}
             language={language}
             links={links}
+            ownLinks={ownLinks}
             step={step}
             students={students}
           />
@@ -202,6 +218,7 @@ export function StepList({
   content,
   language,
   links,
+  ownLinks,
   room,
   students,
 }: {
@@ -211,6 +228,8 @@ export function StepList({
   language: string;
   /** What opens from a step, by its kind. */
   links: Partial<Record<Step["kind"], React.ReactNode>>;
+  /** What the teacher put beside each step. */
+  ownLinks: readonly React.ReactNode[];
   room: readonly string[];
   /** How many the class is given to. */
   students: number;
@@ -225,11 +244,13 @@ export function StepList({
           <StepCard
             change={findRoomChange({ index, plan, room })}
             content={content}
+            hasOwnLinks={content.links.some((link) => link.step === index)}
             index={index}
             key={`${step.kind}:${step.title}`}
             language={language}
             links={links[step.kind]}
             moved={changes?.steps[index] ?? null}
+            ownLinks={ownLinks[index]}
             step={step}
             students={students}
           />

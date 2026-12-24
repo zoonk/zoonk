@@ -12,7 +12,14 @@ import { useExtracted } from "next-intl";
 import { type CellMove, MarkCell, ShownMark } from "./mark-cell";
 import { ResultText } from "./mark-text";
 import { MarksHead, MarksTable } from "./marks-table";
-import { type GradeColumn, type GradeStudent, getTermScale, toResult, toSaved } from "./sheet-view";
+import {
+  type GradeColumn,
+  type GradeStudent,
+  getCellScale,
+  getTermScale,
+  toResult,
+  toSaved,
+} from "./sheet-view";
 import { type MarkPlace, type TypedPlace, toMarkKey, type useMarkSaver } from "./use-mark-saver";
 import { usePasteMarks } from "./use-paste-marks";
 
@@ -149,7 +156,12 @@ export function TermTable({
 }) {
   const { may, scales } = grades;
   const mayChangeColumns = may.changeMarks && !term.hasClosed;
-  const isWide = Object.values(scales).some(({ kind }) => kind === "levels");
+  // Where each skill has its own level, there's nothing for them to add up to.
+  const hasResult = !grades.isBySkill || columns.some(({ weight }) => weight > 0);
+
+  /** Words take more room than a number, or than a habit's letter. */
+  const isWide = ({ kind }: GradeColumn) =>
+    kind !== "habit" && Object.values(scales).some((scale) => scale.kind === "levels");
 
   const toTyped = (student: GradeStudent, columnId: string, typed: TypedMark): TypedPlace => ({
     columnId,
@@ -160,7 +172,7 @@ export function TermTable({
     ),
   });
 
-  const paste = usePasteMarks({ columns, save, scales, students, termKey: term.key, toTyped });
+  const paste = usePasteMarks({ columns, grades, save, students, termKey: term.key, toTyped });
 
   /** To the next box there is that way: whoever left, or doesn't owe a mark, has none. */
   const move = (from: MarkPlace, to: CellMove) => {
@@ -183,7 +195,7 @@ export function TermTable({
 
   const drawCell = (student: GradeStudent, column: GradeColumn) => {
     const cell = student.cells[column.id];
-    const scale = getTermScale({ scales, student, termKey: term.key });
+    const scale = getCellScale({ grades, kind: column.kind, student, termKey: term.key });
     const isClosed = student.terms[term.key]?.isClosed ?? false;
     const place = { columnId: column.id, enrollmentId: student.enrollmentId };
     const label = `${student.name.full}, ${column.title}`;
@@ -196,6 +208,7 @@ export function TermTable({
       return (
         <MarkCell
           cell={cell}
+          hasLetters={column.kind === "habit"}
           isFailed={mine.get(toMarkKey(place))?.isFailed ?? false}
           label={label}
           name={toMarkKey(place)}
@@ -212,6 +225,7 @@ export function TermTable({
     return (
       <ShownMark
         cell={cell}
+        hasLetters={column.kind === "habit"}
         label={label}
         onOpen={isClosed && may.changeClosed ? open : undefined}
         scale={scale}
@@ -226,7 +240,7 @@ export function TermTable({
           {columns.map((column) => (
             <ColumnHead
               column={column}
-              isWide={isWide}
+              isWide={isWide(column)}
               key={column.id}
               onOpen={mayChangeColumns ? () => onOpen({ column, is: "column" }) : null}
             />
@@ -236,7 +250,7 @@ export function TermTable({
               <AddColumn isFirst={columns.length === 0} onOpen={() => onOpen({ is: "add" })} />
             </MarksHead>
           )}
-          <MarksHead>{words.term}</MarksHead>
+          {hasResult && <MarksHead>{words.term}</MarksHead>}
         </>
       }
       label={words.marks}
@@ -252,23 +266,25 @@ export function TermTable({
             </td>
           ))}
           {mayChangeColumns && <td />}
-          <td className="text-end whitespace-nowrap">
-            <ResultCell
-              onOpen={() => onOpen({ enrollmentId: student.enrollmentId, is: "result" })}
-              scale={getTermScale({ scales, student, termKey: term.key })}
-              student={student}
-              termKey={term.key}
-              value={
-                toResult({
-                  columns,
-                  scale: getTermScale({ scales, student, termKey: term.key }),
-                  student,
-                  termKey: term.key,
-                }).value
-              }
-              words={words}
-            />
-          </td>
+          {hasResult && (
+            <td className="text-end whitespace-nowrap">
+              <ResultCell
+                onOpen={() => onOpen({ enrollmentId: student.enrollmentId, is: "result" })}
+                scale={getTermScale({ scales, student, termKey: term.key })}
+                student={student}
+                termKey={term.key}
+                value={
+                  toResult({
+                    columns,
+                    scale: getTermScale({ scales, student, termKey: term.key }),
+                    student,
+                    termKey: term.key,
+                  }).value
+                }
+                words={words}
+              />
+            </td>
+          )}
         </>
       )}
     </MarksTable>

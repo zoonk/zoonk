@@ -1,16 +1,18 @@
 "use server";
 
 import { type BrandActionInput } from "@zoonk/core/brands/approvals/brand-actions";
-import { requestBrandAction } from "@zoonk/core/brands/approvals/request-brand-action";
+import { runBrandAction } from "@zoonk/core/brands/approvals/run-brand-action";
 import { endBrandConnection } from "@zoonk/core/brands/connections/end-connection";
 import { checkBrandDomain } from "@zoonk/core/brands/domains/actions";
 import { setBrandLanguage } from "@zoonk/core/brands/pages/manage";
 import { cancelInvitation } from "@zoonk/core/brands/team/invitations";
+import { leaveFromAction } from "@zoonk/learner-web/lib/leave-from-action";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { showChange } from "./show-change";
 
 const languageSchema = z.object({ language: z.enum(SUPPORTED_LOCALES), on: z.boolean() });
 const toolSchema = z.object({ clientId: z.string().min(1), userId: uuidSchema() });
@@ -25,6 +27,10 @@ export async function setLanguageAction(change: Unchecked<{ language: string; on
 
   const { status } = await setBrandLanguage(parsed.data);
 
+  if (status === "saved") {
+    showChange();
+  }
+
   return { status };
 }
 
@@ -34,7 +40,9 @@ export async function disconnectToolAction(tool: Unchecked<{ clientId: string; u
 }
 
 export async function checkDomainAction() {
-  return checkBrandDomain();
+  const { status } = await checkBrandDomain();
+  showChange();
+  return { status };
 }
 
 export async function cancelInvitationAction(invitationId: Unchecked<string>) {
@@ -44,10 +52,29 @@ export async function cancelInvitationAction(invitationId: Unchecked<string>) {
 
   const { status } = await cancelInvitation({ invitationId });
 
+  if (status === "canceled") {
+    showChange();
+  }
+
   return { status };
 }
 
-/** Core checks the kind, the inputs and the person's role before anything opens for approval. */
-export async function requestProtectedAction(action: Unchecked<BrandActionInput>) {
-  return requestBrandAction({ action });
+/** What a person presses in the dashboard. Core checks the kind, the inputs and their role. */
+export async function brandAction(action: Unchecked<BrandActionInput>) {
+  const answer = await runBrandAction({ action });
+
+  if (answer.status === "approvalNeeded") {
+    leaveFromAction(answer.url);
+  }
+
+  if (answer.status === "done" && answer.returnTo) {
+    leaveFromAction(answer.returnTo);
+  }
+
+  // A refusal means the page shows something older than what's there.
+  if (answer.status === "done" || answer.status === "refused") {
+    showChange();
+  }
+
+  return answer;
 }

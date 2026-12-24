@@ -6,6 +6,7 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
+import { unstable_rethrow } from "next/navigation";
 import { useTransition } from "react";
 
 type Answer<Data> = { status: string } & { data?: Data; reason?: string };
@@ -46,7 +47,9 @@ export function useChange(
   ) {
     startTransition(async () => {
       show?.();
-      const { data: answer } = await safeAsync(() => withReason(send));
+      const { data: answer, error } = await safeAsync(() => withReason(send));
+      // One that leaves for another site stays busy until that page answers.
+      unstable_rethrow(error);
 
       if (answer?.status === "ready" && answer.data !== undefined) {
         onDone?.(answer.data);
