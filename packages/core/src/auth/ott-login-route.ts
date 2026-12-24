@@ -45,7 +45,7 @@ function getLoginStateCookie({ secure, state }: { secure: boolean; state: string
   ].join("; ");
 }
 
-/** What Main decided for this visitor, so sign-in records the same way: Main's cookie never reaches the API. */
+/** What Main decided for this visitor, so sign-in records the same way: its country's cookie never reaches the API. */
 export function getUsageDataSharing(request: NextRequest): boolean | null {
   return resolveUsageDataSharing({
     choice: parseUsageDataCookie(request.cookies.get(USAGE_DATA_COOKIE)?.value),
