@@ -1,6 +1,14 @@
 import { sendBillNotice } from "@/lib/brands/bill-notice-email";
 import { claimBillNotices, returnBillNotice } from "@zoonk/core/brands/billing/bill-notices";
 import { collectCourseContentTags } from "@zoonk/core/cache/revalidate-course-content";
+import { oweTeamsBillNotices } from "@zoonk/core/teams/money/owe-bill-notices";
+
+export async function saveExchangeRatesStep(): Promise<void> {
+  "use step";
+
+  const { saveExchangeRates } = await import("@zoonk/core/companies/money/save-exchange-rates");
+  await saveExchangeRates();
+}
 
 export async function listBilledCompaniesStep(): Promise<string[]> {
   "use step";
@@ -19,6 +27,7 @@ export async function reconcileCompanyBillStep(organizationId: string) {
 export async function sendBillNoticesStep(organizationId: string): Promise<number> {
   "use step";
 
+  await oweTeamsBillNotices(organizationId);
   const notices = await claimBillNotices(organizationId);
 
   await Promise.all(

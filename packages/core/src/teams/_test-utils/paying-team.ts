@@ -12,8 +12,10 @@ const PERSON_CENTS = { BR: 1900, US: 500 } as const;
 const DAYS_IN = 10;
 const DAYS_LEFT = 20;
 
-/** Every file shares one table of rates, so they all write the same one, newer than any other. */
-async function setRate(): Promise<void> {
+/** Our price for AI, and a rate newer than any other, since every file shares the table of rates. */
+export async function setMoney(): Promise<void> {
+  setAiPrice();
+
   await prisma.exchangeRate.createMany({
     data: [{ currency: "brl", day: new Date("2999-01-01"), rate: REAIS_PER_DOLLAR }],
     skipDuplicates: true,
@@ -31,8 +33,7 @@ export async function startPaying(
   { db, organizationId }: Pick<Awaited<ReturnType<typeof makeCompany>>, "db" | "organizationId">,
   { country = "US", limit }: Plan = {},
 ) {
-  setAiPrice();
-  await setRate();
+  await setMoney();
   const now = Date.now();
 
   await db.teamsCompany.updateMany({

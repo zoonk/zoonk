@@ -4,7 +4,7 @@ import { isUnpaid } from "@zoonk/auth/stripe/stop-web-plus";
 import { type BrandPeriod, type Subscription, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
-import { toCents, toWorkKey } from "./_utils/bill-amounts";
+import { toCents, toMonthCents, toWorkKey } from "./_utils/bill-amounts";
 import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
 import { COMPANY_PLAN, PAYMENT_GRACE_DAYS } from "./_utils/company-plan";
 import { askBilling } from "./ask-billing";
@@ -83,8 +83,8 @@ async function toMonth(
 
   const ai = sums.find(({ kind }) => kind === "ai");
   const lesson = sums.find(({ kind }) => kind === "lesson");
-  const aiCents = toCents(ai?._sum.amountMicros ?? 0n);
-  const lessonCents = toCents(lesson?._sum.amountMicros ?? 0n);
+  const aiCents = toMonthCents(ai?._sum.amountMicros ?? 0n, period);
+  const lessonCents = toMonthCents(lesson?._sum.amountMicros ?? 0n, period);
   const subscriptionCents = toCents(fixedMicros);
 
   return {

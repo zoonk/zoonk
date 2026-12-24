@@ -14,7 +14,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { companyRowProblem, findTeamIds } from "./company-rows";
 
-/** One of every kind of row nobody owns that a company reaches only because its lesson uses it. */
+/** One of every kind of row a company's lesson uses. Only the lesson and its question name the company. */
 async function lessonWithEverything(organizationId: string, visibility: LibraryVisibility) {
   const [library, lesson, skill, picture, optionPicture, readSource, quotedSource] =
     await Promise.all([
@@ -31,7 +31,7 @@ async function lessonWithEverything(organizationId: string, visibility: LibraryV
   const libraryId = library.organization.id;
 
   const [item, word, sentence] = await Promise.all([
-    itemFixture({ skillId: skill.id }),
+    itemFixture({ organizationId, skillId: skill.id, teamOnly: visibility === "private" }),
     wordFixture({ organizationId: libraryId }),
     sentenceFixture({ organizationId: libraryId }),
   ]);

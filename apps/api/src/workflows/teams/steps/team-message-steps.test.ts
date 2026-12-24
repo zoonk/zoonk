@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { teamMessagesWorkflow } from "./team-messages-workflow";
+import { sendTeamMessagesStep } from "./team-message-steps";
 
 type Values = Record<string, number | string>;
 type Extracted = string | { message: string; values?: Values };
@@ -60,7 +60,7 @@ async function inviteNoah() {
   });
 }
 
-describe(teamMessagesWorkflow, () => {
+describe(sendTeamMessagesStep, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(WORKING);
@@ -80,17 +80,14 @@ describe(teamMessagesWorkflow, () => {
 
     mail.mockResolvedValueOnce(new Response("busy", { status: 429 }));
 
-    await expect(teamMessagesWorkflow({ ids: [id] })).resolves.toStrictEqual({ sent: 0 });
+    await expect(sendTeamMessagesStep([id])).resolves.toBe(0);
 
     mail.mockImplementation(async () => Response.json({ ok: true }));
     vi.setSystemTime(new Date("2026-06-03T14:20:00Z"));
 
-    const runs = await Promise.all([
-      teamMessagesWorkflow({ ids: [id] }),
-      teamMessagesWorkflow({ ids: [id] }),
-    ]);
+    const runs = await Promise.all([sendTeamMessagesStep([id]), sendTeamMessagesStep([id])]);
 
-    expect(runs.reduce((total, { sent }) => total + sent, 0)).toBe(1);
+    expect(runs.reduce((total, sent) => total + sent, 0)).toBe(1);
 
     const body = mail.mock.calls.at(-1)?.[1]?.body;
 

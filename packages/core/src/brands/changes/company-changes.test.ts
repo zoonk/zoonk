@@ -155,7 +155,13 @@ describe("what an approver reads", () => {
     "has every word of a company's %s",
     async (operation) => {
       const world = await companyWorld();
-      const scope = { kind: "company", ...world, seesTeam: true } as const;
+
+      const scope = {
+        kind: "company",
+        organizationId: world.organizationId,
+        product: "brands",
+        seesTeam: true,
+      } as const;
 
       const build = MORE_CHANGES[operation] ?? COMPANY_CHANGES[operation];
       const { model, ...change } = { model: "", ...build?.(world) };
@@ -298,7 +304,7 @@ describe("addresses people click", () => {
         ).length > 0,
     );
 
-    const fields = [...COMPANY_MODELS].flatMap(([model, listed]) =>
+    const fields = [...COMPANY_MODELS.brands].flatMap(([model, listed]) =>
       listed
         .filter(({ fields: names, rules }) => ADDRESS.test([...names, rules].join(" ")))
         .map(({ operation }) => `${model} ${operation}`),

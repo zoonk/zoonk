@@ -10,6 +10,7 @@ import { seeColleaguePart } from "../practice/play-colleague";
 import { claimPracticeReview, savePracticeReview } from "../practice/review-run";
 import { seePractice } from "../practice/see-practice";
 import { readPracticeForModel } from "../practice/see-run";
+import { seeTeamPractice } from "../practice/see-team";
 import { settlePracticeLine } from "../practice/settle-line";
 import {
   listMyShown,
@@ -26,7 +27,14 @@ import {
   seeSituationPage,
 } from "../practice/situations";
 import { startPractice } from "../practice/start-practice";
+import { askSituationTest } from "../practice/test-situation";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
+import { changeCompanySettings, readCompanySettings } from "./company/change-company";
+import { approvePeople, declinePeople, listWaitingPeople } from "./joining/answer-people";
+import { applyPeopleList } from "./joining/apply-people-list";
+import { listJoinLinks, makeJoinLink, stopJoinLink } from "./joining/join-links";
+import { listPeopleLists, readPeopleList, startPeopleList } from "./joining/people-list";
+import { undoPeopleList } from "./joining/undo-people-list";
 import { changeGroupPeople } from "./people/change-group-people";
 import { changeRole } from "./people/change-role";
 import { listGroups, makeGroup, renameGroup } from "./people/groups";
@@ -48,14 +56,29 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   answerShownPractice,
   listShownToMe,
   seeShownPractice,
+  applyPeopleList,
+  approvePeople,
+  askSituationTest,
   bringBackPerson,
+  changeCompanySettings,
   changeGroupPeople,
   changeRole,
+  declinePeople,
   listGroups,
+  listJoinLinks,
   listPeople,
+  listPeopleLists,
+  listWaitingPeople,
   makeGroup,
+  makeJoinLink,
+  readCompanySettings,
+  readPeopleList,
   renameGroup,
+  seeTeamPractice,
+  startPeopleList,
+  stopJoinLink,
   takeOutPerson,
+  undoPeopleList,
 ];
 
 /** Everything somebody can see or do of their own at a company. */

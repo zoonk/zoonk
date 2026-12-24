@@ -1,7 +1,6 @@
 import { type Sql, type TransactionClient, sql } from "@zoonk/db";
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
-import { toLessonOwnedBySql } from "../../library/_utils/content-organization";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
 
 /** Whose rows, and whether what only the company's team sees is among them. */
@@ -30,7 +29,7 @@ async function findCompanyIds(
    */
   const isSeenLesson = (lessonId: Sql) => sql`EXISTS (
     SELECT 1 FROM library_lessons l
-    WHERE l.id = ${lessonId} AND ${toLessonOwnedBySql(organizationId)}
+    WHERE l.id = ${lessonId} AND l.organization_id = ${organizationId}::uuid
       AND (${seesTeam} OR l.visibility = 'public'))`;
 
   // An explanation our AI wrote holds what someone typed, so the company reaches only its own.
@@ -40,13 +39,10 @@ async function findCompanyIds(
       asked.id = ${organizationId}::uuid
       OR EXISTS (SELECT 1 FROM products row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
       OR EXISTS (SELECT 1 FROM courses row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid ${forEveryone})
-      OR EXISTS (SELECT 1 FROM library_chapters row LEFT JOIN courses home ON home.id = row.home_course_id
-        WHERE row.id = asked.id AND COALESCE(row.organization_id, home.organization_id) = ${organizationId}::uuid ${forEveryone})
+      OR EXISTS (SELECT 1 FROM library_chapters row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid ${forEveryone})
       OR ${isSeenLesson(sql`asked.id`)}
       OR EXISTS (SELECT 1 FROM library_steps row WHERE row.id = asked.id AND ${isSeenLesson(sql`row.lesson_id`)})
-      OR EXISTS (SELECT 1 FROM items row WHERE row.id = asked.id ${askedByEveryone} AND (row.organization_id = ${organizationId}::uuid
-        OR (row.organization_id IS NULL AND EXISTS (SELECT 1 FROM library_steps step
-          WHERE step.item_id = row.id AND ${isSeenLesson(sql`step.lesson_id`)}))))
+      OR EXISTS (SELECT 1 FROM items row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid ${askedByEveryone})
       OR EXISTS (SELECT 1 FROM answer_explanations row
         LEFT JOIN library_steps step ON step.id = row.step_id LEFT JOIN items item ON item.id = row.item_id
         WHERE row.id = asked.id AND row.model = ${COMPANY_WRITER} AND ((item.organization_id = ${organizationId}::uuid AND (${seesTeam} OR NOT item.team_only))
@@ -56,8 +52,7 @@ async function findCompanyIds(
       OR EXISTS (SELECT 1 FROM tutor_figures row JOIN library_steps step ON step.id = row.step_id
         WHERE row.id = asked.id AND ${isSeenLesson(sql`step.lesson_id`)})
       OR EXISTS (SELECT 1 FROM chapter_mind_maps map JOIN library_chapters row ON row.id = map.chapter_id
-        LEFT JOIN courses home ON home.id = row.home_course_id
-        WHERE map.id = asked.id AND COALESCE(row.organization_id, home.organization_id) = ${organizationId}::uuid ${forEveryone})
+        WHERE map.id = asked.id AND row.organization_id = ${organizationId}::uuid ${forEveryone})
       OR EXISTS (SELECT 1 FROM brand_sites row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
       OR EXISTS (SELECT 1 FROM brand_pages row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
       OR EXISTS (SELECT 1 FROM brand_documents row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid ${readByEveryone})

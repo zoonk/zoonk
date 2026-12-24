@@ -2,7 +2,6 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { type TransactionClient } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
-import { lessonsOwnedBy } from "../../library/_utils/content-organization";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { hasLivePlan } from "../has-live-plan";
 import { type TeamsJob, type WritingPayer } from "../jobs";
@@ -54,7 +53,7 @@ async function areTheirs(
       ownerId: null,
       ...(freeCourseId
         ? { homeChapter: { homeCourseId: freeCourseId }, organizationId: payer.organizationId }
-        : { OR: [{ organizationId: payer.organizationId }, lessonsOwnedBy(null)] }),
+        : { OR: [{ organizationId: payer.organizationId }, { organizationId: null }] }),
     },
   });
 

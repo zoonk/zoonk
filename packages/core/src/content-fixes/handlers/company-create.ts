@@ -55,6 +55,8 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
   row: z.ZodType<Row>;
   rules: string;
   table: Sql;
+  /** Its rules at a company that trains its people. */
+  teams?: { example?: Json; rules: string };
   toFields: (row: Row) => Fields;
   undo: (db: TransactionClient, id: string, scope: FixScope) => Promise<Resolution<unknown>>;
   /** What people read of it that others can change, so undoing it never takes their words along. */
@@ -143,6 +145,7 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
           fields: spec.fields.parse(value.create),
           id: idSchema.optional().parse(value.id),
         })),
+      teams: spec.teams,
     },
     resolve,
     revert: (db, stored, _context, scope) => spec.undo(db, stored.id, scope),
