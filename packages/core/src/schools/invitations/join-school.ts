@@ -13,6 +13,7 @@ import { findKeyByCode, findKeyByLink } from "../keys/find-key";
 import { toFirstName, toFullName } from "../keys/key-students";
 import { getSchoolRole } from "../roles/role-list";
 import { liveRole } from "../roles/role-rules";
+import { joinRecords } from "./join-records";
 import { readOffers } from "./offers";
 
 /** A printed code as it was typed, or what the square or the email's link holds. */
@@ -206,71 +207,6 @@ export async function seeInvitation(
   return typeof invitation === "object" && invitation
     ? { invitation, status: "ready" }
     : { status: invitation ?? "ended" };
-}
-
-/**
- * Someone who's already in the school under another record, such as a teacher whose child studies there. All
- * that the invited record was for goes to the one they sign in with, so they're one person here. Says which
- * children came along.
- */
-async function joinRecords({
-  db,
-  from,
-  now,
-  to,
-}: {
-  db: SchoolsDb;
-  from: string;
-  now: Date;
-  to: string;
-}) {
-  const [roles, ownRoles, children, ownChildren, contacts, ownContacts] = [
-    await db.schoolRole.findMany({ where: { ...liveRole(now), personId: from } }),
-    await db.schoolRole.findMany({ where: { endsAt: null, personId: to } }),
-    await db.guardian.findMany({ where: { adultId: from } }),
-    await db.guardian.findMany({ where: { adultId: to } }),
-    await db.contact.findMany({ where: { personId: from } }),
-    await db.contact.findMany({ where: { personId: to } }),
-  ];
-
-  const newRoles = roles.filter(
-    (role) =>
-      !ownRoles.some(
-        (own) =>
-          own.role === role.role &&
-          own.reach === role.reach &&
-          own.classId === role.classId &&
-          own.classSubjectId === role.classSubjectId &&
-          own.studentId === role.studentId,
-      ),
-  );
-
-  const newChildren = children.filter(
-    ({ childId }) => childId !== to && !ownChildren.some((own) => own.childId === childId),
-  );
-
-  const newContacts = contacts.filter(
-    ({ address, channel }) =>
-      !ownContacts.some((own) => own.address === address && own.channel === channel),
-  );
-
-  await db.schoolRole.updateMany({
-    data: { personId: to },
-    where: { id: { in: newRoles.map(({ id }) => id) } },
-  });
-
-  await db.guardian.updateMany({
-    data: { adultId: to },
-    where: { id: { in: newChildren.map(({ id }) => id) } },
-  });
-
-  await db.contact.updateMany({
-    data: { personId: to },
-    where: { id: { in: newContacts.map(({ id }) => id) } },
-  });
-
-  await db.schoolPerson.update({ data: { mergedIntoId: to }, where: { id: from } });
-  return newChildren;
 }
 
 function toPersonTarget({
