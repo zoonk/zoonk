@@ -5,9 +5,15 @@ import { openIco } from "./read-ico";
 /** Twice what the largest mark on a page draws. */
 const EDGE = 512;
 /** A picture that opens to more than this would take the server's memory. */
-const MAX_PIXELS = 50_000_000;
+const MOST_PIXELS = 50_000_000;
 /** The density an SVG's own size is written for, and the most sharp takes. */
 const DENSITY = { max: 100_000, own: 72 };
+const MAX_SVG_BYTES = 500_000;
+/**
+ * Stacked filters hold the renderer for minutes, and nothing stops it once it starts. The rest are
+ * ways to write one that this wouldn't see.
+ */
+const SVG_FILTER = /filter|<!entity|&#|\\|\0/iu;
 
 const SAMPLE_EDGE = 64;
 const CHANNELS = 4;
@@ -45,18 +51,26 @@ function isAtLeast({ blue, green, red }: Pixel, level: number): boolean {
   return Math.min(red, green, blue) >= level;
 }
 
-async function open(file: Uint8Array) {
+function isCostlySvg(file: Uint8Array): boolean {
+  return file.length > MAX_SVG_BYTES || SVG_FILTER.test(new TextDecoder().decode(file));
+}
+
+async function open(file: Uint8Array, limitInputPixels: number) {
   const picture = await openIco(file);
 
   if (!picture) {
     throw new Error("An icon file with no picture we can open");
   }
 
-  const limits = { limitInputPixels: MAX_PIXELS };
+  const limits = { limitInputPixels };
   const { format, height, width } = await sharp(picture, limits).metadata();
 
   if (format !== "svg") {
     return { isVector: false, picture: sharp(picture, limits).autoOrient() };
+  }
+
+  if (isCostlySvg(picture)) {
+    throw new Error("An SVG that could take too long to draw");
   }
 
   const density = Math.min((DENSITY.own * EDGE) / Math.max(height, width), DENSITY.max);
@@ -88,17 +102,12 @@ async function measure(drawing: Buffer) {
   const pixels = await readPixels(sharp(drawing).resize(SAMPLE_EDGE, SAMPLE_EDGE, { fit: "fill" }));
 
   const visible = pixels.filter(({ alpha }) => alpha >= VISIBLE);
-  const { blue = 0, green = 0, red = 0 } = pixels[SAMPLE_EDGE / 2] ?? {};
 
   return {
     coverage: visible.length / pixels.length,
-    /** The middle of its top side, past any round corner. */
-    edgeColor: `rgb(${red}, ${green}, ${blue})`,
-    height,
     isLight: visible.every((pixel) => isAtLeast(pixel, LIGHT)),
     long: Math.max(height, width),
     stretch: Math.max(height, width) / Math.min(height, width),
-    width,
   };
 }
 
@@ -106,10 +115,10 @@ async function measure(drawing: Buffer) {
  * A company's picture as its square mark draws it, on white. One with a background of its own fills
  * the square; any other is centered in it.
  */
-export async function drawLogo(file: Uint8Array): Promise<Logo> {
-  const { isVector, picture } = await open(file);
+export async function drawLogo(file: Uint8Array, maxPixels = MOST_PIXELS): Promise<Logo> {
+  const { isVector, picture } = await open(file, maxPixels);
   const { drawing, isClear, isOpen } = await trim(picture);
-  const { coverage, edgeColor, height, isLight, long, stretch, width } = await measure(drawing);
+  const { coverage, isLight, long, stretch } = await measure(drawing);
 
   if (coverage === 0 || (isLight && !isClear)) {
     throw new Error("A picture with nothing to see on white");
@@ -117,26 +126,29 @@ export async function drawLogo(file: Uint8Array): Promise<Logo> {
 
   const hasOwnCorners = isClear && coverage >= FULL && stretch < SQUARE_STRETCH;
   const isFull = !isOpen || hasOwnCorners;
-  const margin = isFull ? 0 : Math.round((long * MARGIN) / (1 - 2 * MARGIN));
-  const side = long + 2 * margin;
+  const room = isFull ? EDGE : Math.round(EDGE * (1 - 2 * MARGIN));
 
-  const square = await sharp(drawing)
+  const { data: fitted, info } = await sharp(drawing)
+    .resize({ fit: "inside", height: room, width: room, withoutEnlargement: true })
+    .png()
+    .toBuffer({ resolveWithObject: true });
+
+  const side = Math.round((Math.max(info.height, info.width) * EDGE) / room);
+
+  const square = await sharp(fitted)
     .extend({
       background: "#00000000",
-      bottom: Math.floor((side - height) / 2),
-      left: Math.ceil((side - width) / 2),
-      right: Math.floor((side - width) / 2),
-      top: Math.ceil((side - height) / 2),
+      bottom: Math.floor((side - info.height) / 2),
+      left: Math.ceil((side - info.width) / 2),
+      right: Math.floor((side - info.width) / 2),
+      top: Math.ceil((side - info.height) / 2),
     })
     .png()
     .toBuffer();
 
-  const ground = isClear && isLight ? DARK : "#ffffff";
-
   const { data, error } = await optimizeImage({
-    background: hasOwnCorners ? edgeColor : ground,
+    background: isClear && isLight ? DARK : "#ffffff",
     image: square,
-    maxEdge: EDGE,
   });
 
   if (error) {

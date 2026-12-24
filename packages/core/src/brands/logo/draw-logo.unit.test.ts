@@ -87,10 +87,29 @@ describe(drawLogo, () => {
     expect(middle.red).toBeGreaterThan(240);
   });
 
+  it("keeps a shape cut out of a logo", async () => {
+    const cross = `<path fill="#1f7a4d" fill-rule="evenodd" d="M0 0H64V64H0ZM28 12H36V52H28Z"/>`;
+    const { image } = await drawLogo(svg(cross));
+
+    const [side, middle] = await Promise.all([
+      colorAt(image, { x: 0.1, y: 0.5 }),
+      colorAt(image, MIDDLE),
+    ]);
+
+    expect(side.red).toBeLessThan(80);
+    expect(middle.red).toBeGreaterThan(240);
+  });
+
   it("refuses a blank picture", async () => {
     await expect(drawLogo(svg(`<rect width="64" height="64" fill="#fff"/>`))).rejects.toThrow(
       "nothing to see",
     );
+  });
+
+  it("refuses an SVG with filters, which can hold the server for minutes", async () => {
+    const filter = `<filter id="f"><feGaussianBlur stdDeviation="500"/></filter><rect filter="url(#f)"/>`;
+
+    await expect(drawLogo(svg(filter))).rejects.toThrow("too long");
   });
 
   it("never opens a file of ours that an SVG points at", async () => {

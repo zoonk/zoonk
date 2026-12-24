@@ -1,8 +1,13 @@
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { type PageIcons, readPageIcons } from "../../library/products/page-tags";
+import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { decodePage } from "../../library/sources/decode-page";
-import { fetchDocument } from "../../library/sources/fetch-document";
+import {
+  PermanentDocumentError,
+  fetchDocument,
+  readFailedStatus,
+} from "../../library/sources/fetch-document";
 import { type Logo, drawLogo } from "./draw-logo";
 import { readManifestIcons, readStatedLogos, toLogoAddresses } from "./logo-addresses";
 
@@ -11,6 +16,8 @@ const DEADLINE_MS = 10_000;
 const PAGE_BYTES = 10_000_000;
 const PICTURE_BYTES = 5_000_000;
 
+/** Far past any real icon, and a site can send several at once. */
+const PICTURE_PIXELS = 16_777_216;
 /** More than any real site declares, so a page listing thousands can't keep us fetching. */
 const MOST_ADDRESSES = 24;
 
@@ -27,35 +34,45 @@ type Declared = Pick<PageIcons, "icons" | "themeColor"> & {
 };
 
 async function readText(url: string) {
-  // oxlint-disable-next-line zoonk/no-silent-catch -- A site that refuses our reader still has its usual addresses and an index's copy.
-  const { data } = await safeAsync(() =>
-    fetchDocument(url, { deadlineMs: DEADLINE_MS, maxBytes: PAGE_BYTES }),
-  );
+  const {
+    bytes,
+    charset,
+    contentType,
+    url: address,
+  } = await fetchDocument(url, {
+    allowRedirect: (target) => toRegistrableDomain(target.href) === toRegistrableDomain(url),
+    deadlineMs: DEADLINE_MS,
+    maxBytes: PAGE_BYTES,
+  });
 
-  return (
-    data && {
-      text: decodePage({
-        bytes: data.bytes,
-        charset: data.charset,
-        isHtml: data.contentType.includes("html"),
-      }),
-      url: data.url,
-    }
-  );
+  return {
+    text: decodePage({ bytes, charset, isHtml: contentType.includes("html") }),
+    url: address,
+  };
 }
 
-async function readDeclared(site: string): Promise<Declared> {
-  const home = await readText(site);
+async function readManifest(url: string): Promise<string[]> {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The page's own icons are enough without it.
+  const { data } = await safeAsync(() => readText(url));
+  return data ? readManifestIcons({ json: data.text, url: data.url }) : [];
+}
 
-  if (!home) {
+/** Null for a site that moved to another domain, whose icons may be another company's. */
+async function readDeclared(site: string): Promise<Declared | null> {
+  const { data: home, error } = await safeAsync(() => readText(site));
+
+  if (error instanceof PermanentDocumentError && readFailedStatus(error) === null) {
+    return null;
+  }
+
+  // One that refuses our reader still has its usual addresses and an index's copy.
+  if (error) {
     return { icons: [], logos: [], themeColor: null };
   }
 
   const page = { html: home.text, url: home.url };
   const { homeLinkImage, icons, manifestUrl, themeColor } = readPageIcons(page);
-  const manifest = manifestUrl ? await readText(manifestUrl) : null;
-
-  const inManifest = manifest ? readManifestIcons({ json: manifest.text, url: manifest.url }) : [];
+  const inManifest = manifestUrl ? await readManifest(manifestUrl) : [];
 
   return {
     icons: [...icons, ...inManifest],
@@ -72,7 +89,7 @@ async function readLogo(url: string): Promise<Logo | null> {
       maxBytes: PICTURE_BYTES,
     });
 
-    return drawLogo(bytes);
+    return drawLogo(bytes, PICTURE_PIXELS);
   });
 
   return data && data.edge >= SMALLEST_EDGE ? data : null;
@@ -91,29 +108,34 @@ function toIndexedIcon(site: string): string {
   return `https://www.google.com/s2/favicons?sz=256&domain=${new URL(site).hostname}`;
 }
 
+function pickSharp(logos: Logo[]): Logo | null {
+  return logos.find(({ edge }) => edge >= SHARP_EDGE) ?? null;
+}
+
 /**
  * The logo a company's site shows for itself, ready to store, and the color the site declares. Its
- * own icons come first, since they're made to be read in a small square.
+ * own icons come first, since they're made to be read in a small square, and a small one only when
+ * nothing sharper turns up.
  */
 export async function findBrandLogo(
   site: string,
 ): Promise<{ logo: Logo | null; themeColor: string | null }> {
-  const { icons, logos, themeColor } = await readDeclared(site);
+  const declared = await readDeclared(site);
+
+  if (!declared) {
+    return { logo: null, themeColor: null };
+  }
+
+  const { icons, logos, themeColor } = declared;
   const usual = ["/apple-touch-icon.png", "/favicon.ico"].map((path) => new URL(path, site).href);
+  const asIcons = await readLogos(toLogoAddresses([...icons, ...usual]));
+  const icon = pickSharp(asIcons);
 
-  const [asIcons, asLogos, indexed] = await Promise.all([
-    readLogos(toLogoAddresses([...icons, ...usual])),
-    readLogos(toLogoAddresses(logos)),
-    readLogos([toIndexedIcon(site)]),
-  ]);
+  if (icon) {
+    return { logo: icon, themeColor };
+  }
 
-  const found = [
-    ...asIcons,
-    ...asLogos.filter(({ stretch }) => stretch <= LONGEST_STRETCH),
-    ...indexed,
-  ];
-
-  const logo = found.find(({ edge }) => edge >= SHARP_EDGE) ?? found[0] ?? null;
-
-  return { logo, themeColor };
+  const read = await readLogos([...toLogoAddresses(logos), toIndexedIcon(site)]);
+  const others = read.filter(({ stretch }) => stretch <= LONGEST_STRETCH);
+  return { logo: pickSharp(others) ?? asIcons[0] ?? others[0] ?? null, themeColor };
 }

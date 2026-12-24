@@ -32,9 +32,10 @@ describe(toLogoAddresses, () => {
 });
 
 describe(readStatedLogos, () => {
-  it("reads the company's own logo and not its parent's", () => {
+  it("reads the company's own logo, not its parent's or a product maker's", () => {
     const html = `<script type="application/ld+json">{"@graph":[
       {"@type":"Organization","url":"https://bigfoods.example/","logo":"https://bigfoods.example/logo.png"},
+      {"@type":"Product","brand":{"@type":"Brand","logo":"https://millmaker.example/logo.png"}},
       {"@type":"Bakery","logo":{"@type":"ImageObject","url":"/fern-logo.svg"}}
     ]}</script>`;
 

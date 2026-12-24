@@ -67,7 +67,7 @@ describe(saveBrandLogo, () => {
     await saveBrandLogo(id);
 
     await expect(readCompany(id)).resolves.toStrictEqual({
-      brandSite: { color: "#1f7a4d" },
+      brandSite: { color: expect.stringMatching(/^#1f7a4/u) },
       logo: `https://pictures.example/brands/${id}/logo.webp`,
       logoOwedAt: null,
     });

@@ -56,6 +56,7 @@ function isAboutAnother({ base, owner }: { base: string; owner: object }): boole
   return domain !== null && domain !== toRegistrableDomain(base);
 }
 
+/** The page's own company or its publisher, never what it sells: a shop's product states its maker's logo. */
 function listLogos({ base, value }: { base: string; value: unknown }): string[] {
   if (Array.isArray(value)) {
     return value.flatMap((entry) => listLogos({ base, value: entry }));
@@ -65,9 +66,11 @@ function listLogos({ base, value }: { base: string; value: unknown }): string[] 
     return [];
   }
 
-  return Object.entries(value).flatMap(([key, entry]) =>
-    key === "logo" ? toAddress({ base, value: entry }) : listLogos({ base, value: entry }),
-  );
+  return [
+    ...toAddress({ base, value: value.logo }),
+    ...listLogos({ base, value: value["@graph"] }),
+    ...listLogos({ base, value: value.publisher }),
+  ];
 }
 
 /** The logos a page's structured data gives the company it's about. */

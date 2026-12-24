@@ -29,11 +29,18 @@ export async function listOwedLogos(now = new Date()): Promise<string[]> {
   return companies.map(({ id }) => id);
 }
 
+/** Research found its logo before it had a page to color. */
+const UNCOLORED = {
+  brandSite: { claimedAt: null, color: null, removedAt: null },
+  domain: { not: null },
+  kind: "brand",
+} satisfies OrganizationWhereInput;
+
 /** Internal workflow bridge: a company's first logo and color, from its own website. */
 export async function saveBrandLogo(organizationId: string): Promise<void> {
   const company = await prisma.organization.findFirst({
-    select: { domain: true, website: true },
-    where: { ...OWED, id: organizationId },
+    select: { domain: true, logo: true, website: true },
+    where: { OR: [OWED, UNCOLORED], id: organizationId },
   });
 
   if (!company) {
@@ -45,22 +52,23 @@ export async function saveBrandLogo(organizationId: string): Promise<void> {
 
   const uploaded =
     logo &&
+    !company.logo &&
     (await uploadImage({ fileName: `brands/${organizationId}/logo.webp`, image: logo.image }));
 
-  if (uploaded?.error) {
+  if (uploaded && uploaded.error) {
     throw uploaded.error;
   }
 
-  await prisma.$transaction(async (tx) => {
-    const { count } = await tx.organization.updateMany({
+  await prisma.$transaction([
+    prisma.organization.updateMany({
       data: uploaded ? { logo: uploaded.data, logoOwedAt: null } : {},
       where: { ...OWED, id: organizationId },
-    });
-
-    if (count > 0 && color) {
-      await tx.brandSite.updateMany({ data: { color }, where: { color: null, organizationId } });
-    }
-  });
+    }),
+    prisma.brandSite.updateMany({
+      data: { color: color ?? undefined },
+      where: { color: null, organizationId },
+    }),
+  ]);
 
   revalidateCourseContent(sitePageTags(organizationId));
 }

@@ -93,6 +93,7 @@ describe(readPageIcons, () => {
 
   it("reads the picture a header links home with, not the first one on the page", () => {
     const html = `<img src="/sale.jpg"><a href="/"><span>Skip</span></a>
+      <a href="#gallery"><img src="/photo.jpg"></a>
       <a href="/"><img src="/orbit-logo.png"></a>`;
 
     expect(readPageIcons({ html, url: BASE }).homeLinkImage).toBe(

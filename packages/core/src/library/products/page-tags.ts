@@ -52,9 +52,9 @@ function toAbsoluteUrl({ base, href }: { base: string; href: string | undefined 
  * The document's elements in order. A template's content and a script's text aren't child elements
  * in the parsed tree, so what no visitor can follow is never listed.
  */
-function listElements(root: DefaultTreeAdapterMap["parentNode"]): Element[] {
+function listElements(html: string): Element[] {
   const elements: Element[] = [];
-  const pending = [root];
+  const pending: DefaultTreeAdapterMap["parentNode"][] = [parse(html)];
 
   for (let node = pending.pop(); node; node = pending.pop()) {
     if ("tagName" in node) {
@@ -195,7 +195,7 @@ function rankIcon(element: Element): number {
 }
 
 function openPage({ html, url }: { html: string; url: string }) {
-  const elements = listElements(parse(html));
+  const elements = listElements(html);
   const byName = (name: string) => elements.filter((element) => element.tagName === name);
 
   const baseHref = byName("base")
@@ -245,9 +245,25 @@ export type PageIcons = {
   themeColor: string | null;
 };
 
+/** One pass, whatever the page nests: a parent is listed before its children. */
+function findHomeLinkImage(
+  elements: Element[],
+  isHome: (link: Element) => boolean,
+): Element | undefined {
+  const inside = new Set<unknown>();
+
+  return elements.find((element) => {
+    if (inside.has(element.parentNode) || (element.tagName === "a" && isHome(element))) {
+      inside.add(element);
+    }
+
+    return element.tagName === "img" && inside.has(element);
+  });
+}
+
 /** The pictures a site declares for itself: what a phone or a browser's tab draws it with. */
 export function readPageIcons({ html, url }: { html: string; url: string }): PageIcons {
-  const { byName, readMeta, resolve } = openPage({ html, url });
+  const { byName, elements, readMeta, resolve } = openPage({ html, url });
   const links = byName("link");
 
   const listIcons = (rel: string) =>
@@ -261,14 +277,12 @@ export function readPageIcons({ html, url }: { html: string; url: string }): Pag
     ...listIcons("icon"),
   ].flatMap((link) => resolve(readAttribute(link, "href")) ?? []);
 
-  const homes = byName("a").filter((anchor) => {
-    const target = resolve(readAttribute(anchor, "href"));
-    return target !== null && (isSamePage(target, url) || isSamePage(target, new URL(url).origin));
+  const homeImage = findHomeLinkImage(elements, (link) => {
+    const href = readAttribute(link, "href");
+    // One that jumps within the page (`#gallery`) isn't a way home.
+    const target = href?.includes("#") ? null : resolve(href);
+    return target !== null && [url, new URL(url).origin].some((home) => isSamePage(target, home));
   });
-
-  const homeImage = homes
-    .flatMap((anchor) => listElements(anchor))
-    .find((element) => element.tagName === "img");
 
   const manifest = links.find((link) => hasToken(link, { name: "rel", token: "manifest" }));
 
@@ -284,13 +298,13 @@ const MAX_READER_TEXT_NODES = 50_000;
 
 /** What a reader sees of a piece of HTML, up to `limit` characters. */
 export function readHtmlText({ html, limit }: { html: string; limit: number }): string {
-  const body = listElements(parse(html)).find((element) => element.tagName === "body");
+  const body = listElements(html).find((element) => element.tagName === "body");
   return readText(body, { limit, maxNodes: MAX_READER_TEXT_NODES });
 }
 
 /** The blocks of structured data (JSON-LD) a page declares, as written. */
 export function readStructuredData(html: string): string[] {
-  return listElements(parse(html)).flatMap((element) => {
+  return listElements(html).flatMap((element) => {
     if (element.tagName !== "script" || readAttribute(element, "type") !== "application/ld+json") {
       return [];
     }
