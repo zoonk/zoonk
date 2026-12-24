@@ -26917,43 +26917,18 @@
       "KeepTrainingClockInput": {
         "type": "object",
         "properties": {
-          "clockId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "description": "The clockId returned by this player's latest lesson start"
-          },
-          "runId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "sequence": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991,
-            "description": "Increase for every visibility transition in this clock, beginning at 1; retry with the same number"
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "paused",
-              "running"
-            ]
-          },
           "schoolId": {
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "clock": {
+            "$ref": "#/components/schemas/LessonClockInput"
           }
         },
         "required": [
-          "clockId",
-          "runId",
-          "sequence",
-          "state",
-          "schoolId"
+          "schoolId",
+          "clock"
         ],
         "additionalProperties": false
       },

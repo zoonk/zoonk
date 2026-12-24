@@ -108,10 +108,10 @@ export function createTrainingAdapters({
         saved: false,
       };
     },
-    updateLessonClock: async (input) => {
+    updateLessonClock: async (clock) => {
       const sent = await changeTraining(
         "keepTrainingClock",
-        { ...input, schoolId },
+        { clock, schoolId },
         { keepalive: true },
       );
 

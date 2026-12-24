@@ -97,11 +97,8 @@ describe("a teacher's own training", () => {
         }),
       leave: () =>
         changeSchool(keepTrainingClock, {
-          clockId,
-          runId: run.runId,
+          clock: { clockId, runId: run.runId, sequence: 1, state: "paused" },
           schoolId,
-          sequence: 1,
-          state: "paused",
         }),
       run,
     };

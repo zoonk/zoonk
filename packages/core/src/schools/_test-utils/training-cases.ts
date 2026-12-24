@@ -30,10 +30,7 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
     ...own,
     input: (place) => ({
       ...inSchool(place),
-      clockId: randomUUID(),
-      runId: randomUUID(),
-      sequence: 1,
-      state: "paused",
+      clock: { clockId: randomUUID(), runId: randomUUID(), sequence: 1, state: "paused" },
     }),
   },
   keepTrainingPlace: {

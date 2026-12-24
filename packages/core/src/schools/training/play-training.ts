@@ -174,13 +174,13 @@ export const keepTrainingPlace = defineSchoolChange({
 /** Time counts only while the lesson is in front of them. */
 export const keepTrainingClock = defineSchoolChange({
   area: "teaching",
-  input: lessonClockInputSchema.extend(atSchool),
+  input: z.strictObject({ ...atSchool, clock: lessonClockInputSchema }),
   isOwnWork: true,
   name: "keepTrainingClock",
   output: moved,
-  run: async ({ actor: { personId }, db }, { schoolId: _schoolId, ...input }) => {
-    const held = await holdTraining({ db, id: input.runId, personId });
-    const timing = held?.isOpen ? moveClock({ input, timing: held.sitting.timing }) : null;
+  run: async ({ actor: { personId }, db }, { clock }) => {
+    const held = await holdTraining({ db, id: clock.runId, personId });
+    const timing = held?.isOpen ? moveClock({ input: clock, timing: held.sitting.timing }) : null;
 
     if (timing) {
       await held?.keepSitting({ ...held.sitting, timing });
