@@ -75,11 +75,11 @@ async function nameRecords({ answer, organization, problem }: Company, words: st
   return {
     batchId: fix.batchId,
     courseId,
-    documentId: document.id,
     jobId: opening.id,
     lessonId: first.lesson.id,
     personId: learner.id,
     problemId: problem.id,
+    sourceId: document.id,
   };
 }
 
@@ -141,7 +141,7 @@ test.describe("someone on the team of two companies", () => {
 
   // A read that isn't in the link's prefetch leaves a skeleton on every press.
   [
-    { links: ["problems", "courses", "docs", "people", "jobs", "settings"], page: "/dashboard" },
+    { links: ["problems", "courses", "sources", "people", "jobs", "settings"], page: "/dashboard" },
     {
       links: [
         "settings/page",

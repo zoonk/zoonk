@@ -2,9 +2,12 @@ import "server-only";
 import { DbNull, prisma } from "@zoonk/db";
 import { type BrandDocumentOrigin, type BrandDocumentProblem } from "@zoonk/db/enums";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
+import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { type PageReading, pageReadingsSchema } from "../../library/sources/_utils/page-readings";
 import { findBrandSubscription } from "../sites/subscription";
+import { isOwnWebsite } from "../websites/own-websites";
 import { listPaidDocuments } from "./_utils/paid-documents";
+import { isWebsite } from "./contract";
 
 export const NOTHING_UNREAD = { pagesRead: DbNull, unreadPages: [] };
 export const NO_REPLACEMENT = { replacementTitle: null, replacementUrl: null } as const;
@@ -12,6 +15,12 @@ export const NO_REPLACEMENT = { replacementTitle: null, replacementUrl: null } a
 export type DocumentToRead = {
   /** The addresses its last reading kept. */
   known: string[];
+  /** The company pays for its page, so the whole address is read, and again each week. */
+  isPaid: boolean;
+  /** An address for customers, which can be a website of the company's own. */
+  isWebsite: boolean;
+  /** The domain it has to stay on, since it speaks for the company. Null for any other address. */
+  ownDomain: string | null;
   organizationId: string;
   origin: BrandDocumentOrigin;
   /** What its company chose to use, without the pages that couldn't be read. */
@@ -23,7 +32,7 @@ export type DocumentToRead = {
 
 /**
  * Internal workflow bridge: the run holds the document's token, so it's the only one reading it.
- * Null when the company took the document out or stopped paying.
+ * Null when the company took the document out, or doesn't pay and it isn't a website.
  */
 export async function startDocumentReading({
   documentId,
@@ -35,11 +44,19 @@ export async function startDocumentReading({
   skipUnread?: boolean;
 }): Promise<DocumentToRead | null> {
   const document = await prisma.brandDocument.findFirst({
-    include: { sources: { select: { source: { select: { url: true } } } } },
+    include: {
+      organization: { select: { domain: true } },
+      sources: { select: { source: { select: { url: true } } } },
+    },
     where: { archivedAt: null, id: documentId, organization: { brandSite: { removedAt: null } } },
   });
 
-  if (!document || !(await findBrandSubscription({ organizationId: document.organizationId }))) {
+  const subscription =
+    document && (await findBrandSubscription({ organizationId: document.organizationId }));
+
+  const isSite = document !== null && isWebsite(document);
+
+  if (!document || (!subscription && !isSite)) {
     return null;
   }
 
@@ -50,9 +67,15 @@ export async function startDocumentReading({
     });
 
   return {
+    isPaid: subscription !== null,
+    isWebsite: isSite,
     known: document.sources.flatMap(({ source }) => source.url ?? []),
     organizationId: document.organizationId,
     origin,
+    ownDomain:
+      isSite && url && isOwnWebsite({ domain: document.organization.domain, website: document })
+        ? toRegistrableDomain(url)
+        : null,
     pagesRead: skipUnread ? pageReadingsSchema.nullable().parse(pagesRead) : null,
     title: replacementTitle ?? title,
     url: replacementUrl ?? url,
@@ -62,6 +85,10 @@ export async function startDocumentReading({
 export type ReadingOutcome =
   /** `gone` are addresses that don't exist anymore, and `found` how many pages it has in all. */
   | { found: number; gone: string[]; status: "read" }
+  /** Only a website's first pages. The rest waits for the company to pay for its page. */
+  | { status: "started" }
+  /** Nothing was read, and it waits the same way. */
+  | { status: "skipped" }
   | { problem: BrandDocumentProblem; status: "failed" }
   /** Some of a file's pages, by number, and what the others say. */
   | { pagesRead: PageReading[]; status: "partlyRead"; unreadPages: number[] }
@@ -71,7 +98,10 @@ export type ReadingOutcome =
 function toState(outcome: ReadingOutcome, now: Date) {
   switch (outcome.status) {
     case "read":
+    case "started":
       return { problem: null, readAt: now, state: "ready" as const, ...NOTHING_UNREAD };
+    case "skipped":
+      return { problem: null, state: "ready" as const, ...NOTHING_UNREAD };
     case "failed":
       return {
         problem: outcome.problem,
@@ -92,6 +122,25 @@ function toState(outcome: ReadingOutcome, now: Date) {
     default:
       return outcome satisfies never;
   }
+}
+
+/** One that only started is due as soon as its company pays, since the sweep reads only theirs. */
+function toNextReading({
+  now,
+  origin,
+  outcome,
+}: {
+  now: Date;
+  origin: BrandDocumentOrigin;
+  outcome: ReadingOutcome;
+}): Date | null {
+  if (origin === "upload") {
+    return null;
+  }
+
+  return outcome.status === "started" || outcome.status === "skipped"
+    ? now
+    : new Date(now.getTime() + MS_PER_WEEK);
 }
 
 /**
@@ -139,7 +188,7 @@ export async function finishDocumentReading({
 
     await tx.brandDocument.update({
       data: {
-        nextReadAt: document.origin === "upload" ? null : new Date(now.getTime() + MS_PER_WEEK),
+        nextReadAt: toNextReading({ now, origin: document.origin, outcome }),
         ...(outcome.status === "read" && { pagesFound: found }),
       },
       where: { id: documentId },

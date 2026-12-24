@@ -5,6 +5,7 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { siteHostTag, sitePageTags } from "../sites/get-site";
 import { siteUrl } from "../sites/site-url";
+import { takeBackDomain } from "../websites/drop-proofs";
 import { checkName, isNameOfDomain, lockNames, makeWay } from "./address";
 import { openClaimDispute } from "./claim-disputes";
 import { finishHandover, tellAboutClaim } from "./claim-news";
@@ -131,7 +132,7 @@ async function isFreeToTake(tx: TransactionClient, organizationId: string) {
     tx.member.count({ where: { organizationId } }),
     tx.brandPerson.count({ where: { organizationId } }),
     tx.subscription.count({ where: { referenceId: organizationId } }),
-    tx.brandDocument.count({ where: { organizationId } }),
+    tx.brandDocument.count({ where: { isMain: false, organizationId } }),
     tx.invitation.count({ where: { organizationId } }),
     tx.brandProblem.count({ where: { organizationId, ticketCount: { gt: 0 } } }),
     tx.brandHandover.count({ where: { organizationId } }),
@@ -209,8 +210,11 @@ async function takePage(context: Context, { id, identifier, method }: UsedProof)
       return { status: "expired" as const };
     }
 
+    // A mailbox is worth no more than the one another company showed.
+    const retaken = method === "email" ? [] : await takeBackDomain(tx, { domain, organizationId });
+
     if (fresh.claimedAt) {
-      return settleClaimed({ context, method, organizationId, tx });
+      return { ...(await settleClaimed({ context, method, organizationId, tx })), retaken };
     }
 
     const needsPage = fresh.state === "needsProof";
@@ -227,6 +231,7 @@ async function takePage(context: Context, { id, identifier, method }: UsedProof)
       former,
       job: needsPage ? { language: fresh.languages[0] ?? "en", organizationId } : null,
       moved,
+      retaken,
       slug,
       status: "claimed" as const,
     };
@@ -238,8 +243,11 @@ async function finishClaim(context: Context, proof: UsedProof) {
   const { organizationId } = row;
   const result = await takePage(context, proof);
 
+  const retaken = "retaken" in result ? (result.retaken ?? []) : [];
+  revalidateCourseContent(retaken.flatMap((id) => sitePageTags(id)));
+
   if (result.status !== "claimed") {
-    return result;
+    return result.status === "disputed" ? { status: result.status } : result;
   }
 
   const { former, job, moved, slug } = result;

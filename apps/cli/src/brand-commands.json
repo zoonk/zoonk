@@ -170,8 +170,8 @@
   },
   {
     "arguments": [],
-    "command": "documents",
-    "description": "The help pages, folders and files the company's lessons are written from, and who may read each.",
+    "command": "sources",
+    "description": "The company's websites, and the help pages, folders and files its lessons are written from: who may read each, and what a website offers that isn't on the page yet. Connect another website with BrandDocument.create.",
     "file": false,
     "method": "GET",
     "options": [
@@ -187,8 +187,8 @@
         "type": "integer"
       }
     ],
-    "path": "/documents",
-    "summary": "What your lessons are written from"
+    "path": "/sources",
+    "summary": "Your websites, and what your lessons are written from"
   },
   {
     "arguments": [],
@@ -317,7 +317,7 @@
   {
     "arguments": [],
     "command": "changes propose",
-    "description": "Suggests changes to the company's page, products, courses, chapters, lessons, screens, documents or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. A new picture or recording is made only once an admin asks for it there, since it's on the company's bill. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
+    "description": "Suggests changes to the company's page, products, courses, chapters, lessons, screens, sources (websites, folders) or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. A new picture or recording is made only once an admin asks for it there, since it's on the company's bill. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
     "file": true,
     "method": "POST",
     "options": [],

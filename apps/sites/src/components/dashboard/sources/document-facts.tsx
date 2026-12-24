@@ -21,14 +21,15 @@ export function DocumentFacts({
   const count = usePageCount(document);
 
   const facts = [
-    use && {
-      name: t({
-        description: "[audience] Whom a company's document is for, such as its customers.",
-        id: "documentAudience",
-        message: "For",
-      }),
-      value: use.label,
-    },
+    use &&
+      !document.website && {
+        name: t({
+          description: "[audience] Whom a company's document is for, such as its customers.",
+          id: "documentAudience",
+          message: "For",
+        }),
+        value: use.label,
+      },
     (count || document.reading) && {
       name: t("Size"),
       value: (

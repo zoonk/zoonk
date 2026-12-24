@@ -13,6 +13,7 @@ import { toProvenanceData } from "../../library/_utils/library-rows";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { sitePageTags } from "../sites/get-site";
+import { saveMainWebsite } from "../websites/main-website";
 import { keepBrandPageClaims } from "./brand-page-claims";
 import { decideBrandPage } from "./brand-page-policy";
 import { buildExplorerActivity } from "./explorer-activity";
@@ -231,7 +232,12 @@ export async function publishWords(input: Save) {
       },
     });
 
-    const productLines = await saveProducts(tx, input, source.id);
+    const website = await saveMainWebsite(tx, { domain: site.domain, organizationId });
+
+    const productLines = await saveProducts(tx, input, {
+      sourceId: source.id,
+      websiteDocumentId: website.id,
+    });
 
     const stored = await tx.brandPage.create({
       data: { ...key, ...provenance, example: page.example, productLines, question: page.question },

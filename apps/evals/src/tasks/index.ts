@@ -45,6 +45,7 @@ import { findDomainSharesTask } from "./find-domain-shares/task";
 import { findExamDateTask } from "./find-exam-date/task";
 import { findExamDaysTask } from "./find-exam-days/task";
 import { findOfficialSourcesTask } from "./find-official-sources/task";
+import { findOnBrandSiteTask } from "./find-on-brand-site/task";
 import { findPartNumbersTask } from "./find-part-numbers/task";
 import { findProductPagesTask } from "./find-product-pages/task";
 import { findSubjectQuestionsTask } from "./find-subject-questions/task";
@@ -169,6 +170,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       checkBrandExplorerTask,
       groupBrandTicketsTask,
       findChangedLessonsTask,
+      findOnBrandSiteTask,
       pickCompanyPagesTask,
       rewriteLessonLineTask,
       writeBrandExplorerTask,

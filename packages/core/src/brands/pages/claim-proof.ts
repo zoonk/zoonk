@@ -142,6 +142,19 @@ export async function findClaimable({
   return { domain, email, row, status: "ready" } as const;
 }
 
+/** What a code or token is for. One made for a page never proves a website, nor another person's. */
+export function toProofIdentifier({
+  method,
+  userId,
+  what,
+}: {
+  method: BrandClaimProof;
+  userId: string;
+  what: readonly string[];
+}): string {
+  return `brand-claim:${userId}:${method}:${digest(JSON.stringify(what))}`;
+}
+
 export async function claimContext(input: Claim, claimant: Claimant) {
   const { method, organizationId, slug } = input;
 
@@ -160,7 +173,7 @@ export async function claimContext(input: Claim, claimant: Claimant) {
 
   return {
     ...page,
-    identifier: `brand-claim:${userId}:${method}:${digest(JSON.stringify([organizationId, domain, email]))}`,
+    identifier: toProofIdentifier({ method, userId, what: [organizationId, domain, email] }),
     slug: row.claimedAt ? row.organization.slug : slug,
     userId,
   } as const;
@@ -169,16 +182,16 @@ export async function claimContext(input: Claim, claimant: Claimant) {
 export type Context = Extract<Awaited<ReturnType<typeof claimContext>>, { status: "ready" }>;
 
 /**
- * Counts a code about to be mailed to this company's domain, under `lockNames`. False once it had too
- * many. Visitors' codes count apart, so a stranger with no account can't use up those of people with one.
+ * Counts a code about to be mailed to this domain, under `lockNames`. False once it had too many,
+ * whichever company they're for. Visitors' codes count apart, so a stranger with no account can't use up those of people with one.
  */
 export function countMailedCode(
   tx: TransactionClient,
-  { asker, organizationId }: { asker: "account" | "visitor"; organizationId: string },
+  { asker, domain }: { asker: "account" | "visitor"; domain: string },
 ) {
   return countOnceToday(tx, {
     burst: { limit: MAX_OPEN_CODES, ms: EMAIL_TTL },
-    key: `brand-claim-mail:${asker === "visitor" ? "visitor:" : ""}${organizationId}`,
+    key: `brand-claim-mail:${asker === "visitor" ? "visitor:" : ""}${domain}`,
     limit: MAX_DAILY_CODES,
   });
 }
@@ -187,16 +200,19 @@ export async function mailClaimCode({
   code,
   domain,
   email,
+  proves = "page",
   signsIn,
 }: {
   code: string;
   domain: string;
   email: string;
+  proves?: "page" | "website";
   signsIn: boolean;
 }) {
   await sendBrandClaimCode({
     code,
     domain,
+    proves,
     replyTo: `claim-${randomBytes(REPLY_BYTES).toString("hex")}@zoonk.com`,
     signsIn,
     to: email,
@@ -212,10 +228,10 @@ export async function saveProof({
   context,
   method,
 }: {
-  context: Context;
+  context: Pick<Context, "domain" | "identifier" | "userId">;
   method: BrandClaimProof;
 }) {
-  const { identifier, row, userId } = context;
+  const { domain, identifier, userId } = context;
   const byEmail = method === "email";
   const expiresAt = new Date(Date.now() + (byEmail ? EMAIL_TTL : WEB_TTL));
 
@@ -235,9 +251,7 @@ export async function saveProof({
       return { status: byEmail ? "mailLimited" : "limited" } as const;
     }
 
-    const canMail =
-      !byEmail ||
-      (await countMailedCode(tx, { asker: "account", organizationId: row.organizationId }));
+    const canMail = !byEmail || (await countMailedCode(tx, { asker: "account", domain }));
 
     if (!canMail) {
       return { status: "mailLimited" } as const;
@@ -267,7 +281,7 @@ export async function checkProof({
   method,
   token,
 }: {
-  context: Context;
+  context: Pick<Context, "domain" | "identifier">;
   id: string;
   method: BrandClaimProof;
   token: string;

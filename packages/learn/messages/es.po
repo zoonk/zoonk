@@ -13006,6 +13006,7 @@ msgctxt "Dsi9ji"
 msgid "Your answers are graded by level. A points estimate isn’t available for this test yet."
 msgstr "Tus respuestas se califican por nivel. Aún no hay una estimación del puntaje para esta prueba."
 
+#. [citations] Opens where an exam's numbers come from, for someone who wants to check.
 #: src/syllabus/syllabus-notes.tsx
 #: src/syllabus/syllabus-section.tsx
 msgctxt "fhwTpA"

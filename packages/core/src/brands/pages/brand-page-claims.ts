@@ -24,6 +24,28 @@ function inventsNumber(pages: string, text: string): boolean {
   return (text.match(NUMBERS) ?? []).some((number) => !holds(pages, number));
 }
 
+/** Whether a page says these words, whatever its spacing and punctuation. */
+export function holdsPassage(page: string, passage: string): boolean {
+  return holds(toMatchable(page), passage);
+}
+
+/** The products whose name and quoted passage the site writes, each once, with lines that stay true. */
+export function keepProductClaims<
+  Found extends Pick<Product, "name" | "quote"> & { lines: object },
+>({ pages, products }: { pages: string; products: readonly Found[] }): Found[] {
+  const source = toMatchable(pages);
+
+  return products.filter(
+    ({ lines, name, quote }, index) =>
+      holds(source, quote) &&
+      holds(source, name) &&
+      Object.values(lines).every(
+        (line) => typeof line === "string" && isLasting(line) && !inventsNumber(source, line),
+      ) &&
+      products.findIndex((other) => toMatchable(other.name) === toMatchable(name)) === index,
+  );
+}
+
 function isOnSite(pages: string, product: Product): boolean {
   return holds(pages, product.quote) && holds(pages, product.name);
 }
