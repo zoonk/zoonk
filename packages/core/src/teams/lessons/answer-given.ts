@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { runUnderHold } from "@zoonk/ai/provenance/hold";
-import { safeAsync } from "@zoonk/utils/error";
+import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -134,7 +134,10 @@ async function markAnswer({ company, marking }: { company: string; marking: Mark
   const { data: verdict, error } = await safeAsync(() => gradeWithModel({ ...asked, stepId }));
 
   if (error) {
-    reportFailure("Failed to mark an answer in a given lesson", { error, key: "teams-mark" });
+    reportFailure("Failed to mark an answer in a given lesson", {
+      error: withoutPayload(error),
+      key: "teams-mark",
+    });
   }
 
   if (!verdict?.checked) {
