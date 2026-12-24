@@ -39,6 +39,30 @@ export async function readMarks(
   });
 }
 
+/**
+ * What closed terms have on these grades' scales beside those marks: what filled itself, and all of whoever
+ * went to another grade since. A closed term is always read on the scale it was earned on.
+ */
+export async function countClosedMarks(
+  db: SchoolsDb,
+  { grades, yearId }: { grades: readonly string[]; yearId: string },
+): Promise<number> {
+  const keys = [...grades];
+
+  const [row] = await db.$queryRaw<{ count: number }[]>`
+    SELECT count(*)::int AS count
+    FROM term_results result
+      JOIN school_classes class ON class.id = result.class_id
+      CROSS JOIN LATERAL jsonb_array_elements(result.calculated->'parts') part
+      JOIN enrollments place ON place.id = (part->>'enrollmentId')::uuid
+    WHERE class.year_id = ${yearId}::uuid AND result.term_key IS NOT NULL
+      AND result.closed_at IS NOT NULL AND result.calculated->>'gradeKey' = ANY (${keys}::text[])
+      AND part->'cell'->>'value' IS NOT NULL
+      AND NOT (part->'cell'->>'isTyped' = 'true' AND place.grade_key = ANY (${keys}::text[]))`;
+
+  return row?.count ?? 0;
+}
+
 function readMark({ scale, value }: { scale: MarkedScale; value: number | string }) {
   const number = toNumber({ scale, value });
 
