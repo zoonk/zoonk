@@ -11,6 +11,14 @@ function hits(rule: string) {
   return evaluateCapture(read()).filter((finding) => finding.rule === rule);
 }
 
+/** A box on a sheet drawn at half its size, whose 40px margins are 20 on the screen. */
+function hitsOnSheet(box: string) {
+  document.body.innerHTML = `<div data-slot="page" data-zoom="0.5" style="padding:0 40px" data-box="16,0,358,200">
+    <div style="background:rgb(240,240,240)" data-box="${box}"></div></div>`;
+
+  return hits("column");
+}
+
 describe("alignment rules for controls and text", () => {
   it("excludes the composer's addon, a checkbox and an avatar from full-height controls", () => {
     document.body.innerHTML = `<div data-slot="input-group" data-box="16,0,358,44">
@@ -106,6 +114,11 @@ describe("alignment rules for controls and text", () => {
 
     assert.equal(hits("column").length, 1);
     assert.equal(hits("column")[0]?.measured, 24);
+  });
+
+  it("reads the margins of a sheet drawn smaller as they're drawn", () => {
+    assert.deepEqual(hitsOnSheet("36,20,318,36"), []);
+    assert.equal(hitsOnSheet("26,20,338,36").length, 1);
   });
 
   it.each(["web", "android"] as const)(
