@@ -674,8 +674,10 @@ model TeamsWork {
   dueOn           DateTime?       @map("due_on") @db.Date
   /// The day of their first answer or second screen, never of a peek.
   startedOn       DateTime?       @map("started_on") @db.Date
-  /// Written by `finishWork` and by nothing else.
+  /// The day its last part happened. Written by `finishWork`, and by `correctProof` when somebody typed it wrong.
   doneOn          DateTime?       @map("done_on") @db.Date
+  /// The day `finishWork` heard of it, later than `doneOn` when a paper came in afterwards. Payroll counts by it.
+  recordedOn      DateTime?       @map("recorded_on") @db.Date
   /// Only for a check: the company never sees how many tries.
   result          TeamsResult?
   /// What the course takes, the same for everybody. Never how long this person took.

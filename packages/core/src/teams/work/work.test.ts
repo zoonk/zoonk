@@ -544,6 +544,11 @@ describe("the law a training answers", () => {
       validUntil: new Date("2028-04-07"),
     });
 
+    await expect(world.db.teamsWork.findFirst({ where: { id: workId } })).resolves.toMatchObject({
+      doneOn: taughtOn,
+      recordedOn: new Date("2026-05-20"),
+    });
+
     // The next round comes a month before those two years are over, by the same day.
     const [next] = await giveTo(world, [world.people.carla.id], new Date("2028-03-08T15:00:00Z"));
 

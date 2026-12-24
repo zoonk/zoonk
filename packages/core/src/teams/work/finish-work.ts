@@ -129,7 +129,7 @@ async function saveFinished(
   const doneOn = (work.kind === "training" && lastDay) || today;
   const trainingVersion = work.trainingVersion ?? getVersionToday(work);
   const startedOn = earliest(saved.startedOn, doneOn);
-  const finished = { ...saved, doneOn, startedOn, trainingVersion };
+  const finished = { ...saved, doneOn, recordedOn: today, startedOn, trainingVersion };
 
   await systemDb(tx, organizationId).teamsWork.updateMany({
     data: finished,

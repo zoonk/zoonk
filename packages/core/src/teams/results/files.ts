@@ -113,8 +113,9 @@ export const listEverythingGiven = defineTeamsRead({
 });
 
 /**
- * What goes on the timesheet: the planned minutes of everything with a date somebody finished that month, the
- * same for everybody who finishes. Never how long anybody took.
+ * What goes on the timesheet: the planned minutes of everything with a date we heard was finished that month, the
+ * same for everybody who finishes. Never how long anybody took. A paper that comes in after its month was paid is
+ * paid in this one, and correcting a day never pays twice.
  */
 export const listPaidMinutes = defineTeamsRead({
   input: z.strictObject({ month: monthSchema }),
@@ -130,9 +131,9 @@ export const listPaidMinutes = defineTeamsRead({
     const [works, named] = await Promise.all([
       db.teamsWork.findMany({
         where: {
-          doneOn: { gte: from, lt: addMonths(from, 1) },
           dueOn: { not: null },
           plannedMinutes: { gt: 0 },
+          recordedOn: { gte: from, lt: addMonths(from, 1) },
         },
       }),
       readNamed(db),

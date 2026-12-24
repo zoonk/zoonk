@@ -169,6 +169,7 @@ export const PEOPLE_COLUMNS = {
     personId: "internal",
     plannedMinutes: "minutes",
     practicedOn: "given",
+    recordedOn: "given",
     result: "tests",
     round: "given",
     signature: "proof",

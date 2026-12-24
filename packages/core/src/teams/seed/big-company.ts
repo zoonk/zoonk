@@ -174,6 +174,7 @@ function toWork(company: CompanyWriter, { given, person }: { given: Given; perso
     kind: "training" as const,
     personId: person.id,
     plannedMinutes: MINUTES,
+    recordedOn: isDone ? doneOn : null,
     startedOn: isStarted ? doneOn : null,
     trainingId: given.trainingId,
     trainingVersion: isStarted ? 1 : null,

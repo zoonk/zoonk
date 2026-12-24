@@ -488,6 +488,7 @@ CREATE TABLE "teams_works" (
     "due_on" DATE,
     "started_on" DATE,
     "done_on" DATE,
+    "recorded_on" DATE,
     "result" "TeamsResult",
     "planned_minutes" INTEGER,
     "practiced_on" DATE,
