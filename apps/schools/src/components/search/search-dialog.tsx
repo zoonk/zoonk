@@ -24,6 +24,7 @@ import { useExtracted } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { type SchoolMenu } from "../app/school-navigation";
+import { ListCredits } from "../library/official-text";
 import { type SearchGroup, type SearchRow, buildGroups, listTaskClasses } from "./build-groups";
 import { buildOwnGroups } from "./build-own-groups";
 import { type SearchSchool } from "./school-search";
@@ -292,9 +293,16 @@ function Palette({ known, menu, onOpen: onOpened, school }: Props) {
         />
         <CommandList
           after={
-            <p className="text-muted-foreground px-5 pb-4 text-sm empty:hidden" role="status">
-              {status}
-            </p>
+            <>
+              <p className="text-muted-foreground px-5 pb-4 text-sm empty:hidden" role="status">
+                {status}
+              </p>
+              {groups.some(({ id }) => id === "items") && (
+                <div className="px-5 pb-4 empty:hidden">
+                  <ListCredits items={settled.library.items} />
+                </div>
+              )}
+            </>
           }
         >
           {groups.map(({ id, rows }) => (

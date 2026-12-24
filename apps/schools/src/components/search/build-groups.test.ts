@@ -175,6 +175,7 @@ describe("what the box makes of some words", () => {
         { classId: "eight", className: "8C", gradeKey: "8", subjectId: "eight-math" },
       ],
       code: null,
+      credit: null,
       gradeKey: null,
       id: "fractions",
       isWritten: true,

@@ -1,6 +1,6 @@
 import { QUESTION_GAPS } from "@zoonk/ai/tasks/schools/school-query-words";
 import { z } from "zod";
-import { itemWaitSchema } from "../library/library-contract";
+import { creditSchema, itemWaitSchema } from "../library/library-contract";
 import { planListSchema } from "../teaching/get-plan-list";
 import { type Period } from "./query-period";
 import { type QuestionFacts } from "./question-facts";
@@ -52,6 +52,8 @@ const topicsSchema = z.object({
   items: z.array(
     z.object({
       code: z.string().nullable(),
+      /** The line its license asks for where its words are shown. */
+      credit: creditSchema.nullable(),
       id: z.string(),
       /** The class's subject it was looked at for. */
       subjectId: z.string().nullable(),

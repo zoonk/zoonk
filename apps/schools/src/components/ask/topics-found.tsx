@@ -1,4 +1,5 @@
 import { ItemCode } from "@/components/library/item-code";
+import { ListCredits } from "@/components/library/official-text";
 import { useWaitWords } from "@/components/plan/not-written";
 import { getItemPath } from "@/lib/school-paths";
 import { type TopicsAnswer } from "@zoonk/core/schools/ask/query-answer";
@@ -83,6 +84,7 @@ export function TopicsFound({ items }: Pick<TopicsAnswer, "items">) {
           ))}
         </ListGroup>
       )}
+      <ListCredits items={items} />
     </div>
   );
 }

@@ -58749,6 +58749,24 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "credit": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "license": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "words": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "license",
+                        "words"
+                      ],
+                      "additionalProperties": false
+                    },
                     "id": {
                       "type": "string"
                     },
@@ -58770,6 +58788,7 @@
                   },
                   "required": [
                     "code",
+                    "credit",
                     "id",
                     "subjectId",
                     "title",

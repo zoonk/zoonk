@@ -32,13 +32,18 @@ export async function countUnexplained(context: QueryContext): Promise<Counted |
 
   const isWhole = classIds.length === 0 && gradeKeys.length === 0;
 
-  // A family that said they're coming later did say why.
-  const open = answer.data.absences.filter(
-    ({ className, state }) =>
-      state !== "later" && (isWhole || (className !== null && inClasses.has(className))),
+  const { absences, today } = answer.data;
+
+  // The page lists earlier days nobody asked about too, and a child missing since yesterday is away now. A
+  // family that said they're coming later did say why.
+  const open = absences.filter(
+    ({ className, day, state }) =>
+      state !== "later" &&
+      (day === today || state === "alarm") &&
+      (isWhole || (className !== null && inClasses.has(className))),
   );
 
-  return toCounted(open.length);
+  return toCounted(new Set(open.map(({ personId }) => personId)).size);
 }
 
 /** Families who wrote before today and nobody opened it. They wrote to a person, so no class has a part of it. */

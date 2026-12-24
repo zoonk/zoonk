@@ -23,7 +23,7 @@ export async function findTopicState({
   }
 
   const items = await Promise.all(
-    found.data.items.slice(0, MOST_TOPICS).map(async ({ classes, code, id, title }) => {
+    found.data.items.slice(0, MOST_TOPICS).map(async ({ classes, code, credit, id, title }) => {
       const fit = classes.find(({ classId }) => classIds.includes(classId));
       const page = await getLibraryPage({ classSubjectId: fit?.subjectId, itemId: id, schoolId });
 
@@ -31,6 +31,7 @@ export async function findTopicState({
         ? [
             {
               code,
+              credit,
               id,
               subjectId: page.data.track?.classSubjectId ?? null,
               title,

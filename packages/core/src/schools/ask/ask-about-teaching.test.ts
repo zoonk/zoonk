@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WEDNESDAY, makeMathTeacher } from "../_test-utils/math-teacher";
+import { startCase } from "../absences/hold-absence";
 import { toDate } from "../day/day-date";
 import { answerSchoolQuery } from "./ask-school-question";
 import { type SchoolQuery } from "./school-query";
@@ -8,6 +9,7 @@ import { type SchoolQuery } from "./school-query";
 const EARLY_MONDAY = new Date("2026-09-14T11:00:00Z");
 const MONDAY = "2026-09-14";
 const FRIDAY = "2026-09-18";
+const LAST_FRIDAY = "2026-09-11";
 
 const ANY: SchoolQuery = {
   by: "whole",
@@ -86,14 +88,13 @@ describe("a question about what's taught", () => {
   it("counts who is away with nobody saying why, for the office and not for a teacher", async () => {
     const { school } = made;
 
+    const personId = school.personId(["Ava", "Moss"]);
+    const away = startCase([{ at: EARLY_MONDAY, personId: null, step: "away" }]);
+
+    // Friday's, which nobody asked about in time, is no absence of today's.
     await school.within((db) =>
-      db.absence.create({
-        data: {
-          endsOn: toDate(MONDAY),
-          personId: school.personId(["Ava", "Moss"]),
-          startsOn: toDate(MONDAY),
-          state: "asked",
-        },
+      db.absence.createMany({
+        data: [MONDAY, LAST_FRIDAY].map((day) => ({ day: toDate(day), personId, ...away })),
       }),
     );
 
