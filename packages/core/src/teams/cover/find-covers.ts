@@ -7,8 +7,10 @@ import { hasLivePlan } from "../has-live-plan";
 /** A company that pays for what somebody learns alone. Null `languages`: anything they pick. */
 export type Cover = { languages: readonly string[] | null; organizationId: string };
 
-/** Where people work now: one account, or everybody's. */
-function listPlaces(db: TransactionClient, userId?: string) {
+const WORKS_HERE = { leftOn: null, stays: { some: { toDay: null } } } as const;
+
+/** Where people work now: these places of one account, or everybody's. */
+function listPlaces(db: TransactionClient, ids?: readonly string[]) {
   return everyCompanyDb(db).teamsPerson.findMany({
     select: {
       company: { select: { ownCourses: true } },
@@ -21,7 +23,7 @@ function listPlaces(db: TransactionClient, userId?: string) {
         where: { assignment: { stoppedAt: null }, kind: "language" },
       },
     },
-    where: { leftOn: null, stays: { some: { toDay: null } }, userId: userId ?? { not: null } },
+    where: { ...WORKS_HERE, userId: { not: null }, ...(ids && { id: { in: [...ids] } }) },
   });
 }
 
@@ -79,7 +81,22 @@ export async function findCovers(
     return [];
   }
 
-  const covers = await listLiveCovers(db, { now, places: await listPlaces(db, userId) });
+  // Nearly everybody works at none, and this read alone says so: a relation costs a statement even when it's empty.
+  const mine = await everyCompanyDb(db).teamsPerson.findMany({
+    select: { id: true },
+    where: { ...WORKS_HERE, userId },
+  });
+
+  if (mine.length === 0) {
+    return [];
+  }
+
+  const places = await listPlaces(
+    db,
+    mine.map(({ id }) => id),
+  );
+
+  const covers = await listLiveCovers(db, { now, places });
   return covers.map(({ languages, organizationId }) => ({ languages, organizationId }));
 }
 
