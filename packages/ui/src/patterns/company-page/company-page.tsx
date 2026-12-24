@@ -71,7 +71,7 @@ export function CompanyPageTitle({ children }: { children: ReactNode }) {
 /** The room of the box, at the size it has with nothing typed in it. */
 function BoxRoom({ children }: { children?: ReactNode }) {
   return (
-    <div className="border-input flex min-h-42 flex-col justify-center rounded-2xl border p-4 sm:min-h-44 sm:p-5">
+    <div className="border-input flex min-h-40 flex-col justify-center rounded-2xl border p-4 sm:min-h-42 sm:p-5">
       {children}
     </div>
   );
