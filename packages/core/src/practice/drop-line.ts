@@ -4,7 +4,6 @@ import { defineOwnChange } from "../teams/access/define-teams-capability";
 import { notThere, refuse } from "../teams/access/teams-answer";
 import { lockRun, runResultSchema } from "./practice-run";
 
-/** "I didn't say that": the line counts for nothing, and the end is read again without it. */
 export const dropPracticeLine = defineOwnChange({
   input: z.strictObject({ position: z.int().min(0), runId: uuidSchema() }),
   name: "dropPracticeLine",

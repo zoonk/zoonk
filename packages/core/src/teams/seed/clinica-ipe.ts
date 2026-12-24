@@ -5,7 +5,6 @@ import { type SeededCompany, writeCompany } from "./write-company";
 
 const at = (name: string) => `ipe-${name}@zoonk.test`;
 
-/** A dentist's clinic in Belo Horizonte, whose owner does everything from a phone. */
 const CLINICA_IPE: SeededCompany = {
   address: "clinica-ipe",
   city: "Belo Horizonte",
@@ -23,7 +22,6 @@ const CLINICA_IPE: SeededCompany = {
     { email: at("davi"), firstDay: 58, name: "Davi Souza" },
     { email: at("lia"), firstDay: 58, name: "Lia Torres" },
     { email: at("rafael"), firstDay: 40, name: "Rafael Dias" },
-    // She also works in Finch Home's warehouse, with the same account.
     { email: "finch-carla@zoonk.test", firstDay: 40, name: "Carla Mendes" },
   ],
   region: "MG",
@@ -64,7 +62,6 @@ const DONA_CELIA: PracticePage = {
   worse: ["Ouvir que já desmarcou antes", "Ser apressada"],
 };
 
-/** What our own test says of a page people may practice. */
 const PASSED = { problems: [], wins: { good: 10, lazy: 0, rude: 0 } };
 
 export async function seedClinicaIpe(now: Date): Promise<void> {

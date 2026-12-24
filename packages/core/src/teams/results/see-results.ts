@@ -17,7 +17,7 @@ const rowSchema = z.object({
   trainingId: uuidSchema(),
 });
 
-/** What each team knows, in three steps. Never a person, and never a team of four. */
+/** In three steps. Never a person, and never a team of four. */
 export const seeResults = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeResults",
@@ -26,10 +26,8 @@ export const seeResults = defineTeamsRead({
     learned: z.int(),
     /** Planned, of what a law or the company's own date asked, done in the last 30 days. */
     minutes: z.int(),
-    /** Courses down, teams across. Null where there's nothing sure to say of that team. */
     rows: z.array(rowSchema),
     teams: z.array(z.object({ id: uuidSchema(), name: z.string() })),
-    /** People who still have something a law asks. */
     toGo: z.int(),
     today: z.date(),
   }),

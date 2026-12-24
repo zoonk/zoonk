@@ -152,7 +152,6 @@ describe("opening a company", () => {
 
     await expect(ask(colleague.id)).resolves.toStrictEqual({ status: "waits" });
 
-    // What deleting an account leaves behind.
     await db.teamsPerson.updateMany({ data: { userId: null }, where: { userId: owner.id } });
 
     await expect(ask(former.id)).resolves.toStrictEqual({ status: "waits" });

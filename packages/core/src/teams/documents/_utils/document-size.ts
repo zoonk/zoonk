@@ -1,7 +1,6 @@
 import { type BrandDocument } from "@zoonk/db";
 import { sourceStructureSchema } from "../../../library/sources/source-contract";
 
-/** What a query on a document brings, for `countPages`. */
 export const WITH_SIZE = {
   _count: { select: { sources: true } },
   sources: { select: { source: { select: { structure: true } } }, take: 1 },

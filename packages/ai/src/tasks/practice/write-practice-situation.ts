@@ -22,7 +22,6 @@ const fallbackModels = ["meta/muse-ember-1.1", "google/gemini-3.5-flash-lite"] a
 
 const PRACTICE_STOPS = ["harassment", "layoff", "debt", "health", "unclear"] as const;
 
-/** Why a description isn't made into a situation. */
 export type PracticeStop = (typeof PRACTICE_STOPS)[number];
 
 const schema = z.object({
@@ -38,9 +37,7 @@ export type WritePracticeSituationParams = {
   analytics?: AiGenerationContext;
   description: string;
   documents?: readonly string[];
-  /** The words that company uses and avoids. */
   houseWords?: HouseWords;
-  /** One of somebody's own, which only they see. */
   isOwn?: boolean;
   language: string;
   model?: string;

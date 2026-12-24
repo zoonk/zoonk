@@ -2,21 +2,17 @@ import { normalizeHeader } from "./column-words";
 import { type TeamDoubt, findTeamDoubts, joinTeams } from "./near-teams";
 import { type ListedPerson } from "./read-people";
 
-/** Somebody of a list, once for however many lines they're on. */
 export type PlannedPerson = Omit<ListedPerson, "row" | "team"> & {
   rows: number[];
   teams: string[];
 };
 
-/** Somebody the company already has. */
 export type KnownPerson = {
   email: string | null;
   firstDay: string | null;
   fromList: boolean;
-  /** They came in, so their email is the one they sign in with. */
   hasCome: boolean;
   id: string;
-  /** Nothing this list says changes them. */
   isFixed: boolean;
   language: string | null;
   name: string;
@@ -27,16 +23,8 @@ export type KnownPerson = {
 
 type Side = { email: string | null; name: string; team: string | null };
 
-/** Two that may be one person. Nobody's joined to somebody else on a name alone. */
-type Doubt = {
-  first: Side;
-  id: string;
-  /** Whoever the company has already, when the first is one of them. */
-  knownId: string | null;
-  /** The line that joins the other one when they are. */
-  row: number;
-  second: Side;
-};
+/** Nobody's joined to somebody else on a name alone. */
+type Doubt = { first: Side; id: string; knownId: string | null; row: number; second: Side };
 
 export type PersonChange = {
   after: Partial<
@@ -51,22 +39,18 @@ export type ListPlan = {
   added: PlannedPerson[];
   changed: PersonChange[];
   doubts: Doubt[];
-  /** Nobody is there yet but whoever opened the company. */
   isFirst: boolean;
   /** On an earlier list and not on this one, when this one is of everybody. They stay unless somebody says otherwise. */
   missing: { id: string; name: string }[];
-  /** The teams it makes, by name. */
   newTeams: string[];
   same: number;
   teamDoubts: TeamDoubt[];
 };
 
-/** The first of the lines somebody is on. */
 export function firstRowOf({ rows }: { rows: readonly number[] }): number {
   return rows[0] ?? 0;
 }
 
-/** What somebody answered to each doubt: whether it's the same person. */
 export type Answers = Readonly<Record<string, boolean>>;
 
 const MIN_SHORT_NAME = 3;
@@ -86,7 +70,6 @@ function areApart(a: Named, b: Named): boolean {
   return (a.email !== null && b.email !== null && a.email !== b.email) || haveTwoNumbers(a, b);
 }
 
-/** The same name, or a short form of it, as Dan is of Daniel. */
 function soundAlike(a: string, b: string): boolean {
   const [one, two] = [a, b].map((name) => normalizeHeader(name).split(" "));
 
@@ -119,7 +102,7 @@ function mayBeSame(a: Named, b: Named): boolean {
   return sharesId(a, b) || (!areApart(a, b) && soundAlike(a.name, b.name));
 }
 
-/** One whole name with another email: a list from payroll often has the one people use at home. */
+/** A list from payroll often has the email people use at home. */
 function hasOneName(a: Named, b: Named): boolean {
   return !haveTwoNumbers(a, b) && normalizeHeader(a.name) === normalizeHeader(b.name);
 }
@@ -165,10 +148,6 @@ function lineDoubtId(a: PlannedPerson, b: PlannedPerson): string {
 
 type Joined = { doubts: Doubt[]; people: PlannedPerson[] };
 
-/**
- * Puts one more person beside the ones before: joined to whom they surely are, or to whom somebody said. `near` is
- * where the ones they could be are. It answers where they went, and as whom.
- */
 function addPerson(
   { doubts, people }: Joined,
   { answers, near, person }: { answers: Answers; near: readonly number[]; person: PlannedPerson },
@@ -231,7 +210,6 @@ function joinLines(lines: readonly ListedPerson[], answers: Answers): Joined {
   return joined;
 }
 
-/** Whoever shares an email, a number or a last name with somebody, and so could be them, in the company's order. */
 function indexKnown(known: readonly KnownPerson[]): (person: Named) => KnownPerson[] {
   const byKey = Map.groupBy(
     known.flatMap((other, index) => keysOf(other).map((key) => ({ index, key, other }))),
@@ -317,10 +295,10 @@ function findChange(person: PlannedPerson, known: KnownPerson): PersonChange {
 }
 
 /**
- * What a list would do: who's new, who changes, who's on an earlier one and not here, and only the doubts. The
- * same function answers the page and does the import, so nothing happens that wasn't shown.
+ * The same function answers the page and does the import, so nothing happens that wasn't shown.
  *
- * A file is taken to be of everybody, and a few pasted names aren't, unless they hold most of the ones listed before.
+ * A file is taken to be of everybody, and a few pasted names aren't, unless they hold most of the ones listed
+ * before.
  */
 export function planList({
   answers = {},
@@ -333,7 +311,6 @@ export function planList({
   isFile?: boolean;
   known: readonly KnownPerson[];
   listed: readonly ListedPerson[];
-  /** The company's own, by name. */
   teams?: readonly string[];
 }): ListPlan {
   const teamDoubts = findTeamDoubts(listed, { teams: hadTeams });

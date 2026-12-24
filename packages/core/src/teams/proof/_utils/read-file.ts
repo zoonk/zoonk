@@ -16,11 +16,10 @@ import { proofRecordSchema, toProofRecord } from "./proof-record";
 
 const daySchema = z.iso.date();
 
-/** What an inspector is shown, which is all `TeamsLink.shows` holds. Everything left out is everything there is. */
+/** All that `TeamsLink.shows` holds. Everything left out is everything there is. */
 export const shownSchema = z.strictObject({
   from: daySchema.nullable().default(null),
   to: daySchema.nullable().default(null),
-  /** Empty: whatever a law asks of the company. */
   trainingIds: z.array(uuidSchema()).default([]),
 });
 
@@ -30,12 +29,10 @@ const missingSchema = z.object({
   excused: z
     .object({ isAway: z.boolean(), until: daySchema.nullable(), why: z.string().nullable() })
     .nullable(),
-  /** Null: all of it, or a part that's theirs to say. */
   left: z.enum(WHATS_LEFT).nullable(),
   name: z.string(),
 });
 
-/** Something the law asks of the company itself that somebody there ticked, by the line of its card. */
 const tickedSchema = z.object({ by: z.string().nullable(), id: z.string(), on: daySchema });
 
 const trainingSchema = z.object({
@@ -43,13 +40,11 @@ const trainingSchema = z.object({
   duties: z.array(tickedSchema),
   id: uuidSchema(),
   law: z.object({ name: z.string(), url: z.string() }).nullable(),
-  /** First in the file: who still has to, and who's away or excused, until when and why. */
   missing: z.array(missingSchema),
   records: z.array(proofRecordSchema),
   title: z.string(),
 });
 
-/** The exact words people were shown, once however many people saw them. */
 const wordsSchema = z.object({
   hash: z.string(),
   language: z.string(),
@@ -73,7 +68,6 @@ function toLaw(card: LawCard | null): { name: string; url: string } | null {
   return text ? { name: text.name, url: text.url } : null;
 }
 
-/** The trainings asked for, and what was kept of each. */
 async function readKept(db: PeopleDb, { now, shown }: { now: Date; shown: Shown }) {
   const { from, to } = shown;
 
@@ -122,7 +116,6 @@ async function readKept(db: PeopleDb, { now, shown }: { now: Date; shown: Shown 
 
 type Ticked = z.output<typeof tickedSchema>;
 
-/** What each training's law asks of the company itself that somebody ticked, with who and when. */
 async function readTicked(
   db: PeopleDb,
   trainings: readonly Pick<TeamsTraining, "companyFacts" | "id">[],
@@ -153,7 +146,6 @@ function whichTrainings({ trainingIds }: Shown): TeamsWhere<"TeamsTraining"> {
     : { cardId: { not: null }, state: { not: "retired" } };
 }
 
-/** Everything a company can show about what its people were taught. Whose records it has is the door's to say. */
 export async function readFile(
   db: PeopleDb,
   { now, organizationId, shown }: { now: Date; organizationId: string; shown: Shown },

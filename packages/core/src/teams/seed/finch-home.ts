@@ -8,7 +8,6 @@ import { type SeededCompany, writeCompany } from "./write-company";
 
 const at = (name: string) => `finch-${name}@zoonk.test`;
 
-/** Furniture, in New York. Three teams, one of every role, and somebody at each point of a course. */
 const FINCH_HOME: SeededCompany = {
   address: "finch-home",
   city: "New York",
@@ -45,7 +44,6 @@ const FINCH_HOME: SeededCompany = {
       place: "Albany",
     },
     { email: at("grace"), firstDay: 150, group: "Shops", name: "Grace Osei", place: "Ithaca" },
-    // Starts next week, so nothing of the company opens for them yet.
     { email: at("hugo"), firstDay: -5, group: "Shops", name: "Hugo Silva", place: "Ithaca" },
     { email: at("paula"), firstDay: 260, group: "Shops", name: "Paula Reyes", place: "Albany" },
   ],
@@ -54,7 +52,6 @@ const FINCH_HOME: SeededCompany = {
   work: ["selfServiceStore"],
 };
 
-/** What whoever joins Support gets, day by day. */
 function listSupportMonth({
   answeringId,
   refundsId,
@@ -130,7 +127,6 @@ export async function seedFinchHome(now: Date): Promise<void> {
     trainingId: lifting.trainingId,
   });
 
-  // A year ago for him, so his next round is open. Hers is in the spring.
   await finch.take({ ago: 355, assignmentId: lifted, by: "Daniel Cho", course: lifting });
   await finch.take({ ago: 200, assignmentId: lifted, by: "Carla Mendes", course: lifting });
   await finch.bringUpToDate();

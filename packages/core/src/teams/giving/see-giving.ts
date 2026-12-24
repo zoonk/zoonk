@@ -5,18 +5,14 @@ import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { nameSome, readGiving } from "./_utils/read-giving";
 
-/** What taking something back would do, read before anybody presses: who has it, and how far they are. */
 export const seeGiving = defineTeamsRead({
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seeGiving",
   needs: "leads",
   output: z.object({
     forEveryone: z.boolean(),
-    /** Whoever has it and didn't start: it leaves their list. */
     notYet: z.int().nonnegative(),
-    /** Whoever began: they finish it. */
     started: z.int().nonnegative(),
-    /** The teams and people it was given to. Empty when there are too many to name, or it's for everybody. */
     to: z.array(z.string()),
   }),
   reach: "people",

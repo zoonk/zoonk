@@ -4,8 +4,8 @@ import { findLanguagesOnTheirWay } from "../../languages/language-on-its-way";
 import { type WorkPlan } from "./plan-works";
 
 /**
- * Without the courses still being written in the language somebody reads. They get theirs once it's there, instead
- * of beginning it in another one.
+ * Whoever reads a language the course is still being written in gets it once it's there, instead of beginning
+ * it in another one.
  */
 export async function withoutWaiting(
   db: SystemDb,

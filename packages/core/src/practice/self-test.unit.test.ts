@@ -13,7 +13,6 @@ const GOOD_LINES: Partial<PracticeMarks>[] = [
 
 const BAD_LINES: Partial<PracticeMarks>[] = [{ rude: true }];
 
-/** The models' part, faked: what each trainee's line would be marked as. */
 function fakeParts(script: Partial<PracticeMarks>[]): PracticeParts {
   return {
     answer: async ({ turn }) => turn.reason,

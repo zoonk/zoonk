@@ -43,13 +43,12 @@ async function makeEmptyCourse(
 }
 
 /**
- * Has a course somebody said yes to written in one more language, at the price the press showed. People who read
- * it get theirs once it's whole and says every rule the first one says. Until then they get the main one.
+ * At the price the press showed. People who read it get theirs once it's whole and says every rule the first
+ * one says. Until then they get the main one.
  */
 export const addLanguage = defineTeamsChange({
   input: z.strictObject({
     language: z.enum(SUPPORTED_LOCALES),
-    /** Made up by the page once for each press. */
     requestId: uuidSchema(),
     trainingId: uuidSchema(),
   }),
@@ -124,7 +123,6 @@ export const addLanguage = defineTeamsChange({
   tool: false,
 });
 
-/** Brings a language up to date with the first one, which changed since. Only the lessons that changed are written. */
 export const updateLanguage = defineTeamsChange({
   input: z.strictObject({ editionId: uuidSchema(), trainingId: uuidSchema() }),
   name: "updateLanguage",

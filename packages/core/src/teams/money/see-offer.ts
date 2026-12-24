@@ -17,28 +17,22 @@ import {
 } from "./_utils/teams-bill-settings";
 import { TEAMS_PLAN } from "./_utils/teams-plan";
 
-/** What's said before a company starts paying, to its owner or to whoever has to ask one. */
 export const seeOffer = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeOffer",
   needs: "runs",
   output: z.object({
-    /** What each person costs in the month its card pays for now. Null before it pays, and with a contract. */
     cardCents: z.int().positive().nullable(),
     currency: z.string(),
-    /** It closed its account, so it opens again before anything else. */
     isClosed: z.boolean(),
-    /** Our team agreed on its price, so the list's isn't what it pays. */
     isContract: z.boolean(),
     isOwner: z.boolean(),
     isPaying: z.boolean(),
     limitCents: z.int().nullable(),
     on: z.object({ calls: z.boolean(), chats: z.boolean() }),
-    /** Who to ask, when it isn't them. */
     ownerName: z.string().nullable(),
     people: z.int().nonnegative(),
     personCents: z.int().positive(),
-    /** Whoever is on its list and gets in once it pays. */
     waiting: z.int().nonnegative(),
   }),
   reach: "company",

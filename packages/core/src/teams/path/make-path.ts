@@ -19,7 +19,6 @@ async function readLanguage(db: CompanyDb): Promise<SupportedLocale> {
   return main && isValidLocale(main) ? main : "en";
 }
 
-/** "First month at a shop", or the same with a number when the company has one already. */
 async function findFreeTitle(db: CompanyDb, title: string): Promise<string> {
   const paths = await db.teamsPath.findMany({
     select: { title: true },
@@ -49,7 +48,6 @@ export async function savePath(
   return path ?? refuse("nameTaken");
 }
 
-/** A first month of the company's own, from one of ours, from what somebody sent, or from nothing. */
 export const makePath = defineTeamsChange({
   input: z.strictObject({
     from: z.discriminatedUnion("kind", [

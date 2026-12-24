@@ -12,7 +12,6 @@ import { toState, workStateSchema } from "./_utils/work-state";
 const KINDS = ["language", "meeting", "news", "situation", "task", "training"] as const;
 
 const workSchema = z.object({
-  /** What gives it to them: something for more people is taken back from all of them. */
   assignmentId: uuidSchema(),
   by: z.enum(["everyone", "firstMonth", "name", "team"]),
   doneOn: z.date().nullable(),
@@ -21,13 +20,11 @@ const workSchema = z.object({
   isRequired: z.boolean(),
   kind: z.enum(KINDS),
   language: z.string().nullable(),
-  /** Of a test, and only that. */
   passed: z.enum(["notYet", "passed"]).nullable(),
   state: workStateSchema,
   title: z.string().nullable(),
 });
 
-/** What to do and who to meet in a first month is read there, on its days. */
 function isOnMonthAlone({
   assignment: { pathId },
   kind,
@@ -58,19 +55,16 @@ function toBy({
   return targets.length > 0 ? "name" : "team";
 }
 
-/** What somebody was given and the day they finished each. How it went is theirs. */
+/** What they were given and the day they finished each. How it went is theirs. */
 export const seePerson = defineTeamsRead({
   input: z.strictObject({ personId: uuidSchema() }),
   name: "seePerson",
   needs: "leads",
   output: z.object({
     awayUntil: z.date().nullable(),
-    /** Training from elsewhere, or in person, that still counts. */
     certificates: z.array(
       z.object({
-        /** Of a certificate of ours, which has a page. */
         code: z.string().nullable(),
-        /** Whether there's a photo of it to open. */
         hasFile: z.boolean(),
         id: uuidSchema(),
         title: z.string(),
@@ -78,12 +72,10 @@ export const seePerson = defineTeamsRead({
       }),
     ),
     groups: z.array(z.object({ id: uuidSchema(), name: z.string() })),
-    /** Whether they have a first month, which has a page of its own. */
     hasMonth: z.boolean(),
     id: uuidSchema(),
     isAway: z.boolean(),
     name: z.string(),
-    /** The practices they picked to show to whoever is asking. */
     shown: z.array(z.object({ id: uuidSchema(), title: z.string().nullable() })),
     today: z.date(),
     works: z.array(workSchema),
@@ -169,7 +161,7 @@ export const seePerson = defineTeamsRead({
   tool: false,
 });
 
-/** Somebody's page came on screen. A read can't say it, since pages are fetched before anybody taps. */
+/** A read can't say somebody's page was opened, since pages are fetched before anybody taps. */
 export const openPerson = defineTeamsChange({
   input: z.strictObject({ personId: uuidSchema() }),
   name: "openPerson",

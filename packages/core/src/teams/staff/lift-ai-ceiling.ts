@@ -8,7 +8,6 @@ import { getTeamsTag } from "../access/run-teams-capability";
 import { endAiCeiling } from "../money/_utils/ai-ceiling";
 import { findTeamsSigner } from "./teams-customers-db";
 
-/** Our team talked to a company that needs more AI than a card that never paid gets. */
 export async function liftAiCeiling({
   approval,
   organizationId,

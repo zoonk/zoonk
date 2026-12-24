@@ -5,7 +5,6 @@ import { readBrief } from "./brief";
 
 type TrainingCourse = { id: string; organizationId: string; title: string };
 
-/** What its writer starts from: the sentence somebody typed, and what they answered about it. */
 export async function readTrainingNeed(
   db: TransactionClient,
   { id, organizationId, title }: TrainingCourse,
@@ -23,7 +22,6 @@ export async function readTrainingNeed(
   return { summary: [words || title, ...answers].join("\n"), title };
 }
 
-/** The rules its lessons have to teach, as its documents say them. None for a course that isn't a team's. */
 export async function listCourseRules(
   { organizationId }: { organizationId: string },
   courseId: string,
@@ -39,7 +37,6 @@ export async function listCourseRules(
   );
 }
 
-/** The documents somebody picked for it, whether or not they were read yet. */
 export async function listPickedDocuments({
   organizationId,
   trainingId,

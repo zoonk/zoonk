@@ -24,7 +24,7 @@ export type FinishedAnswer =
 
 type Work = NonNullable<Awaited<ReturnType<typeof readFinished>>>;
 
-/** What a part said, as the work keeps it. A test once passed stays passed. */
+/** A test once passed stays passed. */
 function toColumns({ facts, today, work }: { facts: WorkFacts; today: Date; work: Work }) {
   const { check, confirmedById, practiced, signature, taught } = facts;
   const signed = signatureSchema.safeParse(work.signature).data;
@@ -45,14 +45,13 @@ function toResult({ passed }: { passed: boolean }) {
 
 type TakenWork = Pick<Work, "assignment" | "kind" | "training">;
 
-/** What changed names its version. Anything else is the course as it is today. */
 function getVersionToday({ assignment, kind, training }: TakenWork): number | null {
   return (kind === "news" ? assignment.newsVersion : training?.version) ?? null;
 }
 
 /**
- * The version of the lessons they begin. A law's course the company took as it is has ours, which may be ahead of what
- * the company told its people.
+ * A law's course the company took as it is has our version, which may be ahead of what the company told its
+ * people.
  */
 async function findVersionToTake(tx: TransactionClient, work: TakenWork): Promise<number | null> {
   const { cardId = null, editions = [] } = work.training ?? {};
@@ -65,7 +64,6 @@ async function findVersionToTake(tx: TransactionClient, work: TakenWork): Promis
   return ours.get(cardId)?.version ?? getVersionToday(work);
 }
 
-/** Fixes the version and the language somebody takes, at their first answer or second screen. */
 export async function startWork(
   tx: TransactionClient,
   {
@@ -74,11 +72,7 @@ export async function startWork(
     organizationId,
     plannedMinutes,
     workId,
-  }: InWork & {
-    language: string | null;
-    /** What the lessons take, the same for everybody. */
-    plannedMinutes: number | null;
-  },
+  }: InWork & { language: string | null; plannedMinutes: number | null },
 ): Promise<boolean> {
   const db = systemDb(tx, organizationId);
 
@@ -110,10 +104,6 @@ export async function startWork(
   return true;
 }
 
-/**
- * Nothing is missing: the day its last part happened, whenever somebody wrote it down, the version they took, the
- * proof, and what changed since they started.
- */
 async function saveFinished(
   tx: TransactionClient,
   {
@@ -175,9 +165,8 @@ async function holdWork(
 }
 
 /**
- * The only writer of "done", for whatever kind of part ended: a lesson, a check, a practice, a signature, a day
- * taught in person, a task somebody confirmed. Under the work's lock it keeps what the part says, and once
- * nothing is missing it writes the day, the proof and what the finish leaves them owed.
+ * The only writer of "done", for whatever kind of part ended. Under the work's lock it keeps what the part
+ * says, and once nothing is missing it writes the day, the proof and what the finish leaves them owed.
  *
  * Asked again, or by two devices at once, it's done once. Asked with no facts, it looks again, such as after
  * practice was turned off.

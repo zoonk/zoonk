@@ -3,18 +3,13 @@ import { type PastLine } from "./read-past";
 
 export type PastPerson = { email: string | null; id: string; name: string; number: string | null };
 
-/** What a company's list has that a past training can be. */
 export type PastPlace = { id: string; words: readonly string[] };
 
 type PastKind = {
-  /** The day the first of them runs out and the day the last does. Null when no line says. */
   from: string | null;
   key: string;
-  /** Everybody it's about, whoever may be somebody else included. */
   people: number;
-  /** What we think it is. */
   suggestedId: string | null;
-  /** As the list calls it. */
   title: string | null;
   until: string | null;
 };
@@ -25,9 +20,7 @@ export type PastPlan = {
   doubts: PastDoubt[];
   found: { key: string; line: PastLine; personId: string }[];
   kinds: PastKind[];
-  /** The names on lines about nobody who's on the company's list. */
   strangers: string[];
-  /** The names on lines with no day we could read, which prove nothing. */
   withoutDay: string[];
 };
 
@@ -45,7 +38,6 @@ function toWords(text: string): string[] {
     .filter((word) => word.length >= MIN_WORD);
 }
 
-/** The one whose words the title shares the most, when it's at least half of them. */
 function suggest(title: string | null, places: readonly PastPlace[]): string | null {
   const said = new Set(toWords(title ?? ""));
 
@@ -123,7 +115,6 @@ function namesOf(lines: readonly PastLine[]): string[] {
   return [...new Set(lines.map(({ name }) => name))];
 }
 
-/** Where each line goes, and only what somebody has to answer. `answers` are the doubts they settled. */
 export function planPast({
   answers = {},
   lines,

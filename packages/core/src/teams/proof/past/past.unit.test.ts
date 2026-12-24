@@ -65,7 +65,6 @@ describe(readPast, () => {
         ["Daniel Cho", "Forklifts", "02/10/2025"],
         ["Marcus Lee", "Forklifts", "soon"],
       ],
-      // Its days say how they're written, whatever is usual there.
       { country: "US" },
     );
 
@@ -119,7 +118,6 @@ describe(planPast, () => {
       withoutDay: ["Grace Osei"],
     });
 
-    // What only Dan has is there to place before anybody says who he is.
     expect(plan.kinds).toMatchObject([
       { people: 3, suggestedId: "respect" },
       { people: 1, suggestedId: null, title: "Forklift license" },

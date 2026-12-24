@@ -26,12 +26,11 @@ import { holdOpenedPart, pinLessons } from "./start-course";
 const lessonAt = { lessonId: uuidSchema(), version: z.int().positive() };
 const inGiven = { givenId: uuidSchema(), ...lessonAt };
 
-/** Which go at a check their screen shows. What arrives from an earlier one is too late to count. */
+/** What arrives from an earlier go at a check is too late to count. */
 export const inRound = { ...inGiven, round: z.int().positive() };
 
 type Asking = { actor: TeamsActor; db: OwnDb; tx: TransactionClient };
 
-/** The lesson somebody names, checked again by whatever they do in it. */
 export async function openForChange(
   { actor, db, tx }: Asking,
   asked: Parameters<typeof openGivenLesson>[1],
@@ -82,7 +81,6 @@ export const answerOutcomeSchema = z.union([
   z.object({ status: z.enum(["invalid", "notFound", "runEnded"]) }),
 ]);
 
-/** Saves an answer once, whoever sends it twice, and says what code makes of it. */
 export const answerLesson = defineOwnChange({
   input: z.strictObject({
     ...inRound,
@@ -162,7 +160,6 @@ export const answerLesson = defineOwnChange({
   },
 });
 
-/** A practice's unsent work goes once it's sent, and the screen opens on what came of it. */
 function leaveExercise(place: LessonPlace | undefined, stepId: string) {
   if (place?.stepId !== stepId || place.view !== "exercise") {
     return {};
@@ -172,7 +169,6 @@ function leaveExercise(place: LessonPlace | undefined, stepId: string) {
   return { place: toJson({ ...rest, view: "debrief" }) };
 }
 
-/** On the first screen with nothing done, they're only looking. */
 function isLooking(place: LessonPlace, { lesson: { steps } }: LoadedLesson): boolean {
   return (
     place.stepId === steps[0]?.id &&
@@ -223,7 +219,6 @@ export const keepPlace = defineOwnChange({
   },
 });
 
-/** Time counts only while the lesson is in front of them. */
 export const keepClock = defineOwnChange({
   input: z.strictObject({
     givenId: uuidSchema(),

@@ -8,7 +8,6 @@ import {
 } from "../../path/_utils/month-start";
 import { addDays, addMonths, daysBetween, earliest, latest } from "./days";
 
-/** A new round is there this many days before its own day. */
 export const ROUND_AHEAD_DAYS = 30;
 
 export type PlannedAssignment = Pick<
@@ -26,10 +25,8 @@ export type PlannedAssignment = Pick<
   | "trainingId"
   | "whoeverJoins"
 > & {
-  /** The day it was given, where the company is. */
   givenOn: Date;
   groupIds: ReadonlySet<string>;
-  /** The row of a first month it gives. */
   month: MonthRow | null;
   personIds: ReadonlySet<string>;
 };
@@ -47,19 +44,12 @@ type PlannedWork = Pick<
   | "startedOn"
   | "trainingId"
   | "trainingVersion"
-> & {
-  /** The language given, for a work of that kind. */
-  language: string | null;
-  /** The row of a first month it came from. */
-  row: HeldRow | null;
-};
+> & { language: string | null; row: HeldRow | null };
 
-/** Something they did that isn't a work here, such as last year's training from another place. */
 type PlannedProof = { doneOn: Date; trainingId: string; validUntil: Date | null };
 
 export type PlannedPerson = NewPerson & {
   proofs: readonly PlannedProof[];
-  /** Since when they work there now: the day they came in, or came back. */
   since: Date;
   /** Every time they were there, for what was only for whoever was. */
   stays: readonly { fromDay: Date; toDay: Date | null }[];
@@ -84,7 +74,6 @@ type Offer = {
   isFirstTime?: boolean;
 };
 
-/** The day something starts to count for somebody, or null when it isn't for them. */
 function reachesFrom(assignment: PlannedAssignment, person: PlannedPerson): Date | null {
   const { forEveryone, givenOn, groupIds, month, personIds, whoeverJoins } = assignment;
 
@@ -129,7 +118,7 @@ function toFinish({ doneOn, trainingVersion }: PlannedWork): Finish[] {
   return doneOn ? [{ doneOn, validUntil: null, version: trainingVersion }] : [];
 }
 
-/** What of theirs answers this assignment. A course done for any reason does; a practice, only since it was given. */
+/** A course done for any reason answers it; a practice, only since it was given. */
 function finishesOf(assignment: PlannedAssignment, person: PlannedPerson): Finish[] {
   const { givenOn, id, kind, month, newsVersion, situationId, trainingId } = assignment;
 
@@ -339,8 +328,8 @@ function hasLanguage(person: PlannedPerson, thing: string): boolean {
 }
 
 /**
- * What somebody's list has to become: everything that reaches them today, less what they have. The same answer
- * however many times it's asked, so giving, joining, moving, coming back and next year are one question.
+ * Everything that reaches them today, less what they have. The same answer however many times it's asked, so
+ * giving, joining, moving, coming back and next year are one question.
  */
 export function planWorks({
   assignments,
@@ -348,10 +337,8 @@ export function planWorks({
   redatedId = null,
   today,
 }: {
-  /** Live ones, of the whole company. */
   assignments: readonly PlannedAssignment[];
   person: PlannedPerson;
-  /** The one whose day just changed. */
   redatedId?: string | null;
   today: Date;
 }): WorkPlan {

@@ -15,10 +15,9 @@ import {
 import { type OwnDb } from "../../access/own-db";
 import { type SavedAnswer, isMarked } from "./own-answers";
 
-/** Enough for any course's documents, and never so many that the lesson gets lost among them. */
 const MOST_RULES = 200;
 
-/** The rules somebody said yes to for this course, with the page each is on. A document itself is never read. */
+/** The rules somebody said yes to for this course. A document itself is never read. */
 export async function readCompanyContext(
   { db, tx }: { db: OwnDb; tx: TransactionClient },
   { keeperId, trainingId }: { keeperId: string | null; trainingId: string },
@@ -49,7 +48,7 @@ export async function readCompanyContext(
   };
 }
 
-/** What they answered and what's right, only once their own answer to this screen was saved and marked. */
+/** Only once their own answer to this screen was saved and marked. */
 function toAnswerContext({
   language,
   saved,
@@ -94,7 +93,6 @@ function toAnswerContext({
     : null;
 }
 
-/** What help reads: the screen they're on, what the lesson teaches, their own answer once it's marked, and the rules. */
 export function toHelpContext({
   company,
   courseTitle,
@@ -104,7 +102,6 @@ export function toHelpContext({
 }: {
   company: LessonCompanyContext;
   courseTitle: string;
-  /** Laid out as they see it. */
   lesson: PlayableLibraryLesson;
   saved: SavedAnswer | undefined;
   stepId: string | null;

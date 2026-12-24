@@ -10,8 +10,8 @@ import { giveMissing } from "../work/give-missing";
 import { readToday } from "./_utils/read-today";
 
 /**
- * Somebody is back from leave: the days they were away are added to what was open, and they get what was given
- * meanwhile. Called when somebody says so, and on the day it was set for. False when they weren't away.
+ * The days they were away are added to what was open, and they get what was given meanwhile. False when they
+ * weren't away.
  */
 export async function comeBack(
   tx: TransactionClient,

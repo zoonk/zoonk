@@ -6,12 +6,9 @@ import { readAccount } from "../joining/_utils/read-account";
 type Look = { color: string | null; logo: string | null; name: string };
 
 export type CompanyStart = {
-  /** Companies somebody already opened with this email's domain, to ask instead of opening another. */
   opened: (Look & { address: string })[];
-  /** Public pages of Zoonk for Brands this person runs, whose look a new company can take. */
   pages: (Look & { id: string })[];
   personName: string;
-  /** Where their company's site probably is. Null with an address anybody can have. */
   workDomain: string | null;
 };
 
@@ -40,7 +37,6 @@ async function findOpened(workDomain: string | null): Promise<CompanyStart["open
   });
 }
 
-/** What we know before somebody opens a company. Null for whoever isn't signed in. */
 export async function getCompanyStart(): Promise<CompanyStart | null> {
   const account = await readAccount();
 

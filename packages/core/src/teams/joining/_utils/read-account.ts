@@ -9,11 +9,11 @@ export type Account = {
   id: string;
   isEmailProven: boolean;
   name: string;
-  /** The domain of their email, once they proved it's theirs and when it isn't one anybody can have. */
+  /** Null until they proved the email is theirs, and for a domain anybody can have. */
   workDomain: string | null;
 };
 
-/** Whoever is signed in, read again. Null for a guest, a closed account and staff looking through somebody's. */
+/** Read again. Null for a guest, a closed account and staff looking through somebody's. */
 export async function readAccount(): Promise<Account | null> {
   const [session] = await Promise.all([getSession(), io()]);
 

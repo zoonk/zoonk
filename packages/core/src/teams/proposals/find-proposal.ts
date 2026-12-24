@@ -8,14 +8,10 @@ import { type ProposalPayload, payloadSchema } from "./proposal-contract";
 type Row = NonNullable<Awaited<ReturnType<SystemDb["teamsProposal"]["findFirst"]>>>;
 type ReadFix = Omit<ContentFix, "changes"> & { changes: StoredChange[] };
 
-/** Something in a proposal somebody opens before saying yes: a lesson, a change or a conversation. */
 type Part = {
-  /** The change it's in. Null for a conversation, which goes beside the lessons. */
   fixId: string | null;
   id: string;
-  /** A lesson with no screens yet, which only we could write. */
   isUnwritten: boolean;
-  /** Which lesson of a new course it is, in order. Null for a change to something that's there. */
   place: number | null;
   title: string | null;
 };
@@ -78,7 +74,6 @@ function toProposal(row: Row, stored: readonly ContentFix[]): Proposal {
   };
 }
 
-/** Each with its lessons and what it asks, read together. The rows are one company's. */
 export async function readProposals(
   tx: TransactionClient,
   { organizationId, rows }: { organizationId: string; rows: readonly Row[] },
@@ -97,7 +92,6 @@ export async function readProposals(
   return rows.map((row) => toProposal(row, byBatch.get(row.batchId ?? "") ?? []));
 }
 
-/** What an AI asked for, by its own id or its lessons' batch. Null when it isn't this company's. */
 export async function findProposal(
   tx: TransactionClient,
   { id, organizationId }: { id: string; organizationId: string },
@@ -124,7 +118,7 @@ export function digestProposal(
     .digest("base64url");
 }
 
-/** Why nobody can say yes to it yet. `media`: its pictures aren't made. `unread`: somebody has to open all of it. */
+/** `media`: its pictures aren't made. `unread`: somebody has to open all of it. */
 export function findProposalProblem({
   fixes,
   openedIds,
@@ -144,7 +138,6 @@ export function findProposalProblem({
   return parts.every(({ id }) => opened.has(id)) ? null : "unread";
 }
 
-/** The course its lessons make, when they make one. */
 export function findNewCourse({ fixes }: Pick<Proposal, "fixes">): string | null {
   const courses = fixes.flatMap(({ changes }) =>
     changes.flatMap((change) =>

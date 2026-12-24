@@ -7,7 +7,6 @@ import { type AllowanceLimit } from "../../entitlements/contract";
 import { hasLivePlan } from "../has-live-plan";
 import { type SwitchedUse, isOn } from "../money/hold-for-company";
 
-/** What each use is to a company that turned off its calls or its help. The rest has no switch. */
 const SWITCHES: Partial<Record<UsageKind, SwitchedUse>> = {
   assist: "help",
   conversation: "calls",
@@ -16,7 +15,6 @@ const SWITCHES: Partial<Record<UsageKind, SwitchedUse>> = {
 };
 
 type OwnLearning = {
-  /** Empty when it costs nothing, such as a lesson that's written. */
   asks: readonly HoldAsk[];
   goalId?: string | null;
   kind: UsageKind;
@@ -37,7 +35,6 @@ export type OwnLearningHold =
   | { limit: AllowanceLimit; status: "waits" }
   | { status: "notCovered" };
 
-/** When the running month ends, and so does what its limit holds back. */
 async function findMonthEnd(
   tx: TransactionClient,
   { now, organizationId }: Pick<OwnLearning, "now" | "organizationId">,
@@ -52,8 +49,8 @@ async function findMonthEnd(
 }
 
 /**
- * Sets a company's money aside for something one of its people picked alone, in the write that starts it. Whoever it
- * is and what they picked stay on the hold, which no page, file or answer of the company's reads.
+ * Runs in the write that starts it. Whoever it is and what they picked stay on the hold, which no page, file
+ * or answer of the company's reads.
  */
 export async function holdOwnLearning(
   tx: TransactionClient,

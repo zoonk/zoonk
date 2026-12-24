@@ -6,17 +6,15 @@ import { notThere, refuse } from "../../access/teams-answer";
 import { byName } from "../../people/_utils/by-name";
 import { countTargets } from "../give-out";
 
-/** More names than these are a number, on a page and in the history. */
 const NAMED = 3;
 
 export type Named = { id: string; name: string };
 
-/** Who something is for in a few words: teams first, then people. Empty when there are too many to name. */
 export function nameSome(rows: readonly Named[]): string[] {
   return rows.length > NAMED ? [] : rows.map(({ name }) => name);
 }
 
-/** The teams and the people of these ids, by name. Whoever this person doesn't reach isn't in it. */
+/** Whoever this person doesn't reach isn't in it. */
 export async function findNamed(
   db: PeopleDb,
   { groupIds, personIds }: { groupIds: readonly string[]; personIds: readonly string[] },
@@ -48,7 +46,6 @@ function checkGiving(
   }
 }
 
-/** Something one person has open, with what gave it to them, for whoever may change it. */
 export async function readTheirs(
   { actor, db }: { actor: TeamsActor; db: PeopleDb },
   workId: string,
@@ -72,8 +69,8 @@ export async function readTheirs(
 }
 
 /**
- * Something given, for whoever may change it for everybody who has it: whoever runs the company, or a lead when
- * it's for their own people alone.
+ * For whoever may change it for everybody who has it: whoever runs the company, or a lead when it's for their
+ * own people alone.
  */
 export async function readGiving(
   { actor, db, tx }: { actor: TeamsActor; db: PeopleDb; tx: TransactionClient },

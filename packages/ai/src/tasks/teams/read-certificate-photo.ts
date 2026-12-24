@@ -25,7 +25,6 @@ const schema = z.object({
   validUntil: lineSchema,
 });
 
-/** What the paper prints, as it prints it: a day is still words here, and code reads it. */
 export type PrintedCertificate = z.output<typeof schema>;
 
 export type ReadCertificatePhotoParams = TeamsTaskOptions & {
@@ -39,7 +38,7 @@ function toLine(text: string | null): string | null {
   return (text && toPlainLine(text)) || null;
 }
 
-/** Copies what a photo of a certificate prints. It judges nothing: whether it's theirs and still good is code's. */
+/** It judges nothing: whether it's theirs and still good is code's. */
 export async function readCertificatePhoto({
   analytics,
   image,

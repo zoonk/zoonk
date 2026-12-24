@@ -5,14 +5,12 @@ import { type Persona } from "./teams-world";
 
 type Given = {
   db: SystemDb;
-  /** Whether the course given to Support has rules to sign, which every finish of it then waits for. */
   hasPolicy: boolean;
   organizationId: string;
   people: Record<Persona, { id: string }>;
   refunds: { trainingId: string; workOf: (persona: Persona) => string };
 };
 
-/** A corrected record of Noah's, a list already added and a certificate he sent. */
 async function addProofs({ db, organizationId, people: { carla, noah } }: Given) {
   const record = {
     doneOn: new Date("2026-03-20"),
@@ -74,17 +72,14 @@ async function addProofs({ db, organizationId, people: { carla, noah } }: Given)
     correctedProofId: proof.id,
     pastListId: pastList.id,
     sentCertificateId: answered.id,
-    /** Nobody answers this one, so its photo stays to be seen. */
     waitingCertificateId: waiting.id,
     warehouseProofId: warehouse.id,
   };
 }
 
-/** What a law's side of a company has: a training, a policy, questions and proofs from elsewhere. */
 export async function addRequired(given: Given) {
   const { db, hasPolicy, people, refunds } = given;
 
-  /** One only a person teaches, open to everybody and given to nobody. */
   const forklifts = await db.teamsTraining.create({
     data: {
       answererId: people.elena.id,
@@ -120,7 +115,6 @@ export async function addRequired(given: Given) {
   return {
     ...(await addProofs(given)),
     forklifts: { trainingId: forklifts.id },
-    /** A question somebody has to answer, when they were given that course. */
     questionTo: (persona: Persona) =>
       refunds.workOf(persona)
         ? (questions.find(({ toId }) => toId === people[persona].id)?.id ?? "")

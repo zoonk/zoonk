@@ -11,10 +11,7 @@ import { listMyCourses } from "../today/see-my-courses";
 import { getEditionTitles } from "../trainings/get-edition";
 import { pickFew, pickTitled, searchInput } from "./search-contract";
 
-/**
- * By what each is called where they see it. Only the few that match are read whole, which is what tells whether
- * somebody can open them.
- */
+/** Only the few that match are read whole, which is what tells whether somebody can open them. */
 async function findCourses(
   db: OwnDb,
   { organizationId, search }: { organizationId: string; search: string },
@@ -47,7 +44,6 @@ async function findCourses(
   return found.filter((course) => course !== null);
 }
 
-/** What's somebody's own to open, by name: the lists of their Courses, Practice and Certificates pages. */
 export const searchOwn = defineOwnRead({
   input: searchInput,
   name: "searchOwn",
@@ -55,7 +51,6 @@ export const searchOwn = defineOwnRead({
     certificates: z.array(
       z.object({ code: z.string().nullable(), id: uuidSchema(), title: z.string() }),
     ),
-    /** `givenId` is the work, or an open course's own id. */
     courses: z.array(
       z.object({
         givenId: uuidSchema(),

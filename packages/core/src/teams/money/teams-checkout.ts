@@ -20,9 +20,7 @@ export type Checkout = {
   email: string;
   locale: string;
   organizationId: string;
-  /** One of the company's own pages to come back to, after its address: `/send?training=…`. */
   page?: string;
-  /** Beside the button on Stripe's page, whose own price says zero: what each person costs. */
   words: string;
 };
 
@@ -187,7 +185,6 @@ export async function openTeamsCheckout(asked: Checkout): Promise<Managed> {
   return { returnTo: session.url, status: "done" };
 }
 
-/** At the end of its month, whose people and AI are its last bill. */
 export async function cancelTeamsPlan(organizationId: string): Promise<Managed> {
   const plan = await findCardPlan(organizationId);
 
@@ -216,7 +213,6 @@ export async function endTeamsCard(organizationId: string): Promise<Managed> {
   return DONE;
 }
 
-/** Changed their mind while the month they canceled still runs. */
 export async function resumeTeamsPlan(organizationId: string): Promise<Managed> {
   const plan = await findCardPlan(organizationId);
 
@@ -232,7 +228,6 @@ export async function resumeTeamsPlan(organizationId: string): Promise<Managed> 
   return DONE;
 }
 
-/** The card, the billing details and every invoice, on Stripe's own page. */
 export async function openTeamsPortal(organizationId: string): Promise<Managed> {
   const [[company], organization] = await Promise.all([
     listTeamsBillSettings(prisma, [organizationId]),

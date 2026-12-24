@@ -21,7 +21,6 @@ function typed<Output extends z.ZodType>(
   return outcome as TeamsAnswer<z.output<Output>>;
 }
 
-/** The open courses they began by themselves, which stay theirs to finish once nobody else can begin them. */
 async function findBegunIds(
   db: TransactionClient,
   { organizationId, userId }: Pick<CompanyCaller, "organizationId" | "userId">,
@@ -100,14 +99,13 @@ async function runChange(
   });
 }
 
-/** One of a person's own capabilities, for themselves. Only somebody signed in passes, never an AI. */
+/** Only somebody signed in passes, never an AI. */
 export async function runOwnCapability({
   capability,
   company,
   sent,
 }: {
   capability: OwnCapability;
-  /** Its address or its id. */
   company: string;
   sent: unknown;
 }): Promise<Outcome> {
@@ -132,7 +130,7 @@ export async function runOwnCapability({
   return ran.catch((error: unknown) => toOutcome(error));
 }
 
-/** Reads outside a page, for what somebody opens or looks for right now. Nothing keeps the answer. */
+/** For what somebody opens or looks for right now. Nothing keeps the answer. */
 export async function readOwn<Input extends z.ZodObject, Output extends z.ZodType>(
   capability: OwnRead<Input, Output>,
   { company, ...asked }: { company: string; input: z.input<Input> },
@@ -140,7 +138,7 @@ export async function readOwn<Input extends z.ZodObject, Output extends z.ZodTyp
   return typed(capability, await runOwnCapability({ capability, company, sent: asked.input }));
 }
 
-/** Reads for a page of theirs: call it from a function of your own with `"use cache: private"`. It tags itself. */
+/** For a page: call it from a function of your own with `"use cache: private"`. It tags itself. */
 export async function askOwn<Input extends z.ZodObject, Output extends z.ZodType>(
   capability: OwnRead<Input, Output>,
   { company, ...asked }: { company: string; input: z.input<Input> },
@@ -155,8 +153,8 @@ export async function askOwn<Input extends z.ZodObject, Output extends z.ZodType
 }
 
 /**
- * Makes a change from an action, and has their pages read again. A lesson being played keeps what's on the
- * screen, so its saves use `runOwnCapability`.
+ * Has their pages read again. A lesson being played keeps what's on the screen, so its saves use
+ * `runOwnCapability`.
  */
 export async function changeOwn<Input extends z.ZodObject, Output extends z.ZodType>(
   capability: OwnChange<Input, Output>,

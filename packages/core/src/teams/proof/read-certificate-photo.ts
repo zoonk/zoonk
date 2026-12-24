@@ -18,8 +18,8 @@ import { openProofFile, toOwnProofFile } from "./proof-files";
 const PDF = "application/pdf";
 
 /**
- * Sets the company's money aside before a photo of theirs is opened, so many asked for at once stop at its limit.
- * Ours to name, never the page's: the same photo sent again is another reading.
+ * Set aside before a photo of theirs is opened, so many asked for at once stop at the company's limit. The
+ * hold's id is ours, never the page's: the same photo sent again is another reading.
  */
 const startReadingPhoto = defineOwnChange({
   input: z.strictObject({ url: z.string() }),
@@ -63,7 +63,6 @@ const startReadingPhoto = defineOwnChange({
   },
 });
 
-/** The photo itself, or a PDF's first page as one. */
 async function openPhoto(url: string): Promise<{ image: Uint8Array; mediaType: string } | null> {
   const file = await openProofFile(url);
 
@@ -82,9 +81,9 @@ async function openPhoto(url: string): Promise<{ image: Uint8Array; mediaType: s
 }
 
 /**
- * Reads the photo somebody just sent of their own certificate, to fill in what they'd type. They fix it beside
- * the photo, and somebody at the company looks at both before it counts. A refusal or a failure only means they
- * type it: a company with help turned off, or with no plan, loses nothing else.
+ * They fix what it read beside the photo, and somebody at the company looks at both before it counts. A
+ * refusal or a failure only means they type it: a company with help turned off, or with no plan, loses
+ * nothing else.
  *
  * It answers somebody who's waiting, so an action calls it, never a page.
  */

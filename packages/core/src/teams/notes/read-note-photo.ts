@@ -3,7 +3,7 @@ import { readUploadedBlob } from "../../library/sources/upload-blob";
 import { runOwnCapability } from "../access/run-own-capability";
 import { seeNotePhoto } from "./answer-notes";
 
-/** The photo itself, for whoever sent it or was sent it. Null for anybody else. */
+/** For whoever sent it or was sent it. Null for anybody else. */
 export async function readNotePhoto(asked: {
   company: string;
   noteId: string;

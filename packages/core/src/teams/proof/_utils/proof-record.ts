@@ -7,11 +7,9 @@ import { getProofFile } from "./proof-file";
 
 const daySchema = z.iso.date();
 
-/** One proof as whoever checks it reads it. It says how the person signed in, since that's what a record is worth. */
 export const proofRecordSchema = z.object({
   code: z.string(),
   confirmedBy: z.string().nullable(),
-  /** What was wrong in the record this one takes the place of. */
   corrected: z.string().nullable(),
   doneOn: daySchema,
   fileName: z.string().nullable(),

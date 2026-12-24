@@ -16,10 +16,7 @@ type FirstAnswer = { personId: string; score: number; subject: string; trainingI
 const mean = (scores: readonly number[]) =>
   scores.reduce((sum, score) => sum + score, 0) / scores.length;
 
-/**
- * Each person's first answer to each question of what somebody gave them, with what the question is about. A
- * course somebody picked alone isn't here: the company isn't told they took it.
- */
+/** A course somebody picked alone isn't here: the company isn't told they took it. */
 async function readFirstAnswers(
   db: SystemDb,
   { personIds, trainingId, week }: { personIds?: string[]; trainingId?: string; week: Date },
@@ -90,7 +87,7 @@ function scoreBy(answers: readonly FirstAnswer[], key: "subject" | "trainingId")
   );
 }
 
-/** What's hard, the hardest first, without what they already know. No single person decides either. */
+/** The hardest first, without what they already know. No single person decides either. */
 function listHard(answers: readonly FirstAnswer[]): string[] {
   const people = scoreBy(answers, "subject");
   const steps = findSteps(people);
@@ -140,7 +137,6 @@ async function listTeams(db: SystemDb) {
   }));
 }
 
-/** What's hard in one course, for everybody and for each team, and whether it helped. */
 export async function makeCourseTopics({
   organizationId,
   trainingId,
@@ -172,7 +168,6 @@ export async function makeCourseTopics({
   ]);
 }
 
-/** What one team finds hard in everything it learned, and how well it knows each course. */
 export async function makeTeamTopics({
   groupId,
   organizationId,
@@ -197,7 +192,6 @@ export async function makeTeamTopics({
   ]);
 }
 
-/** Everything to look at on a Monday, one write each. */
 export async function listTopicsToMake(
   organizationId: string,
 ): Promise<{ groupIds: string[]; trainingIds: string[] }> {

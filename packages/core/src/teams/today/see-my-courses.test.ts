@@ -14,7 +14,6 @@ import { seeToday } from "./see-today";
 const READY = new Date("2026-03-02");
 const YORK = "us-harassment-new-york";
 
-/** One the company wrote, open to everybody. */
 async function openOne(
   { db, organizationId }: TeamsWorld,
   { languages, title }: { languages: readonly string[]; title: string },
@@ -49,7 +48,6 @@ async function giveNina({ db, people }: TeamsWorld, trainingId: string): Promise
 
 type Practiced = { trainingId: string; workId: string };
 
-/** Nina practiced what opens a course she was given, and it said she only needs the second of its lessons. */
 async function practiceFirst(world: TeamsWorld, trainingId: string): Promise<Practiced> {
   const { db, people, practice } = world;
   const { situationId } = practice;
@@ -120,7 +118,6 @@ async function practiceFirst(world: TeamsWorld, trainingId: string): Promise<Pra
   return { trainingId, workId: work.id };
 }
 
-/** Whether a course's other lessons are ones she knows, which is what makes a page read her practices. */
 function setKnown({ db }: TeamsWorld, { workId }: Practiced, isOptional: boolean) {
   return db.teamsOwnPart.updateMany({ data: { isOptional }, where: { isCheck: false, workId } });
 }
@@ -202,7 +199,6 @@ describe("the courses on somebody's list", () => {
     const left = course.lessons.filter(({ isDone, isKnown }) => !isDone && !isKnown);
     const onToday = today.open.find(({ id }) => id === first.workId);
 
-    // The one she missed, and the test.
     expect(left.map(({ id }) => id)).toStrictEqual(course.lessons.slice(1).map(({ id }) => id));
     expect(courses.given.find(({ givenId }) => givenId === first.workId)?.lessons).toBe(2);
     expect(onToday).toMatchObject({ lessons: { done: 1, total: 3 }, nextLessonId: left[0]?.id });

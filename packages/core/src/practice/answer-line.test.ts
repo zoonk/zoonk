@@ -51,7 +51,6 @@ describe("the other person's answer", () => {
     } as Awaited<ReturnType<typeof markPracticeLine>>);
   });
 
-  /** A line of Nina's that was heard and has no answer yet. */
   async function sayLine() {
     const company = world.address;
     const requestId = randomUUID();

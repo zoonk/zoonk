@@ -17,7 +17,6 @@ import { digestToken } from "./tokens";
 
 const MAX_NAME = 80;
 
-/** What whoever runs a company reads about new people, once a day however many ask. */
 const ASKED_TODAY = "joining";
 
 /**
@@ -50,7 +49,7 @@ async function toJoined(
   return opened === "opened" ? { address, status: "in" } : { status: "waits" };
 }
 
-/** Somebody already on the list gets in without a yes: the company named them itself. */
+/** They get in without a yes: the company named them itself. */
 async function findListed(
   tx: TransactionClient,
   { account, organizationId }: Pick<Asking, "account" | "organizationId">,
@@ -129,7 +128,6 @@ function changed(organizationId: string, account: Account) {
   revalidateCacheTags([getTeamsTag(organizationId), getUserSessionCacheTag(account.id)]);
 }
 
-/** An open link to join with, by its code. */
 async function findLink(token: string, now: Date) {
   return everyCompanyDb(prisma).teamsLink.findFirst({
     include: { company: { select: { color: true } } },
@@ -160,7 +158,7 @@ export async function readJoinLink(
   return organization ? { company: { color: link.company.color, ...organization } } : null;
 }
 
-/** Asks to join with a link from a group chat. Nothing of the company opens before somebody says yes. */
+/** Nothing of the company opens before somebody says yes. */
 export async function joinWithLink({
   locale,
   name,
@@ -200,8 +198,8 @@ export async function joinWithLink({
 }
 
 /**
- * Whether the domain may say whose company it is: only once every account of whoever ran it is deleted, and never
- * for somebody the company took out. An account that's stopped for a while still counts.
+ * Only once every account of whoever ran it is deleted, and never for somebody the company took out. An
+ * account that's stopped for a while still counts.
  */
 async function isAbandoned(
   tx: TransactionClient,
@@ -222,7 +220,8 @@ async function isAbandoned(
 }
 
 /**
- * Asks to join the company somebody opened with their own email's domain. When nobody's left to run it, the domain is what says whose it is, so whoever has it opens the company again as its owner.
+ * When nobody's left to run the company, the domain is what says whose it is, so whoever has it opens it
+ * again as its owner.
  */
 export async function joinByDomain({
   address,

@@ -10,17 +10,15 @@ import { type Tried } from "./tried";
 export type TriedLesson = Omit<OurLesson, "minutes"> & { minutes: number | null };
 
 type SeenPage = Pick<ReadySituation["page"], "goals" | "opening" | "person" | "title" | "wants"> & {
-  /** What happened, unless their first message says it. */
   story: string | null;
 };
 
-/** What `/start` shows for a sentence. It reads and never writes, so opening the page again costs nothing. */
+/** It reads and never writes, so opening `/start` again costs nothing. */
 export type SeenTry =
   | { kind: "course"; lessons: TriedLesson[]; source: "law" | "library" | "plan"; title: string }
   | { kind: "language"; language: SupportedLocale }
   | { kind: "practice"; page: SeenPage; readyId: string };
 
-/** Null for something that isn't there anymore, or that somebody made up. */
 export async function seeTried({
   locale,
   tried,

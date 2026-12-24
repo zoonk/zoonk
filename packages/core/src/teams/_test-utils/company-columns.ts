@@ -1,6 +1,5 @@
 import { type ColumnsOf } from "./columns";
 
-/** The company's own things, which say nothing of anybody who works there. */
 export const COMPANY_COLUMNS = {
   TeamsAssignment: {
     atTime: "internal",

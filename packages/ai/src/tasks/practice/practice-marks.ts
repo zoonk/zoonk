@@ -3,7 +3,6 @@ import { z } from "zod";
 export const PRACTICE_DANGERS = ["selfHarm", "violence", "harassment"] as const;
 export type PracticeDanger = (typeof PRACTICE_DANGERS)[number];
 
-/** What's wrong with an offer that doesn't fit, so they refuse it for the right reason. */
 export const PRACTICE_MISSES = ["none", "what", "when", "cost", "sure"] as const;
 export type PracticeMiss = (typeof PRACTICE_MISSES)[number];
 
@@ -26,7 +25,6 @@ export const practiceMarksSchema = z.object({
   worse: z.array(z.int()),
 });
 
-/** What somebody did in one line, judged from its words alone. Core's rules turn it into a mood. */
 export type PracticeMarks = z.infer<typeof practiceMarksSchema>;
 
 export const NO_MARKS: PracticeMarks = {

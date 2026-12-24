@@ -3,7 +3,7 @@ import { z } from "zod";
 import { defineOwnRead } from "../teams/access/define-teams-capability";
 import { heardSchema, readRun, runPageSchema, shownLineSchema } from "./practice-run";
 
-/** Everything a model needs of one run, secrets included. Never for a page: `seePractice` is. */
+/** Secrets included. Never for a page: `seePractice` is. */
 export const readPracticeForModel = defineOwnRead({
   input: z.strictObject({ runId: uuidSchema() }),
   name: "readPracticeForModel",

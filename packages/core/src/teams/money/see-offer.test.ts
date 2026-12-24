@@ -18,7 +18,7 @@ describe("what one more person costs", () => {
     await expect(offerOf(world)).resolves.toMatchObject({ data: { cardCents: null } });
 
     const { id } = await startPaying(world, { country: "BR" });
-    // It started at a price that isn't the list's anymore.
+
     await prisma.brandPeriod.updateMany({
       data: { personCents: 1500 },
       where: { subscriptionId: id },

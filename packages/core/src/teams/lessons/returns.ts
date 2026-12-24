@@ -17,7 +17,6 @@ import { toSavedAnswer } from "./_utils/own-answers";
 import { holdPart } from "./_utils/own-part";
 import { answerOutcomeSchema } from "./play-lesson";
 
-/** What they missed longer ago is gone from Today, and still in its lesson. */
 const REMEMBERED_DAYS = 45;
 
 export async function readTimeZone(db: OwnDb): Promise<string> {
@@ -29,7 +28,6 @@ export async function readTimeZone(db: OwnDb): Promise<string> {
   return person?.timeZone ?? company?.timeZone ?? "UTC";
 }
 
-/** Their missed questions that come back today, from every course here. */
 export async function readReturns(
   db: OwnDb,
   { now, timeZone }: { now: Date; timeZone: string },
@@ -42,7 +40,6 @@ export async function readReturns(
   return findMissed(answers, { now, timeZone });
 }
 
-/** The same screen again, laid out in another order than the lesson had. */
 function toSeed({ id, lessonId, userId }: TeamsOwnPart): string {
   return getGivenSeed({ givenId: id, lessonId, round: 0, userId });
 }

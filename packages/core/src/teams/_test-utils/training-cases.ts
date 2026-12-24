@@ -6,7 +6,6 @@ import { type CapabilityCase } from "./capability-case";
 const RUN = ["maya", "victor"] as const;
 const WRITE = [...RUN, "writer"] as const;
 
-/** For whoever writes the company's courses. */
 export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
   addDocumentAddress: {
     can: WRITE,
@@ -65,7 +64,6 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
     can: WRITE,
     input: ({ draft }) => ({ pointIds: [draft.pointId], trainingId: draft.trainingId }),
   },
-  // It would reach people, which only whoever runs the company decides. The rest hear that.
   declineProposal: {
     can: WRITE,
     input: ({ draft }) => ({ proposalId: draft.proposalId, why: "Not now" }),

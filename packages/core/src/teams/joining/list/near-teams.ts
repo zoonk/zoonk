@@ -2,7 +2,6 @@ import { normalizeHeader } from "./column-words";
 
 /** Words this short are a name of their own: Shop A and Shop B, Team 1 and Team 2. */
 const SHORT = 3;
-/** From here on, two slips in one word are still the same word. */
 const LONG = 8;
 
 /** Past this the column holds something else than teams, and nobody would answer so many questions. */
@@ -10,17 +9,8 @@ const MOST_NEW = 300;
 
 type InTeam = { name: string; team: string | null };
 
-/** A team a list would make, and the one it's almost the name of. */
-export type TeamDoubt = {
-  id: string;
-  /** Whoever the list puts in it. */
-  people: string[];
-  /** The one that's there, or that more of the list has. */
-  sameAs: string;
-  team: string;
-};
+export type TeamDoubt = { id: string; people: string[]; sameAs: string; team: string };
 
-/** Whether one is the other with at most so many letters missing, added, changed or swapped with the next. */
 function isWithin(a: string, b: string, most: number): boolean {
   if (a === b) {
     return true;
@@ -74,10 +64,6 @@ function isAlmost(a: string, b: string): boolean {
   );
 }
 
-/**
- * The teams a list would make that are almost the name of another. Each is asked about once, against the ones the
- * company has first, and then against the ones more of the list is in.
- */
 export function findTeamDoubts(
   listed: readonly InTeam[],
   { teams }: { teams: readonly string[] },
@@ -115,7 +101,6 @@ export function findTeamDoubts(
   return doubts;
 }
 
-/** The list with whoever is in a team somebody said is another one put in that one. */
 export function joinTeams<Line extends InTeam>(
   listed: readonly Line[],
   { answers, doubts }: { answers: Readonly<Record<string, boolean>>; doubts: readonly TeamDoubt[] },

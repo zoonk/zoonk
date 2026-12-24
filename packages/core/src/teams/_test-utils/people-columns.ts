@@ -1,6 +1,5 @@
 import { type ColumnsOf } from "./columns";
 
-/** The tables with a row for a person, or for what's said of a team of them. */
 export const PEOPLE_COLUMNS = {
   TeamsAssignmentTarget: {
     assignmentId: "internal",

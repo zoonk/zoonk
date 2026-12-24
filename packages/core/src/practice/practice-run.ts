@@ -7,14 +7,13 @@ import { type OwnDb } from "../teams/access/own-db";
 import { notThere } from "../teams/access/teams-answer";
 import { type HeardLine, type PracticeState, playMoods } from "./mood";
 
-/** What a run keeps of its situation, so a page edited later changes nothing for whoever is in it. */
+/** A copy, so a page edited later changes nothing for whoever is in it. */
 export const runPageSchema = z.object({
   isHard: z.boolean(),
   language: z.string(),
   scene: practiceSceneSchema,
-  /** Of two colleagues, whether this one answers or plays the other person. */
   side: z.enum(["answer", "play"]).optional(),
-  /** The situation somebody who writes it was trying. The run itself names none, so it's on nobody's list. */
+  /** The run itself names no situation, so it's on nobody's list. */
   tryOf: uuidSchema().optional(),
 });
 
@@ -27,7 +26,6 @@ export type PracticeRun = TeamsRow<"PracticeRun">;
 export const SILENCE = "silence";
 export const heardSchema = z.union([z.literal(SILENCE), practiceMarksSchema]);
 
-/** One line of a run, as any page may show it. */
 export const shownLineSchema = z.object({
   isDropped: z.boolean(),
   position: z.int(),
@@ -37,7 +35,6 @@ export const shownLineSchema = z.object({
   words: z.string(),
 });
 
-/** A lesson of theirs about something the practice showed they missed. */
 export const lessonBehindSchema = z.object({
   givenId: uuidSchema(),
   lessonId: uuidSchema(),
@@ -48,11 +45,8 @@ export const lessonBehindSchema = z.object({
 export type LessonBehind = z.output<typeof lessonBehindSchema>;
 
 const reviewSchema = z.object({
-  /** Whether it says enough of them to call the course's other lessons known. */
   knowsTheRest: z.boolean().default(false),
-  /** The ones about what they missed, from the course this belongs to. */
   lessons: z.array(lessonBehindSchema).default([]),
-  /** The position of the person's line that turned it. */
   moment: z.int(),
   note: z.string().nullable(),
   title: z.string(),
@@ -60,13 +54,11 @@ const reviewSchema = z.object({
 });
 
 export const runResultSchema = z.object({
-  /** Whoever is having the other person's answer to a line written, and since when, so it's paid for once. */
+  /** Who is having the other person's answer written, and since when, so it's paid for once. */
   answering: z.object({ at: z.number(), requestId: uuidSchema() }).nullable().default(null),
-  /** Whether it counts as practiced, however it went. */
   counts: z.boolean().default(false),
   danger: z.enum(PRACTICE_DANGERS).nullable().default(null),
   leaves: z.enum(["agreed", "fedUp", "outOfTime"]).nullable().default(null),
-  /** The colleague on the other phone, and their own run. Forgotten when it ends. */
   partner: z.object({ name: z.string(), runId: uuidSchema() }).nullable().default(null),
   review: reviewSchema.nullable().default(null),
   /** Whoever claimed the review and when, so two pages open at once pay for one. */
@@ -87,7 +79,6 @@ export async function readRun(db: OwnDb, runId: string): Promise<OpenRun> {
 
   const page = runPageSchema.safeParse(run?.page);
 
-  // One of their own has no page until it's written.
   if (!run || !page.success) {
     return notThere();
   }
@@ -117,7 +108,6 @@ export async function lockRun(db: OwnDb, runId: string): Promise<OpenRun> {
 
 type Countable = Pick<RunLine, "heard" | "isDropped" | "side">;
 
-/** The person's lines our rules count: marked, and really said. */
 export function countedLines<Line extends Countable>(
   lines: readonly Line[],
 ): (Line & { heard: HeardLine })[] {

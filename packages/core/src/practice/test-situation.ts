@@ -14,7 +14,6 @@ import { hashPage, lockSituation, putInUse, readTest, readWritten } from "./situ
 
 type AskedTest = { hash: string; organizationId: string; situationId: string };
 
-/** Has a page play itself before anybody gets it. Asked again for the same words, it's the same test. */
 export const askSituationTest = defineTeamsChange({
   input: z.strictObject({ situationId: uuidSchema() }),
   name: "askSituationTest",
@@ -78,7 +77,6 @@ export const askSituationTest = defineTeamsChange({
   tool: false,
 });
 
-/** The chats to play, or nothing when somebody changed the page since. */
 export async function planSituationTest({
   hash,
   organizationId,
@@ -95,7 +93,6 @@ export async function planSituationTest({
     : null;
 }
 
-/** Keeps how it went with the page it was made with, and gives a page that passed to people. */
 export async function saveSituationTest({
   hash,
   organizationId,

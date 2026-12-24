@@ -1,9 +1,7 @@
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 
-/** What only a machine reads: a drawing's request, the name of a tool, a key that ties two parts. */
 const MACHINE_KEYS = new Set(["groupId", "icon", "id", "kind", "template", "url", "variant"]);
 
-/** A question before its answers, and what's right before why. */
 const KEY_ORDER = ["title", "context", "problem", "prompt", "question", "text"];
 
 function rankKey(key: string): number {
@@ -42,7 +40,6 @@ function listObjectLines(value: JsonObject, groups: ReadonlyMap<string, string>)
   );
 }
 
-/** The groups cards are sorted into, by the key each card carries. */
 function findGroups(value: unknown): [string, string][] {
   if (Array.isArray(value)) {
     return value.flatMap((entry) => findGroups(entry));
@@ -62,7 +59,6 @@ function findGroups(value: unknown): [string, string][] {
   ];
 }
 
-/** A screen's words as somebody meets them, with `✓` before a right answer and `✗` before a wrong one. */
 export function toPlainWords(content: unknown): string {
   return listLines(content, new Map(findGroups(content))).join("\n");
 }

@@ -6,10 +6,8 @@ import { type PracticeRun } from "./practice-run";
 const DIGITS = 6;
 const HEX_READ = 12;
 
-/** Both are in the same room, so a code is for now. */
 export const CODE_MS = MS_PER_HOUR;
 
-/** Six digits that say which run a colleague joins. They come from the run itself, so no table keeps them. */
 export function toColleagueCode(runId: string): string {
   const digest = createHash("sha256").update(`colleague:${runId}`).digest("hex");
 
@@ -19,7 +17,6 @@ export function toColleagueCode(runId: string): string {
   );
 }
 
-/** Null for one nobody can join: it ended, it's old or it isn't with a colleague. */
 export function readColleagueCode({
   now,
   run: { channel, createdAt, endedAt, id },

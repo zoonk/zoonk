@@ -10,7 +10,6 @@ import { givenBySchema } from "./_utils/give-contract";
 import { nameSome, readGiving, readTheirs } from "./_utils/read-giving";
 import { giveOut } from "./give-out";
 
-/** A day somebody can still do something by, where the company is. */
 export async function checkDay(
   db: CompanyDb,
   { day, now }: { day: string | null; now: Date },
@@ -24,7 +23,6 @@ export async function checkDay(
   return dueOn < today ? refuse("dayPassed") : dueOn;
 }
 
-/** By when something given is, for everybody who still has it open and whoever gets it later. */
 export const changeDay = defineTeamsChange({
   input: z.strictObject({ assignmentId: uuidSchema(), by: givenBySchema }),
   name: "changeDay",
@@ -63,7 +61,6 @@ export const changeDay = defineTeamsChange({
   tool: false,
 });
 
-/** By when one person does it. Whoever else has the same keeps their day. */
 export const changeTheirDay = defineTeamsChange({
   input: z.strictObject({ day: z.iso.date().nullable(), workId: uuidSchema() }),
   name: "changeTheirDay",

@@ -87,7 +87,6 @@ const localeSchema = z.enum(SUPPORTED_LOCALES);
 const idSchema = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u);
 const textSchema = z.string().trim().min(1);
 
-/** English, and each language of the card. */
 const wordsSchema = z.partialRecord(localeSchema, textSchema).and(z.object({ en: textSchema }));
 
 /** `EU` is every member state, less those a text doesn't bind; a region is the code after the country's in ISO 3166-2. */
@@ -137,24 +136,17 @@ const lineSchema = clauseSchema.extend({
   words: wordsSchema,
 });
 
-/** Somebody in the room, never a screen. */
-const personLineSchema = lineSchema.extend({
-  by: z.literal("person"),
-  /** Who may do it. */
-  who: wordsSchema,
-});
+const personLineSchema = lineSchema.extend({ by: z.literal("person"), who: wordsSchema });
 
-/** What the company does itself. A lesson can teach it, and the company still does it. */
 const companyLineSchema = lineSchema.extend({
   by: z.literal("company"),
   /** The text asks for it again after so many months, so a tick counts only that long. */
   everyMonths: z.int().positive().optional(),
   /**
-   * What we already keep that is this very thing, so nobody ticks it by hand. `part`: one of the card's `needs`, which
-   * the company fills in before anybody takes the course. `record`: who was trained, when and by whom.
+   * What we already keep that is this very thing, so nobody ticks it by hand. `part`: one of the card's
+   * `needs`. `record`: who was trained, when and by whom.
    */
   keptAs: z.enum(["part", "record"]).optional(),
-  /** The same as one short thing to do, for whoever ticks it: "Hang the city's poster". */
   todo: wordsSchema,
 });
 
@@ -166,7 +158,6 @@ const askSchema = z.discriminatedUnion("by", [
 
 const officialTextSchema = z.strictObject({
   id: idSchema,
-  /** What people call it: "Lei 14.457". */
   name: textSchema,
   readOn: z.iso.date(),
   title: textSchema,
@@ -217,14 +208,12 @@ const againSchema = clauseSchema.extend({
 const firstSchema = clauseSchema.extend({
   /** `newRole` is the day somebody takes on what the card is for: a job, a machine, a seat. */
   countedFrom: z.enum(["firstDay", "newRole"]),
-  /** 0 is before starting. */
   days: z.int().nonnegative(),
 });
 
 const whenSchema = z.strictObject({
   again: z.array(againSchema),
   first: z.array(firstSchema),
-  /** What makes somebody do it again before the date. */
   onChange: z.array(clauseSchema.extend({ words: wordsSchema })),
   words: wordsSchema,
 });
@@ -235,12 +224,10 @@ const changeSchema = clauseSchema.extend({
    * written: it moves the course's version.
    */
   inLessons: z.boolean(),
-  /** What changes for the company's people, in one sentence that names everything it speaks of. */
   means: wordsSchema,
   since: z.iso.date(),
   /** What of it already happens here with nobody doing a thing. Only what our code does. */
   weDo: wordsSchema.optional(),
-  /** The day and the thing, as a title: "From February 18, everybody signs that they got your policy". */
   words: wordsSchema,
 });
 
@@ -249,7 +236,6 @@ const comingSchema = clauseSchema.omit({ since: true }).extend({ words: wordsSch
 
 const keepSchema = clauseSchema.extend({
   after: z.enum(["expiry", "training"]),
-  /** Left out, the whole record. */
   fields: proofFieldsSchema.optional(),
   years: z.int().positive(),
 });
@@ -264,7 +250,6 @@ const whoSchema = z.strictObject({
   /** One is enough. Everybody in the place when there's none. */
   conditions: z.array(conditionSchema),
   from: z.array(sourceSchema).min(1),
-  /** Who takes it, in a few words. */
   people: wordsSchema,
   words: wordsSchema,
 });
@@ -276,32 +261,26 @@ export const requirementSchema = z.strictObject({
    * having done it counts for the company when a court or an authority judges. `goodPractice`: neither.
    */
   basis: z.enum(["defense", "goodPractice", "law"]),
-  /** What changed in the law since its course was first written, the oldest first. Companies see it by its day. */
+  /** The oldest first. Companies see it by its day. */
   changes: z.array(changeSchema).min(1).optional(),
-  /** A test the text asks for. `mark` is the least share of right answers it sets, from 0 to 1. */
+  /** `mark` is the least share of right answers the text sets, from 0 to 1. */
   check: z.array(checkSchema),
-  /** What's on its way and has no day, so nobody is surprised. */
   coming: z.array(comingSchema).min(1).optional(),
   id: idSchema,
-  /** The place's own languages, which every text a person reads has beside English. */
   languages: z.array(localeSchema).min(1),
-  /** Covering a company's line teaches it, and the company still does it. */
   lessons: z.array(lessonSchema).min(MIN_LESSONS).max(MAX_LESSONS),
   name: wordsSchema,
-  /** What the company tells us before the course can be given. */
   needs: z.array(
     z.strictObject({
       id: z.enum(NEEDS),
-      /** Asked for, and the course can be given without it: "if you have them". */
       isOptional: z.literal(true).optional(),
       words: wordsSchema,
     }),
   ),
   /** Days people must hear about a change to the course or the policy before it applies. */
   notice: z.array(clauseSchema.extend({ days: z.int().positive() })),
-  /** The languages the training has to be offered in. */
   offeredIn: z.array(clauseSchema.extend({ languages: languagesSchema })),
-  /** Whether it can be taught on a screen, and what can't. Nothing in `from` when no text says. */
+  /** Nothing in `from` when no text says. */
   online: z.strictObject({ from: z.array(sourceSchema), words: wordsSchema }),
   /** The companies a law does order to train, on a card whose `basis` is weaker for the rest. */
   orderedFor: z
@@ -311,17 +290,13 @@ export const requirementSchema = z.strictObject({
   places: z.array(placeSchema).min(1),
   proof: proofSchema,
   subject: z.enum(SUBJECTS),
-  /** The first is the one the card is known by. */
   texts: z.array(officialTextSchema).min(1),
   time: timeSchema,
   when: whenSchema,
   who: whoSchema,
 });
 
-/**
- * A law whose training only a person can give. We have no course for it: the company records who taught it,
- * when and where, and we keep its dates.
- */
+/** A law whose training only a person can give, so we have no course for it. */
 export const inPersonRequirementSchema = requirementSchema
   .omit({ lessons: true })
   .extend({

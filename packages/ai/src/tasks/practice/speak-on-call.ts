@@ -18,8 +18,8 @@ const MOODS: Record<PracticeMoodName, string> = {
 export const SPEAK_ON_CALL_PROMPT_VERSION = getPromptVersion({ systemPrompt: promptTemplate });
 
 /**
- * Who the voice on a call is. It never holds what the other person hides or their limit, so it can't
- * let them out, and it stays the same all call: the sound so far is then read from the cache.
+ * It never holds what the other person hides or their limit, so the voice can't let them out, and it stays
+ * the same all call, so the sound so far is read from the cache.
  */
 export function getCallInstructions({
   language,
@@ -44,7 +44,6 @@ function toNote(mood: PracticeMoodName, text: string): string {
   return `NOTE\n\nYour mood is ${MOODS[mood]}\n\n${text}`;
 }
 
-/** The first thing they say, word for word as the situation has it. */
 export function getOpeningNote({ mood, words }: { mood: PracticeMoodName; words: string }): string {
   return toNote(
     mood,
@@ -52,7 +51,6 @@ export function getOpeningNote({ mood, words }: { mood: PracticeMoodName; words:
   );
 }
 
-/** A call that dropped, or goes on from a moment: what was said until then. */
 export function getBackNote({ mood, said }: { mood: PracticeMoodName; said: string }): string {
   return toNote(
     mood,
@@ -60,12 +58,10 @@ export function getBackNote({ mood, said }: { mood: PracticeMoodName; said: stri
   );
 }
 
-/** The mood our rules left them in, for whatever the person says next. */
 export function getMoodNote(mood: PracticeMoodName): string {
   return toNote(mood, "They're about to speak. Nothing is decided yet.");
 }
 
-/** What our rules let them say now, right behind the words they started with. */
 export function getDoorNote({ mood, words }: { mood: PracticeMoodName; words: string }): string {
   return toNote(
     mood,
@@ -73,7 +69,6 @@ export function getDoorNote({ mood, words }: { mood: PracticeMoodName; words: st
   );
 }
 
-/** Before a reply the person typed, which goes as a string after it. */
 export const TYPED_REPLY_NOTE =
   "NOTE\n\nThey typed this on the call instead of saying it. Answer it as if you'd heard it: ";
 

@@ -35,7 +35,6 @@ async function readAnswers(userId: string) {
     helped,
     language,
     organizationId,
-    /** Where they stopped, with what they wrote and didn't send. */
     place,
   }));
 }
@@ -50,7 +49,6 @@ async function readPractices(userId: string) {
   return runs.flatMap(({ channel, createdAt, lines, organizationId, page, result }) => {
     const { data } = runPageSchema.safeParse(page);
 
-    // One they deleted keeps an empty row.
     if (!data) {
       return [];
     }
@@ -102,9 +100,9 @@ function takeOf<Row extends { organizationId: string }>(company: string, rows: r
 }
 
 /**
- * What's somebody's own at each company that trained them, for the copy of their data: their answers, their
- * practices while the words are kept, and what they sent. Never a lesson's words, what the other person in a practice
- * hid, a colleague's name or the company's records, which are the company's to hand over.
+ * Their answers, their practices while the words are kept, and what they sent. Never a lesson's words, what
+ * the other person in a practice hid, a colleague's name or the company's records, which are the company's to
+ * hand over.
  */
 export async function readCompanyCopies(userId: string) {
   const [answers, practices, sent] = await Promise.all([

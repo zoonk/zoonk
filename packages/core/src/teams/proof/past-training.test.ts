@@ -37,7 +37,6 @@ async function start(world: TeamsWorld, rows = ROWS) {
   return startedSchema.parse(started).id;
 }
 
-/** Given to all of Support, before anybody said what they had done elsewhere. */
 async function giveForklifts(world: TeamsWorld) {
   const { trainingId } = world.forklifts;
 
@@ -90,7 +89,6 @@ describe("last year's training", () => {
         validUntil: new Date(`${YEAR + 2}-10-04`),
         workId: null,
       },
-      // The list didn't say until when, and the law's three years do.
       { personName: "Noah Fischer", validUntil: new Date(`${YEAR + 2}-10-04`) },
     ]);
 
@@ -152,7 +150,6 @@ describe("last year's training", () => {
       }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    // Nothing was added, so it can still be.
     await expect(
       get(world, { capability: readPastTraining, sent: { listId } }),
     ).resolves.toMatchObject({ isAdded: false });

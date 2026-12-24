@@ -15,7 +15,6 @@ type PageSource = Pick<
   "contentHash" | "extractedText" | "id" | "mimeType" | "title" | "url"
 >;
 
-/** A file's own pages by the number printed for people, and anything without pages whole. */
 function toPages(sources: readonly PageSource[]): Page[] {
   const [first, ...others] = sources;
 
@@ -41,8 +40,8 @@ function toPages(sources: readonly PageSource[]): Page[] {
 }
 
 /**
- * One page of a document, in the words we read there, which are the ones a course is checked against. With a rule
- * of a course, it opens where that rule is.
+ * In the words we read there, which are the ones a course is checked against. With a rule of a course, it
+ * opens where that rule is.
  */
 export const seeDocumentPage = defineTeamsRead({
   input: z.strictObject({
@@ -54,21 +53,12 @@ export const seeDocumentPage = defineTeamsRead({
   needs: "writes",
   output: z.object({
     isFile: z.boolean(),
-    /** Of its pages with words on them. Null at an end. */
     next: z.int().nullable(),
-    /** Null while nobody could read it. */
     page: z
-      .object({
-        number: z.int(),
-        text: z.string(),
-        /** The page's own, when each has one, such as a website's. */
-        title: z.string(),
-        url: z.string().nullable(),
-      })
+      .object({ number: z.int(), text: z.string(), title: z.string(), url: z.string().nullable() })
       .nullable(),
     pages: z.int(),
     previous: z.int().nullable(),
-    /** The rule it was opened for, as the page says it. */
     rule: z.string().nullable(),
     title: z.string(),
   }),
@@ -113,7 +103,6 @@ export const seeDocumentPage = defineTeamsRead({
   tool: false,
 });
 
-/** Where a document's own file is in our private storage, for the route that sends it to whoever may read it. */
 const seeDocumentFile = defineTeamsRead({
   input: z.strictObject({ documentId: uuidSchema() }),
   name: "seeDocumentFile",
@@ -130,7 +119,7 @@ const seeDocumentFile = defineTeamsRead({
   tool: false,
 });
 
-/** The file as they sent it. Its address says which company, and storage's own never leaves us. */
+/** Its address says which company, and storage's own never leaves us. */
 export async function readDocumentFile({
   company,
   documentId,

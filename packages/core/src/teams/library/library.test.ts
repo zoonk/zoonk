@@ -72,7 +72,6 @@ describe("zoonk's courses, for a company", () => {
     });
 
     await expect(see(theirs.chapterIds[0])).resolves.toMatchObject({ status: "notFound" });
-    // Looking costs nothing.
     await expect(readHolds(world.organizationId)).resolves.toStrictEqual([]);
   });
 

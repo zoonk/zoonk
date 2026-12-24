@@ -8,26 +8,19 @@ import { readBrief } from "./brief";
 
 const pointSchema = z.object({
   document: z.string().nullable(),
-  /** The document it's a page of, to open it there. Null once it was taken out. */
   documentId: uuidSchema().nullable(),
-  /** What the page said before it changed. */
   earlierWords: z.string().nullable(),
   id: uuidSchema(),
-  /** It's about something else than the course, as far as our reading can tell. */
   isAside: z.boolean(),
-  /** A law asks for it, and no document says it. */
   isLaw: z.boolean(),
   lesson: z.object({ id: uuidSchema(), title: z.string() }).nullable(),
   page: z.int().nullable(),
-  /** Who left it out or said where it is. Null while only our reading placed it. */
   settledBy: z.string().nullable(),
   state: z.enum(["companyPart", "leftOut", "open", "practiced", "taught"]),
   why: z.string().nullable(),
-  /** Exactly as the document says it. */
   words: z.string(),
 });
 
-/** Every rule a course's documents hold and what became of each, the open ones first. */
 export const listPoints = defineTeamsRead({
   input: z.strictObject({ trainingId: uuidSchema() }),
   name: "listPoints",

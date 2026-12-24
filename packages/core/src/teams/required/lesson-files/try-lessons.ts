@@ -63,8 +63,8 @@ async function writeCourse({ card, language, lessons }: PackedCourse, deciderId:
 }
 
 /**
- * Writes lessons as an approved fix would, without the passkey, so whoever wrote them opens them in Teams. It's
- * for a development database only, which its one caller makes sure of. Returns how many it wrote.
+ * Writes as an approved fix would, without the passkey. It's for a development database only, which its one
+ * caller makes sure of. Returns how many it wrote.
  */
 export async function tryLessons(courses: readonly PackedCourse[]): Promise<number> {
   const cards = requirements.filter(({ id }) => courses.some(({ card }) => card === id));

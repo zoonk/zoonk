@@ -5,7 +5,6 @@ const SHORT_LINE = 40;
 
 /** What the other person hides and accepts changes each time, so nobody learns the answer by heart. */
 const practiceSecretSchema = z.object({
-  /** For a colleague who plays them. */
   cues: z.array(z.object({ moment: z.string(), reply: z.string() })),
   hides: z.string(),
   limit: z.string(),
@@ -34,12 +33,10 @@ export const practicePageSchema = z.object({
   worse: z.array(z.string()),
 });
 
-/** What a model writes. In all of them the right answer is behind a question. */
 export const writtenPracticePageSchema = practicePageSchema.omit({ needsAsking: true });
 
 export type PracticePage = z.infer<typeof practicePageSchema>;
 
-/** The page as one practice plays it, with a single secret. */
 export const practiceSceneSchema = practicePageSchema
   .omit({ secrets: true })
   .extend(practiceSecretSchema.shape);

@@ -55,7 +55,6 @@ describe("a course's page", () => {
 
     await expect(readSaid("maya")).resolves.toStrictEqual(["A list to print", "More real calls"]);
 
-    // Aisha keeps it right and sees nobody's record.
     await expect(
       get(world, { as: "writer", capability: seeTraining, sent: { trainingId } }),
     ).resolves.toMatchObject({ said: ["A list to print", "More real calls"] });
@@ -109,7 +108,6 @@ describe("a course's page", () => {
 
     await expect(read()).resolves.toMatchObject({ news: { days: 4, done: 2, people: 2 } });
 
-    // Nobody Elena leads took it, so nobody of hers was told.
     await expect(
       ask(world, { as: "elena", capability: seeProgress, sent: { trainingId } }),
     ).resolves.toMatchObject({ data: { news: null } });

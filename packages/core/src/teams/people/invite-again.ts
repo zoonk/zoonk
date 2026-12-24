@@ -4,7 +4,7 @@ import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { oweMessage } from "../messages/owe-message";
 
-/** Another invitation for somebody whose first one ended or got lost. The new one ends the one before. */
+/** The new one ends the one before. */
 export const inviteAgain = defineTeamsChange({
   input: z.strictObject({ personId: uuidSchema() }),
   name: "inviteAgain",

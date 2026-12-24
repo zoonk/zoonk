@@ -10,7 +10,6 @@ import { strangersAddress } from "./strangers-address";
 import { toldAboutHarassment } from "./told-about-harassment";
 import { tooExpensive } from "./too-expensive";
 
-/** What a company can use from its first day, in the order its page lists them. */
 export const READY_SITUATIONS: readonly ReadySituation[] = [
   sofaArrivedTorn,
   refundAfter45Days,
@@ -22,7 +21,6 @@ export const READY_SITUATIONS: readonly ReadySituation[] = [
   toldAboutHarassment,
 ];
 
-/** The page of one of ours in a language it's written in, or in English. */
 export function getReadyPage(
   { id, language, page }: ReadySituation,
   asked: string | undefined,

@@ -8,10 +8,7 @@ import { findCompanyAsk, isTickGood } from "./_utils/duties";
 import { getCompanyDay, toIsoDay } from "./_utils/today";
 import { readCompanyPart } from "./company-part";
 
-/**
- * Something a law asks the company to do itself, done or not after all, by whoever runs training. What's kept here,
- * such as the policy people sign, nobody ticks.
- */
+/** What's kept here, such as the policy people sign, nobody ticks. */
 export const tickDuty = defineTeamsChange({
   input: z.strictObject({ askId: z.string(), isDone: z.boolean(), trainingId: uuidSchema() }),
   name: "tickDuty",

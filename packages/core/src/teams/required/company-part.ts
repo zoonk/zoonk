@@ -10,7 +10,6 @@ const wordsSchema = z.string().trim().min(1).max(MAX_WORDS);
 
 const technicalLeadSchema = z.strictObject({
   name: z.string().trim().min(1).max(MAX_NAME),
-  /** What lets them answer for it, such as a safety engineer's register. */
   qualification: z.string().trim().min(1).max(MAX_NAME),
 });
 
@@ -26,10 +25,7 @@ const writtenNeeds = NEEDS.filter(
 
 const tickSchema = z.object({ byId: uuidSchema(), on: z.iso.date() });
 
-/**
- * What `TeamsTraining.companyFacts` holds: what only this company can say, shown beside the lessons, and what its law
- * asks the company to do that somebody ticked, by the line of its card.
- */
+/** What `TeamsTraining.companyFacts` holds. `ticks` go by the line of the law's card. */
 export const companyPartSchema = z.object({
   technicalLead: technicalLeadSchema.optional(),
   ticks: z.record(z.string(), tickSchema).default({}),
@@ -50,10 +46,6 @@ function isWritten(need: LawNeed): need is WrittenNeed {
   return writtenNeeds.some((written) => written === need);
 }
 
-/**
- * Whether the company said what a law's course needs from it. Two people answer about what may be about one of
- * them.
- */
 function hasNeed(training: Given, need: LawNeed): boolean {
   const part = readCompanyPart(training);
 
@@ -71,7 +63,6 @@ function hasNeed(training: Given, need: LawNeed): boolean {
   return others[need];
 }
 
-/** How many things are left to say. Two people who answer are two, though one need asks for both. */
 export function countMissing(card: LawCard, training: Given): number {
   const answerers = [training.answererId, training.otherAnswererId];
 
@@ -83,7 +74,6 @@ export function countMissing(card: LawCard, training: Given): number {
   );
 }
 
-/** What still keeps a law's course from being given. */
 export function listMissingNeeds(card: LawCard, training: Given): LawNeed[] {
   return card.needs
     .filter(({ id, isOptional }) => !isOptional && !hasNeed(training, id))

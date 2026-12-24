@@ -4,18 +4,11 @@ import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { isCourseTestKey } from "../../library/lessons/course-test/course-test-identity";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 
-type CourseAsk = {
-  /** The chapters picked from it. Empty: all of them. */
-  chapterIds?: readonly string[];
-  courseId: string;
-};
+type CourseAsk = { chapterIds?: readonly string[]; courseId: string };
 
 export type TeachableLesson = {
-  /** The questions at the end of a course with a mark. */
   isTest: boolean;
-  /** Its screens are written. */
   isWritten: boolean;
-  /** In minutes, the same for everybody. */
   minutes: number;
   id: string;
   title: string;
@@ -25,7 +18,6 @@ export type TeachableCourse = {
   id: string;
   isOwn: boolean;
   language: string;
-  /** Of the picked chapters, in the order they're taken. */
   lessons: TeachableLesson[];
   title: string;
 };
@@ -108,7 +100,6 @@ function toTeachable(
   };
 }
 
-/** The same for many, read together: one for each asked, in that order. */
 export async function findTeachableCourses(
   db: TransactionClient,
   { asked, organizationId }: { asked: readonly CourseAsk[]; organizationId: string },
@@ -124,10 +115,10 @@ export async function findTeachableCourses(
 }
 
 /**
- * A course a company may give: its own, one of ours for every company, or one of Zoonk's library. Never
- * another company's, a person's, or one that teaches a language. Null for any other id, or when a chapter
- * isn't one of its own. A course id is a claim wherever it comes from, so this is asked when a training names
- * one and again whenever a lesson opens.
+ * Its own, one of ours for every company, or one of Zoonk's library. Never another company's, a person's, or
+ * one that teaches a language. Null for any other id, or when a chapter isn't one of its own. A course id is
+ * a claim wherever it comes from, so this is asked when a training names one and again whenever a lesson
+ * opens.
  */
 export async function findTeachableCourse(
   db: TransactionClient,

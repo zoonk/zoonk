@@ -15,7 +15,6 @@ export const PLAN_END = {
   provider: true,
 } as const satisfies Record<keyof Plan, true>;
 
-/** The last moment the plan ran, when it ended before its month did. */
 function getEnd({ canceledAt, endedAt, periodEnd, provider }: Plan): Date | undefined {
   if (provider === "stripe") {
     return endedAt ?? undefined;
@@ -25,7 +24,6 @@ function getEnd({ canceledAt, endedAt, periodEnd, provider }: Plan): Date | unde
   return canceledAt && periodEnd ? new Date(periodEnd.getTime() - MS_PER_DAY) : undefined;
 }
 
-/** What a month's people cost until now, or in all once it closed. */
 export function toMonthPeople({
   period,
   plan,
@@ -78,7 +76,6 @@ async function readPlan(tx: TransactionClient, period: BrandPeriod): Promise<Pla
     : plan;
 }
 
-/** The same, read for one month. Nobody is named. */
 async function countMonthPeople(
   tx: TransactionClient,
   { period }: { period: BrandPeriod },
@@ -88,8 +85,8 @@ async function countMonthPeople(
 }
 
 /**
- * The one line for a closed month's people. Written once, under the bill's lock, so changing somebody's days later
- * can't change a bill. It never counts toward the limit, which is of AI alone.
+ * Written once, under the bill's lock, so changing somebody's days later can't change a bill. It never counts
+ * toward the limit, which is of AI alone.
  */
 export async function chargePeople(tx: TransactionClient, period: BrandPeriod): Promise<void> {
   const { cents } = await countMonthPeople(tx, { period });

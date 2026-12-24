@@ -1,8 +1,8 @@
 type WithDay = { dueOn: Date | null };
 
 /**
- * Of everybody who still has something, the ones a message is about now, and their day: whoever's day is today or
- * passed, or else whoever shares the next one. Somebody with a later day is never told a sooner one.
+ * Whoever's day is today or passed, or else whoever shares the next one. Somebody with a later day is never
+ * told a sooner one.
  */
 export function findWhoseDay<Person extends WithDay>(
   people: readonly Person[],

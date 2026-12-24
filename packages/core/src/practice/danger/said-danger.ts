@@ -2,9 +2,8 @@ import { type PracticeDanger } from "@zoonk/ai/tasks/practice/practice-marks";
 import { removeAccents } from "@zoonk/utils/string";
 
 /**
- * Somebody saying that they themselves are in danger, in the ten languages we speak. It's checked
- * before any model, so a scene stops even when none answers. Only the first person counts, since a
- * practice may be about asking somebody else. Written without accents, in lowercase.
+ * It's checked before any model, so a scene stops even when none answers. Only the first person counts, since
+ * a practice may be about asking somebody else. Written without accents, in lowercase.
  */
 const SAID: Record<PracticeDanger, readonly RegExp[]> = {
   harassment: [

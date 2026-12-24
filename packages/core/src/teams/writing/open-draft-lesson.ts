@@ -4,8 +4,8 @@ import { type EarlierLesson, openWrittenLesson } from "../../brands/changes/appr
 import { systemDb } from "../access/system-db";
 
 /**
- * Internal workflow bridge: opens a draft's lesson to be written again. Whoever had read it read other words, so
- * it's unread from the moment nobody can open it.
+ * Internal workflow bridge: whoever had read the lesson read other words, so it's unread from the moment
+ * nobody can open it.
  */
 export async function openDraftLesson({
   lessonId,

@@ -27,7 +27,6 @@ const EXTENSIONS = {
 
 type ProofFileType = keyof typeof EXTENSIONS;
 
-/** One nobody records expires by itself. */
 const UNRECORDED_DAYS = 1;
 
 function isProofFileType(type: string): type is ProofFileType {
@@ -57,7 +56,6 @@ function getPersonFolder({
   return `teams-people/${organizationId}-${personId}/`;
 }
 
-/** Where all of a company's private files are: what its people sent, its documents and its pictures. */
 export function listCompanyFolders(organizationId: string): string[] {
   return [
     getCompanyFolder(organizationId),
@@ -69,20 +67,20 @@ export function listCompanyFolders(organizationId: string): string[] {
 const FILE_HOST = "https://files.private.blob.vercel-storage.com";
 
 /**
- * The one way a file in this folder is written, or null for anything else. Another host, a query or an escaped
- * letter would name the same file by other words, and a record compares words.
+ * Null for anything outside the folder. Another host, a query or an escaped letter would name the same file
+ * by other words, and a record compares words.
  */
 function toFileIn(folder: string, url: string): string | null {
   const pathname = getPrivateBlobPathname(url);
   return pathname && isFileInFolder({ folder, pathname }) ? `${FILE_HOST}/${pathname}` : null;
 }
 
-/** One that this company's people put there, as records name it. An address is a claim, whoever sends it. */
+/** Null unless this company's people put it there. An address is a claim, whoever sends it. */
 export function toProofFile(organizationId: string, url: string): string | null {
   return toFileIn(getCompanyFolder(organizationId), url);
 }
 
-/** One that this person put there, as records name it. */
+/** Null unless this person put it there. */
 export function toOwnProofFile(
   person: { organizationId: string; personId: string },
   url: string,
@@ -92,7 +90,6 @@ export function toOwnProofFile(
 
 const folderSchema = z.object({ folder: z.string() });
 
-/** Where whoever leads may put the photo of a sheet. */
 const seeProofFolder = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeProofFolder",
@@ -103,7 +100,6 @@ const seeProofFolder = defineTeamsRead({
   tool: false,
 });
 
-/** Where somebody may put a certificate of their own. */
 const seeMyProofFolder = defineOwnRead({
   input: z.strictObject({}),
   name: "seeMyProofFolder",
@@ -116,13 +112,8 @@ export type StoredProofFile =
   | { status: "refused"; reason: "tooLarge" | "wrongType" }
   | Exclude<Outcome, { status: "ready" }>;
 
-type Whose = {
-  company: string;
-  /** The company's, or the person's own. */
-  whose: "company" | "person";
-};
+type Whose = { company: string; whose: "company" | "person" };
 
-/** Where this person may put a file, asked before any byte of theirs is kept. */
 async function askFolder({
   company,
   whose,
@@ -137,7 +128,6 @@ async function askFolder({
     : asked;
 }
 
-/** Puts a photo or a PDF in our private storage, for a day, until something records it. */
 export async function storeProofFile({
   bytes,
   type,
@@ -181,9 +171,9 @@ function toPathname(url: string): string {
 }
 
 /**
- * Keeps for good a file this person may have put there, before the change that records it, so what a record names
- * can't expire. A change that's refused deletes nothing: whoever sends an address may be sending the one of a
- * sheet that's recorded already.
+ * Call it before the change that records the file, so what a record names can't expire. A change that's
+ * refused deletes nothing: whoever sends an address may be sending the one of a sheet that's recorded
+ * already.
  */
 export async function keepSentFile({ url, ...whose }: Whose & { url: string }): Promise<boolean> {
   const asked = await askFolder(whose);
@@ -197,12 +187,12 @@ export async function keepSentFile({ url, ...whose }: Whose & { url: string }): 
   return true;
 }
 
-/** For the photo of a certificate that was turned down, once the change that forgot it is saved. */
+/** Call it once the change that forgot the file is saved. */
 export async function removeUnusedFile(url: string): Promise<void> {
   await del(toPathname(url), getPrivateBlobStore());
 }
 
-/** The bytes of a file a record names. Whoever calls it has checked that this person may open that record. */
+/** Whoever calls it has checked that this person may open that record. */
 export async function openProofFile(url: string) {
   const file = await get(toPathname(url), { access: "private", ...getPrivateBlobStore() });
   return file?.stream ? { contentType: file.blob.contentType, stream: file.stream } : null;

@@ -35,7 +35,6 @@ export type MarkedPracticeLine = { danger: PracticeDanger | null; marks: Practic
 
 export type MarkPracticeLineParams = {
   analytics?: AiGenerationContext;
-  /** What was said before the line. */
   before: readonly PracticeSaid[];
   line: string;
   model?: string;

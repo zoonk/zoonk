@@ -5,10 +5,7 @@ import { lockCompany } from "../people/_utils/lock-company";
 
 const ANYTHING = /./u;
 
-/**
- * Decides who may do what at a company, and has `act` start once that's written and before it's saved. Answers what
- * `act` does.
- */
+/** `act` starts once the decision is written and before it's saved. */
 export async function actWhileDeciding<T>({
   act,
   decide,

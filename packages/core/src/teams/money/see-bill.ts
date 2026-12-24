@@ -14,7 +14,6 @@ import { type TeamMonth, readTeamMonths } from "./_utils/read-team-month";
 import { countPeople, listTeamsBillSettings } from "./_utils/teams-bill-settings";
 import { TEAMS_PLAN } from "./_utils/teams-plan";
 
-/** Bills shown before the running month's. */
 const BILLS_SHOWN = 24;
 
 const cents = z.int().nonnegative();
@@ -36,15 +35,8 @@ const monthSchema = z.object({
 
 const planSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("none") }),
+  z.object({ endsAt: z.date().nullable(), kind: z.literal("card"), paidBy: z.date().nullable() }),
   z.object({
-    /** When it stops, after its owner canceled it. */
-    endsAt: z.date().nullable(),
-    kind: z.literal("card"),
-    /** The last day a card that failed still counts. */
-    paidBy: z.date().nullable(),
-  }),
-  z.object({
-    /** Null when AI is on the bill. */
     aiInsideCents: cents.nullable(),
     endsOn: z.date().nullable(),
     kind: z.literal("contract"),
@@ -109,18 +101,15 @@ async function readMonths(organizationId: string, now: Date): Promise<TeamMonth[
   return readTeamMonths(prisma, { now, periods });
 }
 
-/** What the company pays, for its owners: the running month's two lines and each month before. */
 export const seeBill = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeBill",
   needs: "owns",
   output: z.object({
     bills: z.array(monthSchema),
-    /** Ours, until its first bill is paid. */
     ceiling: ceilingSchema.nullable(),
     currency: z.string(),
     month: monthSchema.nullable(),
-    /** What each person would cost, for a company that doesn't pay yet. */
     offerCents: cents,
     people: z.int().nonnegative(),
     plan: planSchema,
@@ -157,25 +146,22 @@ export const seeBill = defineTeamsRead({
 });
 
 /**
- * Whether the limit has no room left for anything new, which comes a little before all of it is spent. What's set
- * aside for something going on doesn't count, since part of it comes back.
+ * Comes a little before all of the limit is spent. What's set aside for something going on doesn't count,
+ * since part of it comes back.
  */
 function isFull(period: BrandPeriod, terms: BillTerms): boolean {
   const room = getLimitRoom({ period: { ...period, reservedMicros: 0n }, terms });
   return room !== null && room < terms.startMicros;
 }
 
-/** What AI cost this month, each switch and the limit, for whoever runs it. */
 export const seeAi = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeAi",
   needs: "runs",
   output: z.object({
     aiCents: cents,
-    /** Ours, until its first bill is paid. */
     ceiling: ceilingSchema.nullable(),
     currency: z.string(),
-    /** Nothing new starts under the company's own limit until next month. */
     isLimitFull: z.boolean(),
     kinds: kindsSchema,
     limitCents: cents.nullable(),

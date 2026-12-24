@@ -15,7 +15,6 @@ import { findVisitorPlace } from "./visitor";
 /** Everybody's choices come in one order, since nothing of a visitor is kept. */
 const READER = "visitor";
 
-/** The courses of ours on what laws ask, once every lesson of a language is written. */
 async function listOurCourseIds(): Promise<string[]> {
   const organizationId = await findVisitorPlace();
 
@@ -30,8 +29,8 @@ async function listOurCourseIds(): Promise<string[]> {
 }
 
 /**
- * The lessons anybody may open before an account: a law's course as we wrote it, and zoonk.com's public library.
- * Never a company's or a person's. A lesson's id is a claim, so this is asked for the page and for each answer.
+ * A law's course as we wrote it, and zoonk.com's public library. Never a company's or a person's. A lesson's
+ * id is a claim, so this is asked for the page and for each answer.
  */
 async function whereOpen(): Promise<LessonWhereInput> {
   return {
@@ -44,7 +43,7 @@ async function whereOpen(): Promise<LessonWhereInput> {
   };
 }
 
-/** One of them whole, as people take it. Nothing is saved and no model answers. Null for any other. */
+/** Nothing is saved and no model answers. Null for a lesson that isn't open to anybody. */
 export async function openTriedLesson(lessonId: string): Promise<LessonPreview | null> {
   if (!isUuid(lessonId)) {
     return null;
@@ -57,7 +56,6 @@ export async function openTriedLesson(lessonId: string): Promise<LessonPreview |
   return loaded && toLessonPreview({ loaded, reader: READER });
 }
 
-/** What an answer in one of them is worth, by code alone. */
 export async function checkTriedAnswer(input: unknown): Promise<PreviewCheck> {
   return checkByCode({ input, lesson: await whereOpen(), reader: READER });
 }

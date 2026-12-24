@@ -8,13 +8,7 @@ import { getLawQuestionKey } from "./law-question-key";
 import { type KindOfWork, type LawCard, type RequirementPlace } from "./requirement-contract";
 import { lawCards } from "./requirements";
 
-export type CompanyLaw = {
-  card: LawCard;
-  /** Whether a law orders it for this company, or it only helps. */
-  isOrdered: boolean;
-  /** Something about the company isn't known yet, so it may not reach it. */
-  isUnsure: boolean;
-};
+export type CompanyLaw = { card: LawCard; isOrdered: boolean; isUnsure: boolean };
 
 export type LawQuestion = Exclude<MissingFact, { kind: "work" }> | WorkQuestion;
 type WorkQuestion = { kind: "work"; options: KindOfWork[] };
@@ -25,7 +19,6 @@ type WorkQuestion = { kind: "work"; options: KindOfWork[] };
  */
 const QUESTION_ORDER: readonly MissingFact["kind"][] = ["work", "company", "people", "riskGrade"];
 
-/** Whether a law orders it for this company: `basis` says it for everybody, and `orderedFor` for some. */
 function decideOrder({ basis, orderedFor }: LawCard, facts: RequirementFacts) {
   if (basis === "law" || !orderedFor) {
     return { reaches: basis === "law" ? "yes" : "no" } as const;
@@ -37,17 +30,15 @@ function decideOrder({ basis, orderedFor }: LawCard, facts: RequirementFacts) {
   );
 }
 
-/** A law orders it, and may reach a company like this one. What isn't known doesn't count as an order. */
+/** For a law that may reach this company too. What isn't known doesn't count as an order. */
 export function isOrderedFor(card: LawCard, facts: RequirementFacts): boolean {
   return decideOrder(card, facts).reaches === "yes" && decideReach(card, facts).reaches !== "no";
 }
 
-/** The same, once we know it reaches them. */
 export function isAskedOf(card: LawCard, facts: RequirementFacts): boolean {
   return decideReach(card, facts).reaches === "yes" && isOrderedFor(card, facts);
 }
 
-/** Everything there's a card for that reaches a company like this one, in the cards' order. */
 export function listCompanyLaws(facts: RequirementFacts): CompanyLaw[] {
   return lawCards.flatMap((card) => {
     const { reaches } = decideReach(card, facts);
@@ -58,7 +49,6 @@ export function listCompanyLaws(facts: RequirementFacts): CompanyLaw[] {
   });
 }
 
-/** Only the kinds of work a law of that place names. */
 function listKindsOfWork(place: RequirementPlace): KindOfWork[] {
   const conditions = lawCards
     .filter((card) => decideReach(card, { place }).reaches !== "no")
@@ -72,8 +62,8 @@ function listKindsOfWork(place: RequirementPlace): KindOfWork[] {
 }
 
 /**
- * What to ask a company next, so its list is right. One question at a time, since an answer can make the rest
- * unnecessary. `skipped` are the ones it doesn't know. Null: nothing left would change the list.
+ * One question at a time, since an answer can make the rest unnecessary. `skipped` are the ones the company
+ * doesn't know. Null: nothing left would change the list.
  */
 export function getNextLawQuestion(
   facts: RequirementFacts,

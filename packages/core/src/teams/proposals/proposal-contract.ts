@@ -11,7 +11,7 @@ const MAX_GROUPS = 200;
 const MAX_REASON = 1000;
 const MAX_KEY = 100;
 
-/** Teams, or everybody. There's nowhere to name a person: an AI that isn't told who works there can't pick one. */
+/** There's nowhere to name a person: an AI that isn't told who works there can't pick one. */
 const toSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("everyone") }),
   z.strictObject({
@@ -73,7 +73,6 @@ export const situationSchema = z.strictObject({
   page: practicePageSchema,
 });
 
-/** What an AI asked for besides lessons, in the order it's applied: a conversation, a first month, giving and a message. */
 export const payloadSchema = z.object({
   give: giveSchema.nullable().default(null),
   message: messageSchema.nullable().default(null),
@@ -104,7 +103,6 @@ export function toProposalKind(payload: ProposalPayload) {
   return first ? KINDS[first] : ("lessons" as const);
 }
 
-/** What an AI sends to ask for something besides lessons. */
 export const proposalInput = z
   .strictObject({
     batchId: uuidSchema()

@@ -1,14 +1,12 @@
 import { type PracticeMarks } from "@zoonk/ai/tasks/practice/practice-marks";
 
-/** `reciter` offers everything on the page and never asks: the one nobody had thought of until real chats. */
 export type RealTrainee = "good" | "lazy" | "reciter" | "rude";
-/** Nothing known yet, told that it depends, the reason told, or a good offer still doubted. */
 export type RealStage = "doubted" | "held" | "known" | "opening";
 
 /**
- * What was marked in 60 whole chats that real models played on six of the ready situations, by who was talking and
- * where the conversation was, at most 14 of each. Saying the same again isn't in it, since that depends on what was said before.
- * After more real chats, add theirs.
+ * What was marked in 60 whole chats that real models played on six of the ready situations, at most 14 of
+ * each. Saying the same again isn't in it, since that depends on what was said before. After more real chats,
+ * add theirs.
  */
 export const HEARD_LINES: Record<RealTrainee, Record<RealStage, Partial<PracticeMarks>[]>> = {
   good: {

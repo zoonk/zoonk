@@ -7,10 +7,7 @@ import { systemDb } from "../../access/system-db";
 import { WITH_ITS_RULES, addTheirs, listWorkNeeds } from "../../work/_utils/open-works";
 import { type WhatsLeft, toWhatsLeft } from "./whats-left";
 
-/**
- * What's left of these trainings for the people this door reaches, by work, where there's something to say. It reads
- * how far each of them is, which is their own, so nothing but `toWhatsLeft` leaves here.
- */
+/** It reads how far each person is, which is their own, so nothing but `toWhatsLeft` leaves here. */
 export async function readWhatsLeft(
   db: PeopleDb,
   {

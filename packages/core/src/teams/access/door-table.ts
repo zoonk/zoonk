@@ -12,7 +12,6 @@ export type Where = Record<string, unknown>;
 type ReadMethod = "aggregate" | "count" | "findFirst" | "findFirstOrThrow" | "findMany" | "groupBy";
 type Counted = { count: number };
 
-/** Prisma's own reads: relations lead only to other tables of the same company. */
 export type TeamsReads<Model extends TeamsModel> = Pick<
   TransactionClient[Uncapitalize<Model>],
   ReadMethod
@@ -53,7 +52,6 @@ type Args = Record<string, unknown> & { data?: unknown; where?: Where };
 type WriteMethod = keyof TeamsWrites<TeamsModel>;
 type Run = (args?: Args) => unknown;
 
-/** What every door is made of, before its types say which of these a table has. */
 export type DoorTable = Record<ReadMethod | WriteMethod, Run>;
 
 export function toDelegateName<Model extends string>(model: Model): Uncapitalize<Model> {
@@ -78,7 +76,6 @@ function callOn(
   return result;
 }
 
-/** No row: every table behind a door says whose it is. */
 const NOTHING: Where = { organizationId: { in: [] } };
 
 function isWhere(value: unknown): value is Where {
@@ -122,8 +119,8 @@ function toRows(data: unknown): object[] {
 }
 
 /**
- * One table as a door shows it: every read and change keeps to `filter`, and every new row is stamped with
- * `filled`, over whatever was sent.
+ * Every read and change keeps to `filter`, and every new row is stamped with `filled`, over whatever was
+ * sent.
  */
 export function openTable({
   filled,
@@ -135,7 +132,6 @@ export function openTable({
   filled: Where;
   filter: Where;
   model: TeamsModel;
-  /** Cuts what a read asks for beyond its own table. */
   prepare?: (args: Args) => Args;
   tx: TransactionClient;
 }): DoorTable {

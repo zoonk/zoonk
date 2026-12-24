@@ -13,7 +13,6 @@ import { shortenContract, toDay } from "./shorten-contract";
 
 type Changed = StaffSessionRefusal | { status: "done" | "invalid" | "notFound" };
 
-/** Ends a plan before its last day. Today is the earliest, since what was used was used. */
 export async function endContract({
   approval,
   contractId,
@@ -71,7 +70,6 @@ export async function endContract({
   return { status: isShorter ? "done" : "invalid" };
 }
 
-/** Who to call, the order number, the signed file and our notes. None of them changes a plan. */
 export async function changeContractFacts({
   contractId,
   sent,
@@ -103,7 +101,7 @@ export async function changeContractFacts({
   return { status: count === 1 ? "done" : "notFound" };
 }
 
-/** The day a payment came and who said so. `paidOn` null takes it back. It opens and closes nothing. */
+/** `paidOn` null takes it back. It opens and closes nothing. */
 export async function recordContractPayment({
   paidOn,
   paymentId,
@@ -131,7 +129,6 @@ export async function recordContractPayment({
   return { status: exists === 1 ? "done" : "notFound" };
 }
 
-/** The invoice for one payment, which the customer can take. */
 export async function attachContractInvoice({
   paymentId,
   sent,
@@ -161,7 +158,6 @@ export async function attachContractInvoice({
   return { status: count === 1 ? "done" : "notFound" };
 }
 
-/** They asked to talk and it won't happen. Asking again makes a new request. */
 export async function declineContract({
   contractId,
   why,

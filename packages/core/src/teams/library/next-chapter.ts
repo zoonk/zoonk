@@ -1,7 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 
-/** The chapter after this one in its course, or null at the end. */
 export async function findNextChapterId(
   db: Pick<TransactionClient, "courseChapter">,
   { chapterId, courseId }: { chapterId: string; courseId: string },

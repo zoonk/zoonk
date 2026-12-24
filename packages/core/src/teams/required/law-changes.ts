@@ -14,10 +14,8 @@ import { readCompanyPart } from "./company-part";
 import { readPlacedCompany, toRequirementFacts } from "./law-facts";
 import { findOurTrainings } from "./our-trainings";
 
-/** A change stays on the page this long after its day. */
 const SHOWN_AFTER_MONTHS = 2;
 
-/** What changed in a law for a company like this one, or is about to: the soonest first. */
 export function listCardChanges(
   { changes = [] }: LawCard,
   { facts, today }: { facts: RequirementFacts; today: Date },
@@ -31,20 +29,16 @@ export function listCardChanges(
     .toSorted((one, two) => one.since.localeCompare(two.since));
 }
 
-/** The change of the law our course's newest lessons came with. */
 function findNews({ changes = [] }: LawCard): LawCardChange | null {
   return changes.findLast(({ inLessons }) => inLessons) ?? changes.at(-1) ?? null;
 }
 
 const changeSchema = z.object({
-  /** What the company has to do from that day, and what of it is done. */
   duties: z.array(dutySchema),
-  /** The last day to tell people that their training changes, when the law wants them to hear before. */
   hearBy: z.iso.date().nullable(),
   since: z.iso.date(),
 });
 
-/** What changes in a law, from when and for how many people. The words are the card's. */
 export const seeLawChange = defineTeamsRead({
   input: z.strictObject({ trainingId: uuidSchema() }),
   name: "seeLawChange",
@@ -52,7 +46,6 @@ export const seeLawChange = defineTeamsRead({
   output: z.object({
     cardId: z.string(),
     changes: z.array(changeSchema),
-    /** Our course has it, and people who took the one before haven't been told. */
     hasNews: z.boolean(),
     people: z.int().nonnegative(),
     title: z.string(),
@@ -109,7 +102,6 @@ export const seeLawChange = defineTeamsRead({
   tool: false,
 });
 
-/** Tells whoever took the course before a law changed what's new in it, by the day it starts. */
 export const tellLawChange = defineTeamsChange({
   input: z.strictObject({ trainingId: uuidSchema() }),
   name: "tellLawChange",

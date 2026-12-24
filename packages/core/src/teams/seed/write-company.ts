@@ -20,11 +20,9 @@ import { keepText } from "../work/texts";
 import { type WorkFacts } from "../work/work-facts";
 import { writePlan } from "./write-plan";
 
-/** Days before today, so a company looks the same whenever it's seeded. A negative one is ahead. */
 type DaysAgo = number;
 
 export type SeededPerson = Partial<Pick<TeamsPerson, "language" | "number" | "place" | "role">> & {
-  /** Signs in with it, as every seeded account. */
   email: string;
   firstDay: DaysAgo;
   group?: string;
@@ -39,7 +37,6 @@ export type SeededCompany = Pick<
   Partial<Pick<TeamsCompany, "city" | "color" | "size" | "work">> & {
     groups: readonly string[];
     name: string;
-    /** `card` or a contract our team gave. */
     pays: "card" | "contract";
     people: readonly SeededPerson[];
   };
@@ -137,20 +134,12 @@ export class CompanyWriter {
     );
   }
 
-  /** A course of the company's own, with its lessons, ready to give. */
   async addCourse(
     course: SeedTeamsCourse,
     {
       isDraft = false,
       ...training
-    }: {
-      /** Nobody read it yet, so nobody can be given it. */
-      isDraft?: boolean;
-      isOpen?: boolean;
-      keeper: string;
-      mark?: number;
-      situationId?: string;
-    },
+    }: { isDraft?: boolean; isOpen?: boolean; keeper: string; mark?: number; situationId?: string },
   ): Promise<SeededTeamsCourse & { mark?: number; trainingId: string }> {
     const written = await writeSeedTeamsCourse(prisma, {
       course,
@@ -171,7 +160,6 @@ export class CompanyWriter {
         where: { id: test.id },
       });
 
-      // Its questions come after the lessons they're about, or they'd be out of date.
       await prisma.step.updateMany({
         data: { createdAt: new Date() },
         where: { lessonId: test.id },
@@ -201,7 +189,6 @@ export class CompanyWriter {
     return { ...written, mark: training.mark, trainingId };
   }
 
-  /** Gives something as somebody did it that day, to everybody or to one team. */
   async give({
     ago,
     by,
@@ -245,7 +232,6 @@ export class CompanyWriter {
     return assignment.id;
   }
 
-  /** A first month, given to whoever joined a team since. */
   async giveMonth({
     ago,
     by,
@@ -259,7 +245,6 @@ export class CompanyWriter {
     group: string;
     things: readonly PathThing[];
     title: string;
-    /** Whoever is in it, and the day they came. */
     to: { ago: DaysAgo; name: string };
   }): Promise<void> {
     const team = await this.db.teamsGroup.findFirstOrThrow({ where: { name: group } });
@@ -292,7 +277,6 @@ export class CompanyWriter {
     );
   }
 
-  /** Something of somebody's first month, by its words. */
   async endOfMonth({
     ago,
     by,
@@ -319,7 +303,6 @@ export class CompanyWriter {
     return work.id;
   }
 
-  /** Somebody takes a course, as far as `lessons` says: all of it when it's left out. */
   async take({
     ago,
     assignmentId,
@@ -387,7 +370,6 @@ export class CompanyWriter {
     });
   }
 
-  /** Somebody presses Start on what has no lessons here, such as a language. */
   async start({
     ago,
     assignmentId,
@@ -411,7 +393,7 @@ export class CompanyWriter {
     );
   }
 
-  /** The month its plan is in now. Called last: nothing is given on a day before its plan started. */
+  /** Called last: nothing is given on a day before its plan started. */
   async openMonth(): Promise<void> {
     await writePlan({
       ...this.#plan,
@@ -421,7 +403,6 @@ export class CompanyWriter {
     });
   }
 
-  /** What the days since gave them, as every morning does: a next round, mostly. */
   async bringUpToDate(): Promise<void> {
     const personIds = [...this.#people.values()].map(({ id }) => id);
 
@@ -430,7 +411,6 @@ export class CompanyWriter {
     );
   }
 
-  /** A part of something ends: a practice, a task, a day taught in person. */
   async end({
     ago,
     assignmentId,
@@ -456,7 +436,6 @@ export class CompanyWriter {
   }
 }
 
-/** Opens a company with its people in it, on a plan older than all of them, or null when it was seeded before. */
 export async function writeCompany(
   { name, groups, pays, people, ...company }: SeededCompany,
   { now }: { now: Date },
@@ -481,7 +460,6 @@ export async function writeCompany(
 
   await writer.db.teamsCompany.create({ data: company });
 
-  // It started before the first of them, so everybody has a plan to come in on.
   await prisma.subscription.create({
     data: {
       periodEnd: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)),

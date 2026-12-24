@@ -7,7 +7,6 @@ import { digestToken } from "../joining/tokens";
 import { oweMessage, oweMessages } from "./owe-message";
 import { listDueMessages, returnMessage, takeMessage } from "./send-messages";
 
-/** A Wednesday, 10:00 in New York. */
 const WORKING = new Date("2026-06-03T14:00:00Z");
 const NIGHT = new Date("2026-06-04T03:00:00Z");
 const MORNING = new Date("2026-06-04T13:00:00Z");
@@ -189,7 +188,6 @@ describe("messages of a company", () => {
 
     expect(taken).toBeNull();
 
-    // With no invitation left, the next run invites the right one.
     await expect(readMessages(world)).resolves.toStrictEqual([]);
 
     await expect(

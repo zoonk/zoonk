@@ -7,7 +7,6 @@ import { finishWork, startWork } from "../work/finish-work";
 
 const TICKED = new Set(["meeting", "news", "task"]);
 
-/** They did it, met them or read what changed. One that somebody else checks waits for that person. */
 export const tickWork = defineOwnChange({
   input: z.strictObject({ workId: uuidSchema() }),
   name: "tickWork",
@@ -56,7 +55,6 @@ export const startLanguage = defineOwnChange({
   },
 });
 
-/** They read what somebody answered them, so it leaves Today. */
 export const seeAnswer = defineOwnChange({
   input: z.strictObject({ id: uuidSchema(), kind: z.enum(["note", "practice"]) }),
   name: "seeAnswer",

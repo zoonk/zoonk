@@ -3,19 +3,12 @@ import { type SavedRow, savedRowsSchema } from "../path-contract";
 
 type PathDb = { teamsPath: Pick<TeamsReads<"TeamsPath">, "findMany"> };
 
-export type GivenRow = {
-  from: Date | null;
-  /** Where it is in the month, for two on the same day at no hour. */
-  index: number;
-  pathId: string;
-  row: SavedRow;
-};
+export type GivenRow = { from: Date | null; index: number; pathId: string; row: SavedRow };
 
 export function readRows(path: { rows: unknown }): SavedRow[] {
   return savedRowsSchema.parse(path.rows);
 }
 
-/** Which row of a first month each of these gives. One whose row was taken out since isn't here. */
 export async function readGivenRows(
   db: PathDb,
   assignments: readonly { pathId: string | null }[],

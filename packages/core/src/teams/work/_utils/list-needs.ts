@@ -20,16 +20,11 @@ export type FinishedWork = Pick<
 
 export type NeedsInput = {
   assignment: Pick<TeamsAssignment, "checkerId">;
-  /** The law it answers. */
   card: LawCard | null;
   company: Pick<TeamsCompany, "callsOn" | "chatsOn">;
-  /** Null when no conversation opens the course. */
   channels: readonly string[] | null;
-  /** The company and this person, as the law asks about them. */
   facts: RequirementFacts;
-  /** Whether the course has a language of its own to read. A law's course has ours. */
   hasEditions: boolean;
-  /** Some laws set other hours for whoever took it before. */
   isFirstTime: boolean;
   isTicked: boolean;
   parts: readonly Pick<TeamsOwnPart, "doneAt" | "isCheck" | "isOptional" | "seconds">[];
@@ -45,7 +40,6 @@ function canPractice({
   return channels !== null && (chatsOn || (callsOn && channels.includes("phone")));
 }
 
-/** The least time the law sets for this person, in seconds. */
 export function leastSeconds({
   card,
   facts,
@@ -61,7 +55,6 @@ export function countSeconds(parts: readonly Pick<TeamsOwnPart, "seconds">[]): n
   return parts.reduce((sum, { seconds }) => sum + seconds, 0);
 }
 
-/** What's left of the lessons themselves, the ones ours answer for included. */
 function listLessonNeeds(input: NeedsInput): (WorkNeed | false)[] {
   const { card, parts, training, work } = input;
   const least = leastSeconds(input);
@@ -130,7 +123,6 @@ const NEEDS: Record<FinishedWork["kind"], (input: NeedsInput) => (WorkNeed | fal
   training: listTrainingNeeds,
 };
 
-/** Everything a work waits for. Empty, it's done. */
 export function listNeeds(input: NeedsInput): WorkNeed[] {
   return NEEDS[input.work.kind](input).filter((need) => need !== false);
 }

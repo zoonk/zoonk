@@ -9,7 +9,6 @@ function fold(text: string): string {
   return removeAccents(text).toLowerCase().replaceAll(NOT_A_WORD, " ").trim();
 }
 
-/** Whether a text puts in quotation marks something neither side said. */
 export function hasUnsaidQuote({
   said,
   text,

@@ -6,7 +6,6 @@ import { type TeamsActor, holdsNeed } from "../access/teams-actor";
 import { readToday } from "../people/_utils/read-today";
 import { findSharedDay } from "../work/same-without-anyone";
 
-/** "This isn't how we do it." A question about a course has a page of its own (`required/questions.ts`). */
 const WRONG = { kind: "wrong" as const };
 
 /** A note whose name was left off is nobody's, whoever opens it. */
@@ -15,8 +14,8 @@ export type OpenedNote = Omit<TeamsNote, "fromId"> & { from: string | null; to: 
 type Asker = Pick<TeamsActor, "organizationId" | "personId">;
 
 /**
- * The notes sent to this person, the oldest first: all that wait, or one by its id. Whoever wrote one was told who
- * reads it, so nobody else does, whatever they are there.
+ * The oldest first: all that wait, or one by its id. Whoever wrote one was told who reads it, so nobody else
+ * does, whatever they are there.
  */
 export async function findNotes(
   tx: TransactionClient,
@@ -36,8 +35,8 @@ export async function findNotes(
 }
 
 /**
- * What people wrote when a course ended, for whoever keeps it right and whoever runs the company. Each sentence
- * waits until five people or more finished in its days, and leaves without a name, a day or the order they came in.
+ * For whoever keeps the course right and whoever runs the company. Each sentence waits until five people or
+ * more finished in its days, and leaves without a name, a day or the order they came in.
  */
 export async function findFeedback(
   tx: TransactionClient,
@@ -90,7 +89,7 @@ export async function findFeedback(
   return [...new Set(shown)].toSorted((a, b) => a.localeCompare(b));
 }
 
-/** Its photo, for whoever wrote it too. Null for anybody else, as if it had none. */
+/** For whoever wrote it too. Null for anybody else, as if it had none. */
 export async function findNotePhoto(
   tx: TransactionClient,
   { actor, noteId }: { actor: Asker; noteId: string },
@@ -104,7 +103,6 @@ export async function findNotePhoto(
   return note?.photoUrl ?? null;
 }
 
-/** Keeps what somebody wrote about a whole course. The same press sent twice is one note, and answers false. */
 export async function saveWrongNote(
   tx: TransactionClient,
   {
@@ -127,7 +125,6 @@ export async function saveWrongNote(
   return count > 0;
 }
 
-/** Saves an answer once. Null when somebody else answered first. */
 export async function saveNoteAnswer(
   tx: TransactionClient,
   {
@@ -147,7 +144,6 @@ export async function saveNoteAnswer(
   return count > 0 ? db.teamsNote.findFirst({ where: { id: noteId } }) : null;
 }
 
-/** Whoever keeps a course right hears about it, or an owner when nobody does. */
 export async function findKeeper(
   tx: TransactionClient,
   { keeperId, organizationId }: { keeperId: string | null; organizationId: string },

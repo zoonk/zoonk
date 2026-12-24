@@ -24,7 +24,6 @@ import { type PathThing } from "./path-contract";
 import { listNewPeople, seeFirstMonth } from "./see-first-month";
 import { seePath } from "./see-paths";
 
-/** Every day here is one in New York, before work. */
 const DAWN = "T08:12:00Z";
 const NINE_THIRTY = "T13:30:00Z";
 
@@ -77,7 +76,6 @@ const giveTo = (world: TeamsWorld, pathId: string, group: "Support" | "Warehouse
     sent: { pathId, to: { groupIds: [world.groupId(group)], kind: "groups" } },
   });
 
-/** Somebody put on the list, in a team, before their first day. */
 async function hire(
   world: TeamsWorld,
   {
@@ -114,7 +112,6 @@ async function hire(
       const work = await workOf(world, { personId: person.id, title });
       return as(tickWork, { workId: work.id });
     },
-    /** Their page, as it is now. */
     today: async () => seeToday.output.parse(await as(seeToday)),
   };
 }
@@ -169,7 +166,6 @@ describe("somebody's first month", () => {
 
     const theo = await hire(world, { firstDay: "2026-06-03", name: "Theo Lang" });
 
-    // The week before: only what makes their place ready, for whoever does that.
     const ahead = { now: setDay("2026-05-26", DAWN), organizationId };
     await prepareFirstDays(ahead);
     await oweNewPeopleNotes(ahead);
@@ -197,7 +193,6 @@ describe("somebody's first month", () => {
       rows: [],
     });
 
-    // Wednesday, their first day.
     setDay("2026-06-03");
     await letWaitingIn(organizationId);
 
@@ -224,7 +219,6 @@ describe("somebody's first month", () => {
       "How we answer customers",
     ]);
 
-    // What the team gives anyway is there beside it.
     expect(wednesday.open.map(({ title }) => title)).toStrictEqual(["Refunds after 30 days"]);
 
     await theo.tick("Get your headset");
@@ -238,7 +232,6 @@ describe("somebody's first month", () => {
       sent: { answer: "yes", workId: ninas[0]?.workId },
     });
 
-    // Thursday: what's left from yesterday stays first, and what they did is gone.
     setDay("2026-06-04");
     const thursday = await theo.today();
 
@@ -251,7 +244,6 @@ describe("somebody's first month", () => {
 
     await theo.tick("Write two notes");
 
-    // Friday, ill. Whoever leads them says so.
     setDay("2026-06-05");
 
     await get(world, {
@@ -260,7 +252,6 @@ describe("somebody's first month", () => {
       sent: { away: { from: "2026-06-05", until: "2026-06-08" }, personId: theo.id },
     });
 
-    // Monday: Friday's is today's, and everything after it is a day later.
     await bringBackWhoIsDue({ now: setDay("2026-06-08", DAWN), organizationId });
     setDay("2026-06-08");
     const monday = await theo.today();
@@ -294,7 +285,6 @@ describe("somebody's first month", () => {
       }),
     );
 
-    // The Wednesday after, another team: its own first day, and only what they began comes along.
     setDay("2026-06-10");
 
     await get(world, {
@@ -319,7 +309,6 @@ describe("somebody's first month", () => {
       ["Pick five orders", "2026-06-11"],
     ]);
 
-    // Whoever led them before has nothing of theirs anymore.
     await expect(get(world, { as: "leo", capability: seeNewPeopleToMe })).resolves.toMatchObject({
       rows: [],
     });
@@ -555,7 +544,6 @@ describe("somebody's first month", () => {
       new Set(works.map(({ assignmentId, dueOn }) => `${assignmentId} ${toIso(dueOn)}`)).size,
     ).toBe(things.length);
 
-    // One message to whoever leads them all, and none to each of them.
     const messages = await world.db.teamsMessage.findMany({ where: { kind: { not: "invite" } } });
 
     expect(messages.map(({ kind, personId }) => [kind, personId])).toStrictEqual([

@@ -16,7 +16,6 @@ import { openStay } from "../people/stays";
 import { companyFactsSchema } from "./company-facts";
 import { findReadLogo } from "./read-company-site";
 
-/** Companies one account may open in a day. */
 const MOST_COMPANIES = 5;
 /** Opening the same one again this soon is one press that arrived twice. */
 const SAME_PRESS_MS = 10 * MS_PER_MINUTE;
@@ -26,14 +25,11 @@ const MAX_NAME = 80;
 const MAX_NEED = 500;
 
 const newCompanySchema = companyFactsSchema.extend({
-  /** The site we read for them, whose logo it takes. */
   domain: z.string().max(MAX_DOMAIN).nullable(),
-  /** What their team needs, as they typed it before there was a company. Its first day starts from it. */
   need: z
     .string()
     .transform((words) => words.trim().slice(0, MAX_NEED) || null)
     .nullable(),
-  /** A public page of theirs whose logo it takes instead. */
   pageId: uuidSchema().nullable(),
   personName: z.string().trim().min(1).max(MAX_NAME),
 });
@@ -49,7 +45,6 @@ async function lockAccount(tx: TransactionClient, userId: string): Promise<void>
   await tx.$queryRaw`SELECT 1 FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
 }
 
-/** Letters an address bar shows as they are. A name written in others goes by its site's. */
 function toAddress(name: string): string {
   return toSlug(name)
     .replaceAll(/[^a-z\d-]/gu, "")
@@ -79,7 +74,6 @@ export async function findAddress(
   return next.find((address) => !used.has(address)) ?? `${base}-${randomUUID()}`;
 }
 
-/** The one they opened a moment ago, when the same press arrives twice. */
 async function findJustOpened(
   tx: TransactionClient,
   { name, userId }: { name: string; userId: string },
@@ -178,7 +172,6 @@ async function open(
   return { address, status: "opened" };
 }
 
-/** Opens a company with whoever asks as its owner. The same press twice opens one. */
 export async function openCompany(sent: NewCompany): Promise<OpenedCompany> {
   const account = await readAccount();
 

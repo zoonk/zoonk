@@ -13,7 +13,6 @@ import { readTrainingNeed } from "../trainings/training-need";
 
 type Page = { id: string; kind: string; title: string; url: string | null };
 
-/** The pages of the documents somebody picked, whole company's checked, each once. */
 async function listPages({
   documentIds,
   organizationId,
@@ -33,7 +32,6 @@ async function listPages({
   return [...new Map(links.map(({ source }) => [source.id, source])).values()];
 }
 
-/** A site has more pages than a course can teach, so only the ones about it are read, picked by their names. */
 async function pickWebPages({
   analytics,
   course: { courseId, organizationId },
@@ -67,8 +65,8 @@ async function pickWebPages({
 }
 
 /**
- * Internal workflow bridge: what a course is written from, once the documents picked for it were read. Files are
- * read whole. Everything that writes, checks or answers in this course reads these and nothing else.
+ * Internal workflow bridge: files are read whole. Everything that writes, checks or answers in this course
+ * reads these pages and nothing else.
  */
 export async function linkPickedDocuments(input: {
   analytics?: ContentAnalytics;

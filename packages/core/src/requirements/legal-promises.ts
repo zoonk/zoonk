@@ -1,4 +1,4 @@
-/** Ways to say that a course makes a company meet the law, in every language we write. We never do. */
+/** Ways to say that a course makes a company meet the law. We never do. */
 export const LEGAL_PROMISES = [
   /\bcomplian|\bcompl(?:y|ies)\b|\b(?:meets?|satisf(?:y|ies)|fulfils?) the (?:law|rule)/iu,
   /em conformidade|\b(?:cumpre|atende)m? (?:a|à|às) (?:lei|norma)|dentro da lei/iu,

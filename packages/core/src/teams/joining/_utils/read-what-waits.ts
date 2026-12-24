@@ -10,7 +10,6 @@ const MOST_SHOWN = 3;
 
 export type Waiting = {
   id: string;
-  /** A law asks for it. */
   isRequired: boolean;
   kind: "situation" | "training";
   minutes: number | null;
@@ -18,8 +17,7 @@ export type Waiting = {
 };
 
 /**
- * The first courses and practices somebody finds once they come in. Whoever holds the link reads them, so what a
- * colleague typed isn't here: "Coffee with Ruth" names somebody.
+ * Whoever holds the link reads them, so what a colleague typed isn't here: "Coffee with Ruth" names somebody.
  */
 export async function readWhatWaits(
   db: SystemDb,

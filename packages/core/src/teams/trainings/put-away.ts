@@ -4,8 +4,8 @@ import { systemDb } from "../access/system-db";
 import { giveOut } from "../giving/give-out";
 
 /**
- * The one way a course leaves a company's list, whoever takes it off and from wherever: nobody new gets it, it leaves
- * whoever hasn't started, and whoever has finishes. Its proofs stay.
+ * The one way a course leaves a company's list, whoever takes it off and from wherever. It leaves whoever
+ * hasn't started, and whoever has finishes. Its proofs stay.
  */
 export async function putAway(
   tx: TransactionClient,

@@ -10,11 +10,10 @@ import { readEnd } from "./see-practice";
 
 const DAYS_SHOWN = 30;
 
-/** The copy a lead reads. It holds nothing that leads back to the run it came from. */
+/** It holds nothing that leads back to the run it came from. */
 export const shownWordsSchema = z.object({
   how: z.enum(["agreed", "fedUp", "outOfTime", "personLeft"]),
   lines: z.array(z.object({ side: z.enum(["person", "other"]), words: z.string() })),
-  /** Who the made-up person was. */
   other: z.string(),
   title: z.string(),
 });
@@ -38,7 +37,6 @@ async function findAssignment({ db, workId }: { db: OwnDb; workId: string | null
   return work ? db.teamsAssignment.findFirst({ where: { id: work.assignmentId } }) : null;
 }
 
-/** Who this person can show one to, whoever gave it first, and who already has it. */
 export const seeWhoToShow = defineOwnRead({
   input: z.strictObject({ runId: uuidSchema() }),
   name: "seeWhoToShow",
@@ -59,7 +57,6 @@ export const seeWhoToShow = defineOwnRead({
   },
 });
 
-/** Sends a copy of the words of one practice to one person, for 30 days. */
 export const showPractice = defineOwnChange({
   input: z.strictObject({ runId: uuidSchema(), toId: uuidSchema() }),
   name: "showPractice",
@@ -95,7 +92,6 @@ export const showPractice = defineOwnChange({
   },
 });
 
-/** Takes one back: whoever could read it can't anymore. */
 export const takePracticeBack = defineOwnChange({
   input: z.strictObject({ shownId: uuidSchema() }),
   name: "takePracticeBack",
@@ -108,7 +104,6 @@ export const takePracticeBack = defineOwnChange({
 
 const myShownSchema = z.object({
   answer: z.string().nullable(),
-  /** The line the answer is beside. */
   answerLine: z.int().nullable(),
   id: uuidSchema(),
   situationId: z.string().nullable(),
@@ -117,7 +112,6 @@ const myShownSchema = z.object({
   words: shownWordsSchema,
 });
 
-/** What somebody is showing now, each with what was said back. */
 export const listMyShown = defineOwnRead({
   input: z.strictObject({}),
   name: "listMyShown",

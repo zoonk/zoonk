@@ -22,7 +22,6 @@ import { countWhoWorksThere, giveOut } from "./give-out";
 
 type Checking = { db: CompanyDb; organizationId: string; tx: TransactionClient };
 
-/** What somebody may give is ready: somebody said yes to it, and there's something to open. */
 export async function readThing(
   { db, organizationId, tx }: Checking,
   thing: GivenThing,
@@ -45,7 +44,6 @@ export async function readThing(
       return refuse(problem);
     }
 
-    // A document people sign has no lessons to open.
     const isDocument = training.editions.length === 0 && training.policyHash && !training.cardId;
 
     if (!isDocument && !(await getEdition({ language: null, organizationId, trainingId }, tx))) {
@@ -95,14 +93,13 @@ export async function checkPlan({ organizationId, tx }: Checking): Promise<void>
 }
 
 /**
- * Gives one thing to everybody, to teams or to people, from now on or once. Whoever did this version already
- * doesn't get it again, and whoever has it open keeps one, by the sooner day.
+ * Whoever did this version already doesn't get it again, and whoever has it open keeps one, by the sooner
+ * day.
  */
 export const give = defineTeamsChange({
   input: z.strictObject({
     by: givenBySchema,
     everyMonths: everyMonthsSchema,
-    /** Asks each person to show one practice, which they pick. */
     showOne: z.boolean().default(false),
     to: givenToSchema,
     what: givenThingSchema,
@@ -110,12 +107,7 @@ export const give = defineTeamsChange({
   }),
   name: "give",
   needs: "leads",
-  output: z.object({
-    assignmentId: uuidSchema(),
-    /** Too many for one write: they get it in the next minutes. */
-    isGoing: z.boolean(),
-    people: z.int(),
-  }),
+  output: z.object({ assignmentId: uuidSchema(), isGoing: z.boolean(), people: z.int() }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { by, everyMonths, showOne, to, what, whoeverJoins }) => {
     const { organizationId, personId, userId } = actor;

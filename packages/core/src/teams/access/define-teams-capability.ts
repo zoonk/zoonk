@@ -7,22 +7,21 @@ import { type Outcome } from "./teams-answer";
 
 type JsonValue = boolean | number | string | JsonValue[] | { [key: string]: JsonValue } | null;
 
-/** What the history keeps of a change. Never what somebody answered or practiced: the company reads it. */
+/** Never what somebody answered or practiced: the company reads it. */
 export type HistoryFields = Record<string, JsonValue>;
 
 type Shape<Input extends z.ZodObject, Output extends z.ZodType> = {
   input: Input;
   /** Kept in the history, and the case it has in the permission test. */
   name: string;
-  /** What leaves. Anything `run` returns beyond it is dropped. */
+  /** Anything `run` returns beyond it is dropped. */
   output: Output;
 };
 
 /**
- * Who may, and whose records it opens. `people`: the ones this person reaches, everybody's or their own teams'.
- * `company`: nobody's, for what's about the company itself. Whoever writes courses sees nobody's record, so
- * asking for both doesn't compile. Whoever only works there reaches nobody either: `works` with `people` opens what
- * was sent to them and no more.
+ * `people` opens the records this person reaches, everybody's or their own teams'. `company` opens nobody's.
+ * Whoever writes courses sees nobody's record, so asking for both doesn't compile. `works` with `people`
+ * opens what was sent to them and no more.
  */
 type Access =
   | { needs: "leads" | "owns" | "runs" | "works"; reach: "people" }
@@ -38,7 +37,6 @@ type DbFor<Reach extends Access["reach"]> = Reach extends "people" ? PeopleDb : 
 type Given<Reach extends Access["reach"]> = { actor: TeamsActor; db: DbFor<Reach>; now: Date };
 
 type Changed<Output> = {
-  /** The one thing it's about, for the history of a person, a course or a team. */
   aboutId?: string | null;
   after: HistoryFields | null;
   before: HistoryFields | null;
@@ -47,7 +45,7 @@ type Changed<Output> = {
   output: Output;
 };
 
-/** The same transaction for core's own functions, such as setting money aside. Its tables are the doors'. */
+/** For core's own functions, such as setting money aside. Its tables are the doors'. */
 type InWrite = { tx: TransactionClient };
 
 type ReadSpec<
@@ -84,7 +82,6 @@ type Prepared<Run> = Invalid | { run: Run; status: "ready" };
 type Declared<Input extends z.ZodObject, Output extends z.ZodType> = Shape<Input, Output> &
   Offered & { needs: TeamsNeed; reach: Access["reach"] };
 
-/** `prepare` checks what was sent, and what it returns is all the runner needs. */
 export type TeamsRead<
   Input extends z.ZodObject = z.ZodObject,
   Output extends z.ZodType = z.ZodType,
@@ -124,8 +121,8 @@ function toDoor<Reach extends Access["reach"]>(db: PeopleDb): DbFor<Reach> {
 }
 
 /**
- * One thing somebody who acts for the company can see. Pages, files, emails, the company's AI and the tests that
- * catch a leak all come from what's declared, and only the runner calls `run`.
+ * Pages, files, emails, the company's AI and the tests that catch a leak all come from what's declared, and
+ * only the runner calls `run`.
  */
 export function defineTeamsRead<
   Reach extends Access["reach"],
@@ -149,7 +146,7 @@ export function defineTeamsRead<
   };
 }
 
-/** One thing they can change. Its history is the runner's, from `before` and `after`. */
+/** Its history is the runner's, from `before` and `after`. */
 export function defineTeamsChange<
   Reach extends Access["reach"],
   Input extends z.ZodObject,
@@ -184,7 +181,7 @@ type OwnChangeSpec<Input extends z.ZodObject, Output extends z.ZodType, Loaded> 
   Output
 > & {
   /**
-   * Reads what's the same for everybody, such as a lesson's screens, before the transaction opens. It runs
+   * For what's the same for everybody, such as a lesson's screens. It runs before the transaction opens and
    * before anybody is checked, so it holds nothing of a person or a company.
    */
   load?: (input: z.output<Input>) => Promise<Loaded>;
@@ -207,7 +204,6 @@ export type OwnChange<
   Output extends z.ZodType = z.ZodType,
 > = Shape<Input, Output> & {
   kind: "change";
-  /** What it returns loads first, and then runs in the write. */
   prepare: (
     sent: unknown,
   ) => Prepared<() => Promise<(given: InWrite & OwnGiven) => Promise<unknown>>>;
@@ -215,7 +211,7 @@ export type OwnChange<
 
 export type OwnCapability = OwnChange | OwnRead;
 
-/** One thing somebody can see of their own: their Today, their lesson, their practice. No AI may use it. */
+/** For what's somebody's own: their Today, their lesson, their practice. No AI may use it. */
 export function defineOwnRead<Input extends z.ZodObject, Output extends z.ZodType>({
   input,
   name,
@@ -231,7 +227,7 @@ export function defineOwnRead<Input extends z.ZodObject, Output extends z.ZodTyp
   };
 }
 
-/** One thing they can do there. The company's history never hears of it. */
+/** The company's history never hears of it. */
 export function defineOwnChange<
   Input extends z.ZodObject,
   Output extends z.ZodType,

@@ -2,7 +2,6 @@ import { type SupportedLocale, getSupportedLocaleFromLanguage } from "@zoonk/uti
 
 type Names = Record<"man" | "woman", readonly [string, string, string]>;
 
-/** Ordinary names for whoever comes next about the same thing, so it's never the same person twice. */
 const NAMES: Record<SupportedLocale, Names> = {
   de: {
     man: ["Jonas Vogt", "Martin Seidel", "Peter Lorenz"],
@@ -40,7 +39,6 @@ const NAMES: Record<SupportedLocale, Names> = {
   },
 };
 
-/** Null the first time, which is the person on the page. */
 export function pickOtherName({
   gender,
   language,

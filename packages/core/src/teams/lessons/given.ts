@@ -13,10 +13,8 @@ type Row<Table extends "teamsTraining" | "teamsWork"> = NonNullable<
 type ShownTraining = Row<"teamsTraining">;
 export type ShownWork = Row<"teamsWork">;
 
-/** A course somebody takes: given, or one of the company's open ones they picked, with no work. */
 export type Given = { training: ShownTraining; work: ShownWork | null };
 
-/** The one id of theirs a course has: the work they take it in, or the open training they picked. */
 export function getGivenId({ training, work }: Given): string {
   return work?.id ?? training.id;
 }
@@ -26,9 +24,9 @@ async function hasBegunAlone(db: OwnDb, trainingId: string): Promise<boolean> {
 }
 
 /**
- * `givenId` is a work's id or a training's. An open course somebody also gave them is that work: they take it
- * once. One they began while it was open is theirs to finish, whatever became of it since. A work of another kind, or a
- * course that's neither theirs nor open, isn't there.
+ * A work's id or a training's. An open course somebody also gave them is that work: they take it once. One
+ * they began while it was open is theirs to finish, whatever became of it since. A course that's neither
+ * theirs nor open isn't there.
  */
 export async function findGiven(db: OwnDb, givenId: string): Promise<Given | null> {
   const work = await db.teamsWork.findFirst({ where: { id: givenId } });
@@ -58,32 +56,17 @@ export async function findGiven(db: OwnDb, givenId: string): Promise<Given | nul
 
 type OutlinedLesson = {
   id: string;
-  /** The last one of a course with a mark. */
   isCheck: boolean;
-  /** Their practice showed they know it, so it's only there to open. */
   isKnown: boolean;
-  /** Whether anybody has written it. */
   isWritten: boolean;
-  /** The same for everybody. */
   minutes: number;
-  /** Where they are in it. Null before they start the course. */
   part: TeamsOwnPart | null;
   title: string;
 };
 
-export type GivenLesson = Omit<OutlinedLesson, "isWritten"> & {
-  /** The one they started, or the current one. Null while nobody has written it. */
-  version: number | null;
-};
+export type GivenLesson = Omit<OutlinedLesson, "isWritten"> & { version: number | null };
 
-/** What a course holds for somebody, without its lessons' versions, which only opening it needs. */
-export type OutlinedCourse = Given & {
-  language: string;
-  /** What they take, in order: the lessons they started with, or the course's as it is now. */
-  lessons: OutlinedLesson[];
-  /** In the language of its lessons. */
-  title: string;
-};
+export type OutlinedCourse = Given & { language: string; lessons: OutlinedLesson[]; title: string };
 
 export type OpenedCourse = Omit<OutlinedCourse, "lessons"> & { lessons: GivenLesson[] };
 
@@ -92,7 +75,6 @@ type KnownLesson = Pick<OutlinedLesson, "id" | "minutes" | "title">;
 
 type Begun = Given & {
   edition: Edition | null;
-  /** What their last practice says they missed. Null while nothing says it. */
   missed: ReadonlySet<string> | null;
   parts: readonly TeamsOwnPart[];
 };
@@ -144,7 +126,6 @@ function toStarted(
   });
 }
 
-/** Two chapters may hold the same lesson, and nobody takes it twice. */
 function listOnce(edition: Edition) {
   return [...new Map(edition.lessons.map((lesson) => [lesson.id, lesson])).values()];
 }
@@ -161,7 +142,6 @@ function toFresh(edition: Edition, { mark }: ShownTraining): OutlinedLesson[] {
   }));
 }
 
-/** Where they are in each course, by the work they take it in or, for one nobody gave them, its training. */
 async function readParts(
   db: OwnDb,
   given: readonly Given[],
@@ -178,10 +158,6 @@ async function readParts(
   return (one) => byCourse.get(getGivenId(one)) ?? [];
 }
 
-/**
- * What each course holds for this person, read together however many there are: one for each asked, in that
- * order. Null when it names a course nobody may give, or none is ready.
- */
 export async function outlineCourses(
   { client, db, organizationId }: Scope,
   given: readonly Given[],
@@ -247,7 +223,6 @@ export async function outlineCourses(
   });
 }
 
-/** What a course holds for this person, ready to be taken. Null when they couldn't open it. */
 export async function openCourse(scope: Scope, given: Given): Promise<OpenedCourse | null> {
   const [course] = await outlineCourses(scope, [given]);
 
@@ -282,7 +257,6 @@ export type OpenedLesson = OpenedCourse & {
     /** What they had begun of screens that are gone. They begin this lesson again as it is now. */
     gone: TeamsOwnPart | null;
   };
-  /** Which go at a check this is. A lesson has one. */
   round: number;
 };
 
@@ -294,8 +268,8 @@ async function hasScreens(
 }
 
 /**
- * A lesson as they can go on with it. The screens they began stay until a year after their last visit, and once
- * others took their place and those are deleted, it's the lesson as it is now: begun again, or still done.
+ * The screens they began stay until a year after their last visit. Once others took their place and those are
+ * deleted, it's the lesson as it is now: begun again, or still done.
  */
 async function toPlayable(
   scope: Pick<Scope, "client">,
@@ -325,9 +299,8 @@ async function toPlayable(
 
 /**
  * The only way to a lesson of a company's. The work or the open course is theirs, the training may name that
- * course, and the course holds that lesson. Anything else isn't there. Pages read with the ordinary client, and
- * a change with its own transaction. `version` is the one on their screen, null when a page is about to pick it, and
- * left out by what's the same for every version.
+ * course, and the course holds that lesson. Anything else isn't there. `version` is the one on their screen,
+ * null when a page is about to pick it, and left out by what's the same for every version.
  */
 export async function openGivenLesson(
   scope: Scope,
@@ -350,17 +323,14 @@ export function isStrict({ lesson, training }: Pick<OpenedLesson, "lesson" | "tr
   return lesson.isCheck || training.cardId !== null;
 }
 
-/** What's left of a course for them. One a practice showed they know is theirs to open and isn't left. */
 export function isLeft({ isKnown, part }: Pick<OutlinedLesson, "isKnown" | "part">): boolean {
   return !part?.doneAt && !isKnown;
 }
 
-/** What a course takes, the same for everybody. */
 export function countMinutes(lessons: readonly Pick<GivenLesson, "minutes">[]): number {
   return lessons.reduce((sum, { minutes }) => sum + minutes, 0);
 }
 
-/** What's left of a course they were given. */
 export function listLeft({ lessons }: Pick<OutlinedCourse, "lessons">): OutlinedLesson[] {
   return lessons.filter((lesson) => isLeft(lesson));
 }

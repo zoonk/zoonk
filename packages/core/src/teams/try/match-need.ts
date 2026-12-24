@@ -16,7 +16,6 @@ type Subject = LawCard["subject"];
 const THEIR_OWN =
   /\b(?:our|new|policy|procedure|noss[oa]s?|nov[oa]s?|politica|procedimento|nuestr[oa]s?|nuev[oa]s?)\b/u;
 
-/** A person there who has to be answered: that's a conversation, whatever it's about. */
 const TALKS: readonly (readonly [readyId: string, said: RegExp])[] = [
   [
     "told-about-harassment",
@@ -98,7 +97,6 @@ function speaks(card: LawCard, locale: SupportedLocale): boolean {
 
 type Asked = { locale: SupportedLocale; need: string; place: VisitorPlace };
 
-/** The one that reaches whoever asks, then the one in their language, then the one for the most places. */
 function pickCard(cards: readonly LawCard[], { locale, place }: Asked): LawCard | null {
   const [card] = cards
     .filter((one) => hasLessons(one))
@@ -125,8 +123,8 @@ function findNamed(asked: Asked): LawCard | null {
 }
 
 /**
- * What a sentence opens when its words already say it, with no model asked. Null when somebody has to read it.
- * It only answers when it's sure: a wrong course is worse than a second's wait.
+ * Null when somebody has to read the sentence. It only answers when it's sure: a wrong course is worse than a
+ * second's wait.
  */
 export function matchNeed(asked: Asked): Matched | null {
   const named = findNamed(asked);
@@ -158,7 +156,6 @@ export function matchNeed(asked: Asked): Matched | null {
   return card ? { cardId: card.id, kind: "law" } : null;
 }
 
-/** The laws with a course of ours that reach a visitor's place, by the names a model reads. */
 export function listLawsIn({ locale, place }: Omit<Asked, "need">) {
   return lawCards
     .filter((card) => hasLessons(card) && rankIn(place, card) < REACHES.no)

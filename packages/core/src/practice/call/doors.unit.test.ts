@@ -5,7 +5,6 @@ import { opensDoor } from "./doors";
 
 const START = { isHard: false, needsAsking: true, starts: "annoyed" } as const;
 
-/** Plays lines and says, for each, whether the voice had to be given its words. */
 function play(lines: readonly HeardLine[]): boolean[] {
   const { doors } = lines.reduce(
     ({ doors: before, state }, heard) => {
@@ -26,7 +25,6 @@ describe(opensDoor, () => {
     const good = { ...NO_MARKS, fits: true, offered: true };
     const answers = { ...NO_MARKS, answered: true, fits: true };
 
-    // A sorry, a question, a poor offer, a good one it can ask about by itself, and the answer that wins.
     expect(play([sorry, asks, tooLate, good, answers])).toStrictEqual([
       false,
       true,

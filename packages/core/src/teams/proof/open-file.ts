@@ -9,7 +9,7 @@ import { readSentFile } from "./sent-certificates";
 const inputSchema = z.strictObject({ id: uuidSchema() });
 const outputSchema = z.object({ url: z.string() });
 
-/** Where a record's photo is, for whoever leads that person. Only our server ever opens it. */
+/** For whoever leads that person. Only our server ever opens the address. */
 export const seeProofFile = defineTeamsRead({
   input: inputSchema,
   name: "seeProofFile",
@@ -24,7 +24,6 @@ export const seeProofFile = defineTeamsRead({
   tool: false,
 });
 
-/** Where the photo of a certificate somebody sent is, while it waits for a yes. */
 export const seeSentFile = defineTeamsRead({
   input: inputSchema,
   name: "seeSentFile",

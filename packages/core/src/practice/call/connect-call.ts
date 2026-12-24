@@ -33,7 +33,6 @@ export type ConnectedPracticeCall =
   | { status: "failed" }
   | { setup: Omit<LiveCallSetup, "sessionUrl">; status: "ready" };
 
-/** Reserves one connection of the call a practice is, the first or one after a drop. */
 export async function connectPracticeCall({
   takeover,
   ...call
@@ -54,7 +53,6 @@ export async function connectPracticeCall({
   return connected.status === "retryable" ? { status: "failed" } : connected;
 }
 
-/** Answers the browser's offer with the voice, as the person this run is about. */
 export async function redeemPracticeCallSdp({
   connectionId,
   input,
@@ -74,7 +72,6 @@ export async function redeemPracticeCallSdp({
   });
 }
 
-/** The browser left the call, which settles what it cost. */
 export async function leavePracticeCall({
   connectionId,
   ...call

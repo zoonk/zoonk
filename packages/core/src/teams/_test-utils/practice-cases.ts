@@ -27,7 +27,6 @@ export const PRACTICE_TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ shownBy }) => ({ answer: "Ask first.", line: 0, shownId: shownBy("carla") }),
     input: ({ shownBy }) => ({ answer: "Say it's free first.", line: 0, shownId: shownBy("nina") }),
   },
-  // Ours as we wrote it needs no test, which whoever may ask hears.
   askSituationTest: {
     can: WRITE,
     input: ({ practice }) => ({ situationId: practice.situationId }),
@@ -63,7 +62,6 @@ export const PRACTICE_TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   seeTeamPractice: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
 };
 
-/** Any of these about a run: a colleague's isn't there. */
 function aboutRun(more: () => Record<string, unknown> = () => ({})): OwnCase {
   return {
     input: ({ practice }, persona) => ({ runId: practice.runOf(persona), ...more() }),
@@ -71,7 +69,6 @@ function aboutRun(more: () => Record<string, unknown> = () => ({})): OwnCase {
   };
 }
 
-/** The same about a practice by phone. */
 function aboutCall(more: Record<string, unknown> = {}): OwnCase {
   return {
     input: ({ practice }, persona) => ({ runId: practice.phoneRunOf(persona), ...more }),

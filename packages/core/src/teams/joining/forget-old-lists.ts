@@ -4,7 +4,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { UNDO_DAYS } from "./_utils/list-contract";
 
-/** The names and emails a list brought go once it can't be undone, added or not. Its people stay. */
+/** A list's names and emails go once it can't be undone, added or not. Its people stay. */
 export async function forgetOldLists({ now }: { now: Date }): Promise<number> {
   const before = new Date(now.getTime() - UNDO_DAYS * MS_PER_DAY);
 

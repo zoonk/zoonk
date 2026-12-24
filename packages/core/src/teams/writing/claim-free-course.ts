@@ -17,7 +17,7 @@ async function findFirstCourseId(
   return first?.courseId ?? null;
 }
 
-/** The course a company's free one went to, so what failed in it can be written again. Null for any other. */
+/** So what failed in it can be written again. Null for any other course. */
 export async function findFreeCourseId(
   tx: TransactionClient,
   { organizationId, trainingId }: FreeCourse,
@@ -30,8 +30,8 @@ export async function findFreeCourseId(
 }
 
 /**
- * Takes the one course that's free, once for a company and once for each account that owns one, before any of
- * it is written. False when either had theirs. Asked again for the same course, it's still the free one.
+ * Once for a company and once for each account that owns one, before any of it is written. False when either
+ * had theirs. Asked again for the same course, it's still the free one.
  */
 export async function claimFreeCourse(
   tx: TransactionClient,

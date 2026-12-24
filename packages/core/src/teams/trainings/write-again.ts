@@ -8,7 +8,6 @@ import { findCourseTest } from "./course-test";
 import { findTeachableCourse } from "./find-teachable-course";
 import { lockTraining } from "./lock-training";
 
-/** Writes what failed or never started: a course's names, its lessons, or their new versions. */
 export const writeWhatFailed = defineTeamsChange({
   input: z.strictObject({ editionId: uuidSchema().optional(), trainingId: uuidSchema() }),
   name: "writeWhatFailed",
@@ -31,7 +30,6 @@ export const writeWhatFailed = defineTeamsChange({
     const test = course?.isOwn ? await findCourseTest(tx, edition) : null;
     const payer = await findPayer(tx, { now, organizationId, trainingId });
 
-    // Its names failed, so there's nothing to write again yet.
     if (lessonIds.length === 0) {
       const named = await requestCourseWriting(tx, { courseId, now, payer, userId });
 

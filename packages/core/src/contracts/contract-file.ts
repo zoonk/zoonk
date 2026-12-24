@@ -15,7 +15,7 @@ const EXTENSIONS: Partial<Record<string, string>> = {
   "image/png": "png",
 };
 
-/** A signed contract or an invoice. It's gone in a day unless a contract keeps it. */
+/** It's gone in a day unless a contract keeps it. */
 export async function storeContractFile(file: File) {
   const staff = await getStaffSessionUser();
 
@@ -44,7 +44,7 @@ export async function storeContractFile(file: File) {
 
 export type ContractFile = UploadedBlob & { fileName: string };
 
-/** A contract's signed file, or a payment's invoice, by the row's id. Whoever calls it checked the person. */
+/** Whoever calls it checked the person. */
 async function readContractFile(id: string): Promise<ContractFile | null> {
   if (!isUuid(id)) {
     return null;
@@ -60,7 +60,6 @@ async function readContractFile(id: string): Promise<ContractFile | null> {
   return blob && { ...blob, fileName: row?.fileName ?? "contract" };
 }
 
-/** The same for our team, whose role is read again for each file. */
 export async function readContractFileForStaff(id: string): Promise<ContractFile | null> {
   const staff = await getStaffSessionUser();
   return staff.status === "ready" ? readContractFile(id) : null;

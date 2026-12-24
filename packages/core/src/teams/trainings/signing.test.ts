@@ -71,7 +71,6 @@ describe("a document people read and sign", () => {
     const sent = { documentId };
     const { trainingId } = await get(world, { as: "writer", capability: askToSign, sent });
 
-    // The same press twice is one thing to sign.
     await expect(get(world, { capability: askToSign, sent })).resolves.toStrictEqual({
       trainingId,
     });
@@ -87,7 +86,6 @@ describe("a document people read and sign", () => {
       },
     });
 
-    // Nobody signs a part of something: used without a page nobody could read, it can't be signed.
     await world.db.teamsHistory.create({
       data: { aboutId: documentId, by: "person", what: "skipUnreadPages" },
     });
@@ -117,7 +115,6 @@ describe("a document people read and sign", () => {
 
     expect(seen.policy).toMatchObject({ isOld: true, words: FIRST });
 
-    // Whoever only writes can't ask people for anything, unless they keep it right.
     await world.db.teamsTraining.updateMany({
       data: { keeperId: null },
       where: { id: trainingId },
@@ -135,7 +132,6 @@ describe("a document people read and sign", () => {
       where: { personId: world.people.noah.id, trainingId },
     });
 
-    // Noah never signed the first words, so the one he has is enough.
     expect(ofNoah).toHaveLength(1);
     expect(again?.id).not.toBe(work?.id);
 

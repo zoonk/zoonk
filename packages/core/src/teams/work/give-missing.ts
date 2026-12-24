@@ -16,7 +16,6 @@ import {
 } from "./_utils/plan-works";
 import { withoutWaiting } from "./_utils/without-waiting";
 
-/** Since when they were away and the day they were back, when this is about their coming back. */
 type Returned = { awayFrom: Date; on: Date };
 
 function toHeldRow(given: GivenRow): HeldRow;
@@ -123,7 +122,6 @@ async function moveWork(db: SystemDb, { id, ...data }: MovedWork): Promise<void>
   await db.teamsWork.updateMany({ data, where: { doneOn: null, id } });
 }
 
-/** What the list of each of these people has to become. */
 async function planPeople(
   db: SystemDb,
   {
@@ -204,8 +202,8 @@ async function planPeople(
 }
 
 /**
- * Brings the lists of these people up to today: what reaches them, less what they have. Giving, joining,
- * moving, coming back, stopping and next year all end here, and asking twice changes nothing.
+ * Giving, joining, moving, coming back, stopping and next year all end here, and asking twice changes
+ * nothing.
  *
  * What came to be theirs is returned, for whoever writes to them. Up to `GIVE_LOT` people at once.
  */
@@ -221,7 +219,6 @@ export async function giveMissing(
     now: Date;
     organizationId: string;
     personIds: readonly string[];
-    /** Something given whose day just changed: whoever has it open gets the new one. */
     redatedId?: string | null;
     returned?: Returned;
   },
@@ -266,7 +263,6 @@ export async function giveMissing(
     : [];
 }
 
-/** What somebody invited will find once they come in, nearest day first. It gives nothing. */
 export async function findWhatWaits(
   tx: TransactionClient,
   { now, organizationId, personId }: { now: Date; organizationId: string; personId: string },
@@ -297,7 +293,6 @@ export async function findWhatWaits(
   );
 }
 
-/** Everybody something given reaches today, to give it to them or to tidy their lists when it stops. */
 export async function findReachedPeople(db: SystemDb, assignmentId: string): Promise<string[]> {
   const assignment = await db.teamsAssignment.findFirst({
     include: { targets: true },

@@ -21,7 +21,6 @@ function toLocale(language: string | undefined): SupportedLocale {
   return SUPPORTED_LOCALES.find((locale) => locale === language) ?? "en";
 }
 
-/** A law's course can be given once the company said its own part. */
 function toState(card: LawCard, training: Parameters<typeof listMissingNeeds>[1]) {
   return listMissingNeeds(card, training).length === 0 ? ("ready" as const) : ("draft" as const);
 }
@@ -46,7 +45,6 @@ function toNewTraining(
   };
 }
 
-/** One set up before and put away comes back with everything the company had said. */
 async function bringBack(db: CompanyDb, cards: readonly LawCard[]): Promise<void> {
   const retired = await db.teamsTraining.findMany({
     where: { cardId: { in: cards.map(({ id }) => id) }, state: "retired" },
@@ -68,8 +66,8 @@ async function bringBack(db: CompanyDb, cards: readonly LawCard[]): Promise<void
 }
 
 /**
- * Puts what laws ask on the company's own list, each one following ours. A course we haven't finished writing
- * is refused, and one that's there already stays as it is.
+ * Each one follows ours. A course we haven't finished writing is refused, and one that's there already stays
+ * as it is.
  */
 export const setUpLaws = defineTeamsChange({
   input: z.strictObject({ cardIds: z.array(z.string()).min(1).max(lawCards.length) }),
@@ -121,7 +119,6 @@ export const setUpLaws = defineTeamsChange({
   tool: false,
 });
 
-/** Who answers, from whoever works there today. */
 async function checkAnswerers(
   db: Pick<CompanyDb, "names"> & {
     teamsPerson: { count: (args: { where: object }) => Promise<number> };
@@ -153,8 +150,8 @@ const policySchema = z.strictObject({
 });
 
 /**
- * What only the company can say about a law's course: who to tell, its policy, its exits. What isn't sent stays.
- * Once nothing is missing the course can be given, and what was said can be changed and no longer taken away.
+ * What isn't sent stays. Once nothing is missing the course can be given, and what was said can be changed
+ * and no longer taken away.
  */
 export const saveLawPart = defineTeamsChange({
   input: z.strictObject({
@@ -163,7 +160,6 @@ export const saveLawPart = defineTeamsChange({
     policy: policySchema.optional(),
     technicalLead: companyPartSchema.shape.technicalLead,
     trainingId: uuidSchema(),
-    /** By what the law's card asks for. Empty words take it back. */
     words: z.partialRecord(z.enum(NEEDS), z.string().trim()).optional(),
   }),
   name: "saveLawPart",

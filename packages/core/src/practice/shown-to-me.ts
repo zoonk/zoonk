@@ -7,7 +7,7 @@ import { shownWordsSchema } from "./show-practice";
 
 const MAX_ANSWER = 1000;
 
-/** The practices people chose to show whoever is asking. Nobody else's, whatever their role. */
+/** Nobody else's practices, whatever their role. */
 export const listShownToMe = defineTeamsRead({
   input: z.strictObject({}),
   name: "listShownToMe",
@@ -74,7 +74,7 @@ export const seeShownPractice = defineTeamsRead({
   tool: false,
 });
 
-/** One thing said back, beside a line. The company's history hears that it was said, never what. */
+/** The company's history hears that it was said, never what. */
 export const answerShownPractice = defineTeamsChange({
   input: z.strictObject({
     answer: z.string().trim().min(1).max(MAX_ANSWER),

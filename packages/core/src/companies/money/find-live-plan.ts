@@ -3,14 +3,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { getContractMonth } from "./contract-month";
 
-export type LivePlan = {
-  /** Of its month, whole even when the plan ends inside it. */
-  endsAt: Date;
-  id: string;
-  /** By card, or agreed with our team. */
-  provider: "stripe" | "zoonk";
-  startsAt: Date;
-};
+export type LivePlan = { endsAt: Date; id: string; provider: "stripe" | "zoonk"; startsAt: Date };
 
 type Asked = { now: Date; organizationId: string; planName: string };
 
@@ -69,7 +62,6 @@ async function findContractPlan(
     : null;
 }
 
-/** The plan a company has now, and the month of it that's running. */
 export async function findLivePlan(
   db: Pick<TransactionClient, "subscription">,
   asked: Asked,

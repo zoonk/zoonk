@@ -85,10 +85,7 @@ async function listFiles(tx: TransactionClient, organizationId: string): Promise
   return [...media.map(({ url }) => url), ...sources.flatMap(({ blobUrl }) => blobUrl ?? [])];
 }
 
-/**
- * Deletes a closed company, its people's records and its proofs included, once an owner wrote its name. Its files go
- * before the write ends, so one that couldn't be deleted leaves the rows for another try.
- */
+/** Its files go before the write ends, so one that couldn't be deleted leaves the rows for another try. */
 export async function deleteCompany({
   company,
   name,

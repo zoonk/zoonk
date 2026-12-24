@@ -152,7 +152,6 @@ describe("a team's course, changed through the engine every company shares", () 
     const trainingId = training?.id;
     const archive = { archive: true, id: training?.editions[0]?.courseId, model: "Course" };
 
-    // Approved, and given to two people by name. One of them began it.
     await db.teamsTraining.updateMany({ data: { state: "ready" }, where: { id: trainingId } });
 
     const assignment = await db.teamsAssignment.create({ data: { kind: "training", trainingId } });

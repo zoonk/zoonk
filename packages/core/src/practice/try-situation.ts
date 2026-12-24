@@ -17,10 +17,7 @@ export const tryInput = z.strictObject({
   situationId: uuidSchema(),
 });
 
-/**
- * Opens a practice with a page somebody is still writing. It's one of their own: no list, count or topic of the
- * company's has it, and it's gone after 30 days. For `startTry` alone, which read the page as whoever may.
- */
+/** A practice of their own: no list, count or topic of the company's has it, and it's gone after 30 days. */
 const openTry = defineOwnChange({
   input: tryInput.extend({ language: z.string(), page: practicePageSchema }),
   name: "openTry",
@@ -32,7 +29,6 @@ const openTry = defineOwnChange({
       (run) => runPageSchema.safeParse(run.page).data?.tryOf === situationId,
     ).length;
 
-    // Another secret each time, and always the person on the page they wrote.
     return openRun({
       actor,
       data: { channel, situationId: null, workId: null },
@@ -44,7 +40,6 @@ const openTry = defineOwnChange({
   },
 });
 
-/** Whoever writes a situation talks to it before anybody gets it, a draft included. */
 export async function startTry({
   company,
   ...sent

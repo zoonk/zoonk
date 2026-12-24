@@ -25,7 +25,6 @@ import { findTeamsSigner } from "./teams-customers-db";
 
 const NO_AI = "Say if the AI they use is on their bill, or in the price up to an amount.";
 
-/** What only a company of Teams asks of a contract. Null when nothing is wrong with it. */
 function findProblem(sent: unknown, signer: { country: string; currency: string | null }) {
   const { data } = contractInputSchema.safeParse(sent);
 
@@ -49,8 +48,7 @@ function findProblem(sent: unknown, signer: { country: string; currency: string 
 }
 
 /**
- * A price agreed with our team, with no Stripe. It opens on its first day, paid or not, and its first month opens
- * here when that day is today or passed.
+ * It opens on its first day, paid or not, and its first month opens here when that day is today or passed.
  */
 export async function giveTeamsPlan({
   approval,
@@ -126,7 +124,9 @@ async function isPastItsLastDay({
   return Boolean(contract?.endsOn && !contract.endedAt && contract.endsOn < toDay(today));
 }
 
-/** One that went on after its last day, which closed nothing. It ran until the day our team says now. */
+/**
+ * A contract that went on after its last day, which closed nothing. It ran until the day our team says now.
+ */
 async function endLateContract({
   approval,
   contractId,
@@ -212,8 +212,8 @@ export async function endTeamsPlan({
 }
 
 /**
- * A company that pays by card stops paying there the day its contract starts. Stripe ends the plan at that moment,
- * and its last people and AI go on a last bill to the card.
+ * It stops paying there the day its contract starts. Stripe ends the plan at that moment, and its last people
+ * and AI go on a last bill to the card.
  */
 export async function stopTeamsCard({
   approval,
@@ -222,7 +222,6 @@ export async function stopTeamsCard({
 }: {
   approval?: PasskeyAssertion;
   organizationId: string;
-  /** The contract's first day. */
   startsOn: string;
 }) {
   const gate = await approveStaffWrite({

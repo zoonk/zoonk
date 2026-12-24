@@ -7,7 +7,6 @@ import { type PathThing } from "../path-contract";
 
 type Checking = { db: CompanyDb; organizationId: string; tx: TransactionClient };
 
-/** What each row names is the company's and ready, by the same rule as anything given. */
 export async function checkThings(checking: Checking, things: readonly PathThing[]): Promise<void> {
   const named = things.flatMap((thing) =>
     "who" in thing && thing.who?.kind === "person" ? thing.who.personId : [],

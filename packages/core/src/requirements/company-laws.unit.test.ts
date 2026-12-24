@@ -16,7 +16,6 @@ function listIds(facts: RequirementFacts, pick: { isOrdered: boolean }) {
     .map(({ card }) => card.id);
 }
 
-/** Every question a company gets when it answers with what `answer` knows and skips the rest. */
 function listQuestions(
   facts: RequirementFacts,
   answer: (key: string) => Partial<RequirementFacts> | null,
@@ -96,7 +95,6 @@ describe(listCompanyLaws, () => {
   });
 });
 
-/** What Spain asks of a company of this size, and whether it's asked how big it is. */
 function askInSpain(people: RequirementFacts["people"]) {
   const facts = { people, place: { country: "ES" }, work: [] };
   const law = listCompanyLaws(facts).find(({ card }) => card.id === "es-lgbti-equality");

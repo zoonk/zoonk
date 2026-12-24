@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { holdCourse } from "./hold-writing";
 
-/** Internal workflow bridge: what reading a course's changed documents may cost its company. */
+/** Internal workflow bridge: a hold for reading a course's changed documents. */
 export function holdReading({
   organizationId,
   requestId,

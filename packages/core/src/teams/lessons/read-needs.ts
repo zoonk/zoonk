@@ -6,9 +6,8 @@ import { type WorkNeed } from "../work/work-facts";
 import { type ShownWork } from "./given";
 
 /**
- * What each of somebody's open works still asks of them, in order, read and decided as the finish does. What the
- * law asks depends on facts of the company a person doesn't see, so only what's left comes out. Whoever calls it
- * found these works in that person's own list.
+ * Decided as the finish does. What the law asks depends on facts of the company a person doesn't see, so only
+ * what's left comes out. Whoever calls it found these works in that person's own list.
  */
 export async function readNeeds({
   now,

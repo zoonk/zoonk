@@ -17,7 +17,6 @@ import {
   startTally,
 } from "./_utils/weigh-line";
 
-/** A line as the rules hear it: its marks, or nothing said at all. */
 export type HeardLine = PracticeMarks | "silence";
 
 export type PracticeStart = {
@@ -28,12 +27,9 @@ export type PracticeStart = {
 
 export type PracticeState = {
   goals: readonly PracticeGoal[];
-  /** Null while they're still there. */
   leaves: "agreed" | "fedUp" | "outOfTime" | null;
   lines: number;
-  /** A position in `PRACTICE_MOODS`, saved with each line. */
   mood: number;
-  /** They won't say yes before somebody asked what's behind it. */
   needsAsking: boolean;
   reveal: PracticeReveal;
   tally: Tally;
@@ -48,7 +44,6 @@ const WARM = PRACTICE_MOODS.indexOf("warm");
 const GOAL_COUNT = 3;
 const LINES_IN_CIRCLES = 3;
 const MAX_LINES = 14;
-/** Fewer than these and nobody left: it doesn't count as practiced. */
 const LINES_THAT_COUNT = 4;
 
 function nameMood(mood: number): PracticeMoodName {
@@ -85,7 +80,6 @@ function markGoals({
   }));
 }
 
-/** Asked while they listen, they say all of it. Asked while they're upset, only part. */
 function openUp({
   asked,
   isHarmed,
@@ -183,8 +177,7 @@ function hearSilence(state: PracticeState): PracticeState {
 }
 
 /**
- * How the other person takes one line. The same words always get the same reaction, whoever says
- * them, and no model decides a mood or an ending.
+ * The same words always get the same reaction, whoever says them, and no model decides a mood or an ending.
  */
 export function moveMood({
   line,
@@ -204,7 +197,7 @@ export function moveMood({
   return hearMarks({ line, state });
 }
 
-/** A good offer moves them, and once they doubt it only an answer does: "it's fine" isn't one. */
+/** Once they doubt a good offer only an answer moves them: "it's fine" isn't one. */
 function isAnsweredFor({ counted, line }: { counted: Tally; line: PracticeMarks }): boolean {
   return counted.hasOffer && !counted.isSore && hasSubstance(line);
 }
@@ -266,10 +259,6 @@ function hearMarks({ line, state }: { line: PracticeMarks; state: PracticeState 
   });
 }
 
-/**
- * Every state from the start to the last line, the starting one first. Going back into a moment, or
- * dropping a line somebody never said, plays the lines that are left.
- */
 export function playMoods({
   lines,
   start,
@@ -291,9 +280,8 @@ export function countsAsPracticed({ leaves, lines }: PracticeState): boolean {
 }
 
 /**
- * The person's lines that could be the moment it turned, by position among their own, for a model
- * to pick from: where it got worse or something good was undone, or, when all went well, where it
- * got better.
+ * By position among the person's own lines, for a model to pick from: where it got worse or something good
+ * was undone, or, when all went well, where it got better.
  */
 export function findTurningLines(states: readonly PracticeState[]): number[] {
   const moves = states.slice(1).map((state, index) => {

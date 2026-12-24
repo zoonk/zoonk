@@ -10,7 +10,6 @@ import { getNoticeVersion } from "./notice-version";
 
 const MAX_WORDS = 10_000;
 
-/** What somebody reads of it themselves, and whether they read these words already. */
 export const seeNotice = defineOwnRead({
   input: z.strictObject({}),
   name: "seeNotice",
@@ -27,7 +26,7 @@ export const seeNotice = defineOwnRead({
   },
 });
 
-/** Keeps the day somebody read it and the exact words they had in front of them, as our server drew them. */
+/** The day somebody read it and the exact words they had in front of them, as our server drew them. */
 export const markNoticeRead = defineOwnChange({
   input: z.strictObject({
     language: z.enum(SUPPORTED_LOCALES),

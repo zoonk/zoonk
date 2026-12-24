@@ -14,7 +14,6 @@ type OwnEdition = Pick<TeamsEdition, "courseId" | "organizationId" | "trainingId
 /** The outline is code's; whoever writes the questions names themselves on them. */
 const FROM_LESSONS = { model: "code", promptVersion: "course-test", runId: "course-test" };
 
-/** A course's newest test, in the course or waiting outside it for somebody's yes. */
 export async function findCourseTest(
   tx: TransactionClient,
   { courseId, organizationId }: OfCourse,
@@ -39,7 +38,7 @@ export async function findCourseTest(
   );
 }
 
-/** Whoever began a course with it finishes it, so an earlier test only gives its name up. */
+/** Whoever began a course with an earlier test finishes it, so it only gives its name up. */
 async function renameTest(tx: TransactionClient, { courseId, organizationId }: OfCourse) {
   const earlier = await findCourseTest(tx, { courseId, organizationId });
 
@@ -95,8 +94,8 @@ async function readTested(
 }
 
 /**
- * Makes a course's last questions as a lesson of their own, in no chapter: nobody is asked them before somebody
- * places them. Null for a course with nothing to ask about.
+ * A lesson in no chapter: nobody is asked it before somebody places it. Null for a course with nothing to ask
+ * about.
  */
 export async function makeCourseTest(
   tx: TransactionClient,
@@ -147,7 +146,6 @@ export async function makeCourseTest(
   return id;
 }
 
-/** Takes the test out of a course. What somebody began with it, they finish. */
 async function unplaceCourseTest(
   tx: TransactionClient,
   { courseId, organizationId }: OfCourse,
@@ -163,7 +161,6 @@ async function unplaceCourseTest(
   });
 }
 
-/** Puts a course's newest test at its end, in the place of the one before. */
 export async function placeCourseTest(tx: TransactionClient, of: OfCourse): Promise<void> {
   const test = await findCourseTest(tx, of);
 
@@ -185,7 +182,6 @@ export async function placeCourseTest(tx: TransactionClient, of: OfCourse): Prom
   });
 }
 
-/** Leaves the name free, so another test can be made later. */
 export async function dropCourseTest(tx: TransactionClient, of: OfCourse): Promise<void> {
   await unplaceCourseTest(tx, of);
   await renameTest(tx, of);

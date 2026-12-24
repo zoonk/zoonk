@@ -5,8 +5,8 @@ import { readToday } from "./_utils/read-today";
 import { endStays } from "./stays";
 
 /**
- * Whoever's last day passed is out, by day. An owner goes alone, since the last one can't leave and would hold
- * back everybody who leaves with them.
+ * By day. An owner goes alone, since the last one can't leave and would hold back everybody who leaves with
+ * them.
  */
 export async function endLastDays({
   now,

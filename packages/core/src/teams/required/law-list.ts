@@ -33,7 +33,6 @@ const questionSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("work"), options: z.array(workSchema) }),
 ]);
 
-/** How often a law wants it, which its list says in a few words. */
 function pickOften(card: LawCard, facts: RequirementFacts) {
   const { everyMonths, isCompanysChoice } = getLawDates(card, facts);
   return { everyMonths, isCompanysChoice };
@@ -52,10 +51,6 @@ function getWay(
   return way === "here" && !ours.has(card.id) ? ("soon" as const) : way;
 }
 
-/**
- * What laws ask of this company, from where it is, how big it is and what it does, and the one question whose
- * answer would change the list.
- */
 export const readLawList = defineTeamsRead({
   input: z.strictObject({}),
   name: "readLawList",
@@ -64,13 +59,9 @@ export const readLawList = defineTeamsRead({
     laws: z.array(
       z.object({
         cardId: z.string(),
-        /** Every how many months, for a company like this one. Null: once, or as often as it says. */
         everyMonths: z.int().nullable(),
-        /** The law wants it again and leaves how often to the company. */
         isCompanysChoice: z.boolean(),
-        /** A law orders it for them. Otherwise it's what most companies add. */
         isOrdered: z.boolean(),
-        /** Something they couldn't answer decides it. */
         isUnsure: z.boolean(),
         taught: z.enum(["elsewhere", "here", "inPerson", "soon"]),
         trainingId: uuidSchema().nullable(),
@@ -151,7 +142,6 @@ function withAnswer(known: LawFacts, answer: Answer): LawFacts {
   }
 }
 
-/** One answer about the company, which decides what laws ask of it. Answered again, the last one counts. */
 export const answerLawQuestion = defineTeamsChange({
   input: z.strictObject({ answer: answerSchema }),
   name: "answerLawQuestion",

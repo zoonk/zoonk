@@ -6,7 +6,6 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { hasLivePlan } from "../has-live-plan";
 import { isAlone } from "../is-alone";
 
-/** About what a press that writes costs, said beside it. */
 export const seeWritingCost = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeWritingCost",

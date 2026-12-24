@@ -23,7 +23,6 @@ const markSchema = z.strictObject({ ...inRound, attemptId: uuidSchema(), stepId:
 
 type Marking = z.output<typeof markSchema>;
 
-/** Their answer to this screen that nothing has marked, held with its part so it's asked about once. */
 async function findUnmarked(
   { db, partId, tx }: { db: OwnDb; partId: string; tx: Parameters<typeof holdPart>[0] },
   { attemptId, stepId }: Pick<Marking, "attemptId" | "stepId">,
@@ -34,11 +33,9 @@ async function findUnmarked(
   return saved?.verdict === "unmarked" && saved.answer ? { answer: saved.answer, saved } : null;
 }
 
-/** Sets the company's money aside to mark one answer. For `answerGiven` alone. */
 const startMark = defineOwnChange({
   input: markSchema,
   name: "startMark",
-  /** Null when there's nothing to mark, or it was asked about before. */
   output: z.object({
     asked: z
       .object({ answer: lessonStepAnswerSchema, holdId: uuidSchema(), userId: uuidSchema() })
@@ -79,7 +76,6 @@ const startMark = defineOwnChange({
   },
 });
 
-/** Keeps what the model made of it. For `answerGiven` alone. */
 const saveMark = defineOwnChange({
   input: markSchema.extend({ isCorrect: z.boolean(), score: z.number().nullable() }),
   name: "saveMark",
@@ -133,7 +129,6 @@ async function gradeWithModel({
   );
 }
 
-/** What a model says of an answer in their own words. Null leaves it as it was: the lesson's own answer beside it. */
 async function markAnswer({ company, marking }: { company: string; marking: Marking }) {
   const started = await runOwnCapability({ capability: startMark, company, sent: marking });
 
@@ -174,7 +169,6 @@ async function markAnswer({ company, marking }: { company: string; marking: Mark
     : null;
 }
 
-/** Saves an answer, marked by code first, and by a model when code can't tell and the company's help is on. */
 export async function answerGiven({
   company,
   sent,

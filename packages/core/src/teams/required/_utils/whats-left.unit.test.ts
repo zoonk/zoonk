@@ -5,7 +5,6 @@ import { toWhatsLeft } from "./whats-left";
 const ALONE = { isLaw: true, wasTaught: false };
 const IN_A_ROOM = { isLaw: true, wasTaught: true };
 
-/** Every point of a course somebody may be at, but the end of what they do on a screen. */
 const HALFWAY: WorkNeed[][] = [
   ["lessons", "check", "signature"],
   ["check", "signature"],

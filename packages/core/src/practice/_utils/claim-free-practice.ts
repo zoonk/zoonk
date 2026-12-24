@@ -1,12 +1,11 @@
 import { type TransactionClient } from "@zoonk/db";
 import { everyCompanyDb, systemDb } from "../../teams/access/system-db";
 
-/** The free one, and the ways back into it. */
 const FREE_RUNS = 3;
 
 /**
- * One practice is free for a company with no plan, and for each account once, wherever it opens companies. Only
- * its owner can take it. What it costs is ours.
+ * One practice is free for a company with no plan, and for each account once, wherever it opens companies.
+ * Only its owner can take it.
  */
 export async function claimFreePractice(
   tx: TransactionClient,

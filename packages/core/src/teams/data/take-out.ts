@@ -18,7 +18,6 @@ async function readLesson(lessonId: string): Promise<string[]> {
   return loaded?.result.status === "ready" ? [toLessonWords(loaded.result.lesson)] : [];
 }
 
-/** The company's own courses, one at a time, every lesson word for word. Zoonk's courses aren't in it. */
 export const listCourseWords = defineTeamsRead({
   input: pageSchema,
   name: "listCourseWords",
@@ -59,24 +58,19 @@ export const listCourseWords = defineTeamsRead({
   tool: false,
 });
 
-/**
- * Every proof there is, by name and person by person, corrected ones and whoever left included, since it all goes when the
- * company does.
- */
+/** Corrected ones and whoever left included, since it all goes when the company does. */
 export const listEveryProof = defineTeamsRead({
   input: pageSchema,
   name: "listEveryProof",
   needs: "runs",
   output: z.object({
     company: z.string(),
-    /** The day it is at the company. */
     madeOn: z.iso.date(),
     next: uuidSchema().nullable(),
     proofs: z.array(
       proofRecordSchema.extend({
-        /** What they drew to sign, as the path of an SVG 360 wide and 120 tall. */
+        /** As the path of an SVG 360 wide and 120 tall. */
         drawing: drawingSchema.nullable(),
-        /** Another record took its place. */
         isReplaced: z.boolean(),
         personId: uuidSchema(),
         title: z.string(),

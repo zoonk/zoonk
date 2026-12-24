@@ -9,16 +9,13 @@ import { takeLibraryCourse } from "../trainings/take-library-course";
 import { type Visit } from "./tried";
 import { readVisitor } from "./visitor";
 
-/** Where what they tried is now, for the page that opens it. */
 export type Brought =
   | { kind: "course"; trainingId: string }
-  /** `isReady`: nothing only the company knows is missing. */
   | { isReady: boolean; kind: "law"; trainingId: string }
-  /** Nothing is there yet: the box opens with their sentence, and says what writing it costs. */
   | { kind: "need"; need: string }
   | { kind: "practice"; situationId: string };
 
-/** Moves the chats a visitor had to the account they made, at the company they opened. Nobody there sees them. */
+/** To the account they made. Nobody at the company sees them. */
 async function bringChats({
   organizationId,
   situationId,
@@ -67,9 +64,8 @@ function isSameScene(ran: unknown, page: unknown): boolean {
 }
 
 /**
- * Gives a company what somebody tried before it had an account: the conversation with the chats they had in it,
- * the law's course or zoonk.com's chapters. Each is the company's own change, so whoever may not make it there
- * gets the box with their sentence. Brought twice, it's there once. Nobody else gets anything by it.
+ * Each is the company's own change, so whoever may not make it there gets the box with their sentence.
+ * Brought twice, it's there once. Nobody else gets anything by it.
  */
 export async function bringVisit({
   company,

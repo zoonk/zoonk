@@ -12,7 +12,6 @@ import { seeCourse } from "./see-course";
 
 const TITLE = "Closing the shop";
 
-/** A course of two lessons that nobody was given and anybody may take. */
 async function openCourse(world: TeamsWorld) {
   const { id: trainingId } = await world.db.teamsTraining.create({
     data: { isOpen: true, state: "ready", title: TITLE },
@@ -73,14 +72,12 @@ describe("a course somebody began by themselves", () => {
     await expect(isListed("carla")).resolves.toBe(true);
 
     await get(world, { capability: retireTraining, sent: { trainingId } });
-    // As when it's archived, which takes the course itself away too.
     await prisma.course.update({ data: { archivedAt: new Date() }, where: { id: courseId } });
 
     await expect(isListed("carla")).resolves.toBe(false);
     await expect(isListed("nina")).resolves.toBe(true);
     await expect(opened()).resolves.toStrictEqual(before);
 
-    // On the list again, it's as she left it.
     await prisma.course.update({ data: { archivedAt: null }, where: { id: courseId } });
     const open = { isOpen: true, state: "ready" as const };
     await world.db.teamsTraining.updateMany({ data: open, where: { id: trainingId } });
@@ -95,7 +92,6 @@ describe("a course somebody began by themselves", () => {
 
     await expect(second?.finish()).resolves.toMatchObject({ next: null });
 
-    // Finished, it leaves her list, and she can still open it.
     await expect(isListed("nina")).resolves.toBe(false);
 
     await expect(

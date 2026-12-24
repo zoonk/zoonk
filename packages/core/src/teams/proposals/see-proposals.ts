@@ -42,21 +42,17 @@ const partSchema = z.object({
 });
 
 const toSchema = z.object({
-  /** The teams it's for. Null: everybody. */
   groups: z.array(z.object({ id: uuidSchema(), name: z.string() })).nullable(),
-  /** How many work in them today. */
   people: z.int(),
 });
 
 const givingSchema = toSchema.extend({
   by: givenBySchema,
   everyMonths: z.int().nullable(),
-  /** What it is, in words: a course's title, a task, a language's code. */
   thing: z.string().nullable(),
   whoeverJoins: z.boolean(),
 });
 
-/** Who asked for each: the tool's name, by the id it connected with. */
 async function findToolNames(
   db: TransactionClient,
   clientIds: readonly string[],
@@ -103,7 +99,6 @@ async function readTitle(
   return found?.title ?? null;
 }
 
-/** One thing their AI asked for: what's in it, who'd get it, and what's left to open before a yes. */
 export const seeProposal = defineTeamsRead({
   input: z.strictObject({ proposalId: uuidSchema() }),
   name: "seeProposal",
@@ -112,20 +107,16 @@ export const seeProposal = defineTeamsRead({
     batchId: uuidSchema().nullable(),
     give: givingSchema.nullable(),
     id: uuidSchema(),
-    /** They, or their AI, asked for it. */
     isYours: z.boolean(),
     message: toSchema.extend({ thing: z.string().nullable(), words: z.string() }).nullable(),
     newCourse: z.boolean(),
     parts: z.array(partSchema),
-    /** A first month, in its order. */
     path: z.object({ rows: z.array(describedThingSchema), title: z.string() }).nullable(),
     problem: z.enum(["closed", "media", "unread"]).nullable(),
     reason: z.string(),
-    /** Names exactly what this page shows. */
     reviewed: z.string(),
     situation: payloadSchema.shape.situation,
     state: z.enum(TeamsProposalState),
-    /** The tool that asked, such as Claude. */
     via: z.string().nullable(),
     why: z.string().nullable(),
   }),
@@ -195,7 +186,6 @@ export const seeProposal = defineTeamsRead({
   tool: false,
 });
 
-/** What a list says of each: the course it makes, or else what it asks for first. */
 async function toListed(db: TransactionClient, proposals: readonly Proposal[]) {
   const names = await findToolNames(
     db,
@@ -223,7 +213,6 @@ async function toListed(db: TransactionClient, proposals: readonly Proposal[]) {
   });
 }
 
-/** The ones nobody decided yet, for a page that only says they wait. */
 export async function readWaitingProposals(
   db: CompanyDb,
   { organizationId, take }: { organizationId: string; take: number },
@@ -237,7 +226,6 @@ export async function readWaitingProposals(
   return toListed(prisma, await readProposals(prisma, { organizationId, rows }));
 }
 
-/** What waits for somebody's yes, the newest first. */
 export const listProposals = defineTeamsRead({
   input: z.strictObject({}),
   name: "listProposals",
@@ -265,7 +253,7 @@ export const listProposals = defineTeamsRead({
   tool: false,
 });
 
-/** Somebody opened a lesson or a conversation of it. The page says so once it's on screen, never a read. */
+/** The page says so once the part is on screen, never a read. */
 export const openProposalPart = defineTeamsChange({
   input: z.strictObject({ partId: uuidSchema(), proposalId: uuidSchema() }),
   name: "openProposalPart",
@@ -296,7 +284,7 @@ export const openProposalPart = defineTeamsChange({
   tool: false,
 });
 
-/** Somebody says no. Nothing changes, and their AI is told why. */
+/** Nothing changes, and their AI is told why. */
 export const declineProposal = defineTeamsChange({
   input: z.strictObject({
     proposalId: uuidSchema(),

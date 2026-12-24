@@ -6,16 +6,11 @@ import { systemDb } from "../access/system-db";
 import { getEdition } from "../trainings/get-edition";
 import { findVisitorPlace } from "./visitor";
 
-export type OurLesson = {
-  /** Null while nobody wrote it: it has a name and nothing to open. */
-  id: string | null;
-  minutes: number;
-  title: string;
-};
+export type OurLesson = { id: string | null; minutes: number; title: string };
 
 /**
- * The lessons of a law's course as we wrote it, in the reader's language when it has one. Anybody may read them,
- * with an account or not (`openTriedLesson`). Null for a law with no course of ours yet.
+ * In the reader's language when the course has one. Anybody may read them, with an account or not
+ * (`openTriedLesson`). Null for a law with no course of ours yet.
  */
 export async function listOurLessons({
   cardId,

@@ -7,11 +7,9 @@ export type Tally = {
   answers: number;
   apologies: number;
   asks: number;
-  /** Doubts about a good offer still to answer before they say yes. */
   doubts: number;
   hasOffer: boolean;
   idle: number;
-  /** They said it depends, and nobody asked on what. */
   isHolding: boolean;
   isSore: boolean;
   justOffered: boolean;
@@ -23,7 +21,6 @@ export type Tally = {
   untruths: number;
 };
 
-/** Questions past these are fine, but only something new wins them over. */
 const ANSWERS_THAT_HELP = 3;
 const ASKS_THAT_HELP = 3;
 const OFFERS_THAT_HELP = 2;
@@ -58,7 +55,7 @@ export function hasSubstance(marks: PracticeMarks): boolean {
   );
 }
 
-/** What a line costs, and why. One cause is enough: three small faults in a line weigh like one. */
+/** One cause is enough: three small faults in a line weigh like one. */
 export function findHarm({
   marks,
   tally,

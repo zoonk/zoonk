@@ -40,7 +40,6 @@ async function toError(action: string, response: Response): Promise<Error> {
   return new Error(`OpenAI didn't ${action} a realtime call (${response.status}): ${answer}`);
 }
 
-/** Starts the call with the app's offer. Who the character is stays the same until it ends. */
 export async function createGptRealtimeSession({
   instructions,
   language,

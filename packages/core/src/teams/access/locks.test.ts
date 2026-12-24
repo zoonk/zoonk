@@ -26,7 +26,6 @@ describe("a change on its way while somebody decides who may do what", () => {
     world = await makeTeamsWorld();
   });
 
-  // In capitals it's the same company, and it's held the same.
   const written = () => world.organizationId.toUpperCase();
 
   const run = (capability: TeamsCapability, sent: object, persona: Persona) =>
@@ -137,7 +136,6 @@ describe("changes that leave who may do what alone", () => {
         ? { capability: makeGroup, sent: { name: `Shop ${index}` } }
         : { capability: changeWorkingHours, sent: { groupId: null, hours } };
 
-    // One that never ends while they run.
     const slow = holdLock({ lock: (tx) => shareCompany(tx, world.organizationId) });
     await slow.pid;
 

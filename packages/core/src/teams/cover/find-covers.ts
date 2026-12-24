@@ -4,12 +4,11 @@ import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { everyCompanyDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
 
-/** A company that pays for what somebody learns alone. Null `languages`: anything they pick. */
+/** Null `languages`: anything they pick. */
 export type Cover = { languages: readonly string[] | null; organizationId: string };
 
 const WORKS_HERE = { leftOn: null, stays: { some: { toDay: null } } } as const;
 
-/** Where people work now: these places of one account, or everybody's. */
 function listPlaces(db: TransactionClient, ids?: readonly string[]) {
   return everyCompanyDb(db).teamsPerson.findMany({
     select: {
@@ -48,7 +47,6 @@ function byJoining({ stays: [a] }: Place, { stays: [b] }: Place): number {
   );
 }
 
-/** The ones whose company pays now, the first they joined first. */
 async function listLiveCovers(
   db: TransactionClient,
   { now, places }: { now: Date; places: readonly Place[] },
@@ -69,9 +67,8 @@ async function listLiveCovers(
 }
 
 /**
- * The companies that pay for what this person learns alone, worked out each time and never saved: they work there,
- * its plan is live, and it lets them learn anything or gave them a language. The answer is for our own code: no
- * company is ever told who it covers, or what they picked.
+ * Worked out each time and never saved. The answer is for our own code: no company is ever told who it
+ * covers, or what they picked.
  */
 export async function findCovers(
   db: TransactionClient,
@@ -100,7 +97,7 @@ export async function findCovers(
   return covers.map(({ languages, organizationId }) => ({ languages, organizationId }));
 }
 
-/** Everybody a company covers, by account, for a sweep that writes ahead for whoever has Plus. */
+/** By account, for a sweep that writes ahead for whoever has Plus. */
 export async function listCoveredAccounts(
   db: TransactionClient,
   now: Date,

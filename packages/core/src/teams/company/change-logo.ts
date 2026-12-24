@@ -9,12 +9,11 @@ import { type TeamsAnswer, notThere } from "../access/teams-answer";
 
 type Saved = { saved: true };
 
-/** Where a company's public files are. Its own mark is the only one: everybody it writes to sees it. */
+/** Public, since everybody a company writes to sees its mark. That's the only file of theirs here. */
 export function getPublicFolder(organizationId: string): string {
   return `teams/${organizationId}/`;
 }
 
-/** Asked before any byte of theirs is kept. */
 const seeLogoFolder = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeLogoFolder",
@@ -49,10 +48,7 @@ export const changeLogo = defineTeamsChange({
   tool: false,
 });
 
-/**
- * Puts a picture in every place the company's mark shows, or takes it off. The one before stays stored, since
- * emails that left still show it, and goes with the company.
- */
+/** The one before stays stored, since emails that left still show it, and goes with the company. */
 export async function sendLogo({
   company,
   image,

@@ -34,7 +34,6 @@ const askSchema = z.object({
   userId: z.string(),
 });
 
-/** Takes the review of an ended practice, so it's written once however many pages ask. For `reviewRun` alone. */
 const claimPracticeReview = defineOwnChange({
   input: z.strictObject({ runId: uuidSchema() }),
   name: "claimPracticeReview",
@@ -91,7 +90,6 @@ const claimPracticeReview = defineOwnChange({
   },
 });
 
-/** Keeps the review, unless a line was dropped while it was written. For `reviewRun` alone. */
 const savePracticeReview = defineOwnChange({
   input: z.strictObject({
     positions: z.array(z.int()),
@@ -117,7 +115,6 @@ const savePracticeReview = defineOwnChange({
   },
 });
 
-/** The moment it turned and one thing to try, written once, right after a practice ends. */
 export async function reviewRun({
   company,
   runId,

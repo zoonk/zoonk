@@ -13,7 +13,6 @@ import { claimVisit } from "./visitor-budget";
 
 type Asked = { locale: SupportedLocale; need: string; place: VisitorPlace };
 
-/** What opens with no model: their own words over what a course of theirs is. */
 function toPlan(need: string): Tried {
   return { kind: "plan", lessons: [], title: toTitle(need) };
 }
@@ -95,8 +94,8 @@ async function mayAskModel(): Promise<boolean> {
 }
 
 /**
- * Decides what a visitor's sentence opens, at their press: by its words when they already say it, and by one
- * small model call when they don't. A day with no money left and a call that fails both still open something.
+ * By the sentence's own words when they already say it, and by one small model call when they don't. A day
+ * with no money left and a call that fails both still open something.
  */
 export async function decideNeed({ need: typed, ...asked }: Asked): Promise<Tried | null> {
   const need = toNeed(typed);

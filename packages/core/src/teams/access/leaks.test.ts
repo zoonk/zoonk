@@ -22,7 +22,6 @@ function relationsOf(name: string): string[] {
   return fields.filter(({ kind }) => kind === "object").map(({ type }) => type);
 }
 
-/** Every table a query on this one could reach, through as many relations as it takes. */
 function reachableFrom(names: readonly string[]): string[] {
   const wider = [...new Set([...names, ...names.flatMap((name) => relationsOf(name))])];
   return wider.length === names.length ? wider : reachableFrom(wider);
@@ -37,7 +36,6 @@ async function playCompany(nina: Nina): Promise<TeamsWorld> {
 
 type Answers = [string, unknown][];
 
-/** Each capability as whoever may see the most and as whoever leads her. */
 async function askEverything(world: TeamsWorld): Promise<Record<string, unknown>> {
   const ask = async (capability: (typeof TEAMS_CAPABILITIES)[number]): Promise<Answers> => {
     const sent = TEAMS_CASES[capability.name]?.input(world);
@@ -53,7 +51,6 @@ async function askEverything(world: TeamsWorld): Promise<Record<string, unknown>
   const changes = TEAMS_CAPABILITIES.filter(({ kind }) => kind === "change");
   const seen = await Promise.all(reads.map((capability) => ask(capability)));
 
-  // One after the other, since a change may touch what the next one reads.
   const changed = await changes.reduce<Promise<Answers>>(
     async (earlier, capability) => [...(await earlier), ...(await ask(capability))],
     Promise.resolve([]),

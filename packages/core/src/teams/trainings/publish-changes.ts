@@ -59,9 +59,8 @@ async function tellWhoTookIt(
 }
 
 /**
- * Somebody says yes to the new versions of a course's lessons, once each was opened and nothing its documents say
- * is open. `news` is what whoever took the version before is told, in a line. Whoever is in the middle of it
- * finishes the one they started.
+ * Only once each was opened and nothing the course's documents say is open. `news` is what whoever took the
+ * version before is told, in a line. Whoever is in the middle of it finishes the one they started.
  */
 export const publishCourseChanges = defineTeamsChange({
   input: z.strictObject({
@@ -127,7 +126,6 @@ export const publishCourseChanges = defineTeamsChange({
   tool: false,
 });
 
-/** Nobody wants the new versions. The course stays as people have it, and what the documents say stays open. */
 export const dropCourseChanges = defineTeamsChange({
   input: z.strictObject({ trainingId: uuidSchema() }),
   name: "dropCourseChanges",

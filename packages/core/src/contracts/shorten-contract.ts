@@ -7,7 +7,6 @@ export function toDay(day: string): Date {
   return new Date(`${day}T00:00:00Z`);
 }
 
-/** The first moment of a day and the first after another, by the customer's own clock. */
 export function toMoments({
   endsOn,
   startsOn,
@@ -26,8 +25,8 @@ export function toMoments({
 }
 
 /**
- * Makes a plan's last day an earlier one, or says it already was. One that hadn't started never does.
- * Payments due after it that nobody made are gone, and what was already owed stays.
+ * One that hadn't started never does. Payments due after the last day that nobody made are gone, and what was
+ * already owed stays.
  */
 export async function shortenContract({
   lastDay,

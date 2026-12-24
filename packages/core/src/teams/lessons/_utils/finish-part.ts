@@ -11,17 +11,11 @@ import { readPlace } from "./own-part";
 
 const PERCENT = 100;
 
-/** How somebody did in one go at a lesson. Only they see it. */
-export type PartTally = {
-  /** What it asks, marked or not. */
-  questions: number;
-  right: number;
-  wrong: number;
-};
+/** Only the person sees it. */
+export type PartTally = { questions: number; right: number; wrong: number };
 
 type Played = {
   answers: readonly TeamsOwnAnswer[];
-  /** It ended already, and this only says it again. */
   isRepeat: boolean;
   /** A law's course or a check: everything is answered, whatever was skipped, corrected or never drawn. */
   isStrict: boolean;
@@ -30,7 +24,6 @@ type Played = {
   skippedWritingStepIds?: string[];
 };
 
-/** Whether they got to the last screen they had to see, or came back from it to what they missed. */
 function sawEverything(
   { loaded: { lesson }, part }: Played,
   optionalStepIds: ReadonlySet<string>,
@@ -41,7 +34,6 @@ function sawEverything(
   return place?.atMap === true || place?.round === 1 || reached >= last;
 }
 
-/** Null while a screen is missing or an answer they gave never arrived, so the lesson goes back to it. */
 export function tallyPart(played: Played): PartTally | null {
   const { answers, isRepeat, isStrict, loaded, part, skippedWritingStepIds } = played;
   const { screens, lesson } = loaded;
@@ -96,8 +88,8 @@ export function tallyPart(played: Played): PartTally | null {
 }
 
 /**
- * On the first answer to each question. One that code couldn't mark isn't right, and a check that asks nothing
- * is never passed. `mark` is the least it needs, in percent.
+ * On the first answer to each question. One that code couldn't mark isn't right, and a check that asks
+ * nothing is never passed. `mark` is in percent.
  */
 export function reachesMark({ questions, right }: PartTally, mark: number): boolean {
   return questions > 0 && right * PERCENT >= mark * questions;

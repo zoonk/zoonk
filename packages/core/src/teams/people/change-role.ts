@@ -6,7 +6,10 @@ import { isLastOwner } from "./_utils/is-last-owner";
 
 const roleSchema = z.enum(["learns", "writes", "runs", "owns"]);
 
-/** Whoever runs it gives every role but the owner's, which only an owner gives and takes. One always stays. */
+/**
+ * Whoever runs it gives every role but the owner's, which only an owner gives and takes. One owner always
+ * stays.
+ */
 export const changeRole = defineTeamsChange({
   changesPeople: true,
   input: z.strictObject({ personId: uuidSchema(), role: roleSchema }),

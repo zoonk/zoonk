@@ -23,7 +23,6 @@ export type TeamsView = (typeof TEAMS_VIEWS)[number];
 
 type Company = Awaited<ReturnType<typeof readCompanies>>[number];
 
-/** The months that run now, of these companies or of all. */
 function listRunning(now: Date, organizationIds?: string[]): Promise<BrandPeriod[]> {
   return prisma.brandPeriod.findMany({
     where: {
@@ -36,7 +35,6 @@ function listRunning(now: Date, organizationIds?: string[]): Promise<BrandPeriod
   });
 }
 
-/** How close each is to our ceiling, which only holds whoever never paid a bill. */
 async function readCeilings(
   now: Date,
   companies: readonly Company[],
@@ -161,7 +159,6 @@ function isInView({ needs, people, stage }: TeamsCustomer, view: TeamsView): boo
   }
 }
 
-/** Every company of Teams, however it pays, with what needs our team first. */
 export async function listTeamsCustomers({
   limit,
   offset,

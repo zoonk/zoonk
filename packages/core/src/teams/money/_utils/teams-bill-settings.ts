@@ -3,7 +3,7 @@ import { type BrandPeriod, type TransactionClient } from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { everyCompanyDb, systemDb } from "../../access/system-db";
 
-/** What a bill needs of its company. Nothing else of it, and nobody in it. */
+/** Nothing else of the company, and nobody in it. */
 export function listTeamsBillSettings(db: TransactionClient, organizationIds: readonly string[]) {
   return everyCompanyDb(db).teamsCompany.findMany({
     select: {
@@ -22,7 +22,6 @@ export function listTeamsBillSettings(db: TransactionClient, organizationIds: re
   });
 }
 
-/** Its first plan fixes it, by card or by contract. */
 export async function fixTeamsCurrency(
   tx: TransactionClient,
   { currency, organizationId }: { currency: string; organizationId: string },
@@ -35,7 +34,7 @@ export async function fixTeamsCurrency(
 
 export type MonthStay = { fromDay: Date; organizationId: string; toDay: Date | null };
 
-/** The days people were at these months' companies, and nothing of who they are. `pickMonthStays` has each month's. */
+/** Nothing of who they are. `pickMonthStays` has each month's. */
 export async function listStays(
   tx: TransactionClient,
   periods: readonly BrandPeriod[],
@@ -87,17 +86,14 @@ export function listOwnerIds(tx: TransactionClient, organizationId: string): Pro
   return listIdsByRole(tx, { organizationId, roles: ["owns"] });
 }
 
-/** Its owners too. */
 export function listRunnerIds(tx: TransactionClient, organizationId: string): Promise<string[]> {
   return listIdsByRole(tx, { organizationId, roles: ["owns", "runs"] });
 }
 
-/** How many work there now. */
 export function countPeople(tx: TransactionClient, organizationId: string): Promise<number> {
   return systemDb(tx, organizationId).teamsStay.count({ where: { toDay: null } });
 }
 
-/** Everybody on its list who only comes in once a plan is live. */
 export function countWaitingForPlan(
   tx: TransactionClient,
   organizationId: string,
@@ -107,7 +103,6 @@ export function countWaitingForPlan(
   });
 }
 
-/** The first of its owners, by the day they came in. */
 export async function findOwnerName(
   tx: TransactionClient,
   organizationId: string,

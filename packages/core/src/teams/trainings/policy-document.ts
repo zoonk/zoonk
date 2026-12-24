@@ -3,12 +3,11 @@ import { type TransactionClient } from "@zoonk/db";
 import { toMaterialPages } from "../../library/sources/material-pages";
 import { systemDb } from "../access/system-db";
 
-/** What starts a reading of a document, by the name its history keeps. */
 const READINGS = ["addDocumentAddress", "addDocumentFile", "readDocumentAgain", "skipUnreadPages"];
 
 /**
- * The documents somebody uses without the pages nobody could read. A document forgets which those were once it's
- * read, so its history says it, until a newer file takes its place.
+ * A document forgets which pages nobody could read once it's read, so its history says it, until a newer file
+ * takes its place.
  */
 export async function findPartlyRead(
   tx: TransactionClient,
@@ -29,8 +28,8 @@ export async function findPartlyRead(
 }
 
 /**
- * The words of one of the company's own documents, page after page. They're empty while it's being read or when
- * some page of it couldn't be, since nobody signs a part of something.
+ * The words are empty while the document is being read or when some page of it couldn't be, since nobody
+ * signs a part of something.
  */
 export async function readPolicyDocument(
   tx: TransactionClient,

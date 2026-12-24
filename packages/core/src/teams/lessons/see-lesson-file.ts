@@ -11,7 +11,6 @@ import { getEdition } from "../trainings/get-edition";
 
 const MAX_PATH = 400;
 
-/** The lessons that show a picture. One on a screen nobody published yet is in none. */
 async function findLessonIds(pathname: string): Promise<string[]> {
   const pictures = await prisma.mediaAsset.findMany({
     select: {
@@ -30,10 +29,7 @@ async function findLessonIds(pathname: string): Promise<string[]> {
   ]);
 }
 
-/**
- * Whether a course they can open holds one of these lessons, as the lesson's own page decides it. A law's course is
- * ours, so the company has no edition of it.
- */
+/** As the lesson's own page decides it. A law's course is ours, so the company has no edition of it. */
 async function isInTheirCourse(
   db: OwnDb,
   { lessonIds, organizationId }: { lessonIds: readonly string[]; organizationId: string },
@@ -62,7 +58,6 @@ async function isInTheirCourse(
   return opened.some((edition) => edition?.lessons.some(({ id }) => lessonIds.includes(id)));
 }
 
-/** Whether a private picture is in a lesson this person can open here, or began. */
 const seeLessonFile = defineOwnRead({
   input: z.strictObject({ pathname: z.string().min(1).max(MAX_PATH) }),
   name: "seeLessonFile",
@@ -82,7 +77,7 @@ const seeLessonFile = defineOwnRead({
   },
 });
 
-/** A picture of a lesson at any company they're in. Its address doesn't say which. */
+/** A picture's address doesn't say which company it's of, so any they're in counts. */
 export async function readLessonFile(asked: {
   ifNoneMatch: string | null;
   pathname: string;

@@ -8,7 +8,6 @@ const MAX_LINE = 280;
 
 const HERE = { approvedAt: { not: null }, leftOn: null, stays: { some: { toDay: null } } };
 
-/** Whoever came in and hasn't read this version, besides whoever sends it, who has it open. */
 function toSend({ personId, version }: { personId: string; version: string }) {
   return {
     ...HERE,
@@ -18,18 +17,15 @@ function toSend({ personId, version }: { personId: string; version: string }) {
   };
 }
 
-/** What everybody reads before their first course, and how many did. */
 export const readNotice = defineTeamsRead({
   input: z.strictObject({}),
   name: "readNotice",
   needs: "runs",
   output: z.object({
     line: z.string().nullable(),
-    /** Whoever came in. Somebody invited reads it when they do. */
     people: z.int().nonnegative(),
     /** Whoever asks has it open, so they're one of them: the rest is who gets an email. */
     read: z.int().nonnegative(),
-    /** How many get an email when it's sent. */
     unread: z.int().nonnegative(),
   }),
   reach: "people",
@@ -63,7 +59,6 @@ export const changeNoticeLine = defineTeamsChange({
   tool: false,
 });
 
-/** Writes to whoever came in and hasn't read it, once a day at most. */
 export const sendNotice = defineTeamsChange({
   input: z.strictObject({}),
   name: "sendNotice",

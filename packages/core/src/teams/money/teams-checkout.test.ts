@@ -9,7 +9,6 @@ import { openTeamsCheckout } from "./teams-checkout";
 
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
-// Stripe is an external service; what we keep of it is real.
 vi.mock("@zoonk/auth/stripe/client", () => ({
   stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
 }));

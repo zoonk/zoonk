@@ -18,7 +18,6 @@ import { matchColumns } from "./list/match-columns";
 import { firstRowOf, planList } from "./list/plan-list";
 import { readPeople } from "./list/read-people";
 
-/** Keeps the lines of a list as code read them. Nothing changes until somebody adds them. */
 export const startPeopleList = defineTeamsChange({
   input: z.strictObject({
     fileName: z.string().trim().max(MAX_FILE_NAME).nullable(),
@@ -49,7 +48,6 @@ export const startPeopleList = defineTeamsChange({
   tool: false,
 });
 
-/** What a list would do now, and only the doubts. */
 export const readPeopleList = defineTeamsRead({
   input: z.strictObject({ listId: uuidSchema() }),
   name: "readPeopleList",
@@ -98,7 +96,6 @@ export const readPeopleList = defineTeamsRead({
   tool: false,
 });
 
-/** Lists being added or undone, with how far they got, and the ones that can still be undone. The newest first. */
 export const listPeopleLists = defineTeamsRead({
   input: z.strictObject({}),
   name: "listPeopleLists",
@@ -107,7 +104,6 @@ export const listPeopleLists = defineTeamsRead({
     z.object({
       added: z.int().nonnegative(),
       appliedAt: z.date(),
-      /** People already moved, of `total`, while it's being added. */
       done: z.int().nonnegative(),
       fileName: z.string().nullable(),
       id: uuidSchema(),

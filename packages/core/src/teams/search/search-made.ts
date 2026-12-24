@@ -10,19 +10,13 @@ import { pickTitled, searchInput } from "./search-contract";
 
 const foundSchema = z.object({ id: uuidSchema(), title: z.string() });
 
-/** What the company makes and gives, by name, as its own lists have it. It says nothing of who did what. */
+/** It says nothing of who did what. */
 export const searchMade = defineTeamsRead({
   input: searchInput,
   name: "searchMade",
   needs: "writes",
   output: z.object({
-    courses: z.array(
-      foundSchema.extend({
-        /** False for a draft, which nobody was given. */
-        isReady: z.boolean(),
-        isRequired: z.boolean(),
-      }),
-    ),
+    courses: z.array(foundSchema.extend({ isReady: z.boolean(), isRequired: z.boolean() })),
     documents: z.array(foundSchema.extend({ isFile: z.boolean() })),
     practices: z.array(foundSchema),
     /** Only for whoever has the Required page. To anybody else who writes, they're courses. */

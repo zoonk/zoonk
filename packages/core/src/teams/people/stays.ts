@@ -12,9 +12,9 @@ type OnePerson = { now: Date; organizationId: string; personId: string };
 type ManyPeople = { now: Date; organizationId: string; personIds: readonly string[] };
 
 /**
- * `closed`: its owner closed the company, so nobody new comes in. `needsPlan`: they're the second and no plan is
- * live, so they wait and the page asks for one. `notYet`: nobody said yes to them, or their first day is ahead.
- * `taken`: somebody there now has their account, email or number.
+ * `closed`: its owner closed the company, so nobody new comes in. `needsPlan`: they're the second and no plan
+ * is live, so they wait. `notYet`: nobody said yes to them, or their first day is ahead. `taken`: somebody
+ * there now has their account, email or number.
  */
 export type OpenedStay = "closed" | "needsPlan" | "notFound" | "notYet" | "opened" | "taken";
 
@@ -37,7 +37,6 @@ function isThere({ stays: [last] }: Pick<Entering, "stays">): boolean {
   return last !== undefined && last.toDay === null;
 }
 
-/** Whoever left and comes back may find that somebody there now has their account, email or number. */
 async function findTaken(db: SystemDb, people: readonly Entering[]): Promise<Set<string>> {
   const back = people.filter(({ leftOn }) => leftOn !== null);
 
@@ -68,7 +67,6 @@ async function findTaken(db: SystemDb, people: readonly Entering[]): Promise<Set
   );
 }
 
-/** Without a plan only the first person gets in, and everybody after them waits for it. */
 async function countRoom(
   tx: TransactionClient,
   { now, organizationId }: { now: Date; organizationId: string },
@@ -106,8 +104,8 @@ async function startStays(
 }
 
 /**
- * The one function that lets people in: whoever joined, whoever was said yes to and whoever is back after leaving.
- * Under the company's lock, so two people joining at once can't both be its first. It gives them what reaches them.
+ * The one function that lets people in, back after leaving included. It holds the company's lock, so two
+ * people joining at once can't both be its first.
  */
 export async function openStays(
   tx: TransactionClient,
@@ -182,10 +180,6 @@ export async function openStay(
   return answers.get(personId) ?? "notFound";
 }
 
-/**
- * Whoever was taken out is on the list again: in at once, or waiting as they were, when their first day is still
- * ahead or there's no plan.
- */
 export async function bringBack(
   tx: TransactionClient,
   { now, organizationId, personId }: OnePerson,
@@ -222,13 +216,9 @@ export async function bringBack(
   return opened;
 }
 
-/** How many people wait at most to be let in by one write. */
 const OPEN_LOT = 100;
 
-/**
- * Whoever was waiting for the plan that just started, or for a first day that came. A hundred at a time: call it
- * again, each in a write of its own, until it lets nobody in.
- */
+/** A hundred at a time: call it again, each in a write of its own, until it lets nobody in. */
 export async function openWaitingStays(
   tx: TransactionClient,
   { now, organizationId }: { now: Date; organizationId: string },
@@ -319,12 +309,13 @@ async function closeStays(
 }
 
 /**
- * The one function that ends stays, however people leave: by hand, by a list, by a list undone. Their next request
- * is refused. What they started and finished stays on the company's record, and what they never opened leaves it.
- * Nobody leaves when no owner would be left. It answers who left.
+ * The one function that ends stays, however people leave. Their next request is refused. What they started
+ * and finished stays on the company's record, and what they never opened leaves it. Nobody leaves when no
+ * owner would be left. It answers who left.
  *
- * The bill counts the days of a stay, so it ends today, or on the last day somebody set while it was still ahead.
- * A day that had passed when they said it is only for the record: with it, a month already used could be emptied.
+ * The bill counts the days of a stay, so it ends today, or on the last day somebody set while it was still
+ * ahead. A day that had passed when they said it is only for the record: with it, a month already used could
+ * be emptied.
  */
 export async function endStays(
   tx: TransactionClient,
@@ -334,12 +325,7 @@ export async function endStays(
     personIds,
     saidLate,
     setAhead,
-  }: ManyPeople & {
-    /** Their last day, said once it had passed. */
-    saidLate?: Date;
-    /** Their last day, set before it came. */
-    setAhead?: Date;
-  },
+  }: ManyPeople & { saidLate?: Date; setAhead?: Date },
 ): Promise<"lastOwner" | string[]> {
   await lockCompany(tx, organizationId);
 

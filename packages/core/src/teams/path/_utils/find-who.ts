@@ -20,8 +20,8 @@ function whoOf(thing: PathThing) {
 }
 
 /**
- * Where each of these is in a first month and who the row names, as it is today: a new lead or another buddy has
- * the rows that say "whoever leads them" or "their buddy" from then on. What isn't of a month isn't here.
+ * Who a row names is read as it is today: a new lead or another buddy has the rows that say "whoever leads
+ * them" or "their buddy" from then on. What isn't of a month isn't here.
  */
 export async function findPlaces(
   db: SystemDb,
@@ -72,7 +72,6 @@ export async function findPlaces(
       return { as: "buddy", id: buddy.id, name: buddy.name };
     }
 
-    // Nobody is their buddy yet, or whoever was named left with nobody after them.
     return lead ? { as: "lead", ...lead } : null;
   };
 

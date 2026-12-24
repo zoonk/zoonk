@@ -90,7 +90,6 @@ async function saveChanges(db: SystemDb, lot: readonly PersonChange[]): Promise<
         ...after,
         ...(email &&
           !isTaken("email", email, id) &&
-          // They may have come in since, and sign in with the one they have.
           !(byId.get(id)?.userId && byId.get(id)?.email) && { email }),
         ...(number && !isTaken("number", number, id) && { number }),
       },
@@ -178,7 +177,6 @@ async function takeOut(
   };
 }
 
-/** Does the next part of what was agreed: who's new, who changed, who left, and then who leads whom. */
 export async function addLot(
   tx: TransactionClient,
   { size, ...given }: Lot & { size: number },

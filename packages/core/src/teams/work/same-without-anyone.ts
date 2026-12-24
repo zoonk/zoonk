@@ -5,7 +5,6 @@ const STEPS = ["notYet", "nearly", "yes"] as const;
 
 export type TeamStep = (typeof STEPS)[number];
 
-/** One person's subjects, each from 0, all wrong the first time, to 1, all right. */
 export type PersonScores = ReadonlyMap<string, number>;
 
 function everyoneAndWithoutEach(people: readonly PersonScores[]): (readonly PersonScores[])[] {
@@ -38,8 +37,8 @@ function isSamePlace(orders: readonly string[][], place: number): boolean {
 }
 
 /**
- * What's hard for a team, the hardest first, as far as the order stays the same whoever is taken out. Nothing
- * below five people. So nobody learns who missed what, or how one person did, by looking twice.
+ * The hardest first, as far as the order stays the same whoever is taken out. Nothing below five people. So
+ * nobody learns who missed what, or how one person did, by looking twice.
  */
 export function findHardest(people: readonly PersonScores[]): string[] {
   if (people.length < FEWEST_PEOPLE) {
@@ -52,7 +51,7 @@ export function findHardest(people: readonly PersonScores[]): string[] {
   return (orders[0] ?? []).slice(0, moved === -1 ? undefined : moved);
 }
 
-/** One of three steps for each subject, only where it's the same whoever is taken out. */
+/** Only where the step is the same whoever is taken out. */
 export function findSteps(people: readonly PersonScores[]): Map<string, TeamStep> {
   if (people.length < FEWEST_PEOPLE) {
     return new Map();
@@ -73,8 +72,8 @@ const NEARLY = 0.5;
 const YES = 0.8;
 
 /**
- * The last day whose words a company may read: one by which five people or more had finished since the day before
- * it that was. A sentence never comes out alone, right after the one person who could have written it.
+ * One by which five people or more had finished since the day before it that was. A sentence never comes out
+ * alone, right after the one person who could have written it.
  */
 export function findSharedDay(finishes: readonly { day: Date; personId: string }[]): Date | null {
   const days = [...Map.groupBy(finishes, ({ day }) => day.getTime())].toSorted(([a], [b]) => a - b);

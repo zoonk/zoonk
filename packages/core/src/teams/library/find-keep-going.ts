@@ -8,8 +8,8 @@ import { findNextChapterId } from "./next-chapter";
 export type KeepGoing = { chapterId: string | null; courseId: string };
 
 /**
- * Where a course of zoonk.com's goes on, for somebody who may learn anything on their own Zoonk: the chapter after
- * the ones they were given. It says nothing of what they have there, which nobody here reads.
+ * The chapter after the ones they were given. It says nothing of what they have there, which nobody here
+ * reads.
  */
 export async function findKeepGoing(
   { db, tx }: { db: Pick<OwnDb, "teamsEdition">; tx: TransactionClient },

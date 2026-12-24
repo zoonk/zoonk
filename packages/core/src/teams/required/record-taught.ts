@@ -31,8 +31,8 @@ type Room = {
 };
 
 /**
- * Everybody in the room has something to finish: whoever wasn't given it, or already had it, gets a round now. Not
- * whoever has it from that same day: it's the same class, sent again because its answer got lost.
+ * Whoever wasn't given it, or already had it, gets a round now. Not whoever has it from that same day: it's
+ * the same class, sent again because its answer got lost.
  */
 async function openRound({ db, giverId, personIds, taughtOn, training }: Room): Promise<void> {
   const trainingId = training.id;
@@ -105,23 +105,19 @@ function countDone(answers: readonly FinishedAnswer[]): number {
   return answers.filter(({ status }) => status === "done").length;
 }
 
-/** The part a screen can't teach, or all of it: the day, the place, who taught it and who was there. */
 export const recordTaught = defineTeamsChange({
   input: z.strictObject({
     at: placeSchema,
     by: z.string().trim().min(1).max(MAX_TEACHER),
     day: z.iso.date(),
     personIds: z.array(uuidSchema()).min(1).max(MAX_ROOM),
-    /** The photo of the signed sheet, where `storeProofFile` put it. */
     sheet: z.string().optional(),
     trainingId: uuidSchema(),
   }),
   name: "recordTaught",
   needs: "leads",
   output: z.object({
-    /** Whose training is over with it. */
     done: z.int().nonnegative(),
-    /** Who still has something, and what the company may hear of it. */
     left: z.array(z.object({ personId: uuidSchema(), what: z.enum(WHATS_LEFT) })),
   }),
   reach: "people",
@@ -195,7 +191,6 @@ export const recordTaught = defineTeamsChange({
   tool: false,
 });
 
-/** The photo of the sheet somebody signed by hand, which ends a course that only waited for it. */
 export const addSignedSheet = defineTeamsChange({
   input: z.strictObject({ sheet: z.string(), workIds: z.array(uuidSchema()).min(1).max(MAX_ROOM) }),
   name: "addSignedSheet",

@@ -23,20 +23,17 @@ export type Certificate = {
   company: Company;
   doneOn: string;
   fields: PrintedField[];
-  /** Its day passed, or a newer one took its place. Both can be true of a certificate that was real. */
   isCurrent: boolean;
   isOnPaper: boolean;
   language: string | null;
   minutes: number | null;
   name: string;
   passed: boolean;
-  /** The code of the record that corrects this one. */
   replacedBy: string | null;
   source: "here" | "inPerson";
   taught: { at: string | null; by: string | null };
   technicalLead: { name: string; qualification: string } | null;
   title: string;
-  /** What the training had to teach, as its card said that day. */
   topics: Record<string, string>[];
   validUntil: string | null;
   version: number | null;
@@ -56,9 +53,9 @@ function readTopics(words: string | undefined): Record<string, string>[] {
 }
 
 /**
- * The certificate behind a printed code, for anybody who types it, for as long as the record is kept. It says what
- * the paper says and whether it's still good: never how somebody signed in, nor anything about who else has one.
- * What was only told to us, from another school or before Zoonk, has no certificate of ours.
+ * For anybody who types the code, for as long as the record is kept. It says what the paper says and whether
+ * it's still good: never how somebody signed in, nor anything about who else has one. What was only told to
+ * us, from another school or before Zoonk, has no certificate of ours.
  */
 export async function readCertificate(typed: string): Promise<Certificate | null> {
   await io();

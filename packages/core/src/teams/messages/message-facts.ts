@@ -42,59 +42,37 @@ import {
 } from "./read-work-messages";
 
 /**
- * What each kind of message says, read when it leaves. A new kind is a line here, how it's read below, and its
- * words in the API (`apps/api/src/lib/teams/message-words.ts`): none of the three compiles without the others.
- * Never anything the company doesn't see of somebody, unless it goes to that person alone.
+ * Read when the message leaves. A new kind is a line here, how it's read below, and its words in the API
+ * (`apps/api/src/lib/teams/message-words.ts`): none of the three compiles without the others. Never anything
+ * the company doesn't see of somebody, unless it goes to that person alone.
  */
 export type TeamsMessageFacts = {
-  /** To whoever asked about a course. `answer` is null when who they asked left without one. */
   answer: { answer: string | null; by: string | null; question: string; title: string };
-  /** To an owner: somebody who runs it wants to bring the team in, and says how many and how much. */
   askedToPay: { from: string | null };
-  /** To an owner, about the company's bill. */
   bill: TeamsBillFacts;
-  /** To whoever runs it: AI is close to stopping, or stopped, until its first bill is paid. */
   ceiling: TeamsCeilingFacts;
-  /** Somebody said yes to them. */
   approved: { by: string | null };
-  /** To whoever runs it: people wait for a yes. */
   asked: { names: string[] };
-  /** A week before a day and two days before it, with everything of theirs that has it. */
   dueSoon: DueSoonFacts;
-  /** Each week, to whoever helps somebody new settle in. */
   buddy: BuddyFacts;
-  /** Somebody gave them a first month, from a day. */
   firstMonth: FirstMonthFacts;
-  /** Somebody gave them something. */
   given: GivenFacts;
-  /** Their way in, which signs one person in once. */
   invite: {
     buddy: string | null;
-    /** What's waiting for them first. */
     first: string | null;
     from: string | null;
     lead: string | null;
     path: string;
   };
-  /** On the day new people need something from them: a place made ready, somebody to meet, a yes. */
   newPeople: NewPeopleFacts;
-  /** To one of the two who answer about a course. `from` is null when the name was left off. */
   question: { answerBy: Date | null; from: string | null; question: string; title: string };
-  /** To whoever leads a team, on a Monday when somebody there needs them. */
   leadWeek: LeadWeekFacts;
-  /** To whoever somebody picked to show a practice to. */
   shown: ShownFacts;
-  /** To whoever showed it: what was said back. */
   shownAnswer: ShownAnswerFacts;
-  /** The day came to ask whoever keeps a course if it's still right. */
   stillRight: StillRightFacts;
-  /** Somebody said a course they keep is wrong. */
   wrong: { from: string | null; path: string; words: string };
-  /** Whoever keeps the course answered that. */
   wrongAnswer: { from: string | null; words: string };
-  /** What whoever leads them wrote about something still open. */
   nudge: NudgeFacts;
-  /** They haven't read what the company sees of them, or it changed since. */
   notice: { hasReadBefore: boolean };
 };
 
@@ -114,8 +92,8 @@ type AboutThemselves<Facts> = {
 };
 
 /**
- * It's about the company or somebody else in it, so it leaves only while they still hold that role. `db` is cut to
- * whoever they reach on the day it leaves, as their pages are.
+ * It leaves only while they still hold that role. `db` is cut to whoever they reach on the day it leaves, as
+ * their pages are.
  */
 type AboutOthers<Facts> = {
   read: (given: MessageGiven<PeopleDb>) => Promise<Facts | null>;

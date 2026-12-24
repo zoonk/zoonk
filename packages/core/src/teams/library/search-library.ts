@@ -10,7 +10,6 @@ import {
 } from "../trainings/find-library-chapters";
 
 const MAX_WORDS = 200;
-/** A few to pick from. Whoever wants another subject types it. */
 const MAX_FOUND = 8;
 
 const foundSchema = z.object({
@@ -20,7 +19,6 @@ const foundSchema = z.object({
   title: z.string(),
 });
 
-/** One of each, where it first shows. */
 function dropRepeats(chapters: readonly LibraryChapter[]): LibraryChapter[] {
   return chapters.filter(
     ({ id }, index) => chapters.findIndex((chapter) => chapter.id === id) === index,
@@ -28,8 +26,8 @@ function dropRepeats(chapters: readonly LibraryChapter[]): LibraryChapter[] {
 }
 
 /**
- * What zoonk.com has on a subject, a chapter at a time: first what its own search finds, then the chapters that share
- * the most words with what was typed. Nothing is written or paid for by looking.
+ * First what zoonk.com's own search finds, then the chapters that share the most words with what was typed.
+ * Nothing is written or paid for by looking.
  */
 export const searchLibrary = defineTeamsRead({
   input: z.strictObject({ words: z.string().trim().min(1).max(MAX_WORDS) }),

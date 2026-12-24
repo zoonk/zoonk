@@ -13,20 +13,13 @@ const LEAST_PEOPLE_FOR_KINDS = 5;
 type AiKinds = Partial<Record<BrandChargeWork, number>>;
 
 export type TeamMonth = {
-  ai: {
-    cents: number;
-    /** Cents of each use, which add up to `cents`. Null below five people. */
-    kinds: AiKinds | null;
-  };
+  ai: { cents: number; kinds: AiKinds | null };
   currency: string;
   endsAt: Date;
   id: string;
-  /** Whoever is there now, or on the last day of a month that closed. */
   people: { cents: number; count: number };
-  /** Null when a contract has one amount for everybody. */
   personCents: number | null;
   startsAt: Date;
-  /** What it adds to what the company pays: its people, and the AI that isn't inside a contract's price. */
   totalCents: number;
 };
 
@@ -42,7 +35,6 @@ function splitKinds(sums: readonly { cents: number; work: BrandChargeWork }[], t
 }
 
 type Read = {
-  /** What the months that closed charged for their people, by month. */
   charged: ReadonlyMap<string, bigint>;
   plan: Parameters<typeof toMonthPeople>[0]["plan"];
   stays: readonly MonthStay[];
@@ -108,9 +100,8 @@ function toTeamMonth({
 }
 
 /**
- * Months as every page shows them: the bill, what AI cost, and our Admin. A month's people are for the whole of it,
- * as if nobody else came or left, and its AI is what was used until now. In the order they were asked for, and it
- * reads as many times for a hundred as for one.
+ * A month's people are for the whole of it, as if nobody else came or left, and its AI is what was used until
+ * now. In the order they were asked for, and it reads as many times for a hundred as for one.
  */
 export async function readTeamMonths(
   tx: TransactionClient,

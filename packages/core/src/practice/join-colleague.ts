@@ -32,7 +32,6 @@ type Invite = {
   situationId: string | null;
 };
 
-/** The practice a colleague opened with this code, in this company and in the last hour. */
 async function findInvite(
   tx: TransactionClient,
   { actor, code, now }: { actor: TeamsActor; code: string; now: Date },
@@ -68,7 +67,7 @@ async function findInvite(
     : null;
 }
 
-/** The same, for whoever has only typed a few wrong ones lately. A wrong one counts, so its caller never throws. */
+/** A wrong code counts, so its caller never throws. */
 async function tryCode(
   tx: TransactionClient,
   asked: { actor: TeamsActor; code: string; now: Date },
@@ -92,7 +91,6 @@ const inviteSchema = z.object({
   by: z.string(),
   /** What the other person wants and hides, for whoever is about to play them. Never for whoever answers. */
   part: z.object({ hides: z.string(), limit: z.string(), wants: z.string() }).nullable(),
-  /** Who the one who plays is. */
   person: z.string(),
   side: z.enum(["answer", "play"]),
   title: z.string(),
@@ -100,7 +98,6 @@ const inviteSchema = z.object({
 
 export type ColleagueInvite = z.output<typeof inviteSchema>;
 
-/** What a code opens, before anything starts: who asked, about what, and who this person would be. */
 const openColleagueCode = defineOwnChange({
   input: codeInput,
   name: "openColleagueCode",
@@ -128,14 +125,10 @@ export function openCode(sent: {
   return runOwn({ capability: openColleagueCode, company, sent: { code } });
 }
 
-/**
- * Opens the other side of a colleague's practice, on their own phone: the same person with the same secret. Each
- * keeps a run of their own with no words in it, and both count.
- */
+/** Each keeps a run of their own with no words in it, and both count. */
 export const joinColleague = defineOwnChange({
   input: codeInput,
   name: "joinColleague",
-  /** Null for a wrong code, or after too many. */
   output: z.object({ runId: uuidSchema().nullable() }),
   run: async ({ actor, db, now, tx }, { code }) => {
     const { invite: found } = await tryCode(tx, { actor, code, now });

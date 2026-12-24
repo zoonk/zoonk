@@ -54,8 +54,8 @@ async function holdInOrder(
 }
 
 /**
- * Sets aside what lessons may cost whoever pays, all or none. A hold is keyed by the request, never by the
- * lesson, so one that failed doesn't stop the next company from paying for the same lesson of ours.
+ * All or none. A hold is keyed by the request, never by the lesson, so one that failed doesn't stop the next
+ * company from paying for the same lesson of ours.
  */
 export async function holdLessons(
   tx: TransactionClient,
@@ -85,7 +85,6 @@ export async function holdLessons(
   return NOT_HELD[stop === "held" ? "full" : stop];
 }
 
-/** The same for naming a course's lessons, which nobody can count before they're named. */
 export async function holdCourse(
   tx: TransactionClient,
   { now, payer, requestId }: Asked,

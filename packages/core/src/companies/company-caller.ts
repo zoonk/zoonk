@@ -6,7 +6,6 @@ import { headers } from "next/headers";
 import { readBearerToken } from "../auth/bearer-token";
 import { getMemberSession, getSession } from "../users/get-session";
 
-/** A person working in the dashboard themselves, not an AI acting for them. */
 export const DASHBOARD_CLIENT = "dashboard";
 
 /**
@@ -18,7 +17,7 @@ export type CompanyRefusal = {
   status: "forbidden" | "notFound" | "unauthorized";
 };
 
-/** Someone, or an AI acting for them, asking for a company. Nothing here says they belong to it. */
+/** Nothing here says they belong to the company they ask for. */
 export type CompanyCaller = { clientId: string; organizationId: string; userId: string };
 
 /** On a company's site the address names the company, so another one asked for there isn't found. */
@@ -40,7 +39,6 @@ async function getRequestMember(organizationId?: string) {
     : null;
 }
 
-/** Null unless the request carries the token of an AI tool, whatever it may do. */
 export async function readTool() {
   const token = readBearerToken(await headers());
 
@@ -106,11 +104,10 @@ async function getPersonCaller(organizationId?: string): Promise<CompanyRefusal 
 }
 
 /**
- * Who asks for a company in this request, before what they are there. Their session and account are
- * read fresh, so losing either applies at once.
+ * Their session and account are read fresh, so losing either applies at once.
  *
- * An AI tool's token counts only where `toolScope` names what it needs. Without it, such as where
- * something is approved or published, only a signed-in person passes.
+ * An AI tool's token counts only where `toolScope` names what it needs. Without it, such as where something
+ * is approved or published, only a signed-in person passes.
  */
 export async function getCompanyCaller({
   organizationId,

@@ -56,10 +56,7 @@ async function run(
   );
 }
 
-/**
- * One of a person's own capabilities for somebody with no account, in Zoonk's own company. Practice alone calls
- * it: nothing else there is anybody's to try.
- */
+/** In Zoonk's own company. Practice alone calls it: nothing else there is anybody's to try. */
 export async function runVisitorCapability<Output extends z.ZodType>({
   capability,
   sent,

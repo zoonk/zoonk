@@ -8,12 +8,10 @@ import { readToday } from "../people/_utils/read-today";
 import { notExcusedOn } from "../work/_utils/not-excused";
 import { type MessageGiven } from "./message-facts";
 
-/** A thing as an email names it. */
 export type GivenFacts = {
   by: string | null;
   dueOn: Date | null;
   kind: "language" | "meeting" | "news" | "situation" | "task" | "training";
-  /** The language to learn. */
   language: string | null;
   path: string;
   title: string | null;
@@ -21,11 +19,7 @@ export type GivenFacts = {
 
 export type DueSoonFacts = { dueOn: Date; titles: string[] };
 
-export type NudgeFacts = {
-  from: string;
-  /** What it's about. Null when only the words say it. */
-  title: string | null;
-};
+export type NudgeFacts = { from: string; title: string | null };
 
 export type StillRightFacts = { path: string; title: string };
 
@@ -47,7 +41,6 @@ export async function readStillRight({
   return training && { path: `/courses/${training.id}/still-right`, title: training.title };
 }
 
-/** Null once they did it, it stopped, or it was theirs to give. */
 export async function readGiven({
   db,
   message: { about: assignmentId },
@@ -107,8 +100,8 @@ export async function readDueSoon({
 const NUDGE = /^(?<from>[^/]+)\/(?<kind>situation|training|words)\/(?<thing>[^/]+)$/u;
 
 /**
- * Who writes and about what, in one id: two people may write about the same course on the same day. About nothing
- * we know, the words tell two messages apart, and one pressed twice leaves once.
+ * Two people may write about the same course on the same day. About nothing we know, the words tell two
+ * messages apart, and one pressed twice leaves once.
  */
 export function toNudgeAbout({
   about,
@@ -163,8 +156,8 @@ async function listLedPeople(
 }
 
 /**
- * `about` is the Monday. `db` holds whoever they lead the day it leaves, so nobody who left the team since is in
- * it. Null when everybody in their teams is fine this week, so nobody hears of it.
+ * `about` is the Monday. `db` holds whoever they lead the day it leaves, so nobody who left the team since is
+ * in it. Null when everybody in their teams is fine this week.
  */
 export async function readLeadWeek({
   db,
@@ -178,7 +171,6 @@ export async function readLeadWeek({
     include: { assignment: true, situation: true, training: true },
     orderBy: [{ dueOn: "asc" }, { id: "asc" }],
     where: {
-      // A first month says its own, on each day.
       assignment: { pathId: null },
       doneOn: null,
       dueOn: { lt: new Date(monday.getTime() + MS_PER_WEEK) },

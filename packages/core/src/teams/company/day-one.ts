@@ -8,26 +8,17 @@ import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
 const FACES = 5;
 const openedSchema = z.object({ need: z.string().nullish() });
 
-/**
- * What whoever runs a company sees until its people get their first thing: what to do now, and what else is there.
- * Null from then on, when the page is the ordinary Today.
- */
 export const seeDayOne = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeDayOne",
   needs: "runs",
   output: z
     .object({
-      /** The last course they started, which is what comes next. */
       course: z.object({ id: uuidSchema(), isReady: z.boolean(), title: z.string() }).nullable(),
       hasLaws: z.boolean(),
-      /** Courses ready to give on what the law asks of them. */
       laws: z.int().nonnegative(),
-      /** What their team needs, as they typed it before there was a company. */
       need: z.string().nullable(),
-      /** Everybody on the list besides whoever is looking. */
       others: z.object({ names: z.array(z.string()), total: z.int().nonnegative() }),
-      /** The last conversation they made or brought, ready to give. */
       situation: z.object({ id: uuidSchema(), title: z.string() }).nullable(),
     })
     .nullable(),

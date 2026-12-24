@@ -13,12 +13,10 @@ import { type LessonText, readLessonTexts } from "./lesson-text";
 import { toPlainWords } from "./plain-words";
 import { type PointCourse } from "./read-points";
 
-/** Rules one call reads against a whole course. */
 const RULES_IN_A_CALL = 25;
 
 type Point = Pick<TeamsPoint, "id" | "words">;
 
-/** What nobody at the company settled, in lots, to be read against the course as it is now. */
 export async function listPointsToPlace({
   organizationId,
   trainingId,
@@ -53,8 +51,8 @@ type CourseText = {
 };
 
 /**
- * A course's own words, whole: every lesson's screens and the conversation people practice in it. A new version that
- * waits for a yes is read in the place of its lesson, since it's what the yes is about.
+ * Every lesson's screens and the conversation people practice in it. A new version that waits for a yes is
+ * read in the place of its lesson, since it's what the yes is about.
  */
 async function readCourseText(course: PointCourse): Promise<CourseText> {
   const { courseId, organizationId } = course;
@@ -99,10 +97,7 @@ function toSaved(
     : ({ lessonId, situationId: null, state: "open", why: placed.why } as const);
 }
 
-/**
- * Internal workflow bridge, one model call: reads some rules against the course and saves where each is taught, or
- * that none does. Whatever somebody settled meanwhile stays as they said.
- */
+/** Internal workflow bridge, one model call. Whatever somebody settled meanwhile stays as they said. */
 export async function placePoints({
   analytics,
   course,
@@ -146,8 +141,8 @@ export async function placePoints({
 }
 
 /**
- * A lesson changed, so whatever it was seen to teach has to be there still: the words kept as the proof of it are
- * looked for again, and a rule whose words went opens. A person's own word stays.
+ * The words kept as the proof that a lesson teaches a rule are looked for again, and a rule whose words went
+ * opens. A person's own word stays.
  */
 export async function reopenUntaughtPoints(
   tx: TransactionClient,

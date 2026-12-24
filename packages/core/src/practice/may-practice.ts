@@ -38,8 +38,8 @@ async function hasTalkedEnough(
 }
 
 /**
- * Sets the company's money aside for a run, in the write that starts it, or refuses. It's asked once: whoever is in
- * one finishes it, whatever the company turns off meanwhile. With a colleague it costs nothing, so it always may.
+ * Asked once, in the write that starts the run: whoever is in one finishes it, whatever the company turns off
+ * meanwhile. With a colleague it costs nothing, so it always may.
  */
 export async function payForRun({
   actor,
@@ -56,7 +56,6 @@ export async function payForRun({
 
   const { clientId, organizationId, role, userId } = actor;
 
-  // Whoever tries it has no company to pay: it's ours, by the day.
   if (clientId === VISITOR_CLIENT) {
     if (channel !== "chat" || !(await claimVisitorChat(tx, { now, organizationId, userId }))) {
       refuse(HOLD_REASONS.full);

@@ -10,7 +10,7 @@ type Signed = { sessionId: string; userId: string };
 
 const signed = new AsyncLocalStorage<Signed | null>();
 
-/** Runs as somebody signed in, beside anybody else. Their session row is there, since companies read it fresh. */
+/** Their session row is there, since companies read it fresh. */
 export async function signedInAs<T>(userId: string | null, run: () => Promise<T>): Promise<T> {
   vi.mocked(headers).mockImplementation(async () => new Headers());
 
@@ -32,7 +32,6 @@ export async function signedInAs<T>(userId: string | null, run: () => Promise<T>
   return signed.run(session ? { sessionId: session.id, userId: session.userId } : null, run);
 }
 
-/** Somebody whose email is theirs, as a code sent to it proves. */
 export async function provenUser({ email, name = "" }: { email: string; name?: string }) {
   const { id } = await userFixture({ email, name });
   return prisma.user.update({ data: { emailVerified: true }, where: { id } });

@@ -19,7 +19,6 @@ function toItem(turn: LiveCallTurn) {
     : { content: [{ text: turn.text, type: "output_text" as const }], role: "assistant" as const };
 }
 
-/** The call so far as conversation, from its most recent turns that fit, then the greeting. */
 export function getGptLiveStartupInput({
   greeting,
   turns,

@@ -8,14 +8,12 @@ import { findReachedPeople, giveMissing } from "../work/give-missing";
 
 type OneLot = {
   assignmentId: string;
-  /** Its day changed, so whoever still has it gets the new one. */
   isRedated?: boolean;
   now: Date;
   organizationId: string;
   personIds: string[];
 };
 
-/** Gives to these people and owes each a message about what came to be theirs. */
 export async function giveLot(
   tx: TransactionClient,
   { assignmentId, isRedated = false, now, organizationId, personIds }: OneLot,
@@ -31,7 +29,6 @@ export async function giveLot(
   });
 }
 
-/** Everybody something given reaches, in lots one write can hold. */
 export async function listLots(
   tx: TransactionClient,
   { assignmentId, organizationId }: { assignmentId: string; organizationId: string },
@@ -44,8 +41,8 @@ export async function listLots(
 }
 
 /**
- * Gives now to as many as one write holds. A bigger company's people get theirs from a workflow owed here, and
- * the page says it's going.
+ * To as many as one write holds. A bigger company's people get theirs from a workflow owed here, and the page
+ * says it's going.
  */
 export async function giveOut(
   tx: TransactionClient,
@@ -81,12 +78,11 @@ export async function giveOut(
 
 type InCompany = { organizationId: string };
 
-/** Everybody who works there. A lead's own door would count only their team. */
+/** A lead's own door would count only their team. */
 export function countWhoWorksThere(tx: TransactionClient, { organizationId }: InCompany) {
   return systemDb(tx, organizationId).teamsStay.count({ where: { toDay: null } });
 }
 
-/** Every team something is for and everybody still there, whoever this person reaches. */
 export function countTargets(
   tx: TransactionClient,
   { assignmentId, organizationId }: InCompany & { assignmentId: string },

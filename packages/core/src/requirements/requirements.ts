@@ -49,7 +49,6 @@ import { usShopViolenceNewYork } from "./cards/us/shop-violence-new-york";
 import { usWorkViolenceCalifornia } from "./cards/us/work-violence-california";
 import { type InPersonRequirement, type LawCard, type Requirement } from "./requirement-contract";
 
-/** In each place, the ones most companies need come first. */
 export const requirements: readonly Requirement[] = [
   brHarassment,
   brPersonalData,
@@ -96,7 +95,6 @@ export const requirements: readonly Requirement[] = [
   gbAiAtWork,
 ];
 
-/** Taught by a person only, so we have no course for them. */
 const inPersonRequirements: readonly InPersonRequirement[] = [
   brHeights,
   brConstruction,
@@ -121,7 +119,7 @@ export function findRequirement(id: string): Requirement | null {
   return card && hasLessons(card) ? card : null;
 }
 
-/** The texts that say what the law asks, for people to check. Those only a lesson stands on are ours to watch. */
+/** For people to check. The texts only a lesson stands on are ours to watch. */
 export function listLawTexts(card: LawCard): LawCard["texts"] {
   const inLessons = new Set(
     hasLessons(card) ? card.lessons.flatMap(({ from = [] }) => from.map(({ text }) => text)) : [],

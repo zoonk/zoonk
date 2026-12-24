@@ -20,7 +20,6 @@ export async function readShown({
   return shown && { from: shown.person.name, path: `/practice/to-me/${shown.id}` };
 }
 
-/** Null once they read it, or took the practice back. */
 export async function readShownAnswer({
   db,
   message: { about },

@@ -15,7 +15,6 @@ import { signedInAs } from "./sign-in";
 const FIRST_DAY = new Date("2026-03-02");
 const LAST_DAY = new Date("2026-11-30");
 
-/** What the last lesson of the course given to Support needs, in percent. */
 const MARK = 80;
 
 type Role = TeamsPerson["role"];
@@ -30,7 +29,6 @@ type Seat = {
   waits?: boolean;
 };
 
-/** One of every kind there is at a company, and enough in Support for what's said of five. */
 const SEATS = {
   carla: { group: "Warehouse", name: "Carla Mendes" },
   elena: { group: "Warehouse", leads: true, name: "Elena Petrova" },
@@ -48,7 +46,6 @@ const SEATS = {
 
 export type Persona = keyof typeof SEATS;
 
-/** Everybody who works in Support, whoever leads it included. */
 const SUPPORT = ["leo", "marcus", "nina", "noah", "priya", "writer"] as const;
 
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The keys of `SEATS`.
@@ -129,15 +126,10 @@ function payFor(organizationId: string) {
   });
 }
 
-/** Finch Home: two teams, one of every kind of person, a course given to Support and one to the Warehouse. */
 export async function makeTeamsWorld({
   hasOwnThings = false,
   isPaid = true,
-}: {
-  hasOwnThings?: boolean;
-  /** Nothing new is given without a plan. */
-  isPaid?: boolean;
-} = {}) {
+}: { hasOwnThings?: boolean; isPaid?: boolean } = {}) {
   const company = await makeCompany();
   const { db } = company;
 
@@ -255,20 +247,16 @@ export async function makeTeamsWorld({
 
   return {
     ...company,
-    /** A course nobody said yes to. */
     draft,
     ...required,
     ...own,
-    /** A list that was already added, and can be undone. */
     addedListId: list.id,
-    /** Runs as one of its people. */
     as: <T>(persona: Persona, run: () => Promise<T>) => signedInAs(people[persona].userId, run),
     groupId,
     lifting,
     ...month,
     people,
     ...practices,
-    /** Given to Support, with three lessons. The last is a check. */
     refunds: { ...refunds, courseId, lessons },
   };
 }

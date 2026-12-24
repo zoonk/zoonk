@@ -9,7 +9,6 @@ const MAX_TEXT = 1_000_000;
 const DELIMITERS = ["\t", ";", ",", "|"] as const;
 const LINES_TO_COMPARE = 20;
 
-/** What separates the columns of a pasted list: the mark that cuts the most lines into as many pieces. */
 function findDelimiter(text: string): string {
   const lines = text.split(/\r?\n/u).filter(Boolean).slice(0, LINES_TO_COMPARE);
 
@@ -46,7 +45,6 @@ function isOneRow(pieces: readonly string[]): boolean {
   return pieces.some((piece) => /\d/u.test(piece) && !piece.includes("@"));
 }
 
-/** Everybody in one line, as an email's "To" has them, is a line for each. */
 function splitOneLine(text: string): string {
   const line = text.trim();
 
@@ -64,7 +62,6 @@ function splitOneLine(text: string): string {
   return isMany && !isOneRow(pieces) ? people.join("\n") : text;
 }
 
-/** A list pasted from a spreadsheet, an email or a chat. */
 export async function readPastedRows(text: string): Promise<Rows> {
   const pasted = splitOneLine(text.slice(0, MAX_TEXT));
   const delimiter = findDelimiter(pasted);

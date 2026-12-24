@@ -16,7 +16,6 @@ import { CALL_MINUTES } from "./call-minutes";
 
 const TIMING = getLiveCallTiming({ checkInMs: 25_000, goodbyeMs: 60_000, hintMs: 12_000 });
 
-/** Their first line, or the last thing they said, for a call that dropped or goes back into a moment. */
 function getOpening({ lines, page }: OpenRun): string {
   const said = lines.filter(({ isDropped }) => !isDropped);
   const { mood } = lastState(playRun({ lines, page })).turn;

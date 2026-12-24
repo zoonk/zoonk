@@ -5,7 +5,6 @@ import { notThere, refuse } from "../access/teams-answer";
 import { readToday } from "../people/_utils/read-today";
 import { toIsoDay } from "../required/_utils/today";
 
-/** Who helps somebody settle in, and until when. They're reminded to meet each week until then. */
 export const changeBuddy = defineTeamsChange({
   input: z.strictObject({
     buddy: z.strictObject({ id: uuidSchema(), until: z.iso.date() }).nullable(),

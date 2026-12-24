@@ -35,7 +35,7 @@ const lineSchema = z.object({
   validUntil: daySchema.nullable(),
 });
 
-/** How a list of past training is told apart from a certificate somebody sent, in the same column. */
+/** Told apart from a certificate somebody sent, which is in the same column. */
 const listSchema = z.object({ kind: z.literal("list"), lines: z.array(lineSchema) });
 
 async function findList(db: PeopleDb, listId: string) {
@@ -44,7 +44,6 @@ async function findList(db: PeopleDb, listId: string) {
   return list && read.success ? { lines: read.data.lines, list } : null;
 }
 
-/** Everything on the company's list a past training can count for, by all the names it goes by. */
 async function readPlaces(db: PeopleDb): Promise<PastPlace[]> {
   const trainings = await db.teamsTraining.findMany({
     orderBy: [{ title: "asc" }, { id: "asc" }],
@@ -64,7 +63,6 @@ async function readPeople(db: PeopleDb) {
   });
 }
 
-/** Keeps a list of what people did before Zoonk, as code read it. Nothing counts until somebody adds it. */
 const startPastTraining = defineTeamsChange({
   input: z.strictObject({
     fileName: z.string().trim().max(MAX_FILE_NAME).nullable(),
@@ -100,7 +98,7 @@ const startPastTraining = defineTeamsChange({
   tool: false,
 });
 
-/** Reads a list of what people were taught before, as somebody dropped or pasted it. The file itself isn't kept. */
+/** The file itself isn't kept. */
 export async function readPastFrom({
   company,
   list,
@@ -124,7 +122,6 @@ const doubtSchema = z.object({
   person: z.object({ id: uuidSchema(), name: z.string() }),
 });
 
-/** What a list would add: where each training goes, and only the doubts about who's who. */
 export const readPastTraining = defineTeamsRead({
   input: z.strictObject({ listId: uuidSchema() }),
   name: "readPastTraining",
@@ -145,10 +142,8 @@ export const readPastTraining = defineTeamsRead({
         until: daySchema.nullable(),
       }),
     ),
-    /** Names on the list, left out: they aren't at the company here. */
     strangers: z.array(z.string()),
     trainings: z.array(z.object({ id: uuidSchema(), title: z.string() })),
-    /** The same, with no day we could read. */
     withoutDay: z.array(z.string()),
   }),
   reach: "people",
@@ -179,7 +174,6 @@ function isInTime(appliedAt: Date, now: Date): boolean {
   return now.getTime() - appliedAt.getTime() < UNDO_DAYS * MS_PER_DAY;
 }
 
-/** The lists that can still be taken back, the newest first, so one that was wrong is found again. */
 export const listPastLists = defineTeamsRead({
   input: z.strictObject({}),
   name: "listPastLists",
@@ -219,10 +213,9 @@ export const listPastLists = defineTeamsRead({
   tool: false,
 });
 
-/** Adds them, each marked as from before with the file it came from. */
 export const addPastTraining = defineTeamsChange({
   input: z.strictObject({
-    /** The answer to each doubt. One left out isn't the same person, and that line stays out. */
+    /** One left out isn't the same person, and that line stays out. */
     answers: z.record(z.string(), z.boolean()).default({}),
     listId: uuidSchema(),
     /** By each kind's key, the training it counts for. Null keeps it under its own name. Left out, it isn't added. */
@@ -291,7 +284,7 @@ export const addPastTraining = defineTeamsChange({
   tool: false,
 });
 
-/** Takes a whole list back, in its first 30 days. After that what it proved is kept like any other. */
+/** Only in its first 30 days. After that what it proved is kept like any other. */
 export const undoPastTraining = defineTeamsChange({
   input: z.strictObject({ listId: uuidSchema() }),
   name: "undoPastTraining",

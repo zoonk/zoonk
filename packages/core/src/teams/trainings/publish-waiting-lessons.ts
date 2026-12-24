@@ -3,7 +3,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { type WaitingLesson, publishWaitingLesson } from "../writing/waiting-lessons";
 
-/** Puts new versions in their lessons' place. What somebody read of a new version, they read of the lesson. */
+/** What somebody read of a new version, they read of the lesson. */
 export async function publishWaitingLessons(
   tx: TransactionClient,
   {

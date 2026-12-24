@@ -55,7 +55,6 @@ async function readScreens(lessonId: string) {
   return JSON.stringify(steps.map(({ content }) => content));
 }
 
-/** A course Carla finished and Nina never got, with one rule its document changed since. */
 async function takenCourse() {
   const world = await makeTeamsWorld();
   await startPaying(world);
@@ -88,7 +87,6 @@ async function takenCourse() {
     return lesson;
   };
 
-  /** What the writing run leaves: the lesson's new words, beside the ones people have. */
   const writeWaiting = async (text: string) => {
     const lesson = await waiting();
     const id = lesson?.id ?? "";
@@ -191,7 +189,6 @@ function mockTold(state: "missing" | "taught") {
   );
 }
 
-/** The course said yes to, with its one rule taught. */
 async function readyCourse() {
   const world = await makeTeamsWorld();
   await startPaying(world);

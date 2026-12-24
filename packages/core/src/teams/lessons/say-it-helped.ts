@@ -8,8 +8,8 @@ import { findGiven } from "./given";
 const MAX_WORDS = 600;
 
 /**
- * One tap at the end of a course. It stays with them: the company sees how it went for five people or more. A
- * sentence goes to whoever keeps the course, with no name.
+ * It stays with them: the company sees how it went for five people or more. A sentence goes to whoever keeps
+ * the course, with no name.
  */
 export const sayItHelped = defineOwnChange({
   input: z.strictObject({

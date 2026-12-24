@@ -52,7 +52,6 @@ describe("the doors to a practice", () => {
   const join = (as: Persona, tried: string) =>
     get(world, { as, capability: joinColleague, sent: { code: tried } });
 
-  /** What the page of a code shows, before anything starts. */
   const open = async (as: Persona, code: string) => {
     const answer = await world.as(as, () => openCode({ code, company: world.address }));
     return answer.status === "ready" ? answer.data : null;
@@ -185,7 +184,7 @@ describe("the doors to a practice", () => {
     expect(guesses.filter((answer) => answer?.isPaused === false)).toHaveLength(5);
     expect(right).toStrictEqual({ invite: null, isPaused: true });
     expect(joined).toStrictEqual({ runId: null });
-    // Whoever answers finds out what's hidden by asking.
+
     expect(somebodyElse).toMatchObject({
       invite: { by: "Leo Martins", part: null },
       isPaused: false,

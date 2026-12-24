@@ -18,7 +18,6 @@ export type RequirementFacts = Pick<RequirementCondition, "work"> & {
   roles?: readonly NonNullable<RequirementCondition["roles"]>[number][];
 };
 
-/** Something a company has to say before we know if a law reaches it. */
 export type MissingFact =
   | { fact: CompanyFact; kind: "company" }
   | { at: Headcount; kind: "people" }
@@ -73,7 +72,6 @@ function covers(place: RequirementPlace, { city, country, region }: RequirementP
   );
 }
 
-/** What a part of a condition says of these facts: whether it holds, or what has to be known first. */
 type Part = MissingFact | boolean;
 
 type Range = { max?: number; min?: number };
@@ -140,7 +138,6 @@ function decideCondition(condition: RequirementCondition, facts: RequirementFact
   return missing.length > 0 ? { missing, reaches: "maybe" } : { reaches: "yes" };
 }
 
-/** Whether one of these holds for a company, as far as we know it. None is everybody. */
 export function decideConditions(
   conditions: readonly RequirementCondition[],
   facts: RequirementFacts,
@@ -178,10 +175,7 @@ function mayCover({ city, region, ...place }: RequirementPlace, known: Requireme
   );
 }
 
-/**
- * Whether a condition could hold for somebody at a company, whoever they are: nothing but what it said rules one out.
- * For what's worse to miss than to allow for.
- */
+/** Nothing but what the company said rules a condition out. For what's worse to miss than to allow for. */
 export function mayHoldFor(
   condition: RequirementCondition | undefined,
   facts: RequirementFacts,
@@ -191,7 +185,6 @@ export function mayHoldFor(
   return isThere && decideCondition(rest, facts).reaches !== "no";
 }
 
-/** The clause of a list of dates or minutes that rules these people. */
 export function pickClause<Clause extends { for?: RequirementCondition }>(
   clauses: readonly Clause[],
   facts: RequirementFacts,

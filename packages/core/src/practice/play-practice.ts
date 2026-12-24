@@ -9,7 +9,6 @@ import { type HeardLine, type PracticeState, moveMood, startMood } from "./mood"
 export type PracticeParts = {
   answer: (input: { said: readonly PracticeSaid[]; turn: PracticeTurn }) => Promise<string>;
   mark: (input: { before: readonly PracticeSaid[]; line: string }) => Promise<MarkedPracticeLine>;
-  /** What whoever practices says next. Empty when they say nothing. */
   speak: (input: { said: readonly PracticeSaid[] }) => Promise<string>;
 };
 
@@ -51,7 +50,6 @@ async function playOn({
   return playOn({ parts, played: { said: [...said, { side: "other", words }], state } });
 }
 
-/** Plays a whole practice by the rules a person gets. It always ends: patience runs out. */
 export async function playPractice({
   isHard,
   parts,

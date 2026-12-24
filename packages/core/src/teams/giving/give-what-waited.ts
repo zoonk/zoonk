@@ -5,7 +5,6 @@ import { giveLot, listLots } from "./give-out";
 
 type OneTraining = { organizationId: string; trainingId: string };
 
-/** Everything that gives a course today. */
 export async function listGivings(
   tx: TransactionClient,
   { organizationId, trainingId }: OneTraining,
@@ -20,8 +19,8 @@ export async function listGivings(
 }
 
 /**
- * Internal workflow bridge: a course is there in one more language, so whoever waited for it gets it now. Run
- * twice, it gives and writes once.
+ * Internal workflow bridge: whoever waited for the course in one more language gets it now. Run twice, it
+ * gives and writes once.
  */
 export async function giveWhatWaited({ organizationId, trainingId }: OneTraining): Promise<void> {
   const assignmentIds = await listGivings(prisma, { organizationId, trainingId });

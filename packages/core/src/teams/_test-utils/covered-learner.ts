@@ -10,13 +10,11 @@ type Company = Awaited<ReturnType<typeof payingTeam>>;
 type Place = {
   company?: Company;
   daysThere?: number;
-  /** A language somebody gave them. */
   language?: string;
   ownCourses?: TeamsCompany["ownCourses"];
   user?: User;
 };
 
-/** Somebody who works at a company that pays, and learns alone on their own Zoonk. */
 export async function coveredLearner({
   company,
   daysThere = 30,
@@ -52,7 +50,6 @@ export async function coveredLearner({
   return { ...place, organizationId, personId: person.id, user: account };
 }
 
-/** A company always keeps an owner, so nobody can leave it before it has one. */
 export async function addOwner({ db }: Pick<Company, "db">): Promise<void> {
   const owner = await db.teamsPerson.create({
     data: { approvedAt: new Date(), name: "Victor Hale", role: "owns" },
@@ -61,7 +58,6 @@ export async function addOwner({ db }: Pick<Company, "db">): Promise<void> {
   await db.teamsStay.create({ data: { fromDay: toUTCMidnight(new Date()), personId: owner.id } });
 }
 
-/** Goals of somebody's own: one in Spanish, and one that teaches no language. */
 export async function ownGoals(userId: string) {
   const [excel, spanish] = await Promise.all([
     goalFixture({ timezone: "UTC", title: "Excel formulas", userId }),

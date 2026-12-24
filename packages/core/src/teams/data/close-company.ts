@@ -10,7 +10,6 @@ import { hasLivePlan } from "../has-live-plan";
 import { TEAMS_PLAN } from "../money/_utils/teams-plan";
 import { authorizePayer } from "../money/change-plan";
 
-/** What closing it would end, or when it closed. */
 export const seeClosing = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeClosing",
@@ -46,7 +45,6 @@ const markClosed = defineTeamsChange({
   tool: false,
 });
 
-/** Changed their mind. A team needs its card again. */
 export const openAgain = defineTeamsChange({
   input: z.strictObject({}),
   name: "openAgain",
@@ -60,7 +58,7 @@ export const openAgain = defineTeamsChange({
   tool: false,
 });
 
-/** Ends the card's plan today, whose last bill is for the days so far, and closes the company. */
+/** The card's plan ends today, and its last bill is for the days so far. */
 export async function closeCompany(company: string): Promise<TeamsAnswer<object>> {
   const answer = await runTeamsCapability({ capability: authorizePayer, company, sent: {} });
 

@@ -5,21 +5,15 @@ import { readToday } from "../teams/people/_utils/read-today";
 import { countStates } from "../teams/results/_utils/work-state";
 import { hardTopicsSchema } from "./hard-topics";
 
-const hardTopicSchema = hardTopicsSchema.element.extend({
-  /** The course that has this conversation, which can explain it better. */
-  trainingId: uuidSchema().nullable(),
-});
+const hardTopicSchema = hardTopicsSchema.element.extend({ trainingId: uuidSchema().nullable() });
 
-/**
- * For a lead: how many of the people they reach have practiced each thing they were given, each person once. Never who hasn't, how
- * it went or how often.
- */
+/** How many practiced, each person once. Never who hasn't, how it went or how often. */
 export const seeTeamPractice = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeTeamPractice",
   needs: "leads",
   output: z.object({
-    /** What's hard for each team of five or more, new on Mondays, the hardest first. */
+    /** Only teams of five or more, new on Mondays, the hardest first. */
     hard: z.array(z.object({ group: z.string(), topics: z.array(hardTopicSchema) })),
     situations: z.array(
       z.object({ done: z.int(), given: z.int(), id: uuidSchema(), title: z.string() }),

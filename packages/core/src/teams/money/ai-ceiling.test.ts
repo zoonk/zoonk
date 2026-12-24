@@ -16,7 +16,6 @@ import { readTeamsBillFacts, readTeamsCeilingFacts } from "./read-bill-facts";
 
 type Company = Pick<Awaited<ReturnType<typeof makeCompany>>, "db" | "organizationId">;
 
-/** Signed in and approved, unless they're only a name on the list. */
 async function addPeople(
   { db }: Company,
   { cameIn = true, count, role }: { cameIn?: boolean; count: number; role?: "owns" | "runs" },
@@ -80,7 +79,6 @@ describe("a company whose card never paid", () => {
       status: "held",
     });
 
-    // One more person comes in, and there's room again.
     await addPeople(company, { count: 1 });
 
     await expect(chat(organizationId)).resolves.toMatchObject({ status: "held" });
@@ -115,7 +113,6 @@ describe("a company whose card never paid", () => {
 
     expect(lastOnes.map(({ status }) => status).toSorted()).toStrictEqual(["held", "paused"]);
 
-    // Whoever runs one sees what it used alone, of what's left for it.
     const shown = await readShownCeiling(prisma, { now: new Date(), organizationId: first });
 
     expect(shown).toMatchObject({ ceilingCents: 3005, state: "reached", usedCents: 3000 });
@@ -132,7 +129,6 @@ describe("a company whose card never paid", () => {
     await endAiCeiling(prisma, { now: new Date(), organizationId: second });
 
     await expect(chat(second)).resolves.toMatchObject({ status: "held" });
-    // What the one that paid used isn't owed anymore.
     await expect(chat(third)).resolves.toMatchObject({ status: "held" });
 
     // Handing it over to a second account gives it no ceiling of its own.
@@ -241,7 +237,6 @@ describe("a company whose card never paid", () => {
       readTeamsCeilingFacts({ now, organizationId, what: "ceilingNear" }),
     ).resolves.toBeNull();
 
-    // A first month comes after nothing, so its owner hears it's a lot too.
     await expect(db.teamsMessage.findMany({ where: { kind: "bill" } })).resolves.toMatchObject([
       { about: "usageJump", personId: owner[0] },
     ]);

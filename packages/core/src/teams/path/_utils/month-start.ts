@@ -2,26 +2,15 @@ import { latest } from "../../work/_utils/days";
 import { type PathThing } from "../path-contract";
 import { type WorkingDays, addWorkingDays, countWorkingDays, toDate } from "./month-days";
 
-/** What tells when a row of a first month is for each person. */
-export type MonthRow = {
-  day: number;
-  /** The day one person starts it. Null: each one's own first day. */
-  from: Date | null;
-  pathId: string;
-  rowId: string;
-};
+export type MonthRow = { day: number; from: Date | null; pathId: string; rowId: string };
 
-/** A row somebody has already, and the day it's for now. */
 export type HeldRow = Pick<MonthRow, "day" | "pathId" | "rowId"> & { kind: PathThing["kind"] };
 
 export type NewPerson = {
-  /** When they came back after being away, and since when they were. */
   back: { awayFrom: Date; on: Date } | null;
-  /** What the company says their first day is. */
   firstDay: Date | null;
   groups: readonly { addedAt: Date; groupId: string; joinedOn: Date }[];
   id: string;
-  /** Null for somebody whose first day is ahead. */
   stay: { fromDay: Date; openedAt: Date } | null;
   workingDays: WorkingDays;
 };
@@ -33,7 +22,6 @@ type GivenMonth = {
   groupIds: ReadonlySet<string>;
   month: MonthRow;
   personIds: ReadonlySet<string>;
-  /** Off once nobody new gets it. Whoever is in it goes on. */
   whoeverJoins: boolean;
 };
 
@@ -42,7 +30,6 @@ function cameAfter({ createdAt, givenOn }: GivenMonth, { firstDay, stay }: NewPe
   return (!stay || stay.openedAt > createdAt) && !(firstDay && firstDay < givenOn);
 }
 
-/** The day somebody starts a first month, or null when it isn't for them. */
 export function findMonthStart(
   given: GivenMonth,
   person: NewPerson & { works: readonly { row: HeldRow | null }[] },
@@ -86,9 +73,8 @@ export function findMonthStart(
 }
 
 /**
- * How far their month is from where it would be on this day: later by the days they were away. Being away moves
- * every row from a day on, so one that's further than the rest of them was moved by itself and says nothing. Nor
- * does a question somebody put off.
+ * Being away moves every row from a day on, so one that's further than the rest of them was moved by itself
+ * and says nothing. Nor does a question somebody put off.
  */
 function findDelay(
   held: readonly { dueOn: Date | null; row: HeldRow | null }[],
@@ -115,8 +101,8 @@ function findDelay(
 }
 
 /**
- * The day a row is for somebody who gets it now. Null when it isn't for now: its day went by before they had it,
- * or they aren't there yet and it isn't what makes their place ready.
+ * Null when it isn't for now: its day went by before they had it, or they aren't there yet and it isn't what
+ * makes their place ready.
  */
 export function findRowDay(
   { day, pathId }: Pick<MonthRow, "day" | "pathId">,

@@ -6,7 +6,6 @@ import {
 } from "../../library/activities/activity-answer-schema";
 import { getActivityExpected } from "../../library/activities/activity-expected";
 
-/** Null where a shape has no such answer worth making up. */
 export type AnswerPair = { right: LessonStepAnswer | null; wrong: LessonStepAnswer | null };
 
 const NOTHING: AnswerPair = { right: null, wrong: null };
@@ -131,7 +130,6 @@ function answerExercise(step: Extract<PlayableLibraryStep, { exercise: object }>
   return step.kind === "reading" ? arrange(step.kind, sentence?.sentence) : NOTHING;
 }
 
-/** A right and a wrong answer to a screen, for every kind that has one. */
 export function answerScreen(step: PlayableLibraryStep): AnswerPair {
   if ("exercise" in step) {
     return answerExercise(step);

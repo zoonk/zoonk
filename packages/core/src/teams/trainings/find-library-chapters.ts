@@ -4,7 +4,6 @@ import { escapeLike } from "@zoonk/db/utils";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { toTerms } from "../../library/sources/material-pages";
 
-/** A few of what somebody typed names the subject. The rest only asks the same again. */
 const MAX_TERMS = 6;
 const MATCHES_PER_TERM = 12;
 const MAX_CHAPTERS = 8;
@@ -85,10 +84,8 @@ function toChapter({
     : [];
 }
 
-/** Of a course somebody found whole, where it starts. */
 const FROM_A_COURSE = 2;
 
-/** The chapters a company can give among these, in this order, with where each of these courses starts after them. */
 export async function loadLibraryChapters({
   chapterIds,
   courseIds,
@@ -126,7 +123,6 @@ export async function loadLibraryChapters({
   });
 }
 
-/** What Zoonk's own library may have on something, those that share the most of its words first. */
 export async function findLibraryChapters({
   language,
   words,

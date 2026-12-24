@@ -16,16 +16,13 @@ const lessonSchema = z.object({
   id: uuidSchema(),
   isCheck: z.boolean(),
   isDone: z.boolean(),
-  /** Their practice showed they know it, so it's only there to open. */
   isKnown: z.boolean(),
   isStarted: z.boolean(),
-  /** Whether anybody has written it. */
   isWritten: z.boolean(),
   minutes: z.int(),
   title: z.string(),
 });
 
-/** The conversation that opens a course. Null when there's none, or practice is off and they never had it. */
 async function readPractice(
   db: OwnDb,
   { needs, training: { situationId }, work }: Given & { needs: readonly WorkNeed[] },
@@ -55,7 +52,6 @@ async function readPractice(
     : null;
 }
 
-/** A course as somebody takes it: its lessons, where they are, and what it asks for besides. */
 export const seeCourse = defineOwnRead({
   input: z.strictObject({ givenId: uuidSchema() }),
   name: "seeCourse",
@@ -66,23 +62,19 @@ export const seeCourse = defineOwnRead({
     dueOn: z.date().nullable(),
     givenBy: z.string().nullable(),
     givenId: uuidSchema(),
-    /** A law asks for it. */
     isRequired: z.boolean(),
     keptBy: z.string().nullable(),
     language: z.string(),
     lessons: z.array(lessonSchema),
-    /** The conversation that opens it, while the company has practice on or once they had it. */
     practice: z
       .object({
         isDone: z.boolean(),
         situationId: uuidSchema(),
         title: z.string(),
-        /** Null for a course they took alone. */
         workId: uuidSchema().nullable(),
       })
       .nullable(),
     title: z.string(),
-    /** Their day, where they are. */
     today: z.date(),
     waitsFor: z.array(z.enum(WORK_NEEDS)),
   }),

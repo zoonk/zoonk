@@ -9,7 +9,6 @@ import { answerLesson, keepPlace, openLesson } from "../lessons/play-lesson";
 import { courseOf } from "./course-of";
 import { type Persona, type TeamsWorld } from "./teams-world";
 
-/** Puts these lessons behind a training of the world's, which its people were given. */
 export async function writeCourse(
   { db, organizationId }: TeamsWorld,
   {
@@ -39,7 +38,6 @@ function toData<Data>(answer: Awaited<ReturnType<typeof runOwnCapability>>): Dat
   return answer.data as Data;
 }
 
-/** Plays a lesson as one of the world's people, through what its page calls. */
 export function playAs(world: TeamsWorld, persona: Persona, { round = 1, version = 1, ...at }: At) {
   const company = world.organizationId;
   const sent = { ...at, round, version };

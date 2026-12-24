@@ -15,7 +15,6 @@ const daysAgo = (days: number) => new Date(TODAY.getTime() - days * MS_PER_DAY);
 const YESTERDAY = daysAgo(1);
 const TOMORROW = daysAgo(-1);
 
-/** What tells these from the records everybody in the test world already has. */
 const TITLE = "Heights, long ago";
 
 describe("how long a proof is kept", () => {
@@ -25,7 +24,6 @@ describe("how long a proof is kept", () => {
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
     world = await makeTeamsWorld();
 
-    // Paula left two months ago, and Noah last week.
     await Promise.all([leave("former", daysAgo(60)), leave("noah", daysAgo(7))]);
   });
 
@@ -77,7 +75,6 @@ describe("how long a proof is kept", () => {
 
     const here = [
       await prove("nina"),
-      // It can still be undone, so what's theirs waits for them.
       await prove("noah"),
       // The law let go of the paper, and she's still trained: without it nobody could tell.
       await prove("nina", { keepUntil: YESTERDAY }),
@@ -104,7 +101,6 @@ describe("how long a proof is kept", () => {
     // Its card isn't ours anymore, so nobody can tell what it asks.
     const unknown = await prove("former", { cardId: "us-not-a-card", doneOn });
 
-    // Longer ago than even Chicago asks for.
     await prove("former", { cardId: "us-harassment-illinois", doneOn: daysAgo(6 * 366) });
 
     await expect(readKept()).resolves.toStrictEqual(new Set([chicago, clinic, unknown]));

@@ -12,12 +12,10 @@ const MAX_ANSWER = 1000;
 const noteSchema = z.object({
   answer: z.string().nullable(),
   createdAt: z.date(),
-  /** Null when they left their name off. */
   from: z.string().nullable(),
   hasPhoto: z.boolean(),
   id: uuidSchema(),
   lesson: z.object({ id: uuidSchema(), title: z.string() }).nullable(),
-  /** The screen it's about. */
   stepId: uuidSchema().nullable(),
   trainingId: uuidSchema().nullable(),
   words: z.string(),
@@ -39,7 +37,6 @@ async function toShown(
   }));
 }
 
-/** What people said is wrong in a course they keep, and nobody answered. */
 export const listNotes = defineOwnRead({
   input: z.strictObject({}),
   name: "listNotes",
@@ -57,7 +54,6 @@ export const seeNote = defineOwnRead({
   },
 });
 
-/** Where its photo is in our private storage, for the route that sends it to whoever may see it. */
 export const seeNotePhoto = defineOwnRead({
   input: z.strictObject({ noteId: uuidSchema() }),
   name: "seeNotePhoto",
@@ -68,7 +64,6 @@ export const seeNotePhoto = defineOwnRead({
   },
 });
 
-/** The answer goes back to whoever wrote it, name or no name. */
 export const answerNote = defineOwnChange({
   input: z.strictObject({ answer: z.string().trim().min(1).max(MAX_ANSWER), noteId: uuidSchema() }),
   name: "answerNote",

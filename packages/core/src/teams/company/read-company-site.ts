@@ -12,12 +12,10 @@ import { readBrandSite } from "../../brands/pages/read-brand-site";
 import { uploadImage } from "../../images/upload-image";
 import { readAccount } from "../joining/_utils/read-account";
 
-/** Sites somebody may have us read in a day. Each is a few requests to a public website. */
 const MOST_SITES = 20;
 
 export type CompanySite = {
   color: string | null;
-  /** One line it says of itself. */
   description: string | null;
   domain: string;
   logo: string | null;
@@ -30,7 +28,6 @@ function lookKey({ domain, userId }: { domain: string; userId: string }): string
   return `teams-site:${userId}:${domain}`;
 }
 
-/** "finch-home.com" is "Finch Home" until its site says better. */
 function toName(domain: string): string {
   return (domain.split(".")[0] ?? domain)
     .split("-")
@@ -43,7 +40,6 @@ async function storeLogo({ image }: Logo, domain: string): Promise<string | null
   return data ?? null;
 }
 
-/** The website at an email's domain, or one somebody typed. Null when it isn't one company's. */
 export async function readCompanySite(typed: string): Promise<CompanySite | null> {
   const account = await readAccount();
   const address = companyAddress(typed.split("@").at(-1) ?? "");
@@ -66,7 +62,6 @@ export async function readCompanySite(typed: string): Promise<CompanySite | null
 
   const { domain } = address;
 
-  // One that doesn't answer still has a name in its address, to put right in one press.
   if (reading.status === "unreachable") {
     return { color: null, description: null, domain, logo: null, name: toName(domain) };
   }
@@ -88,7 +83,6 @@ export async function readCompanySite(typed: string): Promise<CompanySite | null
   return { color, description, domain, logo, name: siteName ?? toName(domain) };
 }
 
-/** The logo we stored when this person had that site read. */
 export async function findReadLogo(key: {
   domain: string;
   userId: string;

@@ -5,10 +5,6 @@ import { notThere } from "../teams/access/teams-answer";
 import { lastState, playRun, readRun } from "./practice-run";
 import { openRun } from "./start-practice";
 
-/**
- * "From that moment again": a new run with everything said before one of the person's lines, in the mood the
- * other person was in then. The old one stays as it was.
- */
 export const goBackInPractice = defineOwnChange({
   input: z.strictObject({ position: z.int().min(0), runId: uuidSchema() }),
   name: "goBackInPractice",

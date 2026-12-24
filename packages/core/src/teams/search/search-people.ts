@@ -4,7 +4,6 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { findPeopleByName } from "../people/_utils/find-by-name";
 import { pickFew, searchInput } from "./search-contract";
 
-/** The people whose page this person can open, by name. */
 export const searchPeople = defineTeamsRead({
   input: searchInput,
   name: "searchPeople",

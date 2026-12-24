@@ -11,7 +11,6 @@ const DAYS_KEPT = 30;
 /** A night after a busy month has thousands, and a write for each at once would leave no connection. */
 const REVIEWS_AT_ONCE = 5;
 
-/** A review always has a title until it's forgotten. */
 const HAS_REVIEW = { result: { gt: "", path: ["review", "title"] } };
 
 /**

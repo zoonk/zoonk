@@ -84,7 +84,6 @@ async function signAndGive(input: Omit<Parameters<typeof give>[0], "approval">) 
   return withApproval(key, (approval) => give({ ...input, approval }));
 }
 
-/** The plans that cover a place at one moment, its own or lent by whoever heads its family. */
 async function plansAt(id: string, moment: string, headId = id) {
   const family = { headId, memberIds: [...new Set([headId, id])] };
   const startsAt = new Date(moment);

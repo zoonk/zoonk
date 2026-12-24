@@ -7,8 +7,8 @@ import { UNDO_DAYS, madeSchema } from "./_utils/list-contract";
 import { oweListMove } from "./_utils/owe-list-move";
 
 /**
- * Puts everything back as it was before a list, a lot at a time (`movePeople`). Whoever it added leaves, and
- * whoever never came in goes with it. A list still being added stops there and goes back from it.
+ * A lot at a time (`movePeople`). Whoever it added leaves, and whoever never came in goes with it. A list
+ * still being added stops there and goes back from it.
  */
 export const undoPeopleList = defineTeamsChange({
   changesPeople: true,

@@ -3,9 +3,8 @@ import { runResultSchema } from "../../../practice/practice-run";
 import { type OwnDb } from "../../access/own-db";
 
 /**
- * By the work of each course they practiced, the lessons their last practice says they missed: the rest are ones they
- * know. It's on their own practices, which the company never reads, and all of them are read together. A work that
- * no practice says it of isn't there.
+ * By the work of each course they practiced. It's on their own practices, which the company never reads, and
+ * all of them are read together. A work that no practice says it of isn't there.
  */
 export async function findMissed(
   db: OwnDb,

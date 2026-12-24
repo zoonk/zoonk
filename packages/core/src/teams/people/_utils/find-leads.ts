@@ -6,7 +6,6 @@ const STILL_THERE = { leftOn: null, stays: { some: { toDay: null } } } as const;
 
 type Named = { id: string; name: string };
 
-/** Who leads each of them: whoever leads a team of theirs, or whoever runs the company when nobody does. */
 export async function findLeadsOf(
   db: SystemDb,
   personIds: readonly string[],

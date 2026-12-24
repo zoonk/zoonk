@@ -6,7 +6,7 @@ import { addDays, isWorkingDay } from "../work/_utils/days";
 const CLOCK = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
 const MINUTES_PER_HOUR = 60;
 
-/** When messages may leave, in the time zone of whoever gets them. A day is 1 for Monday to 7 for Sunday. */
+/** In the time zone of whoever gets them. A day is 1 for Monday to 7 for Sunday. */
 export const workingHoursSchema = z
   .strictObject({
     days: z.array(z.int().min(1).max(DAYS_PER_WEEK)).min(1).max(DAYS_PER_WEEK),
@@ -25,7 +25,6 @@ const OFFICE_HOURS: WorkingHours = {
   to: "18:00",
 };
 
-/** The first that's set: a team's own hours, then the company's, then Monday to Friday, 9 to 6. */
 export function pickWorkingHours(saved: readonly unknown[]): WorkingHours {
   const own = saved
     .map((hours) => workingHoursSchema.safeParse(hours))
@@ -39,7 +38,6 @@ function toMinutes(clock: string): number {
   return hours * MINUTES_PER_HOUR + minutes;
 }
 
-/** The instant a clock on their wall shows this time on this day. */
 function toInstant({ clock, day, timeZone }: { clock: string; day: Date; timeZone: string }): Date {
   const wall = day.getTime() + toMinutes(clock) * MS_PER_MINUTE;
   const near = new Date(wall - getTimeZoneOffsetMs({ date: new Date(wall), timeZone }));
@@ -48,7 +46,6 @@ function toInstant({ clock, day, timeZone }: { clock: string; day: Date; timeZon
 
 const WEEK = Array.from({ length: DAYS_PER_WEEK + 1 }, (_, index) => index);
 
-/** The first instant from `after` on that's inside their working hours: `after` itself when it already is. */
 export function getWorkingMoment({
   after,
   hours,
@@ -70,7 +67,6 @@ export function getWorkingMoment({
   return start > after ? start : after;
 }
 
-/** When the last working day before `day` starts, such as Friday morning for somebody who starts on Monday. */
 export function getWorkingMomentBefore({
   day,
   hours,

@@ -7,7 +7,7 @@ import { giveMissing } from "../work/give-missing";
 import { nameSome, readGiving, readTheirs } from "./_utils/read-giving";
 import { countTargets, giveOut } from "./give-out";
 
-/** Nobody new gets it, it leaves whoever hasn't started, and what somebody started they finish. */
+/** It leaves whoever hasn't started, and what somebody started they finish. */
 export const stopGiving = defineTeamsChange({
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "stopGiving",
@@ -32,15 +32,12 @@ export const stopGiving = defineTeamsChange({
   tool: false,
 });
 
-/** Takes back from one person what was given to them by name. Whoever else has it keeps it. */
+/** Only what was given to them by name. Whoever else has it keeps it. */
 export const takeBack = defineTeamsChange({
   input: z.strictObject({ workId: uuidSchema() }),
   name: "takeBack",
   needs: "leads",
-  output: z.object({
-    /** They started it, or something else gives it to them too. */
-    stillHasIt: z.boolean(),
-  }),
+  output: z.object({ stillHasIt: z.boolean() }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { workId }) => {
     const { organizationId } = actor;

@@ -10,32 +10,26 @@ import { WITH_SIZE, countPages } from "./_utils/document-size";
 const MAX_DOCUMENTS = 500;
 
 const documentSchema = z.object({
-  /** The courses that change when it does. */
   courses: z.array(z.object({ id: uuidSchema(), title: z.string() })),
   id: uuidSchema(),
   isFile: z.boolean(),
   isReading: z.boolean(),
-  /** Every page of it was read, so people can sign it. */
   isWhole: z.boolean(),
-  /** Of a file, or how many were read of an address. Null while there are none. */
   pages: z.int().nullable(),
-  /** Why it couldn't be read. */
   problem: z.enum(BrandDocumentProblem).nullable(),
   readAt: z.iso.datetime().nullable(),
   title: z.string(),
-  /** The pages of a file nobody could read, by number. */
   unreadPages: z.array(z.int()),
   url: z.string().nullable(),
 });
 
-/** What the company keeps. One it took away stays for the courses written from it. */
+/** One it took away stays for the courses written from it. */
 export const KEPT_DOCUMENTS = { archivedAt: null } as const;
 
 function isBeingRead(state: BrandDocument["state"]): boolean {
   return state === "owed" || state === "reading";
 }
 
-/** The name it goes by: a newer file's own, while that one is being read. */
 export function getDocumentTitle({
   replacementTitle,
   state,
@@ -44,7 +38,7 @@ export function getDocumentTitle({
   return (isBeingRead(state) && replacementTitle) || title;
 }
 
-/** What the company's courses are written from. Nothing here answers anybody: a course reads the ones picked for it. */
+/** Nothing here answers anybody: a course reads the ones picked for it. */
 export const listDocuments = defineTeamsRead({
   input: z.strictObject({}),
   name: "listDocuments",

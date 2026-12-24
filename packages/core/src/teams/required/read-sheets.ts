@@ -13,16 +13,12 @@ import { readCompanyPart } from "./company-part";
 
 const SECONDS_PER_MINUTE = 60;
 
-/** More than this at once is a company that prints them in lots. */
 const MOST = 200;
 
 const sheetSchema = z.object({
-  /** The workplace, or the company's own city for lessons taken on a screen. */
   at: z.string().nullable(),
-  /** Who taught it, for whoever was in a room. */
   by: z.string().nullable(),
   day: z.iso.date(),
-  /** The language the lessons were in. */
   language: z.string().nullable(),
   minutes: z.int().nullable(),
   name: z.string(),
@@ -31,7 +27,6 @@ const sheetSchema = z.object({
   workId: uuidSchema(),
 });
 
-/** Every line of the card that isn't the company's own to do: what a certificate says was taught. */
 function listTopicIds(card: LawCard | null): string[] {
   return (card?.asks ?? []).flatMap(({ by, id }) => (by === "company" ? [] : [id]));
 }
@@ -54,8 +49,8 @@ function toSheet(open: OpenWork) {
 }
 
 /**
- * The certificates that wait to be signed on paper, by the person and by whoever answers for the training. Only
- * for works that are over but for that, so none is ever printed before everything else is done.
+ * Only for works that are over but for the signatures, so none is ever printed before everything else is
+ * done.
  */
 export const readSheets = defineTeamsRead({
   input: z.strictObject({ trainingId: uuidSchema() }),

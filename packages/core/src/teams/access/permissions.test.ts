@@ -19,7 +19,6 @@ import { type Outcome } from "./teams-answer";
 /** A refusal is an answer too: only somebody who got in hears it. */
 const GOT_IN = new Set<Outcome["status"]>(["ready", "refused"]);
 
-/** One person at a time, since a change may touch the same row for each. */
 async function whoGetsIn(ask: (persona: Persona) => Promise<Outcome>): Promise<Persona[]> {
   const answers = await PERSONAS.reduce<Promise<[Persona, Outcome][]>>(
     async (earlier, persona) => [...(await earlier), [persona, await ask(persona)]],
@@ -45,7 +44,6 @@ describe("who can do what at a company", () => {
     ]);
   });
 
-  // Every mock starts over with each test.
   beforeEach(() => {
     signUploadPlaces();
   });

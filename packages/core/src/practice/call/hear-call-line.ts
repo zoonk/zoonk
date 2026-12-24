@@ -41,19 +41,14 @@ const callLineInput = z.strictObject({
 });
 
 export const heardCallLineInput = callLineInput.extend({
-  /** What the other person said to the line before, as the call wrote it down. */
   answered: said,
-  /** The rest of the line before it, which they stopped in the middle of. */
   goesOn: z.boolean().default(false),
   text: said,
 });
 
-export const callDoorInput = callLineInput.extend({
-  /** The words they started this answer with, by themselves. */
-  started: said,
-});
+export const callDoorInput = callLineInput.extend({ started: said });
 
-/** Keeps what the other person said on a call, after the line it answers. Theirs are words, never marks. */
+/** Theirs are words, never marks. */
 const saveSaidOnCall = defineOwnChange({
   input: z.strictObject({ runId: uuidSchema(), words: z.string() }),
   name: "saveSaidOnCall",
@@ -67,7 +62,6 @@ const saveSaidOnCall = defineOwnChange({
     }
 
     if (last.side === "other") {
-      // Cut off before the end of what our writer gave them, so only that much was said.
       if (last.words !== words && last.words.startsWith(words)) {
         await db.practiceLine.updateMany({ data: { words }, where: { id: last.id } });
         return { isSaved: true };
@@ -87,15 +81,12 @@ const saveSaidOnCall = defineOwnChange({
 export type HeardOnCall = {
   danger: PracticeDanger | null;
   goalsDone: boolean[];
-  /** They leave, once they said their last words. */
   leaves: boolean;
-  /** The voice's note for whatever comes next. */
   note: string;
   /** Our rules let them say something only the server has: a yes, a goodbye or what they hid. */
   opensDoor: boolean;
 };
 
-/** The person ended a call: what the other person said last is kept with the rest. */
 export function keepLastSaid({
   answered,
   company,
@@ -112,7 +103,6 @@ export function keepLastSaid({
   });
 }
 
-/** Whoever is on this connection of this call right now. */
 async function findCaller({
   company,
   connectionId,
@@ -132,7 +122,6 @@ async function findCaller({
   return (await markLiveCallActive({ connectionId, ownerId: runId, userId })) ? person : NOT_FOUND;
 }
 
-/** One line said on a call: marked and weighed as in the chat, while the voice already answers it. */
 export async function hearCallLine({
   answered,
   company,
@@ -178,12 +167,11 @@ export async function hearCallLine({
   };
 }
 
-/** Shown while nobody knows what they started with. */
 const NOTHING_YET = "…";
 
 /**
- * Takes the words a line's answer goes on with, so they're paid for once however many ask: kept from then on
- * is what they started with, and `keepDoorWords` adds the rest.
+ * Paid for once however many ask: kept from then on is what they started with, and `keepDoorWords` adds the
+ * rest.
  */
 const claimCallDoor = defineOwnChange({
   input: z.strictObject({ requestId: uuidSchema(), runId: uuidSchema(), started: z.string() }),
@@ -284,14 +272,13 @@ async function writeDoorWords({
   return kept.status === "ready" ? { data: words, status: "ready" } : kept;
 }
 
-/** What was kept for this line already, without the words the voice started with. */
 function withoutStart(words: string, started: string): string {
   return words.startsWith(started) ? words.slice(started.length).trim() : words;
 }
 
 /**
- * What the other person says once a door opened, going on from the words the voice started with. Written
- * once: the same line asked again gets the same words.
+ * Going on from the words the voice started with. Written once: the same line asked again gets the same
+ * words.
  */
 export async function openCallDoor({
   connectionId,

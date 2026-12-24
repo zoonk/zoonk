@@ -13,8 +13,8 @@ type Test = {
 };
 
 /**
- * What the lessons a test asks about say, screen by screen. In another language it's the first one's, whose lessons
- * are the same and are already written when the rest are on their way.
+ * In another language it's the first one's lessons, which are the same and are already written when the rest
+ * are on their way.
  */
 export async function readTestedLessons({
   homeChapter,

@@ -8,7 +8,6 @@ import { strangersAddressPt } from "./pt/strangers-address";
 import { toldAboutHarassmentPt } from "./pt/told-about-harassment";
 import { tooExpensivePt } from "./pt/too-expensive";
 
-/** Our ready conversations in Portuguese, by their id: the same moment, with people and prices from Brazil. */
 export const IN_PORTUGUESE: Readonly<Record<string, PracticePage>> = {
   "first-call": firstCallPt,
   "hard-feedback": hardFeedbackPt,

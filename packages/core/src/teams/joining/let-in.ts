@@ -15,7 +15,6 @@ async function keepPaid(organizationIds: readonly string[], now: Date): Promise<
   return organizationIds.filter((_, index) => live[index]);
 }
 
-/** Companies where somebody's first day came, for the run that starts with each day. */
 export async function listCompaniesToOpen(now: Date): Promise<string[]> {
   // The nearest first day of each company, since tomorrow in London is already today in Tokyo.
   const people = await everyCompanyDb(prisma).teamsPerson.findMany({
@@ -30,7 +29,6 @@ export async function listCompaniesToOpen(now: Date): Promise<string[]> {
     },
   });
 
-  // Without a plan they wait for it, and whoever starts one lets them in.
   return keepPaid(
     people
       .filter(({ company, firstDay }) => !firstDay || firstDay <= getCompanyDay(company, now))
@@ -39,14 +37,12 @@ export async function listCompaniesToOpen(now: Date): Promise<string[]> {
   );
 }
 
-/** Invitations start leaving this long before a first day, enough for the working day before a holiday week. */
+/** Enough for the working day before a holiday week. */
 const AHEAD_DAYS = 10;
 const MOST_AT_ONCE = 5000;
 
-/** What an invitation is about, the same for everybody: each person gets the first one once. */
 const FIRST_INVITATION = "start";
 
-/** Who still has no way in: on a list with an email, no account there and no invitation. */
 const UNINVITED = {
   approvedAt: { not: null },
   company: { closedAt: null },
@@ -56,7 +52,6 @@ const UNINVITED = {
   userId: null,
 };
 
-/** Whoever starts soon, at the companies that can let them in when the day comes. */
 async function findStarting(now: Date) {
   const { teamsPerson } = everyCompanyDb(prisma);
 
@@ -92,8 +87,8 @@ async function findStarting(now: Date) {
 }
 
 /**
- * Owes their way in to everybody who has none: at once to whoever works there already, and the working morning
- * before to whoever starts later. Nobody is written to before the company can let them in.
+ * At once to whoever works there already, and the working morning before to whoever starts later. Nobody is
+ * written to before the company can let them in.
  */
 export async function oweFirstInvitations(now: Date): Promise<number> {
   const [there, starting] = await Promise.all([

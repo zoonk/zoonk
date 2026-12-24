@@ -22,11 +22,8 @@ const MOST_PROPOSALS = 100;
 
 const personSchema = z.object({ id: uuidSchema(), name: z.string() });
 
-/** Everything that waits for a person's yes, answer or eye, each with the work already done. */
 const decisionSchema = z.discriminatedUnion("kind", [
-  /** Somebody asked to join. */
   z.object({ kind: z.literal("join"), names: z.array(z.string()) }),
-  /** What an AI asked for. `one` is it, when there's one. */
   z.object({
     count: z.int(),
     kind: z.literal("proposals"),
@@ -37,27 +34,16 @@ const decisionSchema = z.discriminatedUnion("kind", [
         title: z.string().nullable(),
       })
       .nullable(),
-    /** The tool that asked for all of them, such as Claude. Null when it isn't one, or isn't known. */
     via: z.string().nullable(),
   }),
-  /** A course nobody said yes to. */
   z.object({ id: uuidSchema(), kind: z.literal("draft"), title: z.string() }),
-  /** A law's course that waits for what only the company can say, such as who to tell. */
-  z.object({
-    id: uuidSchema(),
-    kind: z.literal("yourPart"),
-    /** Things only the company can say. */
-    left: z.int(),
-    title: z.string(),
-  }),
-  /** The day came to ask whoever keeps it if it's still right. */
+  z.object({ id: uuidSchema(), kind: z.literal("yourPart"), left: z.int(), title: z.string() }),
   z.object({
     id: uuidSchema(),
     keeper: z.string().nullable(),
     kind: z.literal("stillRight"),
     title: z.string(),
   }),
-  /** What a law asks, with a day close by. */
   z.object({
     dueOn: z.date(),
     id: uuidSchema(),
@@ -65,7 +51,6 @@ const decisionSchema = z.discriminatedUnion("kind", [
     title: z.string(),
     toGo: z.int(),
   }),
-  /** "This isn't how we do it", or a question nobody answered. */
   z.object({
     id: uuidSchema(),
     kind: z.literal("note"),
@@ -113,7 +98,6 @@ async function readDue(db: PeopleDb, today: Date): Promise<Decision[]> {
   });
 }
 
-/** What their AI waits for a yes to, in one row. */
 function toProposalRow(waiting: Awaited<ReturnType<typeof readWaitingProposals>>): Decision[] {
   const [first] = waiting;
   const tools = new Set(waiting.map(({ via }) => via));
@@ -189,21 +173,17 @@ async function readDecisions(
   ];
 }
 
-/** What needs a decision from whoever runs it, and how many people learned something each week. */
 export const seeHome = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeHome",
   needs: "runs",
   output: z.object({
     decisions: z.array(decisionSchema),
-    /** Rows left out of `decisions`. */
     more: z.int(),
-    /** Whoever starts within a week. */
     newPeople: z.object({ day: z.date(), people: z.array(personSchema) }).nullable(),
     people: z.int(),
     today: z.date(),
     trainings: z.int(),
-    /** People who started or finished something, this week last. */
     weeks: z.array(z.int()),
   }),
   reach: "people",

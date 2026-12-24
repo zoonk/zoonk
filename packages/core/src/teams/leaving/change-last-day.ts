@@ -7,16 +7,12 @@ import { readToday } from "../people/_utils/read-today";
 import { toIsoDay } from "../required/_utils/today";
 
 /**
- * Says which day will be somebody's last, or that they stay after all. They go on until then, with a page of what
- * goes with them. The company's morning ends their stay once it passes.
+ * They go on until then, with a page of what goes with them. The company's morning ends their stay once it
+ * passes.
  */
 export const changeLastDay = defineTeamsChange({
   changesPeople: true,
-  input: z.strictObject({
-    /** Null when they stay. */
-    day: z.iso.date().nullable(),
-    personId: uuidSchema(),
-  }),
+  input: z.strictObject({ day: z.iso.date().nullable(), personId: uuidSchema() }),
   name: "changeLastDay",
   needs: "runs",
   output: z.object({ personId: uuidSchema() }),
@@ -55,7 +51,6 @@ export const changeLastDay = defineTeamsChange({
   tool: false,
 });
 
-/** What can be done about somebody's place here: whether they ever came, and their last day once it's set. */
 export const seePlace = defineTeamsRead({
   input: z.strictObject({ personId: uuidSchema() }),
   name: "seePlace",

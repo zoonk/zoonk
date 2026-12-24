@@ -3,7 +3,6 @@ import { type TransactionClient } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type TeachableLesson } from "../trainings/find-teachable-course";
 
-/** When the screens each lesson has now were written. */
 export async function readWrittenAt(
   db: TransactionClient,
   lessonIds: readonly string[],
@@ -19,10 +18,6 @@ export async function readWrittenAt(
   );
 }
 
-/**
- * The lessons of another language whose twin was written after them, by their place. Null when the two courses no
- * longer have the same lessons, and only a new one says the same.
- */
 export async function findStaleLessons(
   db: TransactionClient,
   { first, other }: { first: readonly TeachableLesson[]; other: readonly TeachableLesson[] },

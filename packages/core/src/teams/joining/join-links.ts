@@ -12,7 +12,7 @@ function runsIt(role: string): boolean {
   return role === "runs" || role === "owns";
 }
 
-/** A link for a group chat. Its code is told once, here, and only its digest is kept. */
+/** Its code is told once, here, and only its digest is kept. */
 export const makeJoinLink = defineTeamsChange({
   input: z.strictObject({
     groupId: uuidSchema().optional(),
@@ -56,7 +56,6 @@ export const makeJoinLink = defineTeamsChange({
   tool: false,
 });
 
-/** Links people can still join with. */
 export const listJoinLinks = defineTeamsRead({
   input: z.strictObject({}),
   name: "listJoinLinks",

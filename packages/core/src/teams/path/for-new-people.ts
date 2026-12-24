@@ -21,13 +21,11 @@ import { compareHours } from "./path-parts";
 
 const MOST_ROWS = 200;
 
-/** Asked again so many days of work later, when somebody says "not yet". */
 const ASK_AGAIN_IN = 5;
 
 export type ForNewPerson = {
   at: string | null;
   dueOn: Date;
-  /** For the days before they start. */
   isBefore: boolean;
   kind: "do" | "meet" | "say";
   personId: string;
@@ -37,17 +35,12 @@ export type ForNewPerson = {
   workId: string;
 };
 
-type OpenRow = ForNewPerson & {
-  /** What has to be over before somebody can say it: the practices and the talks before its day. */
-  waits: boolean;
-};
+type OpenRow = ForNewPerson & { waits: boolean };
 
-/** What has no hour goes after what does, as in the month itself. */
 function byDayThenHour(a: ForNewPerson, b: ForNewPerson): number {
   return Number(a.dueOn) - Number(b.dueOn) || compareHours(a.at, b.at);
 }
 
-/** What each new person's month leaves open for somebody else to do, whoever that is. */
 async function readOpenRows(
   db: SystemDb,
   where: NonNullable<Parameters<SystemDb["teamsWork"]["findMany"]>[0]>["where"],
@@ -119,7 +112,6 @@ async function readOpenRows(
     }));
 }
 
-/** What's somebody's own part of new people's months, from the day it's for. */
 export async function listForNewPeople(
   db: SystemDb,
   { personId, runs, today }: { personId: string; runs: boolean; today: Date },
@@ -149,7 +141,6 @@ const rowSchema = z.object({
   dueOn: z.date(),
   isBefore: z.boolean(),
   kind: z.enum(["do", "meet", "say"]),
-  /** Whether whoever asks leads them, and may open their month. */
   leads: z.boolean(),
   personId: uuidSchema(),
   personName: z.string(),
@@ -172,7 +163,6 @@ async function findLed(
   return new Set(led.map(({ personId }) => personId));
 }
 
-/** What new people need from whoever asks today: something to make ready, somebody to meet, a yes to give. */
 export const seeNewPeopleToMe = defineOwnRead({
   input: z.strictObject({}),
   name: "seeNewPeopleToMe",
@@ -223,7 +213,6 @@ async function answerRow(
     return finished.status === "done";
   }
 
-  // Anything else keeps its day, and stays on it until it's done.
   if (kind !== "say") {
     return refuse("notAQuestion");
   }
@@ -243,7 +232,6 @@ async function answerRow(
   return false;
 }
 
-/** Whoever a row names says it's done, they met, or that somebody is ready. */
 export const answerForNewPerson = defineOwnChange({
   input: z.strictObject({ answer: answerSchema, workId: uuidSchema() }),
   name: "answerForNewPerson",

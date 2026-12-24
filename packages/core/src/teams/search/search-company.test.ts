@@ -8,7 +8,6 @@ import { type CompanySearch, searchCompany } from "./search-company";
 const DAY = new Date("2026-03-02");
 const FAR = new Date("2099-01-08");
 
-/** One of everything there is, all by one name, so whatever shouldn't be found would be. */
 async function addZephyrs({ db, groupId, organizationId, people, refunds }: TeamsWorld) {
   const hire = async (name: string, attrs: { group?: string; left?: boolean; waits?: boolean }) => {
     const person = await db.teamsPerson.create({

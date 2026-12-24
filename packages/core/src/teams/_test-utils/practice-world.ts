@@ -7,7 +7,6 @@ import { type Persona } from "./teams-world";
 
 const PRACTICED_ON = new Date("2026-03-02");
 
-/** The request of the one line each of Support said in their chat, and on their call. */
 export const SAID_ID = "019b4d5e-7a10-7c3e-9f00-0000000000a1";
 
 async function askToShow({
@@ -39,14 +38,12 @@ async function askToShow({
   });
 }
 
-/** One of everything a practice leaves behind, for each of Support. */
 export async function makePractices({
   db,
   isAsked,
   people,
 }: {
   db: SystemDb;
-  /** Each of Support practiced something whose giver asked to see one. */
   isAsked: boolean;
   people: Record<Persona, { id: string; userId: string }>;
 }) {
@@ -181,11 +178,9 @@ export async function makePractices({
     : [];
 
   return {
-    /** A situation open to everybody, and for each of Support a chat where they said one line. */
     practice: {
       askedWorkOf: (persona: Persona) =>
         asked.find(({ personId }) => personId === people[persona].id)?.id ?? "",
-      /** What somebody waiting for a colleague shows them. */
       code: toColleagueCode(invite.id),
       colleagueRunOf: (persona: Persona) =>
         withColleagues.find(({ userId }) => userId === people[persona].userId)?.id ?? "",
@@ -199,7 +194,6 @@ export async function makePractices({
       unwrittenRunOf: (persona: Persona) =>
         unwritten.find(({ userId }) => userId === people[persona].userId)?.id ?? "",
     },
-    /** One practice each of Support chose to show Leo, and Carla to show Elena. */
     shownBy: (persona: Persona) =>
       shown.find(({ personId }) => personId === people[persona].id)?.id ?? "",
   };

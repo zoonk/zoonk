@@ -3,7 +3,6 @@ import { type TransactionClient } from "@zoonk/db";
 import { toTerms } from "../../../library/sources/material-pages";
 import { readLessonTexts } from "./lesson-text";
 
-/** The lesson that shares the most words with a rule, and the last one when none shares any. */
 export async function findClosestLesson(
   db: TransactionClient,
   { lessons, words }: { lessons: readonly { id: string }[]; words: string },

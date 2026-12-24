@@ -4,7 +4,7 @@ import { defineOwnRead } from "../teams/access/define-teams-capability";
 import { notThere } from "../teams/access/teams-answer";
 import { readRun } from "./practice-run";
 
-/** What somebody who plays the other person needs in their hand, secrets included. Only for whoever took that side. */
+/** Secrets included, so only for whoever took that side. */
 export const seeColleaguePart = defineOwnRead({
   input: z.strictObject({ runId: uuidSchema() }),
   name: "seeColleaguePart",

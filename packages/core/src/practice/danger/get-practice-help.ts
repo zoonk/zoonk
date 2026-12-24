@@ -3,16 +3,13 @@ import { type HelpLine } from "./help-lines/help-line";
 import { HELP_ANYWHERE, HELP_LINES } from "./help-lines/help-lines";
 
 export type PracticeHelp = {
-  /** Who to call when it can't wait. Null where we don't know the number: the page says "your emergency number". */
   emergency: string | null;
-  /** The country it's for. Null where we don't know anybody there. */
   country: string | null;
-  /** Whether anybody there is listed for this. The page says it plainly when nobody is. */
   isListed: boolean;
   lines: HelpLine[];
 };
 
-/** Where somebody in danger gets help, in the country they're in. Nobody is told it was shown. */
+/** Nobody is told it was shown. */
 export function getPracticeHelp({
   country,
   danger,

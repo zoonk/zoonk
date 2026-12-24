@@ -19,12 +19,9 @@ const givenToSchema = z.object({ everyone: z.boolean(), groups: z.array(namedSch
 
 export const describedThingSchema = z.object({
   isRequired: z.boolean(),
-  /** Of a course. */
   lessons: z.int().nullable(),
-  /** The course's or the practice's. Null while nobody picked one, or it isn't there anymore. */
   picked: z.string().nullable(),
   thing: pathThingSchema,
-  /** Whoever a row names by name, while they're there. */
   whoName: z.string().nullable(),
 });
 
@@ -101,7 +98,6 @@ export async function describeRows<Row extends Pick<SavedRow, "thing">>(
   });
 }
 
-/** Every first month the company has, and who gets each. */
 export const listPaths = defineTeamsRead({
   input: z.strictObject({}),
   name: "listPaths",
@@ -126,7 +122,6 @@ export const listPaths = defineTeamsRead({
   tool: false,
 });
 
-/** The month on one page, for whoever writes it. */
 export const seePath = defineTeamsRead({
   input: z.strictObject({ pathId: uuidSchema() }),
   name: "seePath",
@@ -134,9 +129,7 @@ export const seePath = defineTeamsRead({
   output: z.object({
     givenTo: givenToSchema,
     id: uuidSchema(),
-    /** Whether anybody was ever given it. */
     isGiven: z.boolean(),
-    /** Who's in it now, whom a change reaches. */
     people: z.int(),
     rows: z.array(rowSchema),
     title: z.string(),

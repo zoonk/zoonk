@@ -16,7 +16,6 @@ function byDay(a: TeamsWork, b: TeamsWork): number {
   return (toTime(a) === toTime(b) ? 0 : toTime(a) - toTime(b)) || a.id.localeCompare(b.id);
 }
 
-/** Of everything that came to somebody at once, what their one message is about: their first month, or the nearest. */
 async function pickWhatToTell(
   tx: TransactionClient,
   { organizationId, works }: { organizationId: string; works: readonly TeamsWork[] },
@@ -79,8 +78,7 @@ async function giveLot(
 }
 
 /**
- * Call it after people's teams change: their lists become what reaches them now, and whoever got something hears it
- * once, however much a new team brings.
+ * Call it after people's teams change. Whoever got something hears it once, however much a new team brings.
  */
 export async function giveAndTell(
   tx: TransactionClient,

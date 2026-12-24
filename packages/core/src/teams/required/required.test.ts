@@ -223,7 +223,6 @@ describe("what the law asks of a company", () => {
       where: { id: trainingId },
     });
 
-    // Nobody there can open lessons that would never count.
     await expect(
       getEdition({ language: "en", organizationId: world.organizationId, trainingId }),
     ).resolves.toBeNull();
@@ -249,7 +248,6 @@ describe("what the law asks of a company", () => {
       get(world, { capability: readRequired, sent: { trainingId } }),
     ).resolves.toMatchObject({ all: 1, taught: "elsewhere" });
 
-    // We measured nothing, so its record says nothing of the hours.
     await expect(world.db.teamsProof.findFirst({ where: { trainingId } })).resolves.toMatchObject({
       minimumMet: null,
     });
@@ -286,7 +284,6 @@ describe("what the law asks of a company", () => {
       how: "ticked",
     });
 
-    // The policy is one of the things it fills in, so it isn't asked for twice.
     await expect(dutyOf("policy")).resolves.toBeUndefined();
 
     const readFile = async () => {
@@ -377,7 +374,6 @@ describe("a day in the room", () => {
       }),
     ).resolves.toStrictEqual({ done: 1, open: 0 });
 
-    // However somebody writes it, the record keeps the file's one address.
     await expect(world.db.teamsProof.findFirst({ where: { workId } })).resolves.toMatchObject({
       fileUrl: sheet,
     });
@@ -569,7 +565,6 @@ describe("a company's own course taught in a room", () => {
   });
 });
 
-/** Somebody did these lessons of a course on their own screen: all of them, or all but its test. */
 async function learnAlone(
   { db, people }: TeamsWorld,
   { hasTest, persona, trainingId }: { hasTest: boolean; persona: Persona; trainingId: string },
@@ -598,7 +593,6 @@ async function learnAlone(
   });
 }
 
-/** Rules to sign, on top of whatever the course has. */
 async function askToSign({ db }: TeamsWorld, trainingId: string): Promise<void> {
   const text = { hash: "rules", kind: "policy" as const, language: "en", words: "Ask first." };
   await db.teamsText.create({ data: text });
@@ -613,7 +607,6 @@ function toLeft(people: readonly { left: string | null; name: string }[]) {
   return Object.fromEntries(people.map(({ left, name }) => [name.split(" ")[0] ?? "", left]));
 }
 
-/** What the page says, and an inspector's file, by the first name of whoever is missing. */
 async function readLeft(world: TeamsWorld, trainingId: string) {
   const [{ missing }, file] = await Promise.all([
     get(world, { capability: readRequired, sent: { trainingId } }),
@@ -649,7 +642,6 @@ describe("a class in a room", () => {
 
     await expect(record(york)).resolves.toStrictEqual(refused);
 
-    // Their own copy still has every lesson on a screen.
     await get(world, { capability: changeLawCourse, sent: { trainingId: york } });
 
     await expect(record(york)).resolves.toStrictEqual(refused);
@@ -660,7 +652,6 @@ describe("a class in a room", () => {
 
     await db.teamsCompany.updateMany({ data: { region: "CA" }, where: {} });
 
-    // Its questions are for a person to answer.
     await expect(record(await setUp(world, CALIFORNIA))).resolves.toMatchObject(accepted);
   });
 });
@@ -893,7 +884,6 @@ describe("three years with a law", () => {
         ]),
       );
 
-      // Run again, it gives nothing twice, and the old proofs still count until their day.
       await expect(renewOn("2029-03-09")).resolves.toHaveLength(2);
 
       const read = () => get(world, { capability: readRequired, sent: { trainingId } });

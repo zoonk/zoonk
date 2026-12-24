@@ -29,8 +29,8 @@ const BACK_AT_ONCE = 5;
 type OneCompany = { now: Date; organizationId: string };
 
 /**
- * Companies where the day is starting now. A closed one only has whoever leaves it: last days still end there,
- * and what people did there still goes.
+ * A closed company only has whoever leaves it: last days still end there, and what people did there still
+ * goes.
  */
 export async function listCompaniesAtDawn(
   now: Date,
@@ -55,7 +55,6 @@ export async function closeLastDays(company: OneCompany): Promise<void> {
   await prisma.$transaction((tx) => forgetProofs(tx, company));
 }
 
-/** Whoever said they'd be back today is. */
 export async function bringBackWhoIsDue({ now, organizationId }: OneCompany): Promise<void> {
   const { today } = await readToday(systemDb(prisma, organizationId), now);
 
@@ -76,10 +75,6 @@ export async function bringBackWhoIsDue({ now, organizationId }: OneCompany): Pr
   }, Promise.resolve());
 }
 
-/**
- * Everybody, in lots, when something here comes around again, or a language they waited for isn't there yet.
- * Nobody when neither does.
- */
 export async function listRenewalLots({ now, organizationId }: OneCompany): Promise<string[][]> {
   const db = systemDb(prisma, organizationId);
 
@@ -102,7 +97,6 @@ export async function listRenewalLots({ now, organizationId }: OneCompany): Prom
   );
 }
 
-/** The next round of what comes back every year, a month before its day. */
 export async function renew({
   now,
   organizationId,
@@ -163,7 +157,6 @@ export async function oweReminders({ now, organizationId }: OneCompany): Promise
   );
 }
 
-/** Whoever keeps a course right is asked on the day half a year passed. After that it waits on their Today. */
 export async function askKeepers({ now, organizationId }: OneCompany): Promise<void> {
   const db = systemDb(prisma, organizationId);
   const { today } = await readToday(db, now);
@@ -187,13 +180,12 @@ export async function askKeepers({ now, organizationId }: OneCompany): Promise<v
   );
 }
 
-/** The Monday it is there, or null on any other day. */
 export async function findMonday(company: OneCompany): Promise<Date | null> {
   const { today } = await readToday(systemDb(prisma, company.organizationId), company.now);
   return today.getUTCDay() === MONDAY ? today : null;
 }
 
-/** Each lead hears once, and only when somebody in their team needs them: that's read when it leaves. */
+/** Once each, and only when somebody in their team needs them: that's read when it leaves. */
 export async function oweLeadNotes({
   monday,
   now,

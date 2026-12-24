@@ -21,10 +21,6 @@ function toQuestion({ id, question }: { id: string; question: string }) {
   };
 }
 
-/**
- * A course written from a document that nobody said yes to: a rule it leaves out, two questions only the company can
- * answer, and lessons nobody opened. Beside it, a law's course the company took as it is.
- */
 export async function makeDraft({ db, organizationId }: { db: SystemDb; organizationId: string }) {
   const [questionId, unansweredId] = [randomUUID(), randomUUID()];
 
@@ -53,7 +49,6 @@ export async function makeDraft({ db, organizationId }: { db: SystemDb; organiza
       prisma.brandDocument.create({
         data: {
           audience: "team",
-          // A list of them reads the same every time.
           createdAt: new Date(`2026-05-0${index + 1}`),
           organizationId,
           origin: "site",
@@ -106,11 +101,9 @@ export async function makeDraft({ db, organizationId }: { db: SystemDb; organiza
     addressId: address?.id ?? "",
     courseId,
     editionId: edition.id,
-    /** A document with a file of its own. */
     fileId: file.id,
     lawTrainingId: law.id,
     lessonId: lessonIds[0] ?? "",
-    /** Written already, so taking it costs nothing. */
     library,
     oldDocumentId: oldDocument?.id ?? "",
     pointId: point.id,
@@ -118,7 +111,6 @@ export async function makeDraft({ db, organizationId }: { db: SystemDb; organiza
     questionId,
     spanishId: other.id,
     trainingId,
-    /** Which nobody but `askColleague` touches. */
     unansweredId,
   };
 }

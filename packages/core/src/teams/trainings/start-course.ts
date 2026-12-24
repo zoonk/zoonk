@@ -15,7 +15,6 @@ import { createTraining } from "./create-training";
 
 const MAX_TITLE = 80;
 const MAX_WORDS = 2000;
-/** What one course can be about. A folder of a hundred files is several courses. */
 const MAX_COURSE_DOCUMENTS = 10;
 
 const titleSchema = z.string().trim().min(1).max(MAX_TITLE);
@@ -109,15 +108,11 @@ async function findStarted(
   return edition && { courseId, trainingId: edition.trainingId };
 }
 
-/**
- * Has a course written from a sentence, with the documents picked for it and no others. The press that calls it
- * showed its price.
- */
+/** From the documents picked for it and no others. The press that calls it showed its price. */
 export const startCourse = defineTeamsChange({
   input: z.strictObject({
     documentIds: z.array(uuidSchema()).max(MAX_COURSE_DOCUMENTS).default([]),
     language: z.enum(SUPPORTED_LOCALES).optional(),
-    /** Made up by the page once for each press. */
     requestId: uuidSchema(),
     title: titleSchema,
     words: z.string().trim().min(1).max(MAX_WORDS),
@@ -157,7 +152,6 @@ export const startCourse = defineTeamsChange({
   tool: false,
 });
 
-/** A course with a name and nothing in it, for somebody who writes every lesson by hand. It costs nothing. */
 export const startBlankCourse = defineTeamsChange({
   input: z.strictObject({
     language: z.enum(SUPPORTED_LOCALES).optional(),

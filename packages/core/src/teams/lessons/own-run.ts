@@ -16,7 +16,6 @@ function findPlace(part: HeldPart["part"], lesson: PlayableLibraryLesson) {
   return lesson.steps.some(({ id }) => id === place?.stepId) ? place : undefined;
 }
 
-/** What the shared player needs to go on from where they stopped. A finished lesson opens from its start. */
 export async function toOwnRun({
   held: { answers, part },
   loaded: { lesson, screens },

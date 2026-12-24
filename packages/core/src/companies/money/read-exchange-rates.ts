@@ -1,7 +1,6 @@
 import "server-only";
 import { type ExchangeRates, parseExchangeRates } from "./parse-exchange-rates";
 
-/** The European Central Bank's reference rates: public, with no key, and new each working day. */
 const RATES_URL = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml";
 const TIMEOUT_MS = 10_000;
 

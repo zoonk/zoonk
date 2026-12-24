@@ -12,7 +12,6 @@ export type SentList =
   | { bytes: Uint8Array; contentType: string; fileName: string }
   | { fileName: null; text: string };
 
-/** The rows of a list somebody dropped or pasted, for whoever runs the company. The file itself isn't kept. */
 export async function readSentRows({
   company,
   list,

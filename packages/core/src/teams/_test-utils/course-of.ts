@@ -10,7 +10,6 @@ import { getCourseTestKey } from "../../library/lessons/course-test/course-test-
 
 type Course = { isOurs?: boolean; organizationId: string };
 
-/** A course that holds these lessons, in one chapter. */
 export async function courseOf(
   lessons: readonly Pick<Lesson, "id">[],
   { isOurs = false, organizationId }: Course,
@@ -29,7 +28,6 @@ export async function courseOf(
     ...lessons.map(({ id: lessonId }, position) =>
       chapterLessonFixture({ chapterId: chapter.id, lessonId, position }),
     ),
-    // With a mark, its last lesson is the test.
     last &&
       prisma.lesson.update({
         data: { identityKey: getCourseTestKey({ id: course.id, organizationId }) },
@@ -42,7 +40,6 @@ export async function courseOf(
 
 const TITLES = ["The day decides", "Say no and still help", "What do you offer?"] as const;
 
-/** A course of a company's, with something to read and answer in each lesson and a check at the end. */
 export async function writtenCourse(organizationId: string) {
   const made = await Promise.all(
     TITLES.map((title) =>

@@ -11,13 +11,11 @@ import { heardSchema, lastState, lockRun, playRun } from "./practice-run";
 
 const heardLineSchema = z.object({
   danger: z.enum(PRACTICE_DANGERS).nullable(),
-  /** Which of the page's goals are done by now, in its order. */
   goalsDone: z.array(z.boolean()),
-  /** They left. Null while they're there. */
   leaves: z.enum(["agreed", "fedUp", "outOfTime"]).nullable(),
   /** On a call, whether our writer says what comes next: the voice alone can't. */
   opensDoor: z.boolean(),
-  /** How they take it, for whoever words or voices the answer. It never reaches the person's device. */
+  /** It never reaches the person's device. */
   turn: z.object({
     mood: z.enum(PRACTICE_MOODS),
     reason: z.enum(PRACTICE_REASONS),
@@ -29,11 +27,10 @@ function listGoalsDone({ goals }: PracticeState): boolean[] {
   return goals.map(({ brokenAt, metAt }) => metAt !== null && brokenAt === null);
 }
 
-/** Moves the mood by what the marks say, once for each line. For `hearLine` alone. */
+/** Once for each line. For `hearLine` alone. */
 export const settlePracticeLine = defineOwnChange({
   input: z.strictObject({
     danger: z.enum(PRACTICE_DANGERS).nullable(),
-    /** Null for a line that was already marked. */
     heard: heardSchema.nullable(),
     requestId: uuidSchema(),
     runId: uuidSchema(),

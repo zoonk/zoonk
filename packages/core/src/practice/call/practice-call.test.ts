@@ -26,7 +26,6 @@ import { startPractice } from "../start-practice";
 import { connectPracticeCall, leavePracticeCall, redeemPracticeCallSdp } from "./connect-call";
 import { hearCallLine, openCallDoor } from "./hear-call-line";
 
-// The two models: what they'd say of a line, and in one. The voice's session is replaced for every test.
 vi.mock("@zoonk/ai/tasks/practice/mark-practice-line", () => ({ markPracticeLine: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/practice/write-practice-line", () => ({ writePracticeLine: vi.fn() }));
 
@@ -261,7 +260,6 @@ describe("a practice call", () => {
       prisma.usageRecord.count({ where: { kind: "conversation", targetId: connectionId } }),
     ).resolves.toBe(0);
 
-    // The practice still goes on, so its money stays set aside for calling back.
     await expect(
       prisma.brandHold.findUniqueOrThrow({ where: { id: holdId ?? "" } }),
     ).resolves.toMatchObject({ settledAt: null });
@@ -344,7 +342,6 @@ describe("a practice call", () => {
     // Whatever they said first stays in, so nobody takes a line back this way.
     expect(vi.mocked(markPracticeLine).mock.lastCall?.[0]).toMatchObject({ line: `${ASK} Oh.` });
 
-    // Nothing is cut off before anybody read it.
     await nina.hear(call, "um ".repeat(330));
 
     await expect(nina.hear(call, DANGER, { goesOn: true })).resolves.toMatchObject({

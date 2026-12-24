@@ -10,7 +10,6 @@ function isTeams(scope: FixScope) {
   return scope.kind === "company" && scope.product === "teams";
 }
 
-/** Why a course can't be another language of a training. Null when it can. */
 export async function findJoinProblem(
   db: TransactionClient,
   { language, scope, trainingId }: { language: string; scope: FixScope; trainingId: string },
@@ -33,8 +32,8 @@ export async function findJoinProblem(
 }
 
 /**
- * Why a course can't be taken out this way: the law asks the company for it, or people have it and whoever asks
- * doesn't run the company. Null when it can.
+ * The law asks the company for it, or people have it and whoever asks doesn't run the company. Null when it
+ * can be taken out.
  */
 export async function findArchiveProblem(
   db: TransactionClient,
@@ -65,8 +64,8 @@ export async function findArchiveProblem(
 }
 
 /**
- * A course an AI or a person sent whole becomes a training in the write that makes it, as a draft, so nothing
- * of a Teams company is a course that can't be found or given. Any other kind of company has none.
+ * In the write that makes the course, as a draft, so nothing of a Teams company is a course that can't be
+ * found or given. Any other kind of company has none.
  */
 export async function makeCourseTraining(
   tx: TransactionClient,

@@ -9,7 +9,6 @@ const PAGE_SIZE = 50;
 const fieldsSchema = z.record(z.string(), z.json());
 
 const entrySchema = z.object({
-  /** What it's about, by the name it has now: a person, a team, a course, a practice or a document. */
   about: z.string().nullable(),
   after: fieldsSchema,
   at: z.date(),
@@ -21,13 +20,12 @@ const entrySchema = z.object({
   toolName: z.string().nullable(),
 });
 
-/** What somebody held is for undoing the press that took them out. Some of it was sent to them alone. */
+/** `held` is for undoing the press that took somebody out. Some of it was sent to them alone. */
 function readBefore(before: unknown): z.output<typeof fieldsSchema> {
   const { held: _held, ...fields } = fieldsSchema.safeParse(before).data ?? {};
   return fields;
 }
 
-/** Who did what, the newest first: a person, an AI and whose, or us. */
 export const readHistory = defineTeamsRead({
   input: z.strictObject({ after: uuidSchema().optional() }),
   name: "readHistory",
@@ -38,11 +36,7 @@ export const readHistory = defineTeamsRead({
     const found = await db.teamsHistory.findMany({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: PAGE_SIZE + 1,
-      where: {
-        // Writing one that came to nothing says so where it was asked.
-        NOT: { aboutId: null, what: "keepSituation" },
-        what: { in: [...HISTORY_KINDS] },
-      },
+      where: { NOT: { aboutId: null, what: "keepSituation" }, what: { in: [...HISTORY_KINDS] } },
       ...(after && { cursor: { id: after }, skip: 1 }),
     });
 

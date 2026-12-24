@@ -14,7 +14,6 @@ import { listOwnerIds } from "./_utils/teams-bill-settings";
 
 const MAX_WORDS = 1000;
 
-/** Whoever runs it never types a card, so an owner gets their words and one button. */
 export const askOwnerToPay = defineTeamsChange({
   input: z.strictObject({ words: z.string().trim().min(1).max(MAX_WORDS) }),
   name: "askOwnerToPay",
@@ -40,7 +39,6 @@ export const askOwnerToPay = defineTeamsChange({
   tool: false,
 });
 
-/** What an owner did with the plan at Stripe, kept in the history once Stripe took it. */
 const recordPlanChange = defineTeamsChange({
   input: z.strictObject({ change: z.enum(["canceled", "resumed"]) }),
   name: "recordPlanChange",
@@ -82,7 +80,7 @@ async function findPayer(company: string) {
   return { email, organizationId };
 }
 
-/** Stripe's page to add a card. `words` say the price of a person there, whose own price says zero. */
+/** `words` say the price of a person on Stripe's page, whose own price says zero. */
 export async function openCheckout({
   company,
   locale,
@@ -91,7 +89,6 @@ export async function openCheckout({
 }: {
   company: string;
   locale: string;
-  /** Where they come back to, after the company's address. */
   page?: string;
   words: string;
 }): Promise<Opened> {
@@ -106,7 +103,6 @@ export async function openCheckout({
   return returnTo ? { returnTo, status: "open" } : { status: "refused" };
 }
 
-/** Stripe's page with the card and the billing details. */
 export async function openCardPage(company: string): Promise<Opened> {
   const payer = await findPayer(company);
 
@@ -119,7 +115,6 @@ export async function openCardPage(company: string): Promise<Opened> {
   return returnTo ? { returnTo, status: "open" } : { status: "refused" };
 }
 
-/** Stops the plan at the end of its month, or keeps it after all. */
 export async function changePlan({
   change,
   company,
@@ -152,7 +147,6 @@ export async function changePlan({
   return { status: "done" };
 }
 
-/** Back from Stripe's page: true once the plan is saved, whether or not its event reached us. */
 export async function confirmPayment(company: string): Promise<boolean> {
   const payer = await findPayer(company);
 
@@ -171,7 +165,6 @@ export async function confirmPayment(company: string): Promise<boolean> {
   return !isUnsaved;
 }
 
-/** Each bill's own page at Stripe, by the month it's for. Empty for a contract. */
 export async function listBillPages(company: string): Promise<Map<string, string>> {
   const payer = await findPayer(company);
 

@@ -60,10 +60,6 @@ async function mayStart(
 
 type Starting = { db: OwnDb; now: Date; organizationId: string; tx: TransactionClient };
 
-/**
- * Fixes what they take: the training's version and language on the work, and every lesson with its version on
- * their own parts. False for a work that's over.
- */
 async function fixCourse(
   { db, now, organizationId, tx }: Starting,
   {
@@ -110,7 +106,6 @@ async function fixCourse(
   return true;
 }
 
-/** At their first answer or their second screen. `version` is the one on their screen. */
 async function startCourse({
   actor,
   db,
@@ -187,7 +182,6 @@ export async function startByPractice(starting: Starting, workId: string): Promi
   });
 }
 
-/** One whose screens are gone, begun again on the ones there are now. The time they spent in it is still theirs. */
 async function beginAgain(
   { db, now, tx }: Pick<Starting, "db" | "now" | "tx">,
   { gone, version }: { gone: TeamsOwnPart; version: number },
@@ -238,7 +232,6 @@ async function findPart({
   return version === given.version ? beginAgain(given, { gone, version }) : null;
 }
 
-/** Their part of this lesson, held, starting the course when this is where it starts. */
 export async function holdOpenedPart({
   opened,
   ...given

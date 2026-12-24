@@ -24,17 +24,14 @@ class TeamsStopError extends Error {
   }
 }
 
-/** Ends a capability with nothing saved, and says why in a word the screen knows. */
 export function refuse(reason: string): never {
   throw new TeamsStopError({ reason, status: "refused" });
 }
 
-/** The same for something that isn't there, or isn't theirs. */
 export function notThere(): never {
   throw new TeamsStopError(NOT_FOUND);
 }
 
-/** Ends a write because another one inside it was refused. */
 export function stopWith(outcome: Outcome): never {
   throw new TeamsStopError(outcome);
 }

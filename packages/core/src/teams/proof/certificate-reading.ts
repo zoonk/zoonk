@@ -4,9 +4,7 @@ import { readPrintedDay } from "./_utils/printed-day";
 import { isSameName } from "./_utils/same-name";
 
 export type CertificateReading = {
-  /** The name on the paper, when it isn't theirs: they're asked before it goes anywhere. */
   otherName: string | null;
-  /** Null wherever the paper doesn't say it plainly. */
   said: {
     doneOn: string | null;
     givenBy: string | null;
@@ -17,8 +15,8 @@ export type CertificateReading = {
 };
 
 /**
- * What code makes of the words on the paper. The model only copied them: which day they are, whether that day can
- * be true and whose name it is are never its answer.
+ * The model only copied the words: which day they are, whether that day can be true and whose name it is are
+ * never its answer.
  */
 export function toCertificateReading(
   { doneOn, givenBy, person, subject, title, validUntil }: PrintedCertificate,

@@ -8,7 +8,6 @@ import {
 
 vi.mock("server-only", () => ({}));
 
-/** Only the network is replaced. */
 vi.mock("../../../_utils/block-test-provider-fetch", () => ({ blockTestProviderFetch: vi.fn() }));
 
 const CALL = {

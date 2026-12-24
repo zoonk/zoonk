@@ -3,8 +3,8 @@ import { type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 
 /**
- * A training held until the write ends, so an answer, a yes and the reading of its documents take turns. Null for
- * one that isn't the company's.
+ * Held until the write ends, so an answer, a yes and the reading of its documents take turns. Null for one
+ * that isn't the company's.
  */
 export async function lockTraining(
   tx: TransactionClient,
@@ -20,7 +20,6 @@ export async function lockTraining(
   });
 }
 
-/** How many people finished it, for whoever is about to tell them what changed. */
 export async function countWhoTookIt(
   tx: TransactionClient,
   { organizationId, trainingId }: { organizationId: string; trainingId: string },
@@ -34,7 +33,6 @@ export async function countWhoTookIt(
   return works.length;
 }
 
-/** Somebody has it, finished or not, so its lessons aren't only words on a draft anymore. */
 export async function isGiven(
   tx: TransactionClient,
   { organizationId, trainingId }: { organizationId: string; trainingId: string },

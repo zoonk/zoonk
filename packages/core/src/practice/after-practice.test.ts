@@ -235,7 +235,6 @@ describe("after a practice", () => {
         { ...done, personId: people.noah.id },
         { ...done, personId: people.nina.id },
         { ...done, personId: people.priya.id },
-        // This year's, which Priya still has to practice.
         { ...round, personId: people.priya.id, round: 2 },
       ],
     });
@@ -340,7 +339,6 @@ describe("after a practice", () => {
     await practiceAs("marcus", [0, 1]);
     const known = (course: typeof priya.after) => course?.lessons.map(({ isKnown }) => isKnown);
 
-    // Nothing is called known before the review says what they missed.
     expect(priya.before).toMatchObject({ practice: { isDone: true }, waitsFor: [] });
     expect(known(priya.before)).toStrictEqual([false, false, false]);
     expect(known(priya.after)).toStrictEqual([true, false, true]);
@@ -368,7 +366,6 @@ describe("after a practice", () => {
       practicedOn: expect.any(Date) as Date,
     });
 
-    // Done the same day with the same paid minutes, whatever each one missed.
     expect(works[0]).toMatchObject({
       doneOn: expect.any(Date) as Date,
       startedOn: expect.any(Date) as Date,

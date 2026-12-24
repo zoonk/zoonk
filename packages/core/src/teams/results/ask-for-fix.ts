@@ -10,12 +10,11 @@ import { maySayStillRight } from "./say-still-right";
 const MAX_WORDS = 400;
 
 /**
- * Whoever keeps a course right and can't change it says what's wrong in it. It reaches an owner like any other "this
- * isn't how we do it", and the course still asks if it's right, since nobody changed it yet.
+ * For whoever keeps a course right and can't change it. It reaches an owner like any other "this isn't how we
+ * do it", and the course still asks if it's right, since nobody changed it yet.
  */
 export const askForFix = defineTeamsChange({
   input: z.strictObject({
-    /** Made up by the page once, so the same words sent twice are one note. */
     noteId: uuidSchema(),
     trainingId: uuidSchema(),
     words: z.string().trim().min(1).max(MAX_WORDS),

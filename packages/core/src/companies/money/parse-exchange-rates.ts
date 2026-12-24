@@ -2,7 +2,7 @@ import { BILL_CURRENCIES, type BillCurrency } from "@zoonk/company-prices/bill-c
 import { z } from "zod";
 
 export type ExchangeRates = {
-  /** The bank's own day, such as 2026-12-23. On a weekend it's the last working day. */
+  /** On a weekend it's the last working day. */
   day: string;
   rates: { currency: BillCurrency; perDollar: number }[];
 };

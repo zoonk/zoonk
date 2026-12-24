@@ -7,8 +7,8 @@ import { endAiCeiling } from "./_utils/ai-ceiling";
 const INVOICES_READ = 100;
 
 /**
- * Our ceiling on a company's AI ends with the first bill its card paid. A checkout charges nothing, so an invoice
- * of zero proves nothing. Every event of Stripe's and the hourly run ask, so a missed one is only late.
+ * A checkout charges nothing, so an invoice of zero proves nothing. Every event of Stripe's and the hourly
+ * run ask, so a missed one is only late.
  */
 export async function endCeilingOncePaid({
   customerId,

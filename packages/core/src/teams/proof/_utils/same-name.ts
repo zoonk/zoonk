@@ -9,8 +9,8 @@ function ends(words: readonly string[]): string {
 }
 
 /**
- * Whether a certificate's name is this person's. The first and the last word have to be the same, in either order,
- * since papers leave out or shorten the ones between. It never says yes to a different family name.
+ * The first and the last word have to be the same, in either order, since papers leave out or shorten the
+ * ones between. It never says yes to a different family name.
  */
 export function isSameName(printed: string, name: string): boolean {
   const [one, other] = [toWords(printed), toWords(name)];

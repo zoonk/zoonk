@@ -11,7 +11,6 @@ import { getKeepUntil } from "../work/_utils/write-proof";
 import { signatureSchema } from "../work/work-facts";
 import { getProofFile } from "./_utils/proof-file";
 
-/** Each record with the ones it took the place of, the newest first. */
 async function readChains(db: SystemDb, chains: readonly TeamsProof[][]): Promise<TeamsProof[][]> {
   const ids = chains.flatMap((chain) => chain.at(-1)?.correctsId ?? []);
 
@@ -43,8 +42,8 @@ type Asking = {
 };
 
 /**
- * Whether a law may still want it, as its card and the company are today: what we knew the day it was made isn't
- * enough to delete one. What the company never said, or a card we don't have anymore, isn't known, so it stays.
+ * As its card and the company are today: what we knew the day the record was made isn't enough to delete one.
+ * What the company never said, or a card we don't have anymore, isn't known, so it stays.
  */
 function mayBeAsked(
   { cardId, doneOn, keepUntil, validUntil: until }: TeamsProof,
@@ -86,7 +85,6 @@ async function findUnusedFiles(db: SystemDb, proofs: readonly TeamsProof[]): Pro
   return files.filter((file) => !used.has(file));
 }
 
-/** The last day a record can be opened by somebody who leaves on this one, as `forgetProofs` decides it. */
 export function getLastKeptDay(
   { keepUntil }: Pick<TeamsProof, "keepUntil">,
   { leavesOn }: { leavesOn: Date },

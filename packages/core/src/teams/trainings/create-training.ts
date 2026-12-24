@@ -6,16 +6,12 @@ import { findTeachableCourse } from "./find-teachable-course";
 type NewTraining = {
   cardId?: string;
   course: { chapterIds?: readonly string[]; id: string };
-  /** Who keeps it right. */
   keeperId?: string | null;
   organizationId: string;
   title: string;
 };
 
-type NewEdition = Pick<NewTraining, "course" | "organizationId"> & {
-  /** The training this course says in another language. */
-  trainingId: string;
-};
+type NewEdition = Pick<NewTraining, "course" | "organizationId"> & { trainingId: string };
 
 type Created = { editionId: string; status: "created"; trainingId: string };
 
@@ -61,7 +57,6 @@ export async function createTraining(
   return { editionId: edition.id, status: "created", trainingId: training.id };
 }
 
-/** The same training in one more language, so its dates, its people and its proof stay one. */
 export async function addEdition(
   tx: TransactionClient,
   { course, organizationId, trainingId }: NewEdition,

@@ -16,9 +16,8 @@ import {
 export type InPractice = { db: OwnDb; now: Date; organizationId: string; tx: TransactionClient };
 
 /**
- * Ends a run once, however it ends, and tells the work it was given with that it was practiced. That's the one
- * thing the company hears. Somebody who said they were in danger never has to do it again, and a try by whoever
- * writes the situation never counts.
+ * That it was practiced is the one thing the company hears. Somebody who said they were in danger never has
+ * to do it again, and a try by whoever writes the situation never counts.
  */
 export async function closeRun({
   db,

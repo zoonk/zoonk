@@ -29,7 +29,7 @@ const saidSchema = z.strictObject({
   validUntil: daySchema.nullable(),
 });
 
-/** One on its way in, in the column that also holds a list. It counts for nothing until somebody says yes. */
+/** In the column that also holds a list. It counts for nothing until somebody says yes. */
 const sentSchema = z.object({
   file: z.string(),
   kind: z.literal("certificate"),
@@ -39,7 +39,6 @@ const sentSchema = z.object({
 
 type Sent = z.output<typeof sentSchema>;
 
-/** The photo of one that waits, or null for a row of the same column that is a list. */
 export function readSentFile(rows: unknown): string | null {
   return sentSchema.safeParse(rows).data?.file ?? null;
 }
@@ -48,7 +47,6 @@ function isInOrder({ doneOn, validUntil }: z.output<typeof saidSchema>): boolean
   return validUntil === null || doneOn <= validUntil;
 }
 
-/** Somebody's certificate from another school, with its photo. Whoever runs training says if it counts. */
 export const sendCertificate = defineOwnChange({
   input: z.strictObject({ said: saidSchema.refine(isInOrder), url: z.string() }),
   name: "sendCertificate",
@@ -99,7 +97,6 @@ export const sendCertificate = defineOwnChange({
 });
 
 const mineSchema = z.object({
-  /** Null for one that isn't ours to vouch for. */
   code: z.string().nullable(),
   doneOn: daySchema,
   id: uuidSchema(),
@@ -108,15 +105,10 @@ const mineSchema = z.object({
   validUntil: daySchema.nullable(),
 });
 
-/** Whether it's ours to vouch for. One from elsewhere is called what its own paper says. */
 function isOurs({ source }: { source: string }): boolean {
   return source === "here" || source === "inPerson";
 }
 
-/**
- * What they have a proof of, newest first. A corrected one stands for the one it corrects. What they took here is
- * called what they saw it called, whatever language the record is in.
- */
 export async function readOwnProofs(db: OwnDb, organizationId: string) {
   const [proofs, person] = await Promise.all([
     db.teamsProof.findMany({ orderBy: [{ doneOn: "desc" }, { id: "desc" }] }),
@@ -142,7 +134,6 @@ export async function readOwnProofs(db: OwnDb, organizationId: string) {
   }));
 }
 
-/** Everything they have a proof of, and what waits for a yes. */
 export const seeMyCertificates = defineOwnRead({
   input: z.strictObject({}),
   name: "seeMyCertificates",
@@ -187,7 +178,6 @@ function pickSaid({ doneOn, title, validUntil }: z.output<typeof saidSchema>) {
   return { doneOn, title, validUntil };
 }
 
-/** Certificates people sent that wait for a yes. */
 export const listSentCertificates = defineTeamsRead({
   input: z.strictObject({}),
   name: "listSentCertificates",
@@ -223,22 +213,16 @@ export const listSentCertificates = defineTeamsRead({
   tool: false,
 });
 
-/** Whether one counts, for what and until when, by whoever looked at it. What isn't good goes, photo included. */
 export const answerCertificate = defineTeamsChange({
   input: z.strictObject({
     certificateId: uuidSchema(),
-    /** Null: it doesn't count. */
     counts: z
       .strictObject({ said: saidSchema.refine(isInOrder), trainingId: uuidSchema().nullable() })
       .nullable(),
   }),
   name: "answerCertificate",
   needs: "runs",
-  output: z.object({
-    added: z.boolean(),
-    /** The photo of one that doesn't count, which nothing names anymore. */
-    unusedFile: z.string().nullable(),
-  }),
+  output: z.object({ added: z.boolean(), unusedFile: z.string().nullable() }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { certificateId, counts }) => {
     const [claimed] = await db.teamsImport.updateManyAndReturn({

@@ -12,7 +12,6 @@ const HTML = "text/html";
 /** Less than this is a page only its scripts draw. */
 const MIN_CHARACTERS = 120;
 
-/** What stands in a page's place when a site wants a person, however well its answer looks. */
 const ASKS_FOR_A_PERSON =
   /verif(?:y|ying) (?:that )?you(?:['’]re| are) (?:not a robot|(?:a )?human)|not a robot|checking your browser|enable javascript and cookies|javascript is (?:disabled|required)|unusual traffic|incapsula incident|request (?:unsuccessful|blocked)|access denied|captcha/iu;
 
@@ -25,7 +24,7 @@ function isRefusal(words: string): boolean {
 
 const FILE_LINK = /href="(?<file>[^"]+\.(?:docx?|pdf|pptx?))(?:[?#][^"]*)?"/giu;
 
-/** The files a page links to, by address: a policy replaced by a newer one changes nothing else on it. */
+/** A policy replaced by a newer one changes nothing else on its page. */
 function listFiles(html: string): string[] {
   return [...new Set([...html.matchAll(FILE_LINK)].flatMap(({ groups }) => groups?.file ?? []))];
 }
@@ -59,7 +58,6 @@ async function readWords(url: string, minCharacters: number): Promise<string | n
   return words && words.length >= minCharacters && !isRefusal(words) ? words : null;
 }
 
-/** What an official page says today, or null when it didn't answer or wants a person. */
 export async function readLawPage(url: string): Promise<string | null> {
   const history = getActHistoryAddress(url);
   return history ? readWords(history, 1) : readWords(url, MIN_CHARACTERS);

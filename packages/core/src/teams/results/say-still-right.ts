@@ -6,7 +6,6 @@ import { type TeamsActor } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { getKeeperDay } from "../trainings/change-training";
 
-/** Whoever keeps a course right, whatever else they do there, and whoever runs the company. */
 export function maySayStillRight(
   { personId, role }: Pick<TeamsActor, "personId" | "role">,
   { keeperId }: { keeperId: string | null },
@@ -14,7 +13,6 @@ export function maySayStillRight(
   return personId === keeperId || role === "runs" || role === "owns";
 }
 
-/** What a course teaches is still true, so nobody is asked again for half a year. */
 export const sayStillRight = defineTeamsChange({
   input: z.strictObject({ trainingId: uuidSchema() }),
   name: "sayStillRight",

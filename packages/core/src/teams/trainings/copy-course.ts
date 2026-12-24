@@ -37,7 +37,6 @@ type SourceLesson = SourceChapter["lessons"][number]["lesson"];
 
 type Into = { language: string; organizationId: string };
 
-/** What says who wrote the words, which a copy keeps. */
 function pickWriter<Row extends Pick<Source, "generatedAt" | "model" | "promptVersion" | "runId">>({
   generatedAt,
   model,
@@ -52,7 +51,6 @@ function toKey({ organizationId }: Into, identityKey: string): string {
   return `teams-copy:${organizationId}:${identityKey}`;
 }
 
-/** The id of each copy, by what the row had in ours. */
 function pairUp<Row extends { identityKey: string }>(
   into: Into,
   { from, saved }: { from: readonly Row[]; saved: readonly { id: string; identityKey: string }[] },
@@ -165,7 +163,7 @@ function toPlace(lessonId: string, position: number): string {
   return `${lessonId}:${position}`;
 }
 
-/** The screens with their pictures. A picture is one file however many screens show it, so nothing is drawn again. */
+/** A picture is one file however many screens show it, so nothing is drawn again. */
 async function copySteps(
   tx: TransactionClient,
   lessons: readonly { id: string; row: SourceLesson }[],
@@ -215,13 +213,11 @@ async function copySteps(
 export type CopiedCourse = {
   courseId: string;
   language: SupportedLocale;
-  /** The copies, by the key each lesson has in ours. */
   lessonIds: ReadonlyMap<string, string>;
 };
 
 /**
- * A course of ours as a company's own: its chapters, lessons, screens and pictures, word for word. From then on
- * the two have nothing to do with each other. Null when there's no such course.
+ * Word for word. From then on the two have nothing to do with each other. Null when there's no such course.
  *
  * As many queries for a long course as for a short one, since somebody waits for it.
  */

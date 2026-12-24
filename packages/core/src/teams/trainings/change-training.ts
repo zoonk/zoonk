@@ -16,7 +16,6 @@ import { putAway } from "./put-away";
 import { findNotYet, findWhatsLeft } from "./whats-left";
 
 const MAX_TITLE = 80;
-/** After half a year whoever keeps a course is asked if it's still true. */
 const KEEPER_MONTHS = 6;
 
 type Held = { organizationId: string; trainingId: string };
@@ -33,8 +32,8 @@ async function holdTraining(tx: TransactionClient, given: Held) {
 }
 
 /**
- * Somebody says yes to a course, once every lesson and its practice were opened and nothing its documents say is
- * open. From then on it can be given. Nothing else makes a course ready.
+ * Only once every lesson and its practice were opened and nothing its documents say is open. Nothing else
+ * makes a course ready.
  */
 export const approveTraining = defineTeamsChange({
   input: z.strictObject({ trainingId: uuidSchema() }),
@@ -86,7 +85,6 @@ export const approveTraining = defineTeamsChange({
   tool: false,
 });
 
-/** Another language of a course that's ready, read by somebody who speaks it. */
 export const approveEdition = defineTeamsChange({
   input: z.strictObject({ editionId: uuidSchema(), trainingId: uuidSchema() }),
   name: "approveEdition",
@@ -139,7 +137,6 @@ export const approveEdition = defineTeamsChange({
       where: { id: editionId },
     });
 
-    // Whoever waited for it in their language gets it with the yes.
     const givings = readyAt ? [] : await listGivings(tx, { organizationId, trainingId });
 
     await givings.reduce<Promise<unknown>>(async (earlier, assignmentId) => {
@@ -157,10 +154,7 @@ export const approveEdition = defineTeamsChange({
   tool: false,
 });
 
-/**
- * A lesson, or the course's practice, was opened by somebody who may say yes to it. The page says so once it's on
- * screen, never a read.
- */
+/** The page says so once the lesson is on screen, never a read. */
 export const markLessonRead = defineTeamsChange({
   input: z.strictObject({ lessonId: uuidSchema(), trainingId: uuidSchema() }),
   name: "markLessonRead",
@@ -217,7 +211,6 @@ export const markLessonRead = defineTeamsChange({
   tool: false,
 });
 
-/** Its name, who keeps it right, and whether anybody at the company may take it alone. */
 export const changeTraining = defineTeamsChange({
   input: z.strictObject({
     isOpen: z.boolean().optional(),

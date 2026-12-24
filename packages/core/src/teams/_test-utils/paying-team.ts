@@ -6,13 +6,12 @@ import { openPeriod } from "../../brands/billing/_utils/period";
 import { TEAMS_PLAN } from "../money/_utils/teams-plan";
 import { makeCompany } from "./teams-world";
 
-/** What a dollar is in reais in every test, so a sum can be done by hand. */
 const REAIS_PER_DOLLAR = 5;
 const PERSON_CENTS = { BR: 1900, US: 500 } as const;
 const DAYS_IN = 10;
 const DAYS_LEFT = 20;
 
-/** Our price for AI, and a rate newer than any other, since every file shares the table of rates. */
+/** The rate is newer than any other, since every file shares the table of rates. */
 export async function setMoney(): Promise<void> {
   setAiPrice();
 
@@ -22,13 +21,8 @@ export async function setMoney(): Promise<void> {
   });
 }
 
-type Plan = {
-  country?: "BR" | "US";
-  /** Of its AI in a month, in its own currency. */
-  limit?: number;
-};
+type Plan = { country?: "BR" | "US"; limit?: number };
 
-/** The company gets a plan by card, ten days into a month that's open. */
 export async function startPaying(
   { db, organizationId }: Pick<Awaited<ReturnType<typeof makeCompany>>, "db" | "organizationId">,
   { country = "US", limit }: Plan = {},

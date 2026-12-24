@@ -25,16 +25,13 @@ const schema = z.object({
 /* oxlint-enable sort-keys */
 
 export type DocumentPoint = {
-  /** False for a rule about something else, which whoever reads the course can leave out with the others like it. */
   isAboutNeed: boolean;
-  /** Its position in `pages`. */
   page: number;
   /** Exactly as the page says it. An item of a list carries the words its sentence starts with, before a "…". */
   words: string;
 };
 
 export type ReadDocumentPointsParams = TeamsTaskOptions & {
-  /** What the course is for. */
   need: string;
   pages: readonly { text: string; title: string }[];
 };
@@ -50,13 +47,12 @@ function formatPages(
     .join("\n");
 }
 
-/** Between the start of a sentence and one item of the list that ends it. */
 const GAP = " … ";
 
 /** A line, or up to a mark that ends one. "2.5" and "9:30" hold no end. */
 const SENTENCE_END = /\n|(?<=[.!?。！？])(?!\d)/u;
 
-/** Sentences with a number that no point holds. An amount, a day or a limit is the rule most often dropped. */
+/** An amount, a day or a limit is the rule a model most often drops. */
 function listPassedOver({
   pages,
   points,
@@ -77,7 +73,6 @@ function listPassedOver({
   });
 }
 
-/** Two readings can give the same rule whole and in parts, and the whole one says it all. */
 function isPartOfAnother(point: DocumentPoint, points: readonly DocumentPoint[]): boolean {
   return points.some(
     ({ page, words }) =>
@@ -87,7 +82,6 @@ function isPartOfAnother(point: DocumentPoint, points: readonly DocumentPoint[])
   );
 }
 
-/** In the order of the pages, each once. */
 function inOrder({
   pages,
   points,
@@ -144,8 +138,8 @@ async function read({
 }
 
 /**
- * Every rule some pages hold, in their own words. Words a page doesn't have are dropped, and the sentences with a
- * number in them that were passed over are asked about once more, on their own.
+ * Words a page doesn't have are dropped, and the sentences with a number that were passed over are asked
+ * about once more.
  */
 export async function readDocumentPoints(params: ReadDocumentPointsParams) {
   const { pages } = params;
