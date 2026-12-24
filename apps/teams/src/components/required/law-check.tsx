@@ -21,7 +21,7 @@ import { type z } from "zod";
 import { LawFactChips } from "./law-fact-chips";
 import { LawQuestion } from "./law-question";
 import { SetUp } from "./set-up";
-import { useEvery } from "./use-rule-words";
+import { useLawOften } from "./use-rule-words";
 
 type List = z.output<typeof readLawList.output>;
 type Law = List["laws"][number];
@@ -59,7 +59,7 @@ function useWayTaught(): (law: Law) => string {
 
 function LawRow({ card, company, law }: { card: LawCard; company: string; law: Law }) {
   const locale = useAppLocale();
-  const every = useEvery();
+  const lawOften = useLawOften();
   const wayTaught = useWayTaught();
   const [text] = card.texts;
 
@@ -86,7 +86,7 @@ function LawRow({ card, company, law }: { card: LawCard; company: string; law: L
       <ListRowContent>
         <ListRowTitle>{readWords(card.name, locale)}</ListRowTitle>
         <ListRowDescription>
-          {`${readWords(card.who.people, locale)}, ${every(law.everyMonths)}`}
+          {[readWords(card.who.people, locale), lawOften(law)].filter(Boolean).join(", ")}
         </ListRowDescription>
       </ListRowContent>
       <ListRowTrailing className="hidden w-36 shrink-0 font-sans text-sm sm:flex">

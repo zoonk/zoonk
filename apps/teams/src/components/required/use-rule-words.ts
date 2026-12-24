@@ -30,6 +30,28 @@ export function useEvery(): (everyMonths: number | null) => string {
   };
 }
 
+type Often = { everyMonths: number | null; isCompanysChoice: boolean };
+
+/** How often a law wants it, or nothing when its text doesn't say. Never "once", which would be ours. */
+export function useLawOften(): (often: Often) => string | null {
+  const t = useExtracted();
+  const every = useEvery();
+
+  const toWords = ({ everyMonths, isCompanysChoice }: Often): string | null => {
+    if (isCompanysChoice) {
+      return t({
+        description:
+          "How often a training comes around, at the end of a line, where a law leaves it to the company.",
+        message: "as often as you decide",
+      });
+    }
+
+    return everyMonths === null ? null : every(everyMonths);
+  };
+
+  return toWords;
+}
+
 /** A card with more places than this names none of them. */
 const FEW_PLACES = 3;
 

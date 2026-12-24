@@ -127,5 +127,11 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     input: ({ languageOf }, persona) => ({ workId: languageOf(persona) }),
     isAboutTheirs: true,
   },
+  startReadingPhoto: {
+    input: ({ organizationId, people }, persona) => ({
+      url: certificateOf({ organizationId, personId: people[persona].id }),
+    }),
+    isAboutTheirs: true,
+  },
   tickWork: { input: ({ taskOf }, persona) => ({ workId: taskOf(persona) }), isAboutTheirs: true },
 };

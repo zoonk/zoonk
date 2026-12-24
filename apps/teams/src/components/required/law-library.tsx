@@ -22,7 +22,7 @@ import { MapPinIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { LawIcon } from "./law-icon";
-import { useEvery } from "./use-rule-words";
+import { useLawOften } from "./use-rule-words";
 
 type List = z.output<typeof readLawList.output>;
 type Law = List["laws"][number];
@@ -74,10 +74,10 @@ function LawSize({ card, isSoon }: { card: LawCard; isSoon: boolean }) {
 function LawRow({ card, company, law }: { card: LawCard; company: string; law?: Law }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const every = useEvery();
+  const lawOften = useLawOften();
   const isMine = Boolean(law?.trainingId);
 
-  const often = law && every(law.everyMonths);
+  const often = law && lawOften(law);
 
   return (
     <ListRowLink

@@ -8,6 +8,7 @@ import { getLawList } from "@/lib/required-reads";
 import { getLibraryTitle } from "@/lib/required-words";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard, hasLessons } from "@zoonk/core/requirements/requirements";
+import { getLawDates } from "@zoonk/core/teams/required/law-dates";
 import { NoticeCard, NoticeCardTitle } from "@zoonk/learn/_components/notice-card";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -54,11 +55,14 @@ async function ReadyLaw({ params }: Pick<Props, "params">) {
     redirect({ href: getRequirementPath(address, law.trainingId), locale });
   }
 
+  const [place] = card.places;
+  // A law of another place isn't on this company's list, so its own place says how often.
+  const often = law ?? getLawDates(card, { place: place ?? { country: "" } });
   const isSoon = law?.taught === "soon";
 
   return (
     <>
-      <LawColumns aside={<LawFacts card={card} everyMonths={law?.everyMonths ?? null} />}>
+      <LawColumns aside={<LawFacts card={card} {...often} />}>
         {isSoon && (
           <NoticeCard>
             <NoticeCardTitle>
@@ -85,7 +89,7 @@ async function ReadyLaw({ params }: Pick<Props, "params">) {
   );
 }
 
-export default async function ReadyLawPage({ params }: Props) {
+async function ReadyLawFrame({ params }: Props) {
   const [library, { company }] = await Promise.all([getLibraryTitle(), params]);
 
   return (
@@ -102,5 +106,13 @@ export default async function ReadyLawPage({ params }: Props) {
         <ReadyLaw params={params} />
       </Suspense>
     </PlaceChildPage>
+  );
+}
+
+export default function ReadyLawPage(props: Props) {
+  return (
+    <Suspense fallback={<RowsSkeleton />}>
+      <ReadyLawFrame {...props} />
+    </Suspense>
   );
 }

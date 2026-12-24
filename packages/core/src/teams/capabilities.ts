@@ -80,12 +80,14 @@ import {
   undoPastTraining,
 } from "./proof/past-training";
 import { seeMyProofFolder, seeProofFolder } from "./proof/proof-files";
+import { startReadingPhoto } from "./proof/read-certificate-photo";
 import {
   answerCertificate,
   listSentCertificates,
   seeMyCertificates,
   sendCertificate,
 } from "./proof/sent-certificates";
+import { changeLawCourse } from "./required/change-law-course";
 import { excusePerson } from "./required/excuse";
 import { seeWhatsLeft, signPolicy } from "./required/finish-mine";
 import { seeLawChange, tellLawChange } from "./required/law-changes";
@@ -133,6 +135,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   bringBackPerson,
   changeCompanySettings,
   changeGroupPeople,
+  changeLawCourse,
   changeNoticeLine,
   changeRole,
   changeWorkingHours,
@@ -263,6 +266,7 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   settlePracticeLine,
   startHelp,
   startLanguage,
+  startReadingPhoto,
   startPractice,
   tickWork,
   answerQuestionToMe,

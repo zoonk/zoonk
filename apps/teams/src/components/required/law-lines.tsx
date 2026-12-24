@@ -13,24 +13,30 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { DoneMark, StatusMark } from "@zoonk/learn/_components/status-mark";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Building2Icon, UserIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 type Ask = LawCard["asks"][number];
 
+/** The line of every card that asks for a policy in writing. */
+const POLICY = "policy";
+
 /** Whose each line is: a lesson of ours, somebody in the room, or the company itself. */
-function LineMark({ by }: Pick<Ask, "by">) {
+function LineMark({ by, isOpen = false }: Pick<Ask, "by"> & { isOpen?: boolean }) {
   if (by === "lesson") {
-    return <DoneMark />;
+    return <StatusMark status={isOpen ? "todo" : "done"} />;
   }
 
   const Icon = by === "person" ? UserIcon : Building2Icon;
   return <Icon aria-hidden="true" className="text-muted-foreground size-4" />;
 }
 
-function LineWhere({ ask, card }: { ask: Ask; card: LawCard }) {
+/** The course is the company's own copy, so our lessons' numbers say nothing about it. */
+type Own = { untaughtIds: readonly string[] };
+
+function LineWhere({ ask, card, own }: { ask: Ask; card: LawCard; own?: Own }) {
   const t = useExtracted();
   const lessons = listLessons(card, ask);
 
@@ -49,6 +55,17 @@ function LineWhere({ ask, card }: { ask: Ask; card: LawCard }) {
     });
   }
 
+  if (own) {
+    return (
+      own.untaughtIds.includes(ask.id) &&
+      t({
+        description:
+          "Beside something a law asks, once the company changed the lesson that taught it.",
+        message: "Check it’s still there",
+      })
+    );
+  }
+
   return hasLessons(card) && lessons.length === card.lessons.length
     ? t({
         description: "Beside something a law asks that every lesson of a course covers.",
@@ -61,10 +78,25 @@ function LineWhere({ ask, card }: { ask: Ask; card: LawCard }) {
 }
 
 /** Each thing the law asks and where it is, so nobody has to believe us. */
-export function LawLines({ asks, card }: { asks: readonly Ask[]; card: LawCard }) {
+export function LawLines({
+  action,
+  asks,
+  card,
+  hasPolicy = false,
+  own,
+}: {
+  /** What whoever runs training does with the course. */
+  action?: React.ReactNode;
+  asks: readonly Ask[];
+  card: LawCard;
+  /** The company gave us the policy the law asks for, so people read and sign it. */
+  hasPolicy?: boolean;
+  own?: Own;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
   const words = useConditionWords();
+  const isSigned = ({ id }: Ask) => hasPolicy && id === POLICY;
 
   return (
     <PageSection>
@@ -81,12 +113,17 @@ export function LawLines({ asks, card }: { asks: readonly Ask[]; card: LawCard }
                 message: "What the guides say",
               })}
         </PageSectionTitle>
+        {action}
       </PageSectionHeader>
       <ListGroup>
         {asks.map((ask) => (
           <ListRow className="items-center" key={ask.id}>
             <ListRowLeading>
-              <LineMark by={ask.by} />
+              {isSigned(ask) ? (
+                <DoneMark />
+              ) : (
+                <LineMark by={ask.by} isOpen={own?.untaughtIds.includes(ask.id)} />
+              )}
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{readWords(ask.words, locale)}</ListRowTitle>
@@ -95,7 +132,15 @@ export function LawLines({ asks, card }: { asks: readonly Ask[]; card: LawCard }
               )}
             </ListRowContent>
             <ListRowTrailing className="shrink-0">
-              <LineWhere ask={ask} card={card} />
+              {isSigned(ask) ? (
+                t({
+                  description:
+                    "Beside a company's own policy, which its people read and sign here.",
+                  message: "Read and signed",
+                })
+              ) : (
+                <LineWhere ask={ask} card={card} own={own} />
+              )}
             </ListRowTrailing>
           </ListRow>
         ))}

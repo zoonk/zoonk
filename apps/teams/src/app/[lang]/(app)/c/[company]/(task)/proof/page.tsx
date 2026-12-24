@@ -48,7 +48,7 @@ async function Proof({ params, searchParams }: Props) {
         />
       }
     >
-      <ProofDocument file={file} isWhole />
+      <ProofDocument file={file} />
     </Paper>
   );
 }

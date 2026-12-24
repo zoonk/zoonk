@@ -29,7 +29,7 @@ async function Found({ params }: Pick<Props, "params">) {
   return <PastFound company={address} list={await getPastList(address, list)} />;
 }
 
-export default async function PastListPage({ params }: Props) {
+async function PastListFrame({ params }: Props) {
   const [required, title, { company }] = await Promise.all([
     getRequiredTitle(),
     getTitle(),
@@ -46,5 +46,13 @@ export default async function PastListPage({ params }: Props) {
         <Found params={params} />
       </Suspense>
     </PlaceChildPage>
+  );
+}
+
+export default function PastListPage(props: Props) {
+  return (
+    <Suspense fallback={<RowsSkeleton />}>
+      <PastListFrame {...props} />
+    </Suspense>
   );
 }

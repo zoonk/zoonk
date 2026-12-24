@@ -9,7 +9,6 @@ import { getCertificatePath } from "@/lib/required-paths";
 import { type seeWhatsLeft } from "@zoonk/core/teams/required/finish-mine";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
-import { PageSectionTitle } from "@zoonk/learn/_components/page";
 import { TaskActionLabel } from "@zoonk/learn/_components/task-layout";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -20,6 +19,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
 import { AskQuestion } from "./ask-question";
+import { FromCompany } from "./from-company";
 import { SignatureBox } from "./signature-box";
 
 type Left = z.output<typeof seeWhatsLeft.output>;
@@ -105,29 +105,27 @@ function OthersPart({ waitsFor }: Pick<Left, "waitsFor">) {
   return lines.map((line) => <p key={line}>{line}</p>);
 }
 
-/** What only their company can tell them, such as who to call. */
-function FromCompany({ part: { words } }: Pick<Left, "part">) {
+/** What they go on with inside the course itself, over the button that leads there. */
+function NextPart({ waitsFor }: Pick<Left, "waitsFor">) {
   const t = useExtracted();
-  const said = Object.values(words);
 
-  return (
-    said.length > 0 && (
-      <section className="flex flex-col gap-2">
-        <PageSectionTitle>
-          {t({
-            description:
-              "Over what a company wrote for its people about a course, such as who to tell and where the exits are.",
-            message: "From your company",
-          })}
-        </PageSectionTitle>
-        {said.map((line) => (
-          <p className="text-sm whitespace-pre-line" key={line}>
-            {line}
-          </p>
-        ))}
-      </section>
-    )
-  );
+  const titles = {
+    check: t({
+      description: "Title over the way back to a course: only its test at the end is left.",
+      message: "The last questions are next",
+    }),
+    lessons: t({
+      description: "Title over the way back to a course: some lessons are left.",
+      message: "The lessons are next",
+    }),
+    practice: t({
+      description: "Title over the way back to a course: a conversation to practice is left.",
+      message: "The practice is next",
+    }),
+  };
+
+  const next = (["practice", "lessons", "check"] as const).find((need) => waitsFor.includes(need));
+  return next && <h1 className="text-title text-balance">{titles[next]}</h1>;
 }
 
 function Done({ code }: Pick<Left, "code">) {
@@ -228,7 +226,10 @@ export function FinishWork({ company, left, workId }: Shown) {
   const [drawing, setDrawing] = useState("");
   const { answerers, code, isDone, name, part, policy, time, title, trainingId, waitsFor } = left;
   const isToSign = !isDone && policy !== null && waitsFor.includes("signature");
-  const isShort = !isDone && !isToSign && time !== null && waitsFor.includes("time");
+  const isInLessons = waitsFor.includes("lessons") || waitsFor.includes("check");
+
+  const isShort =
+    !isDone && !isToSign && !isInLessons && time !== null && waitsFor.includes("time");
 
   return (
     <TaskFrame
@@ -252,7 +253,12 @@ export function FinishWork({ company, left, workId }: Shown) {
           <SignatureBox drawing={drawing} name={name} onChange={setDrawing} />
         </>
       )}
-      {!isDone && !isShort && !isToSign && <OthersPart waitsFor={waitsFor} />}
+      {!isDone && !isShort && !isToSign && (
+        <>
+          <NextPart waitsFor={waitsFor} />
+          {!waitsFor.some((need) => THEIRS.has(need)) && <OthersPart waitsFor={waitsFor} />}
+        </>
+      )}
       {!isDone && <FromCompany part={part} />}
       {trainingId && answerers.length > 0 && (
         <AskQuestion answerers={answerers} company={company} trainingId={trainingId} />

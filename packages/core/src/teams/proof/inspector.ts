@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { io } from "next/cache";
 import { z } from "zod";
 import { companyDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
@@ -136,6 +137,7 @@ async function findOpenLink(token: string, now: Date) {
 
 /** Whose proof a link opens, before anybody says who they are. Null for one that ended or never was. */
 export async function readInspectorLink(token: string): Promise<{ company: string } | null> {
+  await io();
   const link = await findOpenLink(token, new Date());
 
   const company =
@@ -183,6 +185,7 @@ export async function readInspectorVisit({
   token: string;
   visitId: string;
 }): Promise<(InspectorFile & { endsAt: Date }) | null> {
+  await io();
   const now = new Date();
   const link = uuidSchema().safeParse(visitId).success ? await findOpenLink(token, now) : null;
 

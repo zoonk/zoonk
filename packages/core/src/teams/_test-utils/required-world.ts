@@ -13,7 +13,7 @@ type Given = {
 };
 
 /** A corrected record of Noah's, a list already added and a certificate he sent. */
-async function addProofs({ db, organizationId, people: { noah } }: Given) {
+async function addProofs({ db, organizationId, people: { carla, noah } }: Given) {
   const record = {
     doneOn: new Date("2026-03-20"),
     personId: noah.id,
@@ -36,6 +36,16 @@ async function addProofs({ db, organizationId, people: { noah } }: Given) {
     data: { ...record, code: randomUUID(), correctsId: proof.id, why: "The whole name" },
   });
 
+  const warehouse = await db.teamsProof.create({
+    data: {
+      ...record,
+      code: randomUUID(),
+      fileUrl: sheetOf(organizationId),
+      personId: carla.id,
+      personName: "Carla Mendes",
+    },
+  });
+
   const pastList = await db.teamsImport.create({
     data: {
       appliedAt: new Date(),
@@ -45,19 +55,29 @@ async function addProofs({ db, organizationId, people: { noah } }: Given) {
     },
   });
 
-  const sent = await db.teamsImport.create({
-    data: {
-      kind: "proofs",
-      rows: {
-        file: `https://files.private.blob.vercel-storage.com/teams-people/${organizationId}-${noah.id}/one.jpg`,
-        kind: "certificate",
-        personId: noah.id,
-        said: { doneOn: "2025-10-04", givenBy: null, title: "First aid", validUntil: null },
+  const send = (name: string) =>
+    db.teamsImport.create({
+      data: {
+        kind: "proofs",
+        rows: {
+          file: `https://files.private.blob.vercel-storage.com/teams-people/${organizationId}-${noah.id}/${name}.jpg`,
+          kind: "certificate",
+          personId: noah.id,
+          said: { doneOn: "2025-10-04", givenBy: null, title: "First aid", validUntil: null },
+        },
       },
-    },
-  });
+    });
 
-  return { correctedProofId: proof.id, pastListId: pastList.id, sentCertificateId: sent.id };
+  const [answered, waiting] = [await send("one"), await send("two")];
+
+  return {
+    correctedProofId: proof.id,
+    pastListId: pastList.id,
+    sentCertificateId: answered.id,
+    /** Nobody answers this one, so its photo stays to be seen. */
+    waitingCertificateId: waiting.id,
+    warehouseProofId: warehouse.id,
+  };
 }
 
 /** What a law's side of a company has: a training, a policy, questions and proofs from elsewhere. */

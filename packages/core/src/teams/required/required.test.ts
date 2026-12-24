@@ -137,6 +137,11 @@ describe("a day in the room", () => {
     await world.db.teamsCompany.updateMany({ data: { country: "BR", region: null }, where: {} });
 
     trainingId = await setUp(world, "br-heights");
+
+    await get(world, {
+      capability: saveLawPart,
+      sent: { technicalLead: { name: "Renata Prado", qualification: "Engineer" }, trainingId },
+    });
   });
 
   const room = (personas: readonly Persona[]) => ({
@@ -327,7 +332,7 @@ describe("a law that changes", () => {
     await expect(
       get(world, { capability: seeLawChange, sent: { trainingId } }),
     ).resolves.toMatchObject({
-      changes: [{ askIds: ["receipt"], hearBy: "2027-02-11", since: "2027-02-18" }],
+      changes: [{ askIds: ["receipt"], hearBy: null, since: "2027-02-18" }],
       hasNews: false,
     });
 

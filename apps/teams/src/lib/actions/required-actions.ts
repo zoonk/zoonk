@@ -3,6 +3,7 @@
 import { changeTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { makeInspectorLink, stopInspectorLink } from "@zoonk/core/teams/proof/inspector";
 import { addPastTraining, undoPastTraining } from "@zoonk/core/teams/proof/past-training";
+import { changeLawCourse } from "@zoonk/core/teams/required/change-law-course";
 import { excusePerson } from "@zoonk/core/teams/required/excuse";
 import { tellLawChange } from "@zoonk/core/teams/required/law-changes";
 import { answerLawQuestion } from "@zoonk/core/teams/required/law-list";
@@ -20,6 +21,7 @@ const answerSchema = sentTo(answerLawQuestion);
 const setUpSchema = sentTo(setUpLaws);
 const partSchema = sentTo(saveLawPart);
 const excuseSchema = sentTo(excusePerson);
+const changeSchema = sentTo(changeLawCourse);
 const tellSchema = sentTo(tellLawChange);
 const linkSchema = sentTo(makeInspectorLink);
 const stopSchema = sentTo(stopInspectorLink);
@@ -44,6 +46,11 @@ export async function saveLawPartAction(sent: Unchecked<z.input<typeof partSchem
 export async function excusePersonAction(sent: Unchecked<z.input<typeof excuseSchema>>) {
   const { data } = excuseSchema.safeParse(sent);
   return data ? changeTeams(excusePerson, data) : INVALID;
+}
+
+export async function changeLawCourseAction(sent: Unchecked<z.input<typeof changeSchema>>) {
+  const { data } = changeSchema.safeParse(sent);
+  return data ? changeTeams(changeLawCourse, data) : INVALID;
 }
 
 export async function tellLawChangeAction(sent: Unchecked<z.input<typeof tellSchema>>) {

@@ -14,6 +14,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { CalendarIcon, ClipboardCheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { ChangeCourse } from "./change-course";
 import { CoveredBar } from "./covered";
 import { LawColumns, LawFacts } from "./law-facts";
 import { LawLines } from "./law-lines";
@@ -199,7 +200,23 @@ export function RequirementView({ company, required, runs }: Shown & { runs: boo
       )}
       {people}
       {!isReady && said}
-      <LawLines asks={card.asks.filter(({ id }) => askIds.includes(id))} card={card} />
+      <LawLines
+        action={
+          runs &&
+          hasLessons(card) &&
+          isReady && (
+            <ChangeCourse
+              company={company}
+              isOwnCourse={required.isOwnCourse}
+              trainingId={required.id}
+            />
+          )
+        }
+        asks={card.asks.filter(({ id }) => askIds.includes(id))}
+        card={card}
+        hasPolicy={part.policy !== null}
+        own={required.isOwnCourse ? { untaughtIds: required.untaughtIds } : undefined}
+      />
       {isReady && said}
     </LawColumns>
   );

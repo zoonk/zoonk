@@ -21,6 +21,7 @@ export function ConfirmDialog({
   onClose,
   onConfirm,
   title,
+  variant = "destructive",
 }: {
   action: string;
   busy: boolean;
@@ -30,6 +31,8 @@ export function ConfirmDialog({
   onClose: () => void;
   onConfirm: () => void;
   title: string;
+  /** Red, unless nothing is lost. */
+  variant?: "default" | "destructive";
 }) {
   const t = useExtracted();
 
@@ -50,7 +53,7 @@ export function ConfirmDialog({
         {children}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={busy}>{t("Cancel")}</AlertDialogCancel>
-          <AlertDialogAction busy={busy} enter="off" onClick={onConfirm} variant="destructive">
+          <AlertDialogAction busy={busy} enter="off" onClick={onConfirm} variant={variant}>
             {action}
           </AlertDialogAction>
         </AlertDialogFooter>

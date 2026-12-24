@@ -38,7 +38,7 @@ async function Questions({ params }: Pick<Props, "params">) {
   );
 }
 
-export default async function QuestionsPage({ params }: Props) {
+async function QuestionsFrame({ params }: Props) {
   const [t, title, { company }] = await Promise.all([getExtracted(), getTitle(), params]);
 
   return (
@@ -52,5 +52,13 @@ export default async function QuestionsPage({ params }: Props) {
         <Questions params={params} />
       </Suspense>
     </PlaceChildPage>
+  );
+}
+
+export default function QuestionsPage(props: Props) {
+  return (
+    <Suspense fallback={<RowsSkeleton />}>
+      <QuestionsFrame {...props} />
+    </Suspense>
   );
 }

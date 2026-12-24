@@ -32,7 +32,7 @@ async function Library({ params, searchParams }: Props) {
   );
 }
 
-export default async function LibraryPage({ params, searchParams }: Props) {
+async function LibraryFrame({ params, searchParams }: Props) {
   const [required, title, { company }] = await Promise.all([
     getRequiredTitle(),
     getLibraryTitle(),
@@ -49,5 +49,13 @@ export default async function LibraryPage({ params, searchParams }: Props) {
         <Library params={params} searchParams={searchParams} />
       </Suspense>
     </PlaceChildPage>
+  );
+}
+
+export default function LibraryPage(props: Props) {
+  return (
+    <Suspense fallback={<RowsSkeleton />}>
+      <LibraryFrame {...props} />
+    </Suspense>
   );
 }

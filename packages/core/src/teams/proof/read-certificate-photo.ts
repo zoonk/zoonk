@@ -1,40 +1,59 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { readCertificatePhoto } from "@zoonk/ai/tasks/teams/read-certificate-photo";
-import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
-import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
 import { renderPdfPage } from "../../library/sources/render-pdf-page";
-import { findCompanyId } from "../access/find-company";
-import { systemDb } from "../access/system-db";
-import { type TeamsActor, getTeamsActor } from "../access/teams-actor";
-import { NOT_FOUND, type TeamsAnswer } from "../access/teams-answer";
+import { defineOwnChange } from "../access/define-teams-capability";
+import { runOwnCapability } from "../access/run-own-capability";
+import { type TeamsAnswer, notThere, refuse } from "../access/teams-answer";
+import { holdForCompany } from "../money/hold-for-company";
 import { getCompanyDay, toIsoDay } from "../required/_utils/today";
 import { type CertificateReading, toCertificateReading } from "./certificate-reading";
 import { openProofFile, toOwnProofFile } from "./proof-files";
 
-/** A fraction of a cent each, on us. Nobody has this many certificates to send in a day. */
-const MAX_A_DAY = 20;
-
 const PDF = "application/pdf";
 
-const NOTHING_READ: CertificateReading = {
-  otherName: null,
-  said: { doneOn: null, givenBy: null, title: null, validUntil: null },
-  subject: "unreadable",
-};
+/**
+ * Sets the company's money aside before a photo of theirs is opened, so many asked for at once stop at its limit.
+ * Ours to name, never the page's: the same photo sent again is another reading.
+ */
+export const startReadingPhoto = defineOwnChange({
+  input: z.strictObject({ url: z.string() }),
+  name: "startReadingPhoto",
+  output: z.object({
+    country: z.string(),
+    file: z.string(),
+    holdId: uuidSchema(),
+    name: z.string(),
+    today: z.iso.date(),
+    userId: uuidSchema(),
+  }),
+  run: async ({ actor, db, now, tx }, { url }) => {
+    const file = toOwnProofFile(actor, url);
+    const place = await db.teamsCompany.findFirst();
 
-async function isOverToday({ userId }: Pick<TeamsActor, "userId">): Promise<boolean> {
-  const read = await prisma.aiCall.count({
-    where: {
-      createdAt: { gte: getUsagePeriodStarts(new Date()).day },
-      task: "read-certificate-photo",
-      userId,
-    },
-  });
+    if (!file || !place) {
+      return notThere();
+    }
 
-  return read >= MAX_A_DAY;
-}
+    const { name, organizationId, userId } = actor;
+    const held = await holdForCompany(tx, { id: randomUUID(), now, organizationId, what: "help" });
+
+    return held.status === "held"
+      ? {
+          country: place.country,
+          file,
+          holdId: held.holdId,
+          name,
+          today: toIsoDay(getCompanyDay(place, now)),
+          userId,
+        }
+      : refuse(held.status);
+  },
+});
 
 /** The photo itself, or a PDF's first page as one. */
 async function openPhoto(url: string): Promise<{ image: Uint8Array; mediaType: string } | null> {
@@ -56,7 +75,8 @@ async function openPhoto(url: string): Promise<{ image: Uint8Array; mediaType: s
 
 /**
  * Reads the photo somebody just sent of their own certificate, to fill in what they'd type. They fix it beside
- * the photo, and somebody at the company looks at both before it counts. When nothing can be read, they type.
+ * the photo, and somebody at the company looks at both before it counts. A refusal or a failure only means they
+ * type it: a company with help turned off, or with no plan, loses nothing else.
  *
  * It answers somebody who's waiting, so an action calls it, never a page.
  */
@@ -67,48 +87,32 @@ export async function readMyCertificatePhoto({
   company: string;
   url: string;
 }): Promise<TeamsAnswer<CertificateReading>> {
-  const organizationId = await findCompanyId(prisma, company);
-  const actor = organizationId ? await getTeamsActor({ organizationId }) : null;
+  const started = await runOwnCapability({ capability: startReadingPhoto, company, sent: { url } });
 
-  if (!organizationId || !actor) {
-    return NOT_FOUND;
+  if (started.status !== "ready") {
+    return started;
   }
 
-  if (actor.status !== "ready") {
-    return actor;
-  }
-
-  const file = toOwnProofFile(actor, url);
-
-  if (!file || (await isOverToday(actor))) {
-    return file ? { data: NOTHING_READ, status: "ready" } : NOT_FOUND;
-  }
+  const { file, holdId, userId, ...whose } = startReadingPhoto.output.parse(started.data);
 
   const { data: reading, error } = await safeAsync(async () => {
-    const [photo, place] = await Promise.all([
-      openPhoto(file),
-      systemDb(prisma, organizationId).teamsCompany.findFirstOrThrow(),
-    ]);
+    const photo = await openPhoto(file);
 
     if (!photo) {
-      return NOTHING_READ;
+      return null;
     }
 
     const { data } = await readCertificatePhoto({
       ...photo,
-      analytics: { contentScope: "personal", distinctId: actor.userId },
+      analytics: { contentScope: "personal", distinctId: userId, holdId },
     });
 
-    return toCertificateReading(data, {
-      country: place.country,
-      name: actor.name,
-      today: toIsoDay(getCompanyDay(place, new Date())),
-    });
+    return toCertificateReading(data, whose);
   });
 
   if (error) {
     reportFailure("A certificate's photo couldn't be read", { error });
   }
 
-  return { data: reading ?? NOTHING_READ, status: "ready" };
+  return reading ? { data: reading, status: "ready" } : { reason: "notRead", status: "refused" };
 }

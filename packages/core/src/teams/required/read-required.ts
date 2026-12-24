@@ -7,6 +7,7 @@ import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { readCoverage } from "./_utils/coverage";
+import { toLawPointKey } from "./_utils/law-lessons";
 import { getCompanyDay, toIsoDay } from "./_utils/today";
 import { listWaitingSheets } from "./_utils/waiting-sheets";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
@@ -65,6 +66,8 @@ export const readRequired = defineTeamsRead({
     id: uuidSchema(),
     isGiven: z.boolean(),
     isOrdered: z.boolean(),
+    /** They changed our course, so it's theirs. */
+    isOwnCourse: z.boolean(),
     isReady: z.boolean(),
     /** For how long the law wants the record kept, or null when it doesn't say. */
     keepYears: z.int().nullable(),
@@ -82,6 +85,8 @@ export const readRequired = defineTeamsRead({
     title: z.string(),
     /** The day it is at the company. */
     today: z.date(),
+    /** In their own copy, what the law asks and no lesson is known to teach since somebody changed it. */
+    untaughtIds: z.array(z.string()),
   }),
   reach: "people",
   run: async ({ actor, db, now }, { trainingId }) => {
@@ -90,6 +95,8 @@ export const readRequired = defineTeamsRead({
       db.teamsTraining.findFirst({
         include: {
           assignments: { select: { everyMonths: true }, where: { stoppedAt: null } },
+          editions: { select: { id: true } },
+          points: { select: { key: true }, where: { state: "open" } },
           policy: true,
         },
         where: { id: trainingId, state: { not: "retired" } },
@@ -123,7 +130,8 @@ export const readRequired = defineTeamsRead({
     );
 
     const nameOf = (id: string | null) => answerers.find((person) => person.id === id) ?? null;
-    const { assignments, policy } = training;
+    const { assignments, editions, points, policy } = training;
+    const open = new Set(points.map(({ key }) => key));
 
     return {
       all,
@@ -136,6 +144,7 @@ export const readRequired = defineTeamsRead({
       id: trainingId,
       isGiven: assignments.length > 0,
       isOrdered: card !== null && isOrderedFor(card, facts),
+      isOwnCourse: editions.length > 0,
       isReady: training.state === "ready",
       keepYears: card && getKeepYears(card, facts),
       languages: [...((card && ours.get(card.id)?.languages) ?? [])],
@@ -154,6 +163,9 @@ export const readRequired = defineTeamsRead({
       },
       title: training.title,
       today,
+      untaughtIds: card
+        ? card.asks.filter(({ id }) => open.has(toLawPointKey(id))).map(({ id }) => id)
+        : [],
     };
   },
   tool: false,

@@ -44,6 +44,11 @@ export function getLawKey({ id }: Requirement): string {
   return `teams-law:${id}`;
 }
 
+/** Names a line of a card among the points of a company's own copy. */
+export function toLawPointKey(askId: string): string {
+  return `law:${askId}`;
+}
+
 export type LawLesson = { covers: string; identityKey: string; minutes: number; title: string };
 
 /**

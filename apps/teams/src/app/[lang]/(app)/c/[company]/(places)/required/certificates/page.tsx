@@ -56,7 +56,7 @@ async function Certificates({ params }: Pick<Props, "params">) {
   );
 }
 
-export default async function CertificatesPage({ params }: Props) {
+async function CertificatesFrame({ params }: Props) {
   const [required, title, { company }] = await Promise.all([
     getRequiredTitle(),
     getTitle(),
@@ -73,5 +73,13 @@ export default async function CertificatesPage({ params }: Props) {
         <Certificates params={params} />
       </Suspense>
     </PlaceChildPage>
+  );
+}
+
+export default function CertificatesPage(props: Props) {
+  return (
+    <Suspense fallback={<RowsSkeleton />}>
+      <CertificatesFrame {...props} />
+    </Suspense>
   );
 }

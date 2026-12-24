@@ -52,7 +52,7 @@ async function Inspector({ params, searchParams }: Props) {
   );
 }
 
-export default async function InspectorPage({ params, searchParams }: Props) {
+async function InspectorFrame({ params, searchParams }: Props) {
   const [required, title, { company }] = await Promise.all([
     getRequiredTitle(),
     getTitle(),
@@ -69,5 +69,13 @@ export default async function InspectorPage({ params, searchParams }: Props) {
         <Inspector params={params} searchParams={searchParams} />
       </Suspense>
     </PlaceChildPage>
+  );
+}
+
+export default function InspectorPage(props: Props) {
+  return (
+    <Suspense fallback={<RowsSkeleton />}>
+      <InspectorFrame {...props} />
+    </Suspense>
   );
 }

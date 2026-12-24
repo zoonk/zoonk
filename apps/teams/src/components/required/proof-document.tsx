@@ -87,15 +87,9 @@ export function useWhatRecordsShow(): string {
 
 /**
  * Everything a company can show about its people's training, whole: who's missing, each record and each word taught.
- * `isWhole` leaves nothing folded, for paper.
+ * Nothing is folded, since whoever gets it may print it.
  */
-export function ProofDocument({
-  file,
-  isWhole = false,
-}: {
-  file: InspectorFile;
-  isWhole?: boolean;
-}) {
+export function ProofDocument({ file }: { file: InspectorFile }) {
   const t = useExtracted();
   const day = useRecordDay();
   const language = useLanguageName();
@@ -143,12 +137,14 @@ export function ProofDocument({
             })}
           </PageSectionTitle>
           {words.map(({ hash, language: written, title, words: text }) => (
-            <details className="border-border border-b pb-4" key={hash} open={isWhole}>
-              <summary className="cursor-pointer text-sm font-medium">
+            <article className="flex flex-col gap-3" key={hash}>
+              <h3 className="text-sm font-medium">
                 {[title, language(written)].filter(Boolean).join(", ")}
-              </summary>
-              <p className="max-w-prose pt-3 text-sm whitespace-pre-line">{text}</p>
-            </details>
+              </h3>
+              <p className="max-w-prose text-sm whitespace-pre-line" lang={written}>
+                {text}
+              </p>
+            </article>
           ))}
         </PageSection>
       )}

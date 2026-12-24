@@ -1,5 +1,6 @@
 import { readWords } from "@/lib/laws";
 import { getReadyLawPath, getRequiredPath, getRequirementPath } from "@/lib/required-paths";
+import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard, hasLessons } from "@zoonk/core/requirements/requirements";
 import { type readLawList } from "@zoonk/core/teams/required/law-list";
 import { type listRequired } from "@zoonk/core/teams/required/list-required";
@@ -26,7 +27,7 @@ import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { Covered, CoveredBar } from "./covered";
 import { LawIcon } from "./law-icon";
-import { useEvery, useLawFrom } from "./use-rule-words";
+import { useEvery, useLawFrom, useLawOften } from "./use-rule-words";
 
 type Seen = z.output<typeof listRequired.output>;
 type Laws = z.output<typeof readLawList.output>["laws"];
@@ -76,40 +77,37 @@ function LawCovered({ law: { all, done }, next, today }: Pick<Seen, "law" | "nex
   );
 }
 
-/** Where a training comes from, and how often: "New York’s law, every year". */
-function useOrigin(): (training: Seen["trainings"][number]) => string {
+/** Whose rule a training is: a law's, the company's, or its own course. */
+function useWhoseRule() {
   const t = useExtracted();
-  const every = useEvery();
   const from = useLawFrom();
 
-  return ({ cardId, everyMonths, isOrdered, taught }) => {
-    const card = cardId ? findLawCard(cardId) : null;
-    const often = every(everyMonths);
-
+  return ({
+    card,
+    isOrdered,
+    taught,
+  }: { card: LawCard | null } & Pick<
+    Seen["trainings"][number],
+    "isOrdered" | "taught"
+  >): string => {
     if (!card) {
       return t({
-        description:
-          "Under a course a company made and asks its people to take. {often} is how often, such as “every year”.",
-        message: "Your own course, {often}",
-        values: { often },
+        description: "Under a course a company made and asks its people to take.",
+        message: "Your own course",
       });
     }
 
     if (taught === "inPerson") {
       return t({
-        description:
-          "Under a training no screen may teach. {often} is how often, such as “every year”.",
-        message: "Taught in person, {often}",
-        values: { often },
+        description: "Beside a training that a person has to teach, never a screen.",
+        message: "Taught in person",
       });
     }
 
     if (!isOrdered) {
       return t({
-        description:
-          "Under a training no law orders: the company decided its people take it. {often} is how often, such as “every year”.",
-        message: "Your rule, {often}",
-        values: { often },
+        description: "Under a training no law orders: the company decided its people take it.",
+        message: "Your rule",
       });
     }
 
@@ -118,16 +116,27 @@ function useOrigin(): (training: Seen["trainings"][number]) => string {
     return place
       ? t({
           description:
-            "Under a training a law asks for. {place} is where, such as New York or Brazil, and {often} how often, such as “every year”.",
-          message: "The law in {place}, {often}",
-          values: { often, place },
+            "Under a training a law asks for. {place} is where, such as New York or Brazil.",
+          message: "The law in {place}",
+          values: { place },
         })
-      : t({
-          description:
-            "Under a training a law asks for. {often} is how often, such as “every year”.",
-          message: "The law, {often}",
-          values: { often },
-        });
+      : t({ description: "Under a training a law asks for.", message: "The law" });
+  };
+}
+
+/** Where a training comes from, and how often: "The law in New York, every year". */
+function useOrigin(): (training: Seen["trainings"][number]) => string {
+  const originOf = useWhoseRule();
+  const every = useEvery();
+  const lawOften = useLawOften();
+
+  return ({ all, cardId, everyMonths, isCompanysChoice, isOrdered, taught }) => {
+    const card = cardId ? findLawCard(cardId) : null;
+    // Until somebody has it, only its law can say how often.
+    const often =
+      card && all === 0 ? lawOften({ everyMonths, isCompanysChoice }) : every(everyMonths);
+
+    return [originOf({ card, isOrdered, taught }), often].filter(Boolean).join(", ");
   };
 }
 

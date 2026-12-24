@@ -1,5 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { type RequirementFacts } from "../../requirements/applies-to";
 import { getNextLawQuestion, listCompanyLaws } from "../../requirements/company-laws";
 import {
   COMPANY_FACTS,
@@ -25,6 +26,12 @@ const questionSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("riskGrade") }),
   z.object({ kind: z.literal("work"), options: z.array(workSchema) }),
 ]);
+
+/** How often a law wants it, which its list says in a few words. */
+function pickOften(card: LawCard, facts: RequirementFacts) {
+  const { everyMonths, isCompanysChoice } = getLawDates(card, facts);
+  return { everyMonths, isCompanysChoice };
+}
 
 function getQuestion(company: PlacedCompany) {
   return getNextLawQuestion(toRequirementFacts(company), new Set(readLawFacts(company).skipped));
@@ -53,6 +60,8 @@ export const readLawList = defineTeamsRead({
         cardId: z.string(),
         /** Every how many months, for a company like this one. Null: once, or as often as it says. */
         everyMonths: z.int().nullable(),
+        /** The law wants it again and leaves how often to the company. */
+        isCompanysChoice: z.boolean(),
         /** A law orders it for them. Otherwise it's what most companies add. */
         isOrdered: z.boolean(),
         /** Something they couldn't answer decides it. */
@@ -87,7 +96,7 @@ export const readLawList = defineTeamsRead({
     return {
       laws: listCompanyLaws(facts).map(({ card, isOrdered, isUnsure }) => ({
         cardId: card.id,
-        everyMonths: getLawDates(card, facts).everyMonths,
+        ...pickOften(card, facts),
         isOrdered,
         isUnsure,
         taught: getWayTaught(card, ours),

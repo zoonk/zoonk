@@ -2,10 +2,10 @@ import { readWords } from "@/lib/laws";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
-import { LOCALE_LABELS } from "@zoonk/utils/locale";
 import { ScaleIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { useEvery } from "./use-rule-words";
+import { useLanguageName } from "./record-words";
+import { useLawOften } from "./use-rule-words";
 
 type Fact = { name: string; value: string | null };
 
@@ -13,6 +13,7 @@ type Fact = { name: string; value: string | null };
 function useLanguages({ offeredIn }: LawCard): string | null {
   const t = useExtracted();
   const format = useFormatter();
+  const nameOf = useLanguageName();
   const languages = [...new Set(offeredIn.flatMap((clause) => clause.languages))];
 
   return languages.length === 0
@@ -25,7 +26,7 @@ function useLanguages({ offeredIn }: LawCard): string | null {
                   "In a list of the languages a training is given in, as in “English and theirs”: each person's own language.",
                 message: "theirs",
               })
-            : LOCALE_LABELS[language],
+            : nameOf(language),
         ),
       );
 }
@@ -48,7 +49,7 @@ export function LawFacts({
   const t = useExtracted();
   const locale = useAppLocale();
   const format = useFormatter();
-  const every = useEvery();
+  const often = useLawOften();
   const languages = useLanguages(card);
   const [text, ...others] = card.texts;
   const isoDate = text?.readOn ?? "";
@@ -60,12 +61,7 @@ export function LawFacts({
     },
     {
       name: t({ description: "How often people take a training a law asks for.", message: "When" }),
-      value: isCompanysChoice
-        ? t({
-            description: "How often a training comes around, where a law leaves it to the company.",
-            message: "As often as you decide",
-          })
-        : every(everyMonths),
+      value: often({ everyMonths, isCompanysChoice }),
     },
     { name: t("Languages"), value: languages },
     {

@@ -2,6 +2,7 @@ import { BringPast } from "@/components/required/bring-past";
 import { getMyPlace } from "@/lib/my-company";
 import { getRequiredPath } from "@/lib/required-paths";
 import { getRequiredTitle } from "@/lib/required-words";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -27,7 +28,7 @@ async function Past({ params }: Pick<Props, "params">) {
   return <BringPast company={address} />;
 }
 
-export default async function PastPage({ params }: Props) {
+async function PastFrame({ params }: Props) {
   const [required, title, { company }] = await Promise.all([
     getRequiredTitle(),
     getTitle(),
@@ -45,5 +46,13 @@ export default async function PastPage({ params }: Props) {
         <Past params={params} />
       </Suspense>
     </PlaceChildPage>
+  );
+}
+
+export default function PastPage(props: Props) {
+  return (
+    <Suspense fallback={<RowsSkeleton />}>
+      <PastFrame {...props} />
+    </Suspense>
   );
 }

@@ -32,7 +32,7 @@ async function Check({ params }: Pick<Props, "params">) {
   return <LawCheck company={address} list={list} settings={settings} />;
 }
 
-export default async function LawCheckPage({ params }: Props) {
+async function LawCheckFrame({ params }: Props) {
   const [required, title, { company }] = await Promise.all([
     getRequiredTitle(),
     getTitle(),
@@ -49,5 +49,13 @@ export default async function LawCheckPage({ params }: Props) {
         <Check params={params} />
       </Suspense>
     </PlaceChildPage>
+  );
+}
+
+export default function LawCheckPage(props: Props) {
+  return (
+    <Suspense fallback={<RowsSkeleton />}>
+      <LawCheckFrame {...props} />
+    </Suspense>
   );
 }
