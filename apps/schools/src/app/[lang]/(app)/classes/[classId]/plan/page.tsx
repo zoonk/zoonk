@@ -1,7 +1,7 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ClassPage } from "@/components/class/class-page";
 import { LibraryChildSkeleton } from "@/components/library/page-skeleton";
-import { ComingRows, DiaryRows } from "@/components/plan/plan-rows";
+import { ComingPlans, DiaryRows } from "@/components/plan/plan-rows";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPlanPath } from "@/lib/school-paths";
@@ -36,23 +36,18 @@ async function ClassPlans({ params }: Props) {
   }
 
   const { coming, past, suggested, today } = readyOrMissing(answer);
-  const hasNext = coming.length + suggested.length > 0;
+  const isEmpty = coming.length + suggested.length + past.length === 0;
 
   return (
     <ClassPage seen={schoolClass} tab="plan">
-      {hasNext && (
-        <PageSection>
-          <PageSectionTitle>{t("Coming up")}</PageSectionTitle>
-          <ComingRows plans={{ coming, suggested, today }} showsClass={false} />
-        </PageSection>
-      )}
+      <ComingPlans plans={{ coming, suggested, today }} showsClass={false} />
       {past.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Taught")}</PageSectionTitle>
           <DiaryRows past={past} showsClass={false} today={today} />
         </PageSection>
       )}
-      {!hasNext && past.length === 0 && (
+      {isEmpty && (
         <p className="text-muted-foreground text-sm">
           {t("Give this class’s subjects a curriculum, and what comes next shows up here.")}
         </p>

@@ -40,6 +40,7 @@ export function getLength(
 export function isToSend({ schoolClass, seen }: Pick<PlanView, "schoolClass" | "seen">): boolean {
   return (
     seen !== null &&
+    seen.planId !== null &&
     schoolClass.readsPlans &&
     seen.may.change &&
     !seen.may.read &&

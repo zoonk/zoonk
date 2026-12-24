@@ -22,10 +22,10 @@ function checkSeen({ ownPlan, revision }: Pick<ClassSession, "ownPlan"> & { revi
 export const saidSchema = z.string().trim().min(1).max(MOST_SAID);
 
 /** Saves the school's own copy. The shared plan stays as it is for everyone else. */
-export const changePlan = defineSchoolChange({
+export const changeClassPlan = defineSchoolChange({
   area: "teaching",
   input: onPlan.extend({ ...seen, content: ownClassSchema, said: saidSchema }),
-  name: "changePlan",
+  name: "changeClassPlan",
   output: z.object({ revision: z.int() }),
   run: async ({ db }, { content, revision, said, sessionId }) => {
     const { ownPlan, planId } = await lockPlan(db, sessionId);

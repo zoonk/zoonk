@@ -6,6 +6,8 @@ import { readPracticeSkill } from "../../library/items/practice-bank";
 import { readCurrentLessonVersion } from "../../library/lessons/lesson-versions";
 import { isSharedLesson } from "../../library/lessons/read-lesson-stage";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
 import { isAiToolOn } from "../ai/ai-tools";
 import { oweNextUnit } from "../content/owe-content";
 import { toInstant } from "../day/school-time";
@@ -144,6 +146,26 @@ function toSaved({ id, language, loaded }: { id: string; language: string; loade
   }
 }
 
+/** Whether this school has it to give: a lesson another keeps to itself isn't there, nor a tool it turned off. */
+async function isTheirs({
+  db,
+  loaded,
+  school,
+}: {
+  db: SchoolsDb;
+  loaded: Loaded;
+  school: SchoolFacts;
+}): Promise<boolean> {
+  if (loaded.kind === "readAloud") {
+    return isAiToolOn(school.settings, "readAloud");
+  }
+
+  return (
+    loaded.kind !== "lesson" ||
+    mayUseLesson({ db, isShared: loaded.isShared, lessonId: loaded.lesson.id })
+  );
+}
+
 /** A lesson, practice, writing, a file or a text to read aloud, for a class or some of it, by a day or any day. */
 export const giveWork = defineSchoolChange({
   alsoChanges: ["learning"],
@@ -165,18 +187,7 @@ export const giveWork = defineSchoolChange({
   ) => {
     const { classId } = target;
 
-    if (!classId || !loaded) {
-      return refuse("notThere");
-    }
-
-    if (loaded.kind === "readAloud" && !isAiToolOn(school.settings, "readAloud")) {
-      return refuse("notThere");
-    }
-
-    if (
-      loaded.kind === "lesson" &&
-      !(await mayUseLesson({ db, isShared: loaded.isShared, lessonId: loaded.lesson.id }))
-    ) {
+    if (!classId || !loaded || !(await isTheirs({ db, loaded, school }))) {
       return refuse("notThere");
     }
 

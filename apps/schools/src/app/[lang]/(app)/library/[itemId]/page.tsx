@@ -6,7 +6,6 @@ import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getItemPath } from "@/lib/school-paths";
 import { getLibraryPage } from "@zoonk/core/schools/library/get-library";
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -20,11 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Item({ params, searchParams }: Props) {
-  const [{ itemId: asked }, query, language] = await Promise.all([
-    params,
-    searchParams,
-    getAppLocale(),
-  ]);
+  const [{ itemId: asked }, query] = await Promise.all([params, searchParams]);
 
   const itemId = readId(asked) ?? notFound();
 
@@ -35,7 +30,6 @@ async function Item({ params, searchParams }: Props) {
           await getLibraryPage({
             classSubjectId: readId(query.class),
             itemId,
-            language,
             schoolId: school.id,
           }),
         );

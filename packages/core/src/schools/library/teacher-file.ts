@@ -94,8 +94,9 @@ async function readPage({
   index: number;
   schoolId: string;
 }) {
+  // PDF.js takes the bytes it's given for itself, and the next page needs them too.
   const image = await (contentType === PDF_CONTENT_TYPE
-    ? renderPdfPage({ bytes, index })
+    ? renderPdfPage({ bytes: new Uint8Array(bytes), index })
     : renderPhotoPage({ bytes, contentType }));
 
   const read = image

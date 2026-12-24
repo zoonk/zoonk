@@ -1,10 +1,8 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { isUuid } from "@zoonk/utils/uuid";
-
-/** A large school's rows take a while, and stopping halfway would only undo it. */
-const TIMEOUT_MS = 600_000;
+import { deleteAsOwner } from "../data/as-owner";
 
 /** Each before what it points at. The test holds this list to every closed table there is. */
 export const DELETED_IN_ORDER = [
@@ -23,6 +21,7 @@ export const DELETED_IN_ORDER = [
   "absences",
   "concerns",
   "meeting_slots",
+  "record_holds",
   "person_notes",
   "school_consents",
   "contacts",
@@ -45,46 +44,72 @@ export const DELETED_IN_ORDER = [
   "school_history",
 ] as const;
 
-function deleteTables(tx: TransactionClient, schoolId: string): Promise<unknown> {
-  return DELETED_IN_ORDER.reduce<Promise<unknown>>(
-    (earlier, table) =>
-      earlier.then(() =>
-        tx.$executeRawUnsafe(`DELETE FROM ${table} WHERE school_id = $1::uuid`, schoolId),
-      ),
-    Promise.resolve(),
-  );
+/** What was paid stays for our own books, without a name, a phone or a file of anyone's. */
+async function settleContracts(tx: TransactionClient, organizationId: string): Promise<void> {
+  await tx.contractPayment.updateMany({
+    data: { fileName: null, fileUrl: null },
+    where: { contract: { organizationId } },
+  });
+
+  await tx.organizationContract.updateMany({
+    data: {
+      askedFor: null,
+      contactEmail: null,
+      contactName: null,
+      contactPhone: null,
+      contactRole: null,
+      fileName: null,
+      fileUrl: null,
+      notes: null,
+    },
+    where: { organizationId },
+  });
+}
+
+/** The name that signed or paid stays with what it paid. One that never did leaves nothing. */
+async function deleteOrganization(tx: TransactionClient, id: string): Promise<void> {
+  const contracts = await tx.organizationContract.count({ where: { organizationId: id } });
+
+  if (contracts === 0) {
+    await tx.organization.deleteMany({ where: { id, stripeCustomerId: null } });
+  }
 }
 
 /**
- * Deletes one school and everything it holds, its history included. The one file that becomes the owner of
- * the schools' tables, which no row security holds back, so it names its school in each statement.
+ * Deletes one school and everything it holds, its history included. No row security holds this back, so each
+ * statement names its school.
  *
  * It asks nobody: whoever calls it has already checked who asked, that nothing holds the records, and that
- * its files are gone. A school with a contract stays until that's settled, since the contract points at it.
+ * its files are gone.
  */
 export async function deleteSchool(schoolId: string): Promise<void> {
   if (!isUuid(schoolId) || schoolId === SHARED_LIBRARY) {
     throw new Error("A school's id is needed to delete one.");
   }
 
-  await prisma.$transaction(
-    async (tx) => {
-      const mine = { where: { schoolId } };
-
-      // Sessions and keys first, so nobody is still inside while their records go.
-      await tx.schoolSession.deleteMany(mine);
-      await tx.schoolKey.deleteMany(mine);
-      await tx.schoolLogin.deleteMany(mine);
-      await tx.schoolDue.deleteMany(mine);
-      await tx.schoolAgreement.deleteMany(mine);
-
-      await tx.$executeRaw`SELECT set_config('role', 'zoonk_schools_owner', true)`;
-      await deleteTables(tx, schoolId);
-      await tx.$executeRaw`SELECT set_config('role', 'none', true)`;
-
-      await tx.school.delete({ where: { id: schoolId } });
-      await tx.organization.delete({ where: { id: schoolId } });
+  await deleteAsOwner(
+    async (db) => {
+      for (const table of DELETED_IN_ORDER) {
+        // oxlint-disable-next-line no-await-in-loop -- Each before what it points at.
+        await db.$executeRawUnsafe(`DELETE FROM ${table} WHERE school_id = $1::uuid`, schoolId);
+      }
     },
-    { timeout: TIMEOUT_MS },
+    {
+      after: async (tx) => {
+        await tx.school.delete({ where: { id: schoolId } });
+        await settleContracts(tx, schoolId);
+        await deleteOrganization(tx, schoolId);
+      },
+      before: async (tx) => {
+        const mine = { where: { schoolId } };
+
+        // Sessions and keys first, so nobody is still inside while their records go.
+        await tx.schoolSession.deleteMany(mine);
+        await tx.schoolKey.deleteMany(mine);
+        await tx.schoolLogin.deleteMany(mine);
+        await tx.schoolDue.deleteMany(mine);
+        await tx.schoolAgreement.deleteMany(mine);
+      },
+    },
   );
 }

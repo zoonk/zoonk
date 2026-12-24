@@ -156,20 +156,29 @@ export type LibraryPage = {
 export async function getLibraryPage({
   classSubjectId,
   itemId,
-  language,
-  schoolId,
+  schoolId: openedIn,
 }: {
   classSubjectId?: string;
   itemId: string;
-  /** For someone who teaches nothing, such as a principal looking around. */
-  language: string;
+  /** The school on screen, for whoever didn't come from a class. */
   schoolId: string;
 }): Promise<SchoolAnswer<LibraryPage>> {
   "use cache: private";
 
-  const [found, teaching, plans, shared, made] = await Promise.all([
+  const teaching = await askTeaching({ range: AHEAD });
+
+  if (teaching.status !== "ready") {
+    return teaching;
+  }
+
+  // Somebody with classes in two schools may come from the other one's.
+  const { schools, tracks: all } = teaching.data;
+  const asked = all.find((track) => track.classSubjectId === classSubjectId);
+  const schoolId = asked?.schoolId ?? openedIn;
+  const tracks = all.filter((track) => track.schoolId === schoolId);
+
+  const [found, plans, shared, made] = await Promise.all([
     readLibraryItem({ itemId, schoolId }),
-    askTeaching({ range: AHEAD, schoolId }),
     listItemPlans(itemId),
     listItemLessons(itemId),
     askSchool(listOwnLessons, { schoolId }),
@@ -179,18 +188,13 @@ export async function getLibraryPage({
     return found;
   }
 
-  if (teaching.status !== "ready") {
-    return teaching;
-  }
-
   const item = found.data;
-  const { schools, tracks } = teaching.data;
   const { others, track } = pickTrack({ classSubjectId, item, tracks });
   const school = schools.find(({ id }) => id === track?.schoolId);
 
   const plan = pickPlan({
     age: track?.age ?? null,
-    language: getTeachingLanguage(school?.languages ?? [language]),
+    language: getTeachingLanguage(school?.languages ?? [item.language]),
     plans,
   });
 
@@ -200,11 +204,11 @@ export async function getLibraryPage({
       : [],
   );
 
-  const asked = tracks
+  const isAsked = tracks
     .flatMap((one) => one.planned)
     .some(({ itemIds, planId }) => planId === null && itemIds.includes(itemId));
 
-  const waiting = asked ? "writing" : "notWritten";
+  const waiting = isAsked ? "writing" : "notWritten";
 
   return {
     data: {

@@ -31,7 +31,7 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
       words: "Lovely start",
     }),
   },
-  changePlan: {
+  changeClassPlan: {
     ...onPlan,
     input: ({ sessionId }) => ({
       content: {

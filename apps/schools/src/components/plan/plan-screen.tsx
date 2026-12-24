@@ -31,6 +31,7 @@ function Change({ actions, view }: { actions: PlanActions; view: PlanView }) {
   const at = seen ?? actions.time;
   const lasts = getLength(at);
   const isTooLong = lasts !== null && page.content !== null && page.content.minutes > lasts;
+
   const mayAsk = draft
     ? at !== null && schoolClass.asksAi
     : Boolean(seen?.may.askAi) && !seen?.may.read;

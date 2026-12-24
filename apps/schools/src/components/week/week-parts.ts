@@ -64,7 +64,14 @@ export function listToSend({
 }: Pick<Week, "classes" | "schools" | "tracks">) {
   const waiting = classes.filter(({ planned, time, track }) => {
     const school = schools.find(({ id }) => id === tracks[track]?.schoolId);
-    return school?.readsPlans && planned?.state === "planned" && !planned.review && !time.isOver;
+
+    return Boolean(
+      school?.readsPlans &&
+      planned?.state === "planned" &&
+      planned.planId &&
+      !planned.review &&
+      !time.isOver,
+    );
   });
 
   return [...Map.groupBy(waiting, ({ track }) => track)].flatMap(([index, own]) => {

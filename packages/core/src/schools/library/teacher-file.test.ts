@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material";
 import { findFileTopics } from "@zoonk/ai/tasks/schools/find-file-topics";
 import { prisma } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -11,6 +13,9 @@ import { getLibraryHome } from "./get-library";
 import { readTeacherFile, writeOwnLessons } from "./teacher-file";
 
 vi.mock("@zoonk/ai/tasks/schools/find-file-topics", () => ({ findFileTopics: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/material/transcribe-material", () => ({ transcribeMaterial: vi.fn() }));
+
+const SCAN = new URL("../../library/sources/_test-fixtures/other-scan.pdf", import.meta.url);
 
 const NOTES = `Our walk to the creek.
 
@@ -82,6 +87,28 @@ describe("a lesson from a teacher's own file", () => {
     await expect(prisma.source.count({ where: { title: "Our walk to the creek" } })).resolves.toBe(
       before,
     );
+  });
+
+  it("reads every page of a scan", async () => {
+    const { classSubjectId } = await makeMathTeacher();
+    answerWith([{ ...TOPIC, item: null, quote: "fast on the outside of the bend" }]);
+
+    vi.mocked(transcribeMaterial).mockResolvedValue({
+      data: { missingWriting: false, text: NOTES },
+      provenance: {} as never,
+      systemPrompt: "",
+      usage: {} as never,
+      userPrompt: "",
+    });
+
+    const answer = await readTeacherFile({
+      classSubjectId,
+      file: { bytes: new Uint8Array(await readFile(SCAN)), contentType: "application/pdf" },
+      gradeKey: "6",
+    });
+
+    expect(answer).toMatchObject({ data: { topics: [{ title: TOPIC.title }] }, status: "ready" });
+    expect(vi.mocked(transcribeMaterial).mock.calls.length).toBeGreaterThan(1);
   });
 
   it("refuses a file with no words and a class that isn't theirs, before any model is asked", async () => {

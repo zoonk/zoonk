@@ -134,6 +134,16 @@ export const UNITED_STATES: PlaceFile = {
       source: FEDERAL_HOLIDAYS,
     },
   ],
+  keeps: {
+    history: {
+      months: null,
+      source: {
+        at: "34 CFR 99.32(a)(2)",
+        readOn: "2026-12-24",
+        url: "https://www.ecfr.gov/current/title-34/subtitle-A/part-99/subpart-D/section-99.32",
+      },
+    },
+  },
   parent: "default",
   passing: [
     { for: ["high"], kind: "credits" },

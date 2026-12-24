@@ -25,6 +25,8 @@ const schema = z.object({
 });
 /* oxlint-enable eslint/sort-keys */
 
+export type FileTopics = z.infer<typeof schema>;
+
 export type FindFileTopicsParams = {
   analytics?: AiGenerationContext;
   file: string;

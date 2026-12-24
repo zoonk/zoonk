@@ -4,6 +4,7 @@ import { seeAiHelp } from "./ai/see-ai-help";
 import { seeRoll } from "./attendance/see-roll";
 import { seeStudentDays } from "./attendance/see-student-days";
 import { takeAttendance } from "./attendance/take-attendance";
+import { MONEY_CAPABILITIES } from "./billing/money-capabilities";
 import {
   addClassSubject,
   addStudentsToClass,
@@ -25,6 +26,7 @@ import {
   takeCourseFromClass,
   takeCourseFromGrade,
 } from "./courses/give-course";
+import { DATA_CAPABILITIES } from "./data/data-capabilities";
 import { listToday } from "./day/list-today";
 import { seatNewcomer, seeNewcomer } from "./day/newcomer";
 import { sayHowItWent } from "./day/say-how-it-went";
@@ -32,7 +34,7 @@ import { seeClass } from "./day/see-class";
 import { seeClassLearning } from "./day/see-class-learning";
 import { seeStudent, seeStudentFamily, seeStudentLearning } from "./day/see-student";
 import { FAMILY_CAPABILITIES } from "./families/family-capabilities";
-import { exportHistory, seeHistory } from "./history/see-history";
+import { seeHistory } from "./history/see-history";
 import {
   answerImport,
   fillImport,
@@ -75,7 +77,6 @@ import { askToCorrectAlert, listAlerts, saveHealthNote } from "./people/health-n
 import { joinPeople, splitPeople } from "./people/join-people";
 import { listPeople } from "./people/list-people";
 import { seePerson } from "./people/see-person";
-import { seeContract } from "./plans/see-contract";
 import { dropRole, saveRole, seeRoles } from "./roles/school-roles";
 import { endRole, giveRole } from "./roles/staff-roles";
 import { ROOM_CAPABILITIES } from "./room/room-capabilities";
@@ -106,8 +107,7 @@ import { TEACHING_CAPABILITIES } from "./teaching/teaching-capabilities";
 import { TEST_CAPABILITIES } from "./tests/test-capabilities";
 import { checkAnswer, checkWork, letGoAhead, seeToCheck } from "./work/check-work";
 import { giveWork, takeBackWork } from "./work/give-work";
-import { addWorkFile, handIn, keepDraft, removeWorkFile, takeBackHandIn } from "./work/hand-in";
-import { handInFor, seeWorkFile, seeWorkFolder } from "./work/hand-in-for";
+import { HAND_IN_CAPABILITIES } from "./work/hand-in-capabilities";
 import {
   answerGivenLesson,
   finishLesson,
@@ -166,7 +166,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   saveImport,
   seeAgreement,
   seeAiHelp,
-  seeContract,
   seeClassChoices,
   seeContacts,
   seeCustody,
@@ -251,7 +250,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   changeSignInSettings,
   dropRole,
   endRole,
-  exportHistory,
   giveRole,
   inviteFamilies,
   inviteStaff,
@@ -270,7 +268,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeStaffToInvite,
 
   // Given work, the student's own app and who they can ask for.
-  addWorkFile,
   answerPractice,
   askForPerson,
   changeAiSettings,
@@ -281,12 +278,8 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   finishPractice,
   giveWork,
   goToStudent,
-  handIn,
-  handInFor,
-  keepDraft,
   letGoAhead,
   listMyWork,
-  removeWorkFile,
   sayWeTalked,
   seeAiSettings,
   seeAsks,
@@ -299,11 +292,11 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeTalk,
   seeToCheck,
   seeToGive,
-  seeWorkFile,
-  seeWorkFolder,
   startPractice,
-  takeBackHandIn,
   takeBackWork,
+  ...DATA_CAPABILITIES,
+  ...HAND_IN_CAPABILITIES,
+  ...MONEY_CAPABILITIES,
   ...ROOM_CAPABILITIES,
   ...FAMILY_CAPABILITIES,
   ...MARKS_CAPABILITIES,

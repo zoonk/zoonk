@@ -34,10 +34,12 @@ function ClassWords({
   shown: { planned, title },
   subjectName,
   track,
+  when,
 }: {
   shown: WeekClass;
   subjectName: string;
   track: Week["tracks"][number];
+  when: string | undefined;
 }) {
   const t = useExtracted();
 
@@ -47,6 +49,7 @@ function ClassWords({
   return (
     <>
       <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
+        {when && <span className="sr-only">{when}</span>}
         {track.className}
         {isDone && <DoneMark />}
       </span>
@@ -80,6 +83,7 @@ export function WeekClassCard({
   shown,
   subjectName,
   track,
+  when,
 }: {
   /** While something is dragged, whether it could land here. */
   isTarget: boolean;
@@ -89,6 +93,7 @@ export function WeekClassCard({
   shown: WeekClass;
   subjectName: string;
   track: Week["tracks"][number];
+  when?: string;
 }) {
   const t = useExtracted();
   const { planned, time, title } = shown;
@@ -139,7 +144,7 @@ export function WeekClassCard({
         )}
         href={getHref({ shown, track })}
       >
-        <ClassWords shown={shown} subjectName={subjectName} track={track} />
+        <ClassWords shown={shown} subjectName={subjectName} track={track} when={when} />
       </LearnLink>
       {isMovable && (
         <Button

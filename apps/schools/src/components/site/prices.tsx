@@ -1,5 +1,6 @@
+import { getFirstPlace } from "@/lib/first-price-place";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
-import { PRICES, PRICE_PLACES, type PricePlace, getFirstPlace } from "@/lib/prices";
+import { PRICES, PRICE_PLACES, type PricePlace } from "@zoonk/core/schools/billing/prices";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";

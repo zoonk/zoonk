@@ -62,6 +62,7 @@
     "./stripe/stop-web-plus": "./src/stripe/stop-web-plus.ts",
     "./stripe/subscription-events": "./src/stripe/subscription-events.ts",
     "./team-invitation-email": "./src/team-invitation-email.ts",
+    "./translations/get-translations": "./src/translations/get-translations.ts",
     "./user-blobs": "./src/user-blobs.ts",
     "./username-rules": "./src/username-rules.ts"
   },

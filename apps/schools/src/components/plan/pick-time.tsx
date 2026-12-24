@@ -1,6 +1,6 @@
 "use client";
 
-import { showComingDay } from "@/lib/school-clock";
+import { showNearDay } from "@/lib/school-clock";
 import { type PlanClass } from "@zoonk/core/schools/teaching/see-plan";
 import {
   ListGroup,
@@ -24,7 +24,7 @@ export function useTimeName(today: string) {
   const locale = useAppLocale();
 
   return ({ day, starts }: { day: string; starts: string | null }) => {
-    const shown = showComingDay({ day, locale, today });
+    const shown = showNearDay({ day, locale, today });
 
     return starts
       ? t({
@@ -53,7 +53,7 @@ function TimeRow({
       <ListRowButton chevron={false} disabled={isTaken} onClick={onPick}>
         <ListRowBody>
           <ListRowContent>
-            <ListRowTitle>{name}</ListRowTitle>
+            <ListRowTitle className="first-letter:uppercase">{name}</ListRowTitle>
           </ListRowContent>
           {taken && <ListRowTrailing className="font-sans">{taken}</ListRowTrailing>}
         </ListRowBody>

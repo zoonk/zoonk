@@ -13,3 +13,13 @@ export async function listPersonIds(db: SchoolsDb, personId: string): Promise<st
 
   return [personId, ...joined.map(({ id }) => id)];
 }
+
+/** The same from any of their records: one that was joined to another finds that one, and all of its own. */
+export async function listWholePerson(db: SchoolsDb, personId: string): Promise<string[]> {
+  const person = await db.schoolPerson.findUnique({
+    select: { mergedIntoId: true },
+    where: { id: personId },
+  });
+
+  return listPersonIds(db, person?.mergedIntoId ?? personId);
+}

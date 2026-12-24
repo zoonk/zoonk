@@ -3,6 +3,7 @@
 import { useExtracted } from "next-intl";
 import { useFamilyHistoryWords } from "./use-family-history-words";
 import { useMarksHistoryWords } from "./use-marks-history-words";
+import { useRecordsHistoryWords } from "./use-records-history-words";
 
 /**
  * What each change or read is called in the history, as few words as say it. One that isn't here shows the
@@ -12,6 +13,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
   const t = useExtracted();
   const families = useFamilyHistoryWords();
   const marks = useMarksHistoryWords();
+  const records = useRecordsHistoryWords();
 
   const calendar = t("School calendar");
   const plan = t("Class plan");
@@ -27,6 +29,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
   return {
     ...families,
     ...marks,
+    ...records,
     acceptAgreement: t("Agreement accepted"),
     addClassSubject: setup,
     addContact: t("Phone or email added"),
@@ -41,11 +44,11 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     changeAiSettings: t("Artificial intelligence"),
     changeCalmTime: grading,
     changeClass: setup,
+    changeClassPlan: plan,
     changeCustody: t("What an adult may do"),
     changeGrading: grading,
     changeHelpers: t("Who students can ask for"),
     changePerson: t("Details"),
-    changePlan: plan,
     changeSchoolCrest: t("Crest"),
     changeSchoolLook: t("Name and color"),
     changeSignInSettings: t("How students sign in"),

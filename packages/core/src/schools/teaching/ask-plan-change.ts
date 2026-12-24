@@ -9,7 +9,7 @@ import { askSchoolNow, changeSchool } from "../access/run-school-capability";
 import { askAboutContent } from "../ai/ask-about-content";
 import { getSharedItem, getSharedPlan } from "../library/shared-items";
 import { readName } from "../places/read-name";
-import { changePlan, saidSchema } from "./change-plan";
+import { changeClassPlan, saidSchema } from "./change-plan";
 import { toClassContent } from "./own-plan";
 import { onPlan } from "./plan-place";
 import { seePlan } from "./see-plan";
@@ -141,7 +141,7 @@ export async function askPlanChange(sent: z.input<typeof inputSchema>): Promise<
     return refused("notAboutThis");
   }
 
-  const saved = await changeSchool(changePlan, { content, revision, said, sessionId });
+  const saved = await changeSchool(changeClassPlan, { content, revision, said, sessionId });
 
   if (saved.status === "ready") {
     return { data: saved.data, status: "ready" };

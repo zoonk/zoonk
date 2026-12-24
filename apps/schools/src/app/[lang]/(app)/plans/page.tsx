@@ -1,6 +1,6 @@
 import { SchoolOnly } from "@/components/app/school-only";
 import { LibraryRowsSkeleton } from "@/components/library/library-home";
-import { ComingRows, DiaryRows } from "@/components/plan/plan-rows";
+import { ComingPlans, DiaryRows } from "@/components/plan/plan-rows";
 import { PlansToRead } from "@/components/plan/plans-to-read";
 import { canKeepClasses } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -36,12 +36,7 @@ async function Plans({ readsFor }: { readsFor: string | null }) {
   return (
     <div className="flex flex-col gap-10">
       {waiting.length > 0 && <PlansToRead plans={waiting} today={today} />}
-      {coming.length > 0 && (
-        <PageSection>
-          <PageSectionTitle>{t("Coming up")}</PageSectionTitle>
-          <ComingRows plans={{ coming, suggested, today }} showsClass />
-        </PageSection>
-      )}
+      <ComingPlans plans={{ coming, suggested, today }} showsClass />
       {past.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Taught")}</PageSectionTitle>

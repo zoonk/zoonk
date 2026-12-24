@@ -6,6 +6,9 @@ import { getSchoolDay } from "../access/school-day";
 import { listExpectedStudents } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 
+/** One answer, right or wrong, says nothing about a student yet. */
+const FEWEST_ANSWERS = 2;
+const MOSTLY_RIGHT = 0.75;
 const MOST_SKILLS = 24;
 /** Fewer than this many students says nothing about a class. */
 const ENOUGH = 3;
@@ -52,14 +55,30 @@ export const seeStanding = defineSchoolRead({
             },
           });
 
+    const answers = await db.workAnswer.groupBy({
+      _count: true,
+      by: ["personId", "skillId", "verdict"],
+      where: { personId: { in: personIds }, skillId: { in: skillIds } },
+    });
+
+    // What's remembered for good takes days, and a class that got it right last week can still build on it.
+    const known = rows.flatMap(({ personId, skillId, state }) => {
+      const own = answers.filter((one) => one.personId === personId && one.skillId === skillId);
+      const all = own.reduce((sum, { _count }) => sum + _count, 0);
+      const right = own.find(({ verdict }) => verdict === "right")?._count ?? 0;
+      const isLearning = state === "learning";
+
+      return isLearning && all < FEWEST_ANSWERS
+        ? []
+        : [{ knows: !isLearning || right >= all * MOSTLY_RIGHT, personId, skillId }];
+    });
+
     const people = await db.schoolPerson.findMany({
       select: { id: true, languages: true },
       where: { id: { in: personIds } },
     });
 
-    const learning = new Set(
-      rows.filter(({ state }) => state === "learning").map(({ personId }) => personId),
-    );
+    const learning = new Set(known.flatMap(({ knows, personId }) => (knows ? [] : [personId])));
 
     const byLanguage = Map.groupBy(
       people.flatMap(({ id, languages: [language] }) => (language ? [{ id, language }] : [])),
@@ -73,9 +92,9 @@ export const seeStanding = defineSchoolRead({
         students: students.filter(({ personId }) => own.some(({ id }) => id === personId)),
       })),
       skills: skillIds.flatMap((id) => {
-        const tried = rows.filter(({ skillId }) => skillId === id);
-        const knows = tried.filter(({ state }) => state === "mastered" || state === "solid");
-        return tried.length < ENOUGH ? [] : [{ id, knows: knows.length, tried: tried.length }];
+        const tried = known.filter(({ skillId }) => skillId === id);
+        const right = tried.filter(({ knows }) => knows);
+        return tried.length < ENOUGH ? [] : [{ id, knows: right.length, tried: tried.length }];
       }),
     };
   },
