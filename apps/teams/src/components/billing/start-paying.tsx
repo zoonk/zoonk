@@ -101,6 +101,7 @@ export function OfferLines({ company, offer, people }: Paying) {
 
 export function AddCardButton({ company, offer }: Pick<Paying, "company" | "offer">) {
   const t = useExtracted();
+  const locale = useAppLocale();
   const money = useMoney(offer.currency);
 
   const words = t({
@@ -111,7 +112,7 @@ export function AddCardButton({ company, offer }: Pick<Paying, "company" | "offe
     values: { price: money(offer.personCents) },
   });
 
-  const { pending, press } = useOpenPage(() => openCheckoutAction({ company, words }));
+  const { pending, press } = useOpenPage(() => openCheckoutAction({ company, locale, words }));
 
   return (
     <EnterButton busy={pending} onClick={press}>

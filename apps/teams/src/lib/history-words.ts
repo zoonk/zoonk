@@ -1,5 +1,6 @@
 import "server-only";
 import { type HistoryKind } from "@zoonk/core/teams/settings/history-kinds";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { type getHistory } from "./reads";
 
@@ -14,8 +15,11 @@ function toNames(value: unknown): string[] {
 }
 
 /** What each change says, from what was kept of it. */
-export async function getHistoryWords() {
-  const [t, format] = await Promise.all([getExtracted("history"), getFormatter()]);
+export async function getHistoryWords(locale: SupportedLocale) {
+  const [t, format] = await Promise.all([
+    getExtracted({ locale, namespace: "history" }),
+    getFormatter({ locale }),
+  ]);
 
   const roles: Readonly<Record<string, string>> = {
     learns: t("learns"),
@@ -38,6 +42,12 @@ export async function getHistoryWords() {
     work: t("what the company has"),
   };
 
+  const uses: Readonly<Record<string, string>> = {
+    calls: t("practice by phone"),
+    chats: t("practice by message"),
+    help: t("help in lessons"),
+  };
+
   const words: Record<HistoryKind, (entry: HistoryEntry) => string> = {
     applyPeopleList: ({ after }) =>
       t("added a list: {added} new, {changed} changed, {left} left", {
@@ -46,6 +56,7 @@ export async function getHistoryWords() {
         left: toText(after.left),
       }),
     approvePeople: ({ after }) => t("let {names} in", { names: format.list(toNames(after.names)) }),
+    askOwnerToPay: () => t("asked an owner to add a card"),
     bringBackPerson: ({ about }) => t("brought {name} back", { name: about ?? "" }),
     changeCompanySettings: ({ after }) =>
       t("changed {things}", {
@@ -66,9 +77,13 @@ export async function getHistoryWords() {
       t("made a team: {team}", { team: about ?? toText(after.name) }),
     makeJoinLink: ({ after }) =>
       t("made a link for {count} people", { count: toText(after.maxPeople) }),
+    markClosed: () => t("closed the company"),
+    openAgain: () => t("opened the company again"),
     openCompany: ({ after }) => t("opened {company}", { company: toText(after.name) }),
     ownerByDomain: ({ about, after }) =>
       t("made {name} the owner, by the company’s email", { name: about ?? toText(after.name) }),
+    recordPlanChange: ({ after }) =>
+      after.plan === "canceled" ? t("canceled the plan") : t("kept the plan"),
     renameGroup: ({ after, before }) =>
       t("renamed a team: “{before}” is “{after}”", {
         after: toText(after.name),
@@ -76,7 +91,16 @@ export async function getHistoryWords() {
       }),
     sendNotice: ({ after }) =>
       t("sent what people are told to {count} people", { count: toText(after.people) }),
+    setAiLimit: ({ after }) =>
+      after.limitCents === null
+        ? t("took the limit off artificial intelligence")
+        : t("changed the limit of artificial intelligence"),
     stopJoinLink: () => t("stopped a link"),
+    switchUse: ({ after }) => {
+      const [[what, isOn] = []] = Object.entries(after);
+      const use = uses[what ?? ""] ?? "";
+      return isOn ? t("turned on {what}", { what: use }) : t("turned off {what}", { what: use });
+    },
     takeOutPerson: ({ about }) => t("took {name} out", { name: about ?? "" }),
     undoPeopleList: () => t("undid a list"),
   };
