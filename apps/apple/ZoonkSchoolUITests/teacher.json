@@ -9,14 +9,8 @@
           "here": 25,
           "isRinging": false,
           "marks": [
-            {
-              "code": "unexcused",
-              "enrollmentId": "6140bd79-5cb5-7d9b-872c-6a1269696834"
-            },
-            {
-              "code": "late",
-              "enrollmentId": "f65ad413-dffa-7706-80bb-dbfed96a6864"
-            }
+            { "code": "unexcused", "enrollmentId": "6140bd79-5cb5-7d9b-872c-6a1269696834" },
+            { "code": "late", "enrollmentId": "f65ad413-dffa-7706-80bb-dbfed96a6864" }
           ],
           "of": 26,
           "revision": 1,
@@ -40,9 +34,7 @@
               "day": "2026-12-24",
               "ends": "11:30",
               "endsAt": "2026-12-24T21:30:00.000Z",
-              "languages": [
-                "en"
-              ],
+              "languages": ["en"],
               "plans": [],
               "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
               "sessionSlot": 1,
@@ -61,13 +53,7 @@
                 "pt": "Matemática",
                 "tr": "Matematik"
               },
-              "roll": {
-                "slot": 1,
-                "taken": {
-                  "here": 25,
-                  "of": 26
-                }
-              },
+              "roll": { "slot": 1, "taken": { "here": 25, "of": 26 } },
               "state": "planned"
             },
             {
@@ -77,9 +63,7 @@
               "day": "2026-12-24",
               "ends": "13:00",
               "endsAt": "2026-12-24T23:00:00.000Z",
-              "languages": [
-                "en"
-              ],
+              "languages": ["en"],
               "plans": [],
               "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
               "sessionSlot": 1,
@@ -98,13 +82,7 @@
                 "pt": "Ciências",
                 "tr": "Fen bilimleri"
               },
-              "roll": {
-                "slot": 1,
-                "taken": {
-                  "here": 25,
-                  "of": 26
-                }
-              },
+              "roll": { "slot": 1, "taken": { "here": 25, "of": 26 } },
               "state": "planned"
             },
             {
@@ -114,9 +92,7 @@
               "day": "2026-12-24",
               "ends": "15:00",
               "endsAt": "2026-12-25T01:00:00.000Z",
-              "languages": [
-                "en"
-              ],
+              "languages": ["en"],
               "plans": [],
               "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
               "sessionSlot": 1,
@@ -124,13 +100,7 @@
               "startsAt": "2026-12-25T00:00:00.000Z",
               "subjectKey": "english",
               "subjectName": null,
-              "roll": {
-                "slot": 1,
-                "taken": {
-                  "here": 25,
-                  "of": 26
-                }
-              },
+              "roll": { "slot": 1, "taken": { "here": 25, "of": 26 } },
               "state": "planned"
             }
           ],
@@ -142,9 +112,7 @@
             "day": "2026-12-25",
             "ends": "11:30",
             "endsAt": "2026-12-25T21:30:00.000Z",
-            "languages": [
-              "en"
-            ],
+            "languages": ["en"],
             "plans": [],
             "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
             "sessionSlot": 1,
@@ -216,12 +184,7 @@
               "name": "Riverbend School",
               "personId": "5b9e50f3-031b-7417-80c0-11cb3f001997",
               "place": "US-OR",
-              "roles": [
-                {
-                  "name": null,
-                  "role": "teacher"
-                }
-              ],
+              "roles": [{ "name": null, "role": "teacher" }],
               "timeZone": "Etc/GMT+10"
             }
           ]
@@ -243,9 +206,7 @@
               "day": "2026-12-24",
               "ends": "11:30",
               "endsAt": "2026-12-24T21:30:00.000Z",
-              "languages": [
-                "en"
-              ],
+              "languages": ["en"],
               "plans": [],
               "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
               "sessionSlot": 1,
@@ -264,10 +225,7 @@
                 "pt": "Matemática",
                 "tr": "Matematik"
               },
-              "roll": {
-                "slot": 1,
-                "taken": null
-              },
+              "roll": { "slot": 1, "taken": null },
               "state": "planned"
             },
             {
@@ -277,9 +235,7 @@
               "day": "2026-12-24",
               "ends": "13:00",
               "endsAt": "2026-12-24T23:00:00.000Z",
-              "languages": [
-                "en"
-              ],
+              "languages": ["en"],
               "plans": [],
               "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
               "sessionSlot": 1,
@@ -298,10 +254,7 @@
                 "pt": "Ciências",
                 "tr": "Fen bilimleri"
               },
-              "roll": {
-                "slot": 1,
-                "taken": null
-              },
+              "roll": { "slot": 1, "taken": null },
               "state": "planned"
             },
             {
@@ -311,9 +264,7 @@
               "day": "2026-12-24",
               "ends": "15:00",
               "endsAt": "2026-12-25T01:00:00.000Z",
-              "languages": [
-                "en"
-              ],
+              "languages": ["en"],
               "plans": [],
               "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
               "sessionSlot": 1,
@@ -321,10 +272,7 @@
               "startsAt": "2026-12-25T00:00:00.000Z",
               "subjectKey": "english",
               "subjectName": null,
-              "roll": {
-                "slot": 1,
-                "taken": null
-              },
+              "roll": { "slot": 1, "taken": null },
               "state": "planned"
             }
           ],
@@ -336,9 +284,7 @@
             "day": "2026-12-25",
             "ends": "11:30",
             "endsAt": "2026-12-25T21:30:00.000Z",
-            "languages": [
-              "en"
-            ],
+            "languages": ["en"],
             "plans": [],
             "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
             "sessionSlot": 1,
@@ -382,9 +328,7 @@
       "operation": "openKeptDay",
       "body": {
         "data": {
-          "personIds": [
-            "5b9e50f3-031b-7417-80c0-11cb3f001997"
-          ],
+          "personIds": ["5b9e50f3-031b-7417-80c0-11cb3f001997"],
           "rolls": [
             {
               "canChange": true,
@@ -464,9 +408,7 @@
               "every": "day",
               "hasCards": false,
               "isOpen": true,
-              "languages": [
-                "en"
-              ],
+              "languages": ["en"],
               "revision": 0,
               "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
               "seenBy": "5b9e50f3-031b-7417-80c0-11cb3f001997",
@@ -492,12 +434,7 @@
                   "code": null,
                   "enrollmentId": "402061d8-a767-7dc6-8df7-d16808205917",
                   "found": null,
-                  "name": {
-                    "full": "Isaac",
-                    "initials": "IB",
-                    "kept": "Isaac",
-                    "short": "Isaac"
-                  },
+                  "name": { "full": "Isaac", "initials": "IB", "kept": "Isaac", "short": "Isaac" },
                   "number": 9,
                   "personId": "d74e493c-ec51-7188-8cd5-41b9c45e1b35",
                   "told": null
@@ -507,12 +444,7 @@
                   "code": null,
                   "enrollmentId": "ca6d2260-e262-7b36-8afc-74a3220b3873",
                   "found": null,
-                  "name": {
-                    "full": "Imani",
-                    "initials": "IB",
-                    "kept": "Imani",
-                    "short": "Imani"
-                  },
+                  "name": { "full": "Imani", "initials": "IB", "kept": "Imani", "short": "Imani" },
                   "number": 20,
                   "personId": "8a74287e-ad8c-7916-846f-53e226b241ac",
                   "told": null
@@ -522,12 +454,7 @@
                   "code": null,
                   "enrollmentId": "f562efeb-ab2b-72ce-8b56-37ed1c2a5dd6",
                   "found": null,
-                  "name": {
-                    "full": "Mina",
-                    "initials": "MC",
-                    "kept": "Mina",
-                    "short": "Mina"
-                  },
+                  "name": { "full": "Mina", "initials": "MC", "kept": "Mina", "short": "Mina" },
                   "number": 13,
                   "personId": "04b8ba1c-446f-790c-82fd-80ac8d8c4f47",
                   "told": null
@@ -552,12 +479,7 @@
                   "code": null,
                   "enrollmentId": "6140bd79-5cb5-7d9b-872c-6a1269696834",
                   "found": null,
-                  "name": {
-                    "full": "Yusuf",
-                    "initials": "YD",
-                    "kept": "Yusuf",
-                    "short": "Yusuf"
-                  },
+                  "name": { "full": "Yusuf", "initials": "YD", "kept": "Yusuf", "short": "Yusuf" },
                   "number": 16,
                   "personId": "b19f7f9f-a76a-7f53-82c0-ccd712852d87",
                   "told": null
@@ -567,12 +489,7 @@
                   "code": null,
                   "enrollmentId": "40671c6c-7cf9-774a-84e9-e0deb76d8408",
                   "found": null,
-                  "name": {
-                    "full": "Nora",
-                    "initials": "NF",
-                    "kept": "Nora",
-                    "short": "Nora"
-                  },
+                  "name": { "full": "Nora", "initials": "NF", "kept": "Nora", "short": "Nora" },
                   "number": 22,
                   "personId": "5171b759-2edd-7411-8a17-6807379c0a3a",
                   "told": null
@@ -582,12 +499,7 @@
                   "code": null,
                   "enrollmentId": "9d9edc55-29e4-7428-8e76-43e09fcd93d4",
                   "found": null,
-                  "name": {
-                    "full": "Diego",
-                    "initials": "DF",
-                    "kept": "Diego",
-                    "short": "Diego"
-                  },
+                  "name": { "full": "Diego", "initials": "DF", "kept": "Diego", "short": "Diego" },
                   "number": 18,
                   "personId": "dc3fdf0b-3c0f-7f72-817d-7f0ae22535f6",
                   "told": null
@@ -597,12 +509,7 @@
                   "code": null,
                   "enrollmentId": "f65ad413-dffa-7706-80bb-dbfed96a6864",
                   "found": null,
-                  "name": {
-                    "full": "Farah",
-                    "initials": "FH",
-                    "kept": "Farah",
-                    "short": "Farah"
-                  },
+                  "name": { "full": "Farah", "initials": "FH", "kept": "Farah", "short": "Farah" },
                   "number": 6,
                   "personId": "cec18747-9a9e-7b4b-8548-9730edbdec4f",
                   "told": null
@@ -612,12 +519,7 @@
                   "code": null,
                   "enrollmentId": "cf104fda-c07b-7511-835f-401efe58bcb1",
                   "found": null,
-                  "name": {
-                    "full": "Freya",
-                    "initials": "FH",
-                    "kept": "Freya",
-                    "short": "Freya"
-                  },
+                  "name": { "full": "Freya", "initials": "FH", "kept": "Freya", "short": "Freya" },
                   "number": 19,
                   "personId": "77d1ce20-4aa7-723e-8ae5-d682ec7e74ec",
                   "told": null
@@ -627,12 +529,7 @@
                   "code": null,
                   "enrollmentId": "bfc9e8b1-206a-7a06-8584-5d96f484504e",
                   "found": null,
-                  "name": {
-                    "full": "Ben",
-                    "initials": "BI",
-                    "kept": "Ben",
-                    "short": "Ben"
-                  },
+                  "name": { "full": "Ben", "initials": "BI", "kept": "Ben", "short": "Ben" },
                   "number": 2,
                   "personId": "5529d6b0-98fc-7f2b-811a-3f793341fbf0",
                   "told": null
@@ -642,12 +539,7 @@
                   "code": null,
                   "enrollmentId": "75b43a18-491a-7872-8250-cbcdaba55645",
                   "found": null,
-                  "name": {
-                    "full": "Kira",
-                    "initials": "KL",
-                    "kept": "Kira",
-                    "short": "Kira"
-                  },
+                  "name": { "full": "Kira", "initials": "KL", "kept": "Kira", "short": "Kira" },
                   "number": 11,
                   "personId": "cb5dfb06-efca-77f6-89d8-763b71804955",
                   "told": null
@@ -657,12 +549,7 @@
                   "code": null,
                   "enrollmentId": "cec929f9-e3e6-7d51-87a6-34d951edec76",
                   "found": null,
-                  "name": {
-                    "full": "Leo",
-                    "initials": "LM",
-                    "kept": "Leo",
-                    "short": "Leo"
-                  },
+                  "name": { "full": "Leo", "initials": "LM", "kept": "Leo", "short": "Leo" },
                   "number": 12,
                   "personId": "ad96e357-188b-71cc-831d-40ba75227810",
                   "told": null
@@ -672,12 +559,7 @@
                   "code": null,
                   "enrollmentId": "13f7fa79-b9ea-702b-8406-bfd98481d9f7",
                   "found": null,
-                  "name": {
-                    "full": "Theo",
-                    "initials": "TM",
-                    "kept": "Theo",
-                    "short": "Theo"
-                  },
+                  "name": { "full": "Theo", "initials": "TM", "kept": "Theo", "short": "Theo" },
                   "number": 26,
                   "personId": "c9514b01-a3b4-7974-8e3e-f1e13b90dfc6",
                   "told": null
@@ -687,12 +569,7 @@
                   "code": null,
                   "enrollmentId": "346e5940-9d8a-75e8-88d0-9dc37a89ef28",
                   "found": null,
-                  "name": {
-                    "full": "Ava",
-                    "initials": "AM",
-                    "kept": "Ava",
-                    "short": "Ava"
-                  },
+                  "name": { "full": "Ava", "initials": "AM", "kept": "Ava", "short": "Ava" },
                   "number": 1,
                   "personId": "399a0647-5594-7eb8-8dc5-f5b20d432ea1",
                   "told": null
@@ -702,12 +579,7 @@
                   "code": null,
                   "enrollmentId": "ca0679f8-3da8-7d81-8dea-f3ac0e87d9a7",
                   "found": null,
-                  "name": {
-                    "full": "Gus",
-                    "initials": "GN",
-                    "kept": "Gus",
-                    "short": "Gus"
-                  },
+                  "name": { "full": "Gus", "initials": "GN", "kept": "Gus", "short": "Gus" },
                   "number": 7,
                   "personId": "cde49ec8-4e78-7fe4-8494-31d5459e283d",
                   "told": null
@@ -717,12 +589,7 @@
                   "code": null,
                   "enrollmentId": "77a0f50e-5836-759a-8332-cbb7cb340c29",
                   "found": null,
-                  "name": {
-                    "full": "Amara",
-                    "initials": "AO",
-                    "kept": "Amara",
-                    "short": "Amara"
-                  },
+                  "name": { "full": "Amara", "initials": "AO", "kept": "Amara", "short": "Amara" },
                   "number": 17,
                   "personId": "533123f3-cc16-79a0-82f9-3e710a18d578",
                   "told": null
@@ -732,12 +599,7 @@
                   "code": null,
                   "enrollmentId": "8ed17c18-8f4d-70a6-8c2c-9a5bf1b06742",
                   "found": null,
-                  "name": {
-                    "full": "Jonah",
-                    "initials": "JP",
-                    "kept": "Jonah",
-                    "short": "Jonah"
-                  },
+                  "name": { "full": "Jonah", "initials": "JP", "kept": "Jonah", "short": "Jonah" },
                   "number": 10,
                   "personId": "794ad1eb-aab0-7f67-8f64-ffb783305806",
                   "told": null
@@ -747,12 +609,7 @@
                   "code": null,
                   "enrollmentId": "3a11d6b5-ef23-7cfd-8271-c0f55e48b2df",
                   "found": null,
-                  "name": {
-                    "full": "Hazel",
-                    "initials": "HQ",
-                    "kept": "Hazel",
-                    "short": "Hazel"
-                  },
+                  "name": { "full": "Hazel", "initials": "HQ", "kept": "Hazel", "short": "Hazel" },
                   "number": 8,
                   "personId": "69434681-f097-714c-8377-f06daa3d71c6",
                   "told": null
@@ -762,12 +619,7 @@
                   "code": null,
                   "enrollmentId": "3feae2ee-2e8b-7e54-891f-cb62ca4b503c",
                   "found": null,
-                  "name": {
-                    "full": "Priya",
-                    "initials": "PR",
-                    "kept": "Priya",
-                    "short": "Priya"
-                  },
+                  "name": { "full": "Priya", "initials": "PR", "kept": "Priya", "short": "Priya" },
                   "number": 23,
                   "personId": "75c0d2f1-849a-7827-8f99-4255ec620262",
                   "told": null
@@ -777,12 +629,7 @@
                   "code": null,
                   "enrollmentId": "634d91ba-8621-7d1e-86b0-af28ebedce42",
                   "found": null,
-                  "name": {
-                    "full": "Caleb",
-                    "initials": "CR",
-                    "kept": "Caleb",
-                    "short": "Caleb"
-                  },
+                  "name": { "full": "Caleb", "initials": "CR", "kept": "Caleb", "short": "Caleb" },
                   "number": 3,
                   "personId": "bed27074-45e0-7426-8e00-485dd633cffa",
                   "told": null
@@ -792,12 +639,7 @@
                   "code": null,
                   "enrollmentId": "e749b74c-f7bd-71b2-836d-38670fdfb1c0",
                   "found": null,
-                  "name": {
-                    "full": "Noah",
-                    "initials": "NR",
-                    "kept": "Noah",
-                    "short": "Noah"
-                  },
+                  "name": { "full": "Noah", "initials": "NR", "kept": "Noah", "short": "Noah" },
                   "number": 14,
                   "personId": "76e7ef6e-5322-7bdf-864f-9d6a5448f30e",
                   "told": null
@@ -807,12 +649,7 @@
                   "code": null,
                   "enrollmentId": "d6b9124e-1320-7421-8569-8105fed83c1d",
                   "found": null,
-                  "name": {
-                    "full": "Daisy",
-                    "initials": "DR",
-                    "kept": "Daisy",
-                    "short": "Daisy"
-                  },
+                  "name": { "full": "Daisy", "initials": "DR", "kept": "Daisy", "short": "Daisy" },
                   "number": 4,
                   "personId": "f2d9af32-2ebd-7acc-857d-524afe36e7e5",
                   "told": null
@@ -822,12 +659,7 @@
                   "code": null,
                   "enrollmentId": "da6668f1-51f2-7eb9-8302-d465466384d7",
                   "found": null,
-                  "name": {
-                    "full": "Omar",
-                    "initials": "OS",
-                    "kept": "Omar",
-                    "short": "Omar"
-                  },
+                  "name": { "full": "Omar", "initials": "OS", "kept": "Omar", "short": "Omar" },
                   "number": 15,
                   "personId": "0a711389-646f-7db9-857c-c924822f109e",
                   "told": null
@@ -837,12 +669,7 @@
                   "code": null,
                   "enrollmentId": "fae1f47a-8cee-769f-8f76-d5250036025c",
                   "found": null,
-                  "name": {
-                    "full": "Lucas",
-                    "initials": "LT",
-                    "kept": "Lucas",
-                    "short": "Lucas"
-                  },
+                  "name": { "full": "Lucas", "initials": "LT", "kept": "Lucas", "short": "Lucas" },
                   "number": 21,
                   "personId": "dde32dba-bb26-7fe5-8f29-cb5d77ed2911",
                   "told": null
@@ -852,12 +679,7 @@
                   "code": null,
                   "enrollmentId": "b3b3f4c2-5398-7589-8666-7804fdecf8e3",
                   "found": null,
-                  "name": {
-                    "full": "Elena",
-                    "initials": "EV",
-                    "kept": "Elena",
-                    "short": "Elena"
-                  },
+                  "name": { "full": "Elena", "initials": "EV", "kept": "Elena", "short": "Elena" },
                   "number": 5,
                   "personId": "165a8995-4eb5-7751-8e8e-c8301cd0bff3",
                   "told": null
@@ -895,9 +717,7 @@
                 "day": "2026-12-24",
                 "ends": "11:30",
                 "endsAt": "2026-12-24T21:30:00.000Z",
-                "languages": [
-                  "en"
-                ],
+                "languages": ["en"],
                 "plans": [],
                 "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
                 "sessionSlot": 1,
@@ -916,10 +736,7 @@
                   "pt": "Matemática",
                   "tr": "Matematik"
                 },
-                "roll": {
-                  "slot": 1,
-                  "taken": null
-                },
+                "roll": { "slot": 1, "taken": null },
                 "state": "planned"
               },
               {
@@ -929,9 +746,7 @@
                 "day": "2026-12-24",
                 "ends": "13:00",
                 "endsAt": "2026-12-24T23:00:00.000Z",
-                "languages": [
-                  "en"
-                ],
+                "languages": ["en"],
                 "plans": [],
                 "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
                 "sessionSlot": 1,
@@ -950,10 +765,7 @@
                   "pt": "Ciências",
                   "tr": "Fen bilimleri"
                 },
-                "roll": {
-                  "slot": 1,
-                  "taken": null
-                },
+                "roll": { "slot": 1, "taken": null },
                 "state": "planned"
               },
               {
@@ -963,9 +775,7 @@
                 "day": "2026-12-24",
                 "ends": "15:00",
                 "endsAt": "2026-12-25T01:00:00.000Z",
-                "languages": [
-                  "en"
-                ],
+                "languages": ["en"],
                 "plans": [],
                 "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
                 "sessionSlot": 1,
@@ -973,10 +783,7 @@
                 "startsAt": "2026-12-25T00:00:00.000Z",
                 "subjectKey": "english",
                 "subjectName": null,
-                "roll": {
-                  "slot": 1,
-                  "taken": null
-                },
+                "roll": { "slot": 1, "taken": null },
                 "state": "planned"
               }
             ],
@@ -988,9 +795,7 @@
               "day": "2026-12-25",
               "ends": "11:30",
               "endsAt": "2026-12-25T21:30:00.000Z",
-              "languages": [
-                "en"
-              ],
+              "languages": ["en"],
               "plans": [],
               "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
               "sessionSlot": 1,
@@ -1026,9 +831,7 @@
     },
     {
       "operation": "seeRoll",
-      "sent": {
-        "classId": "f5e62574-9725-7d10-8fa2-933f6fc5af08"
-      },
+      "sent": { "classId": "f5e62574-9725-7d10-8fa2-933f6fc5af08" },
       "body": {
         "data": {
           "canChange": true,
@@ -1108,9 +911,7 @@
           "every": "day",
           "hasCards": false,
           "isOpen": true,
-          "languages": [
-            "en"
-          ],
+          "languages": ["en"],
           "revision": 0,
           "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
           "seenBy": "5b9e50f3-031b-7417-80c0-11cb3f001997",
@@ -1166,12 +967,7 @@
               "code": null,
               "enrollmentId": "f562efeb-ab2b-72ce-8b56-37ed1c2a5dd6",
               "found": null,
-              "name": {
-                "full": "Mina Cho",
-                "initials": "MC",
-                "kept": "Mina",
-                "short": "Mina"
-              },
+              "name": { "full": "Mina Cho", "initials": "MC", "kept": "Mina", "short": "Mina" },
               "number": 13,
               "personId": "04b8ba1c-446f-790c-82fd-80ac8d8c4f47",
               "told": null
@@ -1211,12 +1007,7 @@
               "code": null,
               "enrollmentId": "40671c6c-7cf9-774a-84e9-e0deb76d8408",
               "found": null,
-              "name": {
-                "full": "Nora Feld",
-                "initials": "NF",
-                "kept": "Nora",
-                "short": "Nora"
-              },
+              "name": { "full": "Nora Feld", "initials": "NF", "kept": "Nora", "short": "Nora" },
               "number": 22,
               "personId": "5171b759-2edd-7411-8a17-6807379c0a3a",
               "told": null
@@ -1256,29 +1047,17 @@
               "code": null,
               "enrollmentId": "cf104fda-c07b-7511-835f-401efe58bcb1",
               "found": null,
-              "name": {
-                "full": "Freya Holm",
-                "initials": "FH",
-                "kept": "Freya",
-                "short": "Freya"
-              },
+              "name": { "full": "Freya Holm", "initials": "FH", "kept": "Freya", "short": "Freya" },
               "number": 19,
               "personId": "77d1ce20-4aa7-723e-8ae5-d682ec7e74ec",
               "told": null
             },
             {
-              "alerts": [
-                "Peanuts. His pen is in the office, top drawer."
-              ],
+              "alerts": ["Peanuts. His pen is in the office, top drawer."],
               "code": null,
               "enrollmentId": "bfc9e8b1-206a-7a06-8584-5d96f484504e",
               "found": null,
-              "name": {
-                "full": "Ben Ito",
-                "initials": "BI",
-                "kept": "Ben",
-                "short": "Ben"
-              },
+              "name": { "full": "Ben Ito", "initials": "BI", "kept": "Ben", "short": "Ben" },
               "number": 2,
               "personId": "5529d6b0-98fc-7f2b-811a-3f793341fbf0",
               "told": null
@@ -1288,12 +1067,7 @@
               "code": null,
               "enrollmentId": "75b43a18-491a-7872-8250-cbcdaba55645",
               "found": null,
-              "name": {
-                "full": "Kira Lund",
-                "initials": "KL",
-                "kept": "Kira",
-                "short": "Kira"
-              },
+              "name": { "full": "Kira Lund", "initials": "KL", "kept": "Kira", "short": "Kira" },
               "number": 11,
               "personId": "cb5dfb06-efca-77f6-89d8-763b71804955",
               "told": null
@@ -1303,12 +1077,7 @@
               "code": null,
               "enrollmentId": "cec929f9-e3e6-7d51-87a6-34d951edec76",
               "found": null,
-              "name": {
-                "full": "Leo Marsh",
-                "initials": "LM",
-                "kept": "Leo",
-                "short": "Leo"
-              },
+              "name": { "full": "Leo Marsh", "initials": "LM", "kept": "Leo", "short": "Leo" },
               "number": 12,
               "personId": "ad96e357-188b-71cc-831d-40ba75227810",
               "told": null
@@ -1318,29 +1087,17 @@
               "code": null,
               "enrollmentId": "13f7fa79-b9ea-702b-8406-bfd98481d9f7",
               "found": null,
-              "name": {
-                "full": "Theo Marsh",
-                "initials": "TM",
-                "kept": "Theo",
-                "short": "Theo"
-              },
+              "name": { "full": "Theo Marsh", "initials": "TM", "kept": "Theo", "short": "Theo" },
               "number": 26,
               "personId": "c9514b01-a3b4-7974-8e3e-f1e13b90dfc6",
               "told": null
             },
             {
-              "alerts": [
-                "Peanuts. Her pen is in the office."
-              ],
+              "alerts": ["Peanuts. Her pen is in the office."],
               "code": null,
               "enrollmentId": "346e5940-9d8a-75e8-88d0-9dc37a89ef28",
               "found": null,
-              "name": {
-                "full": "Ava Moss",
-                "initials": "AM",
-                "kept": "Ava",
-                "short": "Ava"
-              },
+              "name": { "full": "Ava Moss", "initials": "AM", "kept": "Ava", "short": "Ava" },
               "number": 1,
               "personId": "399a0647-5594-7eb8-8dc5-f5b20d432ea1",
               "told": null
@@ -1350,12 +1107,7 @@
               "code": null,
               "enrollmentId": "ca0679f8-3da8-7d81-8dea-f3ac0e87d9a7",
               "found": null,
-              "name": {
-                "full": "Gus Nolan",
-                "initials": "GN",
-                "kept": "Gus",
-                "short": "Gus"
-              },
+              "name": { "full": "Gus Nolan", "initials": "GN", "kept": "Gus", "short": "Gus" },
               "number": 7,
               "personId": "cde49ec8-4e78-7fe4-8494-31d5459e283d",
               "told": null
@@ -1365,12 +1117,7 @@
               "code": null,
               "enrollmentId": "77a0f50e-5836-759a-8332-cbb7cb340c29",
               "found": null,
-              "name": {
-                "full": "Amara Osei",
-                "initials": "AO",
-                "kept": "Amara",
-                "short": "Amara"
-              },
+              "name": { "full": "Amara Osei", "initials": "AO", "kept": "Amara", "short": "Amara" },
               "number": 17,
               "personId": "533123f3-cc16-79a0-82f9-3e710a18d578",
               "told": null
@@ -1380,12 +1127,7 @@
               "code": null,
               "enrollmentId": "8ed17c18-8f4d-70a6-8c2c-9a5bf1b06742",
               "found": null,
-              "name": {
-                "full": "Jonah Pike",
-                "initials": "JP",
-                "kept": "Jonah",
-                "short": "Jonah"
-              },
+              "name": { "full": "Jonah Pike", "initials": "JP", "kept": "Jonah", "short": "Jonah" },
               "number": 10,
               "personId": "794ad1eb-aab0-7f67-8f64-ffb783305806",
               "told": null
@@ -1410,12 +1152,7 @@
               "code": null,
               "enrollmentId": "3feae2ee-2e8b-7e54-891f-cb62ca4b503c",
               "found": null,
-              "name": {
-                "full": "Priya Rao",
-                "initials": "PR",
-                "kept": "Priya",
-                "short": "Priya"
-              },
+              "name": { "full": "Priya Rao", "initials": "PR", "kept": "Priya", "short": "Priya" },
               "number": 23,
               "personId": "75c0d2f1-849a-7827-8f99-4255ec620262",
               "told": null
@@ -1425,12 +1162,7 @@
               "code": null,
               "enrollmentId": "634d91ba-8621-7d1e-86b0-af28ebedce42",
               "found": null,
-              "name": {
-                "full": "Caleb Reid",
-                "initials": "CR",
-                "kept": "Caleb",
-                "short": "Caleb"
-              },
+              "name": { "full": "Caleb Reid", "initials": "CR", "kept": "Caleb", "short": "Caleb" },
               "number": 3,
               "personId": "bed27074-45e0-7426-8e00-485dd633cffa",
               "told": null
@@ -1440,12 +1172,7 @@
               "code": null,
               "enrollmentId": "e749b74c-f7bd-71b2-836d-38670fdfb1c0",
               "found": null,
-              "name": {
-                "full": "Noah Reyes",
-                "initials": "NR",
-                "kept": "Noah",
-                "short": "Noah"
-              },
+              "name": { "full": "Noah Reyes", "initials": "NR", "kept": "Noah", "short": "Noah" },
               "number": 14,
               "personId": "76e7ef6e-5322-7bdf-864f-9d6a5448f30e",
               "told": null
@@ -1470,12 +1197,7 @@
               "code": null,
               "enrollmentId": "da6668f1-51f2-7eb9-8302-d465466384d7",
               "found": null,
-              "name": {
-                "full": "Omar Saleh",
-                "initials": "OS",
-                "kept": "Omar",
-                "short": "Omar"
-              },
+              "name": { "full": "Omar Saleh", "initials": "OS", "kept": "Omar", "short": "Omar" },
               "number": 15,
               "personId": "0a711389-646f-7db9-857c-c924822f109e",
               "told": null
@@ -1485,12 +1207,7 @@
               "code": null,
               "enrollmentId": "fae1f47a-8cee-769f-8f76-d5250036025c",
               "found": null,
-              "name": {
-                "full": "Lucas Tran",
-                "initials": "LT",
-                "kept": "Lucas",
-                "short": "Lucas"
-              },
+              "name": { "full": "Lucas Tran", "initials": "LT", "kept": "Lucas", "short": "Lucas" },
               "number": 21,
               "personId": "dde32dba-bb26-7fe5-8f29-cb5d77ed2911",
               "told": null
@@ -1500,12 +1217,7 @@
               "code": null,
               "enrollmentId": "b3b3f4c2-5398-7589-8666-7804fdecf8e3",
               "found": null,
-              "name": {
-                "full": "Elena Voss",
-                "initials": "EV",
-                "kept": "Elena",
-                "short": "Elena"
-              },
+              "name": { "full": "Elena Voss", "initials": "EV", "kept": "Elena", "short": "Elena" },
               "number": 5,
               "personId": "165a8995-4eb5-7751-8e8e-c8301cd0bff3",
               "told": null
@@ -1534,16 +1246,12 @@
     },
     {
       "operation": "listClasses",
-      "sent": {
-        "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360"
-      },
+      "sent": { "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360" },
       "body": {
         "data": {
           "classes": [
             {
-              "gradeKeys": [
-                "6"
-              ],
+              "gradeKeys": ["6"],
               "id": "f5e62574-9725-7d10-8fa2-933f6fc5af08",
               "name": "6A",
               "students": 26,
@@ -1757,9 +1465,7 @@
               }
             }
           ],
-          "languages": [
-            "en"
-          ],
+          "languages": ["en"],
           "own": [],
           "subjects": [
             {

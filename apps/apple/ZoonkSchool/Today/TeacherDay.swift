@@ -204,16 +204,8 @@ private struct ClassCard: View {
 
   var body: some View {
     TopCard {
-      FlowLayout(spacing: 10) {
-        if let subjectName {
-          SubjectLabel(
-            subject: SchoolSubject.color(of: subject), words: Text(verbatim: subjectName))
-        }
-        if let time { DayDetail(words: time) }
-        if let school {
-          SchoolCrest(
-            name: school.name, color: school.color, url: school.crest, size: 20, isNamed: true)
-        }
+      if subjectName != nil || time != nil || school != nil {
+        facts
       }
 
       Text(verbatim: className)
@@ -258,6 +250,20 @@ private struct ClassCard: View {
           Text("Open the class", tableName: "Today", comment: "Opens the class's own page.")
         }
         .buttonStyle(.outline)
+      }
+    }
+  }
+
+  private var facts: some View {
+    FlowLayout(spacing: 10) {
+      if let subjectName {
+        SubjectLabel(
+          subject: SchoolSubject.color(of: subject), words: Text(verbatim: subjectName))
+      }
+      if let time { DayDetail(words: time) }
+      if let school {
+        SchoolCrest(
+          name: school.name, color: school.color, url: school.crest, size: 20, isNamed: true)
       }
     }
   }

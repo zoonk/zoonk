@@ -65,7 +65,7 @@ private struct AskedView: View {
 
     ZoonkList {
       Section {
-        QuestionView(
+        QuestionInRoom(
           question: run.question, isShown: asked.isShown,
           bars: asked.isShown && !run.countsTables ? asked.bars(run.question) : nil,
           hands: run.usesCards || run.isRace || asked.isShown ? nil : asked.hands
@@ -166,7 +166,7 @@ private struct CountSheet: View {
 
 /// One question on the teacher's phone, in the words to write on a board or read out. `bars` are what
 /// the room said, once the answer is shown, and `hands` where they're counted before that.
-private struct QuestionView: View {
+private struct QuestionInRoom: View {
   let question: RoomQuestion
   let isShown: Bool
   let bars: [Int]?
