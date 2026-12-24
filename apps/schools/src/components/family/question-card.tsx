@@ -18,7 +18,7 @@ const MOST_HERE = 3;
 
 /** One thing a school asks, answered where it's read. */
 export function QuestionCard({
-  question: { choices, deliveryId, kind, language, title, words },
+  question: { choices, deliveryId, language, title, words },
 }: {
   question: FamilyQuestion;
 }) {
@@ -42,8 +42,8 @@ export function QuestionCard({
 
       if (said?.status !== "ready") {
         showErrorToast(t("That didn’t get through. Try again."));
-      } else if (said.data.next === "calling") {
-        // Who is calling is on the message's own page.
+      } else if (said.data.next === "looking") {
+        // What the school does now is on the message's own page.
         router.push(getTalkPath(deliveryId));
       } else {
         router.refresh();
@@ -73,7 +73,7 @@ export function QuestionCard({
               lang={language}
               onClick={() => answer(key)}
               size="lg"
-              variant={kind === "yesNo" && key === "yes" ? "default" : "outline"}
+              variant="outline"
             >
               {label}
             </Button>

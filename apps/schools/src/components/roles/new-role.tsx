@@ -1,6 +1,6 @@
 "use client";
 
-import { FormSheet } from "@/components/people/form-sheet";
+import { FormSheet } from "@/components/app/form-sheet";
 import { saveRoleAction } from "@/lib/access-actions";
 import { useChange } from "@/lib/use-change";
 import { ROLE_REACHES, type RoleReach } from "@zoonk/core/schools/roles/role-list";
@@ -52,7 +52,7 @@ export function NewRole({ schoolId }: { schoolId: string }) {
         busy={pending}
         canSave={name.trim().length > 0}
         onClose={() => setIsOpen(false)}
-        onSave={save}
+        onSubmit={save}
         open={isOpen}
         title={t("New role")}
       >

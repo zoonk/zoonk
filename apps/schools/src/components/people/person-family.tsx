@@ -1,5 +1,6 @@
 "use client";
 
+import { FormSheet } from "@/components/app/form-sheet";
 import {
   addGuardianAction,
   changeCustodyAction,
@@ -30,7 +31,6 @@ import { useId, useOptimistic, useState, useTransition } from "react";
 import { type z } from "zod";
 import { useSecondStep } from "../second-step/second-step-provider";
 import { type SeenContacts } from "./contact-rows";
-import { FormSheet } from "./form-sheet";
 import { useRelationName } from "./role-name";
 import { usePersonReasons } from "./use-person-reasons";
 
@@ -139,7 +139,7 @@ function AddAdult({
       busy={pending}
       canSave={givenName.trim() !== "" && relation.trim() !== ""}
       onClose={onClose}
-      onSave={() =>
+      onSubmit={() =>
         change(
           () =>
             addGuardianAction({

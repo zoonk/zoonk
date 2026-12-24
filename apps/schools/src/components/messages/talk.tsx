@@ -4,6 +4,7 @@ import { openTalkAction, writeInTalkAction } from "@/lib/message-actions";
 import { showSchoolMoment } from "@/lib/school-clock";
 import { getAnswerFilePath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
+import { type SeenMessage } from "@zoonk/core/schools/messages/see-message";
 import { type SaidMessage } from "@zoonk/core/schools/messages/see-thread";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -143,7 +144,7 @@ function Write({ deliveryId, to }: { deliveryId: string; to: string }) {
     >
       <Textarea
         aria-label={t("Write to {name}", { name: to })}
-        className="max-h-48 min-h-11 flex-1"
+        className="max-h-48 min-h-11 flex-1 py-2"
         maxLength={MAX_WORDS}
         onChange={(event) => setWords(event.target.value)}
         placeholder={t("Write to {name}", { name: to })}
@@ -203,8 +204,9 @@ export function Talk({
 }
 
 /** A message of the school's that asks something, answered on the family's own page as on its link. */
-export function OwnMessage({ deliveryId }: { deliveryId: string }) {
-  const { opened, read } = useMessage({ deliveryId });
+export function OwnMessage({ message }: { message: SeenMessage }) {
+  const deliveryId = message.id;
+  const { opened, read } = useMessage({ deliveryId }, message);
 
   return opened.status === "ready" ? (
     <MessageView address={{ deliveryId }} message={opened.message} onAnswered={read} />

@@ -1,5 +1,9 @@
 type Named = { key: string; name: string };
 
+export function nameGradeRange(first: string, last: string): string {
+  return first === last ? first : `${first} –\u00A0${last}`;
+}
+
 /**
  * A run of grades by its ends, "Kindergarten – Grade 8", and any others by their names. `every` is the
  * school's own order.
@@ -31,7 +35,7 @@ export function nameGrades({
 
   const names = runs.map((run) => {
     const [first, last] = [run.at(0)?.name ?? "", run.at(-1)?.name ?? ""];
-    return run.length > 1 ? `${first} – ${last}` : first;
+    return nameGradeRange(first, last);
   });
 
   return new Intl.ListFormat(locale, { type: "unit" }).format(names);

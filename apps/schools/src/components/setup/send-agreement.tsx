@@ -1,6 +1,6 @@
 "use client";
 
-import { FormSheet } from "@/components/people/form-sheet";
+import { FormSheet } from "@/components/app/form-sheet";
 import { sendAgreementAction } from "@/lib/access-actions";
 import { useChange } from "@/lib/use-change";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -51,7 +51,7 @@ export function SendAgreement({ next, schoolId }: { next: string; schoolId: stri
         busy={pending}
         canSave={name.trim() !== "" && email.trim() !== ""}
         onClose={() => setIsOpen(false)}
-        onSave={send}
+        onSubmit={send}
         open={isOpen}
         title={t("Who can say yes for your school?")}
       >

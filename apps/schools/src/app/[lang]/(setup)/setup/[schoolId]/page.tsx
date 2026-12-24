@@ -1,5 +1,6 @@
 import { ConfirmSchool } from "@/components/setup/confirm-school";
-import { StepPage, StepRowsSkeleton } from "@/components/setup/step-page";
+import { StepPage } from "@/components/setup/step-page";
+import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { getSetupSchool } from "@/lib/setup-school";
 import { countTerms } from "@zoonk/core/schools/places/place-words";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
@@ -41,7 +42,7 @@ export default async function ConfirmSchoolPage({ params }: Props) {
     <Suspense
       fallback={
         <StepPage title={t("Here’s how your school works")}>
-          <StepRowsSkeleton />
+          <ListSkeleton />
         </StepPage>
       }
     >

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hideNames, listNamesIn, readNamesAs, showNames, toNameWords } from "./hide-names";
+import { hideNames, listNamesIn, sayNames, showNames, toNameWords } from "./hide-names";
 
 const SCHOOL = toNameWords([
   "Maria Eduarda",
@@ -82,6 +82,14 @@ describe(hideNames, () => {
     const hidden = hideNames("⟦0⟧ and Omar", SCHOOL);
 
     expect(showNames(hidden.text, hidden)).toBe("0 and Omar");
-    expect(readNamesAs(hidden.text, "your child")).toBe("0 and your child");
+    expect(sayNames(hidden, () => "your child")).toBe("0 and your child");
+  });
+
+  it("says a whole name once, however many words it has", () => {
+    const hidden = hideNames("Maria Eduarda dos Santos can talk with Omar", SCHOOL);
+
+    expect(sayNames(hidden, (words) => `[${words.join(" ")}]`)).toBe(
+      "[Maria Eduarda Santos] can talk with [Omar]",
+    );
   });
 });

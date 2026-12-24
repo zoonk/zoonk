@@ -267,11 +267,11 @@ export function CycleSheet({ onClose, year }: SheetProps) {
         onChange={setNext}
         value={next}
       />
-      {losesHours && (
-        <p className="text-muted-foreground text-sm" role="status">
+      <div role="status">
+        <p className={losesHours ? "text-muted-foreground text-sm" : "invisible text-sm"}>
           {t("The hours your classes already have will be cleared.")}
         </p>
-      )}
+      </div>
     </FormSheet>
   );
 }

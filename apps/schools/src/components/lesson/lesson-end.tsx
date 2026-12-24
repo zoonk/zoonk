@@ -13,9 +13,7 @@ import {
   TaskBody,
 } from "@zoonk/learn/_components/task-layout";
 import { DrawnCertificate } from "@zoonk/learn/certificates/certificate-drawing";
-import { FailedMoment } from "@zoonk/learn/session/failed-moment";
 import { MomentHeader } from "@zoonk/learn/session/moment-header";
-import { PendingMoment } from "@zoonk/learn/session/pending-moment";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { type LessonEndSlotProps } from "@zoonk/player/lesson/lesson-player-context";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -24,7 +22,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 import { BuddyCheer } from "../buddy/school-buddy";
-import { AnswerMarks } from "../work/answer-marks";
+import { LessonResult } from "./lesson-result";
 
 function DoneLink() {
   const t = useExtracted();
@@ -125,8 +123,7 @@ function CourseEnd({ certificate }: { certificate: NonNullable<End["certificate"
   );
 }
 
-/** What they did and what's next. No score, no prize and nothing to come back for. */
-function LessonEnd({
+export function renderLessonEnd({
   classSubjectId,
   completion,
   courseId,
@@ -139,43 +136,22 @@ function LessonEnd({
   end: End | null;
   title: string;
 }) {
-  const t = useExtracted();
-
-  if (completion.status === "failed") {
-    return <FailedMoment failures={completion.failures} onRetry={onRetry} />;
-  }
-
-  if (completion.status === "saving" || !end) {
-    return <PendingMoment action={t("Next lesson")} />;
-  }
-
-  if (end.certificate) {
+  if (completion.status === "saved" && end?.certificate) {
     return <CourseEnd certificate={end.certificate} />;
   }
 
-  return (
-    <>
-      <TaskBody className="gap-8">
-        <BuddyCheer />
-        <MomentHeader title={title} />
-        <AnswerMarks finished={end.finished} />
-        {end.next && (
-          <p className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-sm">{t("Next lesson")}</span>
-            <span className="text-base font-medium text-pretty">{end.next.title}</span>
-          </p>
-        )}
-      </TaskBody>
-      <TaskActionBar>
-        <TaskActions>
-          <EndActions classSubjectId={classSubjectId} courseId={courseId} next={end.next} />
-        </TaskActions>
-      </TaskActionBar>
-    </>
-  );
-}
+  const next = end?.next ?? null;
 
-/** For the player's own end slot, which takes a function. */
-export function renderLessonEnd(props: React.ComponentProps<typeof LessonEnd>) {
-  return <LessonEnd {...props} />;
+  return (
+    <LessonResult
+      cheer={<BuddyCheer />}
+      completion={completion}
+      finished={end?.finished}
+      next={next?.title}
+      onRetry={onRetry}
+      title={title}
+    >
+      <EndActions classSubjectId={classSubjectId} courseId={courseId} next={next} />
+    </LessonResult>
+  );
 }

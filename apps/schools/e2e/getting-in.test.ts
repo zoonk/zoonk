@@ -220,7 +220,7 @@ test("someone whose last role ended hears it with their next tap, and their othe
 
   await passSecondStep(dana);
   await principal.goto("/settings/roles/teacher");
-  await principal.getByRole("button", { name: "Take this role from Marina Alves" }).click();
+  await principal.getByRole("button", { name: "Take away this role from Marina Alves" }).click();
   await principal.getByRole("button", { name: "Take away" }).last().click();
 
   await expect(principal.getByRole("button", { name: "Add someone" })).toBeVisible();

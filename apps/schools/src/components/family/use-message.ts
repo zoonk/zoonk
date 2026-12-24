@@ -13,8 +13,11 @@ export type OpenedMessage =
 const TOUCHES = ["keydown", "pointerdown", "wheel"] as const;
 
 /** Reads the message an address opens, and says it was opened once somebody touches the page. */
-export function useMessage(address: MessageAddress) {
-  const [opened, setOpened] = useState<OpenedMessage>({ status: "loading" });
+export function useMessage(address: MessageAddress, initial?: SeenMessage) {
+  const [opened, setOpened] = useState<OpenedMessage>(
+    initial ? { message: initial, status: "ready" } : { status: "loading" },
+  );
+
   const isTouched = useRef(false);
   const { deliveryId, link } = address;
 
@@ -33,9 +36,11 @@ export function useMessage(address: MessageAddress) {
   const readFirst = useEffectEvent(() => void read());
 
   useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- The message comes after the page, from the address in it.
-    readFirst();
-  }, []);
+    if (!initial) {
+      // oxlint-disable-next-line react/set-state-in-effect -- Only the browser has a link's fragment.
+      readFirst();
+    }
+  }, [initial]);
 
   const isReady = opened.status === "ready";
 

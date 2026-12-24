@@ -28,7 +28,7 @@ import { toJson } from "../work/to-json";
 import { readStory } from "./absence-story";
 import { announceAbsence } from "./announce-absence";
 import { seeAbsences } from "./list-absences";
-import { sayWhereTheyAre, sayWhoAnswered } from "./look-for-child";
+import { callFamily, sayWhereTheyAre, sayWhoAnswered } from "./look-for-child";
 import { noteFamilyWords } from "./settle-absence";
 
 const channels = vi.hoisted(() => ({ open: new Map() }));
@@ -482,12 +482,8 @@ describe("an absence nobody explained", () => {
     await work();
 
     await expect(answer(mail.sent[0], "unknown")).resolves.toStrictEqual({
-      data: { next: "calling" },
+      data: { next: "looking" },
       status: "ready",
-    });
-
-    await expect(look(mail.sent[0])).resolves.toMatchObject({
-      data: { calledBy: "Olga Rossi", state: "alarm" },
     });
 
     const { alarmed: first } = await work();
@@ -526,6 +522,26 @@ describe("an absence nobody explained", () => {
 
     expect(absences).toMatchObject([{ state: "closed" }]);
     expect(readStory(absences[0]?.story).at(-1)).toMatchObject({ step: "here" });
+  });
+
+  it("names a caller to the family only once somebody at school said they're calling", async () => {
+    await sayAway("unexcused");
+    wait(2 * MINUTE);
+    await work();
+    await answer(mail.sent[0], "unknown");
+
+    // She'd wait for a call nobody is making.
+    await expect(look(mail.sent[0])).resolves.toMatchObject({
+      data: { calledBy: null, state: "alarm" },
+    });
+
+    const [waiting] = await desk();
+    const { absenceId = "", personId = "" } = waiting ?? {};
+    await world.as("office", () => changeSchool(callFamily, { absenceId, personId }));
+
+    await expect(look(mail.sent[0])).resolves.toMatchObject({
+      data: { calledBy: "Olga Rossi", state: "alarm" },
+    });
   });
 
   describe("with the mark changed to a reason, by somebody who didn't see the child", () => {
@@ -664,7 +680,7 @@ describe("an absence nobody explained", () => {
 
     // And what she knows still counts.
     await expect(answer(mail.to(other)[0], "unknown")).resolves.toMatchObject({
-      data: { next: "calling" },
+      data: { next: "looking" },
     });
 
     await expect(work()).resolves.toMatchObject({ alarmed: [world.staffId("office")] });
@@ -721,7 +737,7 @@ describe("an absence nobody explained", () => {
       await expect(look(mail.sent[1])).resolves.toMatchObject({ data: { title: WRONG } });
 
       await expect(answer(mail.sent[2], "unknown")).resolves.toMatchObject({
-        data: { next: "calling" },
+        data: { next: "looking" },
       });
     });
 

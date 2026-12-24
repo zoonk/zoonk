@@ -2,8 +2,12 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { openOn } from "../access/school-day";
 import { unseal } from "../access/seal";
 import { whyNotForget } from "../data/may-forget";
+import { readAlerts } from "../day/read-alerts";
+import { shownNameSchema } from "../day/see-class";
+import { nameClassmates } from "../day/shown-name";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { toShownName } from "./list-people";
@@ -51,6 +55,20 @@ const personSchema = z.object({
   schoolId: z.string(),
 });
 
+const studentSchema = z.object({
+  alerts: z.array(z.string()),
+  classes: z.array(z.object({ id: z.string(), name: z.string() })),
+  may: z.object({
+    seeAttendance: z.boolean(),
+    seeFamily: z.boolean(),
+    seeLearning: z.boolean(),
+    seeNotes: z.boolean(),
+    writeNotes: z.boolean(),
+  }),
+  name: shownNameSchema,
+});
+export type SeenStudent = z.output<typeof studentSchema>;
+
 export type SeenPerson = z.output<typeof personSchema>;
 
 function toIsoDay(day: Date | null): string | null {
@@ -76,13 +94,18 @@ export const seePerson = defineSchoolRead({
   area: "people",
   input: z.strictObject({ personId: uuidSchema() }),
   name: "seePerson",
-  output: personSchema,
+  output: personSchema.extend({ student: studentSchema }),
   run: async ({ db, may, now, school }, { personId }) => {
     const ids = await listPersonIds(db, personId);
 
     const person = await db.schoolPerson.findUniqueOrThrow({
       include: {
         children: { select: { child: { select: NAMES }, relation: true } },
+        enrollments: {
+          orderBy: { kind: "asc" },
+          select: { schoolClass: { select: { id: true, name: true } } },
+          where: openOn({ now, schools: [school] }),
+        },
         merged: { select: NAMES },
         roles: {
           select: {
@@ -112,6 +135,7 @@ export const seePerson = defineSchoolRead({
       enrollments.map(({ schoolClass }) => schoolClass.yearId),
     );
 
+    const alerts = await readAlerts({ db, personIds: [personId] });
     const why = await whyNotForget(db, { now, personId, school });
 
     return {
@@ -155,6 +179,18 @@ export const seePerson = defineSchoolRead({
         role,
       })),
       schoolId: school.id,
+      student: {
+        alerts: alerts.get(personId) ?? [],
+        classes: person.enrollments.map(({ schoolClass }) => schoolClass),
+        may: {
+          seeAttendance: may("see", "attendance"),
+          seeFamily: may("see", "contacts"),
+          seeLearning: may("see", "learning"),
+          seeNotes: may("see", "notes"),
+          writeNotes: may("change", "notes"),
+        },
+        name: nameClassmates([person])(person),
+      },
     };
   },
   target: ({ personId }) => ({ person: personId }),

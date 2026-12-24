@@ -5,7 +5,7 @@ import { asSchool, schoolClassFixture } from "../../../packages/core/src/_test-u
 import { type writeItems } from "../../../packages/core/src/schools/_test-utils/written-item";
 import { openYear } from "../../../packages/core/src/schools/places/open-year";
 import { signInNewPerson } from "./account";
-import { runInCore } from "./school";
+import { runInCore } from "./run-in-core";
 
 const DAYS_AROUND_NOW = 30;
 

@@ -122,11 +122,11 @@ function ResultCell({
   return (
     <button
       aria-haspopup="dialog"
-      aria-label={`${student.name.full}, ${words.term}`}
-      className="hover:bg-muted focus-visible:ring-ring/50 h-11 min-w-16 rounded-md px-2 text-end outline-none focus-visible:ring-[3px]"
+      className="hover:bg-muted focus-visible:ring-ring/50 relative h-11 min-w-16 rounded-md px-2 text-end outline-none focus-visible:ring-[3px]"
       onClick={onOpen}
       type="button"
     >
+      <span className="sr-only">{`${student.name.full}, ${words.term} `}</span>
       <ResultText scale={scale} value={value} />
     </button>
   );

@@ -1,11 +1,13 @@
 import { SchoolOnly } from "@/components/app/school-only";
 import { SettingsPage } from "@/components/settings/settings-page";
-import { ToolSwitches, ToolSwitchesSkeleton } from "@/components/settings/tool-switches";
+import { ToolSwitches } from "@/components/settings/tool-switches";
+import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { canChangeRules } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getSchoolTools } from "@zoonk/core/schools/settings/get-settings";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -40,7 +42,14 @@ export default async function ToolsPage() {
 
   return (
     <SettingsPage title={t("What does your school use?")}>
-      <Suspense fallback={<ToolSwitchesSkeleton />}>
+      <Suspense
+        fallback={
+          <ListSkeleton
+            rows={3}
+            trailing={<Skeleton className="h-5 w-9 shrink-0 rounded-full" />}
+          />
+        }
+      >
         <SchoolOnly can={canChangeRules} next="/settings/tools">
           {({ school }) => <Tools schoolId={school.id} />}
         </SchoolOnly>

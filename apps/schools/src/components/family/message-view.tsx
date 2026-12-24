@@ -89,13 +89,14 @@ function OriginalWords({ message }: { message: SeenMessage }) {
   );
 }
 
-/** What the school does with their answer: it knows, it's calling right now, or somebody has to read it first. */
-function AfterAnswer({ isCalling, message }: { isCalling: boolean; message: SeenMessage }) {
+/** What the school does with their answer: it knows, it's looking for their child, or somebody has to read it first. */
+function AfterAnswer({ isAlarm, message }: { isAlarm: boolean; message: SeenMessage }) {
   const t = useExtracted();
   const { answer, calledBy, language, ours, state } = message;
   // Words alone may say that nobody knows where the child is, so nothing here says the school does.
   const isToRead = state === "toRead";
   const known = isToRead ? t("Sent") : ours.thanks;
+  const alarm = calledBy ? ours.calling : ours.waitForCall;
 
   return (
     <div
@@ -104,14 +105,14 @@ function AfterAnswer({ isCalling, message }: { isCalling: boolean; message: Seen
       lang={language}
       role="status"
     >
-      {isCalling ? (
+      {isAlarm ? (
         <PhoneIncomingIcon aria-hidden="true" className="text-warning size-7 shrink-0" />
       ) : (
         <DoneMark className="size-7 shrink-0" />
       )}
       <span className="flex flex-col gap-0.5">
-        <span className="text-lg font-semibold">{isCalling ? ours.calling : known}</span>
-        {isCalling && calledBy && <span className="text-base">{calledBy}</span>}
+        <span className="text-lg font-semibold">{isAlarm ? alarm : known}</span>
+        {isAlarm && calledBy && <span className="text-base">{calledBy}</span>}
         {isToRead && answer?.words && (
           <span className="text-base wrap-anywhere">{answer.words}</span>
         )}
@@ -275,7 +276,7 @@ export function MessageView({
       {OPENS_THEIR_PAGE.has(kind) && <OpenTheirPage message={message} onOpen={onOpen} />}
       <OriginalWords message={message} />
       {(isAnswered || state === "alarm") && (
-        <AfterAnswer isCalling={state === "alarm"} message={message} />
+        <AfterAnswer isAlarm={state === "alarm"} message={message} />
       )}
       {!isOver && (
         <>

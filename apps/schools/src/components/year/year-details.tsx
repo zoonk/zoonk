@@ -1,13 +1,7 @@
 "use client";
 
-import {
-  ListGroup,
-  ListRowButton,
-  ListRowContent,
-  ListRowIcon,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
+import { DetailRow } from "@/components/app/detail-row";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -17,7 +11,6 @@ import {
   CalendarRangeIcon,
   CircleAlertIcon,
   ClockIcon,
-  type LucideIcon,
   Repeat2Icon,
   SplitIcon,
 } from "lucide-react";
@@ -33,30 +26,6 @@ import {
   useCycleNames,
 } from "./year-sheets";
 import { type YearCalendar, type YearView } from "./year-view";
-
-function DetailRow({
-  icon: Icon,
-  label,
-  onOpen,
-  value,
-}: {
-  icon: LucideIcon;
-  label: string;
-  onOpen: () => void;
-  value: React.ReactNode;
-}) {
-  return (
-    <ListRowButton aria-haspopup="dialog" onClick={onOpen}>
-      <ListRowIcon>
-        <Icon aria-hidden="true" />
-      </ListRowIcon>
-      <ListRowContent>
-        <ListRowTitle>{label}</ListRowTitle>
-      </ListRowContent>
-      <ListRowTrailing className="font-sans">{value}</ListRowTrailing>
-    </ListRowButton>
-  );
-}
 
 type Open = "cycle" | "dates" | "dayLength" | "split" | { holiday: string } | null;
 

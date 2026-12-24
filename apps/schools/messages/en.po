@@ -569,6 +569,7 @@ msgstr "Bring your people"
 
 #. The name of a folder with one page for each student.
 #: src/app/[lang]/(app)/people/page.tsx
+#: src/components/app/pick-students.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/attention/add-sheet.tsx
 #: src/components/class/class-page.tsx
@@ -576,13 +577,11 @@ msgstr "Bring your people"
 #: src/components/marks/council-screen.tsx
 #: src/components/marks/papers-screen.tsx
 #: src/components/marks/reports-screen.tsx
-#: src/components/messages/who-for.tsx
 #: src/components/scan/ask-person.tsx
 #: src/components/settings/contract-view.tsx
 #: src/components/tests/fit-students.tsx
 #: src/components/tests/swap-sheet.tsx
 #: src/components/tests/test-students.tsx
-#: src/components/work/give-choices.tsx
 #: src/components/work/given-students.tsx
 #: src/lib/records/record-words.ts
 msgctxt "uhwf-D"
@@ -2312,7 +2311,6 @@ msgstr "Log out"
 #: src/components/attendance/which-is-right.tsx
 #: src/components/marks/reports-screen.tsx
 #: src/components/notes/quick-note.tsx
-#: src/components/people/form-sheet.tsx
 #: src/components/people/person-ai.tsx
 #: src/components/roles/role-screen.tsx
 #: src/components/settings/ai-settings.tsx
@@ -2325,6 +2323,11 @@ msgstr "Log out"
 msgctxt "jvo0vs"
 msgid "Save"
 msgstr "Save"
+
+#: src/components/app/grade-tabs.tsx
+msgctxt "gNmJyR"
+msgid "Grade levels"
+msgstr "Grade levels"
 
 #: src/components/app/keep-the-day.tsx
 #: src/components/room/use-room-sync.ts
@@ -3754,11 +3757,6 @@ msgid "Show me your card"
 msgstr "Show me your card"
 
 #: src/components/enter/card-sign-in.tsx
-msgctxt "NumVWa"
-msgid "The camera is off here. Turn it on in your browser, or use your class’s code."
-msgstr "The camera is off here. Turn it on in your browser, or use your class’s code."
-
-#: src/components/enter/card-sign-in.tsx
 msgctxt "xlnSKC"
 msgid "What the camera sees"
 msgstr "What the camera sees"
@@ -4352,6 +4350,13 @@ msgid "This phone can’t read it aloud"
 msgstr "This phone can’t read it aloud"
 
 #: src/components/family/say-more.tsx
+#: src/components/reading/read-aloud.tsx
+#: src/components/work/add-work-file.tsx
+msgctxt "Kpi_mH"
+msgid "The microphone is off for this page"
+msgstr "The microphone is off for this page"
+
+#: src/components/family/say-more.tsx
 #: src/components/work/add-work-file.tsx
 msgctxt "sCBCDq"
 msgid "Stop recording"
@@ -4361,13 +4366,6 @@ msgstr "Stop recording"
 msgctxt "qxkbKY"
 msgid "Answer by voice"
 msgstr "Answer by voice"
-
-#: src/components/family/say-more.tsx
-#: src/components/reading/read-aloud.tsx
-#: src/components/work/add-work-file.tsx
-msgctxt "Kpi_mH"
-msgid "The microphone is off for this page"
-msgstr "The microphone is off for this page"
 
 #: src/components/family/tell-absence.tsx
 msgctxt "53_2tS"
@@ -4552,13 +4550,6 @@ msgstr "Classes already taught from it, so it stays."
 msgctxt "ef00yG"
 msgid "Remove it"
 msgstr "Remove it"
-
-#: src/components/grading/curriculum-choices.tsx
-#: src/components/grading/grading-screen.tsx
-#: src/components/year/year-screen.tsx
-msgctxt "gNmJyR"
-msgid "Grade levels"
-msgstr "Grade levels"
 
 #: src/components/grading/curriculum-choices.tsx
 msgctxt "n47VHr"
@@ -6029,7 +6020,6 @@ msgid "Pick them"
 msgstr "Pick them"
 
 #: src/components/keys/student-keys-sheet.tsx
-#: src/components/people/form-sheet.tsx
 #: src/components/people/same-person.tsx
 #: src/components/people/undo-import.tsx
 #: src/components/scan/scan-screen.tsx
@@ -6054,6 +6044,7 @@ msgid "They lost it: cancel it and print another"
 msgstr "They lost it: cancel it and print another"
 
 #: src/components/lesson/lesson-end.tsx
+#: src/components/lesson/lesson-result.tsx
 #: src/components/training/training-end.tsx
 msgctxt "UI79fv"
 msgid "Next lesson"
@@ -7085,16 +7076,16 @@ msgctxt "UCCmrb"
 msgid "{count, number} haven’t answered “{title}”"
 msgstr "{count, number} haven’t answered “{title}”"
 
-#: src/components/messages/who-for.tsx
-msgctxt "zzSw4T"
-msgid "Who needs this?"
-msgstr "Who needs this?"
-
 #. Picks one or a few students whose families get a message.
 #: src/components/messages/who-for.tsx
 msgctxt "L4fYGJ"
 msgid "Pick students"
 msgstr "Pick students"
+
+#: src/components/messages/who-for.tsx
+msgctxt "zzSw4T"
+msgid "Who needs this?"
+msgstr "Who needs this?"
 
 #: src/components/notes/note-kind-name.ts
 #: src/lib/records/record-words.ts
@@ -8520,9 +8511,9 @@ msgid "Hasn’t joined yet"
 msgstr "Hasn’t joined yet"
 
 #: src/components/roles/role-people.tsx
-msgctxt "cH-XJ_"
-msgid "Take this role from {name}"
-msgstr "Take this role from {name}"
+msgctxt "l2fQLk"
+msgid "Take away this role from {name}"
+msgstr "Take away this role from {name}"
 
 #. Ends someone's role at a school.
 #: src/components/roles/role-people.tsx
@@ -8541,9 +8532,9 @@ msgid "Invite them"
 msgstr "Invite them"
 
 #: src/components/roles/role-people.tsx
-msgctxt "CCubJt"
-msgid "Take this role from {name}? They’re out of what it opens right away."
-msgstr "Take this role from {name}? They’re out of what it opens right away."
+msgctxt "8cL096"
+msgid "Take away this role from {name}? They’re out of what it opens right away."
+msgstr "Take away this role from {name}? They’re out of what it opens right away."
 
 #: src/components/roles/role-screen.tsx
 msgctxt "KUXoqK"
@@ -12477,12 +12468,6 @@ msgctxt "Rcc6cz"
 msgid "Remove point {number, number}"
 msgstr "Remove point {number, number}"
 
-#. What a teacher looks at in a text.
-#: src/components/writing/rubric-fields.tsx
-msgctxt "KLe5Vt"
-msgid "Read it for"
-msgstr "Read it for"
-
 #. [button] A teacher's own points to read a text for.
 #: src/components/writing/rubric-fields.tsx
 msgctxt "5mZR7R"
@@ -12494,6 +12479,12 @@ msgstr "My own"
 msgctxt "fU9GES"
 msgid "Nothing set"
 msgstr "Nothing set"
+
+#. What a teacher looks at in a text.
+#: src/components/writing/rubric-fields.tsx
+msgctxt "KLe5Vt"
+msgid "Read it for"
+msgstr "Read it for"
 
 #. [button] Lets a teacher rewrite the points a text is read for.
 #: src/components/writing/rubric-fields.tsx

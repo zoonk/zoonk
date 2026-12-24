@@ -9,7 +9,6 @@ import {
   ListRowIcon,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { Switch } from "@zoonk/ui/components/switch";
 import {
   ClipboardCheckIcon,
@@ -77,24 +76,6 @@ export function ToolSwitches({
           </ListRow>
         );
       })}
-    </ListGroup>
-  );
-}
-
-const ROWS = ["w-24", "w-36", "w-40"];
-
-export function ToolSwitchesSkeleton() {
-  return (
-    <ListGroup aria-hidden="true">
-      {ROWS.map((width) => (
-        <ListRow className="items-center" key={width}>
-          <Skeleton className="size-4 shrink-0 rounded-sm" />
-          <ListRowContent>
-            <Skeleton className={`${width} h-3.5 rounded-sm`} />
-          </ListRowContent>
-          <Skeleton className="h-5 w-9 shrink-0 rounded-full" />
-        </ListRow>
-      ))}
     </ListGroup>
   );
 }

@@ -3,8 +3,11 @@ import { Client } from "pg";
 
 const APP_ROLE = "zoonk_service";
 
+/** A developer's own server lets its owner in without a password, and the service the same way. */
+const PASSWORDLESS_HOSTS = new Set(["127.0.0.1", "[::1]", "localhost"]);
+
 function servicePassword(owner: URL): string {
-  if (!owner.password) {
+  if (!owner.password && !PASSWORDLESS_HOSTS.has(owner.hostname)) {
     throw new Error("The database owner needs a password");
   }
 

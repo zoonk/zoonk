@@ -5,9 +5,10 @@ import { type ToGive } from "@zoonk/core/schools/work/get-to-give";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { CalendarDaysIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { useRef } from "react";
 import { Choices } from "../app/choices";
+import { PickStudents } from "../app/pick-students";
 
 /** Another day than the two offered, in the phone's own calendar. */
 function OtherDay({
@@ -112,6 +113,7 @@ export function WhoChoices({
   receivers: Receivers;
   these: string[];
 }) {
+  const format = useFormatter();
   const t = useExtracted();
 
   return (
@@ -145,34 +147,25 @@ export function WhoChoices({
                 message: "Older students",
               })}
         </Toggle>
-        <Toggle
-          onPressedChange={() => onPick({ ids, kind: "picked" })}
-          pressed={kind === "picked"}
-          size="lg"
-          variant="outline"
-        >
-          {t({ description: "[button] Picks a few students by name.", message: "Pick…" })}
-        </Toggle>
+        <PickStudents
+          active={kind === "picked"}
+          ids={ids}
+          label={t({ description: "[button] Picks a few students by name.", message: "Pick…" })}
+          onPick={(picked) => onPick({ ids: picked, kind: "picked" })}
+          students={students.map(({ enrollmentId, name }) => ({
+            id: enrollmentId,
+            name: name.short,
+          }))}
+        />
       </Choices>
       {kind === "picked" && (
-        <div aria-label={t("Students")} className="flex flex-wrap gap-2" role="group">
-          {students.map(({ enrollmentId, name }) => (
-            <Toggle
-              key={enrollmentId}
-              onPressedChange={(isOn) =>
-                onPick({
-                  ids: isOn ? [...ids, enrollmentId] : ids.filter((id) => id !== enrollmentId),
-                  kind,
-                })
-              }
-              pressed={ids.includes(enrollmentId)}
-              size="lg"
-              variant="outline"
-            >
-              {name.short}
-            </Toggle>
-          ))}
-        </div>
+        <p className="text-sm" role="status">
+          {format.list(
+            students
+              .filter(({ enrollmentId }) => ids.includes(enrollmentId))
+              .map(({ name }) => name.short),
+          )}
+        </p>
       )}
     </>
   );

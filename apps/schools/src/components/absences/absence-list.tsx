@@ -121,7 +121,7 @@ function WaitingChild({
         <Face className="size-12 text-base" initials={initials} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5 max-sm:basis-1/2">
           <LearnLink
-            className="text-lg font-semibold wrap-anywhere"
+            className="hit-area relative w-fit text-lg font-semibold wrap-anywhere"
             href={getStudentPath(personId)}
           >
             {name}

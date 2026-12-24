@@ -3,6 +3,7 @@ import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { StudentCertificate } from "@/components/student-app/student-certificate";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getStudentCertificatePath } from "@/lib/school-paths";
+import { getCertificateUrl } from "@/lib/training/certificate-url";
 import { getCertificates } from "@zoonk/core/schools/student/get-certificates";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
@@ -29,7 +30,12 @@ async function Certificate({ params }: Props) {
   const certificate = certificates.find((one) => one.code === code);
 
   return certificate ? (
-    <StudentCertificate certificate={certificate} name={name} school={school} />
+    <StudentCertificate
+      certificate={certificate}
+      name={name}
+      school={school}
+      url={getCertificateUrl(code)}
+    />
   ) : (
     notFound()
   );

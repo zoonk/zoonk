@@ -87,7 +87,7 @@ function Menu({ current, hasAccount, pathname, schools }: Props & { pathname: st
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-busy={isSwitching}
-        className="hover:bg-muted/60 aria-expanded:bg-muted focus-visible:ring-ring/50 hit-area relative flex h-9 min-w-0 items-center gap-2.5 rounded-md px-1 outline-none focus-visible:ring-[3px] aria-busy:opacity-60 lg:flex-1"
+        className="hover:bg-muted/60 aria-expanded:bg-muted focus-visible:ring-ring/50 hit-area relative flex h-8 min-w-0 items-center gap-2.5 rounded-md px-1 outline-none focus-visible:ring-[3px] aria-busy:opacity-60 lg:flex-1"
         title={current.name}
       >
         <CompanyMark
