@@ -8,6 +8,7 @@ import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";
+import { countInTeams } from "../ai/count-teams";
 import { givenBySchema } from "../giving/_utils/give-contract";
 import { closeProposal } from "./close-proposal";
 import { digestProposal, findProposal, findProposalProblem } from "./find-proposal";
@@ -28,6 +29,8 @@ const partSchema = z.object({
 const toSchema = z.object({
   /** The teams it's for. Null: everybody. */
   groups: z.array(z.object({ id: uuidSchema(), name: z.string() })).nullable(),
+  /** How many work in them today. */
+  people: z.int(),
 });
 
 const givingSchema = toSchema.extend({
@@ -47,16 +50,22 @@ async function findToolName(db: TransactionClient, clientId: string): Promise<st
   return client?.name ?? null;
 }
 
-async function readTo(db: CompanyDb, to: ProposedTo) {
-  return to.kind === "teams"
-    ? {
-        groups: await db.teamsGroup.findMany({
+async function readTo(
+  db: CompanyDb,
+  { organizationId, to }: { organizationId: string; to: ProposedTo },
+) {
+  const [groups, people] = await Promise.all([
+    to.kind === "teams"
+      ? db.teamsGroup.findMany({
           orderBy: { name: "asc" },
           select: { id: true, name: true },
           where: { id: { in: to.groupIds } },
-        }),
-      }
-    : { groups: null };
+        })
+      : null,
+    countInTeams(prisma, { groupIds: to.kind === "teams" ? to.groupIds : null, organizationId }),
+  ]);
+
+  return { groups, people };
 }
 
 async function readTitle(
@@ -129,7 +138,7 @@ export const seeProposal = defineTeamsRead({
     return {
       batchId,
       give: give && {
-        ...(await readTo(db, give.to)),
+        ...(await readTo(db, { organizationId, to: give.to })),
         by: give.by,
         everyMonths: give.everyMonths,
         thing: await readGiven(),
@@ -138,7 +147,7 @@ export const seeProposal = defineTeamsRead({
       id: proposal.id,
       isYours: proposal.askedById === userId,
       message: message && {
-        ...(await readTo(db, message.to)),
+        ...(await readTo(db, { organizationId, to: message.to })),
         thing: await readTitle(db, message.about),
         words: message.words,
       },

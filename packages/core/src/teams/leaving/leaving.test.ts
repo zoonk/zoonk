@@ -46,7 +46,7 @@ describe("somebody who leaves", () => {
     });
 
     await expect(get(world, { as: "nina", capability: seeLeaving })).resolves.toStrictEqual({
-      certificates: [{ code, doneOn: "2026-05-20", title: "Refunds" }],
+      certificates: [code],
       leavesOn: new Date(LAST_DAY),
     });
 

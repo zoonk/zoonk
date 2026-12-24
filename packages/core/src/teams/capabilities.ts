@@ -282,7 +282,6 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   settlePracticeLine,
   startHelp,
   startLanguage,
-  startReadingPhoto,
   startPractice,
   tickWork,
   answerQuestionToMe,
@@ -295,4 +294,5 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   markNoticeRead,
   seeNotice,
   seeLeaving,
+  startReadingPhoto,
 ];

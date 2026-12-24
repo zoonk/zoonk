@@ -1,12 +1,15 @@
+import { CertificateView } from "@/components/required/certificate-view";
+import { PrintBar } from "@/components/required/print-bar";
 import { CompanyName } from "@/components/steps/company-name";
 import { StepPage } from "@/components/steps/step-page";
-import { type KeptCertificate } from "@zoonk/core/teams/leaving/list-kept";
+import { type Certificate } from "@zoonk/core/teams/proof/read-certificate";
 import {
   ListGroup,
   ListRow,
   ListRowContent,
   ListRowDescription,
   ListRowIcon,
+  ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -16,36 +19,31 @@ import { formatIsoDate } from "@zoonk/utils/date-format";
 import { AwardIcon, BookOpenIcon, UserRoundIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-function CertificateRow({
-  certificate: { code, doneOn, title },
-}: {
-  certificate: KeptCertificate;
-}) {
+function CertificateRow({ certificate: { code, doneOn, title } }: { certificate: Certificate }) {
   const locale = useAppLocale();
 
   return (
-    <ListRow>
+    <ListRowLink href={`/certificate/${code}`}>
       <ListRowIcon>
         <AwardIcon aria-hidden="true" />
       </ListRowIcon>
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
-        <ListRowDescription className="font-mono select-all">{code}</ListRowDescription>
       </ListRowContent>
       <ListRowTrailing>
         {formatIsoDate({ isoDate: doneOn, locale, today: doneOn, year: "always" })}
       </ListRowTrailing>
-    </ListRow>
+    </ListRowLink>
   );
 }
 
-/** For somebody whose last day is set: what goes with them, and what closes. */
-export function Leaving({
+/** What goes with somebody, and what closes. */
+function LeavingPage({
   certificates,
   company,
   day,
 }: {
-  certificates: readonly KeptCertificate[];
+  certificates: readonly Certificate[];
   company: { color: string | null; logo: string | null; name: string };
   /** Their last. */
   day: string;
@@ -55,6 +53,7 @@ export function Leaving({
 
   return (
     <StepPage
+      bar={certificates.length > 0 && <PrintBar />}
       mark={<CompanyName {...company} />}
       title={t("Your last day at {company}", { company: company.name })}
     >
@@ -117,5 +116,26 @@ export function Leaving({
         </ListGroup>
       </PageSection>
     </StepPage>
+  );
+}
+
+/**
+ * For somebody whose last day is set. Printed, it's their certificates alone, one to a sheet, so one press makes one
+ * file of them all.
+ */
+export function Leaving(props: React.ComponentProps<typeof LeavingPage>) {
+  return (
+    <>
+      <div className="print:hidden">
+        <LeavingPage {...props} />
+      </div>
+      <div className="hidden print:block">
+        {props.certificates.map((certificate) => (
+          <div className="break-after-page last:break-after-auto" key={certificate.code}>
+            <CertificateView certificate={certificate} />
+          </div>
+        ))}
+      </div>
+    </>
   );
 }

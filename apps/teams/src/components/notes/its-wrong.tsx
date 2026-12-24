@@ -128,7 +128,7 @@ export function ItsWrongSheet({
             <CameraIcon aria-hidden="true" />
             {photo ? photo.name : t("Photo")}
           </FileButton>
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-4 pb-2">
             <Label htmlFor={nameId}>{t("With my name")}</Label>
             <Switch checked={showsName} id={nameId} onCheckedChange={setShowsName} />
           </div>

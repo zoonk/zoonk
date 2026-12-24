@@ -2,6 +2,7 @@ import { type TestCase } from "@/lib/types";
 import { type LessonLawsParams } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
 import { WRONG_PARAGRAPH_PLAN } from "../lesson-fix/wrong-paragraph-plan";
 import { type LessonLawsExpected } from "./scorer";
+import { WORKPLACE_CASES } from "./workplace-cases";
 
 const { spec: conflictOfInterest } = WRONG_PARAGRAPH_PLAN;
 
@@ -611,4 +612,5 @@ export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
       skills: ["Listar os requisitos da norma", "Preparar uma auditoria de certificação"],
     },
   },
+  ...WORKPLACE_CASES,
 ];

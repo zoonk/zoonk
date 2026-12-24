@@ -1,3 +1,5 @@
+"use client";
+
 import { getRequiredPath } from "@/lib/required-paths";
 import { type listPastLists } from "@zoonk/core/teams/proof/past-training";
 import {

@@ -1170,7 +1170,6 @@
     "./teams/languages/add-language": "./src/teams/languages/add-language.ts",
     "./teams/languages/write-language": "./src/teams/languages/write-language.ts",
     "./teams/leaving/change-last-day": "./src/teams/leaving/change-last-day.ts",
-    "./teams/leaving/list-kept": "./src/teams/leaving/list-kept.ts",
     "./teams/leaving/see-leaving": "./src/teams/leaving/see-leaving.ts",
     "./teams/lessons/ask-help": "./src/teams/lessons/ask-help.ts",
     "./teams/lessons/count-alone": "./src/teams/lessons/count-alone.ts",
@@ -1334,6 +1333,7 @@
     "./workflows/steps": "./src/workflows/steps.ts"
   },
   "scripts": {
+    "law-lessons": "NEXT_PUBLIC_APP_DOMAIN=localhost:3000 tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts scripts/law-lessons.ts",
     "requirements:links": "tsx scripts/check-requirement-links.ts",
     "sandbox:build": "tsx --conditions=react-server --env-file-if-exists=../../apps/api/.env.local scripts/build-sandbox-bases.ts",
     "sandbox:manifest": "tsx --conditions=react-server scripts/sandbox-base-manifest.ts",

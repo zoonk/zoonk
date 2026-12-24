@@ -85,13 +85,16 @@ async function prepareAlphabetClip(
 
 /**
  * A company's idea gets an icon only beside ideas that have theirs, so a map looks like one, and
- * never for an edit by hand, which nobody was told would cost.
+ * never for an edit by hand, which nobody was told would cost. The lessons we write for companies get none.
  */
 function drawsIdeaIcons({ lesson, scope }: { lesson: ScreenLesson; scope: FixScope }): boolean {
+  if (scope.kind === "staff") {
+    return !lesson.goesToCompanies;
+  }
+
   return (
-    scope.kind === "staff" ||
-    (!scope.byHand &&
-      (readSavedLessonMap(lesson.before.summary)?.ideas ?? []).some((idea) => idea.iconId))
+    !scope.byHand &&
+    (readSavedLessonMap(lesson.before.summary)?.ideas ?? []).some((idea) => idea.iconId)
   );
 }
 
@@ -130,7 +133,8 @@ function prepareScreenMarks({
   problems: string[];
   screens: Screen[];
 }): PendingLink[] {
-  const marked = !lesson.targetLanguage && isTaggedLesson(lesson.before.screens);
+  const marked =
+    !lesson.targetLanguage && !lesson.goesToCompanies && isTaggedLesson(lesson.before.screens);
 
   const targets = screens.flatMap((screen) => {
     const entry = list.screens[screen.position];

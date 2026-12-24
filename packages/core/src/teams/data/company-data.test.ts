@@ -108,16 +108,13 @@ describe("a company's data", () => {
 
     expect(course?.lessons.join("\n")).toContain("The day decides");
 
-    await expect(take(listEveryProof)).resolves.toMatchObject({
-      data: {
-        next: null,
-        proofs: [
-          { name: "Noah Fischer" },
-          { corrected: "The whole name" },
-          { name: "Carla Mendes" },
-        ],
-      },
-    });
+    const { next, proofs } = listEveryProof.output.parse(
+      Reflect.get(await take(listEveryProof), "data"),
+    );
+
+    expect(next).toBeNull();
+    expect(proofs).toHaveLength(await world.db.teamsProof.count());
+    expect(proofs.map(({ corrected }) => corrected)).toContain("The whole name");
   });
 
   it("ends its plan that day when it closes, keeps everything, and opens again", async () => {

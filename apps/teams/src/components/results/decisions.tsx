@@ -1,6 +1,7 @@
 import { Day } from "@/components/given/day";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getTrainingPath } from "@/lib/lead-paths";
+import { getDraftPath } from "@/lib/training-paths";
 import { type Decision } from "@zoonk/core/teams/results/see-home";
 import {
   ListGroup,
@@ -65,7 +66,7 @@ function useRow({ company, today }: OnHome): (decision: Decision) => Row {
 
     if (decision.kind === "draft") {
       return {
-        href: getTrainingPath(company, decision.id),
+        href: getDraftPath({ company, trainingId: decision.id }),
         icon: BookOpenIcon,
         key: decision.id,
         title: t({

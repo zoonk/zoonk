@@ -10,7 +10,13 @@ import { type Requirement } from "../../requirements/requirement-contract";
 import { requirements } from "../../requirements/requirements";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
-import { getLawKey, listLawLessons, readWords } from "./_utils/law-lessons";
+import {
+  type LawLesson,
+  getLawKey,
+  listCourseLanguages,
+  listLawLessons,
+  readWords,
+} from "./_utils/law-lessons";
 
 const LEVEL = "beginner";
 
@@ -57,6 +63,40 @@ async function findOurCompany(tx: TransactionClient): Promise<string> {
 }
 
 type Outline = { card: Requirement; language: SupportedLocale; organizationId: string };
+
+/** One for each lesson, which its questions train. */
+async function saveSkills(
+  tx: TransactionClient,
+  {
+    home,
+    idOf,
+    lessons,
+  }: {
+    home: { language: string; organizationId: string; visibility: "private" };
+    idOf: ReadonlyMap<string, string>;
+    lessons: readonly LawLesson[];
+  },
+): Promise<void> {
+  const skills = await tx.skill.createManyAndReturn({
+    data: lessons.map(({ covers, identityKey, title }) => ({
+      ...FROM_CARD,
+      ...home,
+      description: covers,
+      identityKey,
+      level: LEVEL,
+      name: title,
+      normalizedName: normalizeString(title),
+    })),
+    select: { id: true, identityKey: true },
+  });
+
+  await tx.lessonSkill.createMany({
+    data: skills.flatMap(({ id: skillId, identityKey }) => {
+      const lessonId = idOf.get(identityKey);
+      return lessonId ? [{ lessonId, skillId }] : [];
+    }),
+  });
+}
 
 /** The course of one card in one language, with its lessons named and none written. */
 async function saveOutline(
@@ -119,6 +159,8 @@ async function saveOutline(
 
   const idOf = new Map(saved.map(({ id, identityKey }) => [identityKey, id]));
 
+  await saveSkills(tx, { home, idOf, lessons });
+
   await tx.chapterLesson.createMany({
     data: lessons.flatMap(({ identityKey }, position) => {
       const lessonId = idOf.get(identityKey);
@@ -127,10 +169,6 @@ async function saveOutline(
   });
 
   return course.id;
-}
-
-function getLanguages({ languages }: Requirement): SupportedLocale[] {
-  return [...new Set([DEFAULT_LOCALE, ...languages])];
 }
 
 /** One card's training. What's there stays as it is, but for the version a change of the law moved. */
@@ -182,7 +220,7 @@ async function listMissing(
     const has = new Set(training?.editions.map(({ language }) => language));
     const isBehind = training && training.version < getVersion(card);
 
-    return getLanguages(card)
+    return listCourseLanguages(card)
       .filter((language) => isBehind || !has.has(language))
       .map((language) => ({ card, language, organizationId }));
   });
@@ -237,6 +275,15 @@ async function openWritten(tx: TransactionClient, organizationId: string): Promi
   });
 
   return written.length;
+}
+
+/** After staff's batch wrote lessons of ours. Two at once each look after both are saved, so the last one sees all. */
+export async function openWrittenTrainings(): Promise<void> {
+  const ours = await prisma.organization.findUnique({ where: { slug: ZOONK_TEAMS_SLUG } });
+
+  if (ours) {
+    await prisma.$transaction((tx) => openWritten(tx, ours.id));
+  }
 }
 
 export type KeptTrainings = { opened: number; outlined: number };
