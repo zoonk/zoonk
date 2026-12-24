@@ -2,6 +2,7 @@ import {
   ListGroup,
   ListRow,
   ListRowContent,
+  ListRowDescription,
   ListRowIcon,
   ListRowLink,
   ListRowTitle,
@@ -34,8 +35,9 @@ export function CurriculumList({
               </ListRowIcon>
               <ListRowContent>
                 <ListRowTitle>{name}</ListRowTitle>
+                <ListRowDescription className="sm:hidden">{grades}</ListRowDescription>
               </ListRowContent>
-              <ListRowTrailing className="font-sans">{grades}</ListRowTrailing>
+              <ListRowTrailing className="font-sans max-sm:hidden">{grades}</ListRowTrailing>
             </>
           );
 
