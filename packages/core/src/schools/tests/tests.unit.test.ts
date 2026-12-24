@@ -1,0 +1,192 @@
+import { describe, expect, it } from "vitest";
+import { type GivenQuestion } from "../work/assignment-content";
+import { pickShort, pickSwap, pickTest } from "./pick-test";
+import { findMostMissed, scoreStudent, tallyQuestion } from "./tally-test";
+import { isTimeUp, moveClock, startClock } from "./test-clock";
+import { FIRST_BLANK, dealSheets, getTestNumber } from "./test-rules";
+
+const at = (time: string) => new Date(`2026-09-15T${time}Z`);
+
+const item = (id: string, skillId: string, difficulty: number) => ({ difficulty, id, skillId });
+
+const bank = [
+  item("a1", "ratios", -1),
+  item("a2", "ratios", -1),
+  item("a3", "ratios", 0),
+  item("a4", "ratios", 1),
+  item("b1", "percents", -1),
+  item("b2", "percents", 1),
+];
+
+function question(id: string, over: Partial<GivenQuestion> = {}): GivenQuestion {
+  const made = {
+    citation: null,
+    content: {
+      context: null,
+      fixedOrder: true,
+      image: null,
+      options: ["24", "18", "40"].map((text, index) => ({
+        isCorrect: index === 0,
+        misconception: null,
+        reason: "Three times as many.",
+        text,
+      })),
+      question: "What do 15 cost?",
+      select: 1,
+      visual: null,
+    },
+    format: "multipleChoice",
+    id,
+    itemId: null,
+    language: "en",
+    picture: null,
+    points: 1,
+    set: null,
+    skillId: "ratios",
+    ...over,
+  };
+
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- One whole question, as it's saved.
+  return made as GivenQuestion;
+}
+
+const answer = (enrollmentId: string, questionId: string, picked: number | null) => ({
+  enrollmentId,
+  picked,
+  points: picked === 0 ? 1 : 0,
+  questionId,
+  verdict: picked === 0 ? ("right" as const) : ("wrong" as const),
+});
+
+describe("a draft from what was taught", () => {
+  it("asks about every skill, easy before hard, and what the class hasn't met first", () => {
+    const picked = pickTest({
+      askedItemIds: new Set(["a1"]),
+      candidates: bank,
+      perSkill: 2,
+      skillIds: ["ratios", "percents"],
+    });
+
+    expect(picked).toStrictEqual(["a2", "a3", "b1", "b2"]);
+  });
+
+  it("swaps for the same skill and level, and comes back around", () => {
+    const from = item("a1", "ratios", -1);
+    expect(pickSwap({ candidates: bank, from, used: new Set(["a1"]) })).toBe("a2");
+
+    expect(
+      pickSwap({ candidates: bank, from: item("a2", "ratios", -1), used: new Set(["a2"]) }),
+    ).toBe("a1");
+
+    expect(pickSwap({ candidates: bank, from, used: new Set(["a1", "a2"]) })).toBe("a3");
+    expect(pickSwap({ candidates: [from], from, used: new Set() })).toBeNull();
+  });
+
+  it("keeps something on each skill in the shorter one", () => {
+    const questions = [...bank].map(({ id, skillId }) => ({ id, skillId }));
+    expect(pickShort(questions).map(({ id }) => id)).toStrictEqual(["a1", "a2", "b1"]);
+  });
+});
+
+describe("whose sheet is whose", () => {
+  it("gives neighbors different versions, and a short one to whoever needs it", () => {
+    const sheets = dealSheets({
+      enrollmentIds: ["ana", "bo", "cy"],
+      fit: { cy: { isLarge: true, isShort: true } },
+      versions: ["A", "B", "S"],
+    });
+
+    expect(sheets.slice(0, 3)).toStrictEqual([
+      { enrollmentId: "ana", isLarge: false, number: 1, variant: "A" },
+      { enrollmentId: "bo", isLarge: false, number: 2, variant: "B" },
+      { enrollmentId: "cy", isLarge: true, number: 3, variant: "S" },
+    ]);
+
+    expect(sheets[3]).toMatchObject({ enrollmentId: null, number: FIRST_BLANK });
+  });
+
+  it("names a test in 48 bits", () => {
+    expect(getTestNumber("01a2a5ec-6763-7d10-a751-db9e918452a3")).toBe(0xdb_9e_91_84_52_a3);
+  });
+});
+
+describe("a test's clock", () => {
+  const closesAt = at("16:00:00");
+
+  it("runs while the page is there, and takes an answer a slow line brought late", () => {
+    const clock = startClock({ closesAt, minutes: 30, now: at("15:00:00") });
+    expect(clock.endsAt).toStrictEqual(at("15:30:00"));
+
+    const later = moveClock({ clock, closesAt, now: at("15:00:20") });
+    expect(later.endsAt).toStrictEqual(at("15:30:00"));
+    expect(isTimeUp(later, at("15:30:20"))).toBe(false);
+    expect(isTimeUp(later, at("15:31:01"))).toBe(true);
+  });
+
+  it("waits through a power cut, and never past the moment it closes for everyone", () => {
+    const clock = { endsAt: at("15:30:00"), seenAt: at("15:10:00") };
+
+    expect(moveClock({ clock, closesAt, now: at("15:21:00") }).endsAt).toStrictEqual(
+      at("15:40:00"),
+    );
+
+    expect(moveClock({ clock, closesAt, now: at("15:55:00") }).endsAt).toStrictEqual(closesAt);
+  });
+
+  it("doesn't start again once it has run out", () => {
+    const clock = { endsAt: at("15:30:00"), seenAt: at("15:30:10") };
+
+    expect(moveClock({ clock, closesAt, now: at("15:50:00") }).endsAt).toStrictEqual(
+      at("15:30:00"),
+    );
+  });
+});
+
+describe("what a class answered", () => {
+  const questions = [question("q1"), question("q2")];
+
+  it("finds the question most of them missed, with what they chose instead", () => {
+    const answers = [
+      answer("ana", "q1", 0),
+      answer("bo", "q1", 0),
+      answer("cy", "q1", 1),
+      answer("ana", "q2", 1),
+      answer("bo", "q2", 1),
+      answer("cy", "q2", 0),
+    ];
+
+    const tallies = questions.map((one) => tallyQuestion(one, answers));
+    const missed = findMostMissed({ questions, tallies });
+
+    expect(missed).toMatchObject({ of: 3, questionId: "q2", right: 1 });
+    expect(missed?.choices.map(({ count }) => count)).toStrictEqual([1, 2, 0]);
+  });
+
+  it("never blames the class for a wrong key, and gives everyone its points", () => {
+    const fixed = [question("q1", { everyoneGetsPoints: true }), question("q2")];
+    const answers = [{ ...answer("ana", "q2", 0) }];
+    const tallies = fixed.map((one) => tallyQuestion(one, answers));
+
+    expect(findMostMissed({ questions: fixed, tallies })).toBeNull();
+
+    expect(scoreStudent({ answers, asked: ["q1", "q2"], questions: fixed })).toStrictEqual({
+      got: 2,
+      of: 2,
+      waiting: 0,
+    });
+  });
+
+  it("scores a shorter version by its own questions, and leaves out what waits for the teacher", () => {
+    const waiting = { points: null, questionId: "q2", verdict: "waiting" as const };
+
+    expect(scoreStudent({ answers: [waiting], asked: ["q2"], questions })).toStrictEqual({
+      got: 0,
+      of: 0,
+      waiting: 1,
+    });
+
+    expect(
+      scoreStudent({ answers: [answer("ana", "q1", 0)], asked: ["q1"], questions }),
+    ).toStrictEqual({ got: 1, of: 1, waiting: 0 });
+  });
+});

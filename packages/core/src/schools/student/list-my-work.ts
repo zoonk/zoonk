@@ -118,6 +118,8 @@ export const listMyWork = defineSchoolList({
     const assignments = await reach.assignment.findMany({
       omit: { content: true, rules: true },
       orderBy: { createdAt: "asc" },
+      // A test the teacher is still making is nobody's yet, not even by its title.
+      where: { NOT: { givenById: null, kind: "test" } },
     });
 
     const works = await reach.work.findMany({

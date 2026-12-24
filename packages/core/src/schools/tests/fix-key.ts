@@ -1,0 +1,115 @@
+import "server-only";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { type GivenQuestion } from "../work/assignment-content";
+import { correctQuestion } from "../work/correct-question";
+import { TRUE_FALSE } from "../work/question-choices";
+import { toJson } from "../work/to-json";
+import { holdTest } from "./hold-test";
+import { type TestRules } from "./test-rules";
+
+/** The question with everyone's points, and the right key when somebody knows it. */
+export function toFixedQuestion(question: GivenQuestion, right: number | null): GivenQuestion {
+  const { hasNoKey: _before, ...rest } = question;
+  const fixed = { ...rest, everyoneGetsPoints: true as const };
+
+  if (right === null) {
+    return { ...fixed, hasNoKey: true };
+  }
+
+  if (fixed.format === "trueFalse") {
+    return { ...fixed, content: { ...fixed.content, isTrue: TRUE_FALSE[right] ?? true } };
+  }
+
+  return fixed.format === "multipleChoice"
+    ? {
+        ...fixed,
+        content: {
+          ...fixed.content,
+          options: fixed.content.options.map((option, index) => ({
+            ...option,
+            isCorrect: index === right,
+          })),
+        },
+      }
+    : { ...fixed, hasNoKey: true };
+}
+
+/** In one test: the points, the marks and what each student knows, and when it happened for whoever gave it. */
+export async function fixTestQuestion({
+  assignmentId,
+  db,
+  now,
+  questionId,
+  right,
+  timeZone,
+}: {
+  assignmentId: string;
+  db: SchoolsDb;
+  now: Date;
+  questionId: string;
+  /** Where the right choice is in the saved question. Null when nobody knows. */
+  right: number | null;
+  timeZone: string;
+}): Promise<{ itemId: string | null; title: string | null } | null> {
+  const { content, row, rules } = await holdTest(db, assignmentId);
+  const question = content.questions.find(({ id }) => id === questionId);
+
+  if (!question) {
+    return null;
+  }
+
+  await correctQuestion({ assignmentId, db, question: toFixedQuestion(question, right), timeZone });
+
+  const fixed = rules.fixed.filter((one) => one.questionId !== questionId);
+
+  await db.assignment.update({
+    data: {
+      rules: toJson({
+        ...rules,
+        fixed: [...fixed, { at: now.toISOString(), questionId }],
+      } satisfies TestRules),
+    },
+    where: { id: assignmentId },
+  });
+
+  return { itemId: question.itemId, title: row.title };
+}
+
+/**
+ * The key of a question was wrong. Everyone gets its points, whoever's sheet is read later too, and it's the
+ * only thing about a given test that ever changes.
+ */
+export const fixKey = defineSchoolChange({
+  alsoChanges: ["learning"],
+  area: "work",
+  input: z.strictObject({
+    assignmentId: uuidSchema(),
+    questionId: uuidSchema(),
+    /** The choice that's right, in the question's own order. Null when none is, or nobody can say. */
+    right: z.int().min(0).nullable(),
+  }),
+  name: "fixKey",
+  output: z.object({ itemId: z.string().nullable() }),
+  run: async ({ db, now, school }, { assignmentId, questionId, right }) => {
+    const fixed = await fixTestQuestion({
+      assignmentId,
+      db,
+      now,
+      questionId,
+      right,
+      timeZone: school.timeZone,
+    });
+
+    return fixed
+      ? {
+          after: { questionId, right, title: fixed.title },
+          before: null,
+          output: { itemId: fixed.itemId },
+        }
+      : refuse("otherQuestion");
+  },
+  target: ({ assignmentId }) => ({ assignment: assignmentId }),
+});

@@ -1,6 +1,7 @@
 import "server-only";
 import { type Item, prisma } from "@zoonk/db";
 import { type ContentStage } from "@zoonk/db/enums";
+import { isJsonObject } from "@zoonk/utils/json";
 import { getItemAudienceFilter, getPublicItemFilter } from "./item-field";
 import { ITEM_IMAGE_INCLUDE } from "./item-image";
 import { LIBRARY_BANK } from "./question-bank";
@@ -42,6 +43,39 @@ export async function readPracticeSkill(
   });
 
   return { candidates, name: skill.name };
+}
+
+/** What a test can ask on paper, on a screen and with cards alike: one right choice, or a number to write. */
+const TEST_FORMATS = ["multipleChoice", "numeric", "trueFalse"] as const;
+const MOST_IN_A_TEST = 400;
+
+/** Every question these skills could have in a test for these ages. */
+export async function readTestCandidates({
+  skillIds,
+  stages,
+}: {
+  skillIds: readonly string[];
+  stages: readonly (ContentStage | null)[];
+}): Promise<PracticeCandidate[]> {
+  const rows = await prisma.item.findMany({
+    orderBy: { id: "asc" },
+    select: { content: true, difficulty: true, format: true, id: true, skillId: true, stage: true },
+    take: MOST_IN_A_TEST,
+    where: {
+      ...askableWhere(),
+      OR: stages.map((stage) => ({ stage })),
+      format: { in: [...TEST_FORMATS] },
+      setId: null,
+      skillId: { in: [...skillIds] },
+    },
+  });
+
+  return rows.flatMap(({ content, ...row }) => (hasOneRight(content) ? [row] : []));
+}
+
+/** Most choices ask for one. Two marks on one row of a sheet would be a doubt, not an answer. */
+function hasOneRight(content: unknown): boolean {
+  return !isJsonObject(content) || !("select" in content) || content.select === 1;
 }
 
 /** The questions themselves, for a copy of their own. One that can't be asked anymore is left out. */
