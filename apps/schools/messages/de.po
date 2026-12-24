@@ -377,7 +377,7 @@ msgstr "Familie begrüßen"
 #: src/components/settings/use-settings-pages.ts
 msgctxt "Z0sD8D"
 msgid "How students log in"
-msgstr "So meldet sich die Klasse an"
+msgstr "So melden sich Lernende an"
 
 #. A school's official topics.
 #: src/app/[lang]/(app)/library/[itemId]/[piece]/page.tsx
@@ -586,7 +586,7 @@ msgstr "Personen hinzufügen"
 #: src/lib/records/record-words.ts
 msgctxt "uhwf-D"
 msgid "Students"
-msgstr "Schülerinnen und Schüler"
+msgstr "Lernende"
 
 #. Families, their phones and addresses.
 #: src/app/[lang]/(app)/people/page.tsx
@@ -830,7 +830,7 @@ msgstr "Ihre Schule"
 #: src/components/settings/use-settings-pages.ts
 msgctxt "FOLqGg"
 msgid "Who students can ask for"
-msgstr "An wen sich Schülerinnen und Schüler wenden können"
+msgstr "Wen Lernende ansprechen können"
 
 #: src/app/[lang]/(app)/settings/tools/page.tsx
 msgctxt "LuYJtx"
@@ -6270,7 +6270,7 @@ msgstr "Mit KI geschrieben und von zwei weiteren KIs geprüft. Bitte vor dem Ver
 #: src/components/marks/calm-time.tsx
 msgctxt "dpPCOw"
 msgid "Students see them at"
-msgstr "Schülerinnen und Schüler sehen sie um"
+msgstr "Lernende sehen sie um"
 
 #: src/components/marks/calm-time.tsx
 msgctxt "MyVHeF"
@@ -6929,7 +6929,7 @@ msgstr "Diesen Termin entfernen"
 #: src/components/messages/new-message-menu.tsx
 msgctxt "k2veDA"
 msgid "Write"
-msgstr "Schreiben"
+msgstr "Neu"
 
 #: src/components/messages/new-message.tsx
 msgctxt "g4R7Jz"
@@ -7262,7 +7262,7 @@ msgstr "{name} ist jetzt dabei"
 #: src/components/people/add-people.tsx
 msgctxt "Y8lhVt"
 msgid "Add people"
-msgstr "Personen hinzufügen"
+msgstr "Hinzufügen"
 
 #: src/components/people/add-people.tsx
 msgctxt "PJLXUR"

@@ -1959,7 +1959,7 @@ msgstr "Duży ekran"
 #: src/components/search/use-class-tasks.ts
 msgctxt "206h46"
 msgid "Ask everyone"
-msgstr "Zapytaj wszystkich"
+msgstr "Zapytaj klasę"
 
 #: src/app/[lang]/(task)/classes/[classId]/show/[lessonId]/page.tsx
 #: src/components/room/room-start.tsx
@@ -9549,12 +9549,12 @@ msgstr "Słucha, jak uczniowie czytają na głos"
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "euJJqW"
 msgid "Drafts plans and tests"
-msgstr "Przygotowuje szkice scenariuszy i sprawdzianów"
+msgstr "Szkicuje scenariusze i sprawdziany"
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "rJIo2e"
 msgid "Drafts report comments"
-msgstr "Przygotowuje szkice opinii na świadectwa"
+msgstr "Szkicuje opinie na świadectwa"
 
 #. Under the switch that lets AI read students' writing before their teacher.
 #: src/components/settings/ai-tool-switches.tsx
