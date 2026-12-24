@@ -332,7 +332,7 @@ msgstr "Les personnes qui apprennent, avec leurs adresses e-mail et les leçons 
 #: src/components/home-ideas.tsx
 msgctxt "LseDF-"
 msgid "Hire people who <em>already know it.</em>"
-msgstr "Recrute des personnes qui <em>le connaissent déjà.</em>"
+msgstr "Recrute des personnes <em>déjà formées.</em>"
 
 #. Under “Hire people who already know it.”
 #: src/components/home-ideas.tsx

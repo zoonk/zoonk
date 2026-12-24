@@ -68,7 +68,7 @@ msgstr "Yaklaşık {price}"
 #: src/components/bill-card.tsx
 msgctxt "bill.XgyReP"
 msgid "{count, plural, one {{amount} finished lesson} other {{amount} finished lessons}}"
-msgstr "{count, plural, one {{amount} tamamlanan ders} other {{amount} tamamlanan ders}}"
+msgstr "{count, plural, one {{amount} tamamlanan ders} other {{amount} tamamlanan ders}}"
 
 #. Names the slider that changes an example month's bill, for screen readers.
 #: src/components/bill-card.tsx
@@ -164,7 +164,7 @@ msgstr "Herhangi bir ürünü 60 gün içinde iade edebilirsin."
 #: src/components/home-ai-idea.tsx
 msgctxt "mJoFzW"
 msgid "No time to write? <em>Ask your AI.</em>"
-msgstr "Yazmaya vaktin yok mu? <em>Yapay zekâna yazdır.</em>"
+msgstr "Yazmaya vaktin yok mu? <em>Yapay zekâna yazdır.</em>"
 
 #. Under “No time to write? Ask your AI.”
 #: src/components/home-ai-idea.tsx

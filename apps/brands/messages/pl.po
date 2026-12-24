@@ -27,7 +27,7 @@ msgstr "Zoonk dla firm: zamień swoją witrynę w akademię"
 #: src/app/[lang]/page.tsx
 msgctxt "lQDr1k"
 msgid "Type your website. <em>Get your academy.</em>"
-msgstr "Wpisz adres witryny. <em>Stwórz swoją akademię.</em>"
+msgstr "Wpisz adres witryny. <em>Zyskaj akademię.</em>"
 
 #. The companies' prices page in search results.
 #: src/app/[lang]/pricing/page.tsx
@@ -597,4 +597,4 @@ msgstr "Zobacz swoją akademię, zanim zapłacisz."
 #: src/lib/page-metadata.ts
 msgctxt "aVpkQf"
 msgid "Type your website. Get your academy."
-msgstr "Wpisz adres witryny. Stwórz swoją akademię."
+msgstr "Wpisz adres witryny. Zyskaj akademię."

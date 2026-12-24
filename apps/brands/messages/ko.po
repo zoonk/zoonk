@@ -224,7 +224,7 @@ msgstr "<em>헛도는 체인</em> 고치기"
 #: src/components/home-ideas.tsx
 msgctxt "xKrvxf"
 msgid "Show what your product <em>can do.</em>"
-msgstr "제품으로 할 수 있는 일을 <em>보여 주세요.</em>"
+msgstr "제품의 가능성을 <em>보여 주세요.</em>"
 
 #. Under “Show what your product can do.”
 #: src/components/home-ideas.tsx
