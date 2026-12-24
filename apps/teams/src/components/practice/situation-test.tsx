@@ -42,7 +42,13 @@ export function SituationTest({
   const ask = usePracticeAction();
   const describe = useProblemText();
   const [isAsked, setIsAsked] = useState(false);
-  const isWaiting = isAsked && !isTested && test === null;
+  const isOver = isTested || test !== null;
+  const isWaiting = isAsked && !isOver;
+
+  // It ended, so a page changed after it can be tested again.
+  if (isAsked && isOver) {
+    setIsAsked(false);
+  }
 
   useEffect(() => {
     if (!isWaiting) {
