@@ -66,15 +66,10 @@ function useSayChange() {
       });
     }
 
-    return by === "day"
-      ? t({
-          description: "Somebody asked if attendance is changing, and only one day has any.",
-          message: "Not enough days yet",
-        })
-      : t({
-          description: "Somebody asked what fell or rose, in a school's first term.",
-          message: "Nothing to compare with yet",
-        });
+    return t({
+      description: "Somebody asked what fell or rose, in a school's first term.",
+      message: "Nothing to compare with yet",
+    });
   };
 
   const saySome = ({ count, of, way }: Extract<Change, { is: "some" }>) => {
