@@ -197,7 +197,7 @@ class AppNavigator(
         isSwitchingTabs = false
     }
 
-    /** A page already open is gone back to, and shown at the place [route] asks for, such as Speaking at its calls. */
+    /** A page already open is gone back to, and shown at the place [route] asks for, such as Speaking at a task. */
     private fun push(
         stack: NavBackStack<NavKey>,
         route: AppRoute,
