@@ -23,6 +23,9 @@ const defaultModel = "anthropic/claude-opus-5.6";
 const defaultReasoning: Reasoning = "low";
 const fallbackModels = ["openai/gpt-6.1-terra"] as const;
 
+/** What the prompt asks for at most. Each course is checked and gets a picture, so more costs more. */
+const MOST = { howTo: 5, lessons: 6, shelf: 6, shelves: 3 };
+
 const CLOSING_MARK = /[\s.。…!！]+$/u;
 
 /* oxlint-disable sort-keys -- Models write fields in this order, and each builds on the ones before. */
@@ -132,7 +135,9 @@ function repairCourse({
 
   return {
     ...course,
-    lessons: dropRepeats(course.lessons.map((lesson) => repairLesson({ isOperated, lesson }))),
+    lessons: dropRepeats(
+      course.lessons.map((lesson) => repairLesson({ isOperated, lesson })),
+    ).slice(0, MOST.lessons),
     line: toPlainLine(course.line),
     question: asked !== null && asked >= 1 && asked <= questions ? asked : null,
     title: toPlainLine(course.title).replace(CLOSING_MARK, ""),
@@ -152,17 +157,25 @@ function repair({
   const names = new Set(products.map(({ name }) => name));
   const operated = new Set(academy.operated.filter((name) => names.has(name)));
 
-  const repairAll = (courses: readonly DraftCourse[]) =>
+  const repairAll = (courses: readonly DraftCourse[], most: number) =>
     courses
       .filter((course) => names.has(course.product))
+      .slice(0, most)
       .map((course) => repairCourse({ course, operated, questions }));
+
+  // One list for each product, the first it was given.
+  const lists = [
+    ...new Map(academy.howTo.toReversed().map((list) => [list.product, list])).values(),
+  ]
+    .toReversed()
+    .filter((list) => names.has(list.product));
 
   return {
     ...academy,
     example: toPlainLine(academy.example).replace(CLOSING_MARK, ""),
-    howTo: academy.howTo
+    howTo: lists
       .map(({ courses, product, shelf }) => ({
-        courses: repairAll(courses),
+        courses: repairAll(courses, MOST.howTo),
         product,
         shelf: toPlainLine(shelf),
       }))
@@ -170,7 +183,11 @@ function repair({
     operated: [...operated],
     promise: toPlainLine(academy.promise),
     shelves: academy.shelves
-      .map((shelf) => ({ courses: repairAll(shelf.courses), for: toPlainLine(shelf.for) }))
+      .slice(0, MOST.shelves)
+      .map((shelf) => ({
+        courses: repairAll(shelf.courses, MOST.shelf),
+        for: toPlainLine(shelf.for),
+      }))
       .filter(({ courses }) => courses.length > 0),
   };
 }

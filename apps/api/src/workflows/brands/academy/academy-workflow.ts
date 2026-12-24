@@ -57,11 +57,12 @@ async function publishGroup({
   );
 }
 
-async function writeCourses(run: Run, work: AcademyWork): Promise<void> {
+/** The products it wrote for: one taken off the page meanwhile isn't among them. */
+async function writeCourses(run: Run, work: AcademyWork): Promise<string[]> {
   const draft = await draftAcademyStep({ ...run, work });
 
   if (!draft) {
-    return;
+    return [];
   }
 
   const { language } = work;
@@ -79,10 +80,12 @@ async function writeCourses(run: Run, work: AcademyWork): Promise<void> {
   if (failed) {
     throw failed.reason;
   }
+
+  return draft.products.map((product) => product.id);
 }
 
-async function translateCourses(run: Run, work: AcademyWork): Promise<void> {
-  const translated = await translateAcademyStep({ ...run, work });
+async function translateCourses(run: Run, work: AcademyWork): Promise<string[]> {
+  const { productIds, translated } = await translateAcademyStep({ ...run, work });
 
   if (translated) {
     await deliverCourseContent(
@@ -93,6 +96,8 @@ async function translateCourses(run: Run, work: AcademyWork): Promise<void> {
       }),
     );
   }
+
+  return productIds;
 }
 
 /** What a run took is settled either way, so nobody pays for it again without asking. */
@@ -103,18 +108,19 @@ async function settleWork({
 }: {
   run: Run;
   work: AcademyWork;
-  write: (run: Run, work: AcademyWork) => Promise<void>;
+  write: (run: Run, work: AcademyWork) => Promise<string[]>;
 }): Promise<void> {
   const end = { language: work.language, organizationId: run.organizationId, runId: run.runId };
 
+  const settle = (productIds: string[] | null) =>
+    deliverCourseContent(endAcademyWorkStep({ ...end, productIds }));
+
   try {
-    await write(run, work);
+    await settle(await write(run, work));
   } catch (error) {
-    await deliverCourseContent(endAcademyWorkStep({ ...end, status: "failed" }));
+    await settle(null);
     throw error;
   }
-
-  await deliverCourseContent(endAcademyWorkStep({ ...end, status: "completed" }));
 }
 
 /**

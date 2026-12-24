@@ -108,11 +108,17 @@ async function write(organizationId: string) {
   const [work] = await takeAcademyWork({ organizationId, runId, wants: "main" });
   const draft = work && (await draftAcademy({ organizationId, runId, work }));
 
-  if (!work || !draft) {
+  if (!work) {
     return null;
   }
 
   const { language } = work;
+
+  if (!draft) {
+    await endAcademyWork({ language, organizationId, productIds: [], runId });
+    return null;
+  }
+
   const groups = await placeAcademy({ draft, language, organizationId });
 
   await Promise.all(
@@ -122,7 +128,13 @@ async function write(organizationId: string) {
     }),
   );
 
-  await endAcademyWork({ language, organizationId, runId, status: "completed" });
+  await endAcademyWork({
+    language,
+    organizationId,
+    productIds: draft.products.map(({ id }) => id),
+    runId,
+  });
+
   return draft;
 }
 
@@ -234,6 +246,56 @@ describe("writing a company's academy", () => {
     expect(vi.mocked(writeBrandAcademy)).toHaveBeenCalledOnce();
   });
 
+  it("writes for a company without a plan only a few times a day, however its products come back", async () => {
+    const { organizationId, owe, product } = await company();
+
+    const takeAgain = async () => {
+      await prisma.academyWrite.updateMany({
+        data: { status: "failed" },
+        where: { productId: product.id },
+      });
+
+      await owe();
+      return takeAcademyWork({ organizationId, runId: randomUUID(), wants: "main" });
+    };
+
+    await owe();
+    const taken = [await takeAgain(), await takeAgain(), await takeAgain(), await takeAgain()];
+
+    expect(taken.map((work) => work.length)).toStrictEqual([1, 1, 1, 0]);
+
+    // It waits for a day with room, so the page still gets it.
+    await expect(
+      prisma.academyWrite.findFirst({ where: { language: "en", productId: product.id } }),
+    ).resolves.toMatchObject({ status: "pending" });
+  });
+
+  it("still owes a product its courses when it left the page before they were written", async () => {
+    const { organizationId, owe, product } = await company();
+    mockWriter([course({ product: product.name, title: "Get paid on time" })]);
+    await owe();
+    const runId = randomUUID();
+    const [work] = await takeAcademyWork({ organizationId, runId, wants: "main" });
+
+    const isOn = (archivedAt: Date | null) =>
+      prisma.product.update({ data: { archivedAt }, where: { id: product.id } });
+
+    await isOn(new Date());
+
+    const draft = work && (await draftAcademy({ organizationId, runId, work }));
+
+    expect(draft).toBeNull();
+
+    await endAcademyWork({ language: "en", organizationId, productIds: [], runId });
+    await isOn(null);
+    await owe();
+    await write(organizationId);
+
+    await expect(listCourses({ organizationId })).resolves.toMatchObject([
+      { title: "Get paid on time" },
+    ]);
+  });
+
   it("starts in the daily sweep what a lost start left owed, and never a page taken down", async () => {
     const { organizationId, owe } = await company();
     await owe();
@@ -278,7 +340,7 @@ describe("writing a company's academy", () => {
       throw new Error("The translation isn't owed.");
     }
 
-    const translated = await translateAcademy({ organizationId, runId, work });
+    const { translated } = await translateAcademy({ organizationId, runId, work });
 
     if (!translated) {
       throw new Error("Nothing was translated.");
@@ -297,7 +359,9 @@ describe("writing a company's academy", () => {
       { title: "PT Number your invoices" },
     ]);
 
-    await expect(translateAcademy({ organizationId, runId, work })).resolves.toBeNull();
+    await expect(translateAcademy({ organizationId, runId, work })).resolves.toMatchObject({
+      translated: null,
+    });
   });
 
   it("puts no course in zoonk.com's catalog, and never makes one the product's own", async () => {

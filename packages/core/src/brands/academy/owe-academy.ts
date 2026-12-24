@@ -3,10 +3,35 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { lockBrandProducts } from "../../library/products/brand-lock";
+import { countOnceToday } from "../_utils/daily-count";
 import { sitePageTags } from "../sites/get-site";
+import { findBrandSubscription } from "../sites/subscription";
 
 /** Long enough for the run its press started to have begun. */
 const LOST_AFTER = 30 * MS_PER_MINUTE;
+/** Runs in a day, past what a company adds in one. Without a plan each is ours to pay for. */
+const MAX_DAILY_WRITINGS = { paid: 20, unpaid: 3 };
+
+/**
+ * Counts a run when it first takes work, however its products came to be owed: taken and undone one
+ * at a time, or failed and asked for again. What a day has no room for waits for the next.
+ */
+async function claimWriting(
+  tx: TransactionClient,
+  { isPaid, organizationId, runId }: { isPaid: boolean; organizationId: string; runId: string },
+): Promise<boolean> {
+  const isCounted = await tx.academyWrite.count({ where: { product: { organizationId }, runId } });
+
+  if (isCounted > 0) {
+    return true;
+  }
+
+  return countOnceToday(tx, {
+    key: `academy-writing:${organizationId}`,
+    limit: isPaid ? MAX_DAILY_WRITINGS.paid : MAX_DAILY_WRITINGS.unpaid,
+  });
+}
 
 /**
  * Owes these products their courses, in every language the page has, in the write that puts them on
@@ -68,10 +93,13 @@ export async function takeAcademyWork({
   /** The page's main language is written, and any other is translated from it once it is. */
   wants: "main" | "others";
 }): Promise<AcademyWork[]> {
-  const site = await prisma.brandSite.findUnique({
-    select: { languages: true },
-    where: { organizationId, removedAt: null, state: "ready" },
-  });
+  const [site, subscription] = await Promise.all([
+    prisma.brandSite.findUnique({
+      select: { languages: true },
+      where: { organizationId, removedAt: null, state: "ready" },
+    }),
+    findBrandSubscription({ organizationId }),
+  ]);
 
   const [main, ...others] = site?.languages ?? [];
 
@@ -91,9 +119,14 @@ export async function takeAcademyWork({
     },
   };
 
-  const taken = await prisma.academyWrite.updateManyAndReturn({
-    data: { runId, status: "running" },
-    where,
+  const taken = await prisma.$transaction(async (tx) => {
+    await lockBrandProducts(tx, organizationId);
+    const waits = (await tx.academyWrite.count({ where })) > 0;
+
+    return waits &&
+      (await claimWriting(tx, { isPaid: subscription !== null, organizationId, runId }))
+      ? tx.academyWrite.updateManyAndReturn({ data: { runId, status: "running" }, where })
+      : [];
   });
 
   // A page open now learns that its courses are on their way.
@@ -107,22 +140,31 @@ export async function takeAcademyWork({
   }));
 }
 
-/** Internal workflow bridge. A page open now stops waiting for more. */
+/**
+ * Internal workflow bridge. A page open now stops waiting for more. A product taken off the page
+ * before its courses were written is owed them still, for when it comes back.
+ */
 export async function endAcademyWork({
   language,
   organizationId,
+  productIds,
   runId,
-  status,
 }: {
   language: string;
   organizationId: string;
+  /** The products it finished; null when it failed. */
+  productIds: readonly string[] | null;
   runId: string;
-  status: "completed" | "failed";
 }): Promise<void> {
-  await prisma.academyWrite.updateMany({
-    data: { status },
-    where: { language, runId, status: "running" },
-  });
+  const mine = { language, runId, status: "running" as const };
+
+  await prisma.$transaction([
+    prisma.academyWrite.updateMany({
+      data: { status: productIds ? "completed" : "failed" },
+      where: { ...mine, ...(productIds && { productId: { in: [...productIds] } }) },
+    }),
+    prisma.academyWrite.updateMany({ data: { runId: null, status: "pending" }, where: mine }),
+  ]);
 
   revalidateCourseContent(sitePageTags(organizationId));
 }
