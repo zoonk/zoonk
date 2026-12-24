@@ -1,5 +1,5 @@
 import { Client } from "pg";
-import { asAppRole, giveToAppRole } from "../app-role";
+import { giveToAppRole } from "../app-role";
 import { requireCheckoutDatabase } from "../checkout-database";
 import { currentCheckout, getLocalDatabaseUrl } from "../local-database";
 
@@ -230,6 +230,6 @@ for (const [name, sql] of PARTS) {
 }
 
 await client.query("VACUUM ANALYZE");
-await giveToAppRole(client);
+await giveToAppRole(client, TOWN_URL);
 await client.end();
-process.stdout.write(`Connect as the app does: ${asAppRole(TOWN_URL)}\n`);
+process.stdout.write("The town is ready for the app.\n");

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import { prisma } from "@zoonk/db";
+import { executeTestDdl } from "@zoonk/db/test-ddl";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
@@ -100,15 +101,15 @@ async function failSettling({ failures, userId }: { failures: number; userId: st
   const trigger = `settle_fault_trigger_${suffix}`;
 
   onTestFinished(async () => {
-    await prisma.$executeRawUnsafe(`DROP TRIGGER IF EXISTS ${trigger} ON learning_events`);
-    await prisma.$executeRawUnsafe(`DROP FUNCTION IF EXISTS ${fault}()`);
-    await prisma.$executeRawUnsafe(`DROP SEQUENCE IF EXISTS ${sequence}`);
+    await executeTestDdl(`DROP TRIGGER IF EXISTS ${trigger} ON learning_events`);
+    await executeTestDdl(`DROP FUNCTION IF EXISTS ${fault}()`);
+    await executeTestDdl(`DROP SEQUENCE IF EXISTS ${sequence}`);
   });
 
   /** Names hold only a fixed prefix and UUID hex; DDL can't bind identifiers as values. */
-  await prisma.$executeRawUnsafe(`CREATE SEQUENCE ${sequence}`);
+  await executeTestDdl(`CREATE SEQUENCE ${sequence}`);
 
-  await prisma.$executeRawUnsafe(`CREATE FUNCTION ${fault}() RETURNS trigger LANGUAGE plpgsql AS $fault$
+  await executeTestDdl(`CREATE FUNCTION ${fault}() RETURNS trigger LANGUAGE plpgsql AS $fault$
     BEGIN
       IF NEW.user_id = '${userId}'::uuid AND nextval('${sequence}') <= ${failures} THEN
         RAISE EXCEPTION 'Test-owned settlement failure';
@@ -117,7 +118,7 @@ async function failSettling({ failures, userId }: { failures: number; userId: st
     END
   $fault$`);
 
-  await prisma.$executeRawUnsafe(
+  await executeTestDdl(
     `CREATE TRIGGER ${trigger} BEFORE INSERT ON learning_events FOR EACH ROW EXECUTE FUNCTION ${fault}()`,
   );
 }

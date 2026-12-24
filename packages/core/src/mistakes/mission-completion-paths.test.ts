@@ -1,6 +1,7 @@
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
 import { auth } from "@zoonk/auth";
 import { prisma } from "@zoonk/db";
+import { executeTestDdl } from "@zoonk/db/test-ddl";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
@@ -103,7 +104,7 @@ async function interruptMissions({
   const identifier = `mission_write_test_${crypto.randomUUID().replaceAll("-", "")}`;
 
   // PostgreSQL DDL identifiers cannot be parameters; these interpolated UUIDs are test-owned.
-  await prisma.$executeRawUnsafe(`
+  await executeTestDdl(`
     CREATE FUNCTION ${identifier}() RETURNS trigger LANGUAGE plpgsql AS $$
     BEGIN
       IF NEW.id = '${dayId}'::uuid AND NEW.missions IS DISTINCT FROM OLD.missions THEN
@@ -115,14 +116,14 @@ async function interruptMissions({
   `);
 
   try {
-    await prisma.$executeRawUnsafe(
+    await executeTestDdl(
       `CREATE TRIGGER ${identifier} BEFORE UPDATE ON study_sessions FOR EACH ROW EXECUTE FUNCTION ${identifier}()`,
     );
 
     await expect(finish()).rejects.toThrow("mission write interrupted");
   } finally {
-    await prisma.$executeRawUnsafe(`DROP TRIGGER IF EXISTS ${identifier} ON study_sessions`);
-    await prisma.$executeRawUnsafe(`DROP FUNCTION ${identifier}()`);
+    await executeTestDdl(`DROP TRIGGER IF EXISTS ${identifier} ON study_sessions`);
+    await executeTestDdl(`DROP FUNCTION ${identifier}()`);
   }
 }
 

@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { executeTestDdl } from "@zoonk/db/test-ddl";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -54,7 +55,7 @@ describe(examNoticePlansWorkflow, () => {
     ]);
 
     // A constraint on one fixture gives the real Workflow runtime a persistent write failure.
-    await prisma.$executeRawUnsafe(
+    await executeTestDdl(
       `ALTER TABLE plans ADD CONSTRAINT blocked_notice_repair CHECK (id <> '${blocked.id}' OR input_version <= ${blocked.inputVersion}) NOT VALID`,
     );
 
@@ -95,7 +96,7 @@ describe(examNoticePlansWorkflow, () => {
       );
     } finally {
       reports.mockRestore();
-      await prisma.$executeRaw`ALTER TABLE plans DROP CONSTRAINT blocked_notice_repair`;
+      await executeTestDdl("ALTER TABLE plans DROP CONSTRAINT blocked_notice_repair");
     }
   });
 

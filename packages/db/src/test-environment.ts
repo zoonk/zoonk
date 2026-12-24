@@ -108,7 +108,6 @@ export function getTestRunEnvironment(): TestEnvironment {
   };
 }
 
-/** For the suites that touch a school's records, which a superuser would see from anywhere. */
 export function getAppRunEnvironment(): TestEnvironment {
   const environment = getTestRunEnvironment();
 
@@ -116,5 +115,6 @@ export function getAppRunEnvironment(): TestEnvironment {
     ...environment,
     DATABASE_URL: asAppRole(environment.DATABASE_URL),
     DATABASE_URL_UNPOOLED: asAppRole(environment.DATABASE_URL_UNPOOLED),
+    TEST_OWNER_DATABASE_URL: environment.DATABASE_URL_UNPOOLED,
   };
 }
