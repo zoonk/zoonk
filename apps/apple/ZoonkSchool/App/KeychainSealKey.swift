@@ -12,11 +12,13 @@ extension SealedFolder {
 /// Opened from the first unlock on, so what waits is sent with the screen locked, and on this device
 /// alone.
 struct KeychainSealKey: SealKeyStoring {
-  private let item: [String: Any] = [
-    kSecClass as String: kSecClassGenericPassword,
-    kSecAttrService as String: "com.zoonk.schools.kept",
-    kSecAttrAccount as String: "key",
-  ]
+  private var item: [String: Any] {
+    [
+      kSecClass as String: kSecClassGenericPassword,
+      kSecAttrService as String: "com.zoonk.schools.kept",
+      kSecAttrAccount as String: "key",
+    ]
+  }
 
   func open() throws -> SymmetricKey {
     var found: CFTypeRef?
