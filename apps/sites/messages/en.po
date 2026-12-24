@@ -2244,16 +2244,20 @@ msgctxt "wNm9JT"
 msgid "Let your AI tools see team-only courses and sources?"
 msgstr "Let your AI tools see team-only courses and sources?"
 
-#. [team-member] Names the menu that changes a teammate's role or takes them off the team. {name} is a person.
 #: src/components/dashboard/settings/team-list.tsx
-msgctxt "36I5wj"
-msgid "Change {name}"
-msgstr "Change {name}"
+msgctxt "sPEM_n"
+msgid "Leave team"
+msgstr "Leave team"
 
 #: src/components/dashboard/settings/team-list.tsx
-msgctxt "JLO-zI"
-msgid "Make {role}"
-msgstr "Make {role}"
+msgctxt "3yUC77"
+msgid "You lose access to this dashboard right away."
+msgstr "You lose access to this dashboard right away."
+
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "2zI7ER"
+msgid "Leave the team?"
+msgstr "Leave the team?"
 
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "Ly4uhK"
@@ -2270,6 +2274,17 @@ msgstr "They lose access to your dashboard right away."
 msgctxt "dmrInH"
 msgid "Remove {name} from the team?"
 msgstr "Remove {name} from the team?"
+
+#. [team-member] Names the menu that changes a teammate's role or takes them off the team. {name} is a person.
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "36I5wj"
+msgid "Change {name}"
+msgstr "Change {name}"
+
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "JLO-zI"
+msgid "Make {role}"
+msgstr "Make {role}"
 
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "x-ICEY"
