@@ -16,6 +16,9 @@ const FAILURES_BEFORE_ASKING = 3;
 /** How often a person opens a page that only answers to one. */
 const OPEN_BY_HAND_EVERY_DAYS = 90;
 
+/** A page that shrinks to less than this of what it said didn't change: something stands in its place. */
+const LEAST_SHARE = 0.1;
+
 function hashText(words: string): string {
   return createHash("sha256").update(words).digest("hex");
 }
@@ -85,7 +88,10 @@ export async function saveLawPage({
 }): Promise<void> {
   const kept = await prisma.lawText.findUnique({ where: { url } });
 
-  if (words === null) {
+  const least = (kept?.words?.length ?? 0) * LEAST_SHARE;
+
+  // It says neither that the page changed nor that it's the same.
+  if (words === null || words.length < least) {
     await prisma.lawText.upsert({
       create: { failures: 1, updatedAt: now, url },
       update: { failures: { increment: 1 }, updatedAt: now },
@@ -100,8 +106,14 @@ export async function saveLawPage({
   await prisma.lawText.upsert({ create: { ...read, url }, update: read, where: { url } });
 }
 
-type PageState = Pick<LawText, "changedAt" | "failures" | "readAt" | "url">;
+type PageState = Pick<LawText, "changedAt" | "failures" | "readAt" | "textHash" | "url">;
 
+/** The last day anybody read it: our weekly reading, our staff, or whoever wrote its card. */
+function getLastRead({ page, text }: { page: CitedPage; text: PageState }): Date {
+  return text.readAt ?? new Date(page.readOn);
+}
+
+/** One that used to answer us and stopped is opened at once, and one that never did, every three months. */
 function wantsAPerson({
   now,
   page,
@@ -111,11 +123,11 @@ function wantsAPerson({
   page: CitedPage;
   text: PageState;
 }): boolean {
-  const lastRead = text.readAt ?? new Date(page.readOn);
+  const age = now.getTime() - getLastRead({ page, text }).getTime();
 
   return (
     text.failures >= FAILURES_BEFORE_ASKING &&
-    now.getTime() - lastRead.getTime() > OPEN_BY_HAND_EVERY_DAYS * MS_PER_DAY
+    (text.textHash !== null || age > OPEN_BY_HAND_EVERY_DAYS * MS_PER_DAY)
   );
 }
 
@@ -143,7 +155,8 @@ async function findWaiting(now: Date) {
 /** Internal bridge for Admin's inbox, which checks staff itself. */
 export async function countLawChanges(now: Date): Promise<{ count: number; oldest: Date | null }> {
   const waiting = await findWaiting(now);
-  return { count: waiting.length, oldest: waiting[0]?.text.changedAt ?? null };
+  const days = waiting.map((one) => Number(one.text.changedAt ?? getLastRead(one)));
+  return { count: waiting.length, oldest: days.length > 0 ? new Date(Math.min(...days)) : null };
 }
 
 export type LawChange = {
@@ -154,7 +167,8 @@ export type LawChange = {
   /** The lines that went, after a minus, and those that came, after a plus. Null: only a person can open it. */
   lines: string[] | null;
   name: string;
-  readAt: Date | null;
+  /** The last day anybody read it. Our reading hasn't been able to since, when there are no lines. */
+  readOn: Date;
   url: string;
 };
 
@@ -186,7 +200,7 @@ export async function listLawChanges({ now }: { now: Date }) {
         ? (summarizeTextChange({ current: changedWords, previous: words })?.split("\n") ?? [])
         : null,
       name: page.name,
-      readAt: text.readAt,
+      readOn: getLastRead({ page, text }),
       url: page.url,
     };
   });
@@ -224,7 +238,8 @@ export async function settleLawChange({
       changedWords: null,
       failures: 0,
       readAt: now,
-      ...(changedWords && { textHash: hash, words: changedWords }),
+      // Opened by hand because it stopped answering: whatever it says once it does again is where we start.
+      ...(changedWords ? { textHash: hash, words: changedWords } : { textHash: null, words: null }),
     },
     where: { changedWords, url },
   });
