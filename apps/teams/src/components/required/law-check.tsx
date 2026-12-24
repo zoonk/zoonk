@@ -20,6 +20,7 @@ import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { LawFactChips } from "./law-fact-chips";
 import { LawQuestion } from "./law-question";
+import { useNoCourseLabel } from "./no-course";
 import { SetUp } from "./set-up";
 import { useLawOften } from "./use-rule-words";
 
@@ -29,6 +30,7 @@ type Law = List["laws"][number];
 /** How a training is taught, or that it's on the company's list already. */
 function useWayTaught(): (law: Law) => string {
   const t = useExtracted();
+  const noCourse = useNoCourseLabel();
 
   return ({ taught, trainingId }) => {
     if (trainingId) {
@@ -39,14 +41,12 @@ function useWayTaught(): (law: Law) => string {
     }
 
     const ways: Record<Law["taught"], string> = {
+      elsewhere: noCourse("elsewhere"),
       here: t({
         description: "Title over mandatory courses that are written and nobody was given yet.",
         message: "Ready to give",
       }),
-      inPerson: t({
-        description: "Beside a training that a person has to teach, never a screen.",
-        message: "Taught in person",
-      }),
+      inPerson: noCourse("inPerson"),
       soon: t({
         description: "Beside a course on a law that we're still writing.",
         message: "Soon",

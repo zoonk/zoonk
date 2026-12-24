@@ -84,8 +84,14 @@ function writeMessage(message: TeamsEmail): Promise<MessageWords> {
     case "bill":
       return MESSAGE_WRITERS.bill(message);
 
+    case "buddy":
+      return MESSAGE_WRITERS.buddy(message);
+
     case "dueSoon":
       return MESSAGE_WRITERS.dueSoon(message);
+
+    case "firstMonth":
+      return MESSAGE_WRITERS.firstMonth(message);
 
     case "given":
       return MESSAGE_WRITERS.given(message);
@@ -95,6 +101,9 @@ function writeMessage(message: TeamsEmail): Promise<MessageWords> {
 
     case "leadWeek":
       return MESSAGE_WRITERS.leadWeek(message);
+
+    case "newPeople":
+      return MESSAGE_WRITERS.newPeople(message);
 
     case "wrong":
       return MESSAGE_WRITERS.wrong(message);

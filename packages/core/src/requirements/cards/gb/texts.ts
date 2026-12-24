@@ -241,3 +241,67 @@ export const HSE_FIRST_AID_PROVIDERS: OfficialText = {
   title: "Selecting a first-aid training provider: A guide for employers (GEIS3)",
   url: "https://www.hse.gov.uk/pubns/geis3.pdf",
 };
+
+export const ACAS_TIME_LIMITS: OfficialText = {
+  id: "acas-time-limits",
+  name: "Acas on tribunal time limits",
+  readOn: "2026-12-24",
+  title: "Employment tribunal time limits",
+  url: "https://www.acas.org.uk/employment-tribunal-time-limits",
+};
+
+export const EASS: OfficialText = {
+  id: "eass",
+  name: "The equality helpline",
+  readOn: "2026-12-24",
+  title: "Equality Advisory and Support Service",
+  url: "https://www.gov.uk/equality-advisory-support-service",
+};
+
+export const GOV_OWN_DATA: OfficialText = {
+  id: "gov-uk-own-data",
+  name: "GOV.UK on asking for your data",
+  readOn: "2026-12-24",
+  title: "Data protection: Find out what data an organisation has about you",
+  url: "https://www.gov.uk/data-protection/find-out-what-data-an-organisation-has-about-you",
+};
+
+export const DATA_ACT_2025: OfficialText = {
+  id: "data-use-and-access-act",
+  name: "GOV.UK on the 2025 data law",
+  readOn: "2026-12-24",
+  title: "Data (Use and Access) Act 2025: data protection and privacy changes",
+  url: "https://www.gov.uk/guidance/data-use-and-access-act-2025-data-protection-and-privacy-changes",
+};
+
+export const GOV_REPORT_SCAMS: OfficialText = {
+  id: "gov-uk-report-scams",
+  name: "GOV.UK on reporting scams",
+  readOn: "2026-12-24",
+  title: "Avoid and report internet scams and phishing",
+  url: "https://www.gov.uk/report-suspicious-emails-websites-phishing",
+};
+
+export const GOV_SMALL_FIRE: OfficialText = {
+  id: "gov-uk-small-premises-fire",
+  name: "Government guide for small premises",
+  readOn: "2026-12-24",
+  title: "A guide to making your small non-domestic premises safe from fire",
+  url: "https://www.gov.uk/government/publications/making-your-small-non-domestic-premises-safe-from-fire/a-guide-to-making-your-small-non-domestic-premises-safe-from-fire-accesible",
+};
+
+export const NHS_BURNS: OfficialText = {
+  id: "nhs-burns",
+  name: "The NHS on burns",
+  readOn: "2026-12-24",
+  title: "Burns and scalds",
+  url: "https://www.nhs.uk/conditions/burns-and-scalds/",
+};
+
+export const HSENI: OfficialText = {
+  id: "hseni",
+  name: "Northern Ireland’s safety regulator",
+  readOn: "2026-12-24",
+  title: "Health and Safety Executive for Northern Ireland",
+  url: "https://www.hseni.gov.uk/",
+};

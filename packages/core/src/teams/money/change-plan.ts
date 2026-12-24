@@ -4,8 +4,9 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { askBilling } from "../../brands/billing/ask-billing";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
-import { changeTeams, runTeamsCapability } from "../access/run-teams-capability";
+import { changeTeams, getTeamsTag, runTeamsCapability } from "../access/run-teams-capability";
 import { refuse } from "../access/teams-answer";
 import { hasLivePlan } from "../has-live-plan";
 import { oweMessages } from "../messages/owe-message";
@@ -85,10 +86,13 @@ async function findPayer(company: string) {
 export async function openCheckout({
   company,
   locale,
+  page,
   words,
 }: {
   company: string;
   locale: string;
+  /** Where they come back to, after the company's address. */
+  page?: string;
   words: string;
 }): Promise<Opened> {
   const payer = await findPayer(company);
@@ -97,7 +101,8 @@ export async function openCheckout({
     return { status: "forbidden" };
   }
 
-  const { returnTo } = await askBilling({ ask: "openTeamsCheckout", ...payer, locale, words });
+  const ask = { ask: "openTeamsCheckout", ...payer, locale, page, words } as const;
+  const { returnTo } = await askBilling(ask);
   return returnTo ? { returnTo, status: "open" } : { status: "refused" };
 }
 
@@ -157,6 +162,12 @@ export async function confirmPayment(company: string): Promise<boolean> {
 
   const { organizationId } = payer;
   const { isUnsaved } = await askBilling({ ask: "confirmCheckout", organizationId });
+
+  // The API saved it, and this app's pages still say nobody pays.
+  if (!isUnsaved) {
+    revalidateCacheTags([getTeamsTag(organizationId)]);
+  }
+
   return !isUnsaved;
 }
 

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
+import { actWhileDeciding } from "../_test-utils/while-deciding";
 import { digestToken } from "../joining/tokens";
 import { oweMessage, oweMessages } from "./owe-message";
 import { listDueMessages, returnMessage, takeMessage } from "./send-messages";
@@ -163,6 +164,37 @@ describe("messages of a company", () => {
       inviteEndsAt: new Date("2026-06-17T14:00:00Z"),
       inviteUsedAt: null,
     });
+  });
+
+  it("sends no key to an email being put right while it leaves", async () => {
+    const world = await makeTeamsWorld();
+    const { marcus } = world.people;
+    await world.db.teamsPerson.updateMany({ data: { userId: null }, where: { id: marcus.id } });
+
+    await prisma.$transaction((tx) =>
+      oweMessage(tx, { about: "x", kind: "invite", notBefore: WORKING, personId: marcus.id }),
+    );
+
+    const [message] = await readMessages(world);
+
+    const taken = await actWhileDeciding({
+      act: () => takeMessage({ id: message?.id ?? "", now: WORKING }),
+      decide: ({ db }) =>
+        db.teamsPerson.updateMany({
+          data: { email: "marcus.right@finch.example" },
+          where: { id: marcus.id },
+        }),
+      organizationId: world.organizationId,
+    });
+
+    expect(taken).toBeNull();
+
+    // With no invitation left, the next run invites the right one.
+    await expect(readMessages(world)).resolves.toStrictEqual([]);
+
+    await expect(
+      world.db.teamsPerson.count({ where: { id: marcus.id, inviteDigest: { not: null } } }),
+    ).resolves.toBe(0);
   });
 
   it("names nobody who waits to somebody who stopped running it before the message left", async () => {

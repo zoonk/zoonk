@@ -1,6 +1,5 @@
 import { readWords } from "@/lib/laws";
-import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
-import { hasLessons } from "@zoonk/core/requirements/requirements";
+import { type LawCard, type Requirement } from "@zoonk/core/requirements/requirement-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { useConditionWords } from "./law-words";
@@ -8,11 +7,14 @@ import { listLessons } from "./list-lessons";
 
 type Ask = LawCard["asks"][number];
 
-function Where({ ask, card }: { ask: Ask; card: LawCard }) {
-  const t = useExtracted();
-  const [first, ...others] = ask.by === "lesson" ? listLessons(card, ask) : [];
+/** `course` is ours once it's written: only then is a lesson beside what the law asks. */
+type OfLaw = { card: LawCard; course: Requirement | null };
 
-  if (ask.by === "person" && hasLessons(card)) {
+function Where({ ask, course }: Pick<OfLaw, "course"> & { ask: Ask }) {
+  const t = useExtracted();
+  const [first, ...others] = course && ask.by === "lesson" ? listLessons(course, ask) : [];
+
+  if (ask.by === "person" && course) {
     return (
       <span>
         {t({
@@ -34,7 +36,7 @@ function Where({ ask, card }: { ask: Ask; card: LawCard }) {
   );
 }
 
-function AskList({ asks, card }: { asks: readonly Ask[]; card: LawCard }) {
+function AskList({ asks, course }: Pick<OfLaw, "course"> & { asks: readonly Ask[] }) {
   const locale = useAppLocale();
   const words = useConditionWords();
 
@@ -46,7 +48,7 @@ function AskList({ asks, card }: { asks: readonly Ask[]; card: LawCard }) {
             {readWords(ask.words, locale)}
             {ask.for && <small>{words(ask.for)}</small>}
           </span>
-          <Where ask={ask} card={card} />
+          <Where ask={ask} course={course} />
         </li>
       ))}
     </ul>
@@ -54,17 +56,17 @@ function AskList({ asks, card }: { asks: readonly Ask[]; card: LawCard }) {
 }
 
 /** Each thing a law asks beside the lesson that covers it, then what the company does itself. */
-export function LawAsks({ card }: { card: LawCard }) {
+export function LawAsks({ card, course }: OfLaw) {
   const t = useExtracted();
   const company = card.asks.filter(({ by }) => by === "company");
 
   return (
     <>
-      <AskList asks={card.asks.filter(({ by }) => by !== "company")} card={card} />
+      <AskList asks={card.asks.filter(({ by }) => by !== "company")} course={course} />
       {company.length > 0 && (
         <>
           <p className="teams-law-yours">{t("Your company does these itself")}</p>
-          <AskList asks={company} card={card} />
+          <AskList asks={company} course={course} />
         </>
       )}
     </>

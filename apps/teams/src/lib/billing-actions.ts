@@ -28,7 +28,11 @@ const wordsSchema = z.object({ company: addressSchema, words: z.string().trim().
 const planSchema = z.object({ change: z.enum(["canceled", "resumed"]), company: addressSchema });
 
 /** An action can't ask which language its page is in, so the page says it. */
-const checkoutSchema = wordsSchema.extend({ locale: z.enum(SUPPORTED_LOCALES) });
+const checkoutSchema = wordsSchema.extend({
+  locale: z.enum(SUPPORTED_LOCALES),
+  /** Where they come back to, after the company's address. */
+  page: z.string().optional(),
+});
 
 type Saved = { status: "failed" | "saved" };
 
@@ -80,6 +84,7 @@ export async function openCheckoutAction(
   const opened = await openCheckout({
     company: data.company,
     locale: data.locale,
+    page: data.page,
     words: data.words,
   });
 

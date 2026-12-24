@@ -27,8 +27,7 @@ import {
 import { startPractice } from "./start-practice";
 import { askSituationTest } from "./test-situation";
 
-/** What whoever writes, leads or runs a company does with its practices. */
-export const PRACTICE_TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
+export const PRACTICE_CAPABILITIES: readonly TeamsCapability[] = [
   addReadySituation,
   answerShownPractice,
   askSituationTest,
@@ -43,8 +42,7 @@ export const PRACTICE_TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   seeTeamPractice,
 ];
 
-/** What somebody does with their own. */
-export const PRACTICE_OWN_CAPABILITIES: readonly OwnCapability[] = [
+export const OWN_PRACTICE_CAPABILITIES: readonly OwnCapability[] = [
   claimOwnSituation,
   claimPracticeLine,
   claimPracticeReview,

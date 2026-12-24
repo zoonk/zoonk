@@ -1,6 +1,13 @@
 import { type Requirement } from "../../requirement-contract";
 import { GREAT_BRITAIN, UNITED_KINGDOM } from "./places";
-import { HSE_TRAINING, SAFETY_ACT, SAFETY_NORTHERN_IRELAND, SAFETY_REGULATIONS } from "./texts";
+import {
+  HSENI,
+  HSE_TRAINING,
+  NHS_BURNS,
+  SAFETY_ACT,
+  SAFETY_NORTHERN_IRELAND,
+  SAFETY_REGULATIONS,
+} from "./texts";
 
 const regulation = (article: string) => [
   { article: `regulation ${article}`, text: SAFETY_REGULATIONS.id },
@@ -71,8 +78,16 @@ export const gbSafetyBasics: Requirement = {
       covers: ["protection", "your-duties", "job-training"],
       title: { en: "Who does what to keep you safe" },
     },
-    { covers: ["emergencies"], title: { en: "When something goes wrong" } },
-    { covers: ["speak-up", "safety-information"], title: { en: "“That doesn’t look safe”" } },
+    {
+      covers: ["emergencies"],
+      from: [{ article: "20 minutes", text: NHS_BURNS.id }],
+      title: { en: "When something goes wrong" },
+    },
+    {
+      covers: ["speak-up", "safety-information"],
+      from: [{ article: "0800 0320 121", text: HSENI.id }],
+      title: { en: "“That doesn’t look safe”" },
+    },
   ],
   name: { en: "Safety basics" },
   needs: [
@@ -97,7 +112,7 @@ export const gbSafetyBasics: Requirement = {
     },
   },
   subject: "safetyBasics",
-  texts: [SAFETY_REGULATIONS, SAFETY_NORTHERN_IRELAND, SAFETY_ACT, HSE_TRAINING],
+  texts: [SAFETY_REGULATIONS, SAFETY_NORTHERN_IRELAND, SAFETY_ACT, HSE_TRAINING, NHS_BURNS, HSENI],
   time: {
     minimum: [],
     words: { en: "The law sets no hours. The training happens during working hours." },

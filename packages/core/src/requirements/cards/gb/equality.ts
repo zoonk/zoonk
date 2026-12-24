@@ -1,6 +1,12 @@
 import { type Requirement } from "../../requirement-contract";
 import { GREAT_BRITAIN } from "./places";
-import { ACAS_DISCRIMINATION, ACAS_PREVENTING_DISCRIMINATION, EQUALITY_ACT } from "./texts";
+import {
+  ACAS_DISCRIMINATION,
+  ACAS_PREVENTING_DISCRIMINATION,
+  ACAS_TIME_LIMITS,
+  EASS,
+  EQUALITY_ACT,
+} from "./texts";
 
 const act = (article: string) => ({ article, text: EQUALITY_ACT.id });
 const acas = (article: string) => ({ article, text: ACAS_DISCRIMINATION.id });
@@ -38,9 +44,15 @@ export const gbEquality: Requirement = {
     },
     {
       by: "lesson",
-      from: [act("section 27"), prevention("Steps to prevent discrimination")],
+      from: [
+        act("section 27"),
+        prevention("Steps to prevent discrimination"),
+        { article: "after 1 October 2026", text: ACAS_TIME_LIMITS.id },
+      ],
       id: "complain",
-      words: { en: "How to complain, and no punishing somebody who does" },
+      words: {
+        en: "How to complain, no punishing somebody who does, and the 6 months less a day to go to a tribunal",
+      },
     },
     {
       by: "lesson",
@@ -65,7 +77,11 @@ export const gbEquality: Requirement = {
     { covers: ["discrimination"], title: { en: "The fair rule that isn’t fair" } },
     { covers: ["harassment"], title: { en: "“It was only a joke”" } },
     { covers: ["adjustments"], title: { en: "A small change, and they can do the job" } },
-    { covers: ["complain", "policy"], title: { en: "How to speak up here" } },
+    {
+      covers: ["complain", "policy"],
+      from: [{ article: "0808 800 0082", text: EASS.id }],
+      title: { en: "How to speak up here" },
+    },
     { covers: ["managers"], title: { en: "If you lead people" } },
   ],
   name: { en: "Equality and inclusion" },
@@ -86,7 +102,13 @@ export const gbEquality: Requirement = {
     },
   },
   subject: "equalTreatment",
-  texts: [EQUALITY_ACT, ACAS_DISCRIMINATION, ACAS_PREVENTING_DISCRIMINATION],
+  texts: [
+    EQUALITY_ACT,
+    ACAS_DISCRIMINATION,
+    ACAS_PREVENTING_DISCRIMINATION,
+    EASS,
+    ACAS_TIME_LIMITS,
+  ],
   time: { minimum: [], words: { en: "The law sets no hours." } },
   when: {
     again: [{ from: [TRAINING], months: "companySets" }],

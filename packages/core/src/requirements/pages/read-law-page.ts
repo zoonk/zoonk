@@ -23,23 +23,32 @@ function isRefusal(words: string): boolean {
   return words.length <= LONGEST_REFUSAL && ASKS_FOR_A_PERSON.test(words);
 }
 
+const FILE_LINK = /href="(?<file>[^"]+\.(?:docx?|pdf|pptx?))(?:[?#][^"]*)?"/giu;
+
+/** The files a page links to, by address: a policy replaced by a newer one changes nothing else on it. */
+function listFiles(html: string): string[] {
+  return [...new Set([...html.matchAll(FILE_LINK)].flatMap(({ groups }) => groups?.file ?? []))];
+}
+
 function toContent({ bytes, charset, contentType }: FetchedDocument) {
-  return contentType === HTML
-    ? {
-        bytes: new TextEncoder().encode(
-          toArticleHtml(decodePage({ bytes, charset, isHtml: true })),
-        ),
-        charset: "utf8",
-        contentType,
-      }
-    : { bytes, charset, contentType };
+  if (contentType !== HTML) {
+    return { document: { bytes, charset, contentType }, files: [] };
+  }
+
+  const html = toArticleHtml(decodePage({ bytes, charset, isHtml: true }));
+
+  return {
+    document: { bytes: new TextEncoder().encode(html), charset: "utf8", contentType },
+    files: listFiles(html),
+  };
 }
 
 async function readWords(url: string, minCharacters: number): Promise<string | null> {
   const { data: words, error } = await safeAsync(async () => {
     const document = await fetchDocument(url, { deadlineMs: DEADLINE_MS });
-    const { text } = await parseDocument({ ...toContent(document), topic: "regulation" });
-    return text?.trim() ?? "";
+    const content = toContent(document);
+    const { text } = await parseDocument({ ...content.document, topic: "regulation" });
+    return [text?.trim() ?? "", ...content.files].join("\n");
   });
 
   // Several governments refuse scripts. Staff are asked to open the page once that lasts.

@@ -34,7 +34,7 @@ function connectHelp({ company, ...at }: HelpAt): LessonTutorConfig["connection"
 
     return response.ok && response.body
       ? response.body.pipeThrough(new TextDecoderStream())
-      : new Response(null, { status: response.status });
+      : response;
   });
 }
 

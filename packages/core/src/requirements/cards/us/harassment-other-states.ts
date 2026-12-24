@@ -1,4 +1,5 @@
 import { type Requirement } from "../../requirement-contract";
+import { EEOC_FILING, EEOC_TIME_LIMITS } from "./lesson-texts";
 import { STATES_WITHOUT_HARASSMENT_TRAINING } from "./places";
 import {
   CFR_1604_11,
@@ -118,6 +119,10 @@ export const usHarassmentOtherStates: Requirement = {
     },
     {
       covers: ["report", "retaliation", "policy", "complaints"],
+      from: [
+        { article: "1-800-669-4000", text: EEOC_FILING.id },
+        { article: "180 or 300 days", text: EEOC_TIME_LIMITS.id },
+      ],
       title: { en: "How to report it here", es: "Cómo denunciarlo aquí" },
     },
     { covers: ["managers"], title: { en: "If you lead people", es: "Si tienes gente a cargo" } },
@@ -153,7 +158,17 @@ export const usHarassmentOtherStates: Requirement = {
     },
   },
   subject: "harassment",
-  texts: [EEOC_PRACTICES, EEOC_HARASSMENT, CFR_1604_11, TITLE_VII, ELLERTH, WA_ISOLATED, DC_TIPPED],
+  texts: [
+    EEOC_PRACTICES,
+    EEOC_HARASSMENT,
+    CFR_1604_11,
+    TITLE_VII,
+    ELLERTH,
+    WA_ISOLATED,
+    DC_TIPPED,
+    EEOC_FILING,
+    EEOC_TIME_LIMITS,
+  ],
   time: {
     minimum: [],
     words: { en: "Federal law sets no hours.", es: "La ley federal no define horas." },

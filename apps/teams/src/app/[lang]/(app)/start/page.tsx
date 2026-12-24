@@ -1,0 +1,77 @@
+import { StepPage } from "@/components/steps/step-page";
+import { AskNeed } from "@/components/try/ask-need";
+import { GiveBar } from "@/components/try/give-bar";
+import { TeamsHome } from "@/components/try/teams-home";
+import { TriedCourse } from "@/components/try/tried-course";
+import { TriedLanguage } from "@/components/try/tried-language";
+import { TriedPractice } from "@/components/try/tried-practice";
+import { NEED_PARAM } from "@/lib/site-paths";
+import { findVisit } from "@/lib/visit";
+import { type SeenTry, seeTried } from "@zoonk/core/teams/try/see-tried";
+import { toTitle } from "@zoonk/core/teams/try/tried";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+import { Suspense } from "react";
+
+type Props = PageProps<"/[lang]/start">;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+
+  return {
+    title: t({
+      description: "Title of the page that shows what a team would get, before any account.",
+      message: "Try it",
+    }),
+  };
+}
+
+function Tried(seen: SeenTry) {
+  switch (seen.kind) {
+    case "practice":
+      return <TriedPractice page={seen.page} readyId={seen.readyId} />;
+    case "course":
+      return <TriedCourse {...seen} />;
+    case "language":
+      return <TriedLanguage language={seen.language} />;
+    default:
+      return seen satisfies never;
+  }
+}
+
+/** What a visitor's sentence opens. It only reads: a model is asked by the box's press, never by this page. */
+async function Start({ searchParams }: Pick<Props, "searchParams">) {
+  const [query, locale] = await Promise.all([searchParams, getAppLocale()]);
+  const typed = query[NEED_PARAM];
+
+  const { need, visit } = await findVisit({
+    locale,
+    need: typeof typed === "string" ? typed : null,
+  });
+
+  const seen = visit && (await seeTried({ locale, tried: visit.tried }));
+
+  if (!seen) {
+    return <AskNeed need={need} />;
+  }
+
+  return (
+    <StepPage
+      bar={<GiveBar isSecond={seen.kind === "practice"} need={need} />}
+      mark={<TeamsHome />}
+      title={seen.kind === "course" ? seen.title : toTitle(need)}
+      wide={seen.kind === "practice"}
+    >
+      <Tried {...seen} />
+    </StepPage>
+  );
+}
+
+export default function StartPage({ searchParams }: Props) {
+  return (
+    <Suspense fallback={<StepPage title="" />}>
+      <Start searchParams={searchParams} />
+    </Suspense>
+  );
+}

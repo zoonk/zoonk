@@ -1,4 +1,13 @@
 {
+  "name": "@zoonk/learn",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#math-renderer": {
+      "browser": "./src/rich-text/math-renderer.browser.ts",
+      "default": "./src/rich-text/math-renderer.ts"
+    }
+  },
   "exports": {
     "./_components/account-ask": "./src/_components/account-ask.tsx",
     "./_components/allowance-context": "./src/_components/allowance-context.tsx",
@@ -44,6 +53,7 @@
     "./_components/match-entry": "./src/_components/match-entry.tsx",
     "./_components/match-misses": "./src/_components/match-misses.tsx",
     "./_components/moment-readouts": "./src/_components/moment-readouts.tsx",
+    "./_components/movable-rows": "./src/_components/movable-rows.tsx",
     "./_components/notice-card": "./src/_components/notice-card.tsx",
     "./_components/numbered-line": "./src/_components/numbered-line.tsx",
     "./_components/page": "./src/_components/page.tsx",
@@ -385,15 +395,6 @@
     "./writing/writing-start": "./src/writing/writing-start.tsx",
     "./writing/writing-walk": "./src/writing/writing-walk.ts",
     "./writing/writing-walk-screens": "./src/writing/writing-walk-screens.tsx"
-  },
-  "name": "@zoonk/learn",
-  "private": true,
-  "type": "module",
-  "imports": {
-    "#math-renderer": {
-      "browser": "./src/rich-text/math-renderer.browser.ts",
-      "default": "./src/rich-text/math-renderer.ts"
-    }
   },
   "scripts": {
     "i18n:lint": "eloqnt lint --strict",

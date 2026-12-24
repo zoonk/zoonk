@@ -1,10 +1,13 @@
 "use client";
 
+import { carryNeed } from "@/components/library/carried-need";
+import { giveToCompanyAction } from "@/components/try/try-actions";
 import { getCompanyPath } from "@/lib/company-paths";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
 import { type CompanyStart } from "@zoonk/core/teams/company/company-start";
 import { type CompanySite } from "@zoonk/core/teams/company/read-company-site";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { safeAsync } from "@zoonk/utils/error";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useState } from "react";
@@ -81,6 +84,16 @@ export function NewCompany({
     pageId,
   });
 
+  /** What they tried before an account is there, ready to give. Whoever tried nothing brings their people first. */
+  const openFirst = async (company: string) => {
+    const { data: given } = await safeAsync(() =>
+      giveToCompanyAction({ company, locale: language, need }),
+    );
+
+    carryNeed(given?.need ?? "");
+    router.push(given?.href ?? `${getCompanyPath(company, "/people/add")}?new=1`);
+  };
+
   if (step.name === "opened") {
     return (
       <AlreadyOpen
@@ -112,7 +125,7 @@ export function NewCompany({
       found={step.found}
       need={need}
       onBack={() => setStep({ name: "email" })}
-      onOpened={(address) => router.push(`${getCompanyPath(address, "/people/add")}?new=1`)}
+      onOpened={openFirst}
       personName={start.personName}
     />
   );

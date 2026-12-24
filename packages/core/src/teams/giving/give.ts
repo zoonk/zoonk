@@ -3,7 +3,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type PeopleDb } from "../access/company-db";
+import { type CompanyDb } from "../access/company-db";
 import { type HistoryFields, defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { hasLivePlan } from "../has-live-plan";
@@ -20,10 +20,10 @@ import { isTested } from "./_utils/is-tested";
 import { checkTargets } from "./_utils/reach-people";
 import { countWhoWorksThere, giveOut } from "./give-out";
 
-type Checking = { db: PeopleDb; organizationId: string; tx: TransactionClient };
+type Checking = { db: CompanyDb; organizationId: string; tx: TransactionClient };
 
 /** What somebody may give is ready: somebody said yes to it, and there's something to open. */
-async function readThing(
+export async function readThing(
   { db, organizationId, tx }: Checking,
   thing: GivenThing,
 ): Promise<{ row: object; title: string | null }> {
@@ -87,7 +87,7 @@ async function readThing(
 }
 
 /** Somebody alone gives to themselves for free. The second person needs a plan. */
-async function checkPlan({ organizationId, tx }: Checking): Promise<void> {
+export async function checkPlan({ organizationId, tx }: Checking): Promise<void> {
   const people = await countWhoWorksThere(tx, { organizationId });
 
   if (people > 1 && !(await hasLivePlan(organizationId, { db: tx }))) {

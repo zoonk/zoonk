@@ -26,7 +26,14 @@ export function ReportProblemItem({ screen, target }: { screen: string; target?:
   );
 }
 
-export function SendFeedbackItem({ screen }: { screen: string }) {
+export function SendFeedbackItem({
+  label,
+  screen,
+}: {
+  /** What it's called where people come to it for help, more than to share an idea. */
+  label?: string;
+  screen: string;
+}) {
   const t = useExtracted("feedback");
   const feedback = useContentFeedback();
 
@@ -40,7 +47,7 @@ export function SendFeedbackItem({ screen }: { screen: string }) {
       onClick={() => feedback.openFeedbackForm({ context: { screen }, isReport: false })}
     >
       <MessageSquareIcon aria-hidden="true" />
-      {t("Send feedback")}
+      {label ?? t("Send feedback")}
     </DropdownMenuItem>
   );
 }

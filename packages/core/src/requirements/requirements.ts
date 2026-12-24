@@ -120,3 +120,12 @@ export function findRequirement(id: string): Requirement | null {
   const card = findLawCard(id);
   return card && hasLessons(card) ? card : null;
 }
+
+/** The texts that say what the law asks, for people to check. Those only a lesson stands on are ours to watch. */
+export function listLawTexts(card: LawCard): LawCard["texts"] {
+  const inLessons = new Set(
+    hasLessons(card) ? card.lessons.flatMap(({ from = [] }) => from.map(({ text }) => text)) : [],
+  );
+
+  return card.texts.filter(({ id }) => !inLessons.has(id));
+}

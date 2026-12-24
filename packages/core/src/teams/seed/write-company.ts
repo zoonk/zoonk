@@ -7,6 +7,10 @@ import {
 } from "@zoonk/db/prisma/seed";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type SystemDb, systemDb } from "../access/system-db";
+import { readRows } from "../path/_utils/month-rows";
+import { giveRows, saveRows } from "../path/_utils/path-givings";
+import { savePath } from "../path/make-path";
+import { type PathThing } from "../path/path-contract";
 import { openStay } from "../people/stays";
 import { addDays } from "../work/_utils/days";
 import { finishWork, startWork } from "../work/finish-work";
@@ -219,6 +223,72 @@ export class CompanyWriter {
     );
 
     return assignment.id;
+  }
+
+  /** A first month, given to whoever joined a team since. */
+  async giveMonth({
+    ago,
+    by,
+    group,
+    things,
+    title,
+    to,
+  }: {
+    ago: DaysAgo;
+    by: string;
+    group: string;
+    things: readonly PathThing[];
+    title: string;
+    /** Whoever is in it, and the day they came. */
+    to: { ago: DaysAgo; name: string };
+  }): Promise<void> {
+    const team = await this.db.teamsGroup.findFirstOrThrow({ where: { name: group } });
+    const path = await savePath(this.db, { things, title });
+
+    const giving = {
+      createdAt: this.at(ago),
+      forEveryone: false,
+      from: null,
+      givenById: this.person(by).id,
+      groupIds: [team.id],
+      personIds: [],
+      whoeverJoins: true,
+    };
+
+    const rows = await giveRows(this.db, {
+      givings: [giving],
+      pathId: path.id,
+      rows: readRows(path),
+    });
+
+    await saveRows(this.db, { path, rows });
+
+    await prisma.$transaction((tx) =>
+      giveMissing(tx, {
+        now: this.at(to.ago),
+        organizationId: this.organizationId,
+        personIds: [this.person(to.name).id],
+      }),
+    );
+  }
+
+  /** Something of somebody's first month, by its words. */
+  async endOfMonth({
+    ago,
+    by,
+    facts,
+    words,
+  }: {
+    ago: DaysAgo;
+    by: string;
+    facts: WorkFacts;
+    words: string;
+  }): Promise<void> {
+    const work = await this.db.teamsWork.findFirstOrThrow({
+      where: { assignment: { words }, doneOn: null, personId: this.person(by).id },
+    });
+
+    await this.#finish({ facts, now: this.at(ago), workId: work.id });
   }
 
   async #findWork(name: string, assignmentId: string): Promise<string> {

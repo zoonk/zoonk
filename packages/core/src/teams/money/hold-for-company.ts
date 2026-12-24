@@ -1,12 +1,13 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { readAiPrice } from "../../brands/billing/_utils/ai-price";
-import { type HoldWork } from "../../brands/billing/_utils/bill-amounts";
+import { type HoldWork, toWorkKey } from "../../brands/billing/_utils/bill-amounts";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { placeHolds } from "../../brands/billing/holds";
+import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
 import { hasLivePlan } from "../has-live-plan";
 import { listTeamsBillSettings } from "./_utils/teams-bill-settings";
-import { type CompanyUse, USE_HOLDS } from "./_utils/teams-plan";
+import { type CompanyUse, PERSON_DAY_HELP, USE_HOLDS } from "./_utils/teams-plan";
 
 type Settings = Awaited<ReturnType<typeof listTeamsBillSettings>>[number];
 
@@ -18,9 +19,33 @@ const WORK: Record<CompanyUse, HoldWork> = {
   newLesson: "lesson",
 };
 
+/** Help with what a company gave, apart in its key from help with what somebody picked alone. */
+const GIVEN_HELP = "given:";
+
 /** A practice says in its key whether it was by phone, which its charges copy. */
 function toWorkId(use: CompanyUse, id: string): string {
+  if (use === "help") {
+    return `${GIVEN_HELP}${id}`;
+  }
+
   return WORK[use] === "practice" ? `${use}:${id}` : id;
+}
+
+/** Under the bill's lock, so questions sent at once can't pass it together. */
+async function hadTheirHelp(
+  tx: TransactionClient,
+  { now, organizationId, userId }: { now: Date; organizationId: string; userId: string },
+): Promise<boolean> {
+  const asked = await tx.brandHold.count({
+    where: {
+      createdAt: { gte: getUsagePeriodStarts(now).day },
+      organizationId,
+      userId,
+      workKey: { startsWith: toWorkKey(WORK.help, GIVEN_HELP) },
+    },
+  });
+
+  return asked >= PERSON_DAY_HELP;
 }
 
 function isUseOn({ callsOn, chatsOn, helpOn }: Settings, use: CompanyUse): boolean {
@@ -42,8 +67,8 @@ export async function isOn(
 
 /**
  * `off`: the company turned it off. `full`: its limit has no room. `unpaid`: no live plan, or it closed.
- * `personFull`: this person started all the new lessons they can today. None of them ever falls back to somebody's
- * own plan.
+ * `personFull`: this person had all the new lessons or all the help they can today. None of them ever falls back to
+ * somebody's own plan.
  */
 export type CompanyHold =
   | { holdId: string; status: "held" }
@@ -77,7 +102,7 @@ export async function holdForCompany(
     organizationId: string;
     /** It belongs to something already going on, which neither a switch nor the limit stops. */
     started?: boolean;
-    /** Whoever asked for a lesson alone. Leave it out for what the company itself had written. */
+    /** Whoever asked for help, or for a lesson alone. Leave it out for what the company itself had written. */
     userId?: string;
     what: CompanyUse;
   },
@@ -95,6 +120,10 @@ export async function holdForCompany(
 
   if (!started && !(await hasLivePlan(organizationId, { db: tx, now }))) {
     return { status: "unpaid" };
+  }
+
+  if (what === "help" && userId && (await hadTheirHelp(tx, { now, organizationId, userId }))) {
+    return { status: "personFull" };
   }
 
   const placed = await placeHolds(tx, {

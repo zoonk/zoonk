@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { getDocMap, getDocPath } from "@zoonk/ui/lib/site-docs";
 import {
   ANTIGRAVITY_INSTALL,
   CLAUDE_CODE_INSTALL,
@@ -12,8 +13,7 @@ import {
 } from "@zoonk/utils/company-ai-tools";
 import { describe, expect, it } from "vitest";
 import { MCP_URL } from "../plugin/mcp-url";
-import { getDocMap } from "./doc-map";
-import { DOC_SLUGS, getDocPath } from "./slugs";
+import { DOC_SLUGS } from "./slugs";
 
 const PUBLIC = join(import.meta.dirname, "../../public");
 
@@ -51,7 +51,7 @@ describe("the guide to connecting an AI tool", () => {
   });
 
   it("leads to every page from the list beside the text", () => {
-    const listed = getDocMap(readPublic("docs/index.md")).flatMap(({ pages }) => pages);
+    const listed = getDocMap(DOC_SLUGS, readPublic("docs/index.md")).flatMap(({ pages }) => pages);
     const reached = new Set<string>(["index", ...listed.map(({ slug }) => slug)]);
 
     expect(DOC_SLUGS.filter((slug) => !reached.has(slug))).toStrictEqual([]);

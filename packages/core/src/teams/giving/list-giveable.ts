@@ -10,6 +10,8 @@ export const listGiveable = defineTeamsRead({
   name: "listGiveable",
   needs: "leads",
   output: z.object({
+    /** First months. */
+    paths: z.array(z.object({ id: uuidSchema(), title: z.string() })),
     situations: z.array(z.object({ id: uuidSchema(), title: z.string() })),
     trainings: z.array(z.object({ id: uuidSchema(), isRequired: z.boolean(), title: z.string() })),
   }),
@@ -20,12 +22,14 @@ export const listGiveable = defineTeamsRead({
       where: { state: "ready" as const },
     };
 
-    const [trainings, situations] = await Promise.all([
+    const [paths, trainings, situations] = await Promise.all([
+      db.teamsPath.findMany({ orderBy: ready.orderBy, select: { id: true, title: true } }),
       db.teamsTraining.findMany({ ...ready, include: { situation: true } }),
       db.teamsSituation.findMany(ready),
     ]);
 
     return {
+      paths,
       situations: situations
         .filter((situation) => isTested(situation))
         .map(({ id, title }) => ({ id, title })),

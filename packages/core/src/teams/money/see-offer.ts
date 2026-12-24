@@ -5,6 +5,7 @@ import { prisma } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { z } from "zod";
 import { toCents } from "../../brands/billing/_utils/bill-amounts";
+import { findLivePlan } from "../../companies/money/find-live-plan";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { hasLivePlan } from "../has-live-plan";
@@ -14,6 +15,7 @@ import {
   findOwnerName,
   listTeamsBillSettings,
 } from "./_utils/teams-bill-settings";
+import { TEAMS_PLAN } from "./_utils/teams-plan";
 
 /** What's said before a company starts paying, to its owner or to whoever has to ask one. */
 export const seeOffer = defineTeamsRead({
@@ -22,6 +24,8 @@ export const seeOffer = defineTeamsRead({
   needs: "runs",
   output: z.object({
     currency: z.string(),
+    /** Our team agreed on its price, so the list's isn't what it pays. */
+    isContract: z.boolean(),
     isOwner: z.boolean(),
     isPaying: z.boolean(),
     limitCents: z.int().nullable(),
@@ -35,9 +39,10 @@ export const seeOffer = defineTeamsRead({
   }),
   reach: "company",
   run: async ({ actor: { organizationId, role }, now }) => {
-    const [[company], isPaying, people, ownerName, waiting] = await Promise.all([
+    const [[company], isPaying, plan, people, ownerName, waiting] = await Promise.all([
       listTeamsBillSettings(prisma, [organizationId]),
       hasLivePlan(organizationId, { now }),
+      findLivePlan(prisma, { now, organizationId, planName: TEAMS_PLAN.name }),
       countPeople(prisma, organizationId),
       findOwnerName(prisma, organizationId),
       countWaitingForPlan(prisma, organizationId),
@@ -52,6 +57,7 @@ export const seeOffer = defineTeamsRead({
 
     return {
       currency,
+      isContract: plan?.provider === "zoonk",
       isOwner: role === "owns",
       isPaying,
       limitCents: company.aiLimitMicros === null ? null : toCents(company.aiLimitMicros),

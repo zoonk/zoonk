@@ -27,7 +27,7 @@ export const KEPT_TRAININGS = { state: { not: "retired" } } as const;
 
 type CourseSize = { isWriting: boolean; lessons: number };
 
-async function measureCourses(
+export async function measureCourses(
   db: TransactionClient,
   editions: readonly { chapterIds: string[]; courseId: string }[],
 ): Promise<Map<string, CourseSize>> {

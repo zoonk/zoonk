@@ -2,6 +2,7 @@ import { OWN_COURSES_PATH } from "@/lib/library-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import {
   BuildingIcon,
+  ClockIcon,
   CreditCardIcon,
   DownloadIcon,
   EyeIcon,
@@ -31,6 +32,14 @@ export function useSettingsPlaces({ role }: Pick<MyCompany, "role">): SettingsPl
       path: ROLES_PATH,
     },
     { icon: LogInIcon, label: t("Signing in"), path: "/settings/signing-in" },
+    {
+      icon: ClockIcon,
+      label: t({
+        description: "The page of the hours a company's messages may arrive in.",
+        message: "When we write to people",
+      }),
+      path: "/settings/hours",
+    },
     {
       icon: EyeIcon,
       label: t({

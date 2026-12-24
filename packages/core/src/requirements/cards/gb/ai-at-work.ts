@@ -1,6 +1,6 @@
 import { type Requirement } from "../../requirement-contract";
 import { UNITED_KINGDOM } from "./places";
-import { AI_PLAYBOOK, BUSINESS_AI, UK_GDPR } from "./texts";
+import { AI_PLAYBOOK, BUSINESS_AI, DATA_ACT_2025, UK_GDPR } from "./texts";
 
 const guide = (article: string) => ({ article, text: BUSINESS_AI.id });
 const playbook = (article: string) => ({ article, text: AI_PLAYBOOK.id });
@@ -34,7 +34,10 @@ export const gbAiAtWork: Requirement = {
     },
     {
       by: "lesson",
-      from: [playbook("Principle 4"), gdpr("articles 22A to 22C")],
+      from: [
+        gdpr("articles 22A to 22C"),
+        { article: "1. Automated decision-making", text: DATA_ACT_2025.id },
+      ],
       id: "decisions",
       words: {
         en: "Decisions about people: whoever is affected by an important one made only by a machine can ask for a person",
@@ -75,7 +78,7 @@ export const gbAiAtWork: Requirement = {
     words: { en: "We found no rule on it. Keep the date, what was taught and who took it." },
   },
   subject: "aiAtWork",
-  texts: [BUSINESS_AI, AI_PLAYBOOK, UK_GDPR],
+  texts: [BUSINESS_AI, AI_PLAYBOOK, UK_GDPR, DATA_ACT_2025],
   time: { minimum: [], words: { en: "We found no rule on hours." } },
   when: {
     again: [],

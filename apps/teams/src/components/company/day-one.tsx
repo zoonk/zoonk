@@ -3,7 +3,8 @@ import { PlanWaitsRow } from "@/components/people/plan-waits-row";
 import { type Offer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { type getDayOne } from "@/lib/reads";
-import { NEED_PARAM } from "@/lib/site-paths";
+import { getSendPath } from "@/lib/send-paths";
+import { NEW_COURSE_PATH } from "@/lib/training-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import {
   ListGroup,
@@ -26,6 +27,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { NeedLink } from "./need-link";
 
 type Day = NonNullable<Awaited<ReturnType<typeof getDayOne>>>;
 
@@ -50,14 +52,31 @@ function Faces({ names, total }: Day["others"]) {
   );
 }
 
+type Now = { action: string; need?: string; path: string; title: string };
+
+/** Somebody alone sends a course that's ready to their group chat, and one that isn't is theirs to read first. */
+function getCoursePath({
+  course: { id, isReady },
+  isAlone,
+}: {
+  course: NonNullable<Day["course"]>;
+  isAlone: boolean;
+}): string {
+  if (!isReady) {
+    return `/courses/${id}/draft`;
+  }
+
+  return isAlone ? getSendPath({ kind: "training", trainingId: id }) : `/courses/${id}`;
+}
+
 /** The one thing that comes next: the course they started, what they came for, or their people. */
-async function readNow({ course, need, others }: Day) {
+async function readNow({ course, need, others, situation }: Day): Promise<Now> {
   const t = await getExtracted();
 
   if (course) {
     return {
       action: course.isReady ? t("Give it to them") : t("Look it over"),
-      path: `/courses/${course.id}`,
+      path: getCoursePath({ course, isAlone: others.total === 0 }),
       title: course.isReady
         ? t({
             description: "On a company's first day. {course} is the course they made.",
@@ -68,10 +87,28 @@ async function readNow({ course, need, others }: Day) {
     };
   }
 
+  if (situation) {
+    const { id, title } = situation;
+
+    return {
+      action: t("Give it to them"),
+      path:
+        others.total === 0
+          ? getSendPath({ kind: "situation", situationId: id })
+          : `/practice/situation/${id}`,
+      title: t({
+        description: "On a company's first day. {course} is the course they made.",
+        message: "{course} is ready",
+        values: { course: title },
+      }),
+    };
+  }
+
   if (need) {
     return {
       action: t("Get it ready"),
-      path: `/courses?${NEED_PARAM}=${encodeURIComponent(need)}`,
+      need,
+      path: NEW_COURSE_PATH,
       title: t({
         description:
           "On a company's first day. {need} is what they typed, ending the sentence “Our team needs …”, such as “calm angry customers”.",
@@ -89,7 +126,7 @@ async function readNow({ course, need, others }: Day) {
 type Row = { end?: string; icon: LucideIcon; label: string; path: string };
 
 /** Everything else it can teach. Each one leaves once it's done or on the card. */
-async function readRows({ course, hasLaws, hasSituations, laws, need, others }: Day) {
+async function readRows({ course, hasLaws, laws, need, others, situation }: Day) {
   const t = await getExtracted();
 
   const rows: (Row | false)[] = [
@@ -111,7 +148,7 @@ async function readRows({ course, hasLaws, hasSituations, laws, need, others }: 
         label: t("Mandatory training, ready to give"),
         path: "/required",
       },
-    !hasSituations && {
+    !situation && {
       icon: MessagesSquareIcon,
       label: t("Hard conversations to practice"),
       path: "/practice",
@@ -139,12 +176,18 @@ export async function DayOne({
       <div className="flex flex-col gap-4">
         <NowCard
           action={
-            <LearnLink
-              className={buttonVariants({ size: "lg" })}
-              href={getCompanyPath(company.address, now.path)}
-            >
-              {now.action}
-            </LearnLink>
+            now.need ? (
+              <NeedLink href={getCompanyPath(company.address, now.path)} need={now.need}>
+                {now.action}
+              </NeedLink>
+            ) : (
+              <LearnLink
+                className={buttonVariants({ size: "lg" })}
+                href={getCompanyPath(company.address, now.path)}
+              >
+                {now.action}
+              </LearnLink>
+            )
           }
         >
           {day.others.total > 0 && <Faces {...day.others} />}

@@ -1,16 +1,17 @@
 import { NEED_PARAM } from "@/lib/site-paths";
-import { getStartHref } from "@/lib/start-path";
+import { getSeeAction, getStartHref } from "@/lib/start-path";
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { SiteBar, SiteBarField, SiteBarSubmit } from "@zoonk/ui/components/site-bar";
+import { SiteBar, SiteBarField } from "@zoonk/ui/components/site-bar";
 import { formatPrice } from "@zoonk/utils/currency";
 import { useExtracted } from "next-intl";
 import { BoxExample } from "./box-example";
+import { BoxSubmit } from "./box-submit";
 
 const NO_EXAMPLES: readonly string[] = [];
 
-/** The public pages' one action: a plain form, so it works before any script loads. */
+/** The public pages' one action: a plain form, so it works before any script loads. It posts, so no crawler sends it. */
 export function TeamBox({
   currency,
   examples = NO_EXAMPLES,
@@ -28,7 +29,7 @@ export function TeamBox({
 
   return (
     <div className="st-start">
-      <SiteBar action={getStartHref({ locale })} method="get">
+      <SiteBar action={getSeeAction(locale)} method="post">
         <SiteBarField
           enterKeyHint="go"
           id={id}
@@ -40,13 +41,13 @@ export function TeamBox({
           name={NEED_PARAM}
           placeholder={placeholder}
         />
-        <SiteBarSubmit>
+        <BoxSubmit>
           {t({
             description:
               "The button beside “Our team needs …”: it shows the course for what was typed, before any account.",
             message: "See it",
           })}
-        </SiteBarSubmit>
+        </BoxSubmit>
       </SiteBar>
       {examples.length > 0 && (
         <div aria-label={t("Examples")} className="st-choices" role="group">

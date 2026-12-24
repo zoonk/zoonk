@@ -1,4 +1,5 @@
 import { type Requirement } from "../../requirement-contract";
+import { SECOM_SCREENING } from "./lesson-texts";
 import {
   CLT,
   HEALTH_BREAST,
@@ -81,9 +82,14 @@ export const brPreventiveHealth: Requirement = {
     },
     {
       covers: ["hpv", "cervical-cancer"],
+      from: [{ article: "25 a 64 anos, a cada cinco anos", text: SECOM_SCREENING.id }],
       title: { en: "HPV and cervical cancer", pt: "HPV e câncer de colo do útero" },
     },
-    { covers: ["breast-cancer"], title: { en: "Breast cancer", pt: "Câncer de mama" } },
+    {
+      covers: ["breast-cancer"],
+      from: [{ article: "50 a 74 anos, a cada dois anos", text: SECOM_SCREENING.id }],
+      title: { en: "Breast cancer", pt: "Câncer de mama" },
+    },
     { covers: ["prostate-cancer"], title: { en: "Prostate cancer", pt: "Câncer de próstata" } },
     {
       covers: ["where-to-go", "paid-days"],
@@ -119,7 +125,15 @@ export const brPreventiveHealth: Requirement = {
     },
   },
   subject: "preventiveHealth",
-  texts: [LEI_15377, CLT, HEALTH_VACCINES, HEALTH_HPV, HEALTH_BREAST, HEALTH_PROSTATE],
+  texts: [
+    LEI_15377,
+    CLT,
+    HEALTH_VACCINES,
+    HEALTH_HPV,
+    HEALTH_BREAST,
+    HEALTH_PROSTATE,
+    SECOM_SCREENING,
+  ],
   time: { minimum: [], words: { en: "The law sets no hours.", pt: "A lei não define horas." } },
   when: {
     again: [],

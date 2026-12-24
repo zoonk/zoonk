@@ -1,5 +1,5 @@
 import { type Requirement } from "../../requirement-contract";
-import { LEY_4_2023, RD_1026_2024 } from "./texts";
+import { LEY_15_2022, LEY_4_2023, RD_1026_2024 } from "./texts";
 
 const decree = (article: string) => ({ article, text: RD_1026_2024.id });
 const law = (article: string) => ({ article, text: LEY_4_2023.id });
@@ -108,6 +108,7 @@ export const esLgbtiEquality: Requirement = {
     },
     {
       covers: ["rights", "our-measures", "agreed-measures", "training-plan"],
+      from: [{ article: "art. 9", text: LEY_15_2022.id }],
       title: { en: "The same rights, every day", es: "Los mismos derechos, cada día" },
     },
     {
@@ -156,7 +157,7 @@ export const esLgbtiEquality: Requirement = {
     },
   },
   subject: "lgbtiEquality",
-  texts: [RD_1026_2024, LEY_4_2023],
+  texts: [RD_1026_2024, LEY_4_2023, LEY_15_2022],
   time: { minimum: [], words: { en: "The rule sets no hours.", es: "La norma no fija horas." } },
   when: {
     again: [],

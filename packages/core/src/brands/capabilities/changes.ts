@@ -115,6 +115,8 @@ export const proposeChanges = defineCapability({
   run: async ({ organizationId }, input) =>
     toProposed(await proposeBrandChanges({ input, organizationId })),
   summary: "Suggest changes for an admin to approve",
+  teamsDescription:
+    "Suggests new or changed courses, chapters, lessons and screens. A new course becomes a draft of this company's. Nothing changes until a person approves it with a passkey at approveAt: always give them that link. A new picture or recording is made only once a person asks for it there, since it's on the company's bill. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
   title: "Suggest changes",
 });
 

@@ -14,11 +14,10 @@ import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
-import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
-import { safeAsync } from "@zoonk/utils/error";
 import { CopyIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { useShare } from "./use-share";
 
 const USUAL = "10";
 const DIGITS = /\D/gu;
@@ -35,24 +34,7 @@ function LinkReady({ company, made }: { company: MyCompany; made: Made }) {
     url: made.url,
   });
 
-  const copy = async () => {
-    const { error } = await safeAsync(() => navigator.clipboard.writeText(words));
-
-    if (error) {
-      showErrorToast(t("Couldn’t copy it. Select the text and copy it."));
-    } else {
-      showSuccessToast(t("Copied"));
-    }
-  };
-
-  const send = async () => {
-    if ("share" in navigator) {
-      // Closing the phone's own sheet rejects too, and nothing went wrong.
-      await safeAsync(() => navigator.share({ text: words }));
-    } else {
-      await copy();
-    }
-  };
+  const { copy, send } = useShare(words);
 
   return (
     <StepPage
@@ -62,7 +44,7 @@ function LinkReady({ company, made }: { company: MyCompany; made: Made }) {
             secondary={
               <Button
                 icon={<CopyIcon aria-hidden="true" />}
-                onClick={() => void copy()}
+                onClick={copy}
                 size="xl"
                 variant="outline"
               >
@@ -70,7 +52,7 @@ function LinkReady({ company, made }: { company: MyCompany; made: Made }) {
               </Button>
             }
           >
-            <EnterButton onClick={() => void send()}>{t("Send it")}</EnterButton>
+            <EnterButton onClick={send}>{t("Send it")}</EnterButton>
           </BottomBarActions>
         </BottomBar>
       }

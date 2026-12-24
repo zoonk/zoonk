@@ -18,4 +18,7 @@ export const USE_HOLDS = {
   newLesson: LESSON_HOLD_MICROS,
 } as const;
 
+/** What one person can ask of help in a day, so nobody's script empties their company's month. */
+export const PERSON_DAY_HELP = 200;
+
 export type CompanyUse = keyof typeof USE_HOLDS;

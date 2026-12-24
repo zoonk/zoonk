@@ -41,6 +41,7 @@
     "./lib/scroll-behavior": "./src/lib/scroll-behavior.ts",
     "./lib/scroll-overflow": "./src/lib/scroll-overflow.ts",
     "./lib/shortcuts": "./src/lib/shortcuts.ts",
+    "./lib/site-docs": "./src/lib/site-docs.ts",
     "./lib/sounds": "./src/lib/sounds.ts",
     "./lib/utils": "./src/lib/utils.ts",
     "./patterns/buttons/submit-button": "./src/patterns/buttons/submit-button.tsx",
@@ -49,6 +50,7 @@
     "./sheet-sources": "./src/sheet-sources.ts",
     "./styles/globals.css": "./src/styles/globals.css",
     "./styles/posters.css": "./src/styles/posters.css",
+    "./styles/site-docs.css": "./src/styles/site-docs.css",
     "./styles/site-frame.css": "./src/styles/site-frame.css",
     "./styles/site-pages.css": "./src/styles/site-pages.css",
     "./styles/site-plans.css": "./src/styles/site-plans.css",
@@ -69,6 +71,7 @@
     "cn": "0.5.2",
     "flag-icons": "7.9.0",
     "input-otp": "1.5.0",
+    "marked": "18.4.2",
     "oxc-parser": "0.163.0",
     "oxc-resolver": "11.25.0"
   },

@@ -57,7 +57,14 @@ export const startMark = defineOwnChange({
     }
 
     const { answer } = found;
-    const held = await holdForCompany(tx, { id: randomUUID(), now, organizationId, what: "help" });
+
+    const held = await holdForCompany(tx, {
+      id: randomUUID(),
+      now,
+      organizationId,
+      userId,
+      what: "help",
+    });
 
     if (held.status !== "held") {
       return refuse(held.status);

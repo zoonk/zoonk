@@ -75,7 +75,7 @@
     },
     "apps/teams": {
       "entry": [".eloqnt/config.ts", "src/lib/markdown-site.ts!"],
-      "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts"]
+      "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.ts"]
     },
     "apps/sites": {
       "ignoreBinaries": ["openssl"],
@@ -102,7 +102,9 @@
         "scripts/build-sandbox-bases.ts!",
         "scripts/law-lessons.ts!",
         "scripts/prune-sandbox-bases.ts!",
-        "scripts/base-maps/build-base-maps.ts"
+        "scripts/base-maps/build-base-maps.ts",
+        "src/teams/access/columns.ts!",
+        "src/teams/capabilities.ts!"
       ],
       "project": ["src/**/*.{ts,tsx}!", "scripts/base-maps/**/*.ts", "!**/_test-utils/**!"]
     },

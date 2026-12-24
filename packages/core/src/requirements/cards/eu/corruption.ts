@@ -28,7 +28,7 @@ export const euCorruption: Requirement = {
         fr: "Corrompre un agent public, même par un intermédiaire",
         it: "Corrompere un pubblico ufficiale, anche attraverso altri",
         pl: "Przekupienie urzędnika, także przez kogoś innego",
-        pt: "Subornar um agente público, mesmo por meio de outra pessoa",
+        pt: "Subornar um funcionário público, mesmo através de outra pessoa",
       },
     },
     {
@@ -56,7 +56,7 @@ export const euCorruption: Requirement = {
         fr: "Quand un cadeau, un repas ou un voyage devient un pot-de-vin",
         it: "Quando un regalo, una cena o un viaggio diventa una tangente",
         pl: "Kiedy prezent, kolacja lub wyjazd staje się łapówką",
-        pt: "Quando um presente, uma refeição ou uma viagem vira suborno",
+        pt: "Quando um presente, uma refeição ou uma viagem passa a ser suborno",
       },
     },
     {
@@ -70,7 +70,7 @@ export const euCorruption: Requirement = {
         fr: "Payer quelqu’un pour qu’il use de son influence auprès d’agents publics",
         it: "Pagare qualcuno perché usi la sua influenza su pubblici ufficiali",
         pl: "Płacenie komuś za użycie wpływów u urzędników",
-        pt: "Pagar alguém para usar sua influência sobre agentes públicos",
+        pt: "Pagar a alguém para usar a sua influência junto de funcionários públicos",
       },
     },
     {
@@ -84,7 +84,7 @@ export const euCorruption: Requirement = {
         fr: "Ce que risque la personne, et ce que risque l’entreprise",
         it: "Che cosa rischia la persona, e che cosa l’azienda",
         pl: "Co grozi osobie, a co firmie",
-        pt: "O que acontece com a pessoa, e com a empresa",
+        pt: "O que acontece à pessoa, e à empresa",
       },
     },
     {
@@ -98,7 +98,7 @@ export const euCorruption: Requirement = {
         fr: "Signaler un soupçon, et la protection contre les représailles",
         it: "Segnalare un sospetto, e la protezione dalle ritorsioni",
         pl: "Zgłoszenie podejrzenia i ochrona przed odwetem",
-        pt: "Denunciar uma suspeita, e a proteção contra retaliação",
+        pt: "Denunciar uma suspeita, e a proteção contra represálias",
       },
     },
     {
@@ -112,7 +112,7 @@ export const euCorruption: Requirement = {
         fr: "Des règles et des contrôles contre la corruption, vraiment appliqués",
         it: "Regole e controlli contro la corruzione, applicati davvero",
         pl: "Zasady i kontrole przeciw łapówkom, które naprawdę działają",
-        pt: "Regras e controles contra o suborno que sejam usados de verdade",
+        pt: "Regras e controlos contra o suborno que sejam mesmo usados",
       },
     },
     {
@@ -145,7 +145,7 @@ export const euCorruption: Requirement = {
         fr: "L’agent public qui veut une faveur",
         it: "Il funzionario che chiede un favore",
         pl: "Urzędnik, który chce przysługi",
-        pt: "O agente público que quer um favor",
+        pt: "O funcionário que quer um favor",
       },
     },
     {
@@ -157,7 +157,7 @@ export const euCorruption: Requirement = {
         fr: "Le fournisseur trop gentil",
         it: "Il fornitore troppo gentile",
         pl: "Dostawca, który jest zbyt miły",
-        pt: "O fornecedor gentil demais",
+        pt: "O fornecedor demasiado simpático",
       },
     },
     {
@@ -246,7 +246,7 @@ export const euCorruption: Requirement = {
         fr: "Portugal : les entreprises d’au moins 50 salariés doivent former tout le monde, dirigeants compris.",
         it: "Portogallo: le aziende con almeno 50 lavoratori devono formare tutti, direzione compresa.",
         pl: "Portugalia: firmy z co najmniej 50 pracownikami muszą szkolić wszystkich, także kierownictwo.",
-        pt: "Portugal: empresas com 50 pessoas ou mais precisam treinar todo mundo, inclusive a direção.",
+        pt: "Portugal: as empresas com 50 pessoas ou mais têm de dar formação a todas as pessoas, incluindo a direção.",
       },
     },
     {
@@ -259,11 +259,12 @@ export const euCorruption: Requirement = {
         fr: "France : les entreprises et groupes d’au moins 500 salariés et de plus de 100 millions d’euros de chiffre d’affaires doivent former les cadres et les personnes les plus exposées.",
         it: "Francia: le aziende e i gruppi con almeno 500 dipendenti e oltre 100 milioni di euro di fatturato devono formare i dirigenti e le persone più esposte.",
         pl: "Francja: firmy i grupy z co najmniej 500 pracownikami i obrotem ponad 100 mln euro muszą szkolić kadrę kierowniczą i osoby najbardziej narażone.",
-        pt: "França: empresas e grupos com 500 pessoas ou mais e faturamento acima de 100 milhões de euros precisam treinar gestores e as pessoas mais expostas.",
+        pt: "França: as empresas e os grupos com 500 pessoas ou mais e um volume de negócios acima de 100 milhões de euros têm de dar formação aos gestores e às pessoas mais expostas.",
       },
     },
   ],
-  places: [{ country: "EU" }],
+  // Recital 50: Denmark isn't bound by the directive this card stands on.
+  places: [{ country: "EU", except: ["DK"] }],
   proof: { keep: [], shows: [], words: NO_RULE_ON_PROOF },
   subject: "corruption",
   texts: [
@@ -297,13 +298,13 @@ export const euCorruption: Requirement = {
     ],
     people: EVERYBODY,
     words: {
-      de: "Kein EU-Gesetz schreibt diese Schulung vor. Kommt es zu einer Straftat, kann ein wirksames Programm gegen Korruption die Strafe der Firma senken. In Spanien kann es sie ganz davon befreien. Die Länder haben bis zum 1. Juni 2028 Zeit, die neue EU-Richtlinie umzusetzen.",
-      en: "No European law orders this training. If a crime happens, a program against corruption that really works can lower the company’s penalty, and in Spain it can clear the company. Countries have until June 1, 2028 to bring in the new European directive.",
-      es: "Ninguna ley europea obliga a esta formación. Si ocurre un delito, un programa contra la corrupción que funcione de verdad puede reducir la pena de la empresa, y en España puede librarla de ella. Los países tienen hasta el 1 de junio de 2028 para aplicar la nueva directiva europea.",
-      fr: "Aucune loi européenne n’impose cette formation. En cas d’infraction, un programme anticorruption vraiment efficace peut réduire la peine de l’entreprise, et en Espagne il peut l’en exempter. Les pays ont jusqu’au 1er juin 2028 pour appliquer la nouvelle directive européenne.",
-      it: "Nessuna legge europea impone questa formazione. Se avviene un reato, un programma anticorruzione che funziona davvero può ridurre la pena dell’azienda, e in Spagna può esentarla. I Paesi hanno tempo fino al 1º giugno 2028 per applicare la nuova direttiva europea.",
-      pl: "Żadne prawo UE nie nakazuje tego szkolenia. Jeśli dojdzie do przestępstwa, naprawdę działający program antykorupcyjny może zmniejszyć karę dla firmy, a w Hiszpanii może ją od niej uwolnić. Kraje mają czas do 1 czerwca 2028 r. na wdrożenie nowej dyrektywy UE.",
-      pt: "Nenhuma lei europeia obriga este treinamento. Se ocorre um crime, um programa contra a corrupção que funcione de verdade pode reduzir a pena da empresa, e na Espanha pode livrar a empresa dela. Os países têm até 1º de junho de 2028 para aplicar a nova diretiva europeia.",
+      de: "Kein EU-Gesetz schreibt diese Schulung vor. Kommt es zu einer Straftat, kann ein wirksames Programm gegen Korruption die Strafe der Firma senken. In Spanien kann es sie ganz davon befreien. Die Länder haben bis zum 1. Juni 2028 Zeit, die neue EU-Richtlinie umzusetzen. Für Dänemark gilt sie nicht.",
+      en: "No European law orders this training. If a crime happens, a program against corruption that really works can lower the company’s penalty, and in Spain it can clear the company. Countries have until June 1, 2028 to bring in the new European directive. It doesn’t bind Denmark.",
+      es: "Ninguna ley europea obliga a esta formación. Si ocurre un delito, un programa contra la corrupción que funcione de verdad puede reducir la pena de la empresa, y en España puede librarla de ella. Los países tienen hasta el 1 de junio de 2028 para aplicar la nueva directiva europea. A Dinamarca no la obliga.",
+      fr: "Aucune loi européenne n’impose cette formation. En cas d’infraction, un programme anticorruption vraiment efficace peut réduire la peine de l’entreprise, et en Espagne il peut l’en exempter. Les pays ont jusqu’au 1er juin 2028 pour appliquer la nouvelle directive européenne. Elle ne lie pas le Danemark.",
+      it: "Nessuna legge europea impone questa formazione. Se avviene un reato, un programma anticorruzione che funziona davvero può ridurre la pena dell’azienda, e in Spagna può esentarla. I Paesi hanno tempo fino al 1º giugno 2028 per applicare la nuova direttiva europea. Non vincola la Danimarca.",
+      pl: "Żadne prawo UE nie nakazuje tego szkolenia. Jeśli dojdzie do przestępstwa, naprawdę działający program antykorupcyjny może zmniejszyć karę dla firmy, a w Hiszpanii może ją od niej uwolnić. Kraje mają czas do 1 czerwca 2028 r. na wdrożenie nowej dyrektywy UE. Danii ona nie wiąże.",
+      pt: "Nenhuma lei europeia obriga a dar esta formação. Se houver um crime, um programa contra a corrupção que funcione mesmo pode reduzir a pena da empresa, e em Espanha pode livrá-la dela. Os países têm até 1 de junho de 2028 para aplicar a nova diretiva europeia, que não se aplica à Dinamarca.",
     },
   },
 };

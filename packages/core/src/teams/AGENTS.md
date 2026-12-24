@@ -53,8 +53,25 @@ Two functions decide what's on somebody's list, and nothing else writes a `Teams
 - **What an AI asks for is a proposal** ([proposals/](proposals/propose.ts)): it changes nothing until somebody opened every part and approved with their own passkey. A new thing an AI may ask for is a part in `apply-part.ts`, never a tool that writes.
 - **"This isn't how we do it" goes to one person,** whoever keeps the course right, and only they can read it. The name goes with it only when it was left on.
 
+## Before an account
+
+[try/](try/run-visitor.ts) is all a visitor may do. Their practice is an ordinary run in our own company, `VISITOR_PLACE` in place of an address, for a guest account that a cookie of its own names.
+
+- **Code reads the sentence first** (`match-need.ts`), and only when it's sure. `decideNeed` asks a model for the rest, at a press.
+- **What costs us is claimed before the work** ([visitor-budget.ts](try/visitor-budget.ts)), from a small day of its own that takes nothing from zoonk.com's visitors or a company page's. Once it's used up something still opens, and nobody reads about a budget.
+- **A visitor opens only our lessons on laws and zoonk.com's public ones** (`try-lesson.ts`), and code alone checks an answer.
+
 ## Tests every capability joins
 
 Add its case to [capability-cases.ts](_test-utils/capability-cases.ts), or [own-cases.ts](_test-utils/own-cases.ts) for something of a person’s own, with who may written by hand, or the permission test fails. What your screens keep of somebody goes in [two-ninas.ts](_test-utils/two-ninas.ts), the good and the bad: the leak test plays the same course as a perfect Nina and as an awful one, and everything the company gets has to be the same, word for word. What's said of a team comes from [same-without-anyone.ts](work/same-without-anyone.ts), which keeps only what no single person changed.
 
 A change also needs its words on the company's history page: its name in [history-kinds.ts](settings/history-kinds.ts) and what it says in `apps/teams/src/lib/history/`, short and in the company's words ("gave Refunds after 30 days to Support"). A step on the way to a change with its own line goes in `SILENT_KINDS` instead.
+
+## What a law asks
+
+- **Everything comes from the law's card** (`src/requirements/cards`), and each line names the official text and article behind it. A lesson names the pages its own words stand on in `from`. All of them are read again every week ([law-pages.ts](../requirements/pages/law-pages.ts)): a difference waits for our staff in Admin and changes nothing by itself. A site that wants a person is never read as a law's text, changed or not.
+- **Never say or hint that a company meets a law.** Not in a word, a mark or a number: a percentage is of the training on that page, since there may be more to a law than what a company set up.
+- **Our course is offered only where its lessons fill the hours the law sets there** ([course-hours.ts](../requirements/course-hours.ts)): by country, state and city, for anybody the company has. Elsewhere it sees what the law asks and records who took it, and nobody opens lessons that wouldn't count. A course says its real length, 3 minutes a lesson.
+- **A company follows our course until it presses "Change it"** ([change-law-course.ts](required/change-law-course.ts)). Then the copy is its own, what we change later isn't in it, and each line the law asks opens again when somebody changes the lesson that taught it. Whoever began ours finishes ours.
+- **A proof is never changed.** What was wrong in one is a new row that says why. What the software measured (the time, the version, the mark, the signature) is nobody's to correct, and what nobody measured says nothing.
+- **A certificate from another school, or a list from before Zoonk, has no code of ours,** since we can't vouch for it.

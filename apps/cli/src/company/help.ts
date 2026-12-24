@@ -1,10 +1,21 @@
-import { BRAND_COMMANDS, type BrandCommand, type BrandOption, toFlag } from "./commands.ts";
+import {
+  BRAND,
+  type CompanyCommand,
+  type CompanyOption,
+  type Group,
+  TEAM,
+  toFlag,
+} from "./commands.ts";
 
 const NAME_WIDTH = 34;
 
-export function describeUsage({ arguments: named, command, file, options }: BrandCommand): string {
+type Asked = { command: CompanyCommand; group: Group };
+
+export function describeUsage({ command: asked, group }: Asked): string {
+  const { arguments: named, command, file, options } = asked;
+
   return [
-    `zoonk brand ${command}`,
+    `zoonk ${group.name} ${command}`,
     ...named.map((name) => `<${name}>`),
     file && "<file.json>",
     options.length > 0 && "[options]",
@@ -13,7 +24,7 @@ export function describeUsage({ arguments: named, command, file, options }: Bran
     .join(" ");
 }
 
-function describeOption({ about, choices, fallback, name, type }: BrandOption): string {
+function describeOption({ about, choices, fallback, name, type }: CompanyOption): string {
   const value = type === "boolean" ? "[=false]" : ` <${type === "integer" ? "n" : "text"}>`;
 
   const details = [
@@ -25,34 +36,45 @@ function describeOption({ about, choices, fallback, name, type }: BrandOption): 
   return `  ${`--${toFlag(name)}${value}`.padEnd(NAME_WIDTH)}${details.join(". ")}`.trimEnd();
 }
 
-export function describeCommand(command: BrandCommand): string {
+export function describeCommand({ command, group }: Asked): string {
   return [
-    `Usage: ${describeUsage(command)}`,
+    `Usage: ${describeUsage({ command, group })}`,
     "",
     command.description,
     "",
     ...command.options.map((option) => describeOption(option)),
-    `  ${"--brand <name>".padEnd(NAME_WIDTH)}Which company, when you're in several`,
+    `  ${`--${group.name} <name>`.padEnd(NAME_WIDTH)}Which company, when you're in several`,
     "",
   ].join("\n");
 }
 
-function listCommand(command: BrandCommand): string {
-  const usage = describeUsage(command).replace("zoonk ", "").replace(" [options]", "");
-  return `  ${usage.padEnd(NAME_WIDTH)}${command.summary}`;
+function listCommand(asked: Asked): string {
+  const usage = describeUsage(asked).replace("zoonk ", "").replace(" [options]", "");
+  return `  ${usage.padEnd(NAME_WIDTH)}${asked.command.summary}`;
 }
 
-export const COMPANY_HELP = `Usage: zoonk <command>
+function listCommands(group: Group): string {
+  return group.commands.map((command) => listCommand({ command, group })).join("\n");
+}
+
+const LOGIN = `Usage: zoonk <command>
 
   login                             Log in through your browser
   logout                            End this computer's login
   update                            Install the latest version, as upgrade does
-  --version                         The version you have
+  --version                         The version you have`;
+
+const ENDING = `A file of - reads the request from standard input. Answers are JSON on stdout; messages and errors
+go to stderr.`;
+
+const EXITS = "Exit codes: 0 done, 1 failed, 2 wrong usage, 3 not logged in.";
+
+const BRAND_HELP = `${LOGIN}
   brand list                        Your companies
 
 What your company has on Zoonk, and suggestions for it:
 
-${BRAND_COMMANDS.map((command) => listCommand(command)).join("\n")}
+${listCommands(BRAND)}
 
   zoonk brand <command> --help      What one command takes
 
@@ -60,10 +82,43 @@ In several companies, say which: --brand <name>, or ZOONK_BRAND. The name is the
 address, so acme for acme.zoonk.app.
 
 Suggestions change nothing until an admin approves them with a passkey, at the link you get back.
-A file of - reads the request from standard input. Answers are JSON on stdout; messages and errors
-go to stderr.
+${ENDING}
 
 Guide: https://brands.zoonk.com/docs/command-line
 
-Exit codes: 0 done, 1 failed, 2 wrong usage, 3 not logged in.
+${EXITS}
+`;
+
+const TEAM_HELP = `${LOGIN}
+  team list                         Your companies
+
+The training of your company's people, and requests for it:
+
+${listCommands(TEAM)}
+
+  zoonk team <command> --help       What one command takes
+
+In several companies, say which: --team <name>, or ZOONK_TEAM. The name is the one in its
+address, so acme for teams.zoonk.com/c/acme.
+
+Nobody gets anything until a person approves it with a passkey, at the link you get back.
+${ENDING}
+
+Guide: https://teams.zoonk.com/docs/command-line
+
+${EXITS}
+`;
+
+export const GROUP_HELP = { brand: BRAND_HELP, team: TEAM_HELP } as const;
+
+/** Which of the two somebody is here for, before either list. */
+export const COMPANY_HELP = `${LOGIN}
+
+  team                              Train your company's people
+  brand                             Your company's public page
+
+  zoonk team help                   Every command for training
+  zoonk brand help                  Every command for the page
+
+${EXITS}
 `;

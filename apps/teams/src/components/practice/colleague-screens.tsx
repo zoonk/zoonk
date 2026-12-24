@@ -31,23 +31,26 @@ function DoneButton({ company, label, runId }: { company: string; label: string;
   );
 }
 
+type Part = Pick<
+  z.output<typeof seeColleaguePart.output>,
+  "cues" | "hides" | "limit" | "name" | "title" | "wants"
+>;
+
+type Place = { exitHref: string; footer: React.ReactNode };
+
 /** For whoever is the other person: what they want, what they hide and what to say when. */
-export function ColleaguePlays({
-  company,
+export function OtherPersonPart({
+  exitHref,
+  footer,
   part: { cues, hides, limit, name, title, wants },
-  runId,
-}: {
-  company: string;
-  part: z.output<typeof seeColleaguePart.output>;
-  runId: string;
-}) {
+}: Place & { part: Part }) {
   const t = useExtracted();
   const first = getFirstName(name);
 
   return (
     <TaskFrame
-      exitHref={getCompanyPath(company, "/practice")}
-      footer={<DoneButton company={company} label={t("Hang up")} runId={runId} />}
+      exitHref={exitHref}
+      footer={footer}
       headerTitle={t("You’re {name}", { name: first })}
     >
       <header className="flex flex-col gap-3">
@@ -85,21 +88,21 @@ export function ColleaguePlays({
 }
 
 /** For whoever answers. What they tick together is kept nowhere. */
-export function ColleagueAnswers({
-  company,
+export function AnswererPart({
+  exitHref,
+  footer,
   practice: { goals, offer, person, story, title },
-  runId,
-}: {
-  company: string;
-  practice: SeenPractice;
-  runId: string;
+}: Place & {
+  practice: Pick<SeenPractice, "goals" | "offer" | "story" | "title"> & {
+    person: { name: string };
+  };
 }) {
   const t = useExtracted();
 
   return (
     <TaskFrame
-      exitHref={getCompanyPath(company, "/practice")}
-      footer={<DoneButton company={company} label={t("We’re done")} runId={runId} />}
+      exitHref={exitHref}
+      footer={footer}
       headerTitle={t("Your colleague is {name}", { name: getFirstName(person.name) })}
     >
       <h1 className="text-title text-balance">{title}</h1>
@@ -108,5 +111,35 @@ export function ColleagueAnswers({
       </p>
       <Checklist items={goals} label={(goal) => goal} title={t("Tick these together")} />
     </TaskFrame>
+  );
+}
+
+type InCompany = { company: string; runId: string };
+
+export function ColleaguePlays({ company, part, runId }: InCompany & { part: Part }) {
+  const t = useExtracted();
+
+  return (
+    <OtherPersonPart
+      exitHref={getCompanyPath(company, "/practice")}
+      footer={<DoneButton company={company} label={t("Hang up")} runId={runId} />}
+      part={part}
+    />
+  );
+}
+
+export function ColleagueAnswers({
+  company,
+  practice,
+  runId,
+}: InCompany & { practice: SeenPractice }) {
+  const t = useExtracted();
+
+  return (
+    <AnswererPart
+      exitHref={getCompanyPath(company, "/practice")}
+      footer={<DoneButton company={company} label={t("We’re done")} runId={runId} />}
+      practice={practice}
+    />
   );
 }

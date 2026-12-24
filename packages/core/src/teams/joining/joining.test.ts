@@ -230,7 +230,16 @@ describe("an invitation", () => {
     expect(opened[1]).toStrictEqual({
       company: { color: null, logo: null, name: "Finch Home" },
       name: "Noah Fischer",
+      signedInAs: null,
       status: "ready",
+    });
+
+    // On somebody else's phone, it says whose account a press would use.
+    const email = `lender-${randomUUID()}@home.example`;
+    const lender = await provenUser({ email });
+
+    await expect(signedInAs(lender.id, () => readInvitation(token))).resolves.toMatchObject({
+      signedInAs: email,
     });
 
     await expect(signedInAs(null, () => acceptInvitation(token))).resolves.toStrictEqual({

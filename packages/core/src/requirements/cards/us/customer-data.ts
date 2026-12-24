@@ -1,4 +1,5 @@
 import { type Requirement, type RequirementCondition } from "../../requirement-contract";
+import { CA_CCPA_ANSWERS, CFR_16_682 } from "./lesson-texts";
 import { CALIFORNIA, MASSACHUSETTS } from "./places";
 import {
   CA_PRIVACY_7100,
@@ -99,10 +100,12 @@ export const usCustomerData: Requirement = {
     },
     {
       covers: ["keep-it-safe", "throw-away"],
+      from: [{ article: "(b)", text: CFR_16_682.id }],
       title: { en: "Lock it, then shred it", es: "Guárdala bien y luego destrúyela" },
     },
     {
       covers: ["california-requests"],
+      from: [{ article: "45 days, 15 business days", text: CA_CCPA_ANSWERS.id }],
       title: { en: "“What do you know about me?”", es: "“¿Qué saben de mí?”" },
     },
     {
@@ -175,6 +178,8 @@ export const usCustomerData: Requirement = {
     FTC_SAFEGUARDS,
     CA_PRIVACY_7100,
     NY_BUSINESS_899_BB,
+    CFR_16_682,
+    CA_CCPA_ANSWERS,
   ],
   time: {
     minimum: [],

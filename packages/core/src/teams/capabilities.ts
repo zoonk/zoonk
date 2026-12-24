@@ -1,6 +1,6 @@
 import {
-  PRACTICE_OWN_CAPABILITIES,
-  PRACTICE_TEAMS_CAPABILITIES,
+  OWN_PRACTICE_CAPABILITIES,
+  PRACTICE_CAPABILITIES,
 } from "../practice/practice-capabilities";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
 import { changeCompanySettings, readCompanySettings } from "./company/change-company";
@@ -37,6 +37,7 @@ import { seeAi, seeBill } from "./money/see-bill";
 import { seeOffer } from "./money/see-offer";
 import { answerNote, listNotes, seeNote, seeNotePhoto } from "./notes/answer-notes";
 import { openNotePhoto, sayItsWrong, seeWhoKeeps } from "./notes/say-its-wrong";
+import { OWN_PATH_CAPABILITIES, PATH_CAPABILITIES } from "./path/path-capabilities";
 import { changeGroupPeople } from "./people/change-group-people";
 import { changeRole } from "./people/change-role";
 import { listGroups, makeGroup, renameGroup } from "./people/groups";
@@ -104,8 +105,9 @@ import { seeMyWork } from "./work/see-my-work";
  * it. One without a case in `_test-utils/capability-cases.ts` or `own-cases.ts` fails there.
  */
 export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
-  ...PRACTICE_TEAMS_CAPABILITIES,
+  ...PATH_CAPABILITIES,
   ...TRAINING_CAPABILITIES,
+  ...PRACTICE_CAPABILITIES,
   addPastTraining,
   addSignedSheet,
   answerCertificate,
@@ -205,7 +207,8 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
 
 /** Everything somebody can see or do of their own at a company. */
 export const OWN_CAPABILITIES: readonly OwnCapability[] = [
-  ...PRACTICE_OWN_CAPABILITIES,
+  ...OWN_PATH_CAPABILITIES,
+  ...OWN_PRACTICE_CAPABILITIES,
   answerLesson,
   answerNote,
   answerReturn,

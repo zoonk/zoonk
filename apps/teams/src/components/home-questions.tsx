@@ -64,7 +64,7 @@ export function HomeQuestions({ currency }: { currency: BillCurrency }) {
       answer: t({
         description: "Answers “We’re hundreds of people. Does it work for us?”",
         message:
-          "Yes. Bring people from a spreadsheet, Google or Microsoft, and give one course to everybody at once. Talk to us: we agree on a price for the year, and you pay by invoice.",
+          "Yes. Bring people from a spreadsheet and give one course to everybody at once. Talk to us: we agree on a price for the year, and you pay by invoice.",
       }),
       question: t({
         description: "A large company asking whether this is for it.",

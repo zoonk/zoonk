@@ -1,5 +1,5 @@
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { FINCH, joinFinch } from "./_test-utils/finch-team";
+import { openShop } from "./_test-utils/shop";
 
 test("a lead finds somebody of theirs with the keyboard alone, and Esc gives the page back", async ({
   baseURL,
@@ -8,11 +8,11 @@ test("a lead finds somebody of theirs with the keyboard alone, and Esc gives the
   page,
 }) => {
   const other = await browser.newContext();
-  const { worker } = await joinFinch({ baseURL, lead: context, worker: other });
+  const { company, worker } = await openShop({ baseURL, lead: context, worker: other });
   const box = page.getByRole("button", { name: "Search…" });
   const palette = page.getByRole("dialog", { name: "Search" });
 
-  await page.goto(`/c/${FINCH}`);
+  await page.goto(`/c/${company}`);
   await box.click();
 
   await expect(palette.getByRole("option", { name: "My team" })).toBeVisible();

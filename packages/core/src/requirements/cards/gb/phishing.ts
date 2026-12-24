@@ -1,6 +1,6 @@
 import { type Requirement } from "../../requirement-contract";
 import { UNITED_KINGDOM } from "./places";
-import { NCSC_ONLINE, NCSC_SPOT_SCAMS, NCSC_TRAINING, UK_GDPR } from "./texts";
+import { GOV_REPORT_SCAMS, NCSC_ONLINE, NCSC_SPOT_SCAMS, NCSC_TRAINING, UK_GDPR } from "./texts";
 
 const scams = (article: string) => ({ article, text: NCSC_SPOT_SCAMS.id });
 const online = (article: string) => ({ article, text: NCSC_ONLINE.id });
@@ -55,7 +55,11 @@ export const gbPhishing: Requirement = {
     { covers: ["spot"], title: { en: "The message in a hurry" } },
     { covers: ["check", "new-tricks"], title: { en: "Before you click or pay" } },
     { covers: ["sign-in"], title: { en: "Sign-ins nobody can steal" } },
-    { covers: ["report", "place-to-report"], title: { en: "Clicked? Tell us now" } },
+    {
+      covers: ["report", "place-to-report"],
+      from: [{ article: "7726 and 0300 123 2040", text: GOV_REPORT_SCAMS.id }],
+      title: { en: "Clicked? Tell us now" },
+    },
   ],
   name: { en: "Phishing and passwords" },
   needs: [
@@ -76,7 +80,7 @@ export const gbPhishing: Requirement = {
     words: { en: "We found no rule on it. Keep the date, what was taught and who took it." },
   },
   subject: "phishing",
-  texts: [NCSC_SPOT_SCAMS, NCSC_ONLINE, NCSC_TRAINING, UK_GDPR],
+  texts: [NCSC_SPOT_SCAMS, NCSC_ONLINE, NCSC_TRAINING, UK_GDPR, GOV_REPORT_SCAMS],
   time: { minimum: [], words: { en: "We found no rule on hours." } },
   when: {
     again: [{ from: [SMALL_CHUNKS], months: "companySets" }],

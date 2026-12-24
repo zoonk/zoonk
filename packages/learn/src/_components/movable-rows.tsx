@@ -1,0 +1,152 @@
+"use client";
+
+import {
+  DndContext,
+  type DragEndEvent,
+  KeyboardSensor,
+  PointerSensor,
+  TouchSensor,
+  closestCenter,
+  useDroppable,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { cn } from "@zoonk/ui/lib/utils";
+import { GripVerticalIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useId } from "react";
+
+const POINTER_DISTANCE = 5;
+const TOUCH_DELAY_MS = 200;
+
+const PART = "part:";
+
+/** Where a row was dropped: on another one, or in a part with none under it. */
+export type RowMove = { id: string; overId?: string; part?: string };
+
+/** Rows in several titled parts, moved inside one or from one to another by the handle at their end. */
+export function MovableRows({
+  children,
+  onMove,
+}: {
+  children: React.ReactNode;
+  onMove: (move: RowMove) => void;
+}) {
+  const id = useId();
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: POINTER_DISTANCE } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: TOUCH_DELAY_MS, tolerance: POINTER_DISTANCE },
+    }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const drop = ({ active, over }: DragEndEvent) => {
+    const overId = over && String(over.id);
+
+    if (!overId || overId === active.id) {
+      return;
+    }
+
+    onMove(
+      overId.startsWith(PART)
+        ? { id: String(active.id), part: overId.slice(PART.length) }
+        : { id: String(active.id), overId },
+    );
+  };
+
+  return (
+    <DndContext collisionDetection={closestCenter} id={id} onDragEnd={drop} sensors={sensors}>
+      {children}
+    </DndContext>
+  );
+}
+
+/** One part. It takes a row at its end too, so an empty one can get its first. */
+export function MovablePart({
+  children,
+  className,
+  ids,
+  part,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  ids: readonly string[];
+  part: string;
+}) {
+  const { isOver, setNodeRef } = useDroppable({ id: `${PART}${part}` });
+
+  return (
+    <SortableContext items={[...ids]} strategy={verticalListSortingStrategy}>
+      {children}
+      <div
+        className={cn(
+          "h-3 rounded-md",
+          ids.length === 0 && "h-control",
+          isOver && "bg-muted",
+          className,
+        )}
+        ref={setNodeRef}
+      />
+    </SortableContext>
+  );
+}
+
+/** A row and the handle that moves it, which is a button of its own beside whatever the row opens. */
+export function MovableRow({
+  children,
+  id,
+  label,
+}: {
+  children: React.ReactNode;
+  id: string;
+  /** What the row is, for its handle's name. */
+  label: string;
+}) {
+  const t = useExtracted();
+
+  const {
+    attributes,
+    isDragging,
+    listeners,
+    setActivatorNodeRef,
+    setNodeRef,
+    transform,
+    transition,
+  } = useSortable({ id });
+
+  return (
+    <div
+      className={cn(
+        "bg-background relative flex items-center gap-1",
+        isDragging && "z-10 rounded-lg shadow-md",
+      )}
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+    >
+      <div className="min-w-0 flex-1">{children}</div>
+      <button
+        {...attributes}
+        {...listeners}
+        aria-label={t({
+          description: "[button] Drags a row of a list to another place. {item} is the row.",
+          message: "Move {item}",
+          values: { item: label },
+        })}
+        className="text-muted-foreground/60 hover:text-foreground focus-visible:ring-ring/50 hit-area flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md outline-none focus-visible:ring-[3px] active:cursor-grabbing"
+        ref={setActivatorNodeRef}
+        type="button"
+      >
+        <GripVerticalIcon aria-hidden="true" className="size-4" />
+      </button>
+    </div>
+  );
+}

@@ -2,6 +2,7 @@ import { useSettingsPlaces } from "@/components/settings/settings-places";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getPersonPath } from "@/lib/lead-paths";
 import { getGivenPath, getPracticePath } from "@/lib/learn-paths";
+import { PATHS_PATH } from "@/lib/month-paths";
 import { hasSettings } from "@/lib/places";
 import { getCertificatePath, getRequirementPath } from "@/lib/required-paths";
 import { DOCUMENTS_PATH, getDraftPath } from "@/lib/training-paths";
@@ -11,6 +12,7 @@ import { searchByWords } from "@zoonk/utils/word-search";
 import {
   AwardIcon,
   BookOpenIcon,
+  CalendarDaysIcon,
   FileTextIcon,
   GlobeIcon,
   type LucideIcon,
@@ -65,7 +67,18 @@ function usePages(company: MyCompany, words: string): PaletteItem[] {
     ...pages,
     ...(role === "learns"
       ? []
-      : [toPage({ icon: FileTextIcon, label: t("Documents"), path: DOCUMENTS_PATH })]),
+      : [
+          toPage({ icon: FileTextIcon, label: t("Documents"), path: DOCUMENTS_PATH }),
+          toPage({
+            icon: CalendarDaysIcon,
+            label: t({
+              description:
+                "The page of what each new person at a company gets in their first month.",
+              message: "First months",
+            }),
+            path: PATHS_PATH,
+          }),
+        ]),
     toPage({
       icon: AwardIcon,
       label: t({

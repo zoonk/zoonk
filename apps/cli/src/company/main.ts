@@ -15,8 +15,8 @@ import { logIn, logOut } from "../login.ts";
 import { COMPANY } from "../program.ts";
 import { notLoggedIn, sendAuthorized } from "../session.ts";
 import { buildRequest } from "./build-request.ts";
-import { BRAND_COMMANDS, findBrandCommand, toFlag } from "./commands.ts";
-import { COMPANY_HELP, describeCommand } from "./help.ts";
+import { GROUPS, type Group, findCommand, toFlag } from "./commands.ts";
+import { COMPANY_HELP, GROUP_HELP, describeCommand } from "./help.ts";
 import { VERSION, update } from "./update.ts";
 
 const COMPANIES_PATH = "/v1/companies";
@@ -28,10 +28,12 @@ function wrongUsage(message: string): CliError {
 
 /** Every flag any command takes; a command refuses the ones that aren't its own. */
 const FLAGS = Object.fromEntries(
-  BRAND_COMMANDS.flatMap(({ options }) => options).map(({ name, type }) => [
-    toFlag(name),
-    { type: type === "boolean" ? ("boolean" as const) : ("string" as const) },
-  ]),
+  GROUPS.flatMap(({ commands }) => commands.flatMap(({ options }) => options)).map(
+    ({ name, type }) => [
+      toFlag(name),
+      { type: type === "boolean" ? ("boolean" as const) : ("string" as const) },
+    ],
+  ),
 );
 
 /** `--answered=false` asks for the unanswered ones, which `parseArgs` alone can't say. */
@@ -58,15 +60,19 @@ function parseCommandLine(sent: string[]) {
         api: { type: "string" },
         brand: { type: "string" },
         help: { short: "h", type: "boolean" },
+        team: { type: "string" },
         version: { short: "v", type: "boolean" },
       },
     });
 
-    const { api, brand, help, version, ...given } = values;
+    const { api, brand, help, team, version, ...given } = values;
 
     return {
       api: typeof api === "string" ? api : undefined,
-      brand: typeof brand === "string" ? brand : undefined,
+      asked: {
+        brand: typeof brand === "string" ? brand : undefined,
+        team: typeof team === "string" ? team : undefined,
+      },
       given: { ...given, ...off } as Record<string, boolean | string | undefined>,
       help: help === true,
       version: version === true,
@@ -104,78 +110,126 @@ async function send(place: LoginPlace, request: ApiRequest): Promise<Record<stri
   return result.body;
 }
 
-/** With one company there's nothing to ask; with several, guessing could suggest things to the wrong one. */
-async function pickBrand(place: LoginPlace, asked: string | undefined): Promise<string> {
-  const named = asked ?? process.env.ZOONK_BRAND;
+type Listed = { id: string; name: string };
 
-  if (named) {
+/** The companies of one product this login works for, by the name in each one's address. */
+async function listCompanies(place: LoginPlace, group: Group): Promise<unknown[]> {
+  const { companies } = await send(place, COMPANIES_REQUEST);
+  const listed: unknown[] = Array.isArray(companies) ? companies : [];
+
+  return listed.filter(
+    // An API from before Teams names no product, and has pages alone.
+    (company) => (getString(company, "product") ?? "brands") === group.product,
+  );
+}
+
+function toListed(company: unknown): Listed[] {
+  const name = getString(company, "slug");
+  return name ? [{ id: getString(company, "id") ?? name, name }] : [];
+}
+
+/** With one company there's nothing to ask; with several, guessing could suggest things to the wrong one. */
+async function pickCompany(
+  place: LoginPlace,
+  { asked, group }: { asked: string | undefined; group: Group },
+): Promise<string> {
+  const named = asked ?? process.env[group.env];
+
+  // A page's name is its own in the API. A company in Teams can have the same one, so its id goes.
+  if (named && group.name === "brand") {
     return named;
   }
 
-  const { companies } = await send(place, COMPANIES_REQUEST);
+  const companies = await listCompanies(place, group);
+  const listed = companies.flatMap((company) => toListed(company));
+  const names = listed.map(({ name }) => name).join(", ");
 
-  const names = (Array.isArray(companies) ? companies : []).flatMap(
-    (company) => getString(company, "slug") ?? [],
-  );
+  if (named) {
+    const found = listed.find(({ id, name }) => name === named.toLowerCase() || id === named);
 
-  const [only] = names;
+    if (!found) {
+      throw new CliError(
+        names ? `You're not in "${named}". Yours: ${names}.` : `You're not in "${named}".`,
+      );
+    }
+
+    return found.id;
+  }
+
+  const [only] = listed;
 
   if (!only) {
-    throw new CliError("You're not in any company yet. Make a page at https://brands.zoonk.com");
+    throw new CliError(`You're not in any company yet. ${group.start}`);
   }
 
-  if (names.length > 1) {
-    throw wrongUsage(`Which company? Add --brand with one of: ${names.join(", ")}.`);
+  if (listed.length > 1) {
+    throw wrongUsage(`Which company? Add --${group.name} with one of: ${names}.`);
   }
 
-  return only;
+  return group.name === "brand" ? only.name : only.id;
 }
 
 function printJson(body: unknown) {
   process.stdout.write(`${JSON.stringify(body, null, 2)}\n`);
 }
 
-async function runBrand(
+async function runGroup(
   place: LoginPlace,
-  { brand, given, help, words }: ReturnType<typeof parseCommandLine>,
+  { asked, given, group, help, words }: ReturnType<typeof parseCommandLine> & { group: Group },
 ) {
   if (words[0] === "list" && !help) {
-    printJson(await send(place, COMPANIES_REQUEST));
+    printJson({ companies: await listCompanies(place, group) });
     return;
   }
 
-  const found = findBrandCommand(words);
+  const found = findCommand(group, words);
+  const other = GROUPS.find(({ name }) => name !== group.name && asked[name] !== undefined);
 
   if (!found) {
-    throw wrongUsage(`Unknown command "brand ${words.join(" ")}".`);
+    throw wrongUsage(`Unknown command "${group.name} ${words.join(" ")}".`);
   }
 
   if (help) {
-    process.stdout.write(describeCommand(found.command));
+    process.stdout.write(describeCommand({ command: found.command, group }));
     return;
   }
 
-  const { path, ...request } = buildRequest({ args: found.rest, command: found.command, given });
-  const company = encodeURIComponent(await pickBrand(place, brand));
+  if (other) {
+    throw wrongUsage(`"zoonk ${group.name}" has no --${other.name} option.`);
+  }
+
+  const { path, ...request } = buildRequest({
+    args: found.rest,
+    command: found.command,
+    given,
+    group,
+  });
+
+  const company = encodeURIComponent(await pickCompany(place, { asked: asked[group.name], group }));
   const body = await send(place, { ...request, path: `${COMPANIES_PATH}/${company}${path}` });
   printJson(body);
   const approveAt = getString(body, "approveAt");
 
-  if (body.published === false && approveAt) {
-    process.stderr.write(`Nothing changed yet. An admin approves it at ${approveAt}\n`);
+  if (approveAt && (body.published === false || body.done === false)) {
+    process.stderr.write(
+      group.name === "brand"
+        ? `Nothing changed yet. An admin approves it at ${approveAt}\n`
+        : `Nothing changed yet. A person approves it at ${approveAt}\n`,
+    );
   }
 }
 
 async function run(argv: string[]) {
   const line = parseCommandLine(argv);
   const [first, ...rest] = line.words;
+  const group = GROUPS.find(({ name }) => name === first);
 
   if (line.version) {
     process.stdout.write(`${VERSION}\n`);
     return;
   }
 
-  if (first === undefined || first === "help" || (line.help && first !== "brand")) {
+  if (first === undefined || first === "help" || (line.help && !group)) {
     process.stdout.write(COMPANY_HELP);
     return;
   }
@@ -186,13 +240,13 @@ async function run(argv: string[]) {
     program: COMPANY,
   };
 
-  if (first === "brand" && rest.length > 0) {
-    await runBrand(place, { ...line, words: rest });
+  if (group && rest.length > 0 && rest[0] !== "help") {
+    await runGroup(place, { ...line, group, words: rest });
     return;
   }
 
-  if (first === "brand") {
-    process.stdout.write(COMPANY_HELP);
+  if (group) {
+    process.stdout.write(GROUP_HELP[group.name]);
     return;
   }
 

@@ -1,7 +1,8 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { isOrderedFor } from "../../requirements/company-laws";
-import { findLawCard, hasLessons } from "../../requirements/requirements";
+import { getWayTaught } from "../../requirements/course-hours";
+import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { type Coverage, readCoverage } from "./_utils/coverage";
 import { getCompanyDay, toIsoDay } from "./_utils/today";
@@ -26,7 +27,7 @@ const rowSchema = z.object({
   isOrdered: z.boolean(),
   /** What the company has to say first is missing, so it can't be given. */
   isWaiting: z.boolean(),
-  taught: z.enum(["here", "inPerson"]),
+  taught: z.enum(["elsewhere", "here", "inPerson"]),
   title: z.string(),
 });
 
@@ -116,7 +117,7 @@ export const listRequired = defineTeamsRead({
         id,
         isOrdered: card !== null && isOrderedFor(card, facts),
         isWaiting: card !== null && state === "draft",
-        taught: card && !hasLessons(card) ? ("inPerson" as const) : ("here" as const),
+        taught: card ? getWayTaught(card, facts) : ("here" as const),
         title,
       };
     });

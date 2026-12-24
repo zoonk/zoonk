@@ -1,3 +1,4 @@
+import createMDX from "@next/mdx";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { createLearnerNextConfig } from "@zoonk/learner-web/next-config";
 import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/next-config";
@@ -37,7 +38,9 @@ const nextConfig: NextConfig = {
   }),
 };
 
-export default withSentryConfig(learner.withNextIntl(nextConfig), {
+const withMDX = createMDX();
+
+export default withSentryConfig(learner.withNextIntl(withMDX(nextConfig)), {
   bundleSizeOptimizations: { excludeDebugStatements: true },
   deterministicPrerenders: true,
   org: "zoonk",

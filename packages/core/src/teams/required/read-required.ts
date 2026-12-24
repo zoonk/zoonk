@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type RequirementFacts, holdsFor } from "../../requirements/applies-to";
 import { isOrderedFor } from "../../requirements/company-laws";
+import { getWayTaught } from "../../requirements/course-hours";
 import { type LawCard, NEEDS } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -76,6 +77,7 @@ export const readRequired = defineTeamsRead({
         .object({ language: z.string(), title: z.string().nullable(), words: z.string() })
         .nullable(),
     }),
+    taught: z.enum(["elsewhere", "here", "inPerson"]),
     title: z.string(),
     /** The day it is at the company. */
     today: z.date(),
@@ -155,6 +157,7 @@ export const readRequired = defineTeamsRead({
         otherAnswerer: nameOf(training.otherAnswererId),
         policy,
       },
+      taught: card ? getWayTaught(card, facts) : "here",
       title: training.title,
       today,
       untaughtIds: card

@@ -2,12 +2,12 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type RequirementFacts } from "../../requirements/applies-to";
 import { getNextLawQuestion, listCompanyLaws } from "../../requirements/company-laws";
+import { getWayTaught } from "../../requirements/course-hours";
 import {
   COMPANY_FACTS,
   KINDS_OF_WORK,
   type LawCard,
 } from "../../requirements/requirement-contract";
-import { hasLessons } from "../../requirements/requirements";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { getLawDates } from "./law-dates";
 import { type LawFacts, type PlacedCompany, readLawFacts, toRequirementFacts } from "./law-facts";
@@ -38,12 +38,12 @@ function getQuestion(company: PlacedCompany) {
 }
 
 /** `soon`: a course we haven't finished writing, which no company is offered. */
-function getWayTaught(card: LawCard, ours: ReadonlyMap<string, OurTraining>) {
-  if (!hasLessons(card)) {
-    return "inPerson" as const;
-  }
-
-  return ours.has(card.id) ? ("here" as const) : ("soon" as const);
+function getWay(
+  card: LawCard,
+  { facts, ours }: { facts: RequirementFacts; ours: ReadonlyMap<string, OurTraining> },
+) {
+  const way = getWayTaught(card, facts);
+  return way === "here" && !ours.has(card.id) ? ("soon" as const) : way;
 }
 
 /**
@@ -66,7 +66,7 @@ export const readLawList = defineTeamsRead({
         isOrdered: z.boolean(),
         /** Something they couldn't answer decides it. */
         isUnsure: z.boolean(),
-        taught: z.enum(["here", "inPerson", "soon"]),
+        taught: z.enum(["elsewhere", "here", "inPerson", "soon"]),
         trainingId: uuidSchema().nullable(),
       }),
     ),
@@ -99,7 +99,7 @@ export const readLawList = defineTeamsRead({
         ...pickOften(card, facts),
         isOrdered,
         isUnsure,
-        taught: getWayTaught(card, ours),
+        taught: getWay(card, { facts, ours }),
         trainingId: byCard.get(card.id) ?? null,
       })),
       place: company,
