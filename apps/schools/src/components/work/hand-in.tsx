@@ -22,7 +22,7 @@ import { usePasted } from "../writing/use-pasted";
 import { usePhotoText } from "../writing/use-photo-text";
 import { AddWorkFile } from "./add-work-file";
 import { TeacherWords } from "./teacher-words";
-import { useWorkFiles } from "./use-work-files";
+import { type WorkUploads, useWorkFiles } from "./use-work-files";
 import { WorkFiles, WorkTiles } from "./work-files";
 
 const MAX_TEXT = 20_000;
@@ -139,25 +139,23 @@ function isShownInReply({ state, task: { reply } }: { state: Task["state"]; task
 function Files({
   files,
   isOpen,
-  onPick,
   onRemove,
-  pending,
+  uploads,
   task: { accepts, readFor },
   workId,
 }: {
   files: Task["files"];
   isOpen: boolean;
-  onPick: (files: File[]) => void;
   onRemove: (name: string) => void;
-  pending: number;
+  uploads: WorkUploads;
   task: Task;
   workId: string | null;
 }) {
   const canAdd = isOpen && accepts.some((way) => way !== "text");
 
   // For a text a photo is the other way to write it, so it stays small until there is one.
-  if (canAdd && readFor && files.length === 0) {
-    return <AddPage isBusy={pending > 0} onPick={onPick} />;
+  if (canAdd && readFor && files.length === 0 && uploads.unsent.length === 0) {
+    return <AddPage isBusy={uploads.pending > 0} onPick={uploads.add} />;
   }
 
   return (
@@ -166,7 +164,7 @@ function Files({
         {workId && (
           <WorkFiles files={files} onRemove={isOpen ? onRemove : undefined} workId={workId} />
         )}
-        {canAdd && <AddWorkFile accepts={accepts} onPick={onPick} pending={pending} />}
+        {canAdd && <AddWorkFile accepts={accepts} uploads={uploads} />}
       </WorkTiles>
     )
   );
@@ -213,7 +211,7 @@ export function HandIn({ assignmentId, task }: { assignmentId: string; task: Tas
     setText((before) => [before.trim(), words].filter(Boolean).join("\n\n")),
   );
 
-  const { add, pending } = useWorkFiles({
+  const uploads = useWorkFiles({
     assignmentId,
     onAdded: (added) => {
       setFiles(added.files);
@@ -294,9 +292,8 @@ export function HandIn({ assignmentId, task }: { assignmentId: string; task: Tas
       <Files
         files={files}
         isOpen={isOpen}
-        onPick={add}
         onRemove={remove}
-        pending={pending}
+        uploads={uploads}
         task={task}
         workId={workId}
       />
@@ -304,7 +301,7 @@ export function HandIn({ assignmentId, task }: { assignmentId: string; task: Tas
         <BottomBar>
           <EnterButton
             busy={isSending}
-            disabled={isEmpty || pending > 0 || isReading}
+            disabled={isEmpty || uploads.pending > 0 || uploads.unsent.length > 0 || isReading}
             onClick={handIn}
           >
             {t("Hand it in")}
