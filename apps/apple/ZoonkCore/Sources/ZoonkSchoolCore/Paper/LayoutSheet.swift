@@ -55,6 +55,8 @@ public struct SheetFrame: Hashable, Sendable {
   public let width: Double
   public let height: Double
   public let code: PaperBox
+  /// Between the corner and the code: whose sheet it is.
+  public let header: PaperBox
   public let corners: [PaperBox]
 }
 
@@ -76,8 +78,8 @@ private let edge = 9.0
 private let corner = 10.0
 private let gap = 4.0
 private let codeCell = 1.8
-private let header = Double(codeRows) * codeCell
-private let bodyTop = edge + header + 2 * gap
+private let headerHeight = Double(codeRows) * codeCell
+private let bodyTop = edge + headerHeight + 2 * gap
 private let bodyEdge = edge + 3
 private let numberWidth = 9.0
 private let columnGap = 10.0
@@ -213,10 +215,13 @@ func sheetFrame(_ paper: PaperSize) -> SheetFrame {
   let right = width - edge - corner
   let low = height - edge - corner
   let codeWidth = Double(codeColumns) * codeCell
+  let codeX = right - gap - codeWidth
+  let headerX = edge + corner + gap
 
   return SheetFrame(
     paper: paper, width: width, height: height,
-    code: PaperBox(x: right - gap - codeWidth, y: edge, width: codeWidth, height: header),
+    code: PaperBox(x: codeX, y: edge, width: codeWidth, height: headerHeight),
+    header: PaperBox(x: headerX, y: edge, width: codeX - gap - headerX, height: headerHeight),
     corners: [(edge, edge), (right, edge), (right, low), (edge, low)].map {
       PaperBox(x: $0, y: $1, width: corner, height: corner)
     })
