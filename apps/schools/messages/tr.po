@@ -3020,6 +3020,7 @@ msgstr "Listeden çıkarıldı"
 #: src/components/courses/course-card.tsx
 #: src/components/family/family-details.tsx
 #: src/components/family/linked-message.tsx
+#: src/components/family/said-away.tsx
 #: src/components/family/what-we-know.tsx
 #: src/components/invite/asked-to-join.tsx
 #: src/components/marks/use-paste-marks.ts
@@ -3119,8 +3120,8 @@ msgstr "Ailelere yaz"
 #. What a class is going to be taught.
 #: src/components/class/class-page.tsx
 #: src/components/search/use-class-tasks.ts
-msgctxt "fz0z4c"
-msgid "Plan"
+msgctxt "99OdS3"
+msgid "Planning"
 msgstr "Plan"
 
 #: src/components/class/stuck-group.tsx
@@ -4419,6 +4420,12 @@ msgctxt "UpnNSJ"
 msgid "This phone can’t read it aloud"
 msgstr "Bu telefon sesli okuyamıyor"
 
+#: src/components/family/said-away.tsx
+#: src/components/family/tell-absence.tsx
+msgctxt "DnYDk5"
+msgid "The school knows"
+msgstr "Okulun haberi var"
+
 #: src/components/family/say-more.tsx
 #: src/components/reading/read-aloud.tsx
 #: src/components/work/add-work-file.tsx
@@ -4457,11 +4464,6 @@ msgstr "Okula gelemeyecek"
 msgctxt "GBlpYx"
 msgid "Tell the school"
 msgstr "Okula bildir"
-
-#: src/components/family/tell-absence.tsx
-msgctxt "DnYDk5"
-msgid "The school knows"
-msgstr "Okulun haberi var"
 
 #. Placeholder: why a text got this.
 #: src/components/family/tell-absence.tsx
@@ -5248,6 +5250,11 @@ msgid "Family stopped messages"
 msgstr "Aile mesajları durdurdu"
 
 #: src/components/history/use-family-history-words.ts
+msgctxt "bqANlW"
+msgid "Family said they’ll come after all"
+msgstr "Aile, çocuğun geleceğini bildirdi"
+
+#: src/components/history/use-family-history-words.ts
 msgctxt "cSp7km"
 msgid "Message taken back"
 msgstr "Mesaj geri çekildi"
@@ -5938,6 +5945,12 @@ msgstr "Hayır, yeni biri"
 msgctxt "V75O_O"
 msgid "Which email do you have for {name}?"
 msgstr "{name} için hangi e-postayı biliyorsunuz?"
+
+#. Under the email the office types for {name}, who is on its list, when it's the address of whoever asked to join.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "i3_EHA"
+msgid "They asked from this address. If it’s {name}’s, add it on their page first."
+msgstr "İstek bu adresten geldi. Adres gerçekten bu kişinin ({name}) ise önce onun sayfasına ekleyin."
 
 #. Over someone's jobs at a school.
 #: src/components/invite/invite-who-asked.tsx

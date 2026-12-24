@@ -3020,6 +3020,7 @@ msgstr "Von der Liste entfernt"
 #: src/components/courses/course-card.tsx
 #: src/components/family/family-details.tsx
 #: src/components/family/linked-message.tsx
+#: src/components/family/said-away.tsx
 #: src/components/family/what-we-know.tsx
 #: src/components/invite/asked-to-join.tsx
 #: src/components/marks/use-paste-marks.ts
@@ -3119,9 +3120,9 @@ msgstr "An die Familien schreiben"
 #. What a class is going to be taught.
 #: src/components/class/class-page.tsx
 #: src/components/search/use-class-tasks.ts
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Plan"
+msgctxt "99OdS3"
+msgid "Planning"
+msgstr "Planung"
 
 #: src/components/class/stuck-group.tsx
 msgctxt "p-u32v"
@@ -4419,6 +4420,12 @@ msgctxt "UpnNSJ"
 msgid "This phone can’t read it aloud"
 msgstr "Dieses Handy kann es nicht vorlesen"
 
+#: src/components/family/said-away.tsx
+#: src/components/family/tell-absence.tsx
+msgctxt "DnYDk5"
+msgid "The school knows"
+msgstr "Die Schule weiß Bescheid"
+
 #: src/components/family/say-more.tsx
 #: src/components/reading/read-aloud.tsx
 #: src/components/work/add-work-file.tsx
@@ -4457,11 +4464,6 @@ msgstr "Kommt nicht zur Schule"
 msgctxt "GBlpYx"
 msgid "Tell the school"
 msgstr "Der Schule Bescheid geben"
-
-#: src/components/family/tell-absence.tsx
-msgctxt "DnYDk5"
-msgid "The school knows"
-msgstr "Die Schule weiß Bescheid"
 
 #. Placeholder: why a text got this.
 #: src/components/family/tell-absence.tsx
@@ -5248,6 +5250,11 @@ msgid "Family stopped messages"
 msgstr "Familie hat Nachrichten abbestellt"
 
 #: src/components/history/use-family-history-words.ts
+msgctxt "bqANlW"
+msgid "Family said they’ll come after all"
+msgstr "Familie sagt, das Kind kommt doch"
+
+#: src/components/history/use-family-history-words.ts
 msgctxt "cSp7km"
 msgid "Message taken back"
 msgstr "Nachricht zurückgeholt"
@@ -5938,6 +5945,12 @@ msgstr "Nein, jemand Neues"
 msgctxt "V75O_O"
 msgid "Which email do you have for {name}?"
 msgstr "Welche E-Mail-Adresse haben Sie von {name}?"
+
+#. Under the email the office types for {name}, who is on its list, when it's the address of whoever asked to join.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "i3_EHA"
+msgid "They asked from this address. If it’s {name}’s, add it on their page first."
+msgstr "Die Anfrage kam von dieser Adresse. Wenn sie {name} gehört, tragen Sie sie zuerst auf der Seite dieser Person ein."
 
 #. Over someone's jobs at a school.
 #: src/components/invite/invite-who-asked.tsx
@@ -12095,7 +12108,7 @@ msgstr "{count, plural, one {Ein Kind braucht Sie} other {# Kinder brauchen Sie}
 #: src/components/today/use-waiting-lines.ts
 msgctxt "OwCgQe"
 msgid "Not here, and nobody said why"
-msgstr "Fehlt, und niemand hat gesagt, warum"
+msgstr "Abwesend ohne Erklärung"
 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "d_sMKK"

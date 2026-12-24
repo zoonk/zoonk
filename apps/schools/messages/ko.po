@@ -3020,6 +3020,7 @@ msgstr "목록에서 뺐어요"
 #: src/components/courses/course-card.tsx
 #: src/components/family/family-details.tsx
 #: src/components/family/linked-message.tsx
+#: src/components/family/said-away.tsx
 #: src/components/family/what-we-know.tsx
 #: src/components/invite/asked-to-join.tsx
 #: src/components/marks/use-paste-marks.ts
@@ -3119,9 +3120,9 @@ msgstr "가정에 메시지 쓰기"
 #. What a class is going to be taught.
 #: src/components/class/class-page.tsx
 #: src/components/search/use-class-tasks.ts
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "계획"
+msgctxt "99OdS3"
+msgid "Planning"
+msgstr "수업 계획"
 
 #: src/components/class/stuck-group.tsx
 msgctxt "p-u32v"
@@ -4419,6 +4420,12 @@ msgctxt "UpnNSJ"
 msgid "This phone can’t read it aloud"
 msgstr "이 휴대전화에서는 소리 내어 읽어 드릴 수 없습니다"
 
+#: src/components/family/said-away.tsx
+#: src/components/family/tell-absence.tsx
+msgctxt "DnYDk5"
+msgid "The school knows"
+msgstr "학교에 전달되었습니다"
+
 #: src/components/family/say-more.tsx
 #: src/components/reading/read-aloud.tsx
 #: src/components/work/add-work-file.tsx
@@ -4457,11 +4464,6 @@ msgstr "학교에 못 갑니다"
 msgctxt "GBlpYx"
 msgid "Tell the school"
 msgstr "학교에 알리기"
-
-#: src/components/family/tell-absence.tsx
-msgctxt "DnYDk5"
-msgid "The school knows"
-msgstr "학교에 전달되었습니다"
 
 #. Placeholder: why a text got this.
 #: src/components/family/tell-absence.tsx
@@ -5248,6 +5250,11 @@ msgid "Family stopped messages"
 msgstr "가정에서 메시지 중지"
 
 #: src/components/history/use-family-history-words.ts
+msgctxt "bqANlW"
+msgid "Family said they’ll come after all"
+msgstr "가정에서 결석 알림을 취소"
+
+#: src/components/history/use-family-history-words.ts
 msgctxt "cSp7km"
 msgid "Message taken back"
 msgstr "메시지 회수"
@@ -5938,6 +5945,12 @@ msgstr "아니요, 새로운 사람이에요"
 msgctxt "V75O_O"
 msgid "Which email do you have for {name}?"
 msgstr "학교에서 알고 있는 {name}님의 이메일은 무엇인가요?"
+
+#. Under the email the office types for {name}, who is on its list, when it's the address of whoever asked to join.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "i3_EHA"
+msgid "They asked from this address. If it’s {name}’s, add it on their page first."
+msgstr "이 이메일로 참여 요청이 왔어요. {name}님의 이메일이 맞다면 먼저 {name}님 페이지에 추가하세요."
 
 #. Over someone's jobs at a school.
 #: src/components/invite/invite-who-asked.tsx
