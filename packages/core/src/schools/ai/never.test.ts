@@ -95,6 +95,11 @@ async function playWithAi() {
   });
 
   await explainGivenAnswer({ stepId, workId: runId });
+
+  for (const task of [gradeTypedAnswer, checkStudentDanger, explainWrongAnswer]) {
+    expect(task).toHaveBeenCalledOnce();
+  }
+
   return runId;
 }
 
@@ -110,8 +115,6 @@ describe("with everything a school can turn on, AI", () => {
   afterAll(() => stop());
 
   it("never gives a final grade", async () => {
-    expect(gradeTypedAnswer).toHaveBeenCalledOnce();
-
     const { enrollmentId } = world.home;
 
     const [marks, results, points] = await Promise.all([
@@ -126,9 +129,6 @@ describe("with everything a school can turn on, AI", () => {
   });
 
   it("never labels a student", async () => {
-    expect(checkStudentDanger).toHaveBeenCalledOnce();
-    expect(explainWrongAnswer).toHaveBeenCalledOnce();
-
     const { personId } = world.home;
 
     const [notes, person, concerns] = await Promise.all([
@@ -147,26 +147,28 @@ describe("with everything a school can turn on, AI", () => {
     const about = { analytics: { contentScope: "personal" as const }, question: "Why?" };
     const stopped: string[] = [];
 
-    await askAboutStudent({
-      ask: async () => {
-        const calls = await Promise.allSettled([
-          checkStudentDanger({ ...about, words: "It rained" }),
-          explainWrongAnswer({
-            ...about,
-            answer: "It rained",
-            correctAnswer: "The sun",
-            country: null,
-            language: "en",
-            targetLanguage: null,
-          }),
-        ]);
+    await world.as("student", () =>
+      askAboutStudent({
+        ask: async () => {
+          const calls = await Promise.allSettled([
+            checkStudentDanger({ ...about, words: "It rained" }),
+            explainWrongAnswer({
+              ...about,
+              answer: "It rained",
+              correctAnswer: "The sun",
+              country: null,
+              language: "en",
+              targetLanguage: null,
+            }),
+          ]);
 
-        stopped.push(
-          ...calls.map((call) => (call.status === "rejected" ? String(call.reason) : "")),
-        );
-      },
-      workId,
-    });
+          stopped.push(
+            ...calls.map((call) => (call.status === "rejected" ? String(call.reason) : "")),
+          );
+        },
+        workId,
+      }),
+    );
 
     // The lock turns away a call that may keep or train on anything, so one that got as far as the
     // tests' own stop carried both promises.

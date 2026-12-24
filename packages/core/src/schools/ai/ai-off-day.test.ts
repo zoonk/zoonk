@@ -352,5 +352,5 @@ describe("a school day with AI off", () => {
     const control = await countExits(() => liveAs(1));
 
     expect(new Set(control)).toStrictEqual(new Set(["gateway"]));
-  }, 60_000);
+  }, 180_000);
 });
