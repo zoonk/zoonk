@@ -14,7 +14,7 @@ import { pickLanguage } from "../messages/read-message";
 import { toNameFields } from "../people/person-fields";
 import { listPersonIds } from "../people/person-ids";
 import { toJson } from "../work/to-json";
-import { readAskedAlert } from "./asked-alert";
+import { holdGuardians, readAskedAlert } from "./asked-alert";
 
 const MAX_NAME = 120;
 const MAX_RELATION = 40;
@@ -153,7 +153,9 @@ export const askForAdult = defineSchoolChange({
   name: "askForAdult",
   output: z.object({}),
   run: async ({ actor, db }, { ask, personId }) => {
-    const where = { adultId: actor.personId, childId: { in: await listPersonIds(db, personId) } };
+    const childIds = await listPersonIds(db, personId);
+    await holdGuardians(db, childIds);
+    const where = { adultId: actor.personId, childId: { in: childIds } };
     const own = await db.guardian.findFirstOrThrow({ where });
     const asked = readAsked(own);
 
@@ -212,8 +214,11 @@ const askedBySchema = z.object({
 
 const requestSchema = z.discriminatedUnion("what", [
   askedBySchema.extend({ name: z.string(), relation: z.string(), what: z.enum(["add", "remove"]) }),
-  /** Something wrong or missing in what everyone knows about the child, in the family's words. */
-  askedBySchema.extend({ what: z.literal("alert"), words: z.string() }),
+  /**
+   * Something wrong or missing in what everyone knows about the child. Its words are about health, so they're
+   * only on the child's page (`seeHealth`).
+   */
+  askedBySchema.extend({ what: z.literal("alert") }),
 ]);
 
 /** What families asked the office to change, the oldest first. What's about health is only for whoever may change it. */
@@ -242,9 +247,7 @@ export const seeFamilyRequests = defineSchoolRead({
       const alert = keepsHealth ? readAskedAlert(row) : null;
 
       return [
-        ...(alert
-          ? [{ ...asked, id: alert.id, what: "alert" as const, words: unseal(alert.words) }]
-          : []),
+        ...(alert ? [{ ...asked, id: alert.id, what: "alert" as const }] : []),
         ...readAsked(row).people.map(({ familyName, givenName, id, relation, what }) => ({
           ...asked,
           id,
@@ -284,8 +287,7 @@ export const answerFamilyRequest = defineSchoolChange({
     const childIds = await listPersonIds(db, personId);
 
     // Two people in the office may press yes at once, and one adult is written.
-    await db.$queryRaw`
-      SELECT id FROM guardians WHERE child_id = ANY (${childIds}::uuid[]) ORDER BY id FOR UPDATE`;
+    await holdGuardians(db, childIds);
 
     const request = await findRequest(db, { childIds, id: requestId });
 

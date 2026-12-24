@@ -33,7 +33,7 @@ async function writeLife(
     const answerFile = `schools/${schoolId}/messages/${randomUUID()}/paper.pdf`;
 
     await db.personNote.create({
-      data: { area: "health", happenedOn: DAY, kind: "asthma", personId, words: seal(word) },
+      data: { area: "health", happenedOn: DAY, kind: "condition", personId, words: seal(word) },
     });
 
     await db.concern.create({ data: { personId, seen: { said: word }, why: "askedForPerson" } });

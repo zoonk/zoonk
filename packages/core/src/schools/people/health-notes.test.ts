@@ -118,15 +118,25 @@ describe("a child's health", () => {
   it("waits for the office when the family says it's wrong, and changes nothing by itself", async () => {
     const { personId, schoolId } = world.home;
     const words = "It's sesame too";
-    await world.as("mother", () => changeSchool(askToCorrectAlert, { personId, words }));
+    const asking = () => changeSchool(askToCorrectAlert, { personId, words });
+    // Pressed on two devices at once.
+    await Promise.all([world.as("mother", asking), world.as("motherByPhone", asking)]);
 
     const requests = await world.as("office", () => askSchool(seeFamilyRequests, { schoolId }));
 
-    expect(requests).toMatchObject({ data: [{ childId: personId, what: "alert", words }] });
+    // The list says only who asked: the words are about health, so they open with the rest of it.
+    expect(requests).toMatchObject({ data: [{ childId: personId, what: "alert" }] });
+    expect(JSON.stringify(requests)).not.toContain("sesame");
+
     await expect(seen("homeroom")).resolves.toMatchObject({ data: { alerts: [ALLERGY] } });
 
     const requestId = requests.status === "ready" ? (requests.data[0]?.id ?? "") : "";
     await signInOffice();
+
+    await expect(openSchoolRecord(seeHealth, { personId })).resolves.toMatchObject({
+      data: { asked: [{ id: requestId, words }] },
+    });
+
     await changeSchool(settleAskedAlert, { personId, requestId });
 
     await expect(askSchool(seeFamilyRequests, { schoolId })).resolves.toMatchObject({ data: [] });

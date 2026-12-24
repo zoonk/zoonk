@@ -4,7 +4,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { seal, unseal } from "../access/seal";
-import { readAskedAlert, saveAskedAlert } from "../families/asked-alert";
+import { getFullName } from "../day/shown-name";
+import { holdGuardians, readAskedAlert, saveAskedAlert } from "../families/asked-alert";
 import { listPersonIds } from "./person-ids";
 
 const MAX_WORDS = 2000;
@@ -26,24 +27,47 @@ const noteSchema = z.object({
 
 export type HealthNote = z.output<typeof noteSchema>;
 
-/** Everything the school wrote about a child's health. Few may open it, and each opening is in the history. */
+const askedSchema = z.object({ by: z.string(), id: z.string(), words: z.string() });
+export type AskedAlert = z.output<typeof askedSchema>;
+
+/**
+ * Everything the school wrote about a child's health, and what the family says is wrong or missing. Few may open
+ * it, and each opening is in the history.
+ */
 export const seeHealth = defineSchoolRead({
   area: "health",
   input: aboutChild,
   name: "seeHealth",
-  output: z.array(noteSchema),
+  output: z.object({ asked: z.array(askedSchema), notes: z.array(noteSchema) }),
   run: async ({ db }, { personId }) => {
+    const ids = await listPersonIds(db, personId);
+
     const notes = await db.personNote.findMany({
       orderBy: { createdAt: "asc" },
-      where: { area: "health", personId: { in: await listPersonIds(db, personId) } },
+      where: { area: "health", personId: { in: ids } },
     });
 
-    return notes.map(({ id, isAlert, kind, words }) => ({
-      id,
-      isAlert,
-      kind: kindSchema.parse(kind),
-      words: words ? unseal(words) : "",
-    }));
+    const guardians = await db.guardian.findMany({
+      include: { adult: true },
+      orderBy: { updatedAt: "asc" },
+      where: { childId: { in: ids } },
+    });
+
+    return {
+      asked: guardians.flatMap((guardian) => {
+        const alert = readAskedAlert(guardian);
+
+        return alert
+          ? [{ by: getFullName(guardian.adult), id: alert.id, words: unseal(alert.words) }]
+          : [];
+      }),
+      notes: notes.map(({ id, isAlert, kind, words }) => ({
+        id,
+        isAlert,
+        kind: kindSchema.parse(kind),
+        words: words ? unseal(words) : "",
+      })),
+    };
   },
   target,
 });
@@ -112,7 +136,8 @@ export const removeHealthNote = defineSchoolChange({
 
 /**
  * A family's own words on what everyone must know about their child: something's wrong, or missing. It changes
- * nothing until the office does. Null takes them back.
+ * nothing until the office does. Null takes them back. The history never has the words, since they'd outlive the
+ * child's records there.
  */
 export const askToCorrectAlert = defineSchoolChange({
   alsoChanges: ["contacts"],
@@ -122,13 +147,16 @@ export const askToCorrectAlert = defineSchoolChange({
   name: "askToCorrectAlert",
   output: z.object({}),
   run: async ({ actor, db }, { personId, words }) => {
+    const childIds = await listPersonIds(db, personId);
+    await holdGuardians(db, childIds);
+
     const own = await db.guardian.findFirstOrThrow({
-      where: { adultId: actor.personId, childId: { in: await listPersonIds(db, personId) } },
+      where: { adultId: actor.personId, childId: { in: childIds } },
     });
 
-    const after = words === null ? null : { id: randomUUID(), words: seal(words) };
-    await saveAskedAlert({ alert: after, db, guardian: own });
-    return { after: { alert: after }, before: { alert: readAskedAlert(own) }, output: {} };
+    const alert = words === null ? null : { id: randomUUID(), words: seal(words) };
+    await saveAskedAlert({ alert, db, guardian: own });
+    return { after: { isAsked: alert !== null }, before: null, output: {} };
   },
   target,
 });
@@ -141,10 +169,9 @@ export const settleAskedAlert = defineSchoolChange({
   name: "settleAskedAlert",
   output: z.object({}),
   run: async ({ db }, { personId, requestId }) => {
-    const guardians = await db.guardian.findMany({
-      where: { childId: { in: await listPersonIds(db, personId) } },
-    });
-
+    const childIds = await listPersonIds(db, personId);
+    await holdGuardians(db, childIds);
+    const guardians = await db.guardian.findMany({ where: { childId: { in: childIds } } });
     const guardian = guardians.find((one) => readAskedAlert(one)?.id === requestId);
 
     if (!guardian) {
@@ -152,7 +179,7 @@ export const settleAskedAlert = defineSchoolChange({
     }
 
     await saveAskedAlert({ alert: null, db, guardian });
-    return { after: { alert: null }, before: { alert: readAskedAlert(guardian) }, output: {} };
+    return { after: { isAsked: false }, before: { isAsked: true }, output: {} };
   },
   target,
 });

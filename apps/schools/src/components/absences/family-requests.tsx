@@ -3,7 +3,6 @@
 import { useRelationName } from "@/components/people/role-name";
 import { usePersonReasons } from "@/components/people/use-person-reasons";
 import { answerFamilyRequestAction } from "@/lib/family-actions";
-import { settleAskedAlertAction } from "@/lib/people-actions";
 import { getStudentPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { type seeFamilyRequests } from "@zoonk/core/schools/families/family-people";
@@ -12,11 +11,11 @@ import {
   ListRow,
   ListRowContent,
   ListRowDescription,
+  ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 
@@ -25,45 +24,26 @@ type AdultRequest = Extract<Request, { what: "add" | "remove" }>;
 type AlertRequest = Extract<Request, { what: "alert" }>;
 
 /**
- * What a family says is wrong or missing in what everyone knows about their child. Whoever answers changes it on
- * the child's page, then says it's done.
+ * A family says something's wrong or missing in what everyone knows about their child's health. What they wrote
+ * opens with the rest of it, on the child's page.
  */
-function AlertRow({
-  onDone,
-  pending,
-  request: { by, child, childId, words },
-}: {
-  onDone: () => void;
-  pending: boolean;
-  request: AlertRequest;
-}) {
+function AlertRow({ request: { by, child, childId } }: { request: AlertRequest }) {
   const t = useExtracted();
 
   return (
-    <ListRow className="flex-wrap items-center gap-y-3">
+    <ListRowLink href={`${getStudentPath(childId)}#health`}>
       <ListRowContent>
-        <ListRowTitle className="whitespace-pre-line">{`“${words}”`}</ListRowTitle>
-        <ListRowDescription>
+        <ListRowTitle>
           {t({
             description:
-              "Under what a parent wrote about their child's health. {name} is the parent and {child} the child.",
-            message: "{name}, about {child}’s health",
-            values: { child, name: by },
+              "A parent says something is wrong or missing in what the school knows about a child's health.",
+            message: "Change what everyone knows about {child}’s health?",
+            values: { child },
           })}
-        </ListRowDescription>
+        </ListRowTitle>
+        <ListRowDescription>{t("Asked by {name}", { name: by })}</ListRowDescription>
       </ListRowContent>
-      <span className="flex gap-2">
-        <Button disabled={pending} onClick={onDone} size="lg" variant="outline">
-          {t({ description: "[button] Something was taken care of.", message: "Done" })}
-        </Button>
-        <LearnLink
-          className={buttonVariants({ size: "lg" })}
-          href={`${getStudentPath(childId)}#health`}
-        >
-          {t("Change it")}
-        </LearnLink>
-      </span>
-    </ListRow>
+    </ListRowLink>
   );
 }
 
@@ -86,18 +66,7 @@ export function FamilyRequests({ requests }: { requests: readonly Request[] }) {
       <ListGroup>
         {requests.map((request) => {
           if (request.what === "alert") {
-            const { childId, id } = request;
-
-            return (
-              <AlertRow
-                key={id}
-                onDone={() =>
-                  change(() => settleAskedAlertAction({ personId: childId, requestId: id }))
-                }
-                pending={pending}
-                request={request}
-              />
-            );
+            return <AlertRow key={request.id} request={request} />;
           }
 
           const { by, child, id, name, relation, what } = request;

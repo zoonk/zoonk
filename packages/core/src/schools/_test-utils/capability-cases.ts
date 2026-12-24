@@ -211,7 +211,7 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ schoolId }) => ({ schoolId }),
   },
   seeHealth: {
-    can: SCHOOL_WIDE,
+    can: [...SCHOOL_WIDE, "helper"],
     canElsewhere: SCHOOL_WIDE,
     input: ({ personId }) => ({ personId }),
   },

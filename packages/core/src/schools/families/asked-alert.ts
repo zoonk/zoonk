@@ -18,6 +18,12 @@ export function readAskedAlert(guardian: Pick<Guardian, "asked">) {
   return readAsked(guardian).alert;
 }
 
+/** Held until the change is saved, so two of a family's requests at once never lose one. */
+export async function holdGuardians(db: SchoolsDb, childIds: readonly string[]): Promise<void> {
+  await db.$queryRaw`
+    SELECT id FROM guardians WHERE child_id = ANY (${[...childIds]}::uuid[]) ORDER BY id FOR UPDATE`;
+}
+
 /** It shares `Guardian.asked` with what a family asks about its adults, so the rest stays as it is. */
 export async function saveAskedAlert({
   alert,
