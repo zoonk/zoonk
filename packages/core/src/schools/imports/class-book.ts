@@ -8,9 +8,10 @@ import {
   type ListStudent,
   type PairDoubt,
 } from "./list-contract";
-import { readClassName, readShift, takeName } from "./read-class-name";
+import { type ListClassName, readClassName, readShift, takeName } from "./read-class-name";
 import { type PairMeaning, readPair } from "./read-pair";
 import { type SaidClass } from "./read-people";
+import { type StudentLine, readSharedNames } from "./read-shared-names";
 
 /** A class the school has, as a list would say it. */
 export type ExistingClass = { gradeKeys: string[]; key: string };
@@ -64,38 +65,73 @@ function readPairs({
   };
 }
 
+/** "Red" of grade 1 is "1 Red", as "A" is "1A". */
+function putInGrade({
+  gradeKeys,
+  grades,
+  read,
+}: {
+  gradeKeys: string[];
+  grades: GradeName[];
+  read: ListClassName;
+}): ListClassName {
+  const grade = grades.find(({ key }) => key === gradeKeys[0]);
+
+  return grade
+    ? { ...read, key: `${grade.key} ${read.key}`, name: `${grade.short} ${read.name}` }
+    : read;
+}
+
 /** Every class a list names, and the grade it gives whoever it puts there. */
 export function makeClassBook({
   answers,
   existing,
   place,
   said,
+  students,
 }: {
   answers: ListAnswers;
   existing: readonly ExistingClass[];
   place: Place;
   /** What every line says, before any is read. */
   said: readonly SaidClass[];
+  students: readonly StudentLine[];
 }) {
   const grades = listGradeNames(place.stages);
   const order = grades.map(({ key }) => key);
   const pairs = readPairs({ answer: answers.pairs, grades, said });
   const here = new Map(existing.map(({ gradeKeys, key }) => [key, gradeKeys]));
+  const names = readSharedNames({ answer: answers.names, existing: here, grades, students });
   const classes = new Map<string, ListClass>();
 
-  const add = ({
-    gradeText,
-    shiftText,
-    text,
-  }: SaidClass): { grade: string | null; key: string } | null => {
+  /** The class of one line, with the grades its own column gives. */
+  const readSaid = ({ gradeText: written, text }: SaidClass) => {
+    const isByGrade = names.isByGrade(text);
+    // A child whose line leaves the grade out is in the "Red" somebody said they're in.
+    const picked = isByGrade ? answers.classes[normalizeString(takeName(text).rest)] : undefined;
+    const gradeText = written || (picked?.length === 1 ? (picked[0] ?? "") : "");
+    const column = gradeText ? (readGrades({ grades, typed: gradeText }) ?? []) : [];
     const read = readClassName({ gradeText, grades, pair: pairs.meaningOf(text), text });
 
-    if (!read) {
+    return {
+      column,
+      isUnclear: isByGrade && column.length === 0,
+      read: read && isByGrade ? putInGrade({ gradeKeys: column, grades, read }) : read,
+    };
+  };
+
+  /** Nobody can say which grade's "Red" a teacher has, so they get none until somebody does. */
+  const add = (
+    one: SaidClass,
+    { isStaff }: { isStaff: boolean },
+  ): { grade: string | null; key: string } | null => {
+    const { column, isUnclear, read } = readSaid(one);
+
+    if (!read || (isStaff && isUnclear)) {
       return null;
     }
 
     const known = classes.get(read.key);
-    const column = gradeText ? (readGrades({ grades, typed: gradeText }) ?? []) : [];
 
     // "Oak" with children of grades 5 and 6 is one class of both, and so is one the school has already.
     const gradeKeys = new Set([
@@ -111,7 +147,7 @@ export function makeClassBook({
           : order.filter((key) => answers.classes[read.key]?.includes(key)),
       key: read.key,
       name: known?.name ?? read.name,
-      shift: known?.shift ?? read.shift ?? readShift(shiftText),
+      shift: known?.shift ?? read.shift ?? readShift(one.shiftText),
     });
 
     const [only, ...others] = column;
@@ -123,6 +159,7 @@ export function makeClassBook({
   return {
     add,
     classes,
+    nameDoubt: names.doubt,
     pairDoubt: pairs.doubt,
     rest: classForRest
       ? [{ gradeText: classForRest.gradeKeys.join(", "), shiftText: "", text: classForRest.name }]

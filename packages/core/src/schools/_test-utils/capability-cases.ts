@@ -165,6 +165,12 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
       sheets: [],
     }),
   },
+  findPeople: {
+    can: PEOPLE_READERS,
+    canElsewhere: PEOPLE_READERS,
+    // A child few of them have, so a leak would name one.
+    input: ({ schoolId }, { others }) => ({ schoolId, typed: others.elsewhere.name[0] ?? "a" }),
+  },
   joinPeople: { ...onPerson, input: ({ personId }) => ({ otherId: randomUUID(), personId }) },
   leaveSchool: {
     ...onPerson,

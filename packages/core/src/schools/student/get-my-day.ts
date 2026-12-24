@@ -30,6 +30,15 @@ async function getLessonsOfItems(itemIds: string[]) {
   return readSharedLibrary((db) => listLessonsOfItems({ db, itemIds }));
 }
 
+/** What the lessons they were given are called, and how long each takes. */
+export async function getWorkLessons({ work }: Pick<MyWork, "work">): Promise<Library["lessons"]> {
+  const lessons = await getLessonNameRows(toIdKey(work.map(({ lessonId }) => lessonId)));
+
+  return new Map(
+    lessons.map(({ estimatedMinutes: minutes, id, title }) => [id, { minutes, title }]),
+  );
+}
+
 /** What the library says of everything this student was given. */
 export async function getMyLibrary(mine: MyWork): Promise<Library> {
   const courseIds = toIdKey(mine.subjects.map(({ courseId }) => courseId));
@@ -41,16 +50,14 @@ export async function getMyLibrary(mine: MyWork): Promise<Library> {
   const [courses, taught, lessons] = await Promise.all([
     Promise.all(courseIds.map(async (id) => [id, await getCourseUnits(id)] as const)),
     itemIds.length > 0 ? getLessonsOfItems(itemIds) : [],
-    getLessonNameRows(toIdKey(mine.work.map(({ lessonId }) => lessonId))),
+    getWorkLessons(mine),
   ]);
 
   const byItem = Map.groupBy(taught, ({ itemId }) => itemId);
 
   return {
     courses: new Map(courses),
-    lessons: new Map(
-      lessons.map(({ estimatedMinutes: minutes, id, title }) => [id, { minutes, title }]),
-    ),
+    lessons,
     lessonsOfItem: new Map(
       [...byItem].map(([id, rows]) => [id, rows.map(({ lessonId }) => lessonId)]),
     ),

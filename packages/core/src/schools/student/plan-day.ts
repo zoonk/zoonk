@@ -34,13 +34,13 @@ function listCourseLessons(course: StudentCourse | undefined) {
   return course?.units.flatMap(({ lessons }) => lessons) ?? [];
 }
 
-function toItem({
+export function toItem({
   given,
   library,
   subject,
 }: {
   given: Given;
-  library: Library;
+  library: Pick<Library, "lessons">;
   subject: Subject;
 }): DayItem {
   const lesson = given.lessonId ? library.lessons.get(given.lessonId) : undefined;

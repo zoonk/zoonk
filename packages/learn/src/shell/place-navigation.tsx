@@ -13,6 +13,7 @@ import {
   TabBarSlot,
   TabBarTitle,
 } from "./tab-bar";
+import { TabBarSearch } from "./tab-bar-search";
 
 /** `pathname` has no language, as an app's own `usePathname` gives it. */
 type PlacesProps = { label: string; pathname: string | null; places: readonly FramePlace[] };
@@ -67,16 +68,24 @@ function PlaceTab({ pathname, place }: { pathname: string | null; place: FramePl
 
 const NO_LINKS: readonly PlaceLink[] = [];
 
-/** `links` lead out of the places, from the end of More. Someone with one place needs no tabs. */
+/**
+ * `links` lead out of the places, from the end of More. Someone with one place and no search needs no
+ * tabs.
+ */
 export function PlaceTabBar({
   label,
   links = NO_LINKS,
+  onSearch,
   pathname,
   places,
-}: PlacesProps & { links?: readonly PlaceLink[] }) {
+}: PlacesProps & {
+  links?: readonly PlaceLink[];
+  /** Opens the app's palette, for an app that has one. */
+  onSearch?: () => void;
+}) {
   const behindMore = places.filter(({ tab }) => !tab);
 
-  if (places.length + links.length <= 1) {
+  if (places.length + links.length + Number(Boolean(onSearch)) <= 1) {
     return null;
   }
 
@@ -89,6 +98,11 @@ export function PlaceTabBar({
             <PlaceTab pathname={pathname} place={place} />
           </TabBarSlot>
         ))}
+      {onSearch && (
+        <TabBarSlot>
+          <TabBarSearch onSearch={onSearch} />
+        </TabBarSlot>
+      )}
       {behindMore.length + links.length > 0 && (
         <TabBarSlot>
           <PlaceMoreTab links={links} pathname={pathname} places={behindMore} />

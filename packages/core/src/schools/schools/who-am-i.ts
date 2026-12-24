@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { SCHOOL_AREAS } from "../access/areas";
+import { schoolAreasSchema } from "../access/areas-schema";
 import { readSchoolReader } from "../access/reader";
 import { defineSchoolTask } from "../phone/define-school-task";
 import { getMyName } from "./my-name";
@@ -8,7 +8,7 @@ import { getMyAreas, getMySchools } from "./my-schools";
 
 const schoolSchema = z.object({
   /** What the staff may open here. Empty for a student and a family. */
-  areas: z.partialRecord(z.enum(Object.keys(SCHOOL_AREAS)), z.enum(["change", "see"])),
+  areas: schoolAreasSchema,
   color: z.string().nullable(),
   crestUrl: z.string().nullable(),
   id: z.string(),
