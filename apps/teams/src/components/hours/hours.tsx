@@ -72,9 +72,9 @@ function HoursRow({
   };
 
   return (
-    <fieldset className="border-border flex flex-wrap items-center gap-x-8 gap-y-3 border-b py-5 first:pt-0">
+    <fieldset className="border-border flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b py-5 first:pt-0">
       <legend className="sr-only">{name}</legend>
-      <span aria-hidden="true" className="min-w-40 flex-1 font-medium">
+      <span aria-hidden="true" className="w-full font-medium">
         {name}
       </span>
       <ChoiceChips className="grid w-full grid-cols-7 gap-1 sm:flex sm:w-auto sm:gap-1.5">
