@@ -157,8 +157,9 @@ describe("an invitation", () => {
         data: {
           children: { create: { childId: personId, maySee: true, relation: "mother" } },
           contacts: { create: { address: account.email.toLowerCase(), channel: "email" } },
+          familyName: "Duarte",
           givenName: "Marina",
-          searchName: "marina",
+          searchName: "marina duarte",
         },
       }),
     );
@@ -252,6 +253,49 @@ describe("an invitation", () => {
     await expect(
       prisma.schoolLogin.findMany({ where: { userId: hana.id } }),
     ).resolves.toMatchObject([{ personId: motherId }]);
+  });
+
+  it("moves nothing to the other parent when the address the school wrote is also theirs", async () => {
+    const { classId, personId, schoolId } = world.home;
+    const address = `home-${randomUUID()}@example.com`;
+
+    const father = await prisma.user.update({
+      data: { email: address },
+      where: { id: world.accounts.father.id },
+    });
+
+    const mother = await workInSchool(schoolId, ({ db }) =>
+      db.schoolPerson.create({
+        data: {
+          children: { create: { childId: personId, maySee: true, relation: "mother" } },
+          contacts: { create: { address, channel: "email" } },
+          familyName: "Moss",
+          givenName: "Nora",
+          searchName: "nora moss",
+        },
+      }),
+    );
+
+    const motherId = mother?.id ?? "";
+
+    const letters = await world.as("office", () =>
+      changeSchool(inviteFamilies, { classId, isNew: false, personIds: [motherId] }),
+    );
+
+    const link = letters.status === "ready" ? (letters.data.invited[0]?.link ?? "") : "";
+    await signInToSchool(father);
+
+    await expect(seeInvitation({ link })).resolves.toStrictEqual({ status: "otherPerson" });
+    await expect(joinSchool({ link })).resolves.toStrictEqual({ status: "otherPerson" });
+
+    await expect(
+      workInSchool(schoolId, ({ db }) =>
+        db.schoolPerson.findUnique({
+          select: { _count: { select: { children: true, contacts: true } }, mergedIntoId: true },
+          where: { id: motherId },
+        }),
+      ),
+    ).resolves.toStrictEqual({ _count: { children: 1, contacts: 1 }, mergedIntoId: null });
   });
 
   it("for a parent who works there is made only by someone who may change families", async () => {

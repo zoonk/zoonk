@@ -45,7 +45,11 @@ function toSignedIn(answer: FamilyCodeAnswer): TaskAnswer<z.input<typeof signedI
 
 const linkCodeSchema = z.strictObject({ code: sixDigitsSchema, joinsAccount: z.boolean(), link });
 
-/** Refused with `adultSignedIn` when an account is signed in and nobody said the children go to it. */
+/**
+ * Refused with `adultSignedIn` when an account is signed in and nobody said the children go to it, and with
+ * `otherPerson` when that account is already somebody else at the school. The same code then opens the page once
+ * that account is signed out here.
+ */
 export const signInFamily = defineSchoolTask({
   beforeSignIn: true,
   input: linkCodeSchema,

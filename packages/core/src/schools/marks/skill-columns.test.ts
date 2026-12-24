@@ -4,7 +4,10 @@ import { type OneSchool, closeTerms } from "../_test-utils/term-marks";
 import { ready } from "../_test-utils/test-school";
 import { writeItems } from "../_test-utils/written-item";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { changeClass } from "../classes/change-class";
 import { seeDiary } from "../diary/see-diary";
+import { changeStudentGrade } from "../people/change-grade";
+import { moveStudent } from "../people/enrollments";
 import { type SchoolChanges } from "../places/place-schema";
 import { type YearRules } from "../places/year-schema";
 import { readYear } from "../years/saved-year";
@@ -19,6 +22,7 @@ import { addSkillColumns, seeSkillsToGrade } from "./skill-columns";
 const ANA = ["Ana", "Sol"] as const;
 const BO = ["Bo", "Lund"] as const;
 const CLASS = "6A";
+const OTHER = "6B";
 const HABIT = "Works well with others";
 
 const LEVELS: SchoolChanges["scales"] = [
@@ -103,7 +107,10 @@ describe("reports by skill", () => {
 
   async function makeSchool(rules: SchoolChanges) {
     const school = await makeOneSchool({
-      classes: [{ grade: "6", name: CLASS, students: [ANA, BO], subjects: ["math"] }],
+      classes: [
+        { grade: "6", name: CLASS, students: [ANA, BO], subjects: ["math"] },
+        { grade: "6", name: OTHER, students: [], subjects: ["math"] },
+      ],
       place: "US",
       rules,
     });
@@ -204,11 +211,128 @@ describe("reports by skill", () => {
       { heading: "Habits of work", rows: [{ label: HABIT, values: ["E", "E"] }] },
     ]);
 
-    // Nobody stays in a grade because of a number nobody gave.
+    // Nobody could stay in the grade, so the paper announces no pass.
     await ready(changeSchool(closeClassYear, { classId: school.classId(CLASS) }));
     const ended = await ready(askSchool(seePapers, { classId: school.classId(CLASS) }));
 
-    expect(ended.facts.students.map(({ outcome }) => outcome)).toStrictEqual(["passed", "passed"]);
+    expect(ended.facts.students.map(({ outcome }) => outcome)).toStrictEqual([null, null]);
+  });
+
+  it("asks each grade of one class only for what it's marked on", async () => {
+    const { classSubjectId, opened, school } = await makeSchool({
+      reportCard: { bySkill: [{ for: ["6"] }], every: "term", shows: ["bands"] },
+      scales: LEVELS,
+    });
+
+    const [fall] = twoOf(opened.terms);
+    const inFall = { classSubjectId, termKey: fall.key };
+    const classId = school.classId(CLASS);
+    await ready(changeSchool(changeClass, { classId, gradeKeys: ["5", "6"] }));
+
+    await ready(
+      changeSchool(changeStudentGrade, {
+        enrollmentId: school.enrollmentId(BO),
+        gradeKey: "5",
+        was: "6",
+      }),
+    );
+
+    const [first] = await listSkills(classSubjectId);
+    await ready(changeSchool(addSkillColumns, { ...inFall, habits: [], itemIds: [first.id] }));
+
+    await ready(
+      changeSchool(addMarkColumn, {
+        ...inFall,
+        source: { is: "byHand" },
+        title: "Project",
+        weight: 1,
+      }),
+    );
+
+    goToEnd(fall);
+    const { columns } = await ready(askSchool(seeGrades, { classSubjectId }));
+
+    const wrong = await changeSchool(saveMarks, {
+      classSubjectId,
+      marks: [
+        {
+          columnId: columns.find(({ kind }) => kind === "skill")?.id ?? "",
+          enrollmentId: school.enrollmentId(BO),
+          typed: { is: "mark", value: 84 },
+          was: { is: "blank" },
+        },
+      ],
+    });
+
+    expect(wrong).toMatchObject({ reason: "notOnScale" });
+
+    const give = { classSubjectId, school, termKey: fall.key };
+    await giveLevels({ ...give, levels: { [first.title]: "developing" }, student: ANA });
+    await giveLevels({ ...give, levels: { Project: 84 }, student: BO });
+    await closeTerms({ className: CLASS, school, subject: "math", termKeys: [fall.key] });
+
+    const { facts } = await ready(askSchool(seePapers, { classId }));
+
+    const cards = facts.students.map((student) => {
+      const { rows, skills } = toReportCard({ facts, student, termKey: fall.key });
+      return [student.name, rows.map(({ values }) => values), skills.flatMap((one) => one.rows)];
+    });
+
+    expect(cards).toStrictEqual([
+      ["Bo Lund", [["84"]], []],
+      ["Ana Sol", [], [{ label: first.title, values: ["Developing"] }]],
+    ]);
+  });
+
+  it.each([
+    ["the last class's, when both teachers gave one", "needs-improvement", "excellent", "E"],
+    ["the last class's, when only that teacher did", null, "excellent", "E"],
+    ["the first class's, when the last teacher didn't", "needs-improvement", null, "N"],
+  ])("prints for somebody who changed class %s", async (_, inFirst, inLast, printed) => {
+    const { opened, school } = await makeSchool({
+      reportCard: { every: "term", habits: [{ levels: HABIT_LEVELS }], shows: ["bands"] },
+    });
+
+    const [{ ends, key: termKey }] = twoOf(opened.terms);
+
+    const rate = async (className: string, level: string | null) => {
+      const classSubjectId = school.subjectId(className, "math");
+      const asked = { classSubjectId, habits: [HABIT], itemIds: [], termKey };
+      await ready(changeSchool(addSkillColumns, asked));
+      const { columns, students } = await ready(askSchool(seeGrades, { classSubjectId }));
+
+      await ready(
+        changeSchool(saveMarks, {
+          classSubjectId,
+          marks: [
+            {
+              columnId: columns[0]?.id ?? "",
+              enrollmentId:
+                students.find(({ name }) => name.full === "Ana Sol")?.enrollmentId ?? "",
+              typed: level ? { is: "mark", value: level } : { is: "excused" },
+              was: { is: "blank" },
+            },
+          ],
+        }),
+      );
+    };
+
+    await rate(CLASS, inFirst);
+    vi.setSystemTime(new Date("2026-11-02T18:00:00Z"));
+    const classId = school.classId(OTHER);
+    const move = { classId, from: "2026-11-02", personId: school.personId(ANA) };
+    await ready(changeSchool(moveStudent, move));
+    await rate(OTHER, inLast);
+    vi.setSystemTime(new Date(`${ends}T18:00:00Z`));
+    await closeTerms({ className: OTHER, school, subject: "math", termKeys: [termKey] });
+
+    const { facts } = await ready(askSchool(seePapers, { classId }));
+    const [student] = facts.students;
+    const card = student && toReportCard({ facts, student, termKey });
+
+    expect(card?.skills).toStrictEqual([
+      { heading: "Habits of work", rows: [{ label: HABIT, values: [printed] }] },
+    ]);
   });
 
   it("puts habits of work beside a grade out of 100, on levels of their own", async () => {
@@ -293,12 +417,14 @@ describe("reports by skill", () => {
   it("isn't for grades whose school turned neither on", async () => {
     const { classSubjectId, opened } = await makeSchool({});
     const termKey = opened.terms[0]?.key ?? "";
-    const [first] = await listSkills(classSubjectId);
+    const { skills } = await ready(askSchool(seeSkillsToGrade, { classSubjectId }));
+
+    expect(skills).toStrictEqual([]);
 
     const add = (asked: { habits: string[]; itemIds: string[] }) =>
       changeSchool(addSkillColumns, { classSubjectId, termKey, ...asked });
 
-    await expect(add({ habits: [], itemIds: [first.id] })).resolves.toMatchObject({
+    await expect(add({ habits: [], itemIds: [items.first] })).resolves.toMatchObject({
       reason: "notBySkill",
     });
 

@@ -193,9 +193,7 @@ function WhoPicksUp({
               <ListRowTitle>{name}</ListRowTitle>
               <ListRowDescription>
                 {[
-                  isMe
-                    ? t({ description: "Beside the reader's own name.", message: "You" })
-                    : nameRelation(relation),
+                  isMe ? t("This is you") : nameRelation(relation),
                   !mayPickUp &&
                     (isSaid ? t("Can’t pick them up") : t("The office hasn’t said yet")),
                 ]

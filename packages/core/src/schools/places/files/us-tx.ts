@@ -89,7 +89,7 @@ export const TEXAS: PlaceFile = {
         key: "not-expected",
         label: { en: "Not expected", es: "No le tocaba venir" },
         meaning: "not-expected",
-        short: "–",
+        short: "N",
       },
     ],
     minimums: [

@@ -35,6 +35,15 @@ function button(label: string, url: string): string {
   return `<p style="margin:0 0 24px"><a href="${escapeHtml(url)}" style="${EMAIL_BUTTON_STYLE}">${escapeHtml(label)}</a></p>`;
 }
 
+const LONGEST_NAME = 60;
+const letters = new Intl.Segmenter();
+
+/** A name its owner typed. */
+function shortenName(name: string): string {
+  const [end] = [...letters.segment(name)].slice(LONGEST_NAME);
+  return end ? `${name.slice(0, end.index)}…` : name;
+}
+
 /** To whoever decides who works at a school, from someone who says they do. Replies go to that person. */
 export async function sendSchoolJoinRequest({
   email,
@@ -53,7 +62,7 @@ export async function sendSchoolJoinRequest({
 
   const fill = (text: string) =>
     text
-      .replace("{person}", () => person)
+      .replace("{person}", () => shortenName(person))
       .replace("{email}", () => personEmail)
       .replace("{school}", () => school);
 

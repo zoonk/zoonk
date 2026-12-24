@@ -198,21 +198,26 @@ function BillNotes({ place }: { place: PricePlace }) {
   const { smallestBill } = PRICES[place];
 
   return (
-    <p className="st-note schools-bill-notes">
-      {t({
-        description: "Under the prices: the least a school pays in a year.",
-        message: "The smallest bill is {bill} a year.",
-        values: { bill: price(smallestBill) },
-      })}{" "}
-      {!("sizeIncluded" in PRICES[place]) &&
-        t({
-          description: "Under the prices: a plan costs less for large schools and networks.",
-          message: "From {count} students, School and lessons is a third off.",
-          values: {
-            count: new Intl.NumberFormat(getFormattingLocale(locale)).format(LARGE_SCHOOL),
-          },
+    <div className="st-note schools-bill-notes">
+      <p>
+        {t({
+          description: "Under the prices: the least a school pays in a year.",
+          message: "The smallest bill is {bill} a year.",
+          values: { bill: price(smallestBill) },
         })}
-    </p>
+      </p>
+      {!("sizeIncluded" in PRICES[place]) && (
+        <p>
+          {t({
+            description: "Under the prices: a plan costs less for large schools and networks.",
+            message: "From {count} students, School and lessons is a third off.",
+            values: {
+              count: new Intl.NumberFormat(getFormattingLocale(locale)).format(LARGE_SCHOOL),
+            },
+          })}
+        </p>
+      )}
+    </div>
   );
 }
 
