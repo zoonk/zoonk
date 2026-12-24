@@ -3,8 +3,8 @@ import { type Absence } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type StoryStep, readCase, readStory } from "../absences/absence-story";
-import { type AlarmTeam, listAlarmTeam } from "../absences/raise-alarm";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
 import { unseal } from "../access/seal";
 import { getFullName } from "../day/shown-name";
 import { findPlace } from "../places/find-place";
@@ -18,7 +18,7 @@ import { getPastDay, pickLanguage, readMessageFor } from "./read-message";
 const seenMessageSchema = z.object({
   /** What they said already. */
   answer: z.object({ choice: z.string().nullable(), words: z.string().nullable() }).nullable(),
-  /** Who is calling them, once they said they didn't know. */
+  /** Who at school said they're calling them. Null while nobody did, so nobody waits for a call that isn't coming. */
   calledBy: z.string().nullable(),
   choices: z.array(answerChoiceSchema),
   id: z.string(),
@@ -49,6 +49,7 @@ const seenMessageSchema = z.object({
     open: z.string(),
     stop: z.string(),
     thanks: z.string(),
+    waitForCall: z.string(),
     write: z.string(),
     yourChild: z.string(),
   }),
@@ -72,17 +73,12 @@ const seenMessageSchema = z.object({
 });
 export type SeenMessage = z.output<typeof seenMessageSchema>;
 
-/** Whoever said they're calling, and until somebody does, the first who heard. */
-function nameCaller({
-  story,
-  team: { first, others },
-}: {
-  story: readonly StoryStep[];
-  team: AlarmTeam;
-}): string | null {
-  const calling = story.findLast(({ step }) => step === "calling")?.personId;
-  const team = [...first, ...others];
-  return (team.find(({ id }) => id === calling) ?? team[0])?.name ?? null;
+/** Whoever said they're calling since the alarm last rang. */
+async function nameCaller(db: SchoolsDb, story: readonly StoryStep[]): Promise<string | null> {
+  const since = story.slice(story.findLastIndex(({ step }) => step === "alarm") + 1);
+  const id = since.findLast(({ step }) => step === "calling")?.personId;
+  const person = id ? await db.schoolPerson.findUnique({ where: { id } }) : null;
+  return person && getFullName(person);
 }
 
 /** Ava's arrival that was taken back is no longer one, and a question is over once a class has her. */
@@ -160,9 +156,11 @@ export const seeMessage = defineSchoolRead({
 
     const answer = readAnswer(stored);
     const state = toState(absence, asks);
-    const team = state === "alarm" ? await listAlarmTeam({ db, now, school }) : null;
     const { languages } = findPlace({ changes: school.settings.place, code: school.place });
-    const { allChildren, calling, open, stop, thanks, write, yourChild } = getFamilyWords(language);
+
+    const { allChildren, calling, open, stop, thanks, waitForCall, write, yourChild } =
+      getFamilyWords(language);
+
     // A report has nothing of its own around what the teachers wrote.
     const written = [message.words, ...composed.lines.map(({ original }) => original)]
       .filter(Boolean)
@@ -175,7 +173,7 @@ export const seeMessage = defineSchoolRead({
         choice: answer.choice,
         words: answer.words ? unseal(answer.words) : null,
       },
-      calledBy: team && nameCaller({ story: readStory(absence?.story ?? []), team }),
+      calledBy: state === "alarm" ? await nameCaller(db, readStory(absence?.story ?? [])) : null,
       choices: composed.choices,
       id: deliveryId,
       kind: asks?.kind ?? ("tells" as const),
@@ -187,7 +185,7 @@ export const seeMessage = defineSchoolRead({
       })),
       mayAnswer: await isStillHere({ childIds: allowed, db, now, school }),
       original: isTranslated && written ? { language: message.language, words: written } : null,
-      ours: { allChildren, calling, open, stop, thanks, write, yourChild },
+      ours: { allChildren, calling, open, stop, thanks, waitForCall, write, yourChild },
       reportOf: hasMarks ? message.aboutId : null,
       school: { color: school.color, crestUrl: school.crestUrl, name: school.name },
       schoolId: school.id,
