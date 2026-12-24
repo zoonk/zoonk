@@ -4,7 +4,7 @@ import { z } from "zod";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import promptTemplate from "./place-document-points.prompt.md";
-import { findOnPage, findUnsaidNumbers } from "./quoted-words";
+import { GAP, findParts, findUnsaidNumbers } from "./quoted-words";
 import { type TeamsTaskOptions, runTeamsTask } from "./run-teams-task";
 
 /**
@@ -66,8 +66,12 @@ function isWrongAnswer({ text, words }: { text: string; words: string }): boolea
 
 function findWords({ lessonWords, places }: { lessonWords: string; places: readonly Place[] }) {
   return places.flatMap(({ index, text }) => {
-    const words = findOnPage({ page: text, words: lessonWords })?.replace(/^✓\s*/u, "");
-    return words && !isWrongAnswer({ text, words }) ? [{ index, words }] : [];
+    const parts = findParts({ page: text, words: lessonWords }).map((part) =>
+      part.replace(/^✓\s*/u, ""),
+    );
+
+    const isTaught = parts.length > 0 && !parts.some((words) => isWrongAnswer({ text, words }));
+    return isTaught ? [{ index, words: parts.join(GAP) }] : [];
   })[0];
 }
 

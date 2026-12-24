@@ -90,6 +90,32 @@ export function findOnPage(copy: { page: string; words: string }): string | null
   return findExactly(copy) ?? findNearCopy(copy);
 }
 
+/** Between two places of a page that one quote joins. */
+export const GAP = " … ";
+
+const JOINED_AT = /(?<=[.!?])\s+|(?<=[。！？])|\s*…\s*|\n+/u;
+
+/**
+ * A rule can take two screens, one for its exception. A quote that joins them is looked for sentence by
+ * sentence, and it's nowhere unless each one is there.
+ */
+export function findParts({ page, words }: { page: string; words: string }): string[] {
+  const whole = findOnPage({ page, words });
+
+  if (whole) {
+    return [whole];
+  }
+
+  const sentences = words.split(JOINED_AT).filter(Boolean);
+  const found = sentences.flatMap((sentence) => findOnPage({ page, words: sentence }) ?? []);
+  return found.length === sentences.length ? found : [];
+}
+
+/** False once a page stopped saying any part of a quote. */
+export function stillSays({ page, words }: { page: string; words: string }): boolean {
+  return words.split(GAP).every((part) => findExactly({ page, words: part }) !== null);
+}
+
 export function listNumbers(text: string): string[] {
   const rule = PLACES.reduce((rest, place) => rest.replaceAll(place, " "), text);
   return [...new Set([...rule.matchAll(NUMBER)].map(([number]) => number))];

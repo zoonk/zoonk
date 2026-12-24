@@ -1,6 +1,6 @@
 import "server-only";
 import { type PlacedPoint, placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
-import { findExactly } from "@zoonk/ai/tasks/teams/quoted-words";
+import { stillSays } from "@zoonk/ai/tasks/teams/quoted-words";
 import { type TeamsPoint, type TransactionClient, prisma } from "@zoonk/db";
 import {
   type ContentAnalytics,
@@ -171,7 +171,7 @@ export async function reopenUntaughtPoints(
 
   const untaught = taught.filter(({ lessonId, why }) => {
     const page = byId.get(lessonId ?? "") ?? "";
-    return findExactly({ page, words: why ?? "" }) === null;
+    return !stillSays({ page, words: why ?? "" });
   });
 
   await db.teamsPoint.updateMany({

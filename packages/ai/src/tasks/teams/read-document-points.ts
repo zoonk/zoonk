@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { selectPromptVariants } from "../_utils/prompt-variants";
-import { findOnPage, listNumbers } from "./quoted-words";
+import { GAP, findOnPage, listNumbers } from "./quoted-words";
 import promptTemplate from "./read-document-points.prompt.md";
 import { type TeamsTaskOptions, runTeamsTask } from "./run-teams-task";
 
@@ -46,8 +46,6 @@ function formatPages(
     )
     .join("\n");
 }
-
-const GAP = " … ";
 
 /** A line, or up to a mark that ends one. "2.5" and "9:30" hold no end. */
 const SENTENCE_END = /\n|(?<=[.!?。！？])(?!\d)/u;

@@ -185,6 +185,22 @@ describe(placeDocumentPoints, () => {
     expect(data.points).toStrictEqual([{ lesson: 1, state: "taught", words: "Call Leo" }]);
   });
 
+  it("takes a rule and its exception from two screens, only when both are there", async () => {
+    const half = "Missing a visit costs half of the next one.";
+    const exception = "Pregnant people are the exception: they pay nothing.";
+    const lessonWords = `${half} ${exception}`;
+    const rule = "Whoever misses it pays half of the next visit, except pregnant people.";
+    const between = "Ana calls the desk on Monday morning and asks what she has to pay this time.";
+
+    await expect(
+      placeOne({ lessonWords, rule, text: [half, between, exception].join("\n") }),
+    ).resolves.toBe("taught");
+
+    await expect(placeOne({ lessonWords, rule, text: [half, between].join("\n") })).resolves.toBe(
+      "missing",
+    );
+  });
+
   it("never takes an answer the course calls wrong for what it teaches", async () => {
     const text = "How many days?\n✗ Sixty days\n✓ Ninety days";
     const rule = "They have some days.";
