@@ -143,7 +143,6 @@ async function openCompanySession({
   }
 }
 
-/** Signs in to a checkout's running app, with the code its own mailbox received. */
 export async function signIn({
   app,
   baseUrl,

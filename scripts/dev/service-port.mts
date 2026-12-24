@@ -61,7 +61,6 @@ export async function claimServicePort({
   throw new Error("Could not reserve a free port for the Zoonk service.");
 }
 
-/** The local port behind a running `pnpm dev` or `pnpm start` route. */
 export function findServicePort(hostname: string): number | undefined {
   return new RouteStore(getPortlessEnvironment().PORTLESS_STATE_DIR)
     .loadRoutes()
