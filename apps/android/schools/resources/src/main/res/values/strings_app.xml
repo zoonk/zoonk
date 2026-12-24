@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's name, under its icon. "Zoonk" is the company's name and stays as it is. -->
+    <string name="school_app_name">Zoonk School</string>
+    <string name="school_place_today">Today</string>
+    <!-- Read by a screen reader after a school's name, on the button that lists a person's schools. -->
+    <string name="school_menu_open">, open another school</string>
+    <string name="school_menu_have_code">I have a code</string>
+    <string name="school_log_out">Log out</string>
+    <!-- What a day's page says of a grown-up with no school. -->
+    <string name="school_none">You’re not in a school yet</string>
+    <!-- A job at a school. -->
+    <string name="school_role_coordinator">Coordinator</string>
+    <!-- A job at a school. -->
+    <string name="school_role_counselor">Counselor</string>
+    <!-- A job at a school: who handles its money. -->
+    <string name="school_role_finance">Finance</string>
+    <!-- A job at a school: its front office. -->
+    <string name="school_role_office">Office</string>
+    <!-- A job at a school. -->
+    <string name="school_role_principal">Principal</string>
+    <!-- A job at a school. -->
+    <string name="school_role_substitute">Substitute</string>
+    <!-- A job at a school. -->
+    <string name="school_role_teacher">Teacher</string>
+    <!-- A job over a town's schools. -->
+    <string name="school_role_town_office">Education office</string>
+    <string name="school_family">Parent or guardian</string>
+</resources>

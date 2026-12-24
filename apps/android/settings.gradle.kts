@@ -41,3 +41,6 @@ include(
     ":feature:player",
     ":feature:today",
 )
+
+// Zoonk School, the schools' own app.
+include(":schools:api", ":schools:app", ":schools:core", ":schools:enter", ":schools:resources", ":schools:today")

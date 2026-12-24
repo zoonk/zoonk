@@ -89,6 +89,11 @@ const REASONS: Record<string, string> = {
   "feature/today TodayViewModel.run(write)": "Private: the view model's own write.",
   "feature/today UploadRequestViewModel.update(change)":
     "Private: the view model's own state change.",
+  "schools/enter EnterViewModel.ask(onRefused, request)":
+    "Private: the view model's own request, and where a refusal takes its own step.",
+  "schools/enter EnterViewModel.enter(onRefused, start)": "Private: the view model's own request.",
+  "schools/enter EnterViewModel.send(try_)": "Private: the view model's own request.",
+  "schools/enter SecondStepViewModel.ask(request)": "Private: the view model's own request.",
 };
 
 const ROOT = path.join(import.meta.dirname, "..");
@@ -257,7 +262,7 @@ export function sitesIn(source: string, module: string, aliases: Set<string>): s
 
 async function sites(): Promise<string[]> {
   const folders = await Promise.all(
-    ["core", "feature"].map((folder) => kotlinFiles(path.join(ROOT, folder))),
+    ["core", "feature", "schools"].map((folder) => kotlinFiles(path.join(ROOT, folder))),
   );
 
   const sources = await Promise.all(

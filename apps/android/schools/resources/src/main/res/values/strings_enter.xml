@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="school_enter_student">I’m a student</string>
+    <string name="school_enter_not_student">I’m not a student</string>
+    <string name="school_enter_use_card">Use my card</string>
+    <string name="school_enter_use_class_code">Use my class’s code</string>
+    <string name="school_enter_another_class">Another class</string>
+    <string name="school_enter_class_code_title">What’s your class’s code?</string>
+    <string name="school_enter_class_code">Your class’s code</string>
+    <string name="school_enter_class_code_wrong">That code isn’t right. Look at the board again.</string>
+    <string name="school_enter_failed">That didn’t work. Try again.</string>
+    <string name="school_enter_number_title">What’s your number?</string>
+    <string name="school_enter_card_code_title">What’s the code on your card?</string>
+    <string name="school_enter_card_code">The code on your card</string>
+    <string name="school_enter_code_wrong">That code isn’t right. Try again.</string>
+    <string name="school_enter_code_gone">That code no longer works.</string>
+    <string name="school_enter_too_many">Too many tries today. Try again tomorrow.</string>
+    <string name="school_enter_link_gone">This link doesn’t open anything anymore. Ask the school.</string>
+    <string name="school_enter_pictures">Tap your pictures</string>
+    <string name="school_enter_pictures_wrong">Not those. Try again.</string>
+    <!-- How many pictures a child has tapped, of how many. -->
+    <string name="school_enter_pictures_count">%1$d of %2$d</string>
+    <string name="school_enter_say_aloud">Say each picture out loud</string>
+    <string name="school_enter_card_title">Show me your card</string>
+    <!-- Names the camera's picture for a screen reader. -->
+    <string name="school_enter_camera">What the camera sees</string>
+    <string name="school_enter_camera_off">The camera is off here. Turn it on, or use your class’s code.</string>
+    <string name="school_enter_camera_turn_on">Turn on the camera</string>
+    <string name="school_enter_logging_in">Logging you in</string>
+    <string name="school_enter_device_title">Whose device is this?</string>
+    <string name="school_enter_device_mine">Mine</string>
+    <string name="school_enter_device_mine_detail">You stay logged in for a month</string>
+    <string name="school_enter_device_school">The school’s</string>
+    <string name="school_enter_device_school_detail">You’re logged out tonight</string>
+    <string name="school_enter_hand_up">Put your hand up. Your teacher will let you in.</string>
+    <string name="school_enter_school_left">Your school isn’t using Zoonk right now. Ask your teacher.</string>
+    <!-- %1$s is the name of the grown-up signed in on this device. -->
+    <string name="school_enter_adult_here">Log %1$s out so a student can log in?</string>
+    <string name="school_enter_stay">Stay logged in</string>
+    <string name="school_enter_family_title">See all your children in one place</string>
+    <!-- %1$s is a phone number or an email address, partly hidden. -->
+    <string name="school_enter_code_sent">Type the code we sent to %1$s</string>
+    <string name="school_enter_code">Your code</string>
+    <string name="school_enter_send_code">Send me a code</string>
+    <string name="school_enter_send_new_code">Send a new code</string>
+    <!-- %1$s is a person's name. -->
+    <string name="school_enter_are_you">Are you %1$s?</string>
+    <!-- [pass-option] An answer to a question on the screen. -->
+    <string name="school_enter_yes">Yes</string>
+    <string name="school_enter_not_me">That’s not me</string>
+    <string name="school_enter_confirm_title">Confirm it’s you</string>
+    <!-- %1$s is an email address. -->
+    <string name="school_enter_confirm_sent">Type the code we sent to %1$s.</string>
+    <string name="school_enter_confirm_code">Code from the email</string>
+    <string name="school_picture_apple">Apple</string>
+    <!-- A beach ball, a picture a child taps. -->
+    <string name="school_picture_ball">Ball</string>
+    <string name="school_picture_boat">Boat</string>
+    <string name="school_picture_cat">Cat</string>
+    <!-- The animal, a picture a child taps. -->
+    <string name="school_picture_fish">Fish</string>
+    <string name="school_picture_flower">Flower</string>
+    <string name="school_picture_house">House</string>
+    <string name="school_picture_moon">Moon</string>
+    <!-- In the sky, a picture a child taps. -->
+    <string name="school_picture_star">Star</string>
+    <string name="school_picture_sun">Sun</string>
+    <string name="school_picture_tree">Tree</string>
+    <string name="school_picture_umbrella">Umbrella</string>
+</resources>

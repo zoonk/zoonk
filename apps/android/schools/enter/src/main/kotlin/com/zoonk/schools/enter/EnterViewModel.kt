@@ -1,0 +1,385 @@
+package com.zoonk.schools.enter
+
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
+import androidx.lifecycle.viewmodel.compose.saveable
+import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.ApiException
+import com.zoonk.schools.api.models.FindClassOutput
+import com.zoonk.schools.api.models.FindClassOutputNumbersInner
+import com.zoonk.schools.api.models.WhoAmIOutput
+import com.zoonk.schools.data.NewSession
+import com.zoonk.schools.data.SchoolSessionState
+import com.zoonk.schools.data.SchoolSessions
+import com.zoonk.schools.data.WaysIn
+import com.zoonk.schools.data.isTooManyTries
+import com.zoonk.schools.data.reason
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+
+/**
+ * The way in for the three: a grown-up, a student and a family. One request at a time, and leaving a step drops what it asked, so
+ * a late answer never moves somebody who went back.
+ */
+@OptIn(SavedStateHandleSaveableApi::class)
+class EnterViewModel(
+    private val waysIn: WaysIn,
+    private val sessions: SchoolSessions,
+    link: SchoolLink?,
+    handle: SavedStateHandle,
+) : ViewModel() {
+    private val known get() = sessions.state.value.classCodes
+
+    var step: EnterStep by handle.saveable(stateSaver = EnterStep.Saver) { mutableStateOf(firstStep(link)) }
+        private set
+
+    val email = handle.saveable(key = "email", saver = TextFieldState.Saver) { TextFieldState() }
+
+    /** The boxes of whichever code this step asks for, emptied with each try. */
+    val code = TextFieldState()
+
+    var problem by mutableStateOf<EnterProblem?>(null)
+        private set
+    var isBusy by mutableStateOf(false)
+        private set
+
+    /** The classes that share this device, the one shown first. Null while they load. */
+    var classes by mutableStateOf<List<FindClassOutput>?>(null)
+        private set
+    var classesFailed by mutableStateOf(false)
+        private set
+
+    /** What a child tapped or typed, or the card they showed, held in memory while they say whose device it is. */
+    private var given: ((isShared: Boolean?) -> Unit)? = null
+    private var asked = 0
+
+    /** The grown-up whose session a card or a family's link met on this phone. */
+    val adultHere: String?
+        get() =
+            (sessions.state.value as? SchoolSessionState.SignedIn)
+                ?.person
+                ?.who
+                ?.takeIf { it.kind == WhoAmIOutput.Kind.ADULT }
+                ?.name
+
+    /** A family's code is right, and somebody signed in here says whether the children are theirs. */
+    var asksWhose by mutableStateOf<String?>(null)
+        private set
+
+    init {
+        if (step.needsClasses) loadClasses()
+        sendCard()
+    }
+
+    private val EnterStep.needsClasses
+        get() = this is EnterStep.Number || this is EnterStep.Pictures || this is EnterStep.CardCode
+
+    /** A device a class shares opens on its numbers, never on a grown-up's email. */
+    private fun firstStep(link: SchoolLink?): EnterStep =
+        when (link) {
+            is SchoolLink.Card -> EnterStep.Card(link.link)
+            is SchoolLink.Family -> EnterStep.Family(link.link)
+            null -> if (known.isEmpty()) EnterStep.Email else EnterStep.Number
+        }
+
+    fun open(link: SchoolLink) = go(firstStep(link))
+
+    fun go(next: EnterStep) {
+        asked++
+        isBusy = false
+        problem = null
+        asksWhose = null
+        code.clearText()
+        if (next !is EnterStep.Device) given = null
+        step = next
+        if (next.needsClasses && classes == null) loadClasses()
+        sendCard()
+    }
+
+    /** Null on a first step, where the system's back leaves the app. */
+    val backTo: EnterStep?
+        get() =
+            when (val now = step) {
+                EnterStep.Email -> if (known.isEmpty()) null else EnterStep.Number
+                is EnterStep.EmailCode -> EnterStep.Email
+                EnterStep.ClassCode -> if (known.isEmpty() && classes.isNullOrEmpty()) EnterStep.Email else EnterStep.Number
+                EnterStep.Number -> if (known.isEmpty()) EnterStep.ClassCode else null
+                is EnterStep.Pictures, is EnterStep.CardCode -> EnterStep.Number
+                EnterStep.Camera, is EnterStep.Card -> studentStart
+                EnterStep.Device -> studentStart
+                is EnterStep.AskTeacher -> if (now.schoolLeft) EnterStep.ClassCode else studentStart
+                is EnterStep.Family -> if (now.sentTo == null) EnterStep.Email else EnterStep.Family(now.link)
+            }
+
+    val studentStart: EnterStep get() = if (known.isEmpty() && classes.isNullOrEmpty()) EnterStep.ClassCode else EnterStep.Number
+
+    /** The words under a code go as soon as the next one is begun. */
+    fun typed() {
+        if (code.text.isNotEmpty()) problem = null
+    }
+
+    // A grown-up.
+
+    fun sendEmailCode() {
+        val address =
+            email.text
+                .toString()
+                .trim()
+                .lowercase()
+        if (!isEmailLike(address)) {
+            problem = EnterProblem.InvalidEmail
+            return
+        }
+        ask {
+            waysIn.emailCode(address)
+            go(EnterStep.EmailCode(address))
+        }
+    }
+
+    fun sendEmailCodeAgain() {
+        val now = step as? EnterStep.EmailCode ?: return
+        ask { waysIn.emailCode(now.email) }
+    }
+
+    fun checkEmailCode(typed: String) {
+        val now = step as? EnterStep.EmailCode ?: return
+        code.clearText()
+        enter { waysIn.account(now.email, typed) }
+    }
+
+    // A student.
+
+    fun loadClasses() {
+        classesFailed = false
+        viewModelScope.launch {
+            var left = 0
+            val found =
+                known.mapNotNull { one ->
+                    try {
+                        waysIn.findClass(one)
+                    } catch (e: ApiException) {
+                        // A code the school changed opens nothing, and the class on the board has the new one.
+                        if (e.reason == SCHOOL_LEFT) left++
+                        if (e.error != ApiError.NotFound && e.reason != SCHOOL_LEFT) classesFailed = true
+                        null
+                    }
+                }
+            if (found.isNotEmpty()) classesFailed = false
+            if (classesFailed) return@launch
+            classes = found
+            if (found.isEmpty() && step.needsClasses) go(if (left > 0) EnterStep.AskTeacher(schoolLeft = true) else EnterStep.ClassCode)
+        }
+    }
+
+    fun findClass(typed: String) {
+        code.clearText()
+        ask(onRefused = { if (it.reason == SCHOOL_LEFT) go(EnterStep.AskTeacher(schoolLeft = true)).let { true } else false }) {
+            val found = waysIn.findClass(typed)
+            classes = listOf(found) + classes.orEmpty().filter { it.code != found.code }
+            go(EnterStep.Number)
+        }
+    }
+
+    fun pickClass(one: FindClassOutput) {
+        classes = listOf(one) + classes.orEmpty().filter { it.code != one.code }
+    }
+
+    fun pickNumber(picked: FindClassOutputNumbersInner) {
+        go(
+            if (picked.way ==
+                FindClassOutputNumbersInner.Way.PICTURES
+            ) {
+                EnterStep.Pictures(picked.number)
+            } else {
+                EnterStep.CardCode(picked.number)
+            },
+        )
+    }
+
+    /** [what] is the pictures by name, in the order they were tapped, or the code on a card. */
+    fun give(what: String) {
+        val number =
+            when (val now = step) {
+                is EnterStep.Pictures -> now.number
+                is EnterStep.CardCode -> now.number
+                else -> return
+            }
+        val group = classes?.firstOrNull() ?: return
+        code.clearText()
+        send { isShared -> waysIn.number(group.code, number, what, isShared ?: true.takeIf { group.code in known }) }
+    }
+
+    /** [Camera][EnterStep.Camera] read a square. Anything else than a card of ours keeps it looking. */
+    fun read(square: String) {
+        val card = SchoolLink.parse(square) as? SchoolLink.Card ?: return
+        go(EnterStep.Card(card.link))
+    }
+
+    /** A card is all a child needs, so it's sent as soon as it's read. A grown-up signed in here leaves first ([endAdult]). */
+    private fun sendCard() {
+        val link = (step as? EnterStep.Card)?.link ?: return
+        if (adultHere != null) return
+        send { isShared -> waysIn.card(link, isShared) }
+    }
+
+    fun sayDevice(isShared: Boolean) {
+        given?.invoke(isShared)
+    }
+
+    private fun send(try_: suspend (isShared: Boolean?) -> NewSession) {
+        val attempt = { isShared: Boolean? ->
+            enter(
+                onRefused = { refusal ->
+                    when {
+                        refusal.reason == "askDevice" -> {
+                            step = EnterStep.Device
+                            true
+                        }
+
+                        refusal.reason == "stopped" || refusal.error == ApiError.NotFound -> {
+                            go(EnterStep.AskTeacher(schoolLeft = false))
+                            true
+                        }
+
+                        refusal.reason == SCHOOL_LEFT -> {
+                            go(EnterStep.AskTeacher(schoolLeft = true))
+                            true
+                        }
+
+                        else -> {
+                            false
+                        }
+                    }
+                },
+            ) { try_(isShared) }
+        }
+        given = attempt
+        attempt(null)
+    }
+
+    // A family.
+
+    fun sendFamilyCode() {
+        val now = step as? EnterStep.Family ?: return
+        ask {
+            val sentTo = waysIn.familyCode(now.link)
+            problem = null
+            step = now.copy(sentTo = sentTo)
+        }
+    }
+
+    fun checkFamilyCode(typed: String) {
+        code.clearText()
+        passFamily(typed, joins = false)
+    }
+
+    /** The account signed in here is theirs, so the children go to it. */
+    fun joinAccount() {
+        passFamily(asksWhose ?: return, joins = true)
+    }
+
+    /** Somebody else's account: it leaves this phone, and the family gets a session of its own. */
+    fun notMe() {
+        val typed = asksWhose ?: return
+        sessions.signOut()
+        passFamily(typed, joins = false)
+    }
+
+    private fun passFamily(
+        typed: String,
+        joins: Boolean,
+    ) {
+        val now = step as? EnterStep.Family ?: return
+        val account = sessions.current.takeIf { adultHere != null }
+        ask(
+            onRefused = {
+                if (it.reason == "adultSignedIn") asksWhose = typed else asksWhose = null
+                it.reason == "adultSignedIn"
+            },
+        ) {
+            val started = waysIn.family(now.link, typed, account, joins)
+            if (started == null) sessions.reread() else sessions.open(started)
+            onEntered()
+        }
+    }
+
+    /** The grown-up leaves so a student can come in. */
+    fun endAdult() {
+        sessions.signOut()
+        sendCard()
+    }
+
+    /** Whether the way in is over, which the app acts on once ([taken]). */
+    var isIn by mutableStateOf(false)
+        private set
+
+    fun taken() {
+        isIn = false
+    }
+
+    private fun onEntered() {
+        isIn = true
+    }
+
+    private fun enter(
+        onRefused: (ApiException) -> Boolean = { false },
+        start: suspend () -> NewSession,
+    ) = ask(onRefused) {
+        sessions.open(start())
+        onEntered()
+    }
+
+    /** [onRefused] says whether it took a refusal somewhere, which this then doesn't show. */
+    private fun ask(
+        onRefused: (ApiException) -> Boolean = { false },
+        request: suspend () -> Unit,
+    ) {
+        if (isBusy) return
+        val mine = ++asked
+        isBusy = true
+        problem = null
+        viewModelScope.launch {
+            try {
+                request()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: ApiException) {
+                if (mine == asked && !onRefused(e)) problem = e.problem()
+            } finally {
+                if (mine == asked) isBusy = false
+            }
+        }
+    }
+
+    private fun ApiException.problem(): EnterProblem =
+        when {
+            isTooManyTries -> EnterProblem.TooMany
+            reason == "wrong" -> EnterProblem.Wrong
+            reason == "gone" -> EnterProblem.Gone
+            code == "DISPOSABLE_EMAIL_NOT_ALLOWED" -> EnterProblem.DisposableEmail
+            code == "VALIDATION_ERROR" && step is EnterStep.Email -> EnterProblem.InvalidEmail
+            code == "EMAIL_SIGN_IN_CODE_INVALID" -> EnterProblem.Wrong
+            code == "EMAIL_SIGN_IN_CODE_EXPIRED" || code == "EMAIL_SIGN_IN_CODE_LOCKED" -> EnterProblem.Gone
+            status == TOO_MANY_REQUESTS -> EnterProblem.SlowDown
+            error == ApiError.NotFound -> if (step is EnterStep.Family) EnterProblem.LinkGone else EnterProblem.Wrong
+            else -> EnterProblem.Failed
+        }
+
+    private companion object {
+        const val SCHOOL_LEFT = "schoolLeft"
+        const val TOO_MANY_REQUESTS = 429
+    }
+}
+
+/** A light check: the server has the last word. */
+private fun isEmailLike(email: String): Boolean {
+    val parts = email.split("@")
+    return parts.size == 2 && parts[0].isNotEmpty() && '.' in parts[1] && email.none(Char::isWhitespace)
+}

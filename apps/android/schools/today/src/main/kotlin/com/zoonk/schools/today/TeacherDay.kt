@@ -1,0 +1,253 @@
+package com.zoonk.schools.today
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.Subject
+import com.zoonk.android.ui.components.SubjectGlyph
+import com.zoonk.android.ui.components.SubjectLabel
+import com.zoonk.android.ui.format.DateStyle
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
+import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.schools.R
+import com.zoonk.schools.api.models.ListTodayOutput
+import com.zoonk.schools.api.models.ListTodayOutputMeetingsInner
+import com.zoonk.schools.api.models.ListTodayOutputNext
+import com.zoonk.schools.api.models.ListTodayOutputSchoolsInner
+import com.zoonk.schools.ui.SchoolCrest
+import com.zoonk.schools.ui.ShownSchool
+import com.zoonk.schools.ui.readName
+import com.zoonk.schools.ui.rememberNow
+import com.zoonk.schools.ui.schoolSubject
+import com.zoonk.schools.ui.showClockTime
+import com.zoonk.schools.ui.showComingDay
+import kotlinx.datetime.toJavaLocalDate
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import com.zoonk.android.R as ZoonkR
+
+private val ListTodayOutputSchoolsInner.shown get() = ShownSchool(name, color, crestUrl)
+
+/** A teacher's day in every school they work at: the class on now, the rest, and what waits for them. */
+@Composable
+internal fun TeacherDay(today: ListTodayOutput) {
+    val now by rememberNow()
+    val day = pickNow(today.meetings, now)
+    val schoolOf = { id: String ->
+        today.schools
+            .takeIf { it.size > 1 }
+            ?.firstOrNull { it.id == id }
+            ?.shown
+    }
+    val clocks = clockNames(today.schools, now)
+    val toCheck = day.untaken.size + today.newcomers.size + today.fixedTests.size + today.toCheck.size
+    val next = today.next
+
+    day.current.forEach { ClassCard(it, schoolOf(it.schoolId)) }
+
+    if (day.current.isEmpty() && next != null) {
+        val zone = today.schools.firstOrNull { it.id == next.schoolId }?.timeZone ?: "UTC"
+        NextClassCard(next, schoolOf(next.schoolId), now.atZone(ZoneId.of(zone)).toLocalDate())
+    }
+
+    if (day.current.isEmpty() && next == null && day.later.isEmpty() && toCheck == 0) {
+        Text(
+            stringResource(R.string.school_today_no_classes),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyLarge,
+        )
+    }
+
+    DaySection(stringResource(R.string.school_today_later), day.later) { meeting ->
+        MeetingRow(
+            meeting,
+            clock = clocks[meeting.schoolId],
+            clashes = today.meetings.any { it !== meeting && overlaps(it, meeting) },
+            school = schoolOf(meeting.schoolId),
+        )
+    }
+
+    ToCheck(today, day.untaken)
+}
+
+@Composable
+private fun ToCheck(
+    today: ListTodayOutput,
+    untaken: List<ListTodayOutputMeetingsInner>,
+) {
+    val locale = currentLocale()
+    val rows: List<@Composable () -> Unit> =
+        untaken.map<_, @Composable () -> Unit> {
+            { DayRow(stringResource(R.string.school_today_attendance_missing, it.className), R.drawable.ic_assignment) }
+        } +
+            today.toCheck.map {
+                {
+                    DayRow(
+                        stringResource(R.string.school_today_work_to_read),
+                        R.drawable.ic_inbox,
+                        factsLine(it.className, it.count.toString()),
+                    )
+                }
+            } +
+            today.fixedTests.map {
+                {
+                    val words = if (it.isWaiting) R.string.school_today_key_waiting else R.string.school_today_key_fixed
+                    DayRow(stringResource(words, it.title, it.className), ZoonkR.drawable.ic_key)
+                }
+            } +
+            today.newcomers.map {
+                {
+                    val starts = it.startsOn.toJavaLocalDate()
+                    DayRow(
+                        stringResource(R.string.school_today_joins, it.name, it.className),
+                        ZoonkR.drawable.ic_person_add,
+                        formatDate(starts, locale, DateStyle.Day, starts),
+                    )
+                }
+            }
+    DaySection(stringResource(R.string.school_today_to_check), rows) { it() }
+}
+
+@Composable
+private fun ClassCard(
+    meeting: ListTodayOutputMeetingsInner,
+    school: ShownSchool?,
+) {
+    TopCard {
+        CardHead(
+            subject = schoolSubject(meeting.subjectKey),
+            subjectName = meeting.subjectName?.readName(currentLocale().language, meeting.languages),
+            time = meeting.starts?.let { showClockTime(it) },
+            school = school,
+        )
+        ClassName(meeting.className)
+        meeting.plans.mapNotNull { it.title }.forEach { Text(it, style = MaterialTheme.typography.titleSmall) }
+        meeting.roll?.taken?.let { taken ->
+            val attendance = stringResource(R.string.school_today_attendance)
+            val count = stringResource(R.string.school_today_attendance_taken, taken.here, taken.of)
+            Row(
+                Modifier.semantics(mergeDescendants = true) { contentDescription = "$attendance $count" },
+                Arrangement.spacedBy(8.dp),
+                Alignment.CenterVertically,
+            ) {
+                DoneMark()
+                Text(count, style = MaterialTheme.typography.titleSmall)
+            }
+        }
+    }
+}
+
+/** After the day's last class: the next one, whenever it is. */
+@Composable
+private fun NextClassCard(
+    next: ListTodayOutputNext,
+    school: ShownSchool?,
+    today: LocalDate,
+) {
+    val day = next.day.toJavaLocalDate()
+    val locale = currentLocale()
+    val named = if (day == today.plusDays(1)) stringResource(R.string.school_today_tomorrow) else showComingDay(day, today, locale)
+    TopCard {
+        CardHead(
+            subject = schoolSubject(next.subjectKey),
+            subjectName = next.subjectName?.readName(locale.language, next.languages),
+            time = listOfNotNull(named, next.starts?.let { showClockTime(it) }).joinToString(" "),
+            school = school,
+        )
+        ClassName(next.className)
+        next.plans.mapNotNull { it.title }.forEach { Text(it, style = MaterialTheme.typography.titleSmall) }
+    }
+}
+
+/** What it is, when, and at which school when there's more than one. */
+@Composable
+private fun CardHead(
+    subject: Subject,
+    subjectName: String?,
+    time: String?,
+    school: ShownSchool?,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        subjectName?.let { SubjectLabel(subject, it) }
+        time?.let { DayDetail(it) }
+        school?.let { SchoolCrest(it, size = 20.dp, isNamed = true) }
+    }
+}
+
+@Composable
+private fun ClassName(name: String) {
+    Text(name, style = MaterialTheme.typography.displaySmall)
+}
+
+@Composable
+private fun MeetingRow(
+    meeting: ListTodayOutputMeetingsInner,
+    clock: String?,
+    clashes: Boolean,
+    school: ShownSchool?,
+) {
+    ListRow(
+        headline = { Text(meeting.className) },
+        lead = {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    meeting.starts?.let { showClockTime(it) }.orEmpty(),
+                    Modifier.widthIn(min = 48.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.zoonkType.data,
+                )
+                SubjectGlyph(schoolSubject(meeting.subjectKey))
+            }
+        },
+        trailing = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (clashes) {
+                    val clash = stringResource(R.string.school_today_clash)
+                    MarkIcon(
+                        ZoonkR.drawable.ic_error,
+                        Modifier.semantics { contentDescription = clash },
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                if (meeting.roll?.taken != null) DoneMark()
+                clock?.let { DayDetail(it) }
+                meeting.subjectName?.let { DayDetail(it.readName(currentLocale().language, meeting.languages)) }
+                school?.let { SchoolCrest(it, size = 20.dp, isNamed = true) }
+            }
+        },
+    )
+}
+
+/** "GMT-4" by school, and only when the day's schools don't keep the same time. */
+private fun clockNames(
+    schools: List<ListTodayOutputSchoolsInner>,
+    now: Instant,
+): Map<String, String> {
+    val names =
+        schools.associate { school ->
+            val offset = ZoneId.of(school.timeZone).rules.getOffset(now)
+            school.id to if (offset.totalSeconds == 0) "GMT" else "GMT${offset.id.replace(Regex("^([+-])0?(\\d+):00$"), "$1$2")}"
+        }
+    return if (names.values.distinct().size > 1) names else emptyMap()
+}

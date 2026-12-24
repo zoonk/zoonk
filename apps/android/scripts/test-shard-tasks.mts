@@ -6,7 +6,14 @@ import { parseShardSpec, partitionWeightedItems } from "../../../scripts/e2e/sha
 const DEFAULT_MODULE_WEIGHT = 25;
 
 /** Modules whose tests run in `style`, that contain no unit tests, or that only run on a device. */
-const EXCLUDED_MODULES = new Set([":baselineprofile", ":lint-checks", ":core:resources"]);
+const EXCLUDED_MODULES = new Set([
+  ":baselineprofile",
+  ":lint-checks",
+  ":core:resources",
+  ":schools:api",
+  ":schools:app",
+  ":schools:resources",
+]);
 
 /** Each module's test task in seconds on a CI runner; new modules fall back to `DEFAULT_MODULE_WEIGHT`. */
 const MODULE_WEIGHTS: Readonly<Record<string, number>> = {
@@ -29,6 +36,9 @@ const MODULE_WEIGHTS: Readonly<Record<string, number>> = {
   ":feature:player": 93,
   ":feature:practice": 24,
   ":feature:today": 19,
+  ":schools:core": 6,
+  ":schools:enter": 4,
+  ":schools:today": 4,
 };
 
 export function extractModules(settingsText: string): string[] {
