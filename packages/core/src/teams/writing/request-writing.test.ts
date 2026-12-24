@@ -81,6 +81,32 @@ describe(requestWriting, () => {
     ]);
   });
 
+  it("sets money aside once for a course asked again, by anybody, while its lessons are being named", async () => {
+    const [{ organizationId }, first, second] = await Promise.all([
+      payingTeam(),
+      userFixture(),
+      userFixture(),
+    ]);
+
+    const training = await makeTraining(organizationId);
+    const ask = (userId: string) => write({ organizationId, training, userId });
+
+    await expect(ask(first.id)).resolves.toStrictEqual({ status: "owed" });
+    await expect(ask(first.id)).resolves.toStrictEqual({ status: "owed" });
+    await expect(ask(second.id)).resolves.toStrictEqual({ status: "owed" });
+    await expect(readHolds(organizationId)).resolves.toHaveLength(1);
+
+    // It gave up, so asking again is new work.
+    await prisma.followUp.updateMany({
+      data: { failedAt: new Date() },
+      where: { userId: first.id },
+    });
+
+    await ask(second.id);
+
+    await expect(readHolds(organizationId)).resolves.toHaveLength(2);
+  });
+
   it("lets a second company pay for a lesson of ours after the first one's writing failed", async () => {
     const companies = await Promise.all([payingTeam(), payingTeam()]);
     const user = await userFixture();
