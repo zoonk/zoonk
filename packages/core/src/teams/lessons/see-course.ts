@@ -5,10 +5,10 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
-import { readWorkNeeds } from "../work/read-work-needs";
 import { WORK_NEEDS } from "../work/work-facts";
 import { readDoneAlone } from "./count-alone";
 import { findGiven, getGivenId, openCourse } from "./given";
+import { readNeeds } from "./read-needs";
 import { readTimeZone } from "./returns";
 
 const lessonSchema = z.object({
@@ -63,7 +63,7 @@ export const seeCourse = defineOwnRead({
       db.names.findMany({
         where: { id: { in: [assignment?.givenById, training.keeperId].flatMap((id) => id ?? []) } },
       }),
-      readWorkNeeds({ now, organizationId, workIds: work ? [work.id] : [] }),
+      readNeeds({ now, organizationId, works: work ? [work] : [] }),
       readDoneAlone(db, { ...opened, now }),
       readTimeZone(db),
     ]);
@@ -91,7 +91,7 @@ export const seeCourse = defineOwnRead({
       situationId: training.situationId,
       title: training.title,
       today: getDateInTimeZone({ date: now, timeZone }),
-      waitsFor: work ? (needs.get(work.id) ?? []) : [],
+      waitsFor: (work && needs.get(work.id)) ?? [],
     };
   },
 });

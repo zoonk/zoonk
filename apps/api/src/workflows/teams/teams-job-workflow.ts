@@ -9,10 +9,10 @@ export async function teamsJobWorkflow(job: TeamsJob): Promise<void> {
   "use workflow";
 
   switch (job.job) {
-    case "giveToAll":
-      return giveToAll(job);
     case "finishWithoutPractice":
       return finishWithoutPractice(job.organizationId);
+    case "giveToAll":
+      return giveToAll(job);
     case "writeCourse":
       return writeCourse(job);
     case "writeLessons":

@@ -34,7 +34,7 @@ export const seeMyCourses = defineOwnRead({
     const { organizationId } = actor;
 
     const [works, trainings, timeZone] = await Promise.all([
-      readOpenWork(db, { now, organizationId }),
+      readOpenWork(db, { ...actor, now }),
       db.teamsTraining.findMany({
         orderBy: [{ title: "asc" }, { id: "asc" }],
         where: { isOpen: true, state: "ready" },

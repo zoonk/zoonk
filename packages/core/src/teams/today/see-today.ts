@@ -6,9 +6,9 @@ import { z } from "zod";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import { type ShownTraining, type ShownWork, countMinutes, openCourse } from "../lessons/given";
+import { readNeeds } from "../lessons/read-needs";
 import { readReturns, readTimeZone } from "../lessons/returns";
-import { readWorkNeeds } from "../work/read-work-needs";
-import { WORK_NEEDS } from "../work/work-facts";
+import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
 
 const GIVEN_KINDS = ["language", "meeting", "news", "situation", "task", "training"] as const;
 
@@ -49,21 +49,24 @@ const NO_COURSE = {
   lessons: null,
   minutes: null,
   nextLessonId: null,
+  waitsFor: null,
 } satisfies Partial<TodayItem>;
 
-/** What's left of a course, and of anything else how long it takes. Null when there's nothing they could open. */
+/** What's left of a course. Null when there's nothing they could open. */
 async function readCourse(
   db: OwnDb,
   {
+    needs,
     organizationId,
     training,
     work,
-  }: { organizationId: string; training: ShownTraining | undefined; work: ShownWork },
+  }: {
+    needs: readonly WorkNeed[];
+    organizationId: string;
+    training: ShownTraining | undefined;
+    work: ShownWork;
+  },
 ) {
-  if (work.kind !== "training") {
-    return { ...NO_COURSE, minutes: work.kind === "situation" ? PRACTICE_MINUTES : null };
-  }
-
   const course =
     training && (await openCourse({ client: prisma, db, organizationId }, { training, work }));
 
@@ -79,6 +82,7 @@ async function readCourse(
     lessons: { done: lessons.length - left.length, total: lessons.length },
     minutes: countMinutes(left),
     nextLessonId: left[0]?.id ?? null,
+    waitsFor: needs[0] ?? null,
   };
 }
 
@@ -109,11 +113,7 @@ export async function readOpenWork(
     }),
     db.teamsTraining.findMany({ where: { id: { in: idsOf("trainingId") } } }),
     db.teamsSituation.findMany({ where: { id: { in: idsOf("situationId") } } }),
-    readWorkNeeds({
-      now,
-      organizationId,
-      workIds: works.filter(({ kind }) => kind === "training").map(({ id }) => id),
-    }),
+    readNeeds({ now, organizationId, works: works.filter(({ kind }) => kind === "training") }),
   ]);
 
   const names = await db.names.findMany({
@@ -134,7 +134,10 @@ export async function readOpenWork(
     const training = trainings.find((item) => item.id === trainingId);
     const situation = situations.find((item) => item.id === situationId);
 
-    const course = await readCourse(db, { organizationId, training, work });
+    const course =
+      kind === "training"
+        ? await readCourse(db, { needs: needs.get(id) ?? [], organizationId, training, work })
+        : { ...NO_COURSE, minutes: kind === "situation" ? PRACTICE_MINUTES : null };
 
     return (
       course && {
@@ -148,7 +151,6 @@ export async function readOpenWork(
         language: assignment?.language ?? null,
         situationId: situationId ?? training?.situationId ?? null,
         title: training?.title ?? situation?.title ?? null,
-        waitsFor: needs.get(id)?.[0] ?? null,
         waitsForPerson: nameOf(assignment?.checkerId),
         words: assignment?.words ?? null,
       }
@@ -214,7 +216,7 @@ export const seeToday = defineOwnRead({
 
     const [answers, open, returns] = await Promise.all([
       readAnswersWaiting(db),
-      readOpenWork(db, { now, organizationId: actor.organizationId }),
+      readOpenWork(db, { ...actor, now }),
       readReturns(db, { now, timeZone }),
     ]);
 
