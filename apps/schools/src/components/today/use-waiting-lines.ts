@@ -57,8 +57,8 @@ const ORDER = {
   coordinator: [
     "missing",
     "ask",
-    "talk",
     "absent",
+    "talk",
     "notTaken",
     "guessedAt",
     "lockedOut",

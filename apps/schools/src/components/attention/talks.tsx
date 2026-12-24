@@ -12,6 +12,7 @@ import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState } from "react";
 import { ListSkeleton } from "../student-app/list-skeleton";
 import { AddSheet } from "./add-sheet";
+import { NoticeSheet } from "./notice-sheet";
 import { PlanSheet } from "./plan-sheet";
 import { PrintNotice } from "./print-notice";
 import {
@@ -33,6 +34,7 @@ export function TalkList({ schoolId }: { schoolId: string }) {
   const [plannedId, setPlannedId] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [notice, setNotice] = useState<AbsenceNotice | null>(null);
+  const [toPick, setToPick] = useState<AbsenceNotice | null>(null);
   const { change } = useChange();
 
   const open = () =>
@@ -45,7 +47,7 @@ export function TalkList({ schoolId }: { schoolId: string }) {
   }, []);
 
   const page = {
-    back: { href: "/people", label: t("People") },
+    back: { href: "/today", label: t("Today") },
     title: t({
       description: "Students the school's team talks about in its weekly meeting.",
       message: "To talk about this week",
@@ -104,7 +106,12 @@ export function TalkList({ schoolId }: { schoolId: string }) {
 
     if (data) {
       setPlannedId(null);
-      setNotice(data);
+
+      if (data.done.steps.length > 0) {
+        setToPick(data);
+      } else {
+        setNotice(data);
+      }
     } else {
       showErrorToast(t("The notice didn’t open. Try again."));
     }
@@ -167,6 +174,16 @@ export function TalkList({ schoolId }: { schoolId: string }) {
           }}
           onClose={() => setIsAdding(false)}
           schoolId={schoolId}
+        />
+      )}
+      {toPick && (
+        <NoticeSheet
+          notice={toPick}
+          onClose={() => setToPick(null)}
+          onPrint={(steps) => {
+            setToPick(null);
+            setNotice({ ...toPick, done: { ...toPick.done, steps } });
+          }}
         />
       )}
       {notice && <PrintNotice notice={notice} onDone={() => setNotice(null)} />}

@@ -29,6 +29,9 @@ const seenSchema = z.discriminatedUnion("is", [
 const saidSchema = z.object({ byId: z.string(), is: z.literal("said"), words: z.string() });
 export type Said = z.infer<typeof saidSchema>;
 
+/** A step somebody took that didn't help, kept when the talk goes on to another. */
+const triedSchema = z.object({ is: z.literal("tried"), step: z.string() });
+
 export function readSeen({ seen }: Pick<Concern, "seen">): Seen[] {
   return z
     .array(z.unknown())
@@ -41,6 +44,35 @@ export function readSaid({ seen }: Pick<Concern, "seen">): Said[] {
     .array(z.unknown())
     .parse(seen)
     .flatMap((one) => saidSchema.safeParse(one).data ?? []);
+}
+
+/** The steps the team really took in these talks, first to last. One that was only planned isn't here. */
+export function listStepsTaken(
+  talks: readonly Pick<Concern, "helped" | "lookAgainOn" | "nextStep" | "seen">[],
+): string[] {
+  const steps = talks.flatMap(({ helped, lookAgainOn, nextStep, seen }) => [
+    ...z
+      .array(z.unknown())
+      .parse(seen)
+      .flatMap((one) => triedSchema.safeParse(one).data?.step ?? []),
+    ...(nextStep && (lookAgainOn || helped) ? [nextStep] : []),
+  ]);
+
+  return [...new Set(steps)];
+}
+
+/** What's left of a talk whose step didn't help: the step itself, and nothing decided. */
+export function toTried({ nextStep, seen }: Pick<Concern, "nextStep" | "seen">) {
+  return {
+    helped: false,
+    lookAgainOn: null,
+    nextStep: null,
+    ownerId: null,
+    seen: toJson([
+      ...z.array(z.unknown()).parse(seen),
+      ...(nextStep ? [{ is: "tried", step: nextStep }] : []),
+    ]),
+  };
 }
 
 /** The last talk about each thing, with whoever's. */
@@ -133,7 +165,7 @@ export async function addSaid({
 }): Promise<void> {
   const open = await holdTalks(db, personId);
   const talk = open.find(({ why }) => why === TALK);
-  const seen = [...(talk ? readSaid(talk) : []), ...(said ? [said] : [])];
+  const seen = [...z.array(z.unknown()).parse(talk?.seen ?? []), ...(said ? [said] : [])];
 
   if (talk) {
     await db.concern.update({ data: { seen: toJson(seen) }, where: { id: talk.id } });

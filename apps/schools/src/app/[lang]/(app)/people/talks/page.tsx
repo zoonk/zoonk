@@ -43,7 +43,7 @@ export default async function TalksPage({ searchParams }: Props) {
   return (
     <Suspense
       fallback={
-        <PlaceChildPage back={{ href: "/people", label: t("People") }} title={<PendingTitle />}>
+        <PlaceChildPage back={{ href: "/today", label: t("Today") }} title={<PendingTitle />}>
           <ListSkeleton />
         </PlaceChildPage>
       }

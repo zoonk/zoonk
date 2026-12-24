@@ -11,7 +11,7 @@ import { type SchoolFacts } from "../access/school-facts";
 import { seal } from "../access/seal";
 import { toDate, toDay } from "../day/day-date";
 import { heldOn } from "../day/their-subjects";
-import { addSaid, holdTalks, openTalks } from "./hold-talk";
+import { addSaid, holdTalks, openTalks, toTried } from "./hold-talk";
 import { DAYS_TO_HELP } from "./see-to-talk";
 import { TALKS } from "./talk-reasons";
 
@@ -193,12 +193,13 @@ export const sayItHelped = defineSchoolChange({
       return refuse("notListed");
     }
 
-    await db.concern.updateMany({
-      data: helped
-        ? { closedAt: now, helped }
-        : { helped, lookAgainOn: null, nextStep: null, ownerId: null },
-      where: { id: { in: open.map(({ id }) => id) } },
-    });
+    for (const talk of open) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await db.concern.update({
+        data: helped ? { closedAt: now, helped } : toTried(talk),
+        where: { id: talk.id },
+      });
+    }
 
     return { after: { helped }, before: null, output: saved };
   },

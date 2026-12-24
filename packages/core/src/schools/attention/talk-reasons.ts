@@ -12,6 +12,9 @@ export const RULES = [
   "marksFell",
 ] as const satisfies readonly Rule[];
 
+/** The rules about missing school, which are all a letter about absences may tell of. */
+export const ABSENCE_RULES: string[] = ["nearMinimum", "awayOften", "awayWeekday"] satisfies Rule[];
+
 /** Every concern the weekly talk holds. Who asked for somebody, or got locked out, has a page of their own. */
 export const TALKS: string[] = [...RULES, TALK];
 

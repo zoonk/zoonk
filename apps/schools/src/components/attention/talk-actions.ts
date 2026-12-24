@@ -17,7 +17,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { type z } from "zod";
 
 export type Talks = z.output<typeof seeToTalk.output>;
-export type AbsenceNotice = z.output<typeof seeAbsenceNotice.output>;
+export type AbsenceNotice = NonNullable<z.output<typeof seeAbsenceNotice.output>>;
 export type FoundStudent = { about: string; id: string; name: string };
 
 const MOST_FOUND = 6;

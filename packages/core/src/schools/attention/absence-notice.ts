@@ -1,7 +1,7 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { defineSchoolRead, refuse } from "../access/define-school-capability";
+import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay, openOn } from "../access/school-day";
 import { readAttendanceCounts } from "../attendance/count-attendance";
 import { toDay } from "../day/day-date";
@@ -13,7 +13,8 @@ import { localizedSchema } from "../places/place-schema";
 import { getWords } from "../places/place-words";
 import { yearRulesSchema } from "../places/year-schema";
 import { findSchoolPlace } from "../schools/school-place";
-import { TALKS } from "./talk-reasons";
+import { listStepsTaken } from "./hold-talk";
+import { ABSENCE_RULES } from "./talk-reasons";
 
 /**
  * The letter the place's law asks for about a student who missed too much, ready to sign: how much they missed
@@ -25,26 +26,29 @@ export const seeAbsenceNotice = defineSchoolRead({
   forChangers: true,
   input: z.strictObject({ personId: uuidSchema() }),
   name: "seeAbsenceNotice",
-  output: z.object({
-    absences: z.object({ label: z.string(), value: z.int() }),
-    /** The adults who answer for the child, for whoever may see them here. */
-    adults: z.object({ label: z.string(), names: z.array(z.string()) }),
-    attendance: z.object({ label: z.string(), value: z.number().nullable() }),
-    birthDate: z.iso.date().nullable(),
-    className: z.string(),
-    /** What the team agreed about it, first to last. */
-    done: z.object({ label: localizedSchema, steps: z.array(z.string()) }),
-    grade: localizedSchema.nullable(),
-    language: z.string(),
-    law: z.string(),
-    name: z.string(),
-    place: z.string(),
-    schoolName: z.string(),
-    signs: z.string(),
-    title: localizedSchema,
-    to: localizedSchema,
-    today: z.iso.date(),
-  }),
+  output: z
+    .object({
+      absences: z.object({ label: z.string(), value: z.int() }),
+      /** The adults who answer for the child, for whoever may see them here. */
+      adults: z.object({ label: z.string(), names: z.array(z.string()) }),
+      attendance: z.object({ label: z.string(), value: z.number().nullable() }),
+      birthDate: z.iso.date().nullable(),
+      className: z.string(),
+      /** What the team did about it, first to last. Whoever prints it picks which of them go. */
+      done: z.object({ label: localizedSchema, steps: z.array(z.string()) }),
+      grade: localizedSchema.nullable(),
+      language: z.string(),
+      law: z.string(),
+      name: z.string(),
+      place: z.string(),
+      schoolName: z.string(),
+      signs: z.string(),
+      title: localizedSchema,
+      to: localizedSchema,
+      today: z.iso.date(),
+    })
+    .nullable()
+    .describe("Null where no law asks for a letter"),
   run: async ({ db, may, now, school }, { personId }) => {
     const place = findPlace({ changes: school.settings.place, code: school.place });
     const { absenceNotice } = place;
@@ -55,7 +59,7 @@ export const seeAbsenceNotice = defineSchoolRead({
     });
 
     if (!absenceNotice || !enrollment) {
-      return refuse("noNotice");
+      return null;
     }
 
     const { gradeKey, person, schoolClass } = enrollment;
@@ -89,7 +93,12 @@ export const seeAbsenceNotice = defineSchoolRead({
 
     const talks = await db.concern.findMany({
       orderBy: { createdAt: "asc" },
-      where: { nextStep: { not: null }, personId, why: { in: TALKS } },
+      // Only this year's absences: what the team said of a student's marks or anything else stays here.
+      where: {
+        createdAt: { gte: schoolClass.year.startsOn },
+        personId,
+        why: { in: ABSENCE_RULES },
+      },
     });
 
     return {
@@ -107,10 +116,7 @@ export const seeAbsenceNotice = defineSchoolRead({
       },
       birthDate: person.birthDate && toDay(person.birthDate),
       className: schoolClass.name,
-      done: {
-        label: absenceNotice.done,
-        steps: [...new Set(talks.flatMap(({ nextStep }) => nextStep ?? []))],
-      },
+      done: { label: absenceNotice.done, steps: listStepsTaken(talks) },
       grade:
         rules.stages.flatMap(({ grades }) => grades).find(({ key }) => key === gradeKey)?.name ??
         null,
