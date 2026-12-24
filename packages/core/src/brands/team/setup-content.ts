@@ -1,6 +1,11 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { getLibraryChapterCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
+import {
+  getCourseCacheTag,
+  getCourseCurriculumCacheTag,
+  getLibraryChapterCacheTag,
+  getLibraryLessonCacheTag,
+} from "../../cache/tags";
 
 type Move = { from: string; to: string };
 
@@ -10,13 +15,14 @@ async function moveMaterial(tx: TransactionClient, { from, to }: Move): Promise<
   await tx.brandDocument.updateMany({ data, where: { isMain: false, organizationId: from } });
   await tx.academyShelf.updateMany({ data, where: { organizationId: from } });
 
-  await tx.$executeRaw`
+  const courses = await tx.$queryRaw<{ id: string }[]>`
     UPDATE courses course SET organization_id = ${to}::uuid, slug = CASE
       WHEN EXISTS (
         SELECT 1 FROM courses other WHERE other.organization_id = ${to}::uuid AND other.slug = course.slug
       ) THEN course.slug || '-' || course.id ELSE course.slug END
     FROM academy_courses listed
     WHERE listed.course_id = course.id AND course.organization_id = ${from}::uuid
+    RETURNING course.id
   `;
 
   // Whoever runs the page next would read, list and ask them.
@@ -41,6 +47,7 @@ async function moveMaterial(tx: TransactionClient, { from, to }: Move): Promise<
   });
 
   return [
+    ...courses.flatMap(({ id }) => [getCourseCacheTag(id), getCourseCurriculumCacheTag(id)]),
     ...chapters.map(({ id }) => getLibraryChapterCacheTag(id)),
     ...lessons.map(({ id }) => getLibraryLessonCacheTag(id)),
   ];

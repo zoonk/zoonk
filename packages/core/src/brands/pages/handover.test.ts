@@ -6,6 +6,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { sourceChangeNoticeFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { revalidateTag } from "next/cache";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { customerFixture } from "../../_test-utils/brand-tool";
@@ -14,6 +15,7 @@ import { setAiPrice } from "../../_test-utils/company-learner";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
 import { mockSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
+import { getCourseCacheTag } from "../../cache/tags";
 import { searchCatalog } from "../../catalog/search-catalog";
 import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
 import { prepareFlaggedContent } from "../../library/review-flags/flagged-content";
@@ -517,6 +519,9 @@ describe("a page given to someone else", () => {
       state: "found",
       writes: 0,
     });
+
+    // A copy kept from before still names the company the new owner runs.
+    expect(revalidateTag).toHaveBeenCalledWith(getCourseCacheTag(course.id), { expire: 0 });
 
     await signInAs(winner);
 
