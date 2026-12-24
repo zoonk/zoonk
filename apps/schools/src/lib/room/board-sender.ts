@@ -182,7 +182,7 @@ export function makeBoardSender(classSubjectId: string): {
 
     const isCount = getNextStep(says, wanted)?.kind === "count";
     const rest = isCount ? REST_MS : 0;
-    setTimeout(() => void send(), answer ? rest : TRY_AGAIN_MS);
+    setTimeout(() => void send(), answer?.status === "ready" ? rest : TRY_AGAIN_MS);
   };
 
   return {
