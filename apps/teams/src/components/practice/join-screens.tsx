@@ -8,7 +8,7 @@ import { PageSubtitle } from "@zoonk/learn/_components/page";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { useExtracted } from "next-intl";
 import { joinColleagueAction } from "./colleague-actions";
-import { PartFacts } from "./colleague-screens";
+import { PartFacts } from "./colleague-parts";
 import { usePracticeAction } from "./use-practice-action";
 
 export function JoinColleague({

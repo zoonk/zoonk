@@ -1,7 +1,7 @@
 "use client";
 
 import { PickSide } from "@/components/practice/colleague-choice";
-import { AnswererPart, OtherPersonPart } from "@/components/practice/colleague-screens";
+import { AnswererPart, OtherPersonPart } from "@/components/practice/colleague-parts";
 import { START_PATH } from "@/lib/site-paths";
 import { getOtherPhonePath } from "@/lib/try-paths";
 import { type getReadyRoles } from "@zoonk/core/teams/try/practice-with-visitor";
