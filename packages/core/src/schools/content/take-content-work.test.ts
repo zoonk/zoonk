@@ -79,9 +79,9 @@ const claimRuns = (input: Parameters<typeof claimOwedContent>[0]) =>
   claimOwedContent(input).then(({ runs }) => runs);
 
 /** Everything claimed is over, so the next test has every turn again. */
-async function finishAll(itemIds: readonly string[], costUsd = 1) {
+async function finishAll(itemIds: readonly string[]) {
   await prisma.contentWriting.updateMany({
-    data: { costUsd, state: "written" },
+    data: { state: "written" },
     where: { itemId: { in: [...itemIds] } },
   });
 }
@@ -438,6 +438,34 @@ describe("content schools need", () => {
     await endWriting({ ids: rows.map(({ id }) => id), state: "stopped" });
 
     await expect(read()).resolves.toBe("stopped");
+  });
+
+  it("charges each piece of one item to the school that asked for it", async () => {
+    const { curriculum, itemIds } = await curriculumOf();
+    const [itemId = ""] = itemIds;
+
+    const schools = [
+      await makeOneSchool({ classes: [CLASS], contract: { ...CONTRACT, plan: "school" } }),
+      await makeOneSchool({ classes: [CLASS], contract: CONTRACT }),
+    ];
+
+    for (const school of schools) {
+      // oxlint-disable-next-line no-await-in-loop -- The second asks for what the first left.
+      const classSubjectId = await followCurriculum(school, { curriculum });
+      // oxlint-disable-next-line no-await-in-loop -- See above.
+      await planOn(school, { classSubjectId, day: "2026-10-01", itemId });
+      // oxlint-disable-next-line no-await-in-loop -- See above.
+      const work = await owe(school, { kind: "writeItem", rowId: itemId });
+      // oxlint-disable-next-line no-await-in-loop -- See above.
+      await claimRuns({ now: NOW, owed: [work] });
+    }
+
+    await expect(
+      beginWriting({ itemId, language: "en", stage: "youngTeens" }),
+    ).resolves.toMatchObject({
+      classPlan: { schoolId: schools[0]?.schoolId },
+      lessons: { schoolId: schools[1]?.schoolId },
+    });
   });
 
   it("stops waiting for a class once somebody wrote it, or when it's from a school's own curriculum", async () => {

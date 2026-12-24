@@ -51,8 +51,6 @@ model ContentWriting {
   subscriptionId String?             @map("subscription_id") @db.Uuid
   /// Set aside until it ends.
   forecastUsd    Float               @map("forecast_usd")
-  /// What it cost, once it ended.
-  costUsd        Float?              @map("cost_usd")
   /// What a run already has, so one that takes over pays for none of it again.
   saved          Json                @default("{}")
   endedAt        DateTime?           @map("ended_at")

@@ -1,7 +1,6 @@
 import "server-only";
 import { type ContentStage } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
-import { type ContentAnalytics } from "../../library/generation/content-analytics";
 import { type ItemPiece, type WritingKey } from "../../library/official-units/claim-writing";
 import { type CoursePlace } from "../../library/official-units/place-course";
 import { type SchoolUnitInput } from "../../library/official-units/school-unit-contract";
@@ -11,25 +10,23 @@ import { nameCourse } from "./name-course";
 import { toCategory } from "./subject-category";
 
 /** A lesson from a teacher's own file, which the ordinary lesson writer writes from the file alone. */
-export type OwnLessonRun = {
-  analytics: ContentAnalytics;
-  kind: "ownLesson";
-  lessonId: string;
-  writingId: string;
-};
+export type OwnLessonRun = PieceRun & { kind: "ownLesson"; lessonId: string };
+
+/** One piece this run writes: its row, and the school that pays for it, which may not be the other piece's. */
+export type PieceRun = { schoolId?: string; writingId: string };
 
 /** What's written of an official item, for everyone. */
 export type WritingRun = {
   /** Whether what's written goes out at the cheaper price, hours later. */
   canWait: boolean;
-  /** The row of each piece this run writes. Null when somebody else has it. */
-  classPlanId: string | null;
+  /** Null when somebody else has it, as `lessons`. */
+  classPlan: PieceRun | null;
   /** The code its input names, with the item it stands for. */
   code: string;
   input: SchoolUnitInput;
   itemId: string;
   kind: "item";
-  lessonsId: string | null;
+  lessons: PieceRun | null;
   /** The course its lessons go in. */
   place: CoursePlace;
   /** What an earlier run paid for, whichever piece it was for. */
@@ -52,28 +49,32 @@ async function readItem(itemId: string) {
 
 type Claimed = {
   gradeKey: string;
+  id: string;
   minutes: number;
   organizationId: string | null;
   stage: ContentStage | null;
   subjectKey: string;
 };
 
+function toPiece({ id, organizationId }: Pick<Claimed, "id" | "organizationId">): PieceRun {
+  return { schoolId: organizationId ?? undefined, writingId: id };
+}
+
 function toInput({
-  id,
   item,
   language,
-  row: { gradeKey, minutes, organizationId, stage, subjectKey },
+  row,
 }: {
-  id: string;
   item: Awaited<ReturnType<typeof readItem>>;
   language: string;
   row: Claimed;
 }): SchoolUnitInput {
   const { code, framework, position, text } = item;
+  const { gradeKey, minutes, stage, subjectKey } = row;
   const [country = null] = framework.place?.split("-", 1) ?? [];
 
   return {
-    analytics: { schoolId: organizationId ?? undefined, writingId: id },
+    analytics: toPiece(row),
     category: toCategory(subjectKey),
     country,
     ...nameCourse({ gradeKey, language, placeCode: framework.place, subjectKey }),
@@ -98,26 +99,24 @@ export async function beginWriting(key: WritingKey): Promise<OwnLessonRun | Writ
   }
 
   if (first.piece === "ownLesson") {
-    return {
-      analytics: { schoolId: first.organizationId ?? undefined, writingId: first.id },
-      kind: "ownLesson",
-      lessonId: key.itemId,
-      writingId: first.id,
-    };
+    return { ...toPiece(first), kind: "ownLesson", lessonId: key.itemId };
   }
 
   const item = await readItem(key.itemId);
 
-  const idOf = (piece: ItemPiece) => open.find((row) => row.piece === piece)?.id ?? null;
+  const find = (piece: ItemPiece) => {
+    const row = open.find((one) => one.piece === piece);
+    return row ? toPiece(row) : null;
+  };
 
   return {
     canWait: open.every((row) => row.canWait),
-    classPlanId: idOf("classPlan"),
+    classPlan: find("classPlan"),
     code: item.code ?? String(item.position),
-    input: toInput({ id: first.id, item, language: key.language, row: first }),
+    input: toInput({ item, language: key.language, row: first }),
     itemId: key.itemId,
     kind: "item",
-    lessonsId: idOf("lessons"),
+    lessons: find("lessons"),
     place: {
       curriculumId: item.framework.id,
       gradeKey: first.gradeKey,

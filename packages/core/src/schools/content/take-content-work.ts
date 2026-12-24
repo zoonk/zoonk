@@ -26,7 +26,7 @@ import { findPayment, listPieces } from "./content-payment";
 import { type ItemState, readContentState } from "./content-state";
 import { listFamilyLanguages } from "./family-languages";
 import { findUnits } from "./find-units";
-import { type HomeTranslation, listHomeTranslations } from "./home-idea";
+import { type HomeTranslation, claimHomeTranslations, listHomeTranslations } from "./home-idea";
 import { wishForOwnLesson } from "./own-lesson-work";
 import { type PlacedCourse, findPlacedCourses, placeCourses } from "./place-courses";
 import { type AskedTrack, addGiven, readAskedCourse, readAskedItem } from "./read-asked";
@@ -353,5 +353,5 @@ export async function claimOwedContent({
     answers.flatMap((answer) => answer.home.map((one) => [`${one.planId}:${one.to}`, one])),
   );
 
-  return { home: [...home.values()], runs };
+  return { home: await claimHomeTranslations({ now, wanted: [...home.values()] }), runs };
 }

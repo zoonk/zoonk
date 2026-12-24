@@ -57,10 +57,10 @@ async function judge({
   const judged = { draft, earlier, input };
 
   const [teacher, ...others] = await Promise.all([
-    keep(`teacher:${round}`, () => readClassAsTeacherStep(judged)),
+    keep(`teacher:${round}`, (at) => readClassAsTeacherStep(judged, at)),
     checkClassStep(judged),
-    keep(`solver:${round}`, () => solveCheckStep(judged)),
-    earlier ? [] : keep("student", () => readClassAsStudentStep(judged)),
+    keep(`solver:${round}`, (at) => solveCheckStep(judged, at)),
+    earlier ? [] : keep("student", (at) => readClassAsStudentStep(judged, at)),
   ]);
 
   const findings = [...teacher.findings, ...others.flat()];
@@ -75,12 +75,15 @@ async function judge({
 async function writeFirst(turn: Turn): Promise<Round> {
   const { canWait, input, keep } = turn;
 
-  const written = await keep("plan:0", () =>
-    askModel({ ask: (call) => writePlanStep({ input }, call), canWait }),
+  const written = await keep("plan:0", (at) =>
+    askModel({ ask: (call) => writePlanStep({ input }, { at, turn: call }), canWait }),
   );
 
-  const asked = await keep("questions:0", () =>
-    askModel({ ask: (call) => writeQuestionsStep({ input, plan: written.plan }, call), canWait }),
+  const asked = await keep("questions:0", (at) =>
+    askModel({
+      ask: (call) => writeQuestionsStep({ input, plan: written.plan }, { at, turn: call }),
+      canWait,
+    }),
   );
 
   const draft = {
@@ -115,12 +118,12 @@ async function rewrite({
 
   const written =
     ofPlan.length > 0
-      ? await keep(`plan:${round}`, () =>
+      ? await keep(`plan:${round}`, (at) =>
           askModel({
             ask: (call) =>
               writePlanStep(
                 { findings: ofPlan, input, previous: { ...draft.plan, atHome: draft.atHome } },
-                call,
+                { at, turn: call },
               ),
             canWait,
           }),
@@ -131,12 +134,12 @@ async function rewrite({
 
   const asked =
     ofQuestions.length > 0
-      ? await keep(`questions:${round}`, () =>
+      ? await keep(`questions:${round}`, (at) =>
           askModel({
             ask: (call) =>
               writeQuestionsStep(
                 { findings: ofQuestions, input, plan, previous: draft.questions },
-                call,
+                { at, turn: call },
               ),
             canWait,
           }),

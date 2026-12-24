@@ -1,6 +1,7 @@
 import "server-only";
 import { type ContentWriting, prisma } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
+import { z } from "zod";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { SCHOOL_LIBRARY_CACHE_TAG } from "../../cache/tags";
 import { type WritingKey } from "./claim-writing";
@@ -47,6 +48,22 @@ export async function takeWriting({
   return rows;
 }
 
+const savedSchema = z.record(z.string(), z.unknown());
+
+/** Where one answer of a run is kept: its rows, under a name no other answer has. */
+export type KeptAt = { ids: readonly string[]; name: string };
+
+/** What was kept there. Undefined when nobody has asked for it yet, since an answer may be null. */
+export async function readKept({ ids, name }: KeptAt): Promise<unknown> {
+  const rows = await prisma.contentWriting.findMany({
+    select: { saved: true },
+    where: { id: { in: [...ids] } },
+  });
+
+  const saved = rows.map((row) => savedSchema.parse(row.saved));
+  return saved.find((one) => Object.hasOwn(one, name))?.[name];
+}
+
 /** Kept the moment it's paid for. Every piece of the item sees it, one somebody writes later included. */
 export async function saveWriting({
   ids,
@@ -63,7 +80,7 @@ export async function saveWriting({
 /** What a piece somebody writes later goes on from. The rest was only for a run that dies. */
 const KEPT_AFTER = ["placed", "skills", "unit"];
 
-/** Closes a piece with what all of its runs cost, which takes the place of what was set aside. */
+/** Closes a piece. From here on it costs what its calls did, and not what was set aside. */
 export async function endWriting({
   ids,
   state,
@@ -71,26 +88,10 @@ export async function endWriting({
   ids: readonly string[];
   state: "stopped" | "written";
 }): Promise<void> {
-  const spent = await prisma.aiCall.groupBy({
-    _sum: { costUsd: true },
-    by: ["contentWritingId"],
-    where: { contentWritingId: { in: [...ids] } },
+  await prisma.contentWriting.updateMany({
+    data: { endedAt: new Date(), state },
+    where: { id: { in: [...ids] }, state: "writing" },
   });
-
-  const endedAt = new Date();
-
-  await Promise.all(
-    ids.map((id) =>
-      prisma.contentWriting.updateMany({
-        data: {
-          costUsd: spent.find((row) => row.contentWritingId === id)?._sum.costUsd ?? 0,
-          endedAt,
-          state,
-        },
-        where: { id, state: "writing" },
-      }),
-    ),
-  );
 
   await prisma.$executeRaw`
     UPDATE content_writings SET saved = coalesce(

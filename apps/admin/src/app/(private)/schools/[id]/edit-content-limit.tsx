@@ -33,7 +33,11 @@ export function EditContentLimit({
       <AdminConfirmDialog
         action={changeContentLimitAction}
         confirmLabel="Save"
-        description="What’s being written is finished either way. Empty goes back to the usual amount."
+        description={
+          isTrial
+            ? "An amount set here is outside what all trials share. Empty goes back to the usual one."
+            : "What’s being written is finished either way. Empty goes back to the usual amount."
+        }
         onOpenChange={setOpen}
         open={open}
         sheet
