@@ -181,17 +181,17 @@ msgstr "Continuando, accetti i nostri <terms>Termini di servizio</terms> e la no
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "Q9On5Y"
 msgid "Other ways in"
-msgstr ""
+msgstr "Altri modi per accedere"
 
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "D39lfg"
 msgid "I’m a student"
-msgstr ""
+msgstr "Studio"
 
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "x3OaBC"
 msgid "I have an invitation"
-msgstr ""
+msgstr "Ho un invito"
 
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
@@ -206,7 +206,7 @@ msgstr "Continua con Apple"
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "VgqSST"
 msgid "Continue with Microsoft"
-msgstr ""
+msgstr "Continua con Microsoft"
 
 #: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"

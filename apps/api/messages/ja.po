@@ -181,17 +181,17 @@ msgstr "続けると、<terms>利用規約</terms>と<privacy>プライバシー
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "Q9On5Y"
 msgid "Other ways in"
-msgstr ""
+msgstr "その他のログイン方法"
 
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "D39lfg"
 msgid "I’m a student"
-msgstr ""
+msgstr "生徒です"
 
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "x3OaBC"
 msgid "I have an invitation"
-msgstr ""
+msgstr "招待されています"
 
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
@@ -206,7 +206,7 @@ msgstr "Appleで続ける"
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "VgqSST"
 msgid "Continue with Microsoft"
-msgstr ""
+msgstr "Microsoftで続行"
 
 #: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"
