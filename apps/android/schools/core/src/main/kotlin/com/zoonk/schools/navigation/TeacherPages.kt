@@ -26,3 +26,14 @@ data class StudentPage(
     val personId: String,
     val name: String,
 ) : SchoolPage
+
+/** Asking a whole class, with cards or by a show of hands. [testId] asks a test it was given. */
+@Serializable
+data class RoomPage(
+    val classId: String,
+    val className: String,
+    val classSubjectId: String? = null,
+    val testId: String? = null,
+) : SchoolPage {
+    override val isTask get() = true
+}

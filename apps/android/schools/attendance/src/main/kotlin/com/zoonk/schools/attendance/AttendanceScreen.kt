@@ -65,6 +65,9 @@ import com.zoonk.schools.api.models.SeeRollOutputCodesInner
 import com.zoonk.schools.api.models.SeeRollOutputCodesInner.Meaning
 import com.zoonk.schools.api.models.SeeRollOutputSlotsInner
 import com.zoonk.schools.api.models.SeeRollOutputStudentsInner
+import com.zoonk.schools.ui.FaceCells
+import com.zoonk.schools.ui.FaceTile
+import com.zoonk.schools.ui.FaceTone
 import com.zoonk.schools.ui.SavedOnPhone
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.showClockTime
@@ -107,6 +110,8 @@ private fun Roll(
     onBack: () -> Unit,
 ) {
     val title = stringResource(R.string.school_attendance_title)
+    val seen = model.seen
+    if (seen != null) return RollCards(roll, seen, onSeen = model::see, onCancel = model::closeCards) { model.keepCards(roll, base) }
     val marks = model.marksOver(base)
     val here = roll.countHere(marks)
     val mayTake = roll.isOpen && roll.canChange
@@ -117,7 +122,13 @@ private fun Roll(
         onBack = onBack,
         title = { Text(title) },
         // With no signal only today is on the phone.
-        actions = { if (!isOffline) AnotherDay(roll, onPick = { model.open(it, slot = null) }) },
+        actions = {
+            if (mayTake && roll.hasCards) {
+                val label = stringResource(R.string.school_attendance_use_cards)
+                IconButton(onClick = model::openCards) { Icon(painterResource(R.drawable.ic_qr_code_scanner), contentDescription = label) }
+            }
+            if (!isOffline) AnotherDay(roll, onPick = { model.open(it, slot = null) })
+        },
         bottomBar =
             if (mayTake) {
                 {

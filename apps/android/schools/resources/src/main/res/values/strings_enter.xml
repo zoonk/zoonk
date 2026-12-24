@@ -25,7 +25,6 @@
     <!-- Names the camera's picture for a screen reader. -->
     <string name="school_enter_camera">What the camera sees</string>
     <string name="school_enter_camera_off">The camera is off here. Turn it on, or use your class’s code.</string>
-    <string name="school_enter_camera_turn_on">Turn on the camera</string>
     <string name="school_enter_logging_in">Logging you in</string>
     <string name="school_enter_device_title">Whose device is this?</string>
     <string name="school_enter_device_mine">Mine</string>

@@ -1,4 +1,4 @@
-package com.zoonk.schools.attendance
+package com.zoonk.schools.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.border
@@ -34,10 +34,9 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.schools.ui.Face
 
 /** Four across on a phone, as many as seven on a wide screen, and fewer when the words are large. */
-internal class FaceCells(
+class FaceCells(
     private val scale: Float,
 ) : GridCells {
     override fun Density.calculateCrossAxisCellSizes(
@@ -59,11 +58,11 @@ internal class FaceCells(
     }
 }
 
-internal enum class FaceTone { Outline, Plain, Solid }
+enum class FaceTone { Outline, Plain, Solid }
 
 /** One student to tap. [note] says to TalkBack what [mark] and [warning] draw in the corners. */
 @Composable
-internal fun FaceTile(
+fun FaceTile(
     initials: String,
     name: String,
     fullName: String,

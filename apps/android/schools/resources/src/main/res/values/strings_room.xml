@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A teacher asks the whole class at once. -->
+    <string name="school_room_ask">Ask everyone</string>
+    <string name="school_room_skills">Skills</string>
+    <string name="school_room_nothing">Pick a course for this class first. Its questions show up here.</string>
+    <!-- [button] Starts asking a class questions. -->
+    <string name="school_room_start">Start</string>
+    <!-- Paper cards a class holds up to answer. -->
+    <string name="school_room_cards">Cards</string>
+    <!-- Students raise their hands to answer. -->
+    <string name="school_room_hands">Hands</string>
+    <!-- Which question a class is on, of how many. -->
+    <string name="school_room_progress">%1$d of %2$d</string>
+    <string name="school_room_read_cards">Read the cards</string>
+    <string name="school_room_show">Show the answer</string>
+    <!-- [button] Keeps what a class answered to one question of a test, which nobody sees yet. -->
+    <string name="school_room_save">Save the answers</string>
+    <string name="school_room_next">Next question</string>
+    <!-- [finish-button] Ends the questions. -->
+    <string name="school_room_finish">Finish</string>
+    <!-- [button] Asks a class more questions. -->
+    <string name="school_room_ask_more">Ask more</string>
+    <!-- The answer to a true or false question. -->
+    <string name="school_room_true">True</string>
+    <!-- The answer to a true or false question. -->
+    <string name="school_room_false">False</string>
+    <string name="school_room_right">Right</string>
+    <!-- %1$s is a choice's letter, such as B. -->
+    <string name="school_room_hands_for">How many hands for %1$s?</string>
+    <!-- [button] A teacher taps the answer of a student who has no card. -->
+    <string name="school_room_tap">Tap a student</string>
+    <string name="school_room_not_answered">Not answered yet</string>
+    <string name="school_room_who_answered">Who has answered</string>
+    <!-- %1$s is a class. -->
+    <string name="school_room_not_saved">What %1$s answered couldn’t be saved.</string>
+</resources>

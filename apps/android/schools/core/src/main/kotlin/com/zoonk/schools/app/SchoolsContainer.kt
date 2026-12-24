@@ -24,6 +24,9 @@ import com.zoonk.schools.data.LiveTodayApi
 import com.zoonk.schools.data.LiveWaysIn
 import com.zoonk.schools.data.NOTHING_SENT
 import com.zoonk.schools.data.RollKind
+import com.zoonk.schools.data.RoomKind
+import com.zoonk.schools.data.RoomPlace
+import com.zoonk.schools.data.RoomStore
 import com.zoonk.schools.data.SchoolSessions
 import com.zoonk.schools.data.SchoolsClients
 import com.zoonk.schools.data.SealedKeptFiles
@@ -88,12 +91,23 @@ class SchoolsContainer(
             scope.launch { keptDay.renew(isChanged = true) }
         }
 
+    private val roomKind = RoomKind(api)
+
     private val kept = KeptThings(SealedKeptFiles(SealedFolder(context, "kept", KEPT_SEAL)))
     val waiting: WaitingChanges =
-        WaitingChanges(kinds = listOf(rollKind), kept, sessions, scope, onWaiting = { SendWaitingJob.follow(context, it) })
+        WaitingChanges(kinds = listOf(rollKind, roomKind), kept, sessions, scope, onWaiting = { SendWaitingJob.follow(context, it) })
     private val keptDay: KeptDay =
-        KeptDay({ session -> api.ask(session) { tasks.openKeptDay(NOTHING_SENT) }.data }, kept, sessions, today)
+        KeptDay(
+            { session -> api.ask(session) { tasks.openKeptDay(NOTHING_SENT) }.data },
+            kept,
+            sessions,
+            today,
+            onRenewed = { day ->
+                room.keepReady(day.today.meetings.mapNotNull { one -> one.classSubjectId?.let { RoomPlace(one.classId, it) } })
+            },
+        )
     val attendance: AttendanceStore = AttendanceStore(attendanceApi, cache, today, waiting, rollKind, keptRolls = { keptDay.rolls })
+    val room: RoomStore = RoomStore(api, cache, kept, waiting, roomKind, scope)
 
     init {
         scope.launch { waiting.load() }

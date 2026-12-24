@@ -39,6 +39,7 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.FilterChips
 import com.zoonk.android.ui.components.FilterTab
 import com.zoonk.android.ui.components.ListDivider
@@ -64,6 +65,7 @@ import com.zoonk.schools.api.models.SkillState
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.AttendancePage
 import com.zoonk.schools.navigation.ClassPage
+import com.zoonk.schools.navigation.RoomPage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.StudentPage
 import com.zoonk.schools.ui.Face
@@ -109,9 +111,14 @@ internal fun ClassScreen(
         Box(Modifier.padding(bars)) {
             when (val shown = state) {
                 is LoadState.Loaded -> {
-                    Seen(shown.value, page, app, onNote = { aboutId = it }) { student ->
-                        navigator.open(StudentPage(student.personId, student.name.full))
-                    }
+                    Seen(
+                        shown.value,
+                        page,
+                        app,
+                        onAsk = { subjectId -> navigator.open(RoomPage(page.classId, page.name, subjectId)) },
+                        onNote = { aboutId = it },
+                        onOpen = { navigator.open(StudentPage(it.personId, it.name.full)) },
+                    )
                 }
 
                 is LoadState.Failed -> {
@@ -146,6 +153,7 @@ private fun Seen(
     seen: SeeClassOutput,
     page: ClassPage,
     app: SchoolsContainer,
+    onAsk: (classSubjectId: String?) -> Unit,
     onNote: (personId: String) -> Unit,
     onOpen: (SeeClassOutputStudentsInner) -> Unit,
 ) {
@@ -166,7 +174,13 @@ private fun Seen(
     LazyColumn(Modifier.centeredColumn(PAGE_WIDTH), contentPadding = pagePadding()) {
         item("title", contentType = "title") {
             Column(Modifier.padding(bottom = 20.dp), Arrangement.spacedBy(20.dp)) {
-                PageTitleRow(seen.name)
+                PageTitleRow(seen.name) {
+                    if (seen.may.askRoom) {
+                        OutlinedButton(onClick = { onAsk(pickedId) }, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_back_hand) }) {
+                            Text(stringResource(R.string.school_room_ask))
+                        }
+                    }
+                }
                 if (worked.size > 1 && subject != null) {
                     val language = currentLocale().language
                     val tabs = worked.map { FilterTab(it.id, it.name.readName(language, seen.languages), 0, it.id == subject.id) }
