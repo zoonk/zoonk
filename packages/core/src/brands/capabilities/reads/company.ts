@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { withoutTeamOnly } from "../../../content-fixes/_utils/team-only-batches";
-import { DASHBOARD_PATHS } from "../../sites/dashboard-paths";
+import { DASHBOARD_PATHS, GO_LIVE_PATH } from "../../sites/dashboard-paths";
 import { siteUrl } from "../../sites/site-url";
 import { findBrandSubscription } from "../../sites/subscription";
 import { brandRoleSchema } from "../../team/roles";
@@ -13,6 +13,10 @@ const links = z.object({
   billing: z.url().meta({ description: "The plan, the monthly limit and invoices" }),
   changes: z.url().meta({ description: "Changes waiting for approval" }),
   domain: z.url().meta({ description: "Use the company's own address" }),
+  live: z
+    .url()
+    .nullable()
+    .meta({ description: "Where an owner shows the page to everyone. Null once it's live" }),
   people: z.url().meta({ description: "Export people" }),
   team: z.url().meta({ description: "Invite people, change roles, remove people" }),
   tools: z.url().meta({ description: "The company's AI tools and what they may see" }),
@@ -21,7 +25,7 @@ const links = z.object({
 export const getCompany = defineCapability({
   command: "show",
   description:
-    "The company this connection works for: its page's address, languages, color, plan and the changes waiting for approval. Start here. Approving, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
+    "The company this connection works for: its page's address, whether everyone can open it, languages, color, plan and the changes waiting for approval. Start here. Approving, going live, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
   effect: "read",
   input: z.strictObject({}),
   name: "get_company",
@@ -35,6 +39,12 @@ export const getCompany = defineCapability({
     id: uuidSchema().meta({
       description: "The Organization id, to change name, website, description",
     }),
+    isLive: z
+      .boolean()
+      .meta({
+        description:
+          "false: only the company's team can open its page, until an owner shows it to everyone at links.live",
+      }),
     languages: z.array(z.string()).meta({ description: "The first is the main one" }),
     links,
     name: z.string(),
@@ -78,6 +88,7 @@ export const getCompany = defineCapability({
     const seen = await withoutTeamOnly(waiting, { organizationId, seesTeam });
 
     const link = (path: string) => siteUrl({ path, slug });
+    const isLive = company.brandSite?.state === "ready";
 
     return {
       data: {
@@ -85,11 +96,13 @@ export const getCompany = defineCapability({
         color: company.brandSite?.color ?? null,
         description: company.description,
         id: company.id,
+        isLive,
         languages: company.brandSite?.languages ?? [],
         links: {
           billing: link(DASHBOARD_PATHS.billing),
           changes: link(DASHBOARD_PATHS.changes),
           domain: link(DASHBOARD_PATHS.domain),
+          live: isLive ? null : link(GO_LIVE_PATH),
           people: link(DASHBOARD_PATHS.people),
           team: link(DASHBOARD_PATHS.team),
           tools: link(DASHBOARD_PATHS.aiTools),

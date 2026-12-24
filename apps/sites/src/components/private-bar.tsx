@@ -1,4 +1,4 @@
-import { SETUP_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
+import { GO_LIVE_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -47,7 +47,7 @@ export async function PrivateBar({ over }: { over: "academy" | "dashboard" }) {
               buttonVariants({ size: "sm" }),
               "bg-background text-foreground hover:bg-background/90 hit-area",
             )}
-            href={`${SETUP_PATH}/live`}
+            href={GO_LIVE_PATH}
           >
             {t({
               description: "The button that shows a company's academy to everyone.",
