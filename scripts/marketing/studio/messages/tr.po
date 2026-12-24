@@ -2269,7 +2269,7 @@ msgstr ""
 #: src/demo/school-ask.tsx
 msgctxt "schoolDemo.ILUiV0"
 msgid "Ask about your school"
-msgstr ""
+msgstr "Okulunuz hakkında soru sorun"
 
 #. A principal typed this question about the school's numbers.
 #: src/demo/school-ask.tsx
@@ -2483,7 +2483,7 @@ msgstr ""
 #: src/demo/school-share-card.tsx
 msgctxt "schoolDemo.jKnpKV"
 msgid "Teach every class. <em>Know every student.</em>"
-msgstr ""
+msgstr "Her sınıfa ders verin. <em>Her öğrenciyi tanıyın.</em>"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.Y3PD71"

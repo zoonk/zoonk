@@ -600,7 +600,7 @@ msgstr "Aileler"
 #: src/app/[lang]/(app)/people/page.tsx
 msgctxt "ubYml-"
 msgid "To talk about"
-msgstr "Görüşülecek öğrenciler"
+msgstr "Takip"
 
 #. Opens the page that lets staff and families in.
 #. Emails an invitation to one person.
@@ -641,7 +641,7 @@ msgstr "Sonraki"
 #: src/components/today/use-waiting-lines.ts
 msgctxt "aV2or1"
 msgid "To talk about this week"
-msgstr "Bu hafta görüşülecek öğrenciler"
+msgstr "Bu hafta takip edilecek öğrenciler"
 
 #: src/app/[lang]/(app)/plans/[planId]/page.tsx
 #: src/components/plan/plans-to-read.tsx
@@ -989,132 +989,132 @@ msgstr "Öğrenciyim"
 #: src/components/setup/search-step.tsx
 msgctxt "f6-2FW"
 msgid "What’s your school called?"
-msgstr ""
+msgstr "Okulunuzun adı ne?"
 
 #: src/app/[lang]/(setup)/setup/[schoolId]/agreement/page.tsx
 msgctxt "T1SoNm"
 msgid "Your students’ records"
-msgstr ""
+msgstr "Öğrencilerinizin kayıtları"
 
 #: src/app/[lang]/(setup)/setup/[schoolId]/agreement/page.tsx
 #: src/components/setup/agreement-step.tsx
 msgctxt "mREtsc"
 msgid "Who answers for your students’ records?"
-msgstr ""
+msgstr "Öğrencilerinizin kayıtlarından kim sorumlu?"
 
 #: src/app/[lang]/(setup)/setup/[schoolId]/page.tsx
 msgctxt "Wqhshs"
 msgid "How your school works"
-msgstr ""
+msgstr "Okulunuzun düzeni"
 
 #: src/app/[lang]/(setup)/setup/[schoolId]/page.tsx
 #: src/components/setup/confirm-school.tsx
 msgctxt "z4OoBN"
 msgid "Here’s how your school works"
-msgstr ""
+msgstr "Okulunuzun düzeni böyle"
 
 #: src/app/[lang]/(setup)/setup/[schoolId]/people/[importId]/page.tsx
 #: src/components/setup/people-found.tsx
 msgctxt "zoEnvh"
 msgid "We read your list"
-msgstr ""
+msgstr "Listenizi okuduk"
 
 #. The title, in search results, of the page of one curriculum code. {code} is the code, such as EF06MA07.
 #: src/app/[lang]/(site)/codes/[place]/[code]/page.tsx
 msgctxt "tvw3ze"
 msgid "{code}: lesson plan, activity and worksheet"
-msgstr ""
+msgstr "{code}: ders planı, etkinlik ve çalışma kâğıdı"
 
 #. The page for families in search results.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "RIkTFr"
 msgid "Families get messages, absences and reports from school with no app and no password, in the language they read, for all their children on one page."
-msgstr ""
+msgstr "Aileler okulun mesajlarını, devamsızlık bildirimlerini ve öğrenci raporlarını uygulama ya da şifre olmadan, kendi dillerinde, bütün çocukları tek sayfada olacak şekilde görür."
 
 #. The title of the page for families, in search results and the browser tab.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "LqSocJ"
 msgid "School messages and reports for families"
-msgstr ""
+msgstr "Aileler için okul mesajları ve öğrenci raporları"
 
 #. A family is told when their child didn't arrive at school. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "XSZVGS"
 msgid "Not at school? <em>Families know in minutes.</em>"
-msgstr ""
+msgstr "Okula gelmedi mi? <em>Ailesi hemen öğrenir.</em>"
 
 #. Under “Not at school? Families know in minutes.”
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "2u5-BY"
 msgid "The message says which child, and one tap tells the teacher what happened."
-msgstr ""
+msgstr "Mesaj hangi çocuk olduğunu söyler. Aile tek dokunuşla ne olduğunu öğretmene bildirir."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "EurBaz"
 msgid "What happened, with three answers to tap."
-msgstr ""
+msgstr "\"Ne oldu?\" sorusu ve seçilecek üç cevap."
 
 #. A child's school report can be read or listened to. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "AR8sxJ"
 msgid "A report <em>they can hear.</em>"
-msgstr ""
+msgstr "<em>Dinleyebilecekleri</em> bir rapor."
 
 #. Under “A report they can hear.”, about families
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "eT5MxO"
 msgid "What each teacher wrote, in the language they read, with the official report card one tap away."
-msgstr ""
+msgstr "Her öğretmenin yazdıkları, ailenin okuduğu dilde. Resmî karne de tek dokunuş uzakta."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/families/page.tsx
 #: src/components/site/home-school-ideas.tsx
 msgctxt "xWFedb"
 msgid "A child’s report in Spanish."
-msgstr ""
+msgstr "Bir çocuğun İspanyolca raporu."
 
 #. A family picks one of the times a teacher offers to talk. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "fifx9c"
 msgid "Pick a time. <em>Meet the teacher.</em>"
-msgstr ""
+msgstr "Saatinizi seçin. <em>Öğretmenle görüşün.</em>"
 
 #. Under “Pick a time. Meet the teacher.”
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "5y58gL"
 msgid "The teacher offers times, and each family chooses the one that fits their day."
-msgstr ""
+msgstr "Öğretmen saatleri önerir, her aile kendine uyanı seçer."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "_Tw7uX"
 msgid "A family choosing a time to talk with a teacher."
-msgstr ""
+msgstr "Bir aile, öğretmenle görüşmek için saat seçiyor."
 
 #. Under “All their children. One page.”, about families
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "nWvll2"
 msgid "A family opens it from a message, with no app and no password, even with children in different schools."
-msgstr ""
+msgstr "Aile sayfayı bir mesajdan açar. Uygulama da şifre de gerekmez, çocuklar farklı okullarda olsa bile."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "ldn7GD"
 msgid "A parent’s page with two children in two schools."
-msgstr ""
+msgstr "İki çocuğu iki ayrı okulda olan bir velinin sayfası."
 
 #. A parent's page has every child on it, even when they go to different schools. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/families/page.tsx
 msgctxt "VqZNF1"
 msgid "All their children. <em>One page.</em>"
-msgstr ""
+msgstr "Bütün çocukları. <em>Tek bir sayfa.</em>"
 
 #. The schools' features page in search results.
 #: src/app/[lang]/(site)/features/page.tsx
 msgctxt "uaxh4Y"
 msgid "What teachers, students, families and principals each do in Zoonk for Schools: plan classes, take attendance, grade tests, read reports and follow results."
-msgstr ""
+msgstr "Öğretmenler, öğrenciler, aileler ve müdürler Okullar için Zoonk’ta ne yapar: ders planlar, yoklama alır, sınav okur, raporlara bakar ve sonuçları takip eder."
 
 #: src/app/[lang]/(site)/features/page.tsx
 #: src/components/site/site-header.tsx
@@ -1126,51 +1126,51 @@ msgstr "Özellikler"
 #: src/app/[lang]/(site)/features/page.tsx
 msgctxt "wY7CqV"
 msgid "Same school. <em>Your own screen.</em>"
-msgstr ""
+msgstr "Aynı okul. <em>Herkese kendi ekranı.</em>"
 
 #. The page for principals in search results.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "2FXPWq"
 msgid "See which families to call, which classes haven’t taken attendance and which grade needs help. Bring your student list from any file and keep your own rules."
-msgstr ""
+msgstr "Hangi ailelerin aranacağını, hangi sınıflarda yoklama alınmadığını ve hangi sınıf düzeyinin desteğe ihtiyacı olduğunu görün. Öğrenci listenizi istediğiniz dosyadan getirin, kendi kurallarınızı koruyun."
 
 #. The title of the page for principals, in search results and the browser tab.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "B299NY"
 msgid "Attendance, results and reports for principals"
-msgstr ""
+msgstr "Müdürler için devam, sonuçlar ve karneler"
 
 #. A principal types a question about the school and gets the answer from its records. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "GskM1p"
 msgid "Ask in your words. <em>Get the number.</em>"
-msgstr ""
+msgstr "Kendi sözlerinizle sorun. <em>Sayıyı görün.</em>"
 
 #. Under “Ask in your words. Get the number.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "54TRUz"
 msgid "The answer comes from your school’s records, never from a guess, and you can take the table with you."
-msgstr ""
+msgstr "Cevap okulunuzun kayıtlarından gelir, asla tahminden değil. Tabloyu da indirebilirsiniz."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "JYXuI2"
 msgid "A question about grades, answered with a chart."
-msgstr ""
+msgstr "Notlarla ilgili bir soru ve grafikle verilen cevabı."
 
 #. A school gives us its list of students in any file. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 #: src/components/site/home-school-ideas.tsx
 msgctxt "1u3IXK"
 msgid "Bring any list. <em>We’ll read it.</em>"
-msgstr ""
+msgstr "Hangi liste olursa olsun. <em>Biz okuruz.</em>"
 
 #. Under “Bring any list. We’ll read it.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
 #: src/components/site/home-school-ideas.tsx
 msgctxt "xrHXJx"
 msgid "A spreadsheet, a PDF, or names you paste. We ask only about the doubts, and you can undo it."
-msgstr ""
+msgstr "Bir tablo dosyası, PDF ya da yapıştırdığınız adlar. Yalnızca emin olamadıklarımızı sorarız, isterseniz geri alabilirsiniz."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -1178,37 +1178,37 @@ msgstr ""
 #: src/components/site/home-school-ideas.tsx
 msgctxt "w1DWJs"
 msgid "A list that was read: 412 students, and two questions."
-msgstr ""
+msgstr "Okunmuş bir liste: 412 öğrenci ve iki soru."
 
 #. A school's grades, terms and marks follow its country, and it can change them. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "f2mwE7"
 msgid "Your rules. <em>Already filled in.</em>"
-msgstr ""
+msgstr "Sizin kurallarınız. <em>Doldurulmuş hâlde.</em>"
 
 #. Under “Your rules. Already filled in.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "U7kLnx"
 msgid "Grade levels, grading and terms start the way your country does them. Change any line that’s different at your school."
-msgstr ""
+msgstr "Sınıf düzeyleri, notlandırma ve dönemler ülkenizdeki düzene göre hazır gelir. Okulunuzda farklı olan satırı değiştirin."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "_IG4QR"
 msgid "A school’s place, curriculum, grade levels, grading and terms, each open to change."
-msgstr ""
+msgstr "Bir okulun yeri, müfredatı, sınıf düzeyleri, notlandırması ve dönemleri. Hepsi değiştirilebilir."
 
 #. A school chooses, grade by grade, what artificial intelligence may do. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "9ZjW0_"
 msgid "You decide <em>what AI does.</em>"
-msgstr ""
+msgstr "<em>Yapay zekânın ne yapacağına</em> siz karar verin."
 
 #. Under “You decide what AI does.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "Nq5_ix"
 msgid "It’s off for students until you turn it on, grade by grade. It never gives a final grade or labels a child."
-msgstr ""
+msgstr "Siz sınıf düzeyine göre açana kadar öğrencilere kapalıdır. Asla yıl sonu notu vermez, hiçbir çocuğu etiketlemez."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -1216,158 +1216,158 @@ msgstr ""
 #: src/components/site/home-school-ideas.tsx
 msgctxt "EuYuD0"
 msgid "What AI may and may never do in the school."
-msgstr ""
+msgstr "Yapay zekânın okulda yapabilecekleri ve asla yapamayacakları."
 
 #. Under “See who needs you before the bell.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "JJtrAF"
 msgid "Which child nobody has heard from, which classes haven’t taken attendance and what’s waiting for you."
-msgstr ""
+msgstr "Kimsenin haber alamadığı çocuk, yoklaması alınmayan sınıflar ve sizi bekleyen işler."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 #: src/components/site/home-school-ideas.tsx
 msgctxt "2fw-pq"
 msgid "A principal’s morning: a family to call, then what’s waiting."
-msgstr ""
+msgstr "Bir müdürün sabahı: önce aranacak bir aile, sonra bekleyen işler."
 
 #. What a principal sees in the morning, before classes start. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "Rn8Dg-"
 msgid "See who needs you <em>before the bell.</em>"
-msgstr ""
+msgstr "<em>Zil çalmadan önce</em> kimin size ihtiyacı var, görün."
 
 #. The page for students in search results.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "tD07Ej"
 msgid "Today’s lesson, homework and tests on one page. Students learn by trying things, get told why after each answer, and can ask an adult at school to talk."
-msgstr ""
+msgstr "Günün dersi, ödevler ve sınavlar tek sayfada. Öğrenciler deneyerek öğrenir, her cevaptan sonra nedenini görür ve okuldan bir yetişkinle konuşmak isteyebilir."
 
 #. The title of the page for students, in search results and the browser tab.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "-LdMHd"
 msgid "Lessons and homework for students"
-msgstr ""
+msgstr "Öğrenciler için dersler ve ödevler"
 
 #. Students learn by moving and working things out, not by reading first. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "pcgh3g"
 msgid "Try it. <em>Then it makes sense.</em>"
-msgstr ""
+msgstr "Önce denerler. <em>Sonra taşlar yerine oturur.</em>"
 
 #. Under “Try it. Then it makes sense.”
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "7Nvx5-"
 msgid "Lessons give them something to move, draw or work out, and say why after each answer."
-msgstr ""
+msgstr "Derslerde taşınacak, çizilecek ya da çözülecek bir şey vardır. Her cevaptan sonra nedeni açıklanır."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "F7ENR6"
 msgid "A lesson where a student mixes paint until two greens match."
-msgstr ""
+msgstr "Öğrencinin iki yeşil aynı olana kadar boya karıştırdığı bir ders."
 
 #. Children sign in without an email address or a password to remember. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "A1nE2O"
 msgid "No email. <em>No password.</em>"
-msgstr ""
+msgstr "E-posta yok. <em>Şifre yok.</em>"
 
 #. Under “No email. No password.”
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "V4o3hS"
 msgid "They log in with a printed card, or with their number and their pictures."
-msgstr ""
+msgstr "Basılı bir kartla ya da numaraları ve resimleriyle giriş yaparlar."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "pj6Dkz"
 msgid "A child logging in by picking their pictures."
-msgstr ""
+msgstr "Bir çocuk resimlerini seçerek giriş yapıyor."
 
 #. A class works toward one shared goal each week, with nobody ranked. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "WXZd8F"
 msgid "One goal. <em>The whole class.</em>"
-msgstr ""
+msgstr "Tek bir hedef. <em>Bütün sınıf.</em>"
 
 #. Under “One goal. The whole class.”
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "F9SKQ2"
 msgid "Every right answer moves everyone closer. There’s no ranking, and nobody sees who did what."
-msgstr ""
+msgstr "Her doğru cevap herkesi hedefe yaklaştırır. Sıralama yoktur, kimin ne yaptığını kimse görmez."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "ziU1M-"
 msgid "A student’s work done for the day, and the class close to its goal."
-msgstr ""
+msgstr "Bir öğrencinin günlük işleri bitmiş, sınıf da hedefine yaklaşmış."
 
 #. A student can ask for an adult at school from any page. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "bYbjtN"
 msgid "Something wrong? <em>Someone listens.</em>"
-msgstr ""
+msgstr "Bir sorun mu var? <em>Dinleyen biri var.</em>"
 
 #. Under “Something wrong? Someone listens.”
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "0Tgdl7"
 msgid "From any page, a student can ask for an adult at school to come and find them, without saying why."
-msgstr ""
+msgstr "Öğrenci, hangi sayfada olursa olsun, okuldan bir yetişkinin yanına gelmesini isteyebilir. Nedenini söylemesi gerekmez."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "KPJixq"
 msgid "A page where a student asks an adult at school to find them."
-msgstr ""
+msgstr "Öğrencinin okuldan bir yetişkini yanına çağırdığı sayfa."
 
 #. Under “Open it. Know what’s next.”
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "E-SXEI"
 msgid "The class’s lesson comes first, then what’s due and when the tests are."
-msgstr ""
+msgstr "Önce sınıfın dersi, sonra teslim edilecekler ve sınav tarihleri gelir."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "5FXgah"
 msgid "A student’s day: a math lesson, homework and a test."
-msgstr ""
+msgstr "Bir öğrencinin günü: matematik dersi, ödev ve sınav."
 
 #. A student opens the app and sees the class's lesson, then what's due. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "Z8HW-2"
 msgid "Open it. <em>Know what’s next.</em>"
-msgstr ""
+msgstr "Sayfa açılır. <em>Sırada ne var, bellidir.</em>"
 
 #. The page for teachers in search results.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "0v2nOy"
 msgid "Type a curriculum code and get a lesson plan, an activity, a worksheet and a quick check. Take attendance in taps and grade paper tests with your phone."
-msgstr ""
+msgstr "Bir müfredat kodu yazın; ders planı, etkinlik, çalışma kâğıdı ve hızlı kontrol gelsin. Birkaç dokunuşla yoklama alın, kâğıt sınavları telefonunuzla okuyun."
 
 #. The title of the page for teachers, in search results and the browser tab.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "MnOkIB"
 msgid "Lesson plans, attendance and grading for teachers"
-msgstr ""
+msgstr "Öğretmenler için ders planları, yoklama ve notlandırma"
 
 #. The whole class answers a question by holding up printed cards. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "dbZ8WO"
 msgid "Everyone answers. <em>On paper.</em>"
-msgstr ""
+msgstr "Herkes cevap verir. <em>Kâğıt kartlarla.</em>"
 
 #. Under “Everyone answers. On paper.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "f7k-PD"
 msgid "Print one card for each student. Your phone reads the whole class at once, and no picture is kept."
-msgstr ""
+msgstr "Her öğrenci için bir kart yazdırın. Telefonunuz bütün sınıfı bir kerede okur, hiçbir görüntü saklanmaz."
 
 #. Under “Everyone answers. On paper.”, where a class answers on a sheet
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "MuyEbR"
 msgid "Print one short sheet for each student. Your phone reads the whole pile, and no picture of a page is kept."
-msgstr ""
+msgstr "Her öğrenci için kısa bir kâğıt yazdırın. Telefonunuz hepsini okur, hiçbir sayfanın görüntüsü saklanmaz."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1375,44 +1375,44 @@ msgstr ""
 #: src/components/site/home-ideas.tsx
 msgctxt "7shJhE"
 msgid "A phone reading the paper cards a class holds up."
-msgstr ""
+msgstr "Bir telefon, sınıfın kaldırdığı kâğıt kartları okuyor."
 
 #. Attendance starts with everyone as here, so a teacher taps only the ones who are missing. Keep the number. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "SmVk14"
 msgid "24 students. <em>Two taps.</em>"
-msgstr ""
+msgstr "24 öğrenci. <em>İki dokunuş.</em>"
 
 #. Under “24 students. Two taps.”, where each student also has a paper card to hold up
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "AfMxye"
 msgid "Everyone starts as here, so you tap only who isn’t. Or they hold up their cards, and your phone marks who’s here. It works with no signal."
-msgstr ""
+msgstr "Başta herkes geldi sayılır, yalnızca gelmeyenlere dokunursunuz. Ya da öğrenciler kartlarını kaldırır, gelenleri telefonunuz işaretler. İnternet olmadan da çalışır."
 
 #. Under “24 students. Two taps.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "ALmQlO"
 msgid "Everyone starts as here, so you tap only who isn’t. With no signal, it saves on your phone and sends itself later."
-msgstr ""
+msgstr "Başta herkes geldi sayılır, yalnızca gelmeyenlere dokunursunuz. İnternet yoksa yoklama telefonunuzda kalır, sonra kendiliğinden gönderilir."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 #: src/components/site/home-ideas.tsx
 msgctxt "56l5Q_"
 msgid "Taking attendance by tapping who is missing."
-msgstr ""
+msgstr "Yalnızca gelmeyenlere dokunarak yoklama alma."
 
 #. A phone reads a pile of paper tests, and the teacher sees what the class didn't learn. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "gYKbHs"
 msgid "Point at the pile. <em>See what to teach again.</em>"
-msgstr ""
+msgstr "Telefonu kâğıtlara tutun. <em>Neyi tekrar anlatacağınızı görün.</em>"
 
 #. Under “Point at the pile. See what to teach again.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "eMYaCl"
 msgid "Make a test from what you taught. Your phone reads each sheet and stops only when a mark isn’t clear."
-msgstr ""
+msgstr "İşlediğiniz konulardan sınav hazırlayın. Telefonunuz her kâğıdı okur, yalnızca belirsiz bir işaret görünce durur."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1420,7 +1420,7 @@ msgstr ""
 #: src/components/site/paper-check.tsx
 msgctxt "1TvXPR"
 msgid "A phone reading a paper test."
-msgstr ""
+msgstr "Bir telefon kâğıt sınavı okuyor."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1428,67 +1428,67 @@ msgstr ""
 #: src/components/site/paper-check.tsx
 msgctxt "B_fwLh"
 msgid "The test’s results, with the question to teach again first."
-msgstr ""
+msgstr "Sınav sonuçları. En başta yeniden anlatılacak soru var."
 
 #. A teacher finds things for the class to write, each ready to give. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "oco6-k"
 msgid "Something to write. <em>Ready to give.</em>"
-msgstr ""
+msgstr "Bir yazma ödevi. <em>Vermeye hazır.</em>"
 
 #. Under “Something to write. Ready to give.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "f-NMlY"
 msgid "What to ask, what to read first and a sheet to print, for your grade."
-msgstr ""
+msgstr "Yazma konusu, önce okunacak metin ve yazdırılacak kâğıt. Hepsi sınıf düzeyinize göre."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "4rmwsK"
 msgid "A writing task with a short text to read before it."
-msgstr ""
+msgstr "Öncesinde okunacak kısa bir metni olan yazma ödevi."
 
 #. Under “Your plan is ready. So is the worksheet.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "8xsk-c"
 msgid "Type a curriculum code or a topic. Get the whole class, minute by minute, and change any part of it."
-msgstr ""
+msgstr "Bir müfredat kodu ya da konu yazın. Dersin tamamı dakika dakika gelsin, istediğiniz yerini değiştirin."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "tnTGlS"
 msgid "A class planned minute by minute, ready to print."
-msgstr ""
+msgstr "Dakika dakika planlanmış, yazdırmaya hazır bir ders."
 
 #. A teacher's class comes with its plan and its worksheet already made. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "A8JYwI"
 msgid "Your plan is ready. <em>So is the worksheet.</em>"
-msgstr ""
+msgstr "Ders planınız hazır. <em>Çalışma kâğıdınız da.</em>"
 
 #. The schools' site in search results: what it is and what a school gets.
 #: src/app/[lang]/(site)/page.tsx
 msgctxt "ySEJLW"
 msgid "Lesson plans and worksheets for your official curriculum, attendance, tests, grades, report cards and messages to families, in one place."
-msgstr ""
+msgstr "Resmî müfredata uygun ders planları ve çalışma kâğıtları, yoklama, sınavlar, notlar, karneler ve ailelere mesajlar tek yerde."
 
 #. The schools' site's title in search results and the browser tab.
 #: src/app/[lang]/(site)/page.tsx
 msgctxt "M334Sm"
 msgid "Zoonk for Schools: lesson plans, attendance and grades"
-msgstr ""
+msgstr "Okullar için Zoonk: ders planları, yoklama ve notlar"
 
 #. The schools' site's headline: what a school does with it. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/page.tsx
 msgctxt "jKnpKV"
 msgid "Teach every class. <em>Know every student.</em>"
-msgstr ""
+msgstr "Her sınıfa ders verin. <em>Her öğrenciyi tanıyın.</em>"
 
 #. The schools' prices page in search results.
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "tEjYMu"
 msgid "A teacher pays nothing. A school pays {school} a student a year, or {lessons} with lessons for every student. Pay by card, or by contract and invoice."
-msgstr ""
+msgstr "Öğretmen ücret ödemez. Okul, öğrenci başına yılda {school} öder. Her öğrenci için dersler de olsun isterse {lessons} öder. Kartla ya da sözleşme ve faturayla ödenir."
 
 #: src/app/[lang]/(site)/pricing/page.tsx
 #: src/components/site/site-header.tsx
@@ -1500,278 +1500,278 @@ msgstr "Fiyatlar"
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "b_twQd"
 msgid "Yes, with a contract. Write to us with how many students you have, and we’ll send you the contract and an invoice to pay by transfer or purchase order. Your school opens without a card."
-msgstr ""
+msgstr "Evet, sözleşmeyle. Kaç öğrenciniz olduğunu bize yazın; sözleşmeyi ve havale ya da satın alma emriyle ödenecek faturayı gönderelim. Okulunuz kart olmadan açılır."
 
 #. A school that can't use a card asks how it buys.
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "5Y7f55"
 msgid "Can we pay without a card?"
-msgstr ""
+msgstr "Kart olmadan ödeyebilir miyiz?"
 
 #. Answers “Do we pay for teachers and families?” on the prices page.
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "TZ8jaM"
 msgid "No. You pay only for students. Teachers, staff and families have no price, however many they are."
-msgstr ""
+msgstr "Hayır. Yalnızca öğrenciler için ödersiniz. Öğretmenler, personel ve aileler kaç kişi olursa olsun ücretsizdir."
 
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "InoVW2"
 msgid "Do we pay for teachers and families?"
-msgstr ""
+msgstr "Öğretmenler ve aileler için de ödüyor muyuz?"
 
 #. Answers “What does setup cost?” on the prices page.
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "S-57Ex"
 msgid "Nothing. Bringing in your lists, setting your curriculum and grades, and teaching your team online are part of the price."
-msgstr ""
+msgstr "Hiç. Listelerinizin aktarılması, müfredat ve notların ayarlanması ve ekibinize çevrim içi eğitim fiyata dahildir."
 
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "n-nP5o"
 msgid "What does setup cost?"
-msgstr ""
+msgstr "Kurulum ne kadar?"
 
 #. Answers “Can we try it first?” on the prices page.
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "hfohOB"
 msgid "Yes, for 60 days, with your whole school."
-msgstr ""
+msgstr "Evet, 60 gün boyunca, bütün okulla."
 
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "gK0deF"
 msgid "Can we try it first?"
-msgstr ""
+msgstr "Önce deneyebilir miyiz?"
 
 #. Answers “What if new students arrive?” on the prices page.
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "9ZfM21"
 msgid "They cost nothing until the next year. We count students once a year, on a day we agree on."
-msgstr ""
+msgstr "Gelecek yıla kadar ücretsizdirler. Öğrencileri yılda bir kez, birlikte belirlediğimiz günde sayarız."
 
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "GyNv7o"
 msgid "What if new students arrive during the year?"
-msgstr ""
+msgstr "Yıl içinde yeni öğrenci gelirse ne olur?"
 
 #. Answers “We already have a records system. Can we keep it?” on the prices page.
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "PkiRd6"
 msgid "Yes. Turn off attendance and grades here, and use the lessons, worksheets and tests. The two systems don’t exchange data yet."
-msgstr ""
+msgstr "Evet. Buradaki yoklamayı ve notları kapatın; dersleri, çalışma kâğıtlarını ve sınavları kullanın. İki sistem henüz veri alışverişi yapmıyor."
 
 #. A school that already uses other software for its students' records asks this.
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "FQJrj2"
 msgid "We already have a records system. Can we keep it?"
-msgstr ""
+msgstr "Zaten bir öğrenci bilgi sistemimiz var. Onu kullanmaya devam edebilir miyiz?"
 
 #. Answers “What happens to our data if we leave?” on the prices page.
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "bx4wXL"
 msgid "You can download everything any day, as files a spreadsheet or a PDF reader opens. After a contract ends you have 90 days to take it, and then we delete it."
-msgstr ""
+msgstr "Her şeyi istediğiniz gün, tablo programı ya da PDF okuyucuyla açılan dosyalar olarak indirebilirsiniz. Sözleşme bittikten sonra verileri almak için 90 gününüz olur, sonra sileriz."
 
 #: src/app/[lang]/(site)/pricing/page.tsx
 msgctxt "skVYPm"
 msgid "What happens to our data if we leave?"
-msgstr ""
+msgstr "Ayrılırsak verilerimize ne olur?"
 
 #. The page on student safety and data in search results.
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "QFNf8s"
 msgid "How Zoonk for Schools protects students and their data: no ads, nothing sold, no AI trained on their work, and AI off until the school turns it on."
-msgstr ""
+msgstr "Okullar için Zoonk öğrencileri ve verilerini nasıl korur: reklam yok, satılan bir şey yok, ödevleriyle eğitilen yapay zekâ yok. Okul açana kadar yapay zekâ kapalı."
 
 #. The title of the page on how students and their data are protected, in search results and the browser tab.
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "32qA1E"
 msgid "Student safety and data"
-msgstr ""
+msgstr "Öğrenci güvenliği ve verileri"
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "5_dI1Q"
 msgid "No ads. Nothing sold."
-msgstr ""
+msgstr "Reklam yok. Satılan bir şey yok."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "tXFKoz"
 msgid "Not to students, not to families, not even without names."
-msgstr ""
+msgstr "Öğrencilere de ailelere de, isimler çıkarılsa bile."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "iW-0B0"
 msgid "Never used to train AI."
-msgstr ""
+msgstr "Yapay zekâ eğitmek için asla kullanılmaz."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "g4IhZ2"
 msgid "What a student writes, says or gets wrong never teaches a model."
-msgstr ""
+msgstr "Bir öğrencinin yazdığı, söylediği ya da yanlış yaptığı hiçbir şey bir modeli eğitmez."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "07pSiJ"
 msgid "AI is off to start."
-msgstr ""
+msgstr "Yapay zekâ başta kapalıdır."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "LWSoOw"
 msgid "Nothing reads or answers a student until your school turns it on, grade by grade. A family can say no for their child."
-msgstr ""
+msgstr "Okulunuz sınıf düzeyine göre açana kadar hiçbir şey öğrencinin yazdığını okumaz, ona cevap vermez. Aile, çocuğu için hayır diyebilir."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "rJEYQS"
 msgid "A person decides."
-msgstr ""
+msgstr "Kararı bir insan verir."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "0ivysu"
 msgid "No computer gives a final grade or puts a label on a child."
-msgstr ""
+msgstr "Hiçbir bilgisayar yıl sonu notu vermez, hiçbir çocuğu etiketlemez."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "kmXRlo"
 msgid "No faces. No tracking."
-msgstr ""
+msgstr "Yüz tanıma yok. Takip yok."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "aQUqe2"
 msgid "We don’t recognize faces, read emotions or follow where anyone is."
-msgstr ""
+msgstr "Yüzleri tanımayız, duyguları okumayız, kimsenin nerede olduğunu izlemeyiz."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "fIQB2_"
 msgid "Everything on record."
-msgstr ""
+msgstr "Her şey kayıt altında."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "xeOLGM"
 msgid "Your school sees who opened or changed a student’s record. Nobody can edit that list."
-msgstr ""
+msgstr "Okulunuz, bir öğrencinin kaydını kimin açtığını ya da değiştirdiğini görür. Bu listeyi kimse değiştiremez."
 
 #. Answers “Does a child need an email or a phone?”
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "-ZjGNh"
 msgid "No. Children log in with a class code, a printed card or pictures, and a whole class can work from one phone and paper."
-msgstr ""
+msgstr "Hayır. Çocuklar sınıf koduyla, basılı bir kartla ya da resimlerle giriş yapar. Bütün bir sınıf tek telefon ve kâğıtla çalışabilir."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "0NOKVS"
 msgid "Does a child need an email or a phone?"
-msgstr ""
+msgstr "Çocuğun e-postası ya da telefonu olması gerekir mi?"
 
 #. Answers “Who can see a student's records?”
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "rmrCGe"
 msgid "Only the people your school gives a role to, and only the part that role needs: a teacher sees their own classes. When someone leaves, their access ends at once."
-msgstr ""
+msgstr "Yalnızca okulunuzun rol verdiği kişiler, yalnızca o rolün gerektirdiği kısmı görür: öğretmen kendi sınıflarını görür. Biri ayrıldığında erişimi hemen sona erer."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "w7bqky"
 msgid "Who can see a student’s records?"
-msgstr ""
+msgstr "Bir öğrencinin kayıtlarını kimler görebilir?"
 
 #. Answers “What if a message to a family is forwarded?”
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "QTFDYX"
 msgid "The link shows that one message. Anything else about the child asks for a code sent to that adult’s own phone or email. If the school says an adult may no longer see a child, their links stop working at once."
-msgstr ""
+msgstr "Bağlantı yalnızca o mesajı gösterir. Çocukla ilgili başka her şey için o yetişkinin kendi telefonuna ya da e-postasına gönderilen kod istenir. Okul, bir yetişkinin çocuğu artık göremeyeceğini bildirirse bağlantıları hemen çalışmaz olur."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "gn9fJf"
 msgid "What if a message to a family is forwarded?"
-msgstr ""
+msgstr "Aileye giden mesaj başkasına iletilirse ne olur?"
 
 #. Answers “Does AI read our messages to families?”
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "-Ka_IQ"
 msgid "Only to translate them, to write down what a family said out loud, or to read a message to them. Names are taken out of everything written first, and your school can turn it off."
-msgstr ""
+msgstr "Yalnızca çevirmek, bir ailenin sesli söylediğini yazıya dökmek ya da onlara mesaj okumak için. Yazılı her şeyden önce isimler çıkarılır. Okulunuz bunu kapatabilir."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "F8ADxi"
 msgid "Does AI read our messages to families?"
-msgstr ""
+msgstr "Yapay zekâ ailelere yazdığımız mesajları okuyor mu?"
 
 #. Answers “What does the camera keep?”
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "YXabE2"
 msgid "Nothing of the class. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work. So is a photo a student takes of their own page."
-msgstr ""
+msgstr "Sınıfa ait hiçbir şey. Kâğıttaki cevaplar öğretmenin telefonunda okunur. Sınavda yazılı cevap isteniyorsa yalnızca öğrencinin yazdığı, onun ödevi olarak saklanır. Öğrencinin kendi sayfasından çektiği fotoğraf da öyle."
 
 #. A parent asks about the phone camera that reads what a class answered on paper.
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "WUATFR"
 msgid "What does the camera keep?"
-msgstr ""
+msgstr "Kamera neyi saklar?"
 
 #. Answers “Do you keep recordings of children?”
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "KyQFg1"
 msgid "Never of a child reading aloud. When your school turns it on, the sound is used for a few seconds to follow the words, and then it’s gone. What stays is how fast they read and which words were hard."
-msgstr ""
+msgstr "Sesli okuyan bir çocuğun kaydı asla saklanmaz. Okulunuz bunu açarsa ses, kelimeleri takip etmek için birkaç saniye kullanılır ve silinir. Geriye yalnızca okuma hızı ve zorlandığı kelimeler kalır."
 
 #. A parent asks what happens to their child's voice when they read aloud.
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "Ae4K1L"
 msgid "Do you keep recordings of children?"
-msgstr ""
+msgstr "Çocukların ses kayıtlarını saklıyor musunuz?"
 
 #. Answers “What if a student needs help?”
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "doROZp"
 msgid "They can ask for an adult at school from any page, without saying why, and your school chooses who answers. We don’t promise that a computer will notice a child in danger."
-msgstr ""
+msgstr "Nedenini söylemeden, her sayfadan okuldaki bir yetişkini isteyebilir. Kimin cevap vereceğini okulunuz seçer. Tehlikedeki bir çocuğu bilgisayarın fark edeceğine söz vermeyiz."
 
 #. A parent asks what happens when a student is in trouble or in danger.
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "RPWash"
 msgid "What if a student needs help?"
-msgstr ""
+msgstr "Bir öğrencinin yardıma ihtiyacı olursa ne olur?"
 
 #. Answers “Can we take our data with us?”
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "xgtC4q"
 msgid "Yes, any day, not only when you leave. After a contract ends you have 90 days to take it, and then we delete it."
-msgstr ""
+msgstr "Evet, yalnızca ayrılırken değil, istediğiniz gün. Sözleşme bittikten sonra verileri almak için 90 gününüz olur, sonra sileriz."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "WziYcB"
 msgid "Can we take our data with us?"
-msgstr ""
+msgstr "Verilerimizi yanımızda götürebilir miyiz?"
 
 #. Under “Children learn. Adults decide.”
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "xN4maz"
 msgid "Your school owns its data. We use it only for your classes, and give it back when you ask."
-msgstr ""
+msgstr "Veriler okulunuzundur. Onları yalnızca sınıflarınız için kullanır, istediğinizde geri veririz."
 
 #. The headline of the page on student safety: made for children, with adults in charge. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "HsOKjq"
 msgid "Children learn. <em>Adults decide.</em>"
-msgstr ""
+msgstr "Çocuklar öğrenir. <em>Yetişkinler karar verir.</em>"
 
 #. The page for towns, districts and school networks in search results.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "1XTvp2"
 msgid "One contract for every school in a town, a district or a network: lessons for your curriculum, attendance, tests, grades and messages to families. Pay by invoice."
-msgstr ""
+msgstr "Bir ilçedeki, ildeki ya da okul ağındaki bütün okullar için tek sözleşme: müfredatınıza uygun dersler, yoklama, sınavlar, notlar ve ailelere mesajlar. Faturayla ödenir."
 
 #. The title of the page for a town, a district or a network of schools, in search results and the browser tab.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "SiWBue"
 msgid "For towns and school networks"
-msgstr ""
+msgstr "İlçeler ve okul ağları için"
 
 #. The button that starts a conversation between a town and Zoonk.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "aX9C8R"
 msgid "Talk to us"
-msgstr ""
+msgstr "Bizimle konuşun"
 
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "iJzXBN"
 msgid "Thank you. We’ll write to you soon."
-msgstr ""
+msgstr "Teşekkürler. Yakında size yazacağız."
 
 #. An empty box for an email address.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -1783,7 +1783,7 @@ msgstr "E-posta"
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "RtPulN"
 msgid "It wasn’t sent. Try again."
-msgstr ""
+msgstr "Gönderilemedi. Tekrar deneyin."
 
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "vlKhIl"
@@ -1794,18 +1794,18 @@ msgstr "Adın"
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "gUds-y"
 msgid "Town, district or network"
-msgstr ""
+msgstr "İlçe, il ya da okul ağı"
 
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "qcNo8k"
 msgid "Phone (optional)"
-msgstr ""
+msgstr "Telefon (isteğe bağlı)"
 
 #. A field on the page for towns: the person's job there. It can stay empty.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "O_YiRM"
 msgid "What you do there (optional)"
-msgstr ""
+msgstr "Göreviniz (isteğe bağlı)"
 
 #. Sends what a town wrote to Zoonk's team.
 #. Sends an email.
@@ -1824,132 +1824,132 @@ msgstr "Gönder"
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "nKUSHJ"
 msgid "Your schools (optional)"
-msgstr ""
+msgstr "Okullarınız (isteğe bağlı)"
 
 #. An example in an empty field on the page for towns.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "-hSb8l"
 msgid "14 schools, about 3,000 students. We want to start in February."
-msgstr ""
+msgstr "14 okul, yaklaşık 3.000 öğrenci. Şubatta başlamak istiyoruz."
 
 #. Answers “How do we start?” on the page for towns.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "6mB5vb"
 msgid "Tell us which schools and how many students. We send a contract, you sign it, and every school opens on the same day. You pay by invoice."
-msgstr ""
+msgstr "Hangi okullar olduğunu ve kaç öğrenci bulunduğunu yazın. Sözleşmeyi göndeririz, imzalarsınız, bütün okullar aynı gün açılır. Ödeme faturayla yapılır."
 
 #. A town asks how it buys the product for its schools.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "AbCe7t"
 msgid "How do we start?"
-msgstr ""
+msgstr "Nasıl başlarız?"
 
 #. Answers “Does it handle enrollment, meals and transport?” on the page for towns.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "GFdVPC"
 msgid "Not yet. Today it covers teaching, attendance, tests, grades and families. Keep the system you use for the rest."
-msgstr ""
+msgstr "Henüz değil. Bugün dersleri, yoklamayı, sınavları, notları ve aileleri kapsıyor. Geri kalanı için kullandığınız sisteme devam edin."
 
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "AIsF1G"
 msgid "Does it handle enrollment, meals and transport?"
-msgstr ""
+msgstr "Kayıt, yemek ve servis işlerini de kapsıyor mu?"
 
 #. Answers “Can the education office see every school at once?” on the page for towns.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "7yHOZ3"
 msgid "Not on one screen yet. Each principal sees their own school’s results, and can share them with you."
-msgstr ""
+msgstr "Henüz tek ekranda değil. Her müdür kendi okulunun sonuçlarını görür ve sizinle paylaşabilir."
 
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "keDYg7"
 msgid "Can the education office see every school at once?"
-msgstr ""
+msgstr "Eğitim müdürlüğü bütün okulları birden görebilir mi?"
 
 #. Answers “Our schools have few computers.” on the page for towns.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "0_kSPi"
 msgid "One phone and a printer are enough for a class. Students answer on paper, and the phone reads it."
-msgstr ""
+msgstr "Bir sınıf için bir telefon ve bir yazıcı yeter. Öğrenciler kâğıda cevaplar, telefon okur."
 
 #. A worry a town brings, said as a statement.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "cymqWH"
 msgid "Our schools have few computers."
-msgstr ""
+msgstr "Okullarımızda az bilgisayar var."
 
 #. The last line of the page for towns, over the form that writes to us. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "2oiEiv"
 msgid "How many schools <em>do you have?</em>"
-msgstr ""
+msgstr "<em>Kaç okulunuz</em> var?"
 
 #. Under “One contract. Every school.” on the page for towns.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "pih812"
 msgid "Lessons for your curriculum, attendance, tests, grades and messages to families, in every school of your town, district or network."
-msgstr ""
+msgstr "Müfredatınıza uygun dersler, yoklama, sınavlar, notlar ve ailelere mesajlar. İlçenizdeki, ilinizdeki ya da ağınızdaki her okulda."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "SNotXX"
 msgid "A town’s contract: 14 schools, one plan and its invoices."
-msgstr ""
+msgstr "Bir ilçenin sözleşmesi: 14 okul, bir paket ve faturaları."
 
 #. The headline of the page for towns: they sign once for all their schools. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "ubzdR7"
 msgid "One contract. <em>Every school.</em>"
-msgstr ""
+msgstr "Tek bir sözleşme. <em>Bütün okullar.</em>"
 
 #. On the page for towns: what each teacher gets, whatever their school has. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "fmiBAN"
 msgid "The same good class <em>in every school.</em>"
-msgstr ""
+msgstr "<em>Her okulda</em> aynı iyi ders."
 
 #. Under “The same good class in every school.”
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "8VOhGf"
 msgid "Every teacher starts from your official curriculum, with a lesson, an activity, a worksheet and a check for each code."
-msgstr ""
+msgstr "Her öğretmen resmî müfredattan başlar. Her kod için bir ders, bir etkinlik, bir çalışma kâğıdı ve hızlı bir kontrol vardır."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "b4T4kX"
 msgid "A class ready to teach for a code of Brazil’s curriculum."
-msgstr ""
+msgstr "Brezilya müfredatındaki bir kod için işlenmeye hazır ders."
 
 #. On the page for towns: a class needs little equipment. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "6eLwgq"
 msgid "One phone <em>is enough.</em>"
-msgstr ""
+msgstr "<em>Tek bir telefon</em> yeter de artar."
 
 #. Under “One phone is enough.”
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "yVOTyV"
 msgid "Attendance, and questions and tests on paper, need a teacher’s phone and a printer. Tablets help, and nobody waits for them."
-msgstr ""
+msgstr "Yoklama ile kâğıt üzerindeki sorular ve sınavlar için öğretmenin telefonu ve bir yazıcı yeter. Tablet işe yarar ama kimse tablet beklemek zorunda değil."
 
 #. On the page for towns: each school's students come from the lists the town has. <em> marks the part on its own line.
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "zPsZow"
 msgid "Send your lists. <em>We’ll do the rest.</em>"
-msgstr ""
+msgstr "Listelerinizi gönderin. <em>Gerisi bizde.</em>"
 
 #. Under “Send your lists. We’ll do the rest.”
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "zvPa_8"
 msgid "Bringing in students and classes, and teaching your teams online, is part of the price."
-msgstr ""
+msgstr "Öğrencileri ve sınıfları aktarmak, ekiplerinize çevrim içi eğitim vermek fiyata dahildir."
 
 #. What a class sees on a big screen.
 #: src/app/[lang]/(task)/board/[code]/page.tsx
 #: src/app/[lang]/(task)/board/page.tsx
 msgctxt "5hUPMv"
 msgid "Board"
-msgstr ""
+msgstr "Büyük ekran"
 
 #. A teacher asks the whole class at once.
 #: src/app/[lang]/(task)/classes/[classId]/ask/page.tsx
@@ -1959,13 +1959,13 @@ msgstr ""
 #: src/components/search/use-class-tasks.ts
 msgctxt "206h46"
 msgid "Ask everyone"
-msgstr ""
+msgstr "Herkese soru sor"
 
 #: src/app/[lang]/(task)/classes/[classId]/show/[lessonId]/page.tsx
 #: src/components/room/room-start.tsx
 msgctxt "yXe6li"
 msgid "Show a lesson"
-msgstr ""
+msgstr "Ders göster"
 
 #: src/app/[lang]/(task)/lesson/[assignmentId]/page.tsx
 #: src/app/[lang]/(task)/library/training/[courseId]/[lessonId]/page.tsx
@@ -1979,41 +1979,41 @@ msgstr "Ders"
 #: src/components/work/give-menu.tsx
 msgctxt "schoolPractice"
 msgid "Practice"
-msgstr ""
+msgstr "Alıştırma"
 
 #. [button] Reads a pile of paper tests with the phone's camera.
 #: src/app/[lang]/(task)/tests/[assignmentId]/scan/page.tsx
 #: src/components/tests/test-steps.tsx
 msgctxt "UnRMh2"
 msgid "Read the tests"
-msgstr ""
+msgstr "Sınavları oku"
 
 #. The product's name. Zoonk is the company's name and stays as it is.
 #: src/app/[lang]/layout.tsx
 #: src/components/app/school-identity.tsx
 msgctxt "K92tsq"
 msgid "Zoonk for Schools"
-msgstr ""
+msgstr "Okullar için Zoonk"
 
 #: src/camera/camera-view.tsx
 msgctxt "lKybrY"
 msgid "Opening the camera"
-msgstr ""
+msgstr "Kamera açılıyor"
 
 #: src/camera/camera-view.tsx
 msgctxt "8B9RUZ"
 msgid "Let this site use the camera in your browser’s settings, then try again."
-msgstr ""
+msgstr "Tarayıcı ayarlarından bu sitenin kamerayı kullanmasına izin verip tekrar deneyin."
 
 #: src/camera/camera-view.tsx
 msgctxt "7bWnbB"
 msgid "No camera here"
-msgstr ""
+msgstr "Burada kamera yok"
 
 #: src/camera/camera-view.tsx
 msgctxt "FnZf1n"
 msgid "The camera stopped"
-msgstr ""
+msgstr "Kamera durdu"
 
 #. Takes a test they already handed in once more.
 #. Sends what wasn't saved again.
@@ -2038,101 +2038,101 @@ msgstr "Tekrar dene"
 #: src/components/absences/absence-list.tsx
 msgctxt "r6y1LY"
 msgid "Nobody knows where they are"
-msgstr ""
+msgstr "Nerede olduğunu kimse bilmiyor"
 
 #. A family said their child comes later.
 #: src/components/absences/absence-list.tsx
 #: src/components/absences/family-said.tsx
 msgctxt "Sv67YB"
 msgid "Coming later"
-msgstr ""
+msgstr "Daha sonra gelecek"
 
 #. No adult of this child can get a message from the school.
 #: src/components/absences/absence-list.tsx
 msgctxt "LWFA9y"
 msgid "Nobody to write to"
-msgstr ""
+msgstr "Mesaj gönderilecek kimse yok"
 
 #. A child wasn't at school on an earlier day, and the school heard too late to ask the family why.
 #: src/components/absences/absence-list.tsx
 msgctxt "lOEQCz"
 msgid "Nobody asked the family"
-msgstr ""
+msgstr "Aileye sorulmadı"
 
 #. A family opened a message and hasn't answered.
 #: src/components/absences/absence-list.tsx
 msgctxt "8kJV8s"
 msgid "Read, no answer"
-msgstr ""
+msgstr "Okundu, cevap yok"
 
 #. A message left and nobody opened it.
 #: src/components/absences/absence-list.tsx
 msgctxt "xOXnlQ"
 msgid "Not opened yet"
-msgstr ""
+msgstr "Henüz açılmadı"
 
 #. The family of a child who isn't at school answered in their own words, which somebody at school reads.
 #: src/components/absences/absence-list.tsx
 msgctxt "Vf5Edi"
 msgid "Read their answer"
-msgstr ""
+msgstr "Cevabı okunacak"
 
 #. A message about a child who isn't at school reached nobody.
 #: src/components/absences/absence-list.tsx
 msgctxt "ikuz3G"
 msgid "Nobody opened it"
-msgstr ""
+msgstr "Kimse açmadı"
 
 #. A message is about to go out.
 #: src/components/absences/absence-list.tsx
 msgctxt "a992Qk"
 msgid "Asking the family"
-msgstr ""
+msgstr "Aileye soruluyor"
 
 #: src/components/absences/absence-list.tsx
 #: src/components/absences/family-calls.tsx
 msgctxt "BQmn02"
 msgid "Somebody already closed this one"
-msgstr ""
+msgstr "Bununla biri ilgilendi bile"
 
 #. A child who was at school this morning and isn't in class anymore, with when a class last had them.
 #: src/components/absences/absence-list.tsx
 msgctxt "Kq-FNG"
 msgid "In class until {time}"
-msgstr ""
+msgstr "Son görüldüğü ders: {time}"
 
 #: src/components/absences/absence-list.tsx
 msgctxt "ArBEyJ"
 msgid "If nobody finds them"
-msgstr ""
+msgstr "Kimse bulamazsa"
 
 #: src/components/absences/absence-list.tsx
 msgctxt "oJyCsU"
 msgid "Why wasn’t {name} here?"
-msgstr ""
+msgstr "{name} neden gelmedi?"
 
 #: src/components/absences/absence-list.tsx
 msgctxt "n3GPtw"
 msgid "Where is {name}?"
-msgstr ""
+msgstr "{name} nerede?"
 
 #. A field: somebody found out why a child missed a day of school.
 #: src/components/absences/absence-list.tsx
 msgctxt "fpLan9"
 msgid "Why weren’t they here?"
-msgstr ""
+msgstr "Neden gelmedi?"
 
 #. A field: somebody found out where a child who isn't at school is.
 #: src/components/absences/absence-list.tsx
 msgctxt "Oxdxu_"
 msgid "Where are they?"
-msgstr ""
+msgstr "Nerede?"
 
 #. [button] Closes the alarm about a child.
 #: src/components/absences/absence-list.tsx
 msgctxt "I0Xzdz"
 msgid "Found"
-msgstr ""
+msgstr "Bulundu"
 
 #. [button] Ends what a person was doing and closes it.
 #. [button] Leaves a finished lesson for the Today page.
@@ -2164,72 +2164,72 @@ msgstr "Tamam"
 #: src/components/absences/absence-list.tsx
 msgctxt "VeEs_e"
 msgid "Everyone is accounted for"
-msgstr ""
+msgstr "Herkesin nerede olduğu belli"
 
 #. A child, or several, isn't at school and the family didn't know. Nobody knows where they are.
 #: src/components/absences/alarm-bar.tsx
 msgctxt "uLPsRI"
 msgid "{count, plural, one {Where is {names}?} other {Where are {names}?}}"
-msgstr ""
+msgstr "{count, plural, one {{names} nerede?} other {{names} nerede?}}"
 
 #. Opens whom to phone about a missing child.
 #: src/components/absences/alarm-bar.tsx
 msgctxt "GHUx_g"
 msgid "Call home now"
-msgstr ""
+msgstr "Aileyi ara"
 
 #. [button] An adult of a missing child answered the school's phone call.
 #: src/components/absences/family-calls.tsx
 msgctxt "z1URr5"
 msgid "{name} answered"
-msgstr ""
+msgstr "{name} cevap verdi"
 
 #. Somebody at school said they're calling a child's family.
 #: src/components/absences/family-calls.tsx
 msgctxt "MbVSdL"
 msgid "{name} is calling"
-msgstr ""
+msgstr "{name} arıyor"
 
 #: src/components/absences/family-calls.tsx
 msgctxt "2fdfP7"
 msgid "There’s no phone for this family. Look at the enrollment form."
-msgstr ""
+msgstr "Bu ailenin telefonu kayıtlı değil. Kayıt formuna bakın."
 
 #. A parent says something is wrong or missing in what the school knows about a child's health.
 #: src/components/absences/family-requests.tsx
 msgctxt "NUjTqp"
 msgid "Change what everyone knows about {child}’s health?"
-msgstr ""
+msgstr "{child}: sağlığı hakkında herkesin bildikleri değiştirilsin mi?"
 
 #: src/components/absences/family-requests.tsx
 #: src/components/people/person-health.tsx
 msgctxt "C7kpoB"
 msgid "Asked by {name}"
-msgstr ""
+msgstr "İsteyen: {name}"
 
 #: src/components/absences/family-requests.tsx
 #: src/components/people/person-health.tsx
 #: src/components/today/late-changes.tsx
 msgctxt "L811HT"
 msgid "Somebody already answered this one"
-msgstr ""
+msgstr "Buna biri cevap verdi bile"
 
 #: src/components/absences/family-requests.tsx
 msgctxt "LSsdpU"
 msgid "Families asked"
-msgstr ""
+msgstr "Ailelerin istekleri"
 
 #. A family asks the office to let another adult pick a child up.
 #: src/components/absences/family-requests.tsx
 msgctxt "-iE8sY"
 msgid "{name} can pick up {child}?"
-msgstr ""
+msgstr "{name} şu çocuğu okuldan alabilsin mi: {child}?"
 
 #. A family asks the office to take an adult off a child.
 #: src/components/absences/family-requests.tsx
 msgctxt "d5l9HR"
 msgid "Take {name} off {child}?"
-msgstr ""
+msgstr "{child}: {name} artık velisi olmasın mı?"
 
 #. [pass-option] An answer to a question on the screen.
 #: src/components/absences/family-requests.tsx
@@ -2262,25 +2262,25 @@ msgstr "Başka bir şey"
 #: src/components/family/tell-absence.tsx
 msgctxt "sYGMhe"
 msgid "Sick"
-msgstr ""
+msgstr "Hasta"
 
 #. What a family tapped when the school asked where their child is.
 #: src/components/absences/family-said.tsx
 msgctxt "rwphK6"
 msgid "Didn’t know"
-msgstr ""
+msgstr "Haberi yoktu"
 
 #: src/components/absences/family-said.tsx
 #: src/components/messages/talk.tsx
 msgctxt "2hKXu7"
 msgid "Their voice"
-msgstr ""
+msgstr "Sesli cevap"
 
 #. Beside words a family texted while their child was away, when nobody can tell what they're about.
 #: src/components/absences/family-said.tsx
 msgctxt "xSHk35"
 msgid "May be about something else"
-msgstr ""
+msgstr "Başka bir konuda olabilir"
 
 #: src/components/app/account-menu.tsx
 msgctxt "FRwDt3"
@@ -2290,12 +2290,12 @@ msgstr "Arkadaşın"
 #: src/components/app/account-menu.tsx
 msgctxt "RORTHL"
 msgid "Not everything is sent yet"
-msgstr ""
+msgstr "Henüz her şey gönderilmedi"
 
 #: src/components/app/account-menu.tsx
 msgctxt "84R3sg"
 msgid "What you did with {names} is only on this phone. Logging out deletes it."
-msgstr ""
+msgstr "Burada yaptıklarınız yalnızca bu telefonda: {names}. Çıkış yaparsanız silinir."
 
 #: src/components/app/account-menu.tsx
 msgctxt "r5QD8t"
@@ -2328,53 +2328,53 @@ msgstr "Kaydet"
 #: src/components/app/grade-tabs.tsx
 msgctxt "gNmJyR"
 msgid "Grade levels"
-msgstr ""
+msgstr "Sınıf düzeyleri"
 
 #: src/components/app/keep-the-day.tsx
 #: src/components/room/use-room-sync.ts
 msgctxt "rXmbCm"
 msgid "What {name} answered couldn’t be saved."
-msgstr ""
+msgstr "{name}: cevaplar kaydedilemedi."
 
 #: src/components/app/keep-the-day.tsx
 msgctxt "6EUDpm"
 msgid "Some tests of {name} couldn’t be saved. Read them again."
-msgstr ""
+msgstr "{name}: bazı sınavlar kaydedilemedi. Onları yeniden okutun."
 
 #: src/components/app/keep-the-day.tsx
 #: src/components/attendance/attendance-screen.tsx
 msgctxt "BhndI8"
 msgid "{name}’s attendance couldn’t be saved. Take it again."
-msgstr ""
+msgstr "{name}: yoklama kaydedilemedi. Yeniden alın."
 
 #: src/components/app/left-school.tsx
 msgctxt "-gzLzM"
 msgid "You’re not at {school} anymore."
-msgstr ""
+msgstr "Artık bu okulda değilsiniz: {school}."
 
 #: src/components/app/offline-app.tsx
 #: src/components/room/followed-board.tsx
 msgctxt "4LFL-c"
 msgid "No internet"
-msgstr ""
+msgstr "İnternet yok"
 
 #: src/components/app/school-menu.tsx
 msgctxt "tKyXrT"
 msgid ", open another school"
-msgstr ""
+msgstr ", başka bir okul aç"
 
 #. Names the app's main navigation for screen readers.
 #: src/components/app/school-navigation.tsx
 msgctxt "QCv9lw"
 msgid "Main menu"
-msgstr ""
+msgstr "Ana menü"
 
 #: src/components/app/sign-in-gate.tsx
 #: src/components/enter/ask-teacher.tsx
 #: src/components/lesson/lesson-stops.tsx
 msgctxt "_KSJ4Q"
 msgid "Your school isn’t using Zoonk right now. Ask your teacher."
-msgstr ""
+msgstr "Okulun şu anda Zoonk kullanmıyor. Öğretmenine sor."
 
 #: src/components/app/sign-in-gate.tsx
 #: src/components/lesson/lesson-stops.tsx
@@ -2399,27 +2399,27 @@ msgstr "Giriş yap"
 #: src/components/results/use-change-text.ts
 msgctxt "S6WCG6"
 msgid "Too few students to say"
-msgstr ""
+msgstr "Bir şey söylemek için öğrenci sayısı çok az"
 
 #: src/components/ask/ask-screen.tsx
 msgctxt "-04q6_"
 msgid "How many came today, by class?"
-msgstr ""
+msgstr "Bugün her sınıftan kaç öğrenci geldi?"
 
 #: src/components/ask/ask-screen.tsx
 msgctxt "DE_79X"
 msgid "How was attendance each month?"
-msgstr ""
+msgstr "Aylara göre devam nasıldı?"
 
 #: src/components/ask/ask-screen.tsx
 msgctxt "v5gPtU"
 msgid "How many students are in each grade?"
-msgstr ""
+msgstr "Her sınıf düzeyinde kaç öğrenci var?"
 
 #: src/components/ask/ask-screen.tsx
 msgctxt "ynWMp2"
 msgid "Last week"
-msgstr ""
+msgstr "Geçen hafta"
 
 #: src/components/ask/ask-screen.tsx
 msgctxt "J3fNDZ"
@@ -2436,30 +2436,30 @@ msgstr "Bu hafta"
 #: src/components/week/week-screen.tsx
 msgctxt "lPShsT"
 msgid "This year"
-msgstr ""
+msgstr "Bu yıl"
 
 #. Asks what somebody wants to know.
 #: src/components/ask/ask-screen.tsx
 msgctxt "9A9ZW1"
 msgid "What about it?"
-msgstr ""
+msgstr "Ne öğrenmek istiyorsunuz?"
 
 #: src/components/ask/ask-screen.tsx
 msgctxt "10Wgmw"
 msgid "Which subject?"
-msgstr ""
+msgstr "Hangi ders?"
 
 #. Asks for which days somebody wants a number.
 #: src/components/ask/ask-screen.tsx
 msgctxt "b2yUQk"
 msgid "When?"
-msgstr ""
+msgstr "Ne zaman?"
 
 #. Asks for which class or grade.
 #: src/components/ask/ask-screen.tsx
 msgctxt "PtLljQ"
 msgid "Which one?"
-msgstr ""
+msgstr "Hangi sınıf?"
 
 #. A question couldn't be looked up, such as without internet.
 #: src/components/ask/ask-screen.tsx
@@ -2470,42 +2470,42 @@ msgstr ""
 #: src/components/family/say-more.tsx
 msgctxt "fbQNnp"
 msgid "That didn’t get through. Try again."
-msgstr ""
+msgstr "Soru iletilemedi. Tekrar deneyin."
 
 #: src/components/ask/ask-screen.tsx
 msgctxt "VrHMfO"
 msgid "Nobody can count what hasn’t happened yet."
-msgstr ""
+msgstr "Henüz olmamış bir şey sayılamaz."
 
 #. Why a question about one teacher or student isn't answered with a number.
 #: src/components/ask/ask-screen.tsx
 msgctxt "i9s9u1"
 msgid "Numbers here are never about one person."
-msgstr ""
+msgstr "Buradaki sayılar asla tek bir kişi hakkında değildir."
 
 #. Why a question about health, money or families isn't answered.
 #: src/components/ask/ask-screen.tsx
 msgctxt "8_m3_J"
 msgid "That’s private, so it isn’t counted here."
-msgstr ""
+msgstr "Bu gizli bir bilgi, o yüzden burada sayılmaz."
 
 #: src/components/ask/ask-screen.tsx
 msgctxt "pdG4Cn"
 msgid "That’s a lot of questions for one day. Ask again tomorrow."
-msgstr ""
+msgstr "Bugün çok soru sordunuz. Yarın yine sorun."
 
 #. A question about a school that our numbers can't answer.
 #: src/components/ask/ask-screen.tsx
 msgctxt "4o8MdK"
 msgid "There’s nothing here that answers that."
-msgstr ""
+msgstr "Burada bunun cevabı yok."
 
 #. Over what somebody typed, to send it to the people who make the app.
 #: src/components/ask/ask-screen.tsx
 #: src/components/search/search-dialog.tsx
 msgctxt "qBp_Uf"
 msgid "Ask the Zoonk team"
-msgstr ""
+msgstr "Zoonk ekibine sor"
 
 #. The field for a question about a school's own numbers, such as attendance.
 #: src/components/ask/ask-screen.tsx
@@ -2513,7 +2513,7 @@ msgstr ""
 #: src/components/search/use-page-tasks.ts
 msgctxt "ILUiV0"
 msgid "Ask about your school"
-msgstr ""
+msgstr "Okulunuz hakkında soru sorun"
 
 #: src/components/ask/export-answer-button.tsx
 #: src/components/history/export-day.tsx
@@ -2526,7 +2526,7 @@ msgstr "İndir"
 #: src/components/ask/numbers-found.tsx
 msgctxt "ysu4DE"
 msgid "compared with {before}"
-msgstr ""
+msgstr "karşılaştırılan: {before}"
 
 #. [button] Opens who asked for this person.
 #. [button] Opens who isn't at school.
@@ -2534,68 +2534,68 @@ msgstr ""
 #: src/components/today/use-waiting-lines.ts
 msgctxt "IKaBOt"
 msgid "See who"
-msgstr ""
+msgstr "Kim olduğunu gör"
 
 #. {day} is the next day a class has nothing planned, such as “tomorrow”.
 #: src/components/ask/plans-found.tsx
 msgctxt "33eY9j"
 msgid "Next free class: {day}"
-msgstr ""
+msgstr "Planlanmamış ilk ders: {day}"
 
 #. Every class of the next weeks has a plan.
 #: src/components/ask/plans-found.tsx
 msgctxt "FMSYQT"
 msgid "No free class soon"
-msgstr ""
+msgstr "Yakında planlanmamış ders yok"
 
 #. How many classes a teacher has planned.
 #: src/components/ask/plans-found.tsx
 msgctxt "CwjCIZ"
 msgid "{count, plural, =0 {Nothing planned yet} one {# class planned} other {# classes planned}}"
-msgstr ""
+msgstr "{count, plural, =0 {Henüz plan yok} one {# ders planlandı} other {# ders planlandı}}"
 
 #. A lesson plan somebody can teach now.
 #: src/components/ask/topics-found.tsx
 msgctxt "JM10W-"
 msgid "Ready to teach"
-msgstr ""
+msgstr "İşlenmeye hazır"
 
 #: src/components/ask/topics-found.tsx
 #: src/components/library/found-items.tsx
 #: src/components/search/search-dialog.tsx
 msgctxt "YkZ1cm"
 msgid "Nothing found. Try other words."
-msgstr ""
+msgstr "Sonuç yok. Başka kelimeler deneyin."
 
 #. None of some topics has a lesson plan.
 #: src/components/ask/topics-found.tsx
 msgctxt "tksLxA"
 msgid "None is ready yet"
-msgstr ""
+msgstr "Henüz hazır olan yok"
 
 #. How many of the topics below have a lesson plan.
 #: src/components/ask/topics-found.tsx
 msgctxt "zSxyAr"
 msgid "{count} of {total} ready to teach"
-msgstr ""
+msgstr "{count} / {total} işlenmeye hazır"
 
 #. Over the days a student was away or late.
 #: src/components/ask/use-answer-words.ts
 #: src/lib/records/record-words.ts
 msgctxt "xRueo9"
 msgid "Absences"
-msgstr ""
+msgstr "Devamsızlıklar"
 
 #: src/components/ask/use-answer-words.ts
 msgctxt "eSwDHT"
 msgid "Messages from families"
-msgstr ""
+msgstr "Ailelerden mesajlar"
 
 #. The next day a class has nothing planned.
 #: src/components/ask/use-answer-words.ts
 msgctxt "9P7vKf"
 msgid "Next free class"
-msgstr ""
+msgstr "Planlanmamış ilk ders"
 
 #. What a school's results are counted by: the questions its students got right.
 #: src/components/ask/use-answer-words.ts
@@ -2603,73 +2603,73 @@ msgstr ""
 #: src/components/results/square-view.tsx
 msgctxt "xVAxAz"
 msgid "Questions right"
-msgstr ""
+msgstr "Doğru cevaplar"
 
 #. Somebody asked if attendance is changing, and the school year just began.
 #: src/components/ask/use-answer-words.ts
 msgctxt "iPQWkE"
 msgid "Not enough months yet"
-msgstr ""
+msgstr "Henüz yeterli ay yok"
 
 #. Somebody asked what fell or rose, in a school's first term.
 #: src/components/ask/use-answer-words.ts
 msgctxt "IV2oIx"
 msgid "Nothing to compare with yet"
-msgstr ""
+msgstr "Henüz karşılaştıracak bir şey yok"
 
 #. No grade, class or subject has a lower number.
 #: src/components/ask/use-answer-words.ts
 msgctxt "Ay7dlG"
 msgid "None fell"
-msgstr ""
+msgstr "Düşen yok"
 
 #. No grade, class or subject has a higher number.
 #: src/components/ask/use-answer-words.ts
 msgctxt "gaD8BW"
 msgid "None rose"
-msgstr ""
+msgstr "Yükselen yok"
 
 #. How many of some grades, classes or subjects have a lower number than before.
 #: src/components/ask/use-answer-words.ts
 msgctxt "zLwH6a"
 msgid "{count} of {total} fell"
-msgstr ""
+msgstr "{count} / {total} düştü"
 
 #. How many of some grades, classes or subjects have a higher number than before.
 #: src/components/ask/use-answer-words.ts
 msgctxt "YPtdx8"
 msgid "{count} of {total} rose"
-msgstr ""
+msgstr "{count} / {total} yükseldi"
 
 #. A share, such as attendance, ended where it began. {away} is how far it went in between.
 #: src/components/ask/use-answer-words.ts
 msgctxt "tFotU8"
 msgid "It’s back at {value}, after {away}"
-msgstr ""
+msgstr "Yine {value}, arada {away} oldu"
 
 #. A share, such as attendance or a class's grades, is lower than before.
 #: src/components/ask/use-answer-words.ts
 msgctxt "a0ENu_"
 msgid "It fell from {before} to {value}"
-msgstr ""
+msgstr "Düştü: {before}, şimdi {value}"
 
 #. A share, such as attendance or a class's grades, is higher than before.
 #: src/components/ask/use-answer-words.ts
 msgctxt "o8uyb-"
 msgid "It rose from {before} to {value}"
-msgstr ""
+msgstr "Yükseldi: {before}, şimdi {value}"
 
 #. A share, such as attendance, hardly changed.
 #: src/components/ask/use-answer-words.ts
 msgctxt "hVhg2C"
 msgid "It stayed at {value}"
-msgstr ""
+msgstr "Değişmedi: {value}"
 
 #. A share, such as attendance, hardly changed. The two are a point apart.
 #: src/components/ask/use-answer-words.ts
 msgctxt "2_F2DH"
 msgid "It stayed between {low} and {high}"
-msgstr ""
+msgstr "{low} ile {high} arasında kaldı"
 
 #: src/components/ask/use-answer-words.ts
 #: src/components/classes/names-field.tsx
@@ -2679,76 +2679,76 @@ msgstr ""
 #: src/components/year/next-year.tsx
 msgctxt "jWH4Ql"
 msgid "{count, plural, one {# student} other {# students}}"
-msgstr ""
+msgstr "{count, plural, other {# öğrenci}}"
 
 #. How many students are away today without anybody saying why.
 #: src/components/ask/use-answer-words.ts
 msgctxt "ssZWDy"
 msgid "{count, plural, =0 {Nobody is away without a reason} one {# student is away and nobody said why} other {# students are away and nobody said why}}"
-msgstr ""
+msgstr "{count, plural, =0 {Habersiz gelmeyen yok} one {# öğrenci gelmedi, nedenini kimse bildirmedi} other {# öğrenci gelmedi, nedenini kimse bildirmedi}}"
 
 #. Messages from families that nobody at school opened since yesterday.
 #: src/components/ask/use-answer-words.ts
 msgctxt "3mJnFW"
 msgid "{count, plural, =0 {Every message from before today was opened} one {# family wrote before today and nobody opened it} other {# families wrote before today and nobody opened it}}"
-msgstr ""
+msgstr "{count, plural, =0 {Bugünden önceki bütün mesajlar açıldı} one {# aile bugünden önce yazdı, mesajını kimse açmadı} other {# aile bugünden önce yazdı, mesajlarını kimse açmadı}}"
 
 #. How many students missed one day of school.
 #: src/components/ask/use-answer-words.ts
 msgctxt "8-x6Mw"
 msgid "{count, plural, =0 {Nobody was away} one {# student was away} other {# students were away}}"
-msgstr ""
+msgstr "{count, plural, =0 {Herkes geldi} one {# öğrenci gelmedi} other {# öğrenci gelmedi}}"
 
 #. How many days students were away in some weeks, added up.
 #: src/components/ask/use-answer-words.ts
 msgctxt "YVIFKY"
 msgid "{count, plural, =0 {# absences} one {# absence} other {# absences}}"
-msgstr ""
+msgstr "{count, plural, =0 {# devamsızlık} one {# devamsızlık} other {# devamsızlık}}"
 
 #. What part of the students came to school.
 #: src/components/ask/use-answer-words.ts
 msgctxt "xUdpkN"
 msgid "{share} came"
-msgstr ""
+msgstr "{share} geldi"
 
 #: src/components/ask/use-answer-words.ts
 msgctxt "WguTJx"
 msgid "Nothing to show for that yet"
-msgstr ""
+msgstr "Bununla ilgili henüz gösterecek bir şey yok"
 
 #. {name} is a grade or a subject whose result fell since last term. The rest are shares.
 #: src/components/ask/use-answer-words.ts
 msgctxt "2az27o"
 msgid "{name} fell the most, from {before} to {value}"
-msgstr ""
+msgstr "En çok düşen: {name}. Önce {before}, şimdi {value}"
 
 #. {name} is a grade or a subject whose result rose since last term. The rest are shares.
 #: src/components/ask/use-answer-words.ts
 msgctxt "w1QBym"
 msgid "{name} rose the most, from {before} to {value}"
-msgstr ""
+msgstr "En çok yükselen: {name}. Önce {before}, şimdi {value}"
 
 #. {name} is a grade, a class, a subject or a day, and {value} its number.
 #: src/components/ask/use-answer-words.ts
 msgctxt "lm313c"
 msgid "{name} has the lowest: {value}"
-msgstr ""
+msgstr "En düşük: {name}, {value}"
 
 #. {name} is a grade, a class, a subject or a day, and {value} its number.
 #: src/components/ask/use-answer-words.ts
 msgctxt "53rQ76"
 msgid "{name} has the highest: {value}"
-msgstr ""
+msgstr "En yüksek: {name}, {value}"
 
 #: src/components/attendance/attendance-bar.tsx
 msgctxt "_wHs5y"
 msgid "Everyone’s here"
-msgstr ""
+msgstr "Herkes burada"
 
 #: src/components/attendance/attendance-bar.tsx
 msgctxt "Xnn5fD"
 msgid "Not taken yet"
-msgstr ""
+msgstr "Henüz alınmadı"
 
 #: src/components/attendance/attendance-bar.tsx
 #: src/components/data/family-asks.tsx
@@ -2768,26 +2768,26 @@ msgstr "İptal et"
 #: src/components/attendance/attendance-bar.tsx
 msgctxt "_GrwRF"
 msgid "See who’s missing"
-msgstr ""
+msgstr "Kim yok, gör"
 
 #: src/components/attendance/attendance-day.tsx
 #: src/components/work/give-choices.tsx
 msgctxt "FjXjZg"
 msgid "Another day"
-msgstr ""
+msgstr "Başka bir gün"
 
 #. [status] A missing child was found somewhere at school.
 #: src/components/attendance/attendance-face.tsx
 #: src/components/attendance/found-students.tsx
 msgctxt "childWasFound"
 msgid "Found"
-msgstr ""
+msgstr "Bulundu"
 
 #. Said by a screen reader after a student's name in the attendance list.
 #: src/components/attendance/attendance-face.tsx
 msgctxt "acEP8o"
 msgid "their family told the school"
-msgstr ""
+msgstr "ailesi okula haber verdi"
 
 #. When a class is at school.
 #: src/components/attendance/attendance-screen.tsx
@@ -2813,12 +2813,12 @@ msgstr "Akşam"
 #: src/components/attendance/attendance-screen.tsx
 msgctxt "5TfgmK"
 msgid "Who’s missing?"
-msgstr ""
+msgstr "Kim yok?"
 
 #: src/components/attendance/attendance-screen.tsx
 msgctxt "vGBfVh"
 msgid "No class this day"
-msgstr ""
+msgstr "Bu gün ders yok"
 
 #. How many students are here, of how many in the class.
 #. How many students answered, of how many in the class.
@@ -2834,40 +2834,40 @@ msgstr "{here, number} / {of, number}"
 #: src/components/attendance/picked-student.tsx
 msgctxt "D1cXis"
 msgid "Why…"
-msgstr ""
+msgstr "Nedeni…"
 
 #. [button] Takes attendance from the paper cards a class holds up.
 #: src/components/attendance/roll-actions.tsx
 msgctxt "qQXGj-"
 msgid "Use their cards"
-msgstr ""
+msgstr "Kartlarla al"
 
 #: src/components/attendance/saved-on-phone.tsx
 msgctxt "2jhMbM"
 msgid "Saved on this phone"
-msgstr ""
+msgstr "Bu telefona kaydedildi"
 
 #. A student was in class.
 #: src/components/attendance/which-is-right.tsx
 #: src/lib/records/record-words.ts
 msgctxt "9XODvv"
 msgid "Here"
-msgstr ""
+msgstr "Geldi"
 
 #: src/components/attendance/which-is-right.tsx
 msgctxt "uBJaNj"
 msgid "{name}: {mark}, as you said"
-msgstr ""
+msgstr "{name}: {mark}, sizin dediğiniz gibi"
 
 #: src/components/attendance/which-is-right.tsx
 msgctxt "QlQMA5"
 msgid "{name}: {mark}, as they said"
-msgstr ""
+msgstr "{name}: {mark}, diğerinin dediği gibi"
 
 #: src/components/attendance/which-is-right.tsx
 msgctxt "KllSbw"
 msgid "Which is right?"
-msgstr ""
+msgstr "Hangisi doğru?"
 
 #. Beside the reader's own name.
 #: src/components/attendance/which-is-right.tsx
@@ -2880,13 +2880,13 @@ msgstr "Sen"
 #: src/components/people/same-person.tsx
 msgctxt "PYDot-"
 msgid "Someone else"
-msgstr ""
+msgstr "Başka biri"
 
 #. Asked about one or two students who weren't on the teacher's attendance, by name below.
 #: src/components/attendance/which-is-right.tsx
 msgctxt "Zah8W2"
 msgid "Are they here?"
-msgstr ""
+msgstr "Geldiler mi?"
 
 #. Puts a student on the week's list.
 #. Puts more students in a class.
@@ -2915,52 +2915,52 @@ msgstr "Ekle"
 #: src/components/people/add-people.tsx
 msgctxt "i7ZzJu"
 msgid "Add a student"
-msgstr ""
+msgstr "Öğrenci ekle"
 
 #: src/components/attention/add-sheet.tsx
 msgctxt "cjqSfn"
 msgid "Student’s name"
-msgstr ""
+msgstr "Öğrencinin adı"
 
 #: src/components/attention/add-sheet.tsx
 msgctxt "c-h-I-"
 msgid "What did you see?"
-msgstr ""
+msgstr "Ne fark ettiniz?"
 
 #. Picks which steps the school took go in a letter about a student's absences.
 #: src/components/attention/notice-sheet.tsx
 msgctxt "v4K7dX"
 msgid "What the notice says you did"
-msgstr ""
+msgstr "Yazıda belirtilecek girişimleriniz"
 
 #: src/components/attention/plan-sheet.tsx
 msgctxt "lPpfr9"
 msgid "They don’t have this student anymore. Pick someone else."
-msgstr ""
+msgstr "Bu öğrenci artık onda değil. Başka birini seçin."
 
 #. [suggestion] Something to do about a student.
 #: src/components/attention/plan-sheet.tsx
 msgctxt "LnDWvs"
 msgid "Call home"
-msgstr ""
+msgstr "Ailesini ara"
 
 #. [suggestion] Something to do about a student.
 #: src/components/attention/plan-sheet.tsx
 msgctxt "_sR7Pf"
 msgid "Talk after class"
-msgstr ""
+msgstr "Dersten sonra konuş"
 
 #. [suggestion] Something to do about a student.
 #: src/components/attention/plan-sheet.tsx
 msgctxt "BIxPg0"
 msgid "Practice in class"
-msgstr ""
+msgstr "Sınıfta alıştırma yap"
 
 #. [suggestion] Something to do about a student.
 #: src/components/attention/plan-sheet.tsx
 msgctxt "F3NXVH"
 msgid "Meet the family"
-msgstr ""
+msgstr "Ailesiyle görüş"
 
 #. What a team does next about a student.
 #: src/components/attention/plan-sheet.tsx
@@ -2975,35 +2975,35 @@ msgstr "Sonraki adım"
 #: src/components/work/give-choices.tsx
 msgctxt "o8KenS"
 msgid "Who"
-msgstr ""
+msgstr "Kim"
 
 #. Takes a student off the week's list, with nothing to do about them.
 #: src/components/attention/plan-sheet.tsx
 msgctxt "TtyC9C"
 msgid "Nothing to do"
-msgstr ""
+msgstr "Yapılacak bir şey yok"
 
 #. Prints the letter the law asks for about a student's absences.
 #: src/components/attention/plan-sheet.tsx
 msgctxt "QMQwDE"
 msgid "Print the notice"
-msgstr ""
+msgstr "Yazıyı yazdır"
 
 #: src/components/attention/talk-row.tsx
 msgctxt "vhZPU6"
 msgid "Did it help?"
-msgstr ""
+msgstr "İşe yaradı mı?"
 
 #. [toggle] A step about a student was done.
 #: src/components/attention/talk-row.tsx
 msgctxt "knUjT2"
 msgid "Mark as done"
-msgstr ""
+msgstr "Yapıldı olarak işaretle"
 
 #: src/components/attention/talks.tsx
 msgctxt "5Oxotq"
 msgid "Taken off the list"
-msgstr ""
+msgstr "Listeden çıkarıldı"
 
 #: src/components/attention/talks.tsx
 #: src/components/courses/course-card.tsx
@@ -3031,7 +3031,7 @@ msgstr "Geri al"
 #: src/components/attention/talks.tsx
 msgctxt "-R0Yuv"
 msgid "The notice didn’t open. Try again."
-msgstr ""
+msgstr "Yazı açılmadı. Tekrar deneyin."
 
 #. Puts a student on the week's list.
 #. Picks a student.
@@ -3039,24 +3039,24 @@ msgstr ""
 #: src/components/tests/fit-students.tsx
 msgctxt "UvFUuq"
 msgid "Student"
-msgstr ""
+msgstr "Öğrenci"
 
 #: src/components/attention/talks.tsx
 msgctxt "BKlOTx"
 msgid "Nobody to talk about this week"
-msgstr ""
+msgstr "Bu hafta takip edilecek öğrenci yok"
 
 #. What was seen of a student: how many of the last school days they missed.
 #: src/components/attention/use-reason-text.ts
 msgctxt "qt3NqD"
 msgid "Away {away, number} of the last {of, number} days"
-msgstr ""
+msgstr "Son {of, number} günün {away, number} gününde gelmedi"
 
 #. What was seen of a student who misses one day of the week. {weekday} is its name, such as Monday.
 #: src/components/attention/use-reason-text.ts
 msgctxt "mtqbEX"
 msgid "{weekday}: away {away, number} of the last {of, number}"
-msgstr ""
+msgstr "{weekday}: son {of, number} haftanın {away, number} haftasında gelmedi"
 
 #. What was seen of a student's marks in one subject, such as 'Math from 9 to 5.9'.
 #: src/components/attention/use-reason-text.ts
@@ -3068,31 +3068,31 @@ msgstr "{subject}: {from} ile {to} arası"
 #: src/components/attention/use-reason-text.ts
 msgctxt "tOOV4U"
 msgid "{subject} fell"
-msgstr ""
+msgstr "{subject}: notları düştü"
 
 #. A student is close to missing more than the law allows. {least} is the least attendance, such as 75%.
 #: src/components/attention/use-reason-text.ts
 msgctxt "wd0V1X"
 msgid "{count, plural, one {# absence} other {# absences}}. The law asks for {least} attendance"
-msgstr ""
+msgstr "{count, plural, one {# devamsızlık} other {# devamsızlık}}. Yasal sınır: en az {least} devam"
 
 #. A student missed more than the law allows. {least} is the least attendance, such as 75%.
 #: src/components/attention/use-reason-text.ts
 msgctxt "ZK3OYe"
 msgid "{count, plural, one {# absence} other {# absences}}, more than the law allows with {least} attendance"
-msgstr ""
+msgstr "{count, plural, one {# devamsızlık} other {# devamsızlık}}. Yasal sınır aşıldı: en az {least} devam gerekir"
 
 #. What was seen of a student: work that was due and never came.
 #: src/components/attention/use-reason-text.ts
 msgctxt "pqsTA1"
 msgid "{count, plural, one {# thing} other {# things}} not handed in"
-msgstr ""
+msgstr "{count, plural, one {# ödev teslim edilmedi} other {# ödev teslim edilmedi}}"
 
 #. Another person of the school just decided something else about this student.
 #: src/components/attention/use-talk-change.ts
 msgctxt "TMcwrI"
 msgid "Someone just changed this. Here’s how it is now."
-msgstr ""
+msgstr "Bunu az önce biri değiştirdi. Son hâli böyle."
 
 #: src/components/buddy/pick-buddy-card.tsx
 msgctxt "DWD-Vm"
@@ -3103,7 +3103,7 @@ msgstr "Arkadaşını seç"
 #: src/components/search/use-class-tasks.ts
 msgctxt "qZ6NE7"
 msgid "Write to the families"
-msgstr ""
+msgstr "Ailelere yaz"
 
 #. What a class is going to be taught.
 #: src/components/class/class-page.tsx
@@ -3115,50 +3115,50 @@ msgstr "Plan"
 #: src/components/class/stuck-group.tsx
 msgctxt "p-u32v"
 msgid "Needs a hand"
-msgstr ""
+msgstr "Desteğe ihtiyacı var"
 
 #. What some students answered: {question} is what they were asked and {picked} the wrong answer they all gave.
 #: src/components/class/stuck-group.tsx
 msgctxt "8dZh7o"
 msgid "{question} They said {picked}"
-msgstr ""
+msgstr "{question} Verdikleri cevap: {picked}"
 
 #: src/components/class/stuck-group.tsx
 msgctxt "V8BHD9"
 msgid "Two wrong answers in a row"
-msgstr ""
+msgstr "Üst üste iki yanlış cevap"
 
 #: src/components/class/stuck-group.tsx
 msgctxt "U_dC4_"
 msgid "Give practice"
-msgstr ""
+msgstr "Alıştırma ver"
 
 #: src/components/class/student-list.tsx
 msgctxt "3pHM53"
 msgid "Write a note about {name}"
-msgstr ""
+msgstr "{name} hakkında gözlem yaz"
 
 #: src/components/class/student-list.tsx
 msgctxt "MJNE_x"
 msgid "Knows {known, number} of {all, number} skills, learning {learning, number}"
-msgstr ""
+msgstr "{all, number} becerinin {known, number} tanesini biliyor, {learning, number} tanesini öğreniyor"
 
 #: src/components/classes/class-facts.tsx
 msgctxt "KA_0MA"
 msgid "Someone else has to make you this class’s teacher."
-msgstr ""
+msgstr "Sizi bu sınıfın öğretmeni yapması gereken başka biri olmalı."
 
 #. The teacher who has a class for everything.
 #: src/components/classes/class-facts.tsx
 msgctxt "P7HmfN"
 msgid "Class teacher"
-msgstr ""
+msgstr "Sınıf öğretmeni"
 
 #. A class that has no teacher for everything.
 #: src/components/classes/class-facts.tsx
 msgctxt "ZPunf4"
 msgid "Nobody"
-msgstr ""
+msgstr "Kimse"
 
 #. A setting nobody filled in yet.
 #: src/components/classes/class-facts.tsx
@@ -3171,7 +3171,7 @@ msgstr "Belirtilmedi"
 #: src/components/classes/class-sheets.tsx
 msgctxt "inSeVe"
 msgid "Only a board"
-msgstr ""
+msgstr "Yalnızca tahta"
 
 #. [profile-or-buddy-name] What a person, a class or a role is called.
 #. [profile-or-buddy-name] Where a student writes their name.
@@ -3203,185 +3203,185 @@ msgstr "Ad"
 #: src/components/setup/class-doubts.tsx
 msgctxt "qXTiEd"
 msgid "Grade"
-msgstr ""
+msgstr "Sınıf düzeyi"
 
 #: src/components/classes/class-facts.tsx
 #: src/components/classes/class-sheets.tsx
 msgctxt "98b4l9"
 msgid "When they’re at school"
-msgstr ""
+msgstr "Okulda oldukları zaman"
 
 #: src/components/classes/class-facts.tsx
 #: src/components/classes/class-sheets.tsx
 msgctxt "p5Uo0N"
 msgid "What the room has"
-msgstr ""
+msgstr "Sınıfta neler var"
 
 #. For screen readers, on a class: how much of the year's curriculum was taught.
 #: src/components/classes/class-list.tsx
 msgctxt "ajUnbQ"
 msgid "{share} taught"
-msgstr ""
+msgstr "{share} işlendi"
 
 #: src/components/classes/class-list.tsx
 #: src/components/classes/class-setup.tsx
 msgctxt "LdbbXy"
 msgid "{count, plural, =0 {# students} one {# student} other {# students}}"
-msgstr ""
+msgstr "{count, plural, =0 {# öğrenci} one {# öğrenci} other {# öğrenci}}"
 
 #: src/components/classes/class-setup.tsx
 msgctxt "0vPBRg"
 msgid "{teacher} has {name} at that time too"
-msgstr ""
+msgstr "{teacher}: bu saatte {name} sınıfı da var"
 
 #. A subject that has no teacher.
 #: src/components/classes/class-setup.tsx
 #: src/components/classes/subject-sheet.tsx
 msgctxt "u3HDMR"
 msgid "Nobody yet"
-msgstr ""
+msgstr "Henüz kimse yok"
 
 #: src/components/classes/class-setup.tsx
 msgctxt "KPsV_g"
 msgid "Add a subject"
-msgstr ""
+msgstr "Ders ekle"
 
 #: src/components/classes/class-setup.tsx
 msgctxt "DnJbWK"
 msgid "Add students"
-msgstr ""
+msgstr "Öğrenci ekle"
 
 #: src/components/classes/class-setup.tsx
 msgctxt "wjem3L"
 msgid "Someone was in this class, so it stays with its record."
-msgstr ""
+msgstr "Bu sınıfta okumuş biri var, bu yüzden sınıf onun kaydında kalır."
 
 #: src/components/classes/class-setup.tsx
 msgctxt "03IYhy"
 msgid "Remove class"
-msgstr ""
+msgstr "Sınıfı kaldır"
 
 #. When a class is at school.
 #: src/components/classes/class-sheets.tsx
 msgctxt "c8fC8Z"
 msgid "Full day"
-msgstr ""
+msgstr "Tam gün"
 
 #. What a classroom has: only the teacher's phone.
 #: src/components/classes/class-sheets.tsx
 msgctxt "4zEipf"
 msgid "One phone"
-msgstr ""
+msgstr "Bir telefon"
 
 #. What a classroom has.
 #: src/components/classes/class-sheets.tsx
 msgctxt "wcyVay"
 msgid "Projector"
-msgstr ""
+msgstr "Projeksiyon"
 
 #. What a classroom has for students.
 #: src/components/classes/class-sheets.tsx
 msgctxt "0RN_9V"
 msgid "Tablets or computers"
-msgstr ""
+msgstr "Tablet ya da bilgisayar"
 
 #: src/components/classes/class-sheets.tsx
 #: src/components/classes/new-class.tsx
 #: src/components/year/next-year.tsx
 msgctxt "P3TLTH"
 msgid "There’s already a class with that name."
-msgstr ""
+msgstr "Bu adda bir sınıf zaten var."
 
 #: src/components/classes/class-sheets.tsx
 msgctxt "aP6SOJ"
 msgid "Someone in this class is in the grade you took out."
-msgstr ""
+msgstr "Bu sınıftaki biri, çıkardığınız sınıf düzeyinde."
 
 #. First line of a list of students, beside a box that gives one grade to all who have none yet.
 #: src/components/classes/grade-rows.tsx
 msgctxt "m0BWRB"
 msgid "Everyone with no grade yet"
-msgstr ""
+msgstr "Sınıf düzeyi olmayan herkes"
 
 #: src/components/classes/grade-rows.tsx
 #: src/components/setup/class-doubts.tsx
 msgctxt "-ohRRy"
 msgid "The grade of {name}"
-msgstr ""
+msgstr "{name}: sınıf düzeyi"
 
 #: src/components/classes/hours-field.tsx
 msgctxt "VdTeoE"
 msgid "When it meets"
-msgstr ""
+msgstr "Ders saatleri"
 
 #. An example of hours for a timetable of A and B days. Keep the letters A and B.
 #: src/components/classes/hours-field.tsx
 msgctxt "-1nhG_"
 msgid "A at 9:00, B at 10:15"
-msgstr ""
+msgstr "A 9.00, B 10.15"
 
 #: src/components/classes/hours-field.tsx
 msgctxt "z1Dkva"
 msgid "Mon and Wed at 9:00"
-msgstr ""
+msgstr "Pzt ve Çar 9.00"
 
 #: src/components/classes/hours-field.tsx
 msgctxt "vBGRG1"
 msgid "We didn’t get “{words}”"
-msgstr ""
+msgstr "Şunu anlayamadık: “{words}”"
 
 #: src/components/classes/names-field.tsx
 msgctxt "ya9g8K"
 msgid "First names, or just how many there are"
-msgstr ""
+msgstr "Adları ya da yalnızca kaç kişi oldukları"
 
 #: src/components/classes/new-class.tsx
 msgctxt "AbPVIa"
 msgid "{name} is ready"
-msgstr ""
+msgstr "{name} sınıfı hazır"
 
 #: src/components/classes/new-class.tsx
 msgctxt "rUopbf"
 msgid "What do you teach them?"
-msgstr ""
+msgstr "Onlara hangi dersi veriyorsunuz?"
 
 #: src/components/classes/new-class.tsx
 msgctxt "aRpuLB"
 msgid "Make the class"
-msgstr ""
+msgstr "Sınıfı oluştur"
 
 #: src/components/classes/no-classes.tsx
 msgctxt "i6hasU"
 msgid "Make your first class"
-msgstr ""
+msgstr "İlk sınıfınızı oluşturun"
 
 #: src/components/classes/no-classes.tsx
 msgctxt "ecdjtw"
 msgid "You don’t have a class yet"
-msgstr ""
+msgstr "Henüz bir sınıfınız yok"
 
 #. A class that follows the curriculum its whole school does.
 #: src/components/classes/subject-sheet.tsx
 #: src/components/enter/device-step.tsx
 msgctxt "qVrDuQ"
 msgid "The school’s"
-msgstr ""
+msgstr "Okulunki"
 
 #: src/components/classes/subject-sheet.tsx
 msgctxt "nP26i8"
 msgid "Who teaches it"
-msgstr ""
+msgstr "Dersi kim veriyor"
 
 #: src/components/classes/subject-sheet.tsx
 msgctxt "5lWynl"
 msgid "{name}, the class teacher"
-msgstr ""
+msgstr "{name}, sınıf öğretmeni"
 
 #. Which curriculum one grade of a class follows.
 #: src/components/classes/subject-sheet.tsx
 msgctxt "PYX2M4"
 msgid "Curriculum, {grade}"
-msgstr ""
+msgstr "Müfredat, {grade}"
 
 #. The official curriculum a class follows.
 #: src/components/classes/subject-sheet.tsx
@@ -3389,18 +3389,18 @@ msgstr ""
 #: src/components/tests/by-skill.tsx
 msgctxt "UHgAi0"
 msgid "Curriculum"
-msgstr ""
+msgstr "Müfredat"
 
 #: src/components/classes/subject-sheet.tsx
 msgctxt "BYCJp3"
 msgid "Something was already planned or marked in it, so it stays."
-msgstr ""
+msgstr "Bu derste planlanmış ya da notlandırılmış bir şey var, o yüzden kalıyor."
 
 #. Takes a subject out of a class.
 #: src/components/classes/subject-sheet.tsx
 msgctxt "h2OFRv"
 msgid "Remove from this class"
-msgstr ""
+msgstr "Bu sınıftan kaldır"
 
 #: src/components/codes/answers-row.tsx
 msgctxt "2mUitd"
@@ -3411,28 +3411,28 @@ msgstr "Cevaplar"
 #: src/components/codes/code-view.tsx
 msgctxt "XYnRiM"
 msgid "Use it with your class"
-msgstr ""
+msgstr "Sınıfınızla kullanın"
 
 #. The curriculum's next topics, on a topic's page.
 #: src/components/codes/code-view.tsx
 msgctxt "pZ5qrG"
 msgid "After this one"
-msgstr ""
+msgstr "Bundan sonra"
 
 #: src/components/codes/code-view.tsx
 msgctxt "2hewNe"
 msgid "Worksheet"
-msgstr ""
+msgstr "Çalışma kâğıdı"
 
 #: src/components/courses/course-card.tsx
 msgctxt "zFIIyo"
 msgid "{course} added"
-msgstr ""
+msgstr "{course} eklendi"
 
 #: src/components/courses/course-card.tsx
 msgctxt "UlEps8"
 msgid "{course} added. We’re writing its first lessons."
-msgstr ""
+msgstr "{course} eklendi. İlk derslerini hazırlıyoruz."
 
 #. A course whose lessons nobody has written.
 #. Nobody has written the class for this official code yet.
@@ -3457,68 +3457,68 @@ msgstr "{course} ekle"
 #: src/components/courses/course-shelf.tsx
 msgctxt "MiEnAy"
 msgid "More from Zoonk"
-msgstr ""
+msgstr "Zoonk’tan başka kurslar"
 
 #: src/components/courses/course-shelf.tsx
 msgctxt "eLphsq"
 msgid "Pick a curriculum for this grade’s subjects, and their courses show up here."
-msgstr ""
+msgstr "Bu sınıf düzeyinin dersleri için müfredat seçin, kursları burada görünsün."
 
 #: src/components/data/data-view.tsx
 msgctxt "v5hxBf"
 msgid "Yours to take"
-msgstr ""
+msgstr "Alabileceğiniz veriler"
 
 #: src/components/data/data-view.tsx
 #: src/components/settings/contract-view.tsx
 msgctxt "DF-gzZ"
 msgid "Download everything"
-msgstr ""
+msgstr "Hepsini indir"
 
 #: src/components/data/data-view.tsx
 msgctxt "fY4zaA"
 msgid "A page for each student, their files, and spreadsheets."
-msgstr ""
+msgstr "Her öğrenci için bir sayfa, dosyaları ve tablolar."
 
 #: src/components/data/data-view.tsx
 msgctxt "fWoAuZ"
 msgid "One student’s records"
-msgstr ""
+msgstr "Bir öğrencinin kayıtları"
 
 #: src/components/data/data-view.tsx
 msgctxt "h5RGNJ"
 msgid "When a family asks. It’s at the end of the student’s page."
-msgstr ""
+msgstr "Bir aile istediğinde. Öğrenci sayfasının en altındadır."
 
 #: src/components/data/data-view.tsx
 msgctxt "d5HNLw"
 msgid "How long it stays"
-msgstr ""
+msgstr "Ne kadar saklanır"
 
 #: src/components/data/data-view.tsx
 msgctxt "-GPoIx"
 msgid "Where it is"
-msgstr ""
+msgstr "Nerede saklanır"
 
 #: src/components/data/data-view.tsx
 msgctxt "xGccOH"
 msgid "Kept in the United States"
-msgstr ""
+msgstr "Amerika Birleşik Devletleri’nde"
 
 #: src/components/data/data-view.tsx
 msgctxt "GLoSyf"
 msgid "Companies that help us run it"
-msgstr ""
+msgstr "Bize yardımcı olan şirketler"
 
 #: src/components/data/family-asks.tsx
 msgctxt "GdT0az"
 msgid "These can’t be deleted yet. See why in Settings, under Students’ data."
-msgstr ""
+msgstr "Bunlar henüz silinemez. Nedeni Ayarlar’da, Öğrenci verileri bölümünde."
 
 #: src/components/data/family-asks.tsx
 msgctxt "qrx7nl"
 msgid "{name} still studies here. Say they left first."
-msgstr ""
+msgstr "{name} hâlâ burada okuyor. Önce ayrıldığını belirtin."
 
 #: src/components/data/family-asks.tsx
 msgctxt "KQvWvD"
@@ -3528,33 +3528,33 @@ msgstr "Silindi"
 #: src/components/data/family-asks.tsx
 msgctxt "GpBBmv"
 msgid "They’ll be gone by tomorrow."
-msgstr ""
+msgstr "Yarına kadar silinmiş olacak."
 
 #: src/components/data/family-asks.tsx
 msgctxt "kiMFOg"
 msgid "Their records"
-msgstr ""
+msgstr "Kayıtları"
 
 #: src/components/data/family-asks.tsx
 msgctxt "V3xhD1"
 msgid "Download for the family"
-msgstr ""
+msgstr "Ailesi için indir"
 
 #: src/components/data/family-asks.tsx
 msgctxt "KlE0TN"
 msgid "Grades, absences, work, and the notes the family can read."
-msgstr ""
+msgstr "Notlar, devamsızlıklar, ödevler ve ailenin okuyabildiği gözlemler."
 
 #: src/components/data/family-asks.tsx
 #: src/components/data/hold-sheet.tsx
 msgctxt "gIKTju"
 msgid "Don’t delete yet"
-msgstr ""
+msgstr "Şimdilik silme"
 
 #: src/components/data/family-asks.tsx
 msgctxt "sinoJl"
 msgid "For a court or an open dispute."
-msgstr ""
+msgstr "Mahkeme ya da süren bir anlaşmazlık için."
 
 #: src/components/data/family-asks.tsx
 #: src/components/tests/test-draft.tsx
@@ -3565,38 +3565,38 @@ msgstr "Sil"
 #: src/components/data/family-asks.tsx
 msgctxt "_cPcv6"
 msgid "When the family asks."
-msgstr ""
+msgstr "Aile istediğinde."
 
 #: src/components/data/family-asks.tsx
 msgctxt "3G7NPA"
 msgid "Delete {name}’s records?"
-msgstr ""
+msgstr "{name}: kayıtları silinsin mi?"
 
 #: src/components/data/family-asks.tsx
 msgctxt "XTkuuY"
 msgid "Their work, notes, messages and family go for good. Their classes, grades and attendance stay, since your school may have to prove them."
-msgstr ""
+msgstr "Ödevleri, hakkındaki gözlemler, mesajlar ve aile bilgileri kalıcı olarak silinir. Sınıfları, notları ve devamı kalır, çünkü okulunuzun bunları belgelemesi gerekebilir."
 
 #: src/components/data/hold-sheet.tsx
 msgctxt "8EFtmI"
 msgid "Records are being deleted right now. Try again in a few minutes."
-msgstr ""
+msgstr "Şu anda kayıtlar siliniyor. Birkaç dakika sonra tekrar deneyin."
 
 #: src/components/data/hold-sheet.tsx
 msgctxt "HvwZHC"
 msgid "Pick a day that hasn’t passed."
-msgstr ""
+msgstr "Geçmemiş bir gün seçin."
 
 #: src/components/data/hold-sheet.tsx
 msgctxt "pRznzD"
 msgid "Who asked?"
-msgstr ""
+msgstr "Kim istedi?"
 
 #. Who may ask a school to keep records.
 #: src/components/data/hold-sheet.tsx
 msgctxt "yRfjC1"
 msgid "A court, a lawyer"
-msgstr ""
+msgstr "Mahkeme, avukat"
 
 #. The reason for a decision or a change.
 #: src/components/data/hold-sheet.tsx
@@ -3604,29 +3604,29 @@ msgstr ""
 #: src/components/marks/council-screen.tsx
 msgctxt "2Skog8"
 msgid "Why?"
-msgstr ""
+msgstr "Neden?"
 
 #: src/components/data/hold-sheet.tsx
 msgctxt "zEYCNZ"
 msgid "Until when?"
-msgstr ""
+msgstr "Ne zamana kadar?"
 
 #: src/components/data/holds.tsx
 msgctxt "Cg-8MB"
 msgid "Can’t be deleted yet"
-msgstr ""
+msgstr "Henüz silinemeyenler"
 
 #. Keeps every record of the school from being deleted for a while.
 #: src/components/data/holds.tsx
 #: src/components/year/add-days.tsx
 msgctxt "lSKSBv"
 msgid "The whole school"
-msgstr ""
+msgstr "Bütün okul"
 
 #: src/components/data/holds.tsx
 msgctxt "c1B3Iw"
 msgid "{who}, until {day}"
-msgstr ""
+msgstr "{who}, son gün: {day}"
 
 #. Lets records be deleted again when their time comes.
 #: src/components/data/holds.tsx
@@ -3637,13 +3637,13 @@ msgstr "Bitir"
 #: src/components/data/holds.tsx
 msgctxt "9pao5Q"
 msgid "Nothing is waiting for a court or a lawyer."
-msgstr ""
+msgstr "Mahkeme ya da avukat için bekletilen bir şey yok."
 
 #. How long a school's grades stay with us.
 #: src/components/data/how-long.tsx
 msgctxt "TZy59t"
 msgid "While you use Zoonk"
-msgstr ""
+msgstr "Zoonk’u kullandığınız sürece"
 
 #: src/components/data/how-long.tsx
 msgctxt "h3FNGb"
@@ -3653,49 +3653,49 @@ msgstr "{count, plural, other {# yıl}}"
 #: src/components/data/how-long.tsx
 msgctxt "RRwkVN"
 msgid "{count, plural, one {# month} other {# months}}"
-msgstr ""
+msgstr "{count, plural, other {# ay}}"
 
 #: src/components/data/how-long.tsx
 msgctxt "_IhyUz"
 msgid "Who saw or changed what"
-msgstr ""
+msgstr "Kim neyi gördü ya da değiştirdi"
 
 #. When a student's notes start to count.
 #: src/components/data/how-long.tsx
 msgctxt "A_LyWU"
 msgid "After the student leaves"
-msgstr ""
+msgstr "Öğrenci ayrıldıktan sonra"
 
 #: src/components/data/how-long.tsx
 msgctxt "vwT8ge"
 msgid "Notes, health and phones"
-msgstr ""
+msgstr "Gözlemler, sağlık ve telefonlar"
 
 #: src/components/data/how-long.tsx
 msgctxt "YSMKrD"
 msgid "Grades and attendance"
-msgstr ""
+msgstr "Notlar ve devam"
 
 #. When a student's work starts to count.
 #: src/components/data/how-long.tsx
 msgctxt "tFzgm-"
 msgid "After the school year ends"
-msgstr ""
+msgstr "Öğretim yılı bittikten sonra"
 
 #: src/components/data/how-long.tsx
 msgctxt "XdHAtL"
 msgid "Answers and what students hand in"
-msgstr ""
+msgstr "Cevaplar ve teslim edilen ödevler"
 
 #: src/components/data/how-long.tsx
 msgctxt "Rfj_Tm"
 msgid "The law asks for it: {law}"
-msgstr ""
+msgstr "Yasa gereği: {law}"
 
 #: src/components/data/how-long.tsx
 msgctxt "nGwuM2"
 msgid "Who logged in, and from where"
-msgstr ""
+msgstr "Kim, nereden giriş yaptı"
 
 #. A message went to every family of the school.
 #. A message goes to every family of the school.
@@ -3707,7 +3707,7 @@ msgstr ""
 #: src/components/roles/use-area-names.ts
 msgctxt "wF2fN7"
 msgid "Whole school"
-msgstr ""
+msgstr "Bütün okul"
 
 #: src/components/enter/adult-here.tsx
 msgctxt "QHQfr5"
