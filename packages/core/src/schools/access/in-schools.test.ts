@@ -222,7 +222,7 @@ describe("a school's records", () => {
       );
 
       expect(new Set(states.flat().map(({ role, school }) => `${role} ${school}`))).toStrictEqual(
-        new Set(["zoonk_app null"]),
+        new Set(["zoonk_service null"]),
       );
 
       await expect(prisma.schoolPerson.count()).rejects.toThrow(DENIED);

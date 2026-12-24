@@ -39,7 +39,11 @@ Provider tokens live in GitHub repository secrets. Non-secret resource identifie
 
 The workflow resolves the two existing Neon branches and refuses to proceed if either is missing or both resolve to the same branch. The pinned Neon CLI retrieves pooled and direct connection strings and automatically selects a database/role when the branch has only one of each. Ambiguous selection fails instead of choosing arbitrarily. Connection strings are masked and kept within the deployment job.
 
-PR branches are children of staging, named `preview/pr-<number>`, and are reused by later previews of the same PR. The official Neon create-branch action receives the database/role resolved from the staging parent. PR database credentials are passed to migrations and deployments within the same job.
+PR branches are children of staging, named `preview/pr-<number>`, and are reused by later previews of the same PR. The official Neon create-branch action receives the database/role resolved from the staging parent. The migration owner stays in the job. Set `NEON_ROLE` to that owner when Neon needs a choice.
+
+After migrations, [the same grants as the tests](../packages/db/src/app-role.ts) prepare `zoonk_service` for every database app. Both connection strings use it. It owns no tables and only a transaction that switches roles can read school records. Its password follows the owner's password, so redeploy all apps when rotating it. A preview derives its shared secrets from the service connection.
+
+On the first rollout, the previous release keeps its owner connection until it drains. Rolling back to that release restores its owner connection. The service login and grants can stay in place.
 
 Set the repository variable `VERCEL_PROJECT_ID_SITES` to the ID of `zoonk-sites`. Sites serves the wildcard `*.zoonk.app` and verified company domains. The reserved host `sites.zoonk.app` receives cache invalidations. Set the same `APP_CACHE_SECRET` across apps in each environment.
 

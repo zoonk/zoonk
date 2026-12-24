@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { put } from "@vercel/blob";
 import { type SchoolDue, prisma } from "@zoonk/db";
 import { closedSchoolModels } from "@zoonk/db/school-models";
+import { withTestDatabaseOwner } from "@zoonk/db/test-database";
 import { sendEmail } from "@zoonk/mailer";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -312,36 +313,29 @@ async function readEverything(schoolId: string): Promise<string> {
   return JSON.stringify(await Array.fromAsync(readTables(schoolId)));
 }
 
-const isSchools = ({ owner }: { owner: string }) => owner === "zoonk_schools_owner";
-const look = (name: string) => `SELECT 1 FROM "${name}" AS row WHERE row::text LIKE $1 LIMIT 1`;
-
 /** Every row of every table in the database, whoever owns it, that has these words anywhere. */
-async function findInDatabase(words: string): Promise<string[]> {
-  const tables = await prisma.$queryRaw<{ name: string; owner: string }[]>`
-    SELECT tablename AS name, tableowner AS owner FROM pg_tables WHERE schemaname = 'public'`;
+function findInDatabase(words: string): Promise<string[]> {
+  return withTestDatabaseOwner(async (client) => {
+    const { rows } = await client.query<{ name: string }>(
+      "SELECT tablename AS name FROM pg_tables WHERE schemaname = 'public'",
+    );
 
-  const inSchools = await deleteAsOwner(async (db) => {
     const found: string[] = [];
 
-    for (const { name } of tables.filter((table) => isSchools(table))) {
-      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      const rows = await db.$queryRawUnsafe<unknown[]>(look(name), `%${words}%`);
-      found.push(...rows.map(() => name));
+    for (const { name } of rows) {
+      // oxlint-disable-next-line no-await-in-loop -- One owner connection scans the disposable database.
+      const result = await client.query(
+        `SELECT 1 FROM public.${client.escapeIdentifier(name)} AS row WHERE row::text LIKE $1 LIMIT 1`,
+        [`%${words}%`],
+      );
+
+      if (result.rowCount) {
+        found.push(name);
+      }
     }
 
     return found;
   });
-
-  const elsewhere = await Promise.all(
-    tables
-      .filter((table) => !isSchools(table))
-      .map(async ({ name }) => {
-        const rows = await prisma.$queryRawUnsafe<unknown[]>(look(name), `%${words}%`);
-        return rows.map(() => name);
-      }),
-  );
-
-  return [...inSchools, ...elsewhere.flat()];
 }
 
 describe("records whose time is over", () => {
