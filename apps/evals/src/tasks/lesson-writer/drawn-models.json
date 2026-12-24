@@ -333,7 +333,7 @@
   },
   {
     "id": "pt-model-piano-landmarks",
-    "expectations": "The piano plays C, E, D in order. The bridge, prompt and hints must fit the actual octave even though the plan asks for an unlabeled keyboard. There is one pair of black keys, on the left, a group of three on the right and a printed C on the first white key. No search for a pair in the middle or for another octave. Teach positions relative to the black keys so they transfer to a real piano.",
+    "expectations": "The piano plays C, E, D in order. The opening and the prompt must fit the actual octave even though the plan asks for an unlabeled keyboard. There is one pair of black keys, on the left, a group of three on the right and a printed C on the first white key. No search for a pair in the middle or for another octave. Teach positions relative to the black keys so they transfer to a real piano.",
     "input": {
       "courseTitle": "Teoria musical",
       "chapterTitle": "Notas musicais no teclado",
