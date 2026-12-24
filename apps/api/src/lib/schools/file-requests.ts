@@ -5,7 +5,12 @@ import { z } from "zod";
 
 export const messageVoiceRequestSchema = z.strictObject({ deliveryId: uuidSchema() });
 export const diariesRequestSchema = diariesToPrintSchema.omit({ schoolId: true });
-export const papersRequestSchema = papersToPrintSchema.omit({ schoolId: true });
+
+/** Classes' for whoever teaches them, or one child's for their family. */
+export const papersRequestSchema = z.union([
+  papersToPrintSchema.omit({ schoolId: true }).meta({ id: "ClassPapers" }),
+  z.strictObject({ personId: uuidSchema() }).meta({ id: "ChildPaper" }),
+]);
 
 export const boardQuerySchema = z.object({
   turn: z

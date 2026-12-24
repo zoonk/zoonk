@@ -82,7 +82,10 @@ export const schoolFilePaths: ZodOpenApiPathsObject = {
       operationId: "printPapers",
       requestBody: jsonBody(papersRequestSchema),
       responses: {
-        "200": fileResponse("application/pdf", "Report cards, class after class"),
+        "200": fileResponse(
+          "application/pdf",
+          "Report cards, class after class, or one child's with what the school shared",
+        ),
         ...fileErrors,
       },
       summary: "Print report cards",
