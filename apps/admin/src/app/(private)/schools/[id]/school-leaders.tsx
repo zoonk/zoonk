@@ -28,7 +28,7 @@ function findLeader(leaders: readonly Leader[], schoolId: string): Leader | null
 }
 
 /** Everyone still to come in, with what we know of each. Whoever only asked waits on their own card. */
-export function listToInvite(customer: SchoolCustomerDetail): ToInvite[] {
+function listToInvite(customer: SchoolCustomerDetail): ToInvite[] {
   const { contracts, currentId, leaders, school } = customer;
   const contact = contracts.find(({ id }) => id === currentId);
 
