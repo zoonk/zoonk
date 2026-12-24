@@ -8,7 +8,7 @@ import { workInSchool } from "../access/work-in-school";
 import { type Roll, seeRoll } from "../attendance/see-roll";
 import { takeAttendance } from "../attendance/take-attendance";
 import { askFamilyCode } from "../families/family-code";
-import { listQuestions } from "../families/list-children";
+import { listChildren, listQuestions } from "../families/list-children";
 import { type Sent, makeFakeChannel } from "../messages/_test-utils/fake-channel";
 import { runSchoolWork } from "../messages/_test-utils/run-school-work";
 import { seeAnswerFile } from "../messages/answer-files";
@@ -1008,6 +1008,14 @@ describe("an absence nobody explained", () => {
       expect(students.find(({ name }) => name.short === "Ava")).toMatchObject({
         code: "unexcused",
       });
+    });
+  });
+
+  it("tells a family nothing of a child who didn't have to come, since nobody saw them", async () => {
+    await sayAway("not-expected");
+
+    await expect(world.as("mother", () => askSchool(listChildren, {}))).resolves.toMatchObject({
+      data: [{ today: { at: null, state: "unknown" } }],
     });
   });
 
