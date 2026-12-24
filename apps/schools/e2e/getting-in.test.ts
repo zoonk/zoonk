@@ -35,6 +35,7 @@ async function openKeys(page: Page, classId: string) {
   };
 
   await expect(page.getByRole("button", { name: "Hide their pictures" })).toBeVisible();
+
   return { ava: await pictures("Ava Moss"), ben: await pictures("Ben Ito"), code };
 }
 
@@ -149,6 +150,7 @@ test("five wrong tries send a child to their teacher, whose Today says who canâ€
     // oxlint-disable-next-line no-await-in-loop -- One try after another.
     await tapPictures(page, wrong);
     // oxlint-disable-next-line no-await-in-loop -- The answer to that try.
+
     await expect(page.getByText("Not those. Try again.")).toBeAttached();
   }
 

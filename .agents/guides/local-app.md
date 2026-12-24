@@ -26,7 +26,7 @@ The seed has invented schools too, in the schools app. Everyone's address is the
 | Colegio Las Acacias (Mexico) and Oakfield Primary (England), practice spaces until someone reads their country's privacy law | `lucia`, `ramiro`; `priya`, `alun`                                                                                                                                                                                                    |
 | A teacher alone, in a country nobody prepared                                                                                | `teresa`                                                                                                                                                                                                                              |
 
-`marina` works in two schools and has a daughter in a third. To time a school's pages, `pnpm --filter @zoonk/db db:town` fills a database of its own with 50 schools, 20,000 students and a year behind them, and prints its address.
+A student has no account: open `/classes/<id>/keys` as their teacher for the class's code and everyone's pictures, then `/student` in another browser. `marina` works in two schools and has a daughter in a third. To time a school's pages, `pnpm --filter @zoonk/db db:town` fills a database of its own with 50 schools, 20,000 students and a year behind them, and prints its address.
 
 A link our apps make to a company's page, such as the one after "Make my page" or a claim, names the shared proxy's port and answers 404, since the proxy knows only our own apps' names. Put the port `sites` prints in its place.
 
