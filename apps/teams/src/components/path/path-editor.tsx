@@ -3,13 +3,7 @@
 import { useChange } from "@/components/use-change";
 import { changePathAction } from "@/lib/actions/path-actions";
 import { PART_STARTS, PATH_PARTS, partOfDay, sortRows } from "@zoonk/core/teams/path/path-parts";
-import {
-  ListRowButton,
-  ListRowContent,
-  ListRowIcon,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
+import { ListRowButton } from "@zoonk/learn/_components/list-group";
 import {
   MovablePart,
   MovableRow,
@@ -17,20 +11,12 @@ import {
   type RowMove,
 } from "@zoonk/learn/_components/movable-rows";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useOptimistic, useState } from "react";
-import { MonthIcon } from "./month-icon";
 import { usePartNames } from "./part-names";
+import { PathRowWords } from "./path-row-words";
 import { type Choices } from "./row-fields";
 import { RowSheet } from "./row-sheet";
-import {
-  type PathRow,
-  type SeenPath,
-  isPicked,
-  usePathRefusals,
-  useRowEnd,
-  useRowTitle,
-} from "./row-words";
+import { type PathRow, type SeenPath, usePathRefusals, useRowTitle } from "./row-words";
 
 type Placed = { before: string | null; row: PathRow };
 
@@ -68,21 +54,11 @@ function place(rows: PathRow[], { before, row }: Placed): PathRow[] {
 
 function EditorRow({ onOpen, row }: { onOpen: () => void; row: PathRow }) {
   const titleOf = useRowTitle();
-  const endOf = useRowEnd();
-  const { id, isRequired, thing } = row;
 
   return (
-    <MovableRow id={id} label={titleOf(row)}>
+    <MovableRow id={row.id} label={titleOf(row)}>
       <ListRowButton chevron={false} onClick={onOpen}>
-        <ListRowIcon>
-          <MonthIcon day={thing.day} isRequired={isRequired} kind={thing.kind} />
-        </ListRowIcon>
-        <ListRowContent>
-          <ListRowTitle className={cn(!isPicked(row) && "text-muted-foreground")}>
-            {titleOf(row)}
-          </ListRowTitle>
-        </ListRowContent>
-        <ListRowTrailing className="font-sans">{endOf(row)}</ListRowTrailing>
+        <PathRowWords row={row} />
       </ListRowButton>
     </MovableRow>
   );

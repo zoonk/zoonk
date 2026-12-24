@@ -2151,7 +2151,7 @@ msgstr "Une checklist ou un échange conviendrait peut-être mieux qu’un cours
 #: src/components/library/chapter-choice.tsx
 #: src/components/library/found-chapters.tsx
 #: src/components/pages/required-page.tsx
-#: src/components/path/row-words.ts
+#: src/components/path/path-row-words.tsx
 #: src/components/required/law-library.tsx
 #: src/components/required/required-list.tsx
 #: src/components/send/send-parts.tsx
@@ -5835,7 +5835,7 @@ msgctxt "3F-2t5"
 msgid "{name} says"
 msgstr "{name} répond"
 
-#. Beside “Say hello”, before somebody new starts at work: who writes to them.
+#. Under “Say hello”, before somebody new starts at work: who writes to them.
 #: src/components/path/row-words.ts
 msgctxt "TEyNT0"
 msgid "{name} writes"

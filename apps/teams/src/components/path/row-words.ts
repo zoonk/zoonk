@@ -57,20 +57,12 @@ export function useWhoName(): (row: { who: PathWho; whoName: string | null }) =>
   };
 }
 
-export function useRowEnd(): (
-  row: Pick<PathRow, "lessons" | "thing" | "whoName">,
-) => string | null {
+export function useRowWho(): (row: Pick<PathRow, "thing" | "whoName">) => string | null {
   const t = useExtracted();
   const nameOf = useWhoName();
 
-  return function toEnd({ lessons, thing, whoName }) {
-    if (thing.kind === "learn") {
-      return lessons
-        ? t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons })
-        : null;
-    }
-
-    if (thing.kind === "practice" || !thing.who) {
+  return function toWho({ thing, whoName }) {
+    if (thing.kind === "learn" || thing.kind === "practice" || !thing.who) {
       return null;
     }
 
@@ -89,7 +81,7 @@ export function useRowEnd(): (
       return thing.day === BEFORE_DAY_ONE
         ? t({
             description:
-              "Beside “Say hello”, before somebody new starts at work: who writes to them.",
+              "Under “Say hello”, before somebody new starts at work: who writes to them.",
             message: "{name} writes",
             values: { name },
           })

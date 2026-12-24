@@ -1894,7 +1894,7 @@ msgstr "Ou uma que você já tem no Zoonk"
 #: src/components/company/work-email.tsx
 msgctxt "ngKtsX"
 msgid "What’s your company’s website or work email?"
-msgstr "Qual é o site da sua empresa ou seu e-mail de trabalho?"
+msgstr "Qual é o site da empresa ou o seu e-mail de trabalho?"
 
 #. A button. Answers “What’s your company’s website or work email?”: the company has neither.
 #: src/components/company/work-email.tsx
@@ -2151,7 +2151,7 @@ msgstr "Talvez uma checklist ou uma conversa resolva melhor do que um curso"
 #: src/components/library/chapter-choice.tsx
 #: src/components/library/found-chapters.tsx
 #: src/components/pages/required-page.tsx
-#: src/components/path/row-words.ts
+#: src/components/path/path-row-words.tsx
 #: src/components/required/law-library.tsx
 #: src/components/required/required-list.tsx
 #: src/components/send/send-parts.tsx
@@ -5835,7 +5835,7 @@ msgctxt "3F-2t5"
 msgid "{name} says"
 msgstr "{name} responde"
 
-#. Beside “Say hello”, before somebody new starts at work: who writes to them.
+#. Under “Say hello”, before somebody new starts at work: who writes to them.
 #: src/components/path/row-words.ts
 msgctxt "TEyNT0"
 msgid "{name} writes"
