@@ -29,11 +29,8 @@ internal fun schoolEntries(
         entry<PlaceRoot> { root ->
             when (root.place) {
                 Place.Today -> TodayScreen(app.today, app.attendance, navigator, family) { StudentDay(it, app, navigator) }
-
                 Place.Classes -> ClassesScreen(app.classes, navigator)
-
                 Place.Subjects -> SubjectsScreen(app.students, navigator)
-
                 Place.Messages -> TalksScreen(app.talks, schoolsHere()) { navigator.openTalk(it.id) }
             }
         }
