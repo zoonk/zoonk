@@ -1,5 +1,6 @@
 import { useDayWords } from "@/components/given/day";
 import { GivenIcon } from "@/components/given/given-icon";
+import { GivenMenuSpace } from "@/components/given/given-menu";
 import { useGivenTitle } from "@/components/given/given-title";
 import { TheirGivenMenu } from "@/components/given/their-given-menu";
 import { getFirstName } from "@/lib/first-name";
@@ -58,24 +59,27 @@ function WorkDay({ today, work: { doneOn, dueOn, passed } }: { today: Date; work
     : null;
 }
 
+/** What's done is done, a first month is changed in it, and what everybody has is for whoever runs the company. */
+function canChange({ by, doneOn }: Work, runs: boolean): boolean {
+  return !doneOn && by !== "firstMonth" && (runs || by !== "everyone");
+}
+
 function WorkRow({
   company,
+  end,
   name,
-  runs,
   today,
   work,
 }: {
   company: string;
+  /** What the row ends with. `space` keeps a menu's room, for a list where another row has one. */
+  end: "menu" | "space" | null;
   name: string;
-  runs: boolean;
   today: Date;
   work: Work;
 }) {
   const titleOf = useGivenTitle();
   const title = titleOf(work);
-
-  // What's done is done, a first month is changed in it, and what everybody has is for whoever runs the company.
-  const canChange = !work.doneOn && work.by !== "firstMonth" && (runs || work.by !== "everyone");
 
   return (
     <ListRow className="items-center">
@@ -89,7 +93,8 @@ function WorkRow({
         <WorkDay today={today} work={work} />
         <StateMark state={work.state} />
       </ListRowTrailing>
-      {canChange && (
+      {end === "space" && <GivenMenuSpace />}
+      {end === "menu" && (
         <TheirGivenMenu
           company={company}
           hasDay={work.kind !== "language"}
@@ -226,6 +231,7 @@ export function Person({
 }: SeenPerson & { company: string; runs: boolean }) {
   const t = useExtracted();
   const firstName = getFirstName(name);
+  const otherEnd = works.some((work) => canChange(work, runs)) ? "space" : null;
 
   return (
     <>
@@ -241,9 +247,9 @@ export function Person({
             {works.map((work) => (
               <WorkRow
                 company={company}
+                end={canChange(work, runs) ? "menu" : otherEnd}
                 key={work.id}
                 name={name}
-                runs={runs}
                 today={today}
                 work={work}
               />

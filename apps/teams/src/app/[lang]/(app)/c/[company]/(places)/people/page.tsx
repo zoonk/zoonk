@@ -72,7 +72,7 @@ async function People({ params, searchParams }: Props) {
           {people.length > 0 && (
             <div className="flex items-center gap-3">
               {(total > FEW || search) && <PeopleSearch company={address} search={search ?? ""} />}
-              <PickButton />
+              {total > 1 && <PickButton />}
             </div>
           )}
           {people.length > 0 ? (

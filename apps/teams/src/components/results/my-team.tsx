@@ -1,5 +1,8 @@
 import { EmptyPlace } from "@/components/app/empty-place";
 import { GivenIcon } from "@/components/given/given-icon";
+import { PickFrom } from "@/components/people/pick-from";
+import { PickedBar } from "@/components/people/picked-bar";
+import { PickingProvider } from "@/components/people/picking";
 import { getPersonPath, getShownPath, getTrainingPath } from "@/lib/lead-paths";
 import { type seeMyTeam } from "@zoonk/core/teams/results/see-my-team";
 import {
@@ -148,9 +151,15 @@ export function MyTeam({ company, ...team }: InCompany & SeenTeam) {
   }
 
   return (
-    <>
+    <PickingProvider>
       {now && <WriteTo company={company} key={now.id} thing={now} today={today} />}
-      <TeamTable company={company} {...team} />
+      {people.length > 1 ? (
+        <PickFrom people={people.map(({ id, name }) => ({ groups: [], id, name }))}>
+          <TeamTable company={company} {...team} />
+        </PickFrom>
+      ) : (
+        <TeamTable company={company} {...team} />
+      )}
       {things.length === 0 && (
         <p className="text-muted-foreground text-sm">
           {t({
@@ -188,6 +197,7 @@ export function MyTeam({ company, ...team }: InCompany & SeenTeam) {
           ))}
         </ListGroup>
       )}
-    </>
+      <PickedBar company={company} />
+    </PickingProvider>
   );
 }

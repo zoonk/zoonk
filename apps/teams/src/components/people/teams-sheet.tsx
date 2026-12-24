@@ -45,7 +45,7 @@ export function TeamsSheet({
     return count > 0 && count < people.length && !changed.has(teamId)
       ? t({
           description: "Under a team: how many of the people somebody picked are in it already.",
-          message: "{count} of the {total} are in it",
+          message: "{count} of {total} in it",
           values: { count: String(count), total: String(people.length) },
         })
       : undefined;

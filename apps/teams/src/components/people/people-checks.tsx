@@ -23,10 +23,10 @@ export function PeopleChecks({
         label: (
           <span className="flex min-w-0 items-center gap-3">
             <PersonAvatar person={person} size="default" />
-            <span className="flex min-w-0 flex-col">
-              <span>{person.name}</span>
+            <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center">
+              <span className="sm:flex-1">{person.name}</span>
               {person.description && (
-                <span className="text-muted-foreground truncate text-xs font-normal">
+                <span className="text-muted-foreground truncate text-xs font-normal sm:w-64 sm:text-sm">
                   {person.description}
                 </span>
               )}

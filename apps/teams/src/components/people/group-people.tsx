@@ -2,7 +2,9 @@
 
 import { useChange } from "@/components/use-change";
 import { changeGroupPeopleAction, findGroupPeopleAction } from "@/lib/actions/company-actions";
+import { ROW_FOLD_CLASS } from "@zoonk/learn/_components/list-group";
 import { Input } from "@zoonk/ui/components/input";
+import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
@@ -99,7 +101,7 @@ export function GroupPeople({
         type="search"
         value={search}
       />
-      <div aria-busy={found === null} className="sm:h-80 sm:overflow-y-auto">
+      <div aria-busy={found === null} className={cn(ROW_FOLD_CLASS, "sm:h-80 sm:overflow-y-auto")}>
         {found?.length === 0 ? (
           <p className="text-muted-foreground py-3 text-sm">{t("Nobody by that name")}</p>
         ) : (
