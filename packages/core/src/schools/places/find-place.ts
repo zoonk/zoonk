@@ -60,8 +60,8 @@ function inherit({
   return {
     ...parent,
     ...child,
-    keeps: { ...parent.keeps, ...child.keeps },
     holidays: mergeByKey(parent.holidays, child.holidays),
+    keeps: { ...parent.keeps, ...child.keeps },
     words: mergeWords(parent.words, child.words),
   };
 }
@@ -84,7 +84,9 @@ function findChain(code: string, files: readonly PlaceFile[]): PlaceFile[] {
 }
 
 function isComplete(place: ParsedPlaceFile): place is Place {
-  return Boolean(place.attendance && place.passing && place.keeps && place.scales && place.stages && place.terms);
+  return Boolean(
+    place.attendance && place.passing && place.keeps && place.scales && place.stages && place.terms,
+  );
 }
 
 /**

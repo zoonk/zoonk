@@ -77,13 +77,19 @@ export async function HowLong({ keeps }: { keeps: readonly Keep[] }) {
     history: { icon: ClockIcon, title: t("Who saw or changed what") },
     messages: { icon: MessageCircleIcon, title: t("Messages to families") },
     notes: {
-      after: t({ description: "When a student's notes start to count.", message: "After the student leaves" }),
+      after: t({
+        description: "When a student's notes start to count.",
+        message: "After the student leaves",
+      }),
       icon: HeartPulseIcon,
       title: t("Notes, health and phones"),
     },
     records: { icon: ScrollTextIcon, title: t("Grades and attendance") },
     work: {
-      after: t({ description: "When a student's work starts to count.", message: "After the school year ends" }),
+      after: t({
+        description: "When a student's work starts to count.",
+        message: "After the school year ends",
+      }),
       icon: BookOpenIcon,
       title: t("Answers and what students hand in"),
     },
@@ -92,9 +98,18 @@ export async function HowLong({ keeps }: { keeps: readonly Keep[] }) {
   return (
     <ListGroup>
       {keeps.map(({ kind, law, months }) => (
-        <KeepRow key={kind} {...kinds[kind]} after={law ?? kinds[kind].after} months={months} />
+        <KeepRow
+          key={kind}
+          {...kinds[kind]}
+          after={law ? t("The law asks for it: {law}", { law }) : kinds[kind].after}
+          months={months}
+        />
       ))}
-      <KeepRow icon={KeyRoundIcon} months={SIGN_IN_MONTHS} title={t("Who signed in, and from where")} />
+      <KeepRow
+        icon={KeyRoundIcon}
+        months={SIGN_IN_MONTHS}
+        title={t("Who signed in, and from where")}
+      />
     </ListGroup>
   );
 }

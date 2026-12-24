@@ -37,12 +37,7 @@ export async function GET(
   const today = new Date().toISOString().slice(0, "YYYY-MM-DD".length);
   const { name } = answer.data;
 
-  const files = listRecordFiles({
-    isChild: whose !== null && "personId" in whose,
-    locale,
-    records: answer.data,
-    today,
-  });
+  const files = listRecordFiles({ locale, records: answer.data, today });
 
   return new Response(makeZip(files), {
     headers: {

@@ -1,13 +1,21 @@
 import "server-only";
 import { toCsv } from "@/lib/to-csv";
-import { type takeRecords } from "@zoonk/core/schools/data/take-records";
+import { type Records } from "@zoonk/core/schools/data/take-records";
 import { type SupportedLocale } from "@zoonk/utils/locale";
-import { type ListedStudent, writeStartPage, writeStudentPage } from "./record-pages";
+import { type ListedStudent, type Writer, writeStartPage, writeStudentPage } from "./record-pages";
 import { getRecordWords } from "./record-words";
 
-type Records = Extract<Awaited<ReturnType<typeof takeRecords>>, { status: "ready" }>["data"];
-type RecordFile = { input: AsyncIterable<string> | Uint8Array | string; name: string };
-type Table = Awaited<ReturnType<Records["tables"]["next"]>>;
+type RecordFile = {
+  compress?: boolean;
+  input: AsyncIterable<string> | Uint8Array | string;
+  name: string;
+};
+
+type Tables = NonNullable<Records["tables"]>;
+type Table = Awaited<ReturnType<Tables["next"]>>;
+
+/** Tells two students with one name apart. */
+const ID_ENDING = 6;
 
 /** A name a computer takes as a file's, whatever the person is called. */
 export function toFileName(name: string): string {
@@ -16,7 +24,7 @@ export function toFileName(name: string): string {
 
 /** One table is many pages, and all of them go in one file. */
 async function* writeTable(
-  tables: Records["tables"],
+  tables: Tables,
   first: Extract<Table, { done?: false }>["value"],
   onEnd: (next: Table) => void,
 ): AsyncGenerator<string> {
@@ -35,7 +43,7 @@ async function* writeTable(
   }
 }
 
-async function* listTables(tables: Records["tables"], folder: string): AsyncGenerator<RecordFile> {
+async function* listTables(tables: Tables, folder: string): AsyncGenerator<RecordFile> {
   let current: Table = await tables.next();
 
   while (!current.done) {
@@ -43,6 +51,7 @@ async function* listTables(tables: Records["tables"], folder: string): AsyncGene
     let after: Table | null = null;
 
     yield {
+      compress: true,
       input: writeTable(tables, value, (next) => {
         after = next;
       }),
@@ -54,49 +63,87 @@ async function* listTables(tables: Records["tables"], folder: string): AsyncGene
   }
 }
 
-/**
- * Every file of a school's records, or of one child's, made as it's sent: a page for each student, what they
- * handed in, each table, and the page to open first.
- */
-export async function* listRecordFiles({
+/** Each student's page, with what they handed in when nothing else brings it. */
+async function* listStudentPages({
   isChild,
-  locale,
-  records: { name, readFile, students, tables, tablesLeftOut },
-  today,
+  listed,
+  records: { readFile, students },
+  writer,
 }: {
   isChild: boolean;
-  locale: SupportedLocale;
+  /** Filled as they're written, for the page that lists them. */
+  listed: ListedStudent[];
   records: Records;
-  today: string;
+  writer: Writer;
 }): AsyncGenerator<RecordFile> {
-  const words = await getRecordWords(locale);
-  const listed: ListedStudent[] = [];
   const taken = new Set<string>();
 
   for await (const student of students) {
     const plain = toFileName(student.name);
-    const own = taken.has(plain) ? `${plain} (${student.id.slice(-6)})` : plain;
-    const file = `${toFileName(words.studentsFolder)}/${own}.html`;
+    const own = taken.has(plain) ? `${plain} (${student.id.slice(-ID_ENDING)})` : plain;
+    const name = `${toFileName(writer.words.studentsFolder)}/${own}.html`;
     taken.add(plain);
-    listed.push({ className: student.years[0]?.className ?? "", file, name: student.name });
+    listed.push({ className: student.years[0]?.className ?? "", file: name, name: student.name });
 
-    yield { input: writeStudentPage(student, { locale, words }), name: file };
+    yield { compress: true, input: writeStudentPage(student, writer), name };
 
-    for (const path of student.years.flatMap(({ work }) => work.flatMap(({ files }) => files))) {
-      const bytes = await readFile(path);
+    const files = student.years.flatMap(({ work }) => work.flatMap((one) => one.files));
+    yield* readFiles(isChild ? files : [], readFile);
+  }
+}
 
-      if (bytes) {
-        yield { input: bytes, name: path };
-      }
+async function* readFiles(
+  paths: readonly string[],
+  readFile: Records["readFile"],
+): AsyncGenerator<RecordFile> {
+  for (const name of paths) {
+    // oxlint-disable-next-line no-await-in-loop -- One in memory at a time.
+    const input = await readFile(name);
+
+    if (input) {
+      yield { input, name };
     }
   }
+}
 
-  yield* listTables(tables, toFileName(words.tables));
+/**
+ * Every file of a school's records, or of one child's, made as it's sent: a page for each student, what anyone
+ * sent, each table, and the page to open first.
+ */
+export async function* listRecordFiles({
+  locale,
+  records,
+  today,
+}: {
+  locale: SupportedLocale;
+  records: Records;
+  today: string;
+}): AsyncGenerator<RecordFile> {
+  const { files, name, readFile, tables } = records;
+  const writer = { locale, words: await getRecordWords(locale) };
+  const listed: ListedStudent[] = [];
 
-  if (!isChild) {
-    yield {
-      input: writeStartPage({ leftOut: tablesLeftOut, name, students: listed, today, writer: { locale, words } }),
-      name: `${toFileName(words.startHere)}.html`,
-    };
+  yield* listStudentPages({ isChild: tables === null, listed, records, writer });
+
+  if (!tables || !files) {
+    return;
   }
+
+  for await (const paths of files) {
+    yield* readFiles(paths, readFile);
+  }
+
+  const folder = toFileName(writer.words.tables);
+  const held = new Set<string>();
+
+  for await (const file of listTables(tables, folder)) {
+    held.add(file.name.slice(folder.length + 1, -".csv".length));
+    yield file;
+  }
+
+  yield {
+    compress: true,
+    input: writeStartPage({ name, students: listed, tables: held, today, writer }),
+    name: `${toFileName(writer.words.startHere)}.html`,
+  };
 }

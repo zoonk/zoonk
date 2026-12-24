@@ -1,5 +1,6 @@
 import "server-only";
 import { type StudentRecord } from "@zoonk/core/schools/data/read-students";
+import { type PRIVATE_TABLES } from "@zoonk/core/schools/data/record-tables";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 
@@ -18,6 +19,21 @@ async function getNoteKinds(locale: SupportedLocale): Promise<Partial<Record<str
   };
 }
 
+/** Who an adult is to a child. A word the school wrote itself stays as it is. */
+async function getRelations(locale: SupportedLocale): Promise<Partial<Record<string, string>>> {
+  const t = await getExtracted({ locale });
+
+  return {
+    aunt: t("Aunt"),
+    father: t("Father"),
+    grandfather: t("Grandfather"),
+    grandmother: t("Grandmother"),
+    guardian: t({ description: "An adult who answers for a child.", message: "Guardian" }),
+    mother: t("Mother"),
+    uncle: t("Uncle"),
+  };
+}
+
 async function getMeanings(locale: SupportedLocale): Promise<Record<Meaning, string>> {
   const t = await getExtracted({ locale });
 
@@ -33,25 +49,43 @@ async function getMeanings(locale: SupportedLocale): Promise<Record<Meaning, str
   };
 }
 
+/** What each private table holds, beside its file's name. */
+async function getPrivateTables(
+  locale: SupportedLocale,
+): Promise<Record<(typeof PRIVATE_TABLES)[number], string>> {
+  const t = await getExtracted({ locale });
+
+  return {
+    concerns: t("Students who asked for help, or whom someone worried about."),
+    guardians: t("Which adult may see, pick up and hear about each student."),
+    message_deliveries: t("What families answered, and when they opened a message."),
+    person_notes: t("Notes about students, their health and their support."),
+    school_messages: t("What teachers and families wrote to each other."),
+  };
+}
+
 /** Every word of the files a school takes with it, in the language of whoever takes them. */
 export async function getRecordWords(locale: SupportedLocale) {
   const t = await getExtracted({ locale });
-  const [meanings, noteKinds] = await Promise.all([getMeanings(locale), getNoteKinds(locale)]);
+
+  const [meanings, noteKinds, relations] = await Promise.all([
+    getMeanings(locale),
+    getNoteKinds(locale),
+    getRelations(locale),
+  ]);
 
   return {
     absences: t({ description: "Over the days a student was away or late.", message: "Absences" }),
-    askSomeone: t(
-      "These aren’t here, because you can’t open them at your school. Whoever can may take them the same way.",
-    ),
     attended: (rolls: number, away: number) =>
       t({
         description: "How many of the times attendance was taken a student was there.",
         message: "Here {here} of {rolls} times",
-        values: { here: rolls - away, rolls },
+        values: { here: String(rolls - away), rolls: String(rolls) },
       }),
     birthDate: t("Date of birth"),
     chooseStudent: t("Pick a student to read their grades, absences, work and notes."),
     className: t({ description: "The class a student is in.", message: "Class" }),
+    comment: t({ description: "What a teacher wrote about a student's term.", message: "Comment" }),
     day: t({ description: "Over a column of dates.", message: "Day" }),
     family: t({ description: "The adults of a student.", message: "Family" }),
     files: t({ description: "Over the files a student handed in.", message: "Files" }),
@@ -59,11 +93,18 @@ export async function getRecordWords(locale: SupportedLocale) {
     grade: t({ description: "Over a column of marks.", message: "Grade" }),
     grades: t({ description: "Over all of a student's marks.", message: "Grades" }),
     meanings,
-    notes: t("Notes"),
     noteKind: (kind: string) => noteKinds[kind] ?? kind,
+    notes: t("Notes"),
     number: t({ description: "A student's official number.", message: "Number" }),
+    privateHelp: t(
+      "At your school, few people can open these, or only the two who wrote to each other. They’re here because the school answers for them. Don’t pass them on.",
+    ),
+    privateTables: await getPrivateTables(locale),
+    privateTitle: t({ description: "Over what few people may read.", message: "Private" }),
     reason: t({ description: "Why a student was away.", message: "Reason" }),
+    relation: (relation: string) => relations[relation] ?? relation,
     reply: t({ description: "What a teacher answered about a work.", message: "Teacher’s reply" }),
+    results: t({ description: "Over a student's result in each term.", message: "Each term" }),
     startHere: t({
       description: "The name of the first file to open, in a folder with a school's records.",
       message: "Start here",
@@ -75,7 +116,8 @@ export async function getRecordWords(locale: SupportedLocale) {
     }),
     subject: t({ description: "Over a column of school subjects.", message: "Subject" }),
     tables: t({
-      description: "The name of a folder with every table, to open in a spreadsheet or another system.",
+      description:
+        "The name of a folder with every table, to open in a spreadsheet or another system.",
       message: "Tables",
     }),
     tablesHelp: t(

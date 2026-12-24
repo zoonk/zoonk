@@ -96,6 +96,13 @@ export const DEFAULT_PLACE: PlaceFile = {
   dayLength: [{ minutes: 300 }],
   help: [],
   holidays: [],
+  keeps: {
+    history: { months: 60 },
+    messages: { months: 24 },
+    notes: { months: 12 },
+    records: { months: null },
+    work: { months: 12 },
+  },
   languages: ["en"],
   minimums: [],
   parent: null,
@@ -214,13 +221,6 @@ export const DEFAULT_PLACE: PlaceFile = {
       },
     },
   ],
-  keeps: {
-    history: { months: 60 },
-    messages: { months: 24 },
-    notes: { months: 12 },
-    records: { months: null },
-    work: { months: 12 },
-  },
   terms: [
     {
       count: 3,

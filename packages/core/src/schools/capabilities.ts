@@ -5,8 +5,6 @@ import { seeRoll } from "./attendance/see-roll";
 import { seeStudentDays } from "./attendance/see-student-days";
 import { takeAttendance } from "./attendance/take-attendance";
 import { changePlan } from "./billing/change-plan";
-import { seeSchoolData } from "./data/see-data";
-import { takeChildRecords, takeSchoolRecords } from "./data/take-records";
 import {
   addClassSubject,
   addStudentsToClass,
@@ -28,6 +26,7 @@ import {
   takeCourseFromClass,
   takeCourseFromGrade,
 } from "./courses/give-course";
+import { DATA_CAPABILITIES } from "./data/data-capabilities";
 import { listToday } from "./day/list-today";
 import { seatNewcomer, seeNewcomer } from "./day/newcomer";
 import { sayHowItWent } from "./day/say-how-it-went";
@@ -200,9 +199,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   giveCourseToGrade,
   takeCourseFromClass,
   takeCourseFromGrade,
-  seeSchoolData,
-  takeChildRecords,
-  takeSchoolRecords,
   seeSchoolTools,
   switchSchoolTool,
   bringCurriculum,
@@ -308,6 +304,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   startPractice,
   takeBackHandIn,
   takeBackWork,
+  ...DATA_CAPABILITIES,
   ...ROOM_CAPABILITIES,
   ...FAMILY_CAPABILITIES,
   ...MARKS_CAPABILITIES,

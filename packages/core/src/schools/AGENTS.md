@@ -75,6 +75,13 @@ Two mistakes hurt a child here: a message to an adult who may no longer hear abo
 - **A paper that goes home in a bag isn't proof.** `checkHolder` asks for a code wherever we can reach the adult, and what we can't is handed over in person ([may-go-home.ts](invitations/may-go-home.ts)). A family's code never brings a job here.
 - **An alarm ends when somebody writes where the child is,** or the class sees them. A family's tap, a reload or a day later never ends it.
 
+## A school's records, out and gone
+
+- **[record-tables.ts](data/record-tables.ts) names every table with records.** A new one goes there, with its reader in [table-readers.ts](data/table-readers.ts), or the test fails: what a school takes out is whole.
+- **The school's download holds what few may open there too,** messages between a teacher and a family, custody, health and who asked for help, since the school answers for them. It takes `exports` and the second step, the history says so, and the page inside it says what's private.
+- **A family gets a page and its child's files, never a table:** only marks shared with it, notes marked for it, and no word of one adult to another.
+- **How long each kind stays** is the place's `keeps`, read live.
+
 ## A school's plan
 
 `school.plan` in every capability says what it has now: its own or its network's, by contract or by card. [school-plan.ts](plans/school-plan.ts) is the one place that says what a plan opens, and the runner asks it, so a capability in the right area needs nothing more.

@@ -34,21 +34,6 @@ export const UNITED_STATES: PlaceFile = {
     taken: [{ every: "day" }],
     warnAt: { share: 0.5 },
   },
-  childMissing: [
-    {
-      name: "Local police",
-      phone: "911",
-      source: { readOn: "2026-12-24", url: "https://www.missingkids.org/gethelpnow" },
-    },
-    {
-      name: "National Center for Missing & Exploited Children",
-      phone: "1-800-843-5678",
-      source: {
-        readOn: "2026-12-24",
-        url: "https://www.missingkids.org/gethelpnow/isyourchildmissing",
-      },
-    },
-  ],
   code: "US",
   dayLength: [{ minutes: 390 }],
   help: [
@@ -127,11 +112,6 @@ export const UNITED_STATES: PlaceFile = {
       source: FEDERAL_HOLIDAYS,
     },
   ],
-  parent: "default",
-  passing: [
-    { for: ["high"], kind: "credits" },
-    { by: "subject", kind: "marks" },
-  ],
   keeps: {
     history: {
       months: null,
@@ -142,6 +122,11 @@ export const UNITED_STATES: PlaceFile = {
       },
     },
   },
+  parent: "default",
+  passing: [
+    { for: ["high"], kind: "credits" },
+    { by: "subject", kind: "marks" },
+  ],
   privacy: {
     consentUnder: 13,
     source: {
