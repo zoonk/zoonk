@@ -165,6 +165,7 @@ function CourseActions({
       )}
       {canEdit && (
         <PartMenu
+          isPage
           label={t("Change “{title}”", { title })}
           onDelete={onDelete}
           onEdit={() => onOpen({ kind: "edit", part: { id, model: "Course" } })}

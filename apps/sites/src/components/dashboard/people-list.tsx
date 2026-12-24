@@ -1,6 +1,7 @@
 import { type ListedPerson } from "@zoonk/core/brands/people/list-brand-people";
 import {
   ListGroup,
+  ListRowDescription,
   ListRowLeading,
   ListRowLink,
   ListRowTrailing,
@@ -22,7 +23,7 @@ function PersonRow({ person, showLearning }: { person: ListedPerson; showLearnin
         <span className={cn("truncate text-sm font-medium", !email && "lg:col-span-2")}>
           {person.name}
         </span>
-        {email && <span className="text-muted-foreground truncate text-sm">{email}</span>}
+        {email && <ListRowDescription className="truncate text-sm">{email}</ListRowDescription>}
         <span className="text-muted-foreground hidden truncate text-sm lg:block">
           {showLearning && person.learning && (person.learning.title ?? t("A personal plan"))}
         </span>
