@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { addReadySituation, openSituation } from "../../practice/situations";
+import { addReadySituation } from "../../practice/situations";
 import { findCompanyId } from "../access/find-company";
 import { changeTeams } from "../access/run-teams-capability";
 import { getTeamsActor } from "../access/teams-actor";
@@ -69,7 +69,7 @@ function isSameScene(ran: unknown, page: unknown): boolean {
 /**
  * Gives a company what somebody tried before it had an account: the conversation with the chats they had in it,
  * the law's course or zoonk.com's chapters. Each is the company's own change, so whoever may not make it there
- * gets the box with their sentence. Brought twice, it's there once.
+ * gets the box with their sentence. Brought twice, it's there once. Nobody else gets anything by it.
  */
 export async function bringVisit({
   company,
@@ -90,8 +90,6 @@ export async function bringVisit({
     }
 
     const { situationId } = added.data;
-    // On everybody's own Practice page, whoever brought it included.
-    await changeTeams(openSituation, { company, input: { isOpen: true, situationId } });
     const actor = await getTeamsActor({ organizationId });
 
     if (actor.status === "ready") {
