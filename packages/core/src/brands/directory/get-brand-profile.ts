@@ -14,7 +14,9 @@ const MAX_COURSES = 24;
 function findBrand({ brandSlug, language }: { brandSlug: string; language: string }) {
   return prisma.organization.findFirst({
     include: {
-      brandPages: { where: { language } },
+      brandPages: {
+        where: { language, organization: { brandSite: { languages: { has: language } } } },
+      },
       brandSite: true,
       courses: {
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],

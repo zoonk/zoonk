@@ -193,6 +193,11 @@ describe("a company's academy", () => {
   it("follows the main language's order and pictures in every other language", async () => {
     const { add, name, place, show } = await academyFixture();
 
+    await prisma.brandSite.update({
+      data: { languages: ["en", "pt"] },
+      where: { organizationId: place.organizationId },
+    });
+
     await add({
       shelves: [
         { courses: [draft("Arrive dry", name), draft("Climb the hill", name)], for: "Riders" },
