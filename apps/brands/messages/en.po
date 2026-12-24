@@ -228,9 +228,9 @@ msgstr "Show what your product <em>can do.</em>"
 
 #. Under “Show what your product can do.”
 #: src/components/home-ideas.tsx
-msgctxt "KLGRwz"
-msgid "Courses on the problems your customers have, with your product doing its part. And how to use it, from the first day."
-msgstr "Courses on the problems your customers have, with your product doing its part. And how to use it, from the first day."
+msgctxt "9h9tw8"
+msgid "Courses on the problems your customers have, with your product doing its part. And how to use it, step by step."
+msgstr "Courses on the problems your customers have, with your product doing its part. And how to use it, step by step."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx

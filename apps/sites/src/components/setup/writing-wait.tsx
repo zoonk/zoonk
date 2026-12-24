@@ -6,6 +6,8 @@ import { GenerationFailureNotice } from "@zoonk/learn/generation/generation-wait
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
+import { useEffect } from "react";
+import { noteWait } from "../arrives";
 
 const CHECK_MS = 3000;
 /** Far longer than any company's courses take. */
@@ -21,6 +23,9 @@ export function WritingWait({ progress, writing }: { progress: string; writing: 
     progress,
     timeoutMs: GIVE_UP_MINUTES * MS_PER_MINUTE,
   });
+
+  // The academy takes this list's place softly.
+  useEffect(noteWait, []);
 
   if (writing && wait.status === "polling") {
     return null;

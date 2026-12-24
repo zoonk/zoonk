@@ -338,26 +338,37 @@ describe("a page given to someone else", () => {
       }),
     ]);
 
-    // One Zoonk wrote stays theirs too once they reworded a lesson of it.
-    const taught = await companyCourseFixture({ organizationId, title: "Their lesson in ours" });
-    const { id: lessonId } = taught.lessons[0]?.lesson ?? { id: "" };
+    // Ones Zoonk wrote are theirs too once they reworded a lesson, or changed one question in it.
+    const place = { kind: "idea" as const, language: "en", line: "Ours.", plan: [] };
 
-    await prisma.course.update({
+    const [reworded, asked] = await Promise.all(
+      ["Their lesson in ours", "Their question in ours"].map(async (title, index) => {
+        const { course: taught, lessons } = await companyCourseFixture({ organizationId, title });
+
+        const at = { position: 9 + index, productId: product.id, shelfId: ours.shelves.first.id };
+
+        await prisma.course.update({
+          data: { academyCourse: { create: { ...place, ...at } }, model: "test" },
+          where: { id: taught.id },
+        });
+
+        return { itemId: lessons[0]?.item.id ?? "", lessonId: lessons[0]?.lesson.id ?? "" };
+      }),
+    );
+
+    await prisma.contentFix.create({
       data: {
-        academyCourse: {
-          create: {
-            kind: "idea",
-            language: "en",
-            line: "Ours.",
-            plan: [],
-            position: 9,
-            productId: product.id,
-            shelfId: ours.shelves.first.id,
-          },
-        },
-        model: "test",
+        batchId: randomUUID(),
+        changes: [],
+        effects: [],
+        media: [],
+        organizationId,
+        proposerClientId: "dashboard",
+        reason: "Our question.",
+        status: "applied",
+        unit: "item",
+        unitId: asked?.itemId ?? "",
       },
-      where: { id: taught.course.id },
     });
 
     await signInAs(owner);
@@ -366,7 +377,11 @@ describe("a page given to someone else", () => {
       publishBrandChanges({
         input: {
           fixes: [
-            { changes: [{ id: lessonId, model: "Lesson", set: { title: "Call us first" } }] },
+            {
+              changes: [
+                { id: reworded?.lessonId, model: "Lesson", set: { title: "Call us first" } },
+              ],
+            },
             {
               changes: [
                 { id: ours.shelves.second.id, model: "AcademyShelf", set: { en: "Our friends" } },
@@ -420,7 +435,7 @@ describe("a page given to someone else", () => {
 
     await expect(
       prisma.contentFix.findMany({ select: { id: true }, where: { organizationId } }),
-    ).resolves.toStrictEqual([{ id: change.id }]);
+    ).resolves.toContainEqual({ id: change.id });
 
     await expect(
       prisma.contentFix.findUniqueOrThrow({ where: { id: theirs.id } }),

@@ -193,7 +193,7 @@ model BrandProblem {
   courseId         String?               @map("course_id") @db.Uuid
   course           Course?               @relation(fields: [courseId], references: [id], onDelete: SetNull)
   /// Unused.
-  starterPosition  Int?                  @map("starter_position") @db.SmallInt @ignore
+  starterPosition  Int?                  @map("starter_position") @ignore @db.SmallInt
   /// Unused.
   publishedAt      DateTime?             @map("published_at") @ignore
   /// Support tickets the company imported about it.

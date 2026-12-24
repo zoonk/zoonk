@@ -18,7 +18,7 @@ export function CoursesIdea() {
       lead={t({
         description: "Under “Show what your product can do.”",
         message:
-          "Courses on the problems your customers have, with your product doing its part. And how to use it, from the first day.",
+          "Courses on the problems your customers have, with your product doing its part. And how to use it, step by step.",
       })}
       scene={
         <Scene height={880} phone={640}>

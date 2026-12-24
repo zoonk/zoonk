@@ -3,6 +3,7 @@
 import { usePageProgress } from "@/lib/use-page-progress";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { Fragment, useState } from "react";
+import { Arrives } from "./arrives";
 
 const CHECK_MS = 5000;
 /** What isn't written by now isn't coming. */
@@ -42,6 +43,7 @@ export function ArrivingParts({
   since: string | null;
 }) {
   const openedArriving = useFirstValue(arriving);
+  const openedWith = useFirstValue([ROOM, ...parts.map(({ id }) => id)]);
   const [order, setOrder] = useState(() => [...(room ? [ROOM] : []), ...parts.map(({ id }) => id)]);
   const added = parts.map(({ id }) => id).filter((id) => !order.includes(id));
 
@@ -63,5 +65,11 @@ export function ArrivingParts({
     ? order.flatMap((id) => [...held, ...parts].find((part) => part.id === id) ?? [])
     : parts;
 
-  return shown.map(({ content, id }) => <Fragment key={id}>{content}</Fragment>);
+  return shown.map(({ content, id }) =>
+    openedWith.includes(id) ? (
+      <Fragment key={id}>{content}</Fragment>
+    ) : (
+      <Arrives key={id}>{content}</Arrives>
+    ),
+  );
 }

@@ -2,6 +2,7 @@ import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
+import { placeCourse } from "../academy/place-course";
 import { getSiteProduct, listSiteNews, listSiteProducts, searchSite } from "./site-content";
 
 async function releaseFixture(productId: string, { name, days }: { days: number; name: string }) {
@@ -95,9 +96,14 @@ describe("what a company's site shows", () => {
     ]);
 
     const [lesson] = mine.answer.lessons;
+    const organizationId = mine.organization.id;
 
-    const search = (query: string) =>
-      searchSite({ language: "en", organizationId: mine.organization.id, query });
+    // The page names the lessons of the courses on it.
+    await prisma.$transaction((tx) =>
+      placeCourse(tx, { ...mine.answer.course, organizationId, productId: mine.product.id }),
+    );
+
+    const search = (query: string) => searchSite({ language: "en", organizationId, query });
 
     await expect(search("LAMPS")).resolves.toMatchObject({ products: [{ id: mine.product.id }] });
 

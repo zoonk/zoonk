@@ -263,7 +263,8 @@ async function draftAcademy({
           reasoning,
         }),
       ),
-    libraryInput: true,
+    // What customers ask a company comes from its support, not from anything public.
+    libraryInput: questions.length === 0,
     systemPrompt,
     task: "write-brand-academy",
   });
