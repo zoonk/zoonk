@@ -484,7 +484,8 @@ private fun Modifier.codeGap(
             val shown = layout() ?: return@drawBehind
             val parts = text.getStringAnnotations(CODE_GAP, 0, text.length)
             if (parts.isEmpty()) return@drawBehind
-            shown.lineSpans(parts.minOf { it.start }, parts.maxOf { it.end }).forEach { span ->
+            // A gap that moves whole to the next line leaves only its break point, with no width, on this one.
+            shown.lineSpans(parts.minOf { it.start }, parts.maxOf { it.end }).filter { it.right > it.left }.forEach { span ->
                 val line = shown.getLineForOffset(span.start)
                 val top = shown.getLineTop(line)
                 val bottom = shown.getLineBottom(line)

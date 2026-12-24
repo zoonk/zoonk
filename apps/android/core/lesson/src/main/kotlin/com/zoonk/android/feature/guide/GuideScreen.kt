@@ -3,6 +3,7 @@ package com.zoonk.android.feature.guide
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
@@ -118,6 +120,7 @@ fun GuideScreen(
     val help = rememberIdleHelp(shown, isAnswering)
     val verdict = shown.verdict
     val barKeys = remember { TaskBarKeys(mainButtons = true) }
+    val answers = remember { BringIntoViewRequester() }
     val canGoBack = shown.index > 0 || canLeaveBack
 
     RestingControl(shown, actions)
@@ -159,6 +162,7 @@ fun GuideScreen(
                 progress()
                 TurnPages(
                     shown,
+                    answers,
                     canGoBack,
                     barHeight = padding.calculateBottomPadding(),
                     actions,
@@ -176,7 +180,16 @@ fun GuideScreen(
                             },
                             picture = { StepPicture(step, PictureFrame.Question) },
                         )
-                        if (shown.turn.asksInBar && isWideBar()) GuideAnswer(shown, isNudged = help != IdleHelp.None, actions)
+                        if (shown.turn.asksInBar && isWideBar()) {
+                            Box(Modifier.bringIntoViewRequester(answers).padding(bottom = PAGE_ROOM)) {
+                                GuideAnswer(
+                                    shown,
+                                    isNudged =
+                                        help != IdleHelp.None,
+                                    actions,
+                                )
+                            }
+                        }
                     },
                 )
             }
@@ -368,6 +381,8 @@ private val PAGE_ROOM = 16.dp
 @Composable
 private fun TurnPages(
     shown: GuidedTurn,
+    /** Where the answers are when they sit under the drawing. */
+    answers: BringIntoViewRequester,
     canGoBack: Boolean,
     barHeight: Dp,
     actions: GuideActions,
@@ -387,7 +402,12 @@ private fun TurnPages(
         scroll.scrollTo(0)
         wordsScroll.scrollTo(0)
     }
-    LaunchedEffect(shown.done.presses.size, barHeight) { if (turn.done.presses.isNotEmpty() && !turn.isPast) lit.bringIntoView() }
+    LaunchedEffect(shown.done.presses.size, barHeight) {
+        if (turn.done.presses.isEmpty() || turn.isPast) return@LaunchedEffect
+        lit.bringIntoView()
+        // A miss is put right with the answers left, which the verdict's band can cover.
+        if (turn.isLive) answers.bringIntoView()
+    }
 
     BoxWithConstraints(
         Modifier.fillMaxSize().onPageSpan { span = it }.pointerInput(canGoBack) {

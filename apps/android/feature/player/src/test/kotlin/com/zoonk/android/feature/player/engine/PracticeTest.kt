@@ -5,6 +5,7 @@ import com.zoonk.android.feature.activities.PracticeFixtures
 import com.zoonk.android.feature.activities.code.revealedAnswer
 import com.zoonk.android.feature.activities.controlAnswer
 import com.zoonk.android.feature.activities.sketchAnswer
+import com.zoonk.android.feature.guide.PracticeGuides
 import com.zoonk.android.feature.player.checkStep
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepContent
@@ -97,6 +98,25 @@ class PracticeTest {
             )
         assertEquals(edit.practiceWork, started.practiceWork)
         assertTrue(started.round(id) > opened.round(id))
+    }
+
+    @Test
+    fun workFromAnAppWithoutTurnsOpensOnItsToolAndNeverHalfwayThroughTurns() {
+        fun reopened(name: String): LessonPlayerState {
+            val step = PracticeGuides.step(name).copy(id = id)
+            val content = step.content as StepContent.Activity
+            val older = LessonPlayerState.initial("lesson", listOf(step.copy(content = content.copy(guide = null))), 0)
+            val place = older.act(LessonAction.PracticeEdit(id, "state", "half done")).localPlace
+            return LessonPlayerState.initial("lesson", listOf(step), 0).resume(emptyList(), 1, place)
+        }
+
+        val tool = reopened("sheet")
+        assertNull(tool.guided)
+        assertEquals("half done", tool.practiceWork["state"])
+
+        val turns = reopened("plants")
+        assertEquals(0, turns.guided?.index)
+        assertTrue(turns.practiceWork.isEmpty())
     }
 
     @Test

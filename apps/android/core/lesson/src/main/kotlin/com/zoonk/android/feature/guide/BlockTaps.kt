@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +26,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.theme.ZoonkMotion
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.GuidePartState
 
 /** The parts of a drawing the learner can press now, by their ids. */
@@ -102,7 +104,12 @@ internal fun Modifier.guidePart(
     shape: Shape = RectangleShape,
 ): Modifier {
     val canTap = taps.canTap(id)
-    val line = if (canTap && taps.wrong != id) PartLook.pressable().line else look.line
+    val line =
+        when {
+            !canTap -> look.line
+            taps.wrong == id -> MaterialTheme.zoonk.destructive
+            else -> PartLook.pressable().line
+        }
     return nudged(canTap && taps.isNudged)
         .clip(shape)
         .background(look.fill, shape)

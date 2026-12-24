@@ -352,8 +352,7 @@ private fun MoleculeBoard(
     BoxWithConstraints(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(ZoonkRadius.xl))
-            .background(board)
+            .background(board, RoundedCornerShape(ZoonkRadius.xl))
             .drawBehind { dotGrid(dots) },
         contentAlignment = Alignment.TopCenter,
     ) {

@@ -18,11 +18,7 @@ internal data class PartLook(
         fun pressable() = PartLook(line = MaterialTheme.colorScheme.onSurface.copy(alpha = PRESSABLE_ALPHA))
 
         @Composable
-        fun wrong() =
-            PartLook(
-                fill = MaterialTheme.zoonk.destructive.copy(alpha = WRONG_ALPHA),
-                line = MaterialTheme.zoonk.destructive,
-            )
+        fun wrong() = PartLook(fill = MaterialTheme.zoonk.destructive.copy(alpha = WRONG_ALPHA))
 
         /** Where the turn's part goes: an empty row or cell to fill. */
         @Composable
