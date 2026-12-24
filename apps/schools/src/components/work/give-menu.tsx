@@ -17,12 +17,13 @@ import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BookOpenIcon, CameraIcon, MicIcon, PenLineIcon, TargetIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { GiveTest } from "../tests/give-test";
 
 /** What a teacher could give next: the course's next lessons, practice on what was just learned, or their own. */
 export function GiveMenu({
   classId,
   current,
-  menu: { canListen, languages, lessons, skills },
+  menu,
   subjects,
 }: {
   classId: string;
@@ -32,6 +33,7 @@ export function GiveMenu({
 }) {
   const t = useExtracted();
   const language = useAppLocale();
+  const { canListen, languages, lessons, skills } = menu;
 
   const to = (what: Partial<Parameters<typeof getGivePath>[0]>) =>
     getGivePath({ classId, subjectId: current, ...what });
@@ -88,6 +90,7 @@ export function GiveMenu({
           </ListGroup>
         </PageSection>
       )}
+      <GiveTest classSubjectId={current} menu={menu} />
       <PageSection>
         <PageSectionTitle>{t("Your own")}</PageSectionTitle>
         <ListGroup>

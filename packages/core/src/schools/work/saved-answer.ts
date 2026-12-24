@@ -14,6 +14,8 @@ const savedAnswerSchema = z.object({
   modelAskedAt: z.partialRecord(z.enum(["explanation", "verdict"]), z.iso.datetime()).optional(),
   /** The answer as it reads. Null for the student's own words, which are sealed apart. */
   picked: z.string().nullable(),
+  /** What they wrote on paper, cut out of their sheet: the name of one of the work's own files. */
+  picture: z.string().optional(),
   /** Partial credit, from 0 to 1. */
   score: z.number().nullable(),
   /** A test's answers measure. They don't teach. */

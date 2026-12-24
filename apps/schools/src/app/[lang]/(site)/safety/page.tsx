@@ -132,7 +132,7 @@ async function SafetyQuestions() {
           answer: t({
             description: "Answers “What does the camera keep?”",
             message:
-              "Nothing of the class. Paper answers are read on the teacher’s phone, and no picture is kept or sent. A photo a student takes of their own page stays with their work.",
+              "Nothing of the class. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work. So is a photo a student takes of their own page.",
           }),
           question: t({
             description:

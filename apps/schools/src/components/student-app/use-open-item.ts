@@ -1,7 +1,13 @@
 "use client";
 
 import { openNextLesson } from "@/lib/lesson/student-lesson-requests";
-import { getLessonPath, getOwnWorkPath, getPracticePath, getReadPath } from "@/lib/school-paths";
+import {
+  getLessonPath,
+  getOwnWorkPath,
+  getPracticePath,
+  getReadPath,
+  getTestToTakePath,
+} from "@/lib/school-paths";
 import { type DayItem } from "@zoonk/core/schools/student/plan-day";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -19,6 +25,10 @@ function getHref({ hasWords, kind, opens }: DayItem): string | null {
 
   if (kind === "readAloud") {
     return getReadPath(opens.assignmentId);
+  }
+
+  if (kind === "test") {
+    return getTestToTakePath(opens.assignmentId);
   }
 
   return kind === "practice"

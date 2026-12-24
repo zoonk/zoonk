@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull } from "@zoonk/db";
+import { DbNull, type WorkAnswer } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -17,7 +17,9 @@ import { readHandInTask, readWorkText, shownFileSchema, toShownFiles } from "./h
 import { holdWork } from "./hold-work";
 import { openWords } from "./own-words";
 import { decideAnswer } from "./record-answers";
+import { readSavedAnswer } from "./saved-answer";
 import { type WorkDecision, findLatestTry, readWorkDecision } from "./work-decision";
+import { getWorkFileKind } from "./work-file-names";
 
 const MAX_WORDS = 2000;
 
@@ -64,6 +66,12 @@ function listExpected(content: unknown): Map<string, string> {
       return text ? [[question.id, text] as const] : [];
     }),
   );
+}
+
+/** What they wrote on paper for one question, cut out of their sheet. */
+function toAnswerFiles({ answer }: Pick<WorkAnswer, "answer">) {
+  const { picture } = readSavedAnswer(answer);
+  return picture ? [{ kind: getWorkFileKind(picture), name: picture }] : [];
 }
 
 function findWorks(personId: string | undefined) {
@@ -149,7 +157,7 @@ export const seeToCheck = defineSchoolRead({
           id: answer.id,
           question: texts.get(answer.questionKey) ?? "",
         },
-        files: [],
+        files: toAnswerFiles(answer),
         key: keys.indexOf(answer.questionKey),
         name: work.name,
         reply: work.reply,
@@ -163,6 +171,11 @@ export const seeToCheck = defineSchoolRead({
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });
+
+/** Their own words, or what they wrote on paper: code never marked those. */
+function isForTeacher({ answer, words }: Pick<WorkAnswer, "answer" | "words">): boolean {
+  return words !== null || readSavedAnswer(answer).picture !== undefined;
+}
 
 function getPoints({ content, questionKey }: { content: unknown; questionKey: string }) {
   const questions =
@@ -197,7 +210,7 @@ export const checkAnswer = defineSchoolChange({
     const answer = await db.workAnswer.findFirst({ where: { id: answerId, workId } });
 
     // What code marked by a key is changed by correcting the key, for everyone.
-    if (!held || !answer?.words) {
+    if (!held || !answer || !isForTeacher(answer)) {
       return refuse("notTheirs");
     }
 

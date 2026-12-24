@@ -1,6 +1,8 @@
 import "server-only";
 import { type Assignment, type Work } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
+import { isTryOver } from "../tests/test-clock";
+import { readTestRules } from "../tests/test-rules";
 import { FIRST_VERSION, readAssignmentContent } from "../work/assignment-content";
 import { findLatestTry, isWorkDone } from "../work/work-decision";
 import { type ColumnKind, type WorkSays } from "./cell";
@@ -14,7 +16,16 @@ export type AskedWork = Pick<
 
 type Try = Pick<
   Work,
-  "assignmentId" | "decision" | "enrollmentId" | "id" | "state" | "try" | "variant"
+  | "assignmentId"
+  | "decision"
+  | "endsAt"
+  | "enrollmentId"
+  | "id"
+  | "place"
+  | "startedAt"
+  | "state"
+  | "try"
+  | "variant"
 >;
 
 type Score = { answered: string[]; points: number; waiting: number; workId: string };
@@ -26,6 +37,11 @@ export function toColumnKind({ kind }: Pick<Assignment, "kind">): ColumnKind | n
   }
 
   return kind === "file" || kind === "writing" || kind === "readAloud" ? "handIn" : null;
+}
+
+/** Whether it can be a column of marks. The year's first test says what a class knows, and is never a mark. */
+export function canBeColumn({ kind, rules }: Pick<Assignment, "kind" | "rules">): boolean {
+  return toColumnKind({ kind }) !== null && !(kind === "test" && readTestRules(rules).isFirst);
 }
 
 async function readScores(db: SchoolsDb, workIds: readonly string[]): Promise<Map<string, Score>> {
@@ -82,8 +98,11 @@ export async function readWorkSays({
     select: {
       assignmentId: true,
       decision: true,
+      endsAt: true,
       enrollmentId: true,
       id: true,
+      place: true,
+      startedAt: true,
       state: true,
       try: true,
       variant: true,
@@ -120,8 +139,8 @@ export async function readWorkSays({
         return null;
       }
 
-      const ended = (triesOf.get(`${one.id}:${enrollmentId}`) ?? []).filter(
-        ({ state }) => state !== "started",
+      const ended = (triesOf.get(`${one.id}:${enrollmentId}`) ?? []).filter((work) =>
+        isTryOver({ closesAt: one.dueAt, now, work }),
       );
 
       const latest = findLatestTry(ended);

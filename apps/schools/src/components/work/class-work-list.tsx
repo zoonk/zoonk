@@ -1,7 +1,7 @@
 "use client";
 
 import { showComingDay } from "@/lib/school-clock";
-import { getGivenPath } from "@/lib/school-paths";
+import { getGivenPath, getTestPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type ClassWork } from "@zoonk/core/schools/work/get-class-work";
@@ -36,7 +36,7 @@ export function ClassWorkList({
 
   return (
     <ListGroup>
-      {work.map(({ classSubjectId, done, dueOn, id, of, subjectKey, title, toCheck }) => {
+      {work.map(({ classSubjectId, done, dueOn, id, kind, of, subjectKey, title, toCheck }) => {
         const subject = subjects.find((one) => one.id === classSubjectId);
 
         const about = [
@@ -53,7 +53,7 @@ export function ClassWorkList({
         ].filter(Boolean);
 
         return (
-          <ListRowLink href={getGivenPath(id)} key={id}>
+          <ListRowLink href={kind === "test" ? getTestPath(id) : getGivenPath(id)} key={id}>
             <ListRowLeading>
               <SubjectGlyph subject={getSchoolSubject(subjectKey)} />
             </ListRowLeading>

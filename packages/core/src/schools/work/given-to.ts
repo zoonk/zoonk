@@ -63,3 +63,10 @@ export function pickReceivers({
 
   return receivers.map(({ gradeKey, id }) => ({ age: ageOf(gradeKey), id }));
 }
+
+/** The youngest of the class today, whom one test for all of it must suit. Null when someone's age isn't known. */
+export function getYoungestInClass({ ageOf, enrollments }: ClassToGive): number | null {
+  const ages = enrollments.map(({ gradeKey }) => ageOf(gradeKey));
+  const known = ages.filter((age) => age !== null);
+  return ages.length > 0 && known.length === ages.length ? Math.min(...known) : null;
+}

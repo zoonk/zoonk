@@ -62,6 +62,25 @@ export async function getSkillPrerequisiteRows(skillIds: string[]) {
   });
 }
 
+/** What these skills lean on that isn't one of them: what somebody should bring from before. */
+export async function getSkillsBefore(skillIds: string[]) {
+  "use cache";
+
+  if (skillIds.length === 0) {
+    return [];
+  }
+
+  return prisma.skillPrerequisite.findMany({
+    orderBy: [{ createdAt: "asc" }, { prerequisiteId: "asc" }],
+    select: { prerequisiteId: true, skillId: true },
+    where: {
+      prerequisite: { visibility: "public" },
+      prerequisiteId: { notIn: skillIds },
+      skillId: { in: skillIds },
+    },
+  });
+}
+
 /** What a lesson is called and how long it takes, for a list of them. */
 export async function getLessonNameRows(lessonIds: string[]) {
   "use cache";

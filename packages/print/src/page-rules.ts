@@ -16,10 +16,13 @@ const FOOTER_TEXT = "font: 8pt/1.2 var(--print-font); color: black; vertical-ali
 /** The footer says whose page this is, so a page that leaves the pile finds its way back. */
 export function documentPageRule({
   footer,
+  isInSet = false,
   name,
   paper,
 }: {
   footer: string | null;
+  /** One of many in a file the browser prints: it counts its own pages, and nobody knows how many yet. */
+  isInSet?: boolean;
   name: string;
   paper: Paper;
 }): string {
@@ -30,9 +33,12 @@ export function documentPageRule({
     return `@page ${name} { ${size} margin: 0; }`;
   }
 
-  return `@page ${name} { ${size} margin: ${PAGE_MARGIN.top}mm ${PAGE_MARGIN.side}mm ${PAGE_MARGIN.bottom}mm;
+  const number = isInSet ? `counter(${name})` : 'counter(page) " / " counter(pages)';
+  const counted = isInSet ? `counter-increment: ${name}; ` : "";
+
+  return `@page ${name} { ${counted}${size} margin: ${PAGE_MARGIN.top}mm ${PAGE_MARGIN.side}mm ${PAGE_MARGIN.bottom}mm;
 @bottom-left { content: ${toCssString(footer)}; ${FOOTER_TEXT} padding: 4mm 6mm 0 0; text-align: left; }
-@bottom-right { content: counter(page) " / " counter(pages); ${FOOTER_TEXT} padding-top: 4mm; text-align: right; white-space: nowrap; width: 20mm; } }`;
+@bottom-right { content: ${number}; ${FOOTER_TEXT} padding-top: 4mm; text-align: right; white-space: nowrap; width: 20mm; } }`;
 }
 
 /**
