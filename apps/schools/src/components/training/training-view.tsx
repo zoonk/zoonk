@@ -108,11 +108,7 @@ export function TrainingView({ certificates, courses }: Training) {
       )}
       {others.length > 0 && (
         <PageSection>
-          <PageSectionTitle>
-            {begun.length > 0
-              ? t("More courses")
-              : t({ description: "[plural] What someone can study.", message: "Courses" })}
-          </PageSectionTitle>
+          {begun.length > 0 && <PageSectionTitle>{t("More courses")}</PageSectionTitle>}
           <ListGroup as="ul">
             {others.map((course) => (
               <li key={course.id}>

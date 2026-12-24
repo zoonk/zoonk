@@ -7,6 +7,7 @@ import {
   listTrainingCoursesById,
 } from "../../courses/training-courses";
 import { readCurrentLessonVersion } from "../../library/lessons/lesson-versions";
+import { toStudiedMinutes } from "../../progress/studied-minutes";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { defineSchoolTask } from "../phone/define-school-task";
@@ -18,8 +19,6 @@ import {
 } from "./see-training";
 
 type Mine = z.output<typeof seeTraining.output>;
-
-const SECONDS_PER_MINUTE = 60;
 
 const courseToTakeSchema = z
   .object({
@@ -67,7 +66,7 @@ function toCourse(course: TrainingCourse, { lessons }: Mine): CourseToTake[] {
           id: course.id,
           isBegun: course.lessons.some(({ id }) => own.has(id)),
           lessons: course.lessons.length,
-          minutes: Math.round(seconds / SECONDS_PER_MINUTE),
+          minutes: toStudiedMinutes(seconds),
           nextLessonId: next.id,
           title: course.title,
         },
