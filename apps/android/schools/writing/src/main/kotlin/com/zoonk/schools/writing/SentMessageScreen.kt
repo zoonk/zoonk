@@ -47,11 +47,10 @@ import com.zoonk.schools.data.WritingStore
 import com.zoonk.schools.navigation.SentMessagePage
 import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.PAGE_WIDTH
 import com.zoonk.schools.ui.audienceName
 import kotlinx.coroutines.launch
 import com.zoonk.android.R as ZoonkR
-
-private val PAGE_WIDTH = 640.dp
 
 /** A message to many: what was said, what each family answered, and whom it never reached. */
 @Composable

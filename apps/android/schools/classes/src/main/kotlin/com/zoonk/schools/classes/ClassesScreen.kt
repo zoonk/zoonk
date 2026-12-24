@@ -44,11 +44,10 @@ import com.zoonk.schools.data.ClassesStore
 import com.zoonk.schools.navigation.ClassPage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.LocalPeopleHere
+import com.zoonk.schools.ui.PAGE_WIDTH
 import com.zoonk.schools.ui.schoolSubject
 import kotlinx.coroutines.launch
 import com.zoonk.android.R as ZoonkR
-
-private val PAGE_WIDTH = 720.dp
 
 /** A teacher's classes in one list, or a school's by grade, at the school the menu shows. */
 @OptIn(ExperimentalMaterial3Api::class)

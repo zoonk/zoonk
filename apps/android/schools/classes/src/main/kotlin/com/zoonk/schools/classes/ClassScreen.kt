@@ -73,11 +73,10 @@ import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.StudentPage
 import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.PAGE_WIDTH
 import com.zoonk.schools.ui.readName
 import kotlinx.coroutines.launch
 import com.zoonk.android.R as ZoonkR
-
-private val PAGE_WIDTH = 720.dp
 
 /** Whom the note being written is about. */
 private data class About(

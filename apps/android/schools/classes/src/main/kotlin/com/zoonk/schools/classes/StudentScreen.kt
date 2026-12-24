@@ -69,6 +69,7 @@ import com.zoonk.schools.navigation.StudentPage
 import com.zoonk.schools.ui.DaysAtSchool
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.LocalPeopleHere
+import com.zoonk.schools.ui.PAGE_WIDTH
 import com.zoonk.schools.ui.initialsOf
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.relationName
@@ -76,8 +77,6 @@ import com.zoonk.schools.ui.shownName
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
 import com.zoonk.android.R as ZoonkR
-
-private val PAGE_WIDTH = 720.dp
 
 /** How one student is doing, each part only for whoever may see it. What everyone must know comes first, and the family last. */
 @Composable

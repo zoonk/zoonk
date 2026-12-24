@@ -25,6 +25,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -33,6 +34,7 @@ import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
@@ -43,14 +45,13 @@ import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.MeetingsPage
 import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.LocalPeopleHere
+import com.zoonk.schools.ui.PAGE_WIDTH
 import com.zoonk.schools.ui.showSchoolDay
 import com.zoonk.schools.ui.showSchoolTime
 import kotlinx.coroutines.launch
 import java.time.ZoneId
 import kotlin.time.toJavaInstant
 import com.zoonk.android.R as ZoonkR
-
-private val PAGE_WIDTH = 640.dp
 
 /** A teacher's talks with families: who comes when, and the times still free. */
 @Composable
@@ -161,8 +162,8 @@ private fun Time(
         },
         supporting = time.takenBy?.let { { Text(it) } },
         trailing = {
-            IconButton(onCancel, enabled = !isBusy) {
-                Icon(painterResource(ZoonkR.drawable.ic_close), stringResource(R.string.school_meetings_take_out))
+            IconButton(onCancel, Modifier.iconButtonEdge(ButtonEdge.End), enabled = !isBusy) {
+                Icon(painterResource(ZoonkR.drawable.ic_close), stringResource(R.string.school_meetings_take_out), tint = quiet)
             }
         },
     )

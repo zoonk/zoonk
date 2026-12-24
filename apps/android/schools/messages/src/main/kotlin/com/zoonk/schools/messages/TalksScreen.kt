@@ -48,13 +48,13 @@ import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.data.TalksStore
 import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.PAGE_WIDTH
 import com.zoonk.schools.ui.SchoolCrest
 import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.audienceName
 import kotlinx.coroutines.launch
 import com.zoonk.android.R as ZoonkR
 
-private val PAGE_WIDTH = 720.dp
 private val FACE = 40.dp
 
 /** Everyone this person is writing with, the last one first. A dot is something they haven't read. */

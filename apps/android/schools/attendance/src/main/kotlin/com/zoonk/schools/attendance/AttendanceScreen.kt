@@ -69,6 +69,7 @@ import com.zoonk.schools.api.models.SeeRollOutputStudentsInner
 import com.zoonk.schools.ui.FaceCells
 import com.zoonk.schools.ui.FaceTile
 import com.zoonk.schools.ui.FaceTone
+import com.zoonk.schools.ui.PAGE_WIDTH
 import com.zoonk.schools.ui.PickDay
 import com.zoonk.schools.ui.SavedOnPhone
 import com.zoonk.schools.ui.readName
@@ -78,8 +79,6 @@ import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import java.time.LocalDate
 import com.zoonk.android.R as ZoonkR
-
-private val PAGE_WIDTH = 720.dp
 
 /**
  * Everyone starts here, and a tap says who isn't. Nothing counts until "Done", which this phone keeps first and then sends, so it
