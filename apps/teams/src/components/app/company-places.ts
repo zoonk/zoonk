@@ -32,6 +32,7 @@ const COVERS: Partial<Record<PlaceId, readonly string[]>> = {
   courses: ["/learn", "/approve"],
   settings: ["/history"],
   team: ["/people"],
+  today: ["/first-month", "/what-they-see", "/questions"],
 };
 
 /** A phone's tab bar has room for five; the others are behind More. */

@@ -523,8 +523,11 @@
     color-scheme: light dark;
   }
 
-  /* An app page that gets shorter drops its scrollbar: with its room kept, nothing beside it moves. */
-  :root:has([data-slot="learn-shell"], [data-slot="public-page"]):not(:has([data-task-layer])) {
+  /*
+   * An app page that gets shorter drops its scrollbar: with its room kept, nothing beside it moves. A
+   * public page keeps none, since its colors reach the edge and the kept room would be a white strip.
+   */
+  :root:has([data-slot="learn-shell"]):not(:has([data-task-layer])) {
     scrollbar-gutter: stable;
   }
 
@@ -632,18 +635,11 @@
     @apply font-semibold;
   }
 
-  /* The browser draws its own filled calendar and clock on a date and a time field; these are Lucide's, in the muted tone. */
+  /* The browser draws its own filled calendar on a date field; this is Lucide's, in the muted tone. */
   input[type="date"]::-webkit-calendar-picker-indicator {
     background: var(--muted-foreground);
     cursor: pointer;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v4M16 2v4M3 10h18'/%3E%3Crect width='18' height='18' x='3' y='4' rx='2'/%3E%3C/svg%3E")
-      center / 1rem no-repeat;
-  }
-
-  input[type="time"]::-webkit-calendar-picker-indicator {
-    background: var(--muted-foreground);
-    cursor: pointer;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E")
       center / 1rem no-repeat;
   }
 

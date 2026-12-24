@@ -140,7 +140,7 @@ export function PathEditor({
 
   return (
     <MovableRows onMove={drop}>
-      <div className="grid gap-x-10 gap-y-9 lg:grid-cols-2">
+      <div className="grid gap-x-12 gap-y-9 lg:grid-cols-2">
         {PATH_PARTS.map((part) => {
           const mine = byPart.get(part) ?? [];
 

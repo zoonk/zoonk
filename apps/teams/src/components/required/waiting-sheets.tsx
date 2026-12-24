@@ -25,7 +25,7 @@ function SheetRow({ company, person }: { company: string; person: Waiting }) {
   const { change } = useChange();
 
   return (
-    <ListRow className="items-center py-1.5">
+    <ListRow className="items-center">
       <ListRowLeading>
         <PersonAvatar person={person} />
       </ListRowLeading>
@@ -49,6 +49,7 @@ function SheetRow({ company, person }: { company: string; person: Waiting }) {
           )
         }
         photo={null}
+        size="sm"
         whose="company"
       >
         {t({

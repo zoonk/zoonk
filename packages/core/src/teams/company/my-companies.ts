@@ -31,8 +31,8 @@ export type MyCompanies = {
   account: { email: string; image: string | null; name: string };
   /** By name. A company they left isn't here. */
   companies: MyCompany[];
-  /** The ones that can't let them in yet, by nothing but their name. */
-  waiting: { name: string; waitsFor: WaitsFor }[];
+  /** The ones that can't let them in yet, by nothing but their mark and their name. */
+  waiting: { color: string | null; logo: string | null; name: string; waitsFor: WaitsFor }[];
 };
 
 function whatFor({ approvedAt, firstDay }: Pick<TeamsPerson, "approvedAt" | "firstDay">): WaitsFor {
@@ -100,7 +100,12 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
       })),
     waiting: sorted
       .filter((person) => !isIn(person))
-      .map((person) => ({ name: person.look.name, waitsFor: whatFor(person) })),
+      .map((person) => ({
+        color: person.company.color,
+        logo: person.look.logo,
+        name: person.look.name,
+        waitsFor: whatFor(person),
+      })),
   };
 }
 

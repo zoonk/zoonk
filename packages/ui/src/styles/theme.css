@@ -431,37 +431,10 @@
 }
 
 /*
- * A bar's buttons (`BottomBarActions`): the bar decides their height, their label's size and their
- * sides, and gives the main action (the one Enter presses) its least width on a computer, so a
- * screen passes no size (`zoonk/bar-decides-size`). Below `lg`, buttons that don't fit on one line each take
- * their own, and a button fills the line it has alone, so a stack is full width. On a line it
- * shares, the main action (the one Enter presses) takes the room left: its share is so much larger
- * that the button beside it keeps its own width. Icons keep their size, and the buddy holds the
- * line's end. A form that only wraps a button (`contents`) is looked through.
+ * A question's bar (`QuestionActions`) in a window too narrow for its icons and its words, such as a
+ * phone at the largest text: with `bar-actions`, only where a question is drawn.
  */
-@utility bar-actions {
-  & > :is(a, button):not(:where([data-size^="icon"], .soft-link)),
-  &
-    > :where(.contents:not([data-slot="bottom-bar-ask"]))
-    > :is(a, button):not(:where([data-size^="icon"], .soft-link)) {
-    gap: var(--control-gap);
-    min-height: var(--control-height);
-    font-size: var(--control-text);
-    line-height: var(--control-line);
-
-    @container bottom-bar (width >= 18rem) {
-      padding-inline: calc(var(--control-pad) + 4px);
-    }
-  }
-
-  @variant lg {
-    & > [data-enter],
-    & > .contents > [data-enter] {
-      flex-shrink: 0;
-      min-width: --spacing(40);
-    }
-  }
-
+@utility question-bar-actions {
   @container bottom-bar (width < 18rem) {
     &[data-slot="question-actions"] {
       & > [data-size^="icon"],
@@ -568,7 +541,42 @@
         }
       }
     }
+  }
+}
 
+/*
+ * A bar's buttons (`BottomBarActions`): the bar decides their height, their label's size and their
+ * sides, and gives the main action (the one Enter presses) its least width on a computer, so a
+ * screen passes no size (`zoonk/bar-decides-size`). Below `lg`, buttons that don't fit on one line each take
+ * their own, and a button fills the line it has alone, so a stack is full width. On a line it
+ * shares, the main action (the one Enter presses) takes the room left: its share is so much larger
+ * that the button beside it keeps its own width. Icons keep their size, and the buddy holds the
+ * line's end. A form that only wraps a button (`contents`) is looked through.
+ */
+@utility bar-actions {
+  & > :is(a, button):not(:where([data-size^="icon"], .soft-link)),
+  &
+    > :where(.contents:not([data-slot="bottom-bar-ask"]))
+    > :is(a, button):not(:where([data-size^="icon"], .soft-link)) {
+    gap: var(--control-gap);
+    min-height: var(--control-height);
+    font-size: var(--control-text);
+    line-height: var(--control-line);
+
+    @container bottom-bar (width >= 18rem) {
+      padding-inline: calc(var(--control-pad) + 4px);
+    }
+  }
+
+  @variant lg {
+    & > [data-enter],
+    & > .contents > [data-enter] {
+      flex-shrink: 0;
+      min-width: --spacing(40);
+    }
+  }
+
+  @variant max-lg {
     & > :not([data-size^="icon"], .contents),
     & > .contents:not([data-slot="bottom-bar-ask"]) > :not([data-size^="icon"]) {
       flex-grow: 1;

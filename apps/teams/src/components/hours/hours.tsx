@@ -19,6 +19,9 @@ type Group = { hours: WorkingHours | null; id: string; name: string };
 const DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 const SUNDAY = 7;
 
+/** The browser's own filled clock is left out: an hour is typed, and a phone opens its picker by itself. */
+const TIME_CLASS = "flex-1 sm:w-24 sm:flex-none [&::-webkit-calendar-picker-indicator]:hidden";
+
 /** One set of hours: its days, and from when to when. Each press saves, and goes back if it couldn't. */
 function HoursRow({
   company,
@@ -93,14 +96,14 @@ function HoursRow({
             description: "When work starts, in a field with a time.",
             message: "From",
           })}
-          className="flex-1 sm:w-36 sm:flex-none"
+          className={TIME_CLASS}
           onChange={(event) => setTime("from", event.target.value)}
           type="time"
           value={hours.from}
         />
         <Input
           aria-label={t({ description: "When work ends, in a field with a time.", message: "To" })}
-          className="flex-1 sm:w-36 sm:flex-none"
+          className={TIME_CLASS}
           onChange={(event) => setTime("to", event.target.value)}
           type="time"
           value={hours.to}
