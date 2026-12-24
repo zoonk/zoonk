@@ -102,7 +102,8 @@ msgstr "設定"
 #: src/app/[host]/[lang]/dashboard/courses/[courseId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/courses/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
-#: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/courses/course-frame.tsx
+#: src/components/dashboard/courses/page-courses.tsx
 #: src/components/dashboard/dashboard-pages.ts
 #: src/components/site-palette.tsx
 msgctxt "R85gsW"
@@ -135,9 +136,9 @@ msgid "Ask your own AI"
 msgstr "自分のAIに依頼する"
 
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
-msgctxt "-oex-3"
-msgid "Courses people take show up here."
-msgstr "受講者がいるコースはここに表示されます。"
+msgctxt "02JUKM"
+msgid "Your products"
+msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
 msgctxt "CYxjGC"
@@ -419,18 +420,11 @@ msgstr "言語"
 
 #. Opens the company's own public page.
 #: src/app/[host]/[lang]/dashboard/settings/page/page.tsx
-#: src/app/[host]/[lang]/dashboard/settings/page/piece/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 #: src/components/dashboard/settings/settings-list.tsx
 msgctxt "Tgo-3c"
 msgid "Your page"
 msgstr "ページ"
-
-#: src/app/[host]/[lang]/dashboard/settings/page/piece/page.tsx
-#: src/components/dashboard/your-page/page-form.tsx
-msgctxt "FOD1bb"
-msgid "Something to play with"
-msgstr "試せるもの"
 
 #. The people who manage a company's page.
 #: src/app/[host]/[lang]/dashboard/settings/team/page.tsx
@@ -720,6 +714,7 @@ msgstr "トップページにタグを追加"
 
 #. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
 #: src/components/company-home.tsx
+#: src/components/dashboard/courses/page-courses.tsx
 msgctxt "TJ_eKs"
 msgid "How to use {product}"
 msgstr ""
@@ -732,6 +727,7 @@ msgstr ""
 
 #. Over the first courses for people who just got one of a company's products, one card for each.
 #: src/components/company-home.tsx
+#: src/components/dashboard/courses/page-courses.tsx
 msgctxt "_aBLH2"
 msgid "Get started"
 msgstr ""
@@ -1089,9 +1085,8 @@ msgid "Branch {number, number}"
 msgstr "分岐{number, number}"
 
 #. What one branch of a mind map is called.
-#. The heading of a small interactive piece.
 #: src/components/dashboard/courses/chapter-map.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
+#: src/components/dashboard/courses/course-words.tsx
 msgctxt "9a9-ww"
 msgid "Title"
 msgstr "タイトル"
@@ -1104,10 +1099,10 @@ msgstr "内容"
 
 #. Puts an edit live on a company's page.
 #: src/components/dashboard/courses/chapter-map.tsx
+#: src/components/dashboard/courses/course-words.tsx
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/jobs/job-form.tsx
 #: src/components/dashboard/your-page/page-form.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "syEQFE"
 msgid "Publish"
 msgstr "公開する"
@@ -1123,6 +1118,7 @@ msgid "Delete the mind map"
 msgstr "マインドマップを削除"
 
 #: src/components/dashboard/courses/chapter-map.tsx
+#: src/components/dashboard/courses/course-words.tsx
 #: src/components/dashboard/courses/edit-part.tsx
 msgctxt "xrk6zg"
 msgid "Updated"
@@ -1176,6 +1172,28 @@ msgctxt "V_-_8v"
 msgid "In short"
 msgstr "要約"
 
+#. Puts a hidden course back on a company's page.
+#: src/components/dashboard/courses/course-actions.tsx
+#: src/components/dashboard/show-on-page.tsx
+msgctxt "K7AkdL"
+msgid "Show"
+msgstr ""
+
+#. Takes a course off a company's page.
+#: src/components/dashboard/courses/course-actions.tsx
+#: src/components/dashboard/courses/page-course-row.tsx
+msgctxt "VA_Z1S"
+msgid "Hide"
+msgstr ""
+
+#: src/components/dashboard/courses/course-actions.tsx
+#: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/courses/lesson-actions.tsx
+#: src/components/dashboard/courses/page-course-row.tsx
+msgctxt "gipTS-"
+msgid "Change “{title}”"
+msgstr "「{title}」を変更"
+
 #: src/components/dashboard/courses/course-box.tsx
 msgctxt "eX75I9"
 msgid "Say it in one short line."
@@ -1214,23 +1232,6 @@ msgctxt "p1ih7d"
 msgid "Write it"
 msgstr "作成する"
 
-#: src/components/dashboard/courses/course-list.tsx
-#: src/components/dashboard/courses/course-screen.tsx
-msgctxt "k6pQyM"
-msgid "Your team only"
-msgstr "チーム限定"
-
-#: src/components/dashboard/courses/course-list.tsx
-msgctxt "wvpAzz"
-msgid "{count, plural, one {# person} other {# people}}"
-msgstr "{count, plural, other {#人}}"
-
-#: src/components/dashboard/courses/course-screen.tsx
-#: src/components/dashboard/courses/lesson-actions.tsx
-msgctxt "gipTS-"
-msgid "Change “{title}”"
-msgstr "「{title}」を変更"
-
 #: src/components/dashboard/courses/course-screen.tsx
 msgctxt "wnrcyP"
 msgid "Not written yet"
@@ -1256,6 +1257,18 @@ msgctxt "5z0MGF"
 msgid "Add a chapter"
 msgstr "チャプターを追加"
 
+#: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/courses/other-courses.tsx
+msgctxt "k6pQyM"
+msgid "Your team only"
+msgstr "チーム限定"
+
+#. The line under a course's title on a company's page.
+#: src/components/dashboard/courses/course-words.tsx
+msgctxt "iSnOEa"
+msgid "The line under its title"
+msgstr ""
+
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "EvUIrw"
@@ -1274,22 +1287,17 @@ msgctxt "SVwJTM"
 msgid "Export"
 msgstr "エクスポート"
 
+#. Title of the folded list of courses a company took off its page.
+#: src/components/dashboard/courses/hidden-courses.tsx
+msgctxt "ThUvIL"
+msgid "Hidden"
+msgstr ""
+
 #: src/components/dashboard/courses/lesson-actions.tsx
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "PNjWPP"
 msgid "Lesson deleted"
 msgstr "レッスンを削除しました"
-
-#: src/components/dashboard/courses/no-courses.tsx
-msgctxt "mvv91z"
-msgid "Who writes your first course?"
-msgstr "最初のコースは誰が作成しますか？"
-
-#. An answer to “Who writes your first course?”, beside “Zoonk”: the AI the company already uses, such as Claude.
-#: src/components/dashboard/courses/no-courses.tsx
-msgctxt "ioXsUm"
-msgid "Your own AI"
-msgstr "自社のAI"
 
 #. Saves the address of a company's own jobs page.
 #: src/components/dashboard/courses/order-drawer.tsx
@@ -1297,6 +1305,17 @@ msgstr "自社のAI"
 msgctxt "jvo0vs"
 msgid "Save"
 msgstr "保存"
+
+#: src/components/dashboard/courses/other-courses.tsx
+msgctxt "wvpAzz"
+msgid "{count, plural, one {# person} other {# people}}"
+msgstr "{count, plural, other {#人}}"
+
+#. Title of a company's courses that customers can't see on its page yet.
+#: src/components/dashboard/courses/other-courses.tsx
+msgctxt "APSWKf"
+msgid "Not on your page"
+msgstr ""
 
 #: src/components/dashboard/courses/outline-state.tsx
 msgctxt "xCoWC6"
@@ -1313,6 +1332,27 @@ msgstr "レッスンを計画できませんでした。"
 msgctxt "C7gsel"
 msgid "Have your own AI write it"
 msgstr "自社のAIに作成してもらう"
+
+#: src/components/dashboard/courses/page-course-row.tsx
+#: src/components/dashboard/jobs/job-actions.tsx
+msgctxt "wEQDC6"
+msgid "Edit"
+msgstr "編集"
+
+#: src/components/dashboard/courses/page-course-row.tsx
+msgctxt "wmFdws"
+msgid "Move up"
+msgstr ""
+
+#: src/components/dashboard/courses/page-course-row.tsx
+msgctxt "H_r5m6"
+msgid "Move down"
+msgstr ""
+
+#: src/components/dashboard/courses/page-course-row.tsx
+msgctxt "rGhJSn"
+msgid "Move “{title}”"
+msgstr ""
 
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "EWFB2Q"
@@ -1349,12 +1389,6 @@ msgctxt "8xxme6"
 msgid "What people will be able to do"
 msgstr "学習者ができるようになること"
 
-#. An answer to “Who writes your first course?”, beside “Zoonk” and “Your own AI”: the person reading writes it by hand.
-#: src/components/dashboard/courses/start-course.tsx
-msgctxt "kJ5W29"
-msgid "You"
-msgstr "自分で作成"
-
 #. Starts learning a course, or goes on with it.
 #: src/components/dashboard/courses/study-course-bar.tsx
 msgctxt "UTFsoN"
@@ -1377,6 +1411,7 @@ msgid "A course needs a lesson. Delete the course instead."
 msgstr "コースにはレッスンが必要です。代わりにコースを削除してください。"
 
 #: src/components/dashboard/courses/use-course-edits.ts
+#: src/components/dashboard/courses/use-page-courses.ts
 msgctxt "3hIC51"
 msgid "New order saved"
 msgstr "新しい順序を保存しました"
@@ -1508,10 +1543,8 @@ msgstr "もう一度読み込む"
 
 #. [company-content] Takes a document out of a company's docs.
 #. [company-content] Takes a company's logo off its page.
-#. [company-content] Takes a small piece off a company's page.
 #: src/components/dashboard/docs/document-actions.tsx
 #: src/components/dashboard/your-page/logo-field.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "removeCompanyContent"
 msgid "Remove"
 msgstr "削除"
@@ -1778,11 +1811,6 @@ msgstr "募集を終了"
 msgctxt "FMkGJo"
 msgid "Open again"
 msgstr "再開"
-
-#: src/components/dashboard/jobs/job-actions.tsx
-msgctxt "wEQDC6"
-msgid "Edit"
-msgstr "編集"
 
 #: src/components/dashboard/jobs/job-facts.tsx
 msgctxt "FU7UiP"
@@ -2115,26 +2143,6 @@ msgctxt "oce4E5"
 msgid "Pages of “{title}”"
 msgstr "「{title}」のページ"
 
-#: src/components/dashboard/problem-on-page.tsx
-msgctxt "4ai2N9"
-msgid "It’s off your page"
-msgstr "ページから外しました"
-
-#: src/components/dashboard/problem-on-page.tsx
-msgctxt "gOpVNW"
-msgid "It’s on your page"
-msgstr "ページに掲載しました"
-
-#: src/components/dashboard/problem-on-page.tsx
-msgctxt "NqPvqd"
-msgid "Take off your page"
-msgstr "ページから外す"
-
-#: src/components/dashboard/problem-on-page.tsx
-msgctxt "F_VSqb"
-msgid "Show on your page"
-msgstr "ページに掲載"
-
 #: src/components/dashboard/problem-words.tsx
 msgctxt "JzQxyB"
 msgid "In their words"
@@ -2346,6 +2354,26 @@ msgctxt "xZC1Ms"
 msgid "Connect a tool"
 msgstr "ツールを接続"
 
+#: src/components/dashboard/show-on-page.tsx
+msgctxt "gOpVNW"
+msgid "It’s on your page"
+msgstr "ページに掲載しました"
+
+#: src/components/dashboard/show-on-page.tsx
+msgctxt "4ai2N9"
+msgid "It’s off your page"
+msgstr "ページから外しました"
+
+#: src/components/dashboard/show-on-page.tsx
+msgctxt "xfUEPO"
+msgid "Show “{title}”"
+msgstr ""
+
+#: src/components/dashboard/show-on-page.tsx
+msgctxt "F_VSqb"
+msgid "Show on your page"
+msgstr "ページに掲載"
+
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "bDXVWK"
 msgid "Once an owner subscribes, you’ll see names and emails as new learners join."
@@ -2367,9 +2395,9 @@ msgid "Subscribe to use an address of your own."
 msgstr "独自ドメインを使うには、サブスクリプションに登録してください。"
 
 #: src/components/dashboard/subscribe-invite.tsx
-msgctxt "ihuepD"
-msgid "Subscribe to change your page and its courses."
-msgstr "ページやコースを変更するには、サブスクリプションに登録してください。"
+msgctxt "ClTZmv"
+msgid "Subscribe to write and change lessons."
+msgstr ""
 
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "vJD_KI"
@@ -2578,22 +2606,31 @@ msgid "Add logo"
 msgstr "ロゴを追加"
 
 #: src/components/dashboard/your-page/page-form.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "133esS"
 msgid "Your page is updated"
 msgstr "ページを更新しました"
 
-#. The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.
+#. The line under a company's name on its page, which says what it offers and what people do with it.
 #: src/components/dashboard/your-page/page-form.tsx
-#: src/components/page-arriving.tsx
-msgctxt "l2xfg6"
-msgid "Your page’s question"
-msgstr "ページの質問"
+msgctxt "DAh-fj"
+msgid "Line under your name"
+msgstr ""
 
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "j0Wbhq"
 msgid "Example answer"
 msgstr "回答例"
+
+#. Over the names of the groups of courses on a company's page, one for each kind of customer.
+#: src/components/dashboard/your-page/page-form.tsx
+msgctxt "QX-gfi"
+msgid "Groups of courses"
+msgstr ""
+
+#: src/components/dashboard/your-page/page-form.tsx
+msgctxt "lM1Dyj"
+msgid "Group {number}"
+msgstr ""
 
 #. [language-label] Label for choosing which language of a company's page to edit.
 #. [language-label] Label for choosing the app language.
@@ -2602,57 +2639,6 @@ msgstr "回答例"
 msgctxt "y1Z3or"
 msgid "Language"
 msgstr "言語"
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "Uso--K"
-msgid "Leave out prices, percentages and other numbers. They read as a promise."
-msgstr "価格、割合などの数字は入れないでください。約束しているように見えてしまいます。"
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "RrvNmU"
-msgid "Fill in every line."
-msgstr "すべての行に入力してください。"
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "3-5uYj"
-msgid "Two lines say the same. Make each one different."
-msgstr "同じ内容の行が2つあります。それぞれ違う内容にしてください。"
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "6XbqSw"
-msgid "Make a bar grow or shrink more, so people see it change."
-msgstr "棒の伸び縮みを大きくして、変化がわかるようにしてください。"
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "7NYahF"
-msgid "Choice {number}"
-msgstr "選択肢 {number}"
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "prHElG"
-msgid "What it says then"
-msgstr "そのときの表示内容"
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "Sf6p8M"
-msgid "What people change"
-msgstr "利用者が変えるもの"
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "8y67LY"
-msgid "Small heading"
-msgstr "小見出し"
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "GUqHWA"
-msgid "Bar {number}"
-msgstr "棒 {number}"
-
-#. The one bar of a small drawing.
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "SHryPO"
-msgid "Bar"
-msgstr "棒"
 
 #. Example in the box where someone tells us in one sentence what their company does, after “We”.
 #: src/components/describe-page.tsx
@@ -2691,6 +2677,12 @@ msgstr "続ける"
 msgctxt "Luivr0"
 msgid "Make a page for your company"
 msgstr "企業のページを作成する"
+
+#. The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.
+#: src/components/page-arriving.tsx
+msgctxt "l2xfg6"
+msgid "Your page’s question"
+msgstr "ページの質問"
 
 #: src/components/page-arriving.tsx
 msgctxt "exNObQ"

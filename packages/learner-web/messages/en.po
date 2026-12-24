@@ -190,6 +190,12 @@ msgctxt "PJivSX"
 msgid "Lesson"
 msgstr "Lesson"
 
+#. In a change to a company's page: the line under its name or a course's title.
+#: src/brands/review-words.ts
+msgctxt "YcUhLa"
+msgid "Line"
+msgstr "Line"
+
 #. [item-name] The name of a company or something it has.
 #: src/brands/review-words.ts
 msgctxt "itemName"
@@ -224,6 +230,12 @@ msgstr "Product"
 msgctxt "l2xfg6"
 msgid "Your page’s question"
 msgstr "Your page’s question"
+
+#. In a change to a company's page: the name of a group of courses.
+#: src/brands/review-words.ts
+msgctxt "TBCSFe"
+msgid "Group of courses"
+msgstr "Group of courses"
 
 #. In a change to a lesson: where what a screen says comes from.
 #: src/brands/review-words.ts
@@ -305,6 +317,12 @@ msgstr "Ideas in this lesson"
 msgctxt "Do1Pfd"
 msgid "Chapters"
 msgstr "Chapters"
+
+#: src/brands/review-words.ts
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "Courses"
 
 #. [language-list] The languages a company's page is in.
 #: src/brands/review-words.ts
@@ -405,6 +423,11 @@ msgid "This is new."
 msgstr "This is new."
 
 #: src/brands/review-words.ts
+msgctxt "ERi5vN"
+msgid "Customers won’t see this on your page."
+msgstr "Customers won’t see this on your page."
+
+#: src/brands/review-words.ts
 msgctxt "lVqoyY"
 msgid "This will be removed."
 msgstr "This will be removed."
@@ -413,6 +436,11 @@ msgstr "This will be removed."
 msgctxt "1gXi-U"
 msgid "This comes back."
 msgstr "This comes back."
+
+#: src/brands/review-words.ts
+msgctxt "8ASzHe"
+msgid "Customers will see this on your page."
+msgstr "Customers will see this on your page."
 
 #. A new version of a company's product.
 #: src/brands/review-words.ts
@@ -697,6 +725,7 @@ msgstr "What you’d do"
 
 #: src/company/job-plan.tsx
 #: src/company/request-client.tsx
+#: src/company/start-academy-course.ts
 msgctxt "DLxv8Z"
 msgid "We couldn’t start your plan. Try again."
 msgstr "We couldn’t start your plan. Try again."
@@ -1180,11 +1209,6 @@ msgstr "Study"
 msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "Menu"
-
-#: src/frame/learn-sidebar-learner.tsx
-msgctxt "R85gsW"
-msgid "Courses"
-msgstr "Courses"
 
 #: src/frame/learn-sidebar-learner.tsx
 msgctxt "vj_mVz"

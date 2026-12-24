@@ -190,6 +190,12 @@ msgctxt "PJivSX"
 msgid "Lesson"
 msgstr "레슨"
 
+#. In a change to a company's page: the line under its name or a course's title.
+#: src/brands/review-words.ts
+msgctxt "YcUhLa"
+msgid "Line"
+msgstr ""
+
 #. [item-name] The name of a company or something it has.
 #: src/brands/review-words.ts
 msgctxt "itemName"
@@ -224,6 +230,12 @@ msgstr "제품"
 msgctxt "l2xfg6"
 msgid "Your page’s question"
 msgstr "페이지 질문"
+
+#. In a change to a company's page: the name of a group of courses.
+#: src/brands/review-words.ts
+msgctxt "TBCSFe"
+msgid "Group of courses"
+msgstr ""
 
 #. In a change to a lesson: where what a screen says comes from.
 #: src/brands/review-words.ts
@@ -305,6 +317,12 @@ msgstr "이 레슨의 개념"
 msgctxt "Do1Pfd"
 msgid "Chapters"
 msgstr "챕터"
+
+#: src/brands/review-words.ts
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "코스"
 
 #. [language-list] The languages a company's page is in.
 #: src/brands/review-words.ts
@@ -405,6 +423,11 @@ msgid "This is new."
 msgstr "새 항목이에요."
 
 #: src/brands/review-words.ts
+msgctxt "ERi5vN"
+msgid "Customers won’t see this on your page."
+msgstr ""
+
+#: src/brands/review-words.ts
 msgctxt "lVqoyY"
 msgid "This will be removed."
 msgstr "삭제돼요."
@@ -413,6 +436,11 @@ msgstr "삭제돼요."
 msgctxt "1gXi-U"
 msgid "This comes back."
 msgstr "복원돼요."
+
+#: src/brands/review-words.ts
+msgctxt "8ASzHe"
+msgid "Customers will see this on your page."
+msgstr ""
 
 #. A new version of a company's product.
 #: src/brands/review-words.ts
@@ -697,6 +725,7 @@ msgstr "맡게 될 일"
 
 #: src/company/job-plan.tsx
 #: src/company/request-client.tsx
+#: src/company/start-academy-course.ts
 msgctxt "DLxv8Z"
 msgid "We couldn’t start your plan. Try again."
 msgstr "계획을 시작하지 못했어요. 다시 시도해 보세요."
@@ -1180,11 +1209,6 @@ msgstr "학습"
 msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "메뉴"
-
-#: src/frame/learn-sidebar-learner.tsx
-msgctxt "R85gsW"
-msgid "Courses"
-msgstr "코스"
 
 #: src/frame/learn-sidebar-learner.tsx
 msgctxt "vj_mVz"
