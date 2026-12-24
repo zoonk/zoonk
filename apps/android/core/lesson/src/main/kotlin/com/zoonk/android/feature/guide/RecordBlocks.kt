@@ -110,7 +110,7 @@ internal fun RowsBlock(
         block.rows
             .singleOrNull()
             ?.text
-            ?.takeIf { block.join == GuideRows.Join.NONE }
+            ?.takeIf { block.join == GuideRows.Join.NONE && later.all { it.rows.size <= 1 } }
     if (lone != null) {
         val style = if (lone.length <= SHORT_TEXT) MaterialTheme.typography.headlineSmall else MaterialTheme.zoonkType.lessonText
         RichInlineText(lone, Modifier.fillMaxWidth(), style = style)

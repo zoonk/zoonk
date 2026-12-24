@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -54,7 +55,7 @@ internal fun AmountsBlock(block: GuideAmounts) {
     val height = (windowHeight() * PLOT_SHARE).coerceIn(PLOT_LEAST, PLOT_MOST)
 
     Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
-        BoxWithConstraints(Modifier.fillMaxWidth().height(height)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(height).ground()) {
             Bars(block, share, Modifier.matchParentSize().padding(end = limitRoom))
             if (limit != null) {
                 val ink = MaterialTheme.colorScheme.onSurface
@@ -119,6 +120,13 @@ internal fun AmountsBlock(block: GuideAmounts) {
     }
 }
 
+/** What the bars stand on, clear enough to read their height from. */
+@Composable
+private fun Modifier.ground(): Modifier {
+    val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = GROUND_ALPHA)
+    return drawBehind { drawLine(ink, Offset(0f, size.height), Offset(size.width, size.height), strokeWidth = 1.dp.toPx()) }
+}
+
 @Composable
 private fun Bars(
     block: GuideAmounts,
@@ -127,8 +135,7 @@ private fun Bars(
 ) {
     val accent = MaterialTheme.zoonk.vizAccent
     val gap = MaterialTheme.zoonk.vizHighlight
-    val gapFill = MaterialTheme.zoonk.vizHighlightSoft
-    val ground = MaterialTheme.colorScheme.outlineVariant
+    val gapFill = highlighterColor()
     val limit = block.limit?.value
 
     Box(modifier) {
@@ -144,6 +151,7 @@ private fun Bars(
                     from: Float,
                     to: Float,
                     inset: Float = 0f,
+                    top: CornerRadius = corner,
                 ) = Path().apply {
                     val box =
                         Rect(
@@ -153,11 +161,14 @@ private fun Bars(
                                 size.height * (to - from) - inset * 2,
                             ),
                         )
-                    addRoundRect(RoundRect(box, topLeft = corner, topRight = corner))
+                    addRoundRect(RoundRect(box, topLeft = top, topRight = top))
                 }
 
-                drawPath(piece(0f, share(bar.value)), accent)
-                if (limit != null && bar.state == GuidePartState.NOW && abs(bar.value - limit) > 0) {
+                // A bar past the line is solid up to it, so what's too much stands apart.
+                val isApart = limit != null && bar.state == GuidePartState.NOW && abs(bar.value - limit) > 0
+                val isOver = isApart && bar.value > limit
+                drawPath(piece(0f, share(if (isOver) limit else bar.value), top = if (isOver) CornerRadius.Zero else corner), accent)
+                if (isApart) {
                     val from = share(minOf(bar.value, limit))
                     val to = share(maxOf(bar.value, limit))
                     drawPath(piece(from, to), gapFill)
@@ -168,13 +179,13 @@ private fun Bars(
                     )
                 }
             }
-            drawLine(ground, Offset(0f, size.height), Offset(size.width, size.height), strokeWidth = 1.dp.toPx())
         }
     }
 }
 
 /** Room over the tallest bar, so the line's own words never sit on it. */
 private const val HEADROOM = 1.12
+private const val GROUND_ALPHA = 0.3f
 private const val PLOT_SHARE = 0.3f
 private val PLOT_LEAST = 136.dp
 private val PLOT_MOST = 240.dp

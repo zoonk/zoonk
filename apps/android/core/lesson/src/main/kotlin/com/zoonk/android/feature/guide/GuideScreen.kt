@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -33,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
@@ -42,6 +42,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -87,9 +88,11 @@ import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.GuideBlock
 import com.zoonk.api.models.GuideHelp
 import com.zoonk.api.models.GuideLook
 import com.zoonk.api.models.GuideMove
+import com.zoonk.api.models.GuideTool
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
@@ -121,6 +124,7 @@ fun GuideScreen(
     val verdict = shown.verdict
     val barKeys = remember { TaskBarKeys(mainButtons = true) }
     val answers = remember { BringIntoViewRequester() }
+    val lit = remember { BringIntoViewRequester() }
     val canGoBack = shown.index > 0 || canLeaveBack
 
     RestingControl(shown, actions)
@@ -162,6 +166,7 @@ fun GuideScreen(
                 progress()
                 TurnPages(
                     shown,
+                    lit,
                     answers,
                     canGoBack,
                     barHeight = padding.calculateBottomPadding(),
@@ -169,33 +174,31 @@ fun GuideScreen(
                     showMe = help == IdleHelp.Show,
                     words = { TurnWords(shown) },
                     drawing = {
-                        val taps = shown.taps(isNudged = help != IdleHelp.None, actions)
-                        GuideScene(
-                            shown.progress.scene,
-                            shown.later,
-                            taps,
-                            tool = { tool ->
-                                val free = if (shown.isWholeTool) PracticeWork(draft, actions::edit) else null
-                                ToolBlock(tool, step, shown.control(actions), taps, free, navigator)
-                            },
-                            picture = { StepPicture(step, PictureFrame.Question) },
-                        )
+                        val isNudged = help != IdleHelp.None
+                        val taps = shown.taps(isNudged, actions)
+                        val tool = @Composable { tool: GuideTool ->
+                            val free = if (shown.isWholeTool) PracticeWork(draft, actions::edit) else null
+                            ToolBlock(tool, step, shown.control(actions), taps, free, navigator)
+                        }
+                        val picture = @Composable { StepPicture(step, PictureFrame.Question) }
+                        GuideScene(shown.progress.scene.take(shown.drawn), taps, tool, picture, shown.later)
                         if (shown.turn.asksInBar && isWideBar()) {
                             Box(Modifier.bringIntoViewRequester(answers).padding(bottom = PAGE_ROOM)) {
-                                GuideAnswer(
-                                    shown,
-                                    isNudged =
-                                        help != IdleHelp.None,
-                                    actions,
-                                )
+                                GuideAnswer(shown, isNudged, actions)
                             }
                         }
+                        // Under the answers, so they hold still when a press adds to the drawing.
+                        GuideScene(shown.added, taps, tool, picture, modifier = Modifier.bringIntoViewRequester(lit))
                     },
                 )
             }
         }
     }
 }
+
+/** How much of the drawing the turn opens with; the rest is what a press adds. */
+private val GuidedTurn.drawn: Int get() = turn.scene.size
+private val GuidedTurn.added: List<GuideBlock> get() = progress.scene.drop(drawn)
 
 private val GuidedTurn.isWholeTool: Boolean get() = turn.move is GuideMove.GuideWholeToolValue
 
@@ -298,15 +301,23 @@ private fun TurnWords(shown: GuidedTurn) {
     val ask = shown.turn.ask?.takeUnless { shown.turn.asksInBar }
     if (tell == null && ask == null) return
 
-    // Two lines' room, so a drawing stays put between a turn told in one line and in two.
-    Column(Modifier.fillMaxWidth().heightIn(min = WORDS_HEIGHT), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // With nothing drawn, the words are the whole screen, so they're set as large as a drawing's own.
+    val isAlone = shown.turn.scene.isEmpty() && shown.turn.move is GuideMove.GuideLookValue
+    val style =
+        if (isAlone) {
+            MaterialTheme.typography.headlineSmall.copy(
+                fontWeight = FontWeight.Medium,
+            )
+        } else {
+            MaterialTheme.zoonkType.lessonText
+        }
+
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (shown.index == 0 && shown.turn.move is GuideMove.GuideLookValue) Eyebrow(stringResource(R.string.player_in_practice))
-        tell?.let { RichText(it, style = MaterialTheme.zoonkType.lessonText) }
+        tell?.let { RichText(it, style = style) }
         ask?.let { QuestionTitle(it) }
     }
 }
-
-private val WORDS_HEIGHT = 58.dp
 
 @Composable
 private fun TurnVerdict(
@@ -381,6 +392,8 @@ private val PAGE_ROOM = 16.dp
 @Composable
 private fun TurnPages(
     shown: GuidedTurn,
+    /** What a press lit or added, or the space a turn asks about. */
+    lit: BringIntoViewRequester,
     /** Where the answers are when they sit under the drawing. */
     answers: BringIntoViewRequester,
     canGoBack: Boolean,
@@ -392,7 +405,6 @@ private fun TurnPages(
 ) {
     val scroll = rememberScrollState()
     val wordsScroll = rememberScrollState()
-    val lit = remember { BringIntoViewRequester() }
     var span by remember { mutableStateOf<PageSpan?>(null) }
     val direction = LocalLayoutDirection.current
     val turn by rememberUpdatedState(shown)
@@ -402,11 +414,14 @@ private fun TurnPages(
         scroll.scrollTo(0)
         wordsScroll.scrollTo(0)
     }
-    LaunchedEffect(shown.done.presses.size, barHeight) {
-        if (turn.done.presses.isEmpty() || turn.isPast) return@LaunchedEffect
+    LaunchedEffect(shown.turn.id, shown.done.presses.size, barHeight) {
+        val isUntouched = turn.done.presses.isEmpty()
+        // With no sentence to read first, what the turn asks about is in sight from the start.
+        if (turn.isPast || (isUntouched && turn.turn.tell != null)) return@LaunchedEffect
+        withFrameNanos { }
         lit.bringIntoView()
         // A miss is put right with the answers left, which the verdict's band can cover.
-        if (turn.isLive) answers.bringIntoView()
+        if (turn.isLive && !isUntouched) answers.bringIntoView()
     }
 
     BoxWithConstraints(
@@ -425,7 +440,7 @@ private fun TurnPages(
         },
     ) {
         val fold = spreadFold(maxWidth, span)
-        CompositionLocalProvider(LocalLitPart provides lit) {
+        CompositionLocalProvider(LocalLitPart provides lit.takeIf { shown.added.isEmpty() }) {
             if (fold == null) {
                 TurnColumn(Modifier.fillMaxSize(), Alignment.CenterHorizontally, scroll, shown.turn.id) {
                     words()
@@ -434,7 +449,7 @@ private fun TurnPages(
                 }
             } else {
                 val page = Modifier.semantics { isTraversalGroup = true }
-                val hasDrawing = shown.progress.scene.isNotEmpty() || shown.later.any { it.isNotEmpty() }
+                val hasDrawing = shown.drawn > 0 || shown.later.any { it.isNotEmpty() }
                 TurnColumn(
                     page.width(fold.start).fillMaxHeight(),
                     Alignment.End,

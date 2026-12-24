@@ -86,7 +86,7 @@ private fun markLook(
     val look =
         when (taps.stateOf(mark.id, mark.state)) {
             GuidePartState.DONE -> MarkLook(MaterialTheme.zoonk.vizAccentSoft, MaterialTheme.zoonk.vizAccentText)
-            GuidePartState.NOW -> MarkLook(MaterialTheme.zoonk.vizHighlightSoft)
+            GuidePartState.NOW -> MarkLook(highlighterColor())
             GuidePartState.WRONG -> MarkLook(MaterialTheme.zoonk.destructive.copy(alpha = STRUCK_ALPHA), isStruck = true)
             GuidePartState.DIM -> MarkLook(ink = MaterialTheme.colorScheme.onSurface.copy(alpha = DIM_ALPHA))
             else -> MarkLook()

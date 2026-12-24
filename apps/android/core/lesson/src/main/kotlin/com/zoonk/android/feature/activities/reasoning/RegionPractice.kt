@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -298,6 +299,8 @@ private fun RegionMap(
     val accent = MaterialTheme.zoonk.vizAccent
     val wrong = MaterialTheme.zoonk.destructive
     val taps = LocalToolTaps.current
+    // Clear enough in dark to tell one region from the next.
+    val land = colors.onSurface.copy(alpha = if (colors.surface.luminance() < 0.5f) 0.25f else 0.15f)
     val marked = if (checked) picked + correct else picked + listOfNotNull(taps?.wrong)
     val height =
         when {
@@ -339,7 +342,7 @@ private fun RegionMap(
                 checked && region.id in legend -> legend[region.id]
                 checked && region.id in correct -> colors.tertiary.copy(alpha = 0.4f)
                 checked && region.id in picked -> wrong.copy(alpha = 0.2f)
-                else -> colors.onSurface.copy(alpha = 0.1f)
+                else -> land
             }
         }, borderColor = colors.surface, insetColor = colors.outlineVariant) { zoom ->
             val dash = 2.dp.toPx() / zoom

@@ -26,13 +26,18 @@ internal data class PartLook(
 
         /** What to look at. */
         @Composable
-        fun lit() = PartLook(fill = MaterialTheme.zoonk.vizHighlightSoft)
+        fun lit() = PartLook(fill = highlighterColor())
 
         @Composable
         fun settled() = PartLook(fill = MaterialTheme.zoonk.vizAccentSoft, ink = MaterialTheme.zoonk.vizAccentText)
     }
 }
 
+/** What to look at, on the highlighter that lessons mark their new terms with. */
+@Composable
+internal fun highlighterColor(): Color = MaterialTheme.zoonk.warning.copy(alpha = HIGHLIGHT_ALPHA)
+
+private const val HIGHLIGHT_ALPHA = 0.25f
 internal const val DIM_ALPHA = 0.5f
 private const val PRESSABLE_ALPHA = 0.7f
 private const val WRONG_ALPHA = 0.09f

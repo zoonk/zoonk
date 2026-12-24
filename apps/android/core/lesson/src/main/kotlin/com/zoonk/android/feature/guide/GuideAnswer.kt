@@ -298,12 +298,14 @@ private fun TypeAnswer(
     }
     field.ObserveEdits { typed -> actions.change(waits = true) { it.type(typed) } }
 
+    val line = if (shown.isLive) MaterialTheme.zoonk.vizAccent else MaterialTheme.colorScheme.tertiary
+
     Row(horizontalArrangement = Arrangement.spacedBy(CHOICE_GAP), verticalAlignment = Alignment.CenterVertically) {
         val label = spokenItemLine(move.label)
         OutlinedTextField(
             field,
             Modifier.weight(1f).semantics { contentDescription = label },
-            enabled = shown.isLive,
+            readOnly = !shown.isLive,
             textStyle = MaterialTheme.typography.bodyLarge,
             suffix = move.unit?.let { { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
             keyboardOptions =
@@ -318,8 +320,8 @@ private fun TypeAnswer(
                 OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = MaterialTheme.colorScheme.surface,
                     unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                    focusedBorderColor = MaterialTheme.zoonk.vizAccent,
-                    unfocusedBorderColor = MaterialTheme.zoonk.vizAccent,
+                    focusedBorderColor = line,
+                    unfocusedBorderColor = line,
                 ),
             focusedBorderThickness = 2.dp,
             minHeight = CHOICE_HEIGHT,
