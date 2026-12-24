@@ -220,6 +220,7 @@ export async function makeTeamsWorld({ hasOwnThings = false }: { hasOwnThings?: 
 
   const required = await addRequired({
     db,
+    hasPolicy: hasOwnThings,
     organizationId: company.organizationId,
     people,
     refunds,
