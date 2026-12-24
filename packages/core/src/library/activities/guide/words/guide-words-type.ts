@@ -13,7 +13,6 @@ export type GuideWords = {
   goesDown: string;
   goesHere: string;
   goesUp: string;
-  howManyFinish: (atOnce: number, days: number) => string;
   howManyLines: string;
   left: string;
   ledTo: string;
@@ -21,6 +20,7 @@ export type GuideWords = {
   moveTo: (from: string, to: string) => string;
   next: string;
   notHere: string;
+  nowAtMost: (limit: number) => string;
   numberIs: (number: number) => string;
   quote: string;
   quoteWhy: string;

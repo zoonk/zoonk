@@ -102,9 +102,11 @@ export function sceneSolution(fields: SceneFields): SceneAnswer {
   };
 }
 
+/** What a learner sees of a scene. `isDark` hides which things light up while that's what's asked. */
 export function sceneView(
   fields: SceneFields,
   labels = fields.labels ?? sceneLabels("en"),
+  isDark = fields.timing === "predict",
 ): SceneFields {
   return {
     ...fields,
@@ -116,9 +118,7 @@ export function sceneView(
         const base = reference(fields, variant, row);
 
         return {
-          drawings: fields.things.map((thing, i) =>
-            drawSceneThing(thing, row, i, fields.timing === "predict", labels),
-          ),
+          drawings: fields.things.map((thing, i) => drawSceneThing(thing, row, i, isDark, labels)),
           positions: row.positions,
           references: fields.switches.some((control) => control.kind === "distance")
             ? fields.things.map((thing, i) => drawSceneThing(thing, base, i, false, labels))

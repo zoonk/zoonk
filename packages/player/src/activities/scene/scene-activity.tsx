@@ -185,16 +185,21 @@ export function SceneActivity({
           );
         }
 
-        const pick = (i: number) => (
-          <Pick
-            key={things[i]?.name}
-            text={things[i]?.name}
-            active={selected(i)}
-            locked={locked}
-            right={outcome?.fair && selected(i) ? outcome.correct.includes(i) : undefined}
-            onPick={() => set(choose(frame, i, true))}
-          />
-        );
+        const pick = (i: number) =>
+          preview ? (
+            <span className="text-muted-foreground min-w-0 flex-1 text-center text-sm" key={i}>
+              {things[i]?.name}
+            </span>
+          ) : (
+            <Pick
+              key={things[i]?.name}
+              text={things[i]?.name}
+              active={selected(i)}
+              locked={locked}
+              right={outcome?.fair && selected(i) ? outcome.correct.includes(i) : undefined}
+              onPick={() => set(choose(frame, i, true))}
+            />
+          );
 
         const distance = switches.find((control) => control.kind === "distance");
         const barrier = switches.findIndex((control) => control.kind === "barrier");
@@ -240,13 +245,15 @@ export function SceneActivity({
               </>
             )}
 
-            <Pick
-              text={labels[0]}
-              active={none}
-              locked={locked}
-              right={none && outcome?.fair ? outcome.correct.length === 0 : undefined}
-              onPick={() => set({ ...frame, marked: [], none: !none })}
-            />
+            {!preview && (
+              <Pick
+                text={labels[0]}
+                active={none}
+                locked={locked}
+                right={none && outcome?.fair ? outcome.correct.length === 0 : undefined}
+                onPick={() => set({ ...frame, marked: [], none: !none })}
+              />
+            )}
             {fields.timing === "observe" &&
               switches.map((control, i) => (
                 <div key={control.label} className="flex flex-col gap-1.5">

@@ -14,8 +14,6 @@ export const fr: GuideWords = {
   goesDown: "Ça baisse",
   goesHere: "Qu’est-ce qui va ici ?",
   goesUp: "Ça augmente",
-  howManyFinish: (atOnce, days) =>
-    `Avec ${atOnce} à la fois, combien sont finies en ${days} jours ?`,
   howManyLines: "Combien de traits les relient ?",
   ledTo: "Qu’est-ce que ça a provoqué ?",
   left: "Vers la gauche",
@@ -23,6 +21,7 @@ export const fr: GuideWords = {
   moveTo: (from, to) => `Amène le ${from} jusqu’à ${to}.`,
   next: "Et après ?",
   notHere: "Pas ici.",
+  nowAtMost: (limit) => `Maintenant, ${limit} au maximum en même temps.`,
   numberIs: (number) => `C’est quoi, le numéro ${number} ?`,
   quote: "Quelle citation le montre ?",
   quoteWhy: "Pourquoi le montre-t-elle ?",

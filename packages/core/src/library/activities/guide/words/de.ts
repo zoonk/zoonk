@@ -14,8 +14,6 @@ export const de: GuideWords = {
   goesDown: "Es sinkt",
   goesHere: "Was gehört hierhin?",
   goesUp: "Es steigt",
-  howManyFinish: (atOnce, days) =>
-    `Wie viele sind nach ${days} Tagen fertig, wenn höchstens ${atOnce} zugleich laufen?`,
   howManyLines: "Wie viele Striche verbinden sie?",
   ledTo: "Wozu hat das geführt?",
   left: "Nach links",
@@ -23,6 +21,7 @@ export const de: GuideWords = {
   moveTo: (from, to) => `Zieh die ${from} auf ${to}.`,
   next: "Und dann?",
   notHere: "Hier nicht.",
+  nowAtMost: (limit) => `Jetzt laufen höchstens ${limit} zugleich.`,
   numberIs: (number) => `Was ist Nummer ${number}?`,
   quote: "Welches Zitat zeigt das?",
   quoteWhy: "Warum zeigt es das?",
