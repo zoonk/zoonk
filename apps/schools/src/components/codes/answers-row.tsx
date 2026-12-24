@@ -1,14 +1,15 @@
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
 import { getItemPath } from "@/lib/school-paths";
 import {
+  LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
   ListRowBody,
   ListRowContent,
   ListRowIcon,
-  ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
@@ -31,19 +32,19 @@ export function AnswersRow({ itemId }: { itemId: string }) {
   return (
     <ListGroup className="max-w-[62ch]">
       <span className="signed-in:hidden contents">
-        <ListRowLink href={NEW_SCHOOL_PATH}>
+        <Link className={LIST_ROW_INTERACTIVE_CLASS} href={NEW_SCHOOL_PATH}>
           {icon}
           <ListRowBody>
             {name}
             <ListRowTrailing>{t("Log in")}</ListRowTrailing>
           </ListRowBody>
-        </ListRowLink>
+        </Link>
       </span>
       <span className="signed-in:contents hidden">
-        <ListRowLink href={getItemPath({ itemId })}>
+        <Link className={LIST_ROW_INTERACTIVE_CLASS} href={getItemPath({ itemId })}>
           {icon}
           <ListRowBody>{name}</ListRowBody>
-        </ListRowLink>
+        </Link>
       </span>
     </ListGroup>
   );
