@@ -155,6 +155,7 @@ export async function seedFamilies({
         messageId: messageId(message),
         personId: personId(person),
         state: "sent" as const,
+        talkId: seededId(key, "talk", message === "reply" ? "question" : message, ...about),
       })),
       skipDuplicates: true,
     });

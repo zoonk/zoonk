@@ -69,21 +69,13 @@ const include = {
 
 async function readTalk(db: SchoolsDb, deliveryId: string) {
   const first = await db.messageDelivery.findUniqueOrThrow({ include, where: { id: deliveryId } });
-  const { message } = first;
-  const adultId = message.fromFamily ? (message.senderId ?? "") : first.personId;
-  const rootId = message.threadId ?? message.id;
+  const { message, personId, talkId } = first;
+  const adultId = message.fromFamily ? (message.senderId ?? "") : personId;
 
   const rows = await db.messageDelivery.findMany({
     include,
     orderBy: { message: { createdAt: "asc" } },
-    where: {
-      OR: [
-        // The first may have gone to a whole class, and only this family's side of it is theirs.
-        { OR: [{ personId: adultId }, { message: { senderId: adultId } }], messageId: rootId },
-        { message: { threadId: rootId }, personId: adultId },
-        { message: { senderId: adultId, threadId: rootId } },
-      ],
-    },
+    where: { talkId },
   });
 
   // What went to the whole office is one thing said, whoever of them reads it.

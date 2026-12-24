@@ -6,9 +6,11 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { recordSecondStep } from "../access/second-step";
 import { sayAiChoice } from "../ai/family-no";
 import { answerMessage } from "./answer-message";
+import { listTalks } from "./list-talks";
 import { listLanguagesToWrite } from "./prepare-message";
 import { seeThread } from "./see-thread";
 import { sendMessage, writeInTalk } from "./send-message";
+import { writeToTeacher } from "./write-to-teacher";
 
 vi.mock("./channels/open-channels", () => ({ openChannels: () => new Map() }));
 
@@ -227,6 +229,28 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     await expect(listLanguages([LEO, EVE])).resolves.toStrictEqual(["pt"]);
     // A whole class is about nobody.
     await expect(listLanguages(null)).resolves.toStrictEqual(["pt"]);
+  });
+
+  it("takes what a family adds to its own message to the teacher it wrote to", async () => {
+    const wrote = await as("rosa", () =>
+      changeSchool(writeToTeacher, {
+        personId: school.personId(ANA),
+        teacherId: school.personId(["Ida", "Vance"]),
+        words: "Ana forgot her book.",
+      }),
+    );
+
+    const deliveryId = wrote.status === "ready" ? wrote.data.deliveryId : "";
+    await as("rosa", () => changeSchool(writeInTalk, { deliveryId, words: "It has her name." }));
+
+    // One talk, by the last thing said, at the address it always had.
+    await expect(as("ida", () => askSchool(listTalks, {}))).resolves.toMatchObject({
+      data: [{ id: deliveryId, isNew: true, words: "It has her name." }],
+    });
+
+    await expect(as("rosa", () => askSchool(listTalks, {}))).resolves.toMatchObject({
+      data: [{ id: deliveryId, isNew: false, words: "It has her name." }],
+    });
   });
 
   it("takes no more words from a family whose child left", async () => {

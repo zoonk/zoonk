@@ -14,6 +14,7 @@ import { receiveEvents } from "./receive-events";
 import { seeMessage } from "./see-message";
 import { seeSentMessage, seeThread } from "./see-thread";
 import { sendMessage, takeBackMessage } from "./send-message";
+import { writeToTeacher } from "./write-to-teacher";
 
 const channels = vi.hoisted(() => ({ open: new Map() }));
 
@@ -299,6 +300,14 @@ describe("a message to families", { timeout: 60_000 }, () => {
       });
     });
 
+    await world.as("mother", () =>
+      changeSchool(writeToTeacher, {
+        personId: world.home.personId,
+        teacherId: world.staffId("homeroom"),
+        words: "I need help.",
+      }),
+    );
+
     families.slice(60, 72).forEach(({ address }) => mail.next(address, { result: "gone" }));
 
     const { deliveryId } = await write(
@@ -306,6 +315,14 @@ describe("a message to families", { timeout: 60_000 }, () => {
       { kind: "yesNo" },
       families.map(({ childId }) => childId),
     );
+
+    // However many it went to, it's one row, and hides nobody who's waiting.
+    await expect(world.as("homeroom", () => askSchool(listTalks, {}))).resolves.toMatchObject({
+      data: [
+        { audience: { count: 400 }, words: "No school on Friday." },
+        { isNew: true, words: "I need help." },
+      ],
+    });
 
     wait(MINUTE);
     await work();

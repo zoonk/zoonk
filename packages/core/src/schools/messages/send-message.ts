@@ -238,7 +238,7 @@ export const writeInTalk = defineSchoolChange({
       where: { id: deliveryId },
     });
 
-    const { childIds, message, personId } = delivery;
+    const { childIds, message, personId, talkId } = delivery;
     const adultId = message.fromFamily ? message.senderId : personId;
 
     if (!message.senderId || !adultId) {
@@ -274,7 +274,7 @@ export const writeInTalk = defineSchoolChange({
         threadId: message.threadId ?? message.id,
         words,
       },
-      recipients: [family],
+      recipients: [{ ...family, talkId }],
       school,
     });
 

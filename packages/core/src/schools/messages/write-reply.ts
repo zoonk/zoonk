@@ -19,11 +19,39 @@ async function findChild(db: SchoolsDb, childIds: readonly string[]): Promise<st
   return child?.mergedIntoId ?? child?.id ?? null;
 }
 
-/** A family's words back, which go to whoever wrote to them and to nobody else. */
+/** Whom this family is talking with: whoever wrote to them, or whoever they wrote to. */
+async function listOtherSide({
+  db,
+  message,
+  now,
+  school,
+}: {
+  db: SchoolsDb;
+  message: SchoolMessage;
+  now: Date;
+  school: SchoolFacts;
+}): Promise<string[]> {
+  if (message.fromFamily) {
+    const copies = await db.messageDelivery.findMany({ where: { messageId: message.id } });
+    return copies.map(({ personId }) => personId);
+  }
+
+  if (message.senderId) {
+    return [message.senderId];
+  }
+
+  // What the school's own rules sent is answered to the office.
+  const { away, first, others } = await listAlarmTeam({ db, now, school });
+  // Where nobody of the office has signed in yet, it waits for when they do.
+  const office = [first, others, away].find((people) => people.length > 0) ?? [];
+  return office.map(({ id }) => id);
+}
+
+/** A family's words, which go to the other side of that talk and to nobody else. */
 export async function writeReply({
   adultId,
   db,
-  delivery: { childIds, message },
+  delivery: { childIds, message, talkId },
   now,
   school,
   voice,
@@ -42,12 +70,7 @@ export async function writeReply({
     where: { id: adultId },
   });
 
-  // What the school's own rules sent is answered to the office.
-  const { away, first, others } = await listAlarmTeam({ db, now, school });
-  // Where nobody of the office has signed in yet, it waits for when they do.
-  const office = [first, others, away].find((people) => people.length > 0) ?? [];
-  const to = message.senderId ? [message.senderId] : office.map(({ id }) => id);
-
+  const to = await listOtherSide({ db, message, now, school });
   const language = pickLanguage({ contacts: person.contacts, person, school });
 
   await writeMessage({
@@ -64,7 +87,7 @@ export async function writeReply({
       voice: toVoice(language, voice),
       words,
     },
-    recipients: to.map((personId) => ({ childIds, personId })),
+    recipients: to.map((personId) => ({ childIds, personId, talkId })),
     school,
   });
 }

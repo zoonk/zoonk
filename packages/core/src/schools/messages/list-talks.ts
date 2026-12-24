@@ -1,7 +1,8 @@
 import "server-only";
-import { type MessageDeliveryGetPayload, type MessageDeliveryInclude } from "@zoonk/db";
+import { DbNull, type MessageDeliveryGetPayload, type MessageDeliveryInclude } from "@zoonk/db";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
+import { type SchoolReach } from "../access/reach";
 import { type SchoolFacts } from "../access/school-facts";
 import { getFullName, getInitials } from "../day/shown-name";
 import { composeMessage } from "./compose-message";
@@ -9,18 +10,14 @@ import { readAsks, readTranslations } from "./message-asks";
 import { audienceSchema, readAudience } from "./message-audience";
 import { pickLanguage } from "./read-message";
 
-const MOST_COPIES = 400;
+/** As far back as somebody scrolls. What they haven't read is there however old it is. */
+const MOST_TALKS = 200;
+const MOST_LETTERS = 30;
 /** Enough of the words to know which one it is. */
 const PREVIEW = 120;
 
 const include = {
-  message: {
-    include: {
-      deliveries: { select: { id: true, personId: true } },
-      sender: true,
-      thread: { select: { deliveries: { select: { id: true, personId: true } } } },
-    },
-  },
+  message: { include: { sender: true } },
   person: { include: { contacts: { select: { language: true } } } },
 } satisfies MessageDeliveryInclude;
 
@@ -46,43 +43,28 @@ const talkSchema = z.object({
 });
 export type ListedTalk = z.output<typeof talkSchema>;
 
-/** The adult of the family a copy is to or from. */
-function getAdultId({ message: { fromFamily, senderId }, personId }: Row): string {
-  return fromFamily ? (senderId ?? "") : personId;
-}
-
-/** A talk is a first message and one family's side of it. */
-function toKey(row: Row): string {
-  return `${row.message.threadId ?? row.message.id}:${getAdultId(row)}`;
-}
-
-/** That family's copy of the first message, so the address stays the same as the talk grows. */
-function toTalkId(row: Row): string {
-  const first = row.message.thread?.deliveries ?? row.message.deliveries;
-  const adultId = getAdultId(row);
-  return first.find(({ personId }) => personId === adultId)?.id ?? first[0]?.id ?? row.id;
-}
+type Conversation = {
+  id: string;
+  isNew: boolean;
+  /** The last thing said. */
+  row: Row;
+};
 
 function toListed({
   names,
   own,
-  row,
   school,
-  unread,
+  talk,
 }: {
   names: ReadonlyMap<string, string>;
   own: ReadonlySet<string>;
-  row: Row;
   school: SchoolFacts;
-  unread: ReadonlySet<string>;
+  talk: Conversation;
 }): ListedTalk {
-  const { message, person } = row;
-  const { fromFamily, sender } = message;
+  const { message, person } = talk.row;
+  const { sender } = message;
   const isMine = own.has(message.senderId ?? "");
   const other = isMine ? person : sender;
-
-  const audience =
-    isMine && !fromFamily && !message.threadId ? readAudience(message.audience) : null;
 
   // A message this person wrote is shown as they wrote it, and one they got in their own language.
   const language = isMine
@@ -90,7 +72,7 @@ function toListed({
     : pickLanguage({ contacts: person.contacts, person, school });
 
   const asks = readAsks(message.asks);
-  const children = row.childIds.flatMap((id) => names.get(id) ?? []);
+  const children = talk.row.childIds.flatMap((id) => names.get(id) ?? []);
 
   const composed = composeMessage({
     asks,
@@ -103,19 +85,102 @@ function toListed({
 
   return {
     at: message.createdAt.toISOString(),
-    audience,
-    children: audience ? [] : children,
-    id: toTalkId(row),
-    initials: other && !audience ? getInitials(other) : null,
-    isNew: unread.has(toKey(row)),
+    audience: null,
+    children,
+    id: talk.id,
+    initials: other && getInitials(other),
+    isNew: talk.isNew,
     language: composed.language,
-    name: other && !audience ? getFullName(other) : null,
+    name: other && getFullName(other),
     schoolId: school.id,
     words: (message.absenceId || !composed.words ? composed.title : composed.words).slice(
       0,
       PREVIEW,
     ),
   };
+}
+
+type ListedWhere = NonNullable<Parameters<SchoolReach["messageDelivery"]["findMany"]>[0]>["where"];
+
+type Mine = { personIds: readonly string[]; reach: SchoolReach };
+
+/** What this person sent to many at once: one row each, whatever its size, by any one of its copies. */
+async function listLetters({ personIds, reach }: Mine): Promise<ListedTalk[]> {
+  const letters = await reach.schoolMessage.findMany({
+    include: { deliveries: { select: { id: true }, take: 1 } },
+    orderBy: { createdAt: "desc" },
+    take: MOST_LETTERS,
+    where: { audience: { not: DbNull }, senderId: { in: [...personIds] }, threadId: null },
+  });
+
+  return letters.flatMap(({ audience, createdAt, deliveries, language, schoolId, words }) =>
+    deliveries.map(({ id }) => ({
+      at: createdAt.toISOString(),
+      audience: readAudience(audience),
+      children: [],
+      id,
+      initials: null,
+      isNew: false,
+      language,
+      name: null,
+      schoolId,
+      words: words.slice(0, PREVIEW),
+    })),
+  );
+}
+
+/** Each talk with one family or one of the staff, by the last thing said in it. */
+async function listConversations({ personIds, reach }: Mine): Promise<Conversation[]> {
+  const mine = { in: [...personIds] };
+  const got = { personId: mine, state: { not: "stopped" as const } };
+
+  // A letter's copies are the letter's row, until a family writes back.
+  const wrote = {
+    message: {
+      OR: [{ audience: { equals: DbNull } }, { threadId: { not: null } }],
+      senderId: mine,
+    },
+  };
+
+  const listNewest = (where: ListedWhere) =>
+    reach.messageDelivery.groupBy({
+      _max: { createdAt: true },
+      by: ["talkId"],
+      orderBy: { _max: { createdAt: "desc" } },
+      take: MOST_TALKS,
+      where,
+    });
+
+  const unread = await listNewest({ ...got, openedAt: null });
+  const gotLast = await listNewest(got);
+  const wroteLast = await listNewest(wrote);
+  const newest = [...unread, ...gotLast, ...wroteLast];
+
+  const lastAt = newest.flatMap(({ _max: { createdAt }, talkId }) =>
+    createdAt ? [{ createdAt, talkId }] : [],
+  );
+
+  const last = await reach.messageDelivery.findMany({
+    include,
+    orderBy: { createdAt: "asc" },
+    where: { AND: [{ OR: lastAt }, { OR: [got, wrote] }] },
+  });
+
+  // The copy that began it, so the address stays the same as the talk grows.
+  const firsts = await reach.messageDelivery.findMany({
+    select: { id: true, talkId: true },
+    where: { message: { threadId: null }, talkId: { in: newest.map(({ talkId }) => talkId) } },
+  });
+
+  const lastOf = new Map(last.map((row) => [row.talkId, row]));
+  const firstOf = new Map(firsts.map(({ id, talkId }) => [talkId, id]));
+  const isNew = new Set(unread.map(({ talkId }) => talkId));
+
+  return [...lastOf].map(([talkId, row]) => ({
+    id: firstOf.get(talkId) ?? row.id,
+    isNew: isNew.has(talkId),
+    row,
+  }));
 }
 
 /**
@@ -130,45 +195,25 @@ export const listTalks = defineSchoolList({
   name: "listTalks",
   output: z.array(talkSchema),
   run: async ({ personIds, reach, schools }) => {
-    const mine = { in: [...personIds] };
-
-    const rows = await reach.messageDelivery.findMany({
-      include,
-      orderBy: { createdAt: "desc" },
-      take: MOST_COPIES,
-      where: {
-        OR: [{ personId: mine, state: { not: "stopped" } }, { message: { senderId: mine } }],
-      },
-    });
-
-    const own = new Set(personIds);
-
-    const unread = new Set(
-      rows.filter((row) => own.has(row.personId) && !row.openedAt).map((row) => toKey(row)),
-    );
-
-    const seen = new Set<string>();
-
-    const talks = rows.filter((row) => {
-      const { audience, id, senderId, threadId } = row.message;
-      const isToMany = audience !== null && !threadId && own.has(senderId ?? "");
-      const key = isToMany ? id : toKey(row);
-      const isFirst = !seen.has(key);
-      seen.add(key);
-      return isFirst;
-    });
+    const talks = await listConversations({ personIds, reach });
 
     const children = await reach.schoolPerson.findMany({
-      where: { id: { in: [...new Set(talks.flatMap(({ childIds }) => childIds))] } },
+      where: { id: { in: [...new Set(talks.flatMap(({ row }) => row.childIds))] } },
     });
 
     const names = new Map(
       children.map(({ calledName, givenName, id }) => [id, calledName ?? givenName]),
     );
 
-    return talks.flatMap((row) => {
-      const school = schools.find(({ id }) => id === row.schoolId);
-      return school ? [toListed({ names, own, row, school, unread })] : [];
+    const own = new Set(personIds);
+
+    const listed = talks.flatMap((talk) => {
+      const school = schools.find(({ id }) => id === talk.row.schoolId);
+      return school ? [toListed({ names, own, school, talk })] : [];
     });
+
+    return [...(await listLetters({ personIds, reach })), ...listed].toSorted((a, b) =>
+      b.at.localeCompare(a.at),
+    );
   },
 });

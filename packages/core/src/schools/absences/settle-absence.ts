@@ -161,17 +161,17 @@ async function tellArrived({
   school: SchoolFacts;
 }): Promise<void> {
   const told = await db.messageDelivery.findMany({
-    select: { message: { select: { id: true } }, personId: true },
+    select: { messageId: true, personId: true, talkId: true },
     where: { message: { absenceId: id }, state: { in: ["sending", "sent"] } },
   });
 
-  const threadId = told[0]?.message.id;
+  const threadId = told[0]?.messageId;
 
   if (!threadId) {
     return;
   }
 
-  const heard = new Set(told.map((one) => one.personId));
+  const talkOf = new Map(told.map((one) => [one.personId, one.talkId]));
   const { recipients } = await listFamilies(db, [personId]);
 
   await writeMessage({
@@ -186,7 +186,10 @@ async function tellArrived({
       threadId,
       words: "",
     },
-    recipients: recipients.filter((one) => heard.has(one.personId)),
+    recipients: recipients.flatMap((one) => {
+      const talkId = talkOf.get(one.personId);
+      return talkId ? [{ ...one, talkId }] : [];
+    }),
     school,
   });
 }

@@ -1088,6 +1088,9 @@ model MessageDelivery {
   message    SchoolMessage @relation(fields: [schoolId, messageId], references: [schoolId, id], onDelete: Cascade)
   personId   String        @map("person_id") @db.Uuid
   person     SchoolPerson  @relation(fields: [schoolId, personId], references: [schoolId, id], onDelete: Cascade)
+  /// One conversation between a family and the school: a first message's copy starts it, and every copy after it,
+  /// of either side, has the same.
+  talkId     String        @default(dbgenerated("uuidv7()")) @map("talk_id") @db.Uuid
   /// The children they got it for, when it isn't about one. Their right to hear about one of them opens it.
   childIds   String[]      @default([]) @map("child_ids") @db.Uuid
   state      DeliveryState @default(waiting)
@@ -1102,6 +1105,7 @@ model MessageDelivery {
   @@unique([schoolId, id])
   @@unique([messageId, personId], name: "messagePerson")
   @@index([personId, createdAt])
+  @@index([talkId])
   @@map("message_deliveries")
 }
 

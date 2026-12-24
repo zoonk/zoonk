@@ -14,7 +14,7 @@ type Reported = Extract<ProviderEvent, { kind: "report" }>;
  * What became of one we sent. An address nobody has sends the message another way at once, and one the person
  * read counts as opened.
  */
-async function receiveReport({ reference, result }: Reported): Promise<void> {
+async function receiveReport({ phone, reference, result }: Reported): Promise<void> {
   const named = readReference(reference);
 
   if (!named) {
@@ -25,7 +25,7 @@ async function receiveReport({ reference, result }: Reported): Promise<void> {
   const now = new Date();
 
   await workInSchool(schoolId, async ({ db }) => {
-    const outcome = { result: result === "read" ? ("sent" as const) : result };
+    const outcome = { phone, result: result === "read" ? ("sent" as const) : result };
     const saved = await saveTryResult({ db, now, outcome, rowId: deliveryId, tryId });
 
     if (result === "read") {
