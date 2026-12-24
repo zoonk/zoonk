@@ -2192,6 +2192,11 @@ msgctxt "TTXmkh"
 msgid "{people, plural, one {# person wrote in this language} other {# people wrote in this language}}"
 msgstr "{people, plural, other {#人がこの言語で書きました}}"
 
+#: src/components/dashboard/settings/outside-tool-row.tsx
+msgctxt "sqZ1KN"
+msgid "Opens in a new tab"
+msgstr "新しいタブで開きます"
+
 #. Connects a company's own web address.
 #: src/components/dashboard/settings/own-domain.tsx
 msgctxt "-vVZ_G"
@@ -2315,11 +2320,6 @@ msgstr "新しい返品ポリシーをコースに追加してください。"
 msgctxt "DmCI3E"
 msgid "Done. It goes on your page once your team approves it."
 msgstr "完了しました。チームの承認後にページに掲載されます。"
-
-#: src/components/dashboard/settings/tool-list.tsx
-msgctxt "sqZ1KN"
-msgid "Opens in a new tab"
-msgstr "新しいタブで開きます"
 
 #: src/components/dashboard/settings/tool-list.tsx
 msgctxt "xZC1Ms"
