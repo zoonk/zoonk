@@ -17,7 +17,7 @@ export function ReasonSheet({
 }) {
   const t = useExtracted();
   const [why, setWhy] = useState("");
-  const title = t("This term is closed. Why change it?");
+  const title = t("It’s closed. Why change it?");
 
   return (
     <FormSheet

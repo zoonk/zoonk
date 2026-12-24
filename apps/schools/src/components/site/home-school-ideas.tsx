@@ -20,15 +20,14 @@ export async function FamiliesIdea() {
       })}
       lead={t({
         description: "Under “Families know. No app needed.”",
-        message:
-          "Reports arrive in plain words, in the language they speak. A grandmother can listen to hers.",
+        message: "Reports arrive in the language they read. A grandmother can listen to hers.",
       })}
       scene={
         <Scene height={590} phone={410}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "A child’s report in plain Spanish.",
+              message: "A child’s report in Spanish.",
             })}
             at={[110, 60, 380, 4]}
             cut={440}
@@ -56,7 +55,7 @@ export async function PrincipalIdea() {
       lead={t({
         description: "Under “Open the day. See who needs you.”",
         message:
-          "The child nobody has heard about comes first, with the family’s number. Then what’s waiting, and nothing else.",
+          "The child nobody has heard from comes first. Then what’s waiting for you, and nothing else.",
       })}
       scene={
         <Scene height={820} phone={580}>

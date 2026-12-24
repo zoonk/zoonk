@@ -40,7 +40,7 @@ async function PriceQuestions() {
           answer: t({
             description: "Answers “Can we pay without a card?” on the schools' prices page.",
             message:
-              "Yes. Most schools and towns sign a contract. Write to us with how many students you have, and we’ll send you the contract and an invoice to pay by transfer or purchase order. Your school opens without a card.",
+              "Yes, with a contract. Write to us with how many students you have, and we’ll send you the contract and an invoice to pay by transfer or purchase order. Your school opens without a card.",
           }),
           question: t({
             description: "A school that can't use a card asks how it buys.",

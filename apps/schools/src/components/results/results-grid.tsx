@@ -11,7 +11,7 @@ import { useChangeText, useShareWords } from "./use-change-text";
 const FLOOR = 0.5;
 const TOP = 0.9;
 const LIGHTEST = 14;
-const DARKEST = 72;
+const DARKEST = 45;
 
 function toFill(share: number): string {
   const depth = Math.min(1, Math.max(0, (share - FLOOR) / (TOP - FLOOR)));
@@ -35,11 +35,14 @@ function Square({ cell, href, label }: { cell: ResultCell; href: string; label: 
         style={cell.share === null ? undefined : { background: toFill(cell.share) }}
       >
         {cell.share !== null && <span className="font-medium">{toShare(cell.share)}</span>}
-        {change && <span className="opacity-70 max-sm:hidden">{change}</span>}
+        {change && <span className="max-sm:hidden">{change}</span>}
       </span>
     </LearnLink>
   );
 }
+
+/** This many whole grade names fit on a phone. More are numbers. */
+const FEW_GRADES = 3;
 
 /** Every grade in every subject, in the school's own order: darker is further. */
 export function ResultsGrid({
@@ -53,6 +56,7 @@ export function ResultsGrid({
 }) {
   const toWords = useShareWords();
   const { cells, grades, measure, subjects, termKey } = results;
+  const isFew = grades.length <= FEW_GRADES;
   const byPlace = new Map(cells.map((cell) => [`${cell.gradeKey}:${cell.subjectKey}`, cell]));
   const columns = { gridTemplateColumns: `repeat(${grades.length}, minmax(2.5rem, 1fr))` };
   const row = "sm:grid sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center sm:gap-4";
@@ -64,8 +68,14 @@ export function ResultsGrid({
         <span className="text-muted-foreground grid gap-1.5 text-sm sm:gap-2" style={columns}>
           {grades.map(({ key, name, short }) => (
             <span className="truncate px-1.5 sm:px-0" key={key}>
-              <span className="lg:hidden">{short}</span>
-              <span className="max-lg:hidden">{say(name)}</span>
+              {isFew ? (
+                say(name)
+              ) : (
+                <>
+                  <span className="lg:hidden">{short}</span>
+                  <span className="max-lg:hidden">{say(name)}</span>
+                </>
+              )}
             </span>
           ))}
         </span>

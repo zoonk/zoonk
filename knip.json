@@ -29,7 +29,7 @@
       "tailwind": false
     },
     "scripts/marketing/studio": {
-      "entry": [".eloqnt/config.ts"],
+      "entry": [".eloqnt/config.ts", "src/demo/camera/use-card-reader.ts!"],
       "project": ["src/**/*.{ts,tsx}!"]
     },
     "apps/android": {
@@ -106,6 +106,7 @@
         "scripts/build-sandbox-bases.ts!",
         "scripts/clean-restored-backup.ts!",
         "scripts/load-official-schools.ts!",
+        "scripts/school-viewer.ts!",
         "scripts/prune-sandbox-bases.ts!",
         "scripts/base-maps/build-base-maps.ts"
       ],

@@ -1,5 +1,6 @@
 "use client";
 
+import { FormSheet } from "@/components/app/form-sheet";
 import { addStudentAction } from "@/lib/people-actions";
 import { getStudentPath } from "@/lib/school-paths";
 import { getSetupPath } from "@/lib/setup-paths";
@@ -23,7 +24,6 @@ import { BriefcaseIcon, FileSpreadsheetIcon, PlusIcon, UserPlusIcon } from "luci
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { ClassFields, useClassPick } from "./class-fields";
-import { FormSheet } from "./form-sheet";
 import { usePersonReasons } from "./use-person-reasons";
 
 function AddStudent({
@@ -53,7 +53,7 @@ function AddStudent({
       busy={pending}
       canSave={givenName.trim() !== "" && pick.isReady}
       onClose={onClose}
-      onSave={() =>
+      onSubmit={() =>
         change(
           () =>
             addStudentAction({

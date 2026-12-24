@@ -1470,7 +1470,7 @@ msgstr "正解です！"
 #: src/_components/verdict-bar.tsx
 msgctxt "yH6pV4"
 msgid "Your teacher will read this"
-msgstr ""
+msgstr "先生がこの答えを読んでくれます"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "ZsraZo"
@@ -2276,11 +2276,11 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "リンクをコピーする"
 
-#. A certificate's fact: the school that gave it to its teacher.
+#. A certificate's fact: the school that gave it to its teacher or student.
 #: src/certificates/certificate-details.tsx
 msgctxt "certificateSchool"
 msgid "School"
-msgstr ""
+msgstr "学校"
 
 #: src/certificates/certificate-details.tsx
 msgctxt "y1Qr81"
@@ -2453,14 +2453,19 @@ msgid "For finishing this level, studying at least half of its lessons."
 msgstr "このレベルのレッスンを半分以上学習し、レベルを終えたことを示します。"
 
 #: src/certificates/certificate-meaning.tsx
-msgctxt "lvXzxX"
-msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
-msgstr ""
+msgctxt "aUSMRh"
+msgid "For finishing every lesson of this course at school."
+msgstr "このコースのすべてのレッスンを学校で完了したことを示します"
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "371LJf"
 msgid "A record of completion on Zoonk, not academic credit."
 msgstr "Zoonkで学習を終えた記録で、学校などの単位にはなりません。"
+
+#: src/certificates/certificate-meaning.tsx
+msgctxt "lvXzxX"
+msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
+msgstr "このコースのすべてのレッスンを完了したことを示します。学習時間はレッスンに費やした時間で、ページを開いたままにしても時間には含まれません"
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
@@ -12682,7 +12687,7 @@ msgstr "ログアウト"
 #: src/shell/place-account.tsx
 msgctxt "fU-RHj"
 msgid "{name}, account"
-msgstr ""
+msgstr "{name}さんのアカウント"
 
 #: src/shell/place-frame.tsx
 msgctxt "ZKtRoA"

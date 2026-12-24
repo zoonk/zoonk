@@ -19,6 +19,7 @@ import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import com.zoonk.android.app.openWebPage
+import com.zoonk.android.ui.components.LimitNavigator
 
 /**
  * One window's navigation, and the only way features navigate (Apple's `AppRouter`): a back stack
@@ -30,7 +31,7 @@ class AppNavigator(
     private val selected: MutableState<AppTab>,
     internal val tasks: NavBackStack<NavKey>,
     private val openWebPage: (AppRoute.WebPage) -> Unit,
-) {
+) : LimitNavigator {
     private var tappedLesson: AppRoute.Lesson? = null
 
     fun takeLessonTap(route: AppRoute.Lesson): Boolean = (tappedLesson == route).also { tappedLesson = null }
@@ -97,6 +98,10 @@ class AppNavigator(
 
         isSwitchingTabs = false
     }
+
+    override fun openSignIn() = open(AppRoute.Login)
+
+    override fun openSubscription() = open(AppRoute.Subscription)
 
     /**
      * Opens the task `route` with the task `beneath` under it, in one step: closing `route` shows

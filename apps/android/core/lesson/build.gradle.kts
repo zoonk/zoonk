@@ -1,7 +1,7 @@
 import com.zoonk.buildlogic.fixturePath
 
 plugins {
-    id("zoonk.android.feature")
+    id("zoonk.android.screens")
     alias(libs.plugins.kotlin.serialization)
 }
 
@@ -15,7 +15,10 @@ dependencies {
     implementation(libs.androidx.core)
     implementation(libs.coil.compose)
 
-    testFixturesImplementation(project(":core:data"))
+    testFixturesImplementation(project(":core:runtime"))
+    testFixturesImplementation(platform(libs.androidx.compose.bom))
+    testFixturesImplementation(libs.androidx.compose.runtime)
+    testFixturesImplementation(libs.kotlinx.coroutines.android)
 }
 
 // Main's stuck-learner thresholds, which the hint offer's test holds the app to.

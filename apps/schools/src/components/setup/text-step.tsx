@@ -11,23 +11,31 @@ import { StepPage } from "./step-page";
 const MAX_LENGTH = 120;
 
 /** One question answered with a few words. */
-function TextStep({
+export function TextStep({
+  action,
   autoComplete,
   busy = false,
   onBack,
   onNext,
+  problem = null,
   start = "",
   title,
 }: {
+  /** What the button does, when it isn't only going on. */
+  action?: string;
   autoComplete: string;
   busy?: boolean;
-  onBack: () => void;
+  /** Left out where it's the first question. */
+  onBack?: () => void;
   onNext: (typed: string) => void;
+  /** What's wrong with what they typed. */
+  problem?: string | null;
   start?: string;
   title: string;
 }) {
   const t = useExtracted();
   const formId = useId();
+  const problemId = useId();
   const [typed, setTyped] = useState(start);
 
   return (
@@ -42,15 +50,16 @@ function TextStep({
               form={formId}
               type="submit"
             >
-              {t("Continue")}
+              {action ?? t("Continue")}
             </EnterButton>
           </BottomBarActions>
         </BottomBar>
       }
-      start={<StepBack onBack={onBack} />}
+      start={onBack && <StepBack onBack={onBack} />}
       title={title}
     >
       <form
+        className="flex flex-col gap-3"
         id={formId}
         onSubmit={(event) => {
           event.preventDefault();
@@ -61,6 +70,8 @@ function TextStep({
         }}
       >
         <Input
+          aria-describedby={problemId}
+          aria-invalid={problem !== null}
           aria-label={title}
           autoComplete={autoComplete}
           autoFocus
@@ -71,6 +82,9 @@ function TextStep({
           spellCheck={false}
           value={typed}
         />
+        <p className="text-destructive-text text-base empty:hidden" id={problemId} role="status">
+          {problem}
+        </p>
       </form>
     </StepPage>
   );

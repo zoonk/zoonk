@@ -96,7 +96,7 @@ class StopSkipTestActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             ZoonkTheme {
-                val snackbars = rememberWindowSnackbars(StopSkipWindow.app)
+                val snackbars = rememberWindowSnackbars(StopSkipWindow.app.snackbars)
                 Box {
                     if (StopSkipWindow.visible.value) {
                         StopSkipVisit(StopSkipWindow.ask.model, StopSkipWindow.app.snackbars)

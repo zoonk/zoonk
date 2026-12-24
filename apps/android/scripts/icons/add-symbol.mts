@@ -2,16 +2,21 @@
  * Adds a Material Symbol (Outlined, weight 400, grade 0, 24) as `res/drawable/ic_<name>.xml` from
  * Google's Android vector files. `--filled` adds `ic_<name>_filled.xml` too, for a selected
  * navigation item; `--mirrored` flips it in right-to-left layouts (arrows and other directional
- * symbols). `Icon` tints it, so it's drawn in black here.
+ * symbols). `--schools` adds it to Zoonk School's own resources, for a symbol only that app shows.
+ * `Icon` tints it, so it's drawn in black here.
  *
- * pnpm --filter android symbol <name> [--filled] [--mirrored]
+ * pnpm --filter android symbol <name> [--filled] [--mirrored] [--schools]
  */
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
-  options: { filled: { type: "boolean" }, mirrored: { type: "boolean" } },
+  options: {
+    filled: { type: "boolean" },
+    mirrored: { type: "boolean" },
+    schools: { type: "boolean" },
+  },
 });
 
 const [name] = positionals;
@@ -20,7 +25,11 @@ if (!name || !/^[a-z\d_]+$/u.test(name)) {
   throw new Error("Pass a Material Symbol's name, like `sunny` (fonts.google.com/icons).");
 }
 
-const drawables = new URL("../../core/resources/src/main/res/drawable/", import.meta.url);
+const drawables = new URL(
+  `../../${values.schools ? "schools" : "core"}/resources/src/main/res/drawable/`,
+  import.meta.url,
+);
+
 const source = `https://raw.githubusercontent.com/google/material-design-icons/master/symbols/android/${name}/materialsymbolsoutlined/${name}`;
 
 async function addVariant({ file, url }: { file: string; url: string }) {

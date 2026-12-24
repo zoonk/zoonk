@@ -1,11 +1,10 @@
-import { getFirstPlace } from "@/lib/first-price-place";
 import { type PieceName } from "@/lib/pieces";
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { PosterBody, posterProps } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { PosterRail } from "@zoonk/ui/components/poster-rail";
 import { getExtracted } from "next-intl/server";
 import { type ComponentProps } from "react";
+import { getCodePiece } from "./own-place";
 import { Piece } from "./pieces";
 
 function Place({
@@ -25,8 +24,7 @@ function Place({
 
 /** The two curricula that are loaded, the reader's own first, and what a school anywhere else does. */
 export async function HomeCountries() {
-  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
-  const isBrazilFirst = getFirstPlace(locale).startsWith("br-");
+  const [t, codePiece] = await Promise.all([getExtracted(), getCodePiece()]);
 
   const unitedStates = (
     <Place
@@ -74,7 +72,7 @@ export async function HomeCountries() {
           message: "Curricula",
         })}
       >
-        {isBrazilFirst ? [brazil, unitedStates] : [unitedStates, brazil]}
+        {codePiece === "codeBr" ? [brazil, unitedStates] : [unitedStates, brazil]}
         <Place
           name="rules"
           title={t.rich({

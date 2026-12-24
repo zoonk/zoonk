@@ -1,6 +1,6 @@
 "use client";
 
-import { FormSheet } from "@/components/people/form-sheet";
+import { FormSheet } from "@/components/app/form-sheet";
 import { holdRecordsAction } from "@/lib/data-actions";
 import { useChange } from "@/lib/use-change";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
@@ -47,7 +47,7 @@ export function HoldSheet({
       busy={pending}
       canSave={Boolean(askedBy.trim() && until && why.trim())}
       onClose={onClose}
-      onSave={save}
+      onSubmit={save}
       open={open}
       title={t("Don’t delete yet")}
     >

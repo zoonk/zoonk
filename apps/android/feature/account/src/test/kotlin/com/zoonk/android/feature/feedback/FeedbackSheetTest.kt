@@ -53,7 +53,7 @@ class FeedbackSheetTest {
             ZoonkTheme {
                 val context = LocalContext.current
                 val app = remember { AppContainer.preview(context) }
-                val snackbars = rememberWindowSnackbars(app)
+                val snackbars = rememberWindowSnackbars(app.snackbars)
 
                 CompositionLocalProvider(LocalSnackbarHostState provides snackbars) {
                     sheet = rememberSendFeedback(app, "account-menu", sender)

@@ -134,6 +134,7 @@ const PROGRAM_RUNTIMES = [
 /** What prints a school's papers: a browser, its fonts and the paper's styles. */
 const PAPER_FILES = [
   "../../node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/*",
+  "../../node_modules/.pnpm/playwright-core@*/node_modules/playwright-core/browsers.json",
   "../../packages/core/src/images/fonts/**/*",
   "../../packages/print/fonts/**/*",
   "../../packages/print/src/print.css",

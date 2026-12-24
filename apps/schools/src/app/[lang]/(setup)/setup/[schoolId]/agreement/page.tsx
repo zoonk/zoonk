@@ -1,6 +1,7 @@
 import { AgreementStep } from "@/components/setup/agreement-step";
 import { AgreementWords } from "@/components/setup/agreement-words";
-import { StepPage, StepRowsSkeleton } from "@/components/setup/step-page";
+import { StepPage } from "@/components/setup/step-page";
+import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSetupSchool } from "@/lib/setup-school";
 import { getSignedInPerson } from "@/lib/signed-in-person";
@@ -44,7 +45,7 @@ export default async function AgreementPage({ params }: Props) {
     <Suspense
       fallback={
         <StepPage title={t("Who answers for your students’ records?")}>
-          <StepRowsSkeleton />
+          <ListSkeleton />
         </StepPage>
       }
     >

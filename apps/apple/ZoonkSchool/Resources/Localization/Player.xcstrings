@@ -1,0 +1,574 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ (heard as %@)" : {
+      "comment" : "VoiceOver: a spoken word that sounded like another; the second is what was heard",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ (heard as %2$@)"
+          }
+        }
+      }
+    },
+    "%@ (not heard)" : {
+      "comment" : "VoiceOver: a word missing from a spoken answer"
+    },
+    "%@ above %@" : {
+      "comment" : "Screen reader words for a label above a symbol in a formula.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ above %2$@"
+          }
+        }
+      }
+    },
+    "%@ bar" : {
+      "comment" : "Screen reader words for a letter with a bar over it, such as a mean: \"x bar\"."
+    },
+    "%@ below %@" : {
+      "comment" : "Screen reader words for a label below a symbol in a formula.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ below %2$@"
+          }
+        }
+      }
+    },
+    "%@ choose %@" : {
+      "comment" : "Screen reader words for a binomial coefficient in a formula.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ choose %2$@"
+          }
+        }
+      }
+    },
+    "%@ crossed out" : {
+      "comment" : "Screen reader words for a canceled factor or crossed out expression in a formula."
+    },
+    "%@ dot" : {
+      "comment" : "Screen reader words for a letter with a dot over it, a rate of change in physics: \"x dot\"."
+    },
+    "%@ hat" : {
+      "comment" : "Screen reader words for a letter with a hat over it, such as an estimate: \"p hat\"."
+    },
+    "%@ in a box" : {
+      "comment" : "Screen reader words for a boxed result in a formula."
+    },
+    "%@ over %@" : {
+      "comment" : "Screen reader words for a fraction: \"1 over 4\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ over %2$@"
+          }
+        }
+      }
+    },
+    "%@ tilde" : {
+      "comment" : "Screen reader words for a letter with a tilde over it: \"x tilde\"."
+    },
+    "%@ underlined" : {
+      "comment" : "Screen reader words for an underlined digit or expression in a formula."
+    },
+    "%@ with a top and right rule" : {
+      "comment" : "Screen reader words for an actuarial angle in a formula."
+    },
+    "%@th root of %@" : {
+      "comment" : "Screen reader words for a root with an index other than 2 or 3; {index} is a number such as 4 or a letter such as n: \"4th root of 16\", \"nth root of x\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@th root of %2$@"
+          }
+        }
+      }
+    },
+    "%lld ideas to take from this lesson" : {
+      "comment" : "Under a lesson summary's title: how many ideas it lists",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld idea to take from this lesson"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld ideas to take from this lesson"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of %lld key points" : {
+      "comment" : "How many key points a typed answer stated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg key point"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg key points"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Add photo" : {},
+    "Adding photo…" : {},
+    "Again" : {
+      "comment" : "[missed-question] Chip over a lesson question the learner missed earlier, now asked again at the lesson's end."
+    },
+    "Almost there" : {
+      "comment" : "[answer-verdict] Verdict on an answer that is almost right."
+    },
+    "Alphabet" : {
+      "comment" : "[alphabet-step] A lesson step that teaches one letter of an alphabet."
+    },
+    "Also correct: %@" : {
+      "comment" : "The lesson's version of a sentence the learner got right in another order."
+    },
+    "and" : {
+      "comment" : "Screen reader words for logical conjunction in a formula."
+    },
+    "Ask %@" : {},
+    "Ask %@ about this screen" : {},
+    "Ask something else" : {
+      "comment" : "Opens the buddy to ask about the screen in the learner's own words"
+    },
+    "Ask your buddy" : {},
+    "Back" : {},
+    "because" : {
+      "comment" : "Screen reader words for a reason in a formula."
+    },
+    "Before and after" : {},
+    "Blank %lld" : {
+      "comment" : "The numbered gap in a fill-in-the-blank sentence, read by screen readers."
+    },
+    "Blank %lld: %@" : {
+      "comment" : "A checked blank in a sentence",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Blank %1$lld: %2$@"
+          }
+        }
+      }
+    },
+    "Blank %lld: %@. Remove." : {
+      "comment" : "The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Blank %1$lld: %2$@. Remove."
+          }
+        }
+      }
+    },
+    "brace above %@" : {
+      "comment" : "Screen reader words for a brace above a group in a formula."
+    },
+    "brace below %@" : {
+      "comment" : "Screen reader words for a brace below a group in a formula."
+    },
+    "ceiling of" : {
+      "comment" : "Screen reader words for the opening ceiling bracket, rounding up in a formula."
+    },
+    "Change your answer, then check it again." : {},
+    "Check" : {},
+    "Check your connection and try again." : {
+      "comment" : "Explains a failed save"
+    },
+    "Close" : {
+      "comment" : "Closes a lesson's map shown full screen"
+    },
+    "Close lesson" : {
+      "comment" : "Button that closes the lesson"
+    },
+    "Continue" : {},
+    "Correct" : {
+      "comment" : "[word-status] VoiceOver: a checked word in its right place"
+    },
+    "Correct answer" : {},
+    "Correct version" : {
+      "comment" : "[spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one."
+    },
+    "Correct!" : {},
+    "Couldn’t add the photo. Try again or draw on the pad." : {},
+    "Couldn’t save" : {
+      "comment" : "Title of an error saving a lesson setting"
+    },
+    "cube root of %@" : {
+      "comment" : "Screen reader words for a cube root: \"cube root of 8\"."
+    },
+    "cubed" : {
+      "comment" : "Screen reader words for a formula, said after its base: \"x cubed\"."
+    },
+    "Drawing pad" : {},
+    "Drawing pad full. Undo a stroke to keep drawing." : {},
+    "Drawing the picture…" : {},
+    "Each level sits inside the next one." : {
+      "comment" : "Under a lesson map whose ideas are levels, the smallest first, such as an organism inside a population."
+    },
+    "Ear training" : {},
+    "Enlarge map" : {
+      "comment" : "Opens a lesson's map full screen"
+    },
+    "Everyday example: %@" : {
+      "comment" : "VoiceOver label of a lesson's example from daily life"
+    },
+    "Example" : {
+      "comment" : "Label on the dashed frame around the sentences of a lesson screen that give an example."
+    },
+    "Example from the lesson" : {},
+    "Example numbers, not real data" : {},
+    "exclusive or" : {
+      "comment" : "Screen reader words for exclusive disjunction in a formula."
+    },
+    "Explain first" : {
+      "comment" : "Button the learner taps to see the lesson's explanation before answering this question."
+    },
+    "Explain my answer" : {},
+    "Feedback is unavailable right now." : {},
+    "Finish" : {
+      "comment" : "[finish-button] Saves a lesson answered in an earlier sitting"
+    },
+    "First try" : {
+      "comment" : "Label beside the fraction of pairs or steps correct before any corrections."
+    },
+    "floor of" : {
+      "comment" : "Screen reader words for the opening floor bracket, rounding down in a formula."
+    },
+    "From %@" : {
+      "comment" : "Under a chart of the person's own numbers: the name of the file they sent, such as sales.csv."
+    },
+    "From the lesson" : {
+      "comment" : "Heading of the panel that recaps the lesson, not a button."
+    },
+    "From your file" : {
+      "comment" : "Under a chart of the person's own numbers, when their file has no name to show."
+    },
+    "From your material: %@" : {},
+    "Good guess!" : {},
+    "Here’s a good answer" : {},
+    "Here’s the answer" : {},
+    "Here’s what it says:" : {
+      "comment" : "Introduces the sentence when the listening clip fails"
+    },
+    "Hint" : {},
+    "Horizontal axis: %@, from %@ to %@" : {},
+    "How to say %@" : {},
+    "I already know this" : {},
+    "I can listen now" : {},
+    "I can talk now" : {},
+    "I can’t listen now" : {},
+    "I can’t talk now" : {},
+    "I didn’t get this" : {
+      "comment" : "Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply."
+    },
+    "I didn’t hear anything" : {},
+    "I don’t know yet" : {},
+    "Idea %lld of %lld" : {
+      "comment" : "Above a lesson screen: which of the lesson map's ideas the screen teaches, such as 'Idea 2 of 4'.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Idea %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "In practice" : {
+      "comment" : "Introduction to a hands-on task"
+    },
+    "In your own words" : {},
+    "Incorrect" : {},
+    "It won’t count against you." : {
+      "comment" : "Under the title of a lesson screen the installed app can't show: skipping it with Continue isn't a mistake."
+    },
+    "Just a guess, it doesn’t count" : {
+      "comment" : "Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored."
+    },
+    "Keep writing" : {},
+    "Latin letters" : {
+      "comment" : "In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic"
+    },
+    "Leave" : {},
+    "Leave for now?" : {},
+    "Lesson" : {
+      "comment" : "Names a lesson's screen until its title loads",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lesson"
+          }
+        }
+      }
+    },
+    "Lesson complete" : {},
+    "Lesson map" : {
+      "comment" : "A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map."
+    },
+    "Lesson progress" : {},
+    "Listen" : {},
+    "Listen again" : {
+      "comment" : "Hint on the first miss while arranging words by ear"
+    },
+    "listenInstead" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Listen"
+          }
+        }
+      }
+    },
+    "Made with AI. It may contain mistakes." : {},
+    "Match the pairs." : {},
+    "Microphone unavailable" : {},
+    "modulo" : {
+      "comment" : "Screen reader words for a remainder operation in a formula."
+    },
+    "Move a corner" : {},
+    "Move a line" : {},
+    "Move earlier" : {
+      "comment" : "VoiceOver action that moves a placed word one place earlier"
+    },
+    "Move later" : {
+      "comment" : "VoiceOver action that moves a placed word one place later"
+    },
+    "Next step" : {},
+    "No thanks" : {},
+    "Not checked this time" : {
+      "comment" : "Verdict when the learner's answer wasn't checked this time."
+    },
+    "Not in your material" : {},
+    "Not now" : {},
+    "Not quite" : {
+      "comment" : "Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.\nMarks the learner's answer as wrong."
+    },
+    "Not saved yet" : {},
+    "Open practice" : {},
+    "or" : {
+      "comment" : "Screen reader words for logical disjunction in a formula."
+    },
+    "Pause" : {},
+    "Pause pronunciation" : {},
+    "Pick words to build your answer" : {
+      "comment" : "Hint in an empty answer made from word tiles"
+    },
+    "Play again" : {},
+    "Play pronunciation" : {},
+    "Play slowly" : {},
+    "Position %lld: %@. Remove." : {
+      "comment" : "A word the learner can remove from the sentence, read by VoiceOver.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Position %1$lld: %2$@. Remove."
+          }
+        }
+      }
+    },
+    "Predict first" : {},
+    "Previous screen" : {},
+    "Pronunciation tip:" : {},
+    "Quick check · %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quick check · %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Record" : {},
+    "Record again" : {},
+    "Recording is unavailable right now." : {},
+    "Reference lines" : {},
+    "Remove photo" : {},
+    "Result" : {},
+    "Review lesson" : {},
+    "right arrow" : {
+      "comment" : "Screen reader words for a right-pointing arrow in a formula."
+    },
+    "Right, watch the spelling" : {},
+    "Screen options" : {},
+    "See answer" : {},
+    "See result" : {
+      "comment" : "See how a completed plan turns out"
+    },
+    "Send" : {
+      "comment" : "Send a reply built from word tiles in a conversation"
+    },
+    "Show solution" : {
+      "comment" : "Finish a practice without a score and show how it works"
+    },
+    "Skip writing questions today" : {},
+    "Slowly" : {},
+    "Some answers aren’t saved yet. We’ll keep trying while this lesson is open." : {},
+    "Something went wrong. Try again." : {},
+    "Sounds" : {},
+    "sounds like %@" : {
+      "comment" : "How a word to practice sounds, spelled for the learner"
+    },
+    "Source: %@" : {},
+    "Speaking is off for today." : {
+      "comment" : "Shown after the learner chose \"I can't talk now\": the lesson's questions answered out loud are off until tomorrow. Word it like its twin \"Writing is off for today.\" (shown after \"Can't write now\"), naming the spoken questions the way that line names the written ones."
+    },
+    "Spelled: %@" : {},
+    "square root of %@" : {
+      "comment" : "Screen reader words for a square root: \"square root of 2\"."
+    },
+    "squared" : {
+      "comment" : "Screen reader words for a formula, said after its base: \"x squared\"."
+    },
+    "Start" : {
+      "comment" : "[start-button] Opens the learner's own lesson 1\n[start-button] Starts a lesson from its wait screen.\n[start-button] Starts a practice\n[start-button] Starts the lesson once it is ready."
+    },
+    "Stated: %@" : {},
+    "Step by step" : {},
+    "Step through" : {},
+    "Still checking. This is taking longer than usual." : {},
+    "Stop" : {},
+    "sub %@" : {
+      "comment" : "Screen reader words for an index, said after its base: \"x sub 1\"."
+    },
+    "Summary" : {},
+    "Taking your time? %@ can explain it another way." : {},
+    "Taking your time? Your buddy can explain it another way." : {},
+    "Tap along" : {},
+    "The conversation so far" : {
+      "comment" : "VoiceOver: the conversation before a reply"
+    },
+    "The drawing is hard to see. Try a clearer photo." : {},
+    "The page looks blank." : {},
+    "therefore" : {
+      "comment" : "Screen reader words for a conclusion in a formula."
+    },
+    "They say: %@" : {
+      "comment" : "VoiceOver: the other person's line in a conversation"
+    },
+    "This device can’t record your voice." : {},
+    "This doesn’t look like the drawing in the task." : {},
+    "This lesson isn’t available" : {},
+    "This one is tricky. %@ can explain it another way." : {
+      "comment" : "Offer to ask the buddy after two misses"
+    },
+    "This one is tricky. Your buddy can explain it another way." : {
+      "comment" : "Offer to ask the buddy after two misses"
+    },
+    "This question comes back at the end of the lesson" : {},
+    "This question was already checked a few times today, so this answer doesn’t count." : {
+      "comment" : "Under “Not checked this time”, over a sample answer the learner can compare theirs with."
+    },
+    "This question was updated after you started, so this answer doesn’t count." : {
+      "comment" : "Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way."
+    },
+    "This question was waiting for its picture. Answer it to finish the lesson." : {},
+    "to the power of %@" : {
+      "comment" : "Screen reader words for an exponent, said after its base: \"2 to the power of 10\"."
+    },
+    "Transcribing…" : {},
+    "Translate" : {},
+    "Try again" : {
+      "comment" : "Button under a missed answer the learner gets to fix themselves: gives the answer back to change it.\nRepeat a completed practice without changing the original answer"
+    },
+    "Turn back on" : {},
+    "Turn it" : {},
+    "Undo" : {},
+    "unknown symbol" : {
+      "comment" : "Screen reader words for an unsupported math command in a formula."
+    },
+    "Update" : {
+      "comment" : "Button that opens the app's store page to install the latest version."
+    },
+    "Usage:" : {},
+    "vector %@" : {
+      "comment" : "Screen reader words for a letter with an arrow over it, a vector: \"vector v\"."
+    },
+    "Vertical axis: %@, from %@ to %@" : {},
+    "Vocabulary" : {},
+    "We couldn’t check your answer this time. Try again." : {},
+    "We couldn’t explain it right now. Try again in a moment." : {},
+    "We couldn’t open this lesson" : {},
+    "What do you hear?" : {},
+    "What we heard" : {},
+    "What you’ll learn in this lesson" : {
+      "comment" : "Heading above the ideas on a lesson's opening screen."
+    },
+    "Why that answer misses" : {},
+    "Word bank" : {},
+    "Worked example" : {},
+    "Write your answer" : {},
+    "Writing is off for today." : {},
+    "Wrong" : {
+      "comment" : "[spoken-lead-in] A screen reader introduction to the wrong sentence a grammar tip crosses out, before its fix."
+    },
+    "You say: %@" : {
+      "comment" : "[spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as \"They say:\". After a miss the line is the right reply, which the learner didn't say."
+    },
+    "Your answer" : {},
+    "Your answer hasn’t been checked, so it won’t be kept." : {},
+    "Your answer here didn’t save. Answer it again to finish the lesson." : {},
+    "Your buddy explains this screen more simply" : {
+      "comment" : "VoiceOver hint of the \"I didn't get this\" button under an explanation"
+    },
+    "Your drawing" : {},
+    "Your example: %@" : {
+      "comment" : "VoiceOver label of the learner's personal example"
+    },
+    "Your guess counts" : {
+      "comment" : "A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count."
+    },
+    "Your lesson isn’t saved yet" : {
+      "comment" : "Title at a lesson's end when saving it failed"
+    },
+    "Your recording" : {}
+  },
+  "version" : "1.0"
+}

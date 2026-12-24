@@ -54,7 +54,7 @@ describe("picture options", () => {
 
     await checkAnswer("Not quite");
 
-    await expect.element(page.getByText(ROMANESQUE?.reason ?? "")).toBeVisible();
+    await expect.element(page.getByText(GOTHIC?.reason ?? "")).toBeVisible();
   });
 
   it("takes answers from picture descriptions while pictures are drawn", async () => {

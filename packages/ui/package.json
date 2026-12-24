@@ -29,6 +29,7 @@
     "./hooks/use-taking-long": "./src/hooks/use-taking-long.ts",
     "./lib/command-palette-event": "./src/lib/command-palette-event.ts",
     "./lib/company-ink": "./src/lib/company-ink.ts",
+    "./lib/contrast": "./src/lib/contrast.ts",
     "./lib/css-variables": "./src/lib/css-variables.ts",
     "./lib/held-microphone": "./src/lib/held-microphone.ts",
     "./lib/held-press-controls": "./src/lib/held-press-controls.ts",

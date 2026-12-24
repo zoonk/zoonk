@@ -1,12 +1,12 @@
 "use client";
 
+import { FormSheet } from "@/components/app/form-sheet";
 import { type SchoolStart } from "@zoonk/core/schools/schools/school-start";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { FormSheet } from "../people/form-sheet";
 import { useLocalName } from "./use-local-name";
 
 const MOST_TERMS = 6;
@@ -38,7 +38,7 @@ export function PlaceForm({ busy, onChange, onClose, open, start }: FormProps) {
     <FormSheet
       busy={busy}
       onClose={onClose}
-      onSave={() => onChange({ name, ...(town.trim() && { town }) })}
+      onSubmit={() => onChange({ name, ...(town.trim() && { town }) })}
       open={open}
       title={t("Your school")}
     >
@@ -82,7 +82,7 @@ export function GradesForm({ busy, onChange, onClose, open, start }: FormProps) 
     <FormSheet
       busy={busy}
       onClose={onClose}
-      onSave={() => onChange({ grades: { first, last } })}
+      onSubmit={() => onChange({ grades: { first, last } })}
       open={open}
       title={t("Your grades")}
     >
@@ -146,7 +146,7 @@ export function DatesForm({ busy, onChange, onClose, open, start }: FormProps) {
     <FormSheet
       busy={busy}
       onClose={onClose}
-      onSave={() =>
+      onSubmit={() =>
         onChange({
           ...((starts !== start.starts || ends !== start.ends) && { dates: { ends, starts } }),
           ...(terms !== start.terms && { terms }),
@@ -178,7 +178,7 @@ export function DatesForm({ busy, onChange, onClose, open, start }: FormProps) {
         />
       </Field>
       <Field>
-        <FieldLabel htmlFor={`${id}-terms`}>{t("Terms in the year")}</FieldLabel>
+        <FieldLabel htmlFor={`${id}-terms`}>{t("Parts of the year")}</FieldLabel>
         <NativeSelect
           id={`${id}-terms`}
           onChange={(event) => setTerms(Number(event.target.value))}

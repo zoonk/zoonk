@@ -1,5 +1,7 @@
+import { createHmac } from "node:crypto";
+import { prisma } from "@zoonk/db";
 import { type FamilyMessage } from "../../../packages/core/scripts/write-family-message";
-import { runInCore } from "./school";
+import { runInCore } from "./run-in-core";
 
 type Copy = { deliveryId: string; link: string; personId: string };
 
@@ -12,4 +14,26 @@ export async function writeFamilyMessage(message: FamilyMessage): Promise<Copy[]
 /** Where a link opens, with what's secret after the `#`, which no server's log keeps. */
 export function toLinkPath({ link }: Pick<Copy, "link">, language?: string): string {
   return `${language ? `/${language}` : ""}/m#${link}`;
+}
+
+const KEY_BYTES = 32;
+/** What every machine of ours seals with, where nothing real is. */
+const LOCAL_KEY = Buffer.alloc(KEY_BYTES, "zoonk-schools-local");
+
+const digestSecret = (secret: string) =>
+  createHmac("sha256", LOCAL_KEY).update(secret).digest("hex");
+
+/** Makes `code` the one just sent to somebody who typed this email, which only their mailbox reads. */
+export async function setTypedCode({ code, email }: { code: string; email: string }) {
+  const { id, identifier } = await prisma.verification.findFirstOrThrow({
+    where: {
+      identifier: { endsWith: `:${digestSecret(`family-door:${email}`)}` },
+      value: { contains: ":" },
+    },
+  });
+
+  await prisma.verification.update({
+    data: { value: `0:${digestSecret(`${identifier}:${code}`)}` },
+    where: { id },
+  });
 }

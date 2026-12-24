@@ -4,8 +4,7 @@ import { cookies } from "next/headers";
 import { SCHOOL_AREAS, type SchoolAction, type SchoolArea } from "../access/areas";
 import { checkOpen } from "../access/check-open";
 import { givesArea, reaches } from "../access/covers";
-import { type Grant, listGrants } from "../access/grants";
-import { openSchools } from "../access/in-schools";
+import { type Grant, HELPER_ROLE } from "../access/grants";
 import { getSchoolReader } from "../access/reader";
 import { type SchoolFacts } from "../access/school-facts";
 import { toClassTarget } from "../access/targets";
@@ -44,28 +43,15 @@ function toMySchool({
   return { color, crestUrl, id, keepsRecords, kind, name, place, timeZone };
 }
 
-/** Every reason this person is anywhere now, read once for all the menus of a page. */
-async function getMyGrants(): Promise<Grant[]> {
-  "use cache: private";
-
-  const reader = await getSchoolReader();
-
-  if (!reader) {
-    return [];
-  }
-
-  const { caller, schools } = reader;
-  const read = schools.map(({ id }) => id);
-
-  return openSchools({ read, writes: false }, ({ db }) =>
-    listGrants({ caller, db, now: new Date(), schools }),
-  );
-}
-
 function toMyPlace(school: SchoolFacts, grants: readonly Grant[]): MyPlace {
   const here = grants.filter(({ schoolId }) => schoolId === school.id);
 
-  const roles = new Set(here.flatMap((grant) => (grant.audience === "staff" ? [grant.role] : [])));
+  // Being who students ask for comes with a job here and isn't one, so it has no name to show.
+  const roles = new Set(
+    here.flatMap((grant) =>
+      grant.audience === "staff" && grant.role !== HELPER_ROLE ? [grant.role] : [],
+    ),
+  );
 
   return {
     isFamily: here.some(({ audience }) => audience === "family"),
@@ -82,13 +68,13 @@ function toMyPlace(school: SchoolFacts, grants: readonly Grant[]): MyPlace {
 export async function getMySchools(): Promise<MySchools | null> {
   "use cache: private";
 
-  const [reader, grants, jar] = await Promise.all([getSchoolReader(), getMyGrants(), cookies()]);
+  const [reader, jar] = await Promise.all([getSchoolReader(), cookies()]);
 
   if (!reader) {
     return null;
   }
 
-  const { caller, schools } = reader;
+  const { caller, pageGrants: grants, schools } = reader;
   const own = new Set(caller.places.map(({ schoolId }) => schoolId));
 
   const reached = new Set(
@@ -167,13 +153,13 @@ function listOpenAreas({
 export async function getMyAreas({ schoolId }: { schoolId: string }): Promise<SchoolAreas> {
   "use cache: private";
 
-  const [reader, grants] = await Promise.all([getSchoolReader(), getMyGrants()]);
+  const reader = await getSchoolReader();
 
   if (!reader || reader.caller.kind !== "adult") {
     return {};
   }
 
-  const { schools } = reader;
+  const { pageGrants: grants, schools } = reader;
 
   const here = grants.filter(
     (grant) =>
@@ -209,13 +195,13 @@ export async function getMyClassAreas({
 }): Promise<Record<string, ClassAreas>> {
   "use cache: private";
 
-  const [reader, grants] = await Promise.all([getSchoolReader(), getMyGrants()]);
+  const reader = await getSchoolReader();
 
   if (!reader || reader.caller.kind !== "adult") {
     return {};
   }
 
-  const { schools } = reader;
+  const { pageGrants: grants, schools } = reader;
   const school = schools.find(({ id }) => id === schoolId);
 
   return Object.fromEntries(

@@ -135,7 +135,7 @@ jobs:
         include:
           - job: checks
             target: lint
-            tasks: ":app:lintRelease"
+            tasks: ":app:lintRelease :schools:app:lintRelease"
             heap: 6g
             arguments: -Pandroid.experimental.lint.reservedMemoryPerTask=512m
     steps: &gradle-steps

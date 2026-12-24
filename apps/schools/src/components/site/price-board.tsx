@@ -293,7 +293,7 @@ export function PriceBoard({
           lines={[
             t("Everything in School"),
             t("Lessons each student does on their own"),
-            t("Writing and reading aloud"),
+            t("Homework and writing they hand in on a screen"),
             t("Practice from each student’s own mistakes"),
           ]}
           name={t({

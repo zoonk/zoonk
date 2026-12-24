@@ -18,10 +18,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -71,7 +69,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.painterResource
@@ -143,7 +140,6 @@ import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.NotFoundSearch
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.Skeleton
-import com.zoonk.android.ui.components.SnackbarHost
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.fadingVerticalScroll
 import com.zoonk.android.ui.components.layoutAppFrame
@@ -155,6 +151,7 @@ import com.zoonk.android.ui.scaffold.LocalShownOnTop
 import com.zoonk.android.ui.scaffold.LocalTabRootBar
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.ProvideBarEdge
+import com.zoonk.android.ui.scaffold.ShellSnackbarHost
 import com.zoonk.android.ui.scaffold.TabRootBar
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageDirective
@@ -205,7 +202,7 @@ fun ZoonkApp(
     val signedIn = access.value.allows(Requirement.Account)
     val visitor = access.value.isVisitor
 
-    val snackbars = rememberWindowSnackbars(app)
+    val snackbars = rememberWindowSnackbars(app.snackbars)
 
     val pictures = remember(session) { PrivatePictures(app.images, (session as? SessionState.SignedIn)?.session) }
 
@@ -397,27 +394,6 @@ fun AppShell(
             }
         }
     }
-}
-
-@Composable
-private fun ShellSnackbarHost(
-    hostState: SnackbarHostState,
-    anchors: SnackbarAnchors,
-    contentBottom: () -> Float,
-    modifier: Modifier = Modifier,
-) {
-    val anchorTop = anchors.highest
-    val lift =
-        if (anchorTop == null) {
-            Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-        } else {
-            Modifier.padding(bottom = with(LocalDensity.current) { (contentBottom() - anchorTop).coerceAtLeast(0f).toDp() })
-        }
-
-    SnackbarHost(
-        hostState = hostState,
-        modifier = modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).then(lift),
-    )
 }
 
 /**

@@ -21,7 +21,7 @@ export type CodeFor = {
   /** Who gets it, however many ask. */
   owner: string;
   /** What it's for, so a code for one thing never does for another. */
-  what: "family-code" | "new-contact" | "school-second-step";
+  what: "family-code" | "family-door" | "new-contact" | "school-second-step";
 };
 
 /** One a link asked for opens it only while it's still that phone or address the link goes to. */

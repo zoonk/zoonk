@@ -8,7 +8,12 @@ import { sayContentIsWrong } from "../content/report-content";
 import { openKeptDay } from "../day/get-kept-day";
 import { openReport } from "../families/get-family";
 import { askForNewContact, proveNewContact } from "../families/own-contacts";
-import { askForFamilyCode, signInFamily } from "../families/sign-in-tasks";
+import {
+  askForCodeByAddress,
+  askForFamilyCode,
+  signInFamily,
+  signInFamilyByAddress,
+} from "../families/sign-in-tasks";
 import { acceptInvitation, openInvitation } from "../invitations/invitation-tasks";
 import {
   findClass,
@@ -51,6 +56,7 @@ export const SCHOOL_TASKS: readonly SchoolTask[] = [
   acceptInvitation,
   answerAboutSchool,
   askAboutSchool,
+  askForCodeByAddress,
   askForFamilyCode,
   askForNewContact,
   askForOwnLessons,
@@ -103,6 +109,7 @@ export const SCHOOL_TASKS: readonly SchoolTask[] = [
   sendTestSheet,
   sendWorkFile,
   signInFamily,
+  signInFamilyByAddress,
   signInWithPictures,
   signInWithScan,
   signOutEverywhere,

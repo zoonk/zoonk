@@ -114,7 +114,7 @@ function ClassRow({
         <div className="flex w-full flex-col gap-3 pb-4">
           <PickChips
             isTitled
-            label={t("The grades of {name}", { name })}
+            label={t("Grades in {name}", { name })}
             onChange={setPicked}
             options={options}
             picked={picked}

@@ -23,6 +23,7 @@ export function useChangeText() {
 export function useShareWords() {
   const t = useExtracted();
   const toShare = useFormatShare();
+  const toChange = useChangeText();
 
   return ({ before, share }: Compared) => {
     if (share === null) {
@@ -33,8 +34,11 @@ export function useShareWords() {
       ? toShare(share)
       : t({
           description: "A grade's result in a subject, and what it was the term before. Shares.",
-          message: "{share}, and {before} last term",
-          values: { before: toShare(before), share: toShare(share) },
+          message: "{share}, after {before}",
+          values: {
+            before: toShare(before),
+            share: `${toShare(share)} ${toChange({ before, share })}`,
+          },
         });
   };
 }

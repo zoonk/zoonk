@@ -7,7 +7,6 @@ import { useChange } from "@/lib/use-change";
 import { writeHours } from "@zoonk/core/schools/classes/class-hours";
 import {
   ListGroup,
-  ListRow,
   ListRowButton,
   ListRowContent,
   ListRowDescription,
@@ -21,7 +20,6 @@ import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { CircleAlertIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -223,23 +221,5 @@ export function ClassSetup({ schoolClass, teachers }: Props) {
       {schoolClass.takesNames && <Students schoolClass={schoolClass} />}
       {schoolClass.students === 0 && <RemoveClass schoolClass={schoolClass} />}
     </div>
-  );
-}
-
-const ROWS = ["w-12", "w-14", "w-32", "w-28", "w-24"];
-
-export function ClassSetupSkeleton() {
-  return (
-    <ListGroup aria-hidden="true">
-      {ROWS.map((width) => (
-        <ListRow className="items-center" key={width}>
-          <Skeleton className="size-4 shrink-0 rounded-sm" />
-          <ListRowContent>
-            <Skeleton className={`${width} h-3.5 rounded-sm`} />
-          </ListRowContent>
-          <Skeleton className="h-3.5 w-20 rounded-sm" />
-        </ListRow>
-      ))}
-    </ListGroup>
   );
 }

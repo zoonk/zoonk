@@ -29,7 +29,10 @@ export function FileRow({
       <ListRowIcon>{icon}</ListRowIcon>
       <ListRowContent>{children}</ListRowContent>
       {trailing && <ListRowTrailing>{trailing}</ListRowTrailing>}
-      <DownloadIcon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
+      <DownloadIcon
+        aria-hidden="true"
+        className="text-muted-foreground size-4 shrink-0 self-center"
+      />
     </a>
   );
 }

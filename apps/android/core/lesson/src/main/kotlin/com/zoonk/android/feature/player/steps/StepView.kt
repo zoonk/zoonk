@@ -31,8 +31,9 @@ import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
-import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.feature.questions.isLongReading
 import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.components.LimitNavigator
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue
 
@@ -137,7 +138,7 @@ fun StepView(
     state: LessonPlayerState,
     screen: LessonScreen,
     actions: StepActions,
-    navigator: AppNavigator,
+    navigator: LimitNavigator,
     language: LessonLanguage,
     part: StepPart,
     writingOptions: Boolean = true,
@@ -244,6 +245,53 @@ val LessonStep.hasPassage: Boolean
                 false
             }
         }
+
+/**
+ * Whether a screen gives the learner enough to look at for a side of a tablet
+ * ([com.zoonk.android.ui.scaffold.SpreadScreen]): a picture, a chart, a long text or the canvas its question asks about.
+ */
+val LessonStep.fillsPage: Boolean
+    get() =
+        image != null || isOwnPictureDrawing ||
+            when (val part = content) {
+                is StepContent.Guess -> {
+                    part.content.visual != null || isLongReading(part.content.question)
+                }
+
+                is StepContent.Fact -> {
+                    part.content.visual != null
+                }
+
+                is StepContent.Explanation -> {
+                    part.content.visual != null || part.explore != null
+                }
+
+                is StepContent.WorkedExample -> {
+                    part.content.visual != null || isLongReading(part.content.problem)
+                }
+
+                is StepContent.Check -> {
+                    part.content.visual != null || isLongReading(part.content.context, part.content.question)
+                }
+
+                is StepContent.TypedAnswer -> {
+                    part.content.visual != null || isLongReading(part.content.context, part.content.question)
+                }
+
+                is StepContent.Activity -> {
+                    part.frame.asksAboutCanvas
+                }
+
+                is StepContent.Language -> {
+                    isLongReading(
+                        (part.exercise.toExercise()?.content as? ExerciseContent.MultipleChoice)?.content?.context,
+                    )
+                }
+
+                else -> {
+                    false
+                }
+            }
 
 /** A check without a stimulus reads as one question, with its choices just below it. */
 val LessonStep.standaloneCheck: Boolean

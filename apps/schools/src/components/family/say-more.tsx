@@ -73,6 +73,19 @@ export function SayMore({
   const meant = choices.find(({ key }) => key === heard?.choice);
   const canSend = words.trim() !== "" || heard?.voice !== undefined;
 
+  const record = async () => {
+    if (isRecording) {
+      stop();
+      return;
+    }
+
+    const result = await start();
+
+    if (result && result !== "recording") {
+      showErrorToast(t("The microphone is off for this page"));
+    }
+  };
+
   const send = () => {
     onSend({
       choice: heard?.choice ?? null,
@@ -103,7 +116,7 @@ export function SayMore({
       <div className="flex items-end gap-2">
         <Textarea
           aria-label={placeholder}
-          className="max-h-60 min-h-14 flex-1 rounded-2xl px-4 py-4 text-base"
+          className="max-h-60 min-h-14 flex-1 rounded-2xl px-4 py-3 text-base"
           dir={getTextDirection(language)}
           disabled={isRecording || isHearing}
           lang={language}
@@ -130,7 +143,7 @@ export function SayMore({
               aria-pressed={isRecording}
               busy={isHearing || status === "acquiring"}
               className="h-14 min-w-14 shrink-0 gap-2 rounded-full px-4"
-              onClick={() => (isRecording ? stop() : void start())}
+              onClick={record}
               type="button"
               variant={isRecording ? "default" : "outline"}
             >
@@ -148,11 +161,6 @@ export function SayMore({
           )
         )}
       </div>
-      {status === "denied" && (
-        <p className="text-sm" role="alert">
-          {t("The microphone is off for this page")}
-        </p>
-      )}
     </form>
   );
 }

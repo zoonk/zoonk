@@ -1,4 +1,3 @@
-/* oxlint-disable no-magic-numbers -- Coordinates of drawings and hours of a day. */
 "use client";
 
 import { cn } from "@zoonk/ui/lib/utils";

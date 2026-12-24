@@ -1,5 +1,6 @@
 "use client";
 
+import { FormSheet } from "@/components/app/form-sheet";
 import { removeHealthNoteAction, saveHealthNoteAction } from "@/lib/people-actions";
 import { useChange } from "@/lib/use-change";
 import { type HealthKind, type HealthNote } from "@zoonk/core/schools/people/health-notes";
@@ -12,7 +13,6 @@ import { Textarea } from "@zoonk/ui/components/textarea";
 import { Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { FormSheet } from "./form-sheet";
 import { usePersonReasons } from "./use-person-reasons";
 
 export function useKindNames(): Record<HealthKind, string> {
@@ -63,7 +63,7 @@ export function HealthNoteSheet({
       busy={pending}
       canSave={words.trim() !== ""}
       onClose={onClose}
-      onSave={() =>
+      onSubmit={() =>
         change(() => saveHealthNoteAction({ isAlert, kind, noteId, personId, words }), {
           onDone: ({ id }) => {
             onSaved({ id, isAlert, kind, words: words.trim() });
@@ -71,7 +71,7 @@ export function HealthNoteSheet({
           },
         })
       }
-      open
+
       title={t({ description: "A section about a student's health.", message: "Health" })}
     >
       <Field>

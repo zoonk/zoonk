@@ -33,7 +33,7 @@ test("a text is read point by point, and the student sees what their teacher sen
 
   await page.goto(`/classes/${classId}/give?make=writing`);
   await page.getByRole("textbox", { name: "Title" }).fill("Two plants");
-  await page.getByRole("button", { name: "Explanation" }).click();
+  await page.getByText("Explanation", { exact: true }).click();
 
   await expect(page.getByText("The why", { exact: true })).toBeVisible();
 
@@ -56,7 +56,16 @@ test("a text is read point by point, and the student sees what their teacher sen
   await page.getByRole("link", { name: "Two plants" }).click();
   await page.getByRole("link", { exact: true, name: "Check 1" }).click();
 
-  // The first point is open, and each step tapped opens the next one. A double tap grades only the first.
+  // A teacher can compare two points without losing the one they're grading.
+  const why = page.getByRole("button", { name: "The why Not graded yet" });
+  await why.click();
+
+  await expect(page.getByRole("textbox", { name: "Why, for The facts" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Why, for The why" })).toBeVisible();
+
+  await why.click();
+
+  // A double tap grades only the first point even as the next one opens.
   await page.getByRole("button", { name: /exact facts or numbers for everything/u }).dblclick();
 
   await expect(
@@ -68,7 +77,7 @@ test("a text is read point by point, and the student sees what their teacher sen
   // Sent too soon, it stays, and the points left out say so.
   await page.getByRole("button", { name: "Send to Student 1" }).click();
 
-  await expect(page.getByRole("button", { name: "The why Not graded yet" })).toBeVisible();
+  await expect(why).toBeVisible();
 
   await page.getByRole("button", { name: /doesn’t explain the facts yet/u }).click();
   await page.getByRole("button", { name: /but few words link them/u }).click();
@@ -108,10 +117,7 @@ test("something to write goes from the library to a student, with what to read f
   // All of it is filled in, and all of it is the teacher's to change.
   await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue("One recess or two?");
 
-  await expect(page.getByRole("button", { name: "Opinion" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(page.getByRole("radio", { name: "Opinion" })).toBeChecked();
 
   await page.getByRole("textbox", { name: "What to do" }).fill("Write to Ms. Adeyemi.");
   await page.getByRole("button", { name: "Any day" }).click();

@@ -54,7 +54,7 @@ function HolderRow({
       </ListRowContent>
       {canChange && (
         <Button
-          aria-label={t("Take this role from {name}", { name })}
+          aria-label={t("Take away this role from {name}", { name })}
           disabled={disabled}
           edge="end"
           onClick={onEnd}
@@ -144,7 +144,7 @@ export function RolePeople({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {t("Take this role from {name}? They’re out of what it opens right away.", {
+              {t("Take away this role from {name}? They’re out of what it opens right away.", {
                 name: ending?.name ?? "",
               })}
             </AlertDialogTitle>

@@ -3,7 +3,7 @@ import { OwnMessage, Talk } from "@/components/messages/talk";
 import { TalkList } from "@/components/messages/talk-list";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getTalkPath } from "@/lib/school-paths";
-import { getTalks, getThread } from "@zoonk/core/schools/messages/get-messages";
+import { getOwnMessage, getTalks, getThread } from "@zoonk/core/schools/messages/get-messages";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -64,6 +64,8 @@ async function OpenTalk({ params }: Pick<Props, "params">) {
 
   const school = mine?.schools.find(({ id }) => id === schoolId);
   const asked = messages.find(({ isMine, kind }) => !isMine && ASKS.has(kind));
+  const question = asked && (await getOwnMessage({ deliveryId: asked.deliveryId }));
+  const message = question?.status === "ready" ? question.data : null;
   const hasOwnField = asked !== undefined && !ONLY_READ.has(asked.kind);
 
   return (
@@ -80,7 +82,7 @@ async function OpenTalk({ params }: Pick<Props, "params">) {
           <OtherTalks currentId={deliveryId} />
         </Suspense>
         <div className="flex max-w-2xl min-w-0 flex-1 flex-col gap-8">
-          {asked && <OwnMessage deliveryId={asked.deliveryId} key={asked.deliveryId} />}
+          {message && <OwnMessage key={message.id} message={message} />}
           <Talk
             // A question has its own place to write, under its answers.
             canWrite={canWrite && !hasOwnField}

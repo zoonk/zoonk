@@ -11,7 +11,11 @@ import { ActivityStep } from "../../activities/activity-step";
 import { BrowserCanvas, CanvasBoundary } from "../../activities/browser-canvas";
 import { InteractiveStepLayout } from "../../components/step-layouts";
 import { PlayerInteractionContext } from "../../player-context";
-import { LessonStepPicture, useIsRequiredPictureDrawing } from "../_components/lesson-pictures";
+import {
+  LessonStepPicture,
+  useHasStepPicture,
+  useIsRequiredPictureDrawing,
+} from "../_components/lesson-pictures";
 import { LessonBody, LessonContext, LessonQuestion } from "../_components/lesson-step-text";
 import { LESSON_CONTENT_ID } from "../_utils/lesson-focus";
 import { useLessonPlayer } from "../lesson-player-context";
@@ -112,6 +116,7 @@ export function ActivityStepView({
   step,
 }: LessonStepViewProps<StepOf<"activity">>) {
   const isRequiredPictureDrawing = useIsRequiredPictureDrawing(step);
+  const hasPicture = useHasStepPicture(step);
 
   const View = step.content.practice ? Practice : ActivityStep;
   const excerpt = step.content.template === "categorize" && step.content.fields.excerpt;
@@ -134,6 +139,7 @@ export function ActivityStepView({
         }}
         phase={result ? "checked" : "answering"}
         score={step.score}
+        hasPicture={hasPicture}
         picture={
           <>
             <LessonStepPicture asks step={step} />

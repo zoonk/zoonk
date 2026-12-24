@@ -1,8 +1,10 @@
-import { ResultsScene, SheetScene, showsCards } from "@/components/site/paper-check";
+import { showsCards } from "@/components/site/own-place";
+import { ResultsScene, SheetScene } from "@/components/site/paper-check";
 import { PersonPosters } from "@/components/site/person-posters";
 import { Piece } from "@/components/site/pieces";
 import { SchoolBox } from "@/components/site/school-box";
 import { SitePage } from "@/components/site/site-page";
+import { ExamIdea, RecordIdea } from "@/components/site/work-ideas";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { IdeaField } from "@zoonk/ui/components/idea-field";
 import { Scene } from "@zoonk/ui/components/poster";
@@ -47,7 +49,7 @@ async function CardsIdea() {
           ? t({
               description: "Under “Everyone answers. On paper.”",
               message:
-                "Print the cards once and use them all year. Your phone reads them from the front of the room, and no picture is kept.",
+                "Print one card for each student. Your phone reads the whole class at once, and no picture is kept.",
             })
           : t({
               description: "Under “Everyone answers. On paper.”, where a class answers on a sheet",
@@ -78,7 +80,7 @@ async function CardsIdea() {
 }
 
 async function AttendanceIdea() {
-  const t = await getExtracted();
+  const [t, hasCards] = await Promise.all([getExtracted(), showsCards()]);
 
   return (
     <IdeaField
@@ -88,11 +90,20 @@ async function AttendanceIdea() {
         message: "24 students. <em>Two taps.</em>",
         values: { em },
       })}
-      lead={t({
-        description: "Under “24 students. Two taps.”",
-        message:
-          "Everyone starts as here, so you tap only who isn’t. With no signal, it saves on your phone and sends itself later.",
-      })}
+      lead={
+        hasCards
+          ? t({
+              description:
+                "Under “24 students. Two taps.”, where each student also has a paper card to hold up",
+              message:
+                "Everyone starts as here, so you tap only who isn’t. Or they hold up their cards, and your phone marks who’s here. It works with no signal.",
+            })
+          : t({
+              description: "Under “24 students. Two taps.”",
+              message:
+                "Everyone starts as here, so you tap only who isn’t. With no signal, it saves on your phone and sends itself later.",
+            })
+      }
       scene={
         <Scene height={780} phone={540}>
           <Piece
@@ -127,7 +138,7 @@ async function PaperIdea() {
       lead={t({
         description: "Under “Point at the pile. See what to teach again.”",
         message:
-          "Make a test from what you taught, or like the official exam your students sit. Your phone reads each sheet and stops only when a mark isn’t clear.",
+          "Make a test from what you taught. Your phone reads each sheet and stops only when a mark isn’t clear.",
       })}
       scene={
         hasCards ? (
@@ -162,37 +173,37 @@ async function PaperIdea() {
   );
 }
 
-async function CommentIdea() {
+async function WritingIdea() {
   const t = await getExtracted();
 
   return (
     <IdeaField
+      flip
       headline={t.rich({
         description:
-          "The comments on a student's report are drafted from what that student did. <em> marks the part on its own line.",
-        message: "Report comments <em>from real work.</em>",
+          "A teacher finds things for the class to write, each ready to give. <em> marks the part on its own line.",
+        message: "Something to write. <em>Ready to give.</em>",
         values: { em },
       })}
       lead={t({
-        description: "Under “Report comments from real work.”",
-        message:
-          "Each draft shows the tests and homework it came from. You read them one at a time, and nothing goes out until you say so.",
+        description: "Under “Something to write. Ready to give.”",
+        message: "What to ask, what to read first and a sheet to print, for your grade.",
       })}
       scene={
-        <Scene height={780} phone={540}>
+        <Scene height={670} phone={470}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "A report comment ready to read, with the work it came from.",
+              message: "A writing task with a short text to read before it.",
             })}
             at={[110, 60, 380, -4]}
-            cut={645}
-            name="comment"
+            cut={510}
+            name="writing"
             phone={[50, 20, 290, -4]}
           />
         </Scene>
       }
-      tone="mint"
+      tone="paper"
     />
   );
 }
@@ -206,7 +217,7 @@ export default async function TeachersPage() {
         lead={t({
           description: "Under “Your plan is ready. So is the worksheet.”",
           message:
-            "Type a curriculum code or a topic. The class is ready to teach, and you can change any part of it.",
+            "Type a curriculum code or a topic. Get the whole class, minute by minute, and change any part of it.",
         })}
         scene={
           <Scene height={820} phone={580}>
@@ -236,7 +247,9 @@ export default async function TeachersPage() {
       <CardsIdea />
       <AttendanceIdea />
       <PaperIdea />
-      <CommentIdea />
+      <RecordIdea tone="sky" />
+      <WritingIdea />
+      <ExamIdea tone="mint" />
       <PersonPosters except="/features/teachers" />
     </SitePage>
   );

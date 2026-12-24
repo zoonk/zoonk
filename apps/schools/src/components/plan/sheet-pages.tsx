@@ -20,6 +20,8 @@ function useSharedProps({ details, language, place, school }: SheetProps) {
 
   return {
     details,
+    // Each counts its own pages: a student's don't say there's one more, which is the answers.
+    isInSet: true,
     lang: language,
     paper: getPaper(place),
     school,

@@ -383,7 +383,7 @@ model Contact {
 
   @@unique([schoolId, id])
   @@unique([personId, channel, address], name: "personChannelAddress")
-  @@index([schoolId, address])
+  @@index([address, schoolId])
   @@map("contacts")
 }
 

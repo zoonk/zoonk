@@ -158,6 +158,10 @@
   font-size: 11pt !important;
 }
 
+[data-slot="test"][data-large] :is([data-slot="how-to"], [data-slot="person"]) {
+  font-size: 18pt !important;
+}
+
 [data-slot="print-drawing"] {
   margin-top: 3mm;
   break-inside: avoid;
@@ -1087,6 +1091,11 @@
 [data-slot="sheet-words"] {
   position: absolute;
   overflow: hidden;
+
+  /* A line ends between two facts, never inside one that fits. */
+  p > span {
+    display: inline-block;
+  }
 }
 
 /* In an app: hidden until it prints, or shown as sheets of paper. */

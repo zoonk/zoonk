@@ -1,5 +1,6 @@
 import { BringPeople } from "@/components/setup/bring-people";
-import { StepPage, StepRowsSkeleton } from "@/components/setup/step-page";
+import { StepPage } from "@/components/setup/step-page";
+import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { getSetupSchool } from "@/lib/setup-school";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -25,7 +26,7 @@ export default async function BringPeoplePage({ params }: Props) {
     <Suspense
       fallback={
         <StepPage title={t("Bring your people")}>
-          <StepRowsSkeleton rows={4} />
+          <ListSkeleton rows={4} />
         </StepPage>
       }
     >

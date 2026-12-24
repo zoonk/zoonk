@@ -1,4 +1,5 @@
-import { SheetScene, showsCards } from "@/components/site/paper-check";
+import { showsCards } from "@/components/site/own-place";
+import { SheetScene } from "@/components/site/paper-check";
 import { Piece } from "@/components/site/pieces";
 import { Questions } from "@/components/site/questions";
 import { SitePage } from "@/components/site/site-page";
@@ -196,7 +197,7 @@ export default async function TownsPage() {
         lead={t({
           description: "Under “The same good class in every school.”",
           message:
-            "Every teacher starts from your official curriculum, with the lesson, the activity, the worksheet and the check ready.",
+            "Every teacher starts from your official curriculum, with a lesson, an activity, a worksheet and a check for each code.",
         })}
         scene={
           <Scene height={800} phone={560}>
@@ -256,7 +257,7 @@ export default async function TownsPage() {
         lead={t({
           description: "Under “Send your lists. We’ll do the rest.”",
           message:
-            "Bringing in students and classes, and teaching your teams online, is part of the price. From 2,000 students, lessons cost less.",
+            "Bringing in students and classes, and teaching your teams online, is part of the price.",
         })}
         scene={
           <Scene height={640} phone={440}>

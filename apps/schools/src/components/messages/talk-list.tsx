@@ -75,7 +75,7 @@ export async function TalkList({
               <Who initials={initials} isToMany={audience !== null} school={school} />
             </ListRowLeading>
             <ListRowContent>
-              <ListRowTitle className={isNew ? "font-semibold" : undefined}>
+              <ListRowTitle>
                 {audience ? <AudienceName audience={audience} /> : (name ?? school?.name)}
                 {children.length > 0 && (
                   <span className="text-muted-foreground font-normal">

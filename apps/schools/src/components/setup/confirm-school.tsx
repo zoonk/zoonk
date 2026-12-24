@@ -1,5 +1,6 @@
 "use client";
 
+import { nameGradeRange } from "@/lib/name-grades";
 import { changeStartAction, openYearAction } from "@/lib/setup-actions";
 import { getSetupPath } from "@/lib/setup-paths";
 import { type SchoolStart } from "@zoonk/core/schools/schools/school-start";
@@ -8,6 +9,7 @@ import {
   ListGroup,
   ListRow,
   ListRowButton,
+  ListRowChevronSpace,
   ListRowContent,
   ListRowIcon,
   ListRowTitle,
@@ -76,7 +78,7 @@ function Fact({
   ) : (
     <ListRow>
       {facts}
-      <span aria-hidden="true" className="size-4 shrink-0" />
+      <ListRowChevronSpace />
     </ListRow>
   );
 }
@@ -162,11 +164,7 @@ export function ConfirmSchool({
         {first && last && (
           <Fact
             icon={PresentationIcon}
-            label={
-              first.key === last.key
-                ? toName(first.name)
-                : `${toName(first.name)} – ${toName(last.name)}`
-            }
+            label={nameGradeRange(toName(first.name), toName(last.name))}
             onEdit={start.isDone ? undefined : () => setEditing("grades")}
           />
         )}

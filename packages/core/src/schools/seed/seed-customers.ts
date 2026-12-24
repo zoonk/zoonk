@@ -89,7 +89,7 @@ const CEDAR_VALLEY_SCHOOLS = [
   ["Willow Bend School", 206],
 ] as const;
 
-const CUSTOMERS: readonly Customer[] = [
+export const CUSTOMERS: readonly Customer[] = [
   {
     color: "#0f766e",
     contract: {
@@ -180,13 +180,6 @@ function toUse(students: number, monthsAgo: number): MonthlyUse {
 }
 
 async function writeCustomer({ payer, schools, ...customer }: Customer): Promise<void> {
-  if (payer) {
-    await prisma.user.createMany({
-      data: { email: payer.email, emailVerified: true, name: payer.name.join(" ") },
-      skipDuplicates: true,
-    });
-  }
-
   const shared = {
     classes: [],
     confirmed: true,

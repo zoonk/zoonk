@@ -7291,11 +7291,17 @@ msgctxt "XmHKKJ"
 msgid "{level} level"
 msgstr "Niveau {level}"
 
+#. The fine print on a certificate a school gave a student.
+#: src/lib/certificates/certificate-view.ts
+msgctxt "_DA7Wy"
+msgid "Awarded for finishing every lesson of this course on Zoonk."
+msgstr "Décerné pour avoir terminé toutes les leçons de ce cours sur Zoonk."
+
 #. The fine print on a certificate a school gave a teacher, with how its study time was counted.
 #: src/lib/certificates/certificate-view.ts
 msgctxt "Aw8XN7"
 msgid "Awarded for finishing every lesson of this course on Zoonk. The study time is what was spent in its lessons."
-msgstr ""
+msgstr "Décerné pour avoir terminé toutes les leçons de ce cours sur Zoonk. Le temps d’étude correspond au temps passé dans les leçons de ce cours."
 
 #. The fine print on a course level's certificate.
 #: src/lib/certificates/certificate-view.ts

@@ -107,7 +107,7 @@ The app a school uses. Its readers are teachers, principals, the office, student
 - “class”: the group (“6A”): “turma”; the hour a teacher teaches: “aula”, the same word as our own “lesson”: where one text has both, ours is “aula do Zoonk”
 - “lesson plan”: “plano de aula”
 - “grade”: a year of school: “ano” (“Todos os anos”); a result: “nota”
-- “term”: “período”; “close” a term or a year: “fechar”
+- “term”: a school calls its own “bimestre”, “trimestre” or “semestre”, and its screens take that word from the place. In our sentences leave the noun out (“Já foi fechado”, “depois do fechamento das notas”); “período” only where nothing else works. “Close” a term or a year: “fechar”
 - “take attendance”: “fazer a chamada”; “attendance”: the list a teacher takes: “chamada”; how often a student comes: “frequência”; “absence”: “falta”; “late”: “atraso”
 - “work” a teacher gives: “tarefa”; “give”: “passar”; “hand in”: “entregar”; “check” (a student's work): “corrigir”
 - “test”: “prova”; “answer sheet”: “folha de respostas”; “answer key”: “gabarito”; “answer cards”: “cartões de resposta”

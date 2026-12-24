@@ -1,5 +1,6 @@
 "use client";
 
+import { FormSheet } from "@/components/app/form-sheet";
 import {
   changeGradeAction,
   leaveSchoolAction,
@@ -27,7 +28,6 @@ import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { useLocalName } from "../setup/use-local-name";
 import { ClassFields, useClassPick } from "./class-fields";
-import { FormSheet } from "./form-sheet";
 import { usePersonReasons } from "./use-person-reasons";
 
 type Place = SeenPerson["enrollments"][number];
@@ -86,7 +86,7 @@ function MoveForm({
       busy={pending}
       canSave={isReady}
       onClose={onClose}
-      onSave={() =>
+      onSubmit={() =>
         change(() => moveStudentAction({ classId, from, gradeKey, personId: person.id }), {
           onDone: ({ changeId }) => {
             onClose();
@@ -137,7 +137,7 @@ function LeaveForm({
     <FormSheet
       busy={pending}
       onClose={onClose}
-      onSave={() =>
+      onSubmit={() =>
         change(() => leaveSchoolAction({ lastDay, personId: person.id }), {
           onDone: ({ changeId }) => {
             onClose();

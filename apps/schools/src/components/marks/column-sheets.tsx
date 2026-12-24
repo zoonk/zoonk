@@ -37,7 +37,7 @@ function useColumnWords() {
     }),
     homework: t({ description: "Everything a class was given to do.", message: "Homework" }),
     recovery: t("Second exam"),
-    why: { termClosed: t("This term is closed.") },
+    why: { termClosed: t("These grades are closed.") },
   };
 }
 

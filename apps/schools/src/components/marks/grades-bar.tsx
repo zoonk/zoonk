@@ -166,7 +166,7 @@ export function GradesBar({
 
   const { change, pending } = useChange({
     missing: t("Somebody still has a grade missing."),
-    notYet: t("This opens in the term’s last week."),
+    notYet: t("This opens in the last week."),
     testOpen: t("Somebody is still taking a test."),
   });
 

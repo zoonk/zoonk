@@ -1470,7 +1470,7 @@ msgstr "Dobrze!"
 #: src/_components/verdict-bar.tsx
 msgctxt "yH6pV4"
 msgid "Your teacher will read this"
-msgstr ""
+msgstr "Nauczyciel przeczyta tę odpowiedź"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "ZsraZo"
@@ -2276,11 +2276,11 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "Skopiuj link"
 
-#. A certificate's fact: the school that gave it to its teacher.
+#. A certificate's fact: the school that gave it to its teacher or student.
 #: src/certificates/certificate-details.tsx
 msgctxt "certificateSchool"
 msgid "School"
-msgstr ""
+msgstr "Szkoła"
 
 #: src/certificates/certificate-details.tsx
 msgctxt "y1Qr81"
@@ -2453,14 +2453,19 @@ msgid "For finishing this level, studying at least half of its lessons."
 msgstr "Za ukończenie tego poziomu i przerobienie co najmniej połowy jego lekcji."
 
 #: src/certificates/certificate-meaning.tsx
-msgctxt "lvXzxX"
-msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
-msgstr ""
+msgctxt "aUSMRh"
+msgid "For finishing every lesson of this course at school."
+msgstr "Za ukończenie wszystkich lekcji tego kursu w szkole."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "371LJf"
 msgid "A record of completion on Zoonk, not academic credit."
 msgstr "Potwierdzenie ukończenia nauki w Zoonku, a nie zaliczenie na uczelni."
+
+#: src/certificates/certificate-meaning.tsx
+msgctxt "lvXzxX"
+msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
+msgstr "Za ukończenie wszystkich lekcji tego kursu. Czas nauki to czas spędzony na lekcjach; czas, gdy strona była otwarta, nie jest wliczany."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
@@ -12682,7 +12687,7 @@ msgstr "Wyloguj się"
 #: src/shell/place-account.tsx
 msgctxt "fU-RHj"
 msgid "{name}, account"
-msgstr ""
+msgstr "Konto: {name}"
 
 #: src/shell/place-frame.tsx
 msgctxt "ZKtRoA"

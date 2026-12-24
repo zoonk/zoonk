@@ -3,6 +3,7 @@ import { SchoolRootPage } from "@/components/app/school-page";
 import { FoundItems } from "@/components/library/found-items";
 import { LibraryHome, LibraryRowsSkeleton } from "@/components/library/library-home";
 import { LibrarySearch } from "@/components/library/library-search";
+import { ListCredits } from "@/components/library/official-text";
 import { TrainingRow } from "@/components/training/training-row";
 import { type CurrentSchool } from "@/lib/current-school";
 import { getGradeNames } from "@/lib/grade-names";
@@ -36,6 +37,12 @@ async function Home({ schoolId }: { schoolId: string }) {
   return <LibraryHome {...readyOrMissing(await getLibraryHome({ schoolId }))} />;
 }
 
+/** The licenses of the official words above, after everything else on the page. */
+async function Credits({ schoolId }: { schoolId: string }) {
+  const { next } = readyOrMissing(await getLibraryHome({ schoolId }));
+  return <ListCredits items={next.map(({ item }) => item)} />;
+}
+
 async function Library({ school, searchParams }: Pick<CurrentSchool, "school"> & Search) {
   const { find: asked } = await searchParams;
   const find = typeof asked === "string" ? asked.trim() : "";
@@ -51,6 +58,9 @@ async function Library({ school, searchParams }: Pick<CurrentSchool, "school"> &
           </Suspense>
           <Suspense fallback={null}>
             <TrainingRow schoolId={school.id} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <Credits schoolId={school.id} />
           </Suspense>
         </div>
       )}

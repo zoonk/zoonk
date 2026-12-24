@@ -7,14 +7,23 @@ import { createSchoolsOpenAPIDocument } from "./create-schools-document";
 
 type Part = { path: string; schema: unknown };
 
+const learners = z
+  .object({ components: z.object({ schemas: z.record(z.string(), z.unknown()) }) })
+  .parse(JSON.parse(readFileSync(CONTRACT_PATH, "utf8"))).components.schemas;
+
 /** The learners' own types, which are theirs to name. */
-const ofLearners = new Set(
-  Object.keys(
-    z
-      .object({ components: z.object({ schemas: z.record(z.string(), z.unknown()) }) })
-      .parse(JSON.parse(readFileSync(CONTRACT_PATH, "utf8"))).components.schemas,
-  ),
-);
+const ofLearners = new Set(Object.keys(learners));
+
+const kindsSchema = z.object({
+  discriminator: z.object({ mapping: z.record(z.string(), z.string()) }).optional(),
+  properties: z.record(z.string(), z.unknown()).optional(),
+});
+
+/** What a type holds: its fields, or the kinds it can be with the type of each. */
+function listParts(schema: unknown) {
+  const { discriminator, properties } = kindsSchema.parse(schema);
+  return { fields: Object.keys(properties ?? {}).toSorted(), kinds: discriminator?.mapping ?? {} };
+}
 
 function unwrap(schema: z.ZodType): z.ZodType {
   return schema instanceof z.ZodNullable ? (schema.unwrap() as z.ZodType) : schema;
@@ -91,6 +100,19 @@ describe("the schools' contract", () => {
     );
 
     expect(twice).toStrictEqual([]);
+  });
+
+  it("means what the learners' contract means by a name both have", () => {
+    const shared = Object.entries(document.components?.schemas ?? {}).filter(([name]) =>
+      ofLearners.has(name),
+    );
+
+    // The phones play a lesson with one code, so a checked answer reads the same from either.
+    expect(shared.length).toBeGreaterThan(0);
+
+    expect(shared.map(([name, schema]) => [name, listParts(schema)])).toStrictEqual(
+      shared.map(([name]) => [name, listParts(learners[name])]),
+    );
   });
 
   it.each(["android", "apple"] as const)("can be made into the %s app's client", (platform) => {

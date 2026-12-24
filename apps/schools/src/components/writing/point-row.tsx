@@ -11,20 +11,24 @@ const MAX_REASON = 300;
 
 /** One thing a text is read for: its passage, why, then the four steps, which only the teacher sets. */
 export function PointRow({
+  isActive,
   isMissing,
   isOpen,
   onChange,
+  onFocus,
   onGrade,
   onToggle,
   passage,
   point: { id, level, reason },
   row,
 }: {
+  isActive: boolean;
   /** They tried to send it, and this one still waits for them. */
   isMissing: boolean;
   isOpen: boolean;
   onChange: (change: Partial<DecidedPoint>) => void;
   onGrade: (level: number | null) => void;
+  onFocus: () => void;
   onToggle: () => void;
   /** The words it's about. */
   passage: string;
@@ -38,7 +42,8 @@ export function PointRow({
     <li className="scroll-mt-20 scroll-mb-28 border-b last:border-b-0" data-point={id}>
       <button
         aria-expanded={isOpen}
-        className="focus-visible:ring-ring/50 hover:bg-muted/50 -mx-3 flex w-[calc(100%+(--spacing(6)))] flex-col gap-1.5 rounded-xl px-3 py-4 text-start outline-none focus-visible:ring-[3px]"
+        className="focus-visible:ring-ring/50 hover:bg-muted/50 data-active:bg-muted -mx-3 flex w-[calc(100%+(--spacing(6)))] flex-col gap-1.5 rounded-xl px-3 py-4 text-start outline-none focus-visible:ring-[3px]"
+        data-active={isActive || undefined}
         onClick={onToggle}
         type="button"
       >
@@ -53,15 +58,15 @@ export function PointRow({
               })}
             </span>
           ) : (
-            !isOpen && <LevelBars level={level} />
+            <LevelBars level={level} />
           )}
         </span>
-        {!isOpen && reason && (
-          <span className="text-muted-foreground text-sm leading-5 text-pretty">{reason}</span>
-        )}
       </button>
+      {!isOpen && reason && (
+        <p className="text-muted-foreground -mt-2 pb-4 text-sm leading-5 text-pretty">{reason}</p>
+      )}
       {isOpen && (
-        <div className="flex flex-col gap-3 pb-5">
+        <div className="flex flex-col gap-3 pb-5" onFocus={onFocus}>
           {/* On a phone the text itself is off the screen by now. */}
           {passage && (
             <p className="bg-muted/60 line-clamp-4 rounded-xl px-3 py-2 text-sm leading-6 wrap-anywhere lg:hidden">

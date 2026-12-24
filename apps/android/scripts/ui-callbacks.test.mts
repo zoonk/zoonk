@@ -20,9 +20,6 @@ import { describe, it } from "vitest";
  */
 const REASONS: Record<string, string> = {
   "core/data BrandRequestsStore.plan(write)": "Private: the store's own write.",
-  "core/data DraftStore.follow(transition)":
-    "SessionStore's own transition, run under the drafts' lock and awaited by it; no screen passes one.",
-  "core/data DraftStore.launch(block)": "The store's own work on its scope, from other stores.",
   "core/data LearningProfileStore.update(optimistic)":
     "Private: the store's own change to its cached profile.",
   "core/data MindMapStore.read(chapters, fetch)": "Private: the store's own read and its fetch.",
@@ -50,6 +47,9 @@ const REASONS: Record<string, string> = {
     "The Checkout view model's own window holder, asked for when Play's sheet opens; no frame passes it.",
   "core/data SubscriptionStore.change(host)":
     "The PlusChanges view model's own window holder, asked for when Play's dialog opens; no frame passes it.",
+  "core/runtime DraftStore.follow(transition)":
+    "SessionStore's own transition, run under the drafts' lock and awaited by it; no screen passes one.",
+  "core/runtime DraftStore.launch(block)": "The store's own work on its scope, from other stores.",
   "core/tutor TutorViewModel.applyOffer(write, saved)":
     "Private: the view model's own write and the state it records once saved.",
   "core/tutor TutorViewModel.lift(lifts)":
@@ -89,6 +89,11 @@ const REASONS: Record<string, string> = {
   "feature/today TodayViewModel.run(write)": "Private: the view model's own write.",
   "feature/today UploadRequestViewModel.update(change)":
     "Private: the view model's own state change.",
+  "schools/enter EnterViewModel.ask(onRefused, request)":
+    "Private: the view model's own request, and where a refusal takes its own step.",
+  "schools/enter EnterViewModel.enter(onRefused, start)": "Private: the view model's own request.",
+  "schools/enter EnterViewModel.send(try_)": "Private: the view model's own request.",
+  "schools/enter SecondStepViewModel.ask(request)": "Private: the view model's own request.",
 };
 
 const ROOT = path.join(import.meta.dirname, "..");
@@ -257,7 +262,7 @@ export function sitesIn(source: string, module: string, aliases: Set<string>): s
 
 async function sites(): Promise<string[]> {
   const folders = await Promise.all(
-    ["core", "feature"].map((folder) => kotlinFiles(path.join(ROOT, folder))),
+    ["core", "feature", "schools"].map((folder) => kotlinFiles(path.join(ROOT, folder))),
   );
 
   const sources = await Promise.all(

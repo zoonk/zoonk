@@ -170,7 +170,7 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
       expect(mail.to(NEW)).toHaveLength(1);
 
       // A device let in by the old one is out with it.
-      const session = await startFamilySession({ contactId: first?.id ?? "", schoolId });
+      const session = await startFamilySession([{ contactId: first?.id ?? "", schoolId }]);
       const token = session.status === "ready" ? session.token : "";
 
       const seeWithIt = async () => {
@@ -347,10 +347,9 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
 
       signOutOfSchool();
 
-      const started = await startFamilySession({
-        contactId: grandmother?.contacts[0]?.id ?? "",
-        schoolId,
-      });
+      const started = await startFamilySession([
+        { contactId: grandmother?.contacts[0]?.id ?? "", schoolId },
+      ]);
 
       const token = started.status === "ready" ? started.token : "";
 

@@ -113,7 +113,7 @@ struct CodeActivityGradingTests {
   @Test @MainActor func onlyAShownHintCountsAsHelpAfterEdits() throws {
     let step = try checkCodeStep(language: "python")
     var state = LessonPlayerState(lessonId: "lesson", steps: [step])
-    let hints = CodeHints(lessonID: "lesson", template: "codeRunner") {
+    let hints = CodeHints(template: "codeRunner") {
       state.usedHint(on: step.id)
     }
 

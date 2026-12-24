@@ -107,9 +107,9 @@ import com.zoonk.android.feature.questions.NumericUnit
 import com.zoonk.android.feature.questions.spokenItemLine
 import com.zoonk.android.feature.wait.pressGuard
 import com.zoonk.android.feature.wait.rememberPressGuard
-import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.DataNote
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.LimitNavigator
 import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.PictureFrame
 import com.zoonk.android.ui.components.unitBeforeNumber
@@ -193,6 +193,10 @@ internal val ActivityFrame.renderer: ActivityRenderer?
 val StepContent.Activity.isPlayable: Boolean
     get() = frame.renderer != null && frame.canDrawFrom(score)
 
+/** The question is about what the canvas shows, so the two sit side by side on a spread. */
+internal val ActivityFrame.asksAboutCanvas: Boolean
+    get() = practice == null && check !is InteractionCheckValue && !canvasOwnsAnswer(template)
+
 /** Main's `ActivityStep`: the badge and prompt, the picture, the check and the template's canvas, then its own feedback. */
 @Composable
 internal fun ActivityView(
@@ -202,7 +206,7 @@ internal fun ActivityView(
     result: StepResult?,
     state: LessonPlayerState,
     actions: StepActions,
-    navigator: AppNavigator,
+    navigator: LimitNavigator,
     part: StepPart,
 ) {
     val frame = content.frame
@@ -270,7 +274,7 @@ internal fun ActivityView(
 
     // On a spread, a canvas the question asks about sits under its prompt; an interaction's canvas is the answer, so it stays
     // with the learner's turn.
-    val canvasOnScreen = practice == null && part != StepPart.Whole && frame.check !is InteractionCheckValue && !ownsAnswer
+    val canvasOnScreen = part != StepPart.Whole && frame.asksAboutCanvas
     val canvas: @Composable () -> Unit = {
         renderer?.let {
             ActivityPanelNote(frame) {
@@ -503,7 +507,7 @@ internal fun ExploredActivityCanvas(
     explore: ExploredActivity,
     cantListen: Boolean,
     stepId: String,
-    navigator: AppNavigator,
+    navigator: LimitNavigator,
 ) {
     val renderer = explore.frame.renderer ?: return
 

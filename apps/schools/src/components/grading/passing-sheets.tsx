@@ -60,27 +60,26 @@ export function AttendanceSheet({ group, onClose, title, yearId }: SheetProps & 
         choices={[
           { label: t("There’s a minimum to pass"), value: "decides" },
           { label: t("Watched, but nobody fails for it"), value: "watched" },
-          { label: t("Nobody counts it"), value: "none" },
+          { label: t("Doesn’t count"), value: "none" },
         ]}
         label={title}
         onChange={setPicked}
         value={picked}
       />
-      {picked !== "none" && (
-        <Field>
-          <FieldLabel htmlFor={shareId}>{t("At least, in %")}</FieldLabel>
-          <Input
-            id={shareId}
-            inputMode="numeric"
-            max={PERCENT}
-            min={1}
-            onChange={(event) => setTyped(event.target.value)}
-            required
-            type="number"
-            value={typed}
-          />
-        </Field>
-      )}
+      <Field className={picked === "none" ? "invisible" : undefined}>
+        <FieldLabel htmlFor={shareId}>{t("At least, in %")}</FieldLabel>
+        <Input
+          disabled={picked === "none"}
+          id={shareId}
+          inputMode="numeric"
+          max={PERCENT}
+          min={1}
+          onChange={(event) => setTyped(event.target.value)}
+          required
+          type="number"
+          value={typed}
+        />
+      </Field>
       {asking}
     </FormSheet>
   );

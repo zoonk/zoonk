@@ -5,60 +5,10 @@ import { openOn } from "../access/school-day";
 import { nameCourses } from "../classes/name-courses";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
-import { readAlerts } from "./read-alerts";
 import { shownNameSchema } from "./see-class";
 import { nameClassmates } from "./shown-name";
 
 const ofPerson = z.strictObject({ personId: uuidSchema() });
-
-/** Who a student is at their school, and which parts of their page this person may open. */
-export const seeStudent = defineSchoolRead({
-  area: "people",
-  input: ofPerson,
-  name: "seeStudent",
-  output: z.object({
-    alerts: z.array(z.string()),
-    classes: z.array(z.object({ id: z.string(), name: z.string() })),
-    may: z.object({
-      seeAttendance: z.boolean(),
-      seeFamily: z.boolean(),
-      seeLearning: z.boolean(),
-      seeNotes: z.boolean(),
-      writeNotes: z.boolean(),
-    }),
-    name: shownNameSchema,
-    schoolId: z.string(),
-  }),
-  run: async ({ db, may, now, school }, { personId }) => {
-    const person = await db.schoolPerson.findUniqueOrThrow({
-      include: {
-        enrollments: {
-          include: { schoolClass: { select: { id: true, name: true } } },
-          orderBy: { kind: "asc" },
-          where: openOn({ now, schools: [school] }),
-        },
-      },
-      where: { id: personId },
-    });
-
-    const alerts = await readAlerts({ db, personIds: [personId] });
-
-    return {
-      alerts: alerts.get(personId) ?? [],
-      classes: person.enrollments.map(({ schoolClass }) => schoolClass),
-      may: {
-        seeAttendance: may("see", "attendance"),
-        seeFamily: may("see", "contacts"),
-        seeLearning: may("see", "learning"),
-        seeNotes: may("see", "notes"),
-        writeNotes: may("change", "notes"),
-      },
-      name: nameClassmates([person])(person),
-      schoolId: school.id,
-    };
-  },
-  target: ({ personId }) => ({ person: personId }),
-});
 
 /** How much of what they met in each subject a student knows now, in the class they're in. */
 export const seeStudentLearning = defineSchoolRead({
