@@ -23,6 +23,7 @@ import { type z } from "zod";
 import { BuddyRow } from "./buddy-row";
 import { MonthBars } from "./month-bars";
 import { MonthIcon } from "./month-icon";
+import { toState } from "./month-state";
 import { type Presses, RoundTick, SayButtons } from "./round-tick";
 
 type SeenMonth = z.output<typeof seeFirstMonth.output>;
@@ -46,19 +47,12 @@ function Weeks({ week, weeks }: Pick<SeenMonth, "week" | "weeks">) {
       bars={Array.from({ length: weeks }, (_, index) => index + 1).map((number) => ({
         id: String(number),
         is: isAt(number),
+        isCurrent: number === week,
         label:
           weeks <= NAMED_WEEKS || number === week ? t("Week {week}", { week: String(number) }) : "",
       }))}
     />
   );
-}
-
-function toState({ doneOn, startedOn }: ShownMonthItem) {
-  if (doneOn) {
-    return "done";
-  }
-
-  return startedOn ? "started" : "notYet";
 }
 
 /** The practices and the talks before a question have to be over: nobody answers it from nothing. */

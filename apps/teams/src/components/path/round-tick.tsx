@@ -21,18 +21,16 @@ function tick(company: string, { by, workId }: { by: Presses; workId: string }) 
     : answerForWhoTheyLeadAction(company, input);
 }
 
-/** Says something is done: a round mark to fill, or a button with its word when it's the one thing to do now. */
+/** Says something is done: a round mark to fill. */
 export function RoundTick({
   by,
   company,
   title,
-  withWord = false,
   workId,
 }: {
   by: Presses;
   company: string;
   title: string;
-  withWord?: boolean;
   workId: string;
 }) {
   const t = useExtracted();
@@ -44,14 +42,6 @@ export function RoundTick({
     message: "Done: {title}",
     values: { title },
   });
-
-  if (withWord) {
-    return (
-      <Button aria-label={label} busy={pending} onClick={press} size="sm">
-        {t("Done")}
-      </Button>
-    );
-  }
 
   return (
     <Button

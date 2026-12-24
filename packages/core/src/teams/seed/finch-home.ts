@@ -80,7 +80,7 @@ function listSupportMonth({
     { at: "14:00", day: 1, kind: "do", who: buddy, words: "Listen to three calls" },
     { at: null, day: 3, kind: "do", who: null, words: "Read ten chats from last week" },
     { at: "16:00", day: 5, kind: "meet", who: lead, words: "Talk about the week" },
-    { at: null, day: 7, kind: "meet", who: buddy, words: "What’s still confusing?" },
+    { at: null, day: 7, kind: "meet", who: buddy, words: "Talk about what’s confusing" },
     { at: null, day: 10, kind: "learn", trainingId: refundsId },
     { at: null, day: 13, kind: "practice", situationId: sofaId },
     { at: null, day: 19, kind: "meet", who: lead, words: "Talk about the month" },

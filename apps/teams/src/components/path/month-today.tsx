@@ -12,14 +12,12 @@ import {
   ListRowContent,
   ListRowDescription,
   ListRowIcon,
-  ListRowLeading,
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { formatTimeOfDay, formatWeekdayName } from "@zoonk/utils/date-format";
 import { CalendarDaysIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -61,15 +59,9 @@ function RowWords({ item }: { item: ShownMonthItem }) {
 
   return (
     <>
-      {item.kind === "meet" && item.who ? (
-        <ListRowLeading>
-          <PersonAvatar person={item.who} size="default" />
-        </ListRowLeading>
-      ) : (
-        <ListRowIcon>
-          <MonthIcon {...item} />
-        </ListRowIcon>
-      )}
+      <ListRowIcon>
+        <MonthIcon {...item} />
+      </ListRowIcon>
       <ListRowContent className={words ? "py-2.5" : undefined}>
         <ListRowTitle>{item.title}</ListRowTitle>
         {words && <ListRowDescription>{words}</ListRowDescription>}
@@ -107,13 +99,7 @@ function TodayRow({
       {words}
       {item.doneOn && <StateMark state="done" />}
       {!item.doneOn && isTicked(item) && (
-        <RoundTick
-          by="theirs"
-          company={company}
-          title={item.title}
-          withWord={isCurrent}
-          workId={item.workId}
-        />
+        <RoundTick by="theirs" company={company} title={item.title} workId={item.workId} />
       )}
       {!item.doneOn && href && (
         <LearnLink className={buttonVariants({ size: "sm" })} href={href}>
@@ -124,12 +110,20 @@ function TodayRow({
   );
 }
 
-function Week({ today, week }: { today: Date; week: readonly Date[] }) {
+function Week({
+  isTodayDone,
+  today,
+  week,
+}: {
+  isTodayDone: boolean;
+  today: Date;
+  week: readonly Date[];
+}) {
   const locale = useAppLocale();
 
   const toState = (day: Date) => {
     if (Number(day) === Number(today)) {
-      return "now";
+      return isTodayDone ? "done" : "under";
     }
 
     return day < today ? "done" : "ahead";
@@ -140,6 +134,7 @@ function Week({ today, week }: { today: Date; week: readonly Date[] }) {
       bars={week.map((day) => ({
         id: toIsoDay(day),
         is: toState(day),
+        isCurrent: Number(day) === Number(today),
         label: formatWeekdayName({ locale, weekday: day.getUTCDay(), width: "short" }),
       }))}
     />
@@ -158,13 +153,21 @@ export function MonthToday({
 }) {
   const t = useExtracted();
   const openOf = (item: ShownMonthItem) => open.find(({ id }) => id === item.workId);
-  const next = items.find((item) => !item.doneOn && (isTicked(item) || openOf(item)));
+  // What's ticked wears its circle. What opens has the one button, once it's what comes first.
+  const first = items.find((item) => !item.doneOn && (isTicked(item) || openOf(item)));
+  const next = first && openOf(first) ? first : undefined;
 
   const hasHours = items.some(({ at, dueOn }) => at && Number(dueOn) === Number(today));
 
   return (
     <>
-      {week.length > 1 && <Week today={today} week={week} />}
+      {week.length > 1 && (
+        <Week
+          isTodayDone={items.length > 0 && items.every(({ doneOn }) => doneOn !== null)}
+          today={today}
+          week={week}
+        />
+      )}
       {items.length === 0 && (
         <p className="text-title text-balance">
           {t({
