@@ -6,10 +6,7 @@ import { oweMessage } from "../../messages/owe-message";
 const STILL_THERE = { leftOn: null, stays: { some: { toDay: null } } } as const;
 
 /** Who leads somebody: whoever leads a team of theirs, or whoever runs the company when nobody does. */
-async function findLeads(
-  db: SystemDb,
-  personId: string,
-): Promise<{ id: string; name: string }[]> {
+async function findLeads(db: SystemDb, personId: string): Promise<{ id: string; name: string }[]> {
   const leads = await db.teamsPerson.findMany({
     orderBy: [{ name: "asc" }, { id: "asc" }],
     select: { id: true, name: true },

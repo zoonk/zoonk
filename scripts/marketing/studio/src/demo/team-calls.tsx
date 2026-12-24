@@ -81,11 +81,7 @@ export function SofaCall() {
 
   return (
     <PracticeCall
-      call={toStillCall({
-        characterSpeaking: true,
-        elapsedSeconds: 96,
-        turns,
-      })}
+      call={toStillCall({ characterSpeaking: true, elapsedSeconds: 96, turns })}
       character={{ name: "Diane", role: t("Her sofa arrived torn") }}
       goals={goals}
       minutes={4}
@@ -117,11 +113,7 @@ export function HotelCall() {
 
   return (
     <PracticeCall
-      call={toStillCall({
-        characterSpeaking: true,
-        elapsedSeconds: 142,
-        turns,
-      })}
+      call={toStillCall({ characterSpeaking: true, elapsedSeconds: 142, turns })}
       character={{ name: "Helen", role: t("Buys for the Alder Hotel") }}
       goals={goals}
       minutes={5}

@@ -79,7 +79,7 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
     takeLibraryCourse: ({ about, after }) =>
       t("added a course from Zoonk: {title}", { title: about ?? toText(after.title) }),
     updateLanguage: ({ about, after }) =>
-      t("brought {course} up to date in {language}", {
+      t("updated {course} in {language}", {
         course: about ?? "",
         language: toLanguage(after.language),
       }),
