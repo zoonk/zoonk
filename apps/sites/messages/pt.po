@@ -1214,7 +1214,7 @@ msgstr "Alterar “{title}”"
 #: src/components/dashboard/courses/course-screen.tsx
 msgctxt "wnrcyP"
 msgid "Not written yet"
-msgstr "Ainda não foi criada"
+msgstr "Ainda não está pronto"
 
 #: src/components/dashboard/courses/course-screen.tsx
 msgctxt "6yJaqM"
