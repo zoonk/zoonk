@@ -1,0 +1,164 @@
+"use client";
+
+import { addStudentAction } from "@/lib/people-actions";
+import { getSetupPath } from "@/lib/setup-paths";
+import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
+import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { Button } from "@zoonk/ui/components/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@zoonk/ui/components/dropdown-menu";
+import { Field, FieldLabel } from "@zoonk/ui/components/field";
+import { Input } from "@zoonk/ui/components/input";
+import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { showSuccessToast } from "@zoonk/ui/components/toast";
+import { FileSpreadsheetIcon, PlusIcon, UserPlusIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useId, useState } from "react";
+import { FormSheet } from "./form-sheet";
+import { usePersonChange } from "./use-person-change";
+
+type ClassChoice = { id: string; name: string };
+
+function AddStudent({
+  classes,
+  onClose,
+  open,
+  school,
+}: {
+  classes: ClassChoice[];
+  onClose: () => void;
+  open: boolean;
+  school: Pick<MySchool, "id" | "keepsRecords">;
+}) {
+  const t = useExtracted();
+  const id = useId();
+  const today = useIsoToday();
+  const { change, isChanging } = usePersonChange();
+  const [givenName, setGivenName] = useState("");
+  const [familyName, setFamilyName] = useState("");
+  const [classId, setClassId] = useState(classes[0]?.id ?? "");
+  const [startsOn, setStartsOn] = useState(today);
+
+  return (
+    <FormSheet
+      action={t("Add")}
+      busy={isChanging}
+      canSave={givenName.trim() !== "" && classId !== ""}
+      onClose={onClose}
+      onSave={() =>
+        change(
+          () =>
+            addStudentAction({
+              classId,
+              facts: { familyName: familyName.trim() || null, givenName },
+              schoolId: school.id,
+              startsOn,
+            }),
+          () => {
+            showSuccessToast(t("{name} is in", { name: givenName.trim() }));
+            setGivenName("");
+            setFamilyName("");
+            onClose();
+          },
+        )
+      }
+      open={open}
+      title={t("Add a student")}
+    >
+      <Field>
+        <FieldLabel htmlFor={`${id}-given`}>{t("First name")}</FieldLabel>
+        <Input
+          autoComplete="off"
+          id={`${id}-given`}
+          onChange={(event) => setGivenName(event.target.value)}
+          required
+          value={givenName}
+        />
+      </Field>
+      {school.keepsRecords && (
+        <Field>
+          <FieldLabel htmlFor={`${id}-family`}>{t("Last name")}</FieldLabel>
+          <Input
+            autoComplete="off"
+            id={`${id}-family`}
+            onChange={(event) => setFamilyName(event.target.value)}
+            value={familyName}
+          />
+        </Field>
+      )}
+      <Field>
+        <FieldLabel htmlFor={`${id}-class`}>{t("Class")}</FieldLabel>
+        <NativeSelect
+          id={`${id}-class`}
+          onChange={(event) => setClassId(event.target.value)}
+          value={classId}
+        >
+          {classes.map((one) => (
+            <NativeSelectOption key={one.id} value={one.id}>
+              {one.name}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </Field>
+      <Field>
+        <FieldLabel htmlFor={`${id}-day`}>{t("Starts")}</FieldLabel>
+        <Input
+          id={`${id}-day`}
+          onChange={(event) => setStartsOn(event.target.value)}
+          required
+          type="date"
+          value={startsOn}
+        />
+      </Field>
+    </FormSheet>
+  );
+}
+
+/** One more person, or a whole list again: who's here already isn't added twice. */
+export function AddPeople({
+  classes,
+  school,
+}: {
+  classes: ClassChoice[];
+  school: Pick<MySchool, "id" | "keepsRecords">;
+}) {
+  const t = useExtracted();
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button className="ms-auto" icon={<PlusIcon aria-hidden="true" />} variant="outline" />
+          }
+        >
+          {t("Add people")}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {classes.length > 0 && (
+            <DropdownMenuItem onClick={() => setIsOpen(true)}>
+              <UserPlusIcon aria-hidden="true" />
+              {t("One student")}
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem render={<LearnLink href={getSetupPath(school.id, "people")} />}>
+            <FileSpreadsheetIcon aria-hidden="true" />
+            {t("A list")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <AddStudent
+        classes={classes}
+        onClose={() => setIsOpen(false)}
+        open={isOpen}
+        school={school}
+      />
+    </>
+  );
+}

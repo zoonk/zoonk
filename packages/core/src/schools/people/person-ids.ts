@@ -1,0 +1,15 @@
+import "server-only";
+import { type SchoolsDb } from "../access/in-schools";
+
+/**
+ * Everyone this person turned out to be: their own id, and those joined to it since. A read of one person's
+ * history asks for all of them, and taking the join back is only emptying the link.
+ */
+export async function listPersonIds(db: SchoolsDb, personId: string): Promise<string[]> {
+  const joined = await db.schoolPerson.findMany({
+    select: { id: true },
+    where: { mergedIntoId: personId },
+  });
+
+  return [personId, ...joined.map(({ id }) => id)];
+}
