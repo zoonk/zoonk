@@ -6,7 +6,7 @@ import { validateExploreActivity, validateWrittenActivity } from "../activities/
 import { type DrawnScreen } from "../quality/drawn-screens";
 import { type SourceVersion } from "../sources/content-review-flags";
 import { type MathCheckInput, toMathCheckContent } from "./_utils/math-check-content";
-import { practiceAnswerProblem } from "./_utils/practice-answer";
+import { findPracticeProblems } from "./_utils/practice-problems";
 import { describeContentIssues, safeParseStepContent } from "./contract/step-contract";
 
 export type ScreenMathItem = Omit<MathCheckInput, "correctReason">;
@@ -219,21 +219,20 @@ function toActivityStep({
   const value = typeof parsed.value === "object" && parsed.value !== null ? parsed.value : {};
   const validated = validateWrittenActivity({ ...value, template: screen.template });
 
-  const problem =
-    validated.ok && practiceAnswerProblem({ content: validated.content, locale: language });
-
-  if (problem) {
-    return { ok: false, problems: [problem] };
+  if (!validated.ok) {
+    return {
+      ok: false,
+      problems: validated.issues.map((issue) =>
+        issue.path ? `${issue.path}: ${issue.message}` : issue.message,
+      ),
+    };
   }
 
-  return validated.ok
-    ? { content: validated.content, kind: "activity", mathItem: null, ok: true }
-    : {
-        ok: false,
-        problems: validated.issues.map((issue) =>
-          issue.path ? `${issue.path}: ${issue.message}` : issue.message,
-        ),
-      };
+  const problems = findPracticeProblems({ content: validated.content, language });
+
+  return problems.length > 0
+    ? { ok: false, problems }
+    : { content: validated.content, kind: "activity", mathItem: null, ok: true };
 }
 
 function toValidatedStep({

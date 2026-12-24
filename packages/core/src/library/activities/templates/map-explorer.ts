@@ -10,7 +10,6 @@ import { aimForItems, slugSchema } from "../activity-schemas";
 import { describeBaseMaps, getActivityBaseMap, isOnBaseMap } from "../base-maps";
 import { type ActivityIssue, defineActivityTemplate } from "../define-activity-template";
 import { mapRegions, readRegions, regionName, regionTargetSchema } from "../map-regions";
-import { words } from "./_utils/practice-words";
 import { duplicateIssues, issue } from "./_utils/template-helpers";
 
 const PLACES_TARGET = 8;
@@ -105,27 +104,6 @@ function mapExplorerIssues(fields: MapExplorerFields): ActivityIssue[] {
 export const mapExplorerTemplate = defineActivityTemplate({
   checks: ["choice", "interaction"],
   checksFor: (fields) => (fields.target ? ["interaction"] : ["choice"]),
-  cueProblem: ({ fields: { baseMapId, target }, lines, prompt, locale }) => {
-    if (!target) {
-      return null;
-    }
-
-    const names = new Intl.DisplayNames([locale], { type: "region" });
-    const given = ` ${words(prompt)} `;
-
-    const answers = mapRegions(baseMapId)
-      .flatMap((region) =>
-        target.ids.includes(region.id) ? [region.name, regionName(region, names)] : [],
-      )
-      .map((name) => ` ${words(name)} `)
-      .filter((name) => !given.includes(name));
-
-    if (lines.some((line) => answers.some((name) => ` ${words(line)} `.includes(name)))) {
-      return "practice: Keep the correct region out of hints and bridge unless it is the stated target.";
-    }
-
-    return null;
-  },
   description: `Tap where a place is. Select one or more regions directly by shape on an unlabeled map of countries, continents or states. Grade one or a few taps, accepting any of the valid regions. Use this for locating places instead of a picture with numbered choices. A result can shade regions by confirmed DATA. For exploring clues instead, tap marked places with real coordinates inside the map and answer a choice question. Base maps: ${describeBaseMaps()}.`,
   drawsData: {
     acceptsCategories: true,

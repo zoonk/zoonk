@@ -10,7 +10,6 @@ import {
 import { MAX_ANSWER_ITEMS } from "../answer-limits";
 import { defineActivityTemplate } from "../define-activity-template";
 import { passageProblem, readMarks } from "../excerpt-passages";
-import { words } from "./_utils/practice-words";
 import { issue } from "./_utils/template-helpers";
 
 const EXCERPT_TARGET = 350;
@@ -54,19 +53,6 @@ const fields = z.strictObject({
 
 export const markTextTemplate = defineActivityTemplate({
   checks: ["interaction"],
-  cueProblem: ({ fields: input, lines, prompt }) => {
-    const cues = [prompt, ...lines].map((line) => ` ${words(line)} `);
-
-    for (const { target, text } of input.passages) {
-      const phrase = words(text);
-
-      if (target && phrase && cues.some((line) => line.includes(` ${phrase} `))) {
-        return "practice: Keep the words to mark out of the prompt, bridge and hints.";
-      }
-    }
-
-    return null;
-  },
   description:
     "Mark the exact words or short passages in one text that create an effect, change a claim or decide a case. Use when locating the evidence is the skill and one set is defensible. For open interpretations keep a question with a defensible answer. Cannot compare two sources or audit a process. Include plausible non-targets. Each target explains why its words matter. Group related targets by named side when useful.",
   expected: ({ passages }) => ({

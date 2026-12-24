@@ -1,4 +1,7 @@
-import { activityContentFixtures as fixtures } from "@zoonk/testing/fixtures/activity-contents";
+import {
+  activityContentFixtures as fixtures,
+  writtenPracticeFixtures,
+} from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
 import { numberLineActivity } from "../quality/_test-utils/number-line-activity";
 import {
@@ -26,7 +29,97 @@ function convertPracticePrompt(prompt: string) {
   return toStepContent(screen, { allowImage: false, language: "pt" });
 }
 
+const { busTickets, letter, plants } = writtenPracticeFixtures;
+
+function problemsOf({ template, ...content }: { template: string }) {
+  const screen = { content: JSON.stringify(content), kind: "activity", template } as const;
+  const converted = toStepContent(drawnScreen(screen), { allowImage: false, language: "en" });
+  return converted.ok ? [] : converted.problems;
+}
+
+/** The plants practice with one thing changed about its first case. */
+function withFirstCase(change: object) {
+  const [first, ...rest] = plants.fields.items;
+  return { ...plants, fields: { ...plants.fields, items: [{ ...first, ...change }, ...rest] } };
+}
+
 describe(toStepContent, () => {
+  it("publishes a practice whose screens each stand alone", () => {
+    expect(
+      Object.values(writtenPracticeFixtures).flatMap((item) => problemsOf(item)),
+    ).toStrictEqual([]);
+  });
+
+  it.each([
+    [
+      "a wrong answer without a reply",
+      withFirstCase({ misses: [{ groupId: "wait", text: "Look again." }] }),
+      "wrong answer",
+    ],
+    ["a clue the screen doesn't show", withFirstCase({ clue: "Leaves" }), "0 times"],
+    [
+      "facts that change their labels",
+      withFirstCase({
+        clue: "Earth",
+        facts: [
+          { label: "Earth", value: "Damp" },
+          { label: "Last watered", value: "9 days ago" },
+        ],
+      }),
+      "change labels",
+    ],
+    ["two cases with one name", withFirstCase({ name: "Basil" }), "same `name`"],
+    [
+      "a question about somebody another screen named",
+      {
+        ...plants,
+        opening: "You water plants for Nora this week. This mint has dry soil, so you water it.",
+        prompt: "Does Nora water it?",
+      },
+      "names Nora",
+    ],
+    [
+      "cases called by a letter",
+      {
+        ...plants,
+        fields: {
+          ...plants.fields,
+          items: plants.fields.items.map((item, index) => ({
+            ...item,
+            text: `Look at plant ${"ABCD".charAt(index)} now.`,
+          })),
+        },
+      },
+      "plant A",
+    ],
+    [
+      "a screen too long to read at a glance",
+      withFirstCase({ text: "The fern stands there and waits for you. ".repeat(6) }),
+      "or fewer",
+    ],
+    [
+      "a story that already gives the words to find",
+      { ...letter, opening: "A father writes: your blue coat hangs by the door." },
+      "opening already says",
+    ],
+    [
+      "a piece that's right and wrong at once",
+      {
+        ...busTickets,
+        fields: {
+          ...busTickets.fields,
+          steps: busTickets.fields.steps.map((step) => ({
+            ...step,
+            others: [{ line: "No.", text: step.answer[0] }],
+          })),
+        },
+      },
+      "same as a right one",
+    ],
+  ])("holds back %s", (_, practice, said) => {
+    expect(problemsOf(practice).join("\n")).toContain(said);
+  });
+
   it("refuses a newly written activity without its opening", () => {
     const content = JSON.stringify({ ...numberLineActivity, opening: undefined });
     const activity = { content, kind: "activity", template: "numberLine" } as const;

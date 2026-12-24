@@ -117,16 +117,10 @@ function build<TId extends GuidedTemplateId>(
   });
 }
 
-/** Null for an activity that isn't a practice, and for one with screens of its own. */
-export function buildPracticeGuide({
-  content,
-  language,
-  seed,
-}: {
-  content: ActivityStepContent;
-  language: string;
-  seed: string;
-}): PracticeGuide | null {
+type GuideSource = { content: ActivityStepContent; language: string; seed: string };
+
+/** Every turn a practice's fields give, one nobody could finish included, for the check before publishing. */
+export function draftPracticeTurns({ content, language, seed }: GuideSource): GuideTurn[] | null {
   if (!content.practice || content.template === "play" || content.template === "speak") {
     return null;
   }
@@ -140,11 +134,14 @@ export function buildPracticeGuide({
 
   const first = look("opening", content.practice.bridge.text, opening);
 
-  return {
-    help: HELP,
-    turns: [
-      { ...first, move: { after, kind: "look", press } },
-      ...(turns.length === 0 ? [wholeTool(content)] : turns.filter((turn) => canFinish(turn))),
-    ],
-  };
+  return [
+    { ...first, move: { after, kind: "look", press } },
+    ...(turns.length === 0 ? [wholeTool(content)] : turns),
+  ];
+}
+
+/** Null for an activity that isn't a practice, and for one with screens of its own. */
+export function buildPracticeGuide(source: GuideSource): PracticeGuide | null {
+  const turns = draftPracticeTurns(source);
+  return turns && { help: HELP, turns: turns.filter((turn) => canFinish(turn)) };
 }

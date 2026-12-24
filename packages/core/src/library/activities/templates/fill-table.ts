@@ -1,4 +1,3 @@
-import { parseLocalizedNumber } from "@zoonk/utils/localized-number";
 import { z } from "zod";
 import { type ActivityAnswer } from "../activity-answer-schema";
 import { defineActivityTemplate } from "../define-activity-template";
@@ -160,36 +159,6 @@ function problem(layout: Layout | null) {
 
 export const fillTableTemplate = defineActivityTemplate({
   checks: ["interaction"],
-  cueProblem: ({ fields, lines, locale, prompt }) => {
-    if ("grid" in fields) {
-      return null;
-    }
-
-    const layout = tableLayout(fields, locale);
-
-    if (!layout?.calculation) {
-      return null;
-    }
-
-    const { calculation, view } = layout;
-
-    const shown = [
-      ...lines,
-      prompt,
-      view.title,
-      ...view.facts.flatMap((fact) => [fact.label, fact.text]),
-      ...view.extras.map((slot) => slot.text),
-      ...view.grid.flat().map((slot) => slot.text),
-    ];
-
-    return shown.some((line) =>
-      line
-        .match(/[-+]?\d+(?:[.,]\d+)*/gu)
-        ?.some((text) => parseLocalizedNumber({ locale, text }) === calculation.minor / SCALE),
-    )
-      ? "Keep the calculated amount out of the instructions and table."
-      : null;
-  },
   description:
     "Enter records into a real table from a short fictional slip. Pick visible dates, amounts and labels, optionally calculate one missing amount. For reading an existing table use categorize. Use sheet for dividing a total many ways.",
   expected: (fields, submitted) => {
