@@ -1,13 +1,14 @@
 import { z } from "zod";
 import { defineOwnRead } from "../access/define-teams-capability";
-import { toKeptCertificates } from "./list-kept";
+import { listKeptCodes } from "./list-kept";
 
 /** When somebody's last day is, once it's set, and what goes with them. */
 export const seeLeaving = defineOwnRead({
   input: z.strictObject({}),
   name: "seeLeaving",
   output: z.object({
-    certificates: z.array(z.object({ code: z.string(), doneOn: z.iso.date(), title: z.string() })),
+    /** The codes of what they can show from here, newest first. Each opens its certificate for good. */
+    certificates: z.array(z.string()),
     leavesOn: z.date().nullable(),
   }),
   run: async ({ db }) => {
@@ -16,6 +17,6 @@ export const seeLeaving = defineOwnRead({
       db.teamsProof.findMany(),
     ]);
 
-    return { certificates: toKeptCertificates(proofs), leavesOn: person?.leavesOn ?? null };
+    return { certificates: listKeptCodes(proofs), leavesOn: person?.leavesOn ?? null };
   },
 });
