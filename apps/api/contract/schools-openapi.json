@@ -58888,6 +58888,131 @@
           "$ref": "#/components/schemas/SchoolAreaAction"
         }
       },
+      "SchoolNumberChange": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "before": {
+                "type": "number"
+              },
+              "is": {
+                "type": "string",
+                "enum": [
+                  "fell",
+                  "rose"
+                ]
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "before",
+              "is",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "high": {
+                "type": "number"
+              },
+              "is": {
+                "type": "string",
+                "enum": [
+                  "stayed"
+                ]
+              },
+              "low": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "high",
+              "is",
+              "low"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "away": {
+                "type": "number"
+              },
+              "is": {
+                "type": "string",
+                "enum": [
+                  "cameBack"
+                ]
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "away",
+              "is",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "is": {
+                "type": "string",
+                "enum": [
+                  "some"
+                ]
+              },
+              "of": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "way": {
+                "type": "string",
+                "enum": [
+                  "fell",
+                  "rose"
+                ]
+              }
+            },
+            "required": [
+              "count",
+              "is",
+              "of",
+              "way"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "is": {
+                "type": "string",
+                "enum": [
+                  "tooFew"
+                ]
+              }
+            },
+            "required": [
+              "is"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "type": "object"
+      },
       "SchoolQuery": {
         "type": "object",
         "properties": {
@@ -58989,6 +59114,50 @@
           {
             "type": "object",
             "properties": {
+              "change": {
+                "nullable": true,
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SchoolNumberChange"
+                  }
+                ]
+              },
+              "comparedWith": {
+                "nullable": true,
+                "type": "object",
+                "properties": {
+                  "period": {
+                    "nullable": true,
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "to": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "term": {
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "period",
+                  "term"
+                ],
+                "additionalProperties": false
+              },
               "is": {
                 "type": "string",
                 "enum": [
@@ -59072,6 +59241,8 @@
               }
             },
             "required": [
+              "change",
+              "comparedWith",
               "is",
               "parts",
               "period",

@@ -20,7 +20,7 @@ You get QUESTION and what this person's school has: KINDS (what this person may 
 - `grades`, `classes`, `subjects`: only those the question names, by their keys. Leave a list empty when it names none. "The sixth graders" is the grade, and "6A" the class. A subject may be named in another language or in part: "math" is Mathematics.
 - `term`: the key of the term it names. Work out "this term" and "last term" from TODAY.
 - `when`: for `attendance` and `away`, the days it asks about: `today`, `yesterday`, `thisWeek`, `lastWeek`, `thisMonth`, `lastMonth` or `year`. When it names a term instead, `when` is null and `term` says which.
-- `point`: what the question looks for among the parts: `lowest`, `highest`, `fell` (it got worse since the term before) or `rose`. Null when it only asks how much.
+- `point`: what the question looks for among the parts: `lowest`, `highest`, `fell` or `rose`. Both are for any question about whether something changed, even when it names no part: "Is attendance getting worse?" is `fell`, "Are absences going up?" is `rose` and "Did math improve?" is `rose`. Null when it only asks how much or how it is.
 
 How a grade is doing, with no word for how it's measured ("How is math going?", "Who is behind in reading?"), is `grades` when KINDS has it, or else `questionsRight`.
 
@@ -31,7 +31,7 @@ Ask back only when two readings would give different answers and nothing in the 
 - `kind`: "How is 6A?" could be about grades or attendance. Two questions in one, such as "grades and attendance of 6A", also ask back `kind`, with only what they share filled in.
 - `subject`: they ask about grades in one class or grade as if there were one subject, and there are several.
 - `where`: "How is my class?" when there are several classes. `nextFree` always needs one class.
-- `when`: attendance with no time at all ("How many were away?").
+- `when`: attendance with no time at all ("How many were away?"). A question about a change needs none: leave `when` null and `by` `month`.
 
 Fill in the rest of the query as you understood it, so only that is left to choose. Never ask back about something the question already says, or to be polite.
 

@@ -7,7 +7,7 @@ import { type QuestionFacts } from "./question-facts";
 import { type SchoolQuery, schoolQuerySchema } from "./school-query";
 
 const partSchema = z.object({
-  /** The same a term ago. Null when there's nothing to compare with. */
+  /** The same a term ago, or in the days before. Null when there's nothing to compare with. */
   before: z.number().nullable(),
   key: z.string(),
   /** Null for a day or a month, which each language says its own way, and for the whole of it. */
@@ -16,10 +16,33 @@ const partSchema = z.object({
   value: z.number().nullable(),
 });
 
+/** How a number changed, for whoever asked if it did. Our code works it out, so every app says the same. */
+const changeSchema = z
+  .discriminatedUnion("is", [
+    z.object({ before: z.number(), is: z.enum(["fell", "rose"]), value: z.number() }),
+    /** Within a point the whole time. Both ends, since two bars may still show 92% and 93%. */
+    z.object({ high: z.number(), is: z.literal("stayed"), low: z.number() }),
+    /** It ended where it began, with `away` in between. */
+    z.object({ away: z.number(), is: z.literal("cameBack"), value: z.number() }),
+    /** How many of several went that way, when none may be named or none is ahead of the others. */
+    z.object({ count: z.int(), is: z.literal("some"), of: z.int(), way: z.enum(["fell", "rose"]) }),
+    z.object({ is: z.literal("tooFew") }),
+  ])
+  .meta({ id: "SchoolNumberChange" });
+
+export type Change = z.output<typeof changeSchema>;
+
+const periodSchema = z.object({ from: z.iso.date(), to: z.iso.date() });
+
 const answerSchema = z.object({
+  change: changeSchema.nullable(),
+  /** What every part's `before` is from. */
+  comparedWith: z
+    .object({ period: periodSchema.nullable(), term: z.string().nullable() })
+    .nullable(),
   is: z.literal("answer"),
   parts: z.array(partSchema),
-  period: z.object({ from: z.iso.date(), to: z.iso.date() }).nullable(),
+  period: periodSchema.nullable(),
   /** The part it asked for, when there is one and it's nobody's in particular. */
   pointKey: z.string().nullable(),
   query: schoolQuerySchema,
@@ -84,6 +107,10 @@ export type QueryContext = {
 };
 
 export type Counted = Pick<NumbersAnswer, "parts" | "pointKey" | "unit"> & {
+  /** What it was split by, when that isn't what was asked: a change over a year is told by month. */
+  by?: SchoolQuery["by"];
+  change?: Change | null;
+  comparedWith?: Period | null;
   period?: Period | null;
   termKey?: string | null;
 };

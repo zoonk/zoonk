@@ -19,6 +19,9 @@ const toRun = (query: SchoolQuestionSchema): SchoolQuestionSchema => ({
   ...query,
   by: query.by ?? "whole",
   term: query.term === TERM_NOW ? null : query.term,
+  // A change nobody dated is told over the year.
+  when:
+    query.when === "year" && (query.point === "fell" || query.point === "rose") ? null : query.when,
 });
 
 /**

@@ -1,23 +1,20 @@
 "use client";
 
 import { helpDraft } from "@/lib/typed-drafts";
-import { type NumbersAnswer, type QueryAnswer } from "@zoonk/core/schools/ask/query-answer";
+import { type QueryAnswer } from "@zoonk/core/schools/ask/query-answer";
 import { type SchoolQuery } from "@zoonk/core/schools/ask/school-query";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
-import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { putAwayOnScreenKeyboard } from "@zoonk/learn/questions/answer-field";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
 import { Spinner } from "@zoonk/ui/components/spinner";
-import { cn } from "@zoonk/ui/lib/utils";
 import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { AnswerPicture } from "./answer-picture";
-import { ExportAnswerButton } from "./export-answer-button";
+import { NumbersFound } from "./numbers-found";
 import { PlansFound } from "./plans-found";
 import { TopicsFound } from "./topics-found";
-import { useAnswerSentence, useNumberNames } from "./use-answer-words";
+import { useNumberNames } from "./use-answer-words";
 import { type Said, useQuestion } from "./use-question";
 
 const MAX_QUESTION = 300;
@@ -32,12 +29,6 @@ const ANY: SchoolQuery = {
   termKey: null,
   topic: null,
   when: null,
-};
-
-/** Where the people behind a number are. */
-const WHO_WAITS: Partial<Record<SchoolQuery["kind"], `/${string}`>> = {
-  familiesWaiting: "/today",
-  unexplained: "/absences",
 };
 
 /** Each is a question already read, so pressing one asks no model. */
@@ -107,46 +98,6 @@ function Choices({
           </Button>
         ))}
       </div>
-    </div>
-  );
-}
-
-function Numbers({
-  answer,
-  canExport,
-  schoolId,
-  words,
-}: {
-  answer: NumbersAnswer;
-  canExport: boolean;
-  schoolId: string;
-  words: Words | null;
-}) {
-  const t = useExtracted();
-  const say = useAnswerSentence(words);
-  const formatDate = useFormatIsoDate();
-  const { parts, period, query, scope, term } = answer;
-  const page = WHO_WAITS[query.kind];
-  const [from, to] = period ? [formatDate(period.from, "row"), formatDate(period.to, "row")] : [];
-  const about = [...scope, term, from === to ? from : `${from} – ${to}`].filter(Boolean).join(", ");
-
-  return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-2xl font-semibold tracking-tight text-balance">{say(answer)}</h2>
-        {about && <p className="text-muted-foreground text-sm">{about}</p>}
-      </div>
-      {parts.length > 1 && <AnswerPicture answer={answer} />}
-      {page && Boolean(parts[0]?.value) && (
-        <LearnLink className={cn(buttonVariants({ variant: "outline" }), "self-start")} href={page}>
-          {t("See who")}
-        </LearnLink>
-      )}
-      {canExport && !page && parts.length > 0 && (
-        <span>
-          <ExportAnswerButton answer={answer} schoolId={schoolId} />
-        </span>
-      )}
     </div>
   );
 }
@@ -232,7 +183,7 @@ function Answer({
   return answer.is === "topics" ? (
     <TopicsFound items={answer.items} />
   ) : (
-    <Numbers answer={answer} canExport={canExport} schoolId={schoolId} words={words} />
+    <NumbersFound answer={answer} canExport={canExport} schoolId={schoolId} words={words} />
   );
 }
 

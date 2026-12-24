@@ -4,6 +4,7 @@ import { seeResults } from "../results/see-results";
 import { type Counted, type QueryContext } from "./query-answer";
 import { findPoint, inOrder, nameClass, nameGrade } from "./query-parts";
 import { listGraded } from "./question-facts";
+import { readChange } from "./read-change";
 import { type SchoolQuery } from "./school-query";
 import { seeOwnResults } from "./see-own-results";
 
@@ -146,9 +147,12 @@ export async function countResultsBy(context: QueryContext): Promise<Counted | "
 
   const pointKey = split === "class" ? null : findPoint({ parts: single, point: query.point });
 
+  const named = pointKey && !isSomebodys(pointKey) ? pointKey : null;
+
   return {
+    change: readChange({ isSeries: false, parts: single, point: query.point, pointKey: named }),
     parts: single,
-    pointKey: pointKey && !isSomebodys(pointKey) ? pointKey : null,
+    pointKey: named,
     termKey,
     unit: "share",
   };

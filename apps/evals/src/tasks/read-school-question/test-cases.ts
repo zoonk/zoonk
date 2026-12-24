@@ -234,6 +234,12 @@ const CASES: Case[] = [
     { by: "month", kind: "attendance", point: "fell", when: "year" },
   ],
   [
+    "getting-worse",
+    "en",
+    "Is attendance getting worse?",
+    { by: "month", kind: "attendance", point: "fell" },
+  ],
+  [
     "dia-da-semana",
     "pt",
     "Que dia desta semana teve mais falta?",

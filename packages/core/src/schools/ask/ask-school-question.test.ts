@@ -323,6 +323,78 @@ describe("a question about the school in somebody's own words", () => {
     await expect(run({ classIds: [school.classId("6A")] })).resolves.toBe("notFound");
   });
 
+  it("says how attendance changed over the year, and not by a month that just began", async () => {
+    const [enrollments, classId] = [
+      SIX_B.map((name) => school.enrollmentId(name)),
+      school.classId("6B"),
+    ];
+
+    // All five came in September, one was away each day of October, and December has two days so far.
+    const months = [
+      { away: 0, days: ["2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18"] },
+      { away: 1, days: ["2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23"] },
+      { away: 5, days: ["2026-12-01", "2026-12-02"] },
+    ];
+
+    await school.within((db) =>
+      Promise.all(
+        months.flatMap(({ away, days }) =>
+          days.map((day) =>
+            db.attendanceRoll.create({
+              data: {
+                classId,
+                day: toDate(day),
+                expected: enrollments,
+                marks: {
+                  create: enrollments
+                    .slice(0, away)
+                    .map((enrollmentId) => ({
+                      code: "falta",
+                      enrollmentId,
+                      meaning: "unexcused" as const,
+                    })),
+                },
+                takenAt: NOW,
+              },
+            }),
+          ),
+        ),
+      ),
+    );
+
+    const asked = { classIds: [classId], point: "fell", when: null } as const;
+    const came = read(await run({ ...asked, classIds: [classId] }, CAME));
+
+    expect(came.query.by).toBe("month");
+    expect(came.parts).toHaveLength(3);
+    expect(came.change).toStrictEqual({ before: 1, is: "fell", value: 0.8 });
+
+    // Asked about who was away, it answers in the same words they used.
+    const away = read(
+      await run({ classIds: [classId], kind: "away", point: "rose", when: null }, CAME),
+    );
+
+    expect(away).toMatchObject({ change: { before: 0, is: "rose", value: 0.2 }, unit: "share" });
+  });
+
+  it("compares a month with the one before it when that's what is asked", async () => {
+    const answer = read(await run({ point: "fell", when: "thisMonth" }, CAME));
+
+    expect(answer).toMatchObject({
+      comparedWith: { period: { from: "2026-11-01", to: "2026-11-30" } },
+      parts: [{ key: "whole" }],
+    });
+  });
+
+  it("never says nothing fell when what fell the most can't be named", async () => {
+    // Grade 9 fell the most, and it's one class, so one teacher.
+    const answer = read(await run({ point: "fell" }));
+
+    expect(answer.pointKey).toBeNull();
+    expect(answer.change).toMatchObject({ count: 2, is: "some", way: "fell" });
+    expect(answer.comparedWith?.term).not.toBeNull();
+  });
+
   it("counts a teacher's questions as Results counts them for the principal", async () => {
     const [classId, assignmentId] = [school.classId("7B"), randomUUID()];
 

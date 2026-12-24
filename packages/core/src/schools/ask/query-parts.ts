@@ -1,5 +1,6 @@
 import { FEWEST_STUDENTS } from "../results/see-results";
 import { type AnswerPart, type QueryContext } from "./query-answer";
+import { getMove } from "./read-change";
 import { type SchoolQuery } from "./school-query";
 
 /** A handful of students have no number: it would be a child's. */
@@ -25,9 +26,9 @@ export function findPoint({
       return point === "highest" ? value : -value;
     }
 
-    const change = before === null ? 0 : value - before;
-    const moved = point === "rose" ? change : -change;
-    return moved > 0 ? moved : null;
+    return before !== null && getMove({ before, value }) === point
+      ? Math.abs(value - before)
+      : null;
   };
 
   const scored = parts
@@ -48,6 +49,14 @@ export function nameGrade({ facts, say }: QueryContext, key: string): string {
 
 export const nameClass = ({ facts }: QueryContext, id: string) =>
   facts.classes.find((one) => one.id === id)?.name ?? "";
+
+export function nameKey(context: QueryContext, by: string, key: string): string | null {
+  if (by === "class") {
+    return nameClass(context, key);
+  }
+
+  return by === "grade" ? nameGrade(context, key) : null;
+}
 
 /** The school's own order for places and subjects, never by how they're doing, and time for days and months. */
 export function inOrder<Row extends { key: string }>(

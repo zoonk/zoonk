@@ -15,7 +15,10 @@ export function AnswerPicture({
   const t = useExtracted();
   const toName = usePartName();
   const toValue = useFormatValue(unit);
-  const top = unit === "share" ? 1 : Math.max(1, ...parts.map(({ value }) => value ?? 0));
+  const most = Math.max(...parts.map(({ value }) => value ?? 0));
+  const isWholeScale = unit === "share" && query.kind !== "away";
+  // Six in a hundred away is the whole story there, and out of a hundred nobody would see it move.
+  const top = isWholeScale ? 1 : most || 1;
 
   return (
     <ul className="-mx-bleed px-bleed flex gap-2 overflow-x-auto pb-1 sm:gap-4">
