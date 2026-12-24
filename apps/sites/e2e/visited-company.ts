@@ -21,7 +21,10 @@ export async function visitedCompany({ name, site }: { name: string; site?: Part
 
 /** The company pays for its page, so it can have an address of its own. */
 export function subscribeCompany(organizationId: string) {
-  return prisma.subscription.create({
-    data: { periodStart: new Date(), plan: "brand", referenceId: organizationId, status: "active" },
+  return prisma.orm.public.Subscription.create({
+    periodStart: new Date(),
+    plan: "brand",
+    referenceId: organizationId,
+    status: "active",
   });
 }

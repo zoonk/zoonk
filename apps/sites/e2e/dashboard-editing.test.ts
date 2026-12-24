@@ -1,6 +1,7 @@
+import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { type Page, type Route } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { siteAccount } from "./site-account";
 import { expect, test } from "./test";
@@ -12,7 +13,7 @@ async function ownCompany() {
 
   await Promise.all([
     subscribeCompany(organizationId),
-    prisma.member.create({ data: { organizationId, role: "owner", userId: account.userId } }),
+    prisma.orm.public.Member.create({ organizationId, role: "owner", userId: account.userId }),
   ]);
 
   return { ...company, cookie: account.cookies, host: `${company.organization.slug}.zoonk.app` };
@@ -82,10 +83,11 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
   await question.fill("Which bill is late?");
   await example.fill("chase a late bill");
 
-  await prisma.brandPage.update({
-    data: { question: "Who owes you money?" },
-    where: { id: words.id },
-  });
+  await found(
+    prisma.orm.public.BrandPage.where({ id: words.id }).updateAll({
+      question: "Who owes you money?",
+    }),
+  );
 
   const letGo = await holdActions(page, (route) => route.continue());
   await publish.click();
@@ -99,13 +101,13 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
   await expect(question).toHaveValue("Which bill is late?");
 
   await expect
-    .poll(() => prisma.brandPage.findUniqueOrThrow({ where: { id: words.id } }))
+    .poll(() => prisma.orm.public.BrandPage.where({ id: words.id }).firstOrThrow())
     .toMatchObject({ example: "chase a late bill", question: "Who owes you money?" });
 
   await publish.click();
 
   await expect
-    .poll(() => prisma.brandPage.findUniqueOrThrow({ where: { id: words.id } }))
+    .poll(() => prisma.orm.public.BrandPage.where({ id: words.id }).firstOrThrow())
     .toMatchObject({ question: "Which bill is late?" });
 });
 
@@ -159,59 +161,58 @@ test.describe("in São Paulo at 23:00, when it's tomorrow in UTC", () => {
     const courseId = answer.course.id;
 
     await Promise.all([
-      prisma.course.update({ data: { title: "After" }, where: { id: courseId } }),
-      prisma.contentFix.create({
-        data: {
-          batchId: randomUUID(),
-          changes: [
-            {
-              fields: [{ after: "After", before: "Before", field: "title" }],
-              id: courseId,
-              model: "Course",
-              op: "set",
-              roots: {},
-            },
-          ],
-          createdAt: at,
-          decidedAt: at,
-          effects: [],
-          media: [],
-          organizationId,
-          proposerClientId: "dashboard",
-          proposerId: owner.id,
-          reason: "",
-          status: "applied",
-          unit: "course",
-          unitId: courseId,
-        },
+      found(prisma.orm.public.Course.where({ id: courseId }).updateAll({ title: "After" })),
+      prisma.orm.public.ContentFix.create({
+        batchId: randomUUID(),
+        changes: [
+          {
+            fields: [{ after: "After", before: "Before", field: "title" }],
+            id: courseId,
+            model: "Course",
+            op: "set",
+            roots: {},
+          },
+        ],
+        createdAt: at,
+        decidedAt: at,
+        effects: [],
+        media: [],
+        organizationId,
+        proposerClientId: "dashboard",
+        proposerId: owner.id,
+        reason: "",
+        status: "applied",
+        unit: "course",
+        unitId: courseId,
       }),
-      prisma.contentFix.create({
-        data: {
-          batchId: randomUUID(),
-          changes: [
-            {
-              fields: [{ after: "New lesson name", before: "Old lesson name", field: "title" }],
-              id: lessonId,
-              model: "Lesson",
-              op: "set",
-              roots: {},
-            },
-          ],
-          createdAt: at,
-          decidedAt: at,
-          effects: [],
-          media: [],
-          organizationId,
-          proposerClientId: "dashboard",
-          proposerId: owner.id,
-          reason: "",
-          status: "applied",
-          unit: "lesson",
-          unitId: lessonId,
-        },
+      prisma.orm.public.ContentFix.create({
+        batchId: randomUUID(),
+        changes: [
+          {
+            fields: [{ after: "New lesson name", before: "Old lesson name", field: "title" }],
+            id: lessonId,
+            model: "Lesson",
+            op: "set",
+            roots: {},
+          },
+        ],
+        createdAt: at,
+        decidedAt: at,
+        effects: [],
+        media: [],
+        organizationId,
+        proposerClientId: "dashboard",
+        proposerId: owner.id,
+        reason: "",
+        status: "applied",
+        unit: "lesson",
+        unitId: lessonId,
       }),
-      prisma.brandPerson.create({
-        data: { consentedAt: at, createdAt: at, organizationId, userId: owner.id },
+      prisma.orm.public.BrandPerson.create({
+        consentedAt: at,
+        createdAt: at,
+        organizationId,
+        userId: owner.id,
       }),
     ]);
 
@@ -253,7 +254,10 @@ test("writes a question into a lesson, keeps it through a refresh and a colleagu
   const lessonId = answer.lessons[0]?.lesson.id ?? "";
   const origin = await visitSite({ cookie, host });
   const current = { lessonId, retiredAt: null };
-  const before = await prisma.step.findMany({ orderBy: { position: "asc" }, where: current });
+
+  const before = await prisma.orm.public.Step.where(current)
+    .orderBy((row) => row.position.asc())
+    .all();
 
   await page.goto(`${origin}/dashboard/courses/${answer.course.id}/${lessonId}`);
 
@@ -295,18 +299,22 @@ test("writes a question into a lesson, keeps it through a refresh and a colleagu
   await expect(page.getByText("Who pays first?").first()).toBeVisible();
 
   const explanation = before.find((step) => step.kind === "explanation");
+  assert.ok(explanation);
 
-  await prisma.step.update({
-    data: { content: { text: "A colleague’s newer words." } },
-    where: { id: explanation?.id },
-  });
+  await found(
+    prisma.orm.public.Step.where({ id: explanation.id }).updateAll({
+      content: { text: "A colleague’s newer words." },
+    }),
+  );
 
   await publish.click();
 
   await expect(page.locator("[data-slot=toast-title]")).toHaveText("The lesson is updated");
   await expect(page.getByRole("article", { name: "A colleague’s newer words." })).toBeVisible();
 
-  const after = await prisma.step.findMany({ orderBy: { position: "asc" }, where: current });
+  const after = await prisma.orm.public.Step.where(current)
+    .orderBy((row) => row.position.asc())
+    .all();
 
   expect(after).toHaveLength(before.length + 1);
 
@@ -374,7 +382,9 @@ test("a saved change shows on the page someone goes back to, which was ready bef
   const { cookie, host, organization } = await ownCompany();
   const { id: organizationId } = organization;
 
-  await prisma.brandSite.update({ data: { languages: ["en", "es"] }, where: { organizationId } });
+  await found(
+    prisma.orm.public.BrandSite.where({ organizationId }).updateAll({ languages: ["en", "es"] }),
+  );
 
   const origin = await visitSite({ cookie, host });
   await page.goto(`${origin}/dashboard/settings`);
@@ -386,7 +396,7 @@ test("a saved change shows on the page someone goes back to, which was ready bef
   await page.getByRole("switch", { name: "Spanish" }).click();
 
   await expect
-    .poll(() => prisma.brandSite.findUnique({ where: { organizationId } }))
+    .poll(() => prisma.orm.public.BrandSite.where({ organizationId }).first())
     .toMatchObject({ languages: ["en"] });
 
   await page.getByRole("link", { name: "Back to Settings" }).click();

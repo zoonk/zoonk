@@ -77,16 +77,23 @@ function namesLearnerRow({ ids, operation }: { ids: Ids; operation: Operation })
 }
 
 function readLearnerRows(goalId: string) {
-  return prisma.goal.findUniqueOrThrow({
-    include: {
-      languageConversations: { orderBy: { id: "asc" } },
-      mockExams: { include: { answers: { orderBy: { id: "asc" } } }, orderBy: { id: "asc" } },
-      plan: { include: { items: { orderBy: { id: "asc" } } } },
-      studySessions: { include: { blocks: { orderBy: { id: "asc" } } }, orderBy: { id: "asc" } },
-      tutorQuestions: { orderBy: { id: "asc" } },
-    },
-    where: { id: goalId },
-  });
+  return prisma.orm.public.Goal.where({ id: goalId })
+    .include("languageConversations", (calls) => calls.orderBy((call) => call.id.asc()))
+    .include("mockExams", (mocks) =>
+      mocks
+        .orderBy((mock) => mock.id.asc())
+        .include("answers", (answers) => answers.orderBy((answer) => answer.id.asc())),
+    )
+    .include("plan", (plan) =>
+      plan.include("items", (items) => items.orderBy((item) => item.id.asc())),
+    )
+    .include("studySessions", (sessions) =>
+      sessions
+        .orderBy((session) => session.id.asc())
+        .include("blocks", (blocks) => blocks.orderBy((block) => block.id.asc())),
+    )
+    .include("tutorQuestions", (questions) => questions.orderBy((question) => question.id.asc()))
+    .firstOrThrow();
 }
 
 const LEARNERS = [

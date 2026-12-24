@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { instant } from "@next/playwright";
 import { authorizeSite } from "@zoonk/auth/site-login";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { attachFile } from "@zoonk/e2e/attach-file";
 import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
 import { expectHydrated } from "@zoonk/e2e/hydration";
@@ -155,8 +155,8 @@ test("someone with no account gets one code for their work address, and comes ba
 
   // Nobody runs an unclaimed page, whatever the fixture says.
   await Promise.all([
-    prisma.organization.update({ data: { domain }, where: { id: organizationId } }),
-    prisma.member.deleteMany({ where: { organizationId } }),
+    found(prisma.orm.public.Organization.where({ id: organizationId }).updateAll({ domain })),
+    prisma.orm.public.Member.where({ organizationId }).deleteAndCount(),
   ]);
 
   const email = `claire@${domain}`;
@@ -173,21 +173,19 @@ test("someone with no account gets one code for their work address, and comes ba
   await expect(page).toHaveURL("chrome-error://chromewebdata/");
 
   await expect(
-    prisma.verification.findUnique({ where: { id: searchParams.get("code") ?? "" } }),
+    prisma.orm.public.Verification.where({ id: searchParams.get("code") ?? "" }).first(),
   ).resolves.toMatchObject({ identifier: `brand-claim-visitor:${organizationId}:${email}` });
 
   // This suite has no zoonk.com, so the test enters the code there, then sends them back.
   const { userId } = await createAccount({ email });
-  const session = await prisma.session.findFirstOrThrow({ where: { userId } });
+  const session = await prisma.orm.public.Session.where({ userId }).firstOrThrow();
   const token = randomUUID();
   const expiresAt = new Date(Date.now() + MS_PER_MINUTE);
 
-  await prisma.verification.createMany({
-    data: [
-      { expiresAt, identifier: `one-time-token:${token}`, value: session.token },
-      { expiresAt, identifier: `brand-claim-proven:${session.id}:${organizationId}`, value: email },
-    ],
-  });
+  await prisma.orm.public.Verification.createAndCount([
+    { expiresAt, identifier: `one-time-token:${token}`, value: session.token },
+    { expiresAt, identifier: `brand-claim-proven:${session.id}:${organizationId}`, value: email },
+  ]);
 
   const callback = new URL(searchParams.get("redirectTo") ?? "");
   callback.searchParams.set("token", token);
@@ -197,14 +195,14 @@ test("someone with no account gets one code for their work address, and comes ba
   await expect(page.getByRole("textbox", { name: "Your work email" })).toHaveCount(0);
 
   // Coming back took nothing: the page is still nobody's.
-  await expect(prisma.brandSite.findUnique({ where: { organizationId } })).resolves.toMatchObject({
-    claimedAt: null,
-  });
+  await expect(
+    prisma.orm.public.BrandSite.where({ organizationId }).first(),
+  ).resolves.toMatchObject({ claimedAt: null });
 
   await page.getByRole("button", { name: "Make it yours" }).click();
 
   await expect
-    .poll(() => prisma.member.findMany({ select: { userId: true }, where: { organizationId } }))
+    .poll(() => prisma.orm.public.Member.where({ organizationId }).select("userId").all())
     .toStrictEqual([{ userId }]);
 });
 
@@ -234,21 +232,16 @@ test("someone logged in with another address sees who the page goes to, and can 
 
   const [{ cookies, userId }] = await Promise.all([
     createAccount(),
-    prisma.organization.update({ data: { domain }, where: { id: organizationId } }),
-    prisma.member.deleteMany({ where: { organizationId } }),
+    found(prisma.orm.public.Organization.where({ id: organizationId }).updateAll({ domain })),
+    prisma.orm.public.Member.where({ organizationId }).deleteAndCount(),
   ]);
 
-  const session = await prisma.session.findFirstOrThrow({
-    include: { user: true },
-    where: { userId },
-  });
+  const session = await prisma.orm.public.Session.where({ userId }).include("user").firstOrThrow();
 
-  await prisma.verification.create({
-    data: {
-      expiresAt: new Date(Date.now() + MS_PER_MINUTE),
-      identifier: `brand-claim-proven:${session.id}:${organizationId}`,
-      value: email,
-    },
+  await prisma.orm.public.Verification.create({
+    expiresAt: new Date(Date.now() + MS_PER_MINUTE),
+    identifier: `brand-claim-proven:${session.id}:${organizationId}`,
+    value: email,
   });
 
   await visitSite({ cookie: cookies, host });
@@ -265,12 +258,12 @@ test("someone logged in with another address sees who the page goes to, and can 
   const id = new URL(login.url()).searchParams.get("code") ?? "";
 
   // A new code to the proved address, and the other account is logged out with nothing taken.
-  await expect(prisma.verification.findUnique({ where: { id } })).resolves.toMatchObject({
+  await expect(prisma.orm.public.Verification.where({ id }).first()).resolves.toMatchObject({
     identifier: `brand-claim-visitor:${organizationId}:${email}`,
   });
 
-  await expect(prisma.session.count({ where: { userId } })).resolves.toBe(0);
-  await expect(prisma.member.count({ where: { organizationId } })).resolves.toBe(0);
+  await expect(countRows(prisma.orm.public.Session.where({ userId }))).resolves.toBe(0);
+  await expect(countRows(prisma.orm.public.Member.where({ organizationId }))).resolves.toBe(0);
 });
 
 test("a page being made keeps asking whether it's ready", async ({ page }) => {
@@ -299,13 +292,11 @@ test("a claimed page is found at the company's own address, in the languages it 
 
   await Promise.all([
     subscribeCompany(company.organizationId),
-    prisma.brandDomain.create({
-      data: {
-        challenge: randomUUID(),
-        hostname,
-        organizationId: company.organizationId,
-        verifiedAt: new Date(),
-      },
+    prisma.orm.public.BrandDomain.create({
+      challenge: randomUUID(),
+      hostname,
+      organizationId: company.organizationId,
+      verifiedAt: new Date(),
     }),
   ]);
 
@@ -345,8 +336,11 @@ test("a plan someone built before signing up is the paying company's, not one of
 
   const [subscription, domain, { cookies, userId }] = await Promise.all([
     subscribeCompany(organizationId),
-    prisma.brandDomain.create({
-      data: { challenge: randomUUID(), hostname, organizationId, verifiedAt },
+    prisma.orm.public.BrandDomain.create({
+      challenge: randomUUID(),
+      hostname,
+      organizationId,
+      verifiedAt,
     }),
     createAccount(),
   ]);
@@ -372,7 +366,7 @@ test("a plan someone built before signing up is the paying company's, not one of
   // The browser's own error page has to be there first, or it interrupts the way back.
   await expect(page).toHaveURL("chrome-error://chromewebdata/");
 
-  await prisma.brandPerson.create({ data: { consentedAt: new Date(), organizationId, userId } });
+  await prisma.orm.public.BrandPerson.create({ consentedAt: new Date(), organizationId, userId });
 
   const state = searchParams.get("state") ?? "";
 
@@ -395,9 +389,9 @@ test("a plan someone built before signing up is the paying company's, not one of
 
   await expect(page.getByRole("link", { name }).first()).toBeVisible();
 
-  const goal = await prisma.goal.findFirstOrThrow({ where: { organizationId, userId } });
+  const goal = await prisma.orm.public.Goal.where({ organizationId, userId }).firstOrThrow();
 
   await expect(
-    prisma.usageRecord.findFirst({ where: { kind: "goal", targetId: goal.id, userId } }),
+    prisma.orm.public.UsageRecord.where({ kind: "goal", targetId: goal.id, userId }).first(),
   ).resolves.toMatchObject({ sponsorOrganizationId: organizationId });
 });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { executeSql, found, prisma, sql } from "@zoonk/db";
 import { companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -30,34 +30,33 @@ async function plantCourse(organizationId: string) {
   const text = { description: WORDS, title: WORDS };
 
   const [document] = await Promise.all([
-    prisma.brandDocument.create({
-      data: {
-        audience: "team",
-        organizationId,
-        origin: "upload",
-        sources: { create: { sourceId: source.id } },
-        title: WORDS,
-        url: `sources/${source.id}/playbook.pdf`,
-      },
+    prisma.orm.public.BrandDocument.create({
+      audience: "team",
+      organizationId,
+      origin: "upload",
+      sources: (sources) => sources.create([{ sourceId: source.id }]),
+      title: WORDS,
+      url: `sources/${source.id}/playbook.pdf`,
     }),
-    prisma.course.update({ data: text, where: { id: course.id } }),
-    prisma.chapter.update({ data: text, where: { id: chapter.id } }),
-    prisma.lesson.updateMany({ data: text, where: { id: { in: lessonIds } } }),
-    prisma.skill.updateMany({
-      data: { ...owned, description: WORDS, name: WORDS },
-      where: { id: { in: skillIds } },
+    found(prisma.orm.public.Course.where({ id: course.id }).updateAll(text)),
+    found(prisma.orm.public.Chapter.where({ id: chapter.id }).updateAll(text)),
+    prisma.orm.public.Lesson.where((lesson) => lesson.id.in(lessonIds)).updateAndCount(text),
+    prisma.orm.public.Skill.where((skill) => skill.id.in(skillIds)).updateAndCount({
+      ...owned,
+      description: WORDS,
+      name: WORDS,
     }),
-    prisma.$executeRaw`
+    executeSql(sql`
       UPDATE library_steps SET content = regexp_replace(content::text, ${LINES}, ${planted}, 'g')::jsonb
       WHERE lesson_id = ANY(${lessonIds}::uuid[])
-    `,
-    prisma.$executeRaw`
+    `),
+    executeSql(sql`
       UPDATE items SET content = regexp_replace(content::text, ${LINES}, ${planted}, 'g')::jsonb
       WHERE id = ANY(${itemIds}::uuid[])
-    `,
+    `),
   ]);
 
-  const steps = await prisma.step.findMany({ where: { lessonId: { in: lessonIds } } });
+  const steps = await prisma.orm.public.Step.where((step) => step.lessonId.in(lessonIds)).all();
   return { chapter, course, document, lessons, media, source, steps };
 }
 
@@ -69,7 +68,7 @@ export async function teamCourse(organizationId: string) {
 
   const [goal] = await Promise.all([
     goalFixture({ organizationId, primaryCourseId: course.id, title: WORDS, userId }),
-    prisma.member.create({ data: { organizationId, role: "member", userId } }),
+    prisma.orm.public.Member.create({ organizationId, role: "member", userId }),
   ]);
 
   const [plan] = await Promise.all([
@@ -83,8 +82,11 @@ export async function teamCourse(organizationId: string) {
         skillId,
       })),
     }),
-    prisma.brandPerson.create({
-      data: { consentedAt: new Date(), currentGoalId: goal.id, organizationId, userId },
+    prisma.orm.public.BrandPerson.create({
+      consentedAt: new Date(),
+      currentGoalId: goal.id,
+      organizationId,
+      userId,
     }),
   ]);
 

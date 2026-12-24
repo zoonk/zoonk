@@ -39,17 +39,18 @@ export async function siteAccount() {
   const verifiedAt = new Date();
 
   const [domain, subscription, goal, elsewhere, personal] = await Promise.all([
-    prisma.brandDomain.create({
-      data: { challenge: randomUUID(), hostname, organizationId, verifiedAt },
+    prisma.orm.public.BrandDomain.create({
+      challenge: randomUUID(),
+      hostname,
+      organizationId,
+      verifiedAt,
     }),
-    prisma.subscription.create({
-      data: {
-        periodEnd: new Date(Date.now() + DAYS_LEFT * MS_PER_DAY),
-        periodStart: new Date(),
-        plan: "brand",
-        referenceId: organizationId,
-        status: "active",
-      },
+    prisma.orm.public.Subscription.create({
+      periodEnd: new Date(Date.now() + DAYS_LEFT * MS_PER_DAY),
+      periodStart: new Date(),
+      plan: "brand",
+      referenceId: organizationId,
+      status: "active",
     }),
     goalFixture({ organizationId, title: CURRENT, userId }),
     goalFixture({ organizationId: other.organization.id, title: ELSEWHERE, userId }),
@@ -70,8 +71,11 @@ export async function siteAccount() {
       })),
     }),
     learningProfileFixture({ activeGoalId: personal.id, userId }),
-    prisma.brandPerson.create({
-      data: { consentedAt: new Date(), currentGoalId: goal.id, organizationId, userId },
+    prisma.orm.public.BrandPerson.create({
+      consentedAt: new Date(),
+      currentGoalId: goal.id,
+      organizationId,
+      userId,
     }),
   ]);
 

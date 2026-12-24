@@ -4318,10 +4318,10 @@
                               "type": "string",
                               "enum": [
                                 "proposed",
-                                "approved",
                                 "applied",
                                 "rejected",
                                 "stale",
+                                "approved",
                                 "withdrawn"
                               ],
                               "description": "proposed: waiting for a person. approved: being applied. applied: published. stale: the content changed first, so nothing did. rejected, withdrawn: closed, nothing changed"
@@ -4486,10 +4486,10 @@
                             "type": "string",
                             "enum": [
                               "proposed",
-                              "approved",
                               "applied",
                               "rejected",
                               "stale",
+                              "approved",
                               "withdrawn"
                             ],
                             "description": "proposed: waiting for a person. approved: being applied. applied: published. stale: the content changed first, so nothing did. rejected, withdrawn: closed, nothing changed"
@@ -4814,10 +4814,10 @@
                         "type": "string",
                         "enum": [
                           "proposed",
-                          "approved",
                           "applied",
                           "rejected",
                           "stale",
+                          "approved",
                           "withdrawn"
                         ],
                         "description": "proposed: waiting for a person. approved: being applied. applied: published. stale: the content changed first, so nothing did. rejected, withdrawn: closed, nothing changed"

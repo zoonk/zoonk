@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { instant } from "@next/playwright";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
@@ -29,38 +29,44 @@ async function nameRecords({ answer, organization, problem }: Company, words: st
   const learner = await userFixture({ name: words });
 
   const [document, opening, fix] = await Promise.all([
-    prisma.brandDocument.create({
-      data: { organizationId, origin: "site", title: words, url: "https://help.example" },
+    prisma.orm.public.BrandDocument.create({
+      organizationId,
+      origin: "site",
+      title: words,
+      url: "https://help.example",
     }),
-    prisma.brandOpening.create({
-      data: { applyUrl: "https://jobs.example/1", organizationId, slug: "job", title: words },
+    prisma.orm.public.BrandOpening.create({
+      applyUrl: "https://jobs.example/1",
+      organizationId,
+      slug: "job",
+      title: words,
     }),
-    prisma.contentFix.create({
-      data: {
-        batchId: randomUUID(),
-        changes: [
-          {
-            fields: [{ after: words, before: "Before", field: "title" }],
-            id: courseId,
-            model: "Course",
-            op: "set",
-            roots: {},
-          },
-        ],
-        effects: [],
-        media: [],
-        organizationId,
-        proposerClientId: "test",
-        reason: words,
-        unit: "course",
-        unitId: courseId,
-      },
+    prisma.orm.public.ContentFix.create({
+      batchId: randomUUID(),
+      changes: [
+        {
+          fields: [{ after: words, before: "Before", field: "title" }],
+          id: courseId,
+          model: "Course",
+          op: "set",
+          roots: {},
+        },
+      ],
+      effects: [],
+      media: [],
+      organizationId,
+      proposerClientId: "test",
+      reason: words,
+      unit: "course",
+      unitId: courseId,
     }),
-    prisma.course.update({ data: { title: words }, where: { id: courseId } }),
-    prisma.lesson.update({ data: { title: words }, where: { id: first.lesson.id } }),
-    prisma.brandProblem.update({ data: { title: words }, where: { id: problem.id } }),
-    prisma.brandPerson.create({
-      data: { consentedAt: new Date(), organizationId, userId: learner.id },
+    found(prisma.orm.public.Course.where({ id: courseId }).updateAll({ title: words })),
+    found(prisma.orm.public.Lesson.where({ id: first.lesson.id }).updateAll({ title: words })),
+    found(prisma.orm.public.BrandProblem.where({ id: problem.id }).updateAll({ title: words })),
+    prisma.orm.public.BrandPerson.create({
+      consentedAt: new Date(),
+      organizationId,
+      userId: learner.id,
     }),
     subscribeCompany(organizationId),
   ]);
@@ -94,13 +100,13 @@ async function twoCompanies() {
   const [ours, theirs] = await Promise.all([
     nameRecords(here, CURRENT),
     nameRecords(there, ELSEWHERE),
-    prisma.member.createMany({
-      data: [here, there].map(({ organization }) => ({
+    prisma.orm.public.Member.createAndCount(
+      [here, there].map(({ organization }) => ({
         organizationId: organization.id,
         role: "owner" as const,
         userId: account.userId,
       })),
-    }),
+    ),
   ]);
 
   return { account, host: `${here.organization.slug}.zoonk.app`, ours, theirs };
