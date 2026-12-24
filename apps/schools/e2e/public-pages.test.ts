@@ -1,4 +1,5 @@
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { writeItems } from "../../../packages/core/src/schools/_test-utils/written-item";
 
 test("the school's name typed on the home page goes with the visitor, before any script loads", async ({
   browser,
@@ -65,4 +66,23 @@ test("an AI agent asking for Markdown reads the prices of every country", async 
 
   expect(response.headers()["content-type"]).toContain("text/markdown");
   expect(await response.text()).toContain("School 48, School and lessons 180");
+});
+
+test("a teacher who searched a code reads its class, prints its worksheet, and finds no page for one nobody wrote", async ({
+  page,
+  request,
+}) => {
+  const { curriculum } = await writeItems();
+  const code = `${curriculum}-one`;
+
+  const response = await page.goto(`/codes/world/${code}`);
+
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Item 1");
+  await expect(page.getByText("Fold the strip.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Print" }).first()).toBeVisible();
+
+  const missing = await request.get(`/codes/world/${curriculum}-two`);
+
+  expect(missing.status()).toBe(404);
 });

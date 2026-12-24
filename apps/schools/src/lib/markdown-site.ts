@@ -39,5 +39,6 @@ export const MARKDOWN_SITE: MarkdownSite = {
   name: "Zoonk for Schools",
   starts: [],
   url: SCHOOLS_URL,
-  without: ["/today"],
+  // Each code's page is found by its own address, in the sitemap.
+  without: ["/codes", "/today"],
 };

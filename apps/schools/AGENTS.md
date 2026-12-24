@@ -33,7 +33,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 One app for everyone in a school: teachers, students, families, the office and the principal. Its public pages are static; the rest is signed in.
 
-- **Public pages are `[lang]/(site)`,** drawn with the public site's kit ([public site](../../.agents/skills/zoonk-design/references/public-site.md)) and `public-site.css`. They ask our API and database nothing: only the form on `/towns` sends something, when somebody presses it. A new one joins `src/lib/alternates.ts` and `src/lib/markdown-site.ts`.
+- **Public pages are `[lang]/(site)`,** drawn with the public site's kit ([public site](../../.agents/skills/zoonk-design/references/public-site.md)) and `public-site.css`. They ask our API and database nothing: only the form on `/towns` sends something, when somebody presses it, and a written code's page (`/codes`) reads the shared library when it's built. That one is in its curriculum's language alone, draws the same pieces as `/library/<item>`, and ends with the license's credit. A new one joins `src/lib/alternates.ts` and `src/lib/markdown-site.ts`.
 - **Pages with the sidebar are `[lang]/(app)`.** Its one layout draws the frame and never remounts. A page the sidebar lists draws `SchoolRootPage` and joins `useSchoolPlaces`; one opened from it draws `PlaceChildPage` from `@zoonk/learn/shell/place-page`.
 - **A full-screen task sits beside `(app)`,** with a layout that imports `utilities.css` and wraps `AppMessages` and `SchoolProviders`.
 - **The public site says only what the app does today.** A PR that adds or changes something people in a school do updates these pages in the same change, and each sentence on `/safety` is true of the code and tested.
