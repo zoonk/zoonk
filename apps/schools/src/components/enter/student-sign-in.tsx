@@ -17,12 +17,16 @@ import { type EnterProblem, useEnter } from "./use-enter";
 export function StudentSignIn({
   adult: signedIn,
   classes: known,
+  hasLeft: isLeft,
 }: {
   adult: string | null;
   /** The classes that share this device. None on a device nobody has used. */
   classes: readonly SignInClass[];
+  /** Every class that shares this device is of a school that left. */
+  hasLeft: boolean;
 }) {
   const { adult, onEnded } = useAdultHere(signedIn);
+  const [hasLeft, setHasLeft] = useState(isLeft);
   const [found, setFound] = useState<SignInClass | null>(null);
   const [isTypingClass, setIsTypingClass] = useState(known.length === 0);
   const [currentCode, setCurrentCode] = useState(known[0]?.code);
@@ -60,6 +64,18 @@ export function StudentSignIn({
     return <AdultHere name={adult} onEnded={onEnded} />;
   }
 
+  if (hasLeft) {
+    return (
+      <AskTeacher
+        hasLeft
+        onBack={() => {
+          setHasLeft(false);
+          setIsTypingClass(true);
+        }}
+      />
+    );
+  }
+
   if (isTypingClass || !current) {
     return (
       <ClassCodeStep
@@ -68,6 +84,7 @@ export function StudentSignIn({
           setCurrentCode(next.code);
           setIsTypingClass(false);
         }}
+        onLeft={() => setHasLeft(true)}
         start={classes.length > 0 && <StepBack onBack={() => setIsTypingClass(false)} />}
       />
     );
@@ -85,8 +102,8 @@ export function StudentSignIn({
     );
   }
 
-  if (problem === "stopped" || problem === "notFound") {
-    return <AskTeacher onBack={startOver} />;
+  if (problem === "stopped" || problem === "notFound" || problem === "schoolLeft") {
+    return <AskTeacher hasLeft={problem === "schoolLeft"} onBack={startOver} />;
   }
 
   if (problem === "askDevice") {

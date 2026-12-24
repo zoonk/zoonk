@@ -1,6 +1,5 @@
 "use client";
 
-import { type CardSchool, type CardToPrint, PrintCards } from "@/components/keys/print-cards";
 import { useRoleName } from "@/components/people/role-name";
 import { emailInvitationsAction, inviteStaffAction } from "@/lib/access-actions";
 import { useChange } from "@/lib/use-change";
@@ -14,7 +13,9 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { type CardSchool, type CardToPrint, PrintCards } from "@zoonk/print/print-cards";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
@@ -98,6 +99,7 @@ export function InviteStaff({
   staff: readonly Staff[];
 }) {
   const t = useExtracted();
+  const locale = useAppLocale();
   const router = useRouter();
   const { change, pending } = useChange();
   const [printing, setPrinting] = useState<CardToPrint[] | null>(null);
@@ -185,6 +187,7 @@ export function InviteStaff({
       </BottomBar>
       {printing && (
         <PrintCards
+          language={locale}
           cards={printing}
           onDone={() => setPrinting(null)}
           school={school}

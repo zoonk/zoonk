@@ -14,6 +14,7 @@ import {
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
+import { type Route } from "next";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useState } from "react";
 import { SCHOOLS, STUDENTS } from "../school-words";
@@ -43,6 +44,7 @@ export function PlanSheet({
   running,
   schoolId,
   startsOpen,
+  thenOpen,
 }: {
   children: React.ReactNode;
   draft: ContractDraft;
@@ -53,6 +55,8 @@ export function PlanSheet({
   running: readonly RunningPlan[];
   schoolId: string;
   startsOpen: boolean;
+  /** Where to go once the plan is given. */
+  thenOpen: Route | null;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(startsOpen);
@@ -85,7 +89,14 @@ export function PlanSheet({
             draft={draft}
             // What they have changed, so the next form starts from it.
             key={JSON.stringify([draft, running])}
-            onGiven={() => change(false)}
+            onGiven={() => {
+              if (thenOpen) {
+                setOpen(false);
+                router.replace(thenOpen, { scroll: false });
+              } else {
+                change(false);
+              }
+            }}
             ownerId={schoolId}
             people={STUDENTS}
             placeWords={SCHOOLS}

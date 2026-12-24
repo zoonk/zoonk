@@ -6,7 +6,8 @@ import { type FoundTarget } from "../access/targets";
 
 type Entry = {
   action: SchoolAction;
-  actor: { name: string; personId: string; role: string } | null;
+  /** Null when the school's own rules did it. Our team has a name here and is nobody of the school's. */
+  actor: { name: string; personId: string | null; role: string } | null;
   after: SchoolFields | null;
   area: SchoolArea;
   before: SchoolFields | null;

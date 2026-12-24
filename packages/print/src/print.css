@@ -384,6 +384,7 @@
   }
 
   b {
+    flex: none;
     margin-left: auto;
     font-family: var(--print-mono);
     font-size: 11pt;
