@@ -1,6 +1,6 @@
 /* oxlint-disable max-lines -- One law is one file, in every language it’s read in. */
 import { type Requirement } from "../../requirement-contract";
-import { AI_ACT, GDPR } from "./texts";
+import { AI_ACT, AI_PROHIBITED, GDPR } from "./texts";
 import { LAW_SETS_NO_HOURS, UNION_LANGUAGES } from "./words";
 
 const source = (article: string) => ({ article, text: AI_ACT.id });
@@ -25,6 +25,20 @@ export const euAiHiring: Requirement = {
         it: "Perché l’IA che aiuta a scegliere le persone è considerata ad alto rischio",
         pl: "Dlaczego AI, która pomaga wybierać ludzi, to system wysokiego ryzyka",
         pt: "Por que a IA que ajuda a escolher pessoas é considerada de alto risco",
+      },
+    },
+    {
+      by: "lesson",
+      from: [source("art. 5(1)(f)"), { article: "points 253 and 254", text: AI_PROHIBITED.id }],
+      id: "no-emotions",
+      words: {
+        de: "Die Gefühle von Bewerbenden liest keine KI aus: Das ist schon heute verboten, auch im Gespräch",
+        en: "No AI reads a candidate’s emotions: it’s banned already, in interviews too",
+        es: "Ninguna IA lee las emociones de quien se postula: ya está prohibido, también en la entrevista",
+        fr: "Aucune IA ne lit les émotions des candidats : c’est déjà interdit, en entretien aussi",
+        it: "Nessuna IA legge le emozioni di chi si candida: è già vietato, anche al colloquio",
+        pl: "Żadna AI nie odczytuje emocji kandydatów: to już zakazane, także na rozmowie",
+        pt: "Nenhuma IA lê as emoções de quem se candidata: já é proibido, também na entrevista",
       },
     },
     {
@@ -183,7 +197,7 @@ export const euAiHiring: Requirement = {
   languages: UNION_LANGUAGES,
   lessons: [
     {
-      covers: ["why-high-risk"],
+      covers: ["why-high-risk", "no-emotions"],
       title: {
         de: "Warum es hier strenger zugeht",
         en: "Why the rules are stricter here",
@@ -307,7 +321,7 @@ export const euAiHiring: Requirement = {
     },
   },
   subject: "aiOversight",
-  texts: [AI_ACT, GDPR],
+  texts: [AI_ACT, GDPR, AI_PROHIBITED],
   time: { minimum: [], words: LAW_SETS_NO_HOURS },
   when: {
     again: [],

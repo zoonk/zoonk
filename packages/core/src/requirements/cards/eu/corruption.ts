@@ -263,7 +263,8 @@ export const euCorruption: Requirement = {
       },
     },
   ],
-  places: [{ country: "EU" }],
+  // Recital 50: Denmark isn't bound by the directive this card stands on.
+  places: [{ country: "EU", except: ["DK"] }],
   proof: { keep: [], shows: [], words: NO_RULE_ON_PROOF },
   subject: "corruption",
   texts: [
@@ -297,13 +298,13 @@ export const euCorruption: Requirement = {
     ],
     people: EVERYBODY,
     words: {
-      de: "Kein EU-Gesetz schreibt diese Schulung vor. Kommt es zu einer Straftat, kann ein wirksames Programm gegen Korruption die Strafe der Firma senken. In Spanien kann es sie ganz davon befreien. Die Länder haben bis zum 1. Juni 2028 Zeit, die neue EU-Richtlinie umzusetzen.",
-      en: "No European law orders this training. If a crime happens, a program against corruption that really works can lower the company’s penalty, and in Spain it can clear the company. Countries have until June 1, 2028 to bring in the new European directive.",
-      es: "Ninguna ley europea obliga a esta formación. Si ocurre un delito, un programa contra la corrupción que funcione de verdad puede reducir la pena de la empresa, y en España puede librarla de ella. Los países tienen hasta el 1 de junio de 2028 para aplicar la nueva directiva europea.",
-      fr: "Aucune loi européenne n’impose cette formation. En cas d’infraction, un programme anticorruption vraiment efficace peut réduire la peine de l’entreprise, et en Espagne il peut l’en exempter. Les pays ont jusqu’au 1er juin 2028 pour appliquer la nouvelle directive européenne.",
-      it: "Nessuna legge europea impone questa formazione. Se avviene un reato, un programma anticorruzione che funziona davvero può ridurre la pena dell’azienda, e in Spagna può esentarla. I Paesi hanno tempo fino al 1º giugno 2028 per applicare la nuova direttiva europea.",
-      pl: "Żadne prawo UE nie nakazuje tego szkolenia. Jeśli dojdzie do przestępstwa, naprawdę działający program antykorupcyjny może zmniejszyć karę dla firmy, a w Hiszpanii może ją od niej uwolnić. Kraje mają czas do 1 czerwca 2028 r. na wdrożenie nowej dyrektywy UE.",
-      pt: "Nenhuma lei europeia obriga este treinamento. Se ocorre um crime, um programa contra a corrupção que funcione de verdade pode reduzir a pena da empresa, e na Espanha pode livrar a empresa dela. Os países têm até 1º de junho de 2028 para aplicar a nova diretiva europeia.",
+      de: "Kein EU-Gesetz schreibt diese Schulung vor. Kommt es zu einer Straftat, kann ein wirksames Programm gegen Korruption die Strafe der Firma senken. In Spanien kann es sie ganz davon befreien. Die Länder haben bis zum 1. Juni 2028 Zeit, die neue EU-Richtlinie umzusetzen. Für Dänemark gilt sie nicht.",
+      en: "No European law orders this training. If a crime happens, a program against corruption that really works can lower the company’s penalty, and in Spain it can clear the company. Countries have until June 1, 2028 to bring in the new European directive. It doesn’t bind Denmark.",
+      es: "Ninguna ley europea obliga a esta formación. Si ocurre un delito, un programa contra la corrupción que funcione de verdad puede reducir la pena de la empresa, y en España puede librarla de ella. Los países tienen hasta el 1 de junio de 2028 para aplicar la nueva directiva europea. A Dinamarca no la obliga.",
+      fr: "Aucune loi européenne n’impose cette formation. En cas d’infraction, un programme anticorruption vraiment efficace peut réduire la peine de l’entreprise, et en Espagne il peut l’en exempter. Les pays ont jusqu’au 1er juin 2028 pour appliquer la nouvelle directive européenne. Elle ne lie pas le Danemark.",
+      it: "Nessuna legge europea impone questa formazione. Se avviene un reato, un programma anticorruzione che funziona davvero può ridurre la pena dell’azienda, e in Spagna può esentarla. I Paesi hanno tempo fino al 1º giugno 2028 per applicare la nuova direttiva europea. Non vincola la Danimarca.",
+      pl: "Żadne prawo UE nie nakazuje tego szkolenia. Jeśli dojdzie do przestępstwa, naprawdę działający program antykorupcyjny może zmniejszyć karę dla firmy, a w Hiszpanii może ją od niej uwolnić. Kraje mają czas do 1 czerwca 2028 r. na wdrożenie nowej dyrektywy UE. Danii ona nie wiąże.",
+      pt: "Nenhuma lei europeia obriga este treinamento. Se ocorre um crime, um programa contra a corrupção que funcione de verdade pode reduzir a pena da empresa, e na Espanha pode livrar a empresa dela. Os países têm até 1º de junho de 2028 para aplicar a nova diretiva europeia. Ela não vale para a Dinamarca.",
     },
   },
 };

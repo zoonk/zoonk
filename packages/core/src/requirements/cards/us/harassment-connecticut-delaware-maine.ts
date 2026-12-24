@@ -1,4 +1,11 @@
 import { type Requirement } from "../../requirement-contract";
+import {
+  CT_COMPLAINTS,
+  DE_CHAPTER_7,
+  DE_DISCRIMINATION,
+  ME_4611,
+  SEXUAL_ASSAULT_HOTLINE,
+} from "./lesson-texts";
 import { CONNECTICUT, DELAWARE, MAINE } from "./places";
 import { CT_HARASSMENT_FAQ, CT_REGULATIONS, DE_711A, ME_807 } from "./texts";
 
@@ -124,6 +131,13 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
     { covers: ["prevention"], title: { en: "Stopping it early", es: "Frenarlo a tiempo" } },
     {
       covers: ["where-to-complain", "answer-questions"],
+      from: [
+        { article: "300 days", text: CT_COMPLAINTS.id },
+        { article: "302-761-8200", text: DE_DISCRIMINATION.id },
+        { article: "300 days", text: DE_CHAPTER_7.id },
+        { article: "300 days, under oath", text: ME_4611.id },
+        { article: "800-656-4673", text: SEXUAL_ASSAULT_HOTLINE.id },
+      ],
       title: { en: "Where to go for help", es: "Dónde pedir ayuda" },
     },
     { covers: ["managers"], title: { en: "If you lead people", es: "Si tienes gente a cargo" } },
@@ -170,7 +184,17 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
     },
   },
   subject: "harassment",
-  texts: [CT_HARASSMENT_FAQ, CT_REGULATIONS, DE_711A, ME_807],
+  texts: [
+    CT_HARASSMENT_FAQ,
+    CT_REGULATIONS,
+    DE_711A,
+    ME_807,
+    CT_COMPLAINTS,
+    DE_DISCRIMINATION,
+    DE_CHAPTER_7,
+    ME_4611,
+    SEXUAL_ASSAULT_HOTLINE,
+  ],
   time: {
     minimum: [{ for: { places: [CONNECTICUT] }, from: [WHO_IN_CONNECTICUT], minutes: 2 * HOUR }],
     words: {

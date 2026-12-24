@@ -1,10 +1,18 @@
 import { type Requirement } from "../../requirement-contract";
 import { GREAT_BRITAIN } from "./places";
-import { ACAS_SEXUAL_HARASSMENT, EQUALITY_ACT, HARASSMENT_GUIDANCE } from "./texts";
+import {
+  ACAS_SEXUAL_HARASSMENT,
+  ACAS_TIME_LIMITS,
+  EASS,
+  EQUALITY_ACT,
+  HARASSMENT_GUIDANCE,
+} from "./texts";
 
 const act = (article: string) => ({ article, text: EQUALITY_ACT.id });
 const acas = (article: string) => ({ article, text: ACAS_SEXUAL_HARASSMENT.id });
 const guidance = (article: string) => ({ article, text: HARASSMENT_GUIDANCE.id });
+
+const time = { article: "after 1 October 2026", text: ACAS_TIME_LIMITS.id };
 
 const TRAINING = acas("Inform and train workers");
 
@@ -14,7 +22,9 @@ export const gbHarassment: Requirement = {
       by: "lesson",
       from: [TRAINING, act("section 26")],
       id: "what-it-is",
-      words: { en: "What sexual harassment is, and how to recognize it" },
+      words: {
+        en: "What harassment is and how to recognize it: sexual, or about race, religion, disability, age and the rest the law protects",
+      },
     },
     {
       by: "lesson",
@@ -24,9 +34,11 @@ export const gbHarassment: Requirement = {
     },
     {
       by: "lesson",
-      from: [acas("Create the right culture"), acas("Encourage workers to report")],
+      from: [acas("Create the right culture"), acas("Encourage workers to report"), time],
       id: "report",
-      words: { en: "How to report it, to more than one person, without being punished for it" },
+      words: {
+        en: "How to report it, to more than one person, without being punished for it, and the 6 months less a day to go to a tribunal",
+      },
     },
     {
       by: "lesson",
@@ -56,12 +68,16 @@ export const gbHarassment: Requirement = {
     { covers: ["what-it-is"], title: { en: "What harassment is, and what it isn’t" } },
     { covers: ["what-it-is"], title: { en: "Banter, messages and work socials" } },
     { covers: ["customers"], title: { en: "The customer isn’t always right" } },
-    { covers: ["report", "policy"], title: { en: "How to report it here" } },
+    {
+      covers: ["report", "policy"],
+      from: [{ article: "0808 800 0082", text: EASS.id }],
+      title: { en: "How to report it here" },
+    },
     { covers: ["managers", "risks"], title: { en: "If you lead people" } },
   ],
-  name: { en: "Sexual harassment at work, customers included" },
+  name: { en: "Harassment at work, customers included" },
   needs: [
-    { id: "policy", words: { en: "Your policy on sexual harassment" } },
+    { id: "policy", words: { en: "Your policy on harassment" } },
     { id: "reportingChannel", words: { en: "How people report it" } },
     { id: "contacts", words: { en: "Two people anybody can turn to" } },
     { id: "risks", words: { en: "Where your people meet customers, alone or late" } },
@@ -78,7 +94,7 @@ export const gbHarassment: Requirement = {
     },
   },
   subject: "harassment",
-  texts: [EQUALITY_ACT, ACAS_SEXUAL_HARASSMENT, HARASSMENT_GUIDANCE],
+  texts: [EQUALITY_ACT, ACAS_SEXUAL_HARASSMENT, HARASSMENT_GUIDANCE, EASS, ACAS_TIME_LIMITS],
   time: { minimum: [], words: { en: "The law sets no hours." } },
   when: {
     again: [{ from: [TRAINING], months: "companySets" }],
@@ -93,7 +109,7 @@ export const gbHarassment: Requirement = {
     from: [act("sections 40A, 109 and 124A"), TRAINING, guidance("Where these changes apply")],
     people: { en: "Everybody, with an extra part for managers" },
     words: {
-      en: "Every employer in England, Wales and Scotland. Since October 30, 2026, they have to take all reasonable steps to prevent sexual harassment, and training is one that Acas lists. A tribunal can add up to 25% to what a company pays when it didn’t. Northern Ireland has its own law.",
+      en: "Every employer in England, Wales and Scotland. Since October 30, 2026, they have to take all reasonable steps to prevent sexual harassment, and not let customers or others from outside harass anybody, about sex, race, religion, disability or the rest. Training is one of the steps Acas lists. A tribunal can add up to 25% to what a company pays when it didn’t. Northern Ireland has its own law.",
     },
   },
 };

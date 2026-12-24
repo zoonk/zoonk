@@ -144,10 +144,14 @@ const textSchema = z.string().trim().min(1);
 /** English, and each language of the card. */
 const wordsSchema = z.partialRecord(localeSchema, textSchema).and(z.object({ en: textSchema }));
 
-/** `EU` is every member state; a region is the code after the country's in ISO 3166-2. */
+/** `EU` is every member state, less those a text doesn't bind; a region is the code after the country's in ISO 3166-2. */
 const placeSchema = z.strictObject({
   city: textSchema.optional(),
   country: z.string().refine((code) => code === "EU" || isCountryCode(code)),
+  except: z
+    .array(z.string().refine((code) => isCountryCode(code)))
+    .min(1)
+    .optional(),
   region: textSchema.optional(),
 });
 
@@ -275,6 +279,9 @@ const changeSchema = clauseSchema.extend({
   words: wordsSchema,
 });
 
+/** Decided, or ordered by a law, with no day yet. Once it has one it's a change. */
+const comingSchema = clauseSchema.omit({ since: true }).extend({ words: wordsSchema });
+
 const keepSchema = clauseSchema.extend({
   after: z.enum(["expiry", "training"]),
   /** Left out, the whole record. */
@@ -308,6 +315,8 @@ export const requirementSchema = z.strictObject({
   changes: z.array(changeSchema).min(1).optional(),
   /** A test the text asks for. `mark` is the least share of right answers it sets, from 0 to 1. */
   check: z.array(checkSchema),
+  /** What's on its way and has no day, so nobody is surprised. */
+  coming: z.array(comingSchema).min(1).optional(),
   id: idSchema,
   /** The place's own languages, which every text a person reads has beside English. */
   languages: z.array(localeSchema).min(1),
