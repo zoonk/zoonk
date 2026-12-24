@@ -1,14 +1,35 @@
 "use client";
 
+import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceSideNavigation, PlaceTabBar } from "@zoonk/learn/shell/place-navigation";
 import { type FramePlace } from "@zoonk/learn/shell/places";
 import { WithPathname } from "@zoonk/learner-web/frame/with-pathname";
-import { SunIcon } from "lucide-react";
+import { PresentationIcon, SunIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-function useSchoolPlaces(): FramePlace[] {
+type Props = { areas?: SchoolAreas };
+
+const NOWHERE: SchoolAreas = {};
+
+/** Everyone has Today. The rest is what this person may open at the school the menu shows. */
+function useSchoolPlaces(areas: SchoolAreas): FramePlace[] {
   const t = useExtracted();
-  return [{ href: "/today", icon: SunIcon, label: t("Today"), tab: true }];
+
+  const places: (FramePlace | undefined)[] = [
+    { href: "/today", icon: SunIcon, label: t("Today"), tab: true },
+    areas.classes && {
+      href: "/classes",
+      icon: PresentationIcon,
+      label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
+      tab: true,
+    },
+    // A teacher finds their own students in their classes.
+    areas.people === "change"
+      ? { href: "/people", icon: UsersIcon, label: t("People"), tab: true }
+      : undefined,
+  ];
+
+  return places.filter((place) => place !== undefined);
 }
 
 function useNavigationLabel() {
@@ -20,9 +41,9 @@ function useNavigationLabel() {
   });
 }
 
-export function SchoolSideNavigation() {
+export function SchoolSideNavigation({ areas = NOWHERE }: Props) {
   const label = useNavigationLabel();
-  const places = useSchoolPlaces();
+  const places = useSchoolPlaces(areas);
 
   return (
     <WithPathname>
@@ -31,9 +52,9 @@ export function SchoolSideNavigation() {
   );
 }
 
-export function SchoolTabBar() {
+export function SchoolTabBar({ areas = NOWHERE }: Props) {
   const label = useNavigationLabel();
-  const places = useSchoolPlaces();
+  const places = useSchoolPlaces(areas);
 
   return (
     <WithPathname>

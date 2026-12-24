@@ -1,10 +1,7 @@
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { type TransactionClient, sql } from "@zoonk/db";
 import { z } from "zod";
-import {
-  LESSON_ORGANIZATION_SELECT,
-  getContentOwner,
-} from "../../library/_utils/content-organization";
+import { getContentOwner } from "../../library/_utils/content-organization";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import {
   questionItemData,
@@ -243,8 +240,8 @@ export const questionCreate = createHandler({
   write: async (tx, { id, row }, { fixId, now, writer }) => {
     const lesson = await tx.lesson.findUniqueOrThrow({
       select: {
-        ...LESSON_ORGANIZATION_SELECT,
         language: true,
+        organizationId: true,
         ownerId: true,
         stage: true,
         visibility: true,

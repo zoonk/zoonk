@@ -5,7 +5,7 @@ import { getSession } from "../../users/get-session";
 import { type SchoolSessionRow, readSchoolSession } from "../sessions/read-school-session";
 
 /** One person this caller is at one school. */
-export type SchoolPlace = {
+type SchoolPlace = {
   /** The one message a link opened, which is then all they may reach. */
   deliveryId?: string | null;
   personId: string;
@@ -18,8 +18,9 @@ export type SchoolCaller =
 
 function toCaller(rows: SchoolSessionRow[]): SchoolCaller | null {
   const [first] = rows;
+  const isMixed = rows.some(({ kind }) => kind !== first?.kind);
 
-  return first
+  return first && !isMixed
     ? {
         kind: first.kind,
         places: rows.map(({ deliveryId, personId, schoolId }) => ({

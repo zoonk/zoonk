@@ -115,6 +115,8 @@ type LessonPlayerConfig = {
   routes: LessonPlayerRoutes;
   savingSounds?: boolean;
   setSoundsEnabled: (enabled: boolean) => void;
+  /** Right answers in a row, beside a verdict. A host that ranks nobody leaves it out. */
+  showsStreak?: boolean;
   slots: LessonPlayerSlots;
   soundsEnabled: boolean;
   track: TrackEvent;

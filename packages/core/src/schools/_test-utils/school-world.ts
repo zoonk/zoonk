@@ -1,22 +1,27 @@
 import { randomUUID } from "node:crypto";
-import { type User, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { headers } from "next/headers";
-import { vi } from "vitest";
-import { mockAccountSession, mockSession } from "../../_test-utils/mock-session";
+import { recordSecondStep } from "../access/second-step";
+import { workInSchool } from "../access/work-in-school";
 import {
-  type SeededAdult,
-  type SeededSchool,
   seededClassId,
   seededEnrollmentId,
   seededId,
   seededPersonId,
   seededSubjectId,
-  writeSchool,
-} from "../seed/write-school";
-import { SCHOOL_SESSION_HEADER, digestToken } from "../sessions/school-session-token";
-
-const FAR = new Date("2099-01-01");
+} from "../seed/seeded-ids";
+import { type SeededAdult, type SeededSchool, writeSchool } from "../seed/write-school";
+import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
+import { type GivenPlace, giveSchoolLesson, writeSchoolCourse } from "./seeded-lesson";
+import {
+  type Account,
+  type Identity,
+  type SchoolSessionInput,
+  addSchoolSession,
+  addSession,
+  asSomeone,
+  signInToSchool,
+  signInWithSchoolSession,
+} from "./sign-in";
 
 /** Class 6A is the one everybody below has something to do with, and nobody has anything to do with 7B. */
 const CLASSES = [
@@ -33,7 +38,15 @@ const CLASSES = [
 ] as const satisfies SeededSchool["classes"];
 
 const AVA = CLASSES[0].students[0];
+const BEN = CLASSES[0].students[1];
 const NOAH = CLASSES[1].students[0];
+
+/** Something for every child, so nobody's answer is empty and one that holds somebody else's is noticed. */
+export const LIFE_FOR_EVERY_CHILD = [
+  { alert: { kind: "asthma", name: AVA, words: "Inhaler" }, className: "6A", subject: "science" },
+  { alert: { kind: "asthma", name: BEN, words: "Inhaler" }, className: "6A", subject: "math" },
+  { alert: { kind: "asthma", name: NOAH, words: "Inhaler" }, className: "7B", subject: "math" },
+] as const satisfies SeededSchool["life"];
 
 const STAFF = {
   coordinator: { name: ["Cora", "Bell"], role: "coordinator" },
@@ -57,7 +70,10 @@ const FAMILIES = {
   mother: { children: [{ maySee: true, name: AVA }], name: ["Maya", "Moss"], relation: "mother" },
 } as const;
 
-export type Persona = keyof typeof FAMILIES | keyof typeof STAFF | "student" | "townOffice";
+/** People with no account: a child, a mother on a phone she proved, and whoever holds a message's link. */
+type WithoutAccount = "linkHolder" | "motherByPhone" | "student";
+
+export type Persona = WithoutAccount | keyof typeof FAMILIES | keyof typeof STAFF | "townOffice";
 
 export const PERSONAS: readonly Persona[] = [
   "coordinator",
@@ -67,8 +83,10 @@ export const PERSONAS: readonly Persona[] = [
   "former",
   "helper",
   "homeroom",
+  "linkHolder",
   "mathTeacher",
   "mother",
+  "motherByPhone",
   "office",
   "principal",
   "student",
@@ -81,8 +99,10 @@ export type WorldPlace = {
   classId: string;
   classSubjectId: string;
   enrollmentId: string;
+  given: GivenPlace;
   personId: string;
   schoolId: string;
+  yearId: string;
 };
 
 function toPlace({
@@ -93,53 +113,23 @@ function toPlace({
   className: string;
   key: string;
   student: readonly [string, string];
-}): WorldPlace {
+}): Omit<WorldPlace, "given"> {
   return {
     classId: seededClassId(key, className),
     classSubjectId: seededSubjectId(key, { name: className, subject: "math" }),
     enrollmentId: seededEnrollmentId(key, student),
     personId: seededPersonId(key, student),
     schoolId: seededId(key, "school"),
+    yearId: seededId(key, "year"),
   };
 }
 
-type Account = Pick<User, "email" | "id" | "name">;
-
-/** Signs in as an account whose session row is really there, since schools read it fresh. */
-export async function signInToSchool(account: Account): Promise<string> {
-  const session = await prisma.session.create({
-    data: { expiresAt: FAR, token: randomUUID(), userId: account.id },
-  });
-
-  vi.mocked(headers).mockResolvedValue(new Headers());
-  mockAccountSession({ sessionId: session.id, user: account });
-  return session.id;
+function toOther(key: string, name: readonly [string, string]) {
+  return { ids: [seededPersonId(key, name), seededEnrollmentId(key, name)], name };
 }
 
-export function signOutOfSchool(): void {
-  vi.mocked(headers).mockResolvedValue(new Headers());
-  mockSession(null);
-}
-
-/** Signs in a child or a family with a session of their own. */
-export async function signInWithSchoolSession({
-  kind = "student",
-  personId,
-  schoolId,
-}: {
-  kind?: "family" | "student";
-  personId: string;
-  schoolId: string;
-}): Promise<string> {
-  const token = randomUUID();
-
-  await prisma.schoolSession.create({
-    data: { endsAt: FAR, kind, personId, schoolId, tokenDigest: digestToken(token) },
-  });
-
-  mockSession(null);
-  vi.mocked(headers).mockResolvedValue(new Headers({ [SCHOOL_SESSION_HEADER]: token }));
-  return token;
+function isWithoutAccount(persona: Persona): persona is WithoutAccount {
+  return persona === "linkHolder" || persona === "motherByPhone" || persona === "student";
 }
 
 async function addAccounts<Key extends string>(
@@ -153,11 +143,33 @@ async function addAccounts<Key extends string>(
   return Object.fromEntries(users) as Record<Key, Account>;
 }
 
+/** Every school of the world has its class and child, whose teacher gave the same lesson. */
+async function givePlaces(keys: Record<"home" | "practice" | "sibling" | "stranger", string>) {
+  const course = await writeSchoolCourse();
+
+  const giveIn = async (place: ReturnType<typeof toPlace>): Promise<WorldPlace> => ({
+    ...place,
+    given: await giveSchoolLesson(place, course),
+  });
+
+  const placeOf = (key: string) => giveIn(toPlace({ className: "6A", key, student: AVA }));
+
+  const [home, homeElsewhere, practice, sibling, stranger] = await Promise.all([
+    placeOf(keys.home),
+    giveIn(toPlace({ className: "7B", key: keys.home, student: NOAH })),
+    placeOf(keys.practice),
+    placeOf(keys.sibling),
+    placeOf(keys.stranger),
+  ]);
+
+  return { course, home, homeElsewhere, practice, sibling, stranger };
+}
+
 /**
  * Two schools of one town, a stranger's school and a practice space, with one person of every kind at the
  * first. `teacherAndParent` teaches 6A's math there and is a parent at the stranger's.
  */
-export async function makeSchoolWorld() {
+export async function makeSchoolWorld({ life }: Pick<SeededSchool, "life"> = {}) {
   const run = randomUUID();
 
   const keys = {
@@ -169,7 +181,7 @@ export async function makeSchoolWorld() {
   };
 
   const accounts = await addAccounts([
-    ...PERSONAS.filter((persona) => persona !== "student"),
+    ...PERSONAS.filter((persona) => !isWithoutAccount(persona)),
     "practicePrincipal",
     "strangerPrincipal",
     "teacherAndParent",
@@ -195,81 +207,135 @@ export async function makeSchoolWorld() {
     ],
   });
 
-  await writeSchool({
-    ...shared,
-    confirmed: true,
-    families: Object.entries(FAMILIES).map(([persona, family]) => ({
-      ...family,
-      email: persona === "mother" ? accounts.mother.email : accounts.father.email,
-    })),
-    key: keys.home,
-    name: "Riverside Middle School",
-    parentKey: keys.town,
-    staff: [
-      ...Object.entries(STAFF).map(([persona, adult]) => ({
-        ...adult,
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The keys of `STAFF` are its people.
-        email: accounts[persona as keyof typeof STAFF].email,
+  // The town is there, so the schools that name it can come together.
+  await Promise.all([
+    writeSchool({
+      ...shared,
+      confirmed: true,
+      families: Object.entries(FAMILIES).map(([persona, family]) => ({
+        ...family,
+        email: persona === "mother" ? accounts.mother.email : accounts.father.email,
       })),
-      {
-        email: accounts.teacherAndParent.email,
-        name: ["Theo", "Park"],
-        place: { inClass: "6A", subject: "math" },
-        role: "teacher",
+      key: keys.home,
+      life,
+      name: "Riverside Middle School",
+      parentKey: keys.town,
+      staff: [
+        ...Object.entries(STAFF).map(([persona, adult]) => ({
+          ...adult,
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The keys of `STAFF` are its people.
+          email: accounts[persona as keyof typeof STAFF].email,
+        })),
+        {
+          email: accounts.teacherAndParent.email,
+          name: ["Theo", "Park"],
+          place: { inClass: "6A", subject: "math" },
+          role: "teacher",
+        },
+      ],
+    }),
+    writeSchool({
+      ...shared,
+      confirmed: true,
+      key: keys.sibling,
+      name: "Hilltop Middle School",
+      parentKey: keys.town,
+      staff: [...withoutEmail, STAFF.principal],
+    }),
+    writeSchool({
+      ...shared,
+      confirmed: true,
+      families: [
+        {
+          children: [{ maySee: true, name: AVA }],
+          email: accounts.teacherAndParent.email,
+          name: ["Theo", "Park"],
+          relation: "father",
+        },
+      ],
+      key: keys.stranger,
+      name: "Harbor Academy",
+      staff: [{ ...STAFF.principal, email: accounts.strangerPrincipal.email }, STAFF.counselor],
+    }),
+    writeSchool({
+      ...shared,
+      confirmed: false,
+      key: keys.practice,
+      name: "Someone's practice space",
+      staff: [{ ...STAFF.principal, email: accounts.practicePrincipal.email }],
+    }),
+  ]);
+
+  const { course, home, homeElsewhere, practice, sibling, stranger } = await givePlaces(keys);
+
+  const motherId = seededPersonId(keys.home, FAMILIES.mother.name);
+
+  const delivery = await workInSchool(home.schoolId, ({ db }) =>
+    db.messageDelivery.create({
+      data: {
+        message: {
+          create: { aboutId: home.personId, language: "en", words: "Is Ava coming today?" },
+        },
+        person: { connect: { id: motherId } },
       },
-    ],
-  });
+    }),
+  );
 
-  await writeSchool({
-    ...shared,
-    confirmed: true,
-    key: keys.sibling,
-    name: "Hilltop Middle School",
-    parentKey: keys.town,
-    staff: [...withoutEmail, STAFF.principal],
-  });
+  const deliveryId = delivery?.id ?? "";
 
-  await writeSchool({
-    ...shared,
-    confirmed: true,
-    families: [
-      {
-        children: [{ maySee: true, name: AVA }],
-        email: accounts.teacherAndParent.email,
-        name: ["Theo", "Park"],
-        relation: "father",
-      },
-    ],
-    key: keys.stranger,
-    name: "Harbor Academy",
-    staff: [{ ...STAFF.principal, email: accounts.strangerPrincipal.email }, STAFF.counselor],
-  });
+  const withoutAccount: Record<WithoutAccount, SchoolSessionInput> = {
+    linkHolder: { deliveryId, kind: "family", personId: motherId, schoolId: home.schoolId },
+    motherByPhone: { kind: "family", personId: motherId, schoolId: home.schoolId },
+    student: { personId: home.personId, schoolId: home.schoolId },
+  };
 
-  await writeSchool({
-    ...shared,
-    confirmed: false,
-    key: keys.practice,
-    name: "Someone's practice space",
-    staff: [{ ...STAFF.principal, email: accounts.practicePrincipal.email }],
-  });
+  const identified = new Map<Persona, Promise<Identity>>();
 
-  const placeOf = (key: string) => toPlace({ className: "6A", key, student: AVA });
-  const home = placeOf(keys.home);
+  async function identify(persona: Persona): Promise<Identity> {
+    if (isWithoutAccount(persona)) {
+      const token = await addSchoolSession(withoutAccount[persona]);
+      const request = new Headers({ [SCHOOL_SESSION_HEADER]: token });
+      return { account: null, request, sessionId: null };
+    }
+
+    const account = accounts[persona];
+    const sessionId = await addSession(account);
+    await recordSecondStep({ sessionId, userId: account.id });
+    return { account, request: new Headers(), sessionId };
+  }
 
   return {
     accounts,
+    /** Runs as one of the first school's people, past their second step, beside anybody else. */
+    as: async <T>(persona: Persona, act: () => Promise<T>): Promise<T> => {
+      const identity = identified.get(persona) ?? identify(persona);
+      identified.set(persona, identity);
+      return asSomeone(await identity, act);
+    },
+    /** Runs as whoever opened the practice space, past their second step. */
+    asPracticePrincipal: async <T>(act: () => Promise<T>): Promise<T> => {
+      const account = accounts.practicePrincipal;
+      const sessionId = await addSession(account);
+      await recordSecondStep({ sessionId, userId: account.id });
+      return asSomeone({ account, request: new Headers(), sessionId }, act);
+    },
+    course,
+    /** The mother's copy of a message about the child. */
+    deliveryId,
     home,
     /** Another class and another child of the same school. */
-    homeElsewhere: toPlace({ className: "7B", key: keys.home, student: NOAH }),
-    practice: placeOf(keys.practice),
-    sibling: placeOf(keys.sibling),
+    homeElsewhere,
+    /** The first school's children besides the one everything is about. */
+    others: { classmate: toOther(keys.home, BEN), elsewhere: toOther(keys.home, NOAH) },
+    practice,
+    sibling,
     /** Signs in as one of the first school's people. */
     signIn: (persona: Persona) =>
-      persona === "student"
-        ? signInWithSchoolSession({ personId: home.personId, schoolId: home.schoolId })
+      isWithoutAccount(persona)
+        ? signInWithSchoolSession(withoutAccount[persona])
         : signInToSchool(accounts[persona]),
     staffId: (persona: keyof typeof STAFF) => seededPersonId(keys.home, STAFF[persona].name),
-    stranger: placeOf(keys.stranger),
+    stranger,
     townId: seededId(keys.town, "school"),
   };
 }

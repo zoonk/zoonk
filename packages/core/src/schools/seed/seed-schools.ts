@@ -1,11 +1,14 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { VELDORA_RULES } from "./invented-country";
+import { seedClassLesson } from "./seed-class-lesson";
 import {
   type SeededAdult,
   type SeededFamily,
   type SeededSchool,
   writeSchool,
 } from "./write-school";
+import { type SeededTeaching, seedCurricula, writeTeaching } from "./write-teaching";
 
 const SPRING_YEAR = 2026;
 const AUTUMN_YEAR = 2026;
@@ -35,6 +38,16 @@ const RIVERBEND: SeededSchool = {
         ["Noah", "Reyes"],
         ["Omar", "Saleh"],
         ["Yusuf", "Demir"],
+        ["Amara", "Osei"],
+        ["Diego", "Fuentes"],
+        ["Freya", "Holm"],
+        ["Imani", "Brooks"],
+        ["Lucas", "Tran"],
+        ["Nora", "Feld"],
+        ["Priya", "Rao"],
+        ["Rafael", "Costa"],
+        ["Stella", "Wynn"],
+        ["Theo", "Marsh"],
       ],
       subjects: ["math", "english", "science"],
     },
@@ -51,7 +64,7 @@ const RIVERBEND: SeededSchool = {
       subjects: ["math"],
     },
   ],
-  color: "#1a6b4f",
+  color: "#1d4ed8",
   confirmed: true,
   families: [
     {
@@ -69,19 +82,31 @@ const RIVERBEND: SeededSchool = {
     {
       children: [{ maySee: true, name: ["Omar", "Saleh"] }],
       name: ["Tariq", "Saleh"],
+      phone: "+15035550143",
       relation: "grandfather",
     },
   ],
   key: "seed-riverbend",
-  name: "Riverbend Middle School",
-  place: "US-TX",
+  life: [
+    {
+      alert: {
+        kind: "allergy",
+        name: ["Ben", "Ito"],
+        words: "Peanuts. His pen is in the office, top drawer.",
+      },
+      className: "6A",
+      subject: "math",
+    },
+  ],
+  name: "Riverbend School",
+  place: "US-OR",
   staff: [
-    { email: at("dana"), name: ["Dana", "Whitlock"], role: "principal" },
+    { email: at("dana"), name: ["Dana", "Cole"], role: "principal" },
     { email: at("cora"), name: ["Cora", "Bell"], role: "coordinator" },
     { email: at("rita"), name: ["Rita", "Alvarez"], role: "office" },
-    { email: at("cole"), name: ["Cole", "Yoon"], role: "counselor" },
+    { email: at("nadia"), name: ["Nadia", "Yoon"], role: "counselor" },
     { email: at("fay"), name: ["Fay", "Ortiz"], role: "finance" },
-    { email: at("grace"), name: ["Grace", "Lindqvist"], place: { inClass: "6A" }, role: "teacher" },
+    { email: at("grace"), name: ["Grace", "Lin"], place: { inClass: "6A" }, role: "teacher" },
     {
       email: at("theo"),
       name: ["Theo", "Park"],
@@ -90,7 +115,7 @@ const RIVERBEND: SeededSchool = {
     },
     { email: at("sam"), name: ["Sam", "Weiss"], place: { inClass: "6A" }, role: "substitute" },
   ],
-  timeZone: "America/Chicago",
+  timeZone: "America/Los_Angeles",
   year: AUTUMN_YEAR,
 };
 
@@ -110,11 +135,33 @@ const JARDIM: SeededSchool = {
         ["Íris", "Camargo"],
         ["Joana", "Teles"],
         ["Lia", "Fontes"],
+        ["Manuela", "Prates"],
+        ["Nicolas", "Bueno"],
+        ["Olívia", "Serpa"],
+        ["Pedro", "Valadares"],
+        ["Quésia", "Lemos"],
+        ["Ravi", "Couto"],
+        ["Samuel", "Peçanha"],
+        ["Tainá", "Moreira"],
+        ["Ulisses", "Braga"],
+        ["Valentina", "Rios"],
+        ["Wesley", "Fagundes"],
+        ["Yara", "Nogueira"],
+        ["Zeca", "Paiva"],
+        ["Arthur", "Teixeira"],
+        ["Beatriz", "Muniz"],
+        ["Caio", "Sarmento"],
+        ["Davi", "Esteves"],
+        ["Esther", "Vidal"],
+        ["Gael", "Torquato"],
+        ["Helena", "Dantas"],
+        ["Igor", "Meireles"],
+        ["Júlia", "Carvalhal"],
       ],
       subjects: ["math", "portuguese"],
     },
   ],
-  color: "#2f6fb3",
+  color: "#0e7fb8",
   confirmed: true,
   families: [
     {
@@ -125,14 +172,25 @@ const JARDIM: SeededSchool = {
     },
   ],
   key: "seed-jardim",
-  name: "Colégio Jardim das Águas",
+  life: [
+    {
+      alert: {
+        kind: "allergy",
+        name: ["Joana", "Teles"],
+        words: "Alergia a camarão. O remédio está na mochila dela.",
+      },
+      className: "6º A",
+      subject: "math",
+    },
+  ],
+  name: "Escola Jardim das Águas",
   place: "BR",
   staff: [
     { email: at("sandra"), name: ["Sandra", "Prado"], role: "principal" },
     { email: at("ivo"), name: ["Ivo", "Sampaio"], role: "counselor" },
     {
       email: at("marina"),
-      name: ["Marina", "Duarte"],
+      name: ["Marina", "Alves"],
       place: { inClass: "6º A", subject: "math" },
       role: "teacher",
     },
@@ -178,7 +236,7 @@ const IPE: SeededSchool = {
     { email: at("beto"), name: ["Beto", "Lacerda"], role: "principal" },
     {
       email: at("marina"),
-      name: ["Marina", "Duarte"],
+      name: ["Marina", "Alves"],
       place: { inClass: "7º B", subject: "math" },
       role: "teacher",
     },
@@ -193,7 +251,7 @@ const RIO_MANSO: SeededSchool = {
       grade: "3",
       name: "3º A",
       students: [
-        ["Sofia", "Duarte"],
+        ["Sofia", "Alves"],
         ["Tomás", "Queiroz"],
         ["Vitória", "Neri"],
       ],
@@ -203,9 +261,9 @@ const RIO_MANSO: SeededSchool = {
   confirmed: false,
   families: [
     {
-      children: [{ maySee: true, name: ["Sofia", "Duarte"] }],
+      children: [{ maySee: true, name: ["Sofia", "Alves"] }],
       email: at("marina"),
-      name: ["Marina", "Duarte"],
+      name: ["Marina", "Alves"],
       relation: "mother",
     },
   ],
@@ -252,8 +310,8 @@ const ACACIAS: SeededSchool = {
 const OAKFIELD: SeededSchool = {
   classes: [
     {
-      grade: "7",
-      name: "7 Elm",
+      grade: "5",
+      name: "5 Elm",
       students: [
         ["Imogen", ""],
         ["Rafi", ""],
@@ -264,11 +322,11 @@ const OAKFIELD: SeededSchool = {
   ],
   confirmed: true,
   key: "seed-oakfield",
-  name: "Oakfield School",
+  name: "Oakfield Primary",
   place: "GB",
   staff: [
     { email: at("priya"), name: ["Priya", "Nair"], role: "principal" },
-    { email: at("alun"), name: ["Alun", "Rees"], place: { inClass: "7 Elm" }, role: "teacher" },
+    { email: at("alun"), name: ["Alun", "Rees"], place: { inClass: "5 Elm" }, role: "teacher" },
   ],
   timeZone: "Europe/London",
   year: AUTUMN_YEAR,
@@ -298,7 +356,52 @@ const ORRIN: SeededSchool = {
   year: AUTUMN_YEAR,
 };
 
-const SCHOOLS = [RIVERBEND, JARDIM, TOWN, IPE, RIO_MANSO, ACACIAS, OAKFIELD, ORRIN];
+/** A country that exists only here, with every odd rule at once: five terms, two sessions a day, 1 is best. */
+const HARBOR: SeededSchool = {
+  classes: [
+    {
+      grade: "4",
+      name: "Ring 4 East",
+      students: [
+        ["Ode", ""],
+        ["Runa", ""],
+        ["Tam", ""],
+      ],
+      subjects: ["sea", "sky"],
+    },
+    { grade: "5", name: "Ring 5 East", students: [["Bex", ""]], subjects: ["sea"] },
+  ],
+  confirmed: false,
+  key: "seed-harbor",
+  name: "Harbor Rings School",
+  place: "ZZ",
+  rules: VELDORA_RULES,
+  staff: [
+    { email: at("mira"), name: ["Mira", "Tannen"], role: "principal" },
+    { email: at("osk"), name: ["Osk", "Lund"], place: { inClass: "Ring 4 East" }, role: "teacher" },
+  ],
+  timeZone: "Atlantic/Azores",
+  year: AUTUMN_YEAR,
+};
+
+const at9 = (day: number) => ({ day, ends: "09:50", starts: "09:00" });
+const at11 = (day: number) => ({ day, ends: "11:20", starts: "10:30" });
+
+const TEACHING: { school: SeededSchool; teaching: SeededTeaching[] }[] = [
+  {
+    school: RIVERBEND,
+    teaching: [
+      { meets: [at9(1), at9(3), at9(5)], name: "6A", subject: "math", taught: 0.5 },
+      { meets: [at11(1), at11(3)], name: "7B", subject: "math", taught: 0.4 },
+    ],
+  },
+  {
+    school: JARDIM,
+    teaching: [{ meets: [at9(1), at9(2), at11(4)], name: "6º A", subject: "math", taught: 0.6 }],
+  },
+];
+
+const SCHOOLS = [RIVERBEND, JARDIM, TOWN, IPE, RIO_MANSO, ACACIAS, OAKFIELD, ORRIN, HARBOR];
 
 function listAdults({ families = [], staff }: SeededSchool): (SeededAdult | SeededFamily)[] {
   return [...staff, ...families];
@@ -320,10 +423,20 @@ export async function seedSchools(): Promise<void> {
     skipDuplicates: true,
   });
 
+  await seedCurricula();
+
   // The town comes before the schools that name it.
   await writeSchool(TOWN);
 
   await Promise.all(
     SCHOOLS.filter((school) => school !== TOWN).map((school) => writeSchool(school)),
   );
+
+  await Promise.all(
+    TEACHING.map(({ school: { key, timeZone }, teaching }) =>
+      writeTeaching({ key, teaching, timeZone }),
+    ),
+  );
+
+  await seedClassLesson({ className: "6A", school: RIVERBEND, teacher: ["Grace", "Lin"] });
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { runWithAiClosed } from "@zoonk/ai/ai-lock";
 import { writeSchoolHistory } from "../history/write-history";
 import { isPrivateArea } from "./areas";
 import { givesArea } from "./covers";
@@ -33,9 +34,7 @@ async function runSee({
     return prepared;
   }
 
-  if (!(await isPastSecondStep({ capability, needed: false, reader }))) {
-    return { status: "secondStepNeeded" };
-  }
+  const isPast = await isPastSecondStep({ capability, needed: false, reader });
 
   const isPrivate = isPrivateArea(capability.area);
   const run = await prepared.load();
@@ -51,13 +50,17 @@ async function runSee({
       return NOT_FOUND;
     }
 
+    if (!isPast) {
+      return { status: "secondStepNeeded" };
+    }
+
     const name = isPrivate ? await readActorName({ db, personId: grant.personId }) : "";
 
     if (isPrivate || read.length > 1) {
       await narrow(found.school);
     }
 
-    const given = toGiven({ db, found, grant, now });
+    const given = toGiven({ area: capability.area, db, found, grant, now });
     const data = capability.output.parse(await run(given));
 
     if (isPrivate) {
@@ -65,6 +68,7 @@ async function runSee({
         db,
         entry: {
           ...asked,
+          action: "see",
           actor: { ...given.actor, name },
           after: null,
           before: null,
@@ -112,9 +116,7 @@ async function runList({
     throw new TypeError(`${capability.name} is private, so it's opened for one school at a time.`);
   }
 
-  if (!(await isPastSecondStep({ capability, needed: false, reader }))) {
-    return { status: "secondStepNeeded" };
-  }
+  const isPast = await isPastSecondStep({ capability, needed: false, reader });
 
   const now = new Date();
   // A town's own row says what its people may do, so it stays named until the grants are read.
@@ -136,21 +138,26 @@ async function runList({
       return NOT_FOUND;
     }
 
+    if (!isPast) {
+      return { status: "secondStepNeeded" };
+    }
+
     const name = isPrivate && grant ? await readActorName({ db, personId: grant.personId }) : "";
 
     if (from !== "everySchool" && only) {
       await narrow(only);
     }
 
-    const reach = getReach({ db, grants, now, schools });
-    const data = capability.output.parse(await prepared.run({ now, reach, schools }));
+    const personIds = [...new Set(grants.map(({ personId }) => personId))];
+    const reach = getReach({ area: capability.area, db, grants, now, schools });
+    const data = capability.output.parse(await prepared.run({ now, personIds, reach, schools }));
 
     if (isPrivate && grant && only) {
       await writeSchoolHistory({
         db,
         entry: {
           ...asked,
-          actor: { ...toActor(grant), name },
+          actor: { ...toActor(grant, reader.schools), name },
           after: null,
           before: null,
           capability: capability.name,
@@ -163,6 +170,7 @@ async function runList({
   });
 }
 
+/** Nothing a school's code runs reaches a model, unless the school's own gate opens it inside. */
 export function runRead({
   capability,
   reader,
@@ -172,7 +180,9 @@ export function runRead({
   reader: SchoolReader;
   sent: unknown;
 }): Promise<Outcome> {
-  return capability.kind === "list"
-    ? runList({ capability, reader, sent })
-    : runSee({ capability, reader, sent });
+  return runWithAiClosed(() =>
+    capability.kind === "list"
+      ? runList({ capability, reader, sent })
+      : runSee({ capability, reader, sent }),
+  );
 }

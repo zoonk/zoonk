@@ -6,8 +6,80 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#. A page about one person at a school.
+#: src/app/[lang]/(app)/people/[personId]/page.tsx
+msgctxt "1mnmBr"
+msgid "Person"
+msgstr ""
+
+#: src/app/[lang]/(app)/people/[personId]/page.tsx
+#: src/app/[lang]/(app)/people/page.tsx
+#: src/components/app/school-navigation.tsx
+msgctxt "Tpy00S"
+msgid "People"
+msgstr ""
+
+#: src/app/[lang]/(app)/people/page.tsx
+msgctxt "nvaACN"
+msgid "Nobody’s here yet"
+msgstr ""
+
+#: src/app/[lang]/(app)/people/page.tsx
+#: src/app/[lang]/(setup)/setup/[schoolId]/people/page.tsx
+#: src/components/setup/bring-people.tsx
+#: src/components/today/first-day.tsx
+msgctxt "oHdI9y"
+msgid "Bring your people"
+msgstr ""
+
+#: src/app/[lang]/(app)/people/page.tsx
+msgctxt "uhwf-D"
+msgid "Students"
+msgstr ""
+
+#: src/app/[lang]/(app)/people/page.tsx
+msgctxt "bkeZ-E"
+msgid "Families"
+msgstr ""
+
+#: src/app/[lang]/(app)/people/page.tsx
+msgctxt "gFJ4sU"
+msgid "Staff"
+msgstr ""
+
+#: src/app/[lang]/(app)/people/page.tsx
+msgctxt "x-6WBL"
+msgid "Nobody by that name or number"
+msgstr ""
+
+#: src/app/[lang]/(app)/people/page.tsx
+msgctxt "JJNc3c"
+msgid "Previous"
+msgstr ""
+
+#: src/app/[lang]/(app)/people/page.tsx
+msgctxt "9-Ddtu"
+msgid "Next"
+msgstr ""
+
+#: src/app/[lang]/(app)/settings/page.tsx
+#: src/app/[lang]/(app)/settings/school/page.tsx
+#: src/components/app/settings-link.tsx
+msgctxt "D3idYv"
+msgid "Settings"
+msgstr ""
+
+#. The page where someone starts.
+#: src/app/[lang]/(app)/settings/school/page.tsx
+#: src/app/[lang]/(setup)/new/page.tsx
+#: src/components/setup/start-forms.tsx
+msgctxt "IEptVK"
+msgid "Your school"
+msgstr ""
+
 #: src/app/[lang]/(app)/today/page.tsx
 #: src/components/app/school-navigation.tsx
+#: src/components/lesson/lesson-stops.tsx
 #: src/components/site/site-header.tsx
 msgctxt "zWgbGg"
 msgid "Today"
@@ -22,6 +94,40 @@ msgstr ""
 #: src/app/[lang]/(app)/today/page.tsx
 msgctxt "Tr1V9V"
 msgid "Add a school"
+msgstr ""
+
+#: src/app/[lang]/(setup)/new/page.tsx
+#: src/components/setup/search-step.tsx
+msgctxt "f6-2FW"
+msgid "What’s your school called?"
+msgstr ""
+
+#: src/app/[lang]/(setup)/setup/[schoolId]/agreement/page.tsx
+msgctxt "T1SoNm"
+msgid "Your students’ records"
+msgstr ""
+
+#: src/app/[lang]/(setup)/setup/[schoolId]/agreement/page.tsx
+#: src/components/setup/agreement-step.tsx
+msgctxt "mREtsc"
+msgid "Who answers for your students’ records?"
+msgstr ""
+
+#: src/app/[lang]/(setup)/setup/[schoolId]/page.tsx
+msgctxt "Wqhshs"
+msgid "How your school works"
+msgstr ""
+
+#: src/app/[lang]/(setup)/setup/[schoolId]/page.tsx
+#: src/components/setup/confirm-school.tsx
+msgctxt "z4OoBN"
+msgid "Here’s how your school works"
+msgstr ""
+
+#: src/app/[lang]/(setup)/setup/[schoolId]/people/[importId]/page.tsx
+#: src/components/setup/people-found.tsx
+msgctxt "zoEnvh"
+msgid "We read your list"
 msgstr ""
 
 #. The page for families in search results.
@@ -821,6 +927,11 @@ msgctxt "K92tsq"
 msgid "Zoonk for Schools"
 msgstr ""
 
+#: src/app/[lang]/lesson/[assignmentId]/page.tsx
+msgctxt "PJivSX"
+msgid "Lesson"
+msgstr ""
+
 #: src/app/global-not-found.tsx
 #: src/components/site/not-found-page.tsx
 msgctxt "QRccCM"
@@ -834,14 +945,1179 @@ msgid "Main menu"
 msgstr ""
 
 #: src/components/app/sign-in-gate.tsx
+#: src/components/lesson/lesson-stops.tsx
+#: src/components/setup/ready-step.tsx
 msgctxt "acWSVG"
 msgid "Log in to continue"
 msgstr ""
 
 #: src/components/app/sign-in-gate.tsx
+#: src/components/lesson/lesson-stops.tsx
 #: src/components/site/site-header.tsx
 msgctxt "odXlk8"
 msgid "Log in"
+msgstr ""
+
+#: src/components/lesson/lesson-end.tsx
+msgctxt "KM8RgK"
+msgid "{count, plural, one {# right answer} other {# right answers}}"
+msgstr ""
+
+#: src/components/lesson/lesson-end.tsx
+msgctxt "2T_YHJ"
+msgid "{count, plural, one {# to see again} other {# to see again}}"
+msgstr ""
+
+#: src/components/lesson/lesson-end.tsx
+msgctxt "66cCwR"
+msgid "{count, plural, one {# for your teacher} other {# for your teacher}}"
+msgstr ""
+
+#. [button] Leaves a finished lesson for the Today page.
+#: src/components/lesson/lesson-end.tsx
+msgctxt "JXdbo8"
+msgid "Done"
+msgstr ""
+
+#: src/components/lesson/lesson-end.tsx
+msgctxt "UI79fv"
+msgid "Next lesson"
+msgstr ""
+
+#: src/components/lesson/lesson-stops.tsx
+msgctxt "jLFDyL"
+msgid "This lesson isn’t here"
+msgstr ""
+
+#: src/components/people/add-people.tsx
+#: src/components/people/person-family.tsx
+msgctxt "2_2yg-"
+msgid "Add"
+msgstr ""
+
+#: src/components/people/add-people.tsx
+msgctxt "zScykR"
+msgid "{name} is in"
+msgstr ""
+
+#: src/components/people/add-people.tsx
+msgctxt "i7ZzJu"
+msgid "Add a student"
+msgstr ""
+
+#: src/components/people/add-people.tsx
+#: src/components/people/person-facts.tsx
+#: src/components/people/person-family.tsx
+msgctxt "pONqz8"
+msgid "First name"
+msgstr ""
+
+#: src/components/people/add-people.tsx
+#: src/components/people/person-facts.tsx
+#: src/components/people/person-family.tsx
+msgctxt "txUL0F"
+msgid "Last name"
+msgstr ""
+
+#: src/components/people/add-people.tsx
+#: src/components/people/person-classes.tsx
+msgctxt "nraEHM"
+msgid "Class"
+msgstr ""
+
+#: src/components/people/add-people.tsx
+#: src/components/setup/start-forms.tsx
+msgctxt "9anxhq"
+msgid "Starts"
+msgstr ""
+
+#: src/components/people/add-people.tsx
+msgctxt "Y8lhVt"
+msgid "Add people"
+msgstr ""
+
+#: src/components/people/add-people.tsx
+msgctxt "PJLXUR"
+msgid "One student"
+msgstr ""
+
+#: src/components/people/add-people.tsx
+msgctxt "OfM-mo"
+msgid "A list"
+msgstr ""
+
+#. Over someone's jobs at a school.
+#: src/components/people/adult-parts.tsx
+msgctxt "d7YYDC"
+msgid "Works here as"
+msgstr ""
+
+#: src/components/people/adult-parts.tsx
+msgctxt "riCszk"
+msgid "Takes care of"
+msgstr ""
+
+#: src/components/people/adult-parts.tsx
+msgctxt "8fJIAV"
+msgid "How to reach them"
+msgstr ""
+
+#: src/components/people/contact-rows.tsx
+msgctxt "_e95-d"
+msgid "Add a phone or email"
+msgstr ""
+
+#: src/components/people/contact-rows.tsx
+msgctxt "XWbOXy"
+msgid "Phone or email"
+msgstr ""
+
+#: src/components/people/contact-rows.tsx
+msgctxt "pKCjKp"
+msgid "They read"
+msgstr ""
+
+#: src/components/people/contact-rows.tsx
+msgctxt "YQZi8P"
+msgid "Use {address} again"
+msgstr ""
+
+#: src/components/people/contact-rows.tsx
+msgctxt "KUGbeR"
+msgid "Stop using {address}"
+msgstr ""
+
+#. Goes back to using a phone or email that was stopped.
+#: src/components/people/contact-rows.tsx
+msgctxt "NT_dd1"
+msgid "Use again"
+msgstr ""
+
+#. Nothing more is sent to this phone or email.
+#: src/components/people/contact-rows.tsx
+msgctxt "q_uwLT"
+msgid "Stop"
+msgstr ""
+
+#: src/components/people/form-sheet.tsx
+#: src/components/people/same-person.tsx
+#: src/components/people/undo-import.tsx
+#: src/components/site/site-header.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr ""
+
+#: src/components/people/form-sheet.tsx
+#: src/components/settings/look-form.tsx
+#: src/components/setup/row-doubts.tsx
+msgctxt "jvo0vs"
+msgid "Save"
+msgstr ""
+
+#: src/components/people/office-parts.tsx
+msgctxt "oyIJgz"
+msgid "Home phone"
+msgstr ""
+
+#: src/components/people/people-search.tsx
+#: src/components/people/same-person.tsx
+msgctxt "hA9uFJ"
+msgid "Search by name, family or number"
+msgstr ""
+
+#: src/components/people/people-search.tsx
+#: src/components/people/same-person.tsx
+msgctxt "avyE7C"
+msgid "Name or number"
+msgstr ""
+
+#: src/components/people/person-classes.tsx
+#: src/components/people/same-person.tsx
+#: src/components/people/undo-import.tsx
+msgctxt "JkS37H"
+msgid "Undo"
+msgstr ""
+
+#: src/components/people/person-classes.tsx
+msgctxt "euo9vn"
+msgid "{name} is in {class}"
+msgstr ""
+
+#: src/components/people/person-classes.tsx
+msgctxt "RjqGkR"
+msgid "Change class"
+msgstr ""
+
+#: src/components/people/person-classes.tsx
+msgctxt "7GuEC7"
+msgid "Put in a class"
+msgstr ""
+
+#: src/components/people/person-classes.tsx
+#: src/components/setup/start-forms.tsx
+msgctxt "dM-p3_"
+msgid "From"
+msgstr ""
+
+#: src/components/people/person-classes.tsx
+msgctxt "906_4B"
+msgid "{name} has left"
+msgstr ""
+
+#: src/components/people/person-classes.tsx
+msgctxt "hAGdQW"
+msgid "{name} is leaving"
+msgstr ""
+
+#: src/components/people/person-classes.tsx
+msgctxt "boa1qH"
+msgid "Last day"
+msgstr ""
+
+#: src/components/people/person-classes.tsx
+msgctxt "tnOf__"
+msgid "from {date}"
+msgstr ""
+
+#: src/components/people/person-classes.tsx
+msgctxt "gVzoS7"
+msgid "since {date}"
+msgstr ""
+
+#. Records that a student is leaving the school, with their last day.
+#: src/components/people/person-classes.tsx
+msgctxt "qB7leW"
+msgid "Leaving the school"
+msgstr ""
+
+#: src/components/people/person-facts.tsx
+msgctxt "7-mhoI"
+msgid "What people call them"
+msgstr ""
+
+#: src/components/people/person-facts.tsx
+msgctxt "GFTdXw"
+msgid "Date of birth"
+msgstr ""
+
+#: src/components/people/person-facts.tsx
+msgctxt "QYZJqe"
+msgid "Born"
+msgstr ""
+
+#: src/components/people/person-facts.tsx
+msgctxt "At0c9R"
+msgid "Speaks"
+msgstr ""
+
+#: src/components/people/person-facts.tsx
+#: src/components/settings/look-form.tsx
+#: src/components/setup/start-forms.tsx
+msgctxt "HAlOn1"
+msgid "Name"
+msgstr ""
+
+#: src/components/people/person-facts.tsx
+msgctxt "Lv0zJu"
+msgid "Details"
+msgstr ""
+
+#. Opens someone's name and details to change them.
+#: src/components/people/person-facts.tsx
+msgctxt "wEQDC6"
+msgid "Edit"
+msgstr ""
+
+#: src/components/people/person-family.tsx
+msgctxt "TP7toi"
+msgid "Can see the child’s school life"
+msgstr ""
+
+#: src/components/people/person-family.tsx
+msgctxt "cOnPTv"
+msgid "Gets messages"
+msgstr ""
+
+#: src/components/people/person-family.tsx
+msgctxt "ArXJdE"
+msgid "Can pick up"
+msgstr ""
+
+#. [company-content] Takes an adult off a child's family. The adult stays in the school's records.
+#: src/components/people/person-family.tsx
+msgctxt "_yX4FL"
+msgid "Take off this family"
+msgstr ""
+
+#: src/components/people/person-family.tsx
+msgctxt "JZaYkg"
+msgid "Add an adult"
+msgstr ""
+
+#: src/components/people/person-family.tsx
+msgctxt "Tr0KFH"
+msgid "Who they are to the child"
+msgstr ""
+
+#. An example of who an adult is to a child, in an empty box.
+#: src/components/people/person-family.tsx
+msgctxt "pvf84C"
+msgid "Grandmother"
+msgstr ""
+
+#: src/components/people/person-family.tsx
+msgctxt "rzCvRt"
+msgid "Family"
+msgstr ""
+
+#: src/components/people/person-family.tsx
+msgctxt "BhErIh"
+msgid "What each one can do"
+msgstr ""
+
+#. A job at a school.
+#: src/components/people/role-name.ts
+msgctxt "gWc5Mu"
+msgid "Coordinator"
+msgstr ""
+
+#. A job at a school.
+#: src/components/people/role-name.ts
+msgctxt "CFDBTo"
+msgid "Counselor"
+msgstr ""
+
+#. A job at a school: who handles its money.
+#: src/components/people/role-name.ts
+msgctxt "Fm3M-y"
+msgid "Finance"
+msgstr ""
+
+#. A job at a school: its front office.
+#: src/components/people/role-name.ts
+msgctxt "-4MjlG"
+msgid "Office"
+msgstr ""
+
+#. A job at a school.
+#. An example of someone's job at a school, in an empty box.
+#: src/components/people/role-name.ts
+#: src/components/setup/agreement-step.tsx
+msgctxt "SRhWkB"
+msgid "Principal"
+msgstr ""
+
+#. A job at a school.
+#: src/components/people/role-name.ts
+msgctxt "rgyqO4"
+msgid "Substitute"
+msgstr ""
+
+#. A job at a school.
+#: src/components/people/role-name.ts
+msgctxt "u7E3Yk"
+msgid "Teacher"
+msgstr ""
+
+#. A job over a town's schools.
+#: src/components/people/role-name.ts
+msgctxt "NqRKBQ"
+msgid "Education office"
+msgstr ""
+
+#: src/components/people/role-name.ts
+msgctxt "c4OPAc"
+msgid "Father"
+msgstr ""
+
+#. An adult who answers for a child.
+#: src/components/people/role-name.ts
+msgctxt "poUf8i"
+msgid "Guardian"
+msgstr ""
+
+#: src/components/people/role-name.ts
+msgctxt "nZyvr1"
+msgid "Mother"
+msgstr ""
+
+#: src/components/people/same-person.tsx
+msgctxt "DNcmDh"
+msgid "Two people again"
+msgstr ""
+
+#: src/components/people/same-person.tsx
+msgctxt "Vi9SKD"
+msgid "{name} is now one person"
+msgstr ""
+
+#: src/components/people/same-person.tsx
+msgctxt "reSai5"
+msgid "Also known here as"
+msgstr ""
+
+#: src/components/people/same-person.tsx
+msgctxt "XjKZ5k"
+msgid "{name} is someone else"
+msgstr ""
+
+#: src/components/people/same-person.tsx
+msgctxt "PYDot-"
+msgid "Someone else"
+msgstr ""
+
+#. Someone was added to a school twice. Opens a search for their other entry, to make them one.
+#: src/components/people/same-person.tsx
+msgctxt "SWx0t1"
+msgid "Join with a duplicate"
+msgstr ""
+
+#: src/components/people/same-person.tsx
+msgctxt "-D-AuX"
+msgid "Who else is {name}?"
+msgstr ""
+
+#: src/components/people/undo-import.tsx
+msgctxt "J2RR_D"
+msgid "Taken back"
+msgstr ""
+
+#: src/components/people/undo-import.tsx
+msgctxt "TknpVI"
+msgid "{count, plural, one {# person} other {# people}} from your last list"
+msgstr ""
+
+#: src/components/people/undo-import.tsx
+msgctxt "iN0oQ6"
+msgid "Take the whole list back?"
+msgstr ""
+
+#: src/components/people/undo-import.tsx
+msgctxt "mA_HFx"
+msgid "Everyone it added goes, except those someone has written about since. You can do this until {date}."
+msgstr ""
+
+#: src/components/people/undo-import.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr ""
+
+#: src/components/people/undo-import.tsx
+msgctxt "DAUzcC"
+msgid "Take it back"
+msgstr ""
+
+#: src/components/people/use-person-change.ts
+msgctxt "-Cx259"
+msgid "They’re already there."
+msgstr ""
+
+#: src/components/people/use-person-change.ts
+msgctxt "2nfy3z"
+msgid "That school year is closed."
+msgstr ""
+
+#: src/components/people/use-person-change.ts
+msgctxt "pAUSdr"
+msgid "Open the other person’s page and join them from there."
+msgstr ""
+
+#: src/components/people/use-person-change.ts
+msgctxt "QECMvO"
+msgid "Only first names until your school is confirmed."
+msgstr ""
+
+#: src/components/people/use-person-change.ts
+msgctxt "TfkMmR"
+msgid "They’re in that class already."
+msgstr ""
+
+#: src/components/people/use-person-change.ts
+msgctxt "7n_wL6"
+msgid "Someone here already has that number."
+msgstr ""
+
+#: src/components/people/use-person-change.ts
+msgctxt "mwVFSz"
+msgid "That’s before they joined this class."
+msgstr ""
+
+#: src/components/people/use-person-change.ts
+msgctxt "aGQkoh"
+msgid "Someone has written about them in the new class, so it can’t be undone."
+msgstr ""
+
+#: src/components/people/use-person-change.ts
+msgctxt "jq86sX"
+msgid "We can’t read that phone or email."
+msgstr ""
+
+#: src/components/second-step/second-step-sheet.tsx
+msgctxt "IlMuZH"
+msgid "That didn’t work. Try again."
+msgstr ""
+
+#: src/components/second-step/second-step-sheet.tsx
+msgctxt "jXVVEG"
+msgid "That code no longer works."
+msgstr ""
+
+#: src/components/second-step/second-step-sheet.tsx
+msgctxt "egXm40"
+msgid "That code isn’t right. Try again."
+msgstr ""
+
+#: src/components/second-step/second-step-sheet.tsx
+msgctxt "5UeJRL"
+msgid "Code from the email"
+msgstr ""
+
+#: src/components/second-step/second-step-sheet.tsx
+msgctxt "gdlGkp"
+msgid "Send a new code"
+msgstr ""
+
+#: src/components/second-step/second-step-sheet.tsx
+#: src/components/setup/agreement-step.tsx
+#: src/components/setup/class-doubts.tsx
+#: src/components/setup/ready-step.tsx
+#: src/components/setup/text-step.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr ""
+
+#: src/components/second-step/second-step-sheet.tsx
+msgctxt "CIHumi"
+msgid "Email me a code"
+msgstr ""
+
+#: src/components/second-step/second-step-sheet.tsx
+msgctxt "dzC0mn"
+msgid "Use your passkey"
+msgstr ""
+
+#: src/components/second-step/second-step-sheet.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr ""
+
+#: src/components/second-step/second-step-sheet.tsx
+msgctxt "xeS9wb"
+msgid "Confirm it’s you"
+msgstr ""
+
+#: src/components/second-step/second-step-sheet.tsx
+msgctxt "AmelVC"
+msgid "Enter the code we sent to {email}."
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "k2tJ9k"
+msgid "Blue"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "VDk6BO"
+msgid "Light blue"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "1W4okO"
+msgid "Green"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "5Tw3Ta"
+msgid "Yellow"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "n3m1xt"
+msgid "Orange"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "D-ZFS_"
+msgid "Red"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "KIm2E5"
+msgid "Pink"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "tihmF3"
+msgid "Purple"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "Yp7v0H"
+msgid "Gray"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "_dMpyu"
+msgid "Your color"
+msgstr ""
+
+#: src/components/settings/color-field.tsx
+msgctxt "uMhpKe"
+msgid "Color"
+msgstr ""
+
+#: src/components/settings/crest-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr ""
+
+#: src/components/settings/crest-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr ""
+
+#: src/components/settings/crest-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr ""
+
+#. Replaces a school's crest.
+#: src/components/settings/crest-field.tsx
+msgctxt "NWyXzo"
+msgid "Change crest"
+msgstr ""
+
+#. Puts a school's own crest in.
+#: src/components/settings/crest-field.tsx
+msgctxt "itER6E"
+msgid "Add crest"
+msgstr ""
+
+#. [company-content] Takes a school's crest off.
+#: src/components/settings/crest-field.tsx
+msgctxt "removeSchoolCrest"
+msgid "Remove"
+msgstr ""
+
+#: src/components/settings/look-form.tsx
+msgctxt "fsB_4p"
+msgid "Saved"
+msgstr ""
+
+#: src/components/setup/agreement-step.tsx
+msgctxt "F1wL1Q"
+msgid "Your school is confirmed"
+msgstr ""
+
+#: src/components/setup/agreement-step.tsx
+msgctxt "fZ0Vs1"
+msgid "We’re checking with your school"
+msgstr ""
+
+#: src/components/setup/agreement-step.tsx
+msgctxt "l5Srf1"
+msgid "You can add families, birth dates and student sign-ins."
+msgstr ""
+
+#: src/components/setup/agreement-step.tsx
+msgctxt "qXP6_E"
+msgid "Until then, add first names and classes. Families, birth dates and student sign-ins open once it’s done."
+msgstr ""
+
+#. Goes on without agreeing yet. It's asked again later.
+#: src/components/setup/agreement-step.tsx
+msgctxt "dUCA4K"
+msgid "Not now"
+msgstr ""
+
+#: src/components/setup/agreement-step.tsx
+msgctxt "5h3TFE"
+msgid "I agree"
+msgstr ""
+
+#: src/components/setup/agreement-step.tsx
+msgctxt "nsJP7d"
+msgid "Only the principal, or whoever signs for the school, can say yes. We check with your school, and until then it holds first names only."
+msgstr ""
+
+#: src/components/setup/agreement-step.tsx
+msgctxt "m4c_De"
+msgid "Your full name"
+msgstr ""
+
+#: src/components/setup/agreement-step.tsx
+msgctxt "xV5gJD"
+msgid "Your job at the school"
+msgstr ""
+
+#: src/components/setup/agreement-words.tsx
+msgctxt "GrcRzh"
+msgid "They stay your school’s"
+msgstr ""
+
+#: src/components/setup/agreement-words.tsx
+msgctxt "3SloEh"
+msgid "We keep your students’ records only to run Zoonk for Schools for you, and do only what your school asks with them."
+msgstr ""
+
+#: src/components/setup/agreement-words.tsx
+msgctxt "I9mHg2"
+msgid "What we keep"
+msgstr ""
+
+#: src/components/setup/agreement-words.tsx
+msgctxt "R_vgNi"
+msgid "What your school adds: names, birth dates, families and how to reach them, attendance, work and marks. Health and support notes only if you write them."
+msgstr ""
+
+#: src/components/setup/agreement-words.tsx
+msgctxt "rZLNN8"
+msgid "Never sold, never for ads, never to train AI"
+msgstr ""
+
+#: src/components/setup/agreement-words.tsx
+msgctxt "eoCdzy"
+msgid "Not even without names. This doesn’t change after you leave."
+msgstr ""
+
+#: src/components/setup/agreement-words.tsx
+msgctxt "eSeOL7"
+msgid "Who can see them"
+msgstr ""
+
+#: src/components/setup/agreement-words.tsx
+msgctxt "h0iGqp"
+msgid "Only the people your school gives a role to. On our side, only who needs to fix something you asked about. Everyone keeps them private."
+msgstr ""
+
+#: src/components/setup/agreement-words.tsx
+msgctxt "2Cxk5s"
+msgid "Who helps us"
+msgstr ""
+
+#: src/components/setup/agreement-words.tsx
+msgctxt "dCd2pK"
+msgid "The companies that run our servers hold the records for us and may use them for nothing else. We tell you before we add another one, and you can say no."
+msgstr ""
+
+#: src/components/setup/agreement-words.tsx
+msgctxt "wtCBlz"
+msgid "How we protect them"
+msgstr ""
+
+#: src/components/setup/agreement-words.tsx
+msgctxt "jYCVWC"
+msgid "Each school’s records are kept apart, and scrambled on their way and where they’re stored. If something goes wrong with yours, we tell you as soon as we know, with what happened and what we’re doing."
+msgstr ""
+
+#: src/components/setup/agreement-words.tsx
+msgctxt "ZsNtUO"
+msgid "Yours to take or delete"
+msgstr ""
+
+#: src/components/setup/agreement-words.tsx
+msgctxt "pKXn-N"
+msgid "Ask us any day to see, correct, take or delete them. After you leave you have 90 days to take them, and then we delete them."
+msgstr ""
+
+#: src/components/setup/agreement-words.tsx
+msgctxt "O2f9ms"
+msgid "Your part"
+msgstr ""
+
+#: src/components/setup/agreement-words.tsx
+msgctxt "nlkhXq"
+msgid "Your school has the right to keep these records, tells families what the law asks it to, and brings only what it needs."
+msgstr ""
+
+#: src/components/setup/bring-people.tsx
+msgctxt "CBgAOx"
+msgid "We didn’t find any names. Check that one column says “Name” at the top."
+msgstr ""
+
+#: src/components/setup/bring-people.tsx
+msgctxt "XEb6e2"
+msgid "That list is too big. Bring one part of your school at a time."
+msgstr ""
+
+#: src/components/setup/bring-people.tsx
+msgctxt "i_SG4h"
+msgid "We can’t open this kind of Excel file. Select everything in it, copy it, and paste it here."
+msgstr ""
+
+#: src/components/setup/bring-people.tsx
+msgctxt "Z8K64b"
+msgid "We don’t read children’s names from pictures. Bring the file it came from, or type the names here."
+msgstr ""
+
+#: src/components/setup/bring-people.tsx
+msgctxt "YMjMfb"
+msgid "We can’t open that file. Try Excel, CSV or PDF, or paste the names here."
+msgstr ""
+
+#: src/components/setup/bring-people.tsx
+msgctxt "qmok0Y"
+msgid "That didn’t go through. Try again."
+msgstr ""
+
+#: src/components/setup/bring-people.tsx
+msgctxt "4VuwTd"
+msgid "Names, one on each line"
+msgstr ""
+
+#. An example of names typed one on each line. Keep the line breaks.
+#: src/components/setup/bring-people.tsx
+msgctxt "DQ0dRf"
+msgid "Ava\nBen\nCamila"
+msgstr ""
+
+#: src/components/setup/bring-people.tsx
+msgctxt "J-TQQI"
+msgid "Use these names"
+msgstr ""
+
+#: src/components/setup/bring-people.tsx
+msgctxt "yZ0yrB"
+msgid "Who’s in your class?"
+msgstr ""
+
+#: src/components/setup/bring-people.tsx
+msgctxt "niC1qK"
+msgid "Reading your list…"
+msgstr ""
+
+#: src/components/setup/bring-people.tsx
+msgctxt "KYtLt-"
+msgid "Drop any list"
+msgstr ""
+
+#: src/components/setup/bring-people.tsx
+msgctxt "h_ftND"
+msgid "Choose a file"
+msgstr ""
+
+#: src/components/setup/bring-people.tsx
+msgctxt "Ahm0HD"
+msgid "Or paste it"
+msgstr ""
+
+#. An empty box where a school year is picked.
+#: src/components/setup/class-doubts.tsx
+msgctxt "qXTiEd"
+msgid "Grade"
+msgstr ""
+
+#: src/components/setup/class-doubts.tsx
+msgctxt "WHDGwP"
+msgid "Which grade are these classes?"
+msgstr ""
+
+#: src/components/setup/class-doubts.tsx
+msgctxt "jWH4Ql"
+msgid "{count, plural, one {# student} other {# students}}"
+msgstr ""
+
+#: src/components/setup/class-doubts.tsx
+msgctxt "-ohRRy"
+msgid "The grade of {name}"
+msgstr ""
+
+#: src/components/setup/class-doubts.tsx
+msgctxt "iQtMvg"
+msgid "{count, plural, one {Which class is # student in?} other {Which class are # students in?}}"
+msgstr ""
+
+#: src/components/setup/class-doubts.tsx
+msgctxt "89bTQ1"
+msgid "The class’s name"
+msgstr ""
+
+#. An example of what a class is called, in an empty box.
+#: src/components/setup/class-doubts.tsx
+msgctxt "ZNr4PF"
+msgid "6A"
+msgstr ""
+
+#: src/components/setup/class-doubts.tsx
+msgctxt "F6zB-x"
+msgid "The class’s grade"
+msgstr ""
+
+#. Opens a fact about the school to change it.
+#: src/components/setup/confirm-school.tsx
+msgctxt "BY343C"
+msgid "Change"
+msgstr ""
+
+#: src/components/setup/confirm-school.tsx
+msgctxt "pWjhwg"
+msgid "Looks right"
+msgstr ""
+
+#: src/components/setup/confirm-school.tsx
+msgctxt "Tqp1CX"
+msgid "{count, plural, one {# term} other {# terms}}"
+msgstr ""
+
+#. Under how a school's year, grades and marks work, in a country whose own rules we haven't added.
+#: src/components/setup/confirm-school.tsx
+msgctxt "UA5NYa"
+msgid "These are the usual ones. Your school decides."
+msgstr ""
+
+#: src/components/setup/country-step.tsx
+msgctxt "5d2KQa"
+msgid "Which country is it in?"
+msgstr ""
+
+#: src/components/setup/country-step.tsx
+#: src/components/site/prices.tsx
+msgctxt "4D1yJQ"
+msgid "Another country"
+msgstr ""
+
+#: src/components/setup/country-step.tsx
+msgctxt "vONi-O"
+msgid "Country"
+msgstr ""
+
+#: src/components/setup/people-found.tsx
+msgctxt "64J6QL"
+msgid "{count, plural, one {student} other {students}}"
+msgstr ""
+
+#: src/components/setup/people-found.tsx
+msgctxt "2ShLRY"
+msgid "{count, plural, one {class} other {classes}}"
+msgstr ""
+
+#: src/components/setup/people-found.tsx
+msgctxt "kEChnO"
+msgid "staff"
+msgstr ""
+
+#: src/components/setup/people-found.tsx
+msgctxt "7nBG3X"
+msgid "{count, plural, one {parent} other {parents}}"
+msgstr ""
+
+#: src/components/setup/people-found.tsx
+msgctxt "_njtJJ"
+msgid "First names and classes for now. Bring the same list again once your school is confirmed, and the rest fills in."
+msgstr ""
+
+#: src/components/setup/people-found.tsx
+msgctxt "EJW7cs"
+msgid "{count, plural, one {# person who left} other {# people who left}}"
+msgstr ""
+
+#: src/components/setup/people-found.tsx
+msgctxt "avH_h7"
+msgid "Columns we didn’t need: {columns}"
+msgstr ""
+
+#: src/components/setup/people-found.tsx
+msgctxt "qUTboa"
+msgid "Phones we couldn’t read: {phones}"
+msgstr ""
+
+#: src/components/setup/people-found.tsx
+msgctxt "itM5Mr"
+msgid "Add everyone"
+msgstr ""
+
+#. Starts a school's own space.
+#: src/components/setup/ready-step.tsx
+msgctxt "QJSqf1"
+msgid "Open my school"
+msgstr ""
+
+#: src/components/setup/row-doubts.tsx
+msgctxt "hvEemP"
+msgid "{where}. Born {value}?"
+msgstr ""
+
+#: src/components/setup/row-doubts.tsx
+msgctxt "hZJ4eM"
+msgid "{where}. A letter is missing."
+msgstr ""
+
+#. Where a person is in the file: {sheet} is a spreadsheet tab's name.
+#: src/components/setup/row-doubts.tsx
+msgctxt "ollvJS"
+msgid "{sheet}, line {line}"
+msgstr ""
+
+#: src/components/setup/row-doubts.tsx
+msgctxt "qtx2KQ"
+msgid "Line {line}"
+msgstr ""
+
+#: src/components/setup/row-doubts.tsx
+msgctxt "vCnVAs"
+msgid "When {name} was born"
+msgstr ""
+
+#: src/components/setup/row-doubts.tsx
+msgctxt "4_UWth"
+msgid "The full name on line {line}"
+msgstr ""
+
+#. Adds a person without the date we couldn't read.
+#: src/components/setup/row-doubts.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr ""
+
+#. [company-content] Leaves a line of a list out of what's brought in.
+#: src/components/setup/row-doubts.tsx
+msgctxt "3AjdQG"
+msgid "Leave out"
+msgstr ""
+
+#: src/components/setup/row-doubts.tsx
+msgctxt "Ys7_W5"
+msgid "We couldn’t read these"
+msgstr ""
+
+#. Beside someone the school already had, next to someone in the new list who may be them.
+#: src/components/setup/same-person-doubts.tsx
+msgctxt "zx1O4b"
+msgid "already here"
+msgstr ""
+
+#: src/components/setup/same-person-doubts.tsx
+msgctxt "BiiNAa"
+msgid "Are these the same person?"
+msgstr ""
+
+#: src/components/setup/same-person-doubts.tsx
+msgctxt "1y3dY0"
+msgid "{count, plural, one {# line} other {# lines}} of your list"
+msgstr ""
+
+#: src/components/setup/same-person-doubts.tsx
+msgctxt "FieBVF"
+msgid "No, {person} isn’t one person"
+msgstr ""
+
+#: src/components/setup/same-person-doubts.tsx
+msgctxt "oUWADl"
+msgid "No"
+msgstr ""
+
+#: src/components/setup/same-person-doubts.tsx
+msgctxt "AeyvGy"
+msgid "Yes, {person} is one person"
+msgstr ""
+
+#: src/components/setup/same-person-doubts.tsx
+msgctxt "a5msuh"
+msgid "Yes"
+msgstr ""
+
+#: src/components/setup/same-person-doubts.tsx
+msgctxt "aWpBzj"
+msgid "Show more"
+msgstr ""
+
+#: src/components/setup/search-step.tsx
+msgctxt "2Di06q"
+msgid "Your school’s name"
+msgstr ""
+
+#: src/components/setup/search-step.tsx
+msgctxt "OiPVqi"
+msgid "{count, plural, one {# school} other {# schools}}"
+msgstr ""
+
+#: src/components/setup/search-step.tsx
+msgctxt "QfVdAB"
+msgid "My school isn’t here"
+msgstr ""
+
+#. The name a teacher alone starts with in place of a school's. They can change it.
+#: src/components/setup/search-step.tsx
+msgctxt "L2M2E7"
+msgid "My classes"
+msgstr ""
+
+#. A teacher who sets this up for their own classes, with no school behind them.
+#: src/components/setup/search-step.tsx
+msgctxt "vKSsR3"
+msgid "It’s just me and my students"
+msgstr ""
+
+#: src/components/setup/start-forms.tsx
+msgctxt "wYMg2j"
+msgid "Town"
+msgstr ""
+
+#: src/components/setup/start-forms.tsx
+msgctxt "Z6kf1-"
+msgid "Your grades"
+msgstr ""
+
+#: src/components/setup/start-forms.tsx
+msgctxt "9j3hXO"
+msgid "To"
+msgstr ""
+
+#: src/components/setup/start-forms.tsx
+msgctxt "QWwe7a"
+msgid "Your school year"
+msgstr ""
+
+#: src/components/setup/start-forms.tsx
+msgctxt "04xGLE"
+msgid "Ends"
+msgstr ""
+
+#: src/components/setup/start-forms.tsx
+#: src/components/site/site-footer.tsx
+msgctxt "xkr-zo"
+msgid "Terms"
+msgstr ""
+
+#: src/components/setup/step-back.tsx
+msgctxt "cyR7Kh"
+msgid "Back"
+msgstr ""
+
+#: src/components/setup/taken-step.tsx
+msgctxt "lUvbc8"
+msgid "We let them know"
+msgstr ""
+
+#: src/components/setup/taken-step.tsx
+msgctxt "FOJswd"
+msgid "Their invitation comes to your email."
+msgstr ""
+
+#. A second person opens their own separate space for a school someone else opened already.
+#: src/components/setup/taken-step.tsx
+msgctxt "xmHkcv"
+msgid "Start my own"
+msgstr ""
+
+#: src/components/setup/taken-step.tsx
+msgctxt "TC-rht"
+msgid "Ask to join"
+msgstr ""
+
+#: src/components/setup/taken-step.tsx
+msgctxt "pkrchj"
+msgid "Someone at {school} is already here"
+msgstr ""
+
+#: src/components/setup/text-step.tsx
+msgctxt "7-Qs3l"
+msgid "What’s its full name?"
+msgstr ""
+
+#: src/components/setup/text-step.tsx
+msgctxt "_GfVAZ"
+msgid "Which town is it in?"
 msgstr ""
 
 #. Over a class in the United States, one in Brazil and a school with its own curriculum. <em> marks the part on its own line.
@@ -1173,11 +2449,6 @@ msgid "School and lessons"
 msgstr ""
 
 #: src/components/site/prices.tsx
-msgctxt "4D1yJQ"
-msgid "Another country"
-msgstr ""
-
-#: src/components/site/prices.tsx
 msgctxt "gaeSOx"
 msgid "{country}, public schools"
 msgstr ""
@@ -1250,11 +2521,6 @@ msgctxt "cXBJ7U"
 msgid "Privacy"
 msgstr ""
 
-#: src/components/site/site-footer.tsx
-msgctxt "xkr-zo"
-msgid "Terms"
-msgstr ""
-
 #. [language-label] Label for choosing the app language.
 #: src/components/site/site-footer.tsx
 msgctxt "y1Z3or"
@@ -1278,9 +2544,47 @@ msgctxt "tKMlOc"
 msgid "Menu"
 msgstr ""
 
-#: src/components/site/site-header.tsx
-msgctxt "rbrahO"
-msgid "Close"
+#. Opens the first step of setting a school up.
+#: src/components/today/first-day.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr ""
+
+#: src/components/today/first-day.tsx
+msgctxt "445vmD"
+msgid "Check how your school works"
+msgstr ""
+
+#. Opens the page where a school's list of people is brought in.
+#: src/components/today/first-day.tsx
+msgctxt "9iRIOZ"
+msgid "Bring a list"
+msgstr ""
+
+#: src/components/today/first-day.tsx
+msgctxt "UcqipR"
+msgid "Your school is confirmed. Bring your whole list."
+msgstr ""
+
+#. Opens the agreement on how a school's student records are kept.
+#: src/components/today/first-day.tsx
+msgctxt "JQ7FYn"
+msgid "Read it"
+msgstr ""
+
+#: src/components/today/first-day.tsx
+msgctxt "3pUEC8"
+msgid "Say who answers for your students’ records"
+msgstr ""
+
+#: src/components/today/first-day.tsx
+msgctxt "2SWzEs"
+msgid "When you’re ready"
+msgstr ""
+
+#: src/components/today/first-day.tsx
+msgctxt "qzo7q8"
+msgid "We’re checking with your school. Until then it keeps first names only."
 msgstr ""
 
 #. Describes the picture a shared link to the schools' site shows.

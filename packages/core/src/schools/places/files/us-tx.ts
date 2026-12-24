@@ -109,6 +109,7 @@ export const TEXAS: PlaceFile = {
     { framework: "353e4b31-ed95-55b4-aaad-b6442a299058", subjects: ["science"] },
     { framework: "91016c5b-6797-588e-ac04-172dad283c46", subjects: ["social-studies"] },
   ],
+  dayLength: [{ minutes: 420 }],
   minimums: [{ amount: 75_600, source: educationCode("25.081", "(a)"), unit: "minutes" }],
   name: "Texas",
   parent: "US",

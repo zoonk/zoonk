@@ -1,6 +1,8 @@
 import "server-only";
+import { runWithAiClosed } from "@zoonk/ai/ai-lock";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { writeSchoolHistory } from "../history/write-history";
+import { refuseClosedYear } from "./closed-year";
 import { type ChangeCapability, SchoolRefusalError } from "./define-school-capability";
 import { findAllowed, isPastSecondStep, readActorName, toAsked, toGiven } from "./find-allowed";
 import { holdGrant } from "./hold-grant";
@@ -10,15 +12,34 @@ import { type SchoolReader } from "./reader";
 import { claimReceipt, fillReceipt } from "./receipts";
 import { NOT_FOUND, type Outcome } from "./school-answer";
 import { getSchoolDay } from "./school-day";
-import { getSchoolTag } from "./school-tags";
+import { getOwnWorkTag, getSchoolTag } from "./school-tags";
 
 const PRACTICE_POLICY = 'row-level security policy "school_records';
 
 type Prepared = Extract<ReturnType<ChangeCapability["prepare"]>, { status: "ready" }>;
 type SavedChange = { outcome: Outcome; tags: string[] };
 
+type Earlier = Awaited<ReturnType<typeof claimReceipt>>;
+
+/** What a change that was already sent answers. Null the first time. */
+function toEarlierAnswer(earlier: Earlier): Outcome | null {
+  if (earlier.status === "first") {
+    return null;
+  }
+
+  if (earlier.status === "done") {
+    return { data: earlier.output, status: "ready" };
+  }
+
+  return earlier.status === "held"
+    ? { status: "held" }
+    : { reason: "alreadySent", status: "refused" };
+}
+
 async function saveChange({
   capability,
+  hasStep,
+  isPast,
   key,
   now,
   opened,
@@ -27,6 +48,9 @@ async function saveChange({
   run,
 }: {
   capability: ChangeCapability;
+  /** Read only where the school decides whether it's needed. */
+  hasStep: boolean;
+  isPast: boolean;
   key: string | undefined;
   now: Date;
   opened: OpenedSchools;
@@ -48,17 +72,23 @@ async function saveChange({
     };
   }
 
+  if (!isPast || (!hasStep && capability.needsSecondStepIn?.(found.school))) {
+    return { outcome: { status: "secondStepNeeded" }, tags: [] };
+  }
+
   const { school, target } = found;
   const isOwn = grant.schoolId === school.id;
   const name = await readActorName({ db, personId: grant.personId });
   await narrow(school);
 
-  // A town's role is a row of the town's, which this school's change can't touch.
-  const day = getSchoolDay({ now, timeZone: school.timeZone });
+  const holding = { day: getSchoolDay({ now, timeZone: school.timeZone }), db, grant, target };
 
-  if (isOwn && !(await holdGrant({ day, db, grant }))) {
+  // A town's role is a row of the town's, which this school's change can't touch.
+  if (isOwn && !(await holdGrant(holding))) {
     return { outcome: NOT_FOUND, tags: [] };
   }
+
+  await refuseClosedYear({ capability, db, target });
 
   const receipt = key && isOwn ? { key, personId: grant.personId } : null;
 
@@ -69,35 +99,29 @@ async function saveChange({
       })
     : { status: "first" as const };
 
-  if (earlier.status === "done") {
-    return { outcome: { data: earlier.output, status: "ready" }, tags: [] };
+  const answered = toEarlierAnswer(earlier);
+
+  if (answered) {
+    return { outcome: answered, tags: [] };
   }
 
-  if (earlier.status !== "first") {
-    return {
-      outcome:
-        earlier.status === "held"
-          ? { status: "held" }
-          : { reason: "alreadySent", status: "refused" },
-      tags: [],
-    };
-  }
-
-  const given = toGiven({ db, found, grant, now });
+  const given = toGiven({ area: capability.area, db, found, grant, now });
   const changed = await run(given);
   const data = capability.output.parse(changed.output);
 
-  await writeSchoolHistory({
-    db,
-    entry: {
-      ...asked,
-      actor: { ...given.actor, name },
-      after: changed.after,
-      before: changed.before,
-      capability: capability.name,
-      target,
-    },
-  });
+  if (!capability.isOwnWork) {
+    await writeSchoolHistory({
+      db,
+      entry: {
+        ...asked,
+        actor: { ...given.actor, name },
+        after: changed.after,
+        before: changed.before,
+        capability: capability.name,
+        target,
+      },
+    });
+  }
 
   if (receipt) {
     await fillReceipt({ db, output: data, ...receipt });
@@ -105,9 +129,11 @@ async function saveChange({
 
   return {
     outcome: { data, status: "ready" },
-    tags: [capability.area, ...capability.alsoChanges].map((area) =>
-      getSchoolTag({ area, schoolId: school.id }),
-    ),
+    tags: capability.isOwnWork
+      ? [getOwnWorkTag(grant.personId)]
+      : [capability.area, ...capability.alsoChanges].map((area) =>
+          getSchoolTag({ area, schoolId: school.id }),
+        ),
   };
 }
 
@@ -123,7 +149,47 @@ function toRefusal(error: unknown): Outcome {
   throw error;
 }
 
-export async function runChange({
+/**
+ * Whether this person may make this change now, with nothing made. For what has to happen before it and
+ * outside it, such as storing a file: the change itself checks again.
+ */
+export async function checkChange({
+  capability,
+  reader,
+  sent,
+}: {
+  capability: ChangeCapability;
+  reader: SchoolReader;
+  sent: unknown;
+}): Promise<Outcome> {
+  const prepared = capability.prepare(sent);
+
+  if (prepared.status === "invalid") {
+    return prepared;
+  }
+
+  const needed = prepared.needsSecondStep;
+  const isPast = await isPastSecondStep({ capability, needed, reader });
+  const read = reader.schools.map(({ id }) => id);
+
+  const found = await openSchools({ read, writes: false }, ({ db }) =>
+    findAllowed({
+      asked: toAsked(capability),
+      db,
+      now: new Date(),
+      reader,
+      target: prepared.target,
+    }),
+  );
+
+  if (!found) {
+    return NOT_FOUND;
+  }
+
+  return isPast ? { data: null, status: "ready" } : { status: "secondStepNeeded" };
+}
+
+async function makeChange({
   capability,
   key,
   reader,
@@ -140,16 +206,20 @@ export async function runChange({
     return prepared;
   }
 
-  if (!(await isPastSecondStep({ capability, needed: prepared.needsSecondStep, reader }))) {
-    return { status: "secondStepNeeded" };
-  }
+  const isPast = await isPastSecondStep({ capability, needed: prepared.needsSecondStep, reader });
+
+  const hasStep = capability.needsSecondStepIn
+    ? await isPastSecondStep({ capability, needed: true, reader })
+    : isPast;
 
   const run = await prepared.load();
   const now = new Date();
   const read = reader.schools.map(({ id }) => id);
 
-  const { outcome, tags } = await openSchools({ read, writes: true }, (opened) =>
-    saveChange({ capability, key, now, opened, prepared, reader, run }),
+  const { outcome, tags } = await openSchools(
+    { read, timeout: capability.timeout, writes: true },
+    (opened) =>
+      saveChange({ capability, hasStep, isPast, key, now, opened, prepared, reader, run }),
   ).catch(
     // oxlint-disable-next-line zoonk/no-silent-catch -- `toRefusal` throws again what isn't a refusal.
     (error: unknown): SavedChange => ({ outcome: toRefusal(error), tags: [] }),
@@ -160,4 +230,9 @@ export async function runChange({
   }
 
   return outcome;
+}
+
+/** With every way to a model closed, unless the school's own gate opens it inside. */
+export function runChange(input: Parameters<typeof makeChange>[0]): Promise<Outcome> {
+  return runWithAiClosed(() => makeChange(input));
 }

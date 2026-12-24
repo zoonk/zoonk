@@ -335,28 +335,4 @@ describe(loadQuestionBank, () => {
     await expect(ownersOf([library, open, team])).resolves.toStrictEqual([teamOwner, teamOwner]);
     await expect(ownersOf([open, library])).resolves.toStrictEqual([libraryOwner, libraryOwner]);
   });
-
-  it("reads what the previous release wrote in a company's course as the company's", async () => {
-    const { fromLibrary, fromPaper, skill, user } = await sharedSkill();
-    const [written] = fromPaper.lessons;
-
-    await Promise.all([
-      prisma.lesson.update({ data: { organizationId: null }, where: { id: written?.lesson.id } }),
-      prisma.chapter.update({
-        data: { organizationId: null },
-        where: { id: fromPaper.chapter.id },
-      }),
-      prisma.item.update({ data: { organizationId: null }, where: { id: written?.item.id } }),
-    ]);
-
-    for (const taught of [fromPaper, fromLibrary]) {
-      // oxlint-disable-next-line no-await-in-loop -- Each course reads the same learner's skill in turn.
-      const bank = await bankOf({ courseId: taught.course.id, userId: user.id });
-
-      // oxlint-disable-next-line no-await-in-loop -- As above.
-      await expect(
-        listPicks({ bank, skillIds: [skill.id], userId: user.id }),
-      ).resolves.toStrictEqual(everywhere(taught));
-    }
-  });
 });

@@ -1,34 +1,40 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { type SchoolKind, prisma } from "@zoonk/db";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { type ReadyRole } from "../access/roles";
 import { workInSchool } from "../access/work-in-school";
 import { openYear } from "../places/open-year";
-
-type Name = readonly [given: string, family: string];
+import { type SchoolChanges } from "../places/place-schema";
+import { followPlaceCurricula } from "../years/place-curricula";
+import { nameYear } from "../years/saved-year";
+import {
+  type SeededClass,
+  type SeededName,
+  seededClassId,
+  seededEnrollmentId,
+  seededId,
+  seededPersonId,
+  seededSubjectId,
+} from "./seeded-ids";
+import { type ClassLife, writeClassLife } from "./write-class-life";
 
 /** Where a role reaches: the whole school when it's left out. */
-type RolePlace = { child: Name } | { inClass: string; subject?: string } | { network: true };
+type RolePlace = { child: SeededName } | { inClass: string; subject?: string } | { network: true };
 
 export type SeededAdult = {
   /** Their account's address, for one who signs in with it. */
   email?: string;
   endedAt?: Date;
-  name: Name;
+  name: SeededName;
   place?: RolePlace;
   role?: ReadyRole;
 };
 
 export type SeededFamily = SeededAdult & {
-  children: readonly { maySee: boolean; name: Name }[];
+  /** Where the school writes to them. */
+  phone?: string;
+  children: readonly { maySee: boolean; name: SeededName }[];
   relation: string;
-};
-
-export type SeededClass = {
-  grade: string;
-  name: string;
-  students: readonly Name[];
-  subjects: readonly string[];
 };
 
 export type SeededSchool = {
@@ -39,46 +45,19 @@ export type SeededSchool = {
   /** Makes every id below it, so writing it twice writes it once. */
   key: string;
   kind?: SchoolKind;
+  /** Classes with ordinary days behind them. */
+  life?: readonly ClassLife[];
   name: string;
   parentKey?: string;
   place: string;
+  /** What this school decided for itself, over its place's own rules. */
+  rules?: SchoolChanges;
   staff: readonly SeededAdult[];
   timeZone: string;
   year: number;
 };
 
-/** Where a UUID puts its dashes, and the version and variant our database's ids carry. */
-const UUID_PARTS = [
-  { from: 0, prefix: "", to: 8 },
-  { from: 8, prefix: "", to: 12 },
-  { from: 12, prefix: "7", to: 15 },
-  { from: 15, prefix: "8", to: 18 },
-  { from: 18, prefix: "", to: 30 },
-] as const;
-
-/** The same id for the same words, in the shape the database gives one. */
-export function seededId(...parts: readonly string[]): string {
-  const hex = createHash("sha256").update(parts.join("\n")).digest("hex");
-  return UUID_PARTS.map(({ from, prefix, to }) => `${prefix}${hex.slice(from, to)}`).join("-");
-}
-
-export function seededPersonId(key: string, name: Name): string {
-  return seededId(key, "person", ...name);
-}
-
-export function seededClassId(key: string, name: string): string {
-  return seededId(key, "class", name);
-}
-
-export function seededEnrollmentId(key: string, name: Name): string {
-  return seededId(key, "enrollment", ...name);
-}
-
-export function seededSubjectId(key: string, { name, subject }: { name: string; subject: string }) {
-  return seededId(key, "subject", name, subject);
-}
-
-function toPerson(key: string, name: Name) {
+function toPerson(key: string, name: SeededName) {
   const [givenName, familyName] = name;
 
   return {
@@ -96,7 +75,7 @@ function toPerson(key: string, name: Name) {
 function toRole(key: string, { endedAt, name, place, role }: SeededAdult) {
   const row = {
     endsAt: endedAt,
-    id: seededId(key, "role", ...name, role ?? ""),
+    id: seededId(key, "role", ...name, role ?? "", JSON.stringify(place ?? null)),
     personId: seededPersonId(key, name),
     role: role ?? "",
     startsAt: new Date("2020-01-01"),
@@ -143,7 +122,10 @@ async function writeSchoolRow(school: SeededSchool): Promise<string> {
       name: school.name,
       parentId: school.parentKey && seededId(school.parentKey, "school"),
       place: school.place,
-      settings: { helpers: helpers.map(({ name }) => seededPersonId(school.key, name)) },
+      settings: {
+        helpers: helpers.map(({ name }) => seededPersonId(school.key, name)),
+        place: school.rules,
+      },
       timeZone: school.timeZone,
     },
     skipDuplicates: true,
@@ -180,7 +162,7 @@ async function writeLogins(schoolId: string, { families = [], key, staff }: Seed
 export async function writeSchool(seeded: SeededSchool): Promise<string> {
   const { classes, families = [], key, staff } = seeded;
   const id = await writeSchoolRow(seeded);
-  const opened = openYear({ code: seeded.place, year: seeded.year });
+  const opened = openYear({ changes: seeded.rules, code: seeded.place, year: seeded.year });
 
   if (!opened.ok) {
     throw new Error(`${seeded.name}'s year doesn't open: ${opened.issues.join(", ")}`);
@@ -209,8 +191,8 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
         data: {
           endsOn: new Date(rules.ends),
           id: yearId,
-          name: String(seeded.year),
-          rules,
+          name: nameYear(rules),
+          rules: await followPlaceCurricula(db, rules),
           startsOn: new Date(rules.starts),
           state: "open",
         },
@@ -272,6 +254,25 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
         ),
         skipDuplicates: true,
       });
+
+      await db.contact.createMany({
+        data: families.flatMap(({ email, name, phone }) =>
+          [
+            email && { address: email, channel: "email" as const },
+            phone && { address: phone, channel: "text" as const },
+          ].flatMap((contact) =>
+            contact ? [{ ...contact, personId: seededPersonId(key, name) }] : [],
+          ),
+        ),
+        skipDuplicates: true,
+      });
+
+      const today = getIsoDay({ now: new Date(), timeZone: school.timeZone });
+
+      for (const life of seeded.life ?? []) {
+        // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+        await writeClassLife({ classes, db, key, life, rules, today });
+      }
     }
   });
 

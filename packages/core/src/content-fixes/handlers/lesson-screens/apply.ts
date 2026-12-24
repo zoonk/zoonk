@@ -1,9 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { DbNull, type Lesson, type TransactionClient } from "@zoonk/db";
-import {
-  LESSON_ORGANIZATION_SELECT,
-  getContentOwner,
-} from "../../../library/_utils/content-organization";
+import { getContentOwner } from "../../../library/_utils/content-organization";
 import {
   findQuestionMatch,
   questionItemData,
@@ -147,9 +144,9 @@ export async function applyLessonScreens(
 
   const lesson = await tx.lesson.findUniqueOrThrow({
     select: {
-      ...LESSON_ORGANIZATION_SELECT,
       contentStatus: true,
       language: true,
+      organizationId: true,
       ownerId: true,
       stage: true,
       visibility: true,

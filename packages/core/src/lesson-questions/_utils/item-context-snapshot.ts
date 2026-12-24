@@ -2,7 +2,6 @@ import "server-only";
 import { type ItemScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type Attempt, prisma } from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
-import { itemsOwnedBy } from "../../library/_utils/content-organization";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../../library/items/item-sets";
 import { itemsReadableBy } from "../../library/items/question-bank";
@@ -181,7 +180,7 @@ export async function buildItemContextSnapshot({
     prisma.item.findFirst({
       include: { ...ITEM_SET_INCLUDE, skill: { select: { name: true } } },
       where: {
-        AND: [itemsReadableBy(userId), organizationId ? itemsOwnedBy(organizationId) : {}],
+        AND: [itemsReadableBy(userId), organizationId ? { organizationId } : {}],
         id: itemId,
         skill: libraryRowsVisibleTo(userId),
         ...(context.blockId

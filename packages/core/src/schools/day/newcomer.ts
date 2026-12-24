@@ -1,0 +1,90 @@
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import { listExpectedStudents } from "../attendance/expected-students";
+import { toDay } from "./day-date";
+import { shownNameSchema } from "./see-class";
+
+const ofEnrollment = z.strictObject({ enrollmentId: uuidSchema() });
+
+const classmateSchema = z.object({ enrollmentId: z.string(), name: shownNameSchema });
+
+/** Someone joining a class that already began, and who could sit beside them. */
+export const seeNewcomer = defineSchoolRead({
+  area: "teaching",
+  input: ofEnrollment,
+  name: "seeNewcomer",
+  output: z.object({
+    beside: classmateSchema.nullable(),
+    classId: z.string(),
+    className: z.string(),
+    classmates: z.array(classmateSchema),
+    name: shownNameSchema,
+    personId: z.string(),
+    schoolId: z.string(),
+    startsOn: z.iso.date(),
+  }),
+  run: async ({ db, school }, { enrollmentId }) => {
+    const { besideId, classId, schoolClass, startsOn } = await db.enrollment.findUniqueOrThrow({
+      include: { schoolClass: true },
+      where: { id: enrollmentId },
+    });
+
+    const students = await listExpectedStudents({
+      classId,
+      day: startsOn,
+      db,
+      expected: null,
+      school,
+    });
+
+    const own = students.find((student) => student.enrollmentId === enrollmentId);
+
+    if (!own) {
+      throw new Error("A student is in their class on their first day.");
+    }
+
+    const classmates = students.filter((student) => student !== own);
+
+    return {
+      beside: classmates.find((student) => student.enrollmentId === besideId) ?? null,
+      classId,
+      className: schoolClass.name,
+      classmates,
+      name: own.name,
+      personId: own.personId,
+      schoolId: school.id,
+      startsOn: toDay(startsOn),
+    };
+  },
+  target: ({ enrollmentId }) => ({ enrollment: enrollmentId }),
+});
+
+/** Picks who sits beside them and shows them around. Null changes their mind. */
+export const seatNewcomer = defineSchoolChange({
+  area: "teaching",
+  input: ofEnrollment.extend({ besideId: uuidSchema().nullable() }),
+  name: "seatNewcomer",
+  output: z.object({}),
+  run: async ({ db, target }, { besideId, enrollmentId }) => {
+    const isClassmate =
+      besideId === null ||
+      (besideId !== enrollmentId &&
+        (await db.enrollment.count({
+          where: { classId: target.classId ?? "", endsOn: null, id: besideId },
+        })) === 1);
+
+    if (!isClassmate) {
+      return refuse("notInClass");
+    }
+
+    const before = await db.enrollment.findUniqueOrThrow({
+      select: { besideId: true },
+      where: { id: enrollmentId },
+    });
+
+    await db.enrollment.update({ data: { besideId }, where: { id: enrollmentId } });
+    return { after: { besideId }, before, output: {} };
+  },
+  target: ({ enrollmentId }) => ({ enrollment: enrollmentId }),
+});

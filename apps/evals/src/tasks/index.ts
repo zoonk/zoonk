@@ -93,6 +93,7 @@ import { libraryIdentityDecisionTask } from "./library-identity-decision/task";
 import { librarySearchTermsTask } from "./library-search-terms/task";
 import { liveConversationTask } from "./live-conversation/task";
 import { matchBrandProblemsTask } from "./match-brand-problems/task";
+import { matchListColumnsTask } from "./match-list-columns/task";
 import { memberCoverageTask } from "./member-coverage/task";
 import { memoryExtractionTask } from "./memory-extraction/task";
 import { memoryGateTask } from "./memory-gate/task";
@@ -183,6 +184,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       brandSiteKindTask,
       checkBrandExplorerTask,
       groupBrandTicketsTask,
+      matchListColumnsTask,
       findChangedLessonsTask,
       pickCompanyPagesTask,
       rewriteLessonLineTask,

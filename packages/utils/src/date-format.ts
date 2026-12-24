@@ -127,6 +127,22 @@ export function formatIsoDate({
   return getDateFormatter(locale, getIsoDateOptions(date)).format(isoDateToUtc(date.isoDate));
 }
 
+/**
+ * A school's or an exam's own clock ("13:30") as the language writes it, without AM or PM: a timetable's
+ * hours all fall in one day.
+ */
+export function formatClockTime({ locale, time }: { locale: string; time: string }): string {
+  return getDateFormatter(locale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" })
+    .formatToParts(new Date(`1970-01-01T${time}:00Z`))
+    .filter(({ type }) => type !== "dayPeriod")
+    .map(({ value }) => value)
+    .join("")
+    .trim();
+}
+
+/** Node and browsers disagree on the space around a range's dash, and React won't hydrate over it. */
+const THIN_SPACES = /[\u2009\u202F]/gu;
+
 export function formatIsoDateRange({
   locale,
   ...range
@@ -137,10 +153,9 @@ export function formatIsoDateRange({
   today: string;
   year?: "always";
 }): string {
-  return getDateFormatter(locale, getIsoRangeOptions(range)).formatRange(
-    isoDateToUtc(range.start),
-    isoDateToUtc(range.end),
-  );
+  return getDateFormatter(locale, getIsoRangeOptions(range))
+    .formatRange(isoDateToUtc(range.start), isoDateToUtc(range.end))
+    .replaceAll(THIN_SPACES, " ");
 }
 
 /** The same date in its parts, for a screen that sets one of them apart (a big month, a small year). */

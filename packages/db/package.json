@@ -27,6 +27,7 @@
     "db:setup:e2e": "node ../../scripts/run-test-env.mts e2e --quiet-on-success prisma migrate deploy",
     "db:setup:test": "node ../../scripts/run-test-env.mts test --quiet-on-success prisma migrate deploy",
     "db:studio": "prisma studio",
+    "db:town": "tsx src/prisma/fill-made-up-town.ts",
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {

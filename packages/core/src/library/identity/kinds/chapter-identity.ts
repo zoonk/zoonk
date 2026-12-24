@@ -2,12 +2,7 @@ import "server-only";
 import { type LibraryIdentityCandidate } from "@zoonk/ai/tasks/identity/library-identity-subject";
 import { prisma, sql } from "@zoonk/db";
 import { buildChapterIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
-import {
-  CHAPTER_IN_USE_SQL,
-  CHAPTER_ORGANIZATION_SELECT,
-  getContentOrganizationId,
-  toChapterOwnedBySql,
-} from "../../_utils/content-organization";
+import { CHAPTER_IN_USE_SQL } from "../../_utils/content-organization";
 import { INSTRUMENT_IDENTITY_PREFIX } from "../../instruments/contract";
 import { listChapterCourses } from "../_utils/candidate-courses";
 import { isInRequestScope, toSharedRowsSql } from "../_utils/exact-match-scope";
@@ -23,7 +18,7 @@ async function findExactChapter({
   request: ChapterIdentityRequest;
 }): Promise<string | null> {
   const chapter = await prisma.chapter.findUnique({
-    select: { ...CHAPTER_ORGANIZATION_SELECT, id: true, ownerId: true, visibility: true },
+    select: { id: true, organizationId: true, ownerId: true, visibility: true },
     where: {
       languageIdentity: { identityKey, language: request.language },
       ...(request.audience
@@ -36,7 +31,7 @@ async function findExactChapter({
     isInRequestScope({
       contentOwner: request.course.contentOwner,
       ownerId: request.ownerId,
-      row: { ...chapter, organizationId: getContentOrganizationId(chapter) },
+      row: chapter,
     })
     ? chapter.id
     : null;
@@ -67,7 +62,7 @@ async function findChapterCandidateIds({
       )
       AND c.level = ${request.level}::"CourseLevel"
       AND ${toSharedRowsSql({ contentOwner, row: sql`c` })}
-      AND ${toChapterOwnedBySql(contentOwner.organizationId)}
+      AND c.organization_id IS NOT DISTINCT FROM ${contentOwner.organizationId}::uuid
       AND ${CHAPTER_IN_USE_SQL}
       AND NOT starts_with(c.identity_key, ${INSTRUMENT_IDENTITY_PREFIX})
       AND c.target_language IS NOT DISTINCT FROM ${request.targetLanguage}

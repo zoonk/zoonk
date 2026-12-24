@@ -1,10 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { type MistakeRule } from "../language/patterns/pattern-contract";
-import {
-  LESSON_ORGANIZATION_SELECT,
-  getContentOrganizationId,
-} from "../library/_utils/content-organization";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { readLessonMapSentences } from "../library/lessons/lesson-map";
 import { SECOND_TAKE_KEY_WHERE } from "../library/second-takes/second-take-identity";
@@ -25,7 +21,7 @@ export async function findTeachingLessonIds({
   const [rows, owners] = await Promise.all([
     prisma.lessonSkill.findMany({
       orderBy: { createdAt: "asc" },
-      select: { lesson: { select: LESSON_ORGANIZATION_SELECT }, lessonId: true, skillId: true },
+      select: { lesson: { select: { organizationId: true } }, lessonId: true, skillId: true },
       where: {
         lesson: { ...libraryRowsVisibleTo(userId), NOT: SECOND_TAKE_KEY_WHERE, stage: null },
         skillId: { in: skillIds },
@@ -40,8 +36,7 @@ export async function findTeachingLessonIds({
 
       const row = rows.find(
         (candidate) =>
-          candidate.skillId === skillId &&
-          getContentOrganizationId(candidate.lesson) === organizationId,
+          candidate.skillId === skillId && candidate.lesson.organizationId === organizationId,
       );
 
       return row ? [[id, row.lessonId] as const] : [];

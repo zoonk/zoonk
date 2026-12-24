@@ -1,0 +1,95 @@
+import { SignInGate } from "@/components/app/sign-in-gate";
+import { Face } from "@/components/class/face";
+import { AdultParts } from "@/components/people/adult-parts";
+import { OfficeParts } from "@/components/people/office-parts";
+import { TeacherParts } from "@/components/student/teacher-parts";
+import { readyOrMissing } from "@/lib/ready-or-missing";
+import { getClassPath, getStudentPath } from "@/lib/school-paths";
+import { getStudent } from "@zoonk/core/schools/day/get-day";
+import { getPerson } from "@zoonk/core/schools/people/get-people";
+import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
+import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { isUuid } from "@zoonk/utils/uuid";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+
+type Props = PageProps<"/[lang]/people/[personId]">;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+  return { title: t({ description: "A page about one person at a school.", message: "Person" }) };
+}
+
+async function Person({ params }: Pick<Props, "params">) {
+  const [t, { personId }] = await Promise.all([getExtracted(), params]);
+
+  if (!isUuid(personId)) {
+    notFound();
+  }
+
+  const [answer, seen] = await Promise.all([getStudent({ personId }), getPerson({ personId })]);
+
+  if (answer.status === "signedOut") {
+    return <SignInGate next={getStudentPath(personId)} />;
+  }
+
+  const student = readyOrMissing(answer);
+  const person = readyOrMissing(seen);
+  const areas = await getMyAreas({ schoolId: person.schoolId });
+  const keepsPeople = areas.people === "change";
+  const [schoolClass] = student.classes;
+  const isStudent = person.enrollments.length > 0;
+
+  // The office came from everyone's list, and a teacher from the class.
+  const back =
+    schoolClass && !keepsPeople
+      ? { href: getClassPath(schoolClass.id), label: schoolClass.name }
+      : { href: "/people", label: t("People") };
+
+  return (
+    <PlaceChildPage
+      back={back}
+      className="gap-10"
+      measure={isStudent ? undefined : "column"}
+      title={
+        <span className="flex items-center gap-4">
+          <Face className="size-12 text-base tracking-normal" initials={student.name.initials} />
+          <span className="min-w-0 wrap-break-word">{person.name}</span>
+        </span>
+      }
+    >
+      {isStudent ? (
+        <TeacherParts hasFamily={!keepsPeople} personId={personId} student={student}>
+          {keepsPeople && <OfficeParts person={person} />}
+        </TeacherParts>
+      ) : (
+        <AdultParts person={person} />
+      )}
+    </PlaceChildPage>
+  );
+}
+
+function PersonSkeleton({ back }: { back: { href: string; label: string } }) {
+  return (
+    <PlaceChildPage back={back} className="gap-10" title={<PendingTitle />}>
+      <div aria-hidden="true" className="flex max-w-xl flex-col gap-4">
+        <Skeleton className="h-4 w-24 rounded-sm" />
+        <Skeleton className="h-4 rounded-sm" />
+        <Skeleton className="h-4 rounded-sm" />
+      </div>
+    </PlaceChildPage>
+  );
+}
+
+export default async function PersonPage({ params }: Props) {
+  const t = await getExtracted();
+
+  return (
+    <Suspense fallback={<PersonSkeleton back={{ href: "/today", label: t("Today") }} />}>
+      <Person params={params} />
+    </Suspense>
+  );
+}

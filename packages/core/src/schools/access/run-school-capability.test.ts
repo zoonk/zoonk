@@ -1,16 +1,12 @@
 import { randomUUID } from "node:crypto";
+import { getAiLock } from "@zoonk/ai/ai-lock";
 import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { headers } from "next/headers";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import {
-  type Persona,
-  type SchoolWorld,
-  makeSchoolWorld,
-  signInToSchool,
-  signInWithSchoolSession,
-} from "../_test-utils/school-world";
+import { type Persona, type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { signInToSchool, signInWithSchoolSession } from "../_test-utils/sign-in";
 import {
   defineSchoolChange,
   defineSchoolList,
@@ -25,6 +21,10 @@ import { workInSchool } from "./work-in-school";
 const ofClass = z.strictObject({ classId: uuidSchema() });
 const ofPerson = z.strictObject({ personId: uuidSchema() });
 const ids = z.array(z.strictObject({ id: z.string() }));
+
+function ofSchool({ schoolId }: { schoolId: string }) {
+  return { school: schoolId };
+}
 
 /** A read whose writer forgot every filter. */
 const everybody = defineSchoolRead({
@@ -161,6 +161,42 @@ describe("a school's capabilities", () => {
         status: "signedOut",
       });
     });
+  });
+
+  it("reaches no model from anything a school's code runs", async () => {
+    const seen: unknown[] = [];
+    const look = () => seen.push(getAiLock());
+    const input = z.strictObject({ schoolId: uuidSchema() });
+    const spec = { area: "settings" as const, input, name: "look", output: z.object({}) };
+
+    const load = async () => {
+      look();
+    };
+
+    const run = async () => {
+      look();
+      return {};
+    };
+
+    const { schoolId } = world.home;
+    await world.signIn("principal");
+
+    await askSchool(defineSchoolRead({ ...spec, load, run, target: ofSchool }), { schoolId });
+    await askSchool(defineSchoolList({ ...spec, from: () => "everySchool", run }), { schoolId });
+
+    await changeSchool(
+      defineSchoolChange({
+        ...spec,
+        load,
+        run: async () => ({ after: {}, before: null, output: await run() }),
+        target: ofSchool,
+      }),
+      { schoolId },
+    );
+
+    await workInSchool(schoolId, run);
+
+    expect(seen).toStrictEqual(Array.from({ length: 6 }, () => ({ allows: "nothing" })));
   });
 
   describe("a private record", () => {

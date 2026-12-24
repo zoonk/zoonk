@@ -1,9 +1,5 @@
 import "server-only";
 import { type Lesson, prisma } from "@zoonk/db";
-import {
-  LESSON_ORGANIZATION_SELECT,
-  getContentOrganizationId,
-} from "../library/_utils/content-organization";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { SECOND_TAKE_KEY_WHERE } from "../library/second-takes/second-take-identity";
 import { getMistakeOwner, loadMistakeOwners } from "./_utils/mistake-owners";
@@ -64,9 +60,7 @@ async function findNotebookTeachingLessons({
 
   const rows = await prisma.lessonSkill.findMany({
     include: {
-      lesson: {
-        select: { ...LESSON_ORGANIZATION_SELECT, contentStatus: true, id: true, title: true },
-      },
+      lesson: { select: { contentStatus: true, id: true, organizationId: true, title: true } },
     },
     orderBy: { createdAt: "asc" },
     where: {
@@ -105,7 +99,7 @@ async function findNotebookTeachingLessons({
   const bySkill = new Map<string, MistakeLesson>();
 
   for (const { lesson, skillId } of preferred) {
-    const key = toTeachingKey({ organizationId: getContentOrganizationId(lesson), skillId });
+    const key = toTeachingKey({ organizationId: lesson.organizationId, skillId });
 
     if (!bySkill.has(key)) {
       bySkill.set(key, { id: lesson.id, title: lesson.title });

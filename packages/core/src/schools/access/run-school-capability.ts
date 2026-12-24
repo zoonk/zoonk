@@ -10,10 +10,10 @@ import {
   type SeeCapability,
 } from "./define-school-capability";
 import { getSchoolReader, readSchoolReader } from "./reader";
-import { runChange } from "./run-change";
+import { checkChange, runChange } from "./run-change";
 import { runRead } from "./run-read";
 import { type Outcome, type SchoolAnswer } from "./school-answer";
-import { getSchoolTag } from "./school-tags";
+import { getOwnWorkTag, getSchoolTag } from "./school-tags";
 
 function typed<Output extends z.ZodType>(
   _capability: { output: Output },
@@ -53,7 +53,27 @@ export async function askSchool<
     cacheTag(getSchoolTag({ area: capability.area, schoolId: id }));
   });
 
+  if (reader.caller.kind === "student") {
+    cacheTag(...reader.caller.places.map(({ personId }) => getOwnWorkTag(personId)));
+  }
+
   return typed(capability, await runRead({ capability, reader, sent }));
+}
+
+/** The same read for an action, which asks once and keeps nothing: what a change would do, before it's made. */
+export async function askSchoolNow<
+  Area extends Exclude<SchoolArea, PrivateArea>,
+  Input extends z.ZodObject,
+  Output extends z.ZodType,
+>(
+  capability: Readable<Area, Input, Output>,
+  sent: z.input<Input>,
+): Promise<SchoolAnswer<z.output<Output>>> {
+  const reader = await readSchoolReader();
+
+  return reader
+    ? typed(capability, await runRead({ capability, reader, sent }))
+    : { status: "signedOut" };
 }
 
 /**
@@ -94,6 +114,15 @@ export async function changeSchool<
   return reader
     ? typed(capability, await runChange({ capability, key, reader, sent }))
     : { status: "signedOut" };
+}
+
+/** Whether they may make it, before storing a file it will name. Nothing is changed or written down. */
+export async function mayChangeSchool<Input extends z.ZodObject>(
+  capability: ChangeCapability<SchoolArea, Input>,
+  sent: z.input<Input>,
+): Promise<SchoolAnswer<unknown>> {
+  const reader = await readSchoolReader();
+  return reader ? checkChange({ capability, reader, sent }) : { status: "signedOut" };
 }
 
 /** The same runner for one picked by name, as the API, the search box and the permission test do. */

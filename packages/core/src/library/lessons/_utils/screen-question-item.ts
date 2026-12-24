@@ -5,11 +5,7 @@ import { lessonVisualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { type ContentStage, type Item, type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
 import { asStoredJson } from "../../../_utils/stored-json";
-import {
-  type ContentOwner,
-  LESSON_ORGANIZATION_SELECT,
-  getContentOwner,
-} from "../../_utils/content-organization";
+import { type ContentOwner, getContentOwner } from "../../_utils/content-organization";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
 import { normalizeItem, parseItemContent, toStoredItem } from "../../items/item-content";
 import { isSecondTakeIdentityKey } from "../../second-takes/second-take-identity";
@@ -234,8 +230,8 @@ async function findMatchingSkills(
 ) {
   const lesson = await tx.lesson.findUniqueOrThrow({
     select: {
-      ...LESSON_ORGANIZATION_SELECT,
       identityKey: true,
+      organizationId: true,
       ownerId: true,
       stage: true,
       visibility: true,
