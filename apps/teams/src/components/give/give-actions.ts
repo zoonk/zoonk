@@ -6,7 +6,6 @@ import { give } from "@zoonk/core/teams/giving/give";
 import { listGiveable } from "@zoonk/core/teams/giving/list-giveable";
 import { listTargets, previewGiving } from "@zoonk/core/teams/giving/preview-giving";
 import { seeGroup } from "@zoonk/core/teams/giving/see-group";
-import { stopGiving } from "@zoonk/core/teams/giving/stop-giving";
 import { makeJoinLink } from "@zoonk/core/teams/joining/join-links";
 import { listGroups, makeGroup } from "@zoonk/core/teams/people/groups";
 import { seeWritingCost } from "@zoonk/core/teams/trainings/see-writing-cost";
@@ -31,7 +30,6 @@ const sendingSchema = companySchema.extend({
 });
 
 const previewSchema = companySchema.extend({ input: previewGiving.input });
-const stoppingSchema = companySchema.extend({ input: stopGiving.input });
 
 export type GiveChoices = {
   /** What writing costs, for whoever may have it done. */
@@ -185,11 +183,4 @@ export async function sendToChatAction(
   }
 
   return changeTeams(makeJoinLink, { company, input: { groupId, maxPeople: people } });
-}
-
-export async function stopGivingAction(
-  sent: Unchecked<z.input<typeof stoppingSchema>>,
-): Promise<TeamsAnswer<z.output<typeof stopGiving.output>>> {
-  const { data } = stoppingSchema.safeParse(sent);
-  return data ? changeTeams(stopGiving, data) : INVALID;
 }

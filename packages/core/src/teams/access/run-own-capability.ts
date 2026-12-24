@@ -117,7 +117,7 @@ export async function runOwnCapability({
   return ran.catch((error: unknown) => toOutcome(error));
 }
 
-/** Reads from an action, for what somebody is looking for right now. Nothing keeps the answer. */
+/** Reads outside a page, for what somebody opens or looks for right now. Nothing keeps the answer. */
 export async function readOwn<Input extends z.ZodObject, Output extends z.ZodType>(
   capability: OwnRead<Input, Output>,
   { company, ...asked }: { company: string; input: z.input<Input> },

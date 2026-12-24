@@ -173,6 +173,10 @@ describe("a company's data", () => {
       },
     });
 
+    await db.teamsHistory.create({
+      data: { after: { has: true }, by: "person", personName: "Maya Torres", what: "changeLogo" },
+    });
+
     const file = `https://store.private.blob.vercel-storage.com/teams/${organizationId}/sheet.jpg`;
 
     vi.mocked(list).mockImplementation(async (options) => ({
@@ -204,6 +208,11 @@ describe("a company's data", () => {
     await expect(remove(world)).resolves.toStrictEqual({ data: {}, status: "ready" });
 
     await expect(countWhatNamesIt(organizationId)).resolves.toStrictEqual({ brand_periods: bills });
+
+    // Their logos were on public addresses, in a folder of the store that isn't private.
+    expect(vi.mocked(list).mock.calls).toContainEqual([
+      { limit: 1000, prefix: `teams/${organizationId}/` },
+    ]);
 
     const [proofs, parts, runs, history] = await Promise.all([
       db.teamsProof.count(),

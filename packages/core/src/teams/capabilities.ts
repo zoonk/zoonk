@@ -4,15 +4,18 @@ import {
 } from "../practice/practice-capabilities";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
 import { changeCompanySettings, readCompanySettings } from "./company/change-company";
+import { changeLogo, seeLogoFolder } from "./company/change-logo";
 import { seeDayOne } from "./company/day-one";
 import { changeWhoLearnsAlone, seeWhoLearnsAlone } from "./cover/who-learns-alone";
 import { markClosed, openAgain, seeClosing } from "./data/close-company";
 import { listCourseWords, listEveryProof } from "./data/take-out";
+import { changeDay, changeTheirDay } from "./giving/change-day";
 import { give } from "./giving/give";
 import { listGiveable } from "./giving/list-giveable";
 import { listTargets, previewGiving } from "./giving/preview-giving";
+import { seeGiving } from "./giving/see-giving";
 import { seeGroup } from "./giving/see-group";
-import { stopGiving } from "./giving/stop-giving";
+import { stopGiving, takeBack } from "./giving/stop-giving";
 import { approvePeople, declinePeople, listWaitingPeople } from "./joining/answer-people";
 import { applyPeopleList } from "./joining/apply-people-list";
 import { listJoinLinks, makeJoinLink, stopJoinLink } from "./joining/join-links";
@@ -119,11 +122,14 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   authorizePayer,
   bringBackPerson,
   changeCompanySettings,
+  changeDay,
   changeGroupPeople,
   changeLastDay,
   changeLawCourse,
+  changeLogo,
   changeNoticeLine,
   changeRole,
+  changeTheirDay,
   changeWhoLearnsAlone,
   changeWorkingHours,
   correctProof,
@@ -176,9 +182,11 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   seeBill,
   seeClosing,
   seeDayOne,
+  seeGiving,
   seeGroup,
   sayStillRight,
   seeHome,
+  seeLogoFolder,
   seeLawChange,
   seeMyTeam,
   seeOffer,
@@ -201,6 +209,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   stopInspectorLink,
   stopJoinLink,
   switchUse,
+  takeBack,
   takeOutPerson,
   tellLawChange,
   undoPastTraining,

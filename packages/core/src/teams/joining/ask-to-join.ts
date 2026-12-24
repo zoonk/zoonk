@@ -130,7 +130,7 @@ function changed(organizationId: string, account: Account) {
 /** An open link to join with, by its code. */
 async function findLink(token: string, now: Date) {
   return everyCompanyDb(prisma).teamsLink.findFirst({
-    include: { company: { select: { closedAt: true } } },
+    include: { company: { select: { color: true } } },
     where: {
       company: { closedAt: null },
       digest: digestToken(token),
@@ -142,18 +142,20 @@ async function findLink(token: string, now: Date) {
 }
 
 /** All a stranger with a link learns: whose it is. Null once it ended, like one that never was. */
-export async function readJoinLink(token: string): Promise<{ company: string } | null> {
+export async function readJoinLink(
+  token: string,
+): Promise<{ company: { color: string | null; logo: string | null; name: string } } | null> {
   await io();
   const link = await findLink(token, new Date());
 
   const organization =
     link &&
     (await prisma.organization.findUnique({
-      select: { name: true },
+      select: { logo: true, name: true },
       where: { id: link.organizationId },
     }));
 
-  return organization ? { company: organization.name } : null;
+  return organization ? { company: { color: link.company.color, ...organization } } : null;
 }
 
 /** Asks to join with a link from a group chat. Nothing of the company opens before somebody says yes. */

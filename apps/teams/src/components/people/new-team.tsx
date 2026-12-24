@@ -8,15 +8,22 @@ import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
-const MAX_NAME = 80;
+export const MAX_TEAM_NAME = 80;
 
-export function NewTeam({ company }: { company: string }) {
+export function NewTeam({
+  company,
+  onMade,
+}: {
+  company: string;
+  onMade?: (team: { id: string; name: string }) => void;
+}) {
   const t = useExtracted();
   const [open, setOpen] = useState(false);
 
   return (
     <>
       <Button
+        className="self-start"
         icon={<PlusIcon aria-hidden="true" />}
         onClick={() => setOpen(true)}
         variant="outline"
@@ -26,7 +33,7 @@ export function NewTeam({ company }: { company: string }) {
       {open && (
         <EditTextDialog
           label={t("Team name")}
-          maxLength={MAX_NAME}
+          maxLength={MAX_TEAM_NAME}
           onClose={() => setOpen(false)}
           onSave={async (name) => {
             const made = await makeGroupAction(company, name);
@@ -40,6 +47,7 @@ export function NewTeam({ company }: { company: string }) {
               throw new Error(`Couldn't make a team: ${made.status}`);
             }
 
+            onMade?.(made.data);
             return true;
           }}
           title={t("New team")}

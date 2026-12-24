@@ -35,3 +35,14 @@ export function getFinishPath(company: string, workId: string): string {
 export function getCertificatePath(code: string): string {
   return `/certificate/${code}`;
 }
+
+/** The photo behind a record, for whoever may read that record. */
+export function getProofPhotoPath({
+  company,
+  proofId,
+}: {
+  company: string;
+  proofId: string;
+}): string {
+  return `/api/proof-files/proof/${proofId}?${new URLSearchParams({ company })}`;
+}

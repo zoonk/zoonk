@@ -35,9 +35,10 @@ export const teamsJobSchema = z.discriminatedUnion("job", [
   }),
   /** Practice was turned off, so what waited only for it is done. */
   z.object({ job: z.literal("finishWithoutPractice"), organizationId: uuidSchema() }),
-  /** Gives something to more people than one write holds. */
+  /** Gives something to more people than one write holds, or gives them its new day. */
   z.object({
     assignmentId: uuidSchema(),
+    isRedated: z.boolean().optional(),
     job: z.literal("giveToAll"),
     organizationId: uuidSchema(),
   }),
@@ -80,7 +81,7 @@ export function getTeamsJobKey(job: TeamsJob): string {
     case "finishWithoutPractice":
       return `${job.job}:${job.organizationId}`;
     case "giveToAll":
-      return `${job.job}:${job.assignmentId}`;
+      return `${job.job}:${job.assignmentId}${job.isRedated ? ":day" : ""}`;
     case "writeCourse":
     case "writeLanguage":
       return `${job.job}:${job.courseId}`;

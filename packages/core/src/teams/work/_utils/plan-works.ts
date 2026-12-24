@@ -74,7 +74,13 @@ export type MovedWork = Pick<TeamsWork, "assignmentId" | "dueOn" | "id" | "round
 export type WorkPlan = { create: NewWork[]; drop: string[]; move: MovedWork[] };
 
 type Finish = { doneOn: Date; validUntil: Date | null; version: number | null };
-type Offer = { assignment: PlannedAssignment; dueOn: Date | null };
+
+type Offer = {
+  assignment: PlannedAssignment;
+  dueOn: Date | null;
+  /** Its day comes from when it was given, never from the last time they did it. */
+  isFirstTime?: boolean;
+};
 
 /** The day something starts to count for somebody, or null when it isn't for them. */
 function reachesFrom(assignment: PlannedAssignment, person: PlannedPerson): Date | null {
@@ -207,7 +213,7 @@ function toOffer(
     return dueOn && { assignment, dueOn };
   }
 
-  return { assignment, dueOn: firstDue(assignment, from) };
+  return { assignment, dueOn: firstDue(assignment, from), isFirstTime: true };
 }
 
 /** What two assignments can both give: one of each is open for a person, whoever gave it. */
@@ -255,22 +261,36 @@ function planOpen({
   offers,
   person,
   reaching,
+  redatedId,
   work,
 }: {
   offers: readonly Offer[];
   person: PlannedPerson;
   reaching: ReadonlySet<string>;
+  redatedId: string | null;
   work: PlannedWork;
 }): Partial<WorkPlan> {
   const [best] = offers;
   const isStillGiven = reaching.has(work.assignmentId);
 
-  // Only something given since may bring its day closer: what was there already lost to this one.
+  const isRedated = offers.some(
+    ({ assignment, isFirstTime }) =>
+      isFirstTime && assignment.id === redatedId && assignment.id === work.assignmentId,
+  );
+
+  if (best && isRedated && best.assignment.id === work.assignmentId) {
+    const { dueOn } = best;
+    return { move: [{ assignmentId: work.assignmentId, dueOn, id: work.id, round: work.round }] };
+  }
+
+  // Only something given since, or given a new day, may bring its day closer: what was there already lost to this one.
+  const isSince =
+    best && (best.assignment.createdAt > work.createdAt || best.assignment.id === redatedId);
+
   const isBetter =
     best &&
     best.assignment.id !== work.assignmentId &&
-    (!isStillGiven ||
-      (best.assignment.createdAt > work.createdAt && isSooner(best.dueOn, work.dueOn)));
+    (!isStillGiven || isRedated || (isSince && isSooner(best.dueOn, work.dueOn)));
 
   if (isBetter) {
     const { id: assignmentId, month } = best.assignment;
@@ -320,11 +340,14 @@ function hasLanguage(person: PlannedPerson, thing: string): boolean {
 export function planWorks({
   assignments,
   person,
+  redatedId = null,
   today,
 }: {
   /** Live ones, of the whole company. */
   assignments: readonly PlannedAssignment[];
   person: PlannedPerson;
+  /** The one whose day just changed. */
+  redatedId?: string | null;
   today: Date;
 }): WorkPlan {
   const reaching = new Set(
@@ -345,7 +368,7 @@ export function planWorks({
 
   const plans = [
     ...open.map((work) =>
-      planOpen({ offers: offersOf.get(thingOf(work)) ?? [], person, reaching, work }),
+      planOpen({ offers: offersOf.get(thingOf(work)) ?? [], person, reaching, redatedId, work }),
     ),
     ...[...offersOf]
       .filter(([thing]) => !isOpen.has(thing) && !hasLanguage(person, thing))

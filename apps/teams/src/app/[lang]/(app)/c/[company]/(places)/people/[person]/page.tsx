@@ -8,6 +8,7 @@ import { Person, PersonFacts } from "@/components/results/person";
 import { getPerson, getPlace } from "@/lib/lead-reads";
 import { getMyCompany } from "@/lib/my-company";
 import { hasSettings } from "@/lib/places";
+import { getGroups } from "@/lib/reads";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
@@ -37,7 +38,10 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
 
   const { address } = mine;
   const { hasMonth, id, isAway, name, today } = seen.data;
-  const place = hasSettings(mine) ? await getPlace({ company: address, personId: id }) : null;
+
+  const [place, teams] = hasSettings(mine)
+    ? await Promise.all([getPlace({ company: address, personId: id }), getGroups(address)])
+    : [null, []];
 
   return (
     <PlaceChildPage
@@ -45,7 +49,11 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
         <>
           <Give company={address} from={{ people: [{ id, name }] }} size="bar" today={today} />
           {place?.status === "ready" ? (
-            <PersonActions company={address} person={{ ...place.data, id, isAway, name }} />
+            <PersonActions
+              company={address}
+              person={{ ...place.data, groups: seen.data.groups, id, isAway, name }}
+              teams={teams}
+            />
           ) : (
             <LedPersonMenu company={address} person={{ id, isAway, name }} />
           )}
@@ -68,7 +76,7 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
       }
     >
       {hasMonth && <FirstMonthRow company={address} personId={id} />}
-      <Person company={address} {...seen.data} />
+      <Person company={address} runs={hasSettings(mine)} {...seen.data} />
       <OpenedPerson company={address} personId={id} />
     </PlaceChildPage>
   );

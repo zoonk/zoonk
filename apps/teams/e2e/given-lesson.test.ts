@@ -1,20 +1,8 @@
 import { type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { HEAVY, TURNING, moveAnswersBack, openShop } from "./_test-utils/shop";
+import { HEAVY, TURNING, giveCourse, moveAnswersBack, openShop } from "./_test-utils/shop";
 
 test.use({ viewport: { height: 844, width: 390 } });
-
-async function giveCourse(
-  page: Page,
-  { company, group, trainingId }: { company: string; group: string; trainingId: string },
-): Promise<void> {
-  await page.goto(`/c/${company}/courses/${trainingId}`);
-  await page.getByRole("button", { name: "Give" }).click();
-  await page.getByRole("checkbox", { name: group }).check({ force: true });
-  await page.getByRole("button", { name: /^Give it to/u }).click();
-
-  await expect(page.getByText("2 people have it")).toBeVisible();
-}
 
 /** The course's first lesson, up to its question. */
 async function openQuestion(page: Page, company: string): Promise<void> {
