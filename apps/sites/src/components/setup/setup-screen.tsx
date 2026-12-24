@@ -1,14 +1,10 @@
+import { SETUP_STEPS, type SetupStep } from "@zoonk/core/brands/pages/setup-steps";
 import { StepDots } from "@zoonk/learn/_components/step-dots";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { BackLink } from "@zoonk/ui/components/page-top";
 import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { useExtracted } from "next-intl";
-
-/** Who the company is, whose it is, what else we read and the academy being written. */
-const STEPS = ["company", "owner", "sources", "academy"] as const;
-
-export type SetupStep = (typeof STEPS)[number];
 
 function toBackLink(back: string | (() => void)) {
   if (typeof back === "function") {
@@ -39,7 +35,13 @@ export function SetupScreen({
           </BackLink>
         )
       }
-      middle={<StepDots className="w-full" current={STEPS.indexOf(step)} total={STEPS.length} />}
+      middle={
+        <StepDots
+          className="w-full"
+          current={SETUP_STEPS.indexOf(step)}
+          total={SETUP_STEPS.length}
+        />
+      }
       {...props}
     />
   );

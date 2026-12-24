@@ -62,6 +62,14 @@ export function getReturnPageUrl(redirectTo: string | null) {
     : null;
 }
 
+const CLAIM = /^(?:\/[a-z]{2})?\/claim(?:[/?]|$)/u;
+
+/** Whether a sign-in goes back to a company being set up, one step of which is this sign-in. */
+export function isClaimReturn(redirectTo: string | null): boolean {
+  const page = getReturnPageUrl(redirectTo);
+  return page !== null && CLAIM.test(page.slice(new URL(page).origin.length));
+}
+
 export function getUntrustedOriginHref(locale: SupportedLocale) {
   return `/auth/${locale}/untrusted-origin` as const;
 }

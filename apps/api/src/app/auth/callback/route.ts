@@ -8,6 +8,7 @@ import {
   getLoginHref,
   getSetupHref,
   getUntrustedOriginHref,
+  isClaimReturn,
   readRedirectTo,
 } from "../_utils/auth-redirect";
 import { createOneTimeTokenUrl, isTrustedRedirect } from "./handoff";
@@ -50,7 +51,10 @@ export async function GET(request: NextRequest) {
     return redirectTo(getUntrustedOriginHref(locale));
   }
 
-  if (!session.user.username || !session.user.name) {
+  // Someone setting up their company is asked the next time they log in, not between two of its steps.
+  const isNew = !session.user.username || !session.user.name;
+
+  if (isNew && !isClaimReturn(redirectTarget)) {
     return redirectTo(getSetupHref({ locale, redirectTo: redirectTarget }));
   }
 

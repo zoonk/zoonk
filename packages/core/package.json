@@ -152,6 +152,7 @@
     "./brands/pages/resume-page": "./src/brands/pages/resume-page.ts",
     "./brands/pages/site-address": "./src/brands/pages/site-address.ts",
     "./brands/pages/start-pages": "./src/brands/pages/start-pages.ts",
+    "./brands/pages/setup-steps": "./src/brands/pages/setup-steps.ts",
     "./brands/pages/tickets": "./src/brands/pages/tickets.ts",
     "./brands/people/export-people": "./src/brands/people/export-people.ts",
     "./brands/people/get-brand-person": "./src/brands/people/get-brand-person.ts",

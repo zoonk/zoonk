@@ -227,7 +227,8 @@ async function finishClaim(claim: Parameters<typeof takePage>[0]) {
   revalidateCourseContent([...sitePageTags(organizationId), companyNameTag(slug)]);
 
   const news = {
-    company: corrections?.name ?? row.organization.name,
+    // As we read it: what a stranger typed never speaks in an email to the company.
+    company: row.organization.name,
     domain,
     email,
     language: row.languages[0] ?? "en",

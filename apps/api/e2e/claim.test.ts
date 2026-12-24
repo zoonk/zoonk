@@ -42,7 +42,7 @@ function codeField(page: Page) {
 }
 
 test.describe("Entering the code for a company's page", () => {
-  test("a founder with no account signs in with it, says their name and goes back with the address proved", async ({
+  test("a founder with no account signs in with it and goes straight back with the address proved", async ({
     page,
   }) => {
     const { claimUrl, email, mailed, organizationId, path, site } = await askedCode();
@@ -57,10 +57,6 @@ test.describe("Entering the code for a company's page", () => {
     );
 
     await codeField(page).fill(await mailed());
-    await page.waitForURL(/\/auth\/en\/setup/u);
-
-    await page.getByRole("textbox").fill("Claire Moreau");
-    await page.getByRole("button", { name: /^continue$/iu }).click();
     await page.waitForURL(`${site}/auth/callback?**`);
 
     expect(new URL(page.url()).searchParams.get("token")).toBeTruthy();
@@ -73,15 +69,16 @@ test.describe("Entering the code for a company's page", () => {
       }),
     ).resolves.toMatchObject({ value: email });
 
-    // Nothing is taken until they press on the company's page.
+    // Nothing is taken here: the company's own page does that.
     await expect(prisma.brandSite.findUnique({ where: { organizationId } })).resolves.toMatchObject(
       { claimedAt: null },
     );
   });
 
   test("a wrong code is gone after one try, and a new one signs in", async ({ page }) => {
-    const { mailed, path } = await askedCode();
+    const { mailed, path, site } = await askedCode();
     const first = await mailed();
+    await page.route(`${site}/**`, (route) => route.fulfill({ body: "The company's page" }));
     await page.goto(path);
     await codeField(page).fill(first === "12345678" ? "87654321" : "12345678");
 
@@ -96,6 +93,6 @@ test.describe("Entering the code for a company's page", () => {
     expect(second).not.toBe(first);
 
     await codeField(page).fill(second);
-    await page.waitForURL(/\/auth\/en\/setup/u);
+    await page.waitForURL(`${site}/auth/callback?**`);
   });
 });

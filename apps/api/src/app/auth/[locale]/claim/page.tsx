@@ -1,12 +1,18 @@
+import { OTPDescriptionSkeleton, OTPFormSkeleton } from "@/components/otp";
 import { getAuthPageLocale } from "@/i18n/page-locale";
 import { getClaimCodeEmail } from "@zoonk/core/brands/pages/claim-sign-in";
+import { SETUP_STEPS } from "@zoonk/core/brands/pages/setup-steps";
+import { BackLink } from "@zoonk/ui/components/page-top";
+import { StepDots } from "@zoonk/ui/components/step-dots";
+import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { getLoginHref, getReturnPageUrl, readRedirectTo } from "../../_utils/auth-redirect";
-import { CodeScreen } from "../otp/otp-screen";
+import { CodeSentTo } from "../otp/otp-screen";
 import { ClaimCodeForm } from "./claim-code-form";
 
 type Props = PageProps<"/auth/[locale]/claim">;
@@ -23,15 +29,34 @@ async function readRequest(searchParams: Props["searchParams"]) {
   return { email: id && (await getClaimCodeEmail(id)), id, redirectTo: readRedirectTo(redirectTo) };
 }
 
-async function ClaimCode({
+type ClaimRequest = Awaited<ReturnType<typeof readRequest>>;
+
+/** The company's page, as they had filled it in. */
+function getBackHref({
   locale,
-  request,
+  redirectTo,
 }: {
   locale: SupportedLocale;
-  request: ReturnType<typeof readRequest>;
+  redirectTo: string | null;
 }) {
+  return getReturnPageUrl(redirectTo) ?? getLoginHref({ locale, redirectTo });
+}
+
+type StepProps = { locale: SupportedLocale; request: Promise<ClaimRequest> };
+
+async function BackToClaim({ locale, request }: StepProps) {
+  const [t, { redirectTo }] = await Promise.all([getExtracted(), request]);
+
+  return (
+    <BackLink aria-label={t("Back")} href={getBackHref({ locale, redirectTo })}>
+      {t("Back")}
+    </BackLink>
+  );
+}
+
+async function ClaimCode({ locale, request }: StepProps) {
   const { email, id, redirectTo } = await request;
-  const backHref = getReturnPageUrl(redirectTo) ?? getLoginHref({ locale, redirectTo });
+  const backHref = getBackHref({ locale, redirectTo });
 
   if (!id || !email) {
     redirect(backHref);
@@ -40,17 +65,41 @@ async function ClaimCode({
   return <ClaimCodeForm backHref={backHref} id={id} redirectTo={redirectTo} />;
 }
 
-/** Where someone with no account enters the code that proves they're from a company, and signs in with it. */
+/**
+ * Where someone with no account enters the code that proves they're from a company, and signs in with
+ * it. It's one of the steps on the company's own site, so it's drawn as they are.
+ */
 export default async function ClaimCodePage({ searchParams }: Props) {
-  const locale = await getAuthPageLocale();
+  const [t, locale] = await Promise.all([getExtracted(), getAuthPageLocale()]);
   const request = readRequest(searchParams);
+  const current = SETUP_STEPS.indexOf("owner");
+  const total = SETUP_STEPS.length;
 
   return (
-    <CodeScreen
-      email={request.then(({ email }) => email)}
-      redirectTo={request.then(({ redirectTo }) => redirectTo)}
+    <StepScreen
+      line={
+        <Suspense fallback={<OTPDescriptionSkeleton />}>
+          <CodeSentTo email={request.then(({ email }) => email)} />
+        </Suspense>
+      }
+      mark={
+        <Suspense fallback={null}>
+          <BackToClaim locale={locale} request={request} />
+        </Suspense>
+      }
+      middle={
+        <StepDots
+          className="w-full"
+          current={current}
+          label={t("Step {current, number} of {total, number}", { current: current + 1, total })}
+          total={total}
+        />
+      }
+      title={t("Check your email")}
     >
-      <ClaimCode locale={locale} request={request} />
-    </CodeScreen>
+      <Suspense fallback={<OTPFormSkeleton />}>
+        <ClaimCode locale={locale} request={request} />
+      </Suspense>
+    </StepScreen>
   );
 }
