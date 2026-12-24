@@ -37,22 +37,18 @@ export async function renderSheets({ out, seeds }: { out: string; seeds: number[
   const shots = await Promise.all(missing.map((seed) => planSheet({ out, seed, textures })));
   const workers = Math.min(2, shots.length);
 
-  await Promise.all(
-    Array.from({ length: workers }, (_, worker) => {
-      const plan = join(out, `plan-${seeds[0]}-${worker}.json`);
+  const plans = Array.from({ length: workers }, (_, worker) => {
+    const plan = join(out, `plan-${seeds[0]}-${worker}.json`);
 
-      writeFileSync(
-        plan,
-        JSON.stringify({
-          out,
-          shots: shots.filter((_shot, i) => i % workers === worker),
-          textures,
-        }),
-      );
+    writeFileSync(
+      plan,
+      JSON.stringify({ out, shots: shots.filter((_shot, i) => i % workers === worker), textures }),
+    );
 
-      return runBlender({ plan, script: "sheet.py" });
-    }),
-  );
+    return plan;
+  });
+
+  await runBlender({ out, plans, script: "sheet.py" });
 }
 
 function nameOf(seed: number) {

@@ -50,28 +50,28 @@ export async function renderRooms({ cardSide, frames, out, seeds, width, withCar
 
   const workers = Math.min(2, shots.length);
 
-  await Promise.all(
-    Array.from({ length: workers }, (_, worker) => {
-      const plan = join(out, `plan-${seeds[0]}-${worker}.json`);
+  const plans = Array.from({ length: workers }, (_, worker) => {
+    const plan = join(out, `plan-${seeds[0]}-${worker}.json`);
 
-      writeFileSync(
-        plan,
-        JSON.stringify({
-          cardSide,
-          fieldOfView: 67,
-          height: (width * 3) / 4,
-          out,
-          posters,
-          samples: 12,
-          shots: shots.filter((_shot, i) => i % workers === worker),
-          textures,
-          width,
-        }),
-      );
+    writeFileSync(
+      plan,
+      JSON.stringify({
+        cardSide,
+        fieldOfView: 67,
+        height: (width * 3) / 4,
+        out,
+        posters,
+        samples: 12,
+        shots: shots.filter((_shot, i) => i % workers === worker),
+        textures,
+        width,
+      }),
+    );
 
-      return runBlender({ plan, script: "room.py" });
-    }),
-  );
+    return plan;
+  });
+
+  await runBlender({ out, plans, script: "room.py" });
 }
 
 function nameOf(seed: number) {

@@ -1,14 +1,37 @@
 import { spawn } from "node:child_process";
+import { readdirSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const STALL_MS = 120_000;
 const BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender";
+const RENDER = join(import.meta.dirname, "../../../../scripts/dev/render.mts");
+const SUSPECT_MS = 10_000;
 
-export function runBlender({ plan, script }: { plan: string; script: string }) {
+/** Blender takes its turn on the GPU like every other render on this machine. */
+export async function runBlender({
+  out,
+  plans,
+  script,
+}: {
+  out: string;
+  plans: string[];
+  script: string;
+}) {
+  const runs = await Promise.allSettled(plans.map((plan) => runOne({ plan, script })));
+  const failed = runs.find((run) => run.status === "rejected");
+
+  if (failed) {
+    removeLatestPictures(out);
+    throw failed.reason;
+  }
+}
+
+function runOne({ plan, script }: { plan: string; script: string }) {
   return new Promise<void>((resolve, reject) => {
     const blender = spawn(
-      BLENDER,
+      process.execPath,
       [
+        RENDER,
+        BLENDER,
         "--background",
         "--factory-startup",
         "--python-exit-code",
@@ -18,37 +41,26 @@ export function runBlender({ plan, script }: { plan: string; script: string }) {
         "--",
         plan,
       ],
-      { stdio: ["ignore", "pipe", "pipe"] },
+      { stdio: ["ignore", "ignore", "inherit"] },
     );
 
-    const end = () => blender.kill("SIGKILL");
-    process.once("exit", end);
-
-    // Blender says when each picture is saved. A lost GPU job leaves it waiting for good.
-    const stop = () => {
-      end();
-      reject(new Error(`Blender stopped drawing. Run it again for what's missing in ${plan}.`));
-    };
-
-    let stall = setTimeout(stop, STALL_MS);
-
-    blender.stdout.on("data", () => {
-      clearTimeout(stall);
-      stall = setTimeout(stop, STALL_MS);
-    });
-
-    let trouble = "";
-    blender.stderr.on("data", (text) => (trouble += String(text)));
-
     blender.on("exit", (code) => {
-      clearTimeout(stall);
-      process.off("exit", end);
-
       if (code === 0) {
         resolve();
       } else {
-        reject(new Error(trouble.slice(-3000) || `Blender ended with ${code}`));
+        reject(new Error("Blender stopped early. Run the bench again for the pictures it left."));
       }
     });
   });
+}
+
+/** A picture saved as the GPU dropped its work can look complete and be wrong. */
+function removeLatestPictures(folder: string) {
+  for (const name of readdirSync(folder).filter((file) => file.endsWith(".jpg"))) {
+    const path = join(folder, name);
+
+    if (Date.now() - statSync(path).mtimeMs < SUSPECT_MS) {
+      rmSync(path);
+    }
+  }
 }
