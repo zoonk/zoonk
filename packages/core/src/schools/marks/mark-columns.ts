@@ -62,10 +62,9 @@ export function isByHand({ assignmentId, key }: KeyedColumn): boolean {
   return !isHomework({ key }) && key !== assignmentId;
 }
 
-export function getKind({
-  assignment,
-  ...column
-}: KeyedColumn & { assignment: Pick<Assignment, "kind"> | null }): ColumnKind {
+export function getKind(
+  column: KeyedColumn & { assignment: Pick<Assignment, "kind"> | null },
+): ColumnKind {
   if (isHomework(column)) {
     return "homework";
   }
@@ -76,7 +75,7 @@ export function getKind({
     return line;
   }
 
-  const kind = assignment && !isByHand(column) ? toColumnKind(assignment) : null;
+  const kind = column.assignment && !isByHand(column) ? toColumnKind(column.assignment) : null;
   return kind ?? "byHand";
 }
 

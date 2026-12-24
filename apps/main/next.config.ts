@@ -9,8 +9,6 @@ import { writeSiteSheetSources } from "./site-sheet";
 import exampleMapPictures from "./src/lib/public/examples/mind-maps/pictures.json" with { type: "json" };
 import { MARKDOWN_SITE } from "./src/lib/public/markdown-site";
 
-writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
-
 const localePrefixes = ["", `/:locale(${SUPPORTED_LOCALES.join("|")})`];
 
 const oldStartRedirects = localePrefixes.flatMap((prefix) => [
@@ -138,7 +136,7 @@ const nextConfig: NextConfig = {
 
 const withMDX = createMDX();
 
-export default withSentryConfig(learner.withNextIntl(withMDX(nextConfig)), {
+const config = withSentryConfig(learner.withNextIntl(withMDX(nextConfig)), {
   bundleSizeOptimizations: { excludeDebugStatements: true },
   deterministicPrerenders: true,
   org: "zoonk",
@@ -146,3 +144,5 @@ export default withSentryConfig(learner.withNextIntl(withMDX(nextConfig)), {
   silent: true,
   widenClientFileUpload: true,
 });
+
+export default learner.withSiteSheet(config, writeSiteSheetSources);

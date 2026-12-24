@@ -40,7 +40,7 @@ async function PaymentRow({
       description: "A payment whose day passed and that hasn't come.",
       message: "Overdue",
     }),
-    next: t({ description: "The next payment to make.", message: "Up next" }),
+    next: t("Next payment"),
     paid: paidOn && t("Paid on {day}", { day: toDate(paidOn) }),
   };
 

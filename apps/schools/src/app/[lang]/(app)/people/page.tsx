@@ -36,7 +36,7 @@ const SKELETON_ROWS = 8;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("People") };
+  return { title: t({ id: "schoolPeople", message: "People" }) };
 }
 
 function readKind(show: unknown): PeopleKind {
@@ -139,7 +139,7 @@ async function People({ searchParams }: Pick<Props, "searchParams">) {
         )}
       </div>
       {canChange && <Undo schoolId={schoolId} />}
-      <PageTabs label={t("People")}>
+      <PageTabs label={t({ id: "schoolPeople", message: "People" })}>
         {tabs.map(({ count, id, label }) => (
           <PageTab
             count={count}
@@ -209,7 +209,7 @@ export default async function PeoplePage({ searchParams }: Props) {
   const t = await getExtracted();
 
   return (
-    <SchoolRootPage title={t("People")}>
+    <SchoolRootPage title={t({ id: "schoolPeople", message: "People" })}>
       <Suspense fallback={<PeopleSkeleton />}>
         <People searchParams={searchParams} />
       </Suspense>

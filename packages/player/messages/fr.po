@@ -1659,7 +1659,7 @@ msgstr "Cette page ne s’est pas chargée"
 #: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "xUnZ3u"
 msgid "Check your connection and try again."
-msgstr "Vérifie ta connexion et réessaie."
+msgstr "Il faut vérifier la connexion et réessayer."
 
 #: src/activities/map-explorer/region-practice.tsx
 #: src/activities/short-writing/short-writing-activity.tsx

@@ -54,6 +54,8 @@ dependencies {
     implementation(project(":core:resources"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:runtime"))
+    implementation(project(":schools:attendance"))
+    implementation(project(":schools:classes"))
     implementation(project(":schools:core"))
     implementation(project(":schools:enter"))
     implementation(project(":schools:resources"))

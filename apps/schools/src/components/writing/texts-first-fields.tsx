@@ -33,7 +33,7 @@ function TextFields({
       />
       <Textarea
         aria-label={t({
-          description: "[reading-passage] Words a student types to hand in.",
+          description: "[reading-passage] The words of a text a class reads before writing.",
           message: "Text",
         })}
         className="min-h-48 text-base leading-7"

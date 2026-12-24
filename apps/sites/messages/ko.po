@@ -212,6 +212,7 @@ msgctxt "wudLpU"
 msgid "{count, plural, one {# person is preparing} other {# people are preparing}}"
 msgstr "{count, plural, other {#명 준비 중}}"
 
+#. [site] Everyone who learned on a company's site.
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/people/page.tsx
@@ -1351,7 +1352,7 @@ msgstr "배우고 나서 할 수 있는 일"
 #: src/components/dashboard/courses/start-course.tsx
 msgctxt "kJ5W29"
 msgid "You"
-msgstr "직접 작성"
+msgstr "나"
 
 #. Starts learning a course, or goes on with it.
 #: src/components/dashboard/courses/study-course-bar.tsx

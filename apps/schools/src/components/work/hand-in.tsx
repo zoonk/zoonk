@@ -125,7 +125,7 @@ function Reply({ reply }: { reply: NonNullable<Task["reply"]> }) {
 
   return (
     <>
-      {reply.words && <TeacherWords label={t("From your teacher")}>{reply.words}</TeacherWords>}
+      {reply.words && <TeacherWords label={t("Your teacher wrote")}>{reply.words}</TeacherWords>}
       {reply.points.length > 0 && <TextReply reply={reply} />}
     </>
   );

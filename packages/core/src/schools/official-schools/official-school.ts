@@ -1,4 +1,4 @@
-import { normalizeString } from "@zoonk/utils/string";
+import { normalizeForSearch } from "@zoonk/utils/string";
 import { type Stage } from "../places/place-schema";
 import { quietName } from "./quiet-name";
 
@@ -17,8 +17,9 @@ export type OfficialSchoolLine = {
   town: string | null;
 };
 
+/** A school's or a person's name as it's saved to be found, and what somebody types to find it. */
 export function toSchoolSearch(...parts: (string | null)[]): string {
-  return normalizeString(parts.filter(Boolean).join(" ")).replaceAll(/[^\p{L}\p{N} ]/gu, "");
+  return normalizeForSearch(parts.filter(Boolean).join(" ")).replaceAll(/[^\p{L}\p{N} ]/gu, "");
 }
 
 export function toLine({

@@ -22,6 +22,8 @@ const tracked = trackCards({ at: performance.now(), cards, tracked: before });
 
 ## Change it
 
+Android's reader (`apps/android/schools/paper`) is this one line by line and is tested on `test/pictures`, so a change here goes there too. `printed-*.png` are for it: sheets this package drew, blank, with a few marks and with an answer to each question.
+
 `pnpm --filter @zoonk/paper-scan bench` renders classrooms and filled sheets with Blender, adds a phone camera's faults and counts what was read, missed and wrong. Tune on some seeds and report on others. `test/pictures` holds the photos that once read wrong, or would show a break first: when a real photo reads wrong, crop it there with no face in it, and fix the reader against it.
 
 Cards are numbered by their place in `CARD_PATTERNS`, and schools keep printed cards for years, so that list and the sheet's layout never change once printed.

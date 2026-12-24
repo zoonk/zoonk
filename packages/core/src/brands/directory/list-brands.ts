@@ -1,7 +1,7 @@
 import "server-only";
 import { type OrganizationWhereInput, getListedCourseWhere, prisma } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
-import { normalizeString } from "@zoonk/utils/string";
+import { normalizeForSearch } from "@zoonk/utils/string";
 import { cacheTag } from "next/cache";
 import { BRAND_LIST_CACHE_TAG, COURSE_LIST_CACHE_TAG } from "../../cache/tags";
 import { findSubscribedBrands } from "../sites/subscription";
@@ -102,6 +102,6 @@ export async function listBrands(place: { language: string }): Promise<PublicBra
 
 export async function searchBrands({ language, query }: { language: string; query?: string }) {
   const brands = await listBrands({ language });
-  const words = normalizeString(query ?? "");
+  const words = normalizeForSearch(query ?? "");
   return words ? brands.filter((brand) => getBrandWords(brand).includes(words)) : brands;
 }

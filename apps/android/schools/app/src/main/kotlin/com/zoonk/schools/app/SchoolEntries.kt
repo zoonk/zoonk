@@ -3,6 +3,9 @@ package com.zoonk.schools.app
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import com.zoonk.schools.attendance.attendanceEntries
+import com.zoonk.schools.classes.ClassesScreen
+import com.zoonk.schools.classes.classesEntries
 import com.zoonk.schools.data.PeopleHere
 import com.zoonk.schools.navigation.Place
 import com.zoonk.schools.navigation.PlaceRoot
@@ -17,14 +20,26 @@ internal fun schoolEntries(
     entryProvider {
         entry<PlaceRoot> { root ->
             when (root.place) {
-                Place.Today -> TodayScreen(app.today)
+                Place.Today -> TodayScreen(app.today, app.attendance, navigator)
+
+                Place.Classes -> ClassesScreen(app.classes, navigator)
 
                 // Not in the bar until each has its page.
-                Place.Subjects, Place.Classes, Place.Messages -> Unit
+                Place.Subjects, Place.Messages -> Unit
             }
         }
+        attendanceEntries(app, navigator)
+        classesEntries(app, navigator)
     }
 
 /** The places [here] opens, in the bar's order. One joins with its page, so nothing leads nowhere. */
-@Suppress("UnusedParameter") // Until the second place, which asks who they are.
-internal fun placesOf(here: PeopleHere): List<Place> = listOf(Place.Today)
+internal fun placesOf(here: PeopleHere): List<Place> =
+    listOfNotNull(
+        Place.Today,
+        Place.Classes.takeIf {
+            here.school
+                ?.areas
+                .orEmpty()
+                .containsKey("classes")
+        },
+    )

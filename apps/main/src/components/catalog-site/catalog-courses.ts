@@ -6,7 +6,7 @@ import {
 } from "@zoonk/core/courses/list-courses";
 import { type Subject, getSubject } from "@zoonk/learn/_components/subject-label";
 import { type CourseCategory } from "@zoonk/utils/categories";
-import { normalizeString } from "@zoonk/utils/string";
+import { normalizeForSearch } from "@zoonk/utils/string";
 import { getInstrumentArt } from "./instrument-art";
 
 /** What a course's poster draws, with the words search matches already folded. */
@@ -75,8 +75,8 @@ export async function getCatalogCards({
       imageUrl: course.imageUrl,
       instrumentArt: getInstrumentArt(course),
       match: {
-        line: normalizeString(course.promise ?? course.description ?? ""),
-        title: normalizeString(course.title),
+        line: normalizeForSearch(course.promise ?? course.description ?? ""),
+        title: normalizeForSearch(course.title),
       },
       subject: getSubject(course.categories),
       targetLanguage: course.targetLanguage,

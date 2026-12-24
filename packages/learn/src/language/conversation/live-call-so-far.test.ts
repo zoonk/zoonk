@@ -8,8 +8,8 @@ import {
 import { type TranscriptTurn, addTypedReply, addWords } from "./live-call-transcript";
 
 const FIRST_CONNECTION: TranscriptTurn[] = [
-  { speaker: "character", startMs: null, text: "Hi, this is Sarah.", transcriptId: "tr_0" },
-  { speaker: "learner", startMs: null, text: "Is the flat free?", transcriptId: "tr_1" },
+  { order: null, speaker: "character", text: "Hi, this is Sarah.", transcriptId: "tr_0" },
+  { order: null, speaker: "learner", text: "Is the flat free?", transcriptId: "tr_1" },
 ];
 
 const NOTHING_YET: CallSoFar = {
@@ -54,8 +54,8 @@ describe(carryCallSoFar, () => {
       metLabels: ["Ask about the rent"],
       spokenMs: 400,
       turns: [
-        { speaker: "character", startMs: null, text: "Hi, this is Sarah.", transcriptId: null },
-        { speaker: "learner", startMs: null, text: "Is the flat free?", transcriptId: null },
+        { order: null, speaker: "character", text: "Hi, this is Sarah.", transcriptId: null },
+        { order: null, speaker: "learner", text: "Is the flat free?", transcriptId: null },
       ],
     });
   });
@@ -93,8 +93,8 @@ describe(toCallCompletion, () => {
 
     const turns = addWords(before.turns, {
       id: "tr_0",
+      order: 0,
       speaker: "learner",
-      startMs: null,
       text: "And the rent?",
     });
 

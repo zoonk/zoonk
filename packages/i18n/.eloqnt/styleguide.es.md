@@ -92,17 +92,21 @@
 
 The app a school uses. Its readers are teachers, principals, the office, students and families, in every Spanish-speaking country: prefer the word most of them share.
 
+- Staff and students: “tú”. Families, on the screens only they see and in what a school sends them: “usted”. What several of them see addresses nobody, with an infinitive or a noun
+- To a student, their teacher is “tu profe”, which marks no gender; to staff and families, “docente”
+
 - “Zoonk for Schools”: “Zoonk para escuelas”; beside the logo, “for schools”: “para escuelas”
 - “class”: the group (“6A”): “grupo”; the hour a teacher teaches: “clase”; our own “lesson”: “lección”
-- “lesson plan”: “plan de clase”
+- “lesson plan”: “plan de clase”; “worksheet”: “hoja de trabajo”; “quick check”: “preguntas rápidas”; “curriculum”: “plan de estudios”
 - “grade”: a year of school: “grado”; a result: “calificación”
-- “term”: “periodo”; “close” a term or a year: “cerrar”
-- “take attendance”: “pasar lista”; “attendance”: “asistencia”; “absence”: “falta”; “late”: “llegó tarde”
+- “term”: “periodo”; “close” a term or a year: “cerrar”; “school year”: “año escolar”
+- “take attendance”: “pasar lista”; “attendance”: “asistencia”; “absence”: “falta”; “late”: “llegó tarde”; “away”: “faltó”, never “ausente” in a sentence
 - “work” a teacher gives: “tarea”; “give”: “dejar”; “hand in”: “entregar”; “check” (a student's work): “revisar”
 - “test”: “examen”; “answer sheet”: “hoja de respuestas”; “answer key”: “clave de respuestas”; “answer cards”: “tarjetas de respuesta”
 - “report card”: “boleta”; a teacher's “comment” in it: “comentario”; “teachers' council”: “consejo de docentes”; “second exam”: “recuperación”
 - People by their place, without a gender: “principal”: “dirección”; “office”: “oficina de la escuela”; “coordinator”: “coordinación”; “counselor”: “orientación”; “teacher”: “docente”; “guardian”: “madre, padre o tutor”; “families”: “familias”
-- “board”: “pizarrón”; “big screen”: “pantalla grande”; “network” (of schools): “red”; “town”: “municipio”
+- a “note” about a student: “anotación”, since “nota” is a grade in many countries; a student's “records”: “datos”
+- “board” on the wall: “pizarrón”; the class's screen: “pantalla”; “big screen”: “pantalla grande”; a group inside a class: “equipo”; “network” (of schools): “red”; “town”: “municipio”
 
 ## Buddy names
 

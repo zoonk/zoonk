@@ -71,21 +71,21 @@ export const seatNewcomer = defineSchoolChange({
   name: "seatNewcomer",
   output: z.object({}),
   run: async ({ db, target }, { besideId, enrollmentId }) => {
+    const { startsOn, ...before } = await db.enrollment.findUniqueOrThrow({
+      select: { besideId: true, startsOn: true },
+      where: { id: enrollmentId },
+    });
+
+    const inClass = inClassOn({ classId: target.classId ?? "", day: startsOn });
+
     const isClassmate =
       besideId === null ||
       (besideId !== enrollmentId &&
-        (await db.enrollment.count({
-          where: { classId: target.classId ?? "", endsOn: null, id: besideId },
-        })) === 1);
+        (await db.enrollment.count({ where: { ...inClass, id: besideId } })) === 1);
 
     if (!isClassmate) {
       return refuse("notInClass");
     }
-
-    const before = await db.enrollment.findUniqueOrThrow({
-      select: { besideId: true },
-      where: { id: enrollmentId },
-    });
 
     await db.enrollment.update({ data: { besideId }, where: { id: enrollmentId } });
     return { after: { besideId }, before, output: {} };

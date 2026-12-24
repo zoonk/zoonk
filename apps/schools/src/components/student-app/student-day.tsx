@@ -84,7 +84,7 @@ export function StudentDay({
       {item.hasWords && (
         <>
           <MailIcon aria-hidden="true" className="text-foreground size-4" />
-          <span className="sr-only">{t("From your teacher")}</span>
+          <span className="sr-only">{t("Your teacher wrote")}</span>
         </>
       )}
       {dueDay(item)}
@@ -136,7 +136,7 @@ export function StudentDay({
       <Items
         items={replies}
         lead={<MailIcon aria-hidden="true" className="text-muted-foreground size-4" />}
-        title={t("From your teacher")}
+        title={t("Your teacher wrote")}
       />
       <Items endOf={testEnd} items={tests} title={t("Tests")} />
       <Items items={others} title={t("Next lessons")} />

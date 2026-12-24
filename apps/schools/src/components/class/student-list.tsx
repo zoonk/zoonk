@@ -67,11 +67,10 @@ function StudentLink({
       </ListRowContent>
       {states.length > 0 && (
         <SkillCells
-          label={t("Knows {known, number} of {all, number} skills, learning {learning, number}", {
-            all: states.length,
-            known: count("full"),
-            learning: count("half"),
-          })}
+          label={t(
+            "{all, plural, one {Knows {known, number} of # skill, learning {learning, number}} other {Knows {known, number} of # skills, learning {learning, number}}}",
+            { all: states.length, known: count("full"), learning: count("half") },
+          )}
           states={states}
         />
       )}
