@@ -1,14 +1,10 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
-/**
- * Named by whoever asked and kept with the work. `free` is the one course of somebody alone, and `zoonk` what
- * we write ahead for every company.
- */
+/** Named by whoever asked and kept with the work. `free` is the one course of somebody alone. */
 const payerSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("company"), organizationId: uuidSchema() }),
   z.object({ kind: z.literal("free"), organizationId: uuidSchema(), trainingId: uuidSchema() }),
-  z.object({ kind: z.literal("zoonk") }),
 ]);
 
 export type WritingPayer = z.infer<typeof payerSchema>;
@@ -54,6 +50,8 @@ export const teamsJobSchema = z.discriminatedUnion("job", [
   z.object({
     again: z.boolean().default(false),
     courseId: uuidSchema().nullable(),
+    /** The questions at the end of a course, which teach none of its rules. */
+    isTest: z.boolean().default(false),
     job: z.literal("writeLessons"),
     lessons: z.array(heldLessonSchema).min(1),
     requestId: uuidSchema(),
@@ -76,10 +74,6 @@ export function getTeamsJobTurn(job: TeamsJob): string | null {
   return job.job === "finishWaiting" || job.job === "movePeople" ? getTeamsJobKey(job) : null;
 }
 
-export function getCourseWritingKey(courseId: string): string {
-  return `writeCourse:${courseId}`;
-}
-
 /** Asked again under the same key while it waits, it's the same work. */
 export function getTeamsJobKey(job: TeamsJob): string {
   switch (job.job) {
@@ -92,7 +86,6 @@ export function getTeamsJobKey(job: TeamsJob): string {
     case "giveToAll":
       return `${job.job}:${job.assignmentId}${job.isRedated ? ":day" : ""}`;
     case "writeCourse":
-      return getCourseWritingKey(job.courseId);
     case "writeLanguage":
       return `${job.job}:${job.courseId}`;
     case "writeLessons":

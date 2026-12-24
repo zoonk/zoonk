@@ -1,11 +1,13 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type GenerationStatus, type TransactionClient, prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { readWrittenAt } from "../languages/find-stale-lessons";
+import { type Brief, TEST_WORK, isGoing } from "./brief";
 import { findCourseTest } from "./course-test";
 import { readPolicyDocument } from "./policy-document";
 
+export const namingSchema = z.enum(["done", "failed", "going"]);
 export const writingSchema = z.enum(["failed", "notStarted", "written", "writing"]);
 
 export const testSchema = z
@@ -34,10 +36,28 @@ export const policySchema = z
   })
   .nullable();
 
+/** Not there, and nobody works on it: it couldn't be written, whatever its last run left it at. */
+export function toNaming({
+  isExpected,
+  status,
+}: {
+  isExpected: boolean;
+  status: GenerationStatus | null | undefined;
+}): z.output<typeof namingSchema> {
+  if (!status || status === "completed") {
+    return "done";
+  }
+
+  return isExpected ? "going" : "failed";
+}
+
+/** The same, for one of its lessons. */
 export function toWriting({
+  isExpected,
   isWritten,
   state,
 }: {
+  isExpected: boolean;
   isWritten: boolean;
   state: string | undefined;
 }): z.output<typeof writingSchema> {
@@ -49,16 +69,18 @@ export function toWriting({
     return "writing";
   }
 
-  return state === "failed" ? "failed" : "notStarted";
+  return state === "failed" || !isExpected ? "failed" : "notStarted";
 }
 
 export async function readTest(
   db: TransactionClient,
   {
+    brief,
     edition: { courseId, organizationId, readLessonIds },
     lessonIds,
     mark,
   }: {
+    brief: Brief;
     edition: { courseId: string; organizationId: string; readLessonIds: string[] };
     lessonIds: readonly string[];
     mark: number | null;
@@ -88,7 +110,11 @@ export async function readTest(
     isRead: readLessonIds.includes(id),
     mark: isPlaced ? mark : null,
     title,
-    writing: toWriting({ isWritten, state: states.get(id)?.status }),
+    writing: toWriting({
+      isExpected: isGoing(brief, TEST_WORK),
+      isWritten,
+      state: states.get(id)?.status,
+    }),
   };
 }
 

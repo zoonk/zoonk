@@ -5,7 +5,8 @@ import { settleEach } from "../_shared/workflow-report";
 import { startAnswer } from "../brands/problems/start-answer";
 import { settleHoldStep } from "../brands/steps/hold-steps";
 import { askAboutPoints, placeCoursePoints, readCoursePoints } from "./course-points";
-import { endCheckStep, findPointCourseStep } from "./steps/point-steps";
+import { findPointCourseStep } from "./steps/point-steps";
+import { closeWorkStep } from "./steps/writing-steps";
 import { writeNamedLessons } from "./write-named-lessons";
 
 type CourseJob = Extract<TeamsJob, { job: "writeCourse" }>;
@@ -15,7 +16,7 @@ type CourseJob = Extract<TeamsJob, { job: "writeCourse" }>;
  * is read against the same rules. What it asks somebody never makes the lessons wait.
  */
 export async function writeCourse(job: CourseJob): Promise<void> {
-  const { courseId, holdId } = job;
+  const { courseId, holdId, requestId } = job;
   const analytics: ContentAnalytics | undefined = holdId ? { holdId } : undefined;
   const course = await findPointCourseStep(courseId);
 
@@ -33,16 +34,15 @@ export async function writeCourse(job: CourseJob): Promise<void> {
       ),
     });
 
-    if (!isNamed) {
-      await endCheckStep(course);
-      return;
+    if (isNamed) {
+      await writeNamedLessons(job);
+      await placeCoursePoints({ analytics, course });
     }
-
-    await writeNamedLessons(job);
-    await placeCoursePoints({ analytics, course });
   } finally {
     if (holdId) {
       await settleHoldStep(holdId);
     }
+
+    await closeWorkStep({ ...course, by: requestId });
   }
 }

@@ -61,7 +61,7 @@ async function makeCourse(
   await createAnswerCourse({
     asked: {
       language,
-      need: { summary: words, title },
+      need: { summary: words || title, title },
       organizationId,
       ownerId: null,
       products: [],
@@ -110,13 +110,16 @@ async function findStarted(
 
 /** From the documents picked for it and no others. The press that calls it showed its price. */
 export const startCourse = defineTeamsChange({
-  input: z.strictObject({
-    documentIds: z.array(uuidSchema()).max(MAX_COURSE_DOCUMENTS).default([]),
-    language: z.enum(SUPPORTED_LOCALES).optional(),
-    requestId: uuidSchema(),
-    title: titleSchema,
-    words: z.string().trim().min(1).max(MAX_WORDS),
-  }),
+  input: z
+    .strictObject({
+      documentIds: z.array(uuidSchema()).max(MAX_COURSE_DOCUMENTS).default([]),
+      language: z.enum(SUPPORTED_LOCALES).optional(),
+      requestId: uuidSchema(),
+      title: titleSchema,
+      /** Empty when they only picked a file, which says enough. */
+      words: z.string().trim().max(MAX_WORDS),
+    })
+    .refine(({ documentIds, words }) => words !== "" || documentIds.length > 0),
   name: "startCourse",
   needs: "writes",
   output: z.object({ trainingId: uuidSchema() }),

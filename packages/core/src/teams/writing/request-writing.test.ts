@@ -3,9 +3,11 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setAiPrice } from "../../_test-utils/company-learner";
 import { settleHold } from "../../brands/billing/holds";
+import { endWork } from "../_test-utils/end-work";
 import { payingTeam, readMonth } from "../_test-utils/paying-team";
 import { makeCourse, readHolds } from "../_test-utils/teams-courses";
 import { makeCompany } from "../_test-utils/teams-world";
+import { systemDb } from "../access/system-db";
 import { type WritingPayer } from "../jobs";
 import { addEdition, createTraining } from "../trainings/create-training";
 import { findPayer, requestCourseWriting, requestWriting } from "./request-writing";
@@ -96,11 +98,8 @@ describe(requestWriting, () => {
     await expect(ask(second.id)).resolves.toStrictEqual({ status: "owed" });
     await expect(readHolds(organizationId)).resolves.toHaveLength(1);
 
-    await prisma.followUp.updateMany({
-      data: { failedAt: new Date() },
-      where: { userId: first.id },
-    });
-
+    const { courseId, trainingId } = training;
+    await endWork(systemDb(prisma, organizationId), { courseId, organizationId, trainingId });
     await ask(second.id);
 
     await expect(readHolds(organizationId)).resolves.toHaveLength(2);

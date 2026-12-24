@@ -12,14 +12,16 @@ import { isAsked } from "../required/_utils/is-asked";
 import { lawSchema, readLaw } from "../required/_utils/read-law";
 import { readPlacedCompany } from "../required/law-facts";
 import { listWaitingLessons } from "../writing/waiting-lessons";
-import { readBrief } from "./brief";
+import { type Brief, TEST_WORK, isGoing, readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
 import {
+  namingSchema,
   policySchema,
   readPolicy,
   readTest,
   situationSchema,
   testSchema,
+  toNaming,
   toWriting,
   writingSchema,
 } from "./training-parts";
@@ -37,10 +39,11 @@ const editionSchema = z.object({
   courseId: uuidSchema(),
   id: uuidSchema(),
   isBehind: z.boolean(),
+  isGoing: z.boolean(),
   isReady: z.boolean(),
   language: z.string(),
   lessons: z.array(lessonSchema),
-  naming: z.enum(["done", "failed", "going"]),
+  naming: namingSchema,
   untold: z.array(z.string()),
   waiting: z.int(),
 });
@@ -68,11 +71,18 @@ const questionSchema = z.object({
 async function readEdition(
   db: TransactionClient,
   {
+    brief,
     chapterIds,
     courseId,
     organizationId,
     readLessonIds,
-  }: { chapterIds: string[]; courseId: string; organizationId: string; readLessonIds: string[] },
+  }: {
+    brief: Brief;
+    chapterIds: string[];
+    courseId: string;
+    organizationId: string;
+    readLessonIds: string[];
+  },
 ) {
   const [course, row] = await Promise.all([
     findTeachableCourse(db, { chapterIds, courseId, organizationId }),
@@ -92,21 +102,25 @@ async function readEdition(
   );
 
   const read = new Set(readLessonIds);
-  const status = row?.outlineStatus;
+  const isOwn = course?.isOwn ?? true;
+  // One of ours is written once for everybody, by whichever company gave it first.
+  const isExpected = (work: string) => !isOwn || isGoing(brief, work);
 
   return {
-    isOwn: course?.isOwn ?? true,
-    lessons: lessons.map(({ id, isWritten, minutes, title }) => ({
+    isGoing: isGoing(brief, courseId),
+    isOwn,
+    lessons: lessons.map(({ id, isTest, isWritten, minutes, title }) => ({
       id,
       isRead: read.has(id),
       minutes,
       title,
-      writing: toWriting({ isWritten, state: states.get(id)?.status }),
+      writing: toWriting({
+        isExpected: isExpected(isTest ? TEST_WORK : courseId),
+        isWritten,
+        state: states.get(id)?.status,
+      }),
     })),
-    naming:
-      (status === "failed" && ("failed" as const)) ||
-      ((status === "pending" || status === "running") && ("going" as const)) ||
-      ("done" as const),
+    naming: toNaming({ isExpected: isExpected(courseId), status: row?.outlineStatus }),
     waiting: waiting.length,
   };
 }
@@ -134,6 +148,7 @@ export const seeTraining = defineTeamsRead({
     /** A law's course they take as we wrote it: its lessons are ours, so `editions` has none. */
     law: lawSchema.nullable(),
     left: z.object({
+      isLaw: z.boolean(),
       isUnchecked: z.boolean(),
       openPoints: z.int(),
       openQuestions: z.int(),
@@ -176,14 +191,15 @@ export const seeTraining = defineTeamsRead({
       return notThere();
     }
 
-    const { documentIds, questions, untold, words } = readBrief(training.brief);
+    const brief = readBrief(training.brief);
+    const { documentIds, questions, untold, words } = brief;
     const untoldKeys = Object.values(untold).flat();
 
     const [editions, documents, official, asked, untoldPoints, said, { today }] = await Promise.all(
       [
         Promise.all(
           training.editions.map(async (edition) => ({
-            ...(await readEdition(prisma, { ...edition, organizationId })),
+            ...(await readEdition(prisma, { ...edition, brief, organizationId })),
             edition,
           })),
         ),
@@ -222,6 +238,7 @@ export const seeTraining = defineTeamsRead({
     const test =
       first && !training.cardId
         ? await readTest(prisma, {
+            brief,
             edition: first.edition,
             lessonIds: first.lessons.map(({ id }) => id),
             mark: training.mark,
@@ -240,10 +257,11 @@ export const seeTraining = defineTeamsRead({
         pages: countPages(document),
         title: document.title,
       })),
-      editions: editions.map(({ edition, lessons, naming, waiting }) => ({
+      editions: editions.map(({ edition, lessons, naming, waiting, ...course }) => ({
         courseId: edition.courseId,
         id: edition.id,
         isBehind: edition.behindSince !== null,
+        isGoing: course.isGoing,
         isReady: edition.readyAt !== null,
         language: edition.language,
         lessons,
@@ -259,6 +277,7 @@ export const seeTraining = defineTeamsRead({
       keeper: seesNames ? keeper : null,
       law: cardId && editions.length === 0 ? readLaw({ cardId }, company) : null,
       left: {
+        isLaw: left.isLaw,
         isUnchecked: left.isUnchecked,
         openPoints: left.openPoints,
         openQuestions: left.openQuestions,

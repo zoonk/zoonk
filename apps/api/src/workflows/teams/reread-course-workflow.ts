@@ -4,13 +4,10 @@ import { repeatUntil } from "../_shared/repeat-until";
 import { waitForRunToken } from "../_shared/run-token";
 import { settleHoldStep } from "../brands/steps/hold-steps";
 import { placeCoursePoints, readCoursePoints } from "./course-points";
-import { holdReadingStep } from "./steps/writing-steps";
+import { closeWorkStep, holdReadingStep } from "./steps/writing-steps";
 import { MAX_ROOM_WAITS, ROOM_WAIT } from "./write-named-lessons";
 
-/**
- * Until this ends nobody new is given the course. One at a time for a course, so the last to end
- * read the last text.
- */
+/** One at a time for a course, so the last to end read the last text. */
 export async function rereadCourseWorkflow(course: PointCourse): Promise<void> {
   "use workflow";
 
@@ -35,5 +32,6 @@ export async function rereadCourseWorkflow(course: PointCourse): Promise<void> {
     await placeCoursePoints({ analytics: { holdId }, course });
   } finally {
     await settleHoldStep(holdId);
+    await closeWorkStep({ ...course, by: workflowRunId });
   }
 }

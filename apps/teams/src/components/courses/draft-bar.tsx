@@ -12,6 +12,7 @@ import { AskForChange } from "./ask-for-change";
 import { canChange } from "./can-change";
 import { type SeenTraining } from "./course-draft";
 import { FinishDraft } from "./finish-draft";
+import { TryAgain } from "./try-again";
 import { useCourseRefusals } from "./use-refusals";
 import { type WritingCost } from "./writing-price";
 
@@ -19,21 +20,6 @@ import { type WritingCost } from "./writing-price";
 const USUAL_MARK = 80;
 
 type InCompany = { company: string; training: SeenTraining };
-
-function TryAgain({ company, training: { id: trainingId } }: InCompany) {
-  const t = useExtracted();
-  const refusals = useCourseRefusals();
-  const { change, pending } = useChange();
-
-  return (
-    <EnterButton
-      busy={pending}
-      onClick={() => change(() => writeAgainAction(company, { trainingId }), { refusals })}
-    >
-      {t({ description: "Writes again what couldn't be written.", message: "Try again" })}
-    </EnterButton>
-  );
-}
 
 /** New questions wait outside a course people take until somebody read them. */
 function TestStep({ company, training: { id: trainingId, test } }: InCompany) {
@@ -67,10 +53,10 @@ function TestStep({ company, training: { id: trainingId, test } }: InCompany) {
   );
 }
 
-function findStep({ editions: [first], state, test }: SeenTraining) {
+function findStep({ editions: [first], left, state, test }: SeenTraining) {
   if (
-    first?.naming === "failed" ||
-    first?.lessons.some(({ writing }) => writing === "failed") === true
+    !left.isUnchecked &&
+    (first?.naming === "failed" || first?.lessons.some(({ writing }) => writing === "failed"))
   ) {
     return "failed";
   }
@@ -112,7 +98,7 @@ export function DraftBar({
   return (
     <BottomBar>
       <BottomBarActions secondary={change}>
-        {step === "failed" && <TryAgain {...shown} />}
+        {step === "failed" && <TryAgain ask={() => writeAgainAction(company, { trainingId })} />}
         {step === "changes" && (
           <EnterLink href={getChangesPath({ company, trainingId })}>
             {t("See what changed")}

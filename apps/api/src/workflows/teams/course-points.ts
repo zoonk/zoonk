@@ -1,11 +1,11 @@
 import { type PointCourse } from "@zoonk/core/teams/trainings/points/read-points";
+import { inWaves } from "@zoonk/utils/waves";
 import { getWorkflowMetadata, sleep } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
 import {
   askQuestionsStep,
   countUnreadPicksStep,
-  endCheckStep,
   linkPickedDocumentsStep,
   listPointBatchesStep,
   listPointsToPlaceStep,
@@ -17,6 +17,8 @@ import {
 const READING_POLL = "5s";
 /** A little longer than a document is waited for, so only a bug reaches it. */
 const MAX_READING_POLLS = 150;
+/** About a hundred pages at once. Ten long manuals are ten times that. */
+const BATCHES_AT_ONCE = 40;
 
 type PointsInput = { analytics?: ContentAnalytics; course: PointCourse };
 
@@ -32,10 +34,13 @@ export async function readCoursePoints({ analytics, course }: PointsInput): Prom
   });
 
   await linkPickedDocumentsStep(run);
-  const { batches, isWhole, unchanged } = await listPointBatchesStep(course);
-  const found = await Promise.all(batches.map((batch) => readPointBatchStep({ ...run, batch })));
+  const { batches, unchanged } = await listPointBatchesStep(course);
 
-  await savePointsStep({ course, found: found.flat(), isWhole, unchanged });
+  const found = await inWaves(batches, BATCHES_AT_ONCE, (batch) =>
+    readPointBatchStep({ ...run, batch }),
+  );
+
+  await savePointsStep({ course, found: found.flat(), unchanged });
 }
 
 export async function askAboutPoints({ analytics, course }: PointsInput): Promise<void> {
@@ -45,14 +50,9 @@ export async function askAboutPoints({ analytics, course }: PointsInput): Promis
 
 export async function placeCoursePoints({ analytics, course }: PointsInput): Promise<void> {
   const { workflowRunId } = getWorkflowMetadata();
+  const lots = await listPointsToPlaceStep(course);
 
-  try {
-    const lots = await listPointsToPlaceStep(course);
-
-    await Promise.all(
-      lots.map((points) => placePointsStep({ analytics, course, points, workflowRunId })),
-    );
-  } finally {
-    await endCheckStep(course);
-  }
+  await Promise.all(
+    lots.map((points) => placePointsStep({ analytics, course, points, workflowRunId })),
+  );
 }

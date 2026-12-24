@@ -6,9 +6,10 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { listWaitingLessons } from "../writing/waiting-lessons";
-import { readBrief } from "./brief";
+import { isGoing, readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
 import { countWhoTookIt } from "./lock-training";
+import { toWriting, writingSchema } from "./training-parts";
 
 const changeSchema = z.object({
   document: z.string().nullable(),
@@ -26,7 +27,7 @@ const waitingSchema = z.object({
   isRead: z.boolean(),
   lessonId: uuidSchema(),
   title: z.string(),
-  writing: z.enum(["failed", "going", "written"]),
+  writing: writingSchema,
 });
 
 export const seeCourseChanges = defineTeamsRead({
@@ -35,7 +36,7 @@ export const seeCourseChanges = defineTeamsRead({
   needs: "writes",
   output: z.object({
     changes: z.array(changeSchema),
-    isReading: z.boolean(),
+    isUnchecked: z.boolean(),
     lessons: z.array(z.object({ id: uuidSchema(), title: z.string() })),
     title: z.string(),
     took: z.int().nullable(),
@@ -82,9 +83,9 @@ export const seeCourseChanges = defineTeamsRead({
       prisma,
     );
 
+    const isUnchecked = isGoing(readBrief(training.brief), edition.courseId);
     const titles = new Map(sources.map(({ id, title }) => [id, title]));
     const read = new Set(edition.readLessonIds);
-    const { documentIds, isChecking, readAt } = readBrief(training.brief);
     const mayTell = holdsNeed(actor, "runs") || training.keeperId === actor.personId;
 
     return {
@@ -100,7 +101,7 @@ export const seeCourseChanges = defineTeamsRead({
           state,
         }),
       ),
-      isReading: isChecking || (documentIds.length > 0 && readAt === null),
+      isUnchecked,
       lessons: lessons.map(({ id, title }) => ({ id, title })),
       title: training.title,
       took: mayTell ? await countWhoTookIt(prisma, { organizationId, trainingId }) : null,
@@ -109,10 +110,7 @@ export const seeCourseChanges = defineTeamsRead({
         isRead: read.has(id),
         lessonId,
         title,
-        writing:
-          (isWritten && ("written" as const)) ||
-          (states.get(id)?.status === "failed" && ("failed" as const)) ||
-          ("going" as const),
+        writing: toWriting({ isExpected: isUnchecked, isWritten, state: states.get(id)?.status }),
       })),
     };
   },

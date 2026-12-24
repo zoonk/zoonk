@@ -5,6 +5,8 @@ import { getLessonsToAdd, getPoints, getWritingCost } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getDraftPath } from "@/lib/training-paths";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -19,18 +21,23 @@ export async function generateMetadata(): Promise<Metadata> {
 async function Points({ params }: Pick<Props, "params">) {
   const [t, { company, training: trainingId }] = await Promise.all([getExtracted(), params]);
 
-  const [{ points, title }, cost] = await Promise.all([
+  const [{ isUnchecked, points, title }, cost] = await Promise.all([
     getPoints({ company, trainingId }).then(readyOrMissing),
     getWritingCost(company).then(readyOrMissing),
   ]);
 
-  const open = points.filter(({ state }) => state === "open").length;
+  // What was just added is being written, and the course's page shows it.
+  if (isUnchecked) {
+    redirect({ href: getDraftPath({ company, trainingId }), locale: await getAppLocale() });
+  }
+
+  const open = points.filter(({ state }) => state === "open");
   const pointIds = listToAdd(points).map(({ id }) => id);
 
   const toWrite =
     pointIds.length > 0 ? await getLessonsToAdd({ company, pointIds, trainingId }) : null;
 
-  const isLaw = points.length > 0 && points.every((point) => point.isLaw);
+  const isLaw = points.length > 0 && (open.length > 0 ? open : points).every((one) => one.isLaw);
 
   const settled = isLaw
     ? t({
@@ -42,7 +49,7 @@ async function Points({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       back={{ href: getDraftPath({ company, trainingId }), label: title }}
-      title={open > 0 ? <OpenPointsWords count={open} isLaw={isLaw} /> : settled}
+      title={open.length > 0 ? <OpenPointsWords count={open.length} isLaw={isLaw} /> : settled}
     >
       <LeftOut
         company={company}

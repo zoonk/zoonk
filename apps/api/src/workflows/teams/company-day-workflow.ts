@@ -1,5 +1,6 @@
 import { chunk } from "@zoonk/utils/chunk";
 import { settle } from "../_shared/workflow-report";
+import { rereadUnreadCourses } from "./reread-team-courses";
 import {
   askKeepersStep,
   bringBackWhoIsDueStep,
@@ -91,6 +92,7 @@ export async function companyDayWorkflow({
 
   await oweRemindersStep(company);
   await askKeepersStep(company);
+  await rereadUnreadCourses(organizationId);
   await prepareFirstDaysStep(company);
   await oweNewPeopleNotesStep(company);
   const monday = await findMondayStep(company);

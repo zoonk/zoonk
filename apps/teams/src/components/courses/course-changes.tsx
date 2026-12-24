@@ -26,6 +26,7 @@ import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type z } from "zod";
 import { ChangesBar } from "./changes-bar";
+import { isOnItsWay } from "./is-on-its-way";
 import { type WritingCost } from "./writing-price";
 
 export type Changes = z.output<typeof seeCourseChanges.output>;
@@ -71,7 +72,7 @@ function NewVersions({ company, trainingId, waiting }: OfTraining & Pick<Changes
         {waiting.map(({ id, isRead, title, writing }) => (
           <ListRowLink href={getLessonEditPath({ company, lessonId: id, trainingId })} key={id}>
             <ListRowLeading>
-              {writing === "going" && <Spinner aria-label={t("Getting ready…")} />}
+              {isOnItsWay({ writing }) && <Spinner aria-label={t("Getting ready…")} />}
               {writing === "failed" && (
                 <CircleAlertIcon
                   aria-label={t("Couldn’t be written")}
@@ -145,13 +146,13 @@ export function CourseChanges({
 }: OfTraining & { cost: WritingCost; seen: Changes }) {
   const t = useExtracted();
   const id = useId();
-  const { changes, isReading, took, waiting } = seen;
+  const { changes, isUnchecked, took, waiting } = seen;
   const [news, setNews] = useState(() => toNews(changes));
-  const isGoing = waiting.some(({ writing }) => writing === "going");
+  const isGoing = isUnchecked || waiting.some((lesson) => isOnItsWay(lesson));
   const willTell = took !== null && took > 0;
   const back = getDraftPath({ company, trainingId });
 
-  if (isReading) {
+  if (isUnchecked && waiting.length === 0) {
     return (
       <>
         <p className="flex items-center gap-3 font-medium" role="status">

@@ -6,6 +6,7 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setAiPrice } from "../../_test-utils/company-learner";
 import { toRun } from "../../brands/problems/_test-utils/company-requests";
+import { endWork } from "../_test-utils/end-work";
 import { startPaying } from "../_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type TeamsCapability } from "../access/define-teams-capability";
@@ -59,7 +60,7 @@ async function takenCourse() {
   const world = await makeTeamsWorld();
   await startPaying(world);
   const { draft, organizationId, people } = world;
-  const { lessonId, pointId, trainingId } = draft;
+  const { courseId, lessonId, pointId, trainingId } = draft;
 
   await Promise.all([
     say(lessonId, "Above $2,000, a lead agrees."),
@@ -92,6 +93,7 @@ async function takenCourse() {
     const id = lesson?.id ?? "";
     await say(id, text);
     await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id } });
+    await endWork(world.db, { courseId, organizationId, trainingId });
     return id;
   };
 

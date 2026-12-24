@@ -70,7 +70,7 @@ export function SettledPoint({
     </ListRowTrailing>
   );
 
-  return lesson ? (
+  return isTaught && lesson ? (
     <ListRowLinkWithAction
       action={place}
       href={getLessonEditPath({ company, lessonId: lesson.id, trainingId })}

@@ -2250,6 +2250,7 @@ msgid "Written again"
 msgstr "Préparées à nouveau"
 
 #: src/components/courses/course-changes.tsx
+#: src/components/courses/course-languages.tsx
 #: src/components/courses/course-part.tsx
 msgctxt "Jx7V81"
 msgid "Couldn’t be written"
@@ -2307,6 +2308,7 @@ msgid "Written from"
 msgstr "Préparé à partir de"
 
 #: src/components/courses/course-draft.tsx
+#: src/components/courses/course-languages.tsx
 msgctxt "xED-OB"
 msgid "This couldn’t be written. Nothing was charged."
 msgstr "La préparation a échoué. Rien n’a été facturé."
@@ -2315,6 +2317,13 @@ msgstr "La préparation a échoué. Rien n’a été facturé."
 msgctxt "72aTDK"
 msgid "There’s nothing in it yet."
 msgstr "Il n’y a encore rien dedans."
+
+#. Says yes to a course somebody read whole, so it can be given to people.
+#: src/components/courses/course-languages.tsx
+#: src/components/courses/finish-draft.tsx
+msgctxt "PlhOXV"
+msgid "It’s ready"
+msgstr "C’est prêt"
 
 #. Beside a course's other language: it left out some rules the first one teaches.
 #: src/components/courses/course-languages.tsx
@@ -2329,13 +2338,6 @@ msgstr "{count, plural, one {# règle perdue} other {# règles perdues}}"
 msgctxt "osuyeD"
 msgid "Out of date"
 msgstr "Pas à jour"
-
-#. Says yes to a course somebody read whole, so it can be given to people.
-#: src/components/courses/course-languages.tsx
-#: src/components/courses/finish-draft.tsx
-msgctxt "PlhOXV"
-msgid "It’s ready"
-msgstr "C’est prêt"
 
 #. [language-list] Title over the languages a course is in.
 #. [language-list] Beside the languages a law asks a training to be in.
@@ -2632,14 +2634,6 @@ msgctxt "0_zaUK"
 msgid "No documents yet"
 msgstr "Aucun document pour l’instant"
 
-#. Writes again what couldn't be written.
-#: src/components/courses/draft-bar.tsx
-#: src/components/lesson/lesson-end.tsx
-#: src/components/practice/practice-chat.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Réessayer"
-
 #. A button. From now on, a course ends with the test somebody just read.
 #: src/components/courses/draft-bar.tsx
 msgctxt "e4N4cB"
@@ -2905,6 +2899,14 @@ msgstr "Les personnes qui ont déjà commencé peuvent terminer. Pour les autres
 msgctxt "FB2h-I"
 msgid "{count, plural, one {# thing to fill in} other {# things to fill in}}"
 msgstr "{count, plural, one {# élément à compléter} many {# d’éléments à compléter} other {# éléments à compléter}}"
+
+#. Writes again what couldn't be written.
+#: src/components/courses/try-again.tsx
+#: src/components/lesson/lesson-end.tsx
+#: src/components/practice/practice-chat.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Réessayer"
 
 #: src/components/courses/use-refusals.ts
 msgctxt "hiNGXe"

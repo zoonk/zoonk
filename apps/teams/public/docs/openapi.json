@@ -3186,6 +3186,9 @@
                               "isBehind": {
                                 "type": "boolean"
                               },
+                              "isGoing": {
+                                "type": "boolean"
+                              },
                               "isReady": {
                                 "type": "boolean"
                               },
@@ -3257,6 +3260,7 @@
                               "courseId",
                               "id",
                               "isBehind",
+                              "isGoing",
                               "isReady",
                               "language",
                               "lessons",
@@ -3364,6 +3368,9 @@
                         "left": {
                           "type": "object",
                           "properties": {
+                            "isLaw": {
+                              "type": "boolean"
+                            },
                             "isUnchecked": {
                               "type": "boolean"
                             },
@@ -3389,6 +3396,7 @@
                             }
                           },
                           "required": [
+                            "isLaw",
                             "isUnchecked",
                             "openPoints",
                             "openQuestions",
@@ -3790,6 +3798,9 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "isUnchecked": {
+                      "type": "boolean"
+                    },
                     "points": {
                       "type": "array",
                       "items": {
@@ -3920,6 +3931,7 @@
                     }
                   },
                   "required": [
+                    "isUnchecked",
                     "points",
                     "title",
                     "trainingId"
@@ -5063,6 +5075,9 @@
                                 "null"
                               ]
                             },
+                            "isTheirsToKeep": {
+                              "type": "boolean"
+                            },
                             "kind": {
                               "type": "string",
                               "const": "card"
@@ -5076,6 +5091,7 @@
                           },
                           "required": [
                             "endsAt",
+                            "isTheirsToKeep",
                             "kind",
                             "paidBy"
                           ],

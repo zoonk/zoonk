@@ -4,7 +4,7 @@ import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { isLawPoint } from "../required/_utils/law-lessons";
-import { readBrief } from "./brief";
+import { isGoing, readBrief } from "./brief";
 
 const pointSchema = z.object({
   document: z.string().nullable(),
@@ -25,11 +25,19 @@ export const listPoints = defineTeamsRead({
   input: z.strictObject({ trainingId: uuidSchema() }),
   name: "listPoints",
   needs: "writes",
-  output: z.object({ points: z.array(pointSchema), title: z.string(), trainingId: uuidSchema() }),
+  output: z.object({
+    isUnchecked: z.boolean(),
+    points: z.array(pointSchema),
+    title: z.string(),
+    trainingId: uuidSchema(),
+  }),
   reach: "company",
   run: async ({ actor: { organizationId, seesNames }, db }, { trainingId }) => {
     const [training, points] = await Promise.all([
-      db.teamsTraining.findFirst({ where: { id: trainingId } }),
+      db.teamsTraining.findFirst({
+        include: { editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }], take: 1 } },
+        where: { id: trainingId },
+      }),
       db.teamsPoint.findMany({
         include: { settledBy: { select: { id: true, name: true } } },
         orderBy: [{ sourceId: "asc" }, { page: "asc" }, { createdAt: "asc" }, { id: "asc" }],
@@ -61,7 +69,8 @@ export const listPoints = defineTeamsRead({
 
     const sourceOf = new Map(sources.map((source) => [source.id, source]));
     const byId = new Map(lessons.map((lesson) => [lesson.id, lesson]));
-    const aside = new Set(readBrief(training.brief).aside);
+    const brief = readBrief(training.brief);
+    const aside = new Set(brief.aside);
 
     const shown = points.map(
       ({ earlierWords, id, key, lessonId, page, settledBy, sourceId, state, why, words }) => ({
@@ -81,6 +90,7 @@ export const listPoints = defineTeamsRead({
     );
 
     return {
+      isUnchecked: training.editions.some(({ courseId }) => isGoing(brief, courseId)),
       points: [
         ...shown.filter(({ state }) => state === "open"),
         ...shown.filter(({ state }) => state !== "open"),

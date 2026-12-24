@@ -78,6 +78,7 @@ export const writeCourseTest = defineTeamsChange({
 
     const asked = await requestWriting(tx, {
       courseId: first.courseId,
+      isTest: true,
       lessons: made.flatMap((id) => id ?? []),
       now,
       payer: await findPayer(tx, { ...named, now }),

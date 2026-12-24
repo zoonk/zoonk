@@ -9,15 +9,14 @@ import { findTeachableCourse } from "./find-teachable-course";
 import { lockTraining } from "./lock-training";
 
 export const writeWhatFailed = defineTeamsChange({
-  input: z.strictObject({ editionId: uuidSchema().optional(), trainingId: uuidSchema() }),
+  input: z.strictObject({ trainingId: uuidSchema() }),
   name: "writeWhatFailed",
   needs: "writes",
   output: z.object({ lessons: z.int() }),
   reach: "company",
-  run: async ({ actor: { organizationId, userId }, now, tx }, { editionId, trainingId }) => {
+  run: async ({ actor: { organizationId, userId }, now, tx }, { trainingId }) => {
     const training = await lockTraining(tx, { organizationId, trainingId });
-    const [first] = training?.editions ?? [];
-    const edition = editionId ? training?.editions.find(({ id }) => id === editionId) : first;
+    const [edition] = training?.editions ?? [];
 
     if (!training || !edition || training.state === "retired") {
       return notThere();

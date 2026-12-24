@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
+import { readDocumentPoints } from "@zoonk/ai/tasks/teams/read-document-points";
 import { translateCourseOutline } from "@zoonk/ai/tasks/teams/translate-course-outline";
 import { placeHolds } from "@zoonk/core/brands/billing/holds";
 import { type TeamsJob, type WritingPayer, getTeamsJobTurn } from "@zoonk/core/teams/jobs";
@@ -12,7 +13,9 @@ import { getBillPeriod } from "../../../../../packages/core/src/_test-utils/comp
 import { chargeHold } from "../../../../../packages/core/src/brands/billing/charges";
 import { payingTeam } from "../../../../../packages/core/src/teams/_test-utils/paying-team";
 import { makeCourse } from "../../../../../packages/core/src/teams/_test-utils/teams-courses";
+import { readBrief, toBrief } from "../../../../../packages/core/src/teams/trainings/brief";
 import { createTraining } from "../../../../../packages/core/src/teams/trainings/create-training";
+import { openWork } from "../../../../../packages/core/src/teams/writing/course-work";
 import { requestWriting } from "../../../../../packages/core/src/teams/writing/request-writing";
 import { getStartMock } from "../_test-utils/start-mock";
 import { type LessonPayer } from "../brands/pay-lesson";
@@ -22,6 +25,7 @@ import { startTeamsJob } from "./start-teams-job";
 import { teamsJobWorkflow } from "./teams-job-workflow";
 
 vi.mock("@zoonk/ai/tasks/teams/place-document-points", () => ({ placeDocumentPoints: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/teams/read-document-points", () => ({ readDocumentPoints: vi.fn() }));
 
 vi.mock("@zoonk/ai/tasks/teams/translate-course-outline", () => ({
   translateCourseOutline: vi.fn(),
@@ -55,6 +59,8 @@ async function askedCourse(kind: "company" | "free") {
   );
 
   const requestId = randomUUID();
+  const { courseId } = course;
+  await prisma.$transaction((tx) => openWork(tx, { by: requestId, courseId, organizationId }));
 
   const held =
     kind === "company"
@@ -335,6 +341,30 @@ describe(teamsJobWorkflow, () => {
     await teamsJobWorkflow(job);
 
     expect(listWritings()).toStrictEqual([]);
+    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
+  });
+
+  it("leaves a course to be asked for again when what the company gave couldn't be read", async () => {
+    const { job, organizationId } = await askedCourse("company");
+
+    const readGoing = async () => {
+      const { brief } = await prisma.teamsTraining.findFirstOrThrow({ where: { organizationId } });
+      return readBrief(brief);
+    };
+
+    const brief = await readGoing();
+
+    await prisma.teamsTraining.updateMany({
+      data: { brief: toBrief({ ...brief, words: "Only the driver says yes." }) },
+      where: { organizationId },
+    });
+
+    vi.mocked(readDocumentPoints).mockRejectedValue(new Error("Both models are down"));
+
+    await expect(teamsJobWorkflow(job)).rejects.toThrow("Both models are down");
+
+    expect(Object.keys(brief.going)).toStrictEqual([job.courseId]);
+    await expect(readGoing()).resolves.toMatchObject({ going: {} });
     await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
   });
 });

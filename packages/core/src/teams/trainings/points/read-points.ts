@@ -110,12 +110,10 @@ async function savePointsInWrite(
   {
     course: { organizationId, trainingId },
     found,
-    isWhole,
     unchanged,
   }: {
     course: PointCourse;
     found: readonly FoundPoint[];
-    isWhole: boolean;
     unchanged: readonly Pick<PointPage, "page" | "sourceId" | "textHash">[];
   },
 ): Promise<void> {
@@ -129,8 +127,7 @@ async function savePointsInWrite(
           ...found.filter((point) => !point.isAboutNeed).map((point) => toPointKey(point)),
         ]),
       ],
-      isChecking: true,
-      readAt: isWhole ? new Date().toISOString() : null,
+      readAt: new Date().toISOString(),
     }),
     organizationId,
     trainingId,

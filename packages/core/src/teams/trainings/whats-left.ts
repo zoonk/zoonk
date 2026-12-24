@@ -1,13 +1,16 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { type SystemDb, systemDb } from "../access/system-db";
+import { isLawPoint } from "../required/_utils/law-lessons";
 import { listWaitingLessons } from "../writing/waiting-lessons";
-import { readBrief } from "./brief";
+import { isGoing, readBrief } from "./brief";
 import { type TeachableLesson, findTeachableCourse } from "./find-teachable-course";
 
 export type WhatsLeft = {
   isEmpty: boolean;
-  /** Its documents or its lessons are still being read for rules, so nobody knows what the course leaves out. */
+  /** Every open point is what a law asks, and none is the company's own. */
+  isLaw: boolean;
+  /** Somebody works on it, so nobody knows what it leaves out. */
   isUnchecked: boolean;
   isUntested: boolean;
   openPoints: number;
@@ -58,10 +61,10 @@ export async function findWhatsLeft(
 
   const [course, openPoints] = [
     edition ? await findTeachableCourse(tx, { ...edition, organizationId }) : null,
-    await db.teamsPoint.count({ where: { state: "open", trainingId } }),
+    await db.teamsPoint.findMany({ select: { key: true }, where: { state: "open", trainingId } }),
   ];
 
-  const { documentIds, isChecking, questions, readAt } = readBrief(training.brief);
+  const brief = readBrief(training.brief);
   const lessons = course?.lessons ?? [];
 
   const waiting = await listWaitingLessons(tx, {
@@ -71,10 +74,11 @@ export async function findWhatsLeft(
 
   return {
     isEmpty: lessons.length === 0,
-    isUnchecked: isChecking || (documentIds.length > 0 && readAt === null),
+    isLaw: openPoints.length > 0 && openPoints.every((point) => isLawPoint(point)),
+    isUnchecked: edition !== undefined && isGoing(brief, edition.courseId),
     isUntested: training.situation !== null && training.situation.state !== "ready",
-    openPoints,
-    openQuestions: questions.filter(({ answer }) => answer === null).length,
+    openPoints: openPoints.length,
+    openQuestions: brief.questions.filter(({ answer }) => answer === null).length,
     // One of Zoonk's own was read by us. Whoever gives it says yes to what's in it.
     unread:
       edition && course?.isOwn

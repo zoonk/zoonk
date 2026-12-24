@@ -7,6 +7,8 @@ import { type NotHeld, holdLessons } from "./hold-writing";
 type Named = {
   beside?: readonly string[];
   courseId: string;
+  /** What failed before they asked is written again too, and what fails now isn't until they ask again. */
+  isFirst: boolean;
   payer: WritingPayer;
   requestId: string;
 };
@@ -14,7 +16,8 @@ type Named = {
 async function listUnwritten({
   beside = [],
   courseId,
-}: Pick<Named, "beside" | "courseId">): Promise<string[]> {
+  isFirst,
+}: Pick<Named, "beside" | "courseId" | "isFirst">): Promise<string[]> {
   const placed = await prisma.chapterLesson.findMany({
     orderBy: [{ chapter: { createdAt: "asc" } }, { position: "asc" }],
     select: { lessonId: true },
@@ -23,7 +26,8 @@ async function listUnwritten({
 
   const lessonIds = [...placed.map(({ lessonId }) => lessonId), ...beside];
   const states = await getLessonGenerationStates(lessonIds);
-  return lessonIds.filter((id) => states.get(id)?.status === "notStarted");
+  const wanted = new Set(isFirst ? ["failed", "notStarted"] : ["notStarted"]);
+  return lessonIds.filter((id) => wanted.has(states.get(id)?.status ?? ""));
 }
 
 /**
@@ -33,10 +37,11 @@ async function listUnwritten({
 export async function holdNamedLessons({
   beside,
   courseId,
+  isFirst,
   payer,
   requestId,
 }: Named): Promise<{ held: HeldLesson[]; waiting: string[] }> {
-  const lessonIds = await listUnwritten({ beside, courseId });
+  const lessonIds = await listUnwritten({ beside, courseId, isFirst });
   const now = new Date();
 
   const asked = await lessonIds.reduce<

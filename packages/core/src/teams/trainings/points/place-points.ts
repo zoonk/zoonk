@@ -1,6 +1,6 @@
 import "server-only";
 import { type PlacedPoint, placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
-import { stillSays } from "@zoonk/ai/tasks/teams/quoted-words";
+import { stillTeaches } from "@zoonk/ai/tasks/teams/quoted-words";
 import { type TeamsPoint, type TransactionClient, prisma } from "@zoonk/db";
 import {
   type ContentAnalytics,
@@ -8,7 +8,6 @@ import {
 } from "../../../library/generation/content-analytics";
 import { systemDb } from "../../access/system-db";
 import { listWaitingLessons } from "../../writing/waiting-lessons";
-import { changeBrief } from "../brief";
 import { findTeachableCourse } from "../find-teachable-course";
 import { type LessonText, readLessonTexts } from "./lesson-text";
 import { toPlainWords } from "./plain-words";
@@ -91,11 +90,12 @@ function toSaved(
     } as const;
   }
 
-  const lessonId = placed.lesson === null ? null : (lessons[placed.lesson]?.id ?? null);
+  const lessonId = placed.lesson === null ? undefined : lessons[placed.lesson]?.id;
 
   return placed.state === "taught"
     ? ({ lessonId, situationId: null, state: "taught", why: placed.words } as const)
-    : ({ lessonId, situationId: null, state: "open", why: placed.why } as const);
+    : // Close to no lesson, it stays with the one it was given to, whose writer is held to it.
+      ({ lessonId, situationId: null, state: "open", why: placed.why } as const);
 }
 
 /** Internal workflow bridge, one model call. Whatever somebody settled meanwhile stays as they said. */
@@ -141,13 +141,6 @@ export async function placePoints({
   });
 }
 
-/** Internal workflow bridge. When looking failed too: a person can then settle every rule by hand. */
-export async function endCheck({ organizationId, trainingId }: PointCourse): Promise<void> {
-  await prisma.$transaction((tx) =>
-    changeBrief(tx, { change: () => ({ isChecking: false }), organizationId, trainingId }),
-  );
-}
-
 /**
  * The words kept as the proof that a lesson teaches a rule are looked for again, and a rule whose words went
  * opens. A person's own word stays.
@@ -171,7 +164,7 @@ export async function reopenUntaughtPoints(
 
   const untaught = taught.filter(({ lessonId, why }) => {
     const page = byId.get(lessonId ?? "") ?? "";
-    return !stillSays({ page, words: why ?? "" });
+    return !stillTeaches({ page, words: why ?? "" });
   });
 
   await db.teamsPoint.updateMany({

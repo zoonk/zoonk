@@ -699,6 +699,7 @@
         "packages/core/src/teams/work/finish-work.ts",
         "packages/core/src/teams/work/give-missing.ts",
         "packages/core/src/teams/writing/claim-free-course.ts",
+        "packages/core/src/teams/writing/course-work.ts",
         "packages/core/src/teams/writing/open-draft-lesson.ts",
         "packages/core/src/teams/writing/settle-editions.ts",
         "packages/db/src/anonymous-records.ts",

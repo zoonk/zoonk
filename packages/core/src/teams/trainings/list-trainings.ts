@@ -5,7 +5,7 @@ import { findLawCourse } from "../../requirements/course-hours";
 import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { countMissing } from "../required/company-part";
-import { readBrief } from "./brief";
+import { isGoing, readBrief } from "./brief";
 
 const MAX_TRAININGS = 500;
 
@@ -35,10 +35,7 @@ export async function measureCourses(
   const picked = editions.flatMap(({ chapterIds }) => chapterIds);
 
   const [courses, chapters] = await Promise.all([
-    db.course.findMany({
-      select: { id: true, outlineStatus: true },
-      where: { id: { in: courseIds } },
-    }),
+    db.course.findMany({ select: { id: true }, where: { id: { in: courseIds } } }),
     db.courseChapter.findMany({
       select: {
         chapter: {
@@ -59,17 +56,15 @@ export async function measureCourses(
   );
 
   return new Map(
-    courses.map(({ id, outlineStatus }) => {
+    courses.map(({ id }) => {
       const lessons = (byCourse.get(id) ?? [])
         .filter(({ chapterId }) => !isPicking.has(id) || some.has(chapterId))
         .flatMap(({ chapter }) => chapter.lessons);
 
-      const isNaming = outlineStatus === "pending" || outlineStatus === "running";
-
       return [
         id,
         {
-          isWriting: isNaming || lessons.some(({ lesson }) => lesson.contentStatus === "running"),
+          isWriting: lessons.some(({ lesson }) => lesson.contentStatus === "running"),
           lessons: lessons.length,
         },
       ];
@@ -101,9 +96,11 @@ export const listTrainings = defineTeamsRead({
     );
 
     return trainings.map((training) => {
-      const { _count, brief, cardId, editions, id, keeper, state, title } = training;
-      const { documentIds, questions } = readBrief(brief);
-      const size = sizes.get(editions[0]?.courseId ?? "");
+      const { _count, cardId, editions, id, keeper, state, title } = training;
+      const brief = readBrief(training.brief);
+      const { documentIds, questions } = brief;
+      const courseId = editions[0]?.courseId ?? "";
+      const size = sizes.get(courseId);
       const ours = cardId && editions.length === 0 ? findLawCourse({ id: cardId }) : null;
       const card = ours && cardId ? findLawCard(cardId) : null;
 
@@ -121,7 +118,7 @@ export const listTrainings = defineTeamsRead({
           (card && state === "draft" ? countMissing(card, training) : 0),
         state: state === "ready" ? ("ready" as const) : ("draft" as const),
         title,
-        writing: size?.isWriting ?? false,
+        writing: isGoing(brief, courseId) || (size?.isWriting ?? false),
       };
     });
   },

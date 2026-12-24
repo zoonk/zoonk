@@ -2,11 +2,15 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { findProduct } from "../../companies/get-company-editor";
 import { systemDb } from "../access/system-db";
+import { hasLivePlan } from "../has-live-plan";
 import { changeBrief, readBrief } from "../trainings/brief";
 import { type PointCourse } from "../trainings/points/read-points";
+import { findWhatsLeft } from "../trainings/whats-left";
+
+const IN_ORDER = [{ createdAt: "asc" as const }, { id: "asc" as const }];
 
 /**
- * Internal workflow bridge: nobody new gets these courses until they're read against the document again. Null
+ * Internal workflow bridge: the courses to read against the document again. None without a plan to pay for it, and null
  * for a company with a public page, whose lessons are checked another way.
  */
 export async function openChangedCourses({
@@ -24,10 +28,12 @@ export async function openChangedCourses({
     return null;
   }
 
-  const trainings = await systemDb(prisma, organizationId).teamsTraining.findMany({
-    include: { editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }], take: 1 } },
-    where: { state: { not: "retired" } },
-  });
+  const trainings = (await hasLivePlan(organizationId))
+    ? await systemDb(prisma, organizationId).teamsTraining.findMany({
+        include: { editions: { orderBy: IN_ORDER, take: 1 } },
+        where: { state: { not: "retired" } },
+      })
+    : [];
 
   const written = trainings.filter(({ brief }) => {
     const { documentIds, readAt } = readBrief(brief);
@@ -56,4 +62,34 @@ export async function openChangedCourses({
   return written.flatMap(({ editions: [first], id: trainingId }) =>
     first ? [{ courseId: first.courseId, organizationId, trainingId }] : [],
   );
+}
+
+/**
+ * Internal workflow bridge, once a day: those whose document changed and whose reading failed, or found no room on the
+ * bill. One that isn't whole is left to the run that writes it.
+ */
+export async function listUnreadCourses(organizationId: string): Promise<PointCourse[]> {
+  if (!(await hasLivePlan(organizationId))) {
+    return [];
+  }
+
+  const trainings = await systemDb(prisma, organizationId).teamsTraining.findMany({
+    include: { editions: { orderBy: IN_ORDER, take: 1 } },
+    where: { state: { not: "retired" } },
+  });
+
+  const unread = trainings.flatMap(({ brief, editions: [first], id: trainingId }) => {
+    const { documentIds, readAt } = readBrief(brief);
+
+    return first && documentIds.length > 0 && readAt === null
+      ? [{ courseId: first.courseId, organizationId, trainingId }]
+      : [];
+  });
+
+  const left = await Promise.all(unread.map((course) => findWhatsLeft(prisma, course)));
+
+  return unread.filter((_, index) => {
+    const course = left[index];
+    return course && !course.isEmpty && !course.isUnchecked && course.unwritten.length === 0;
+  });
 }

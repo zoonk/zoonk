@@ -8,7 +8,11 @@ import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { restoreEarlierLessonStep } from "../lessons/steps/approved-rewrite-steps";
 import { placeCoursePoints } from "./course-points";
 import { findPointCourseStep } from "./steps/point-steps";
-import { openDraftLessonStep, settleLibraryEditionsStep } from "./steps/writing-steps";
+import {
+  closeWorkStep,
+  openDraftLessonStep,
+  settleLibraryEditionsStep,
+} from "./steps/writing-steps";
 
 /**
  * The hold goes with the run and ends with it. When somebody else's run is already writing the lesson, that one
@@ -59,15 +63,23 @@ export async function writeLessons(
 export async function writeAskedLessons({
   again,
   courseId,
+  isTest,
   lessons,
   requestId,
 }: Extract<TeamsJob, { job: "writeLessons" }>): Promise<void> {
-  await writeLessons(lessons, { again: again ? `teams:${requestId}` : null });
-  await settleLibraryEditionsStep(lessons.map(({ lessonId }) => lessonId));
   const course = courseId && (await findPointCourseStep(courseId));
 
-  if (course) {
-    const holdId = lessons.find((lesson) => lesson.holdId)?.holdId;
-    await placeCoursePoints({ analytics: holdId ? { holdId } : undefined, course });
+  try {
+    await writeLessons(lessons, { again: again ? `teams:${requestId}` : null });
+    await settleLibraryEditionsStep(lessons.map(({ lessonId }) => lessonId));
+
+    if (course && !isTest) {
+      const holdId = lessons.find((lesson) => lesson.holdId)?.holdId;
+      await placeCoursePoints({ analytics: holdId ? { holdId } : undefined, course });
+    }
+  } finally {
+    if (course) {
+      await closeWorkStep({ ...course, by: requestId });
+    }
   }
 }

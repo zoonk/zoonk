@@ -8,7 +8,6 @@ import { systemDb } from "../../access/system-db";
 import { readBrief } from "../brief";
 
 const BATCH_CHARACTERS = 10_000;
-const MAX_BATCHES = 40;
 
 export type PointPage = Pick<MaterialPage, "page" | "text" | "title"> & {
   /** Null for what somebody typed to ask for the course. */
@@ -57,8 +56,7 @@ async function readTypedPage({
 
   const { words } = readBrief(training?.brief);
 
-  // A file picked alone gives the course its own name for words.
-  return words && words !== training?.title
+  return words
     ? [
         {
           page: null,
@@ -83,7 +81,7 @@ export async function listPointBatches({
   courseId: string;
   organizationId: string;
   trainingId: string;
-}): Promise<{ batches: PointPage[][]; isWhole: boolean; unchanged: ReadPage[] }> {
+}): Promise<{ batches: PointPage[][]; unchanged: ReadPage[] }> {
   const reading = await findAnsweringCompany(courseId);
   const sources = reading?.pickedOnly ? await loadCompanySources(reading) : [];
 
@@ -104,11 +102,9 @@ export async function listPointBatches({
   });
 
   const read = new Set(known.map((point) => toPageKey(point)));
-  const batches = toBatches(pages.filter((page) => !read.has(toPageKey(page))));
 
   return {
-    batches: batches.slice(0, MAX_BATCHES),
-    isWhole: batches.length <= MAX_BATCHES,
+    batches: toBatches(pages.filter((page) => !read.has(toPageKey(page)))),
     unchanged: pages.flatMap(({ page, sourceId, textHash }) =>
       read.has(toPageKey({ sourceId, textHash })) ? [{ page, sourceId, textHash }] : [],
     ),

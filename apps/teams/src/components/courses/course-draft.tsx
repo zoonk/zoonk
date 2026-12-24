@@ -21,6 +21,7 @@ import { CoursePractice, type Situations } from "./course-practice";
 import { CourseQuestion } from "./course-question";
 import { CourseSigning, DocumentToSign, type SignableDocument } from "./course-signing";
 import { CourseTest } from "./course-test";
+import { isOnItsWay } from "./is-on-its-way";
 import { OpenPointsWords } from "./open-points-words";
 import { SourceRows } from "./source-rows";
 import { type WritingCost } from "./writing-price";
@@ -89,7 +90,7 @@ function Naming({ hasDocuments }: { hasDocuments: boolean }) {
 }
 
 function StillOpen({ company, training }: { company: string; training: SeenTraining }) {
-  const { id: trainingId, isRequired, left, questions } = training;
+  const { id: trainingId, left, questions } = training;
   const open = questions.filter(({ answer }) => answer === null);
   const points = left.isUnchecked ? 0 : left.openPoints;
 
@@ -107,7 +108,7 @@ function StillOpen({ company, training }: { company: string; training: SeenTrain
             </ListRowIcon>
             <ListRowContent className="py-3">
               <ListRowTitle className="text-base">
-                <OpenPointsWords count={points} isLaw={isRequired} />
+                <OpenPointsWords count={points} isLaw={left.isLaw} />
               </ListRowTitle>
             </ListRowContent>
           </ListRowLink>
@@ -177,12 +178,8 @@ export function CourseDraft({
   const isNaming = first.naming === "going";
 
   const isGoing =
-    isNaming ||
-    (first.lessons.length > 0 && left.isUnchecked) ||
-    first.lessons.some(
-      ({ id: lessonId, writing }) =>
-        lessonId !== training.test?.id && (writing === "writing" || writing === "notStarted"),
-    );
+    left.isUnchecked ||
+    first.lessons.some((lesson) => lesson.id !== training.test?.id && isOnItsWay(lesson));
 
   return (
     <>

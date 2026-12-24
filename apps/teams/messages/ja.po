@@ -2250,6 +2250,7 @@ msgid "Written again"
 msgstr "再作成済み"
 
 #: src/components/courses/course-changes.tsx
+#: src/components/courses/course-languages.tsx
 #: src/components/courses/course-part.tsx
 msgctxt "Jx7V81"
 msgid "Couldn’t be written"
@@ -2307,6 +2308,7 @@ msgid "Written from"
 msgstr "作成元の文書"
 
 #: src/components/courses/course-draft.tsx
+#: src/components/courses/course-languages.tsx
 msgctxt "xED-OB"
 msgid "This couldn’t be written. Nothing was charged."
 msgstr "作成できませんでした。料金は発生していません。"
@@ -2315,6 +2317,13 @@ msgstr "作成できませんでした。料金は発生していません。"
 msgctxt "72aTDK"
 msgid "There’s nothing in it yet."
 msgstr "まだ何もありません。"
+
+#. Says yes to a course somebody read whole, so it can be given to people.
+#: src/components/courses/course-languages.tsx
+#: src/components/courses/finish-draft.tsx
+msgctxt "PlhOXV"
+msgid "It’s ready"
+msgstr "準備完了"
 
 #. Beside a course's other language: it left out some rules the first one teaches.
 #: src/components/courses/course-languages.tsx
@@ -2329,13 +2338,6 @@ msgstr "{count, plural, other {#件のルールが抜けています}}"
 msgctxt "osuyeD"
 msgid "Out of date"
 msgstr "内容が古くなっています"
-
-#. Says yes to a course somebody read whole, so it can be given to people.
-#: src/components/courses/course-languages.tsx
-#: src/components/courses/finish-draft.tsx
-msgctxt "PlhOXV"
-msgid "It’s ready"
-msgstr "準備完了"
 
 #. [language-list] Title over the languages a course is in.
 #. [language-list] Beside the languages a law asks a training to be in.
@@ -2632,14 +2634,6 @@ msgctxt "0_zaUK"
 msgid "No documents yet"
 msgstr "文書はまだありません"
 
-#. Writes again what couldn't be written.
-#: src/components/courses/draft-bar.tsx
-#: src/components/lesson/lesson-end.tsx
-#: src/components/practice/practice-chat.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "もう一度試す"
-
 #. A button. From now on, a course ends with the test somebody just read.
 #: src/components/courses/draft-bar.tsx
 msgctxt "e4N4cB"
@@ -2905,6 +2899,14 @@ msgstr "すでに始めた人は最後まで受講できます。それ以外の
 msgctxt "FB2h-I"
 msgid "{count, plural, one {# thing to fill in} other {# things to fill in}}"
 msgstr "{count, plural, other {入力が必要な項目：#件}}"
+
+#. Writes again what couldn't be written.
+#: src/components/courses/try-again.tsx
+#: src/components/lesson/lesson-end.tsx
+#: src/components/practice/practice-chat.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "もう一度試す"
 
 #: src/components/courses/use-refusals.ts
 msgctxt "hiNGXe"

@@ -30,7 +30,7 @@ export type Found = { sorted: Sorted; words: string };
 function fromDocument({ title }: Pick<Picked, "title">): Found {
   const name = title.replace(/\.[a-z0-9]{2,5}$/iu, "").slice(0, MAX_TITLE);
   const sorted: Sorted = { chapters: [], language: null, law: null, title: name, way: "own" };
-  return { sorted, words: name };
+  return { sorted, words: "" };
 }
 
 /** What it would make is shown, with its price, before a word is written. */

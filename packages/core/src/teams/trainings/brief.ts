@@ -1,4 +1,5 @@
 import { type TransactionClient } from "@zoonk/db";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { systemDb } from "../access/system-db";
@@ -15,15 +16,17 @@ const questionSchema = z.object({
 
 export type BriefQuestion = z.infer<typeof questionSchema>;
 
+const askSchema = z.object({ by: z.string(), since: z.iso.datetime() });
+
 const briefSchema = z.object({
   aside: z.array(z.string()).default([]),
   /** Nothing else of the company's is read for this course. */
   documentIds: z.array(uuidSchema()).default([]),
   freeLessons: z.int().default(0),
-  /** Its rules were read and nobody looked for them in its lessons yet, so none is said to be missing. */
-  isChecking: z.boolean().default(false),
+  /** The last ask a run works on, by the course it's for: each of its languages has one. `openWork` sets it. */
+  going: z.record(z.string(), askSchema).default({}),
   questions: z.array(questionSchema).default([]),
-  /** When every page of them was read for rules. Null while some wasn't, so nobody can say yes yet. */
+  /** When they were read for rules. Null for one whose document changed since, too. */
   readAt: z.iso.datetime().nullable().default(null),
   untold: z.record(z.string(), z.array(z.string())).default({}),
   words: z.string().default(""),
@@ -37,6 +40,22 @@ export function readBrief(brief: unknown): Brief {
 
 export function toBrief(brief: Partial<Brief>): Brief {
   return briefSchema.parse(brief);
+}
+
+/** A test is written beside its course, which can be given meanwhile. */
+export const TEST_WORK = "test";
+
+/** One that takes longer died with its run, and what it left can be asked for again. */
+const LONGEST_WORK_HOURS = 3;
+
+/**
+ * Somebody is reading, writing or checking it: nobody knows yet what it leaves out, and what isn't written
+ * is on its way.
+ */
+export function isGoing({ going }: Brief, work: string): boolean {
+  const since = going[work]?.since;
+
+  return since !== undefined && Date.now() - Date.parse(since) < LONGEST_WORK_HOURS * MS_PER_HOUR;
 }
 
 /** Under its training's lock: an answer and the reading of its documents can land together. */

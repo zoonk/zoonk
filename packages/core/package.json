@@ -1331,6 +1331,7 @@
     "./teams/what-company-sees": "./src/teams/what-company-sees.ts",
     "./teams/work/finish-waiting": "./src/teams/work/finish-waiting.ts",
     "./teams/work/work-facts": "./src/teams/work/work-facts.ts",
+    "./teams/writing/course-work": "./src/teams/writing/course-work.ts",
     "./teams/writing/hold-named-lessons": "./src/teams/writing/hold-named-lessons.ts",
     "./teams/writing/hold-reading": "./src/teams/writing/hold-reading.ts",
     "./teams/writing/open-draft-lesson": "./src/teams/writing/open-draft-lesson.ts",
