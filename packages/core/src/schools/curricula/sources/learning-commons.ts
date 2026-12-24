@@ -20,7 +20,6 @@ const frameworkNode = z.object({
     adoptionStatus: z.string().optional(),
     attributionStatement: z.string(),
     author: z.string(),
-    caseIdentifierURI: z.url().optional(),
     dateModified: z.string(),
     inLanguage: z.string(),
     isCurrent: z.string(),
@@ -219,14 +218,27 @@ function listItems({ framework, graph }: { framework: FrameworkNode; graph: Grap
   return [...items.values()];
 }
 
+/**
+ * "Texas Mathematics standards provided by Texas Education Agency available at http://…". That address is the
+ * page a person can read, and becomes the link. `caseIdentifierURI` opens data for computers.
+ */
+function readAttribution(text: string): { source: string | null; statement: string } {
+  const found = /^(?<statement>.*) available at (?<source>https?:\/\/\S+?)\.?$/u.exec(text.trim());
+
+  return found?.groups
+    ? { source: found.groups.source ?? null, statement: `${found.groups.statement}.` }
+    : { source: null, statement: text };
+}
+
 function toFramework({ identifier, properties }: FrameworkNode): CurriculumFramework {
   const place = getPlace(properties.jurisdiction);
   const mayShow = properties.academicSubject !== "Science" || WROTE_ITS_SCIENCE.has(place);
+  const { source, statement } = readAttribution(properties.attributionStatement);
 
   return {
     credit: [
       ...(properties.name.includes("Common Core") ? [COMMON_CORE_NOTICE] : []),
-      properties.attributionStatement,
+      statement,
     ].join(" "),
     id: identifier,
     language: properties.inLanguage,
@@ -234,7 +246,7 @@ function toFramework({ identifier, properties }: FrameworkNode): CurriculumFrame
     name: properties.name,
     place,
     publisher: properties.author,
-    source: properties.caseIdentifierURI ?? null,
+    source,
     textUse: mayShow ? "show" : "own-words",
     validFrom: null,
     validTo: null,

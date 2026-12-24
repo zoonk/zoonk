@@ -37,7 +37,8 @@ const FRAMEWORK = JSON.stringify({
   labels: ["StandardsFramework"],
   properties: {
     academicSubject: "Mathematics",
-    attributionStatement: "Credit",
+    attributionStatement:
+      "Knowledge Graph is provided by Learning Commons. Oregon standards provided by A state available at https://example.org/math.pdf.",
     author: "A state",
     dateModified: "2026-01-01",
     inLanguage: "en",
@@ -68,17 +69,19 @@ const LINES = {
   ],
 };
 
+function readAll() {
+  return Array.fromAsync(
+    readLearningCommons({
+      async *openLines(file) {
+        yield* LINES[file];
+      },
+    }),
+  );
+}
+
 describe(readLearningCommons, () => {
   it("reads the grade from a heading that carries the whole school's, and leaves shared statements be", async () => {
-    const curricula = await Array.fromAsync(
-      readLearningCommons({
-        async *openLines(file) {
-          yield* LINES[file];
-        },
-      }),
-    );
-
-    const [curriculum] = curricula;
+    const [curriculum] = await readAll();
 
     expect(curriculum?.items.map(({ grades, id }) => [id, grades])).toStrictEqual([
       ["practice", ["K", "1", "2"]],
@@ -88,5 +91,15 @@ describe(readLearningCommons, () => {
       ["own", ["2"]],
       ["shared", ["1", "2"]],
     ]);
+  });
+
+  it("links to the page a person can read, and keeps the credit its license asks for", async () => {
+    const [curriculum] = await readAll();
+
+    expect(curriculum?.framework).toMatchObject({
+      credit:
+        "Knowledge Graph is provided by Learning Commons. Oregon standards provided by A state.",
+      source: "https://example.org/math.pdf",
+    });
   });
 });
