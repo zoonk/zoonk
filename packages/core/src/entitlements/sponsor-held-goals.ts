@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, found } from "@zoonk/db";
 import { canPay } from "./_utils/find-sponsor";
 
 /**
@@ -8,19 +8,23 @@ import { canPay } from "./_utils/find-sponsor";
  * Runs in the write that saves that yes and in the one that links a guest, since either comes first.
  */
 export async function sponsorHeldGoals(tx: TransactionClient, userId: string): Promise<void> {
-  const own = await tx.usageRecord.findMany({
-    select: { targetId: true },
-    where: { kind: "goal", sponsorOrganizationId: null, userId },
-  });
+  const own = await tx.orm.public.UsageRecord.where({
+    kind: "goal",
+    sponsorOrganizationId: null,
+    userId,
+  })
+    .select("targetId")
+    .all();
 
-  const goals = await tx.goal.findMany({
-    select: { brandOpeningId: true, id: true, organizationId: true },
-    where: {
-      id: { in: own.map(({ targetId }) => targetId) },
-      organizationId: { not: null },
-      userId,
-    },
-  });
+  const goals = await tx.orm.public.Goal.where((row) =>
+    and(
+      row.id.in(own.map(({ targetId }) => targetId)),
+      row.organizationId.isNotNull(),
+      row.userId.eq(userId),
+    ),
+  )
+    .select("brandOpeningId", "id", "organizationId")
+    .all();
 
   const now = new Date();
 
@@ -28,10 +32,11 @@ export async function sponsorHeldGoals(tx: TransactionClient, userId: string): P
     // oxlint-disable-next-line no-await-in-loop -- One transaction runs its queries in turn.
     if (organizationId && (await canPay(tx, { now, openingId, organizationId, userId }))) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction runs its queries in turn.
-      await tx.usageRecord.update({
-        data: { sponsorOrganizationId: organizationId },
-        where: { userUsageTarget: { kind: "goal", targetId: id, userId } },
-      });
+      await found(
+        tx.orm.public.UsageRecord.where({ kind: "goal", targetId: id, userId }).updateAll({
+          sponsorOrganizationId: organizationId,
+        }),
+      );
     }
   }
 }

@@ -67,8 +67,8 @@ describe(listBrandChanges, () => {
 
     const batches = Array.from({ length: 31 }, () => randomUUID());
 
-    await prisma.contentFix.createMany({
-      data: [...batches, ...batches].map((batchId) => ({
+    await prisma.orm.public.ContentFix.createAndCount(
+      [...batches, ...batches].map((batchId) => ({
         batchId,
         changes: [],
         effects: [],
@@ -80,7 +80,7 @@ describe(listBrandChanges, () => {
         unit: "course" as const,
         unitId: world.courseId,
       })),
-    });
+    );
 
     const first = await history(world);
 

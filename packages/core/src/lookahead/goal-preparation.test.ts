@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, found, prisma } from "@zoonk/db";
 import { studiedLessonsFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
@@ -13,9 +13,8 @@ function setClock() {
 }
 
 function unwrite(lessonIds: string[]) {
-  return prisma.lesson.updateMany({
-    data: { contentStatus: "pending" },
-    where: { id: { in: lessonIds } },
+  return prisma.orm.public.Lesson.where((lesson) => lesson.id.in(lessonIds)).updateAndCount({
+    contentStatus: "pending",
   });
 }
 
@@ -56,16 +55,17 @@ describe(listGoalPreparation, () => {
 
     const topics = items.filter((item) => item.kind === "lesson");
 
-    await prisma.planItem.update({ data: { lessonId: null }, where: { id: pick(topics, 3).id } });
+    await found(
+      prisma.orm.public.PlanItem.where({ id: pick(topics, 3).id }).updateAll({ lessonId: null }),
+    );
 
     await expect(
       listGoalPreparation({ goalId: goal.id, userId: goal.userId }),
     ).resolves.toMatchObject({ lessonIds: [], standInSkillIds: [pick(skills, 3).id] });
 
-    await prisma.planItem.updateMany({
-      data: { lessonId: null },
-      where: { id: { in: topics.slice(0, 3).map((item) => item.id) } },
-    });
+    await prisma.orm.public.PlanItem.where((row) =>
+      row.id.in(topics.slice(0, 3).map((item) => item.id)),
+    ).updateAndCount({ lessonId: null });
 
     await expect(
       listGoalPreparation({ goalId: goal.id, userId: goal.userId }),
@@ -83,8 +83,11 @@ describe(listGoalPreparation, () => {
       goal: { examBlueprintId: blueprint.id, kind: "exam" },
     });
 
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     });
 
     await studiedLessonsFixture({ completedAt: PATH_NOW, count: 11, goalId: goal.id });
@@ -93,7 +96,13 @@ describe(listGoalPreparation, () => {
       listGoalPreparation({ goalId: goal.id, userId: goal.userId }),
     ).resolves.toMatchObject({ forExam: true, mockAhead: false });
 
-    await prisma.planItem.deleteMany({ where: { plan: { goalId: goal.id }, stage: 0 } });
+    await prisma.orm.public.PlanItem.where((row) =>
+      and(
+        row.plan.some((plan) => plan.goalId.eq(goal.id)),
+        row.stage.eq(0),
+      ),
+    ).deleteAndCount();
+
     await studiedLessonsFixture({ completedAt: PATH_NOW, count: 12, goalId: goal.id });
 
     await expect(
@@ -106,7 +115,7 @@ describe(listGoalPreparation, () => {
     const { goal, lessons, user } = await pathGoalFixture();
     const other = await pathGoalFixture({ signIn: false });
 
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).updateAll({ isAnonymous: true }));
 
     await expect(
       listGoalPreparation({ goalId: goal.id, userId: goal.userId }),

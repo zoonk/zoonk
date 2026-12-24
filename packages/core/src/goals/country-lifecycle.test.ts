@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -136,13 +136,16 @@ describe("country onboarding lifecycle", () => {
     await saveAnswerInputs({ goal: current, input: { country: null, question: "contentCountry" } });
 
     await expect(
-      prisma.followUp.count({ where: { key: current.id, kind: "rebuildGoalCurriculum" } }),
+      countRows(
+        prisma.orm.public.FollowUp.where({ key: current.id, kind: "rebuildGoalCurriculum" }),
+      ),
     ).resolves.toBe(1);
 
     await expect(
-      prisma.followUp.findFirstOrThrow({
-        where: { key: current.id, kind: "rebuildGoalCurriculum" },
-      }),
+      prisma.orm.public.FollowUp.where({
+        key: current.id,
+        kind: "rebuildGoalCurriculum",
+      }).firstOrThrow(),
     ).resolves.toMatchObject({ revision: 0 });
   });
 
@@ -158,18 +161,20 @@ describe("country onboarding lifecycle", () => {
     await planFixture({ goalId: general.id });
     const library = await planLibraryFixture({ skills: [{ lessons: 1 }] });
     await createGoalPath({ goalId: general.id, graph: library.graph });
-    const current = await prisma.goal.findUniqueOrThrow({ where: { id: general.id } });
+    const current = await prisma.orm.public.Goal.where({ id: general.id }).firstOrThrow();
 
     await expect(
       saveAnswerInputs({ goal: current, input: { country: "PT", question: "contentCountry" } }),
     ).resolves.toMatchObject({ status: "invalid" });
 
     await expect(
-      prisma.followUp.count({ where: { key: general.id, kind: "rebuildGoalCurriculum" } }),
+      countRows(
+        prisma.orm.public.FollowUp.where({ key: general.id, kind: "rebuildGoalCurriculum" }),
+      ),
     ).resolves.toBe(0);
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: general.id } }),
+      prisma.orm.public.Goal.where({ id: general.id }).firstOrThrow(),
     ).resolves.toMatchObject({ contentCountry: null, details: { countryDependent: false } });
   });
 
@@ -205,7 +210,7 @@ describe("country onboarding lifecycle", () => {
       await saveAnswerInputs({ goal, input: { country: "PT", question: "contentCountry" } });
 
       await expect(
-        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+        prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
       ).resolves.toMatchObject({
         contentCountry: "PT",
         details: {
@@ -216,7 +221,7 @@ describe("country onboarding lifecycle", () => {
       });
 
       await expect(
-        prisma.followUp.findMany({ where: { key: goal.id, kind: "rebuildGoalCurriculum" } }),
+        prisma.orm.public.FollowUp.where({ key: goal.id, kind: "rebuildGoalCurriculum" }).all(),
       ).resolves.toMatchObject([{ revision: 0 }]);
     },
   );
@@ -260,7 +265,7 @@ describe("country onboarding lifecycle", () => {
       }
 
       await expect(
-        prisma.goal.findUniqueOrThrow({ where: { id: created.goals[0].id } }),
+        prisma.orm.public.Goal.where({ id: created.goals[0].id }).firstOrThrow(),
       ).resolves.toMatchObject({
         contentCountry: null,
         details: { contentCountrySource: "picked" },
@@ -309,7 +314,7 @@ describe("country onboarding lifecycle", () => {
       throw new Error("Expected the exam goal to start");
     }
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: created.goals[0].id } });
+    const saved = await prisma.orm.public.Goal.where({ id: created.goals[0].id }).firstOrThrow();
 
     expect(saved).toMatchObject({
       contentCountry: null,
@@ -382,11 +387,14 @@ describe("country rebuild continuity", () => {
 
     expect(during).toMatchObject({ plan: { ready: true }, status: "ready" });
 
-    const owed = await prisma.followUp.findFirstOrThrow({
-      where: { key: goal.id, kind: "rebuildGoalCurriculum" },
-    });
+    const owed = await prisma.orm.public.FollowUp.where({
+      key: goal.id,
+      kind: "rebuildGoalCurriculum",
+    }).firstOrThrow();
 
-    await prisma.goal.update({ data: { generationRunId: "run-2" }, where: { id: goal.id } });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ generationRunId: "run-2" }),
+    );
 
     await finishGoalRebuild({
       failed: true,

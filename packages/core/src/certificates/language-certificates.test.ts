@@ -4,6 +4,8 @@ import {
   type LibraryVisibility,
   type PlanItem,
   type User,
+  and,
+  found,
   prisma,
 } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -194,10 +196,9 @@ function leftOutSkillPlan(leftOutLessons: number) {
 }
 
 function listLevelCertificates(userId: string) {
-  return prisma.certificate.findMany({
-    orderBy: { createdAt: "asc" },
-    where: { kind: "languageLevel", userId },
-  });
+  return prisma.orm.public.Certificate.where({ kind: "languageLevel", userId })
+    .orderBy((row) => row.createdAt.asc())
+    .all();
 }
 
 describe("language level certificates", () => {
@@ -411,7 +412,7 @@ describe("a plan whose skill an admin merged", () => {
 
     const duplicateId = fixture.skills[0]?.id ?? "";
 
-    await prisma.skill.update({ data: { cefrLevel: null }, where: { id: duplicateId } });
+    await found(prisma.orm.public.Skill.where({ id: duplicateId }).updateAll({ cefrLevel: null }));
     await mergeIntoNewA1Skill(duplicateId);
     await finishLesson(fixture, 1);
 
@@ -423,21 +424,20 @@ async function updateGraphSkill(
   { plan, skills }: ItalianPlan,
   { attrs, skill }: { attrs: Partial<PlanGraphSkill>; skill: number },
 ) {
-  const { graph } = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+  const { graph } = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
   const stored = parsePlanGraph(graph);
   const skillId = skills[skill]?.id;
 
-  await prisma.plan.update({
-    data: {
+  await found(
+    prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
       graph: {
         ...stored,
         skills: stored.skills.map((entry) =>
           entry.skillId === skillId ? { ...entry, ...attrs } : entry,
         ),
       },
-    },
-    where: { id: plan.id },
-  });
+    }),
+  );
 }
 
 /** Library lessons of a skill in the plan's first unit that the plan holds no item for. */
@@ -465,20 +465,25 @@ async function writeLessons(
 
 /** Tests out a skill's lessons left to do the way a test-out does, without its award call. */
 function markTestedOut({ plan, skills }: ItalianPlan, skill: number) {
-  return prisma.planItem.updateMany({
-    data: { completedAt: new Date(), status: "testedOut" },
-    where: { planId: plan.id, skillId: skills[skill]?.id, status: "todo" },
-  });
+  return prisma.orm.public.PlanItem.where({
+    planId: plan.id,
+    skillId: skills[skill]!.id,
+    status: "todo",
+  }).updateAndCount({ completedAt: new Date(), status: "testedOut" });
 }
 
 /** The same plan as a learn goal on a public core course, its challenge won. */
 async function asCourseGoal({ goal, plan }: ItalianPlan) {
   await Promise.all([
-    prisma.goal.update({ data: { kind: "learn" }, where: { id: goal.id } }),
-    prisma.course.update({ data: { format: "core" }, where: { id: goal.primaryCourseId ?? "" } }),
-    prisma.planItem.updateMany({
-      data: { completedAt: new Date(), status: "done" },
-      where: { kind: "boss", planId: plan.id },
+    found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ kind: "learn" })),
+    found(
+      prisma.orm.public.Course.where({ id: goal.primaryCourseId ?? "" }).updateAll({
+        format: "core",
+      }),
+    ),
+    prisma.orm.public.PlanItem.where({ kind: "boss", planId: plan.id }).updateAndCount({
+      completedAt: new Date(),
+      status: "done",
     }),
   ]);
 }
@@ -587,10 +592,11 @@ describe("a skill's full size", () => {
     await updateGraphSkill(fixture, { attrs: { area: "Al bar" }, skill: 0 });
     await updateGraphSkill(fixture, { attrs: { area: "Al lavoro" }, skill: 1 });
 
-    await prisma.plan.update({
-      data: { settings: { skippedAreas: ["Al lavoro"] } },
-      where: { id: fixture.plan.id },
-    });
+    await found(
+      prisma.orm.public.Plan.where({ id: fixture.plan.id }).updateAll({
+        settings: { skippedAreas: ["Al lavoro"] },
+      }),
+    );
 
     await finishLesson(fixture, 1);
 
@@ -618,9 +624,10 @@ async function testOutSkill({ goal, skills, user }: ItalianPlan, skill: number) 
 async function splitCourses(fixture: ItalianPlan, format: "core" | "language") {
   const [other] = await Promise.all([
     courseFixture({ format, language: "pt" }),
-    prisma.courseChapter.deleteMany({
-      where: { chapterId: fixture.units[1]?.id, courseId: fixture.goal.primaryCourseId ?? "" },
-    }),
+    prisma.orm.public.CourseChapter.where({
+      chapterId: fixture.units[1]!.id,
+      courseId: fixture.goal.primaryCourseId ?? "",
+    }).deleteAndCount(),
   ]);
 
   await courseChapterFixture({ chapterId: fixture.units[1]?.id ?? "", courseId: other.id });
@@ -686,19 +693,26 @@ describe("a skill's size through re-plans and merges", () => {
     await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 0 });
     await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 1 });
 
-    await prisma.goal.update({
-      data: { details: { level: "none", targetLevel: "A1" } },
-      where: { id: fixture.goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: fixture.goal.id }).updateAll({
+        details: { level: "none", targetLevel: "A1" },
+      }),
+    );
 
     await refreshGoalPath({ goalId: fixture.goal.id });
     await testOutSkill(fixture, 0);
     await refreshGoalPath({ goalId: fixture.goal.id });
 
-    const next = await prisma.planItem.findFirstOrThrow({
-      orderBy: { position: "asc" },
-      where: { kind: "lesson", lessonId: { not: null }, planId: fixture.plan.id, status: "todo" },
-    });
+    const next = await prisma.orm.public.PlanItem.where((row) =>
+      and(
+        row.kind.eq("lesson"),
+        row.lessonId.isNotNull(),
+        row.planId.eq(fixture.plan.id),
+        row.status.eq("todo"),
+      ),
+    )
+      .orderBy((row) => row.position.asc())
+      .firstOrThrow();
 
     await writeLearnerChange({ userId: fixture.user.id }, (tx) =>
       completeLessonPlanItems(tx, {
@@ -745,11 +759,14 @@ describe("a skill's size through re-plans and merges", () => {
     await splitCourses(fixture, "core");
 
     await Promise.all([
-      prisma.goal.update({ data: { primaryCourseId: null }, where: { id: fixture.goal.id } }),
-      prisma.chapter.update({
-        data: { homeCourseId: primaryCourseId },
-        where: { id: fixture.units[0]?.id ?? "" },
-      }),
+      found(
+        prisma.orm.public.Goal.where({ id: fixture.goal.id }).updateAll({ primaryCourseId: null }),
+      ),
+      found(
+        prisma.orm.public.Chapter.where({ id: fixture.units[0]?.id ?? "" }).updateAll({
+          homeCourseId: primaryCourseId,
+        }),
+      ),
     ]);
 
     await mergeSkills({
@@ -823,10 +840,16 @@ async function finishLessonId({ user }: ItalianPlan, lessonId: string) {
 }
 
 function listTodoLessons({ plan }: ItalianPlan) {
-  return prisma.planItem.findMany({
-    orderBy: { position: "asc" },
-    where: { kind: "lesson", lessonId: { not: null }, planId: plan.id, status: "todo" },
-  });
+  return prisma.orm.public.PlanItem.where((row) =>
+    and(
+      row.kind.eq("lesson"),
+      row.lessonId.isNotNull(),
+      row.planId.eq(plan.id),
+      row.status.eq("todo"),
+    ),
+  )
+    .orderBy((row) => row.position.asc())
+    .all();
 }
 
 async function listLevelKeys(userId: string) {
@@ -859,10 +882,11 @@ async function sharedLessonPlan(levels: [CefrLevel, CefrLevel]) {
   await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 0 });
   await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 1 });
 
-  await prisma.goal.update({
-    data: { details: { level: "none", targetLevel: "A1" } },
-    where: { id: fixture.goal.id },
-  });
+  await found(
+    prisma.orm.public.Goal.where({ id: fixture.goal.id }).updateAll({
+      details: { level: "none", targetLevel: "A1" },
+    }),
+  );
 
   await refreshGoalPath({ goalId: fixture.goal.id });
   return fixture;
@@ -930,15 +954,14 @@ describe("a level's size, each written lesson counted once", () => {
     await shareLessons(fixture);
     await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 0 });
     await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 1 });
-    await prisma.planItem.deleteMany({ where: { planId: fixture.plan.id } });
+    await prisma.orm.public.PlanItem.where({ planId: fixture.plan.id }).deleteAndCount();
 
-    await prisma.goal.update({
-      data: {
+    await found(
+      prisma.orm.public.Goal.where({ id: fixture.goal.id }).updateAll({
         details: { level: "none", targetLevel: "A1" },
         targetDate: daysAfterLearnerToday({ days: 1, timeZone: TIME_ZONE }),
-      },
-      where: { id: fixture.goal.id },
-    });
+      }),
+    );
 
     await refreshGoalPath({ goalId: fixture.goal.id });
     const [first] = await listTodoLessons(fixture);
@@ -1081,16 +1104,15 @@ async function takeTest({
 
   await Promise.all([
     storeLevelTestBankFixture({ content: BANK, pair }),
-    prisma.goal.update({
-      data: {
+    found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
         ...pair,
         details: {
           ...(goal.details as object),
           levelTest: { answers: levelAnswers, speaking: null },
         },
-      },
-      where: { id: goal.id },
-    }),
+      }),
+    ),
   ]);
 
   mockSession(goal.userId);
@@ -1117,7 +1139,7 @@ describe("the level test", () => {
       },
     });
 
-    const stored = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const stored = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
     expect(stored.details).toMatchObject({ levelTest: { answers: [] } });
     expect(stored.details).not.toHaveProperty("skillLevels");
@@ -1126,26 +1148,27 @@ describe("the level test", () => {
   it("leaves skills lessons raised as they were when another goal's test finishes", async () => {
     const { goal, user } = await testTaker([]);
 
-    await prisma.languageSkillLevel.create({
-      data: {
-        language: "en",
-        raisedAt: new Date(),
-        score: 0.5,
-        skill: "reading",
-        startScore: 0,
-        userId: user.id,
-      },
+    await prisma.orm.public.LanguageSkillLevel.create({
+      language: "en",
+      raisedAt: new Date(),
+      score: 0.5,
+      skill: "reading",
+      startScore: 0,
+      userId: user.id,
     });
 
-    await prisma.goal.update({
-      data: { details: { ...(goal.details as object), level: "B1" } },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        details: { ...(goal.details as object), level: "B1" },
+      }),
+    );
 
     await finishLanguageLevelTest(goal.id);
 
     await expect(
-      prisma.languageSkillLevel.findMany({ orderBy: { skill: "asc" }, where: { userId: user.id } }),
+      prisma.orm.public.LanguageSkillLevel.where({ userId: user.id })
+        .orderBy((row) => row.skill.asc())
+        .all(),
     ).resolves.toMatchObject([{ score: 0.5, skill: "reading", startScore: 0 }]);
   });
 });
@@ -1176,7 +1199,7 @@ describe("a learner the level test placed high", () => {
     await takeTest({ goal, levelAnswers, targetLanguage: "it" });
     await finishLanguageLevelTest(goal.id);
 
-    const placed = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const placed = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
     expect(placed.details).toMatchObject({ skillLevels: { listening: "A2", reading: "A2" } });
 

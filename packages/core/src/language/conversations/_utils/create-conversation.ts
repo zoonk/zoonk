@@ -60,8 +60,9 @@ export function createConversation(input: NewConversation) {
         ? await findFactForCall({ now: new Date(), transaction, userId })
         : null;
 
-    return transaction.languageConversation.create({
-      data: { ...toConversationData(input), memoryFactId },
+    return transaction.orm.public.LanguageConversation.create({
+      ...toConversationData(input),
+      memoryFactId,
     });
   });
 }

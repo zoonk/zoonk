@@ -1,4 +1,4 @@
-import { type DailyProgress, prisma } from "@zoonk/db";
+import { type DailyProgress, type Filter, countRows, prisma } from "@zoonk/db";
 
 export type TotalLearningDaysData = { learningDays: number };
 
@@ -8,11 +8,11 @@ type TotalLessonsCompletedData = { totalLessonCompletions: number };
 
 /** Internal query: caller must authorize userId first. */
 export function getUserProgress({ userId }: { userId: string }) {
-  return prisma.userProgress.findUnique({ where: { userId } });
+  return prisma.orm.public.UserProgress.where({ userId }).first();
 }
 
 /** Time and answer attempts alone do not create a learning day: finishing something does. */
-export const LEARNING_DAY_WHERE = { lessonsCompleted: { gt: 0 } };
+export const LEARNING_DAY_WHERE: Filter<"DailyProgress"> = (day) => day.lessonsCompleted.gt(0);
 
 export function isLearningDay(day: Pick<DailyProgress, "lessonsCompleted">): boolean {
   return day.lessonsCompleted > 0;
@@ -23,9 +23,9 @@ export async function getTotalLearningDays({
 }: {
   userId: string;
 }): Promise<TotalLearningDaysData> {
-  const learningDays = await prisma.dailyProgress.count({
-    where: { ...LEARNING_DAY_WHERE, userId },
-  });
+  const learningDays = await countRows(
+    prisma.orm.public.DailyProgress.where(LEARNING_DAY_WHERE).where({ userId }),
+  );
 
   return { learningDays };
 }
@@ -35,12 +35,11 @@ export async function getTotalLearningTime({
 }: {
   userId: string;
 }): Promise<TotalLearningTimeData> {
-  const result = await prisma.dailyProgress.aggregate({
-    _sum: { timeSpentSeconds: true },
-    where: { userId },
-  });
+  const result = await prisma.orm.public.DailyProgress.where({ userId }).aggregate((aggregate) => ({
+    seconds: aggregate.sum("timeSpentSeconds"),
+  }));
 
-  return { totalLearningSeconds: result._sum.timeSpentSeconds ?? 0 };
+  return { totalLearningSeconds: result.seconds ?? 0 };
 }
 
 export async function getTotalLessonsCompleted({
@@ -48,10 +47,9 @@ export async function getTotalLessonsCompleted({
 }: {
   userId: string;
 }): Promise<TotalLessonsCompletedData> {
-  const result = await prisma.dailyProgress.aggregate({
-    _sum: { lessonsCompleted: true },
-    where: { userId },
-  });
+  const result = await prisma.orm.public.DailyProgress.where({ userId }).aggregate((aggregate) => ({
+    lessons: aggregate.sum("lessonsCompleted"),
+  }));
 
-  return { totalLessonCompletions: result._sum.lessonsCompleted ?? 0 };
+  return { totalLessonCompletions: result.lessons ?? 0 };
 }

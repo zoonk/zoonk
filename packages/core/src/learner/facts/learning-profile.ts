@@ -14,7 +14,7 @@ export async function readLearningProfile(userId: string) {
 
   const [session, profile] = await Promise.all([
     getLearnerSession(),
-    prisma.userLearningProfile.findUnique({ where: { userId } }),
+    prisma.orm.public.UserLearningProfile.where({ userId }).first(),
   ]);
 
   // Where they live is for zoonk.com: a company's site never answers it.
@@ -31,10 +31,12 @@ export async function readSelection(session: GoalSession) {
     return profile?.activeGoalId ?? null;
   }
 
-  const person = await prisma.brandPerson.findUnique({
-    select: { currentGoalId: true },
-    where: { organizationUser: { organizationId: session.site.organizationId, userId } },
-  });
+  const person = await prisma.orm.public.BrandPerson.where({
+    organizationId: session.site.organizationId,
+    userId,
+  })
+    .select("currentGoalId")
+    .first();
 
   return person?.currentGoalId ?? null;
 }
@@ -45,10 +47,12 @@ export async function readLearnerGoals(session: GoalSession) {
   const userId = session.user.id;
   cacheTag(getGoalsCacheTag(userId));
 
-  return prisma.goal.findMany({
-    orderBy: { createdAt: "asc" },
-    where: { organizationId: session.site?.organizationId, userId },
-  });
+  const organizationId = session.site?.organizationId;
+
+  return prisma.orm.public.Goal.where({ userId })
+    .with((query) => organizationId !== undefined && query.where({ organizationId }))
+    .orderBy((row) => row.createdAt.asc())
+    .all();
 }
 
 export async function readCurrentGoal(session: GoalSession) {

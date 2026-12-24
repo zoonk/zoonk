@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   chapterSkillFixture,
@@ -85,7 +85,7 @@ describe(createGoalPath, () => {
       },
     });
 
-    const items = await prisma.planItem.findMany({ where: { kind: "lesson", planId: plan.id } });
+    const items = await prisma.orm.public.PlanItem.where({ kind: "lesson", planId: plan.id }).all();
     const bySkill = new Map(topics.map(({ area, skill }) => [skill.id, area]));
 
     expect(
@@ -101,15 +101,16 @@ describe(createGoalPath, () => {
       "Ênfase visual em anúncios": "Linguagens",
     });
 
-    const previous = await prisma.planItem.update({
-      data: { completedAt: new Date(), skillId: math.id, status: "done" },
-      where: { id: items.find((item) => item.titleSnapshot === "Ênfase visual em anúncios")?.id },
-    });
+    const previous = await found(
+      prisma.orm.public.PlanItem.where({
+        id: items.find((item) => item.titleSnapshot === "Ênfase visual em anúncios")!.id,
+      }).updateAll({ completedAt: new Date(), skillId: math.id, status: "done" }),
+    );
 
     await refreshGoalPath({ goalId: goal.id });
 
-    await expect(prisma.planItem.findUnique({ where: { id: previous.id } })).resolves.toMatchObject(
-      { skillId: math.id, status: "done" },
-    );
+    await expect(
+      prisma.orm.public.PlanItem.where({ id: previous.id }).first(),
+    ).resolves.toMatchObject({ skillId: math.id, status: "done" });
   });
 });

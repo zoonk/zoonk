@@ -1,9 +1,10 @@
 import "server-only";
-import { type Course, type ExamBlueprint, prisma } from "@zoonk/db";
+import { type Course, type ExamBlueprint, type Filter, and, jsonAt, or, prisma } from "@zoonk/db";
 import { toLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 
-const PUBLIC_EXAM = { ownerId: null, visibility: "public" } as const;
+const PUBLIC_EXAM: Filter<"ExamBlueprint"> = (exam) =>
+  and(exam.ownerId.isNull(), exam.visibility.eq("public"));
 
 async function toCourseExam({
   blueprint,
@@ -22,36 +23,34 @@ async function toCourseExam({
 }
 
 async function findQuestionBankExam(course: Pick<Course, "id" | "language">) {
-  const chapter = { courses: { some: { courseId: course.id } }, visibility: "public" as const };
+  const inCourse: Filter<"Chapter"> = (chapter) =>
+    and(chapter.courses.some({ courseId: course.id }), chapter.visibility.eq("public"));
 
-  const blueprints = await prisma.examBlueprint.findMany({
-    include: { skillGraphs: { where: { language: course.language } } },
-    take: 2,
-    where: {
-      items: {
-        some: {
-          skill: {
-            OR: [
-              { chapters: { some: { chapter } } },
-              {
-                lessons: {
-                  some: {
-                    lesson: {
-                      chapters: { some: { chapter } },
-                      setAsideAt: null,
-                      visibility: "public",
-                    },
-                  },
-                },
-              },
-            ],
-            visibility: "public",
-          },
-        },
-      },
-      ...PUBLIC_EXAM,
-    },
-  });
+  const blueprints = await prisma.orm.public.ExamBlueprint.where(PUBLIC_EXAM)
+    .where((exam) =>
+      exam.items.some((item) =>
+        item.skill.some((skill) =>
+          and(
+            or(
+              skill.chapters.some((tag) => tag.chapter.some(inCourse)),
+              skill.lessons.some((tag) =>
+                tag.lesson.some((lesson) =>
+                  and(
+                    lesson.chapters.some((entry) => entry.chapter.some(inCourse)),
+                    lesson.setAsideAt.isNull(),
+                    lesson.visibility.eq("public"),
+                  ),
+                ),
+              ),
+            ),
+            skill.visibility.eq("public"),
+          ),
+        ),
+      ),
+    )
+    .limit(2)
+    .include("skillGraphs", (skillGraphs) => skillGraphs.where({ language: course.language }))
+    .all();
 
   const [found] = blueprints;
 
@@ -70,33 +69,38 @@ async function findQuestionBankExam(course: Pick<Course, "id" | "language">) {
  * which is the language of the graph found for it.
  */
 export async function loadCourseExam(courseId: string) {
-  const course = await prisma.course.findFirst({
-    omit: { landingPage: true },
-    where: { format: "exam", id: courseId, visibility: "public" },
-  });
+  const course = await prisma.orm.public.Course.where({
+    format: "exam",
+    id: courseId,
+    visibility: "public",
+  })
+    .select("id", "language")
+    .first();
 
   if (!course) {
     return null;
   }
 
-  const owners = await prisma.examSkillGraph.findMany({
-    include: { examBlueprint: true },
-    take: 2,
-    where: { examBlueprint: PUBLIC_EXAM, primaryCourseId: courseId },
-  });
+  const owners = await prisma.orm.public.ExamSkillGraph.where((row) =>
+    and(row.examBlueprint.some(PUBLIC_EXAM), row.primaryCourseId.eq(courseId)),
+  )
+    .limit(2)
+    .include("examBlueprint")
+    .all();
 
   const linked =
     owners.length > 0
       ? owners
-      : await prisma.examSkillGraph.findMany({
-          include: { examBlueprint: true },
-          take: 2,
-          where: {
-            examBlueprint: PUBLIC_EXAM,
-            graph: { array_contains: [{ courseIds: [courseId] }], path: ["skills"] },
-            language: course.language,
-          },
-        });
+      : await prisma.orm.public.ExamSkillGraph.where((row, tools) =>
+          and(
+            row.examBlueprint.some(PUBLIC_EXAM),
+            jsonAt(tools, row.graph, ["skills"]).contains([{ courseIds: [courseId] }]),
+            row.language.eq(course.language),
+          ),
+        )
+          .limit(2)
+          .include("examBlueprint")
+          .all();
 
   const [stored] = linked;
 

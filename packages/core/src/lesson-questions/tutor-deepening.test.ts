@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { interpretPlanEdit } from "@zoonk/ai/tasks/plans/plan-edit-intent";
 import { nameTopicSkills } from "@zoonk/ai/tasks/plans/topic-skill-names";
-import { prisma } from "@zoonk/db";
+import { and, found, prisma } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -64,18 +64,16 @@ async function asking({
   requests: Parameters<typeof planRequest>[0][];
   threadId: string;
 }) {
-  const question = await prisma.lessonQuestion.create({
-    data: {
-      contextKind: "lesson",
-      contextSnapshot: {},
-      generationRevision: 1,
-      goalId,
-      question: request,
-      requestFingerprint: randomUUID(),
-      requestId: randomUUID(),
-      status: "running",
-      threadId,
-    },
+  const question = await prisma.orm.public.LessonQuestion.create({
+    contextKind: "lesson",
+    contextSnapshot: {},
+    generationRevision: 1,
+    goalId,
+    question: request,
+    requestFingerprint: randomUUID(),
+    requestId: randomUUID(),
+    status: "running",
+    threadId,
   });
 
   return {
@@ -139,16 +137,15 @@ async function setup({ finished = true } = {}) {
   });
 
   await Promise.all([
-    prisma.lesson.update({
-      data: {
+    found(
+      prisma.orm.public.Lesson.where({ id: anchor.id }).updateAll({
         contentStatus: "completed",
         normalizedTitle: normalizeString(TITLE),
         ownerId: user.id,
         title: TITLE,
         visibility: "private",
-      },
-      where: { id: anchor.id },
-    }),
+      }),
+    ),
     libraryStepFixture({
       content: { text: "Worked examples", title: "Operações com pilhas" },
       lessonId: anchor.id,
@@ -159,14 +156,15 @@ async function setup({ finished = true } = {}) {
   await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   if (finished) {
-    await prisma.planItem.updateMany({
-      data: { completedAt: NOW, status: "done" },
-      where: { lessonId: anchor.id, planId: plan.id },
-    });
+    await prisma.orm.public.PlanItem.where({ lessonId: anchor.id, planId: plan.id }).updateAndCount(
+      { completedAt: NOW, status: "done" },
+    );
   }
 
-  const thread = await prisma.lessonQuestionThread.create({
-    data: { kind: "lesson", libraryLessonId: anchor.id, userId: user.id },
+  const thread = await prisma.orm.public.LessonQuestionThread.create({
+    kind: "lesson",
+    libraryLessonId: anchor.id,
+    userId: user.id,
   });
 
   mockSession(user.id);
@@ -208,16 +206,17 @@ describe("deepening the topic in a lesson thread", () => {
     ]);
 
     const readTarget = () =>
-      prisma.planItem.findMany({
-        orderBy: { lessonId: "asc" },
-        select: { lessonId: true },
-        where: {
-          lessonId: { not: null },
-          planId: plan.id,
-          skillId: { in: library.graph.skills.slice(0, 2).map((entry) => entry.skillId) },
-          status: { not: "skipped" },
-        },
-      });
+      prisma.orm.public.PlanItem.where((row) =>
+        and(
+          row.lessonId.isNotNull(),
+          row.planId.eq(plan.id),
+          row.skillId.in(library.graph.skills.slice(0, 2).map((entry) => entry.skillId)),
+          row.status.neq("skipped"),
+        ),
+      )
+        .orderBy((row) => row.lessonId.asc())
+        .select("lessonId")
+        .all();
 
     const before = await readTarget();
     mockDeepening();
@@ -261,8 +260,10 @@ describe("deepening the topic in a lesson thread", () => {
     expect(first.change.operations[0]).not.toMatchObject({ lessonIds: [unrelated.id] });
     await expect(readTarget()).resolves.toStrictEqual(before);
 
-    const otherThread = await prisma.lessonQuestionThread.create({
-      data: { goalId: goal.id, kind: "plan", userId: user.id },
+    const otherThread = await prisma.orm.public.LessonQuestionThread.create({
+      goalId: goal.id,
+      kind: "plan",
+      userId: user.id,
     });
 
     mockPlanWords([
@@ -332,10 +333,7 @@ describe("deepening the topic in a lesson thread", () => {
     expect(revised.change.deepen?.donors).toStrictEqual([]);
 
     const statusOfOtherCard = () =>
-      prisma.planChange.findUnique({
-        select: { status: true },
-        where: { id: otherCard.change.id },
-      });
+      prisma.orm.public.PlanChange.where({ id: otherCard.change.id }).select("status").first();
 
     await expect(statusOfOtherCard()).resolves.toMatchObject({ status: "proposed" });
 
@@ -355,10 +353,9 @@ describe("deepening the topic in a lesson thread", () => {
     await expect(readTarget()).resolves.toStrictEqual(expect.arrayContaining(before));
     await expect(statusOfOtherCard()).resolves.toMatchObject({ status: "replaced" });
 
-    const stored = await prisma.plan.findUniqueOrThrow({
-      select: { settings: true },
-      where: { id: plan.id },
-    });
+    const stored = await prisma.orm.public.Plan.where({ id: plan.id })
+      .select("settings")
+      .firstOrThrow();
 
     expect(parsePlanSettings(stored.settings).lessonRedos).toMatchObject([
       { id: revised.change.id, lessonId: expect.any(String), status: "pending" },
@@ -377,10 +374,9 @@ describe("deepening the topic in a lesson thread", () => {
       }),
     ).resolves.toMatchObject({ status: "updated" });
 
-    const restored = await prisma.plan.findUniqueOrThrow({
-      select: { settings: true },
-      where: { id: plan.id },
-    });
+    const restored = await prisma.orm.public.Plan.where({ id: plan.id })
+      .select("settings")
+      .firstOrThrow();
 
     expect(parsePlanSettings(restored.settings).lessonRedos ?? []).toStrictEqual([]);
   });
@@ -388,8 +384,10 @@ describe("deepening the topic in a lesson thread", () => {
   it("reports the other requests when a matching topic takes the proposal", async () => {
     const { goal, user } = await setup();
 
-    const thread = await prisma.lessonQuestionThread.create({
-      data: { goalId: goal.id, kind: "plan", userId: user.id },
+    const thread = await prisma.orm.public.LessonQuestionThread.create({
+      goalId: goal.id,
+      kind: "plan",
+      userId: user.id,
     });
 
     mockPlanWords([
@@ -426,10 +424,14 @@ describe("deepening the topic in a lesson thread", () => {
   it("explains when an unwritten topic is already scheduled", async () => {
     const { anchor, goal, user } = await setup({ finished: false });
 
-    await prisma.lesson.update({ data: { contentStatus: "pending" }, where: { id: anchor.id } });
+    await found(
+      prisma.orm.public.Lesson.where({ id: anchor.id }).updateAll({ contentStatus: "pending" }),
+    );
 
-    const thread = await prisma.lessonQuestionThread.create({
-      data: { goalId: goal.id, kind: "plan", userId: user.id },
+    const thread = await prisma.orm.public.LessonQuestionThread.create({
+      goalId: goal.id,
+      kind: "plan",
+      userId: user.id,
     });
 
     mockPlanWords([
@@ -501,7 +503,7 @@ describe("deepening the topic in a lesson thread", () => {
     await expect(prepareDeepeningLesson(input)).resolves.toBe(lessonId);
 
     await expect(
-      prisma.lesson.findFirst({ where: { id: lessonId ?? "", ownerId: user.id } }),
+      prisma.orm.public.Lesson.where({ id: lessonId ?? "", ownerId: user.id }).first(),
     ).resolves.toMatchObject({
       contentStatus: "pending",
       description: TITLE,
@@ -519,7 +521,7 @@ describe("deepening the topic in a lesson thread", () => {
     });
 
     const anchorItem = () =>
-      prisma.planItem.findFirstOrThrow({ where: { lessonId: anchor.id, planId: plan.id } });
+      prisma.orm.public.PlanItem.where({ lessonId: anchor.id, planId: plan.id }).firstOrThrow();
 
     await expect(anchorItem()).resolves.toMatchObject({ status: "todo" });
 
@@ -553,7 +555,7 @@ describe("deepening the topic in a lesson thread", () => {
 
     await expect(anchorItem()).resolves.toMatchObject({ status: "todo" });
 
-    const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const stored = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
     expect(parsePlanSettings(stored.settings).lessonRedos ?? []).toStrictEqual([]);
   });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
   attemptFixture,
@@ -94,7 +94,9 @@ describe("goal mistake counts", () => {
     const { goal, skills } = await learnerGoalFixture({ rounds: [1], userId: user.id });
 
     await Promise.all([
-      prisma.goal.update({ data: { timezone: "America/Sao_Paulo" }, where: { id: goal.id } }),
+      found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ timezone: "America/Sao_Paulo" }),
+      ),
       playableMistakeFixture({
         createdAt: new Date("2026-10-14T02:59:59Z"),
         skillId: skills[0]?.id,
@@ -136,8 +138,10 @@ describe("goal mistake counts", () => {
     const skillId = skills[0]?.id ?? "";
 
     const [sitting, item] = await Promise.all([
-      prisma.mockExam.create({
-        data: { conditions: {}, sectionStartedAt: new Date(), userId: user.id },
+      prisma.orm.public.MockExam.create({
+        conditions: {},
+        sectionStartedAt: new Date(),
+        userId: user.id,
       }),
       itemFixture({ mockOnly: true, skillId }),
     ]);
@@ -160,10 +164,12 @@ describe("goal mistake counts", () => {
 
     await expect(readCounts(goal.id)).resolves.toStrictEqual({ fixed: 0, open: 0 });
 
-    await prisma.mockExam.update({
-      data: { finishedAt: new Date(), status: "finished" },
-      where: { id: sitting.id },
-    });
+    await found(
+      prisma.orm.public.MockExam.where({ id: sitting.id }).updateAll({
+        finishedAt: new Date(),
+        status: "finished",
+      }),
+    );
 
     await expect(readCounts(goal.id)).resolves.toStrictEqual({ fixed: 0, open: 1 });
   });
@@ -180,7 +186,11 @@ describe("goal mistake counts", () => {
     const survivor = await skillFixture();
 
     await Promise.all([
-      prisma.skill.update({ data: { mergedIntoId: survivor.id }, where: { id: skills[0]?.id } }),
+      found(
+        prisma.orm.public.Skill.where({ id: skills[0]!.id }).updateAll({
+          mergedIntoId: survivor.id,
+        }),
+      ),
       itemFixture({ content: choiceItemContent(), skillId: survivor.id }),
       playableMistakeFixture({ createdAt: YESTERDAY, skillId: survivor.id, userId: user.id }),
     ]);
@@ -203,7 +213,11 @@ describe("goal mistake counts", () => {
 
     await Promise.all([
       lessonSkillFixture({ lessonId: lesson.id, skillId: finer.id }),
-      prisma.planItem.update({ data: { lessonId: lesson.id }, where: { id: planItems[0]?.id } }),
+      found(
+        prisma.orm.public.PlanItem.where({ id: planItems[0]!.id }).updateAll({
+          lessonId: lesson.id,
+        }),
+      ),
       itemFixture({ content: choiceItemContent(), skillId: finer.id }),
       playableMistakeFixture({ createdAt: YESTERDAY, skillId: finer.id, userId: user.id }),
     ]);

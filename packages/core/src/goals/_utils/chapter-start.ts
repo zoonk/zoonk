@@ -1,8 +1,10 @@
 import {
-  type CourseChapterWhereInput,
   type CourseLevel,
+  type Filter,
   type TransactionClient,
+  and,
   prisma,
+  related,
 } from "@zoonk/db";
 import { toSlug } from "@zoonk/utils/string";
 import "server-only";
@@ -22,51 +24,46 @@ export async function findChapterStart({
   organizationId?: string | null;
   skipFinished?: boolean;
   userId: string | null;
-  where: CourseChapterWhereInput;
+  where: Filter<"CourseChapter">;
 }) {
   const visible = libraryRowsVisibleTo(userId);
 
-  const placement = await client.courseChapter.findFirst({
-    orderBy: [{ level: "asc" }, { position: "asc" }],
-    select: {
-      area: true,
-      chapter: {
-        select: {
-          goalSkills: {
-            orderBy: { createdAt: "asc" },
-            select: { skill: { select: { description: true, id: true, name: true } } },
-            where: { skill: visible },
-          },
-          lessons: {
-            orderBy: { position: "asc" },
-            select: {
-              lesson: {
-                select: {
-                  estimatedMinutes: true,
-                  id: true,
-                  identityKey: true,
-                  skills: { select: { skillId: true } },
-                  targetLanguage: true,
-                  title: true,
-                },
-              },
-            },
-            where: { lesson: { ...visible, setAsideAt: null } },
-          },
-          outlineStatus: true,
-        },
-      },
-      level: true,
-    },
-    where: { AND: [{ chapter: visible }, where] },
-  });
+  const placement = await client.orm.public.CourseChapter.where((row) => row.chapter.some(visible))
+    .where(where)
+    .orderBy([(row) => row.level.asc(), (row) => row.position.asc()])
+    .select("area", "level")
+    .include("chapter", (chapters) =>
+      chapters
+        .select("outlineStatus")
+        .include("goalSkills", (tags) =>
+          tags
+            .where((tag) => tag.skill.some(visible))
+            .orderBy((tag) => tag.createdAt.asc())
+            .select("skillId")
+            .include("skill", (skills) => skills.select("description", "id", "name")),
+        )
+        .include("lessons", (entries) =>
+          entries
+            .where((entry) =>
+              entry.lesson.some((lesson) => and(visible(lesson), lesson.setAsideAt.isNull())),
+            )
+            .orderBy((entry) => entry.position.asc())
+            .select("lessonId")
+            .include("lesson", (rows) =>
+              rows
+                .select("estimatedMinutes", "id", "identityKey", "targetLanguage", "title")
+                .include("skills", (tags) => tags.select("skillId")),
+            ),
+        ),
+    )
+    .first();
 
-  if (placement?.chapter.outlineStatus !== "completed") {
+  if (placement?.chapter?.outlineStatus !== "completed") {
     return null;
   }
 
   const { area, chapter, level } = placement;
-  const lessons = chapter.lessons.map((entry) => entry.lesson);
+  const lessons = chapter.lessons.map((entry) => related(entry.lesson));
 
   const finished =
     skipFinished && userId
@@ -85,7 +82,7 @@ export async function findChapterStart({
   }
 
   const linked = new Set(lesson.skills.map((tag) => tag.skillId));
-  const tags = chapter.goalSkills.map((tag) => tag.skill);
+  const tags = chapter.goalSkills.map((tag) => related(tag.skill));
   const taught = tags.find((tag) => linked.has(tag.id)) ?? tags[0];
 
   return taught
@@ -114,15 +111,19 @@ export async function findBandOpening({
   isLanguage: boolean;
   level: CourseLevel;
 }) {
-  const band = { courseId, level };
+  const band: Filter<"CourseChapter"> = (row) =>
+    and(row.courseId.eq(courseId), row.level.eq(level));
 
   const spoken = isLanguage
     ? await findChapterStart({
         ...from,
-        where: {
-          ...band,
-          chapter: { goalSkills: { some: { skill: { mainMode: "spokenInteraction" } } } },
-        },
+        where: (row, tools) =>
+          and(
+            band(row, tools),
+            row.chapter.some((chapter) =>
+              chapter.goalSkills.some((tag) => tag.skill.some({ mainMode: "spokenInteraction" })),
+            ),
+          ),
       })
     : null;
 

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma, queryRows, sql } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -68,14 +68,14 @@ describe("memory writes under the learner's lock", () => {
 
     await expect(write({ factId: fact.id, userId: user.id, writer })).resolves.not.toBeNull();
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputVersion: 7,
-    });
+    await expect(
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ inputVersion: 7 });
   });
 
   it("includes guests and the public delete marks only in the owning helper", async () => {
     const user = await userFixture();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).updateAll({ isAnonymous: true }));
     mockGuestSession(user.id);
 
     const added = await addMemoryFact({ fact: newFact(), userId: user.id });
@@ -111,7 +111,7 @@ describe("memory writes under the learner's lock", () => {
       ).rejects.toThrow();
 
       await expect(
-        prisma.memoryFact.findMany({ where: { userId: user.id } }),
+        prisma.orm.public.MemoryFact.where({ userId: user.id }).all(),
       ).resolves.toStrictEqual([fact]);
     },
   );
@@ -132,7 +132,9 @@ describe("memory writes under the learner's lock", () => {
         ),
       );
 
-      await expect(prisma.memoryFact.count({ where: { userId: learner.id } })).resolves.toBe(1);
+      await expect(
+        countRows(prisma.orm.public.MemoryFact.where({ userId: learner.id })),
+      ).resolves.toBe(1);
     },
   );
 
@@ -144,13 +146,27 @@ describe("memory writes under the learner's lock", () => {
       const locked = Promise.withResolvers<number>();
       const resume = Promise.withResolvers<null>();
 
-      const first = prisma.$transaction(async (tx) => {
+      const first = prisma.transaction(async (tx) => {
         await markLearnerChanged(tx, { planInputs: false, userId: user.id });
-        await tx.$queryRaw`SELECT id FROM memory_facts WHERE id = ${fact.id}::uuid FOR UPDATE`;
-        const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+
+        await queryRows(
+          sql`SELECT id FROM memory_facts WHERE id = ${fact.id}::uuid FOR UPDATE`,
+          {},
+          tx,
+        );
+
+        const [backend] = await queryRows(
+          sql`SELECT pg_backend_pid() AS pid`,
+          { pid: "pg/int4@1" },
+          tx,
+        );
+
         locked.resolve(backend!.pid);
         await resume.promise;
-        await tx.memoryFact.update({ data: { status: "deleted" }, where: { id: fact.id } });
+
+        await found(
+          tx.orm.public.MemoryFact.where({ id: fact.id }).updateAll({ status: "deleted" }),
+        );
       });
 
       const pid = await locked.promise;
@@ -168,10 +184,13 @@ describe("memory writes under the learner's lock", () => {
       }
 
       await expect(attempt).resolves.toBeNull();
-      await expect(prisma.memoryFact.count({ where: { userId: user.id } })).resolves.toBe(1);
 
       await expect(
-        prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } }),
+        countRows(prisma.orm.public.MemoryFact.where({ userId: user.id })),
+      ).resolves.toBe(1);
+
+      await expect(
+        prisma.orm.public.MemoryFact.where({ id: fact.id }).firstOrThrow(),
       ).resolves.toMatchObject({ status: "deleted" });
     },
   );
@@ -184,7 +203,7 @@ describe("memory writes under the learner's lock", () => {
 
       const settings = holdLearnerLock({
         beforeCommit: (tx) =>
-          tx.userLearningProfile.create({ data: { memoryEnabled: false, userId: user.id } }),
+          tx.orm.public.UserLearningProfile.create({ memoryEnabled: false, userId: user.id }),
         userId: user.id,
       });
 
@@ -202,7 +221,7 @@ describe("memory writes under the learner's lock", () => {
       expect(outcomes.map((outcome) => outcome.status)).toStrictEqual(["fulfilled", "fulfilled"]);
 
       await expect(
-        prisma.memoryFact.findMany({ where: { userId: user.id } }),
+        prisma.orm.public.MemoryFact.where({ userId: user.id }).all(),
       ).resolves.toStrictEqual([fact]);
 
       await expect(save).resolves.toBeNull();
@@ -217,7 +236,7 @@ describe("memory writes under the learner's lock", () => {
     await expect(deleteMemoryFact(fact.id)).resolves.toStrictEqual({ status: "unauthorized" });
 
     await expect(
-      prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } }),
+      prisma.orm.public.MemoryFact.where({ id: fact.id }).firstOrThrow(),
     ).resolves.toStrictEqual(fact);
   });
 });

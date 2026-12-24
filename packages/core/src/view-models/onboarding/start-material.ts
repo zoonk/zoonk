@@ -42,7 +42,7 @@ export async function saveStartMaterial(input: StartMaterialInput): Promise<Save
   const userId = session.user.id;
 
   const result = await writeLearnerChange<SaveResult>({ userId }, async (tx) => {
-    const profile = await tx.userLearningProfile.findUnique({ where: { userId } });
+    const profile = await tx.orm.public.UserLearningProfile.where({ userId }).first();
 
     if ((profile?.startRevision ?? null) !== input.revision) {
       return unchanged({ status: "conflict" });
@@ -60,10 +60,10 @@ export async function saveStartMaterial(input: StartMaterialInput): Promise<Save
     const revision = randomUUID();
     const data = { startRevision: revision, startSourceIds: sources.map((source) => source.id) };
 
-    await tx.userLearningProfile.upsert({
+    await tx.orm.public.UserLearningProfile.upsert({
+      conflictOn: ["userId"],
       create: { ...data, userId },
       update: data,
-      where: { userId },
     });
 
     return { material: { revision, sources }, status: "saved" };

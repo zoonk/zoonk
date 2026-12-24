@@ -1,5 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { type Organization, type User, getListedCourseWhere, prisma } from "@zoonk/db";
+import {
+  type Organization,
+  type User,
+  and,
+  countRows,
+  found,
+  getListedCourseWhere,
+  prisma,
+} from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { brandSiteFixture, companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -66,9 +74,9 @@ const actorOf = (organization: Organization, user: User) =>
 async function openCheckout(organization: Organization, owner: User): Promise<string> {
   await subscribeCompany.bind({})?.run(actorOf(organization, owner));
 
-  const { stripeCustomerId } = await prisma.organization.findUniqueOrThrow({
-    where: { id: organization.id },
-  });
+  const { stripeCustomerId } = await prisma.orm.public.Organization.where({
+    id: organization.id,
+  }).firstOrThrow();
 
   return stripeCustomerId ?? "";
 }
@@ -93,7 +101,7 @@ async function paidCompany() {
 
   await handleCompanyEvent(companyEvent("checkout.session", plan.id));
 
-  const holdId = await prisma.$transaction(async (tx) => {
+  const holdId = await prisma.transaction(async (tx) => {
     const held = await placeHolds(tx, {
       asks: [{ id: randomUUID(), micros: 500_000, work: "lesson" }],
       now: new Date(),
@@ -108,23 +116,25 @@ async function paidCompany() {
 }
 
 function addUsage(holdId: string, micros: number) {
-  return prisma.$transaction((tx) =>
+  return prisma.transaction((tx) =>
     chargeHold(tx, { holdId, kind: "ai", micros, occurredAt: new Date(), sourceKey: randomUUID() }),
   );
 }
 
 async function givePage(organizationId: string, winner: User) {
-  const dispute = await prisma.brandClaimDispute.create({
-    data: { organizationId, proof: "dns", userId: winner.id },
+  const dispute = await prisma.orm.public.BrandClaimDispute.create({
+    organizationId,
+    proof: "dns",
+    userId: winner.id,
   });
 
   await expect(
     settleClaimDispute({ disputeId: dispute.id, outcome: "granted" }),
   ).resolves.toStrictEqual({ status: "settled" });
 
-  const { hiddenId } = await prisma.brandHandover.findUniqueOrThrow({
-    where: { disputeId: dispute.id },
-  });
+  const { hiddenId } = await prisma.orm.public.BrandHandover.where({
+    disputeId: dispute.id,
+  }).firstOrThrow();
 
   return { disputeId: dispute.id, hiddenId };
 }
@@ -132,8 +142,8 @@ async function givePage(organizationId: string, winner: User) {
 /** Whose a course and its first lesson are. */
 async function ownerOf({ course, lessons }: Awaited<ReturnType<typeof companyCourseFixture>>) {
   const [row, lesson] = await Promise.all([
-    prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
-    prisma.lesson.findUniqueOrThrow({ where: { id: lessons[0]?.lesson.id } }),
+    prisma.orm.public.Course.where({ id: course.id }).firstOrThrow(),
+    prisma.orm.public.Lesson.where({ id: lessons[0]?.lesson.id ?? "" }).firstOrThrow(),
   ]);
 
   return [row.organizationId, lesson.organizationId];
@@ -141,19 +151,17 @@ async function ownerOf({ course, lessons }: Awaited<ReturnType<typeof companyCou
 
 /** A change someone at the company proposed and nobody published. */
 function unpublished(organizationId: string, proposer: User) {
-  return prisma.contentFix.create({
-    data: {
-      batchId: randomUUID(),
-      changes: [],
-      effects: {},
-      media: [],
-      organizationId,
-      proposerClientId: "dashboard",
-      proposerId: proposer.id,
-      reason: "",
-      unit: "lesson",
-      unitId: randomUUID(),
-    },
+  return prisma.orm.public.ContentFix.create({
+    batchId: randomUUID(),
+    changes: [],
+    effects: {},
+    media: [],
+    organizationId,
+    proposerClientId: "dashboard",
+    proposerId: proposer.id,
+    reason: "",
+    unit: "lesson",
+    unitId: randomUUID(),
   });
 }
 
@@ -201,10 +209,13 @@ describe("a page given to someone else", () => {
   it("starts the new owner without a plan, and never shows or bills them what came before", async () => {
     const { customer, holdId, organization, organizationId, winner } = await paidCompany();
 
-    await prisma.brandSite.update({
-      data: { monthlyLimitMicros: 90_000_000n, paysJobPrep: true, toolsSeeTeam: true },
-      where: { organizationId },
-    });
+    await found(
+      prisma.orm.public.BrandSite.where({ organizationId }).updateAll({
+        monthlyLimitMicros: 90_000_000n,
+        paysJobPrep: true,
+        toolsSeeTeam: true,
+      }),
+    );
 
     await givePage(organizationId, winner);
     await signInAs(winner);
@@ -223,9 +234,9 @@ describe("a page given to someone else", () => {
       status: "ready",
     });
 
-    await expect(prisma.brandSite.findUnique({ where: { organizationId } })).resolves.toMatchObject(
-      { monthlyLimitMicros: null, paysJobPrep: false, toolsSeeTeam: false },
-    );
+    await expect(
+      prisma.orm.public.BrandSite.where({ organizationId }).first(),
+    ).resolves.toMatchObject({ monthlyLimitMicros: null, paysJobPrep: false, toolsSeeTeam: false });
 
     // Subscribing the same day, while Stripe still remembers the keys of the old owner's requests.
     const own = await openCheckout(organization, winner);
@@ -307,9 +318,8 @@ describe("a page given to someone else", () => {
     const [change, course] = await Promise.all([
       unpublished(organizationId, owner),
       companyCourseFixture({ organizationId, visibility: "private" }),
-      prisma.brandProblem.updateMany({
-        data: { publishedAt: new Date() },
-        where: { organizationId },
+      prisma.orm.public.BrandProblem.where({ organizationId }).updateAndCount({
+        publishedAt: new Date(),
       }),
     ]);
 
@@ -319,7 +329,11 @@ describe("a page given to someone else", () => {
 
     // What the last team chose to show speaks for them, not for whoever runs the page now.
     await expect(
-      prisma.brandProblem.count({ where: { organizationId, publishedAt: { not: null } } }),
+      countRows(
+        prisma.orm.public.BrandProblem.where((row) =>
+          and(row.organizationId.eq(organizationId), row.publishedAt.isNotNull()),
+        ),
+      ),
     ).resolves.toBe(0);
 
     const own = await openCheckout(organization, winner);
@@ -329,10 +343,9 @@ describe("a page given to someone else", () => {
     await expect(undoHandover({ disputeId })).resolves.toStrictEqual({ status: "undone" });
     await expect(undoHandover({ disputeId })).resolves.toStrictEqual({ status: "notFound" });
 
-    const members = await prisma.member.findMany({
-      select: { role: true, userId: true },
-      where: { organizationId },
-    });
+    const members = await prisma.orm.public.Member.where({ organizationId })
+      .select("role", "userId")
+      .all();
 
     expect(members).toHaveLength(2);
 
@@ -344,11 +357,11 @@ describe("a page given to someone else", () => {
     );
 
     await expect(
-      prisma.contentFix.findMany({ select: { id: true }, where: { organizationId } }),
+      prisma.orm.public.ContentFix.where({ organizationId }).select("id").all(),
     ).resolves.toStrictEqual([{ id: change.id }]);
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: theirs.id } }),
+      prisma.orm.public.ContentFix.where({ id: theirs.id }).firstOrThrow(),
     ).resolves.not.toMatchObject({ organizationId });
 
     await expect(ownerOf(course)).resolves.toStrictEqual([organizationId, organizationId]);
@@ -383,9 +396,10 @@ describe("a page given to someone else", () => {
       goalFixture({ brandProblemId: problem.id, organizationId, userId: customer.id }),
     ]);
 
-    const agreed = await prisma.brandPerson.findUniqueOrThrow({
-      where: { organizationUser: { organizationId, userId: customer.id } },
-    });
+    const agreed = await prisma.orm.public.BrandPerson.where({
+      organizationId,
+      userId: customer.id,
+    }).firstOrThrow();
 
     async function readAs(reader: User) {
       await signInAs(reader);
@@ -408,7 +422,9 @@ describe("a page given to someone else", () => {
     }
 
     await expect(
-      prisma.goal.count({ where: { organizationId, status: "active", userId: customer.id } }),
+      countRows(
+        prisma.orm.public.Goal.where({ organizationId, status: "active", userId: customer.id }),
+      ),
     ).resolves.toBe(1);
 
     await undoHandover({ disputeId });
@@ -417,9 +433,7 @@ describe("a page given to someone else", () => {
     await expect(readAs(owner)).resolves.toContain("Ana Customer");
 
     await expect(
-      prisma.brandPerson.findUniqueOrThrow({
-        where: { organizationUser: { organizationId, userId: customer.id } },
-      }),
+      prisma.orm.public.BrandPerson.where({ organizationId, userId: customer.id }).firstOrThrow(),
     ).resolves.toMatchObject({ consentedAt: agreed.consentedAt, followedAt: agreed.followedAt });
   });
 
@@ -434,15 +448,15 @@ describe("a page given to someone else", () => {
     const organizationId = organization.id;
     const agreed = new Date();
 
-    await prisma.brandPerson.createMany({
-      data: [customer, follower].map(({ id }) => ({
+    await prisma.orm.public.BrandPerson.createAndCount(
+      [customer, follower].map(({ id }) => ({
         consentedAt: agreed,
         followAgreedAt: agreed,
         followedAt: agreed,
         organizationId,
         userId: id,
       })),
-    });
+    );
 
     const { disputeId } = await givePage(organizationId, winner);
 
@@ -460,10 +474,9 @@ describe("a page given to someone else", () => {
     await undoHandover({ disputeId });
 
     const tieOf = ({ id }: User) =>
-      prisma.brandPerson.findUnique({
-        select: { consentedAt: true, followAgreedAt: true, followedAt: true },
-        where: { organizationUser: { organizationId, userId: id } },
-      });
+      prisma.orm.public.BrandPerson.where({ organizationId, userId: id })
+        .select("consentedAt", "followAgreedAt", "followedAt")
+        .first();
 
     await expect(tieOf(customer)).resolves.toStrictEqual({
       consentedAt: null,
@@ -507,12 +520,13 @@ describe("a page given to someone else", () => {
     const { disputeId } = await givePage(organization.id, winner);
     const old = await givePage(late.organization.id, winner);
 
-    await prisma.brandHandover.update({
-      data: { createdAt: new Date(Date.now() - 31 * MS_PER_DAY) },
-      where: { hiddenId: old.hiddenId },
-    });
+    await found(
+      prisma.orm.public.BrandHandover.where({ hiddenId: old.hiddenId }).updateAll({
+        createdAt: new Date(Date.now() - 31 * MS_PER_DAY),
+      }),
+    );
 
-    await prisma.user.delete({ where: { id: winner.id } });
+    await found(prisma.orm.public.User.where({ id: winner.id }).deleteAll());
     await signInStaffWithPasskey();
 
     const listed = await listUndoableDisputes();
@@ -531,10 +545,14 @@ describe("a page given to someone else", () => {
 
     await sweepHandovers();
 
-    await expect(prisma.contentFix.count({ where: { id: change.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.ContentFix.where({ id: change.id }))).resolves.toBe(0);
 
     await expect(
-      prisma.brandHandoverPerson.count({ where: { handover: { hiddenId: old.hiddenId } } }),
+      countRows(
+        prisma.orm.public.BrandHandoverPerson.where((row) =>
+          row.handover.some((handover) => handover.hiddenId.eq(old.hiddenId)),
+        ),
+      ),
     ).resolves.toBe(0);
 
     await expect(undoHandover({ disputeId })).resolves.toStrictEqual({ status: "undone" });
@@ -543,16 +561,21 @@ describe("a page given to someone else", () => {
   it("shows the hidden company nowhere, and stops everything that worked for the old team", async () => {
     const { organization, organizationId, owner, winner } = await paidCompany();
     const clientId = `tool-${randomUUID()}`;
-    await prisma.oauthClient.create({ data: { clientId, redirectUris: [] } });
+    await prisma.orm.public.OauthClient.create({ clientId, redirectUris: [] });
 
     const [change, source] = await Promise.all([
       unpublished(organizationId, owner),
       sourceFixture(),
-      prisma.oauthConsent.create({
-        data: { clientId, referenceId: organizationId, scopes: [], userId: owner.id },
+      prisma.orm.public.OauthConsent.create({
+        clientId,
+        referenceId: organizationId,
+        scopes: [],
+        userId: owner.id,
       }),
-      prisma.brandDomain.create({
-        data: { challenge: "c", hostname: `learn.${organization.slug}.com`, organizationId },
+      prisma.orm.public.BrandDomain.create({
+        challenge: "c",
+        hostname: `learn.${organization.slug}.com`,
+        organizationId,
       }),
     ]);
 
@@ -564,39 +587,39 @@ describe("a page given to someone else", () => {
       visibility: "private",
     });
 
-    const document = await prisma.brandDocument.create({
-      data: {
-        audience: "team",
-        nextReadAt: new Date(),
-        organizationId,
-        origin: "site",
-        title: "Night shift",
-      },
+    const document = await prisma.orm.public.BrandDocument.create({
+      audience: "team",
+      nextReadAt: new Date(),
+      organizationId,
+      origin: "site",
+      title: "Night shift",
     });
 
     const { hiddenId } = await givePage(organizationId, winner);
     const [first] = lessons;
     const notice = await sourceChangeNoticeFixture({ sourceId: source.id });
 
-    const flag = await prisma.contentReviewFlag.create({
-      data: { lessonId: first?.lesson.id, noticeId: notice.id },
+    const flag = await prisma.orm.public.ContentReviewFlag.create({
+      lessonId: first?.lesson.id,
+      noticeId: notice.id,
     });
 
-    await prisma.brandHandover.update({
-      data: { createdAt: new Date(Date.now() - 3 * MS_PER_DAY) },
-      where: { hiddenId },
-    });
+    await found(
+      prisma.orm.public.BrandHandover.where({ hiddenId }).updateAll({
+        createdAt: new Date(Date.now() - 3 * MS_PER_DAY),
+      }),
+    );
 
     await signInAs(owner);
 
-    const [brands, mine, flagged, billed, due, found, listed, pages] = await Promise.all([
+    const [brands, mine, flagged, billed, due, matches, listed, pages] = await Promise.all([
       listBrands({ language: "en" }),
       getMyCompanies(),
       prepareFlaggedContent({ flagIds: [flag.id] }),
       listBilledCompanies(),
       listDueDocuments(),
       searchCatalog({ language: "en", query: title }),
-      prisma.course.findMany({ where: getListedCourseWhere({ language: "en" }) }),
+      prisma.orm.public.Course.where(getListedCourseWhere((row) => row.language.eq("en"))).all(),
       signInStaffWithPasskey().then(() =>
         listBrandPages({ limit: 1000, offset: 0, search: organization.name }),
       ),
@@ -607,7 +630,7 @@ describe("a page given to someone else", () => {
     expect(flagged.lessonIds).toStrictEqual([]);
     expect(billed).not.toContain(hiddenId);
     expect(due).not.toContain(document.id);
-    expect(found).toStrictEqual({ chapters: [], courses: [] });
+    expect(matches).toStrictEqual({ chapters: [], courses: [] });
     expect(listed.map(({ id }) => id)).not.toContain(course.id);
 
     expect(
@@ -615,14 +638,14 @@ describe("a page given to someone else", () => {
     ).not.toContain(hiddenId);
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: change.id } }),
+      prisma.orm.public.ContentFix.where({ id: change.id }).firstOrThrow(),
     ).resolves.toMatchObject({ organizationId: hiddenId });
 
     await expect(
       Promise.all([
-        prisma.oauthConsent.count({ where: { referenceId: organizationId } }),
-        prisma.brandDomain.count({ where: { organizationId } }),
-        prisma.member.findMany({ select: { userId: true }, where: { organizationId } }),
+        countRows(prisma.orm.public.OauthConsent.where({ referenceId: organizationId })),
+        countRows(prisma.orm.public.BrandDomain.where({ organizationId })),
+        prisma.orm.public.Member.where({ organizationId }).select("userId").all(),
       ]),
     ).resolves.toStrictEqual([0, 0, [{ userId: winner.id }]]);
   });

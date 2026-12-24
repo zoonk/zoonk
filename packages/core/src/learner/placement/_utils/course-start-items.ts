@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, or } from "@zoonk/db";
 import { countLessons } from "../../../plans/_utils/stand-in-lessons";
 
 export async function applyCourseStart({
@@ -24,46 +24,34 @@ export async function applyCourseStart({
 
   const items =
     ids.length > 0
-      ? await tx.planItem.updateManyAndReturn({
-          data: { completedAt: now, status: "testedOut" },
-          select: {
-            chapterId: true,
-            id: true,
-            kind: true,
-            lessonId: true,
-            lessons: true,
-            skillId: true,
-          },
-          where: {
-            kind: "lesson",
-            plan: { goalId },
-            status: "todo",
-            ...(exceptIds.length > 0 && { id: { notIn: [...exceptIds] } }),
-            AND: [
-              { OR: [{ skillId: null }, { skillId: { in: ids } }] },
-              {
-                OR: [
-                  { skillId: { in: ids } },
-                  { lesson: { skills: { some: { skillId: { in: ids } } } } },
-                ],
-              },
-              {
-                OR: [
-                  { lessonId: null },
-                  ...(kept
-                    ? [
-                        {
-                          lesson: { skills: { none: { skillId: { in: kept } } } },
-                          skillId: { in: ids },
-                        },
-                      ]
-                    : []),
-                  { lesson: { skills: { every: { skillId: { in: ids } } } } },
-                ],
-              },
-            ],
-          },
-        })
+      ? await tx.orm.public.PlanItem.where({ kind: "lesson", status: "todo" })
+          .where((item) =>
+            and(
+              item.plan.some({ goalId }),
+              item.id.notIn([...exceptIds]),
+              or(item.skillId.isNull(), item.skillId.in(ids)),
+              or(
+                item.skillId.in(ids),
+                item.lesson.some((lesson) => lesson.skills.some((tag) => tag.skillId.in(ids))),
+              ),
+              or(
+                item.lessonId.isNull(),
+                ...(kept
+                  ? [
+                      and(
+                        item.lesson.some((lesson) =>
+                          lesson.skills.none((tag) => tag.skillId.in(kept)),
+                        ),
+                        item.skillId.in(ids),
+                      ),
+                    ]
+                  : []),
+                item.lesson.some((lesson) => lesson.skills.every((tag) => tag.skillId.in(ids))),
+              ),
+            ),
+          )
+          .select("chapterId", "id", "kind", "lessonId", "lessons", "skillId")
+          .updateAll({ completedAt: now, status: "testedOut" })
       : [];
 
   return {

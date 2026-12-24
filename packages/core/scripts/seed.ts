@@ -99,11 +99,11 @@ async function main() {
 // The database pool keeps idle connections open for a while: exit as soon as the seed is written.
 main()
   .then(async () => {
-    await prisma.$disconnect();
+    await prisma.close();
     process.exit(0);
   })
   .catch(async (error: unknown) => {
     reportFailure("Seed failed", { error });
-    await prisma.$disconnect();
+    await prisma.close();
     process.exit(1);
   });

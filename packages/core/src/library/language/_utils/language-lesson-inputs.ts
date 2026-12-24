@@ -1,7 +1,8 @@
 import "server-only";
 import { type LanguageLessonParams } from "@zoonk/ai/tasks/language/language-lesson";
-import { prisma } from "@zoonk/db";
+import { and, listOf, prisma, related } from "@zoonk/db";
 import { formatLevels } from "../../../language/levels/skill-level-rules";
+import { LESSON_COLUMNS } from "../../lessons/lesson-columns";
 
 const MAX_KNOWN_WORDS = 80;
 
@@ -29,39 +30,43 @@ async function findKnownWords({
     return [];
   }
 
-  const placement = await prisma.chapterLesson.findUnique({
-    where: { chapterId_lessonId: { chapterId, lessonId } },
-  });
+  const placement = await prisma.orm.public.ChapterLesson.where({ chapterId, lessonId }).first();
 
-  const before = placement ? { position: { lt: placement.position } } : {};
+  const words = await prisma.orm.public.LessonWord.where((link) =>
+    and(
+      link.lesson.some((lesson) =>
+        lesson.chapters.some((placed) =>
+          and(
+            placed.chapterId.eq(chapterId),
+            ...(placement ? [placed.position.lt(placement.position)] : []),
+          ),
+        ),
+      ),
+      link.lessonId.neq(lessonId),
+    ),
+  )
+    .orderBy([(row) => row.lesson.createdAt.asc(), (row) => row.position.asc()])
+    .limit(MAX_KNOWN_WORDS)
+    .include("word", (word) => word.select("readingKey", "word"))
+    .all();
 
-  const words = await prisma.lessonWord.findMany({
-    include: { word: { select: { readingKey: true, word: true } } },
-    orderBy: [{ lesson: { createdAt: "asc" } }, { position: "asc" }],
-    take: MAX_KNOWN_WORDS,
-    where: {
-      lesson: { chapters: { some: { chapterId, ...before } } },
-      lessonId: { not: lessonId },
-    },
-  });
-
-  return words.map((row) => row.word);
+  return words.map((row) => related(row.word));
 }
 
 async function findLesson(lessonId: string) {
-  return prisma.lesson.findUnique({
-    include: {
-      homeChapter: {
-        include: { goalSkills: { select: { skill: { select: { cefrLevel: true } } } } },
-      },
-      skills: {
-        include: { skill: { select: { cefrLevel: true } } },
-        orderBy: { createdAt: "asc" },
-      },
-    },
-    omit: { spec: true, summary: true },
-    where: { id: lessonId },
-  });
+  return prisma.orm.public.Lesson.where({ id: lessonId })
+    .select(...LESSON_COLUMNS)
+    .include("homeChapter", (chapter) =>
+      chapter.include("goalSkills", (tags) =>
+        tags.select("skillId").include("skill", (skill) => skill.select("cefrLevel")),
+      ),
+    )
+    .include("skills", (tags) =>
+      tags
+        .orderBy((tag) => tag.createdAt.asc())
+        .include("skill", (skill) => skill.select("cefrLevel")),
+    )
+    .first();
 }
 
 async function toInputs(
@@ -71,12 +76,12 @@ async function toInputs(
   const knownReadings = await findKnownWords({ chapterId: unit?.id ?? null, lessonId: lesson.id });
 
   // Finer skills have no level, so a lesson linked only to them takes its unit's plan skills' levels.
-  const lessonLevels = lesson.skills.flatMap(({ skill }) => skill.cefrLevel ?? []);
+  const lessonLevels = lesson.skills.flatMap(({ skill }) => related(skill).cefrLevel ?? []);
 
   const levels =
     lessonLevels.length > 0
       ? lessonLevels
-      : (unit?.goalSkills ?? []).flatMap(({ skill }) => skill.cefrLevel ?? []);
+      : (unit?.goalSkills ?? []).flatMap(({ skill }) => related(skill).cefrLevel ?? []);
 
   return {
     knownReadings,
@@ -91,7 +96,7 @@ async function toInputs(
       lessonTitle: lesson.title,
       level: formatLevels({ band: lesson.level, levels }),
       targetLanguage: lesson.targetLanguage,
-      unitCanDos: unit?.objectives ?? [],
+      unitCanDos: listOf(unit?.objectives ?? null),
       unitTitle: unit?.title ?? lesson.title,
     },
   };

@@ -41,10 +41,9 @@ async function findLessonTarget({
   goal: Goal;
   lessonId: string;
 }): Promise<SaveTarget> {
-  const placements = await prisma.chapterLesson.findMany({
-    select: { chapterId: true },
-    where: { lessonId },
-  });
+  const placements = await prisma.orm.public.ChapterLesson.where({ lessonId })
+    .select("chapterId")
+    .all();
 
   const chapters = await loadMindMapChapters({
     chapterIds: placements.map((placement) => placement.chapterId),
@@ -89,7 +88,7 @@ export async function saveMindMap({
   const { goal, userId } = owned;
 
   if (!saved) {
-    await prisma.savedMindMap.deleteMany({ where: { kind, targetId, userId } });
+    await prisma.orm.public.SavedMindMap.where({ kind, targetId, userId }).deleteAndCount();
     revalidateCacheTags([getSavedMindMapsCacheTag(userId)]);
     return { saved: false, status: "ready" };
   }
@@ -103,11 +102,11 @@ export async function saveMindMap({
     return { status: target.status };
   }
 
-  await prisma.$transaction(async (tx) => {
-    await tx.savedMindMap.createMany({
-      data: [{ goalId: goal.id, kind, targetId, title: target.title, userId }],
-      skipDuplicates: true,
-    });
+  await prisma.transaction(async (tx) => {
+    await tx.orm.public.SavedMindMap.createAndCount(
+      [{ goalId: goal.id, kind, targetId, title: target.title, userId }],
+      { onConflict: "skip" },
+    );
 
     await grantGlasses(tx, { glasses: "hexagon", userId });
   });

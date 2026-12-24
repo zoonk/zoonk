@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixtures/data-tables";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -42,12 +42,10 @@ async function chartLesson() {
     position: 2,
   });
 
-  await prisma.stepSource.createMany({
-    data: [
-      { contentHash: tableA.sourceHash, sourceId: tableA.sourceId ?? "", stepId: chart.id },
-      { contentHash: page.contentHash, sourceId: page.id, stepId: chart.id },
-    ],
-  });
+  await prisma.orm.public.StepSource.createAndCount([
+    { contentHash: tableA.sourceHash, sourceId: tableA.sourceId ?? "", stepId: chart.id },
+    { contentHash: page.contentHash, sourceId: page.id, stepId: chart.id },
+  ]);
 
   return { chart, check, draw, lesson, page, reading, tableA, tableB };
 }
@@ -65,16 +63,21 @@ async function publish(changes: object[]) {
 }
 
 async function chartReads(lessonId: string) {
-  const chart = await prisma.step.findFirstOrThrow({
-    select: { sources: { select: { contentHash: true, sourceId: true } } },
-    where: { ...CURRENT_STEPS, kind: "explanation", lessonId, position: 2 },
-  });
+  const chart = await prisma.orm.public.Step.where({
+    ...CURRENT_STEPS,
+    kind: "explanation",
+    lessonId,
+    position: 2,
+  })
+    .select("id")
+    .include("sources", (sources) => sources.select("contentHash", "sourceId"))
+    .firstOrThrow();
 
   return chart.sources.toSorted((a, b) => a.sourceId.localeCompare(b.sourceId));
 }
 
 function noticeFor(sourceId: string) {
-  return prisma.$transaction((tx) =>
+  return prisma.transaction((tx) =>
     createSourceChangeNotice({
       data: {
         contentHash: "after-the-update",
@@ -128,13 +131,13 @@ describe("a staff fix that draws a kept chart from another table", () => {
     await noticeFor(tableA.sourceId ?? "");
 
     await expect(
-      prisma.contentReviewFlag.count({ where: { lessonId: lesson.lesson.id } }),
+      countRows(prisma.orm.public.ContentReviewFlag.where({ lessonId: lesson.lesson.id })),
     ).resolves.toBe(0);
 
     await noticeFor(tableB.sourceId ?? "");
 
     await expect(
-      prisma.contentReviewFlag.count({ where: { lessonId: lesson.lesson.id } }),
+      countRows(prisma.orm.public.ContentReviewFlag.where({ lessonId: lesson.lesson.id })),
     ).resolves.toBe(1);
   });
 });

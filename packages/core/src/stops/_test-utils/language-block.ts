@@ -1,5 +1,5 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
-import { prisma } from "@zoonk/db";
+import { found, prisma, toJson } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { languageLessonDraft } from "../../library/language/_test-utils/language-lesson-draft";
@@ -57,12 +57,20 @@ async function teachLanguage({
     ),
     Promise.all(
       content.sentences.map(({ romanization, sentence }) =>
-        prisma.sentence.create({
-          data: { organizationId, romanization, sentence, targetLanguage: "en" },
+        prisma.orm.public.Sentence.create({
+          organizationId,
+          romanization,
+          sentence,
+          targetLanguage: "en",
         }),
       ),
     ),
-    prisma.lesson.update({ data: { language, targetLanguage: "en" }, where: { id: lessonId } }),
+    found(
+      prisma.orm.public.Lesson.where({ id: lessonId }).updateAll({
+        language,
+        targetLanguage: "en",
+      }),
+    ),
   ]);
 
   const steps = buildLanguageLessonSteps({
@@ -74,8 +82,8 @@ async function teachLanguage({
   });
 
   await Promise.all([
-    prisma.lessonWord.createMany({
-      data: content.words.map(({ distractors, note, translation }, position) => ({
+    prisma.orm.public.LessonWord.createAndCount(
+      content.words.map(({ distractors, note, translation }, position) => ({
         distractors,
         lessonId,
         note,
@@ -84,9 +92,9 @@ async function teachLanguage({
         wordId: words[position]?.id ?? "",
         ...PROVENANCE,
       })),
-    }),
-    prisma.lessonSentence.createMany({
-      data: content.sentences.map((sentence, position) => ({
+    ),
+    prisma.orm.public.LessonSentence.createAndCount(
+      content.sentences.map((sentence, position) => ({
         distractors: sentence.distractors,
         explanation: sentence.explanation,
         lessonId,
@@ -96,15 +104,16 @@ async function teachLanguage({
         translationDistractors: sentence.translationDistractors,
         ...PROVENANCE,
       })),
-    }),
-    prisma.step.createMany({
-      data: steps.map((step, index) => ({
+    ),
+    prisma.orm.public.Step.createAndCount(
+      steps.map((step, index) => ({
         ...step,
+        content: toJson(step.content),
         lessonId,
         position: index + 10,
         ...PROVENANCE,
       })),
-    }),
+    ),
   ]);
 }
 

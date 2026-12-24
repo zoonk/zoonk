@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { jsonAt, or, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { toOriginId } from "../../../content-fixes/_utils/origin-id";
 import { type StoredChange, contentFixChangesSchema } from "../../../content-fixes/contract";
@@ -23,18 +23,23 @@ export async function readAddedScreens(
 ): Promise<Map<string, AddedScreen>> {
   const fixes =
     keys.length > 0
-      ? await prisma.contentFix.findMany({
-          orderBy: { id: "asc" },
-          select: { changes: true },
-          where: {
-            OR: keys.map((key) => ({
-              changes: { array_contains: [{ op: "setScreens", proposal: { screens: [{ key }] } }] },
-            })),
-            status: "applied",
-            unit: "lesson",
-            unitId: lessonId,
-          },
+      ? await prisma.orm.public.ContentFix.where({
+          status: "applied",
+          unit: "lesson",
+          unitId: lessonId,
         })
+          .where((fix, tools) =>
+            or(
+              ...keys.map((key) =>
+                jsonAt(tools, fix.changes).contains([
+                  { op: "setScreens", proposal: { screens: [{ key }] } },
+                ]),
+              ),
+            ),
+          )
+          .orderBy((fix) => fix.id.asc())
+          .select("changes")
+          .all()
       : [];
 
   return new Map(
@@ -53,17 +58,19 @@ export async function readEditedLesson({
   lessonId: string;
   organizationId: string;
 }) {
-  const lesson = await prisma.lesson.findFirst({
-    include: {
-      skills: { select: { skillId: true } },
-      steps: {
-        include: { item: { select: { format: true } } },
-        orderBy: { position: "asc" },
-        where: CURRENT_STEPS,
-      },
-    },
-    where: { id: lessonId, organizationId, ownerId: null },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({
+    id: lessonId,
+    organizationId,
+    ownerId: null,
+  })
+    .include("skills", (skills) => skills.select("skillId"))
+    .include("steps", (steps) =>
+      steps
+        .where(CURRENT_STEPS)
+        .orderBy((step) => step.position.asc())
+        .include("item", (item) => item.select("format")),
+    )
+    .first();
 
   if (!lesson) {
     return null;

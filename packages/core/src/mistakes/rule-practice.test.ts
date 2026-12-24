@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type Mistake, prisma } from "@zoonk/db";
+import { type Mistake, and, countRows, found, prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -67,30 +67,28 @@ async function setUp() {
 
   const [first, second, other] = mistakes as [Mistake, Mistake, Mistake];
 
-  const pattern = await prisma.mistakePattern.create({
-    data: {
-      content: {
-        contrast: RULE.contrast,
-        drill: SENTENCES.map((sentence) => ({
-          answer: "since",
-          asked: false,
-          feedback: "Marca o começo.",
-          id: randomUUID(),
-          options: ["since", "for"],
-          sentence,
-          translation: "",
-        })),
-        rule: RULE.rule,
-      },
-      kind: "pattern",
-      language: "en",
-      mistakeIds: [first.id, second.id],
-      model: "test",
-      promptVersion: "test",
-      runId: "test",
-      title: RULE.title,
-      userId: user.id,
+  const pattern = await prisma.orm.public.MistakePattern.create({
+    content: {
+      contrast: RULE.contrast,
+      drill: SENTENCES.map((sentence) => ({
+        answer: "since",
+        asked: false,
+        feedback: "Marca o começo.",
+        id: randomUUID(),
+        options: ["since", "for"],
+        sentence,
+        translation: "",
+      })),
+      rule: RULE.rule,
     },
+    kind: "pattern",
+    language: "en",
+    mistakeIds: [first.id, second.id],
+    model: "test",
+    promptVersion: "test",
+    runId: "test",
+    title: RULE.title,
+    userId: user.id,
   });
 
   return { first, goal, other, pattern, second, user };
@@ -247,18 +245,19 @@ describe("practicing mistakes that share a rule", () => {
   it("leaves a rule out of practice on another skill, so no miss lands on the wrong one", async () => {
     const { first, goal, second } = await setUp();
 
-    const items = await prisma.planItem.findMany({
-      distinct: ["skillId"],
-      select: { skillId: true },
-      where: { plan: { goalId: goal.id }, skillId: { not: null } },
-    });
+    const items = await prisma.orm.public.PlanItem.where((item) =>
+      and(item.plan.some({ goalId: goal.id }), item.skillId.isNotNull()),
+    )
+      .select("skillId")
+      .distinct("skillId")
+      .all();
 
     const [ruleSkill, otherSkill] = items.map(({ skillId }) => skillId ?? "");
     const [source, shared] = [first, second].toSorted((a, b) => a.id.localeCompare(b.id));
 
     await Promise.all([
-      prisma.mistake.update({ data: { skillId: ruleSkill }, where: { id: source?.id } }),
-      prisma.mistake.update({ data: { skillId: otherSkill }, where: { id: shared?.id } }),
+      found(prisma.orm.public.Mistake.where({ id: source!.id }).updateAll({ skillId: ruleSkill })),
+      found(prisma.orm.public.Mistake.where({ id: shared!.id }).updateAll({ skillId: otherSkill })),
     ]);
 
     const input = { goalId: goal.id, includeAllFormats: true, timeZone: "UTC" };
@@ -279,8 +278,8 @@ describe("practicing mistakes that share a rule", () => {
   it("leaves room for the mistakes when an older rule holds ten questions", async () => {
     const { pattern } = await setUp();
 
-    await prisma.mistakePattern.update({
-      data: {
+    await found(
+      prisma.orm.public.MistakePattern.where({ id: pattern.id }).updateAll({
         content: {
           ...RULE,
           drill: Array.from({ length: 10 }, (_, index) => ({
@@ -292,9 +291,8 @@ describe("practicing mistakes that share a rule", () => {
             sentence: `I've lived here ___ ${2010 + index}.`,
           })),
         },
-      },
-      where: { id: pattern.id },
-    });
+      }),
+    );
 
     await expect(readNotebook()).resolves.toMatchObject({ availability: { ready: 3 } });
 
@@ -316,7 +314,7 @@ describe("practicing mistakes that share a rule", () => {
     ]);
 
     expect(outcomes.map(({ status }) => status).toSorted()).toStrictEqual(["invalidItem", "ready"]);
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(1);
 
     const stranger = await userFixture();
     mockSession(stranger.id);

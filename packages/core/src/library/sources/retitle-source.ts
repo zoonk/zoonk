@@ -14,14 +14,15 @@ export async function retitleFileNameSource({
   sourceId: string;
   title: string;
 }): Promise<void> {
-  const source = await prisma.source.findUnique({
-    select: { title: true, url: true },
-    where: { id: sourceId },
-  });
+  const source = await prisma.orm.public.Source.where({ id: sourceId })
+    .select("title", "url")
+    .first();
 
   if (!source || !isFileNameTitle(source) || isFileNameTitle({ title, url: source.url })) {
     return;
   }
 
-  await prisma.source.updateMany({ data: { title }, where: { id: sourceId, title: source.title } });
+  await prisma.orm.public.Source.where({ id: sourceId, title: source.title }).updateAndCount({
+    title,
+  });
 }

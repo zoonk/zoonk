@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, jsonAt, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 import { type ClaimEvent } from "./skill-claims";
@@ -15,32 +15,29 @@ export async function loadAnswerEvents({
   tx?: TransactionClient;
   userId: string;
 }): Promise<ClaimEvent[]> {
-  const answers = await tx.attempt.findMany({
-    orderBy: [{ answeredAt: "desc" }, { id: "desc" }],
-    select: {
-      answer: true,
-      answeredAt: true,
-      isCorrect: true,
-      isPlacement: true,
-      item: { select: { content: true, format: true } },
-      itemId: true,
-      localDate: true,
-      skillId: true,
-      studySessionId: true,
-    },
-    take: MAX_ANSWERS,
-    where: {
-      AND: [
-        { answer: { equals: DbNull, path: ["courseSearch"] } },
-        NOT_MISTAKE_PRACTICE,
-        { mockExamId: null },
-      ],
-      fromLesson: false,
-      itemId: { not: null },
-      skillId: { in: [...skillIds] },
-      userId,
-    },
-  });
+  const answers = await tx.orm.public.Attempt.where({ fromLesson: false, mockExamId: null, userId })
+    .where(NOT_MISTAKE_PRACTICE)
+    .where((attempt, tools) =>
+      and(
+        jsonAt(tools, attempt.answer, ["courseSearch"]).isNull(),
+        attempt.itemId.isNotNull(),
+        attempt.skillId.in([...skillIds]),
+      ),
+    )
+    .orderBy([(attempt) => attempt.answeredAt.desc(), (attempt) => attempt.id.desc()])
+    .limit(MAX_ANSWERS)
+    .select(
+      "answer",
+      "answeredAt",
+      "isCorrect",
+      "isPlacement",
+      "itemId",
+      "localDate",
+      "skillId",
+      "studySessionId",
+    )
+    .include("item", (items) => items.select("content", "format"))
+    .all();
 
   return answers
     .toReversed()

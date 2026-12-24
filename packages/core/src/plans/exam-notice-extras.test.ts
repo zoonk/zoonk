@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -91,7 +91,7 @@ async function createExam({
 
   await expect(applyNoticeGraph(reading)).resolves.toBe(true);
 
-  const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+  const saved = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
   expect(parsePlanGraph(saved.graph).skills.map((skill) => skill.skillId)).toStrictEqual([
     math.skillId,
@@ -132,21 +132,28 @@ describe("exam strategy after a notice lands", () => {
       }),
     ).resolves.toBe(true);
 
-    const after = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const after = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
     expect(parsePlanGraph(after.graph).extraSkills).toStrictEqual([strategy]);
     expect(parsePlanSettings(after.settings).extras).toStrictEqual([strategy.skillId]);
 
     await expect(
-      prisma.planItem.count({
-        where: { kind: "lesson", planId: plan.id, skillId: strategy.skillId, status: "todo" },
-      }),
+      countRows(
+        prisma.orm.public.PlanItem.where({
+          kind: "lesson",
+          planId: plan.id,
+          skillId: strategy.skillId,
+          status: "todo",
+        }),
+      ),
     ).resolves.toBe(5);
 
-    const notices = await prisma.planChange.findMany({
-      select: { payload: true },
-      where: { kind: "noticeChanged", planId: plan.id },
-    });
+    const notices = await prisma.orm.public.PlanChange.where({
+      kind: "noticeChanged",
+      planId: plan.id,
+    })
+      .select("payload")
+      .all();
 
     expect(notices).toMatchObject([
       { payload: { pathEffect: { topics: expect.arrayContaining(["Logic"]) } } },
@@ -156,7 +163,7 @@ describe("exam strategy after a notice lands", () => {
   it("stores the notice's extra", async () => {
     const { plan, strategy } = await createExam({});
 
-    const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const saved = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
     expect(parsePlanGraph(saved.graph).extraSkills).toStrictEqual([strategy]);
   });

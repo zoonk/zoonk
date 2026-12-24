@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { type WorkFieldParams, classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
 import { type WorkField, isWorkField } from "@zoonk/ai/tasks/items/work-fields";
-import { prisma } from "@zoonk/db";
+import { executeSql, prisma, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { type GoalFieldInput, getGoalField, getGoalFieldInput } from "./item-field";
@@ -25,7 +25,7 @@ async function saveGoalField({
   goalId: string;
   source: string;
 }) {
-  const goal = await prisma.goal.findUnique({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).first();
 
   if (!goal) {
     return;
@@ -34,7 +34,7 @@ async function saveGoalField({
   const planInputs = getGoalField(goal.details) !== field;
 
   const retry = await writeLearnerChange({ planInputs, userId: goal.userId }, async (tx) => {
-    const current = await tx.goal.findUnique({ where: { id: goalId } });
+    const current = await tx.orm.public.Goal.where({ id: goalId }).first();
     const input = getGoalFieldInput(current?.details);
     const details = isJsonObject(current?.details) ? current.details : {};
 
@@ -50,11 +50,14 @@ async function saveGoalField({
       return unchanged(true);
     }
 
-    await tx.$executeRaw`
+    await executeSql(
+      sql`
       UPDATE goals
       SET details = details || ${JSON.stringify({ field, fieldSource: source })}::jsonb
       WHERE id = ${goalId}::uuid
-    `;
+    `,
+      tx,
+    );
 
     return false;
   });
@@ -72,10 +75,9 @@ export async function resolveGoalField({
   analytics?: WorkFieldParams["analytics"];
   goalId: string;
 }): Promise<WorkField | null> {
-  const goal = await prisma.goal.findUnique({
-    select: { details: true, title: true },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .select("details", "title")
+    .first();
 
   const input = getGoalFieldInput(goal?.details);
 

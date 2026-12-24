@@ -48,23 +48,25 @@ async function lessonWithEverything(organizationId: string, visibility: LibraryV
 
   const [explanation, buddyAnswer] = await Promise.all([
     answerExplanationFixture({ model: COMPANY_WRITER, stepId: step.id }),
-    prisma.tutorSharedAnswer.create({
-      data: {
-        ...written,
-        answer: "test",
-        question: "test",
-        stepId: step.id,
-        suggestion: "simpler",
-      },
+    prisma.orm.public.TutorSharedAnswer.create({
+      ...written,
+      answer: "test",
+      question: "test",
+      stepId: step.id,
+      suggestion: "simpler",
     }),
-    prisma.stepOptionPicture.create({
-      data: { mediaAssetId: optionPicture.id, optionId: "first", stepId: step.id },
+    prisma.orm.public.StepOptionPicture.create({
+      mediaAssetId: optionPicture.id,
+      optionId: "first",
+      stepId: step.id,
     }),
-    prisma.lessonSource.create({ data: { lessonId, sourceId: readSource.id } }),
-    prisma.lessonSkill.create({ data: { lessonId, skillId: skill.id } }),
-    prisma.lessonWord.create({ data: { ...taught, wordId: word.id } }),
-    prisma.lessonSentence.create({
-      data: { ...taught, explanation: "test", sentenceId: sentence.id },
+    prisma.orm.public.LessonSource.create({ lessonId, sourceId: readSource.id }),
+    prisma.orm.public.LessonSkill.create({ lessonId, skillId: skill.id }),
+    prisma.orm.public.LessonWord.create({ ...taught, wordId: word.id }),
+    prisma.orm.public.LessonSentence.create({
+      ...taught,
+      explanation: "test",
+      sentenceId: sentence.id,
     }),
   ]);
 

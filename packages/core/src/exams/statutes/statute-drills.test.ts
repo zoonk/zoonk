@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, likePattern, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
@@ -130,10 +130,12 @@ describe("statute drills", () => {
   it("never drills a law from the learner's own upload", async () => {
     const { goal } = await lawGoal();
 
-    await prisma.source.updateMany({
-      data: { kind: "upload", ownerId: goal.userId, visibility: "private" },
-      where: { goalSources: { some: { goalId: goal.id } }, title: { startsWith: "Lei" } },
-    });
+    await prisma.orm.public.Source.where((row) =>
+      and(
+        row.goalSources.some((entry) => entry.goalId.eq(goal.id)),
+        row.title.like(likePattern.startsWith("Lei")),
+      ),
+    ).updateAndCount({ kind: "upload", ownerId: goal.userId, visibility: "private" });
 
     await expect(loadStatuteDrillTargets(goal.id)).resolves.toStrictEqual([]);
   });
@@ -179,10 +181,9 @@ describe("statute drills", () => {
 
     expect(created).toBe(2);
 
-    const items = await prisma.item.findMany({
-      orderBy: { sourceCitation: "asc" },
-      where: { skillId: target.skillId },
-    });
+    const items = await prisma.orm.public.Item.where({ skillId: target.skillId })
+      .orderBy((row) => row.sourceCitation.asc())
+      .all();
 
     expect(items.map((item) => [item.sourceCitation, item.sourceId])).toStrictEqual([
       ["Lei nº 8.112, Art. 13", target.sourceId],

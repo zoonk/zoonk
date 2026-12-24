@@ -1,8 +1,8 @@
-import { type GoalKind, prisma } from "@zoonk/db";
+import { type GoalKind, found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { openingCourseFixture } from "../goals/_test-utils/opening-course";
 import { listPopularOpenings } from "./sample-lessons";
 
@@ -76,15 +76,18 @@ describe(listPopularOpenings, () => {
       { course: { title: "Physics" }, kind: "learn", lesson: { id: firstLessonId(physics) } },
     ]);
 
-    await prisma.lesson.update({
-      data: { setAsideAt: new Date() },
-      where: { id: spanish.chapters[0]?.lessons[0]?.id },
-    });
+    const [firstLesson, secondLesson] = spanish.chapters[0]?.lessons ?? [];
+    assert(firstLesson && secondLesson);
 
-    await prisma.lesson.update({
-      data: { contentStatus: "pending" },
-      where: { id: spanish.chapters[0]?.lessons[1]?.id },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: firstLesson.id }).updateAll({ setAsideAt: new Date() }),
+    );
+
+    await found(
+      prisma.orm.public.Lesson.where({ id: secondLesson.id }).updateAll({
+        contentStatus: "pending",
+      }),
+    );
 
     const refilled = await listPopularOpenings(language);
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { type SpokenTake, type TransactionClient } from "@zoonk/db";
+import { type SpokenTake, type TransactionClient, and, countRows, jsonAt } from "@zoonk/db";
 import { isPrivateBlobStoreConfigured } from "@zoonk/utils/private-blob-store";
 import { isUuid } from "@zoonk/utils/uuid";
 import { after } from "next/server";
@@ -37,7 +37,10 @@ async function readRecordingWish(
     return "notWanted";
   }
 
-  const kept = await tx.spokenTake.count({ where: keptRecordingsWhere(take.userId, now) });
+  const kept = await countRows(
+    tx.orm.public.SpokenTake.where(keptRecordingsWhere(take.userId, now)),
+  );
+
   return kept < MAX_STORED_SPOKEN_TAKES ? "wanted" : "notWanted";
 }
 
@@ -46,10 +49,16 @@ function findCountedTake(
   tx: TransactionClient,
   { takeId, userId }: { takeId: string; userId: string },
 ) {
-  return tx.attempt.findFirst({
-    select: { id: true },
-    where: { answer: { equals: "spoken", path: ["kind"] }, id: takeId, isCorrect: false, userId },
-  });
+  return tx.orm.public.Attempt.where((row, tools) =>
+    and(
+      jsonAt(tools, row.answer, ["kind"]).eq("spoken"),
+      row.id.eq(takeId),
+      row.isCorrect.eq(false),
+      row.userId.eq(userId),
+    ),
+  )
+    .select("id")
+    .first();
 }
 
 type Disputed = (SpokenTakeDispute | { status: "notFound" }) & {
@@ -65,10 +74,9 @@ async function deferDisputedReview(tx: TransactionClient, take: SpokenTake, now:
 
   const dueAt = nextPronunciationDay({ now, timeZone: answer.data.timeZone });
 
-  await tx.pronunciationReview.updateMany({
-    data: { dueAt },
-    where: { dueAt: { lt: dueAt }, id: take.questionId, userId: take.userId },
-  });
+  await tx.orm.public.PronunciationReview.where((row) =>
+    and(row.dueAt.lt(dueAt), row.id.eq(take.questionId), row.userId.eq(take.userId)),
+  ).updateAndCount({ dueAt });
 }
 
 /**
@@ -96,7 +104,7 @@ export async function disputeSpokenTake({
   const { userId } = learner;
 
   const result = await writeLearnerChange<Disputed>({ userId }, async (tx) => {
-    const take = await tx.spokenTake.findFirst({ where: { id: takeId, userId } });
+    const take = await tx.orm.public.SpokenTake.where({ id: takeId, userId }).first();
 
     if (!take || (take.surface === "replay" && !take.disputedAt)) {
       const counted = await findCountedTake(tx, { takeId, userId });
@@ -119,9 +127,8 @@ export async function disputeSpokenTake({
       });
     }
 
-    await tx.spokenTake.updateMany({
-      data: { disputedAt: now },
-      where: { disputedAt: null, id: take.id },
+    await tx.orm.public.SpokenTake.where({ disputedAt: null, id: take.id }).updateAndCount({
+      disputedAt: now,
     });
 
     if (take.surface === "replay" && take.practiceBlockId) {
@@ -133,10 +140,9 @@ export async function disputeSpokenTake({
     }
 
     if (take.surface === "review") {
-      await tx.modelGrade.upsert({
+      await tx.orm.public.ModelGrade.upsert({
         create: { id: take.id, questionId: take.questionId, result: DISPUTED_REVIEW_GRADE, userId },
         update: { result: DISPUTED_REVIEW_GRADE },
-        where: { id: take.id },
       });
 
       await deferDisputedReview(tx, take, now);

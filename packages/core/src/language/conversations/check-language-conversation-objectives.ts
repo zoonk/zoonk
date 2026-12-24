@@ -1,5 +1,5 @@
 import "server-only";
-import { type LanguageConversation, prisma } from "@zoonk/db";
+import { type LanguageConversation, listOf, prisma } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getLearnerSession } from "../../users/get-session";
 import { readSavedScenario } from "./_utils/conversation-view";
@@ -37,19 +37,17 @@ async function checkNewTurns({
     return false;
   }
 
-  const { count } = await prisma.languageConversation.updateMany({
-    data: {
+  const count = await prisma.orm.public.LanguageConversation.where({
+    checkedConnectionId: row.checkedConnectionId,
+    checkedTurns: row.checkedTurns,
+    id: row.id,
+  })
+    .where((saved) => saved.objectiveChecks.lt(row.minutes * CHECKS_PER_CALL_MINUTE))
+    .updateAndCount((saved, { fns }) => ({
       checkedConnectionId: connectionId,
       checkedTurns: check.turns.length,
-      objectiveChecks: { increment: 1 },
-    },
-    where: {
-      checkedConnectionId: row.checkedConnectionId,
-      checkedTurns: row.checkedTurns,
-      id: row.id,
-      objectiveChecks: { lt: row.minutes * CHECKS_PER_CALL_MINUTE },
-    },
-  });
+      objectiveChecks: fns.add(saved.objectiveChecks, 1),
+    }));
 
   if (count === 0) {
     return false;
@@ -99,11 +97,14 @@ export async function checkLanguageConversationObjectives({
     return { status: "invalid" };
   }
 
-  const [connection] = await prisma.liveCallConnection.updateManyAndReturn({
-    data: { lastActiveAt: new Date() },
-    select: { id: true },
-    where: { conversationId: row.id, id: input.connectionId, state: "live", userId },
-  });
+  const [connection] = await prisma.orm.public.LiveCallConnection.where({
+    conversationId: row.id,
+    id: input.connectionId,
+    state: "live",
+    userId,
+  })
+    .select("id")
+    .updateAll({ lastActiveAt: new Date() });
 
   if (!connection) {
     return { status: "invalid" };
@@ -123,26 +124,28 @@ export async function checkLanguageConversationObjectives({
     return { check: { goodbye }, status: "ready" };
   }
 
-  const labels = finished.every((label) => row.objectivesMet.includes(label))
-    ? row.objectivesMet
-    : await writeLearnerChange({ userId }, async (tx) => {
-        const current = await tx.languageConversation.findUniqueOrThrow({
-          select: { objectivesMet: true, status: true },
-          where: { id: row.id },
-        });
+  const saved = listOf(row.objectivesMet);
 
-        const fresh = finished.filter((label) => !current.objectivesMet.includes(label));
+  const labels = finished.every((label) => saved.includes(label))
+    ? saved
+    : await writeLearnerChange({ userId }, async (tx) => {
+        const current = await tx.orm.public.LanguageConversation.where({ id: row.id })
+          .select("objectivesMet", "status")
+          .firstOrThrow();
+
+        const met = listOf(current.objectivesMet);
+        const fresh = finished.filter((label) => !met.includes(label));
 
         if (current.status !== "ready" || fresh.length === 0) {
-          return unchanged(current.objectivesMet);
+          return unchanged(met);
         }
 
-        const { count } = await tx.languageConversation.updateMany({
-          data: { objectivesMet: { push: fresh } },
-          where: { id: row.id, status: "ready" },
-        });
+        const count = await tx.orm.public.LanguageConversation.where({
+          id: row.id,
+          status: "ready",
+        }).updateAndCount({ objectivesMet: [...met, ...fresh] });
 
-        return count > 0 ? [...current.objectivesMet, ...fresh] : unchanged(current.objectivesMet);
+        return count > 0 ? [...met, ...fresh] : unchanged(met);
       });
 
   const objectivesMet = getMetObjectives({ labels, objectives: scenario.objectives });

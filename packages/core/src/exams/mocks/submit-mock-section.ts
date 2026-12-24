@@ -1,3 +1,4 @@
+import { found } from "@zoonk/db";
 import "server-only";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -136,13 +137,13 @@ async function submitOwnSection({
   input,
   section,
 }: SectionSubmit): Promise<SubmitMockSectionResult> {
-  const found = await findOwnedMock(blockId);
+  const sitting = await findOwnedMock(blockId);
 
-  if (found.status !== "ready") {
-    return found;
+  if (sitting.status !== "ready") {
+    return sitting;
   }
 
-  const { owned } = found;
+  const { owned } = sitting;
   const { mock } = owned;
   const refused = refuseHandIn({ mock, now: new Date(), section });
 
@@ -173,10 +174,13 @@ async function submitOwnSection({
     const nextStart = new Date(now.getTime() + breakMs);
     const conditions = advanceConditions({ items, mock: current, now });
 
-    await tx.mockExam.update({
-      data: { conditions, sectionIndex: section + 1, sectionStartedAt: nextStart },
-      where: { id: mock.id },
-    });
+    await found(
+      tx.orm.public.MockExam.where({ id: mock.id }).updateAll({
+        conditions,
+        sectionIndex: section + 1,
+        sectionStartedAt: nextStart,
+      }),
+    );
 
     await spendSection({
       conditions,

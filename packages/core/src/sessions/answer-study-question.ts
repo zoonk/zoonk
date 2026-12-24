@@ -6,8 +6,7 @@ import { loadCheckpointReinforcement } from "../checkpoints/_utils/checkpoint-re
 import { loadClaimEvents } from "../learner/_utils/load-skill-claims";
 import { listPassedOverToRelearn } from "../learner/_utils/skill-claims";
 import { gradeTypedItemAnswer } from "../learner/_utils/typed-grading";
-import { ITEM_IMAGE_INCLUDE } from "../library/items/item-image";
-import { ITEM_SET_INCLUDE } from "../library/items/item-sets";
+import { withItemImage, withItemSet } from "../library/items/item-relations";
 import { itemsReadableBy } from "../library/items/question-bank";
 import { applyDrillRules } from "../mistakes/drill-answer";
 import { lessonQuestionItem, withLessonReason } from "./_utils/lesson-question";
@@ -164,23 +163,25 @@ async function loadStudyItem({
 
   const practiceIds = block.kind === "practice" ? payload.itemIds : [];
 
-  const row = await prisma.item.findUnique({
-    include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE },
-    where: { ...itemsReadableBy(userId), id: itemId },
-  });
+  const row = await prisma.orm.public.Item.where({ id: itemId })
+    .where(itemsReadableBy(userId))
+    .with(withItemImage)
+    .with(withItemSet)
+    .first();
 
   const item = row ? parseSessionItem(row) : null;
+  const set = item?.set;
 
-  if (!item?.set || item.set.kind === "audio" || !practiceIds.includes(itemId)) {
+  if (!item || !set || set.kind === "audio" || !practiceIds.includes(itemId)) {
     return item;
   }
 
-  const members = await prisma.item.findMany({
-    select: { id: true, setId: true },
-    where: { id: { in: practiceIds }, setId: item.set.id },
-  });
+  const members = await prisma.orm.public.Item.where({ setId: set.id })
+    .where((member) => member.id.in(practiceIds))
+    .select("id", "setId")
+    .all();
 
-  return { ...item, set: practiceSetView({ itemId, members, practiceIds, set: item.set }) };
+  return { ...item, set: practiceSetView({ itemId, members, practiceIds, set }) };
 }
 
 /** Requires an owned session; diagnostic placement avoids notebook entries, while blank net-scored statements are not mistakes. */
@@ -213,15 +214,10 @@ export async function answerStudyQuestion({
 
   const [item, previous] = await Promise.all([
     loadStudyItem({ block, input, payload, userId }),
-    prisma.attempt.findFirst({
-      orderBy: [{ answeredAt: "desc" }, { id: "desc" }],
-      where: {
-        fromLesson: false,
-        ...getSessionAttemptTarget(payload, input.itemId),
-        studySessionId: sessionId,
-        userId,
-      },
-    }),
+    prisma.orm.public.Attempt.where(getSessionAttemptTarget(payload, input.itemId))
+      .where({ fromLesson: false, studySessionId: sessionId, userId })
+      .orderBy([(row) => row.answeredAt.desc(), (row) => row.id.desc()])
+      .first(),
   ]);
 
   if (!item) {

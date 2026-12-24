@@ -91,10 +91,13 @@ async function findCutoff({
   noticeScale: NoticeScale;
   target: CutoffTarget;
 }): Promise<TargetCutoff | null> {
-  const row = await prisma.targetCutoff.findFirst({
-    orderBy: { year: "desc" },
-    where: { examBlueprintId, status: "found", targetKey: target.key },
-  });
+  const row = await prisma.orm.public.TargetCutoff.where({
+    examBlueprintId,
+    status: "found",
+    targetKey: target.key,
+  })
+    .orderBy((cutoff) => cutoff.year.desc())
+    .first();
 
   if (!row || row.score === null || !row.sourceUrl) {
     return null;

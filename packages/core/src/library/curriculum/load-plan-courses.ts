@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, prisma } from "@zoonk/db";
 import { type PlanGraph } from "../../plans/path/plan-state";
 import { toCourseReaders } from "../private-to";
 import { type PlanCourse } from "./plan-courses";
@@ -26,22 +26,15 @@ export async function loadPlanCourses({
     return [];
   }
 
-  const courses = await prisma.course.findMany({
-    select: {
-      audience: true,
-      country: true,
-      id: true,
-      organizationId: true,
-      title: true,
-      userId: true,
-      visibility: true,
-    },
-    where: {
-      id: { in: [...byCourse.keys()] },
-      language: goal.language,
-      targetLanguage: goal.targetLanguage,
-    },
-  });
+  const courses = await prisma.orm.public.Course.where((row) =>
+    and(
+      row.id.in([...byCourse.keys()]),
+      row.language.eq(goal.language),
+      row.targetLanguage.eq(goal.targetLanguage),
+    ),
+  )
+    .select("audience", "country", "id", "organizationId", "title", "userId", "visibility")
+    .all();
 
   const order = [...byCourse.keys()];
 

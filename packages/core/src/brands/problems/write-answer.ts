@@ -7,7 +7,7 @@ import { type BrandAnswer } from "@zoonk/ai/tasks/brands/brand-answer-rules";
 import { writeBrandCulture } from "@zoonk/ai/tasks/brands/write-brand-culture";
 import { writeOpeningPath } from "@zoonk/ai/tasks/brands/write-opening-path";
 import { writeTeamPath } from "@zoonk/ai/tasks/brands/write-team-path";
-import { prisma } from "@zoonk/db";
+import { and, prisma, related } from "@zoonk/db";
 import { type LibraryProvenance } from "../../library/_utils/library-rows";
 import { type CurriculumScope, getScopeModel } from "../../library/curriculum/curriculum-scope";
 import {
@@ -29,11 +29,18 @@ async function listCultureLessons({ asked }: { asked: Asked }) {
   const culture = await readAnswerCourse({ id: organizationId, kind: "culture", language });
 
   return culture?.status === "completed"
-    ? prisma.chapterLesson.findMany({
-        orderBy: { position: "asc" },
-        select: { lesson: { select: { title: true } }, lessonId: true },
-        where: { chapter: { homeCourse: { archivedAt: null } }, chapterId: culture.chapterId },
-      })
+    ? prisma.orm.public.ChapterLesson.where((row) =>
+        and(
+          row.chapter.some((chapter) =>
+            chapter.homeCourse.some((homeCourse) => homeCourse.archivedAt.isNull()),
+          ),
+          row.chapterId.eq(culture.chapterId),
+        ),
+      )
+        .orderBy((row) => row.position.asc())
+        .select("lessonId")
+        .include("lesson", (lesson) => lesson.select("title"))
+        .all()
     : [];
 }
 
@@ -79,15 +86,13 @@ async function loadAnswerPrompt({
   const productIds = asked.products.map((product) => product.productId);
 
   const [organization, customersKnow, products] = await Promise.all([
-    prisma.organization.findUniqueOrThrow({
-      select: { name: true },
-      where: { id: asked.organizationId },
-    }),
+    prisma.orm.public.Organization.where({ id: asked.organizationId })
+      .select("name")
+      .firstOrThrow(),
     loadCustomersKnow(productIds),
-    prisma.product.findMany({
-      select: { id: true, name: true },
-      where: { archivedAt: null, id: { in: productIds } },
-    }),
+    prisma.orm.public.Product.where((row) => and(row.archivedAt.isNull(), row.id.in(productIds)))
+      .select("id", "name")
+      .all(),
   ]);
 
   const names = new Map(products.map(({ id, name }) => [id, name]));
@@ -147,7 +152,7 @@ async function writeFor({
     return writeOpeningPath({
       ...options,
       ...material,
-      cultureLessons: culture.map(({ lesson }) => lesson.title),
+      cultureLessons: culture.map(({ lesson }) => related(lesson).title),
     });
   }
 

@@ -1,5 +1,14 @@
 import "server-only";
-import { type Course, type CourseLevel, DbNull, prisma } from "@zoonk/db";
+import {
+  type Chapter,
+  type Course,
+  type CourseLevel,
+  type Filter,
+  and,
+  countRows,
+  prisma,
+  related,
+} from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import {
   COURSE_LIST_CACHE_TAG,
@@ -14,7 +23,7 @@ import {
   claimLibraryGeneration,
   finishLibraryGeneration,
 } from "../claims/generation-claim";
-import { COURSE_PRODUCT_SELECT, toPromptProduct } from "../products/course-product";
+import { toPromptProduct, withCourseProduct } from "../products/course-product";
 import { loadCourseMaterial } from "../sources/goal-material";
 import { linkResolvedCourseEdition } from "./link-resolved-course-edition";
 
@@ -34,33 +43,51 @@ export async function findTaughtSkills({
     return new Set();
   }
 
-  const course = { courseId: { in: courses.map((entry) => entry.courseId) } };
-  const inCourse = { courses: { some: course } };
+  const courseIds = courses.map((course) => course.courseId);
 
-  const placement = {
-    courses: { select: { courseId: true }, where: course },
-    tools: true,
-  } as const;
-
-  const visibility = { organizationId: true, ownerId: true, visibility: true } as const;
+  const inCourse: Filter<"Chapter"> = (chapter) =>
+    chapter.courses.some((placement) => placement.courseId.in(courseIds));
 
   const [byLesson, byChapter] = await Promise.all([
-    prisma.lessonSkill.findMany({
-      select: {
-        lesson: {
-          select: {
-            ...visibility,
-            chapters: { select: { chapter: { select: placement } }, where: { chapter: inCourse } },
-          },
-        },
-        skillId: true,
-      },
-      where: { lesson: { chapters: { some: { chapter: inCourse } } }, skillId: { in: skillIds } },
-    }),
-    prisma.chapterSkill.findMany({
-      select: { chapter: { select: { ...visibility, ...placement } }, skillId: true },
-      where: { chapter: { ...inCourse, lessons: { some: {} } }, skillId: { in: skillIds } },
-    }),
+    prisma.orm.public.LessonSkill.where((tag) =>
+      and(
+        tag.lesson.some((lesson) =>
+          lesson.chapters.some((placement) => placement.chapter.some(inCourse)),
+        ),
+        tag.skillId.in(skillIds),
+      ),
+    )
+      .select("skillId")
+      .include("lesson", (lesson) =>
+        lesson.select("organizationId", "ownerId", "visibility").include("chapters", (placements) =>
+          placements
+            .where((placement) => placement.chapter.some(inCourse))
+            .select("chapterId")
+            .include("chapter", (chapter) =>
+              chapter
+                .select("tools")
+                .include("courses", (shelves) =>
+                  shelves.where((shelf) => shelf.courseId.in(courseIds)).select("courseId"),
+                ),
+            ),
+        ),
+      )
+      .all(),
+    prisma.orm.public.ChapterSkill.where((tag) =>
+      and(
+        tag.chapter.some((chapter, tools) => and(inCourse(chapter, tools), chapter.lessons.some())),
+        tag.skillId.in(skillIds),
+      ),
+    )
+      .select("skillId")
+      .include("chapter", (chapter) =>
+        chapter
+          .select("organizationId", "ownerId", "tools", "visibility")
+          .include("courses", (shelves) =>
+            shelves.where((shelf) => shelf.courseId.in(courseIds)).select("courseId"),
+          ),
+      )
+      .all(),
   ]);
 
   const byCourse = new Map(
@@ -74,7 +101,7 @@ export async function findTaughtSkills({
   function counts(
     skillId: string,
     row: Parameters<typeof isVisibleTo>[0]["row"],
-    chapter: (typeof byLesson)[number]["lesson"]["chapters"][number]["chapter"],
+    chapter: Pick<Chapter, "tools"> & { courses: readonly { courseId: string }[] },
   ) {
     return (
       (withToolChapters || !needsTool(chapter.tools)) &&
@@ -90,12 +117,17 @@ export async function findTaughtSkills({
   }
 
   return new Set([
-    ...byLesson.flatMap(({ lesson, skillId }) =>
-      lesson.chapters.some(({ chapter }) => counts(skillId, lesson, chapter)) ? skillId : [],
-    ),
-    ...byChapter.flatMap(({ chapter, skillId }) =>
-      counts(skillId, chapter, chapter) ? skillId : [],
-    ),
+    ...byLesson.flatMap(({ lesson: tagged, skillId }) => {
+      const lesson = related(tagged);
+
+      return lesson.chapters.some(({ chapter }) => counts(skillId, lesson, related(chapter)))
+        ? skillId
+        : [];
+    }),
+    ...byChapter.flatMap(({ chapter: tagged, skillId }) => {
+      const chapter = related(tagged);
+      return counts(skillId, chapter, chapter) ? skillId : [];
+    }),
   ]);
 }
 
@@ -122,22 +154,20 @@ export async function getCourseBandContext({
   product: ReturnType<typeof toPromptProduct>;
   title: string;
 }> {
-  const course = await prisma.course.findUniqueOrThrow({
-    include: {
-      ...COURSE_PRODUCT_SELECT,
-      courseChapters: {
-        include: { chapter: { select: { title: true } } },
-        orderBy: { position: "asc" },
-      },
-    },
-    where: { id: courseId },
-  });
+  const course = await prisma.orm.public.Course.where({ id: courseId })
+    .with(withCourseProduct)
+    .include("courseChapters", (placements) =>
+      placements
+        .orderBy((placement) => placement.position.asc())
+        .include("chapter", (chapter) => chapter.select("title")),
+    )
+    .firstOrThrow();
 
   const band = course.courseChapters.filter((placement) => placement.level === level);
 
   return {
     audience: course.audience,
-    chapterTitles: course.courseChapters.map((placement) => placement.chapter.title),
+    chapterTitles: course.courseChapters.map(({ chapter }) => related(chapter).title),
     country: course.country,
     material: await loadCourseMaterial(course),
     nextPosition:
@@ -148,21 +178,20 @@ export async function getCourseBandContext({
 }
 
 /** The courses kept from before learning v2 are the only ones no run made. */
-const LEGACY_COURSE = { runId: null };
+const isLegacyCourse: Filter<"Course"> = (course) => course.runId.isNull();
 
 /**
  * A course from before learning v2 lost its chapters in the cutover and keeps its old details on
  * its pages until its first outline clears them.
  */
 async function startLegacyCourseOver(courseId: string): Promise<void> {
-  const cleared = await prisma.$transaction(async (tx) => {
-    const { count } = await tx.course.updateMany({
-      data: { description: null, imageUrl: null, landingPage: DbNull },
-      where: { ...LEGACY_COURSE, courseChapters: { none: {} }, id: courseId },
-    });
+  const cleared = await prisma.transaction(async (tx) => {
+    const count = await tx.orm.public.Course.where((course, tools) =>
+      and(isLegacyCourse(course, tools), course.courseChapters.none(), course.id.eq(courseId)),
+    ).updateAndCount({ description: null, imageUrl: null, landingPage: null });
 
     if (count > 0) {
-      await tx.courseCategory.deleteMany({ where: { courseId } });
+      await tx.orm.public.CourseCategory.where({ courseId }).deleteAndCount();
     }
 
     return count > 0;
@@ -174,9 +203,9 @@ async function startLegacyCourseOver(courseId: string): Promise<void> {
 }
 
 export async function needsLegacyCourseDetails(courseId: string): Promise<boolean> {
-  const count = await prisma.course.count({
-    where: { ...LEGACY_COURSE, description: null, id: courseId },
-  });
+  const count = await countRows(
+    prisma.orm.public.Course.where(isLegacyCourse).where({ description: null, id: courseId }),
+  );
 
   return count > 0;
 }
@@ -200,10 +229,10 @@ export async function claimCourseOutline({
     return claim;
   }
 
-  const { count } = await prisma.course.updateMany({
-    data: { outlineRunId: workflowRunId, outlineStatus: "running" },
-    where: { id: courseId, outlineStatus: "completed" },
-  });
+  const count = await prisma.orm.public.Course.where({
+    id: courseId,
+    outlineStatus: "completed",
+  }).updateAndCount({ outlineRunId: workflowRunId, outlineStatus: "running" });
 
   if (count === 0) {
     return "running";
@@ -221,26 +250,26 @@ export async function releaseStaleCourseOutline({
   courseId: string;
   staleRunId: string;
 }): Promise<void> {
-  await prisma.course.updateMany({
-    data: { outlineStatus: "failed" },
-    where: { id: courseId, outlineRunId: staleRunId, outlineStatus: "running" },
-  });
+  await prisma.orm.public.Course.where({
+    id: courseId,
+    outlineRunId: staleRunId,
+    outlineStatus: "running",
+  }).updateAndCount({ outlineStatus: "failed" });
 }
 
 export async function getCourseOutlineOwner(courseId: string): Promise<string | null> {
-  const course = await prisma.course.findUnique({
-    select: { outlineRunId: true, outlineStatus: true },
-    where: { id: courseId },
-  });
+  const course = await prisma.orm.public.Course.where({ id: courseId })
+    .select("outlineRunId", "outlineStatus")
+    .first();
 
   return course?.outlineStatus === "running" ? course.outlineRunId : null;
 }
 
 async function getListedCourseTags(courseId: string): Promise<string[]> {
-  const course = await prisma.course.findUniqueOrThrow({
-    select: { organization: { select: { slug: true } }, slug: true },
-    where: { id: courseId },
-  });
+  const course = await prisma.orm.public.Course.where({ id: courseId })
+    .select("slug")
+    .include("organization", (organization) => organization.select("slug"))
+    .firstOrThrow();
 
   const routeTag =
     course.organization &&
@@ -271,16 +300,13 @@ export async function finishCourseOutline({
     return;
   }
 
-  const { count } = await prisma.course.updateMany({
-    data: { isPublished: true },
-    where: {
-      id: courseId,
-      isPublished: false,
-      outlineRunId: workflowRunId,
-      outlineStatus: "completed",
-      visibility: "public",
-    },
-  });
+  const count = await prisma.orm.public.Course.where({
+    id: courseId,
+    isPublished: false,
+    outlineRunId: workflowRunId,
+    outlineStatus: "completed",
+    visibility: "public",
+  }).updateAndCount({ isPublished: true });
 
   if (count > 0) {
     revalidateCourseContent(await getListedCourseTags(courseId));
@@ -288,15 +314,14 @@ export async function finishCourseOutline({
 
   if (
     finished ||
-    (await prisma.course.findFirst({
-      select: { id: true },
-      where: {
-        id: courseId,
-        isPublished: true,
-        outlineRunId: workflowRunId,
-        outlineStatus: "completed",
-      },
-    }))
+    (await prisma.orm.public.Course.where({
+      id: courseId,
+      isPublished: true,
+      outlineRunId: workflowRunId,
+      outlineStatus: "completed",
+    })
+      .select("id")
+      .first())
   ) {
     await linkResolvedCourseEdition({ courseId });
   }

@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
+import { isPrismaUniqueConstraintError, listOf, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import {
   type EntitlementViewer,
@@ -20,7 +20,7 @@ import {
 } from "../onboarding-missions/settle-onboarding-missions";
 import { type SentRequest, admitRequest, linkExactMap } from "./_utils/admit-mind-map-request";
 import { updateMindMapListing } from "./_utils/map-listing";
-import { ownMapInclude, toOwnMindMapView } from "./_utils/own-map-view";
+import { toOwnMindMapView } from "./_utils/own-map-view";
 import { isDrawnOrDrawing, resolveStandaloneMap } from "./_utils/standalone-map-run";
 import {
   type MindMapRequestInput,
@@ -50,10 +50,9 @@ function hashInput({
 }
 
 async function answerWith(id: string): Promise<SubmitResult> {
-  const row = await prisma.learnerMindMap.findUniqueOrThrow({
-    include: ownMapInclude,
-    where: { id },
-  });
+  const row = await prisma.orm.public.LearnerMindMap.where({ id })
+    .include("mindMap")
+    .firstOrThrow();
 
   return { mindMap: await toOwnMindMapView({ row }), status: "ready" };
 }
@@ -66,10 +65,9 @@ async function replaySent({
   sent: SentRequest;
   userId: string;
 }): Promise<SubmitResult | null> {
-  const row = await prisma.learnerMindMap.findUnique({
-    select: { id: true, inputHash: true },
-    where: { userClientKey: { clientKey: sent.clientKey, userId } },
-  });
+  const row = await prisma.orm.public.LearnerMindMap.where({ clientKey: sent.clientKey, userId })
+    .select("id", "inputHash")
+    .first();
 
   if (!row) {
     return null;
@@ -216,10 +214,9 @@ export async function retryMindMap({
     return { status: "unauthorized" };
   }
 
-  const row = await prisma.learnerMindMap.findFirst({
-    include: ownMapInclude,
-    where: { id, userId: viewer.userId },
-  });
+  const row = await prisma.orm.public.LearnerMindMap.where({ id, userId: viewer.userId })
+    .include("mindMap")
+    .first();
 
   if (!row) {
     return { status: "notFound" };
@@ -234,7 +231,7 @@ export async function retryMindMap({
 
   const own = await findOwnSources({
     origin: "upload",
-    sourceIds: row.sourceIds,
+    sourceIds: listOf(row.sourceIds),
     userId: viewer.userId,
   });
 

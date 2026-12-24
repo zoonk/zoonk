@@ -52,10 +52,9 @@ export async function loadMockGrading(mock: Pick<MockSitting, "conditions">) {
 
   const [items, skills] = await Promise.all([
     loadMockItems(itemIds, { reveal: true }),
-    prisma.skill.findMany({
-      select: { id: true, name: true },
-      where: { items: { some: { id: { in: itemIds } } } },
-    }),
+    prisma.orm.public.Skill.where((row) => row.items.some((entry) => entry.id.in(itemIds)))
+      .select("id", "name")
+      .all(),
   ]);
 
   return { items, skillNames: new Map(skills.map((skill) => [skill.id, skill.name])) };

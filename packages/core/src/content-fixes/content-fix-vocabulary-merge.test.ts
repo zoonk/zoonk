@@ -67,60 +67,52 @@ describe("merging Serbian vocabulary", () => {
     const words = { language: "sr", userId: user.id };
 
     const [step, guide, strongReview] = await Promise.all([
-      prisma.step.create({
-        data: {
-          ...provenance,
-          content: {},
-          kind: "vocabulary",
-          lessonId: lesson.id,
-          position: 0,
-          wordId: latin.id,
-        },
+      prisma.orm.public.Step.create({
+        ...provenance,
+        content: {},
+        kind: "vocabulary",
+        lessonId: lesson.id,
+        position: 0,
+        wordId: latin.id,
       }),
       wordPronunciationFixture({ wordId: latin.id }),
       pronunciationReviewFixture({ ...words, dueAt: null, stage: 3, wordId: latin.id }),
       pronunciationReviewFixture({ ...words, stage: 1, wordId: cyrillic.id }),
-      prisma.lessonWord.create({
-        data: {
-          ...provenance,
-          lessonId: lesson.id,
-          position: 0,
-          translation: "love",
-          wordId: latin.id,
-        },
+      prisma.orm.public.LessonWord.create({
+        ...provenance,
+        lessonId: lesson.id,
+        position: 0,
+        translation: "love",
+        wordId: latin.id,
       }),
-      prisma.wordMeaningReview.create({
-        data: {
-          dueOn: late,
-          lastReviewedAt: early,
-          meaning: "love",
-          stage: 2,
-          userId: words.userId,
-          userLanguage: "en",
-          wordId: latin.id,
-        },
+      prisma.orm.public.WordMeaningReview.create({
+        dueOn: late,
+        lastReviewedAt: early,
+        meaning: "love",
+        stage: 2,
+        userId: words.userId,
+        userLanguage: "en",
+        wordId: latin.id,
       }),
-      prisma.learnerWord.createMany({
-        data: [
-          { ...words, learnedAt: early, text: latin.word, wordId: latin.id },
-          { ...words, learnedAt: late, text: cyrillic.word, wordId: cyrillic.id },
-        ],
-      }),
+      prisma.orm.public.LearnerWord.createAndCount([
+        { ...words, learnedAt: early, text: latin.word, wordId: latin.id },
+        { ...words, learnedAt: late, text: cyrillic.word, wordId: cyrillic.id },
+      ]),
     ]);
 
     await approveMerge({ id: latin.id, mergeInto: cyrillic.id, model: "Word" });
 
     const [source, steps, guides, links, learned, reviews] = await Promise.all([
-      prisma.word.findUnique({ where: { id: latin.id } }),
-      prisma.step.findUnique({ where: { id: step.id } }),
-      prisma.wordPronunciation.findUnique({ where: { id: guide.id } }),
-      prisma.lessonWord.findMany({ where: { lessonId: lesson.id } }),
-      prisma.learnerWord.findMany({ where: words }),
-      prisma.pronunciationReview.findMany({ where: words }),
+      prisma.orm.public.Word.where({ id: latin.id }).first(),
+      prisma.orm.public.Step.where({ id: step.id }).first(),
+      prisma.orm.public.WordPronunciation.where({ id: guide.id }).first(),
+      prisma.orm.public.LessonWord.where({ lessonId: lesson.id }).all(),
+      prisma.orm.public.LearnerWord.where(words).all(),
+      prisma.orm.public.PronunciationReview.where(words).all(),
     ]);
 
     await expect(
-      prisma.wordMeaningReview.findMany({ where: { userId: words.userId } }),
+      prisma.orm.public.WordMeaningReview.where({ userId: words.userId }).all(),
     ).resolves.toMatchObject([{ meaning: "love", stage: 2, wordId: cyrillic.id }]);
 
     expect(source).toBeNull();
@@ -147,15 +139,13 @@ describe("merging Serbian vocabulary", () => {
     ]);
 
     const [step, review] = await Promise.all([
-      prisma.step.create({
-        data: {
-          ...provenance,
-          content: { targetText: source.sentence },
-          kind: "spokenAnswer",
-          lessonId: lesson.id,
-          position: 0,
-          sentenceId: source.id,
-        },
+      prisma.orm.public.Step.create({
+        ...provenance,
+        content: { targetText: source.sentence },
+        kind: "spokenAnswer",
+        lessonId: lesson.id,
+        position: 0,
+        sentenceId: source.id,
       }),
       pronunciationReviewFixture({
         language: "sr",
@@ -163,25 +153,23 @@ describe("merging Serbian vocabulary", () => {
         userId: user.id,
         wordId: cyrillic.id,
       }),
-      prisma.lessonSentence.create({
-        data: {
-          ...provenance,
-          explanation: "",
-          lessonId: lesson.id,
-          position: 0,
-          sentenceId: source.id,
-          translation: "Love is beautiful.",
-        },
+      prisma.orm.public.LessonSentence.create({
+        ...provenance,
+        explanation: "",
+        lessonId: lesson.id,
+        position: 0,
+        sentenceId: source.id,
+        translation: "Love is beautiful.",
       }),
     ]);
 
     await approveMerge({ id: source.id, mergeInto: target.id, model: "Sentence" });
 
     const [old, savedStep, savedReview, links] = await Promise.all([
-      prisma.sentence.findUnique({ where: { id: source.id } }),
-      prisma.step.findUnique({ where: { id: step.id } }),
-      prisma.pronunciationReview.findUnique({ where: { id: review.id } }),
-      prisma.lessonSentence.findMany({ where: { lessonId: lesson.id } }),
+      prisma.orm.public.Sentence.where({ id: source.id }).first(),
+      prisma.orm.public.Step.where({ id: step.id }).first(),
+      prisma.orm.public.PronunciationReview.where({ id: review.id }).first(),
+      prisma.orm.public.LessonSentence.where({ lessonId: lesson.id }).all(),
     ]);
 
     expect(old).toBeNull();

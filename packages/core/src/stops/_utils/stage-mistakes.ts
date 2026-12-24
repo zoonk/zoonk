@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type Mistake } from "@zoonk/db";
+import { type Goal, type Mistake, and, jsonAt, not, or } from "@zoonk/db";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import {
   type GoalPlan,
@@ -53,11 +53,16 @@ export async function loadStartMistakesInputs(goal: Goal): Promise<MistakesInput
 
 /** The goal's started mistakes run, whichever stage it began in. */
 function findActiveMistakes({ client, goalId }: { client: StopClient; goalId: string }) {
-  return client.studySessionBlock.findFirst({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { id: true, mistakesStage: true, payload: true, sessionId: true, status: true },
-    where: { mistakesStage: { not: null }, session: { goalId }, status: "active" },
-  });
+  return client.orm.public.StudySessionBlock.where((row) =>
+    and(
+      row.mistakesStage.isNotNull(),
+      row.session.some((session) => session.goalId.eq(goalId)),
+      row.status.eq("active"),
+    ),
+  )
+    .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+    .select("id", "mistakesStage", "payload", "sessionId", "status")
+    .first();
 }
 
 /**
@@ -104,24 +109,32 @@ async function isStageUnclaimed({
   const itemIds = facts.items.flatMap((item) => (item.stage === stage && item.id ? [item.id] : []));
 
   const [claim, lesson, started] = await Promise.all([
-    client.studySessionBlock.findUnique({
-      select: { id: true },
-      where: { stageMistakes: { mistakesPlanId: facts.planId, mistakesStage: stage } },
-    }),
-    client.studySessionBlock.findFirst({
-      select: { id: true },
-      where: { kind: "learn", session: { goalId: goal.id }, status: "completed" },
-    }),
+    client.orm.public.StudySessionBlock.where({
+      mistakesPlanId: facts.planId,
+      mistakesStage: stage,
+    })
+      .select("id")
+      .first(),
+    client.orm.public.StudySessionBlock.where((row) =>
+      and(
+        row.kind.eq("learn"),
+        row.session.some((session) => session.goalId.eq(goal.id)),
+        row.status.eq("completed"),
+      ),
+    )
+      .select("id")
+      .first(),
     // A lesson started and then skipped leaves no active block, but the stage was begun all the same.
     itemIds.length > 0
-      ? client.studySessionBlock.findFirst({
-          select: { id: true },
-          where: {
-            OR: itemIds.map((id) => ({ payload: { equals: id, path: ["planItemId"] } })),
-            session: { goalId: goal.id },
-            startedAt: { not: null },
-          },
-        })
+      ? client.orm.public.StudySessionBlock.where((block, tools) =>
+          and(
+            or(...itemIds.map((id) => jsonAt(tools, block.payload, ["planItemId"]).eq(id))),
+            block.session.some({ goalId: goal.id }),
+            block.startedAt.isNotNull(),
+          ),
+        )
+          .select("id")
+          .first()
       : null,
   ]);
 
@@ -150,23 +163,31 @@ async function loadAskableMistakes({
   inputs: MistakesInputs;
 }): Promise<Eligible[]> {
   const [mistakes, held] = await Promise.all([
-    client.mistake.findMany({
-      orderBy: [{ missedAt: "asc" }, { id: "asc" }],
-      where: {
-        ...openVisibleMistakeWhere,
-        ...mistakesOf(goal),
-        NOT: { attempt: { studySession: { goalId: { not: goal.id } } } },
-        missedAt: {
-          gte: goal.createdAt,
-          lt: getStartOfLocalDay({ localDate: facts.today, timeZone: facts.timeZone }),
-        },
-        skillId: { in: inputs.skillIds },
-      },
-    }),
-    client.studySessionBlock.findMany({
-      select: { payload: true },
-      where: { mistakesStage: { not: null }, session: { userId: goal.userId }, status: "active" },
-    }),
+    client.orm.public.Mistake.where(openVisibleMistakeWhere)
+      .where(mistakesOf(goal))
+      .where((row) =>
+        and(
+          not(
+            row.attempt.some((attempt) =>
+              attempt.studySession.some((studySession) => studySession.goalId.neq(goal.id)),
+            ),
+          ),
+          row.missedAt.gte(goal.createdAt),
+          row.missedAt.lt(getStartOfLocalDay({ localDate: facts.today, timeZone: facts.timeZone })),
+          row.skillId.in(inputs.skillIds),
+        ),
+      )
+      .orderBy([(row) => row.missedAt.asc(), (row) => row.id.asc()])
+      .all(),
+    client.orm.public.StudySessionBlock.where((row) =>
+      and(
+        row.mistakesStage.isNotNull(),
+        row.session.some((session) => session.userId.eq(goal.userId)),
+        row.status.eq("active"),
+      ),
+    )
+      .select("payload")
+      .all(),
   ]);
 
   const reserved = new Set(held.flatMap((block) => readBlockPayload(block).mistakeIds));
@@ -246,14 +267,15 @@ async function countServed({
   client: StopClient;
   goal: Goal;
 }): Promise<number> {
-  const answers = await client.attempt.findMany({
-    select: { answer: true },
-    where: {
-      answer: { equals: block.id, path: ["practiceBlockId"] },
-      studySessionId: null,
-      userId: goal.userId,
-    },
-  });
+  const answers = await client.orm.public.Attempt.where((row, tools) =>
+    and(
+      jsonAt(tools, row.answer, ["practiceBlockId"]).eq(block.id),
+      row.studySessionId.isNull(),
+      row.userId.eq(goal.userId),
+    ),
+  )
+    .select("answer")
+    .all();
 
   const served = new Set([
     ...answers.flatMap(({ answer }) => readPracticeMistakeId(answer) ?? []),

@@ -1,18 +1,16 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, and, prisma } from "@zoonk/db";
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { readLessonMapSentences } from "../../library/lessons/lesson-map";
-import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { CURRENT_STEPS, isCurrentStep } from "../../library/lessons/lesson-versions";
 import { listPaidDocuments } from "./_utils/paid-documents";
 
 const MAX_FAILURES = 3;
 /** Enough of a lesson to see which names, numbers and steps it teaches. */
 const MAX_LESSON_TEXT = 4000;
 
-const OWES_CHECK = {
-  noticeFailures: { lt: MAX_FAILURES },
-  unnoticedChangedAt: { not: null },
-} as const;
+const owesCheck: Filter<"Source"> = (source) =>
+  and(source.noticeFailures.lt(MAX_FAILURES), source.unnoticedChangedAt.isNotNull());
 
 /**
  * Internal bridge for the daily sweep: documents whose changed pages were saved but never checked,
@@ -20,18 +18,25 @@ const OWES_CHECK = {
  */
 export function listDocumentsOwingChecks(): Promise<string[]> {
   return listPaidDocuments({
-    orderBy: [{ id: "asc" }],
-    where: { sources: { some: { source: OWES_CHECK } }, state: { in: ["failed", "ready"] } },
+    where: (document) =>
+      and(
+        document.sources.some((page) => page.source.some(owesCheck)),
+        document.state.in(["failed", "ready"]),
+      ),
   });
 }
 
 /** Internal workflow bridge: the document's pages that changed since their lessons were checked. */
 export async function listChangedPages(documentId: string): Promise<string[]> {
-  const sources = await prisma.source.findMany({
-    orderBy: { unnoticedChangedAt: "asc" },
-    select: { id: true },
-    where: { ...OWES_CHECK, brandDocuments: { some: { documentId } } },
-  });
+  const sources = await prisma.orm.public.Source.where((row, tools) =>
+    and(
+      owesCheck(row, tools),
+      row.brandDocuments.some((brandDocument) => brandDocument.documentId.eq(documentId)),
+    ),
+  )
+    .orderBy((row) => row.unnoticedChangedAt.asc())
+    .select("id")
+    .all();
 
   return sources.map((source) => source.id);
 }
@@ -41,19 +46,22 @@ function readOlderText({
   contentHash,
   organizationId,
   sourceId,
-}: Pick<ChangedPage, "contentHash" | "organizationId" | "sourceId">) {
-  return {
-    contentStatus: "completed" as const,
-    homeChapter: { homeCourse: { archivedAt: null } },
-    organizationId,
-    setAsideAt: null,
-    steps: {
-      some: {
-        ...CURRENT_STEPS,
-        sources: { some: { contentHash: { not: contentHash }, sourceId } },
-      },
-    },
-  };
+}: Pick<ChangedPage, "contentHash" | "organizationId" | "sourceId">): Filter<"Lesson"> {
+  return (lesson) =>
+    and(
+      lesson.contentStatus.eq("completed"),
+      lesson.homeChapter.some((chapter) => chapter.homeCourse.some({ archivedAt: null })),
+      lesson.organizationId.eq(organizationId),
+      lesson.setAsideAt.isNull(),
+      lesson.steps.some((step, tools) =>
+        and(
+          isCurrentStep(step, tools),
+          step.sources.some((cited) =>
+            and(cited.contentHash.neq(contentHash), cited.sourceId.eq(sourceId)),
+          ),
+        ),
+      ),
+    );
 }
 
 export type ChangedPage = {
@@ -72,7 +80,7 @@ export type ChangedPage = {
  * Null when nobody has to look, which settles the change.
  */
 export async function loadChangedPage(sourceId: string): Promise<ChangedPage | null> {
-  const source = await prisma.source.findFirst({ where: { ...OWES_CHECK, id: sourceId } });
+  const source = await prisma.orm.public.Source.where({ id: sourceId }).where(owesCheck).first();
 
   if (!source?.organizationId || !source.unnoticedChanges) {
     return null;
@@ -80,11 +88,12 @@ export async function loadChangedPage(sourceId: string): Promise<ChangedPage | n
 
   const { contentHash, organizationId, unnoticedRevision } = source;
 
-  const lessons = await prisma.lesson.findMany({
-    orderBy: { id: "asc" },
-    select: { id: true },
-    where: readOlderText({ contentHash, organizationId, sourceId }),
-  });
+  const lessons = await prisma.orm.public.Lesson.where(
+    readOlderText({ contentHash, organizationId, sourceId }),
+  )
+    .orderBy((row) => row.id.asc())
+    .select("id")
+    .all();
 
   if (lessons.length === 0) {
     await settleChangedPage({ keptLessonIds: [], revision: unnoticedRevision, sourceId });
@@ -111,17 +120,17 @@ export async function loadLessonsToCheck({
   lessonIds: readonly string[];
   page: Pick<ChangedPage, "contentHash" | "organizationId" | "sourceId">;
 }) {
-  const lessons = await prisma.lesson.findMany({
-    orderBy: { id: "asc" },
-    select: {
-      canDo: true,
-      id: true,
-      steps: { orderBy: { position: "asc" }, select: { content: true }, where: CURRENT_STEPS },
-      summary: true,
-      title: true,
-    },
-    where: { ...readOlderText(page), id: { in: [...lessonIds] } },
-  });
+  const lessons = await prisma.orm.public.Lesson.where(readOlderText(page))
+    .where((row) => row.id.in([...lessonIds]))
+    .orderBy((row) => row.id.asc())
+    .select("canDo", "id", "summary", "title")
+    .include("steps", (steps) =>
+      steps
+        .where(CURRENT_STEPS)
+        .orderBy((step) => step.position.asc())
+        .select("content"),
+    )
+    .all();
 
   return lessons.map((lesson) => ({
     canDo: lesson.canDo,
@@ -148,31 +157,32 @@ export async function settleChangedPage({
   revision: number;
   sourceId: string;
 }): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    const { count } = await tx.source.updateMany({
-      data: {
-        noticeFailures: 0,
-        unnoticedChangedAt: null,
-        unnoticedChanges: null,
-        unnoticedFromHash: null,
-        unnoticedRevision: { increment: 1 },
-      },
-      where: { id: sourceId, unnoticedRevision: revision },
-    });
+  await prisma.transaction(async (tx) => {
+    const count = await tx.orm.public.Source.where({
+      id: sourceId,
+      unnoticedRevision: revision,
+    }).updateAndCount((current, { fns }) => ({
+      noticeFailures: 0,
+      unnoticedChangedAt: null,
+      unnoticedChanges: null,
+      unnoticedFromHash: null,
+      unnoticedRevision: fns.add(current.unnoticedRevision, 1),
+    }));
 
     if (count === 0 || keptLessonIds.length === 0) {
       return;
     }
 
-    const { contentHash } = await tx.source.findUniqueOrThrow({
-      select: { contentHash: true },
-      where: { id: sourceId },
-    });
+    const { contentHash } = await tx.orm.public.Source.where({ id: sourceId })
+      .select("contentHash")
+      .firstOrThrow();
 
-    await tx.stepSource.updateMany({
-      data: { contentHash },
-      where: { sourceId, step: { lessonId: { in: [...keptLessonIds] } } },
-    });
+    await tx.orm.public.StepSource.where((row) =>
+      and(
+        row.sourceId.eq(sourceId),
+        row.step.some((step) => step.lessonId.in([...keptLessonIds])),
+      ),
+    ).updateAndCount({ contentHash });
   });
 }
 
@@ -184,8 +194,8 @@ export async function recordFailedPageCheck({
   revision: number;
   sourceId: string;
 }): Promise<void> {
-  await prisma.source.updateMany({
-    data: { noticeFailures: { increment: 1 } },
-    where: { id: sourceId, unnoticedRevision: revision },
-  });
+  await prisma.orm.public.Source.where({
+    id: sourceId,
+    unnoticedRevision: revision,
+  }).updateAndCount((current, { fns }) => ({ noticeFailures: fns.add(current.noticeFailures, 1) }));
 }

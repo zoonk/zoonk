@@ -14,10 +14,11 @@ export async function loadMissingGraphBands({
   db?: TransactionClient;
   graph: unknown;
 }): Promise<CourseLevel[]> {
-  const skills = await db.skill.findMany({
-    select: { level: true },
-    where: { id: { in: parsePlanGraph(graph).skills.map((skill) => skill.skillId) } },
-  });
+  const skills = await db.orm.public.Skill.where((row) =>
+    row.id.in(parsePlanGraph(graph).skills.map((skill) => skill.skillId)),
+  )
+    .select("level")
+    .all();
 
   return findMissingLanguageBands(skills.flatMap(({ level }) => (level ? [{ level }] : [])));
 }

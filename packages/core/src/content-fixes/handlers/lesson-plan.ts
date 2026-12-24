@@ -4,7 +4,7 @@ import {
   estimateLessonMinutes,
   getLessonSpecIssues,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, found, related, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
@@ -141,14 +141,12 @@ async function resolve(
   db: TransactionClient,
   { id, restore, setPlan }: Proposed,
 ): Promise<Resolution<Stored>> {
-  const row = await db.lesson.findUnique({
-    select: {
-      estimatedMinutes: true,
-      skills: { select: { skill: { select: { normalizedName: true } } } },
-      spec: true,
-    },
-    where: { id },
-  });
+  const row = await db.orm.public.Lesson.where({ id })
+    .select("estimatedMinutes", "spec")
+    .include("skills", (skills) =>
+      skills.select("skillId").include("skill", (skill) => skill.select("normalizedName")),
+    )
+    .first();
 
   if (!isJsonObject(row?.spec)) {
     return refuse(row ? "This lesson has no stored plan to fix." : `No Lesson with id ${id}.`);
@@ -166,7 +164,7 @@ async function resolve(
     return refuse("The lesson plan changed after this fix was applied.");
   }
 
-  const linkedNames = row.skills.map(({ skill }) => skill.normalizedName);
+  const linkedNames = row.skills.map(({ skill }) => related(skill).normalizedName);
 
   const next: PreparedPlan = restore
     ? { estimatedMinutes: restore.estimatedMinutes, spec: setPlan }
@@ -236,12 +234,15 @@ export const lessonPlanSet = defineFixHandler<typeof MODEL, Proposed, Stored>({
   apply: async (tx, { fields: [spec, estimate], id }) => {
     const row = estimate
       ? null
-      : await tx.lesson.findUniqueOrThrow({ select: { updatedAt: true }, where: { id } });
+      : await tx.orm.public.Lesson.where({ id }).select("updatedAt").firstOrThrow();
 
-    await tx.lesson.update({
-      data: { estimatedMinutes: estimate?.after, spec: spec.after, updatedAt: row?.updatedAt },
-      where: { id },
-    });
+    await found(
+      tx.orm.public.Lesson.where({ id }).updateAll({
+        estimatedMinutes: estimate?.after,
+        spec: spec.after,
+        updatedAt: row?.updatedAt,
+      }),
+    );
   },
   model: MODEL,
   op: OP,

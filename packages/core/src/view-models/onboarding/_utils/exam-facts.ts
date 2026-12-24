@@ -198,10 +198,9 @@ export async function readMatchedExam({
 
   const blueprint =
     best &&
-    (await prisma.examBlueprint.findUnique({
-      select: { edition: true, id: true, language: true, structure: true },
-      where: { id: best.id },
-    }));
+    (await prisma.orm.public.ExamBlueprint.where({ id: best.id })
+      .select("edition", "id", "language", "structure")
+      .first());
 
   return blueprint ? readStoredExam({ blueprint, lookup }) : null;
 }

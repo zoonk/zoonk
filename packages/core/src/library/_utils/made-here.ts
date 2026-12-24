@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, and, countRows, likePattern, or, prisma } from "@zoonk/db";
 import { type LearnerScope, goalsOf } from "../../learner/_utils/learner-scope";
 import { mistakesOf, visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { givenTo } from "../sources/own-sources";
@@ -13,42 +13,43 @@ export type ContentKind = "chapter" | "course" | "lesson" | "source";
 async function findGoalLessons({ ids, learner }: { ids: string[]; learner: LearnerScope }) {
   const goal = goalsOf(learner);
 
-  return prisma.lesson.findMany({
-    select: { id: true },
-    where: {
-      OR: [
-        { homeChapter: { homeCourse: { goals: { some: goal } } } },
-        { openingGoals: { some: goal } },
-        { planItems: { some: { plan: { goal } } } },
-      ],
-      id: { in: ids },
-    },
-  });
+  return prisma.orm.public.Lesson.where((row) =>
+    and(
+      or(
+        row.homeChapter.some((homeChapter) =>
+          homeChapter.homeCourse.some((homeCourse) => homeCourse.goals.some(goal)),
+        ),
+        row.openingGoals.some(goal),
+        row.planItems.some((planItem) => planItem.plan.some((plan) => plan.goal.some(goal))),
+      ),
+      row.id.in(ids),
+    ),
+  )
+    .select("id")
+    .all();
 }
 
 /** One written for a mistake made here teaches a skill that has the mistake's own id, or its skill. */
 async function findMistakeLessonIds({ ids, learner }: { ids: string[]; learner: LearnerScope }) {
-  const taught = await prisma.lessonSkill.findMany({
-    select: { lessonId: true, skillId: true },
-    where: { lessonId: { in: ids }, skill: { ownerId: learner.userId } },
-  });
+  const taught = await prisma.orm.public.LessonSkill.where((row) =>
+    and(
+      row.lessonId.in(ids),
+      row.skill.some((skill) => skill.ownerId.eq(learner.userId)),
+    ),
+  )
+    .select("lessonId", "skillId")
+    .all();
 
   const skillIds = taught.map(({ skillId }) => skillId);
 
   const mistakes =
     skillIds.length === 0
       ? []
-      : await prisma.mistake.findMany({
-          select: { id: true, skillId: true },
-          where: {
-            ...visibleMistakeWhere,
-            ...mistakesOf(learner),
-            AND: [
-              ...(mistakesOf(learner).AND ?? []),
-              { OR: [{ id: { in: skillIds } }, { skillId: { in: skillIds } }] },
-            ],
-          },
-        });
+      : await prisma.orm.public.Mistake.where(visibleMistakeWhere)
+          .where(mistakesOf(learner))
+          .where((mistake) => or(mistake.id.in(skillIds), mistake.skillId.in(skillIds)))
+          .select("id", "skillId")
+          .all();
 
   const missed = new Set(mistakes.flatMap(({ id, skillId }) => [id, skillId]));
   return taught.flatMap(({ lessonId, skillId }) => (missed.has(skillId) ? [lessonId] : []));
@@ -56,19 +57,24 @@ async function findMistakeLessonIds({ ids, learner }: { ids: string[]; learner: 
 
 /** The practice after a plan's first stop stays off the plan, so it's known by the stop it follows. */
 async function findPracticeIds({ ids, learner }: { ids: string[]; learner: LearnerScope }) {
-  const practices = await prisma.lesson.findMany({
-    select: { id: true, identityKey: true },
-    where: { id: { in: ids }, identityKey: { endsWith: PRACTICE_KEY_END } },
-  });
+  const practices = await prisma.orm.public.Lesson.where((row) =>
+    and(row.id.in(ids), row.identityKey.like(likePattern.endsWith(PRACTICE_KEY_END))),
+  )
+    .select("id", "identityKey")
+    .all();
 
   const followed = await Promise.all(
     practices.map(({ identityKey }) =>
-      prisma.planItem.count({
-        where: {
-          lesson: { identityKey: identityKey.slice(0, -PRACTICE_KEY_END.length) },
-          plan: { goal: goalsOf(learner) },
-        },
-      }),
+      countRows(
+        prisma.orm.public.PlanItem.where((row) =>
+          and(
+            row.lesson.some((lesson) =>
+              lesson.identityKey.eq(identityKey.slice(0, -PRACTICE_KEY_END.length)),
+            ),
+            row.plan.some((plan) => plan.goal.some(goalsOf(learner))),
+          ),
+        ),
+      ),
     ),
   );
 
@@ -102,17 +108,24 @@ export async function findMadeHere({
     return new Set();
   }
 
-  const id = { in: ids };
-  const select = { id: true } as const;
-  const course = { goals: { some: goalsOf(learner) } };
+  const followed: Filter<"Course"> = (course) => course.goals.some(goalsOf(learner));
 
   switch (kind) {
     case "chapter": {
-      const rows = await prisma.chapter.findMany({ select, where: { homeCourse: course, id } });
+      const rows = await prisma.orm.public.Chapter.where((chapter) =>
+        and(chapter.homeCourse.some(followed), chapter.id.in(ids)),
+      )
+        .select("id")
+        .all();
+
       return new Set(rows.map((row) => row.id));
     }
     case "course": {
-      const rows = await prisma.course.findMany({ select, where: { ...course, id } });
+      const rows = await prisma.orm.public.Course.where(followed)
+        .where((course) => course.id.in(ids))
+        .select("id")
+        .all();
+
       return new Set(rows.map((row) => row.id));
     }
     case "lesson":
@@ -120,10 +133,10 @@ export async function findMadeHere({
     case "source": {
       const { organizationId, userId } = learner;
 
-      const rows = await prisma.learnerSource.findMany({
-        select: { sourceId: true },
-        where: { ...givenTo(organizationId), sourceId: id, userId },
-      });
+      const rows = await prisma.orm.public.LearnerSource.where(givenTo(organizationId))
+        .where((row) => and(row.sourceId.in(ids), row.userId.eq(userId)))
+        .select("sourceId")
+        .all();
 
       return new Set(rows.map((row) => row.sourceId));
     }

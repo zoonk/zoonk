@@ -5,7 +5,7 @@ import { type Save } from "./generation";
 
 export async function saveProducts(tx: TransactionClient, input: Save, sourceId: string) {
   const { organizationId, site, provenance, page, translation } = input;
-  const products = await tx.product.findMany({ where: { organizationId } });
+  const products = await tx.orm.public.Product.where({ organizationId }).all();
   const byName = new Map(products.map((row) => [row.normalizedName, row.id]));
   const taken = products.map((row) => row.slug);
   const names = new Map(page.products.map((product) => [toNameKey(product.name), product]));
@@ -32,10 +32,7 @@ export async function saveProducts(tx: TransactionClient, input: Save, sourceId:
     });
 
     if (data.length > 0) {
-      const created = await tx.product.createManyAndReturn({
-        data,
-        select: { id: true, normalizedName: true },
-      });
+      const created = await tx.orm.public.Product.select("id", "normalizedName").createAll(data);
 
       for (const product of created) {
         byName.set(product.normalizedName, product.id);

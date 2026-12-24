@@ -28,16 +28,13 @@ async function findExactProblem({
   organizationId,
   title,
 }: ProblemIdentityRequest): Promise<string | null> {
-  const problem = await prisma.brandProblem.findUnique({
-    select: { id: true },
-    where: {
-      organizationLanguageIdentity: {
-        identityKey: getProblemIdentityKey(title),
-        language,
-        organizationId,
-      },
-    },
-  });
+  const problem = await prisma.orm.public.BrandProblem.where({
+    identityKey: getProblemIdentityKey(title),
+    language,
+    organizationId,
+  })
+    .select("id")
+    .first();
 
   return problem?.id ?? null;
 }
@@ -55,10 +52,9 @@ function findProblemCandidateIds({
 export async function loadProblemCandidates(
   ids: readonly string[],
 ): Promise<LibraryIdentityCandidate[]> {
-  const problems = await prisma.brandProblem.findMany({
-    select: { id: true, summary: true, title: true },
-    where: { id: { in: [...ids] } },
-  });
+  const problems = await prisma.orm.public.BrandProblem.where((row) => row.id.in([...ids]))
+    .select("id", "summary", "title")
+    .all();
 
   return problems.map(({ id, summary, title }) => ({ id, item: { description: summary, title } }));
 }

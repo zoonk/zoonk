@@ -37,10 +37,10 @@ export async function findLearnerLanguageGoal({
   }
 
   const [goals, activeGoalId] = await Promise.all([
-    db.goal.findMany({
-      orderBy: { updatedAt: "desc" },
-      where: { kind: "language", organizationId, targetLanguage, userId },
-    }),
+    db.orm.public.Goal.where({ kind: "language", targetLanguage, userId })
+      .with((matching) => organizationId && matching.where({ organizationId }))
+      .orderBy((goal) => goal.updatedAt.desc())
+      .all(),
     activeGoal === undefined
       ? findActiveGoalId(userId, undefined, db, organizationId)
       : (activeGoal?.id ?? null),

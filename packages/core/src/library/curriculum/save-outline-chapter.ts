@@ -2,7 +2,7 @@ import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type generateCourseOutline } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { type CourseLevel, prisma } from "@zoonk/db";
-import { COURSE_ORGANIZATION_SELECT, getCourseContentOwner } from "../_utils/content-organization";
+import { getCourseContentOwner } from "../_utils/content-organization";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { attachChapterToCourse } from "../chapters/attach-course-chapter";
 import { parseChapterTools } from "../chapters/chapter-tools";
@@ -183,10 +183,10 @@ function getChapterArea({
 type ChapterInput = ChapterContext & { chapter: OutlineChapter; position: number };
 
 export async function planOutlineChapter({ chapter, position, ...chapterContext }: ChapterInput) {
-  const course = await prisma.course.findUniqueOrThrow({
-    select: { ...COURSE_ORGANIZATION_SELECT, id: true, title: true, visibility: true },
-    where: { id: chapterContext.courseId },
-  });
+  const course = await prisma.orm.public.Course.where({ id: chapterContext.courseId })
+    .select("id", "organizationId", "title", "visibility")
+    .include("organization", (organization) => organization.select("slug"))
+    .firstOrThrow();
 
   const context = {
     ...chapterContext,
@@ -249,11 +249,10 @@ export async function finishOutlineChapter({
     });
   }
 
-  const lessons = await prisma.chapterLesson.findMany({
-    orderBy: { position: "asc" },
-    select: { lessonId: true },
-    where: { chapterId },
-  });
+  const lessons = await prisma.orm.public.ChapterLesson.where({ chapterId })
+    .orderBy((row) => row.position.asc())
+    .select("lessonId")
+    .all();
 
   return { chapterId, kept, lessonIds: lessons.map((lesson) => lesson.lessonId) };
 }

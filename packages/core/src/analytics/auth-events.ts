@@ -9,8 +9,8 @@ async function hasGuestLearning(userId: string): Promise<boolean> {
   const where = { userId };
 
   const [goal, event] = await Promise.all([
-    prisma.goal.findFirst({ select: { id: true }, where }),
-    prisma.learningEvent.findFirst({ select: { id: true }, where }),
+    prisma.orm.public.Goal.where(where).select("id").first(),
+    prisma.orm.public.LearningEvent.where(where).select("id").first(),
   ]);
 
   return Boolean(goal ?? event);

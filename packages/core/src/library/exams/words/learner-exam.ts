@@ -173,12 +173,12 @@ async function loadLearnerWords(
     return null;
   }
 
-  const row = await db.examBlueprintWords.findUnique({
-    select: { words: true },
-    where: {
-      blueprintLanguage: { examBlueprintId: blueprint.id, language: getBaseLanguage(language) },
-    },
-  });
+  const row = await db.orm.public.ExamBlueprintWords.where({
+    examBlueprintId: blueprint.id,
+    language: getBaseLanguage(language),
+  })
+    .select("words")
+    .first();
 
   const stored = toExamWords(row?.words);
 
@@ -207,7 +207,7 @@ export async function loadLearnerBlueprint(
   }: { examBlueprintId: string; language: string; wording?: Wording },
   db: TransactionClient = prisma,
 ): Promise<LearnerBlueprint<ExamBlueprint> | null> {
-  const blueprint = await db.examBlueprint.findUnique({ where: { id: examBlueprintId } });
+  const blueprint = await db.orm.public.ExamBlueprint.where({ id: examBlueprintId }).first();
   return blueprint && toLearnerBlueprint({ blueprint, language, wording }, db);
 }
 

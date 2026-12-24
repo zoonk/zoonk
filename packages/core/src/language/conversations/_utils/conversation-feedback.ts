@@ -93,10 +93,9 @@ async function writeExamTaskFeedback({
 }
 
 async function writeCallFeedback(input: ReviewInput): Promise<WrittenFeedback> {
-  const profile = await prisma.userLearningProfile.findUnique({
-    select: { addressForm: true },
-    where: { userId: input.userId },
-  });
+  const profile = await prisma.orm.public.UserLearningProfile.where({ userId: input.userId })
+    .select("addressForm")
+    .first();
 
   const { data, provenance } = await writeConversationFeedback({
     addressForm: profile?.addressForm ?? undefined,

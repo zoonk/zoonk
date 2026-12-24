@@ -19,25 +19,24 @@ describe("finishing a path", () => {
 
     const [known, studied] = library.lessons;
 
-    await prisma.$transaction([
-      prisma.planItem.updateMany({
-        data: { status: "testedOut" },
-        where: { lessonId: known!.id, planId: plan.id },
-      }),
-      prisma.planItem.updateMany({
-        data: { completedAt: new Date(), status: "done" },
-        where: { lessonId: studied!.id, planId: plan.id },
-      }),
-    ]);
+    await prisma.transaction(async (tx) => {
+      await tx.orm.public.PlanItem.where({ lessonId: known!.id, planId: plan.id }).updateAndCount({
+        status: "testedOut",
+      });
+
+      await tx.orm.public.PlanItem.where({ lessonId: studied!.id, planId: plan.id }).updateAndCount(
+        { completedAt: new Date(), status: "done" },
+      );
+    });
 
     await expect(getGoalPath(goal.id)).resolves.toMatchObject({
       plan: { numbers: { known: 1, studied: 1, total: 2 }, state: null },
       status: "ready",
     });
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: new Date(), status: "done" },
-      where: { kind: "boss", planId: plan.id },
+    await prisma.orm.public.PlanItem.where({ kind: "boss", planId: plan.id }).updateAndCount({
+      completedAt: new Date(),
+      status: "done",
     });
 
     await expect(getGoalPath(goal.id)).resolves.toMatchObject({

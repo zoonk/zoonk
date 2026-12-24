@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
   fixtureLanguageCode,
@@ -83,7 +83,7 @@ describe("returning to the Plan after answering a test question", () => {
       storeLevelTestBankFixture({ content, pair }),
     ]);
 
-    await prisma.goal.update({ data: pair, where: { id: goal.id } });
+    await found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll(pair));
 
     mockSession(user.id);
     const started = await startLanguageLevelTest({ goalId: goal.id });

@@ -1,5 +1,5 @@
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
-import { prisma } from "@zoonk/db";
+import { found, prisma, toJson } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { listeningContent, listeningSetFixture } from "@zoonk/testing/fixtures/listening";
 import { choiceItemContent, itemSetFixture } from "@zoonk/testing/fixtures/skills";
@@ -132,16 +132,15 @@ describe("a mock mistake's saved stimulus", () => {
         }),
       ]);
 
-      await prisma.item.update({
-        data: {
-          content: stimulusQuestion(format),
+      await found(
+        prisma.orm.public.Item.where({ id: itemId }).updateAll({
+          content: toJson(stimulusQuestion(format)),
           format,
           mediaAssetId: picture.id,
           setId: set.id,
           setPosition: 0,
-        },
-        where: { id: itemId },
-      });
+        }),
+      );
 
       const withStimulus = await runningMock(blockId);
 
@@ -165,7 +164,10 @@ describe("a mock mistake's saved stimulus", () => {
         { status: "finished" },
       );
 
-      const saved = await prisma.mistake.findFirstOrThrow({ where: { itemId, userId: user.id } });
+      const saved = await prisma.orm.public.Mistake.where({
+        itemId,
+        userId: user.id,
+      }).firstOrThrow();
 
       const stimulus = {
         context: shown.context,
@@ -187,8 +189,8 @@ describe("a mock mistake's saved stimulus", () => {
 
       expect(saved.snapshot).toMatchObject(stimulus);
 
-      await prisma.item.delete({ where: { id: itemId } });
-      await prisma.itemSet.delete({ where: { id: set.id } });
+      await found(prisma.orm.public.Item.where({ id: itemId }).deleteAll());
+      await found(prisma.orm.public.ItemSet.where({ id: set.id }).deleteAll());
 
       const notebook = await listCurrentUserMistakes(
         mistakeListInputSchema.parse({ goalId: goal.id }),
@@ -223,16 +225,15 @@ describe("a mock mistake's saved stimulus", () => {
       const content = listeningContent({ uniqueLine: "My booking number is 1234." });
       const set = await listeningSetFixture({ content, mediaAssetId: audio.id });
 
-      await prisma.item.update({
-        data: {
-          content: stimulusQuestion(format),
+      await found(
+        prisma.orm.public.Item.where({ id: itemId }).updateAll({
+          content: toJson(stimulusQuestion(format)),
           format,
           mediaAssetId: picture.id,
           setId: set.id,
           setPosition: 0,
-        },
-        where: { id: itemId },
-      });
+        }),
+      );
 
       const withStimulus = await runningMock(blockId);
 
@@ -251,7 +252,11 @@ describe("a mock mistake's saved stimulus", () => {
       });
 
       await finishAndSettle({ blockId, input: { timeZone: "UTC" } });
-      const saved = await prisma.mistake.findFirstOrThrow({ where: { itemId, userId: user.id } });
+
+      const saved = await prisma.orm.public.Mistake.where({
+        itemId,
+        userId: user.id,
+      }).firstOrThrow();
 
       const transcript = content.script.turns.map((turn) => ({
         speaker: turn.speaker,
@@ -262,8 +267,8 @@ describe("a mock mistake's saved stimulus", () => {
 
       expect(saved.snapshot).toMatchObject(support);
 
-      await prisma.item.delete({ where: { id: itemId } });
-      await prisma.itemSet.delete({ where: { id: set.id } });
+      await found(prisma.orm.public.Item.where({ id: itemId }).deleteAll());
+      await found(prisma.orm.public.ItemSet.where({ id: set.id }).deleteAll());
 
       const notebook = await listCurrentUserMistakes(
         mistakeListInputSchema.parse({ goalId: goal.id }),

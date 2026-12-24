@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type LanguageSkillGraph, type TransactionClient, prisma } from "@zoonk/db";
+import { type LanguageSkillGraph, type TransactionClient, and, countRows, prisma } from "@zoonk/db";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { normalizeString } from "@zoonk/utils/string";
 import { loadCourseOutline } from "../../goals/_utils/course-outline";
@@ -33,9 +33,11 @@ type SharedInputs = Parameters<typeof isSharedExamGraph>[0]["inputs"] &
 type GraphKey = { examBlueprintId: string; language: string };
 
 async function hasOnlySharedCourses(courseIds: readonly string[]): Promise<boolean> {
-  const privateCourses = await prisma.course.count({
-    where: { id: { in: [...courseIds] }, visibility: "private" },
-  });
+  const privateCourses = await countRows(
+    prisma.orm.public.Course.where((row) =>
+      and(row.id.in([...courseIds]), row.visibility.eq("private")),
+    ),
+  );
 
   return courseIds.length > 0 && privateCourses === 0;
 }
@@ -60,7 +62,10 @@ function findSharedExam({
 
 /** A graph is kept in a language only once the exam's every text has a wording in it. */
 async function loadGraphNotice(key: GraphKey, tx: TransactionClient) {
-  const official = await tx.examBlueprint.findUniqueOrThrow({ where: { id: key.examBlueprintId } });
+  const official = await tx.orm.public.ExamBlueprint.where({
+    id: key.examBlueprintId,
+  }).firstOrThrow();
+
   return toLearnerBlueprint({ blueprint: official, language: key.language, wording: "store" }, tx);
 }
 
@@ -86,10 +91,10 @@ export async function saveExamSkillGraph({
 
   const { examBlueprintId } = key;
 
-  const goal = await prisma.goal.findUnique({
-    select: { primaryCourse: { select: { format: true, id: true } } },
-    where: { id: inputs.goal.id },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: inputs.goal.id })
+    .select("id")
+    .include("primaryCourse", (primaryCourse) => primaryCourse.select("format", "id"))
+    .first();
 
   const examCourse = goal?.primaryCourse?.format === "exam" ? goal.primaryCourse : null;
   const kept = { primaryCourseId: examCourse?.id ?? null, ...provenance };
@@ -100,15 +105,15 @@ export async function saveExamSkillGraph({
   }
 
   if (stored && isDeepStrictEqual(parsePlanGraph(stored.graph), parsePlanGraph(graph))) {
-    await prisma.examSkillGraph.updateMany({
-      data: kept,
-      where: { id: stored.id, runId: provenance.runId },
-    });
+    await prisma.orm.public.ExamSkillGraph.where({
+      id: stored.id,
+      runId: provenance.runId,
+    }).updateAndCount(kept);
 
     return;
   }
 
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     await lockSourceBlueprint(tx, examBlueprintId);
 
     const latest = await findExamSkillGraph(key, tx);
@@ -131,17 +136,19 @@ export async function saveExamSkillGraph({
     const pruned = await prunePlanNoticeGraph({ db: tx, graph, subjects: outline.subjects });
 
     if (!latest) {
-      await tx.examSkillGraph.create({
-        data: { ...kept, ...key, graph: toStoredGraph(pruned.graph) },
+      await tx.orm.public.ExamSkillGraph.create({
+        ...kept,
+        ...key,
+        graph: toStoredGraph(pruned.graph),
       });
 
       return;
     }
 
-    await tx.examSkillGraph.updateMany({
-      data: { ...kept, graph: toStoredGraph(pruned.graph) },
-      where: { id: latest.id, runId: provenance.runId },
-    });
+    await tx.orm.public.ExamSkillGraph.where({
+      id: latest.id,
+      runId: provenance.runId,
+    }).updateAndCount({ ...kept, graph: toStoredGraph(pruned.graph) });
   });
 }
 
@@ -215,7 +222,7 @@ async function findStoredGraph({
   const promptKey = findLanguageGraphKey({ inputs, scope });
 
   const stored = promptKey
-    ? await prisma.languageSkillGraph.findUnique({ where: { promptKey } })
+    ? await prisma.orm.public.LanguageSkillGraph.where({ promptKey }).first()
     : null;
 
   return stored && !(await lacksLanguageBand(stored.graph)) ? stored : null;
@@ -242,10 +249,9 @@ async function toReusableCurriculum({
 
   const course = startedCourse && {
     ...startedCourse,
-    ...(await prisma.course.findUniqueOrThrow({
-      select: { format: true },
-      where: { id: startedCourse.id },
-    })),
+    ...(await prisma.orm.public.Course.where({ id: startedCourse.id })
+      .select("format")
+      .firstOrThrow()),
   };
 
   const teachesNothing = course && getExamCourseSkills({ course, examGraph: graph }).length === 0;
@@ -317,10 +323,9 @@ export async function claimLanguageSkillGraph({
     return null;
   }
 
-  const goal = await prisma.goal.findUnique({
-    select: { primaryCourseId: true },
-    where: { id: inputs.goal.id },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: inputs.goal.id })
+    .select("primaryCourseId")
+    .first();
 
   const kept = {
     ...provenance,
@@ -328,12 +333,11 @@ export async function claimLanguageSkillGraph({
     primaryCourseId: goal?.primaryCourseId ?? null,
   };
 
-  await prisma.languageSkillGraph.createMany({
-    data: [{ ...kept, promptKey }],
-    skipDuplicates: true,
+  await prisma.orm.public.LanguageSkillGraph.createAndCount([{ ...kept, promptKey }], {
+    onConflict: "skip",
   });
 
-  const stored = await prisma.languageSkillGraph.findUniqueOrThrow({ where: { promptKey } });
+  const stored = await prisma.orm.public.LanguageSkillGraph.where({ promptKey }).firstOrThrow();
 
   if (stored.runId === provenance.runId) {
     return null;
@@ -345,16 +349,16 @@ export async function claimLanguageSkillGraph({
     return toReusableCurriculum({ inputs, stored });
   }
 
-  const { count } = await prisma.languageSkillGraph.updateMany({
-    data: kept,
-    where: { promptKey, runId: stored.runId },
-  });
+  const count = await prisma.orm.public.LanguageSkillGraph.where({
+    promptKey,
+    runId: stored.runId,
+  }).updateAndCount(kept);
 
   if (count > 0) {
     return null;
   }
 
-  const latest = await prisma.languageSkillGraph.findUniqueOrThrow({ where: { promptKey } });
+  const latest = await prisma.orm.public.LanguageSkillGraph.where({ promptKey }).firstOrThrow();
 
   return latest.runId === provenance.runId
     ? null

@@ -1,9 +1,8 @@
 import { prisma } from "@zoonk/db";
 
 export function listOwed(userId: string) {
-  return prisma.followUp.findMany({
-    orderBy: [{ kind: "asc" }, { key: "asc" }],
-    select: { input: true, key: true, kind: true },
-    where: { userId },
-  });
+  return prisma.orm.public.FollowUp.where({ userId })
+    .orderBy([(row) => row.kind.asc(), (row) => row.key.asc()])
+    .select("input", "key", "kind")
+    .all();
 }

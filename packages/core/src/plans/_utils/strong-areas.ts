@@ -26,10 +26,11 @@ export async function loadStrongAreas({
     }),
   );
 
-  const taught = await prisma.lessonSkill.findMany({
-    select: { lessonId: true, skillId: true },
-    where: { lessonId: { in: [...lessonArea.keys()] } },
-  });
+  const taught = await prisma.orm.public.LessonSkill.where((row) =>
+    row.lessonId.in([...lessonArea.keys()]),
+  )
+    .select("lessonId", "skillId")
+    .all();
 
   const skillArea = new Map([
     ...taught.flatMap((row) => {
@@ -39,11 +40,10 @@ export async function loadStrongAreas({
     ...areaOf,
   ]);
 
-  const answers = await prisma.attempt.groupBy({
-    _count: true,
-    by: ["skillId", "isCorrect"],
-    where: { skillId: { in: [...skillArea.keys()] }, userId },
-  });
+  const answers = await prisma.orm.public.Attempt.where({ userId })
+    .where((row) => row.skillId.in([...skillArea.keys()]))
+    .groupBy("skillId", "isCorrect")
+    .aggregate((aggregate) => ({ count: aggregate.count() }));
 
   const totals = answers.reduce((areas, row) => {
     const area = row.skillId ? skillArea.get(row.skillId) : undefined;
@@ -55,8 +55,8 @@ export async function loadStrongAreas({
     const total = areas.get(area) ?? { answered: 0, right: 0 };
 
     return areas.set(area, {
-      answered: total.answered + row._count,
-      right: total.right + (row.isCorrect ? row._count : 0),
+      answered: total.answered + row.count,
+      right: total.right + (row.isCorrect ? row.count : 0),
     });
   }, new Map<string, { answered: number; right: number }>());
 

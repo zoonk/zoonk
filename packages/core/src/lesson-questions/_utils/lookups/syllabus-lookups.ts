@@ -1,6 +1,6 @@
 import "server-only";
 import { type GoalTutorLookUpResult } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getMistakeSkillIds, loadGoalPlan } from "../../../learner/_utils/goal-skill-graph";
 import { loadPracticeMistakes } from "../../../mistakes/mistake-practice-eligibility";
@@ -137,11 +137,10 @@ function loadAnswers({
   skillIds: string[];
   userId: string;
 }) {
-  return prisma.attempt.groupBy({
-    _count: { id: true },
-    by: ["skillId", "isCorrect"],
-    where: { answeredAt: { gte: since }, skillId: { in: skillIds }, userId },
-  });
+  return prisma.orm.public.Attempt.where({ userId })
+    .where((attempt) => and(attempt.answeredAt.gte(since), attempt.skillId.in(skillIds)))
+    .groupBy("skillId", "isCorrect")
+    .aggregate((aggregate) => ({ answers: aggregate.count() }));
 }
 
 function toChapter(chapter: SyllabusChapter) {
@@ -211,11 +210,11 @@ export async function lookUpSubjectProgress({
 
   const subjects = bySubject.map(({ skillIds: ids, subject }) => {
     const own = answers.filter((group) => group.skillId && ids.has(group.skillId));
-    const total = own.reduce((sum, group) => sum + group._count.id, 0);
+    const total = own.reduce((sum, group) => sum + group.answers, 0);
 
     const right = own
       .filter((group) => group.isCorrect)
-      .reduce((sum, group) => sum + group._count.id, 0);
+      .reduce((sum, group) => sum + group.answers, 0);
 
     const { chapters, more } = pickChapters(subject.chapters);
 

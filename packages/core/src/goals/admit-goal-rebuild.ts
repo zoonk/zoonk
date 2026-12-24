@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, countRows, found, prisma } from "@zoonk/db";
 import { type GoalAudienceChoice } from "@zoonk/db/enums";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
@@ -53,9 +53,9 @@ async function claimRebuild({
   await lockUsageForViewer({ transaction, userId });
 
   const coveredUsed =
-    (await transaction.usageRecord.count({
-      where: { kind: "assist", targetId: coveredTarget, userId },
-    })) > 0;
+    (await countRows(
+      transaction.orm.public.UsageRecord.where({ kind: "assist", targetId: coveredTarget, userId }),
+    )) > 0;
 
   if (!covered || coveredUsed) {
     const { decision } = await claimUsageInWrite({
@@ -79,15 +79,13 @@ async function claimRebuild({
     return { status: "signUpRequired" };
   }
 
-  await transaction.usageRecord.create({
-    data: {
-      createdAt: now,
-      guestSpendMicros: viewer.isGuest ? costMicros : 0,
-      kind: "assist",
-      releasedAt: now,
-      targetId: coveredTarget,
-      userId,
-    },
+  await transaction.orm.public.UsageRecord.create({
+    createdAt: now,
+    guestSpendMicros: viewer.isGuest ? costMicros : 0,
+    kind: "assist",
+    releasedAt: now,
+    targetId: coveredTarget,
+    userId,
   });
 
   return { status: "allowed" };
@@ -109,7 +107,7 @@ export async function admitGoalRebuild({
     revision: followUp.revision,
   };
 
-  const row = await prisma.followUp.findUnique({ select: { userId: true }, where });
+  const row = await prisma.orm.public.FollowUp.where(where).select("userId").first();
 
   if (!row) {
     return null;
@@ -120,7 +118,7 @@ export async function admitGoalRebuild({
   const outcome = await writeLearnerChange<{ changed: boolean; work: RebuildWork | null }>(
     { userId },
     async (tx) => {
-      const current = await tx.followUp.findUnique({ select: { input: true }, where });
+      const current = await tx.orm.public.FollowUp.where(where).select("input").first();
 
       if (!current || !isJsonObject(current.input)) {
         return unchanged({ changed: false, work: null });
@@ -138,10 +136,11 @@ export async function admitGoalRebuild({
       }
 
       const [goal, viewer] = await Promise.all([
-        tx.goal.findUnique({
-          select: { organizationId: true, planRevealedAt: true },
-          where: { id: goalId, kind: { not: "explain" }, userId },
-        }),
+        tx.orm.public.Goal.where((goalRow) =>
+          and(goalRow.id.eq(goalId), goalRow.kind.neq("explain"), goalRow.userId.eq(userId)),
+        )
+          .select("organizationId", "planRevealedAt")
+          .first(),
         getEntitlementViewerFor(userId, tx),
       ]);
 
@@ -163,15 +162,20 @@ export async function admitGoalRebuild({
         const refused =
           viewer && decision && isRefusedUsage(decision) ? toRebuildRefusal(viewer) : null;
 
-        await tx.followUp.update({
-          data: { failedAt: new Date(), input: { ...input, ...(refused && { refused }) } },
-          where,
-        });
+        await found(
+          tx.orm.public.FollowUp.where(where).updateAll({
+            failedAt: new Date(),
+            input: { ...input, ...(refused && { refused }) },
+          }),
+        );
 
         return { changed: true, work: null };
       }
 
-      await tx.followUp.update({ data: { input: { ...input, admitted: true } }, where });
+      await found(
+        tx.orm.public.FollowUp.where(where).updateAll({ input: { ...input, admitted: true } }),
+      );
+
       return { changed: true, work };
     },
   );

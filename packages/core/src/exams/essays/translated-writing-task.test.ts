@@ -37,13 +37,11 @@ describe("a written section the notice lists no tasks for, read in another langu
       userFixture(),
     ]);
 
-    await prisma.examBlueprintWords.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        language: "en",
-        wordedAt: new Date(),
-        words: { [ESSAY]: "Essay", Vestibular: "Vestibular" },
-      },
+    await prisma.orm.public.ExamBlueprintWords.create({
+      examBlueprintId: blueprint.id,
+      language: "en",
+      wordedAt: new Date(),
+      words: { [ESSAY]: "Essay", Vestibular: "Vestibular" },
     });
 
     const [official] = listWrittenTasks({ structure: STRUCTURE });

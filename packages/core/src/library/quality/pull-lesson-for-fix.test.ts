@@ -16,7 +16,7 @@ describe(pullLessonForFix, () => {
     await expect(pullLessonForFix(rewriting.id)).resolves.toBe(false);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: published.id } }),
+      prisma.orm.public.Lesson.where({ id: published.id }).firstOrThrow(),
     ).resolves.toMatchObject({ contentStatus: "failed" });
   });
 });

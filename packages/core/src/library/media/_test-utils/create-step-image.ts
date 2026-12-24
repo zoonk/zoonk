@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { type LibraryImageRequest, drawLibraryImage } from "../_utils/draw-library-image";
 import {
   type StepImageOutcome,
@@ -13,7 +13,9 @@ async function drawChecked(input: LibraryImageRequest) {
   const picture = await drawLibraryImage(input);
 
   if (picture) {
-    await prisma.mediaAsset.update({ data: { checkOwedAt: null }, where: { id: picture.assetId } });
+    await found(
+      prisma.orm.public.MediaAsset.where({ id: picture.assetId }).updateAll({ checkOwedAt: null }),
+    );
   }
 
   return picture;

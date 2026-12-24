@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { buildSourceIdentityKey } from "@zoonk/utils/identity-key";
@@ -15,7 +15,7 @@ import {
 import { splitLawArticles } from "./law-articles";
 import { hashPreviousReading } from "./parse-document";
 import { recordSourceChangeNotice } from "./source-change-notices";
-import { citedSourceSelect, toSourceCitation } from "./source-citation";
+import { CITED_SOURCE, toSourceCitation } from "./source-citation";
 import { SOURCE_READ_VERSION } from "./source-contract";
 import { getOwedSourceChange } from "./unnoticed-changes";
 import {
@@ -82,10 +82,13 @@ async function storeAsFirstReader({
     version: 0,
   });
 
-  await prisma.source.update({
-    data: { contentHash, extractedText: text, readVersion: 0 },
-    where: { id: sourceId },
-  });
+  await found(
+    prisma.orm.public.Source.where({ id: sourceId }).updateAll({
+      contentHash,
+      extractedText: text,
+      readVersion: 0,
+    }),
+  );
 }
 
 function noticePage({ questions, token }: { questions: number; token: string }) {
@@ -98,9 +101,9 @@ describe(findWebSourceCopy, () => {
   });
 
   it.each([
-    { found: true, host: "www.cebraspe.org.br", where: "another address of its site" },
-    { found: false, host: "editais.example", where: "another site" },
-  ])("takes the Library's copy from $where: $found", async ({ found, host }) => {
+    { copied: true, host: "www.cebraspe.org.br", where: "another address of its site" },
+    { copied: false, host: "editais.example", where: "another site" },
+  ])("takes the Library's copy from $where: $copied", async ({ copied, host }) => {
     const word = uniqueWord();
 
     const copy = await sourceFixture({
@@ -123,7 +126,7 @@ describe(findWebSourceCopy, () => {
       url: `https://cdn.cebraspe.org.br/${randomUUID()}.pdf`,
     });
 
-    expect(copyId).toBe(found ? copy.id : null);
+    expect(copyId).toBe(copied ? copy.id : null);
     expect(getCandidateIds(decision)).toContain(copy.id);
   });
 
@@ -203,7 +206,7 @@ describe(storeWebSource, () => {
       url: `${url}#inscricoes`,
     });
 
-    const stored = await prisma.source.findUniqueOrThrow({ where: { id: source.id } });
+    const stored = await prisma.orm.public.Source.where({ id: source.id }).firstOrThrow();
 
     expect(stored).toMatchObject({
       identityKey: url.replace("https://www.", "").replace(/\/$/u, ""),
@@ -248,7 +251,7 @@ describe(storeWebSource, () => {
     await Promise.all([first, second, held.done]);
 
     await expect(
-      prisma.source.findUniqueOrThrow({ select: { title: true }, where: { id: source.id } }),
+      prisma.orm.public.Source.where({ id: source.id }).select("title").firstOrThrow(),
     ).resolves.toStrictEqual({ title: "Lei nº 9.784, de 29 de janeiro de 1999" });
   });
 
@@ -267,8 +270,8 @@ describe(storeWebSource, () => {
     ]);
 
     const [storedLaw, storedNotice] = await Promise.all([
-      prisma.source.findUniqueOrThrow({ where: { id: law.id } }),
-      prisma.source.findUniqueOrThrow({ where: { id: notice.id } }),
+      prisma.orm.public.Source.where({ id: law.id }).firstOrThrow(),
+      prisma.orm.public.Source.where({ id: notice.id }).firstOrThrow(),
     ]);
 
     const lawText = storedLaw.extractedText ?? "";
@@ -294,7 +297,10 @@ describe(refreshWebSource, () => {
     });
 
     const examDate = new Date("2028-04-10T00:00:00Z");
-    await prisma.source.update({ data: { validUntil: examDate }, where: { id: source.id } });
+
+    await found(
+      prisma.orm.public.Source.where({ id: source.id }).updateAll({ validUntil: examDate }),
+    );
 
     servePage(noticePage({ questions: 50, token: "c" }));
 
@@ -323,7 +329,7 @@ describe(refreshWebSource, () => {
     ).resolves.toMatchObject([{ status: "changed" }, { status: "changed" }]);
 
     const [storedExam, storedLaw] = await Promise.all(
-      [exam.id, law.id].map((id) => prisma.source.findUniqueOrThrow({ where: { id } })),
+      [exam.id, law.id].map((id) => prisma.orm.public.Source.where({ id }).firstOrThrow()),
     );
 
     expect([storedExam?.extractedText, storedLaw?.extractedText]).toStrictEqual([
@@ -354,7 +360,9 @@ describe(refreshWebSource, () => {
 
     const readCitation = async () =>
       toSourceCitation(
-        await prisma.source.findUniqueOrThrow({ select: citedSourceSelect, where: { id } }),
+        await prisma.orm.public.Source.where({ id })
+          .select(...CITED_SOURCE)
+          .firstOrThrow(),
       );
 
     await expect(readCitation()).resolves.toMatchObject({
@@ -380,9 +388,13 @@ describe(refreshWebSource, () => {
 
     await expect(refreshWebSource(law.id)).resolves.toMatchObject({ status: "changed" });
 
-    await expect(prisma.source.findUniqueOrThrow({ where: { id: law.id } })).resolves.toMatchObject(
-      { contentHash: law.contentHash, readVersion: SOURCE_READ_VERSION, unnoticedChanges: null },
-    );
+    await expect(
+      prisma.orm.public.Source.where({ id: law.id }).firstOrThrow(),
+    ).resolves.toMatchObject({
+      contentHash: law.contentHash,
+      readVersion: SOURCE_READ_VERSION,
+      unnoticedChanges: null,
+    });
   });
 
   it("still tells learners a law changed when it changed on its first read by a newer reader", async () => {
@@ -398,22 +410,24 @@ describe(refreshWebSource, () => {
     serveBytes(latin1Page("<p>Art. 1º A alíquota é de 15%.</p>"));
     await refreshWebSource(law.id);
 
-    await expect(prisma.source.findUniqueOrThrow({ where: { id: law.id } })).resolves.toMatchObject(
-      { unnoticedChanges: expect.stringContaining("+ Art. 1º A alíquota é de 15%.") },
-    );
+    await expect(
+      prisma.orm.public.Source.where({ id: law.id }).firstOrThrow(),
+    ).resolves.toMatchObject({
+      unnoticedChanges: expect.stringContaining("+ Art. 1º A alíquota é de 15%."),
+    });
   });
 
   it("records the current reader on a law whose text reads the same", async () => {
     servePage(noticePage({ questions: 50, token: "a" }));
 
     const law = await storeWebSource({ ...EDITAL, topic: "regulation", url: newUrl() });
-    await prisma.source.update({ data: { readVersion: 0 }, where: { id: law.id } });
+    await found(prisma.orm.public.Source.where({ id: law.id }).updateAll({ readVersion: 0 }));
 
     await expect(refreshWebSource(law.id)).resolves.toMatchObject({ status: "unchanged" });
 
-    await expect(prisma.source.findUniqueOrThrow({ where: { id: law.id } })).resolves.toMatchObject(
-      { readVersion: SOURCE_READ_VERSION },
-    );
+    await expect(
+      prisma.orm.public.Source.where({ id: law.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ readVersion: SOURCE_READ_VERSION });
   });
 
   it("keeps what each of two saves at once changed in a law, whichever saves first", async () => {
@@ -435,9 +449,9 @@ describe(refreshWebSource, () => {
     held.release();
     await Promise.all([research, check, held.done]);
 
-    const { unnoticedChanges } = await prisma.source.findUniqueOrThrow({
-      where: { id: source.id },
-    });
+    const { unnoticedChanges } = await prisma.orm.public.Source.where({
+      id: source.id,
+    }).firstOrThrow();
 
     expect(unnoticedChanges).toContain("+ Art. 1º A alíquota é de 17%.");
     expect(unnoticedChanges).toContain("+ Art. 2º Declare até maio.");
@@ -465,7 +479,7 @@ describe(refreshWebSource, () => {
     await Promise.all([check, held.done]);
 
     const owed = getOwedSourceChange(
-      await prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      await prisma.orm.public.Source.where({ id: source.id }).firstOrThrow(),
     );
 
     assert(owed, "The change should be owed.");
@@ -482,7 +496,7 @@ describe(refreshWebSource, () => {
     });
 
     await expect(
-      prisma.contentReviewFlag.count({ where: { itemId: fromOldText.id } }),
+      countRows(prisma.orm.public.ContentReviewFlag.where({ itemId: fromOldText.id })),
     ).resolves.toBe(1);
   });
 });

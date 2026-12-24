@@ -1,7 +1,7 @@
 import "server-only";
 import { auth } from "@zoonk/auth";
 import { BRANDS_CLI_CLIENT_ID } from "@zoonk/auth/brand-access-contract";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { headers } from "next/headers";
 import { getSession } from "../users/get-session";
 import { isStaffAccount } from "./staff-account";
@@ -41,19 +41,17 @@ export async function decideCliLogin({
   }
 
   const [login, user] = await Promise.all([
-    prisma.deviceCode.findFirst({
-      select: { oauthClientId: true, scope: true, userCode: true },
-      where: {
-        expiresAt: { gt: new Date() },
-        status: "pending",
-        userCode: toProviderUserCode(userCode),
-        userId: session.user.id,
-      },
-    }),
-    prisma.user.findUnique({
-      select: { banned: true, role: true },
-      where: { id: session.user.id },
-    }),
+    prisma.orm.public.DeviceCode.where((row) =>
+      and(
+        row.expiresAt.gt(new Date()),
+        row.status.eq("pending"),
+        row.userCode.eq(toProviderUserCode(userCode)),
+        row.userId.eq(session.user.id),
+      ),
+    )
+      .select("oauthClientId", "scope", "userCode")
+      .first(),
+    prisma.orm.public.User.where({ id: session.user.id }).select("banned", "role").first(),
   ]);
 
   if (!user) {

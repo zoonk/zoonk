@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
@@ -19,7 +19,9 @@ async function finishedGoal() {
   const user = await userFixture();
   const fixture = await courseGoalFixture({ statuses: [...FINISHED], userId: user.id });
 
-  await prisma.plan.update({ data: { inputsKey: "stages:saved" }, where: { id: fixture.plan.id } });
+  await found(
+    prisma.orm.public.Plan.where({ id: fixture.plan.id }).updateAll({ inputsKey: "stages:saved" }),
+  );
 
   mockSession(user.id);
 
@@ -33,13 +35,12 @@ describe(loadNextLevelOffer, () => {
 
     await expect(loadNextLevelOffer(goal.id)).resolves.toBeNull();
 
-    await prisma.planItem.update({ data: { status: "done" }, where: { id: boss.id } });
+    await found(prisma.orm.public.PlanItem.where({ id: boss.id }).updateAll({ status: "done" }));
 
     await expect(loadNextLevelOffer(goal.id)).resolves.toMatchObject({ kind: "level" });
 
-    await prisma.planItem.updateMany({
-      data: { status: "todo" },
-      where: { kind: "lesson", planId: plan.id },
+    await prisma.orm.public.PlanItem.where({ kind: "lesson", planId: plan.id }).updateAndCount({
+      status: "todo",
     });
 
     await expect(loadNextLevelOffer(goal.id)).resolves.toBeNull();
@@ -47,7 +48,7 @@ describe(loadNextLevelOffer, () => {
 
   it("offers the course's next band, and the goal that already continues there", async () => {
     const { course, goal } = await finishedGoal();
-    await prisma.course.update({ data: { isPublished: true }, where: { id: course.id } });
+    await found(prisma.orm.public.Course.where({ id: course.id }).updateAll({ isPublished: true }));
     const offer = { goalId: goal.id, kind: "level", level: "beginner", title: goal.displayName };
 
     await expect(loadNextLevelOffer(goal.id)).resolves.toStrictEqual({
@@ -65,22 +66,31 @@ describe(loadNextLevelOffer, () => {
 
   it("keeps question, private and unpublished courses out of field links", async () => {
     const { course, goal, user } = await finishedGoal();
-    await prisma.goal.update({ data: { details: { breadth: "bounded" } }, where: { id: goal.id } });
+
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ details: { breadth: "bounded" } }),
+    );
 
     await expect(loadNextLevelOffer(goal.id)).resolves.not.toHaveProperty("field");
 
-    await prisma.course.update({
-      data: { format: "question", isPublished: true },
-      where: { id: course.id },
-    });
+    await found(
+      prisma.orm.public.Course.where({ id: course.id }).updateAll({
+        format: "question",
+        isPublished: true,
+      }),
+    );
 
     await expect(loadNextLevelOffer(goal.id)).resolves.not.toHaveProperty("field");
     await expect(findCoursePathStart(course.id)).resolves.toMatchObject({ goalId: goal.id });
 
-    await prisma.course.update({
-      data: { format: "core", organizationId: null, userId: user.id, visibility: "private" },
-      where: { id: course.id },
-    });
+    await found(
+      prisma.orm.public.Course.where({ id: course.id }).updateAll({
+        format: "core",
+        organizationId: null,
+        userId: user.id,
+        visibility: "private",
+      }),
+    );
 
     await expect(loadNextLevelOffer(goal.id)).resolves.toBeNull();
     await expect(findCoursePathStart(course.id)).resolves.toMatchObject({ goalId: goal.id });
@@ -91,22 +101,28 @@ describe(loadNextLevelOffer, () => {
     const product = await productFixture({ organizationId: organization.id });
     const details = { breadth: "bounded" };
 
-    await prisma.course.update({ data: { isPublished: true }, where: { id: course.id } });
+    await found(prisma.orm.public.Course.where({ id: course.id }).updateAll({ isPublished: true }));
 
-    await prisma.goal.update({
-      data: { details: { ...details, purpose: "careerChange" } },
-      where: { id: goal.id },
-    });
-
-    await expect(findCoursePathStart(course.id)).resolves.toMatchObject({ goalId: goal.id });
-    await expect(loadNextLevelOffer(goal.id)).resolves.not.toHaveProperty("field");
-
-    await prisma.goal.update({ data: { details, productId: product.id }, where: { id: goal.id } });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        details: { ...details, purpose: "careerChange" },
+      }),
+    );
 
     await expect(findCoursePathStart(course.id)).resolves.toMatchObject({ goalId: goal.id });
     await expect(loadNextLevelOffer(goal.id)).resolves.not.toHaveProperty("field");
 
-    await prisma.course.update({ data: { productId: product.id }, where: { id: course.id } });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ details, productId: product.id }),
+    );
+
+    await expect(findCoursePathStart(course.id)).resolves.toMatchObject({ goalId: goal.id });
+    await expect(loadNextLevelOffer(goal.id)).resolves.not.toHaveProperty("field");
+
+    await found(
+      prisma.orm.public.Course.where({ id: course.id }).updateAll({ productId: product.id }),
+    );
+
     const next = await continueGoalAtNextLevel(goal.id);
 
     expect(next.status).toBe("created");
@@ -121,11 +137,13 @@ describe(loadNextLevelOffer, () => {
     const title = "Energy levels in an atom";
 
     await Promise.all([
-      prisma.goal.update({
-        data: { details: { breadth: "bounded" }, displayName: title },
-        where: { id: goal.id },
-      }),
-      prisma.course.update({ data: { isPublished: true }, where: { id: course.id } }),
+      found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+          details: { breadth: "bounded" },
+          displayName: title,
+        }),
+      ),
+      found(prisma.orm.public.Course.where({ id: course.id }).updateAll({ isPublished: true })),
     ]);
 
     const field = {
@@ -151,10 +169,10 @@ describe(loadNextLevelOffer, () => {
       next: { offer, status: "finished" },
     });
 
-    await prisma.courseChapter.updateMany({
-      data: { level: "advanced" },
-      where: { courseId: course.id, level: "overview" },
-    });
+    await prisma.orm.public.CourseChapter.where({
+      courseId: course.id,
+      level: "overview",
+    }).updateAndCount({ level: "advanced" });
 
     await expect(loadNextLevelOffer(goal.id)).resolves.toStrictEqual({
       courses: [field],
@@ -167,8 +185,12 @@ describe(loadNextLevelOffer, () => {
     const { course, goal } = await finishedGoal();
 
     await Promise.all([
-      prisma.goal.update({ data: { details: { breadth: "bounded" } }, where: { id: goal.id } }),
-      prisma.course.update({ data: { isPublished: true }, where: { id: course.id } }),
+      found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+          details: { breadth: "bounded" },
+        }),
+      ),
+      found(prisma.orm.public.Course.where({ id: course.id }).updateAll({ isPublished: true })),
     ]);
 
     await expect(findCoursePathStart(course.id)).resolves.toBeNull();
@@ -201,10 +223,13 @@ describe(loadNextLevelOffer, () => {
     const { goal } = await finishedGoal();
 
     const aimFor = (targetScore: string) =>
-      prisma.goal.update({
-        data: { details: { level: "none", targetScore }, kind: "language", targetLanguage: "es" },
-        where: { id: goal.id },
-      });
+      found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+          details: { level: "none", targetScore },
+          kind: "language",
+          targetLanguage: "es",
+        }),
+      );
 
     await aimFor("B1+");
 
@@ -230,9 +255,9 @@ describe(loadNextLevelOffer, () => {
     ]);
 
     await Promise.all([
-      prisma.goal.update({ data: { kind: "exam" }, where: { id: goal.id } }),
-      prisma.plan.update({
-        data: {
+      found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ kind: "exam" })),
+      found(
+        prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
           graph: {
             skills: skills.map((skill) => ({
               courseIds: [course.id, related.id, hidden.id],
@@ -242,9 +267,8 @@ describe(loadNextLevelOffer, () => {
               skillId: skill.id,
             })),
           },
-        },
-        where: { id: plan.id },
-      }),
+        }),
+      ),
     ]);
 
     await expect(loadNextLevelOffer(goal.id)).resolves.toStrictEqual({

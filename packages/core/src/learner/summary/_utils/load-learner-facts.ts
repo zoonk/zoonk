@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma, sql } from "@zoonk/db";
+import { queryRows, sql } from "@zoonk/db";
 import { completedLessonRuns } from "../../../completed-lessons/_utils/completed-lesson-runs";
 import { readLessonGoalIds } from "../../facts/lesson-goal-ids";
 
@@ -18,7 +18,8 @@ export type LearnerFacts = {
 export async function loadLearnerFacts(userId: string, localDate: string): Promise<LearnerFacts> {
   const [lessonGoalIds, rows] = await Promise.all([
     readLessonGoalIds(userId),
-    prisma.$queryRaw<Omit<LearnerFacts, "lessonGoalIds">[]>`
+    queryRows(
+      sql`
     SELECT
       up.current_energy AS "currentEnergy",
       up.total_brain_power AS "totalBrainPower",
@@ -29,6 +30,15 @@ export async function loadLearnerFacts(userId: string, localDate: string): Promi
     FROM (SELECT ${userId}::uuid AS id) u
     LEFT JOIN daily_progress d ON d.user_id = u.id AND d.date = ${localDate}::date
     LEFT JOIN user_progress up ON up.user_id = u.id`,
+      {
+        currentEnergy: { codecId: "pg/float8@1", nullable: true },
+        hasCertificates: "pg/bool@1",
+        hasCompletedLesson: "pg/bool@1",
+        lastActiveAt: { codecId: "pg/timestamp-date@1", nullable: true },
+        lessonsCompleted: "pg/int4@1",
+        totalBrainPower: { codecId: "pg/int8@1", nullable: true },
+      },
+    ),
   ]);
 
   const [row] = rows;

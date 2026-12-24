@@ -29,10 +29,9 @@ async function company({ isSubscribed = true }: { isSubscribed?: boolean } = {})
 }
 
 function readingsOwedTo(userId: string) {
-  return prisma.followUp.findMany({
-    select: { input: true },
-    where: { kind: "readBrandDocument", userId },
-  });
+  return prisma.orm.public.FollowUp.where({ kind: "readBrandDocument", userId })
+    .select("input")
+    .all();
 }
 
 const ADDRESS = "halden.example/help";
@@ -49,7 +48,7 @@ describe(addDocumentAddress, () => {
     const documentId = added.status === "added" ? added.documentId : "";
 
     await expect(
-      prisma.brandDocument.findUnique({ where: { id: documentId } }),
+      prisma.orm.public.BrandDocument.where({ id: documentId }).first(),
     ).resolves.toMatchObject({
       audience: "public",
       organizationId,
@@ -105,8 +104,12 @@ describe(addDocumentFile, () => {
     const { organizationId } = await company();
     const [inUse, waiting, newest] = [1, 2, 3].map(() => toPathname(organizationId));
 
-    const document = await prisma.brandDocument.create({
-      data: { organizationId, origin: "upload", state: "ready", title: "a.pdf", url: inUse },
+    const document = await prisma.orm.public.BrandDocument.create({
+      organizationId,
+      origin: "upload",
+      state: "ready",
+      title: "a.pdf",
+      url: inUse,
     });
 
     for (const pathname of [waiting, newest]) {
@@ -120,7 +123,7 @@ describe(addDocumentFile, () => {
     expect(vi.mocked(del).mock.calls.map(([pathname]) => pathname)).toStrictEqual([waiting]);
 
     await expect(
-      prisma.brandDocument.findUnique({ where: { id: document.id } }),
+      prisma.orm.public.BrandDocument.where({ id: document.id }).first(),
     ).resolves.toMatchObject({ replacementUrl: newest, url: inUse });
   });
 
@@ -128,16 +131,14 @@ describe(addDocumentFile, () => {
     const { organizationId, user } = await company();
     const other = await company();
 
-    const { id: documentId } = await prisma.brandDocument.create({
-      data: {
-        organizationId: other.organizationId,
-        origin: "upload",
-        pagesRead: [],
-        problem: "pagesUnread",
-        state: "failed",
-        title: "a.pdf",
-        unreadPages: [12],
-      },
+    const { id: documentId } = await prisma.orm.public.BrandDocument.create({
+      organizationId: other.organizationId,
+      origin: "upload",
+      pagesRead: [],
+      problem: "pagesUnread",
+      state: "failed",
+      title: "a.pdf",
+      unreadPages: [12],
     });
 
     await signInAs(user);
@@ -234,7 +235,7 @@ describe("a company's Docs", () => {
 
     await expect(listBrandDocuments({ organizationId })).resolves.toMatchObject({ documents: [] });
 
-    await prisma.followUp.deleteMany({ where: { userId: user.id } });
+    await prisma.orm.public.FollowUp.where({ userId: user.id }).deleteAndCount();
 
     await undoBrandChanges({
       input: { batchId: "batchId" in removed ? removed.batchId : "" },

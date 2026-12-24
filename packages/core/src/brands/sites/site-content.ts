@@ -1,11 +1,10 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
-import { escapeLike } from "@zoonk/db/utils";
+import { and, likePattern, prisma, related } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { type ReleaseNews, listReleaseNews } from "../../library/products/release-news";
-import { PUBLIC_ANSWER, PUBLIC_PROBLEM } from "../problems/_utils/answered-problem";
+import { isPublicAnswer, isPublicProblem } from "../problems/_utils/answered-problem";
 import { listCompanyProducts } from "../products/list-company-products";
 
 type Place = { language: string; organizationId: string };
@@ -36,25 +35,28 @@ export async function listSiteProducts({ language, organizationId }: Place) {
 
 export type SiteProduct = Awaited<ReturnType<typeof listSiteProducts>>[number];
 
-const ANSWER_SELECT = {
-  course: {
-    select: {
-      courseChapters: {
-        select: { chapter: { select: { _count: { select: { lessons: true } } } } },
-      },
-    },
-  },
-  createdAt: true,
-  id: true,
-  title: true,
-} as const;
+const answeredProblem = prisma.orm.public.BrandProblem.fragment((problem) =>
+  problem
+    .select("createdAt", "id", "title")
+    .include("course", (course) =>
+      course
+        .select("id")
+        .include("courseChapters", (places) =>
+          places
+            .select("chapterId")
+            .include("chapter", (chapter) =>
+              chapter.select("id").include("lessons", (lessons) => lessons.count()),
+            ),
+        ),
+    ),
+);
 
 /** Null until the answer's lessons are named. */
 function countLessons(
-  course: { courseChapters: { chapter: { _count: { lessons: number } } }[] } | null,
+  course: { courseChapters: { chapter: { lessons: number } | null }[] } | null,
 ): number | null {
   const lessons = course?.courseChapters.reduce(
-    (total, { chapter }) => total + chapter._count.lessons,
+    (total, { chapter }) => total + related(chapter).lessons,
     0,
   );
 
@@ -71,21 +73,29 @@ export async function getSiteProduct({
   cacheLife("catalog");
   cacheTag(siteTag(organizationId));
 
-  const product = await prisma.product.findUnique({
-    select: {
-      brandProblems: {
-        orderBy: [{ position: "asc" }, { problem: { createdAt: "asc" } }],
-        select: { problem: { select: ANSWER_SELECT } },
-        take: USES_LIMIT,
-        where: { problem: { ...PUBLIC_PROBLEM, language, organizationId } },
-      },
-      id: true,
-      imageUrl: true,
-      name: true,
-      slug: true,
-    },
-    where: { archivedAt: null, organizationSlug: { organizationId, slug: productSlug } },
-  });
+  const product = await prisma.orm.public.Product.where({
+    archivedAt: null,
+    organizationId,
+    slug: productSlug,
+  })
+    .select("id", "imageUrl", "name", "slug")
+    .include("brandProblems", (solved) =>
+      solved
+        .where((row) =>
+          row.problem.some((problem, tools) =>
+            and(
+              isPublicProblem(problem, tools),
+              problem.language.eq(language),
+              problem.organizationId.eq(organizationId),
+            ),
+          ),
+        )
+        .orderBy([(row) => row.position.asc(), (row) => row.problem.createdAt.asc()])
+        .limit(USES_LIMIT)
+        .select("problemId")
+        .include("problem", (problem) => problem.with(answeredProblem)),
+    )
+    .first();
 
   if (!product) {
     return null;
@@ -103,11 +113,13 @@ export async function getSiteProduct({
     name: product.name,
     releases: releases.map((release) => toRelease(release)),
     slug: product.slug,
-    uses: product.brandProblems.map(({ problem }) => ({
-      id: problem.id,
-      lessons: countLessons(problem.course),
-      title: problem.title,
-    })),
+    uses: product.brandProblems
+      .map((row) => related(row.problem))
+      .map((problem) => ({
+        id: problem.id,
+        lessons: countLessons(problem.course),
+        title: problem.title,
+      })),
   };
 }
 
@@ -117,12 +129,15 @@ async function listSiteProblems({ language, organizationId }: Place) {
   cacheLife("catalog");
   cacheTag(siteTag(organizationId));
 
-  return prisma.brandProblem.findMany({
-    orderBy: [{ starterPosition: { nulls: "last", sort: "asc" } }, { createdAt: "asc" }],
-    select: { id: true, title: true },
-    take: PROBLEMS_LIMIT,
-    where: { ...PUBLIC_PROBLEM, language, organizationId },
-  });
+  return prisma.orm.public.BrandProblem.where({ language, organizationId })
+    .where(isPublicProblem)
+    .orderBy([
+      (brandProblem) => brandProblem.starterPosition.asc({ nulls: "last" }),
+      (brandProblem) => brandProblem.createdAt.asc(),
+    ])
+    .limit(PROBLEMS_LIMIT)
+    .select("id", "title")
+    .all();
 }
 
 /** A company's releases, the newest first. */
@@ -158,19 +173,26 @@ export async function searchSite({ language, organizationId, query }: Place & { 
   const [products, problems, lessons] = await Promise.all([
     listSiteProducts({ language, organizationId }),
     listSiteProblems({ language, organizationId }),
-    prisma.lesson.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: { id: true, title: true },
-      take: SEARCH_LIMIT,
-      where: {
-        contentStatus: "completed",
-        homeChapter: { homeCourse: { ...PUBLIC_ANSWER, archivedAt: null } },
-        language,
-        normalizedTitle: { contains: escapeLike(words) },
-        organizationId,
-        visibility: "public",
-      },
-    }),
+    prisma.orm.public.Lesson.where({
+      contentStatus: "completed",
+      language,
+      organizationId,
+      visibility: "public",
+    })
+      .where((lesson) =>
+        and(
+          lesson.homeChapter.some((chapter) =>
+            chapter.homeCourse.some((course, tools) =>
+              and(isPublicAnswer(course, tools), course.archivedAt.isNull()),
+            ),
+          ),
+          lesson.normalizedTitle.like(likePattern.contains(words)),
+        ),
+      )
+      .orderBy([(lesson) => lesson.createdAt.desc(), (lesson) => lesson.id.desc()])
+      .limit(SEARCH_LIMIT)
+      .select("id", "title")
+      .all(),
   ]);
 
   const matches = <Row>(rows: readonly Row[], name: (row: Row) => string) =>

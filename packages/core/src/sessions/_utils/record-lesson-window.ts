@@ -5,6 +5,11 @@ import {
   type LearningEvent,
   type StepKind,
   type TransactionClient,
+  and,
+  executeSql,
+  found,
+  jsonAt,
+  sql,
 } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { levelTestOutLevelSchema } from "../../language/level-test/level-test-contract";
@@ -73,10 +78,11 @@ export async function recordLessonWindowAnswer(
     return;
   }
 
-  const prior = await tx.attempt.findFirst({
-    select: { id: true },
-    where: { id: { not: id }, stepId, userId },
-  });
+  const prior = await tx.orm.public.Attempt.where((row) =>
+    and(row.id.neq(id), row.stepId.eq(stepId), row.userId.eq(userId)),
+  )
+    .select("id")
+    .first();
 
   if (prior) {
     return;
@@ -84,16 +90,17 @@ export async function recordLessonWindowAnswer(
 
   const run =
     knownRun ??
-    (await tx.learningEvent.findFirst({
-      orderBy: { startedAt: "desc" },
-      select: { contentIds: true, id: true },
-      where: {
-        contentIds: { equals: lessonId, path: ["lessonId"] },
-        endedAt: null,
-        kind: "lesson",
-        userId,
-      },
-    }));
+    (await tx.orm.public.LearningEvent.where((row, tools) =>
+      and(
+        jsonAt(tools, row.contentIds, ["lessonId"]).eq(lessonId),
+        row.endedAt.isNull(),
+        row.kind.eq("lesson"),
+        row.userId.eq(userId),
+      ),
+    )
+      .orderBy((row) => row.startedAt.desc())
+      .select("contentIds", "id")
+      .first());
 
   if (!run) {
     return;
@@ -102,30 +109,25 @@ export async function recordLessonWindowAnswer(
   const sessionId = getRunStudySessionId(run);
 
   const session = sessionId
-    ? await tx.studySession.findUnique({
-        select: { goalId: true, localDate: true },
-        where: { id: sessionId, userId },
-      })
+    ? await tx.orm.public.StudySession.where({ id: sessionId, userId })
+        .select("goalId", "localDate")
+        .first()
     : null;
 
-  const goal = await tx.goal.findFirst({
-    orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
-    select: {
-      details: true,
-      id: true,
-      kind: true,
-      livingPlanWindow: true,
-      targetLanguage: true,
-      timezone: true,
-      updatedAt: true,
-    },
-    where: {
-      kind: { in: ["learn", "language"] },
-      status: "active",
-      userId,
-      ...(session?.goalId ? { id: session.goalId } : { plan: { items: { some: { lessonId } } } }),
-    },
-  });
+  const sessionGoalId = session?.goalId;
+
+  const goal = await tx.orm.public.Goal.where({ status: "active", userId })
+    .where((row) =>
+      and(
+        row.kind.in(["learn", "language"]),
+        sessionGoalId
+          ? row.id.eq(sessionGoalId)
+          : row.plan.some((plan) => plan.items.some({ lessonId })),
+      ),
+    )
+    .orderBy([(row) => row.updatedAt.desc(), (row) => row.id.asc()])
+    .select("details", "id", "kind", "livingPlanWindow", "targetLanguage", "timezone", "updatedAt")
+    .first();
 
   if (!goal) {
     return;
@@ -149,12 +151,15 @@ export async function recordLessonWindowAnswer(
   const placementOffer = await selectPlacementOffer({ goal, now: at, tx, userId, window: closed });
 
   if (placementOffer) {
-    await tx.$executeRaw`
+    await executeSql(
+      sql`
       UPDATE learning_events
       SET content_ids = jsonb_set(content_ids, '{placementOffer}', ${JSON.stringify(placementOffer)}::jsonb)
       WHERE id = ${run.id}::uuid AND user_id = ${userId}::uuid
         AND ended_at IS NULL
-    `;
+    `,
+      tx,
+    );
   }
 }
 
@@ -202,10 +207,12 @@ async function saveLessonWindow(
     stored: goal.livingPlanWindow,
   });
 
-  await tx.goal.update({
-    data: { livingPlanWindow: window, updatedAt: goal.updatedAt },
-    where: { id: goal.id },
-  });
+  await found(
+    tx.orm.public.Goal.where({ id: goal.id }).updateAll({
+      livingPlanWindow: window,
+      updatedAt: goal.updatedAt,
+    }),
+  );
 
   return window.total === 0 ? window.closed : null;
 }

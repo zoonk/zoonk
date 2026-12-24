@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { type GoalRebuildFollowUp, isGoalRebuildOwed } from "./goal-rebuild-follow-up";
 
@@ -22,10 +22,9 @@ export async function recordGoalGeneration({
   generationId: string;
   goalId: string;
 }): Promise<void> {
-  const goal = await prisma.goal.findUnique({
-    include: { plan: { select: { id: true } } },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .include("plan", (plan) => plan.select("id"))
+    .first();
 
   if (!goal) {
     return;
@@ -34,8 +33,8 @@ export async function recordGoalGeneration({
   await writeLearnerChange(
     { lockPlanIds: goal.plan ? [goal.plan.id] : [], userId: goal.userId },
     async (tx) => {
-      const current = await tx.goal.findUnique({ where: { id: goalId } });
-      const plan = goal.plan ? await tx.plan.findUnique({ where: { id: goal.plan.id } }) : null;
+      const current = await tx.orm.public.Goal.where({ id: goalId }).first();
+      const plan = goal.plan ? await tx.orm.public.Plan.where({ id: goal.plan.id }).first() : null;
 
       if (
         !current ||
@@ -48,13 +47,14 @@ export async function recordGoalGeneration({
         return unchanged(null);
       }
 
-      await tx.goal.updateMany({ data: { generationRunId: generationId }, where: { id: goalId } });
+      await tx.orm.public.Goal.where({ id: goalId }).updateAndCount({
+        generationRunId: generationId,
+      });
 
       if (plan && clearFailure) {
-        await tx.plan.updateMany({
-          data: { buildFailedAt: null },
-          where: { buildFailedAt: { not: null }, id: plan.id },
-        });
+        await tx.orm.public.Plan.where((row) =>
+          and(row.buildFailedAt.isNotNull(), row.id.eq(plan.id)),
+        ).updateAndCount({ buildFailedAt: null });
       }
     },
   );
@@ -67,10 +67,9 @@ export async function recordGoalBuildFailure({
   goalId: string;
   generationId: string;
 }): Promise<void> {
-  const goal = await prisma.goal.findUnique({
-    include: { plan: { select: { id: true } } },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .include("plan", (plan) => plan.select("id"))
+    .first();
 
   if (!goal?.plan) {
     return;
@@ -79,16 +78,17 @@ export async function recordGoalBuildFailure({
   const planId = goal.plan.id;
 
   await writeLearnerChange({ lockPlanIds: [planId], userId: goal.userId }, async (tx) => {
-    const updated = await tx.plan.updateMany({
-      data: { buildFailedAt: new Date() },
-      where: {
-        buildFailedAt: null,
-        goal: { generationRunId: generationId, planRevealedAt: null },
-        id: planId,
-      },
-    });
+    const updated = await tx.orm.public.Plan.where((row) =>
+      and(
+        row.buildFailedAt.isNull(),
+        row.goal.some((entry) =>
+          and(entry.generationRunId.eq(generationId), entry.planRevealedAt.isNull()),
+        ),
+        row.id.eq(planId),
+      ),
+    ).updateAndCount({ buildFailedAt: new Date() });
 
-    if (updated.count === 0) {
+    if (updated === 0) {
       return unchanged(null);
     }
   });

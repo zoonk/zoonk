@@ -24,16 +24,16 @@ describe(setGoalPrimaryCourse, () => {
 
     await setGoalPrimaryCourse({ courseId: course.id, goalId: goal.id });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      primaryCourseId: course.id,
-    });
-
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputVersion: plan.inputVersion + 1,
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ primaryCourseId: course.id });
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: otherPlan.id } }),
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ inputVersion: plan.inputVersion + 1 });
+
+    await expect(
+      prisma.orm.public.Plan.where({ id: otherPlan.id }).firstOrThrow(),
     ).resolves.toMatchObject({ inputVersion: otherPlan.inputVersion });
 
     expect(revalidateTag).toHaveBeenCalledWith(getGoalsCacheTag(user.id), { expire: 0 });
@@ -51,13 +51,13 @@ describe(setGoalPrimaryCourse, () => {
 
     await setGoalPrimaryCourse({ courseId: generated.id, goalId: goal.id });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      primaryCourseId: chosen.id,
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ primaryCourseId: chosen.id });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputVersion: plan.inputVersion,
-    });
+    await expect(
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ inputVersion: plan.inputVersion });
 
     expect(revalidateTag).not.toHaveBeenCalled();
   });

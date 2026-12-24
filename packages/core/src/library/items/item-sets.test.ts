@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { listeningSetFixture } from "@zoonk/testing/fixtures/listening";
 import {
@@ -12,7 +12,8 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { LIBRARY_BANK } from "../items/question-bank";
-import { ITEM_SET_INCLUDE, listItemSetsForSkills, toItemSetView } from "./item-sets";
+import { withItemSet } from "./item-relations";
+import { listItemSetsForSkills, toItemSetView } from "./item-sets";
 
 async function setItems({ setId, skillIds }: { setId: string; skillIds: string[] }) {
   return Promise.all(
@@ -80,30 +81,31 @@ describe(toItemSetView, () => {
     const [text, recording, asset] = await Promise.all([
       itemSetFixture({ content: passage }),
       listeningSetFixture(),
-      prisma.mediaAsset.create({
-        data: {
-          durationMs: 42_000,
-          kind: "audio",
-          model: "test",
-          promptVersion: "test",
-          reuseKey: `test-${crypto.randomUUID()}`,
-          runId: "test",
-          url: "https://example.com/recording.mp3",
-        },
+      prisma.orm.public.MediaAsset.create({
+        durationMs: 42_000,
+        kind: "audio",
+        model: "test",
+        promptVersion: "test",
+        reuseKey: `test-${crypto.randomUUID()}`,
+        runId: "test",
+        url: "https://example.com/recording.mp3",
       }),
     ]);
 
-    await prisma.itemSet.update({ data: { mediaAssetId: asset.id }, where: { id: recording.id } });
+    await found(
+      prisma.orm.public.ItemSet.where({ id: recording.id }).updateAll({ mediaAssetId: asset.id }),
+    );
 
     const [textItems, recordingItems] = await Promise.all([
       setItems({ setId: text.id, skillIds: [skill.id, skill.id] }),
       setItems({ setId: recording.id, skillIds: [skill.id] }),
     ]);
 
-    const rows = await prisma.item.findMany({
-      include: ITEM_SET_INCLUDE,
-      where: { id: { in: [textItems[1]?.id ?? "", recordingItems[0]?.id ?? ""] } },
-    });
+    const rows = await prisma.orm.public.Item.where((row) =>
+      row.id.in([textItems[1]?.id ?? "", recordingItems[0]?.id ?? ""]),
+    )
+      .with(withItemSet)
+      .all();
 
     const view = (itemId: string | undefined, reveal = false) =>
       toItemSetView({

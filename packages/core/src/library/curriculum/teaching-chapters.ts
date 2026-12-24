@@ -1,6 +1,6 @@
 import "server-only";
 import { findMixedAreaChapters } from "@zoonk/ai/tasks/curriculum/_utils/outline-areas";
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, and, prisma, related } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getCourseCurriculumCacheTag } from "../../cache/tags";
 import { libraryRowsFor } from "../_utils/library-visibility";
@@ -26,41 +26,47 @@ export async function loadBandChapters({
 }): Promise<BandChapter[]> {
   const visible = libraryRowsFor(readers);
 
-  const placements = await prisma.courseChapter.findMany({
-    orderBy: { position: "asc" },
-    select: {
-      chapter: {
-        select: {
-          goalSkills: { select: { skillId: true } },
-          lessons: {
-            orderBy: { position: "asc" },
-            select: { lesson: { select: { skills: { select: { skillId: true } }, title: true } } },
-            where: { lesson: { ...visible, setAsideAt: null } },
-          },
-          title: true,
-          tools: true,
-        },
+  const placements = await prisma.orm.public.CourseChapter.where({ courseId, level })
+    .where((placement) => placement.chapter.some(visible))
+    .orderBy((placement) => placement.position.asc())
+    .select("chapterId")
+    .include("chapter", (chapter) =>
+      chapter
+        .select("title", "tools")
+        .include("goalSkills", (tags) => tags.select("skillId"))
+        .include("lessons", (placed) =>
+          placed
+            .where((row) =>
+              row.lesson.some((lesson) => and(visible(lesson), lesson.setAsideAt.isNull())),
+            )
+            .orderBy((row) => row.position.asc())
+            .select("lessonId")
+            .include("lesson", (lesson) =>
+              lesson.select("title").include("skills", (tags) => tags.select("skillId")),
+            ),
+        ),
+    )
+    .all();
+
+  return placements.flatMap((placement) => {
+    const { goalSkills, lessons: placed, title, tools } = related(placement.chapter);
+    const lessons = placed.map(({ lesson }) => related(lesson));
+
+    if (lessons.length === 0 || (!withToolChapters && needsTool(tools))) {
+      return [];
+    }
+
+    const tags = [...goalSkills, ...lessons.flatMap((lesson) => lesson.skills)];
+
+    return [
+      {
+        chapterId: placement.chapterId,
+        lessons: lessons.map((lesson) => lesson.title),
+        skillIds: [...new Set(tags.map((tag) => tag.skillId))],
+        title,
       },
-      chapterId: true,
-    },
-    where: { chapter: visible, courseId, level },
+    ];
   });
-
-  const usable = placements.filter((at) => withToolChapters || !needsTool(at.chapter.tools));
-
-  const chapters = usable.map(({ chapter, chapterId }) => ({
-    chapterId,
-    lessons: chapter.lessons.map((entry) => entry.lesson.title),
-    skillIds: [
-      ...new Set([
-        ...chapter.goalSkills.map((tag) => tag.skillId),
-        ...chapter.lessons.flatMap((entry) => entry.lesson.skills.map((tag) => tag.skillId)),
-      ]),
-    ],
-    title: chapter.title,
-  }));
-
-  return chapters.filter((chapter) => chapter.lessons.length > 0);
 }
 
 type Teaching = { chapterId: string; skill: { area?: string | null; id: string } };
@@ -123,14 +129,14 @@ export async function tagTeachingChapters({
   }
 
   // One order for every writer: two courses tagging the same chapters would deadlock otherwise.
-  await prisma.chapterSkill.createMany({
-    data: tags
+  await prisma.orm.public.ChapterSkill.createAndCount(
+    tags
       .flatMap(({ chapterId, skillIds }) => skillIds.map((skillId) => ({ chapterId, skillId })))
       .toSorted((left, right) =>
         `${left.skillId}${left.chapterId}`.localeCompare(`${right.skillId}${right.chapterId}`),
       ),
-    skipDuplicates: true,
-  });
+    { onConflict: "skip" },
+  );
 
   revalidateCourseContent([getCourseCurriculumCacheTag(courseId)]);
 }

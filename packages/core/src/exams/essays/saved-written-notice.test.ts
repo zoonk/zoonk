@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { type ExamBlueprint, prisma } from "@zoonk/db";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -92,7 +92,7 @@ async function setup({ choice, reread }: { choice: boolean; reread: boolean }) {
 
   const source = await sourceFixture();
 
-  let blueprint = await examBlueprintFixture({
+  let blueprint: ExamBlueprint = await examBlueprintFixture({
     ...identity,
     identityKey: buildExamIdentityKey(identity),
     sourceId: source.id,
@@ -201,7 +201,7 @@ describe("written preparation for the saved CGU notice", () => {
       }
 
       const [plan, syllabus, options, preparation] = await Promise.all([
-        prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+        prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow(),
         getPathSyllabusView({ goalId: goal.id }),
         getMockOptions({ goalId: goal.id }),
         loadGoalPreparation({ goalId: goal.id }),
@@ -330,8 +330,11 @@ describe("written preparation for the saved CGU notice", () => {
         choice ? { input: { taskKey: long.key }, status: "needsPrompt" } : { status: "notFound" },
       );
 
-      await prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+      await prisma.orm.public.Subscription.create({
+        plan: "plus",
+        provider: "zoonk",
+        referenceId: user.id,
+        status: "active",
       });
 
       await expect(

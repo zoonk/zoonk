@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
 import { decidePathChange } from "../../plans/path/decide-path-change";
@@ -46,8 +46,8 @@ async function sit(goalId: string, answers: readonly (typeof DONT_KNOW | typeof 
 
 async function readFocus(goalId: string) {
   const [goal, plan] = await Promise.all([
-    prisma.goal.findUniqueOrThrow({ where: { id: goalId } }),
-    prisma.plan.findUniqueOrThrow({ where: { goalId } }),
+    prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow(),
+    prisma.orm.public.Plan.where({ goalId }).firstOrThrow(),
   ]);
 
   return {
@@ -74,7 +74,7 @@ describe("the Focus test on a plan whose time is short", () => {
     await finishGoalPlacement({ goalId: goal.id, input: {} });
 
     await expect(
-      prisma.planChange.count({ where: { planId: plan.id, status: "proposed" } }),
+      countRows(prisma.orm.public.PlanChange.where({ planId: plan.id, status: "proposed" })),
     ).resolves.toBe(1);
 
     await expect(
@@ -130,7 +130,7 @@ describe("the Focus test on a plan whose time is short", () => {
       }),
     ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
 
-    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.Plan.where({ id: plan.id }).first()).resolves.toMatchObject({
       inputsKey: expect.stringMatching(/^stages:/u),
     });
   });

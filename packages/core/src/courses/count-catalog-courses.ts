@@ -1,5 +1,5 @@
 import "server-only";
-import { getListedCourseWhere, prisma } from "@zoonk/db";
+import { countRows, getListedCourseWhere, prisma } from "@zoonk/db";
 import { COURSE_CATEGORIES } from "@zoonk/utils/categories";
 import { cacheLife, cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG } from "../cache/tags";
@@ -10,14 +10,18 @@ export async function countCatalogCourses({ language }: { language: string }) {
   cacheLife("catalog");
   cacheTag(COURSE_LIST_CACHE_TAG);
 
-  const where = getListedCourseWhere({ language });
+  const where = getListedCourseWhere((course) => course.language.eq(language));
 
   const [total, groups] = await Promise.all([
-    prisma.course.count({ where }),
-    prisma.courseCategory.groupBy({ _count: true, by: ["category"], where: { course: where } }),
+    countRows(prisma.orm.public.Course.where(where)),
+    prisma.orm.public.CourseCategory.where((row) => row.course.some(where))
+      .groupBy("category")
+      .aggregate((aggregate) => ({ courseCount: aggregate.count() })),
   ]);
 
-  const counts = new Map(groups.map((group) => [group.category, group._count]));
+  const counts = new Map<string, number>(
+    groups.map((group) => [group.category, group.courseCount]),
+  );
 
   return {
     categories: COURSE_CATEGORIES.map((category) => ({

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
@@ -92,9 +92,12 @@ async function missed({
 }
 
 function mistakesBlocks(goalId: string) {
-  return prisma.studySessionBlock.findMany({
-    where: { mistakesStage: { not: null }, session: { goalId } },
-  });
+  return prisma.orm.public.StudySessionBlock.where((row) =>
+    and(
+      row.mistakesStage.isNotNull(),
+      row.session.some((session) => session.goalId.eq(goalId)),
+    ),
+  ).all();
 }
 
 async function readPractice(blockId: string) {
@@ -226,10 +229,12 @@ describe("a stage's mistakes", () => {
       answered(elsewhere?.id ?? null, 1),
       answered(here?.id ?? null, 2),
       missed({ days: 0, fixture, skill: 3 }).then((row) =>
-        prisma.mistake.update({
-          data: { createdAt: before, missedAt: before },
-          where: { id: row.id },
-        }),
+        found(
+          prisma.orm.public.Mistake.where({ id: row.id }).updateAll({
+            createdAt: before,
+            missedAt: before,
+          }),
+        ),
       ),
       missed({ days: 0, fixture, skill: 4 }),
     ]);
@@ -239,9 +244,9 @@ describe("a stage's mistakes", () => {
 
     expect(readBlockPayload(block ?? { payload: {} }).mistakeIds).toStrictEqual([own.id]);
 
-    const untouched = await prisma.mistake.findMany({
-      where: { id: { in: [foreign.id, inherited.id, today.id] }, status: "open" },
-    });
+    const untouched = await prisma.orm.public.Mistake.where((row) =>
+      and(row.id.in([foreign.id, inherited.id, today.id]), row.status.eq("open")),
+    ).all();
 
     expect(untouched).toHaveLength(3);
   });
@@ -258,7 +263,9 @@ describe("a stage's mistakes", () => {
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ mistakes: null });
 
-    await prisma.mistake.update({ data: { missedAt: daysAgo(2) }, where: { id: today.id } });
+    await found(
+      prisma.orm.public.Mistake.where({ id: today.id }).updateAll({ missedAt: daysAgo(2) }),
+    );
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ mistakes: { key } });
 
@@ -447,11 +454,13 @@ describe("a stage's mistakes", () => {
 
     // Each day's answers count on the day they were given.
     await expect(
-      prisma.learningEvent.count({ where: { lessonKind: "mistakePractice", userId: user.id } }),
+      countRows(
+        prisma.orm.public.LearningEvent.where({ lessonKind: "mistakePractice", userId: user.id }),
+      ),
     ).resolves.toBe(2);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } }),
+      prisma.orm.public.StudySessionBlock.where({ id: blockId }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "completed" });
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ mistakes: null });
@@ -559,10 +568,9 @@ describe("a stage's mistakes", () => {
     ).resolves.toMatchObject({ result: { total: 1 }, status: "ready" });
 
     await expect(
-      prisma.learningEvent.findMany({
-        select: { goalId: true },
-        where: { lessonKind: "mistakePractice", userId: user.id },
-      }),
+      prisma.orm.public.LearningEvent.where({ lessonKind: "mistakePractice", userId: user.id })
+        .select("goalId")
+        .all(),
     ).resolves.toStrictEqual([{ goalId: goal.id }]);
   });
 
@@ -590,11 +598,17 @@ describe("a stage's mistakes", () => {
     });
 
     await expect(
-      prisma.learningEvent.count({ where: { lessonKind: "mistakePractice", userId: user.id } }),
+      countRows(
+        prisma.orm.public.LearningEvent.where({ lessonKind: "mistakePractice", userId: user.id }),
+      ),
     ).resolves.toBe(0);
 
     await expect(
-      prisma.mistake.count({ where: { id: { in: rows.map(({ id }) => id) }, status: "open" } }),
+      countRows(
+        prisma.orm.public.Mistake.where((row) =>
+          and(row.id.in(rows.map(({ id }) => id)), row.status.eq("open")),
+        ),
+      ),
     ).resolves.toBe(2);
   });
 });

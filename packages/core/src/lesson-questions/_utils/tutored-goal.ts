@@ -41,5 +41,7 @@ export async function findSubjectGoal({
 
   const goalId = await findScreenGoalId({ learner, subject });
 
-  return goalId ? prisma.goal.findFirst({ where: { id: goalId, ...goalsOf(learner) } }) : null;
+  return goalId
+    ? prisma.orm.public.Goal.where(goalsOf(learner)).where({ id: goalId }).first()
+    : null;
 }

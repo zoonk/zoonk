@@ -1,8 +1,8 @@
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, countRows, prisma } from "@zoonk/db";
 import { findOpening } from "../../goals/find-opening";
 
 async function hasOwnMaterial(goalId: string): Promise<boolean> {
-  return (await prisma.goalSource.count({ where: { goalId, origin: "upload" } })) > 0;
+  return (await countRows(prisma.orm.public.GoalSource.where({ goalId, origin: "upload" }))) > 0;
 }
 
 /** The lesson written for the goal, or before its plan is shown one found for it. */
@@ -25,10 +25,9 @@ export async function findStartLessonId(
   >,
 ): Promise<string | null> {
   if (goal.openingLessonId) {
-    const lesson = await prisma.lesson.findUnique({
-      select: { contentStatus: true, setAsideAt: true },
-      where: { id: goal.openingLessonId },
-    });
+    const lesson = await prisma.orm.public.Lesson.where({ id: goal.openingLessonId })
+      .select("contentStatus", "setAsideAt")
+      .first();
 
     return lesson && lesson.contentStatus !== "failed" && !lesson.setAsideAt
       ? goal.openingLessonId

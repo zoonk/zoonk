@@ -1,3 +1,4 @@
+import { listOf, related } from "@zoonk/db";
 import "server-only";
 import { type z } from "zod";
 import { parseStoredLessonSpec } from "../library/lessons/_utils/stored-lesson-spec";
@@ -10,62 +11,57 @@ import { staffRead, staffTransaction } from "./read";
 async function readLesson(lessonId: string) {
   const lesson = await staffTransaction(
     (db) =>
-      db.lesson.findUnique({
-        select: {
-          id: true,
-          language: true,
-          sentences: {
-            orderBy: [{ position: "asc" }, { sentenceId: "asc" }],
-            select: {
-              distractors: true,
-              explanation: true,
-              otherSentenceOrders: true,
-              otherTranslationOrders: true,
-              position: true,
-              sentence: {
-                select: { audioUrl: true, id: true, romanization: true, sentence: true },
-              },
-              translation: true,
-              translationDistractors: true,
-            },
-          },
-          spec: true,
-          steps: {
-            orderBy: { position: "asc" },
-            select: {
-              content: true,
-              id: true,
-              kind: true,
-              marks: true,
-              mediaAssetId: true,
-              position: true,
-              sentence: { select: { sentence: true } },
-              sentenceId: true,
-              skillId: true,
-              sourceId: true,
-              sourcePage: true,
-              version: true,
-              word: { select: { word: true } },
-              wordId: true,
-            },
-            where: CURRENT_STEPS,
-          },
-          summary: true,
-          targetLanguage: true,
-          title: true,
-          words: {
-            orderBy: [{ position: "asc" }, { wordId: "asc" }],
-            select: {
-              distractors: true,
-              note: true,
-              position: true,
-              translation: true,
-              word: { select: { audioUrl: true, id: true, romanization: true, word: true } },
-            },
-          },
-        },
-        where: { id: lessonId },
-      }),
+      db.orm.public.Lesson.where({ id: lessonId })
+        .select("id", "language", "spec", "summary", "targetLanguage", "title")
+        .include("sentences", (sentencesRows) =>
+          sentencesRows
+            .orderBy([
+              (sentencesRow) => sentencesRow.position.asc(),
+              (sentencesRow) => sentencesRow.sentenceId.asc(),
+            ])
+            .select(
+              "distractors",
+              "explanation",
+              "otherSentenceOrders",
+              "otherTranslationOrders",
+              "position",
+              "translation",
+              "translationDistractors",
+            )
+            .include("sentence", (sentenceRows) =>
+              sentenceRows.select("audioUrl", "id", "romanization", "sentence"),
+            ),
+        )
+        .include("steps", (stepsRows) =>
+          stepsRows
+            .where(CURRENT_STEPS)
+            .orderBy((stepsRow) => stepsRow.position.asc())
+            .select(
+              "content",
+              "id",
+              "kind",
+              "marks",
+              "mediaAssetId",
+              "position",
+              "sentenceId",
+              "skillId",
+              "sourceId",
+              "sourcePage",
+              "version",
+              "wordId",
+            )
+            .include("sentence", (sentenceRows) => sentenceRows.select("sentence"))
+            .include("word", (wordRows) => wordRows.select("word")),
+        )
+        .include("words", (wordsRows) =>
+          wordsRows
+            .orderBy([(wordsRow) => wordsRow.position.asc(), (wordsRow) => wordsRow.wordId.asc()])
+            .select("distractors", "note", "position", "translation")
+            .include("word", (wordRows) =>
+              wordRows.select("audioUrl", "id", "romanization", "word"),
+            ),
+        )
+        .first(),
     { isolationLevel: "RepeatableRead" },
   );
 
@@ -90,19 +86,32 @@ async function readLesson(lessonId: string) {
         word: word?.word ?? null,
       }),
     ),
-    sentences: sentences.map(({ sentence: { audioUrl, ...sentence }, ...row }) => ({
-      ...row,
-      ...sentence,
-      audioAvailable: Boolean(audioUrl),
-    })),
+    sentences: sentences.map(({ sentence: saved, ...row }) => {
+      const { audioUrl, ...sentence } = related(saved);
+
+      return {
+        ...row,
+        ...sentence,
+        audioAvailable: Boolean(audioUrl),
+        distractors: listOf(row.distractors),
+        otherSentenceOrders: listOf(row.otherSentenceOrders),
+        otherTranslationOrders: listOf(row.otherTranslationOrders),
+        translationDistractors: listOf(row.translationDistractors),
+      };
+    }),
     targetLanguage,
     title,
     version: steps[0]?.version ?? null,
-    words: words.map(({ word: { audioUrl, ...word }, ...row }) => ({
-      ...row,
-      ...word,
-      audioAvailable: Boolean(audioUrl),
-    })),
+    words: words.map(({ word: saved, ...row }) => {
+      const { audioUrl, ...word } = related(saved);
+
+      return {
+        ...row,
+        ...word,
+        audioAvailable: Boolean(audioUrl),
+        distractors: listOf(row.distractors),
+      };
+    }),
   } satisfies z.infer<typeof staffLessonSchema>;
 
   return { data, rows: 1 + steps.length + words.length + sentences.length };

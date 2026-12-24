@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { matchLessonIcons } from "@zoonk/ai/tasks/icons/icon-match";
 import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import {
   languageLessonFixture,
@@ -52,12 +52,11 @@ function taggedAs({ cloud, nucleus }: { cloud: string; nucleus: string }) {
 
 async function readMarks(lessonId: string) {
   const [steps, lesson] = await Promise.all([
-    prisma.step.findMany({
-      orderBy: { position: "asc" },
-      select: { kind: true, marks: true },
-      where: { lessonId },
-    }),
-    prisma.lesson.findUniqueOrThrow({ select: { summary: true }, where: { id: lessonId } }),
+    prisma.orm.public.Step.where({ lessonId })
+      .orderBy((row) => row.position.asc())
+      .select("kind", "marks")
+      .all(),
+    prisma.orm.public.Lesson.where({ id: lessonId }).select("summary").firstOrThrow(),
   ]);
 
   return { ideas: readSavedLessonMap(lesson.summary)?.ideas ?? [], steps };
@@ -166,8 +165,10 @@ describe(tagLessonMarks, () => {
     });
 
     const [steps, stored] = await Promise.all([
-      prisma.step.findMany({ orderBy: { version: "asc" }, where: { lessonId: lesson.id } }),
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Step.where({ lessonId: lesson.id })
+        .orderBy((row) => row.version.asc())
+        .all(),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ]);
 
     expect(steps.map((step) => step.marks)).toMatchObject([
@@ -232,7 +233,9 @@ describe(tagLessonMarks, () => {
     const rewritten = { ideas: [{ text: "A new idea, written while tagging ran." }], shape: "hub" };
 
     vi.mocked(tagLesson).mockImplementation(async () => {
-      await prisma.lesson.update({ data: { summary: rewritten }, where: { id: lesson.id } });
+      await found(
+        prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({ summary: rewritten }),
+      );
 
       return {
         data: { ideas: [{ about: "Stale", icon: null }], screens: [] },

@@ -110,9 +110,10 @@ export async function createSourceUploadToken({
 
   if (error) {
     if (sketch) {
-      await prisma.workClaim.deleteMany({
-        where: { key: reservation.recordId, userId: session.user.id },
-      });
+      await prisma.orm.public.WorkClaim.where({
+        key: reservation.recordId,
+        userId: session.user.id,
+      }).deleteAndCount();
     } else {
       await releaseUpload(reservation.recordId, { signing: true });
     }

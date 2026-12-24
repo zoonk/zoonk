@@ -115,12 +115,14 @@ async function loadRecentMistakes(goal: Goal): Promise<NonNullable<PlanScopeCont
     return [];
   }
 
-  const mistakes = await prisma.mistake.findMany({
-    orderBy: { createdAt: "desc" },
-    select: { skill: { select: { name: true } }, snapshot: true, status: true },
-    take: RECENT_MISTAKES,
-    where: { ...visibleMistakeWhere, ...mistakesOf(goal), skillId: { in: skillIds } },
-  });
+  const mistakes = await prisma.orm.public.Mistake.where(visibleMistakeWhere)
+    .where(mistakesOf(goal))
+    .where((row) => row.skillId.in(skillIds))
+    .orderBy((row) => row.createdAt.desc())
+    .limit(RECENT_MISTAKES)
+    .select("snapshot", "status")
+    .include("skill", (skill) => skill.select("name"))
+    .all();
 
   return mistakes.map((mistake) => {
     const snapshot = readMistakeSnapshot(mistake.snapshot);

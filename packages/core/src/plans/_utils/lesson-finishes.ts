@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, queryRows, sql } from "@zoonk/db";
 
 export async function findLessonFinishes({
   lessonIds,
@@ -14,7 +14,8 @@ export async function findLessonFinishes({
     return new Map();
   }
 
-  const rows = await tx.$queryRaw<{ endedAt: Date; lessonId: string }[]>`
+  const rows = await queryRows(
+    sql`
     SELECT e.content_ids->>'lessonId' AS "lessonId", MIN(e.ended_at) AS "endedAt"
     FROM learning_events AS e
     JOIN goals AS g ON g.user_id = e.user_id
@@ -23,7 +24,10 @@ export async function findLessonFinishes({
       AND e.kind IN ('lesson', 'review')
       AND e.ended_at IS NOT NULL
       AND e.content_ids->>'lessonId' = ANY(${lessonIds}::text[])
-    GROUP BY 1`;
+    GROUP BY 1`,
+    { endedAt: "pg/timestamp-date@1", lessonId: "pg/text@1" },
+    tx,
+  );
 
   return new Map(rows.map((row) => [row.lessonId, row.endedAt]));
 }

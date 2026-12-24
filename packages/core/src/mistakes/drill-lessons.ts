@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, not, prisma, related } from "@zoonk/db";
 import { type MistakeRule } from "../language/patterns/pattern-contract";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { readLessonMapSentences } from "../library/lessons/lesson-map";
@@ -18,15 +18,21 @@ export async function findTeachingLessonIds({
 }): Promise<Map<string, string>> {
   const skillIds = [...new Set(mistakes.flatMap(({ skillId }) => skillId ?? []))];
 
+  const visible = libraryRowsVisibleTo(userId);
+
   const [rows, owners] = await Promise.all([
-    prisma.lessonSkill.findMany({
-      orderBy: { createdAt: "asc" },
-      select: { lesson: { select: { organizationId: true } }, lessonId: true, skillId: true },
-      where: {
-        lesson: { ...libraryRowsVisibleTo(userId), NOT: SECOND_TAKE_KEY_WHERE },
-        skillId: { in: skillIds },
-      },
-    }),
+    prisma.orm.public.LessonSkill.where((tag, tools) =>
+      and(
+        tag.lesson.some((lesson) =>
+          and(visible(lesson), not(SECOND_TAKE_KEY_WHERE(lesson, tools))),
+        ),
+        tag.skillId.in(skillIds),
+      ),
+    )
+      .orderBy((tag) => tag.createdAt.asc())
+      .select("lessonId", "skillId")
+      .include("lesson", (lessons) => lessons.select("organizationId"))
+      .all(),
     loadMistakeOwners({ mistakeIds: mistakes.map(({ id }) => id), userId }),
   ]);
 
@@ -36,7 +42,8 @@ export async function findTeachingLessonIds({
 
       const row = rows.find(
         (candidate) =>
-          candidate.skillId === skillId && candidate.lesson.organizationId === organizationId,
+          candidate.skillId === skillId &&
+          related(candidate.lesson).organizationId === organizationId,
       );
 
       return row ? [[id, row.lessonId] as const] : [];
@@ -53,10 +60,9 @@ export async function loadDrillLessons(
     return new Map();
   }
 
-  const lessons = await prisma.lesson.findMany({
-    select: { id: true, summary: true, title: true },
-    where: { id: { in: ids } },
-  });
+  const lessons = await prisma.orm.public.Lesson.where((row) => row.id.in(ids))
+    .select("id", "summary", "title")
+    .all();
 
   return new Map(
     lessons.map((lesson) => [

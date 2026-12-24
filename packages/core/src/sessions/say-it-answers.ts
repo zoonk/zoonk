@@ -26,7 +26,7 @@ import { recordSessionAttempt } from "./_utils/record-session-attempt";
 import { type FoundSayIt, findSayIt, toSayItAnswer, trackSayIt } from "./_utils/say-it-answer";
 
 async function readSavedGrade(attempt: Attempt): Promise<SpokenAnswerGrade | null> {
-  const saved = await prisma.modelGrade.findUnique({ where: { id: attempt.id } });
+  const saved = await prisma.orm.public.ModelGrade.where({ id: attempt.id }).first();
 
   const grade = recordingGradeSchema.safeParse(
     isJsonObject(saved?.result) ? saved.result.grade : null,
@@ -37,7 +37,10 @@ async function readSavedGrade(attempt: Attempt): Promise<SpokenAnswerGrade | nul
 
 async function replaySpokenSayIt(found: FoundSayIt): Promise<GradeSpokenAnswerResult | null> {
   const attemptId = found.sayIt.attemptId;
-  const attempt = attemptId ? await prisma.attempt.findUnique({ where: { id: attemptId } }) : null;
+
+  const attempt = attemptId
+    ? await prisma.orm.public.Attempt.where({ id: attemptId }).first()
+    : null;
 
   if (!attempt) {
     return null;

@@ -1,5 +1,5 @@
 import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -37,7 +37,7 @@ function generation(attrs: Partial<AiGeneration> = {}): AiGeneration {
 }
 
 function findRun(runId: string) {
-  return prisma.aiCall.findFirst({ where: { runId } });
+  return prisma.orm.public.AiCall.where({ runId }).first();
 }
 
 const pending = (call: AiGeneration): AiGeneration => ({
@@ -69,7 +69,7 @@ describe(writeAiCalls, () => {
     await failAbandonedCalls();
     await failAbandonedCalls();
 
-    const rows = await prisma.aiCall.findMany({ where: { userId: learner.id } });
+    const rows = await prisma.orm.public.AiCall.where({ userId: learner.id }).all();
 
     expect(rows).toHaveLength(2);
 
@@ -132,7 +132,7 @@ describe(writeAiCalls, () => {
       userId: user.id,
     });
 
-    await prisma.user.delete({ where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).deleteAll());
 
     await expect(findRun(call.provenance.runId)).resolves.toMatchObject({
       costUsd: 0.0042,
@@ -224,7 +224,7 @@ describe(logAiCall, () => {
 
     await Promise.all(held);
 
-    const saved = await prisma.aiCall.findMany({ where: { runId: { in: runIds } } });
+    const saved = await prisma.orm.public.AiCall.where((row) => row.runId.in(runIds)).all();
 
     expect(saved.map((row) => row.runId).toSorted()).toStrictEqual(runIds.toSorted());
     expect(saved.every((row) => row.failed === false)).toBe(true);

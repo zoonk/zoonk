@@ -20,7 +20,7 @@ export async function askToCancelSecondStorePlus({
   store: "apple" | "google";
   userId: string;
 }): Promise<void> {
-  const user = await prisma.user.findUnique({ select: { email: true }, where: { id: userId } });
+  const user = await prisma.orm.public.User.where({ id: userId }).select("email").first();
 
   if (user) {
     await sendPlusTwiceEmail({ email: user.email, locale, store });

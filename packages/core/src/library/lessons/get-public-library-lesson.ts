@@ -13,27 +13,27 @@ async function getCachedPublicLesson(lessonId: string) {
   cacheLife("catalog");
   cacheTag(getLibraryLessonCacheTag(lessonId));
 
-  return prisma.lesson.findUnique({
-    select: {
-      contentStatus: true,
-      description: true,
-      id: true,
-      identityKey: true,
-      language: true,
-      slug: true,
-      steps: {
-        orderBy: { position: "asc" },
-        select: { content: true, kind: true },
-        take: 1,
-        where: CURRENT_STEPS,
-      },
-      summary: true,
-      title: true,
-      updatedAt: true,
-      visibility: true,
-    },
-    where: { id: lessonId },
-  });
+  return prisma.orm.public.Lesson.where({ id: lessonId })
+    .select(
+      "contentStatus",
+      "description",
+      "id",
+      "identityKey",
+      "language",
+      "slug",
+      "summary",
+      "title",
+      "updatedAt",
+      "visibility",
+    )
+    .include("steps", (steps) =>
+      steps
+        .where(CURRENT_STEPS)
+        .orderBy((entry) => entry.position.asc())
+        .limit(1)
+        .select("content", "kind"),
+    )
+    .first();
 }
 
 export async function getPublicLibraryLesson({ lessonId }: { lessonId: string }) {

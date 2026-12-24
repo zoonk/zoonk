@@ -21,10 +21,11 @@ export async function findFoundationOperations({
       .map((skill) => skill.id),
   );
 
-  const names = await prisma.skill.findMany({
-    select: { id: true, name: true },
-    where: { id: { in: plan.skills.map((skill) => skill.id) } },
-  });
+  const names = await prisma.orm.public.Skill.where((row) =>
+    row.id.in(plan.skills.map((skill) => skill.id)),
+  )
+    .select("id", "name")
+    .all();
 
   const goalSkills = plan.skills.map((skill) => ({
     id: skill.id,

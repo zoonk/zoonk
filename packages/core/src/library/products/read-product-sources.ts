@@ -3,19 +3,19 @@ import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-eve
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { readProductPages } from "@zoonk/ai/tasks/research/read-product-pages";
 import { type ProductHints } from "@zoonk/ai/tasks/research/source-research-plan";
-import { type ProductWhereInput, prisma } from "@zoonk/db";
-import { toNameKey, whereProductNamed } from "./product-keys";
+import { type Filter, and, listOf, not, prisma } from "@zoonk/db";
+import { whereProductNamed } from "./named-product";
+import { toNameKey } from "./product-keys";
 import { type CheckedProductReading, checkProductReading } from "./product-reading";
 import { toRegistrableDomain } from "./registrable-domain";
 
 /** The name keys, names and aliases, of the products `where` finds. */
-async function listProductKeys(where: ProductWhereInput): Promise<string[]> {
-  const products = await prisma.product.findMany({
-    select: { aliases: true, normalizedName: true },
-    where,
-  });
+async function listProductKeys(where: Filter<"Product">): Promise<string[]> {
+  const products = await prisma.orm.public.Product.where(where)
+    .select("aliases", "normalizedName")
+    .all();
 
-  return products.flatMap((product) => [product.normalizedName, ...product.aliases]);
+  return products.flatMap((product) => [product.normalizedName, ...listOf(product.aliases)]);
 }
 
 type ReadSource = {
@@ -59,10 +59,9 @@ async function loadReadSources({
   releasesPageIds: readonly string[];
   sourceIds: readonly string[];
 }): Promise<ReadSource[]> {
-  const rows = await prisma.source.findMany({
-    select: { contentHash: true, extractedText: true, id: true, title: true, url: true },
-    where: { id: { in: [...sourceIds] } },
-  });
+  const rows = await prisma.orm.public.Source.where((row) => row.id.in([...sourceIds]))
+    .select("contentHash", "extractedText", "id", "title", "url")
+    .all();
 
   return sourceIds.flatMap((id) => {
     const row = rows.find((source) => source.id === id);
@@ -129,12 +128,16 @@ export async function readProductSources({
 
   const sources = await loadReadSources({ brand, releasesPageIds, sourceIds });
 
-  const named = whereProductNamed(toNameKey(input.hints.name));
-  const organization = { domain: brandDomain };
+  const isNamed = whereProductNamed(toNameKey(input.hints.name));
 
   return readSourceVersions({
     ...input,
-    products: { own: { ...named, organization }, siblings: { NOT: named, organization } },
+    products: {
+      own: (product, tools) =>
+        and(isNamed(product, tools), product.organization.some({ domain: brandDomain })),
+      siblings: (product, tools) =>
+        and(not(isNamed(product, tools)), product.organization.some({ domain: brandDomain })),
+    },
     sources,
   });
 }
@@ -150,7 +153,7 @@ export async function readSourceVersions({
   sources,
 }: ReadInput & {
   /** The product as saved, if it is, and the brand's other saved products. */
-  products: { own: ProductWhereInput; siblings: ProductWhereInput };
+  products: { own: Filter<"Product">; siblings: Filter<"Product"> };
   sources: readonly ReadSource[];
 }): Promise<ProductSourcesReading> {
   const [{ data, provenance }, productKeys, siblingKeys] = await Promise.all([

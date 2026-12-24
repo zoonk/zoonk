@@ -9,24 +9,22 @@ function languageSkill(attrs: Parameters<typeof skillFixture>[0] = {}) {
 }
 
 function sharedGraphFixture(skillIds: readonly string[]) {
-  return prisma.languageSkillGraph.create({
-    data: {
-      generatedAt: new Date(),
-      graph: {
-        skills: skillIds.map((skillId) => ({
-          area: "Italiano",
-          lessons: 2,
-          name: skillId,
-          round: 0,
-          skillId,
-          weight: null,
-        })),
-      },
-      model: "test",
-      promptKey: randomUUID(),
-      promptVersion: "test",
-      runId: "test",
+  return prisma.orm.public.LanguageSkillGraph.create({
+    generatedAt: new Date(),
+    graph: {
+      skills: skillIds.map((skillId) => ({
+        area: "Italiano",
+        lessons: 2,
+        name: skillId,
+        round: 0,
+        skillId,
+        weight: null,
+      })),
     },
+    model: "test",
+    promptKey: randomUUID(),
+    promptVersion: "test",
+    runId: "test",
   });
 }
 

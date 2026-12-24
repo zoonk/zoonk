@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { after } from "next/server";
 import { z } from "zod";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
@@ -78,10 +78,9 @@ async function findOwnStudySessionId({
     return null;
   }
 
-  const session = await prisma.studySession.findFirst({
-    select: { id: true },
-    where: { id: studySessionId, userId },
-  });
+  const session = await prisma.orm.public.StudySession.where({ id: studySessionId, userId })
+    .select("id")
+    .first();
 
   return session?.id ?? null;
 }
@@ -274,12 +273,13 @@ async function countOrHold({
 > {
   await countHeldTakes({
     userId,
-    where: {
-      createdAt: { lt: new Date(receivedAt) },
-      id: { not: grade.attemptId },
-      lessonId: step.lessonId,
-      surface: "lesson",
-    },
+    where: (take) =>
+      and(
+        take.createdAt.lt(new Date(receivedAt)),
+        take.id.neq(grade.attemptId),
+        take.lessonId.eq(step.lessonId),
+        take.surface.eq("lesson"),
+      ),
   });
 
   trackTipShown({ explanation: grade.explanation, step, userId });

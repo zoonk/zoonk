@@ -1,5 +1,5 @@
 import "server-only";
-import { type GoalKind, getOpenCourseWhere, prisma } from "@zoonk/db";
+import { type GoalKind, and, getOpenCourseWhere, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getLanguageFlagCode } from "@zoonk/utils/language-flags";
 import { getContentLocale } from "@zoonk/utils/locale";
@@ -30,32 +30,34 @@ async function listFollowedCourses({
   language: string;
   since: Date;
 }) {
-  const groups = await prisma.goal.groupBy({
-    _count: { primaryCourseId: true },
-    by: ["primaryCourseId"],
-    orderBy: [{ _count: { primaryCourseId: "desc" } }, { primaryCourseId: "asc" }],
-    take: CANDIDATE_COURSES,
-    where: {
-      createdAt: { gte: since },
-      kind,
-      primaryCourse: getOpenCourseWhere({
-        audience: null,
-        country: null,
-        language,
-        visibility: "public",
-      }),
-    },
-  });
-
-  return groups.flatMap(({ _count, primaryCourseId }) =>
-    primaryCourseId ? [{ courseId: primaryCourseId, goals: _count.primaryCourseId }] : [],
+  const listed = getOpenCourseWhere((course) =>
+    and(
+      course.audience.isNull(),
+      course.country.isNull(),
+      course.language.eq(language),
+      course.visibility.eq("public"),
+    ),
   );
+
+  const groups = await prisma.orm.public.Goal.where((goal) =>
+    and(goal.createdAt.gte(since), goal.kind.eq(kind), goal.primaryCourse.some(listed)),
+  )
+    .groupBy("primaryCourseId")
+    .orderBy((goal) => goal.primaryCourseId.asc())
+    .aggregate((aggregate) => ({ goals: aggregate.count() }));
+
+  return groups
+    .flatMap(({ goals, primaryCourseId }) =>
+      primaryCourseId ? [{ courseId: primaryCourseId, goals }] : [],
+    )
+    .toSorted((one, other) => other.goals - one.goals)
+    .slice(0, CANDIDATE_COURSES);
 }
 
 export function findSampleStart({ courseId, kind }: { courseId: string; kind: SampleKind }) {
   // An exam's goals follow its subjects' courses, which start in whatever band the exam asks for.
   return kind === "exam"
-    ? findChapterStart({ userId: null, where: { courseId } })
+    ? findChapterStart({ userId: null, where: (row) => row.courseId.eq(courseId) })
     : findBandOpening({
         courseId,
         isLanguage: kind === "language",
@@ -132,19 +134,17 @@ async function findSampleCourses(language: string): Promise<SampleCourse[]> {
 
 async function toSampleOpenings(found: readonly SampleCourse[]): Promise<SampleOpening[]> {
   const [startable, courses] = await Promise.all([
-    prisma.lesson.findMany({
-      select: { id: true },
-      where: {
-        AND: [
-          startableLessonWhere(null),
-          { id: { in: found.flatMap(({ start }) => start?.lesson.id ?? []) } },
-        ],
-      },
-    }),
-    prisma.course.findMany({
-      select: { id: true, targetLanguage: true, title: true },
-      where: { id: { in: found.map(({ courseId }) => courseId) } },
-    }),
+    prisma.orm.public.Lesson.where((row, tools) =>
+      and(
+        startableLessonWhere(null)(row, tools),
+        row.id.in(found.flatMap(({ start }) => start?.lesson.id ?? [])),
+      ),
+    )
+      .select("id")
+      .all(),
+    prisma.orm.public.Course.where((row) => row.id.in(found.map(({ courseId }) => courseId)))
+      .select("id", "targetLanguage", "title")
+      .all(),
   ]);
 
   const startableIds = new Set(startable.map(({ id }) => id));

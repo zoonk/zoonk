@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { beforeEach, describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { payingCompany, setAiPrice } from "../../_test-utils/company-learner";
@@ -10,21 +10,19 @@ import { requestCourse } from "./request-course";
 const FULL = 49;
 
 function ticketProblem(organizationId: string) {
-  return prisma.brandProblem.create({
-    data: {
-      answerable: false,
-      identityKey: randomUUID(),
-      language: "en",
-      organizationId,
-      summary: "Export my invoices",
-      ticketCount: 4,
-      title: "Export my invoices",
-    },
+  return prisma.orm.public.BrandProblem.create({
+    answerable: false,
+    identityKey: randomUUID(),
+    language: "en",
+    organizationId,
+    summary: "Export my invoices",
+    ticketCount: 4,
+    title: "Export my invoices",
   });
 }
 
 function owedAnswers(userId: string) {
-  return prisma.followUp.findMany({ where: { kind: "writeBrandCourse", userId } });
+  return prisma.orm.public.FollowUp.where({ kind: "writeBrandCourse", userId }).all();
 }
 
 describe("a course a company asks to have written", () => {
@@ -60,7 +58,7 @@ describe("a course a company asks to have written", () => {
     const asked = await requestCourse({ ask, organizationId });
 
     await expect(
-      prisma.course.findUnique({ where: { id: "courseId" in asked ? asked.courseId : "" } }),
+      prisma.orm.public.Course.where({ id: "courseId" in asked ? asked.courseId : "" }).first(),
     ).resolves.toMatchObject({
       language: "en",
       organizationId,
@@ -84,25 +82,28 @@ describe("a course a company asks to have written", () => {
 
     expect(twice).toStrictEqual(asked);
 
-    await expect(prisma.course.findUnique({ where: { id: courseId } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.Course.where({ id: courseId }).first()).resolves.toMatchObject({
       organizationId,
       title: "Lend a bike",
       visibility: "private",
     });
 
     await expect(
-      prisma.brandProblem.count({ where: { organizationId, title: "Lend a bike" } }),
+      countRows(prisma.orm.public.BrandProblem.where({ organizationId, title: "Lend a bike" })),
     ).resolves.toBe(0);
 
-    await prisma.followUp.deleteMany({ where: owed });
+    await prisma.orm.public.FollowUp.where(owed).deleteAndCount();
     await requestCourse({ ask: { courseId }, organizationId });
 
-    await expect(prisma.followUp.count({ where: owed })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.FollowUp.where(owed))).resolves.toBe(0);
 
-    await prisma.course.update({ data: { outlineStatus: "failed" }, where: { id: courseId } });
+    await found(
+      prisma.orm.public.Course.where({ id: courseId }).updateAll({ outlineStatus: "failed" }),
+    );
+
     await requestCourse({ ask: { courseId }, organizationId });
 
-    await expect(prisma.followUp.findMany({ where: owed })).resolves.toMatchObject([
+    await expect(prisma.orm.public.FollowUp.where(owed).all()).resolves.toMatchObject([
       { input: { courseId } },
     ]);
   });

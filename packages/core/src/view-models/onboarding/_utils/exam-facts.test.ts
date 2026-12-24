@@ -261,15 +261,13 @@ describe(searchStoredExam, () => {
       year: 2027,
     });
 
-    await prisma.examBlueprintWords.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        language: "en",
-        words: {
-          "Day 1": "Main sitting",
-          "Official notice": "Official schedule",
-          [examName]: `National exam ${blueprint.id}`,
-        },
+    await prisma.orm.public.ExamBlueprintWords.create({
+      examBlueprintId: blueprint.id,
+      language: "en",
+      words: {
+        "Day 1": "Main sitting",
+        "Official notice": "Official schedule",
+        [examName]: `National exam ${blueprint.id}`,
       },
     });
 

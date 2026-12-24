@@ -1,11 +1,11 @@
 import "server-only";
 import { mindMapStructureSchema } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
 import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
-import { prisma } from "@zoonk/db";
+import { and, listOf, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { loadOwnMaterialText } from "../library/sources/own-material-text";
+import { type DrawingRows } from "./_utils/drawing-rows";
 import {
-  type DrawingRows,
   type DrawnMindMap,
   type MindMapAnalytics,
   type MindMapCandidate,
@@ -27,7 +27,7 @@ export type { MindMapAnalytics, MindMapCandidate, MindMapImageCheck } from "./_u
 type MapRow = NonNullable<Awaited<ReturnType<typeof findMap>>>;
 
 function findMap(mindMapId: string) {
-  return prisma.mindMap.findUnique({ where: { id: mindMapId } });
+  return prisma.orm.public.MindMap.where({ id: mindMapId }).first();
 }
 
 /** A standalone map's run finishes the map itself, after its picture's check. */
@@ -38,17 +38,21 @@ function mapRows(mindMapId: string): DrawingRows {
       return map && { ...map, keepRunning: true, libraryOnly: false, shownAfterCheck: true };
     },
     label: `Mind map ${mindMapId}`,
-    update: ({ data, where }) =>
-      prisma.mindMap.updateMany({ data, where: { ...where, id: mindMapId } }),
+    update: ({ data, triesRedraw = false, where }) =>
+      prisma.orm.public.MindMap.where({ id: mindMapId })
+        .where(where)
+        .updateAndCount((row, { fns }) => ({
+          ...data,
+          ...(triesRedraw && { redrawAttempts: fns.add(row.redrawAttempts, 1) }),
+        })),
   };
 }
 
 async function findMaker(mindMapId: string) {
-  return prisma.learnerMindMap.findFirst({
-    orderBy: { createdAt: "asc" },
-    select: { sourceIds: true, words: true },
-    where: { mindMapId, origin: "made" },
-  });
+  return prisma.orm.public.LearnerMindMap.where({ mindMapId, origin: "made" })
+    .orderBy((row) => row.createdAt.asc())
+    .select("sourceIds", "words")
+    .first();
 }
 
 async function buildStructureSource(map: MapRow) {
@@ -57,12 +61,10 @@ async function buildStructureSource(map: MapRow) {
   }
 
   const maker = await findMaker(map.id);
+  const sourceIds = listOf(maker?.sourceIds ?? null);
 
-  if (maker && maker.sourceIds.length > 0) {
-    const text = await loadOwnMaterialText({
-      query: maker.words ?? map.title,
-      sourceIds: maker.sourceIds,
-    });
+  if (maker && sourceIds.length > 0) {
+    const text = await loadOwnMaterialText({ query: maker.words ?? map.title, sourceIds });
 
     if (!text) {
       throw new Error(`Mind map ${map.id}'s material has no readable text.`);
@@ -115,14 +117,11 @@ export async function writeStandaloneMindMapStructure({
   const retitle = !map.title.trim();
   const title = retitle ? data.title : map.title;
 
-  await prisma.mindMap.updateMany({
-    data: {
-      model: provenance.model,
-      promptVersion: provenance.promptVersion,
-      structure: data,
-      ...(retitle && { normalizedTitle: normalizeString(title), title }),
-    },
-    where: { id: mindMapId, runId: analytics.runId },
+  await prisma.orm.public.MindMap.where({ id: mindMapId, runId: analytics.runId }).updateAndCount({
+    model: provenance.model,
+    promptVersion: provenance.promptVersion,
+    structure: data,
+    ...(retitle && { normalizedTitle: normalizeString(title), title }),
   });
 
   return true;
@@ -225,10 +224,9 @@ export async function finishStandaloneMindMap({
   const map = await findMap(mindMapId);
   const parsed = mindMapStructureSchema.safeParse(map?.structure);
 
-  await prisma.mindMap.updateMany({
-    data: { redrawOwedAt: null, status: parsed.success ? "completed" : "failed" },
-    where: { id: mindMapId, runId, status: "running" },
-  });
+  await prisma.orm.public.MindMap.where({ id: mindMapId, runId, status: "running" }).updateAndCount(
+    { redrawOwedAt: null, status: parsed.success ? "completed" : "failed" },
+  );
 
   await updateMindMapListing(mindMapId);
 }
@@ -241,25 +239,22 @@ export async function failStandaloneMindMap({
   mindMapId: string;
   runId: string;
 }): Promise<void> {
-  await prisma.mindMap.updateMany({
-    data: { redrawOwedAt: null, status: "completed" },
-    where: { id: mindMapId, redrawOwedAt: { not: null }, runId },
-  });
+  await prisma.orm.public.MindMap.where((row) =>
+    and(row.id.eq(mindMapId), row.redrawOwedAt.isNotNull(), row.runId.eq(runId)),
+  ).updateAndCount({ redrawOwedAt: null, status: "completed" });
 
-  await prisma.mindMap.updateMany({
-    data: { status: "failed" },
-    where: { id: mindMapId, runId, status: "running" },
-  });
+  await prisma.orm.public.MindMap.where({ id: mindMapId, runId, status: "running" }).updateAndCount(
+    { status: "failed" },
+  );
 }
 
 /** Includes maps a live run still redraws, which a start under the map's run token joins. */
 export async function listOwedStandaloneMindMapRedraws(): Promise<string[]> {
-  const rows = await prisma.mindMap.findMany({
-    orderBy: { redrawOwedAt: "asc" },
-    select: { id: true },
-    take: 100,
-    where: { redrawOwedAt: { not: null } },
-  });
+  const rows = await prisma.orm.public.MindMap.where((row) => row.redrawOwedAt.isNotNull())
+    .orderBy((row) => row.redrawOwedAt.asc())
+    .limit(100)
+    .select("id")
+    .all();
 
   return rows.map((row) => row.id);
 }

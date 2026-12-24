@@ -1,5 +1,12 @@
 import "server-only";
-import { type CourseLevel, type PlanItem, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type CourseLevel,
+  type PlanItem,
+  type TransactionClient,
+  listOf,
+  prisma,
+  related,
+} from "@zoonk/db";
 
 type LanguageUnitLesson = {
   completedAt: Date | null;
@@ -35,11 +42,12 @@ export async function loadLanguageUnits(
   goal: { id: string; frozenChapterId?: string },
   db: TransactionClient = prisma,
 ): Promise<LanguageUnit[]> {
-  const items = await db.planItem.findMany({
-    orderBy: { position: "asc" },
-    select: { chapterId: true, completedAt: true, lessonId: true, status: true },
-    where: { plan: { goalId: goal.id } },
-  });
+  const items = await db.orm.public.PlanItem.where((row) =>
+    row.plan.some((plan) => plan.goalId.eq(goal.id)),
+  )
+    .orderBy((row) => row.position.asc())
+    .select("chapterId", "completedAt", "lessonId", "status")
+    .all();
 
   const chapterIds = [
     ...new Set([
@@ -48,15 +56,13 @@ export async function loadLanguageUnits(
     ]),
   ];
 
-  const chapters = await db.chapter.findMany({
-    include: {
-      lessons: {
-        include: { lesson: { select: { id: true, title: true } } },
-        orderBy: { position: "asc" },
-      },
-    },
-    where: { id: { in: chapterIds } },
-  });
+  const chapters = await db.orm.public.Chapter.where((row) => row.id.in(chapterIds))
+    .include("lessons", (rows) =>
+      rows
+        .orderBy((row) => row.position.asc())
+        .include("lesson", (lesson) => lesson.select("id", "title")),
+    )
+    .all();
 
   const done = getDoneLessons(items);
 
@@ -69,15 +75,19 @@ export async function loadLanguageUnits(
     .map((chapter, index) => ({
       chapterId: chapter.id,
       description: chapter.description,
-      lessons: chapter.lessons.map(({ lesson }) => ({
-        completedAt: done.get(lesson.id) ?? null,
-        done: done.has(lesson.id),
-        held: held.has(lesson.id),
-        lessonId: lesson.id,
-        title: lesson.title,
-      })),
+      lessons: chapter.lessons.map((placement) => {
+        const lesson = related(placement.lesson);
+
+        return {
+          completedAt: done.get(lesson.id) ?? null,
+          done: done.has(lesson.id),
+          held: held.has(lesson.id),
+          lessonId: lesson.id,
+          title: lesson.title,
+        };
+      }),
       level: chapter.level,
-      objectives: chapter.objectives,
+      objectives: listOf(chapter.objectives),
       position: index + 1,
       title: chapter.title,
     }));

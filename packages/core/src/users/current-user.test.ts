@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { auth } from "@zoonk/auth";
 import { NAME_MAX_LENGTH, NAME_TOO_LONG_ERROR_CODE } from "@zoonk/auth/name-rules";
-import { type User, prisma } from "@zoonk/db";
+import { type User, found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
 import { headers } from "next/headers";
@@ -96,18 +96,18 @@ describe("current user", () => {
       });
 
       await expect(
-        prisma.user.findUniqueOrThrow({ where: { id: cookieUser.id } }),
+        prisma.orm.public.User.where({ id: cookieUser.id }).firstOrThrow(),
       ).resolves.toMatchObject({ name: cookieUser.name });
 
       await expect(
-        prisma.user.findUniqueOrThrow({ where: { id: bearerUser.id } }),
+        prisma.orm.public.User.where({ id: bearerUser.id }).firstOrThrow(),
       ).resolves.toMatchObject({ name: "Bearer B" });
     });
 
     it("does not write a username that has not changed", async () => {
       const fixtureUser = await userFixture({ name: "Before" });
       const username = `same_${randomUUID().slice(0, 8)}`;
-      await prisma.user.update({ data: { username }, where: { id: fixtureUser.id } });
+      await found(prisma.orm.public.User.where({ id: fixtureUser.id }).updateAll({ username }));
       await signIn(fixtureUser);
 
       await updateCurrentUser({ input: { name: "After", username } });
@@ -121,7 +121,11 @@ describe("current user", () => {
     it("does not write or mark a canonically unchanged username", async () => {
       const fixtureUser = await userFixture({ name: "Kept" });
       const username = `kept_${randomUUID().slice(0, 8)}`;
-      const user = await prisma.user.update({ data: { username }, where: { id: fixtureUser.id } });
+
+      const user = await found(
+        prisma.orm.public.User.where({ id: fixtureUser.id }).updateAll({ username }),
+      );
+
       await signIn(fixtureUser);
 
       await updateCurrentUser({ input: { name: "Kept", username: ` ${username.toUpperCase()} ` } });
@@ -129,7 +133,7 @@ describe("current user", () => {
       expect(auth.api.updateUser).not.toHaveBeenCalled();
 
       await expect(
-        prisma.user.findUniqueOrThrow({ where: { id: user.id } }),
+        prisma.orm.public.User.where({ id: user.id }).firstOrThrow(),
       ).resolves.toMatchObject({ name: "Kept", username });
     });
 
@@ -142,7 +146,7 @@ describe("current user", () => {
       ).rejects.toMatchObject({ body: { code: NAME_TOO_LONG_ERROR_CODE }, statusCode: 400 });
 
       await expect(
-        prisma.user.findUniqueOrThrow({ where: { id: user.id } }),
+        prisma.orm.public.User.where({ id: user.id }).firstOrThrow(),
       ).resolves.toMatchObject({ name: "Kept" });
 
       const longestName = "a".repeat(NAME_MAX_LENGTH);
@@ -169,7 +173,7 @@ describe("current user", () => {
       ).rejects.toMatchObject({ statusCode: 400 });
 
       await expect(
-        prisma.user.findUniqueOrThrow({ where: { id: user.id } }),
+        prisma.orm.public.User.where({ id: user.id }).firstOrThrow(),
       ).resolves.toMatchObject({ name: "Kept" });
     });
   });
@@ -183,7 +187,7 @@ describe("current user", () => {
         userFixture({ email: `${prefix}@other.test` }),
       ]);
 
-      await prisma.user.update({ data: { username: prefix }, where: { id: other.id } });
+      await found(prisma.orm.public.User.where({ id: other.id }).updateAll({ username: prefix }));
       await signIn(user);
 
       await expect(suggestCurrentUsername()).resolves.toMatch(new RegExp(`^${prefix}_\\d+$`, "u"));

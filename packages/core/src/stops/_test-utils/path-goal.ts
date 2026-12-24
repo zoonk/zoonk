@@ -74,10 +74,9 @@ async function askedItemFixture({
 }) {
   const item = await itemFixture({ content: choiceItemContent(), skillId });
 
-  await prisma.step.updateMany({
-    data: { itemId: item.id, skillId },
-    where: { id: { in: steps.flatMap((step) => (step.kind === "check" ? [step.id] : [])) } },
-  });
+  await prisma.orm.public.Step.where((row) =>
+    row.id.in(steps.flatMap((step) => (step.kind === "check" ? [step.id] : []))),
+  ).updateAndCount({ itemId: item.id, skillId });
 }
 
 /**
@@ -166,14 +165,16 @@ export async function pathGoalFixture({
     goal,
     items: await listItems(plan.id),
     lessons: rows.map(({ lesson }) => lesson),
-    plan: await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
+    plan: await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
     skills: rows.map(({ skill }) => skill),
     user,
   };
 }
 
 export function listItems(planId: string) {
-  return prisma.planItem.findMany({ orderBy: { position: "asc" }, where: { planId } });
+  return prisma.orm.public.PlanItem.where({ planId })
+    .orderBy((row) => row.position.asc())
+    .all();
 }
 
 export async function settleItems({
@@ -183,9 +184,9 @@ export async function settleItems({
   ids: readonly string[];
   status?: PlanItemStatus;
 }) {
-  await prisma.planItem.updateMany({
-    data: { completedAt: status === "done" ? PATH_NOW : null, status },
-    where: { id: { in: [...ids] } },
+  await prisma.orm.public.PlanItem.where((row) => row.id.in([...ids])).updateAndCount({
+    completedAt: status === "done" ? PATH_NOW : null,
+    status,
   });
 }
 

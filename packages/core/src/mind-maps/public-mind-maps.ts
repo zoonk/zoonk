@@ -26,7 +26,7 @@ export type PublicMindMapResult =
 
 /** A shared topic map anyone can open, with no session. Private maps have no slug. */
 export async function getPublicMindMap(slug: string): Promise<PublicMindMapResult> {
-  const stored = await prisma.mindMap.findUnique({ where: { slug, visibility: "public" } });
+  const stored = await prisma.orm.public.MindMap.where({ slug, visibility: "public" }).first();
   const map = stored && (await resolveStandaloneMap(stored));
   const status = map && toPageStatus(getMapProgress(map));
 
@@ -71,7 +71,7 @@ async function findSharedMap(code: string) {
     return null;
   }
 
-  return prisma.mindMap.findUnique({ where: { shareCode: code, visibility: "private" } });
+  return prisma.orm.public.MindMap.where({ shareCode: code, visibility: "private" }).first();
 }
 
 export type SharedMindMapResult =

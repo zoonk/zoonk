@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getFollowedBrandsCacheTag } from "../../cache/tags";
@@ -45,10 +45,10 @@ function needsAgreement({
 }
 
 function findPublicBrand(id: string) {
-  return prisma.organization.findFirst({
-    select: { id: true },
-    where: { AND: getPublicBrandWhere(), id },
-  });
+  return prisma.orm.public.Organization.where({ id })
+    .where(getPublicBrandWhere())
+    .select("id")
+    .first();
 }
 
 export type BrandFollow =
@@ -66,7 +66,7 @@ export async function getBrandFollow({ brandId }: { brandId: string }): Promise<
   const [brand, subscription, person] = await Promise.all([
     findPublicBrand(brandId),
     findBrandSubscription({ organizationId: brandId }),
-    prisma.brandPerson.findUnique({ where: { organizationUser: tie.organizationUser } }),
+    prisma.orm.public.BrandPerson.where(tie.organizationUser).first(),
   ]);
 
   return brand
@@ -100,7 +100,7 @@ export async function followBrand({
   const [brand, subscription, person] = await Promise.all([
     findPublicBrand(brandId),
     findBrandSubscription({ organizationId: brandId }),
-    prisma.brandPerson.findUnique({ where: { organizationUser } }),
+    prisma.orm.public.BrandPerson.where(organizationUser).first(),
   ]);
 
   if (!brand) {
@@ -115,21 +115,20 @@ export async function followBrand({
 
   const now = new Date();
 
-  await prisma.$transaction([
-    prisma.brandPerson.createMany({ data: [organizationUser], skipDuplicates: true }),
-    prisma.brandPerson.updateMany({
-      data: { followedAt: now },
-      where: { ...organizationUser, followedAt: null },
-    }),
-    ...(shares && agreed
-      ? [
-          prisma.brandPerson.updateMany({
-            data: { followAgreedAt: now },
-            where: { ...organizationUser, followAgreedAt: null },
-          }),
-        ]
-      : []),
-  ]);
+  await prisma.transaction(async (tx) => {
+    const { BrandPerson } = tx.orm.public;
+    await BrandPerson.createAndCount([organizationUser], { onConflict: "skip" });
+
+    await BrandPerson.where({ ...organizationUser, followedAt: null }).updateAndCount({
+      followedAt: now,
+    });
+
+    if (shares && agreed) {
+      await BrandPerson.where({ ...organizationUser, followAgreedAt: null }).updateAndCount({
+        followAgreedAt: now,
+      });
+    }
+  });
 
   revalidateCacheTags([getFollowedBrandsCacheTag(organizationUser.userId)]);
   return { status: "ready" };
@@ -146,14 +145,16 @@ export async function unfollowBrand({ brandId }: { brandId: string }): Promise<F
   const { userId } = tie.organizationUser;
   const data = { followAgreedAt: null, followedAt: null, newsSeenAt: null };
 
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     await lockTeam(tx, brandId);
-    await tx.brandPerson.updateMany({ data, where: tie.organizationUser });
+    await tx.orm.public.BrandPerson.where(tie.organizationUser).updateAndCount(data);
 
-    await tx.brandHandoverAgreement.updateMany({
-      data,
-      where: { handover: { organizationId: brandId }, userId },
-    });
+    await tx.orm.public.BrandHandoverAgreement.where((row) =>
+      and(
+        row.handover.some((handover) => handover.organizationId.eq(brandId)),
+        row.userId.eq(userId),
+      ),
+    ).updateAndCount(data);
   });
 
   revalidateCacheTags([getFollowedBrandsCacheTag(userId)]);
@@ -172,12 +173,11 @@ export async function markBrandNewsSeen({
     return tie;
   }
 
-  const seen = await prisma.brandPerson.updateMany({
-    data: { newsSeenAt: new Date() },
-    where: { ...tie.organizationUser, followedAt: { not: null } },
-  });
+  const seen = await prisma.orm.public.BrandPerson.where(tie.organizationUser)
+    .where((person) => person.followedAt.isNotNull())
+    .updateAndCount({ newsSeenAt: new Date() });
 
-  if (seen.count === 0) {
+  if (seen === 0) {
     return { status: "notFound" };
   }
 

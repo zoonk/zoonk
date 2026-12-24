@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { layOutPlanFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
   studySessionBlockFixture,
@@ -39,7 +39,7 @@ async function challengeSetup({
       userId: user.id,
     }),
     planItemFixture({ kind: "boss", planId: plan.id, position: 1 }),
-    prisma.planItem.update({ data: { status: "done" }, where: { id: planItems[0]?.id } }),
+    found(prisma.orm.public.PlanItem.where({ id: planItems[0]!.id }).updateAll({ status: "done" })),
   ]);
 
   await layOutPlanFixture(plan.id);

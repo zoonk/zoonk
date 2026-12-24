@@ -15,11 +15,11 @@ export async function saveConsent(organizationUser: {
   const consentedAt = new Date();
   const { userId } = organizationUser;
 
-  await prisma.$transaction(async (tx) => {
-    await tx.brandPerson.upsert({
+  await prisma.transaction(async (tx) => {
+    await tx.orm.public.BrandPerson.upsert({
+      conflictOn: ["organizationId", "userId"],
       create: { ...organizationUser, consentedAt },
       update: { consentedAt },
-      where: { organizationUser },
     });
 
     await sponsorHeldGoals(tx, userId);

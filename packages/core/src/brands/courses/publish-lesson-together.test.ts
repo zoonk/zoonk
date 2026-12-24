@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { type JsonObject } from "@zoonk/utils/json";
@@ -80,17 +80,15 @@ describe("two people editing one lesson", () => {
     const [first] = lesson.screens;
     const words = "i owe my brother ninety euros";
 
-    await prisma.answerExplanation.create({
-      data: {
-        explanation: "That's a debt, not an invoice.",
-        generatedAt: new Date(),
-        language: "en",
-        model: "ours",
-        normalizedAnswer: words,
-        promptVersion: "test",
-        runId: "test",
-        stepId: first?.id,
-      },
+    await prisma.orm.public.AnswerExplanation.create({
+      explanation: "That's a debt, not an invoice.",
+      generatedAt: new Date(),
+      language: "en",
+      model: "ours",
+      normalizedAnswer: words,
+      promptVersion: "test",
+      runId: "test",
+      stepId: first?.id,
     });
 
     const added = await press({
@@ -115,8 +113,8 @@ describe("two people editing one lesson", () => {
     await expect(undo(world, added)).resolves.toMatchObject({ fixes: [{ status: "applied" }] });
 
     const [explained, fixes] = await Promise.all([
-      prisma.answerExplanation.count({ where: { normalizedAnswer: words } }),
-      prisma.contentFix.findMany({ where: { organizationId } }),
+      countRows(prisma.orm.public.AnswerExplanation.where({ normalizedAnswer: words })),
+      prisma.orm.public.ContentFix.where({ organizationId }).all(),
     ]);
 
     expect(explained).toBe(0);
@@ -151,8 +149,9 @@ describe("two people editing one lesson", () => {
     const { document, organizationId } = world;
     const source = await sourceFixture({ organizationId, title: "Bag guide" });
 
-    await prisma.brandDocumentSource.create({
-      data: { documentId: document.id, sourceId: source.id },
+    await prisma.orm.public.BrandDocumentSource.create({
+      documentId: document.id,
+      sourceId: source.id,
     });
 
     const lesson = await readLesson(world);
@@ -286,7 +285,7 @@ describe("two people editing one lesson", () => {
 
     // Someone still answering the old one reads what it said.
     await expect(
-      prisma.answerExplanation.findMany({ where: { itemId: typed.id } }),
+      prisma.orm.public.AnswerExplanation.where({ itemId: typed.id }).all(),
     ).resolves.toMatchObject([{ explanation: "That's a day early." }]);
 
     // A teammate who had the old one open edits the new one.
@@ -574,10 +573,13 @@ describe("how long a lesson gets", () => {
 
     await expect(suggest(room)).resolves.toMatchObject({ status: "proposed" });
 
-    const step = await prisma.step.findFirstOrThrow({ where: { kind: "explanation", lessonId } });
+    const step = await prisma.orm.public.Step.where({
+      kind: "explanation",
+      lessonId,
+    }).firstOrThrow();
 
-    await prisma.step.createMany({
-      data: Array.from({ length: room + 1 }, (_, index) => ({
+    await prisma.orm.public.Step.createAndCount(
+      Array.from({ length: room + 1 }, (_, index) => ({
         content: { text: "Leave ten liters." },
         contractVersion: step.contractVersion,
         kind: step.kind,
@@ -588,7 +590,7 @@ describe("how long a lesson gets", () => {
         runId: step.runId,
         version: step.version,
       })),
-    });
+    );
 
     const long = await readLesson(world);
     const [opening, second, ...others] = long.screens;

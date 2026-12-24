@@ -7,7 +7,7 @@ import {
   type LibraryIdentityCandidate,
   type LibraryIdentitySubject,
 } from "@zoonk/ai/tasks/identity/library-identity-subject";
-import { prisma, sql } from "@zoonk/db";
+import { queryRows, sql } from "@zoonk/db";
 import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { SOURCE_DOCUMENT } from "../identity/_utils/search-documents";
 import { findRankedIds, orderByIds, toTextSearch } from "../identity/_utils/text-search-sql";
@@ -72,18 +72,6 @@ export type ResearchSourceCandidate = LibraryIdentityCandidate & {
   url: string | null;
 };
 
-type CandidateRow = {
-  id: string;
-  length: number | null;
-  readVersion: number;
-  replacedById: string | null;
-  lead: string | null;
-  publisher: string | null;
-  structure: unknown;
-  title: string;
-  url: string | null;
-};
-
 function toOpening(lead: string | null): string | null {
   if (!lead) {
     return null;
@@ -109,14 +97,27 @@ export async function loadResearchSourceCandidates(
     return [];
   }
 
-  const rows = await prisma.$queryRaw<CandidateRow[]>`
+  const rows = await queryRows(
+    sql`
     SELECT s.id, s.title, s.publisher, s.url, s.structure,
       char_length(s.extracted_text)::int AS length,
       s.read_version AS "readVersion",
       s.replaced_by_id AS "replacedById",
       left(s.extracted_text, ${LEAD_CHARACTERS}) AS lead
     FROM sources s
-    WHERE s.id = ANY(${[...ids]}::uuid[])`;
+    WHERE s.id = ANY(${ids}::uuid[])`,
+    {
+      id: "pg/text@1",
+      lead: { codecId: "pg/text@1", nullable: true },
+      length: { codecId: "pg/int4@1", nullable: true },
+      publisher: { codecId: "pg/text@1", nullable: true },
+      readVersion: "pg/int4@1",
+      replacedById: { codecId: "pg/text@1", nullable: true },
+      structure: { codecId: "pg/jsonb@1", nullable: true },
+      title: "pg/text@1",
+      url: { codecId: "pg/text@1", nullable: true },
+    },
+  );
 
   return orderByIds(ids, rows).map((row) => ({
     id: row.id,

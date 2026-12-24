@@ -1,29 +1,23 @@
 import "server-only";
 import { type NameDataParams } from "@zoonk/ai/tasks/data-tables/name-data";
-import { type Lesson, prisma } from "@zoonk/db";
+import { type Lesson, prisma, related } from "@zoonk/db";
 import { toLessonPromptContext } from "../lessons/_utils/lesson-prompt-context";
 
 type LessonDataInput = Pick<Lesson, "ownerId" | "visibility"> & { prompt: NameDataParams };
 
 export async function loadLessonDataInput(lessonId: string): Promise<LessonDataInput | null> {
-  const lesson = await prisma.lesson.findUnique({
-    select: {
-      canDo: true,
-      description: true,
-      homeChapter: {
-        select: { homeCourse: { select: { country: true, title: true } }, title: true },
-      },
-      language: true,
-      ownerId: true,
-      skills: {
-        orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
-        select: { skill: { select: { name: true } } },
-      },
-      title: true,
-      visibility: true,
-    },
-    where: { id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId })
+    .select("canDo", "description", "language", "ownerId", "title", "visibility")
+    .include("homeChapter", (chapter) =>
+      chapter.select("title").include("homeCourse", (course) => course.select("country", "title")),
+    )
+    .include("skills", (tags) =>
+      tags
+        .orderBy([(tag) => tag.createdAt.asc(), (tag) => tag.skillId.asc()])
+        .select("skillId")
+        .include("skill", (skill) => skill.select("name")),
+    )
+    .first();
 
   if (!lesson) {
     return null;
@@ -32,7 +26,10 @@ export async function loadLessonDataInput(lessonId: string): Promise<LessonDataI
   return {
     ownerId: lesson.ownerId,
     prompt: {
-      ...toLessonPromptContext(lesson),
+      ...toLessonPromptContext({
+        ...lesson,
+        skills: lesson.skills.map(({ skill }) => ({ skill: related(skill) })),
+      }),
       country: lesson.homeChapter?.homeCourse?.country ?? undefined,
     },
     visibility: lesson.visibility,
@@ -47,9 +44,9 @@ export async function linkLessonDataTables({
   tableIds: readonly string[];
 }): Promise<void> {
   if (tableIds.length > 0) {
-    await prisma.lessonDataTable.createMany({
-      data: tableIds.map((dataTableId) => ({ dataTableId, lessonId })),
-      skipDuplicates: true,
-    });
+    await prisma.orm.public.LessonDataTable.createAndCount(
+      tableIds.map((dataTableId) => ({ dataTableId, lessonId })),
+      { onConflict: "skip" },
+    );
   }
 }

@@ -1,5 +1,13 @@
 import "server-only";
-import { type BrandClaimProof, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type BrandClaimProof,
+  type TransactionClient,
+  and,
+  countRows,
+  found,
+  listOf,
+  prisma,
+} from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
@@ -128,13 +136,17 @@ export async function beginBrandClaim(input: Claim) {
  */
 async function isFreeToTake(tx: TransactionClient, organizationId: string) {
   const [members, ...held] = await Promise.all([
-    tx.member.count({ where: { organizationId } }),
-    tx.brandPerson.count({ where: { organizationId } }),
-    tx.subscription.count({ where: { referenceId: organizationId } }),
-    tx.brandDocument.count({ where: { organizationId } }),
-    tx.invitation.count({ where: { organizationId } }),
-    tx.brandProblem.count({ where: { organizationId, ticketCount: { gt: 0 } } }),
-    tx.brandHandover.count({ where: { organizationId } }),
+    countRows(tx.orm.public.Member.where({ organizationId })),
+    countRows(tx.orm.public.BrandPerson.where({ organizationId })),
+    countRows(tx.orm.public.Subscription.where({ referenceId: organizationId })),
+    countRows(tx.orm.public.BrandDocument.where({ organizationId })),
+    countRows(tx.orm.public.Invitation.where({ organizationId })),
+    countRows(
+      tx.orm.public.BrandProblem.where((row) =>
+        and(row.organizationId.eq(organizationId), row.ticketCount.gt(0)),
+      ),
+    ),
+    countRows(tx.orm.public.BrandHandover.where({ organizationId })),
   ]);
 
   return members <= 1 && held.every((count) => count === 0);
@@ -155,7 +167,10 @@ async function settleClaimed({
   const people = [{ role: "owner", userId }];
 
   if (row.organization.members.length > 0) {
-    await tx.brandSite.update({ data: { claimProof: method }, where: { organizationId } });
+    await found(
+      tx.orm.public.BrandSite.where({ organizationId }).updateAll({ claimProof: method }),
+    );
+
     return { former: null, job: null, moved: [], slug, status: "claimed" as const };
   }
 
@@ -176,20 +191,19 @@ async function takePage(context: Context, { id, identifier, method }: UsedProof)
   const { organizationId } = row;
   const people = [{ role: "owner", userId }];
 
-  return prisma.$transaction(async (tx) => {
+  return prisma.transaction(async (tx) => {
     await lockNames(tx);
     await lockBrandProducts(tx, organizationId);
 
-    const fresh = await tx.brandSite.findUnique({
-      where: {
-        claimProof: row.claimProof,
-        claimedAt: row.claimedAt,
-        organization: { domain },
-        organizationId,
-        removedAt: null,
-        state: row.state,
-      },
-    });
+    const fresh = await tx.orm.public.BrandSite.where({
+      claimProof: row.claimProof,
+      claimedAt: row.claimedAt,
+      organizationId,
+      removedAt: null,
+      state: row.state,
+    })
+      .where((site) => site.organization.some({ domain }))
+      .first();
 
     if (!fresh) {
       return { status: "changed" as const };
@@ -201,11 +215,15 @@ async function takePage(context: Context, { id, identifier, method }: UsedProof)
       return { status: nameProblem };
     }
 
-    const used = await tx.verification.deleteMany({
-      where: { expiresAt: { gt: new Date() }, id, identifier },
-    });
+    const used = await tx.orm.public.Verification.where((verification) =>
+      and(
+        verification.expiresAt.gt(new Date()),
+        verification.id.eq(id),
+        verification.identifier.eq(identifier),
+      ),
+    ).deleteAndCount();
 
-    if (used.count === 0) {
+    if (used === 0) {
       return { status: "expired" as const };
     }
 
@@ -215,17 +233,18 @@ async function takePage(context: Context, { id, identifier, method }: UsedProof)
 
     const needsPage = fresh.state === "needsProof";
     const moved = await makeWay({ organizationId, slug, tx });
-    await tx.organization.update({ data: { slug }, where: { id: organizationId } });
+    await found(tx.orm.public.Organization.where({ id: organizationId }).updateAll({ slug }));
     const former = await giveBrandPage(tx, { organizationId, people, proof: method });
 
-    await tx.brandSite.update({
-      data: { state: needsPage ? "reading" : fresh.state },
-      where: { organizationId },
-    });
+    await found(
+      tx.orm.public.BrandSite.where({ organizationId }).updateAll({
+        state: needsPage ? "reading" : fresh.state,
+      }),
+    );
 
     return {
       former,
-      job: needsPage ? { language: fresh.languages[0] ?? "en", organizationId } : null,
+      job: needsPage ? { language: listOf(fresh.languages)[0] ?? "en", organizationId } : null,
       moved,
       slug,
       status: "claimed" as const,
@@ -255,7 +274,7 @@ async function finishClaim(context: Context, proof: UsedProof) {
     company: row.organization.name,
     domain,
     email,
-    language: row.languages[0] ?? "en",
+    language: listOf(row.languages)[0] ?? "en",
     url: siteUrl({ path: "/", slug }),
   };
 

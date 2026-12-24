@@ -63,9 +63,9 @@ export async function connectGptLiveCall({
   });
 
   if (result.status === "callInProgress") {
-    const held = await prisma.liveCallConnection.findUniqueOrThrow({
-      where: { id: result.connectionId },
-    });
+    const held = await prisma.orm.public.LiveCallConnection.where({
+      id: result.connectionId,
+    }).firstOrThrow();
 
     // These apps answer a call in progress with "Start here", which can't end a Gemini Live call.
     return canServerHangUp(held) ? result : { status: "previousConnectionClosing" };
@@ -75,9 +75,9 @@ export async function connectGptLiveCall({
     return result;
   }
 
-  const { targetLanguage } = await prisma.languageConversation.findUniqueOrThrow({
-    where: { id: conversationId },
-  });
+  const { targetLanguage } = await prisma.orm.public.LanguageConversation.where({
+    id: conversationId,
+  }).firstOrThrow();
 
   return {
     setup: {
@@ -117,9 +117,9 @@ export async function endGptLiveCall(call: {
     return result;
   }
 
-  const { endReason, state } = await prisma.liveCallConnection.findUniqueOrThrow({
-    where: { id: call.connectionId },
-  });
+  const { endReason, state } = await prisma.orm.public.LiveCallConnection.where({
+    id: call.connectionId,
+  }).firstOrThrow();
 
   // These apps take a "closed" for the end of it and never ask again.
   return state === "ended"

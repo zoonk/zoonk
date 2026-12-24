@@ -1,5 +1,5 @@
 import "server-only";
-import { type PlanChange, type TransactionClient } from "@zoonk/db";
+import { type PlanChange, type TransactionClient, and } from "@zoonk/db";
 import { FOCUS_TEST_SOURCE } from "../../plans/plan-change-sources";
 import { getChangeLevers, replacesProposal } from "./change-levers";
 import { parsePlanChangePayload, toPlanChangePayload } from "./plan-change-payload";
@@ -14,10 +14,11 @@ async function isAskedAgain({
   const payload = parsePlanChangePayload(change.payload);
   const levers = getChangeLevers({ operations: payload.operations, source: payload.source });
 
-  const waiting = await tx.planChange.findMany({
-    select: { payload: true },
-    where: { id: { not: change.id }, planId: change.planId, status: "proposed" },
-  });
+  const waiting = await tx.orm.public.PlanChange.where((row) =>
+    and(row.id.neq(change.id), row.planId.eq(change.planId), row.status.eq("proposed")),
+  )
+    .select("payload")
+    .all();
 
   return waiting.some((other) => {
     const newer = parsePlanChangePayload(other.payload);

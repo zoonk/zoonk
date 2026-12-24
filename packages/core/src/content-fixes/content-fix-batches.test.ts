@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -85,7 +85,7 @@ describe("proposing a batch", () => {
     ]);
 
     await expect(
-      prisma.contentFix.count({ where: { batchId: batch.batchId, status: "proposed" } }),
+      countRows(prisma.orm.public.ContentFix.where({ batchId: batch.batchId, status: "proposed" })),
     ).resolves.toBe(3);
   });
 
@@ -113,7 +113,9 @@ describe("proposing a batch", () => {
       /fixes\[2\]: A change carries one operation\. Lesson takes .*\bsetScreens\b/u,
     );
 
-    await expect(prisma.contentFix.count({ where: { proposerId: proposer.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.ContentFix.where({ proposerId: proposer.id })),
+    ).resolves.toBe(0);
   });
 
   it("refuses two fixes of a batch that write the same thing", async () => {
@@ -152,10 +154,11 @@ describe("approving a batch", () => {
       fixes: [{ id: third.id, status: "rejected" }],
     });
 
-    await prisma.lesson.update({
-      data: { title: "Edited meanwhile" },
-      where: { id: second.unitId },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: second.unitId }).updateAll({
+        title: "Edited meanwhile",
+      }),
+    );
 
     const result = await approveSelected({
       batchId: batch.batchId,
@@ -173,11 +176,12 @@ describe("approving a batch", () => {
       status: "decided",
     });
 
-    const titles = await prisma.lesson.findMany({
-      orderBy: { id: "asc" },
-      select: { id: true, title: true },
-      where: { id: { in: lessons.map((lesson) => lesson.id) } },
-    });
+    const titles = await prisma.orm.public.Lesson.where((row) =>
+      row.id.in(lessons.map((lesson) => lesson.id)),
+    )
+      .orderBy((row) => row.id.asc())
+      .select("id", "title")
+      .all();
 
     expect(new Map(titles.map((lesson) => [lesson.id, lesson.title]))).toStrictEqual(
       new Map([
@@ -188,11 +192,10 @@ describe("approving a batch", () => {
     );
 
     await expect(
-      prisma.contentFix.findMany({
-        orderBy: { id: "asc" },
-        select: { decidedAt: true, deciderId: true },
-        where: { id: { in: [first.id, second.id] } },
-      }),
+      prisma.orm.public.ContentFix.where((row) => row.id.in([first.id, second.id]))
+        .orderBy((row) => row.id.asc())
+        .select("decidedAt", "deciderId")
+        .all(),
     ).resolves.toStrictEqual([
       { decidedAt: expect.any(Date), deciderId: user.id },
       { decidedAt: expect.any(Date), deciderId: user.id },
@@ -213,9 +216,11 @@ describe("approving a batch", () => {
     ).resolves.toStrictEqual({ status: "changed" });
 
     await expect(
-      prisma.contentFix.count({
-        where: { approvalChallenge: { not: null }, batchId: batch.batchId },
-      }),
+      countRows(
+        prisma.orm.public.ContentFix.where((row) =>
+          and(row.approvalChallenge.isNotNull(), row.batchId.eq(batch.batchId)),
+        ),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -226,10 +231,9 @@ describe("approving a batch", () => {
     const [first, second, waiting] = batch.fixes.map((fix) => fix.id);
     const { user } = await signInApprover();
 
-    await prisma.contentFix.updateMany({
-      data: { deciderId: user.id, status: "approved" },
-      where: { id: { in: [first ?? "", second ?? ""] } },
-    });
+    await prisma.orm.public.ContentFix.where((row) =>
+      row.id.in([first ?? "", second ?? ""]),
+    ).updateAndCount({ deciderId: user.id, status: "approved" });
 
     const other = await userFixture({ role: "admin" });
     mockSession(other.id);
@@ -252,7 +256,7 @@ describe("approving a batch", () => {
     });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ select: { title: true }, where: { id: lessons[2].id } }),
+      prisma.orm.public.Lesson.where({ id: lessons[2].id }).select("title").firstOrThrow(),
     ).resolves.toStrictEqual({ title: lessons[2].title });
   });
 });
@@ -356,8 +360,8 @@ describe("reverting a batch", () => {
       fixes: [{ status: "applied" }, { status: "applied" }],
     });
 
-    await expect(prisma.step.findUniqueOrThrow({ where: { id: check.id } })).resolves.toMatchObject(
-      { content: { ...question, question: "What is 2 plus 2?" } },
-    );
+    await expect(
+      prisma.orm.public.Step.where({ id: check.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ content: { ...question, question: "What is 2 plus 2?" } });
   });
 });

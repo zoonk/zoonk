@@ -1,5 +1,5 @@
 import "server-only";
-import { type LanguageConversation, prisma } from "@zoonk/db";
+import { type LanguageConversation, and, or, prisma } from "@zoonk/db";
 import { outsideRunningMock } from "../../exams/mocks/_utils/running-mock";
 import {
   type LanguageViewGoalResult,
@@ -54,43 +54,33 @@ export async function listCalls({
 
   const { goal, userId } = loaded.context;
 
-  const where = {
-    endedAt: { not: null },
+  const calls = prisma.orm.public.LanguageConversation.where({
     goalId: goal.id,
-    startedAt: { not: null },
-    status: "completed" as const,
+    status: "completed",
     userId,
-    ...(await outsideRunningMock(userId)),
-  };
+  })
+    .where((call) => and(call.endedAt.isNotNull(), call.startedAt.isNotNull()))
+    .where(await outsideRunningMock(userId));
 
-  const anchor = cursor
-    ? await prisma.languageConversation.findFirst({
-        select: { endedAt: true, id: true },
-        where: { ...where, id: cursor },
-      })
-    : null;
+  const anchor = cursor ? await calls.where({ id: cursor }).select("endedAt", "id").first() : null;
+  const endedAt = anchor?.endedAt;
 
-  if (cursor && !anchor?.endedAt) {
+  if (cursor && !endedAt) {
     return { status: "notFound" };
   }
 
-  const rows = await prisma.languageConversation.findMany({
-    orderBy: [{ endedAt: "desc" }, { id: "desc" }],
-    take: PAGE_SIZE + 1,
-    where: {
-      ...where,
-      ...(anchor?.endedAt && {
-        AND: [
-          {
-            OR: [
-              { endedAt: { lt: anchor.endedAt } },
-              { endedAt: anchor.endedAt, id: { lt: anchor.id } },
-            ],
-          },
-        ],
-      }),
-    },
-  });
+  const rows = await calls
+    .with(
+      (older) =>
+        anchor &&
+        endedAt &&
+        older.where((call) =>
+          or(call.endedAt.lt(endedAt), and(call.endedAt.eq(endedAt), call.id.lt(anchor.id))),
+        ),
+    )
+    .orderBy([(call) => call.endedAt.desc(), (call) => call.id.desc()])
+    .limit(PAGE_SIZE + 1)
+    .all();
 
   const items = await inLearnerScript(
     rows.slice(0, PAGE_SIZE).flatMap((row) => toPastCall(row)),

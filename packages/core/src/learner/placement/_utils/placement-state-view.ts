@@ -1,6 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { ITEM_IMAGE_INCLUDE } from "../../../library/items/item-image";
+import { withItemImage } from "../../../library/items/item-relations";
 import { itemsReadableBy } from "../../../library/items/question-bank";
 import { type PlacementStatus } from "../placement-contract";
 import {
@@ -24,10 +24,10 @@ export async function loadQuestion({
     return null;
   }
 
-  const item = await tx.item.findUnique({
-    include: ITEM_IMAGE_INCLUDE,
-    where: { ...itemsReadableBy(viewerId), id: itemId },
-  });
+  const item = await tx.orm.public.Item.where(itemsReadableBy(viewerId))
+    .where({ id: itemId })
+    .with(withItemImage)
+    .first();
 
   const parsed = item ? parsePlacementItem(item) : null;
 

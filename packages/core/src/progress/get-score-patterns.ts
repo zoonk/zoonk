@@ -1,4 +1,4 @@
-import { type DailyProgress, prisma } from "@zoonk/db";
+import { type DailyProgress, and, prisma } from "@zoonk/db";
 import "server-only";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import {
@@ -34,12 +34,14 @@ export type ScorePatternsData = {
 };
 
 type WeekdayScoreRow = {
-  _sum: { correctAnswers: number | null; incorrectAnswers: number | null };
+  correctAnswers: number | null;
+  incorrectAnswers: number | null;
   dayOfWeek: number;
 };
 
 type HourScoreRow = {
-  _sum: { correctAnswers: number | null; incorrectAnswers: number | null };
+  correctAnswers: number | null;
+  incorrectAnswers: number | null;
   hour: number;
 };
 
@@ -57,8 +59,8 @@ const EMPTY_SCORE_PERFORMANCE: ScorePerformance = {
 
 function toWeekdayScorePerformance(row: WeekdayScoreRow): WeekdayScorePattern | null {
   const performance = getScorePerformance({
-    correctAnswers: row._sum.correctAnswers ?? 0,
-    incorrectAnswers: row._sum.incorrectAnswers ?? 0,
+    correctAnswers: row.correctAnswers ?? 0,
+    incorrectAnswers: row.incorrectAnswers ?? 0,
   });
 
   return performance ? { ...performance, dayOfWeek: row.dayOfWeek } : null;
@@ -74,11 +76,8 @@ function getPeriodAnswerTotals({
   const periodRows = rows.filter((row) => Math.floor(row.hour / HOURS_PER_TIME_PERIOD) === period);
 
   return {
-    correctAnswers: periodRows.reduce((total, row) => total + (row._sum.correctAnswers ?? 0), 0),
-    incorrectAnswers: periodRows.reduce(
-      (total, row) => total + (row._sum.incorrectAnswers ?? 0),
-      0,
-    ),
+    correctAnswers: periodRows.reduce((total, row) => total + (row.correctAnswers ?? 0), 0),
+    incorrectAnswers: periodRows.reduce((total, row) => total + (row.incorrectAnswers ?? 0), 0),
   };
 }
 
@@ -114,11 +113,9 @@ function weekdayDailyTotals({
   const days = rows.filter((row) => row.dayOfWeek === dayOfWeek);
 
   return {
-    _sum: {
-      correctAnswers: days.reduce((sum, row) => sum + row.correctAnswers, 0),
-      incorrectAnswers: days.reduce((sum, row) => sum + row.incorrectAnswers, 0),
-    },
+    correctAnswers: days.reduce((sum, row) => sum + row.correctAnswers, 0),
     dayOfWeek,
+    incorrectAnswers: days.reduce((sum, row) => sum + row.incorrectAnswers, 0),
   };
 }
 
@@ -140,14 +137,14 @@ async function readWeekdayTotals({
     );
   }
 
-  const rows = await prisma.dailyProgress.groupBy({
-    _sum: { correctAnswers: true, incorrectAnswers: true },
-    by: ["dayOfWeek"],
-    orderBy: { dayOfWeek: "asc" },
-    where: { date: { gte: startDate, lte: endDate }, userId },
-  });
-
-  return rows;
+  return prisma.orm.public.DailyProgress.where({ userId })
+    .where((day) => and(day.date.gte(startDate), day.date.lte(endDate)))
+    .groupBy("dayOfWeek")
+    .orderBy((day) => day.dayOfWeek.asc())
+    .aggregate((aggregate) => ({
+      correctAnswers: aggregate.sum("correctAnswers"),
+      incorrectAnswers: aggregate.sum("incorrectAnswers"),
+    }));
 }
 
 /** Exclude session aggregate rows because their lesson/block answers are already counted separately. */
@@ -160,12 +157,20 @@ async function queryScorePatterns({
   ProgressHistoryOptions & { userId: string }): Promise<ScorePatternsData | null> {
   const [weekdayRows, hourRows] = await Promise.all([
     readWeekdayTotals({ endDate, history, startDate, userId }),
-    prisma.learningEvent.groupBy({
-      _sum: { correctAnswers: true, incorrectAnswers: true },
-      by: ["hour"],
-      orderBy: { hour: "asc" },
-      where: { kind: { not: "session" }, localDate: { gte: startDate, lte: endDate }, userId },
-    }),
+    prisma.orm.public.LearningEvent.where({ userId })
+      .where((event) =>
+        and(
+          event.kind.neq("session"),
+          event.localDate.gte(startDate),
+          event.localDate.lte(endDate),
+        ),
+      )
+      .groupBy("hour")
+      .orderBy((event) => event.hour.asc())
+      .aggregate((aggregate) => ({
+        correctAnswers: aggregate.sum("correctAnswers"),
+        incorrectAnswers: aggregate.sum("incorrectAnswers"),
+      })),
   ]);
 
   const weekdays = getObservedPerformance(weekdayRows.map((row) => toWeekdayScorePerformance(row)));

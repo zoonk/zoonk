@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { findExamDate } from "@zoonk/ai/tasks/goals/find-exam-date";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -11,7 +11,7 @@ import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { prepareGoalUnderstandingRun } from "./prepare-goal-understanding-run";
 
 function countAssists(userId: string) {
-  return prisma.usageRecord.count({ where: { kind: "assist", userId } });
+  return countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", userId }));
 }
 
 describe(prepareGoalUnderstandingRun, () => {
@@ -48,7 +48,7 @@ describe(prepareGoalUnderstandingRun, () => {
     expect(result.status === "start" && result.draft.status).toBe("understanding");
 
     await expect(
-      prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } }),
+      prisma.orm.public.OnboardingDraft.where({ id: draft.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "understanding" });
   });
 
@@ -71,10 +71,12 @@ describe(prepareGoalUnderstandingRun, () => {
     expect(retries.map((retry) => retry.status)).toStrictEqual(["start", "start"]);
     await expect(countAssists(user.id)).resolves.toBe(1);
 
-    await prisma.onboardingDraft.update({
-      data: { runId: "second-run", status: "failed" },
-      where: { id: draft.id },
-    });
+    await found(
+      prisma.orm.public.OnboardingDraft.where({ id: draft.id }).updateAll({
+        runId: "second-run",
+        status: "failed",
+      }),
+    );
 
     await prepareGoalUnderstandingRun({ draftId: draft.id });
 
@@ -96,7 +98,7 @@ describe(prepareGoalUnderstandingRun, () => {
     );
 
     await expect(
-      prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } }),
+      prisma.orm.public.OnboardingDraft.where({ id: draft.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "failed" });
   });
 

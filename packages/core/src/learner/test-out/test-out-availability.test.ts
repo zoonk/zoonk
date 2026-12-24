@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import {
@@ -20,15 +20,17 @@ async function setup() {
   vi.setSystemTime(new Date("2026-10-13T04:00:00Z"));
   const [fixture, library] = await Promise.all([signedInCourseGoal(), aiOrganizationFixture()]);
 
-  await prisma.course.update({
-    data: { organizationId: library.id },
-    where: { id: fixture.course.id },
-  });
+  await found(
+    prisma.orm.public.Course.where({ id: fixture.course.id }).updateAll({
+      organizationId: library.id,
+    }),
+  );
 
-  await prisma.goal.update({
-    data: { timezone: "America/Sao_Paulo" },
-    where: { id: fixture.goal.id },
-  });
+  await found(
+    prisma.orm.public.Goal.where({ id: fixture.goal.id }).updateAll({
+      timezone: "America/Sao_Paulo",
+    }),
+  );
 
   const chapterId = fixture.chapters[0]?.id ?? "";
 
@@ -64,10 +66,10 @@ describe("test-out offers after a failed test", () => {
   it("removes every offer when the plan has nothing the chapter's test can skip", async () => {
     const fixture = await setup();
 
-    await prisma.planItem.updateMany({
-      data: { status: "testedOut" },
-      where: { chapterId: fixture.chapterId, planId: fixture.items[0]?.planId },
-    });
+    await prisma.orm.public.PlanItem.where({
+      chapterId: fixture.chapterId,
+      planId: fixture.items[0]!.planId,
+    }).updateAndCount({ status: "testedOut" });
 
     await expect(readOffers(fixture)).resolves.toMatchObject({
       chapter: { available: false },
@@ -78,10 +80,12 @@ describe("test-out offers after a failed test", () => {
   it("recognizes studying a chapter's lesson when the plan schedules its whole chapter", async () => {
     const fixture = await setup();
 
-    await prisma.planItem.update({
-      data: { kind: "chapter", lessonId: null },
-      where: { id: fixture.items[0]?.id },
-    });
+    await found(
+      prisma.orm.public.PlanItem.where({ id: fixture.items[0]!.id }).updateAll({
+        kind: "chapter",
+        lessonId: null,
+      }),
+    );
 
     await learningEventFixture({
       contentIds: { chapterId: fixture.chapterId, testOutPassed: "false" },

@@ -50,7 +50,7 @@ async function completeMistakeBlock({
   }
 
   const completed = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
-    const current = await tx.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+    const current = await tx.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow();
 
     if (current.status === "completed") {
       return unchanged(readBlockPayload(current));
@@ -82,10 +82,9 @@ export async function finishMistakeBlock(
 
   const { block, session, timeZone, userId } = input;
 
-  const progress = await prisma.userProgress.findUnique({
-    select: { totalBrainPower: true },
-    where: { userId },
-  });
+  const progress = await prisma.orm.public.UserProgress.where({ userId })
+    .select("totalBrainPower")
+    .first();
 
   // The notebook run already paid its answer rewards as it went.
   const completion = await completeBlockMoment({

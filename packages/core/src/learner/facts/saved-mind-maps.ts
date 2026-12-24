@@ -9,9 +9,8 @@ export async function readSavedMindMaps(userId: string) {
 
   cacheTag(getSavedMindMapsCacheTag(userId));
 
-  return prisma.savedMindMap.findMany({
-    orderBy: { createdAt: "asc" },
-    select: { goalId: true, kind: true, targetId: true, title: true },
-    where: { userId },
-  });
+  return prisma.orm.public.SavedMindMap.where({ userId })
+    .orderBy((row) => row.createdAt.asc())
+    .select("goalId", "kind", "targetId", "title")
+    .all();
 }

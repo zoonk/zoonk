@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and } from "@zoonk/db";
 import { type PricedClaim } from "./usage-ledger";
 
 /** Writes an admitted bundle: new uses, and lessons prepared earlier that now count as started. */
@@ -11,8 +11,8 @@ export async function recordBundle(
     userId,
   }: { now: Date; recorded: readonly PricedClaim[]; sponsorId?: string | null; userId: string },
 ): Promise<void> {
-  await transaction.usageRecord.createMany({
-    data: recorded
+  await transaction.orm.public.UsageRecord.createAndCount(
+    recorded
       .filter((claim) => !claim.existing)
       .map((claim) => ({
         costMicros: claim.costMicros,
@@ -24,14 +24,18 @@ export async function recordBundle(
         targetId: claim.targetId,
         userId,
       })),
-  });
+  );
 
   const promotions = recorded.filter((claim) => claim.existing).map((claim) => claim.targetId);
 
   if (promotions.length > 0) {
-    await transaction.usageRecord.updateMany({
-      data: { countedAt: now, sponsorOrganizationId: sponsorId },
-      where: { countedAt: null, kind: "lessonStart", targetId: { in: promotions }, userId },
-    });
+    await transaction.orm.public.UsageRecord.where((row) =>
+      and(
+        row.countedAt.isNull(),
+        row.kind.eq("lessonStart"),
+        row.targetId.in(promotions),
+        row.userId.eq(userId),
+      ),
+    ).updateAndCount({ countedAt: now, sponsorOrganizationId: sponsorId });
   }
 }

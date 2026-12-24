@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { markPlansChanged } from "../learner/_utils/mark-learner-changed";
@@ -26,18 +26,21 @@ describe("plan metadata uses the same transactional version guard", () => {
     const created = await writePlanMetadata({
       context,
       write: (tx) =>
-        tx.planChange.create({
-          data: { kind: "edited", payload: {}, planId: plan.id, reason: "", status: "proposed" },
+        tx.orm.public.PlanChange.create({
+          kind: "edited",
+          payload: {},
+          planId: plan.id,
+          reason: "",
+          status: "proposed",
         }),
     });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputVersion: plan.inputVersion,
-      version: plan.version,
-    });
+    await expect(
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ inputVersion: plan.inputVersion, version: plan.version });
 
     await expect(
-      prisma.planChange.findUnique({ where: { id: created.id } }),
+      prisma.orm.public.PlanChange.where({ id: created.id }).first(),
     ).resolves.toMatchObject({ planId: plan.id, status: "proposed" });
   });
 
@@ -47,61 +50,61 @@ describe("plan metadata uses the same transactional version guard", () => {
     await writePlanMetadata({
       context,
       write: (tx) =>
-        tx.planChange.create({
-          data: {
-            kind: "edited",
-            payload: {},
-            planId: plan.id,
-            reason: "winner",
-            status: "proposed",
-          },
+        tx.orm.public.PlanChange.create({
+          kind: "edited",
+          payload: {},
+          planId: plan.id,
+          reason: "winner",
+          status: "proposed",
         }),
     });
 
-    await prisma.$transaction((tx) => markPlansChanged(tx, { planIds: [plan.id] }));
+    await prisma.transaction((tx) => markPlansChanged(tx, { planIds: [plan.id] }));
 
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-    const actor = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+    const before = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
+    const actor = await prisma.orm.public.User.where({ id: user.id }).firstOrThrow();
 
     await expect(
       writePlanMetadata({
         context,
         write: (tx) =>
-          tx.planChange.create({
-            data: {
-              kind: "edited",
-              payload: {},
-              planId: plan.id,
-              reason: "stale",
-              status: "proposed",
-            },
+          tx.orm.public.PlanChange.create({
+            kind: "edited",
+            payload: {},
+            planId: plan.id,
+            reason: "stale",
+            status: "proposed",
           }),
       }),
     ).rejects.toBeInstanceOf(PlanConflictError);
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toStrictEqual(
-      before,
-    );
+    await expect(
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
+    ).resolves.toStrictEqual(before);
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { id: user.id } })).resolves.toStrictEqual(
-      actor,
-    );
+    await expect(
+      prisma.orm.public.User.where({ id: user.id }).firstOrThrow(),
+    ).resolves.toStrictEqual(actor);
 
-    await expect(prisma.planChange.findMany({ where: { planId: plan.id } })).resolves.toMatchObject(
-      [{ reason: "winner" }],
-    );
+    await expect(
+      prisma.orm.public.PlanChange.where({ planId: plan.id }).all(),
+    ).resolves.toMatchObject([{ reason: "winner" }]);
   });
 
   it("a failed metadata transaction preserves both versions and removes its new proposal", async () => {
     const { context, plan, user } = await setup();
-    const actor = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+    const actor = await prisma.orm.public.User.where({ id: user.id }).firstOrThrow();
 
     await expect(
       writePlanMetadata({
         context,
         write: async (tx) => {
-          await tx.planChange.create({
-            data: { kind: "edited", payload: {}, planId: plan.id, reason: "", status: "proposed" },
+          await tx.orm.public.PlanChange.create({
+            kind: "edited",
+            payload: {},
+            planId: plan.id,
+            reason: "",
+            status: "proposed",
           });
 
           throw new Error("Abort this metadata transaction");
@@ -109,14 +112,16 @@ describe("plan metadata uses the same transactional version guard", () => {
       }),
     ).rejects.toThrow("Abort this metadata transaction");
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toStrictEqual(
-      plan,
-    );
+    await expect(
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
+    ).resolves.toStrictEqual(plan);
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { id: user.id } })).resolves.toStrictEqual(
-      actor,
-    );
+    await expect(
+      prisma.orm.public.User.where({ id: user.id }).firstOrThrow(),
+    ).resolves.toStrictEqual(actor);
 
-    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.PlanChange.where({ planId: plan.id }))).resolves.toBe(
+      0,
+    );
   });
 });

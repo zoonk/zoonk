@@ -1,5 +1,5 @@
 import "server-only";
-import { type Source, prisma } from "@zoonk/db";
+import { type Source, and, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { documentStructure } from "./_utils/page-readings";
@@ -7,6 +7,7 @@ import { type FetchedDocument, fetchDocument } from "./fetch-document";
 import { hashPreviousReading } from "./parse-document";
 import { keepPublicFileCopy, readPublicFileCopy } from "./public-file-copy";
 import { type ReadScan, keepExamReading, readPublicText } from "./read-public-pdf";
+import { SOURCE_COLUMNS } from "./source-columns";
 import { SOURCE_READ_VERSION, sourceStructureSchema } from "./source-contract";
 import { PDF_CONTENT_TYPE } from "./source-limits";
 import { parseFetchedWebDocument, toDownload } from "./web-sources";
@@ -98,15 +99,16 @@ async function rereadOlderFile(source: OlderSource, readScan?: ReadScan) {
     topic,
   });
 
-  await prisma.$transaction(async (tx) => {
-    const { count } = await tx.source.updateMany({
-      data: {
-        contentHash,
-        ...text,
-        readVersion: SOURCE_READ_VERSION,
-        structure: { ...documentStructure(parsed), topic, ...(edition && { edition }) },
-      },
-      where: { contentHash: source.contentHash, id: source.id, readVersion: source.readVersion },
+  await prisma.transaction(async (tx) => {
+    const count = await tx.orm.public.Source.where({
+      contentHash: source.contentHash,
+      id: source.id,
+      readVersion: source.readVersion,
+    }).updateAndCount({
+      contentHash,
+      ...text,
+      readVersion: SOURCE_READ_VERSION,
+      structure: { ...documentStructure(parsed), topic, ...(edition && { edition }) },
     });
 
     // Matching typed text can't vouch for a downloaded annex, so only the kept file keeps the reading.
@@ -129,17 +131,18 @@ export async function refreshOlderExamPdfs(
     return;
   }
 
-  const sources = await prisma.source.findMany({
-    omit: { extractedText: true },
-    where: {
-      id: { in: sourceIds },
-      mimeType: { in: [PDF_CONTENT_TYPE, ZIP_CONTENT_TYPE] },
-      ownerId: null,
-      readVersion: { lt: SOURCE_READ_VERSION },
-      url: { not: null },
-      visibility: "public",
-    },
-  });
+  const sources = await prisma.orm.public.Source.where((source) =>
+    and(
+      source.id.in(sourceIds),
+      source.mimeType.in([PDF_CONTENT_TYPE, ZIP_CONTENT_TYPE]),
+      source.ownerId.isNull(),
+      source.readVersion.lt(SOURCE_READ_VERSION),
+      source.url.isNotNull(),
+      source.visibility.eq("public"),
+    ),
+  )
+    .select(...SOURCE_COLUMNS)
+    .all();
 
   await Promise.all(
     sources.flatMap(({ url, ...source }) =>

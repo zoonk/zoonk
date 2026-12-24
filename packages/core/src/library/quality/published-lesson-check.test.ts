@@ -7,7 +7,7 @@ import {
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { citeMaterial } from "@zoonk/ai/tasks/material/cite-material";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma, queryRows, sql } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -184,10 +184,9 @@ async function publishLesson({
 }
 
 function listSteps(lessonId: string) {
-  return prisma.step.findMany({
-    orderBy: [{ version: "asc" }, { position: "asc" }],
-    where: { lessonId },
-  });
+  return prisma.orm.public.Step.where({ lessonId })
+    .orderBy([(row) => row.version.asc(), (row) => row.position.asc()])
+    .all();
 }
 
 describe(checkPublishedLesson, () => {
@@ -249,9 +248,10 @@ describe(checkPublishedLesson, () => {
     ]);
 
     await expect(
-      prisma.lessonQualityDecision.findMany({
-        where: { lessonId: lesson.id, phase: "practiceLoss" },
-      }),
+      prisma.orm.public.LessonQualityDecision.where({
+        lessonId: lesson.id,
+        phase: "practiceLoss",
+      }).all(),
     ).resolves.toMatchObject([
       { blocking: [{ screen: 5, stage: "repair", template: "numberLine" }] },
     ]);
@@ -458,9 +458,12 @@ describe(checkPublishedLesson, () => {
       checkPublishedLesson({ lessonId: lesson.id, plan: check, workflowRunId: randomUUID() }),
     ).resolves.toMatchObject({ status: "republished", version: 2 });
 
-    const fixedScreen = await prisma.step.findFirstOrThrow({
-      where: { lessonId: lesson.id, position: 4, staged: true, version: 2 },
-    });
+    const fixedScreen = await prisma.orm.public.Step.where({
+      lessonId: lesson.id,
+      position: 4,
+      staged: true,
+      version: 2,
+    }).firstOrThrow();
 
     expect([fixedScreen.sourceId, fixedScreen.sourcePage]).toStrictEqual([guidance.id, 2]);
   });
@@ -500,9 +503,10 @@ describe(checkPublishedLesson, () => {
     await checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() });
 
     await expect(
-      prisma.lessonQualityDecision.findMany({
-        where: { lessonId: lesson.id, phase: "firstReview" },
-      }),
+      prisma.orm.public.LessonQualityDecision.where({
+        lessonId: lesson.id,
+        phase: "firstReview",
+      }).all(),
     ).resolves.toMatchObject([
       {
         blocking: [],
@@ -544,7 +548,7 @@ describe(checkPublishedLesson, () => {
     const readVersions = () =>
       Promise.all([
         listSteps(lesson.id),
-        prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+        prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
       ]);
 
     const [staged, before] = await readVersions();
@@ -675,7 +679,7 @@ describe(redraftPublishedLesson, () => {
 
     expect(checkLessonQuality).toHaveBeenCalledOnce();
 
-    const staged = await prisma.step.findMany({ where: { lessonId: lesson.id, staged: true } });
+    const staged = await prisma.orm.public.Step.where({ lessonId: lesson.id, staged: true }).all();
 
     expect(staged.every((step) => step.version === 2 && step.runId === redraft.runId)).toBe(true);
   });
@@ -736,7 +740,7 @@ describe("published repair input changes", () => {
     expect(steps.every((step) => !step.staged)).toBe(true);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ spec: corrected, stagedSummary: null });
   });
 });
@@ -841,8 +845,8 @@ describe(setAsidePublishedLesson, () => {
     ).resolves.toBe(true);
 
     const [stored, planItem, steps] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
-      prisma.planItem.findUnique({ where: { id: item.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
+      prisma.orm.public.PlanItem.where({ id: item.id }).first(),
       listSteps(lesson.id),
     ]);
 
@@ -856,7 +860,9 @@ describe(setAsidePublishedLesson, () => {
     expect(steps.every((step) => step.retiredAt === null)).toBe(true);
 
     await expect(
-      prisma.item.count({ where: { id: { in: asked }, retiredAt: null } }),
+      countRows(
+        prisma.orm.public.Item.where((row) => and(row.id.in(asked), row.retiredAt.isNull())),
+      ),
     ).resolves.toBe(0);
 
     await expect(setAside(lesson.id, 7)).resolves.toBe(false);
@@ -874,7 +880,7 @@ describe(setAsidePublishedLesson, () => {
     await expect(publishFixedVersion({ lessonId: lesson.id, version: 2 })).resolves.toBe(true);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ contentStatus: "completed", setAsideAt: null });
   });
 
@@ -919,7 +925,7 @@ describe(setAsidePublishedLesson, () => {
     ).resolves.toBe(false);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ contentStatus: "completed", setAsideAt: null, spec: corrected });
   });
 });
@@ -928,7 +934,7 @@ describe(readLessonRepairBase, () => {
   it("changes when the lesson's words or its map's ideas change, not when its map gets tags", async () => {
     const { lesson } = await publishLesson();
     const read = () => readLessonRepairBase({ lessonId: lesson.id, version: 1 });
-    const stored = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
+    const stored = await prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow();
     const map = readSavedLessonMap(stored.summary);
     const before = await read();
 
@@ -942,10 +948,11 @@ describe(readLessonRepairBase, () => {
       iconPending: true,
     }));
 
-    await prisma.lesson.update({
-      data: { summary: { ...map, ideas: tagged } },
-      where: { id: lesson.id },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({
+        summary: { ...map, ideas: tagged },
+      }),
+    );
 
     await expect(read()).resolves.toBe(before);
 
@@ -953,16 +960,19 @@ describe(readLessonRepairBase, () => {
       index === 0 ? { ...idea, label: "Zero" } : idea,
     );
 
-    await prisma.lesson.update({
-      data: { summary: { ...map, ideas: relabeled } },
-      where: { id: lesson.id },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({
+        summary: { ...map, ideas: relabeled },
+      }),
+    );
 
     const afterMap = await read();
 
     expect(afterMap).not.toBe(before);
 
-    await prisma.lesson.update({ data: { title: "Rises below zero" }, where: { id: lesson.id } });
+    await found(
+      prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({ title: "Rises below zero" }),
+    );
 
     await expect(read()).resolves.not.toBe(afterMap);
   });
@@ -1032,9 +1042,9 @@ describe("set-aside selection admission", () => {
 
     await Promise.all(
       plans.map((plan) =>
-        expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-          inputVersion: plan.inputVersion + Number(plan.id !== plans[3]!.id),
-        }),
+        expect(prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow()).resolves.toMatchObject(
+          { inputVersion: plan.inputVersion + Number(plan.id !== plans[3]!.id) },
+        ),
       ),
     );
 
@@ -1046,8 +1056,13 @@ describe("set-aside selection admission", () => {
 
     const holder = holdPlanLock({
       beforeCommit: async (tx) => {
-        await tx.$queryRaw`SELECT id FROM library_lessons WHERE id = ${lesson.id}::uuid FOR UPDATE`;
-        await tx.step.updateMany({ data: { version: 2 }, where: { lessonId: lesson.id } });
+        await queryRows(
+          sql`SELECT id FROM library_lessons WHERE id = ${lesson.id}::uuid FOR UPDATE`,
+          {},
+          tx,
+        );
+
+        await tx.orm.public.Step.where({ lessonId: lesson.id }).updateAndCount({ version: 2 });
       },
       planId: plans[0]!.id,
     });
@@ -1066,18 +1081,18 @@ describe("set-aside selection admission", () => {
 
     await Promise.all(
       plans.map((plan) =>
-        expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-          inputVersion: plan.inputVersion,
-        }),
+        expect(prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow()).resolves.toMatchObject(
+          { inputVersion: plan.inputVersion },
+        ),
       ),
     );
 
-    await expect(prisma.planItem.findUnique({ where: { id: item.id } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.PlanItem.where({ id: item.id }).first()).resolves.toMatchObject({
       status: "todo",
     });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ contentStatus: "completed", setAsideAt: null });
   });
 
@@ -1100,7 +1115,7 @@ describe("set-aside selection admission", () => {
     expect(outcomes.toSorted((a, b) => Number(a) - Number(b))).toStrictEqual([false, true]);
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: plans[0]!.id } }),
+      prisma.orm.public.Plan.where({ id: plans[0]!.id }).firstOrThrow(),
     ).resolves.toMatchObject({ inputVersion: plans[0]!.inputVersion + 1 });
   });
 });

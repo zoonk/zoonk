@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -12,23 +12,21 @@ async function invited(role: BrandRole = "admin", verified = true) {
   const organizationId = organization.id;
 
   const [invitation] = await Promise.all([
-    prisma.invitation.create({
-      data: {
-        email: user.email,
-        expiresAt: new Date("2099-01-01"),
-        inviterId: owner.id,
-        organizationId,
-        role,
-      },
+    prisma.orm.public.Invitation.create({
+      email: user.email,
+      expiresAt: new Date("2099-01-01"),
+      inviterId: owner.id,
+      organizationId,
+      role,
     }),
-    prisma.user.update({ data: { emailVerified: verified }, where: { id: user.id } }),
+    found(prisma.orm.public.User.where({ id: user.id }).updateAll({ emailVerified: verified })),
   ]);
 
   return { invitation, organization, organizationId, user };
 }
 
 function rolesOf(organizationId: string, userId: string) {
-  return prisma.member.findMany({ select: { role: true }, where: { organizationId, userId } });
+  return prisma.orm.public.Member.where({ organizationId, userId }).select("role").all();
 }
 
 describe(joinTeam, () => {
@@ -52,7 +50,10 @@ describe(joinTeam, () => {
     const [sent, unproved] = await Promise.all([invited(), invited("owner", false)]);
     const pattern = sent.user.email.replaceAll("-", "_");
     const stranger = await userFixture({ email: pattern });
-    await prisma.user.update({ data: { emailVerified: true }, where: { id: stranger.id } });
+
+    await found(
+      prisma.orm.public.User.where({ id: stranger.id }).updateAll({ emailVerified: true }),
+    );
 
     await signInAs(stranger);
 
@@ -74,17 +75,19 @@ describe(joinTeam, () => {
     const { user } = await brandMemberFixture({ organizationId, role: "owner" });
     const where = { id: invitation.id };
 
-    await prisma.user.update({ data: { emailVerified: true }, where: { id: user.id } });
-    await prisma.invitation.update({ data: { email: user.email }, where });
+    await found(prisma.orm.public.User.where({ id: user.id }).updateAll({ emailVerified: true }));
+    await found(prisma.orm.public.Invitation.where(where).updateAll({ email: user.email }));
     await signInAs(user);
 
     await expect(joinTeam(invitation.id)).resolves.toMatchObject({ status: "joined" });
     await expect(rolesOf(organizationId, user.id)).resolves.toStrictEqual([{ role: "owner" }]);
 
-    await prisma.invitation.update({
-      data: { expiresAt: new Date(Date.now() - 1000), status: "pending" },
-      where,
-    });
+    await found(
+      prisma.orm.public.Invitation.where(where).updateAll({
+        expiresAt: new Date(Date.now() - 1000),
+        status: "pending",
+      }),
+    );
 
     await expect(joinTeam(invitation.id)).resolves.toStrictEqual({ status: "notFound" });
   });

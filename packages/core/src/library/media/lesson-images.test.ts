@@ -5,7 +5,7 @@ import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 // oxlint-disable-next-line zoonk/no-current-prompt-version -- Asserts the label a new picture gets.
 import { IMAGE_STYLE_VERSION } from "@zoonk/ai/tasks/images/image-style";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -192,10 +192,9 @@ describe(createStepImage, () => {
 
     expect(checkLessonImage).not.toHaveBeenCalled();
 
-    const linked = await prisma.step.findUniqueOrThrow({
-      include: { mediaAsset: true },
-      where: { id: step.id },
-    });
+    const linked = await prisma.orm.public.Step.where({ id: step.id })
+      .include("mediaAsset")
+      .firstOrThrow();
 
     expect(linked.mediaAsset).toMatchObject({
       height: TEST_IMAGE_HEIGHT,
@@ -243,19 +242,19 @@ describe(createStepImage, () => {
 
     expect(drawSpy).not.toHaveBeenCalled();
 
-    await expect(prisma.step.findUnique({ where: { id: step.id } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.Step.where({ id: step.id }).first()).resolves.toMatchObject({
       mediaAssetId: existing.id,
       pictureAvailableAt: expect.any(Date),
     });
 
-    const linked = await prisma.step.findUniqueOrThrow({ where: { id: step.id } });
+    const linked = await prisma.orm.public.Step.where({ id: step.id }).firstOrThrow();
 
     expect(linked.pictureAvailableAt?.getTime()).toBeGreaterThan(existing.createdAt.getTime());
     await expect(createStepImage({ stepId: step.id })).resolves.toStrictEqual({ status: "none" });
 
-    await expect(prisma.step.findUniqueOrThrow({ where: { id: step.id } })).resolves.toMatchObject({
-      pictureAvailableAt: linked.pictureAvailableAt,
-    });
+    await expect(
+      prisma.orm.public.Step.where({ id: step.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ pictureAvailableAt: linked.pictureAvailableAt });
   });
 
   it("links one drawing to every screen asking for the same picture, and to no other", async () => {
@@ -286,11 +285,10 @@ describe(createStepImage, () => {
     expect(outcome).toMatchObject({ status: "generated" });
     expect(drawSpy).toHaveBeenCalledOnce();
 
-    const steps = await prisma.step.findMany({
-      orderBy: { position: "asc" },
-      select: { mediaAssetId: true },
-      where: { lessonId: lesson.id },
-    });
+    const steps = await prisma.orm.public.Step.where({ lessonId: lesson.id })
+      .orderBy((row) => row.position.asc())
+      .select("mediaAssetId")
+      .all();
 
     const assetId = "mediaAssetId" in outcome ? outcome.mediaAssetId : null;
 
@@ -314,10 +312,11 @@ describe(createStepImage, () => {
     const outcome = await createStepImage({ stepId: retired.id });
     const assetId = "mediaAssetId" in outcome ? outcome.mediaAssetId : null;
 
-    const linked = await prisma.step.findMany({
-      select: { id: true, mediaAssetId: true },
-      where: { id: { in: [retired.id, retiredPeer.id, current.id] } },
-    });
+    const linked = await prisma.orm.public.Step.where((row) =>
+      row.id.in([retired.id, retiredPeer.id, current.id]),
+    )
+      .select("id", "mediaAssetId")
+      .all();
 
     expect(Object.fromEntries(linked.map((step) => [step.id, step.mediaAssetId]))).toStrictEqual({
       [current.id]: null,
@@ -352,10 +351,9 @@ describe(createStepImage, () => {
     const outcome = await createStepImage({ stepId: peer.id });
     const assetId = "mediaAssetId" in outcome ? outcome.mediaAssetId : null;
 
-    const linked = await prisma.step.findMany({
-      select: { id: true, mediaAssetId: true },
-      where: { lessonId: lesson.id },
-    });
+    const linked = await prisma.orm.public.Step.where({ lessonId: lesson.id })
+      .select("id", "mediaAssetId")
+      .all();
 
     expect(Object.fromEntries(linked.map((step) => [step.id, step.mediaAssetId]))).toStrictEqual({
       [detached.id]: null,
@@ -388,7 +386,7 @@ describe(createStepImage, () => {
     );
 
     await expect(
-      prisma.step.findUniqueOrThrow({ include: { mediaAsset: true }, where: { id: step.id } }),
+      prisma.orm.public.Step.where({ id: step.id }).include("mediaAsset").firstOrThrow(),
     ).resolves.toMatchObject({ mediaAsset: { height: 1024, language: "en", width: 1536 } });
   });
 
@@ -429,10 +427,9 @@ describe(createStepImage, () => {
       status: "failed",
     });
 
-    await expect(prisma.step.findUnique({ where: { id: abandoned.id } })).resolves.toMatchObject({
-      mediaAssetId: null,
-      pictureRemovedAt: expect.any(Date),
-    });
+    await expect(prisma.orm.public.Step.where({ id: abandoned.id }).first()).resolves.toMatchObject(
+      { mediaAssetId: null, pictureRemovedAt: expect.any(Date) },
+    );
 
     expect(checkLessonImage).not.toHaveBeenCalled();
   });
@@ -457,10 +454,9 @@ describe(createStepImage, () => {
 
     await createStepImage({ stepId: privateStep.id });
 
-    const linked = await prisma.step.findUniqueOrThrow({
-      include: { mediaAsset: true },
-      where: { id: privateStep.id },
-    });
+    const linked = await prisma.orm.public.Step.where({ id: privateStep.id })
+      .include("mediaAsset")
+      .firstOrThrow();
 
     expect(linked.mediaAsset).toMatchObject({
       ownerId: owner.id,
@@ -521,7 +517,7 @@ describe(createStepImage, () => {
     expect(drawSpy).not.toHaveBeenCalled();
     expect(put).not.toHaveBeenCalled();
 
-    await expect(prisma.step.findUnique({ where: { id: step.id } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.Step.where({ id: step.id }).first()).resolves.toMatchObject({
       mediaAssetId: null,
     });
 
@@ -555,8 +551,10 @@ describe("pictures questions are asked about", () => {
       libraryStepFixture({ content: explanation(), lessonId: lesson.id, position: 2 }),
     ]);
 
-    await prisma.stepOptionPicture.create({
-      data: { mediaAssetId: asset.id, optionId: "gothic", stepId: first.id },
+    await prisma.orm.public.StepOptionPicture.create({
+      mediaAssetId: asset.id,
+      optionId: "gothic",
+      stepId: first.id,
     });
 
     await expect(listLessonOptionPictures({ lessonId: lesson.id })).resolves.toStrictEqual([
@@ -591,7 +589,9 @@ describe("pictures questions are asked about", () => {
 
     expect(JSON.stringify(sceneSpy.mock.calls)).not.toContain('"Gothic"');
 
-    await expect(prisma.stepOptionPicture.count({ where: { stepId: step.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.StepOptionPicture.where({ stepId: step.id })),
+    ).resolves.toBe(0);
   });
 
   it("numbers a question's picture from its parts, in order, and draws no words", async () => {
@@ -623,9 +623,9 @@ describe("pictures questions are asked about", () => {
       }),
     );
 
-    const asset = await prisma.mediaAsset.findUniqueOrThrow({
-      where: { id: "mediaAssetId" in outcome ? outcome.mediaAssetId : "" },
-    });
+    const asset = await prisma.orm.public.MediaAsset.where({
+      id: "mediaAssetId" in outcome ? outcome.mediaAssetId : "",
+    }).firstOrThrow();
 
     expect(asset.scene).toMatchObject({
       labels: [

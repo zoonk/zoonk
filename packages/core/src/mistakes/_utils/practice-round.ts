@@ -1,5 +1,11 @@
 import "server-only";
-import { type MistakePracticeRound, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type MistakePracticeRound,
+  type TransactionClient,
+  found,
+  listOf,
+  prisma,
+} from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
@@ -53,14 +59,12 @@ export function openPracticeRound({
   localDate: Date;
   userId: string;
 }) {
-  return prisma.mistakePracticeRound.findFirst({
-    where: {
-      endedAt: null,
-      ...(!input.blockId && { localDate }),
-      scope: practiceScopeKey(input),
-      userId,
-    },
-  });
+  return prisma.orm.public.MistakePracticeRound.where({
+    endedAt: null,
+    ...(!input.blockId && { localDate }),
+    scope: practiceScopeKey(input),
+    userId,
+  }).first();
 }
 
 export async function readRoundProgress(
@@ -72,16 +76,19 @@ export async function readRoundProgress(
 
   const steps = roundSteps(round);
   const ids = steps.flatMap((step) => step.answerId ?? []);
-  const where = { id: { in: ids }, userId: round.userId };
+  const { userId } = round;
 
   const [attempts, takes] =
     ids.length > 0
       ? await Promise.all([
-          prisma.attempt.findMany({ select: { answer: true, id: true, isCorrect: true }, where }),
-          prisma.spokenTake.findMany({
-            select: { disputedAt: true, id: true },
-            where: { ...where, surface: "replay" },
-          }),
+          prisma.orm.public.Attempt.where({ userId })
+            .where((attempt) => attempt.id.in(ids))
+            .select("answer", "id", "isCorrect")
+            .all(),
+          prisma.orm.public.SpokenTake.where({ surface: "replay", userId })
+            .where((take) => take.id.in(ids))
+            .select("disputedAt", "id")
+            .all(),
         ])
       : [[], []];
 
@@ -130,11 +137,14 @@ export async function recordRoundStep(
     return true;
   }
 
-  const round = await tx.mistakePracticeRound.findFirst({
-    where: { endedAt: null, id: run.roundId, scope: practiceScopeKey(run), userId },
-  });
+  const round = await tx.orm.public.MistakePracticeRound.where({
+    endedAt: null,
+    id: run.roundId,
+    scope: practiceScopeKey(run),
+    userId,
+  }).first();
 
-  if (!round?.mistakeIds.includes(mistakeId)) {
+  if (!round || !listOf(round.mistakeIds).includes(mistakeId)) {
     return false;
   }
 
@@ -145,19 +155,22 @@ export async function recordRoundStep(
     return prior.answerId === answerId;
   }
 
-  await tx.mistakePracticeRound.update({
-    data: { steps: [...steps, { answerId, mistakeId, ...(debrief && { debrief: true }) }] },
-    where: { userId_id: { id: round.id, userId } },
-  });
+  await found(
+    tx.orm.public.MistakePracticeRound.where({ id: round.id, userId }).updateAll({
+      steps: [...steps, { answerId, mistakeId, ...(debrief && { debrief: true }) }],
+    }),
+  );
 
   return true;
 }
 
 export async function completionRound(input: MistakePracticeFinishInput, userId: string) {
   const round = input.roundId
-    ? await prisma.mistakePracticeRound.findFirst({
-        where: { id: input.roundId, scope: practiceScopeKey(input), userId },
-      })
+    ? await prisma.orm.public.MistakePracticeRound.where({
+        id: input.roundId,
+        scope: practiceScopeKey(input),
+        userId,
+      }).first()
     : null;
 
   if (input.roundId && !round && !(input.blockId && input.answerIds.length === 0)) {
@@ -178,9 +191,10 @@ export async function closePracticeRound(round: MistakePracticeRound | null) {
   const { userId } = round;
 
   return writeLearnerChange({ userId }, async (tx) => {
-    const current = await tx.mistakePracticeRound.findUniqueOrThrow({
-      where: { userId_id: { id: round.id, userId } },
-    });
+    const current = await tx.orm.public.MistakePracticeRound.where({
+      id: round.id,
+      userId,
+    }).firstOrThrow();
 
     if (roundSteps(current).length !== roundSteps(round).length) {
       return unchanged(false);
@@ -190,10 +204,11 @@ export async function closePracticeRound(round: MistakePracticeRound | null) {
       return unchanged(true);
     }
 
-    await tx.mistakePracticeRound.update({
-      data: { endedAt: new Date() },
-      where: { userId_id: { id: round.id, userId } },
-    });
+    await found(
+      tx.orm.public.MistakePracticeRound.where({ id: round.id, userId }).updateAll({
+        endedAt: new Date(),
+      }),
+    );
 
     return true;
   });

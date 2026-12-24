@@ -1,5 +1,5 @@
 import "server-only";
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, executeSql, prisma, sql } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getCourseCurriculumCacheTag } from "../../cache/tags";
 
@@ -45,12 +45,11 @@ export async function placeChaptersAfter({
     return;
   }
 
-  const reordered = await prisma.$transaction(async (tx) => {
-    const placements = await tx.courseChapter.findMany({
-      orderBy: { position: "asc" },
-      select: { chapterId: true },
-      where: { courseId, level },
-    });
+  const reordered = await prisma.transaction(async (tx) => {
+    const placements = await tx.orm.public.CourseChapter.where({ courseId, level })
+      .orderBy((row) => row.position.asc())
+      .select("chapterId")
+      .all();
 
     const current = placements.map((placement) => placement.chapterId);
     const order = orderWithMoves({ current, moves: valid });
@@ -60,16 +59,18 @@ export async function placeChaptersAfter({
       return false;
     }
 
-    await tx.courseChapter.updateMany({
-      data: { position: { increment: POSITION_OFFSET } },
-      where: { courseId, level },
-    });
+    await tx.orm.public.CourseChapter.where({ courseId, level }).updateAndCount(
+      (entry, { fns }) => ({ position: fns.add(entry.position, POSITION_OFFSET) }),
+    );
 
-    await tx.$executeRaw`
+    await executeSql(
+      sql`
       UPDATE course_chapters AS placement SET position = (ordered.position - 1)::int
       FROM unnest(${order}::uuid[]) WITH ORDINALITY AS ordered(chapter_id, position)
       WHERE placement.course_id = ${courseId}::uuid AND placement.chapter_id = ordered.chapter_id
-    `;
+    `,
+      tx,
+    );
 
     return true;
   });

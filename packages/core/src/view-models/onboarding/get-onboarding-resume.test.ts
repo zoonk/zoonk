@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
@@ -24,11 +24,11 @@ async function age({ id, model }: { id: string; model: "draft" | "goal" }) {
   const past = new Date(Date.now() - 60_000);
 
   if (model === "goal") {
-    await prisma.goal.update({ data: { createdAt: past }, where: { id } });
+    await found(prisma.orm.public.Goal.where({ id }).updateAll({ createdAt: past }));
     return;
   }
 
-  await prisma.onboardingDraft.update({ data: { createdAt: past }, where: { id } });
+  await found(prisma.orm.public.OnboardingDraft.where({ id }).updateAll({ createdAt: past }));
 }
 
 describe(getOnboardingResume, () => {
@@ -118,7 +118,7 @@ describe(getOnboardingResume, () => {
       status: "ready",
     });
 
-    const seen = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const seen = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
     await expect(getOnboardingResume()).resolves.toStrictEqual({
       resume: { kind: "today" },
@@ -130,9 +130,9 @@ describe(getOnboardingResume, () => {
       status: "ready",
     });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      planRevealedAt: seen.planRevealedAt,
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ planRevealedAt: seen.planRevealedAt });
   });
 
   it("leaves a draft set aside for a newer goal, and continues one typed after it", async () => {
@@ -160,21 +160,21 @@ describe(getOnboardingResume, () => {
     const user = await signedInGuest();
     const replaced = await onboardingDraftFixture({ status: "understanding", userId: user.id });
 
-    await prisma.onboardingDraft.update({
-      data: { createdAt: new Date(Date.now() - 60_000) },
-      where: { id: replaced.id },
-    });
+    await found(
+      prisma.orm.public.OnboardingDraft.where({ id: replaced.id }).updateAll({
+        createdAt: new Date(Date.now() - 60_000),
+      }),
+    );
 
     const current = await onboardingDraftFixture({ prompt: "pass the SAT", userId: user.id });
 
-    await prisma.onboardingDraft.update({
-      data: {
+    await found(
+      prisma.orm.public.OnboardingDraft.where({ id: replaced.id }).updateAll({
         status: "understood",
         understanding: current.understanding ?? {},
         updatedAt: new Date(Date.now() + 1000),
-      },
-      where: { id: replaced.id },
-    });
+      }),
+    );
 
     await expect(getOnboardingResume()).resolves.toStrictEqual({
       resume: { draftId: current.id, kind: "draft", prompt: "pass the SAT" },

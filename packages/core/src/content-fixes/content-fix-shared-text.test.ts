@@ -92,8 +92,11 @@ async function setup(model: string, privateRow = false) {
   if (model === "ConversationScenario") {
     const chapter = await libraryChapterFixture({ visibility });
 
-    const row = await prisma.conversationScenario.create({
-      data: { chapterId: chapter.id, content: scenario, level: "A1", ...provenance },
+    const row = await prisma.orm.public.ConversationScenario.create({
+      chapterId: chapter.id,
+      content: scenario,
+      level: "A1",
+      ...provenance,
     });
 
     return { id: row.id, set: { content: { ...scenario, title: "Ordering coffee" } } };
@@ -103,14 +106,12 @@ async function setup(model: string, privateRow = false) {
     const lesson = await libraryLessonFixture({ contentStatus: "completed", visibility });
     const step = await libraryStepFixture({ lessonId: lesson.id });
 
-    const row = await prisma.tutorSharedAnswer.create({
-      data: {
-        answer: "Because",
-        question: "Why?",
-        stepId: step.id,
-        suggestion: "simpler",
-        ...provenance,
-      },
+    const row = await prisma.orm.public.TutorSharedAnswer.create({
+      answer: "Because",
+      question: "Why?",
+      stepId: step.id,
+      suggestion: "simpler",
+      ...provenance,
     });
 
     return { id: row.id, set: { answer: "Because of the rule" } };
@@ -138,8 +139,11 @@ async function setup(model: string, privateRow = false) {
       title: "Map",
     };
 
-    const row = await prisma.chapterMindMap.create({
-      data: { chapterId: chapter.id, language: "en", status: "completed", structure },
+    const row = await prisma.orm.public.ChapterMindMap.create({
+      chapterId: chapter.id,
+      language: "en",
+      status: "completed",
+      structure,
     });
 
     return { id: row.id, set: { structure: { ...structure, title: "Corrected map" } } };
@@ -189,14 +193,12 @@ async function setup(model: string, privateRow = false) {
   }
 
   if (model === "TargetCutoff") {
-    const row = await prisma.targetCutoff.create({
-      data: {
-        examBlueprintId: exam.id,
-        status: "unknown",
-        targetKey: "test",
-        year: 2026,
-        ...provenance,
-      },
+    const row = await prisma.orm.public.TargetCutoff.create({
+      examBlueprintId: exam.id,
+      status: "unknown",
+      targetKey: "test",
+      year: 2026,
+      ...provenance,
     });
 
     return {
@@ -205,14 +207,12 @@ async function setup(model: string, privateRow = false) {
     };
   }
 
-  const row = await prisma.examCourseWeights.create({
-    data: {
-      examBlueprintId: exam.id,
-      status: "unknown",
-      targetKey: "test",
-      year: 2026,
-      ...provenance,
-    },
+  const row = await prisma.orm.public.ExamCourseWeights.create({
+    examBlueprintId: exam.id,
+    status: "unknown",
+    targetKey: "test",
+    year: 2026,
+    ...provenance,
   });
 
   return {

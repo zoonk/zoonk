@@ -30,10 +30,10 @@ type LearnerEventsInput = {
 };
 
 async function loadEventGoal({ goalId, userId }: { goalId: string; userId: string }) {
-  const goal = await prisma.goal.findFirst({
-    select: { kind: true, language: true, plan: { select: { id: true } } },
-    where: { id: goalId, userId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId, userId })
+    .select("kind", "language")
+    .include("plan", (plan) => plan.select("id"))
+    .first();
 
   if (!goal?.plan) {
     return goal && { kind: goal.kind, language: goal.language, stage: null };
@@ -46,14 +46,10 @@ async function loadEventGoal({ goalId, userId }: { goalId: string; userId: strin
 
 async function loadLearner({ goalId, userId }: Pick<LearnerEventsInput, "goalId" | "userId">) {
   const [user, eventGoalId] = await Promise.all([
-    prisma.user.findUnique({
-      select: {
-        analyticsDisabled: true,
-        isAnonymous: true,
-        learningProfile: { select: { shareUsageData: true } },
-      },
-      where: { id: userId },
-    }),
+    prisma.orm.public.User.where({ id: userId })
+      .select("analyticsDisabled", "isAnonymous")
+      .include("learningProfile", (learningProfile) => learningProfile.select("shareUsageData"))
+      .first(),
     goalId ?? findActiveGoalId(userId),
   ]);
 

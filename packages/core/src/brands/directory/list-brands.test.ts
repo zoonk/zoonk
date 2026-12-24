@@ -9,8 +9,11 @@ import { listBrands, searchBrands } from "./list-brands";
 const language = "en";
 
 async function subscribe(organizationId: string) {
-  await prisma.subscription.create({
-    data: { plan: "brand", provider: "stripe", referenceId: organizationId, status: "active" },
+  await prisma.orm.public.Subscription.create({
+    plan: "brand",
+    provider: "stripe",
+    referenceId: organizationId,
+    status: "active",
   });
 }
 

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { or, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { endFollowUp, listFollowUps } from "../../../follow-ups/follow-up-rows";
 import { finishMock } from "../finish-mock";
@@ -28,10 +28,9 @@ export async function settleHandedInMocks(userId: string): Promise<void> {
 
 async function settleOwnerOf(id: string): Promise<void> {
   const mock = isUuid(id)
-    ? await prisma.mockExam.findFirst({
-        select: { userId: true },
-        where: { OR: [{ id }, { blockId: id }] },
-      })
+    ? await prisma.orm.public.MockExam.where((row) => or(row.id.eq(id), row.blockId.eq(id)))
+        .select("userId")
+        .first()
     : null;
 
   if (mock) {

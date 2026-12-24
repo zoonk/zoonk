@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, prisma, related } from "@zoonk/db";
 import {
   BrandDocumentAudience,
   BrandDocumentOrigin,
@@ -18,10 +18,14 @@ const archivedInput = z
   .default(false)
   .meta({ description: "true: the ones the company archived, which can be restored" });
 
+type ArchivedAt = Parameters<Filter<"BrandDocument" | "Product">>[0]["archivedAt"];
+
 const listInput = z.strictObject({ archived: archivedInput, page: pageSchema });
 
+/** `archivedAt` of what a list asks for. */
 function whereArchived(archived: boolean) {
-  return { archivedAt: archived ? { not: null } : null };
+  return (row: { archivedAt: ArchivedAt }) =>
+    archived ? row.archivedAt.isNotNull() : row.archivedAt.isNull();
 }
 
 export const listProducts = defineCapability({
@@ -51,11 +55,14 @@ export const listProducts = defineCapability({
   path: "/products",
   role: "member",
   run: async ({ organizationId }, { archived, page }) => {
-    const found = await prisma.product.findMany({
-      orderBy: [{ name: "asc" }, { id: "asc" }],
-      where: { organizationId, ...whereArchived(archived) },
-      ...readPage(page),
-    });
+    const { skip, take } = readPage(page);
+
+    const found = await prisma.orm.public.Product.where({ organizationId })
+      .where(whereArchived(archived))
+      .orderBy([(product) => product.name.asc(), (product) => product.id.asc()])
+      .offset(skip)
+      .limit(take)
+      .all();
 
     const { nextPage, rows } = toPage(found, page);
     return { data: { nextPage, products: rows }, status: "ok" };
@@ -96,33 +103,37 @@ export const listDocuments = defineCapability({
   path: "/documents",
   role: "member",
   run: async (actor, { archived, page }) => {
-    const found = await prisma.brandDocument.findMany({
-      include: {
-        _count: { select: { sources: true } },
-        sources: {
-          orderBy: { sourceId: "asc" },
-          select: { source: { select: { id: true, title: true } } },
-          take: MAX_NAMED_PAGES,
-        },
-      },
-      orderBy: { id: "desc" },
-      where: {
-        organizationId: actor.organizationId,
-        ...documentsSeenBy(actor),
-        ...whereArchived(archived),
-      },
-      ...readPage(page),
-    });
+    const { skip, take } = readPage(page);
+
+    const found = await prisma.orm.public.BrandDocument.where({
+      organizationId: actor.organizationId,
+      ...documentsSeenBy(actor),
+    })
+      .where(whereArchived(archived))
+      .include("sources", (sources) =>
+        sources.combine({
+          named: sources
+            .orderBy((read) => read.sourceId.asc())
+            .limit(MAX_NAMED_PAGES)
+            .select("sourceId")
+            .include("source", (source) => source.select("id", "title")),
+          total: sources.count(),
+        }),
+      )
+      .orderBy((document) => document.id.desc())
+      .offset(skip)
+      .limit(take)
+      .all();
 
     const { nextPage, rows } = toPage(found, page);
 
     return {
       data: {
-        documents: rows.map(({ _count, readAt, sources, ...row }) => ({
+        documents: rows.map(({ readAt, sources, ...row }) => ({
           ...row,
-          pages: _count.sources,
+          pages: sources.total,
           readAt: readAt?.toISOString() ?? null,
-          sources: sources.map(({ source }) => source),
+          sources: sources.named.map(({ source }) => related(source)),
           // A file's address is its place in our private storage.
           url: row.origin === "upload" ? null : row.url,
         })),
@@ -165,11 +176,13 @@ export const listOpenings = defineCapability({
   path: "/openings",
   role: "member",
   run: async ({ organizationId }, { page, status }) => {
-    const found = await prisma.brandOpening.findMany({
-      orderBy: { id: "desc" },
-      where: { organizationId, status },
-      ...readPage(page),
-    });
+    const { skip, take } = readPage(page);
+
+    const found = await prisma.orm.public.BrandOpening.where({ organizationId, status })
+      .orderBy((opening) => opening.id.desc())
+      .offset(skip)
+      .limit(take)
+      .all();
 
     const { nextPage, rows } = toPage(found, page);
     const preparing = await countPreparing(organizationId);

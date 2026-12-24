@@ -28,7 +28,7 @@ export async function holdHelp({
   }
 
   const now = new Date();
-  const user = await tx.user.findUnique({ select: { isAnonymous: true }, where: { id: userId } });
+  const user = await tx.orm.public.User.where({ id: userId }).select("isAnonymous").first();
 
   const sponsor = user?.isAnonymous
     ? null

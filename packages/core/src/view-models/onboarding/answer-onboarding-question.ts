@@ -143,10 +143,11 @@ function isPathAnswer({ goal, input }: { goal: Goal; input: OnboardingAnswerInpu
 
 /** Keeps the first time; ends the build's wait for the plan's questions. */
 async function putQuestionsOff(goal: Goal): Promise<void> {
-  const { count } = await prisma.goal.updateMany({
-    data: { questionsLaterAt: new Date() },
-    where: { id: goal.id, questionsLaterAt: null, userId: goal.userId },
-  });
+  const count = await prisma.orm.public.Goal.where({
+    id: goal.id,
+    questionsLaterAt: null,
+    userId: goal.userId,
+  }).updateAndCount({ questionsLaterAt: new Date() });
 
   if (count > 0) {
     revalidateCacheTags([getGoalsCacheTag(goal.userId)]);

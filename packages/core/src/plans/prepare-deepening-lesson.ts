@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { found, prisma, toJson } from "@zoonk/db";
 import { createLibraryLesson } from "../library/lessons/create-library-lesson";
 import { getDeepeningLessonIdentityKey } from "../library/lessons/deepening-lesson-identity";
 import { findDeepenLessons, loadDeepenAnchor } from "./_utils/deepen-library";
@@ -79,16 +79,15 @@ async function placeLesson({
   return writePlanMetadata({
     context,
     write: async (tx) => {
-      const slot = await tx.planItem.findFirst({
-        select: { id: true },
-        where: {
-          kind: "lesson",
-          lessonId: null,
-          planId: context.plan.id,
-          skillId: entry.skillId,
-          status: "todo",
-        },
-      });
+      const slot = await tx.orm.public.PlanItem.where({
+        kind: "lesson",
+        lessonId: null,
+        planId: context.plan.id,
+        skillId: entry.skillId,
+        status: "todo",
+      })
+        .select("id")
+        .first();
 
       if (!slot) {
         return null;
@@ -96,19 +95,22 @@ async function placeLesson({
 
       await markPlanWrite(tx, context.plan);
 
-      await tx.planItem.update({
-        data: { lessonId: lesson.id, titleSnapshot: lesson.title },
-        where: { id: slot.id },
-      });
+      await found(
+        tx.orm.public.PlanItem.where({ id: slot.id }).updateAll({
+          lessonId: lesson.id,
+          titleSnapshot: lesson.title,
+        }),
+      );
 
       const deepenings = context.state.settings.deepenings?.map((stored) =>
         stored.id === entry.id ? { ...stored, lessonIds: [lesson.id], write: false } : stored,
       );
 
-      await tx.plan.update({
-        data: { settings: { ...context.state.settings, deepenings } },
-        where: { id: context.plan.id },
-      });
+      await found(
+        tx.orm.public.Plan.where({ id: context.plan.id }).updateAll({
+          settings: toJson({ ...context.state.settings, deepenings }),
+        }),
+      );
 
       return lesson.id;
     },
@@ -135,10 +137,13 @@ export async function prepareDeepeningLesson({
 
   const change =
     entry &&
-    (await prisma.planChange.findFirst({
-      select: { payload: true },
-      where: { id: changeId, planId: context.plan.id, status: "applied" },
-    }));
+    (await prisma.orm.public.PlanChange.where({
+      id: changeId,
+      planId: context.plan.id,
+      status: "applied",
+    })
+      .select("payload")
+      .first());
 
   if (
     !entry ||

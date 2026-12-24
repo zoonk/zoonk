@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type LessonRedo } from "../path/plan-state";
@@ -9,14 +9,16 @@ export async function loadLessonRedoLessons(redos: readonly LessonRedo[], userId
     return [];
   }
 
-  return prisma.lesson.findMany({
-    select: { canDo: true, id: true, skills: { select: { skillId: true } }, title: true },
-    where: {
-      ...libraryRowsVisibleTo(userId),
-      contentStatus: "completed",
-      id: { in: redos.map((redo) => redo.lessonId) },
-      setAsideAt: null,
-      steps: { some: CURRENT_STEPS },
-    },
-  });
+  return prisma.orm.public.Lesson.where(libraryRowsVisibleTo(userId))
+    .where((row) =>
+      and(
+        row.contentStatus.eq("completed"),
+        row.id.in(redos.map((redo) => redo.lessonId)),
+        row.setAsideAt.isNull(),
+        row.steps.some(CURRENT_STEPS),
+      ),
+    )
+    .select("canDo", "id", "title")
+    .include("skills", (skills) => skills.select("skillId"))
+    .all();
 }

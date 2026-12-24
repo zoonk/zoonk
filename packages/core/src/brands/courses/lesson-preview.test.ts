@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { Sql, found, prisma, queryRows, sql } from "@zoonk/db";
 import {
   answerExplanationFixture,
   libraryStepFixture,
@@ -28,20 +28,24 @@ const TYPED = {
 
 /** How many rows name them, in every table that can name a person or a company. */
 async function countRows({ organizationId, userId }: { organizationId: string; userId: string }) {
-  const columns = await prisma.$queryRaw<{ column: string; table: string }[]>`
+  const columns = await queryRows(
+    sql`
     SELECT c.table_name AS "table", c.column_name AS "column"
     FROM information_schema.columns c
     JOIN information_schema.tables t USING (table_schema, table_name)
     WHERE c.table_schema = 'public' AND t.table_type = 'BASE TABLE'
       AND c.column_name IN ('user_id', 'organization_id', 'reference_id')
-  `;
+  `,
+    { column: "pg/text@1", table: "pg/text@1" },
+  );
 
   const counts = await Promise.all(
     columns.map(async ({ column, table }) => {
-      const [row] = await prisma.$queryRawUnsafe<{ count: number }[]>(
-        `SELECT count(*)::int AS count FROM "${table}" WHERE "${column}"::text IN ($1, $2)`,
-        organizationId,
-        userId,
+      const place = new Sql([`"${table}" WHERE "${column}"::text`], []);
+
+      const [row] = await queryRows(
+        sql`SELECT count(*)::int AS count FROM ${place} IN (${organizationId}, ${userId})`,
+        { count: "pg/int4@1" },
       );
 
       return [`${table}.${column}`, row?.count] as const;
@@ -174,25 +178,30 @@ describe("trying a lesson", () => {
     await expect(attempts("nonsense", "nonsense")).resolves.toStrictEqual(["notFound", "invalid"]);
 
     // A learner's own lesson, made at the company, is nobody else's to read.
-    await prisma.lesson.update({
-      data: { ownerId: customer.id, visibility: "private" },
-      where: { id: world.otherLessonId },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: world.otherLessonId }).updateAll({
+        ownerId: customer.id,
+        visibility: "private",
+      }),
+    );
 
-    const own = await prisma.step.findFirstOrThrow({ where: { lessonId: world.otherLessonId } });
+    const own = await prisma.orm.public.Step.where({
+      lessonId: world.otherLessonId,
+    }).firstOrThrow();
 
     await expect(attempts(world.otherLessonId, own.id)).resolves.toStrictEqual(missing);
 
-    await prisma.lesson.update({
-      data: { contentStatus: "pending" },
-      where: { id: world.otherChapterLessonId },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: world.otherChapterLessonId }).updateAll({
+        contentStatus: "pending",
+      }),
+    );
 
     await expect(
       getLessonPreview({ lessonId: world.otherChapterLessonId, organizationId }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    await prisma.member.delete({ where: { id: member.id } });
+    await found(prisma.orm.public.Member.where({ id: member.id }).deleteAll());
 
     await expect(attempts()).resolves.toStrictEqual(missing);
 
@@ -200,7 +209,7 @@ describe("trying a lesson", () => {
 
     await expect(attempts()).resolves.toStrictEqual(missing);
 
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: customer.id } });
+    await found(prisma.orm.public.User.where({ id: customer.id }).updateAll({ isAnonymous: true }));
 
     await expect(attempts()).resolves.toStrictEqual(["unauthorized", "unauthorized"]);
 

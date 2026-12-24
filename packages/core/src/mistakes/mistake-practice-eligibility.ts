@@ -63,10 +63,11 @@ export async function loadPracticeMistakes({
   goal: Pick<Goal, "organizationId" | "userId">;
   skillIds: readonly string[];
 }): Promise<TimedPracticeMistake[]> {
-  const mistakes = await prisma.mistake.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { ...openVisibleMistakeWhere, ...mistakesOf(goal), skillId: { in: [...skillIds] } },
-  });
+  const mistakes = await prisma.orm.public.Mistake.where(openVisibleMistakeWhere)
+    .where(mistakesOf(goal))
+    .where((row) => row.skillId.in([...skillIds]))
+    .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()])
+    .all();
 
   return filterMistakesWithPracticeMaterial({ mistakes });
 }

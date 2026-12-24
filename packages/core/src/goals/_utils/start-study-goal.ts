@@ -1,4 +1,4 @@
-import { type GoalKind, type TransactionClient } from "@zoonk/db";
+import { type GoalKind, type TransactionClient, found } from "@zoonk/db";
 import { enrollOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { type GoalCreateInput } from "../goal-contract";
 
@@ -17,7 +17,9 @@ export async function startStudyGoal(
   }
 
   if (input.questionsLater) {
-    await tx.goal.update({ data: { questionsLaterAt: new Date() }, where: { id: goalId } });
+    await found(
+      tx.orm.public.Goal.where({ id: goalId }).updateAll({ questionsLaterAt: new Date() }),
+    );
   }
 
   await enrollOnboardingMissions(tx, { goalIds: [goalId], userId });

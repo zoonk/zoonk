@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLearningProfileCacheTag } from "../../cache/tags";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
@@ -26,10 +26,11 @@ export async function addSaying(
   const { goalId, text } = sayingInputSchema.parse(input);
 
   const goal = goalId
-    ? await prisma.goal.findFirst({
-        select: { id: true },
-        where: { id: goalId, status: { not: "archived" }, userId },
-      })
+    ? await prisma.orm.public.Goal.where((row) =>
+        and(row.id.eq(goalId), row.status.neq("archived"), row.userId.eq(userId)),
+      )
+        .select("id")
+        .first()
     : null;
 
   if (goalId && !goal) {

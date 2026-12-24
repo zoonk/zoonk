@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal } from "@zoonk/db";
+import { type Goal, and } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -69,7 +69,7 @@ export async function saveWorkAnswerFromGoals({
 
   const saved = await writeLearnerChange<{ checked: boolean } | null>({ userId }, async (tx) => {
     const [goals, state] = await Promise.all([
-      tx.goal.findMany({ where: { id: { in: goalIds }, userId } }),
+      tx.orm.public.Goal.where((row) => and(row.id.in(goalIds), row.userId.eq(userId))).all(),
       loadProfileQuestionState({ client: tx, userId }),
     ]);
 

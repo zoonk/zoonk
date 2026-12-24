@@ -4,6 +4,7 @@ import {
   type StudySessionBlock,
   type TransactionClient,
   prisma,
+  queryRows,
   sql,
 } from "@zoonk/db";
 import {
@@ -36,12 +37,15 @@ const ANSWER_COLUMNS = sql`id, answered_at AS "answeredAt", duration_ms AS "dura
   is_correct AS "isCorrect", COALESCE(${SAVED_WRITING_ITEM}, item_id::text) AS "itemId",
   skill_id AS "skillId", step_id AS "stepId"`;
 
-type SessionAnswerRow = AnswerRow & {
-  earnedFlipUp: boolean;
-  isBlockAnswer: boolean;
-  writingTask: unknown;
-  writingVersion: string | null;
-};
+const ANSWER_ROW = {
+  answeredAt: "pg/timestamp-date@1",
+  durationMs: "pg/int4@1",
+  id: "pg/text@1",
+  isCorrect: "pg/bool@1",
+  itemId: { codecId: "pg/text@1", nullable: true },
+  skillId: { codecId: "pg/text@1", nullable: true },
+  stepId: { codecId: "pg/text@1", nullable: true },
+} as const;
 
 /** Capsule and drill questions are due today; they build Hyperdrive like new material. */
 function getDueItemIds(blocks: readonly StudySessionBlock[]): Set<string> {
@@ -69,7 +73,8 @@ export async function loadSessionAnswers({
   sessionId: string;
   userId: string;
 }): Promise<SessionAnswer[]> {
-  const rows = await db.$queryRaw<SessionAnswerRow[]>`
+  const rows = await queryRows(
+    sql`
     SELECT ${ANSWER_COLUMNS}, COALESCE(answer ->> 'earnedGlasses' = 'flipUp', false) AS "earnedFlipUp",
            NOT from_lesson AS "isBlockAnswer", answer -> 'writingTask' AS "writingTask",
            CASE WHEN ${SAVED_WRITING_ITEM} IS NOT NULL
@@ -77,7 +82,16 @@ export async function loadSessionAnswers({
     FROM attempts
     WHERE study_session_id = ${sessionId}::uuid AND user_id = ${userId}::uuid
     ORDER BY answered_at ASC
-  `;
+  `,
+    {
+      ...ANSWER_ROW,
+      earnedFlipUp: "pg/bool@1",
+      isBlockAnswer: "pg/bool@1",
+      writingTask: { codecId: "pg/jsonb@1", nullable: true },
+      writingVersion: { codecId: "pg/text@1", nullable: true },
+    },
+    db,
+  );
 
   const dueItemIds = getDueItemIds(blocks);
 
@@ -96,12 +110,16 @@ export async function loadSessionAnswers({
   const history =
     itemIds.length === 0 && stepIds.length === 0
       ? []
-      : await db.$queryRaw<AnswerRow[]>`
+      : await queryRows(
+          sql`
           SELECT ${ANSWER_COLUMNS} FROM attempts
           WHERE user_id = ${userId}::uuid AND is_correct
             AND (item_id = ANY(${itemIds}::uuid[]) OR step_id = ANY(${stepIds}::uuid[])
             ${writingIds.length > 0 ? sql`OR ${SAVED_WRITING_ITEM} = ANY(${writingIds}::text[])` : sql``})
-        `;
+        `,
+          ANSWER_ROW,
+          db,
+        );
 
   return classifyAnswers({ answers, dueItemIds, history });
 }

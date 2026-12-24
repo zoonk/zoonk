@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { findBrandSubscription } from "../sites/subscription";
@@ -17,13 +17,21 @@ function toSummary({ id, place, slug, team, title }: BrandOpeningSummary): Brand
 
 /** A company whose page anyone can open. A page nobody claimed is private, its jobs included. */
 function findPublicCompany(brandSlug: string) {
-  return prisma.organization.findFirst({
-    select: { brandSite: { select: { paysJobPrep: true } }, id: true },
-    where: {
-      brandSite: { claimedAt: { not: null }, removedAt: null, state: "ready" },
-      slug: brandSlug,
-    },
-  });
+  return prisma.orm.public.Organization.where((row) =>
+    and(
+      row.brandSite.some((brandSite) =>
+        and(
+          brandSite.claimedAt.isNotNull(),
+          brandSite.removedAt.isNull(),
+          brandSite.state.eq("ready"),
+        ),
+      ),
+      row.slug.eq(brandSlug),
+    ),
+  )
+    .select("id")
+    .include("brandSite", (brandSite) => brandSite.select("paysJobPrep"))
+    .first();
 }
 
 /** The jobs a company takes applications for now, by title. Null when it has no public page. */
@@ -38,10 +46,12 @@ export async function listBrandOpenings(brandSlug: string): Promise<BrandOpening
 
   cacheTag(siteTag(company.id));
 
-  const openings = await prisma.brandOpening.findMany({
-    orderBy: [{ title: "asc" }, { id: "asc" }],
-    where: { organizationId: company.id, status: "open" },
-  });
+  const openings = await prisma.orm.public.BrandOpening.where({
+    organizationId: company.id,
+    status: "open",
+  })
+    .orderBy([(row) => row.title.asc(), (row) => row.id.asc()])
+    .all();
 
   return openings.map((opening) => toSummary(opening));
 }
@@ -67,9 +77,7 @@ export async function getBrandOpening({
   cacheTag(siteTag(company.id));
 
   const [opening, subscription] = await Promise.all([
-    prisma.brandOpening.findUnique({
-      where: { organizationSlug: { organizationId: company.id, slug: openingSlug } },
-    }),
+    prisma.orm.public.BrandOpening.where({ organizationId: company.id, slug: openingSlug }).first(),
     findBrandSubscription({ organizationId: company.id }),
   ]);
 

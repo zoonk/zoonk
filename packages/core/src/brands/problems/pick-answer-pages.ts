@@ -1,6 +1,6 @@
 import "server-only";
 import { pickCompanyPages } from "@zoonk/ai/tasks/brands/pick-company-pages";
-import { prisma } from "@zoonk/db";
+import { and, countRows, or, prisma } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import {
   type ContentAnalytics,
@@ -22,10 +22,10 @@ const MAX_POSTING_CHARACTERS = 4000;
 async function readPosting(target: AnswerTarget): Promise<string | null> {
   const opening =
     target.kind === "opening"
-      ? await prisma.brandOpening.findUnique({
-          select: { source: { select: { extractedText: true } } },
-          where: { id: target.id },
-        })
+      ? await prisma.orm.public.BrandOpening.where({ id: target.id })
+          .select("id")
+          .include("source", (source) => source.select("extractedText"))
+          .first()
       : null;
 
   return opening?.source?.extractedText?.slice(0, MAX_POSTING_CHARACTERS) ?? null;
@@ -55,7 +55,7 @@ export async function pickAnswerPages({
   const [asked, reading, picked] = await Promise.all([
     readAsked(target),
     findAnsweringCompany(courseId),
-    prisma.chapterSource.count({ where: { chapterId } }),
+    countRows(prisma.orm.public.ChapterSource.where({ chapterId })),
   ]);
 
   const pages = asked && reading && picked === 0 ? await listCompanyPageNames(reading) : [];
@@ -74,13 +74,13 @@ export async function pickAnswerPages({
     pages: pages.map(({ title, url }) => ({ address: toAddress(url), title })),
   });
 
-  await prisma.chapterSource.createMany({
-    data: data.pages.flatMap((number, position) => {
+  await prisma.orm.public.ChapterSource.createAndCount(
+    data.pages.flatMap((number, position) => {
       const page = pages[number - 1];
       return page ? [{ chapterId, position, sourceId: page.id }] : [];
     }),
-    skipDuplicates: true,
-  });
+    { onConflict: "skip" },
+  );
 }
 
 /**
@@ -91,15 +91,25 @@ export async function countUnreadDocuments(courseId: string): Promise<number> {
   const reading = await findAnsweringCompany(courseId);
 
   return reading
-    ? prisma.brandDocument.count({
-        where: {
-          OR: reading.uses.map((use) => DOCUMENT_USES[use]),
+    ? countRows(
+        prisma.orm.public.BrandDocument.where({
           archivedAt: null,
-          createdAt: { gt: new Date(Date.now() - LONGEST_READING_MS) },
           organizationId: reading.organizationId,
           readAt: null,
-          state: { in: ["owed", "reading"] },
-        },
-      })
+        }).where((document) =>
+          and(
+            document.createdAt.gt(new Date(Date.now() - LONGEST_READING_MS)),
+            document.state.in(["owed", "reading"]),
+            or(
+              ...reading.uses.map((use) =>
+                and(
+                  document.audience.eq(DOCUMENT_USES[use].audience),
+                  document.topic.eq(DOCUMENT_USES[use].topic),
+                ),
+              ),
+            ),
+          ),
+        ),
+      )
     : 0;
 }

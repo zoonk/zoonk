@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -19,7 +19,7 @@ async function setup() {
 }
 
 async function versions(fixture: Awaited<ReturnType<typeof setup>>) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: fixture.plan.id } });
+  const plan = await prisma.orm.public.Plan.where({ id: fixture.plan.id }).firstOrThrow();
   return { inputVersion: plan.inputVersion };
 }
 
@@ -35,7 +35,7 @@ describe("declined placement writes", () => {
     await expect(decline(fixture.goal.id)).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: fixture.goal.id } }),
+      prisma.orm.public.Goal.where({ id: fixture.goal.id }).firstOrThrow(),
     ).resolves.toMatchObject({ details: { placementDeclined: true, subject: "Physics" } });
 
     const changed = { inputVersion: before.inputVersion + 1 };
@@ -63,10 +63,11 @@ describe("declined placement writes", () => {
 
     const holder = holdLearnerLock({
       beforeCommit: (tx) =>
-        tx.goal.update({
-          data: { details: { subject: "Physics", updatedBeforeDecline: true } },
-          where: { id: fixture.goal.id },
-        }),
+        found(
+          tx.orm.public.Goal.where({ id: fixture.goal.id }).updateAll({
+            details: { subject: "Physics", updatedBeforeDecline: true },
+          }),
+        ),
       userId: fixture.user.id,
     });
 
@@ -85,7 +86,7 @@ describe("declined placement writes", () => {
     });
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: fixture.goal.id } }),
+      prisma.orm.public.Goal.where({ id: fixture.goal.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       details: { placementDeclined: true, subject: "Physics", updatedBeforeDecline: true },
     });

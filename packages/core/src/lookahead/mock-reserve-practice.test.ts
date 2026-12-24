@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -58,16 +58,15 @@ describe("the mock reserve and exam-format practice", () => {
       skillId: skill.id,
     });
 
-    const servable = await prisma.item.count({
-      where: {
-        skillId: skill.id,
-        ...getItemAudienceFilter({
+    const servable = await countRows(
+      prisma.orm.public.Item.where(
+        getItemAudienceFilter({
           bank: LIBRARY_BANK,
           examBlueprintId: blueprint.id,
           userId: user.id,
         }),
-      },
-    });
+      ).where({ skillId: skill.id }),
+    );
 
     expect(servable).toBe(0);
 

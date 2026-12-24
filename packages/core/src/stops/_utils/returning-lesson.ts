@@ -1,6 +1,7 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, prisma, queryRows, sql } from "@zoonk/db";
+import { readStringArray } from "@zoonk/utils/json";
 import { type FollowUp } from "../../follow-ups/follow-up-contract";
 import { readSkillMistakeSignals } from "../../learner/read-skill-mistake-signals";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
@@ -35,11 +36,17 @@ export function readReturningKey(key: string): ReturningLesson | null {
     : null;
 }
 
+type ReturnedBlock = {
+  lessonRedoId?: string | null;
+  returning?: string | null;
+  skillIds: readonly string[];
+};
+
 function isReturningBlock({
   payload,
   returning,
 }: {
-  payload: Pick<BlockPayload, "lessonRedoId" | "returning" | "skillIds">;
+  payload: ReturnedBlock;
   returning: ReturningLesson;
 }): boolean {
   return returning.kind === "redo"
@@ -137,16 +144,24 @@ function toStop({
 async function loadReturned({
   client,
   userId,
-}: Pick<Input, "client" | "userId">): Promise<
-  Pick<BlockPayload, "lessonRedoId" | "returning" | "skillIds">[]
-> {
-  return client.$queryRaw<Pick<BlockPayload, "lessonRedoId" | "returning" | "skillIds">[]>`
+}: Pick<Input, "client" | "userId">): Promise<ReturnedBlock[]> {
+  const rows = await queryRows(
+    sql`
     SELECT b.payload ->> 'lessonRedoId' AS "lessonRedoId", b.payload ->> 'returning' AS returning,
-      ARRAY(SELECT jsonb_array_elements_text(b.payload -> 'skillIds')) AS "skillIds"
+      b.payload -> 'skillIds' AS "skillIds"
     FROM study_session_blocks b JOIN study_sessions s ON s.id = b.session_id
     WHERE s.user_id = ${userId}::uuid AND b.kind = 'learn' AND b.status <> 'active'
       AND (b.payload ->> 'returning' = 'anotherWay' OR b.payload ->> 'lessonRedoId' IS NOT NULL)
-  `;
+  `,
+    {
+      lessonRedoId: { codecId: "pg/text@1", nullable: true },
+      returning: { codecId: "pg/text@1", nullable: true },
+      skillIds: { codecId: "pg/jsonb@1", nullable: true },
+    },
+    client,
+  );
+
+  return rows.map((row) => ({ ...row, skillIds: readStringArray(row.skillIds) }));
 }
 
 /** The oldest lesson the learner asked to redo and hasn't yet, unless the path still holds it ahead. */
@@ -164,14 +179,10 @@ async function findAskedRedo({ client, facts, userId }: Input): Promise<Returnin
   }
 
   const [lessons, returned] = await Promise.all([
-    client.lesson.findMany({
-      select: { id: true, title: true },
-      where: {
-        ...startableLessonWhere(userId),
-        id: { in: pending.map((redo) => redo.lessonId) },
-        setAsideAt: null,
-      },
-    }),
+    client.orm.public.Lesson.where(startableLessonWhere(userId))
+      .where((row) => and(row.id.in(pending.map((redo) => redo.lessonId)), row.setAsideAt.isNull()))
+      .select("id", "title")
+      .all(),
     loadReturned({ client, userId }),
   ]);
 
@@ -213,24 +224,21 @@ async function loadSecondTakes({
   client,
   skillIds,
 }: Pick<Input, "client"> & { bank: QuestionBank; skillIds: readonly string[] }) {
-  const lessons = await client.lesson.findMany({
-    select: {
-      _count: { select: { steps: { where: CURRENT_STEPS } } },
-      contentStatus: true,
-      id: true,
-      identityKey: true,
-      organizationId: true,
-      ownerId: true,
-      setAsideAt: true,
-      title: true,
-      visibility: true,
-    },
-    where: {
-      ...libraryRowsVisibleTo(bank.viewerId),
-      AND: SECOND_TAKE_KEY_WHERE,
-      skills: { some: { skillId: { in: [...skillIds] } } },
-    },
-  });
+  const lessons = await client.orm.public.Lesson.where(libraryRowsVisibleTo(bank.viewerId))
+    .where(SECOND_TAKE_KEY_WHERE)
+    .where((lesson) => lesson.skills.some((row) => row.skillId.in([...skillIds])))
+    .select(
+      "contentStatus",
+      "id",
+      "identityKey",
+      "organizationId",
+      "ownerId",
+      "setAsideAt",
+      "title",
+      "visibility",
+    )
+    .include("steps", (steps) => steps.where(CURRENT_STEPS).count())
+    .all();
 
   return new Map(
     lessons.flatMap((lesson) => {
@@ -262,7 +270,7 @@ async function findSecondTake(input: Input): Promise<ReturningStop | null> {
 
       return lesson?.contentStatus === "completed" &&
         !lesson.setAsideAt &&
-        lesson._count.steps > 0 &&
+        lesson.steps > 0 &&
         !returned.some((payload) => isReturningBlock({ payload, returning }))
         ? [toStop({ facts: input.facts, lesson, returning })]
         : [];

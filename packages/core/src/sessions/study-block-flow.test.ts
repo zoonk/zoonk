@@ -1,7 +1,7 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { answerBlockInOrder } from "./_test-utils/answer-block";
 import { dailyReviewFixture } from "./_test-utils/block-questions";
@@ -16,8 +16,14 @@ async function setup() {
   const fixture = await sessionGoalFixture({ fightsDone: true, lessons: 2, userId: user.id });
   const [firstSkill] = fixture.skills;
 
+  assert(fixture.planItems[0]);
+
   await Promise.all([
-    prisma.planItem.update({ data: { status: "done" }, where: { id: fixture.planItems[0]?.id } }),
+    found(
+      prisma.orm.public.PlanItem.where({ id: fixture.planItems[0].id }).updateAll({
+        status: "done",
+      }),
+    ),
     dueSkillFixture({ skillId: firstSkill?.id ?? "", userId: user.id }),
   ]);
 
@@ -72,9 +78,13 @@ describe("study session blocks", () => {
     ]).toContainEqual([once.status, twice.status].toSorted());
 
     await expect(
-      prisma.learningEvent.count({
-        where: { kind: "review", lessonKind: "capsule", userId: user.id },
-      }),
+      countRows(
+        prisma.orm.public.LearningEvent.where({
+          kind: "review",
+          lessonKind: "capsule",
+          userId: user.id,
+        }),
+      ),
     ).resolves.toBe(1);
   });
 

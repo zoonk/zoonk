@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { startFollowUps } from "../../follow-ups/follow-up-starter";
 
 /**
@@ -7,16 +7,11 @@ import { startFollowUps } from "../../follow-ups/follow-up-starter";
  * to be rewritten start with the daily sweep.
  */
 export async function resumeCompanyWork(organizationId: string): Promise<void> {
-  const waiting = await prisma.contentFix.findMany({
-    distinct: ["proposerId"],
-    select: { proposerId: true },
-    where: {
-      mediaOwedAt: { not: null },
-      organizationId,
-      proposerId: { not: null },
-      status: "proposed",
-    },
-  });
+  const waiting = await prisma.orm.public.ContentFix.where({ organizationId, status: "proposed" })
+    .where((fix) => and(fix.mediaOwedAt.isNotNull(), fix.proposerId.isNotNull()))
+    .select("proposerId")
+    .distinct("proposerId")
+    .all();
 
   await Promise.all(
     waiting.flatMap(({ proposerId }) => (proposerId ? [startFollowUps(proposerId)] : [])),

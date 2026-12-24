@@ -24,10 +24,9 @@ async function readRecordedTests({
   bankRunId: string;
   pair: LanguagePair;
 }): Promise<RecordedLevelTest[]> {
-  const rows = await prisma.anonymousLevelTest.findMany({
-    select: { answers: true, startScore: true },
-    where: { ...pair, bankRunId },
-  });
+  const rows = await prisma.orm.public.AnonymousLevelTest.where({ ...pair, bankRunId })
+    .select("answers", "startScore")
+    .all();
 
   return rows.map((row) => ({
     answers: recordedAnswersSchema.parse(row.answers),
@@ -68,10 +67,13 @@ async function checkBank({ bankRunId, pair }: { bankRunId: string; pair: Languag
  * answers show to be wrong, in every bank with enough tests. It makes no model call.
  */
 export async function checkLevelTestAnswers(): Promise<{ removed: number }> {
-  const banks = await prisma.anonymousLevelTest.groupBy({
-    by: ["language", "targetLanguage", "bankRunId"],
-    having: { id: { _count: { gte: MIN_GROUP } } },
-  });
+  const banks = await prisma.orm.public.AnonymousLevelTest.groupBy(
+    "language",
+    "targetLanguage",
+    "bankRunId",
+  )
+    .having((having) => having.count().gte(MIN_GROUP))
+    .aggregate((aggregate) => ({ tests: aggregate.count() }));
 
   let removed = 0;
 

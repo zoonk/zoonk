@@ -117,17 +117,20 @@ function endedPlacement(goal: { details: unknown }): boolean {
 /** Test-outs and their announcement complete the setup task atomically, so retries announce skipped work once. */
 export async function applyPlacementToNewPlan(goalId: string): Promise<void> {
   const task = { goalId, task: "placement" as const };
-  const plan = await prisma.plan.findUnique({ include: { goal: true }, where: { goalId } });
+  const plan = await prisma.orm.public.Plan.where({ goalId }).include("goal").first();
 
   if (!plan || !endedPlacement(plan.goal)) {
     await endPlanSetupTask(task);
     return;
   }
 
-  const earlier = await prisma.planItem.findMany({
-    select: { id: true },
-    where: { completedAt: plan.createdAt, planId: plan.id, status: "testedOut" },
-  });
+  const earlier = await prisma.orm.public.PlanItem.where({
+    completedAt: plan.createdAt,
+    planId: plan.id,
+    status: "testedOut",
+  })
+    .select("id")
+    .all();
 
   const { changeId } = await applyPlacement({
     announceAlso: earlier.map((item) => item.id),

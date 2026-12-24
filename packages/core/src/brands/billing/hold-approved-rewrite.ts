@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, jsonAt, prisma } from "@zoonk/db";
 import { readAiPrice } from "./_utils/ai-price";
 import { LESSON_HOLD_MICROS, toWorkKey } from "./_utils/bill-amounts";
 import { type CompanyWork, holdCompanyWork } from "./hold-company-work";
@@ -26,10 +26,12 @@ export async function holdApprovedRewrite({
     return { holdId: null, status: "ready" };
   }
 
-  const { organizationId } = await prisma.contentFix.findUniqueOrThrow({
-    select: { organizationId: true },
-    where: { id: fixId, status: "applied" },
-  });
+  const { organizationId } = await prisma.orm.public.ContentFix.where({
+    id: fixId,
+    status: "applied",
+  })
+    .select("organizationId")
+    .firstOrThrow();
 
   const work: CompanyWork = organizationId
     ? await holdCompanyWork({
@@ -45,20 +47,22 @@ export async function holdApprovedRewrite({
 
 /** The lessons a company approved to be written again that no run could start yet. */
 export async function listWaitingRewrites(organizationId: string): Promise<string[]> {
-  const approved = await prisma.contentFix.findMany({
-    select: { id: true, unitId: true },
-    where: {
-      changes: { array_contains: [{ op: "rewrite" }] },
-      organizationId,
-      status: "applied",
-      unit: "lesson",
-    },
-  });
+  const approved = await prisma.orm.public.ContentFix.where((row, tools) =>
+    and(
+      jsonAt(tools, row.changes).contains([{ op: "rewrite" }]),
+      row.organizationId.eq(organizationId),
+      row.status.eq("applied"),
+      row.unit.eq("lesson"),
+    ),
+  )
+    .select("id", "unitId")
+    .all();
 
-  const holds = await prisma.brandHold.findMany({
-    select: { workKey: true },
-    where: { workKey: { in: approved.map(({ id }) => toWorkKey("system", toRewriteWork(id))) } },
-  });
+  const holds = await prisma.orm.public.BrandHold.where((row) =>
+    row.workKey.in(approved.map(({ id }) => toWorkKey("system", toRewriteWork(id)))),
+  )
+    .select("workKey")
+    .all();
 
   const started = new Set(holds.map(({ workKey }) => workKey));
 

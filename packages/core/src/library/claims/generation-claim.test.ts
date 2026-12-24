@@ -22,7 +22,7 @@ describe(claimLibraryGeneration, () => {
 
     expect(results.toSorted()).toStrictEqual(["claimed", "running"]);
 
-    const stored = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
+    const stored = await prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow();
     const winner = results[0] === "claimed" ? firstRun : secondRun;
 
     expect(stored).toMatchObject({ contentRunId: winner, contentStatus: "running" });
@@ -58,9 +58,9 @@ describe(claimLibraryGeneration, () => {
       }),
     ).resolves.toBe("claimed");
 
-    await expect(prisma.step.findUniqueOrThrow({ where: { id: step.id } })).resolves.toMatchObject({
-      retiredAt: expect.any(Date),
-    });
+    await expect(
+      prisma.orm.public.Step.where({ id: step.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ retiredAt: expect.any(Date) });
   });
 
   it("takes a pulled lesson's questions out of the bank when a new run claims its content", async () => {
@@ -83,7 +83,7 @@ describe(claimLibraryGeneration, () => {
     });
 
     await expect(
-      prisma.item.findMany({ select: { id: true }, where: { retiredAt: null, skillId: skill.id } }),
+      prisma.orm.public.Item.where({ retiredAt: null, skillId: skill.id }).select("id").all(),
     ).resolves.toStrictEqual([{ id: bank.id }]);
   });
 
@@ -126,7 +126,7 @@ describe(finishLibraryGeneration, () => {
     ).resolves.toBe(true);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ contentRunId: workflowRunId, contentStatus: "completed" });
   });
 

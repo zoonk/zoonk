@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -42,7 +42,7 @@ describe(findGoalStartLimit, () => {
 
     await expect(findGoalStartLimit()).resolves.toMatchObject({ resource: "activeGoals" });
 
-    await prisma.goal.update({ data: { status: "paused" }, where: { id: goal.id } });
+    await found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ status: "paused" }));
 
     await expect(findGoalStartLimit()).resolves.toStrictEqual({
       limit: 3,
@@ -75,7 +75,7 @@ describe(findGoalStartLimit, () => {
 
   it("says a guest's one goal is taken", async () => {
     const guest = await userFixture();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    await found(prisma.orm.public.User.where({ id: guest.id }).updateAll({ isAnonymous: true }));
     mockGuestSession(guest.id);
 
     await expect(findGoalStartLimit()).resolves.toBeNull();

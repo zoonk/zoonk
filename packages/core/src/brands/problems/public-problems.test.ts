@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { payingCompany } from "../../_test-utils/company-learner";
@@ -12,7 +12,11 @@ import { getBrandProblem } from "./get-brand-problem";
 /** A company whose only problem, with its course written, came from someone outside its team. */
 async function visitorProblem() {
   const { answer, organizationId, owner, problem, product } = await payingCompany();
-  await prisma.brandProblem.update({ data: { starterPosition: null }, where: { id: problem.id } });
+
+  await found(
+    prisma.orm.public.BrandProblem.where({ id: problem.id }).updateAll({ starterPosition: null }),
+  );
+
   const [first] = answer.lessons;
 
   if (!first) {
@@ -32,9 +36,9 @@ async function visitorProblem() {
 
     return {
       home: home?.starters.map((starter) => starter.id),
-      lesson: byLesson.lessons.some((found) => found.id === first.lesson.id),
+      lesson: byLesson.lessons.some((match) => match.id === first.lesson.id),
       product: offered?.uses.map((use) => use.id),
-      search: byProblem.problems.map((found) => found.id),
+      search: byProblem.problems.map((match) => match.id),
     };
   };
 
@@ -97,15 +101,17 @@ describe("a problem a visitor brought", () => {
       const theirs = "My boss at Acme shouts";
       const title = isNamed ? theirs : words.title;
 
-      await prisma.brandProblem.update({
-        data: {
+      await found(
+        prisma.orm.public.BrandProblem.where({ id: problem.id }).updateAll({
           courseId: null,
           identityKey: getProblemIdentityKey(title),
-          products: { updateMany: { data: { line: theirs }, where: {} } },
           summary: theirs,
           title,
-        },
-        where: { id: problem.id },
+        }),
+      );
+
+      await prisma.orm.public.BrandProblemProduct.where({ problemId: problem.id }).updateAndCount({
+        line: theirs,
       });
 
       await signInAs(owner);
@@ -140,10 +146,9 @@ describe("a problem a visitor brought", () => {
         }),
       ).resolves.toMatchObject({ status: "published" });
 
-      const shown = await prisma.brandProblem.findUniqueOrThrow({
-        include: { products: true },
-        where: { id: problem.id },
-      });
+      const shown = await prisma.orm.public.BrandProblem.where({ id: problem.id })
+        .include("products")
+        .firstOrThrow();
 
       expect(shown).toMatchObject({
         publishedAt: expect.any(Date),

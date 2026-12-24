@@ -6,7 +6,7 @@ import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { buildSkillIdentityKey } from "@zoonk/utils/identity-key";
 import { normalizeString } from "@zoonk/utils/string";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { LIBRARY_OWNER } from "../_utils/content-organization";
 import { saveGoalSkills } from "../curriculum/_test-utils/save-goal-skills";
 import { getGraphCourseScope } from "../curriculum/curriculum-scope";
@@ -209,9 +209,11 @@ describe("audience-scoped reuse", () => {
 
     expect(first).toMatchObject({ statistics: statisticsSkill.id });
 
-    await expect(prisma.skill.findUnique({ where: { id: first.medicine } })).resolves.toMatchObject(
-      { audience: "practitioner" },
-    );
+    assert(first.medicine);
+
+    await expect(
+      prisma.orm.public.Skill.where({ id: first.medicine }).first(),
+    ).resolves.toMatchObject({ audience: "practitioner" });
 
     expect(second).toStrictEqual(first);
   });

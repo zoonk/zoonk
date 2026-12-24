@@ -36,18 +36,17 @@ export async function readGoalOpening(
   }
 
   const [lesson, finished] = await Promise.all([
-    prisma.lesson.findUnique({
-      select: {
-        contentStatus: true,
-        estimatedMinutes: true,
-        id: true,
-        identityKey: true,
-        setAsideAt: true,
-        targetLanguage: true,
-        title: true,
-      },
-      where: { id: lessonId },
-    }),
+    prisma.orm.public.Lesson.where({ id: lessonId })
+      .select(
+        "contentStatus",
+        "estimatedMinutes",
+        "id",
+        "identityKey",
+        "setAsideAt",
+        "targetLanguage",
+        "title",
+      )
+      .first(),
     hasFinishedLesson({ lessonId, organizationId, userId }),
   ]);
 

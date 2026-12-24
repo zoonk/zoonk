@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, prisma, queryRows, sql } from "@zoonk/db";
 import { type z } from "zod";
 import {
   type BuiltProposal,
@@ -110,10 +110,12 @@ async function findSameRequest(
     return null;
   }
 
-  const fix = await db.contentFix.findUnique({
-    select: { batchId: true },
-    where: { organizationRequest: { organizationId: actor.organizationId, requestKey } },
-  });
+  const fix = await db.orm.public.ContentFix.where({
+    organizationId: actor.organizationId,
+    requestKey,
+  })
+    .select("batchId")
+    .first();
 
   return fix?.batchId ?? null;
 }
@@ -122,12 +124,12 @@ async function hasTooManyWaiting(
   tx: TransactionClient,
   { organizationId }: BrandActor,
 ): Promise<boolean> {
-  const waiting = await tx.contentFix.findMany({
-    distinct: ["batchId"],
-    select: { batchId: true },
-    take: MAX_WAITING_BATCHES,
-    where: { organizationId, proposerClientId: { not: DASHBOARD_CLIENT }, status: "proposed" },
-  });
+  const waiting = await tx.orm.public.ContentFix.where({ organizationId, status: "proposed" })
+    .where((fix) => fix.proposerClientId.neq(DASHBOARD_CLIENT))
+    .select("batchId")
+    .distinct("batchId")
+    .limit(MAX_WAITING_BATCHES)
+    .all();
 
   return waiting.length >= MAX_WAITING_BATCHES;
 }
@@ -275,7 +277,12 @@ export async function submitChanges<Refused = never>(
 
   const stored = await storeBatch<{ batchId: string } | { status: "tooManyWaiting" }>({
     admit: async (tx) => {
-      await tx.$queryRaw`SELECT id FROM organizations WHERE id = ${actor.organizationId}::uuid FOR NO KEY UPDATE`;
+      await queryRows(
+        sql`SELECT id FROM organizations WHERE id = ${actor.organizationId}::uuid FOR NO KEY UPDATE`,
+        {},
+        tx,
+      );
+
       const batchId = await findSameRequest(tx, { actor, requestKey });
 
       if (batchId) {

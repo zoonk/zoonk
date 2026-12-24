@@ -19,7 +19,7 @@ function visit({ previewKey, slug }: { previewKey?: string; slug: string }) {
 }
 
 async function readState(organizationId: string) {
-  const site = await prisma.brandSite.findUniqueOrThrow({ where: { organizationId } });
+  const site = await prisma.orm.public.BrandSite.where({ organizationId }).firstOrThrow();
   return site.state;
 }
 
@@ -64,7 +64,9 @@ describe(describeBrandPage, () => {
     await expect(readState(organizationId)).resolves.toBe("reading");
 
     await expect(
-      prisma.source.findFirstOrThrow({ where: { identityKey: `brand-site:${organizationId}` } }),
+      prisma.orm.public.Source.where({
+        identityKey: `brand-site:${organizationId}`,
+      }).firstOrThrow(),
     ).resolves.toMatchObject({ extractedText: words });
   });
 });

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheLife, cacheTag } from "next/cache";
 import {
@@ -29,15 +29,13 @@ async function findHomeCourse({
   cacheTag(getCourseCacheTag(courseId), getCourseCurriculumCacheTag(courseId));
 
   const [course, first, placed] = await Promise.all([
-    prisma.course.findFirst({
-      select: { id: true, title: true },
-      where: { id: courseId, isPublished: true, visibility: "public" },
-    }),
-    prisma.courseChapter.findFirst({
-      orderBy: [{ level: "asc" }, { position: "asc" }],
-      where: { courseId },
-    }),
-    prisma.courseChapter.count({ where: { chapterId, courseId } }),
+    prisma.orm.public.Course.where({ id: courseId, isPublished: true, visibility: "public" })
+      .select("id", "title")
+      .first(),
+    prisma.orm.public.CourseChapter.where({ courseId })
+      .orderBy([(row) => row.level.asc(), (row) => row.position.asc()])
+      .first(),
+    countRows(prisma.orm.public.CourseChapter.where({ chapterId, courseId })),
   ]);
 
   const startsAtChapter = placed > 0 && first?.chapterId !== chapterId;
@@ -58,19 +56,14 @@ export async function getLessonFit({ lessonId }: { lessonId: string }): Promise<
 
   cacheTag(getLibraryLessonCacheTag(lessonId));
 
-  const lesson = await prisma.lesson.findFirst({
-    select: {
-      homeChapter: {
-        select: {
-          homeCourseId: true,
-          id: true,
-          lessons: { orderBy: { position: "asc" }, select: { lessonId: true } },
-          title: true,
-        },
-      },
-    },
-    where: { id: lessonId, visibility: "public" },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId, visibility: "public" })
+    .select("id")
+    .include("homeChapter", (homeChapter) =>
+      homeChapter
+        .select("homeCourseId", "id", "title")
+        .include("lessons", (rows) => rows.orderBy((row) => row.position.asc()).select("lessonId")),
+    )
+    .first();
 
   const chapter = lesson?.homeChapter;
 

@@ -1,4 +1,4 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, prisma, related } from "@zoonk/db";
 import "server-only";
 import { toListeningExam } from "../../../exams/listening/listening-exam";
 import { getListeningSkillIds } from "../../../exams/listening/listening-skills";
@@ -51,25 +51,12 @@ export async function loadPlanBuild({
   requestedSkillIds?: readonly string[];
   tx?: TransactionClient;
 }): Promise<PlanBuild> {
-  const plan = await tx.plan.findUnique({
-    select: {
-      buildFailedAt: true,
-      createdAt: true,
-      generatedAt: true,
-      goal: {
-        select: {
-          examBlueprint: true,
-          examBlueprintId: true,
-          kind: true,
-          language: true,
-          targetLanguage: true,
-        },
-      },
-      graph: true,
-      placementPreparedAt: true,
-    },
-    where: { goalId },
-  });
+  const plan = await tx.orm.public.Plan.where({ goalId })
+    .select("buildFailedAt", "createdAt", "generatedAt", "graph", "placementPreparedAt")
+    .include("goal", (goal) =>
+      goal.select("examBlueprintId", "kind", "language", "targetLanguage").include("examBlueprint"),
+    )
+    .first();
 
   if (!plan) {
     return { failed: false, preparingSkillIds: new Set(), waitsForExam: false };
@@ -82,8 +69,9 @@ export async function loadPlanBuild({
     plan.placementPreparedAt === null && Date.now() - writingSince < QUESTION_WRITING_WINDOW_MS;
 
   const graph = parsePlanGraph(plan.graph);
+  const planned = related(plan.goal);
 
-  const goal = writing && !requestedSkillIds ? await toLearnerExamGoal(plan.goal, tx) : null;
+  const goal = writing && !requestedSkillIds ? await toLearnerExamGoal(planned, tx) : null;
 
   return {
     failed: plan.buildFailedAt !== null,
@@ -107,6 +95,6 @@ export async function loadPlanBuild({
             }))
         : [],
     ),
-    waitsForExam: writing && awaitsExamBlueprint(plan.goal),
+    waitsForExam: writing && awaitsExamBlueprint(planned),
   };
 }

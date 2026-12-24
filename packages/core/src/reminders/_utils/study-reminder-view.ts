@@ -9,11 +9,11 @@ import { isReminderQuiet } from "./reminder-quiet";
 type ReminderUser = { email: string; id: string; isAnonymous?: boolean | null };
 
 export async function findLastStudyDate(userId: string): Promise<Date | null> {
-  const day = await prisma.dailyProgress.findFirst({
-    orderBy: { date: "desc" },
-    select: { date: true },
-    where: { ...LEARNING_DAY_WHERE, userId },
-  });
+  const day = await prisma.orm.public.DailyProgress.where(LEARNING_DAY_WHERE)
+    .where({ userId })
+    .orderBy((row) => row.date.desc())
+    .select("date")
+    .first();
 
   return day?.date ?? null;
 }
@@ -26,10 +26,9 @@ export async function findStudyReminderView({
   user: ReminderUser;
 }): Promise<StudyReminderView> {
   const [reminder, timeZone, lastStudyDate] = await Promise.all([
-    prisma.studyReminder.findUnique({
-      include: { pushSession: { select: { expiresAt: true } } },
-      where: { userId: user.id },
-    }),
+    prisma.orm.public.StudyReminder.where({ userId: user.id })
+      .include("pushSession", (pushSession) => pushSession.select("expiresAt"))
+      .first(),
     getLearnerTimeZone({ userId: user.id }),
     findLastStudyDate(user.id),
   ]);

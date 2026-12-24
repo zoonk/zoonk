@@ -1,6 +1,6 @@
 import { assessPronunciation } from "@zoonk/ai/tasks/language/assess-pronunciation";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -47,12 +47,12 @@ async function scheduleReviews({
   userLanguage: string;
   words: string[];
 }) {
-  const found = await findPronunciationReviewWords({ missedIn, targetLanguage, words });
+  const picked = await findPronunciationReviewWords({ missedIn, targetLanguage, words });
 
-  return found
-    ? prisma.$transaction((tx) =>
+  return picked
+    ? prisma.transaction((tx) =>
         schedulePronunciationReviews(tx, {
-          found,
+          found: picked,
           now: new Date(),
           timeZone,
           userId,
@@ -150,10 +150,10 @@ describe(schedulePronunciationReviews, () => {
 
     vi.useRealTimers();
 
-    const reviews = await prisma.pronunciationReview.findMany({
-      include: { sentence: true, word: true },
-      where: { id: { in: ids } },
-    });
+    const reviews = await prisma.orm.public.PronunciationReview.where((row) => row.id.in(ids))
+      .include("sentence")
+      .include("word")
+      .all();
 
     expect(
       reviews.map((review) => [
@@ -216,7 +216,9 @@ describe(schedulePronunciationReviews, () => {
       words: [`iyi-${key}`],
     });
 
-    const reviews = await prisma.pronunciationReview.findMany({ where: { id: { in: ids } } });
+    const reviews = await prisma.orm.public.PronunciationReview.where((row) =>
+      row.id.in(ids),
+    ).all();
 
     expect(reviews.map((review) => [review.wordId, review.sentenceId])).toStrictEqual([
       [voiced.id, sentence.id],
@@ -240,7 +242,10 @@ describe(schedulePronunciationReviews, () => {
 
     await expect(schedule(null)).resolves.toStrictEqual([]);
     await expect(schedule(`${word.word}!`)).resolves.toStrictEqual([]);
-    await expect(prisma.pronunciationReview.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+    await expect(
+      countRows(prisma.orm.public.PronunciationReview.where({ userId: user.id })),
+    ).resolves.toBe(0);
   });
 
   it("keeps a review's sentence while it holds the word, and replaces one that lost it", async () => {
@@ -265,18 +270,19 @@ describe(schedulePronunciationReviews, () => {
     await schedule();
 
     await expect(
-      prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
+      prisma.orm.public.PronunciationReview.where({ id: review.id }).firstOrThrow(),
     ).resolves.toMatchObject({ sentenceId: review.sentenceId });
 
-    await prisma.sentence.update({
-      data: { sentence: "I said nothing today." },
-      where: { id: review.sentenceId ?? "" },
-    });
+    await found(
+      prisma.orm.public.Sentence.where({ id: review.sentenceId ?? "" }).updateAll({
+        sentence: "I said nothing today.",
+      }),
+    );
 
     await schedule();
 
     await expect(
-      prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
+      prisma.orm.public.PronunciationReview.where({ id: review.id }).firstOrThrow(),
     ).resolves.toMatchObject({ sentenceId: elsewhere.sentenceId });
   });
 });
@@ -314,8 +320,11 @@ describe(getPronunciationReviews, () => {
     const { goal, user, word } = await learnerWithWord();
     const other = await userFixture();
 
-    await prisma.wordPronunciation.create({
-      data: { pronunciation: "RÉNT", tip: "O r é suave.", userLanguage: "pt", wordId: word.id },
+    await prisma.orm.public.WordPronunciation.create({
+      pronunciation: "RÉNT",
+      tip: "O r é suave.",
+      userLanguage: "pt",
+      wordId: word.id,
     });
 
     const [later, learned, spanish, dormant] = await Promise.all([
@@ -338,9 +347,9 @@ describe(getPronunciationReviews, () => {
       pronunciationReviewFixture({ sentenceId: null, userId: user.id, wordId: dormant.id }),
     ]);
 
-    const sentence = await prisma.sentence.findUniqueOrThrow({
-      where: { id: due.sentenceId ?? "" },
-    });
+    const sentence = await prisma.orm.public.Sentence.where({
+      id: due.sentenceId ?? "",
+    }).firstOrThrow();
 
     const result = await getPronunciationReviews({ goalId: goal.id });
 
@@ -374,7 +383,10 @@ describe(getPronunciationReviews, () => {
 
     try {
       const { goal, user, word } = await learnerWithWord();
-      await prisma.goal.update({ data: { timezone: "America/Sao_Paulo" }, where: { id: goal.id } });
+
+      await found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ timezone: "America/Sao_Paulo" }),
+      );
 
       const [evening, nextDay, dormant, edited, fixedSentence] = await Promise.all([
         wordFixture({ organizationId: word.organizationId, targetLanguage: "en" }),
@@ -482,8 +494,8 @@ describe(answerPronunciationReview, () => {
     expect(result).toMatchObject({ grade: { isCorrect: true }, status: "graded" });
 
     const [updated, attempt] = await Promise.all([
-      prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
-      prisma.attempt.findFirstOrThrow({ where: { userId: user.id } }),
+      prisma.orm.public.PronunciationReview.where({ id: review.id }).firstOrThrow(),
+      prisma.orm.public.Attempt.where({ userId: user.id }).firstOrThrow(),
     ]);
 
     expect(updated.stage).toBe(1);
@@ -523,9 +535,9 @@ describe(answerPronunciationReview, () => {
     expect(again).toStrictEqual(first);
 
     const [attempts, help, updated] = await Promise.all([
-      prisma.attempt.count({ where: { userId: user.id } }),
-      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
-      prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
+      countRows(prisma.orm.public.Attempt.where({ userId: user.id })),
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", userId: user.id })),
+      prisma.orm.public.PronunciationReview.where({ id: review.id }).firstOrThrow(),
     ]);
 
     expect({ attempts, help, stage: updated.stage }).toStrictEqual({
@@ -569,10 +581,10 @@ describe(answerPronunciationReview, () => {
     await moveOnFromHeldTakes(user.id);
 
     await expect(
-      prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
+      prisma.orm.public.PronunciationReview.where({ id: review.id }).firstOrThrow(),
     ).resolves.toMatchObject({ stage: 0 });
 
-    await expect(prisma.mistake.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Mistake.where({ userId: user.id }))).resolves.toBe(0);
   });
 
   it("grades only the word: a slip around it still climbs, and a lone word changes nothing", async () => {
@@ -609,7 +621,7 @@ describe(answerPronunciationReview, () => {
       }),
     ).resolves.toStrictEqual({ status: "noSpeech" });
 
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(0);
 
     mockTranscripts(neighborSlip, neighborSlip);
 
@@ -633,7 +645,7 @@ describe(answerPronunciationReview, () => {
     ).resolves.toMatchObject({ grade: { isCorrect: true }, status: "graded" });
 
     await expect(
-      prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
+      prisma.orm.public.PronunciationReview.where({ id: review.id }).firstOrThrow(),
     ).resolves.toMatchObject({ stage: 1 });
   });
 
@@ -781,10 +793,12 @@ describe(finishPronunciationRound, () => {
     });
 
     await expect(
-      prisma.milestone.count({ where: { key: "shutter", kind: "glasses", userId: user.id } }),
+      countRows(
+        prisma.orm.public.Milestone.where({ key: "shutter", kind: "glasses", userId: user.id }),
+      ),
     ).resolves.toBe(1);
 
-    const events = await prisma.learningEvent.findMany({ where: { userId: user.id } });
+    const events = await prisma.orm.public.LearningEvent.where({ userId: user.id }).all();
 
     expect(events).toHaveLength(1);
 
@@ -797,7 +811,7 @@ describe(finishPronunciationRound, () => {
       lessonKind: "pronunciationReview",
     });
 
-    const progress = await prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } });
+    const progress = await prisma.orm.public.UserProgress.where({ userId: user.id }).firstOrThrow();
 
     expect(Number(progress.totalBrainPower)).toBe(
       finished.status === "ready" ? finished.result.brainPower : -1,

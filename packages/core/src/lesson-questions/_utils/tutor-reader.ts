@@ -65,10 +65,9 @@ function getScreenLanguage(snapshot: unknown): string | null {
 
 async function findGoalLanguage({ goalId, userId }: { goalId: string | null; userId: string }) {
   const goal = goalId
-    ? await prisma.goal.findFirst({
-        select: { kind: true, targetLanguage: true },
-        where: { id: goalId, userId },
-      })
+    ? await prisma.orm.public.Goal.where({ id: goalId, userId })
+        .select("kind", "targetLanguage")
+        .first()
     : null;
 
   return getGoalContentLanguage(goal);

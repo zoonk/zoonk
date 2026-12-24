@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { prisma, related } from "@zoonk/db";
 import { cutLevel } from "../path/cut-path-stages";
 import { type CutPathStage } from "../path/keep-stages";
 import { runsOf } from "../path/lesson-blocks";
@@ -49,20 +49,18 @@ async function listLinkSources({ courseOutline, skills }: PlanGraph): Promise<Li
     }));
   }
 
-  const chapters = await prisma.courseChapter.findMany({
-    orderBy: [{ level: "asc" }, { position: "asc" }],
-    select: {
-      chapter: { select: { _count: { select: { lessons: true } }, id: true, title: true } },
-    },
-    where: { courseId: courseOutline.courseId },
-  });
+  const chapters = await prisma.orm.public.CourseChapter.where({ courseId: courseOutline.courseId })
+    .orderBy([(row) => row.level.asc(), (row) => row.position.asc()])
+    .select("chapterId")
+    .include("chapter", (rows) =>
+      rows.select("id", "title").include("lessons", (lessons) => lessons.count()),
+    )
+    .all();
 
-  return chapters.map(({ chapter }) => ({
-    id: chapter.id,
-    lessons: chapter._count.lessons,
-    name: chapter.title,
-    round: 0,
-  }));
+  return chapters.map((row) => {
+    const { id, lessons, title } = related(row.chapter);
+    return { id, lessons, name: title, round: 0 };
+  });
 }
 
 /**

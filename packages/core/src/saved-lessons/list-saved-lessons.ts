@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma, sql } from "@zoonk/db";
+import { prisma, queryRows, sql } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getSavedLessonsCacheTag } from "../cache/tags";
 import {
@@ -34,18 +34,22 @@ export async function listCurrentUserSavedLessons({
 
   const rows = savedLessonsForGoal({ goalId: sql`${goal.id}::uuid`, userId: sql`${userId}::uuid` });
 
-  const saved = await prisma.$queryRaw<Pick<SavedLesson, "lessonId" | "title">[]>`
-    SELECT lesson_id AS "lessonId", title FROM (${rows}) saved
-    ORDER BY created_at DESC, id DESC`;
+  const saved = await queryRows(
+    sql`
+      SELECT lesson_id AS "lessonId", title FROM (${rows}) saved
+      ORDER BY created_at DESC, id DESC`,
+    { lessonId: "pg/text@1", title: "pg/text@1" },
+  );
 
   if (saved.length === 0) {
     return { lessons: [], status: "ready" };
   }
 
-  const startable = await prisma.lesson.findMany({
-    select: { homeChapter: { select: { title: true } }, id: true, title: true },
-    where: { ...startableLessonWhere(userId), id: { in: saved.map((row) => row.lessonId) } },
-  });
+  const startable = await prisma.orm.public.Lesson.where(startableLessonWhere(userId))
+    .where((row) => row.id.in(saved.map(({ lessonId }) => lessonId)))
+    .select("id", "title")
+    .include("homeChapter", (homeChapter) => homeChapter.select("title"))
+    .all();
 
   const byId = new Map(startable.map((lesson) => [lesson.id, lesson]));
 

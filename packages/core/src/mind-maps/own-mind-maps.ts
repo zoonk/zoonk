@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getSession } from "../users/get-session";
-import { ownMapInclude, toOwnMindMapView, toOwnMindMapViews } from "./_utils/own-map-view";
+import { toOwnMindMapView, toOwnMindMapViews } from "./_utils/own-map-view";
 import { type OwnMindMapView } from "./own-map-contract";
 
 export type OwnMindMapResult =
@@ -23,10 +23,9 @@ export async function getOwnMindMap(id: string): Promise<OwnMindMapResult> {
   }
 
   const row = isUuid(id)
-    ? await prisma.learnerMindMap.findFirst({
-        include: ownMapInclude,
-        where: { id, userId: session.user.id },
-      })
+    ? await prisma.orm.public.LearnerMindMap.where({ id, userId: session.user.id })
+        .include("mindMap")
+        .first()
     : null;
 
   if (!row) {
@@ -50,11 +49,11 @@ export async function listOwnMindMaps(): Promise<OwnMindMapsResult> {
     return { status: "unauthorized" };
   }
 
-  const rows = await prisma.learnerMindMap.findMany({
-    include: ownMapInclude,
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    where: { status: { in: ["reading", "linked"] }, userId: session.user.id },
-  });
+  const rows = await prisma.orm.public.LearnerMindMap.where({ userId: session.user.id })
+    .where((row) => row.status.in(["reading", "linked"]))
+    .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+    .include("mindMap")
+    .all();
 
   const seen = new Set<string>();
 
@@ -89,11 +88,14 @@ export async function findSavedMindMap(slug: string): Promise<SavedMindMapResult
     return { status: "unauthorized" };
   }
 
-  const row = await prisma.learnerMindMap.findFirst({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { id: true },
-    where: { mindMap: { slug, visibility: "public" }, status: "linked", userId: session.user.id },
-  });
+  const row = await prisma.orm.public.LearnerMindMap.where({
+    status: "linked",
+    userId: session.user.id,
+  })
+    .where((linked) => linked.mindMap.some({ slug, visibility: "public" }))
+    .orderBy([(linked) => linked.createdAt.desc(), (linked) => linked.id.desc()])
+    .select("id")
+    .first();
 
   return { mindMapId: row?.id ?? null, status: "ready" };
 }

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { prisma, queryRows, sql } from "@zoonk/db";
 import { createDatabasePool } from "../../../db/src/pool";
 
 const HOLD_MS = 60_000;
@@ -14,13 +14,13 @@ export async function withOneFreeConnection<T>(run: () => Promise<T>): Promise<T
   const held = Array.from({ length: POOL_SIZE - 1 }, () => Promise.withResolvers<null>());
 
   const holders = held.map(({ resolve }) =>
-    prisma.$transaction(
+    prisma.transaction(
       async (tx) => {
-        await tx.$queryRaw`SELECT 1`;
+        await queryRows(sql`SELECT 1`, {}, tx);
         resolve(null);
         await released.promise;
       },
-      { maxWait: HOLD_MS, timeout: HOLD_MS },
+      { timeout: HOLD_MS },
     ),
   );
 

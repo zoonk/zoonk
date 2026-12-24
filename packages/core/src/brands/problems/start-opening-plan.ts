@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, listOf, prisma } from "@zoonk/db";
 import {
   type EntitlementViewer,
   getEntitlementViewer,
@@ -18,17 +18,29 @@ export type StartOpeningPlanResult =
   | { brandSlug: string; status: "consentNeeded" }
   | { status: "closed" | "notFound" | "subscriptionNeeded" | "unauthorized" };
 
-function findOpening({ brandSlug, openingSlug }: { brandSlug: string; openingSlug: string }) {
-  return prisma.brandOpening.findFirst({
-    include: { organization: { include: { brandSite: true } } },
-    where: {
-      organization: {
-        brandSite: { claimedAt: { not: null }, removedAt: null, state: "ready" },
-        slug: brandSlug,
-      },
-      slug: openingSlug,
-    },
-  });
+async function findOpening({ brandSlug, openingSlug }: { brandSlug: string; openingSlug: string }) {
+  const opening = await prisma.orm.public.BrandOpening.where((row) =>
+    and(
+      row.organization.some((organization) =>
+        and(
+          organization.brandSite.some((brandSite) =>
+            and(
+              brandSite.claimedAt.isNotNull(),
+              brandSite.removedAt.isNull(),
+              brandSite.state.eq("ready"),
+            ),
+          ),
+          organization.slug.eq(brandSlug),
+        ),
+      ),
+      row.slug.eq(openingSlug),
+    ),
+  )
+    .include("organization", (organization) => organization.include("brandSite"))
+    .first();
+
+  const site = opening?.organization?.brandSite;
+  return opening && site ? { ...opening, site } : null;
 }
 
 /** The company pays when it chose to and subscribes. Otherwise it takes the person's own Plus. */
@@ -76,13 +88,7 @@ export async function startOpeningPlan({
     return { status: "unauthorized" };
   }
 
-  const site = opening?.organization.brandSite;
-
-  if (
-    !opening ||
-    !site ||
-    (session.site && session.site.organizationId !== opening.organizationId)
-  ) {
+  if (!opening || (session.site && session.site.organizationId !== opening.organizationId)) {
     return { status: "notFound" };
   }
 
@@ -90,9 +96,9 @@ export async function startOpeningPlan({
     return { status: "signUpRequired" };
   }
 
-  const { organizationId } = opening;
+  const { organizationId, site } = opening;
   const target = { id: opening.id, kind: "opening" } as const;
-  const planLanguage = pickSiteLanguage({ language, languages: site.languages });
+  const planLanguage = pickSiteLanguage({ language, languages: listOf(site.languages) });
   const isOpen = opening.status === "open";
 
   if (!isOpen) {

@@ -65,7 +65,7 @@ async function twoSittings() {
 }
 
 async function creditedSeconds(runIds: readonly string[]) {
-  const rows = await prisma.learningEvent.findMany({ where: { id: { in: [...runIds] } } });
+  const rows = await prisma.orm.public.LearningEvent.where((row) => row.id.in([...runIds])).all();
   return rows.reduce((sum, row) => sum + row.seconds, 0);
 }
 
@@ -120,7 +120,7 @@ describe("session lesson focus settlement", () => {
     });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
     ).resolves.toMatchObject({ brainPower: first.completion.brainPower });
   });
 
@@ -132,7 +132,7 @@ describe("session lesson focus settlement", () => {
     await expect(creditedSeconds(runIds)).resolves.toBe(120);
 
     await expect(
-      prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } }),
+      prisma.orm.public.DailyProgress.where({ userId: user.id }).firstOrThrow(),
     ).resolves.toMatchObject({ timeSpentSeconds: 120 });
   });
 

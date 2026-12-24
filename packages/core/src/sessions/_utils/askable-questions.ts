@@ -1,7 +1,8 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { getCheckpointQuestionCount } from "../../checkpoints/_utils/checkpoint-answer-evidence";
-import { ITEM_IMAGE_INCLUDE, isStillAsked } from "../../library/items/item-image";
+import { isStillAsked } from "../../library/items/item-image";
+import { withItemImage } from "../../library/items/item-relations";
 import { itemsReadableBy } from "../../library/items/question-bank";
 import { parseSessionItem } from "./session-items";
 
@@ -17,17 +18,10 @@ export async function countAskableQuestions({
   itemIds: readonly string[];
   userId: string;
 }): Promise<number> {
-  const rows = await db.item.findMany({
-    select: {
-      ...ITEM_IMAGE_INCLUDE,
-      content: true,
-      format: true,
-      id: true,
-      language: true,
-      skillId: true,
-    },
-    where: { ...itemsReadableBy(userId), id: { in: [...itemIds] } },
-  });
+  const rows = await db.orm.public.Item.where(itemsReadableBy(userId))
+    .where((item) => item.id.in([...itemIds]))
+    .with(withItemImage)
+    .all();
 
   return getCheckpointQuestionCount({
     answeredItemIds,

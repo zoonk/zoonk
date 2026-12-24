@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, executeSql, prisma, sql } from "@zoonk/db";
 import { getRequestPlatform } from "../analytics/request-platform";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
@@ -56,15 +56,16 @@ type AskedLesson = {
 async function findLessonGoal({ goalId, lessonId, organizationId, userId }: AskedLesson) {
   const [activeId, holders] = await Promise.all([
     findActiveGoalId(userId, undefined, prisma, organizationId),
-    prisma.goal.findMany({
-      orderBy: { updatedAt: "desc" },
-      select: { id: true, kind: true },
-      where: {
-        organizationId: organizationId ?? undefined,
-        plan: { items: { some: { lessonId } } },
-        userId,
-      },
-    }),
+    prisma.orm.public.Goal.where((row) =>
+      and(
+        ...(organizationId ? [row.organizationId.eq(organizationId)] : []),
+        row.plan.some((plan) => plan.items.some((item) => item.lessonId.eq(lessonId))),
+        row.userId.eq(userId),
+      ),
+    )
+      .orderBy((row) => row.updatedAt.desc())
+      .select("id", "kind")
+      .all(),
   ]);
 
   const holder =
@@ -77,7 +78,7 @@ async function findLessonGoal({ goalId, lessonId, organizationId, userId }: Aske
   }
 
   return activeId
-    ? prisma.goal.findUnique({ select: { id: true, kind: true }, where: { id: activeId } })
+    ? prisma.orm.public.Goal.where({ id: activeId }).select("id", "kind").first()
     : null;
 }
 
@@ -118,7 +119,8 @@ async function releaseUnstartedGuestLesson({
   transaction: TransactionClient;
   userId: string;
 }): Promise<void> {
-  await transaction.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE usage_records SET released_at = NOW(), target_id = id
     WHERE user_id = ${userId}::uuid AND kind = 'lesson_start' AND generated
       AND counted_at IS NULL AND released_at IS NULL AND target_id <> ${lessonId}::uuid
@@ -127,7 +129,9 @@ async function releaseUnstartedGuestLesson({
         WHERE released.user_id = ${userId}::uuid AND released.kind = 'lesson_start'
           AND released.generated AND released.released_at IS NOT NULL
       )
-  `;
+  `,
+    transaction,
+  );
 }
 
 async function admitWriting({
@@ -270,10 +274,9 @@ export async function requestLessonGenerationFor({
   lessonId: string;
   userId: string;
 }): Promise<LessonGenerationRequest> {
-  const lesson = await prisma.lesson.findUnique({
-    select: { identityKey: true, organizationId: true, ownerId: true, visibility: true },
-    where: { id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId })
+    .select("identityKey", "organizationId", "ownerId", "visibility")
+    .first();
 
   const viewer = lesson && (await loadRowsViewer({ rows: [lesson], viewerId: userId }));
 

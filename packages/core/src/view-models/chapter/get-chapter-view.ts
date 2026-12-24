@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { getUserProgressCacheTag, getUserSubscriptionCacheTag } from "../../cache/tags";
@@ -27,10 +27,11 @@ export type ChapterViewResult =
   | { status: "noGoal" | "notFound" | "unauthorized" };
 
 async function loadStudiedSkills({ skillIds, userId }: { skillIds: string[]; userId: string }) {
-  const rows = await prisma.learnerSkill.findMany({
-    select: { skillId: true },
-    where: { reps: { gt: 0 }, skillId: { in: skillIds }, userId },
-  });
+  const rows = await prisma.orm.public.LearnerSkill.where((row) =>
+    and(row.reps.gt(0), row.skillId.in(skillIds), row.userId.eq(userId)),
+  )
+    .select("skillId")
+    .all();
 
   return new Set(rows.map((row) => row.skillId));
 }

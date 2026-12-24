@@ -1,3 +1,4 @@
+import { and } from "@zoonk/db";
 import "server-only";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getStudyReminderCacheTag } from "../cache/tags";
@@ -38,25 +39,24 @@ export async function selectStudyReminderPhone(
   };
 
   const previousOwners = await writeLearnerChange({ userId }, async (tx) => {
-    const current = await tx.studyReminder.findUnique({
-      include: { pushSession: { select: { expiresAt: true } } },
-      where: { userId },
-    });
+    const current = await tx.orm.public.StudyReminder.where({ userId })
+      .include("pushSession", (pushSession) => pushSession.select("expiresAt"))
+      .first();
 
-    const owners = await tx.studyReminder.updateManyAndReturn({
-      data: NO_PHONE,
-      select: { userId: true },
-      where: { pushToken: input.token, userId: { not: userId } },
-    });
+    const owners = await tx.orm.public.StudyReminder.where((row) =>
+      and(row.pushToken.eq(input.token), row.userId.neq(userId)),
+    )
+      .select("userId")
+      .updateAll(NO_PHONE);
 
-    await tx.studyReminder.upsert({
+    await tx.orm.public.StudyReminder.upsert({
+      conflictOn: ["userId"],
       create: { ...phone, locale: input.locale, time: DEFAULT_REMINDER_TIME, userId },
       update: {
         ...phone,
         locale: input.locale,
         ...(current?.pushOn && !getReminderPhone({ now, reminder: current }) && { enabledAt: now }),
       },
-      where: { userId },
     });
 
     return owners.map((owner) => owner.userId);

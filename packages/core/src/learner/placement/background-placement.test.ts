@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { judgeBackgroundPlacement } from "@zoonk/ai/tasks/profile/background-placement";
-import { prisma } from "@zoonk/db";
+import { and, countRows, jsonAt, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -96,7 +96,7 @@ async function answerAsNurse(goalId: string, kind: "exam" | "learn" = "exam") {
 }
 
 async function plannedSteps(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
   return getPathOnboardingSteps({
     goal: {
@@ -148,7 +148,7 @@ describe("a background in the goal's field", () => {
       }),
     );
 
-    const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
     expect(isPlacementSkipped(goal)).toBe(false);
     await expect(plannedSteps(goalId)).resolves.toContain("placement");
@@ -162,7 +162,7 @@ describe("a background in the goal's field", () => {
     const { goalId } = await startGoal({}, "learn");
     await answerAsNurse(goalId, "learn");
 
-    const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
     expect(judgeBackgroundPlacement).not.toHaveBeenCalled();
     expect(isPlacementSkipped(goal)).toBe(true);
@@ -186,7 +186,7 @@ describe("a background in the goal's field", () => {
 
     await answer(goalId, { forever: false, question: "skipProfile" });
 
-    const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
     expect(judgeBackgroundPlacement).not.toHaveBeenCalled();
     expect(isPlacementSkipped(goal)).toBe(true);
@@ -203,7 +203,7 @@ describe("a background in the goal's field", () => {
       answerPathOnboardingQuestion({ goalId, input: { forever: false, question: "skipProfile" } }),
     ]);
 
-    const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
     expect(judgeBackgroundPlacement).toHaveBeenCalledOnce();
     expect(isPlacementSkipped(goal)).toBe(false);
@@ -216,7 +216,7 @@ describe("a background in the goal's field", () => {
     await answerAsNurse(goalId);
     await answer(goalId, { buddy: { kind: "otto", name: null }, question: "buddy" });
 
-    const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
     expect(judgeBackgroundPlacement).toHaveBeenCalledOnce();
     expect(isPlacementSkipped(goal)).toBe(true);
@@ -254,7 +254,7 @@ describe("a background in the goal's field", () => {
     });
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow(),
     ).resolves.toMatchObject({ placementPreparedAt: null });
   });
 
@@ -283,7 +283,7 @@ describe("a background in the goal's field", () => {
     await answerAsNurse(goalId);
     await answer(goalId, { buddy: { kind: "otto", name: null }, question: "buddy" });
 
-    const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
     expect(judgeBackgroundPlacement).toHaveBeenCalledOnce();
     expect(isPlacementSkipped(goal)).toBe(true);
@@ -305,7 +305,7 @@ describe("a background in the goal's field", () => {
 
     await answer(nextId, { forever: false, question: "skipProfile" });
 
-    const goal = await prisma.goal.findUniqueOrThrow({ where: { id: nextId } });
+    const goal = await prisma.orm.public.Goal.where({ id: nextId }).firstOrThrow();
 
     expect(goal.userId).toBe(user.id);
     expect(judgeBackgroundPlacement).toHaveBeenCalledOnce();
@@ -318,7 +318,7 @@ describe("a background in the goal's field", () => {
       level: "none",
     });
 
-    const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
     expect(goal.details).not.toHaveProperty("backgroundPlacement");
     expect(isPlacementSkipped(goal)).toBe(true);
@@ -329,15 +329,20 @@ describe("the work answer a goal already gave", () => {
   it("saves a school test's learner as a student, so About you doesn't ask what they do", async () => {
     const { goalId, user } = await startGoal({ classTest: true });
 
-    const work = await prisma.profileAnswer.findUnique({
-      where: { userId_question: { question: "work", userId: user.id } },
-    });
+    const work = await prisma.orm.public.ProfileAnswer.where({
+      question: "work",
+      userId: user.id,
+    }).first();
 
     expect(work?.outcome).toBe("answered");
 
-    const fact = await prisma.memoryFact.findFirstOrThrow({
-      where: { sourceRef: { equals: "work", path: ["id"] }, status: "active", userId: user.id },
-    });
+    const fact = await prisma.orm.public.MemoryFact.where((row, tools) =>
+      and(
+        jsonAt(tools, row.sourceRef, ["id"]).eq("work"),
+        row.status.eq("active"),
+        row.userId.eq(user.id),
+      ),
+    ).firstOrThrow();
 
     expect(fact).toMatchObject({ origin: "noticed", statement: "Is a student" });
 
@@ -359,9 +364,13 @@ describe("the work answer a goal already gave", () => {
       "learn",
     );
 
-    const fact = await prisma.memoryFact.findFirstOrThrow({
-      where: { sourceRef: { equals: "work", path: ["id"] }, status: "active", userId: user.id },
-    });
+    const fact = await prisma.orm.public.MemoryFact.where((row, tools) =>
+      and(
+        jsonAt(tools, row.sourceRef, ["id"]).eq("work"),
+        row.status.eq("active"),
+        row.userId.eq(user.id),
+      ),
+    ).firstOrThrow();
 
     expect(fact).toMatchObject({
       origin: "noticed",
@@ -378,9 +387,13 @@ describe("the work answer a goal already gave", () => {
     });
 
     await expect(
-      prisma.memoryFact.findFirst({
-        where: { sourceRef: { equals: "work", path: ["id"] }, status: "active", userId: user.id },
-      }),
+      prisma.orm.public.MemoryFact.where((row, tools) =>
+        and(
+          jsonAt(tools, row.sourceRef, ["id"]).eq("work"),
+          row.status.eq("active"),
+          row.userId.eq(user.id),
+        ),
+      ).first(),
     ).resolves.toMatchObject({ profileAnswer: { job: "Cashier", status: "workAndStudy" } });
   });
 
@@ -390,7 +403,9 @@ describe("the work answer a goal already gave", () => {
       "learn",
     );
 
-    await expect(prisma.profileAnswer.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.ProfileAnswer.where({ userId: user.id })),
+    ).resolves.toBe(0);
   });
 
   it("never replaces the learner's own answer, or saves one with Memory off", async () => {
@@ -404,13 +419,13 @@ describe("the work answer a goal already gave", () => {
     await confirmCardGoals({ goals: [draft({ purpose: "work", role: "Pharmacist" }, "learn")] });
 
     await expect(
-      prisma.memoryFact.findFirst({
-        where: {
-          sourceRef: { equals: "work", path: ["id"] },
-          status: "active",
-          userId: own.user.id,
-        },
-      }),
+      prisma.orm.public.MemoryFact.where((row, tools) =>
+        and(
+          jsonAt(tools, row.sourceRef, ["id"]).eq("work"),
+          row.status.eq("active"),
+          row.userId.eq(own.user.id),
+        ),
+      ).first(),
     ).resolves.toMatchObject({ origin: "said", profileAnswer: { status: "neither" } });
 
     const user = await userFixture();
@@ -419,6 +434,8 @@ describe("the work answer a goal already gave", () => {
 
     await confirmCardGoals({ goals: [draft({ classTest: true })] });
 
-    await expect(prisma.profileAnswer.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.ProfileAnswer.where({ userId: user.id })),
+    ).resolves.toBe(0);
   });
 });

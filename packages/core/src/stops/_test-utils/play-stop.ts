@@ -100,9 +100,9 @@ export async function playBlock({
   right?: boolean;
   sessionId: string;
 }) {
-  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  const block = await prisma.orm.public.StudySessionBlock.where({ id: blockId }).firstOrThrow();
   const itemIds = getBlockItemIds(readBlockPayload(block));
-  const items = await prisma.item.findMany({ where: { id: { in: itemIds } } });
+  const items = await prisma.orm.public.Item.where((row) => row.id.in(itemIds)).all();
 
   for (const itemId of itemIds) {
     const item = items.find((row) => row.id === itemId);

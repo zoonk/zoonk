@@ -19,7 +19,9 @@ async function findActivityGoal({
   const id = goalId ?? (await findActiveGoalId(userId, undefined, prisma, organizationId));
 
   const goal = id
-    ? await prisma.goal.findFirst({ where: { id, organizationId, status: "active", userId } })
+    ? await prisma.orm.public.Goal.where({ id, status: "active", userId })
+        .with((goals) => organizationId && goals.where({ organizationId }))
+        .first()
     : null;
 
   if (language !== undefined && (goal?.kind !== "language" || goal.targetLanguage !== language)) {

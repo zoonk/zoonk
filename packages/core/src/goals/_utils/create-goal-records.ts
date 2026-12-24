@@ -1,4 +1,4 @@
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, and } from "@zoonk/db";
 import "server-only";
 import { type EntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { claimBundleInWrite, openUsageLedgerInWrite } from "../../entitlements/bundle-claims";
@@ -173,33 +173,32 @@ export async function insertGoalRecords(
     ? null
     : await resolveReadyOpening(tx, { ...start, hasMaterial, organizationId, productId: null });
 
-  await tx.goal.create({
-    data: {
-      ...start,
-      ...opening,
-      audienceChoice,
-      displayName: draft.displayName ?? defaultDisplayName({ ...draft, details: start.details }),
-      examBlueprintId,
-      id,
-      organizationId,
-      ...toOriginColumns({ card, companyRequest, replacesGoal }),
-      planRevealedAt: planShown ? new Date() : null,
-      prompt: draft.prompt,
-      replacesGoalId,
-      sourceCourseId: courseStart?.sourceCourseId,
-      sourcePlanId,
+  await tx.orm.public.Goal.create({
+    ...start,
+    ...opening,
+    audienceChoice,
+    displayName: draft.displayName ?? defaultDisplayName({ ...draft, details: start.details }),
+    examBlueprintId,
+    id,
+    organizationId,
+    ...toOriginColumns({ card, companyRequest, replacesGoal }),
+    planRevealedAt: planShown ? new Date() : null,
+    prompt: draft.prompt,
+    replacesGoalId,
+    sourceCourseId: courseStart?.sourceCourseId,
+    sourcePlanId,
 
-      subjectIsDiscipline,
-      targetDate: draft.kind === "exam" && draft.targetDate ? fromIsoDate(draft.targetDate) : null,
-      targetRegion: draft.targetRegion ?? null,
-      timezone: input.timeZone ?? null,
-    },
+    subjectIsDiscipline,
+    targetDate: draft.kind === "exam" && draft.targetDate ? fromIsoDate(draft.targetDate) : null,
+    targetRegion: draft.targetRegion ?? null,
+    timezone: input.timeZone ?? null,
   });
 
   await saveDraftReadingScript(tx, { draft, userId });
 
-  await tx.plan.create({
-    data: { goalId: id, settings: newPathSettings({ examSubjects, kind: draft.kind }) },
+  await tx.orm.public.Plan.create({
+    goalId: id,
+    settings: newPathSettings({ examSubjects, kind: draft.kind }),
   });
 }
 
@@ -211,15 +210,11 @@ async function pauseGoal(
     userId,
   }: { goalId: string; organizationId: string | null; userId: string },
 ): Promise<boolean> {
-  const goal = await tx.goal.findFirst({
-    where: {
-      id: goalId,
-      kind: { not: "explain" },
-      organizationId: organizationId ?? undefined,
-      status: "active",
-      userId,
-    },
-  });
+  const goal = await tx.orm.public.Goal.where((row) =>
+    and(row.id.eq(goalId), row.kind.neq("explain"), row.status.eq("active"), row.userId.eq(userId)),
+  )
+    .with((query) => organizationId !== null && query.where({ organizationId }))
+    .first();
 
   if (goal) {
     await saveMetadataInTransaction(tx, { goal, input: { status: "paused" }, userId });

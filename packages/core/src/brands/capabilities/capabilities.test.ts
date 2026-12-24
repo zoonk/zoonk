@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
-import { type ContentFixUnit, prisma } from "@zoonk/db";
+import { type ContentFixUnit, countRows, found, prisma, toJson } from "@zoonk/db";
 import { companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
@@ -79,19 +79,17 @@ async function scene(): Promise<Scene> {
 
   await signInAs(world.owner);
 
-  const waiting = await prisma.contentFix.create({
-    data: {
-      batchId: randomUUID(),
-      changes: [],
-      effects: [],
-      media: [],
-      organizationId,
-      proposerClientId: "https://claude.ai/oauth/mcp-oauth-client-metadata",
-      proposerId: world.owner.id,
-      reason: "A new policy",
-      unit: "course",
-      unitId: world.courseId,
-    },
+  const waiting = await prisma.orm.public.ContentFix.create({
+    batchId: randomUUID(),
+    changes: [],
+    effects: [],
+    media: [],
+    organizationId,
+    proposerClientId: "https://claude.ai/oauth/mcp-oauth-client-metadata",
+    proposerId: world.owner.id,
+    reason: "A new policy",
+    unit: "course",
+    unitId: world.courseId,
   });
 
   return { ...world, batchId: waiting.batchId, customer };
@@ -185,7 +183,7 @@ async function readData(name: string, input: unknown = {}) {
 }
 
 async function belongTo(userId: string, organizationId: string) {
-  await prisma.member.create({ data: { organizationId, role: "owner", userId } });
+  await prisma.orm.public.Member.create({ organizationId, role: "owner", userId });
 }
 
 /** Where a text sits in an answer, as the keys above it. */
@@ -245,7 +243,7 @@ describe("every capability", () => {
 
     await belongTo(former.id, own.organizationId);
     await connectTool({ organizationId: own.organizationId, user: former });
-    await prisma.member.deleteMany({ where: { userId: former.id } });
+    await prisma.orm.public.Member.where({ userId: former.id }).deleteAndCount();
 
     await expect(ask()).resolves.toStrictEqual(allOf("notFound"));
 
@@ -362,7 +360,9 @@ describe("every capability", () => {
     expect(deleted).toMatchObject({ status: "published" });
 
     await expect(
-      prisma.answerExplanation.count({ where: { id: { in: typed.map(({ id }) => id) } } }),
+      countRows(
+        prisma.orm.public.AnswerExplanation.where((row) => row.id.in(typed.map(({ id }) => id))),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -391,7 +391,11 @@ describe("every capability", () => {
 
   it("needs a subscription, unless it says it doesn't", async () => {
     const own = await scene();
-    await prisma.subscription.deleteMany({ where: { referenceId: own.organizationId } });
+
+    await prisma.orm.public.Subscription.where({
+      referenceId: own.organizationId,
+    }).deleteAndCount();
+
     await connectTool({ organizationId: own.organizationId, user: own.owner });
     const answers = await askEvery((capability) => ({ input: requestFor(capability, own) }));
 
@@ -428,14 +432,12 @@ async function teamScene(own: Scene, proposerId = own.owner.id) {
   const kept = { title: `${TEAM_WORDS} ${randomUUID()}`, visibility: "private" as const };
 
   const [document, goal] = await Promise.all([
-    prisma.brandDocument.create({
-      data: {
-        audience: "team",
-        organizationId,
-        origin: "site",
-        title: TEAM_WORDS,
-        url: `https://${randomUUID()}.example`,
-      },
+    prisma.orm.public.BrandDocument.create({
+      audience: "team",
+      organizationId,
+      origin: "site",
+      title: TEAM_WORDS,
+      url: `https://${randomUUID()}.example`,
     }),
     goalFixture({
       displayName: TEAM_WORDS,
@@ -444,9 +446,9 @@ async function teamScene(own: Scene, proposerId = own.owner.id) {
       title: TEAM_WORDS,
       userId: customer.id,
     }),
-    prisma.course.update({ data: kept, where: { id: course.id } }),
-    prisma.chapter.update({ data: kept, where: { id: chapter.id } }),
-    prisma.lesson.update({ data: kept, where: { id: lesson.id } }),
+    found(prisma.orm.public.Course.where({ id: course.id }).updateAll(kept)),
+    found(prisma.orm.public.Chapter.where({ id: chapter.id }).updateAll(kept)),
+    found(prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll(kept)),
   ]);
 
   // The team's own question and lesson on a topic that a public lesson teaches too.
@@ -457,10 +459,11 @@ async function teamScene(own: Scene, proposerId = own.owner.id) {
       skillId: own.skillId,
       teamOnly: true,
     }),
-    prisma.lesson.update({
-      data: { identityKey: `${lesson.identityKey}:retake:${own.skillId}` },
-      where: { id: lesson.id },
-    }),
+    found(
+      prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({
+        identityKey: `${lesson.identityKey}:retake:${own.skillId}`,
+      }),
+    ),
     lessonSkillFixture({ lessonId: lesson.id, skillId: own.skillId }),
   ]);
 
@@ -471,18 +474,16 @@ async function teamScene(own: Scene, proposerId = own.owner.id) {
   });
 
   const change = async (data: { changes?: object[]; unit: ContentFixUnit; unitId: string }) => {
-    const fix = await prisma.contentFix.create({
-      data: {
-        batchId: randomUUID(),
-        changes: [],
-        effects: [],
-        media: [],
-        organizationId,
-        proposerClientId: "dashboard",
-        proposerId,
-        reason: TEAM_WORDS,
-        ...data,
-      },
+    const fix = await prisma.orm.public.ContentFix.create({
+      batchId: randomUUID(),
+      effects: [],
+      media: [],
+      organizationId,
+      proposerClientId: "dashboard",
+      proposerId,
+      reason: TEAM_WORDS,
+      ...data,
+      changes: toJson(data.changes ?? []),
     });
 
     return fix.batchId;
@@ -546,27 +547,25 @@ describe("what only the company's team sees", () => {
     };
 
     // It's told under a lesson that teaches the topic, and the team's own is about to be one.
-    await prisma.contentFix.create({
-      data: {
-        batchId: randomUUID(),
-        changes: [
-          {
-            fields: [{ after: "Seat height", before: "Saddle height", field: "name" }],
-            id: own.skillId,
-            model: "Skill",
-            op: "set",
-            roots: { skillIds: [own.skillId] },
-          },
-        ],
-        effects: [],
-        media: [],
-        organizationId: own.organizationId,
-        proposerClientId: "dashboard",
-        proposerId: own.owner.id,
-        reason: "Said as customers say it.",
-        unit: "skill",
-        unitId: own.skillId,
-      },
+    await prisma.orm.public.ContentFix.create({
+      batchId: randomUUID(),
+      changes: [
+        {
+          fields: [{ after: "Seat height", before: "Saddle height", field: "name" }],
+          id: own.skillId,
+          model: "Skill",
+          op: "set",
+          roots: { skillIds: [own.skillId] },
+        },
+      ],
+      effects: [],
+      media: [],
+      organizationId: own.organizationId,
+      proposerClientId: "dashboard",
+      proposerId: own.owner.id,
+      reason: "Said as customers say it.",
+      unit: "skill",
+      unitId: own.skillId,
     });
 
     const before = await read();
@@ -685,13 +684,11 @@ describe("what only the company's team sees", () => {
     const own = await scene();
     const stored = `private/${randomUUID()}/handbook.pdf`;
 
-    await prisma.brandDocument.create({
-      data: {
-        organizationId: own.organizationId,
-        origin: "upload",
-        title: "handbook.pdf",
-        url: stored,
-      },
+    await prisma.orm.public.BrandDocument.create({
+      organizationId: own.organizationId,
+      origin: "upload",
+      title: "handbook.pdf",
+      url: stored,
     });
 
     await asMember(own);
@@ -788,7 +785,7 @@ describe("what a tool may do", () => {
 
     await expect(readData("get_bill")).resolves.toMatchObject({ plan: "none" });
 
-    await prisma.member.update({ data: { role: "member" }, where: { id: member.id } });
+    await found(prisma.orm.public.Member.where({ id: member.id }).updateAll({ role: "member" }));
 
     await expect(
       runBrandCapability({ capability: find("get_bill"), input: {} }),
@@ -849,7 +846,7 @@ describe("suggesting changes", () => {
     expect(first).toMatchObject({ published: false });
 
     await expect(
-      prisma.course.findUnique({ select: { title: true }, where: { id: own.courseId } }),
+      prisma.orm.public.Course.where({ id: own.courseId }).select("title").first(),
     ).resolves.toStrictEqual({ title: own.answer.course.title });
 
     const { approveAt, batchId } = first as { approveAt: string; batchId: string };
@@ -888,8 +885,8 @@ describe("suggesting changes", () => {
     const own = await scene();
     await connectTool({ organizationId: own.organizationId, user: own.owner });
 
-    await prisma.contentFix.createMany({
-      data: Array.from({ length: 48 }, () => ({
+    await prisma.orm.public.ContentFix.createAndCount(
+      Array.from({ length: 48 }, () => ({
         batchId: randomUUID(),
         changes: [],
         effects: [],
@@ -900,7 +897,7 @@ describe("suggesting changes", () => {
         unit: "course" as const,
         unitId: own.courseId,
       })),
-    });
+    );
 
     const ask = (title: string) =>
       runBrandCapability({ capability: find("propose_changes"), input: renameCourse(own, title) });
@@ -954,10 +951,13 @@ describe("who a company sees", () => {
     const own = await scene();
     const { customer, organizationId } = own;
 
-    await prisma.brandPerson.update({
-      data: { consentedAt: null, followAgreedAt: new Date(), followedAt: new Date() },
-      where: { organizationUser: { organizationId, userId: customer.id } },
-    });
+    await found(
+      prisma.orm.public.BrandPerson.where({ organizationId, userId: customer.id }).updateAll({
+        consentedAt: null,
+        followAgreedAt: new Date(),
+        followedAt: new Date(),
+      }),
+    );
 
     await connectTool({ organizationId, user: own.owner });
 
@@ -982,12 +982,14 @@ describe("who a company sees", () => {
   it("never shows a course written for one person's own case", async () => {
     const own = await scene();
     const { organizationId } = own;
-    const [course] = await prisma.course.findMany({ take: 1, where: { organizationId } });
+    const [course] = await prisma.orm.public.Course.where({ organizationId }).limit(1).all();
 
-    await prisma.course.update({
-      data: { userId: own.customer.id, visibility: "private" },
-      where: { id: course?.id ?? "" },
-    });
+    await found(
+      prisma.orm.public.Course.where({ id: course?.id ?? "" }).updateAll({
+        userId: own.customer.id,
+        visibility: "private",
+      }),
+    );
 
     await connectTool({ organizationId, user: own.owner });
 

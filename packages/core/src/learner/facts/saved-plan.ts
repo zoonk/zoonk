@@ -4,15 +4,27 @@ import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
 
 export function loadSavedPlan(goalId: string, client: TransactionClient = prisma) {
-  return client.plan.findUnique({
-    include: {
-      items: {
-        omit: { createdAt: true, planId: true, updatedAt: true },
-        orderBy: { position: "asc" },
-      },
-    },
-    where: { goalId },
-  });
+  return client.orm.public.Plan.where({ goalId })
+    .include("items", (items) =>
+      items
+        .orderBy((item) => item.position.asc())
+        .select(
+          "chapterId",
+          "completedAt",
+          "facts",
+          "id",
+          "kind",
+          "lessonId",
+          "lessons",
+          "minutes",
+          "position",
+          "skillId",
+          "stage",
+          "status",
+          "titleSnapshot",
+        ),
+    )
+    .first();
 }
 
 export type SavedPlan = NonNullable<Awaited<ReturnType<typeof loadSavedPlan>>>;

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, prisma } from "@zoonk/db";
 import { oweLessonFigures } from "../lesson-questions/figures/claim-figures";
 import { askForLessons } from "../lookahead/lessons-ask";
 import { type FollowUp } from "./follow-up-contract";
@@ -26,9 +26,7 @@ export async function oweGoalLessons({
   userId: string;
 }): Promise<void> {
   if (!db) {
-    await prisma.$transaction((tx) =>
-      oweGoalLessons({ also, db: tx, goalId, requirePlan, userId }),
-    );
+    await prisma.transaction((tx) => oweGoalLessons({ also, db: tx, goalId, requirePlan, userId }));
 
     return;
   }
@@ -59,7 +57,7 @@ export async function owePlanStartLessons({
   userId: string;
 }): Promise<void> {
   if (!db) {
-    await prisma.$transaction((tx) => owePlanStartLessons({ db: tx, goalId, userId }));
+    await prisma.transaction((tx) => owePlanStartLessons({ db: tx, goalId, userId }));
     return;
   }
 
@@ -79,15 +77,16 @@ export async function oweOpeningLessons(
     return;
   }
 
-  const goals = await db.goal.findMany({
-    select: { id: true, userId: true },
-    where: {
-      kind: { not: "explain" },
-      ...(lessonId && { openingLessonId: lessonId }),
-      plan: { id: { in: [...planIds] } },
-      status: "active",
-    },
-  });
+  const goals = await db.orm.public.Goal.where((row) =>
+    and(
+      row.kind.neq("explain"),
+      row.plan.some((plan) => plan.id.in([...planIds])),
+      row.status.eq("active"),
+    ),
+  )
+    .with((query) => lessonId && query.where({ openingLessonId: lessonId }))
+    .select("id", "userId")
+    .all();
 
   for (const goal of goals) {
     // oxlint-disable-next-line no-await-in-loop -- Each goal's ask is written in turn on the transaction's one connection.
@@ -104,10 +103,16 @@ export async function recordPlannedGoalLessons(
   db: TransactionClient,
   { goalIds, userId }: { goalIds: readonly string[]; userId: string },
 ): Promise<boolean> {
-  const goals = await db.goal.findMany({
-    select: { id: true },
-    where: { id: { in: [...goalIds] }, kind: { not: "explain" }, status: "active", userId },
-  });
+  const goals = await db.orm.public.Goal.where((row) =>
+    and(
+      row.id.in([...goalIds]),
+      row.kind.neq("explain"),
+      row.status.eq("active"),
+      row.userId.eq(userId),
+    ),
+  )
+    .select("id")
+    .all();
 
   const followUps: FollowUp[] = [];
 

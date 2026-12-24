@@ -3,7 +3,7 @@ import {
   type QuickExplanation,
   generateQuickExplanation,
 } from "@zoonk/ai/tasks/explain/quick-explanation";
-import { DbNull, prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../cache/tags";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
@@ -46,13 +46,14 @@ async function loadHelpingProducts(draft: { understanding: unknown }) {
     return null;
   }
 
-  const products = await prisma.product.findMany({
-    select: { id: true, name: true },
-    where: {
-      archivedAt: null,
-      id: { in: understood.products.map((product) => product.productId) },
-    },
-  });
+  const products = await prisma.orm.public.Product.where((row) =>
+    and(
+      row.archivedAt.isNull(),
+      row.id.in(understood.products.map((product) => product.productId)),
+    ),
+  )
+    .select("id", "name")
+    .all();
 
   const names = new Map(products.map(({ id, name }) => [id, name]));
 
@@ -74,7 +75,10 @@ export async function writeFirstStop({
   target: FirstStopTarget;
   workflowRunId: string;
 }): Promise<WrittenFirstStop> {
-  const draft = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: target.draftId } });
+  const draft = await prisma.orm.public.OnboardingDraft.where({
+    id: target.draftId,
+  }).firstOrThrow();
+
   const [company, files] = await Promise.all([loadHelpingProducts(draft), loadRequestFiles(draft)]);
 
   if (!company) {
@@ -146,37 +150,35 @@ export async function placeFirstStop({
   ]);
 
   await writeLearnerChange({ goalIds: [goalId], planInputs: true, userId }, async (tx) => {
-    const plan = await tx.plan.findUnique({
-      select: {
-        id: true,
-        items: { orderBy: { position: "asc" }, select: { lessonId: true, position: true } },
-      },
-      where: { goalId },
-    });
+    const plan = await tx.orm.public.Plan.where({ goalId })
+      .select("id")
+      .include("items", (items) =>
+        items.orderBy((item) => item.position.asc()).select("lessonId", "position"),
+      )
+      .first();
 
-    const lesson = await tx.lesson.findUnique({ select: { title: true }, where: { id: lessonId } });
+    const lesson = await tx.orm.public.Lesson.where({ id: lessonId }).select("title").first();
 
     if (!plan || !lesson || plan.items.some((item) => item.lessonId === lessonId)) {
       return unchanged(null);
     }
 
-    await tx.planItem.create({
-      data: {
-        // In the answer's chapter, so it opens that chapter's first block instead of making its own.
-        chapterId: answer?.course.chapterId,
-        facts: FIRST_STOP,
-        kind: "lesson",
-        lessonId,
-        planId: plan.id,
-        position: (plan.items[0]?.position ?? 1) - 1,
-        titleSnapshot: lesson.title,
-      },
+    await tx.orm.public.PlanItem.create({
+      // In the answer's chapter, so it opens that chapter's first block instead of making its own.
+      chapterId: answer?.course.chapterId,
+      facts: FIRST_STOP,
+      kind: "lesson",
+      lessonId,
+      planId: plan.id,
+      position: (plan.items[0]?.position ?? 1) - 1,
+      titleSnapshot: lesson.title,
     });
 
-    await tx.goal.updateMany({
-      data: { openingLessonId: lessonId, openingSkill: DbNull },
-      where: { id: goalId, openingStartedAt: null, planRevealedAt: null },
-    });
+    await tx.orm.public.Goal.where({
+      id: goalId,
+      openingStartedAt: null,
+      planRevealedAt: null,
+    }).updateAndCount({ openingLessonId: lessonId, openingSkill: null });
 
     return null;
   });

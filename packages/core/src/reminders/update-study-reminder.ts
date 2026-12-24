@@ -72,10 +72,9 @@ export async function updateStudyReminder(
   const now = new Date();
 
   const outcome = await writeLearnerChange({ userId }, async (tx) => {
-    const current = await tx.studyReminder.findUnique({
-      include: { pushSession: { select: { expiresAt: true } } },
-      where: { userId },
-    });
+    const current = await tx.orm.public.StudyReminder.where({ userId })
+      .include("pushSession", (pushSession) => pushSession.select("expiresAt"))
+      .first();
 
     if (input.pushOn && !getReminderPhone({ now, reminder: current })) {
       return unchanged("phoneRequired" as const);
@@ -87,10 +86,10 @@ export async function updateStudyReminder(
 
     const data = getReminderData({ current, input, now });
 
-    await tx.studyReminder.upsert({
+    await tx.orm.public.StudyReminder.upsert({
+      conflictOn: ["userId"],
       create: { time: DEFAULT_REMINDER_TIME, ...data, userId },
       update: data,
-      where: { userId },
     });
 
     return "updated" as const;

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { examStructureSchema } from "../blueprint-contract";
@@ -13,8 +13,10 @@ async function egeFixture(words?: Record<string, string>) {
   const blueprint = await examBlueprintFixture(EGE_ROW);
 
   if (words) {
-    await prisma.examBlueprintWords.create({
-      data: { examBlueprintId: blueprint.id, language: "en", words },
+    await prisma.orm.public.ExamBlueprintWords.create({
+      examBlueprintId: blueprint.id,
+      language: "en",
+      words,
     });
   }
 
@@ -51,7 +53,7 @@ describe(loadLearnerBlueprint, () => {
 
   it("is null for an exam that doesn't exist", async () => {
     const { id } = await egeFixture();
-    await prisma.examBlueprint.delete({ where: { id } });
+    await found(prisma.orm.public.ExamBlueprint.where({ id }).deleteAll());
 
     await expect(loadLearnerBlueprint({ examBlueprintId: id, language: "en" })).resolves.toBeNull();
   });

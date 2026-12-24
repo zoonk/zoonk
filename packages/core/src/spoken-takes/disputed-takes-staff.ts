@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, and, listOf, prisma } from "@zoonk/db";
 import { getStaffActor } from "../staff/get-staff-actor";
 import { type StaffResult, staffRead } from "../staff/read";
 import {
@@ -16,11 +16,12 @@ import {
 const PAGE_SIZE = 100;
 
 /** Takes a listener judged; an unusable recording has nothing to grade. */
-function gradableTakesWhere(now: Date) {
-  return {
-    ...listenableTakesWhere(now),
-    label: { in: ["understandable" as const, "notUnderstandable" as const] },
-  };
+function gradableTakesWhere(now: Date): Filter<"SpokenTake"> {
+  return (take, tools) =>
+    and(
+      listenableTakesWhere(now)(take, tools),
+      take.label.in(["understandable", "notUnderstandable"]),
+    );
 }
 
 /**
@@ -35,11 +36,11 @@ export function listLabeledDisputedTakesForStaff(
     call: { verb: "listDisputedTakes" },
     input,
     run: async ({ cursor }) => {
-      const rows = await prisma.spokenTake.findMany({
-        orderBy: { id: "asc" },
-        take: PAGE_SIZE + 1,
-        where: { ...gradableTakesWhere(new Date()), ...(cursor && { id: { gt: cursor } }) },
-      });
+      const rows = await prisma.orm.public.SpokenTake.where(gradableTakesWhere(new Date()))
+        .with((takes) => cursor && takes.where((take) => take.id.gt(cursor)))
+        .orderBy((take) => take.id.asc())
+        .limit(PAGE_SIZE + 1)
+        .all();
 
       const page = rows.slice(0, PAGE_SIZE);
 
@@ -47,14 +48,14 @@ export function listLabeledDisputedTakesForStaff(
         take.label === "understandable" || take.label === "notUnderstandable"
           ? [
               {
-                flaggedWords: take.flaggedWords,
+                flaggedWords: listOf(take.flaggedWords),
                 id: take.id,
                 label: take.label,
                 language: take.language,
                 learnerLanguage: take.userLanguage,
                 mediaType: take.mediaType,
                 targetText: take.targetText,
-                unscoredWords: take.unscoredWords,
+                unscoredWords: listOf(take.unscoredWords),
               },
             ]
           : [],

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, and, jsonAt, or, prisma, related } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { levelTestOutLevelSchema } from "../../../language/level-test/level-test-contract";
 import {
@@ -7,8 +7,9 @@ import {
   readLevelTestSummary,
 } from "../../../language/level-test/read-level-test-summary";
 import { libraryRowsVisibleTo } from "../../../library/_utils/library-visibility";
-import { getItemAudienceFilter, getPublicMaterialFilters } from "../../../library/items/item-field";
-import { ITEM_SET_INCLUDE, toItemSetView } from "../../../library/items/item-sets";
+import { getItemAudienceFilter, hasPublicMaterial } from "../../../library/items/item-field";
+import { withItemSet } from "../../../library/items/item-relations";
+import { toItemSetView } from "../../../library/items/item-sets";
 import { type QuestionBank } from "../../../library/items/question-bank";
 import { loadUndoneTestOuts } from "../../../plans/_utils/undone-test-outs";
 import { parsePlacementItem } from "../../placement/_utils/placement-items";
@@ -33,24 +34,23 @@ async function listLevelTopics({
   tx = prisma,
   userId,
 }: LevelAvailability & { levels: readonly TestOutLevel[] }) {
-  const lessons = await tx.planItem.findMany({
-    orderBy: { position: "asc" },
-    select: {
-      lesson: {
-        select: {
-          skills: {
-            select: { skill: { select: { cefrLevel: true, id: true } } },
-            where: { skill: { cefrLevel: { in: [...levels] } } },
-          },
-        },
-      },
-    },
-    where: { kind: "lesson", plan: { goalId }, status: "todo" },
-  });
+  const lessons = await tx.orm.public.PlanItem.where({ kind: "lesson", status: "todo" })
+    .where((item) => item.plan.some({ goalId }))
+    .orderBy((item) => item.position.asc())
+    .select("id")
+    .include("lesson", (rows) =>
+      rows.select("id").include("skills", (tags) =>
+        tags
+          .where((tag) => tag.skill.some((skill) => skill.cefrLevel.in([...levels])))
+          .select("skillId")
+          .include("skill", (skills) => skills.select("cefrLevel", "id")),
+      ),
+    )
+    .all();
 
   const skills = new Map(
     lessons.flatMap(
-      ({ lesson }) => lesson?.skills.map(({ skill }) => [skill.id, skill] as const) ?? [],
+      ({ lesson }) => lesson?.skills.map((tag) => [tag.skillId, related(tag.skill)] as const) ?? [],
     ),
   );
 
@@ -62,18 +62,17 @@ async function listLevelTopics({
 
   const [undone, misses] = await Promise.all([
     loadUndoneTestOuts(goalId, { timeZone, tx }),
-    tx.attempt.findMany({
-      distinct: ["skillId"],
-      select: { skillId: true },
-      where: {
-        fromLesson: false,
-        isCorrect: false,
-        itemId: { not: null },
-        localDate: { gte: today },
-        skillId: { in: [...skills.keys()] },
-        userId,
-      },
-    }),
+    tx.orm.public.Attempt.where({ fromLesson: false, isCorrect: false, userId })
+      .where((attempt) =>
+        and(
+          attempt.itemId.isNotNull(),
+          attempt.localDate.gte(today),
+          attempt.skillId.in([...skills.keys()]),
+        ),
+      )
+      .select("skillId")
+      .distinct("skillId")
+      .all(),
   ]);
 
   const blocked = new Set([
@@ -112,11 +111,17 @@ export async function nextLevelTestOut({
   goal,
   ...input
 }: LevelAvailability & { goal: Pick<Goal, "details"> }): Promise<TestOutLevel | null> {
-  const open = await (input.tx ?? prisma).testOut.findFirst({
-    orderBy: { createdAt: "desc" },
-    select: { level: true },
-    where: { finishedAt: null, goalId: input.goalId, level: { not: null }, userId: input.userId },
-  });
+  const open = await (input.tx ?? prisma).orm.public.TestOut.where((row) =>
+    and(
+      row.finishedAt.isNull(),
+      row.goalId.eq(input.goalId),
+      row.level.isNotNull(),
+      row.userId.eq(input.userId),
+    ),
+  )
+    .orderBy((row) => row.createdAt.desc())
+    .select("level")
+    .first();
 
   const summary = readLevelTestSummary(goal);
 
@@ -146,19 +151,22 @@ export async function isLevelTestOutOffered({
     return true;
   }
 
-  const lessonOffer = await tx.learningEvent.findFirst({
-    select: { id: true },
-    where: {
-      contentIds: { equals: { goalId, kind: "levelTestOut", level }, path: ["placementOffer"] },
-      kind: "lesson",
-      userId,
-    },
-  });
+  const lessonOffer = await tx.orm.public.LearningEvent.where((learningEvent, tools) =>
+    and(
+      jsonAt(tools, learningEvent.contentIds, ["placementOffer"]).eq({
+        goalId,
+        kind: "levelTestOut",
+        level,
+      }),
+      learningEvent.kind.eq("lesson"),
+      learningEvent.userId.eq(userId),
+    ),
+  )
+    .select("id")
+    .first();
 
   return lessonOffer !== null;
 }
-
-const BANK_INCLUDE = ITEM_SET_INCLUDE;
 
 type BankRow = Awaited<ReturnType<typeof loadLevelBank>>[number];
 
@@ -173,23 +181,27 @@ function loadLevelBank({
   tx: TransactionClient;
   userId: string;
 }) {
-  return tx.item.findMany({
-    include: BANK_INCLUDE,
-    orderBy: { id: "asc" },
-    where: {
-      AND: [
-        ...getItemAudienceFilter({ bank, inSets: true }).AND,
-        ...getPublicMaterialFilters(),
-        { OR: [{ setId: null }, { set: { AND: getPublicMaterialFilters() } }] },
-        { OR: [{ sourceId: null }, { source: { is: libraryRowsVisibleTo(userId) } }] },
-      ],
-      attempts: { none: { userId } },
-      format: { in: ["multipleChoice", "matchPairs", "order"] },
-      retiredAt: null,
-      skill: { ...libraryRowsVisibleTo(userId) },
-      skillId: { in: [...skillIds] },
-    },
-  });
+  const visible = libraryRowsVisibleTo(userId);
+
+  return tx.orm.public.Item.where(getItemAudienceFilter({ bank, inSets: true }))
+    .where((item) =>
+      and(
+        hasPublicMaterial(item),
+        or(
+          item.setId.isNull(),
+          item.set.some((set) => hasPublicMaterial(set)),
+        ),
+        or(item.sourceId.isNull(), item.source.some(visible)),
+        item.attempts.none({ userId }),
+        item.format.in(["multipleChoice", "matchPairs", "order"]),
+        item.retiredAt.isNull(),
+        item.skill.some(visible),
+        item.skillId.in([...skillIds]),
+      ),
+    )
+    .orderBy((item) => item.id.asc())
+    .with(withItemSet)
+    .all();
 }
 
 function isListening(row: BankRow) {

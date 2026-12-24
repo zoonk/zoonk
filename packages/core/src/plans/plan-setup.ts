@@ -1,5 +1,5 @@
 import "server-only";
-import { type PlanSetupTask, prisma } from "@zoonk/db";
+import { type PlanSetupTask, listOf, prisma } from "@zoonk/db";
 import { applyPlacementToNewPlan } from "../learner/placement/_utils/apply-placement";
 import { startFocusTestSummary } from "../learner/placement/_utils/settle-focus-test";
 import { PlanSetupTaskEndedError, isPlanSetupTaskOwed } from "./_utils/plan-setup-tasks";
@@ -13,10 +13,10 @@ const SETUP_ORDER: readonly PlanSetupTask[] = ["placement", "notice"];
 
 /** No test places an instrument's learner: their level answer does. */
 async function placeNewInstrumentPlan(goalId: string): Promise<void> {
-  const goal = await prisma.goal.findUnique({
-    select: { primaryCourse: { select: { instrument: true } } },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .select("id")
+    .include("primaryCourse", (primaryCourse) => primaryCourse.select("instrument"))
+    .first();
 
   if (goal?.primaryCourse?.instrument) {
     await refreshGoalPath({ goalId, selectUpdate: placeInstrumentLevel });
@@ -70,6 +70,6 @@ export function runPlanSetupTask({
 }
 
 export async function listPlanSetupTasks(goalId: string): Promise<PlanSetupTask[]> {
-  const plan = await prisma.plan.findUnique({ select: { setupTasks: true }, where: { goalId } });
-  return toSetupOrder(plan?.setupTasks ?? []);
+  const plan = await prisma.orm.public.Plan.where({ goalId }).select("setupTasks").first();
+  return toSetupOrder(listOf(plan?.setupTasks ?? null));
 }

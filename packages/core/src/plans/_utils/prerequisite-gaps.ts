@@ -41,10 +41,10 @@ async function loadPlanFootprint({
   goalId: string;
   goalSkills: readonly NamedSkill[];
 }): Promise<PlanFootprint> {
-  const plan = await prisma.plan.findUnique({
-    select: { graph: true, items: { select: { lessonId: true } } },
-    where: { goalId },
-  });
+  const plan = await prisma.orm.public.Plan.where({ goalId })
+    .select("graph")
+    .include("items", (items) => items.select("lessonId"))
+    .first();
 
   const graphSkillIds = parsePlanGraph(plan?.graph).skills.map((skill) => skill.skillId);
 

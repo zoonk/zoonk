@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, prisma } from "@zoonk/db";
 
 export async function loadSkillPrerequisites(
   skillIds: readonly string[],
@@ -9,10 +9,11 @@ export async function loadSkillPrerequisites(
     return new Map();
   }
 
-  const edges = await tx.skillPrerequisite.findMany({
-    select: { prerequisiteId: true, skillId: true },
-    where: { prerequisiteId: { in: [...skillIds] }, skillId: { in: [...skillIds] } },
-  });
+  const edges = await tx.orm.public.SkillPrerequisite.where((row) =>
+    and(row.prerequisiteId.in([...skillIds]), row.skillId.in([...skillIds])),
+  )
+    .select("prerequisiteId", "skillId")
+    .all();
 
   return edges.reduce((map, edge) => {
     map.set(edge.skillId, [...(map.get(edge.skillId) ?? []), edge.prerequisiteId]);

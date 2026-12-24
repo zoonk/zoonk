@@ -50,7 +50,7 @@ type WriteLanguageLessonResult =
   | { draft: LanguageLessonDraft; status: "drafted" };
 
 async function getSharedOrganization() {
-  return prisma.organization.findUniqueOrThrow({ where: { slug: AI_ORG_SLUG } });
+  return prisma.orm.public.Organization.where({ slug: AI_ORG_SLUG }).firstOrThrow();
 }
 
 function withSharedIds({

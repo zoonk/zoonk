@@ -1,8 +1,8 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { jsonAt, prisma } from "@zoonk/db";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { studyGoalAt } from "../../learner/_utils/goal-time-zone";
-import { STUDY_SESSION_INCLUDE } from "../_utils/study-session-access";
+import { withBlocksAndGoal } from "../_utils/study-session-access";
 import { type MissionMomentView } from "../completion-contract";
 import { readMissionDocument } from "./catalog";
 import { getDayMissions } from "./get-day-missions";
@@ -27,11 +27,13 @@ export async function loadMissionMoment({
   timeZone: string;
   userId: string;
 }): Promise<MissionMomentView | null> {
-  const session = await prisma.studySession.findFirst({
-    include: STUDY_SESSION_INCLUDE,
-    orderBy: [{ localDate: "desc" }, { createdAt: "desc" }],
-    where: { missions: { array_contains: [{ completedBy: source }], path: ["picks"] }, userId },
-  });
+  const session = await prisma.orm.public.StudySession.where({ userId })
+    .where((row, tools) =>
+      jsonAt(tools, row.missions, ["picks"]).contains([{ completedBy: source }]),
+    )
+    .orderBy([(row) => row.localDate.desc(), (row) => row.createdAt.desc()])
+    .with(withBlocksAndGoal)
+    .first();
 
   if (!session) {
     return null;

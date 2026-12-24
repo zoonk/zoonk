@@ -32,16 +32,22 @@ export async function joinInstrumentWaitlist(
   const userId = session.user.id;
   const normalizedInstrument = normalizeString(input.instrument);
 
-  const entry = await prisma.instrumentWaitlistEntry.upsert({
-    create: {
-      instrument: input.instrument.trim(),
-      language: input.language,
-      normalizedInstrument,
-      userId,
-    },
-    update: {},
-    where: { userInstrument: { normalizedInstrument, userId } },
-  });
+  await prisma.orm.public.InstrumentWaitlistEntry.createAndCount(
+    [
+      {
+        instrument: input.instrument.trim(),
+        language: input.language,
+        normalizedInstrument,
+        userId,
+      },
+    ],
+    { onConflict: "skip" },
+  );
+
+  const entry = await prisma.orm.public.InstrumentWaitlistEntry.where({
+    normalizedInstrument,
+    userId,
+  }).firstOrThrow();
 
   revalidateCacheTags([getInstrumentWaitlistCacheTag(userId)]);
 

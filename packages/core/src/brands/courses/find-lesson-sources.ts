@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { likePattern, or, prisma, related } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
@@ -33,10 +33,13 @@ export async function findLessonSources({
   }
 
   const lesson = isUuid(lessonId)
-    ? await prisma.lesson.findFirst({
-        select: { visibility: true },
-        where: { id: lessonId, organizationId: reader.organizationId, ownerId: null },
+    ? await prisma.orm.public.Lesson.where({
+        id: lessonId,
+        organizationId: reader.organizationId,
+        ownerId: null,
       })
+        .select("visibility")
+        .first()
     : null;
 
   if (!lesson) {
@@ -45,36 +48,49 @@ export async function findLessonSources({
 
   const contains = typeof words === "string" ? words.trim().slice(0, MAX_WORDS) : "";
 
-  const rows = await prisma.brandDocumentSource.findMany({
-    include: {
-      document: { select: { _count: { select: { sources: true } }, origin: true, title: true } },
-      source: { select: { id: true, title: true } },
-    },
-    orderBy: [{ document: { title: "asc" } }, { source: { title: "asc" } }, { sourceId: "asc" }],
-    take: MAX_SHOWN,
-    where: {
-      document: {
-        archivedAt: null,
-        organizationId: reader.organizationId,
-        // People outside the team never read where a team's own page is.
-        ...(lesson.visibility === "public" && { audience: "public" }),
-      },
-      ...(contains && {
-        OR: [
-          { source: { title: { contains, mode: "insensitive" } } },
-          { document: { title: { contains, mode: "insensitive" } } },
-        ],
-      }),
-    },
-  });
+  const pattern = likePattern.contains(contains);
+
+  const rows = await prisma.orm.public.BrandDocumentSource.where((page) =>
+    page.document.some({
+      archivedAt: null,
+      organizationId: reader.organizationId,
+      // People outside the team never read where a team's own page is.
+      ...(lesson.visibility === "public" && { audience: "public" as const }),
+    }),
+  )
+    .with(
+      (pages) =>
+        contains &&
+        pages.where((page) =>
+          or(
+            page.source.some((source) => source.title.ilike(pattern)),
+            page.document.some((document) => document.title.ilike(pattern)),
+          ),
+        ),
+    )
+    .include("document", (document) =>
+      document.select("origin", "title").include("sources", (sources) => sources.count()),
+    )
+    .include("source", (source) => source.select("id", "title"))
+    .orderBy([
+      (page) => page.document.title.asc(),
+      (page) => page.source.title.asc(),
+      (page) => page.sourceId.asc(),
+    ])
+    .limit(MAX_SHOWN)
+    .all();
 
   return {
-    sources: rows.map(({ document, source }) => ({
-      document: document._count.sources > 1 ? document.title : null,
-      hasPages: document.origin === "upload",
-      id: source.id,
-      title: source.title,
-    })),
+    sources: rows.map((row) => {
+      const [document, source] = [related(row.document), related(row.source)];
+
+      return {
+        document: document.sources > 1 ? document.title : null,
+        hasPages: document.origin === "upload",
+        id: source.id,
+        title: source.title,
+      };
+    }),
     status: "ready",
   };
 }

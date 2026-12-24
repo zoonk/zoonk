@@ -114,7 +114,7 @@ describe("an exam plan waiting for its notice", () => {
 
     await expect(readPlan(goal.id)).resolves.toMatchObject({ notice: null });
 
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const plan = await prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow();
 
     expect(plan).toMatchObject({ noticeWaitEndedAt: late, noticeWaitUntil: null });
   });

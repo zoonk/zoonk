@@ -1,5 +1,5 @@
 import { writeWritingPrompt } from "@zoonk/ai/tasks/items/write-writing-prompt";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -138,10 +138,7 @@ function lastWriterInput() {
 }
 
 async function readWriting(itemId: string) {
-  const item = await prisma.item.findUniqueOrThrow({
-    select: { content: true },
-    where: { id: itemId },
-  });
+  const item = await prisma.orm.public.Item.where({ id: itemId }).select("content").firstOrThrow();
 
   return (item.content as { writing: Record<string, unknown> }).writing;
 }
@@ -155,7 +152,11 @@ describe("written tasks scoped to the learner's subjects", () => {
   it("requires a guest reservation for the slot and replays the saved prompt without charging again", async () => {
     const blueprint = await examBlueprintFixture({ structure: cguStructure() });
     const guest = await learnerFixture({ blueprintId: blueprint.id, specialty: AUDIT });
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.userId } });
+
+    await found(
+      prisma.orm.public.User.where({ id: guest.userId }).updateAll({ isAnonymous: true }),
+    );
+
     const input = { ...guest, count: 2, taskKey: "long" };
     const runId = crypto.randomUUID();
     const supply = await loadWritingSupply(input);
@@ -188,10 +189,10 @@ describe("written tasks scoped to the learner's subjects", () => {
       expect(writeWritingPrompt).toHaveBeenCalledOnce();
 
       await expect(
-        prisma.item.count({ where: { id: getWritingPromptId(runId, 0) } }),
+        countRows(prisma.orm.public.Item.where({ id: getWritingPromptId(runId, 0) })),
       ).resolves.toBe(1);
 
-      await expect(prisma.guestSpendDay.findUnique({ where: { day } })).resolves.toMatchObject({
+      await expect(prisma.orm.public.GuestSpendDay.where({ day }).first()).resolves.toMatchObject({
         spentMicros: 20_000,
       });
     } finally {
@@ -207,10 +208,11 @@ describe("written tasks scoped to the learner's subjects", () => {
     const auditCase = await writePrompt(learner, "long");
     const systemsCase = await writePrompt(developer, "long");
 
-    await prisma.plan.update({
-      data: { settings: { examChoices: [{ group: SPECIALTY, subjects: [SYSTEMS] }] } },
-      where: { goalId: learner.goalId },
-    });
+    await found(
+      prisma.orm.public.Plan.where({ goalId: learner.goalId }).updateAll({
+        settings: { examChoices: [{ group: SPECIALTY, subjects: [SYSTEMS] }] },
+      }),
+    );
 
     await expect(findPrompt(learner, "long")).resolves.toStrictEqual({
       itemIds: [systemsCase],
@@ -250,7 +252,7 @@ describe("written tasks scoped to the learner's subjects", () => {
 
       const pendingCase = await writePrompt(pending, long.key);
 
-      await expect(prisma.item.findUnique({ where: { id: pendingCase } })).resolves.toBeNull();
+      await expect(prisma.orm.public.Item.where({ id: pendingCase }).first()).resolves.toBeNull();
 
       const common = await writePrompt(pending, short.key);
 
@@ -261,8 +263,11 @@ describe("written tasks scoped to the learner's subjects", () => {
         status: "ready",
       });
 
-      await prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: developer.userId, status: "active" },
+      await prisma.orm.public.Subscription.create({
+        plan: "plus",
+        provider: "zoonk",
+        referenceId: developer.userId,
+        status: "active",
       });
 
       mockSession(developer.userId);
@@ -288,14 +293,12 @@ describe("written tasks scoped to the learner's subjects", () => {
         status: "ready",
       });
 
-      await prisma.writingAdmission.create({
-        data: {
-          extra: false,
-          id: crypto.randomUUID(),
-          itemIds: [common],
-          localDate: new Date(),
-          userId: developer.userId,
-        },
+      await prisma.orm.public.WritingAdmission.create({
+        extra: false,
+        id: crypto.randomUUID(),
+        itemIds: [common],
+        localDate: new Date(),
+        userId: developer.userId,
       });
 
       await expect(start()).resolves.toStrictEqual({ status: "preparing" });
@@ -310,9 +313,11 @@ describe("written tasks scoped to the learner's subjects", () => {
         throw new Error(result.status);
       }
 
-      await expect(prisma.mockExam.findUnique({ where: { id: result.id } })).resolves.toMatchObject(
-        { conditions: { sections: [{ essays: [unseen, systemsCase], minutes: 210 }] } },
-      );
+      await expect(
+        prisma.orm.public.MockExam.where({ id: result.id }).first(),
+      ).resolves.toMatchObject({
+        conditions: { sections: [{ essays: [unseen, systemsCase], minutes: 210 }] },
+      });
     },
   );
 

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, found, listOf, prisma } from "@zoonk/db";
 import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
 import { goalFixture, planChangeFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
@@ -28,13 +28,13 @@ import { restoreOnboardingMissionSkip, skipOnboardingMissions } from "./skip-onb
 
 async function enrolledLearner(record: { done?: string[]; skipped?: string[] } = {}) {
   const user = await userFixture();
-  await prisma.onboardingMissions.create({ data: { ...record, userId: user.id } });
+  await prisma.orm.public.OnboardingMissions.create({ ...record, userId: user.id });
   mockSession(user.id);
   return user;
 }
 
 async function readRecord(userId: string) {
-  return prisma.onboardingMissions.findUnique({ where: { userId } });
+  return prisma.orm.public.OnboardingMissions.where({ userId }).first();
 }
 
 async function createGoal(title: string) {
@@ -67,30 +67,33 @@ const STEP_FACTS: [OnboardingStepKey, (userId: string) => Promise<unknown>][] = 
   [
     "askBuddy",
     (userId) =>
-      prisma.tutorQuestionActivity.create({
-        data: { askedAt: new Date(), questionId: randomUUID(), userId },
+      prisma.orm.public.TutorQuestionActivity.create({
+        askedAt: new Date(),
+        questionId: randomUUID(),
+        userId,
       }),
   ],
   [
     "saveLesson",
     (userId) =>
-      prisma.savedLesson.create({
-        data: { goalId: randomUUID(), lessonId: randomUUID(), title: "Saved", userId },
+      prisma.orm.public.SavedLesson.create({
+        goalId: randomUUID(),
+        lessonId: randomUUID(),
+        title: "Saved",
+        userId,
       }),
   ],
   [
     "mistakes",
     (userId) =>
-      prisma.mistakePracticeRound.create({
-        data: {
-          endedAt: new Date(),
-          id: randomUUID(),
-          localDate: new Date("2026-01-01"),
-          mistakeIds: [],
-          scope: "all",
-          steps: [{ answered: true }],
-          userId,
-        },
+      prisma.orm.public.MistakePracticeRound.create({
+        endedAt: new Date(),
+        id: randomUUID(),
+        localDate: new Date("2026-01-01"),
+        mistakeIds: [],
+        scope: "all",
+        steps: [{ answered: true }],
+        userId,
       }),
   ],
   [
@@ -148,22 +151,23 @@ describe("onboarding missions", () => {
   it("counts only an About-you answer the learner gave, not one read from their goals", async () => {
     const user = await enrolledLearner();
 
-    const noticed = await prisma.profileAnswer.create({
-      data: {
-        answeredAt: new Date(),
-        origin: "noticed",
-        outcome: "answered",
-        question: "work",
-        userId: user.id,
-        version: 1,
-      },
+    const noticed = await prisma.orm.public.ProfileAnswer.create({
+      answeredAt: new Date(),
+      origin: "noticed",
+      outcome: "answered",
+      question: "work",
+      userId: user.id,
+      version: 1,
     });
 
     await settleLearnerOnboardingMissions({ userId: user.id });
 
     await expect(readRecord(user.id)).resolves.toMatchObject({ done: [] });
 
-    await prisma.profileAnswer.update({ data: { origin: "said" }, where: { id: noticed.id } });
+    await found(
+      prisma.orm.public.ProfileAnswer.where({ id: noticed.id }).updateAll({ origin: "said" }),
+    );
+
     await settleLearnerOnboardingMissions({ userId: user.id });
 
     await expect(readRecord(user.id)).resolves.toMatchObject({
@@ -238,12 +242,15 @@ describe("onboarding missions", () => {
   it("keeps a step done after its record is gone", async () => {
     const user = await enrolledLearner();
 
-    const saved = await prisma.savedLesson.create({
-      data: { goalId: randomUUID(), lessonId: randomUUID(), title: "Saved", userId: user.id },
+    const saved = await prisma.orm.public.SavedLesson.create({
+      goalId: randomUUID(),
+      lessonId: randomUUID(),
+      title: "Saved",
+      userId: user.id,
     });
 
     await settleLearnerOnboardingMissions({ userId: user.id });
-    await prisma.savedLesson.delete({ where: { id: saved.id } });
+    await found(prisma.orm.public.SavedLesson.where({ id: saved.id }).deleteAll());
     await settleLearnerOnboardingMissions({ userId: user.id });
 
     await expect(readRecord(user.id)).resolves.toMatchObject({
@@ -280,14 +287,14 @@ describe("onboarding missions", () => {
     const courses = await readRecord(user.id);
 
     expect(chapter.status).toBe("ready");
-    expect(courses?.skipped.toSorted()).toStrictEqual(["courseGoal", "placement"]);
+    expect(listOf(courses!.skipped).toSorted()).toStrictEqual(["courseGoal", "placement"]);
 
     await skipOnboardingMissions({ keys: ["call", "languages", "askBuddy"] });
     await restoreOnboardingMissionSkip({ key: "call" });
 
     const restored = await readRecord(user.id);
 
-    expect(restored?.skipped.toSorted()).toStrictEqual([
+    expect(listOf(restored!.skipped).toSorted()).toStrictEqual([
       "askBuddy",
       "courseGoal",
       "languageGoal",
@@ -335,8 +342,11 @@ describe("onboarding missions", () => {
   it("keeps both a skip and a completion sent at the same time, and the same skip sent twice", async () => {
     const user = await enrolledLearner();
 
-    await prisma.savedLesson.create({
-      data: { goalId: randomUUID(), lessonId: randomUUID(), title: "Saved", userId: user.id },
+    await prisma.orm.public.SavedLesson.create({
+      goalId: randomUUID(),
+      lessonId: randomUUID(),
+      title: "Saved",
+      userId: user.id,
     });
 
     await Promise.all([
@@ -353,7 +363,7 @@ describe("onboarding missions", () => {
 
   it("leads to the next step the learner can do and says why a blocked one can't start", async () => {
     const user = await enrolledLearner({ done: ["goal"] });
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).updateAll({ isAnonymous: true }));
     const goal = await goalFixture({ planRevealedAt: null, userId: user.id });
     await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
 
@@ -461,16 +471,16 @@ describe("onboarding missions", () => {
     await markPlanRevealed(goal.id);
 
     await expect(
-      prisma.followUp.count({ where: { kind: "rememberOnboarding", userId: user.id } }),
+      countRows(prisma.orm.public.FollowUp.where({ kind: "rememberOnboarding", userId: user.id })),
     ).resolves.toBe(0);
 
     await expect(readRecord(user.id)).resolves.toMatchObject({
       done: expect.not.arrayContaining(["plan"]),
     });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      planRevealedAt: null,
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ planRevealedAt: null });
   });
 
   it("shows none on a company's plan, and keeps them for the learner's own", async () => {
@@ -494,7 +504,7 @@ describe("onboarding missions", () => {
     const user = await userFixture();
 
     await expect(
-      prisma.$transaction((tx) => settleOnboardingMissions(tx, { userId: user.id })),
+      prisma.transaction((tx) => settleOnboardingMissions(tx, { userId: user.id })),
     ).resolves.toStrictEqual({ finished: [] });
 
     await expect(readRecord(user.id)).resolves.toBeNull();

@@ -1,5 +1,5 @@
 import "server-only";
-import { type FollowUp as FollowUpRow, prisma } from "@zoonk/db";
+import { type FollowUp as FollowUpRow, and, not, prisma, queryRows, sql } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
@@ -23,7 +23,7 @@ async function readRow(row: FollowUpRow): Promise<OwedFollowUp | null> {
     tags: { "follow-up.id": row.id },
   });
 
-  await prisma.followUp.deleteMany({ where: { id: row.id } });
+  await prisma.orm.public.FollowUp.where({ id: row.id }).deleteAndCount();
   return null;
 }
 
@@ -32,11 +32,21 @@ export async function listFollowUps(
   userId: string,
   started: readonly Pick<OwedFollowUp, "id" | "revision">[] = [],
 ): Promise<OwedFollowUp[]> {
-  const rows = await prisma.followUp.findMany({
-    orderBy: { requestedAt: "asc" },
-    take: BATCH,
-    where: { ...(started.length > 0 ? { NOT: [...started] } : {}), failedAt: null, userId },
-  });
+  const rows = await prisma.orm.public.FollowUp.where({ failedAt: null, userId })
+    .with(
+      (query) =>
+        started.length > 0 &&
+        query.where((row) =>
+          and(
+            ...started.map(({ id, revision }) =>
+              not(and(row.id.eq(id), row.revision.eq(revision))),
+            ),
+          ),
+        ),
+    )
+    .orderBy((row) => row.requestedAt.asc())
+    .limit(BATCH)
+    .all();
 
   const read = await Promise.all(rows.map((row) => readRow(row)));
   return read.filter((row) => row !== null);
@@ -50,10 +60,13 @@ export async function endFollowUp({
   id: string;
   revision: number;
 }): Promise<void> {
-  const ended = await prisma.$queryRaw<{ rebuilt: boolean; userId: string }[]>`
+  const ended = await queryRows(
+    sql`
     DELETE FROM follow_ups WHERE id = ${id}::uuid AND revision = ${revision}
     RETURNING user_id AS "userId", kind = 'rebuild_goal_curriculum'::"FollowUpKind" AS rebuilt
-  `;
+  `,
+    { rebuilt: "pg/bool@1", userId: "pg/text@1" },
+  );
 
   for (const row of ended) {
     if (row.rebuilt) {
@@ -64,12 +77,12 @@ export async function endFollowUp({
 
 /** Learners whose owed work no run has taken for a while, such as after a start that failed. */
 export async function listLearnersWithOldFollowUps(): Promise<string[]> {
-  const rows = await prisma.followUp.groupBy({
-    by: ["userId"],
-    orderBy: { userId: "asc" },
-    take: SWEPT_LEARNERS,
-    where: { failedAt: null, requestedAt: { lt: new Date(Date.now() - OLD_AFTER_MS) } },
-  });
+  const rows = await prisma.orm.public.FollowUp.where({ failedAt: null })
+    .where((row) => row.requestedAt.lt(new Date(Date.now() - OLD_AFTER_MS)))
+    .groupBy("userId")
+    .orderBy((row) => row.userId.asc())
+    .limit(SWEPT_LEARNERS)
+    .aggregate((aggregate) => ({ owed: aggregate.count() }));
 
   return rows.map((row) => row.userId);
 }

@@ -1,5 +1,5 @@
 import { writeTeamPath } from "@zoonk/ai/tasks/brands/write-team-path";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -129,12 +129,12 @@ describe(startTeamCourse, () => {
     const team = { organizationId, ownerId: null, visibility: "private" };
 
     const [course, chapter, lessons, skills] = await Promise.all([
-      prisma.course.findUniqueOrThrow({ where: { id: answer.courseId } }),
-      prisma.chapter.findUniqueOrThrow({ where: { id: answer.chapterId } }),
-      prisma.lesson.findMany({ where: { id: { in: answer.lessonIds } } }),
-      prisma.skill.findMany({
-        where: { lessons: { some: { lessonId: { in: answer.lessonIds } } } },
-      }),
+      prisma.orm.public.Course.where({ id: answer.courseId }).firstOrThrow(),
+      prisma.orm.public.Chapter.where({ id: answer.chapterId }).firstOrThrow(),
+      prisma.orm.public.Lesson.where((row) => row.id.in(answer.lessonIds)).all(),
+      prisma.orm.public.Skill.where((row) =>
+        row.lessons.some((lesson) => lesson.lessonId.in(answer.lessonIds)),
+      ).all(),
     ]);
 
     expect(course).toMatchObject({ organizationId, userId: null, visibility: "private" });
@@ -152,7 +152,9 @@ describe(startTeamCourse, () => {
     const { answer } = await teamCourse();
 
     await expect(
-      prisma.course.update({ data: { targetLanguage: "it" }, where: { id: answer.courseId } }),
+      found(
+        prisma.orm.public.Course.where({ id: answer.courseId }).updateAll({ targetLanguage: "it" }),
+      ),
     ).rejects.toThrow("courses_team_teaches_no_language");
   });
 
@@ -175,9 +177,9 @@ describe(startTeamCourse, () => {
       status: "existing",
     });
 
-    const { goalId, id: planId } = await prisma.plan.findFirstOrThrow({
-      where: { goal: { organizationId } },
-    });
+    const { goalId, id: planId } = await prisma.orm.public.Plan.where((row) =>
+      row.goal.some((goal) => goal.organizationId.eq(organizationId)),
+    ).firstOrThrow();
 
     await expect(getPathLink(planId)).resolves.toStrictEqual({ status: "notFound" });
     await expect(getGoalPath(goalId)).resolves.toMatchObject({ plan: { shareable: false } });
@@ -208,7 +210,7 @@ describe(startTeamCourse, () => {
     await startTeamCourse({ courseId: answer.courseId, organizationId });
     await signInAs(owner);
 
-    const { title } = await prisma.course.findUniqueOrThrow({ where: { id: answer.courseId } });
+    const { title } = await prisma.orm.public.Course.where({ id: answer.courseId }).firstOrThrow();
 
     await expect(getBrandPerson({ organizationId, personId })).resolves.toStrictEqual({
       status: "notFound",
@@ -221,10 +223,10 @@ describe(startTeamCourse, () => {
 
     const person = { consentedAt: new Date() };
 
-    await prisma.brandPerson.upsert({
+    await prisma.orm.public.BrandPerson.upsert({
+      conflictOn: ["organizationId", "userId"],
       create: { ...person, organizationId, userId: personId },
       update: person,
-      where: { organizationUser: { organizationId, userId: personId } },
     });
 
     await expect(listBrandPeople({ organizationId })).resolves.toMatchObject({
@@ -263,7 +265,7 @@ describe(startTeamCourse, () => {
       }),
     ).resolves.toMatchObject({ status: "done" });
 
-    await expect(prisma.goal.findMany({ where: { organizationId } })).resolves.toMatchObject([
+    await expect(prisma.orm.public.Goal.where({ organizationId }).all()).resolves.toMatchObject([
       { userId: owner.id },
     ]);
 
@@ -276,13 +278,13 @@ describe(startTeamCourse, () => {
       WORDS_COPIED_IN,
     );
 
-    const theirs = { where: { userId: teammate.user.id } };
+    const theirs = { userId: teammate.user.id };
 
     await expect(
       Promise.all([
-        prisma.learningEvent.count(theirs),
-        prisma.modelGrade.count(theirs),
-        prisma.studySession.count(theirs),
+        countRows(prisma.orm.public.LearningEvent.where(theirs)),
+        countRows(prisma.orm.public.ModelGrade.where(theirs)),
+        countRows(prisma.orm.public.StudySession.where(theirs)),
       ]),
     ).resolves.toStrictEqual([4, 3, 1]);
 

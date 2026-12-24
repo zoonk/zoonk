@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, found, prisma } from "@zoonk/db";
 import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -110,8 +110,8 @@ function setEdition({
   days: string[];
   expectedFrom: string[];
 }) {
-  return prisma.examBlueprint.update({
-    data: {
+  return found(
+    prisma.orm.public.ExamBlueprint.where({ id: blueprintId }).updateAll({
       edition: {
         check: null,
         citations: [],
@@ -126,18 +126,22 @@ function setEdition({
         timeZone: null,
         year: 2020,
       },
-    },
-    where: { id: blueprintId },
-  });
+    }),
+  );
 }
 
 async function readTargetDate(goalId: string): Promise<string | null> {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
   return goal.targetDate?.toISOString().slice(0, 10) ?? null;
 }
 
 function findProposals(goalId: string) {
-  return prisma.planChange.findMany({ where: { plan: { goalId }, status: "proposed" } });
+  return prisma.orm.public.PlanChange.where((row) =>
+    and(
+      row.plan.some((entry) => entry.goalId.eq(goalId)),
+      row.status.eq("proposed"),
+    ),
+  ).all();
 }
 
 async function decide({
@@ -239,8 +243,8 @@ describe(proposeNoticeChange, () => {
 
     await expect(readTargetDate(goal.id)).resolves.toBe("2020-11-01");
 
-    await prisma.examBlueprint.update({
-      data: {
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
         edition: {
           check: null,
           citations: [],
@@ -251,9 +255,8 @@ describe(proposeNoticeChange, () => {
           timeZone: null,
           year: 2019,
         },
-      },
-      where: { id: blueprint.id },
-    });
+      }),
+    );
 
     await createGoalPath({ goalId: goal.id, graph: library.graph });
 
@@ -325,8 +328,8 @@ describe(proposeNoticeChange, () => {
       year: 2019,
     });
 
-    await prisma.examBlueprint.update({
-      data: {
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
         edition: {
           check: null,
           citations: [],
@@ -337,9 +340,8 @@ describe(proposeNoticeChange, () => {
           timeZone: null,
           year: 2020,
         },
-      },
-      where: { id: blueprint.id },
-    });
+      }),
+    );
 
     await followNoticeReading({ goalId: goal.id, graph: library.graph });
 
@@ -354,8 +356,8 @@ describe(proposeNoticeChange, () => {
       year: 2019,
     });
 
-    await prisma.examBlueprint.update({
-      data: {
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
         edition: {
           check: null,
           citations: [],
@@ -366,16 +368,15 @@ describe(proposeNoticeChange, () => {
           timeZone: null,
           year: 2020,
         },
-      },
-      where: { id: blueprint.id },
-    });
+      }),
+    );
 
     await noticeWaitFixture({ goalId: goal.id });
 
     await expect(claimNoticeLanding({ goalId: goal.id })).resolves.toBe(true);
 
     const [before, date] = await Promise.all([
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow(),
       readTargetDate(goal.id),
     ]);
 
@@ -386,7 +387,7 @@ describe(proposeNoticeChange, () => {
     ).rejects.toSatisfy(isNoticeLandingExpiredError);
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow(),
     ).resolves.toMatchObject({ inputVersion: before.inputVersion, version: before.version });
 
     await expect(readTargetDate(goal.id)).resolves.toBe(date);
@@ -412,8 +413,8 @@ describe(proposeNoticeChange, () => {
 
     await expect(readTargetDate(goal.id)).resolves.toBe("2020-12-01");
 
-    await prisma.examBlueprint.update({
-      data: {
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
         edition: {
           check: null,
           citations: [],
@@ -424,9 +425,8 @@ describe(proposeNoticeChange, () => {
           timeZone: null,
           year: 2020,
         },
-      },
-      where: { id: blueprint.id },
-    });
+      }),
+    );
 
     await followNoticeReading({ goalId: goal.id, graph: library.graph });
 
@@ -471,8 +471,8 @@ describe(proposeNoticeChange, () => {
     await expect(findProposals(goal.id)).resolves.toHaveLength(0);
     await expect(readTargetDate(goal.id)).resolves.toBe("2020-12-01");
 
-    await prisma.examBlueprint.update({
-      data: {
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
         edition: {
           check: null,
           citations: [],
@@ -483,9 +483,8 @@ describe(proposeNoticeChange, () => {
           timeZone: null,
           year: 2020,
         },
-      },
-      where: { id: blueprint.id },
-    });
+      }),
+    );
 
     await expect(proposeNoticeChange({ goalId: goal.id })).resolves.toBe("proposed");
   });
@@ -499,8 +498,8 @@ describe(proposeNoticeChange, () => {
 
     await proposeNoticeChange({ goalId: goal.id });
 
-    await prisma.examBlueprint.update({
-      data: {
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
         edition: {
           check: null,
           citations: [],
@@ -511,9 +510,8 @@ describe(proposeNoticeChange, () => {
           timeZone: null,
           year: 2020,
         },
-      },
-      where: { id: blueprint.id },
-    });
+      }),
+    );
 
     await proposeNoticeChange({ goalId: goal.id });
 
@@ -524,10 +522,14 @@ describe(proposeNoticeChange, () => {
     ]);
 
     await expect(
-      prisma.planChange.findMany({
-        select: { status: true },
-        where: { id: { notIn: proposals.map((change) => change.id) }, plan: { goalId: goal.id } },
-      }),
+      prisma.orm.public.PlanChange.where((row) =>
+        and(
+          row.id.notIn(proposals.map((change) => change.id)),
+          row.plan.some((entry) => entry.goalId.eq(goal.id)),
+        ),
+      )
+        .select("status")
+        .all(),
     ).resolves.toStrictEqual([{ status: "replaced" }]);
   });
 
@@ -553,16 +555,19 @@ describe(proposeNoticeChange, () => {
       year: 2020,
     });
 
-    const before = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const before = await prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow();
 
-    const done = await prisma.planItem.findFirstOrThrow({
-      where: { planId: before.id, skillId: outside.skillId },
-    });
+    const done = await prisma.orm.public.PlanItem.where({
+      planId: before.id,
+      skillId: outside.skillId,
+    }).firstOrThrow();
 
-    await prisma.planItem.update({
-      data: { completedAt: NOW, status: "done" },
-      where: { id: done.id },
-    });
+    await found(
+      prisma.orm.public.PlanItem.where({ id: done.id }).updateAll({
+        completedAt: NOW,
+        status: "done",
+      }),
+    );
 
     const reading = {
       blueprintId: blueprint.id,
@@ -580,7 +585,7 @@ describe(proposeNoticeChange, () => {
 
     await applyNoticeGraph(reading);
 
-    const after = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const after = await prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow();
 
     expect(parsePlanGraph(after.graph).skills.map((skill) => skill.skillId)).toStrictEqual([
       first.skillId,
@@ -588,12 +593,12 @@ describe(proposeNoticeChange, () => {
       extra.id,
     ]);
 
-    await expect(prisma.planItem.findUnique({ where: { id: done.id } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.PlanItem.where({ id: done.id }).first()).resolves.toMatchObject({
       status: "done",
     });
 
     await expect(
-      prisma.planChange.findMany({ where: { kind: "noticeChanged", planId: before.id } }),
+      prisma.orm.public.PlanChange.where({ kind: "noticeChanged", planId: before.id }).all(),
     ).resolves.toMatchObject([
       {
         payload: { pathEffect: { topics: expect.arrayContaining(["English"]) } },
@@ -645,8 +650,8 @@ describe(proposeNoticeChange, () => {
       ],
     };
 
-    await prisma.examBlueprint.update({
-      data: {
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
         structure: {
           formats: [],
           mock: null,
@@ -655,13 +660,12 @@ describe(proposeNoticeChange, () => {
             { citation, name: "Finance", questions: 1, topics: ["Budget laws"], weight: 1 },
           ],
         },
-      },
-      where: { id: blueprint.id },
-    });
+      }),
+    );
 
     await createGoalPath({ goalId: goal.id, graph });
 
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const plan = await prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow();
 
     await planChangeFixture({
       payload: { operations: [{ kind: "addSkills", skills: [setupSkill] }], source: "learner" },
@@ -677,7 +681,7 @@ describe(proposeNoticeChange, () => {
       false,
     );
 
-    const after = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const after = await prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow();
 
     expect(parsePlanGraph(after.graph).skills.map((skill) => skill.skillId)).toStrictEqual([
       finance.skillId,
@@ -708,8 +712,8 @@ describe(proposeNoticeChange, () => {
       topics: [],
     };
 
-    await prisma.examBlueprint.update({
-      data: {
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
         structure: {
           formats: [],
           mock: null,
@@ -724,9 +728,8 @@ describe(proposeNoticeChange, () => {
             },
           ],
         },
-      },
-      where: { id: blueprint.id },
-    });
+      }),
+    );
 
     await createGoalPath({
       goalId: goal.id,
@@ -740,7 +743,7 @@ describe(proposeNoticeChange, () => {
       },
     });
 
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const plan = await prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow();
 
     await planChangeFixture({
       payload: { operations: [{ kind: "addSkills", skills: [setupSkill] }], source: "learner" },
@@ -749,21 +752,19 @@ describe(proposeNoticeChange, () => {
     });
 
     // A later fix to the same exam changed the shared graph after this repair read it.
-    await prisma.examSkillGraph.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph: { ...library.graph, skills: [budgets] },
-        language: blueprint.language,
-        model: "test",
-        promptVersion: "test",
-        runId: "test",
-      },
+    await prisma.orm.public.ExamSkillGraph.create({
+      examBlueprintId: blueprint.id,
+      generatedAt: new Date(),
+      graph: { ...library.graph, skills: [budgets] },
+      language: blueprint.language,
+      model: "test",
+      promptVersion: "test",
+      runId: "test",
     });
 
-    const { structure } = await prisma.examBlueprint.findUniqueOrThrow({
-      where: { id: blueprint.id },
-    });
+    const { structure } = await prisma.orm.public.ExamBlueprint.where({
+      id: blueprint.id,
+    }).firstOrThrow();
 
     const subjects = noticeSubjects(examStructureSchema.parse(structure));
 
@@ -776,7 +777,7 @@ describe(proposeNoticeChange, () => {
       }),
     ).resolves.toBe(true);
 
-    const after = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const after = await prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow();
 
     expect(parsePlanGraph(after.graph).skills.map((skill) => skill.skillId)).toStrictEqual([
       budgets.skillId,
@@ -784,10 +785,9 @@ describe(proposeNoticeChange, () => {
     ]);
 
     await expect(
-      prisma.planChange.findMany({
-        select: { payload: true },
-        where: { kind: "noticeChanged", planId: plan.id },
-      }),
+      prisma.orm.public.PlanChange.where({ kind: "noticeChanged", planId: plan.id })
+        .select("payload")
+        .all(),
     ).resolves.toMatchObject([{ payload: { pathEffect: { topics: [taxes.name] } } }]);
   });
 
@@ -807,8 +807,8 @@ describe(proposeNoticeChange, () => {
     const strategy = await skillFixture({ name: "Pace an exam" });
     const extra = { ...budgets, area: "Exam strategy", name: strategy.name, skillId: strategy.id };
 
-    await prisma.examBlueprint.update({
-      data: {
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
         structure: {
           formats: [],
           mock: null,
@@ -823,9 +823,8 @@ describe(proposeNoticeChange, () => {
             },
           ],
         },
-      },
-      where: { id: blueprint.id },
-    });
+      }),
+    );
 
     await createGoalPath({
       goalId: goal.id,
@@ -839,16 +838,14 @@ describe(proposeNoticeChange, () => {
     });
 
     // The shared graph as a later fix left it, after the repair's workflow started.
-    await prisma.examSkillGraph.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph: { ...library.graph, extraSkills: [extra], skills: [budgets] },
-        language: blueprint.language,
-        model: "test",
-        promptVersion: "test",
-        runId: "test",
-      },
+    await prisma.orm.public.ExamSkillGraph.create({
+      examBlueprintId: blueprint.id,
+      generatedAt: new Date(),
+      graph: { ...library.graph, extraSkills: [extra], skills: [budgets] },
+      language: blueprint.language,
+      model: "test",
+      promptVersion: "test",
+      runId: "test",
     });
 
     // Budgets was removed by an older fix and put back by the later one, so it stays.
@@ -859,7 +856,7 @@ describe(proposeNoticeChange, () => {
       movesExamDays: false,
     });
 
-    const saved = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const saved = await prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow();
     const after = parsePlanGraph(saved.graph);
 
     expect(after.skills.map((skill) => skill.skillId)).toStrictEqual([budgets.skillId]);
@@ -890,8 +887,8 @@ describe(proposeNoticeChange, () => {
       topics: ["Budget laws"],
     };
 
-    await prisma.examBlueprint.update({
-      data: {
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
         structure: {
           formats: [],
           mock: null,
@@ -906,9 +903,8 @@ describe(proposeNoticeChange, () => {
             },
           ],
         },
-      },
-      where: { id: blueprint.id },
-    });
+      }),
+    );
 
     const taxesPlaced = { ...taxes, area: "Finance", topics: ["Taxes"] };
 
@@ -919,25 +915,27 @@ describe(proposeNoticeChange, () => {
 
     const name = "Follow a budget law through its stages";
 
-    await prisma.examSkillGraph.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph: { ...library.graph, skills: [{ ...placed, name }, taxesPlaced] },
-        language: blueprint.language,
-        model: "test",
-        promptVersion: "test",
-        runId: "test",
-      },
+    await prisma.orm.public.ExamSkillGraph.create({
+      examBlueprintId: blueprint.id,
+      generatedAt: new Date(),
+      graph: { ...library.graph, skills: [{ ...placed, name }, taxesPlaced] },
+      language: blueprint.language,
+      model: "test",
+      promptVersion: "test",
+      runId: "test",
     });
 
     await repairNoticePlan({ blueprintId: blueprint.id, goalId: goal.id, movesExamDays: false });
 
     const [saved, items] = await Promise.all([
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
-      prisma.planItem.findMany({
-        where: { plan: { goalId: goal.id }, skillId: unwritten.id, status: "todo" },
-      }),
+      prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow(),
+      prisma.orm.public.PlanItem.where((row) =>
+        and(
+          row.plan.some((entry) => entry.goalId.eq(goal.id)),
+          row.skillId.eq(unwritten.id),
+          row.status.eq("todo"),
+        ),
+      ).all(),
     ]);
 
     expect(parsePlanGraph(saved.graph).skills[0]?.name).toBe(name);
@@ -968,8 +966,8 @@ describe(proposeNoticeChange, () => {
       topics: [],
     };
 
-    await prisma.examBlueprint.update({
-      data: {
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
         structure: {
           formats: [],
           mock: null,
@@ -979,29 +977,26 @@ describe(proposeNoticeChange, () => {
             { citation, name: "English", questions: 30, topics: [], weight: null },
           ],
         },
-      },
-      where: { id: blueprint.id },
-    });
+      }),
+    );
 
     const finance = { ...budgets, area: "Finance", topics: ["Budget laws"] };
 
     await createGoalPath({ goalId: goal.id, graph: { ...library.graph, skills: [finance] } });
 
-    await prisma.examSkillGraph.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph: { ...library.graph, skills: [finance, english] },
-        language: blueprint.language,
-        model: "test",
-        promptVersion: "test",
-        runId: "test",
-      },
+    await prisma.orm.public.ExamSkillGraph.create({
+      examBlueprintId: blueprint.id,
+      generatedAt: new Date(),
+      graph: { ...library.graph, skills: [finance, english] },
+      language: blueprint.language,
+      model: "test",
+      promptVersion: "test",
+      runId: "test",
     });
 
     await repairNoticePlan({ blueprintId: blueprint.id, goalId: goal.id, movesExamDays: false });
 
-    const saved = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const saved = await prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow();
 
     expect(parsePlanGraph(saved.graph).skills.map((skill) => skill.skillId)).toStrictEqual([
       budgets.skillId,
@@ -1016,17 +1011,16 @@ describe(proposeNoticeChange, () => {
       year: 2020,
     });
 
-    await prisma.examBlueprint.update({
-      data: {
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
         structure: {
           formats: [],
           mock: null,
           rules: [],
           subjects: [{ citation, name: "Finance", questions: 1, topics: ["Taxes"], weight: 1 }],
         },
-      },
-      where: { id: blueprint.id },
-    });
+      }),
+    );
 
     const repair = () =>
       repairNoticePlan({ blueprintId: blueprint.id, goalId: goal.id, movesExamDays: false });
@@ -1068,19 +1062,18 @@ describe(proposeNoticeChange, () => {
       year: 2020,
     });
 
-    await prisma.examBlueprint.update({
-      data: {
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
         structure: {
           formats: [],
           mock: null,
           rules: [],
           subjects: [{ citation, name: "Finance", questions: 1, topics: ["Budgets"], weight: 1 }],
         },
-      },
-      where: { id: blueprint.id },
-    });
+      }),
+    );
 
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const plan = await prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow();
 
     const legacy = await planChangeFixture({
       kind: "edited",
@@ -1104,17 +1097,17 @@ describe(proposeNoticeChange, () => {
     expect(screen?.changes).toBeDefined();
     expect.soft(screen?.changes).not.toContainEqual(expect.objectContaining({ id: legacy.id }));
 
-    await expect(prisma.planChange.findUnique({ where: { id: legacy.id } })).resolves.toMatchObject(
-      { status: "proposed" },
-    );
+    await expect(
+      prisma.orm.public.PlanChange.where({ id: legacy.id }).first(),
+    ).resolves.toMatchObject({ status: "proposed" });
 
     await expect(proposeNoticeChange({ goalId: goal.id })).resolves.toBe("proposed");
 
-    await expect(prisma.planChange.findUnique({ where: { id: legacy.id } })).resolves.toMatchObject(
-      { status: "replaced" },
-    );
+    await expect(
+      prisma.orm.public.PlanChange.where({ id: legacy.id }).first(),
+    ).resolves.toMatchObject({ status: "replaced" });
 
-    const updated = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const updated = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
     expect(parsePlanGraph(updated.graph).skills).toMatchObject([
       { skillId: finance.skillId, topics: ["Budgets"] },
@@ -1136,7 +1129,7 @@ describe(proposeNoticeChange, () => {
       year: 2020,
     });
 
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const plan = await prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow();
 
     const waiting = await planChangeFixture({
       payload: { operations: [], source: NOTICE_SOURCE },
@@ -1152,12 +1145,12 @@ describe(proposeNoticeChange, () => {
     await expect(readInputVersion(plan.id)).resolves.toBe(plan.inputVersion);
 
     await expect(
-      prisma.planChange.findUniqueOrThrow({ where: { id: waiting.id } }),
+      prisma.orm.public.PlanChange.where({ id: waiting.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "replaced" });
   });
 });
 
 async function readInputVersion(planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = await prisma.orm.public.Plan.where({ id: planId }).firstOrThrow();
   return plan.inputVersion;
 }

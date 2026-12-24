@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { formatMaterialPages, selectMaterialPages, toMaterialPages } from "./material-pages";
 import { followSourceRedirects } from "./own-sources";
-import { materialSourceFields, toReadableMaterial } from "./readable-material";
+import { MATERIAL_SOURCE, toReadableMaterial } from "./readable-material";
 
 /**
  * Internal: the ids were checked as the learner's own when their request was made. The pages most
@@ -17,10 +17,9 @@ export async function loadOwnMaterialText({
 }): Promise<string | null> {
   const ids = await followSourceRedirects(sourceIds);
 
-  const sources = await prisma.source.findMany({
-    select: materialSourceFields,
-    where: { id: { in: ids } },
-  });
+  const sources = await prisma.orm.public.Source.where((source) => source.id.in(ids))
+    .select(...MATERIAL_SOURCE)
+    .all();
 
   const pages = selectMaterialPages({ pages: toMaterialPages(toReadableMaterial(sources)), query });
 

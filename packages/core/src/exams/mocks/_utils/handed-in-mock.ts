@@ -1,11 +1,11 @@
 import "server-only";
-import { type MockExam, sql } from "@zoonk/db";
+import { type Filter, sql } from "@zoonk/db";
 
 /**
  * A mock the learner handed in, settled or not. What they took, scored or were measured by counts
  * from the hand-in; only what the settlement records (mistakes, plan changes) waits for `finished`.
  */
-export const HANDED_IN: { in: MockExam["status"][] } = { in: ["handedIn", "finished"] };
+export const HANDED_IN: Filter<"MockExam"> = (mock) => mock.status.in(["handedIn", "finished"]);
 
 export const handedInSql = sql`status IN ('handedIn', 'finished')`;
 

@@ -2,8 +2,10 @@ import "server-only";
 import {
   type CourseLevel,
   type Lesson,
-  type LessonUncheckedCreateInput,
+  type NewRow,
+  and,
   isPrismaUniqueConstraintError,
+  or,
   prisma,
 } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
@@ -17,9 +19,10 @@ import {
   toProvenanceData,
 } from "../_utils/library-rows";
 import { assertHomeVisibility } from "../_utils/placement-visibility";
+import { LESSON_COLUMNS } from "./lesson-columns";
 
 export type NewLessonDetails = Partial<
-  Pick<LessonUncheckedCreateInput, "canDo" | "spec" | "specRunId" | "specStatus">
+  Pick<NewRow<"Lesson">, "canDo" | "spec" | "specRunId" | "specStatus">
 >;
 
 export type CreateLibraryLessonInput = NewLessonDetails & {
@@ -40,18 +43,15 @@ export type CreateLibraryLessonInput = NewLessonDetails & {
 
 type LessonHome = Pick<CreateLibraryLessonInput, "contentOwner" | "homeChapterId" | "ownerId">;
 
-const lessonOmit = { spec: true, summary: true } as const;
-
-type CreatedLesson = { created: boolean; lesson: Omit<Lesson, keyof typeof lessonOmit> };
+type CreatedLesson = { created: boolean; lesson: Omit<Lesson, "spec" | "summary"> };
 
 async function findLessonByIdentity({
   identityKey,
   language,
 }: Pick<CreateLibraryLessonInput, "identityKey" | "language">) {
-  return prisma.lesson.findUnique({
-    omit: lessonOmit,
-    where: { languageIdentity: { identityKey, language } },
-  });
+  return prisma.orm.public.Lesson.where({ identityKey, language })
+    .select(...LESSON_COLUMNS)
+    .first();
 }
 
 async function getLessonAccess({
@@ -63,10 +63,9 @@ async function getLessonAccess({
     return toLibraryAccess({ contentOwner, ownerId });
   }
 
-  const chapter = await prisma.chapter.findUniqueOrThrow({
-    select: { organizationId: true, ownerId: true, visibility: true },
-    where: { id: homeChapterId },
-  });
+  const chapter = await prisma.orm.public.Chapter.where({ id: homeChapterId })
+    .select("organizationId", "ownerId", "visibility")
+    .firstOrThrow();
 
   const access = toLibraryAccess({ contentOwner: getContentOwner(chapter), ownerId });
   assertHomeVisibility({ child: access, home: chapter });
@@ -82,10 +81,7 @@ async function listHomeSlugs(homeChapterId: string | null): Promise<string[]> {
     return [];
   }
 
-  const lessons = await prisma.lesson.findMany({
-    select: { slug: true },
-    where: { homeChapterId },
-  });
+  const lessons = await prisma.orm.public.Lesson.where({ homeChapterId }).select("slug").all();
 
   return lessons.map((lesson) => lesson.slug);
 }
@@ -119,36 +115,25 @@ function toLessonSkills(skillIds: readonly string[]) {
   return [...new Set(skillIds)].map((skillId) => ({ skillId }));
 }
 
-async function insertLesson({ access, input, slug }: NewLesson) {
-  return prisma.lesson.create({
-    data: {
-      ...toLessonRow({ access, input, slug }),
-      skills: { create: toLessonSkills(input.skillIds) },
-    },
-    omit: lessonOmit,
-  });
-}
-
-async function insertHomeLessons(
+async function insertLessons(
   assigned: readonly { lesson: CreateLibraryLessonInput; slug: string }[],
   access: LessonAccess,
 ) {
-  return prisma.$transaction(async (tx) => {
-    const rows = await tx.lesson.createManyAndReturn({
-      data: assigned.map(({ lesson, slug }) => toLessonRow({ access, input: lesson, slug })),
-      omit: lessonOmit,
-    });
+  return prisma.transaction(async (tx) => {
+    const rows = await tx.orm.public.Lesson.select(...LESSON_COLUMNS).createAll(
+      assigned.map(({ lesson, slug }) => toLessonRow({ access, input: lesson, slug })),
+    );
 
     const skillIdsBySlug = new Map(assigned.map(({ lesson, slug }) => [slug, lesson.skillIds]));
 
-    await tx.lessonSkill.createMany({
-      data: rows.flatMap((row) =>
+    await tx.orm.public.LessonSkill.createAndCount(
+      rows.flatMap((row) =>
         toLessonSkills(skillIdsBySlug.get(row.slug) ?? []).map((tag) => ({
           ...tag,
           lessonId: row.id,
         })),
       ),
-    });
+    );
 
     return rows;
   });
@@ -162,7 +147,14 @@ export async function createLibraryLesson(input: CreateLibraryLessonInput): Prom
   const { created, row } = await createOrFindByIdentity({
     create: async () => {
       const taken = await listHomeSlugs(input.homeChapterId);
-      return insertLesson({ access, input, slug: pickLessonSlug({ taken, title: input.title }) });
+      const slug = pickLessonSlug({ taken, title: input.title });
+      const [lesson] = await insertLessons([{ lesson: input, slug }], access);
+
+      if (!lesson) {
+        throw new Error("The lesson wasn't created.");
+      }
+
+      return lesson;
     },
     findExisting: () => findLessonByIdentity(input),
   });
@@ -219,17 +211,22 @@ export async function createHomeChapterLessons({
   const [access, taken, saved] = await Promise.all([
     getLessonAccess({ contentOwner, homeChapterId, ownerId }),
     listHomeSlugs(homeChapterId),
-    prisma.lesson.findMany({
-      omit: lessonOmit,
-      where: { OR: inputs.map(({ identityKey, language }) => ({ identityKey, language })) },
-    }),
+    prisma.orm.public.Lesson.where((lesson) =>
+      or(
+        ...inputs.map(({ identityKey, language }) =>
+          and(lesson.identityKey.eq(identityKey), lesson.language.eq(language)),
+        ),
+      ),
+    )
+      .select(...LESSON_COLUMNS)
+      .all(),
   ]);
 
   const missing = inputs.filter((input) => !findLesson(saved, input));
 
   const batch =
     missing.length > 0
-      ? await safeAsync(() => insertHomeLessons(assignSlugs({ lessons: missing, taken }), access))
+      ? await safeAsync(() => insertLessons(assignSlugs({ lessons: missing, taken }), access))
       : null;
 
   if (batch?.error && !isPrismaUniqueConstraintError(batch.error)) {

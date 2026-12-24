@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
@@ -64,11 +64,13 @@ describe("a mock whose time ran out while the learner was away", () => {
     await expect(finishMock({ blockId, input: {} })).resolves.toMatchObject({ status: "expired" });
 
     const [attempts, ledger, mistakes, block, sitting] = await Promise.all([
-      prisma.attempt.count({ where: { userId: user.id } }),
-      prisma.learningEvent.count({ where: { goalId: goal.id, kind: "mock", userId: user.id } }),
-      prisma.mistake.count({ where: { userId: user.id } }),
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } }),
-      prisma.mockExam.findFirstOrThrow({ where: { userId: user.id } }),
+      countRows(prisma.orm.public.Attempt.where({ userId: user.id })),
+      countRows(
+        prisma.orm.public.LearningEvent.where({ goalId: goal.id, kind: "mock", userId: user.id }),
+      ),
+      countRows(prisma.orm.public.Mistake.where({ userId: user.id })),
+      prisma.orm.public.StudySessionBlock.where({ id: blockId }).firstOrThrow(),
+      prisma.orm.public.MockExam.where({ userId: user.id }).firstOrThrow(),
     ]);
 
     expect({ attempts, ledger, mistakes }).toStrictEqual({ attempts: 0, ledger: 0, mistakes: 0 });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -68,8 +68,8 @@ describe("placement questions for an exam goal", () => {
     const writtenArea = "Written response";
 
     await Promise.all([
-      prisma.examBlueprint.update({
-        data: {
+      found(
+        prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
           structure: {
             formats: [
               {
@@ -83,20 +83,18 @@ describe("placement questions for an exam goal", () => {
             rules: [],
             subjects: [],
           },
-        },
-        where: { id: blueprint.id },
-      }),
-      prisma.plan.update({
-        data: {
+        }),
+      ),
+      found(
+        prisma.orm.public.Plan.where({ goalId: goal.id }).updateAll({
           graph: {
             skills: [
               graphSkill("Redação Oficial", objective),
               { ...graphSkill(writtenArea, written), outcome: true },
             ],
           },
-        },
-        where: { goalId: goal.id },
-      }),
+        }),
+      ),
     ]);
 
     const needs = await pickPlacementItemSkills({
@@ -125,8 +123,8 @@ describe("placement questions for an exam goal", () => {
 
     const date = new Date("2026-11-20");
 
-    await prisma.attempt.createMany({
-      data: Array.from({ length: 3 }, () => ({
+    await prisma.orm.public.Attempt.createAndCount(
+      Array.from({ length: 3 }, () => ({
         answer: { pick: 0 },
         durationMs: 5000,
         fromLesson: false,
@@ -139,7 +137,7 @@ describe("placement questions for an exam goal", () => {
         userId: user.id,
         weekday: date.getUTCDay(),
       })),
-    });
+    );
 
     const evidence = await loadSkillEvidence({
       goalId: goal.id,
@@ -173,7 +171,7 @@ describe("placement questions for an exam goal", () => {
 
     await expect(readPlacement(goal.id)).resolves.toMatchObject({ next: { itemId: general.id } });
 
-    await prisma.item.delete({ where: { id: general.id } });
+    await found(prisma.orm.public.Item.where({ id: general.id }).deleteAll());
 
     await expect(readPlacement(goal.id)).resolves.toMatchObject({ next: { itemId: exam.id } });
   });
@@ -181,10 +179,11 @@ describe("placement questions for an exam goal", () => {
   it("asks the general question when writing ended without the exam's", async () => {
     const { general, goal } = await examGoalFixture();
 
-    await prisma.plan.update({
-      data: { placementPreparedAt: new Date() },
-      where: { goalId: goal.id },
-    });
+    await found(
+      prisma.orm.public.Plan.where({ goalId: goal.id }).updateAll({
+        placementPreparedAt: new Date(),
+      }),
+    );
 
     await expect(readPlacement(goal.id)).resolves.toMatchObject({
       next: { itemId: general.id },
@@ -261,8 +260,8 @@ describe("placement questions for an exam goal", () => {
   it("accepts a general multiple-choice question for a true-or-false exam", async () => {
     const { blueprint, general, goal } = await examGoalFixture();
 
-    await prisma.examBlueprint.update({
-      data: {
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
         structure: {
           formats: [
             {
@@ -276,9 +275,8 @@ describe("placement questions for an exam goal", () => {
           rules: [],
           subjects: [],
         },
-      },
-      where: { id: blueprint.id },
-    });
+      }),
+    );
 
     await expect(readPlacement(goal.id)).resolves.toMatchObject({
       next: { format: "multipleChoice", itemId: general.id },

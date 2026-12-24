@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -72,14 +72,14 @@ describe("who pays for a request", () => {
     mockVisitor({ user });
     const requestId = await ask({ slug: organization.slug });
 
-    await prisma.brandPerson.upsert({
+    await prisma.orm.public.BrandPerson.upsert({
+      conflictOn: ["organizationId", "userId"],
       create: { consentedAt: new Date(), organizationId, userId: user.id },
       update: { consentedAt: new Date() },
-      where: { organizationUser: { organizationId, userId: user.id } },
     });
 
     await expect(findRequestHold(requestId)).resolves.toBeNull();
-    await expect(prisma.brandHold.count({ where: { organizationId } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.BrandHold.where({ organizationId }))).resolves.toBe(0);
   });
 
   it("gives back what a corrected request set aside", async () => {

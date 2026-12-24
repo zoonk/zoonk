@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -7,55 +7,52 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { learnerGoalFixture } from "../../learner/_test-utils/learner-goal";
-import { STUDY_SESSION_INCLUDE } from "../_utils/study-session-access";
+import { withBlocksAndGoal } from "../_utils/study-session-access";
 import { toBlockPayload } from "../block-payload";
 import { getDayMissions } from "./get-day-missions";
 import { settleMissions } from "./settle-missions";
 
 async function readMissions(sessionId: string) {
   return getDayMissions({
-    session: await prisma.studySession.findUniqueOrThrow({
-      include: STUDY_SESSION_INCLUDE,
-      where: { id: sessionId },
-    }),
+    session: await prisma.orm.public.StudySession.where({ id: sessionId })
+      .with(withBlocksAndGoal)
+      .firstOrThrow(),
   });
 }
 
 async function goalActivityFixture({ goalId, userId }: { goalId: string; userId: string }) {
-  const thread = await prisma.lessonQuestionThread.create({
-    data: { goalId, kind: "plan", userId },
+  const thread = await prisma.orm.public.LessonQuestionThread.create({
+    goalId,
+    kind: "plan",
+    userId,
   });
 
   await Promise.all([
-    prisma.lessonQuestion.create({
-      data: {
-        contextKind: "lesson",
-        contextSnapshot: {},
-        goalId,
-        question: "Why?",
-        requestFingerprint: crypto.randomUUID(),
-        requestId: crypto.randomUUID(),
-        threadId: thread.id,
-      },
+    prisma.orm.public.LessonQuestion.create({
+      contextKind: "lesson",
+      contextSnapshot: {},
+      goalId,
+      question: "Why?",
+      requestFingerprint: crypto.randomUUID(),
+      requestId: crypto.randomUUID(),
+      threadId: thread.id,
     }),
-    prisma.languageConversation.create({
-      data: {
-        endedAt: new Date(),
-        goalId,
-        kind: "practice",
-        language: "en",
-        level: "A2",
-        minutes: 5,
-        scenario: {},
-        spokenSeconds: 60,
-        startedAt: new Date(),
-        status: "completed",
-        targetLanguage: "es",
-        titleSnapshot: "At the market",
-        userId,
-      },
+    prisma.orm.public.LanguageConversation.create({
+      endedAt: new Date(),
+      goalId,
+      kind: "practice",
+      language: "en",
+      level: "A2",
+      minutes: 5,
+      scenario: {},
+      spokenSeconds: 60,
+      startedAt: new Date(),
+      status: "completed",
+      targetLanguage: "es",
+      titleSnapshot: "At the market",
+      userId,
     }),
     learningEventFixture({ goalId, kind: "review", lessonKind: "pronunciationReview", userId }),
   ]);
@@ -128,20 +125,21 @@ describe("progress of saved missions", () => {
 
     const read = async () =>
       getDayMissions({
-        session: await prisma.studySession.findUniqueOrThrow({
-          include: STUDY_SESSION_INCLUDE,
-          where: { id: session.id },
-        }),
+        session: await prisma.orm.public.StudySession.where({ id: session.id })
+          .with(withBlocksAndGoal)
+          .firstOrThrow(),
       });
 
     await expect(read()).resolves.toMatchObject([{ done: 0, kind, status: "todo", total: 1 }]);
 
-    await prisma.studySessionBlock.update({ data: { status: "active" }, where: { id: block.id } });
+    await found(
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).updateAll({ status: "active" }),
+    );
 
     await expect(read()).resolves.toMatchObject([{ done: 0, kind, status: "todo", total: 1 }]);
 
-    await prisma.studySessionBlock.update({
-      data: {
+    await found(
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).updateAll({
         completedAt: new Date(),
         finishedOn: session.localDate,
         payload: toBlockPayload({
@@ -149,9 +147,8 @@ describe("progress of saved missions", () => {
           planItemId,
         }),
         status: "completed",
-      },
-      where: { id: block.id },
-    });
+      }),
+    );
 
     await expect(read()).resolves.toMatchObject([{ done: 1, kind, status: "done", total: 1 }]);
   });
@@ -228,25 +225,32 @@ describe("progress of saved missions", () => {
 
     const read = async () =>
       getDayMissions({
-        session: await prisma.studySession.findUniqueOrThrow({
-          include: STUDY_SESSION_INCLUDE,
-          where: { id: session.id },
-        }),
+        session: await prisma.orm.public.StudySession.where({ id: session.id })
+          .with(withBlocksAndGoal)
+          .firstOrThrow(),
       });
 
-    await prisma.planItem.update({
-      data: { completedAt: new Date(), status: "done" },
-      where: { id: items[0]?.id },
-    });
+    assert(items[0]);
+
+    await found(
+      prisma.orm.public.PlanItem.where({ id: items[0].id }).updateAll({
+        completedAt: new Date(),
+        status: "done",
+      }),
+    );
 
     await expect(read()).resolves.toMatchObject([
       { done: 1, kind: "finishChapter", status: "todo", total: 2 },
     ]);
 
-    await prisma.planItem.update({
-      data: { completedAt: new Date(), status: "done" },
-      where: { id: items[1]?.id },
-    });
+    assert(items[1]);
+
+    await found(
+      prisma.orm.public.PlanItem.where({ id: items[1].id }).updateAll({
+        completedAt: new Date(),
+        status: "done",
+      }),
+    );
 
     await expect(read()).resolves.toMatchObject([
       { done: 2, kind: "finishChapter", status: "done", total: 2 },

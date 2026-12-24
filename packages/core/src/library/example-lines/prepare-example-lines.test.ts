@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/memory-relevance";
 import { generateExampleLines } from "@zoonk/ai/tasks/variants/example-lines";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -179,7 +179,9 @@ describe(writeLessonExampleLines, () => {
       );
 
       await expect(
-        prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId } }),
+        countRows(
+          prisma.orm.public.UsageRecord.where({ kind: "assist", releasedAt: null, userId }),
+        ),
       ).resolves.toBe(delivered ? 1 : 0);
     },
   );
@@ -192,7 +194,7 @@ describe(writeLessonExampleLines, () => {
     const write = () => writeLessonExampleLines({ lessonId: lesson.id, picked: picked!, userId });
 
     const used = () =>
-      prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId } });
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", releasedAt: null, userId }));
 
     vi.mocked(generateExampleLines).mockRejectedValueOnce(new Error("offline"));
 
@@ -201,7 +203,7 @@ describe(writeLessonExampleLines, () => {
 
     mockLines(["A line."]);
     await write();
-    await prisma.stepExampleLine.deleteMany({ where: { stepId: step.id, userId } });
+    await prisma.orm.public.StepExampleLine.where({ stepId: step.id, userId }).deleteAndCount();
     vi.mocked(generateExampleLines).mockRejectedValueOnce(new Error("offline"));
 
     await expect(write()).rejects.toThrow("offline");
@@ -249,18 +251,18 @@ describe(writeLessonExampleLines, () => {
 
     mockLines(["A line."]);
     await writeLessonExampleLines({ lessonId: lesson.id, picked: picked!, userId: learner.id });
-    await prisma.stepExampleLine.deleteMany({ where: { userId: learner.id } });
+    await prisma.orm.public.StepExampleLine.where({ userId: learner.id }).deleteAndCount();
 
     mockLines(["A line again."]);
     await writeLessonExampleLines({ lessonId: lesson.id, picked: picked!, userId: learner.id });
-    await prisma.stepExampleLine.deleteMany({ where: { userId: learner.id } });
+    await prisma.orm.public.StepExampleLine.where({ userId: learner.id }).deleteAndCount();
 
     mockSession(learner.id);
     mockLines(["A line asked for in the lesson."]);
     await requestStepExampleLine({ stepId: step.id });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", userId: learner.id } }),
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", userId: learner.id })),
     ).resolves.toBe(1);
   });
 

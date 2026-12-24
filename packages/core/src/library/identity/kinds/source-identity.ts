@@ -15,10 +15,9 @@ async function findExactSource({
   identityKey: string;
   request: SourceIdentityRequest;
 }): Promise<string | null> {
-  const source = await prisma.source.findUnique({
-    select: { id: true, organizationId: true, ownerId: true, visibility: true },
-    where: { languageIdentity: { identityKey, language: request.language } },
-  });
+  const source = await prisma.orm.public.Source.where({ identityKey, language: request.language })
+    .select("id", "organizationId", "ownerId", "visibility")
+    .first();
 
   return source && isInRequestScope({ ownerId: request.ownerId, row: source }) ? source.id : null;
 }
@@ -43,10 +42,9 @@ async function findSourceCandidateIds({
 export async function loadSourceCandidates(
   ids: readonly string[],
 ): Promise<LibraryIdentityCandidate[]> {
-  const sources = await prisma.source.findMany({
-    omit: { extractedText: true, structure: true },
-    where: { id: { in: [...ids] } },
-  });
+  const sources = await prisma.orm.public.Source.where((source) => source.id.in([...ids]))
+    .select("id", "publisher", "title", "url")
+    .all();
 
   return sources.map((source) => ({
     id: source.id,

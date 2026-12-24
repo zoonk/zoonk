@@ -1,17 +1,17 @@
 import { type Source } from "@zoonk/db";
 import { type MaterialSource } from "./material-pages";
-import { getSourceReadStatus, sourceReadStatusFields } from "./source-read-status";
+import { SOURCE_READING, getSourceReadStatus } from "./source-read-status";
 
-export const materialSourceFields = {
-  contentHash: true,
-  extractedText: true,
-  id: true,
-  mimeType: true,
-  ...sourceReadStatusFields,
-  title: true,
-} as const;
+export const MATERIAL_SOURCE = [
+  "contentHash",
+  "extractedText",
+  "id",
+  "mimeType",
+  "title",
+  ...SOURCE_READING,
+] as const;
 
-type MaterialRow = Pick<Source, keyof typeof materialSourceFields>;
+type MaterialRow = Pick<Source, (typeof MATERIAL_SOURCE)[number]>;
 
 export function toReadableMaterial(sources: readonly MaterialRow[]): MaterialSource[] {
   return sources.flatMap(({ extractedText, hasReadableText, readState, ...source }) =>

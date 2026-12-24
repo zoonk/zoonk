@@ -124,13 +124,11 @@ describe("test progress while a sitting stays open", () => {
 
       const mock =
         source === "mock"
-          ? await prisma.mockExam.create({
-              data: {
-                conditions: { purpose: "practice" },
-                goalId: goal.id,
-                sectionStartedAt: new Date(),
-                userId: user.id,
-              },
+          ? await prisma.orm.public.MockExam.create({
+              conditions: { purpose: "practice" },
+              goalId: goal.id,
+              sectionStartedAt: new Date(),
+              userId: user.id,
             })
           : null;
 
@@ -176,10 +174,9 @@ describe("test progress while a sitting stays open", () => {
       await finishGoalPlacement({ goalId: goal.id, input: {} });
 
       await expect(
-        prisma.learningEvent.findMany({
-          select: { correctAnswers: true, seconds: true },
-          where: { lessonKind: "focusTest", userId: user.id },
-        }),
+        prisma.orm.public.LearningEvent.where({ lessonKind: "focusTest", userId: user.id })
+          .select("correctAnswers", "seconds")
+          .all(),
       ).resolves.toStrictEqual([{ correctAnswers: 1, seconds: 20 }]);
     },
   );

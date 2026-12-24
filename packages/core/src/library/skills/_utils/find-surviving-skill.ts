@@ -7,7 +7,7 @@ export async function findSurvivingSkill(
   skillId: string,
   visitedIds: readonly string[] = [],
 ): Promise<{ skill: Skill; visitedIds: string[] } | null> {
-  const skill = await prisma.skill.findUnique({ where: { id: skillId } });
+  const skill = await prisma.orm.public.Skill.where({ id: skillId }).first();
 
   if (!skill) {
     return null;

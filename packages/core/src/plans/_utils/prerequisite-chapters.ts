@@ -1,11 +1,11 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma, related } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { type NamedSkill, loadKnownSkillIds } from "./prerequisite-chain";
 
 type ChapterGapSkills = { id: string; skills: NamedSkill[]; title: string };
 
-const SKILL_SELECT = { select: { id: true, mergedIntoId: true, name: true } } as const;
+const SKILL_COLUMNS = ["id", "mergedIntoId", "name"] as const;
 
 type SkillRow = { id: string; mergedIntoId: string | null; name: string };
 
@@ -26,32 +26,40 @@ export async function loadChapterGapSkills({
 }): Promise<Map<string, ChapterGapSkills>> {
   const visible = libraryRowsVisibleTo(userId);
 
-  const chapters = await prisma.chapter.findMany({
-    select: {
-      goalSkills: { orderBy: { createdAt: "asc" }, select: { skill: SKILL_SELECT } },
-      id: true,
-      lessons: {
-        orderBy: { position: "asc" },
-        select: {
-          lesson: {
-            select: { skills: { orderBy: { createdAt: "asc" }, select: { skill: SKILL_SELECT } } },
-          },
-        },
-        where: { lesson: visible },
-      },
-      title: true,
-    },
-    where: { id: { in: [...chapterIds] }, ...visible },
-  });
+  const chapters = await prisma.orm.public.Chapter.where((chapter) =>
+    and(chapter.id.in([...chapterIds]), visible(chapter)),
+  )
+    .select("id", "title")
+    .include("goalSkills", (tags) =>
+      tags
+        .orderBy((tag) => tag.createdAt.asc())
+        .select("skillId")
+        .include("skill", (skills) => skills.select(...SKILL_COLUMNS)),
+    )
+    .include("lessons", (entries) =>
+      entries
+        .where((entry) => entry.lesson.some(visible))
+        .orderBy((entry) => entry.position.asc())
+        .select("lessonId")
+        .include("lesson", (lessons) =>
+          lessons.select("id").include("skills", (tags) =>
+            tags
+              .orderBy((tag) => tag.createdAt.asc())
+              .select("skillId")
+              .include("skill", (skills) => skills.select(...SKILL_COLUMNS)),
+          ),
+        ),
+    )
+    .all();
 
   const excluded = new Set(excludedIds);
 
   const candidates = chapters.map((chapter) => ({
     id: chapter.id,
     skills: uniqueSkills([
-      ...chapter.goalSkills.map((row) => row.skill),
+      ...chapter.goalSkills.map((tag) => related(tag.skill)),
       ...chapter.lessons.flatMap((row) =>
-        row.lesson.skills.map((lessonSkill) => lessonSkill.skill),
+        related(row.lesson).skills.map((tag) => related(tag.skill)),
       ),
     ]).filter((skill) => skill.mergedIntoId === null && !excluded.has(skill.id)),
     title: chapter.title,

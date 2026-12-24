@@ -1,6 +1,6 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { claimCourseCertificate } from "../certificates/claim-course-certificate";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
@@ -39,8 +39,10 @@ describe(skipStop, () => {
 
     expect(next.block.stops.map(({ lessonId }) => lessonId)).not.toContain(lessons[0]?.id);
 
+    assert(items[0]);
+
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: items[0]?.id } }),
+      prisma.orm.public.PlanItem.where({ id: items[0].id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "skipped" });
   });
 
@@ -150,10 +152,9 @@ describe(skipStop, () => {
     const firstFight = items.findIndex(({ kind }) => kind === "boss");
 
     await Promise.all([
-      prisma.chapter.updateMany({
-        data: { homeCourseId: course.id },
-        where: { id: { in: chapters.map(({ chapter }) => chapter.id) } },
-      }),
+      prisma.orm.public.Chapter.where((row) =>
+        row.id.in(chapters.map(({ chapter }) => chapter.id)),
+      ).updateAndCount({ homeCourseId: course.id }),
       settleItems({ ids: items.slice(0, firstFight + 1).map(({ id }) => id) }),
     ]);
 
@@ -172,7 +173,7 @@ describe(skipStop, () => {
     await expect(claimCourseCertificate(goal.id)).resolves.toMatchObject({ status: "notFinished" });
 
     await expect(
-      prisma.followUp.count({ where: { key: goal.id, kind: "refreshPath" } }),
+      countRows(prisma.orm.public.FollowUp.where({ key: goal.id, kind: "refreshPath" })),
     ).resolves.toBe(1);
 
     await refreshGoalPath({ goalId: goal.id });
@@ -231,9 +232,9 @@ describe(skipStop, () => {
     });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({
-        where: { id: opening.kind === "lesson" ? opening.blockId : "" },
-      }),
+      prisma.orm.public.StudySessionBlock.where({
+        id: opening.kind === "lesson" ? opening.blockId : "",
+      }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "skipped" });
   });
 

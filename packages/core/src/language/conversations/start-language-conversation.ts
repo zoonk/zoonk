@@ -251,9 +251,11 @@ export async function openLanguageCheckpointCall(
     return { status: "notFound" };
   }
 
-  const completed = await prisma.languageConversation.findFirst({
-    where: { status: "completed", studyBlockId: blockId, userId: session.user.id },
-  });
+  const completed = await prisma.orm.public.LanguageConversation.where({
+    status: "completed",
+    studyBlockId: blockId,
+    userId: session.user.id,
+  }).first();
 
   if (completed) {
     return { conversationId: completed.id, status: "ready" };

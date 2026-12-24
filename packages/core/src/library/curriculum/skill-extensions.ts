@@ -1,6 +1,6 @@
-import { type Course, type CourseLevel, type Goal, prisma } from "@zoonk/db";
+import { type Course, type CourseLevel, type Goal, and, or, prisma, related } from "@zoonk/db";
 import "server-only";
-import { PLAN_COURSE_SCOPE_SELECT, toPlanCourseScope } from "../../lookahead/plan-course-scope";
+import { PLAN_COURSE_SCOPE, toPlanCourseScope } from "../../lookahead/plan-course-scope";
 import { goalUsesTools } from "../../plans/_utils/goal-uses-tools";
 import { loadGoalPlannerLessons } from "../../plans/_utils/planner-lessons";
 import { joinOptionSkills } from "../../plans/path/option-skills";
@@ -33,7 +33,7 @@ type Placement = Awaited<ReturnType<typeof loadSkillPlacements>>[number];
 
 type WantedExtension = Pick<SkillExtension, "lessons" | "skill"> & { afterChapterId?: string };
 
-function loadSkillPlacements({
+async function loadSkillPlacements({
   courseId,
   readers,
   skillIds,
@@ -42,53 +42,62 @@ function loadSkillPlacements({
   readers: PrivateTo;
   skillIds: readonly string[];
 }) {
-  const visible = libraryRowsFor(readers);
-  const inSkills = { skillId: { in: [...skillIds] } };
+  const isVisible = libraryRowsFor(readers);
+  const wanted = [...skillIds];
 
-  return prisma.courseChapter.findMany({
-    orderBy: [{ level: "asc" }, { position: "asc" }],
-    select: {
-      chapter: {
-        select: {
-          goalSkills: { select: { skillId: true }, where: inSkills },
-          lessons: {
-            orderBy: { position: "asc" },
-            select: {
-              lesson: {
-                select: {
-                  id: true,
+  const placements = await prisma.orm.public.CourseChapter.where({ courseId })
+    .where((placement) =>
+      placement.chapter.some((chapter) =>
+        and(
+          isVisible(chapter),
+          or(
+            chapter.goalSkills.some((tag) => tag.skillId.in(wanted)),
+            chapter.lessons.some((placed) =>
+              placed.lesson.some((lesson) => lesson.skills.some((tag) => tag.skillId.in(wanted))),
+            ),
+          ),
+        ),
+      ),
+    )
+    .orderBy([(placement) => placement.level.asc(), (placement) => placement.position.asc()])
+    .select("chapterId", "level")
+    .include("chapter", (chapter) =>
+      chapter
+        .select("title", "tools")
+        .include("goalSkills", (tags) =>
+          tags.where((tag) => tag.skillId.in(wanted)).select("skillId"),
+        )
+        .include("lessons", (placed) =>
+          placed
+            .where((row) =>
+              row.lesson.some((lesson) => and(isVisible(lesson), lesson.setAsideAt.isNull())),
+            )
+            .orderBy((row) => row.position.asc())
+            .select("lessonId")
+            .include("lesson", (lesson) =>
+              lesson
+                .select("id", "title")
+                .include("skills", (tags) =>
+                  tags.where((tag) => tag.skillId.in(wanted)).select("skillId"),
+                ),
+            ),
+        ),
+    )
+    .all();
 
-                  skills: { select: { skillId: true }, where: inSkills },
-                  title: true,
-                },
-              },
-            },
-            where: { lesson: { ...visible, setAsideAt: null } },
-          },
-          title: true,
-          tools: true,
-        },
-      },
-      chapterId: true,
-      level: true,
-    },
-    where: {
-      chapter: {
-        ...visible,
-        OR: [
-          { goalSkills: { some: inSkills } },
-          { lessons: { some: { lesson: { skills: { some: inSkills } } } } },
-        ],
-      },
-      courseId,
-    },
+  return placements.map(({ chapter, ...placement }) => {
+    const { lessons, ...placed } = related(chapter);
+
+    return {
+      ...placement,
+      chapter: { ...placed, lessons: lessons.map(({ lesson }) => related(lesson)) },
+    };
   });
 }
 
 function getSkillLessons({ placement, skillId }: { placement: Placement; skillId: string }) {
-  const lessons = placement.chapter.lessons.map((entry) => entry.lesson);
-
-  const tagged = placement.chapter.goalSkills.some((skill) => skill.skillId === skillId);
+  const { goalSkills, lessons } = placement.chapter;
+  const tagged = goalSkills.some((skill) => skill.skillId === skillId);
 
   return tagged
     ? lessons
@@ -162,18 +171,18 @@ export async function planSkillExtensions({
 }
 
 async function loadSoonStandInSkillIds(input: { goalId: string; skillIds: readonly string[] }) {
-  const items = await prisma.planItem.findMany({
-    distinct: ["skillId"],
-    select: { skillId: true },
-    where: {
-      chapterId: null,
-      kind: "lesson",
-      lessonId: null,
-      plan: { goalId: input.goalId },
-      skillId: { in: [...input.skillIds] },
-      status: "todo",
-    },
-  });
+  const items = await prisma.orm.public.PlanItem.where({
+    chapterId: null,
+    kind: "lesson",
+    lessonId: null,
+    status: "todo",
+  })
+    .where((item) =>
+      and(item.plan.some({ goalId: input.goalId }), item.skillId.in([...input.skillIds])),
+    )
+    .distinct("skillId")
+    .select("skillId")
+    .all();
 
   return new Set(items.flatMap((item) => (item.skillId ? [item.skillId] : [])));
 }
@@ -254,21 +263,20 @@ export async function listSkillExtensions({
   goalId: string;
   skillIds: readonly string[];
 }): Promise<CourseOutlineNeed[]> {
-  const goal = await prisma.goal.findUnique({
-    select: {
-      details: true,
-      examBlueprint: true,
-      examBlueprintId: true,
-      kind: true,
-      language: true,
-      plan: { select: { graph: true } },
-      primaryCourseId: true,
-      status: true,
-      targetLanguage: true,
-      userId: true,
-    },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .select(
+      "details",
+      "examBlueprintId",
+      "kind",
+      "language",
+      "primaryCourseId",
+      "status",
+      "targetLanguage",
+      "userId",
+    )
+    .include("examBlueprint")
+    .include("plan", (plan) => plan.select("graph"))
+    .first();
 
   if (!goal?.plan || goal.status !== "active") {
     return [];
@@ -287,11 +295,12 @@ export async function listSkillExtensions({
   }
 
   const [courses, skills, withToolChapters, lessons] = await Promise.all([
-    prisma.course.findMany({ select: PLAN_COURSE_SCOPE_SELECT, where: { id: { in: courseIds } } }),
-    prisma.skill.findMany({
-      select: { description: true, id: true, name: true },
-      where: { id: { in: [...soon] } },
-    }),
+    prisma.orm.public.Course.where((course) => course.id.in(courseIds))
+      .select(...PLAN_COURSE_SCOPE)
+      .all(),
+    prisma.orm.public.Skill.where((row) => row.id.in([...soon]))
+      .select("description", "id", "name")
+      .all(),
     goalUsesTools(goal),
     loadGoalPlannerLessons({ goal, graph, userId: goal.userId }),
   ]);

@@ -1,4 +1,4 @@
-import { DbNull, type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, and, found, listOf, sql } from "@zoonk/db";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
 import { buildExplorerActivity } from "../../brands/pages/explorer-activity";
@@ -30,9 +30,9 @@ const pageFields = {
 };
 
 function findArchived(db: TransactionClient, lines: z.infer<typeof productLinesSchema>) {
-  return db.product.findMany({
-    where: { archivedAt: { not: null }, id: { in: lines.map(({ productId }) => productId) } },
-  });
+  return db.orm.public.Product.where((row) =>
+    and(row.archivedAt.isNotNull(), row.id.in(lines.map(({ productId }) => productId))),
+  ).all();
 }
 
 function explorerProblem(value: Json): string | null {
@@ -80,7 +80,7 @@ export const brandPageSet = sharedRowHandler({
   complete: keepArchivedLines,
   fields: pageFields,
   load: async (db, id) => {
-    const page = await db.brandPage.findUnique({ where: { id } });
+    const page = await db.orm.public.BrandPage.where({ id }).first();
 
     return (
       page && {
@@ -110,14 +110,13 @@ export const brandPageSet = sharedRowHandler({
   write: (tx, id, values, { now }) => {
     const { explorer, ...data } = z.object(pageFields).partial().parse(values);
 
-    return tx.brandPage.update({
-      data: {
+    return found(
+      tx.orm.public.BrandPage.where({ id }).updateAll({
         ...data,
         editedAt: now,
-        ...(explorer !== undefined && { explorer: explorer ?? DbNull }),
-      },
-      where: { id },
-    });
+        ...(explorer !== undefined && { explorer: explorer && toJson(explorer) }),
+      }),
+    );
   },
 });
 
@@ -140,11 +139,11 @@ export const brandSiteSet = sharedRowHandler({
   audience: "company",
   fields: siteFields,
   load: async (db, id) => {
-    const site = await db.brandSite.findUnique({ where: { id } });
+    const site = await db.orm.public.BrandSite.where({ id }).first();
 
     return (
       site && {
-        row: { color: site.color, languages: site.languages },
+        row: { color: site.color, languages: listOf(site.languages) },
         unit: { id: site.organizationId, kind: "organization" },
       }
     );
@@ -164,10 +163,16 @@ export const brandSiteSet = sharedRowHandler({
       return `languages keeps ${main} first: the page was made in it.`;
     }
 
-    const written = await db.brandPage.findMany({
-      select: { language: true },
-      where: { language: { in: languages }, organization: { brandSite: { id } } },
-    });
+    const written = await db.orm.public.BrandPage.where((brandPage) =>
+      and(
+        brandPage.language.in(languages),
+        brandPage.organization.some((organization) =>
+          organization.brandSite.some((brandSite) => brandSite.id.eq(id)),
+        ),
+      ),
+    )
+      .select("language")
+      .all();
 
     const missing = languages.find((code) => !written.some((page) => page.language === code));
 
@@ -176,5 +181,7 @@ export const brandSiteSet = sharedRowHandler({
       : null;
   },
   write: (tx, id, values) =>
-    tx.brandSite.update({ data: z.object(siteFields).partial().parse(values), where: { id } }),
+    found(
+      tx.orm.public.BrandSite.where({ id }).updateAll(z.object(siteFields).partial().parse(values)),
+    ),
 });

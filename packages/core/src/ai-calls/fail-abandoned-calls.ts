@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { queryRows, sql } from "@zoonk/db";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { reportFailure } from "@zoonk/utils/logger";
 
@@ -8,11 +8,14 @@ import { reportFailure } from "@zoonk/utils/logger";
 export async function failAbandonedCalls(): Promise<number> {
   const cutoff = new Date(Date.now() - MS_PER_HOUR);
 
-  const failed = await prisma.$queryRaw<{ paid: boolean }[]>`
+  const failed = await queryRows(
+    sql`
     UPDATE ai_calls SET failed = true
     WHERE failed IS NULL AND created_at < ${cutoff} AND id::text = run_id
     RETURNING payer_organization_id IS NOT NULL AS paid
-  `;
+  `,
+    { paid: "pg/bool@1" },
+  );
 
   const lost = failed.filter(({ paid }) => paid).length;
 

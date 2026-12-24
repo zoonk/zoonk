@@ -1,3 +1,4 @@
+import { type JsonObject } from "@zoonk/db";
 import { DISCIPLINE, FE_STRUCTURE, MECHANICAL } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
@@ -28,7 +29,7 @@ const ENEM: ExamStructure = {
   ],
 };
 
-function named(details: object, structure: ExamStructure = CGU) {
+function named(details: JsonObject, structure: ExamStructure = CGU) {
   return findNamedChoices({
     goal: { details },
     picks: { examChoices: [], examSubjects: [] },

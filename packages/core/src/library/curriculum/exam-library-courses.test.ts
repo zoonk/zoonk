@@ -51,25 +51,23 @@ function rawSkill(
 async function saveExamGraph(placed: readonly { courseId: string; skillId: string }[]) {
   const blueprint = await examBlueprintFixture({ language: "pt" });
 
-  await prisma.examSkillGraph.create({
-    data: {
-      ...provenance,
-      examBlueprintId: blueprint.id,
-      graph: {
-        skills: placed.map(({ courseId, skillId }) => ({
-          area: "Matemática",
-          courseIds: [courseId],
-          lessons: 4,
-          name: "Fixture skill",
-          round: 0,
-          skillId,
-          topics: [],
-          weight: 3,
-        })),
-      },
-      language: blueprint.language,
-      runId: randomUUID(),
+  await prisma.orm.public.ExamSkillGraph.create({
+    ...provenance,
+    examBlueprintId: blueprint.id,
+    graph: {
+      skills: placed.map(({ courseId, skillId }) => ({
+        area: "Matemática",
+        courseIds: [courseId],
+        lessons: 4,
+        name: "Fixture skill",
+        round: 0,
+        skillId,
+        topics: [],
+        weight: 3,
+      })),
     },
+    language: blueprint.language,
+    runId: randomUUID(),
   });
 }
 
@@ -157,14 +155,12 @@ describe("an exam's Library courses and prerequisites", () => {
       skillFixture({ language: "en" }),
     ]);
 
-    await prisma.skillPrerequisite.createMany({
-      data: [
-        { prerequisiteId: foundation.id, skillId: applied.id },
-        { prerequisiteId: applied.id, skillId: foundation.id },
-        { prerequisiteId: hidden.id, skillId: applied.id },
-        { prerequisiteId: foreign.id, skillId: applied.id },
-      ],
-    });
+    await prisma.orm.public.SkillPrerequisite.createAndCount([
+      { prerequisiteId: foundation.id, skillId: applied.id },
+      { prerequisiteId: applied.id, skillId: foundation.id },
+      { prerequisiteId: hidden.id, skillId: applied.id },
+      { prerequisiteId: foreign.id, skillId: applied.id },
+    ]);
 
     await saveExamGraph(
       [applied, foundation, hidden, foreign].map((skill) => ({
@@ -243,8 +239,9 @@ describe("an exam's Library courses and prerequisites", () => {
     await Promise.all([
       courseChapterFixture({ chapterId: chapter.id, courseId: mathematics.id }),
       chapterSkillFixture({ chapterId: chapter.id, skillId: foundation.id }),
-      prisma.skillPrerequisite.create({
-        data: { prerequisiteId: foundation.id, skillId: applied.id },
+      prisma.orm.public.SkillPrerequisite.create({
+        prerequisiteId: foundation.id,
+        skillId: applied.id,
       }),
     ]);
 

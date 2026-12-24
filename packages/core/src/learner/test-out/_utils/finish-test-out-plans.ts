@@ -1,5 +1,5 @@
 import "server-only";
-import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
+import { type LearningEvent, type TransactionClient, and, jsonAt, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
@@ -31,14 +31,13 @@ export async function pendingTestOutPlans({
 }) {
   const shared =
     sharedItemIds.length > 0
-      ? await tx.plan.findMany({
-          select: {
-            goal: { select: { timezone: true } },
-            goalId: true,
-            items: { select: { id: true }, where: { id: { in: sharedItemIds } } },
-          },
-          where: { items: { some: { id: { in: sharedItemIds } } } },
-        })
+      ? await tx.orm.public.Plan.where((row) =>
+          row.items.some((entry) => entry.id.in(sharedItemIds)),
+        )
+          .select("goalId")
+          .include("goal", (rows) => rows.select("timezone"))
+          .include("items", (rows) => rows.where((row) => row.id.in(sharedItemIds)).select("id"))
+          .all()
       : [];
 
   return [
@@ -68,20 +67,19 @@ export async function finishTestOutPlans(event: LearningEvent): Promise<Learning
     changeId: string | null,
     outcome?: { lessonsSkipped: number; planVersion: number },
   ) => {
-    const { count } = await tx.learningEvent.updateMany({
-      data: {
-        contentIds: {
-          ...content,
-          ...(remaining.length > 0 && { pendingPlans: remaining }),
-          ...(plan.goalId === event.goalId &&
-            outcome && {
-              ...(changeId && { planChangeId: changeId }),
-              lessonsSkipped: String(outcome.lessonsSkipped),
-              planVersion: String(outcome.planVersion),
-            }),
-        },
+    const count = await tx.orm.public.LearningEvent.where((row, tools) =>
+      and(jsonAt(tools, row.contentIds, ["pendingPlans"]).eq(plans), row.id.eq(event.id)),
+    ).updateAndCount({
+      contentIds: {
+        ...content,
+        ...(remaining.length > 0 && { pendingPlans: remaining }),
+        ...(plan.goalId === event.goalId &&
+          outcome && {
+            ...(changeId && { planChangeId: changeId }),
+            lessonsSkipped: String(outcome.lessonsSkipped),
+            planVersion: String(outcome.planVersion),
+          }),
       },
-      where: { contentIds: { equals: plans, path: ["pendingPlans"] }, id: event.id },
     });
 
     if (count === 0) {
@@ -115,7 +113,7 @@ export async function finishTestOutPlans(event: LearningEvent): Promise<Learning
   }
 
   return finishTestOutPlans(
-    await prisma.learningEvent.findUniqueOrThrow({ where: { id: event.id } }),
+    await prisma.orm.public.LearningEvent.where({ id: event.id }).firstOrThrow(),
   );
 }
 

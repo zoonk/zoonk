@@ -26,7 +26,7 @@ export async function replaySpokenPractice({
     return null;
   }
 
-  const cached = await prisma.modelGrade.findUnique({ where: { id: attempt.id } });
+  const cached = await prisma.orm.public.ModelGrade.where({ id: attempt.id }).first();
 
   const grade = recordingGradeSchema.safeParse(
     isJsonObject(cached?.result) ? cached.result.grade : null,

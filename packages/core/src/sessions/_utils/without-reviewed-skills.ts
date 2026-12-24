@@ -4,6 +4,8 @@ import {
   type StudySession,
   type StudySessionBlock,
   type TransactionClient,
+  and,
+  or,
   prisma,
 } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -41,32 +43,35 @@ export async function withoutReviewedSkills({
 
   const today = getDateInTimeZone({ date: now, timeZone });
 
+  const dayStart = getStartOfLocalDay({ localDate: today, timeZone });
+  const tomorrow = new Date(today.getTime() + MS_PER_DAY);
+  const dayEnd = getStartOfLocalDay({ localDate: tomorrow, timeZone });
+
   const [answers, questions] = await Promise.all([
-    tx.attempt.findMany({
-      select: { itemId: true, skillId: true, studySessionId: true },
-      where: {
-        OR: [
-          ...(answeredItemIds ? [] : [{ fromLesson: false, studySessionId: session.id }]),
-          {
-            answeredAt: {
-              gte: getStartOfLocalDay({ localDate: today, timeZone }),
-              lt: getStartOfLocalDay({
-                localDate: new Date(today.getTime() + MS_PER_DAY),
-                timeZone,
-              }),
-            },
-            studySession: { goalId: { not: session.goalId } },
-          },
-        ],
-        skillId: { in: skillIds },
-        userId: session.userId,
-      },
-    }),
+    tx.orm.public.Attempt.where({ userId: session.userId })
+      .where((attempt) =>
+        and(
+          attempt.skillId.in(skillIds),
+          or(
+            ...(answeredItemIds
+              ? []
+              : [and(attempt.fromLesson.eq(false), attempt.studySessionId.eq(session.id))]),
+            and(
+              attempt.answeredAt.gte(dayStart),
+              attempt.answeredAt.lt(dayEnd),
+              attempt.studySession.some((day) => day.goalId.neq(session.goalId)),
+            ),
+          ),
+        ),
+      )
+      .select("itemId", "skillId", "studySessionId")
+      .all(),
     items ??
-      tx.item.findMany({
-        select: { id: true, skillId: true },
-        where: { id: { in: payload.capsules.flatMap((capsule) => capsule.itemIds) } },
-      }),
+      tx.orm.public.Item.where((row) =>
+        row.id.in(payload.capsules.flatMap((capsule) => capsule.itemIds)),
+      )
+        .select("id", "skillId")
+        .all(),
   ]);
 
   const reviewed = new Set(

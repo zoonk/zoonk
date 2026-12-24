@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { describe, expect, it } from "vitest";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
@@ -78,7 +78,7 @@ describe("practicing a lesson's mistake in the notebook while the lesson is open
     await practice({ dontKnow: true });
 
     await expect(
-      prisma.attempt.count({ where: { stepId: check.id, userId: user.id } }),
+      countRows(prisma.orm.public.Attempt.where({ stepId: check.id, userId: user.id })),
     ).resolves.toBe(1);
 
     const [visit, resumed] = await Promise.all([

@@ -1,5 +1,5 @@
 import { type ExamOutline } from "@zoonk/ai/tasks/curriculum/exam-outline";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, executeSql, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { settleNoticeAreas } from "../../curriculum/settle-notice-areas";
 
@@ -88,12 +88,15 @@ export async function renameLessonSubjects(
     return;
   }
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE plan_items AS item
     SET facts = jsonb_set(item.facts, '{subject,area}', to_jsonb(renamed.name)), updated_at = now()
     FROM unnest(${[...areas.keys()]}::text[], ${[...areas.values()]}::text[]) AS renamed(old, name)
     WHERE item.plan_id = ${planId}::uuid AND item.facts #>> '{subject,area}' = renamed.old AND renamed.old <> renamed.name
-  `;
+  `,
+    tx,
+  );
 }
 
 export async function settleStoredAreas(
@@ -122,9 +125,9 @@ export async function settleStoredAreas(
 
   const ids = entries.map((skill) => skill.key);
 
-  const edges = await tx.skillPrerequisite.findMany({
-    where: { prerequisiteId: { in: ids }, skillId: { in: ids } },
-  });
+  const edges = await tx.orm.public.SkillPrerequisite.where((row) =>
+    and(row.prerequisiteId.in(ids), row.skillId.in(ids)),
+  ).all();
 
   const prerequisites = Map.groupBy(edges, (edge) => edge.skillId);
 

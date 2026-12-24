@@ -1,5 +1,5 @@
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
-import { prisma } from "@zoonk/db";
+import { and, or, prisma } from "@zoonk/db";
 import { COMPANY_WRITER } from "../../../library/courses/whole-course";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { type SentDraft } from "../lesson-draft-contract";
@@ -35,13 +35,13 @@ async function readRows(places: readonly Place[]) {
     places.flatMap((place) => (place.kind === kind ? [place.id] : []));
 
   const [explanations, buddy] = await Promise.all([
-    prisma.answerExplanation.findMany({
-      where: {
-        OR: [{ stepId: { in: idsOf("screen") } }, { itemId: { in: idsOf("question") } }],
-        model: COMPANY_WRITER,
-      },
-    }),
-    prisma.tutorSharedAnswer.findMany({ where: { stepId: { in: idsOf("screen") } } }),
+    prisma.orm.public.AnswerExplanation.where((row) =>
+      and(
+        or(row.stepId.in(idsOf("screen")), row.itemId.in(idsOf("question"))),
+        row.model.eq(COMPANY_WRITER),
+      ),
+    ).all(),
+    prisma.orm.public.TutorSharedAnswer.where((row) => row.stepId.in(idsOf("screen"))).all(),
   ]);
 
   return new Map<string, Row>([
@@ -198,10 +198,12 @@ export async function readDrawings({
   deletedDrawings,
   lessonId,
 }: SentDraft): Promise<{ id: string; screenId: string }[]> {
-  const drawings = await prisma.tutorFigure.findMany({
-    select: { id: true, stepId: true },
-    where: { id: { in: deletedDrawings }, status: "ready", step: { lessonId, ...CURRENT_STEPS } },
-  });
+  const drawings = await prisma.orm.public.TutorFigure.where({ status: "ready" })
+    .where((figure) =>
+      and(figure.id.in(deletedDrawings), figure.step.some({ lessonId, ...CURRENT_STEPS })),
+    )
+    .select("id", "stepId")
+    .all();
 
   return drawings.map(({ id, stepId }) => ({ id, screenId: stepId }));
 }
@@ -215,7 +217,7 @@ export async function readTopics({
   skillIds: readonly string[];
 }): Promise<Part> {
   const ids = topics.flatMap(({ id }) => (skillIds.includes(id) ? [id] : []));
-  const skills = await prisma.skill.findMany({ where: { id: { in: ids } } });
+  const skills = await prisma.orm.public.Skill.where((row) => row.id.in(ids)).all();
 
   const parts = topics.map(({ id, text, was }): Part => {
     const skill = skills.find((row) => row.id === id);

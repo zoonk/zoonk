@@ -10,7 +10,5 @@ export async function readDayProgress(userId: string, isoDate: string) {
 
   cacheTag(getUserProgressCacheTag(userId), getLearnerModelCacheTag(userId));
 
-  return prisma.dailyProgress.findUnique({
-    where: { userDate: { date: fromIsoDate(isoDate), userId } },
-  });
+  return prisma.orm.public.DailyProgress.where({ date: fromIsoDate(isoDate), userId }).first();
 }

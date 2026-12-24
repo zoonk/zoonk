@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { SEED_PERSONA_NAMES } from "@zoonk/db/prisma/seed/learners/seed-personas";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -58,10 +58,13 @@ describe("a persona's copy, opened later", () => {
       expect(unavailable.flat()).toStrictEqual([]);
 
       const [mistakes, blocks] = await Promise.all([
-        prisma.mistake.findMany({ where: { status: "open", userId: copy.userId } }),
-        prisma.studySessionBlock.findMany({
-          where: { session: { userId: copy.userId }, status: "active" },
-        }),
+        prisma.orm.public.Mistake.where({ status: "open", userId: copy.userId }).all(),
+        prisma.orm.public.StudySessionBlock.where((row) =>
+          and(
+            row.session.some((sessionRow) => sessionRow.userId.eq(copy.userId)),
+            row.status.eq("active"),
+          ),
+        ).all(),
       ]);
 
       const practiced = await filterMistakesWithPracticeMaterial({ mistakes });
@@ -87,10 +90,7 @@ describe(seedPathPersonaCopy, () => {
       persona,
     });
 
-    const plan = await prisma.plan.findUniqueOrThrow({
-      include: { items: true },
-      where: { goalId },
-    });
+    const plan = await prisma.orm.public.Plan.where({ goalId }).include("items").firstOrThrow();
 
     expect(plan.inputsKey).toMatch(/^stages:/u);
 
@@ -113,11 +113,17 @@ describe(seedPathPersonaCopy, () => {
       sessionBoundary.getSession.mockResolvedValue({ user: { id: userId } });
 
       const [items, blocks, read] = await Promise.all([
-        prisma.planItem.findMany({ orderBy: { position: "asc" }, where: { plan: { goalId } } }),
-        prisma.studySessionBlock.findMany({
-          include: { session: { select: { localDate: true } } },
-          where: { session: { goalId }, status: "completed" },
-        }),
+        prisma.orm.public.PlanItem.where((row) => row.plan.some((plan) => plan.goalId.eq(goalId)))
+          .orderBy((row) => row.position.asc())
+          .all(),
+        prisma.orm.public.StudySessionBlock.where((row) =>
+          and(
+            row.session.some((sessionRow) => sessionRow.goalId.eq(goalId)),
+            row.status.eq("completed"),
+          ),
+        )
+          .include("session", (sessionRow) => sessionRow.select("localDate"))
+          .all(),
         getGoalNext({ goalId }),
       ]);
 
@@ -132,7 +138,7 @@ describe(seedPathPersonaCopy, () => {
       ).toStrictEqual([]);
 
       expect(blocks.map((block) => block.finishedOn?.getTime())).toStrictEqual(
-        blocks.map((block) => block.session.localDate.getTime()),
+        blocks.map((block) => block.session?.localDate.getTime()),
       );
     },
   );

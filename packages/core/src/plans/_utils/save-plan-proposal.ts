@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, found, jsonAt } from "@zoonk/db";
 import {
   getProposedAreas,
   loadFocusOwnership,
@@ -30,26 +30,32 @@ async function loadProposalAnswer({
   context: PlanContext;
   tx: TransactionClient;
 }) {
-  const current = await tx.lessonQuestion.findFirst({
-    select: { threadId: true },
-    where: {
-      generationRevision: answer.revision,
-      goalId: context.goal.id,
-      id: answer.questionId,
-      status: "running",
-      thread: { userId: context.goal.userId },
-    },
-  });
+  const current = await tx.orm.public.LessonQuestion.where((row) =>
+    and(
+      row.generationRevision.eq(answer.revision),
+      row.goalId.eq(context.goal.id),
+      row.id.eq(answer.questionId),
+      row.status.eq("running"),
+      row.thread.some((entry) => entry.userId.eq(context.goal.userId)),
+    ),
+  )
+    .select("threadId")
+    .first();
 
   if (!current || !answer.replaces) {
     return current;
   }
 
-  const prior = await tx.lessonQuestion.findFirst({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { planChange: { select: { id: true, status: true } } },
-    where: { planChange: { planId: context.plan.id }, threadId: current.threadId },
-  });
+  const prior = await tx.orm.public.LessonQuestion.where((row) =>
+    and(
+      row.planChange.some((entry) => entry.planId.eq(context.plan.id)),
+      row.threadId.eq(current.threadId),
+    ),
+  )
+    .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+    .select("id")
+    .include("planChange", (planChange) => planChange.select("id", "status"))
+    .first();
 
   return prior?.planChange?.id === answer.replaces &&
     (prior.planChange.status === "proposed" || prior.planChange.status === "declined")
@@ -66,7 +72,7 @@ async function isPathFocusDue({
   payload: StoredPlanChangePayload;
   tx: TransactionClient;
 }) {
-  const goal = await tx.goal.findUniqueOrThrow({ where: { id: context.goal.id } });
+  const goal = await tx.orm.public.Goal.where({ id: context.goal.id }).firstOrThrow();
   const areas = getProposedAreas(payload);
   const { focusAreas } = context.state.settings;
 
@@ -85,14 +91,15 @@ async function isPathFocusDue({
     return false;
   }
 
-  const previous = await tx.planChange.findMany({
-    select: { payload: true, status: true },
-    where: {
-      payload: { equals: FOCUS_TEST_SOURCE, path: ["source"] },
-      planId: context.plan.id,
-      status: { in: ["proposed", "declined", "undone"] },
-    },
-  });
+  const previous = await tx.orm.public.PlanChange.where((row, tools) =>
+    and(
+      jsonAt(tools, row.payload, ["source"]).eq(FOCUS_TEST_SOURCE),
+      row.planId.eq(context.plan.id),
+      row.status.in(["proposed", "declined", "undone"]),
+    ),
+  )
+    .select("payload", "status")
+    .all();
 
   return !previous.some(
     (change) =>
@@ -132,36 +139,36 @@ export async function savePlanProposal({
 
       const deepen = operations.find((operation) => operation.kind === "deepenTopic");
 
-      const created = await tx.planChange.create({
-        data: {
-          ...(deepen && { id: deepen.requestId }),
-          kind: "edited",
-          payload,
-          planId: context.plan.id,
-          reason,
-          status: "proposed",
-          ...provenance,
-        },
+      const created = await tx.orm.public.PlanChange.create({
+        ...(deepen && { id: deepen.requestId }),
+        kind: "edited",
+        payload,
+        planId: context.plan.id,
+        reason,
+        status: "proposed",
+        ...provenance,
       });
 
       await extraWrites?.(tx);
 
       if (answer) {
-        await tx.lessonQuestion.update({
-          data: { planChangeId: created.id },
-          where: { id: answer.questionId },
-        });
+        await found(
+          tx.orm.public.LessonQuestion.where({ id: answer.questionId }).updateAll({
+            planChangeId: created.id,
+          }),
+        );
       }
 
-      if (answer?.replaces) {
-        await tx.planChange.updateMany({
-          data: { status: "replaced" },
-          where: {
-            id: answer.replaces,
-            planId: context.plan.id,
-            status: { in: ["proposed", "declined"] },
-          },
-        });
+      const replacedId = answer?.replaces;
+
+      if (replacedId) {
+        await tx.orm.public.PlanChange.where((row) =>
+          and(
+            row.id.eq(replacedId),
+            row.planId.eq(context.plan.id),
+            row.status.in(["proposed", "declined"]),
+          ),
+        ).updateAndCount({ status: "replaced" });
       }
 
       const replaced = await replaceWaitingProposals({

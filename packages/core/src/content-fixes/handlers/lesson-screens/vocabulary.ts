@@ -31,20 +31,26 @@ async function readVocabularyBank(
 
   const organization =
     declaredWords.length + declaredSentences.length > 0
-      ? await db.organization.findUnique({
-          select: { id: true, slug: true },
-          where: org ? { id: org } : { slug: AI_ORG_SLUG },
-        })
+      ? await db.orm.public.Organization.where(org ? { id: org } : { slug: AI_ORG_SLUG })
+          .select("id", "slug")
+          .first()
       : null;
 
-  const scope = { organizationId: organization?.id, targetLanguage: targetLanguage ?? "" };
+  const scope = organization && {
+    organizationId: organization.id,
+    targetLanguage: targetLanguage ?? "",
+  };
 
   const [bankWords, bankSentences] = await Promise.all([
-    organization && declaredWords.length > 0
-      ? db.word.findMany({ where: { ...scope, word: { in: declaredWords } } })
+    scope && declaredWords.length > 0
+      ? db.orm.public.Word.where(scope)
+          .where((row) => row.word.in(declaredWords))
+          .all()
       : [],
-    organization && declaredSentences.length > 0
-      ? db.sentence.findMany({ where: { ...scope, sentence: { in: declaredSentences } } })
+    scope && declaredSentences.length > 0
+      ? db.orm.public.Sentence.where(scope)
+          .where((row) => row.sentence.in(declaredSentences))
+          .all()
       : [],
   ]);
 

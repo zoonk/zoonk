@@ -43,17 +43,15 @@ async function subscribedLearner(subscription: Stripe.Subscription) {
   const user = await userFixture();
   vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
 
-  await prisma.subscription.create({
-    data: {
-      cancelAt: subscription.cancel_at ? new Date(subscription.cancel_at * 1000) : null,
-      cancelAtPeriodEnd: subscription.cancel_at_period_end,
-      periodEnd: new Date(subscription.items.data[0]!.current_period_end * 1000),
-      plan: "plus",
-      provider: "stripe",
-      referenceId: user.id,
-      status: subscription.status,
-      stripeSubscriptionId: subscription.id,
-    },
+  await prisma.orm.public.Subscription.create({
+    cancelAt: subscription.cancel_at ? new Date(subscription.cancel_at * 1000) : null,
+    cancelAtPeriodEnd: subscription.cancel_at_period_end,
+    periodEnd: new Date(subscription.items.data[0]!.current_period_end * 1000),
+    plan: "plus",
+    provider: "stripe",
+    referenceId: user.id,
+    status: subscription.status,
+    stripeSubscriptionId: subscription.id,
   });
 
   stripe.retrieve.mockResolvedValue(subscription);
@@ -73,16 +71,14 @@ async function subscribedLearner(subscription: Stripe.Subscription) {
 }
 
 async function addNewerStorePlus(userId: string) {
-  await prisma.subscription.create({
-    data: {
-      periodEnd: new Date(Date.now() + 86_400_000),
-      plan: "plus",
-      provider: "apple",
-      providerSubscriptionId: randomUUID(),
-      referenceId: userId,
-      status: "active",
-      userId,
-    },
+  await prisma.orm.public.Subscription.create({
+    periodEnd: new Date(Date.now() + 86_400_000),
+    plan: "plus",
+    provider: "apple",
+    providerSubscriptionId: randomUUID(),
+    referenceId: userId,
+    status: "active",
+    userId,
   });
 }
 
@@ -113,7 +109,7 @@ describe("website Plus cancellation", () => {
       expect(stripe.cancel).not.toHaveBeenCalled();
 
       await expect(
-        prisma.subscription.findFirst({ where: { referenceId: user.id } }),
+        prisma.orm.public.Subscription.where({ referenceId: user.id }).first(),
       ).resolves.toMatchObject({ cancelAt: endsAt, cancelAtPeriodEnd: true, status: "active" });
     },
   );
@@ -138,7 +134,7 @@ describe("website Plus cancellation", () => {
       expect(stripe.update).not.toHaveBeenCalled();
 
       await expect(
-        prisma.subscription.findFirst({ where: { referenceId: user.id } }),
+        prisma.orm.public.Subscription.where({ referenceId: user.id }).first(),
       ).resolves.toMatchObject({ status: "canceled" });
     },
   );
@@ -155,7 +151,7 @@ describe("website Plus cancellation", () => {
     });
 
     await expect(
-      prisma.subscription.findFirst({ where: { provider: "apple", userId: user.id } }),
+      prisma.orm.public.Subscription.where({ provider: "apple", userId: user.id }).first(),
     ).resolves.toMatchObject({ cancelAtPeriodEnd: false, status: "active" });
   });
 
@@ -173,7 +169,7 @@ describe("website Plus cancellation", () => {
     expect(stripe.update).toHaveBeenCalledExactlyOnceWith(subscription.id, { cancel_at: "" });
 
     await expect(
-      prisma.subscription.findFirst({ where: { referenceId: user.id } }),
+      prisma.orm.public.Subscription.where({ referenceId: user.id }).first(),
     ).resolves.toMatchObject({ cancelAt: null, cancelAtPeriodEnd: false, status: "active" });
   });
 
@@ -255,7 +251,7 @@ describe("website Plus cancellation", () => {
       await expect(action()).resolves.toStrictEqual({ status: "unavailable" });
 
       await expect(
-        prisma.subscription.findFirst({ where: { referenceId: user.id } }),
+        prisma.orm.public.Subscription.where({ referenceId: user.id }).first(),
       ).resolves.toMatchObject({
         cancelAt: liveEnding ? periodEnd : null,
         cancelAtPeriodEnd: liveEnding,
@@ -356,7 +352,7 @@ describe("website Plus cancellation", () => {
     await expect(cancelWebPlus()).rejects.toThrow("Stripe unavailable");
 
     await expect(
-      prisma.subscription.findFirst({ where: { referenceId: user.id } }),
+      prisma.orm.public.Subscription.where({ referenceId: user.id }).first(),
     ).resolves.toMatchObject({ cancelAtPeriodEnd: false });
   });
 });

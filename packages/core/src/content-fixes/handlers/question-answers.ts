@@ -23,10 +23,9 @@ export async function readQuestionAnswers(
   db: TransactionClient,
   itemId: string,
 ): Promise<CompanyAnswers> {
-  const rows = await db.answerExplanation.findMany({
-    orderBy: { id: "asc" },
-    where: { itemId, model: COMPANY_WRITER },
-  });
+  const rows = await db.orm.public.AnswerExplanation.where({ itemId, model: COMPANY_WRITER })
+    .orderBy((row) => row.id.asc())
+    .all();
 
   return rows.map(({ explanation, normalizedAnswer }) => ({
     asked: { kind: "answer", words: normalizedAnswer },
@@ -102,9 +101,10 @@ export async function moveCompanyAnswers(
     to: string;
   },
 ): Promise<void> {
-  const written = await tx.answerExplanation.findMany({
-    where: { itemId: from.id, model: COMPANY_WRITER },
-  });
+  const written = await tx.orm.public.AnswerExplanation.where({
+    itemId: from.id,
+    model: COMPANY_WRITER,
+  }).all();
 
   const changed = new Map(
     answers.map(({ after, answer }) => [normalizeTypedAnswer(answer), after]),
@@ -131,7 +131,7 @@ export async function moveCompanyAnswers(
   const rows = [...kept.map(({ createdAt: _createdAt, id: _id, ...row }) => row), ...added];
 
   const wanted = new Map(rows.map((row) => [toKey(row), row]));
-  const there = await tx.answerExplanation.findMany({ where: { itemId } });
+  const there = await tx.orm.public.AnswerExplanation.where({ itemId }).all();
 
   const stays = there.filter(
     (row) =>
@@ -142,13 +142,15 @@ export async function moveCompanyAnswers(
     (row) => !stays.includes(row) && (row.model === COMPANY_WRITER || wanted.has(toKey(row))),
   );
 
-  await tx.answerExplanation.deleteMany({ where: { id: { in: goes.map(({ id }) => id) } } });
+  await tx.orm.public.AnswerExplanation.where((row) =>
+    row.id.in(goes.map(({ id }) => id)),
+  ).deleteAndCount();
 
   for (const row of stays) {
     wanted.delete(toKey(row));
   }
 
-  await tx.answerExplanation.createMany({
-    data: [...wanted.values()].map((row) => ({ ...row, itemId })),
-  });
+  await tx.orm.public.AnswerExplanation.createAndCount(
+    [...wanted.values()].map((row) => ({ ...row, itemId })),
+  );
 }

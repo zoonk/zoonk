@@ -1,8 +1,8 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, prisma } from "@zoonk/db";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
-import { CURRENT_STEPS } from "../lessons/lesson-versions";
+import { isCurrentStep } from "../lessons/lesson-versions";
 import { createSourceChangeNotice } from "./content-review-flags";
 
 export type SourceEditionNotice = {
@@ -12,10 +12,7 @@ export type SourceEditionNotice = {
 };
 
 async function readCurrentEdition(tx: TransactionClient, sourceId: string): Promise<string> {
-  const source = await tx.source.findUnique({
-    select: { replacedById: true },
-    where: { id: sourceId },
-  });
+  const source = await tx.orm.public.Source.where({ id: sourceId }).select("replacedById").first();
 
   return source?.replacedById ?? sourceId;
 }
@@ -38,19 +35,16 @@ export async function replaceSourceEdition({
     return { noticeId: null, sourceId };
   }
 
-  return prisma.$transaction(async (tx) => {
-    const next = await tx.source.findUnique({
-      select: { contentHash: true, replacedById: true },
-      where: { id: sourceId },
-    });
+  return prisma.transaction(async (tx) => {
+    const next = await tx.orm.public.Source.where({ id: sourceId })
+      .select("contentHash", "replacedById")
+      .first();
 
     const claimed =
       next && !next.replacedById
-        ? await tx.source.updateManyAndReturn({
-            data: { nextCheckAt: null, replacedById: sourceId },
-            select: { contentHash: true },
-            where: { id: previousSourceId, replacedById: null },
-          })
+        ? await tx.orm.public.Source.where({ id: previousSourceId, replacedById: null })
+            .select("contentHash")
+            .updateAll({ nextCheckAt: null, replacedById: sourceId })
         : [];
 
     const [previous] = claimed;
@@ -60,22 +54,26 @@ export async function replaceSourceEdition({
     }
 
     // Editions the old one replaced point at the newest, so every replaced edition is one step from it.
-    await tx.source.updateMany({
-      data: { replacedById: sourceId },
-      where: { replacedById: previousSourceId },
+    await tx.orm.public.Source.where({ replacedById: previousSourceId }).updateAndCount({
+      replacedById: sourceId,
     });
 
-    await tx.sourceLookup.updateMany({
-      data: { checkedAt: new Date(), sourceId },
-      where: { sourceId: previousSourceId },
+    await tx.orm.public.SourceLookup.where({ sourceId: previousSourceId }).updateAndCount({
+      checkedAt: new Date(),
+      sourceId,
     });
 
     // A law's articles keep their numbers and a guideline's pages are picked when read.
-    await tx.lessonSource.deleteMany({
-      where: { lesson: { sources: { some: { sourceId } } }, sourceId: previousSourceId },
-    });
+    await tx.orm.public.LessonSource.where((row) =>
+      and(
+        row.lesson.some((lesson) => lesson.sources.some((source) => source.sourceId.eq(sourceId))),
+        row.sourceId.eq(previousSourceId),
+      ),
+    ).deleteAndCount();
 
-    await tx.lessonSource.updateMany({ data: { sourceId }, where: { sourceId: previousSourceId } });
+    await tx.orm.public.LessonSource.where({ sourceId: previousSourceId }).updateAndCount({
+      sourceId,
+    });
 
     const created = await createSourceChangeNotice({
       data: {
@@ -92,17 +90,20 @@ export async function replaceSourceEdition({
       tx,
     });
 
-    const flagged = await tx.contentReviewFlag.findMany({
-      select: { lessonId: true },
-      where: { lessonId: { not: null }, noticeId: created.id },
-    });
+    const flagged = await tx.orm.public.ContentReviewFlag.where((row) =>
+      and(row.lessonId.isNotNull(), row.noticeId.eq(created.id)),
+    )
+      .select("lessonId")
+      .all();
 
     const lessonIds = flagged.flatMap((flag) => flag.lessonId ?? []);
 
     if (lessonIds.length > 0) {
-      await tx.tutorSharedAnswer.deleteMany({
-        where: { step: { lessonId: { in: lessonIds }, ...CURRENT_STEPS } },
-      });
+      await tx.orm.public.TutorSharedAnswer.where((answer) =>
+        answer.step.some((step, tools) =>
+          and(isCurrentStep(step, tools), step.lessonId.in(lessonIds)),
+        ),
+      ).deleteAndCount();
     }
 
     await scheduleFreshnessChecks({ db: tx, targets: [{ kind: "source", sourceId }] });

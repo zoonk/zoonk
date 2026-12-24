@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, prisma } from "@zoonk/db";
+import { and, not, prisma } from "@zoonk/db";
 import { type ContentOwner, LIBRARY_OWNER, sharedLessonsOf } from "../_utils/content-organization";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { readLessonMap } from "../lessons/lesson-map";
@@ -18,34 +18,28 @@ export async function findSecondTakeSource({
   ownerId: string | null;
   skillId: string;
 }) {
-  const lessons = await prisma.lesson.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: {
-      canDo: true,
-      description: true,
-      homeChapter: {
-        select: {
-          homeCourse: { select: { audience: true, country: true, title: true } },
-          title: true,
-        },
-      },
-      id: true,
-      identityKey: true,
-      level: true,
-      summary: true,
-      title: true,
-    },
-    where: {
-      AND: ownerId ? libraryRowsVisibleTo(ownerId) : sharedLessonsOf(contentOwner),
-      NOT: SECOND_TAKE_KEY_WHERE,
-      contentStatus: "completed",
-      language,
-      setAsideAt: null,
-      skills: { some: { skillId } },
-      steps: { some: CURRENT_STEPS },
-      summary: { not: DbNull },
-    },
-  });
+  const lessons = await prisma.orm.public.Lesson.where({
+    contentStatus: "completed",
+    language,
+    setAsideAt: null,
+  })
+    .where(ownerId ? libraryRowsVisibleTo(ownerId) : sharedLessonsOf(contentOwner))
+    .where((lesson, tools) =>
+      and(
+        not(SECOND_TAKE_KEY_WHERE(lesson, tools)),
+        lesson.skills.some({ skillId }),
+        lesson.steps.some(CURRENT_STEPS),
+        lesson.summary.isNotNull(),
+      ),
+    )
+    .orderBy([(lesson) => lesson.createdAt.asc(), (lesson) => lesson.id.asc()])
+    .select("canDo", "description", "id", "identityKey", "level", "summary", "title")
+    .include("homeChapter", (chapter) =>
+      chapter
+        .select("title")
+        .include("homeCourse", (course) => course.select("audience", "country", "title")),
+    )
+    .all();
 
   const mapped = lessons.flatMap(({ summary, ...lesson }) => {
     const map = readLessonMap(summary);

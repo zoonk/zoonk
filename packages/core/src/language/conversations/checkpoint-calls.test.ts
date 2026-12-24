@@ -1,5 +1,5 @@
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
   studySessionBlockFixture,
@@ -43,24 +43,24 @@ async function reachedCheckpointFixture({ speaking }: { speaking: number }) {
     throw new Error("Expected each unit's checkpoint");
   }
 
-  await prisma.subscription.create({
-    data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+  await prisma.orm.public.Subscription.create({
+    plan: "plus",
+    provider: "zoonk",
+    referenceId: user.id,
+    status: "active",
   });
 
   const [session] = await Promise.all([
     studySessionFixture({ goalId: goal.id, userId: user.id }),
-    prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { id: { in: [...items.slice(0, 2).map((item) => item.id), arrived.id] } },
-    }),
-    prisma.languageSkillLevel.create({
-      data: {
-        language: "en",
-        score: speaking,
-        skill: "speaking",
-        startScore: speaking,
-        userId: user.id,
-      },
+    prisma.orm.public.PlanItem.where((row) =>
+      row.id.in([...items.slice(0, 2).map((item) => item.id), arrived.id]),
+    ).updateAndCount({ status: "done" }),
+    prisma.orm.public.LanguageSkillLevel.create({
+      language: "en",
+      score: speaking,
+      skill: "speaking",
+      startScore: speaking,
+      userId: user.id,
     }),
   ]);
 
@@ -92,10 +92,9 @@ async function waitingCheckpointFixture({
 }) {
   const setup = await reachedCheckpointFixture({ speaking });
 
-  const block = await prisma.studySessionBlock.update({
-    data: { position: 1 },
-    where: { id: setup.block.id },
-  });
+  const block = await found(
+    prisma.orm.public.StudySessionBlock.where({ id: setup.block.id }).updateAll({ position: 1 }),
+  );
 
   const earlier = await studySessionBlockFixture({
     kind: reason === "lessons" ? "learn" : "checkpoint",
@@ -104,7 +103,9 @@ async function waitingCheckpointFixture({
     sessionId: block.sessionId,
   });
 
-  const session = await prisma.studySession.findUniqueOrThrow({ where: { id: block.sessionId } });
+  const session = await prisma.orm.public.StudySession.where({
+    id: block.sessionId,
+  }).firstOrThrow();
 
   return { ...setup, block, earlier, session };
 }
@@ -142,8 +143,8 @@ describe("language checkpoint calls", () => {
     await expect(connectTestCall(call.conversationId)).resolves.toMatchObject({ status: "ready" });
 
     const [started, paused] = await Promise.all([
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: other.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
+      prisma.orm.public.StudySessionBlock.where({ id: other.id }).firstOrThrow(),
     ]);
 
     expect(readBlockPayload(started).timing).toMatchObject({
@@ -165,9 +166,8 @@ describe("language checkpoint calls", () => {
 
     await connectTestCall(call.conversationId);
 
-    await prisma.subscription.updateMany({
-      data: { status: "canceled" },
-      where: { referenceId: user.id },
+    await prisma.orm.public.Subscription.where({ referenceId: user.id }).updateAndCount({
+      status: "canceled",
     });
 
     await expect(openLanguageCheckpointCall(block.id)).resolves.toStrictEqual({
@@ -204,7 +204,7 @@ describe("language checkpoint calls", () => {
     ).resolves.toMatchObject({ status: "preparing" });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: earlier.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: earlier.id }).firstOrThrow(),
     ).resolves.toStrictEqual(earlier);
 
     expect(generateConversationScenario).not.toHaveBeenCalled();
@@ -213,10 +213,9 @@ describe("language checkpoint calls", () => {
   it("opens the call of the stop's own unit for a block from before stages, whatever unit is next", async () => {
     const { block, items, renting } = await waitingCheckpointFixture({ reason: "challenge" });
 
-    await prisma.planItem.updateMany({
-      data: { status: "todo" },
-      where: { id: { in: items.map((item) => item.id) } },
-    });
+    await prisma.orm.public.PlanItem.where((row) =>
+      row.id.in(items.map((item) => item.id)),
+    ).updateAndCount({ status: "todo" });
 
     await expect(
       startLanguageConversation({ blockId: block.id, kind: "checkpoint" }),
@@ -226,12 +225,16 @@ describe("language checkpoint calls", () => {
   it("leaves the block as it was while its call is written, then starts it once written", async () => {
     const { block, earlier, user } = await waitingCheckpointFixture({ reason: "lessons" });
 
-    await prisma.studySessionBlock.update({
-      data: { status: "skipped" },
-      where: { id: earlier.id },
-    });
+    await found(
+      prisma.orm.public.StudySessionBlock.where({ id: earlier.id }).updateAll({
+        status: "skipped",
+      }),
+    );
 
-    const pending = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+    const pending = await prisma.orm.public.StudySessionBlock.where({
+      id: block.id,
+    }).firstOrThrow();
+
     const started = await startLanguageConversation({ blockId: block.id, kind: "checkpoint" });
 
     expect(started).toMatchObject({
@@ -242,7 +245,7 @@ describe("language checkpoint calls", () => {
     expect(generateConversationScenario).not.toHaveBeenCalled();
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
     ).resolves.toStrictEqual(pending);
 
     if (started.status !== "preparing") {
@@ -256,7 +259,7 @@ describe("language checkpoint calls", () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
     ).resolves.toMatchObject({ startedAt: expect.any(Date), status: "active" });
 
     expect(generateConversationScenario).toHaveBeenCalledOnce();
@@ -277,7 +280,7 @@ describe("language checkpoint calls", () => {
     expect(generateConversationScenario).not.toHaveBeenCalled();
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
     ).resolves.toStrictEqual(block);
 
     const started = await startLanguageConversation({ blockId: block.id, kind: "checkpoint" });
@@ -296,7 +299,7 @@ describe("language checkpoint calls", () => {
     ).resolves.toStrictEqual(started);
 
     await expect(
-      prisma.languageConversation.count({ where: { studyBlockId: block.id } }),
+      countRows(prisma.orm.public.LanguageConversation.where({ studyBlockId: block.id })),
     ).resolves.toBe(1);
   });
 
@@ -326,7 +329,7 @@ describe("language checkpoint calls", () => {
     expect(generateConversationScenario).not.toHaveBeenCalled();
 
     await expect(
-      prisma.languageConversation.count({ where: { studyBlockId: block.id } }),
+      countRows(prisma.orm.public.LanguageConversation.where({ studyBlockId: block.id })),
     ).resolves.toBe(0);
 
     if (asked.status !== "preparing") {
@@ -381,7 +384,7 @@ describe("language checkpoint calls", () => {
     await startLanguageConversation({ blockId: block.id, kind: "checkpoint" });
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { studyBlockId: block.id } }),
+      prisma.orm.public.LanguageConversation.where({ studyBlockId: block.id }).firstOrThrow(),
     ).resolves.toMatchObject({ level: "B1", titleSnapshot: B1_SCENARIO.title });
   });
 
@@ -410,17 +413,18 @@ async function upcomingCallFixture({ speaking }: { speaking: number }) {
   }
 
   await Promise.all([
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     }),
-    prisma.languageSkillLevel.create({
-      data: {
-        language: "en",
-        score: speaking,
-        skill: "speaking",
-        startScore: speaking,
-        userId: user.id,
-      },
+    prisma.orm.public.LanguageSkillLevel.create({
+      language: "en",
+      score: speaking,
+      skill: "speaking",
+      startScore: speaking,
+      userId: user.id,
     }),
   ]);
 
@@ -462,10 +466,10 @@ describe("a language checkpoint's challenge intro", () => {
       startLanguageConversation({ blockId: block.id, kind: "checkpoint" }),
     ).resolves.toMatchObject({ status: "ready" });
 
-    await prisma.languageSkillLevel.updateMany({
-      data: { score: 2 },
-      where: { skill: "speaking", userId: user.id },
-    });
+    await prisma.orm.public.LanguageSkillLevel.where({
+      skill: "speaking",
+      userId: user.id,
+    }).updateAndCount({ score: 2 });
 
     const intro = await introOf(boss.id);
 

@@ -40,18 +40,17 @@ export async function lessonProblem(
     whole?: boolean;
   },
 ): Promise<string | null> {
-  const lesson = await db.lesson.findUnique({
-    select: {
-      contentStatus: true,
-      identityKey: true,
-      ownerId: true,
-      setAsideAt: true,
-      specStatus: true,
-      targetLanguage: true,
-      visibility: true,
-    },
-    where: { id: lessonId },
-  });
+  const lesson = await db.orm.public.Lesson.where({ id: lessonId })
+    .select(
+      "contentStatus",
+      "identityKey",
+      "ownerId",
+      "setAsideAt",
+      "specStatus",
+      "targetLanguage",
+      "visibility",
+    )
+    .first();
 
   if (!lesson) {
     return `No Lesson with id ${lessonId}.`;

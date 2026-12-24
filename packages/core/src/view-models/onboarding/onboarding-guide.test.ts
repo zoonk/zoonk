@@ -99,7 +99,7 @@ describe("the onboarding guide", () => {
     });
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: created.id } }),
+      prisma.orm.public.Goal.where({ id: created.id }).firstOrThrow(),
     ).resolves.toMatchObject({ questionsLaterAt: null });
 
     const overview = await goalFixture({

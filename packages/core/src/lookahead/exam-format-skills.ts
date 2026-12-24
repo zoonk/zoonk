@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import {
   type ExamAnswerFormat,
@@ -8,7 +8,7 @@ import {
 } from "../exams/mocks/mock-format-mix";
 import { readLearnerExamContent } from "../library/exams/words/learner-exam";
 import { ANY_NUMBER } from "../library/items/_utils/numeric-entry";
-import { ITEM_WRITING_SKILL_SELECT } from "../library/items/item-writing-skill";
+import { ITEM_WRITING_SKILL } from "../library/items/item-writing-skill";
 import { takesNumericAnswers } from "../library/items/numeric-skills";
 import { listPastQuestionExamples } from "../library/items/past-question-examples";
 import { LIBRARY_BANK } from "../library/items/question-bank";
@@ -115,17 +115,16 @@ export async function pickExamFormatSkills({
 
   const areas = new Map(rankedSkills.map((skill) => [skill.skillId, getSkillArea(skill)]));
 
-  const rows = await prisma.skill.findMany({
-    select: {
-      ...ITEM_WRITING_SKILL_SELECT,
-      isQuantitative: true,
-      items: {
-        select: { content: true, examBlueprintId: true, format: true },
-        where: { format: { in: ["multipleChoice", "numeric"] }, mockOnly: false },
-      },
-    },
-    where: { id: { in: ranked } },
-  });
+  const rows = await prisma.orm.public.Skill.where((skill) => skill.id.in(ranked))
+    .select(...ITEM_WRITING_SKILL, "isQuantitative")
+    .include("items", (items) =>
+      items
+        .where((item) =>
+          and(item.format.in(["multipleChoice", "numeric"]), item.mockOnly.eq(false)),
+        )
+        .select("content", "examBlueprintId", "format"),
+    )
+    .all();
 
   const skills = ranked.flatMap((id) => {
     const row = rows.find((candidate) => candidate.id === id);

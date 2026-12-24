@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma, queryRows, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { loadGoalPlannerLessons } from "../../plans/_utils/planner-lessons";
@@ -30,8 +30,8 @@ async function readManifestAtToken({
   goalId,
   lessonIds,
 }: ManifestRequest): Promise<PlanGenerationManifest | null> {
-  const token = await prisma.plan.findUnique({ where: { goalId } });
-  const goal = token ? await prisma.goal.findUnique({ where: { id: goalId } }) : null;
+  const token = await prisma.orm.public.Plan.where({ goalId }).first();
+  const goal = token ? await prisma.orm.public.Goal.where({ id: goalId }).first() : null;
 
   if (!token || !goal || goal.status !== "active") {
     return null;
@@ -39,10 +39,9 @@ async function readManifestAtToken({
 
   const graph = parsePlanGraph(token.graph);
 
-  const items = await prisma.planItem.findMany({
-    orderBy: { position: "asc" },
-    where: { kind: "lesson", planId: token.id },
-  });
+  const items = await prisma.orm.public.PlanItem.where({ kind: "lesson", planId: token.id })
+    .orderBy((row) => row.position.asc())
+    .all();
 
   const standIns = items.filter((item) => item.lessonId === null && item.status === "todo");
 
@@ -53,10 +52,10 @@ async function readManifestAtToken({
   const skipped = getSkippedSkillIds({ graph, settings: token.settings });
   const placementAhead = isPlacementAhead(isJsonObject(goal.details) ? goal.details : {});
 
-  const lessons = await prisma.lesson.findMany({
-    select: { id: true, updatedAt: true, visibility: true },
-    where: { ...libraryRowsVisibleTo(goal.userId), id: { in: [...lessonIds] }, setAsideAt: null },
-  });
+  const lessons = await prisma.orm.public.Lesson.where(libraryRowsVisibleTo(goal.userId))
+    .where((row) => and(row.id.in([...lessonIds]), row.setAsideAt.isNull()))
+    .select("id", "updatedAt", "visibility")
+    .all();
 
   const targets = lessons.flatMap((lesson) => {
     if (placementAhead && lesson.visibility === "private") {
@@ -88,10 +87,9 @@ async function readManifestAtToken({
       : [];
   });
 
-  const current = await prisma.plan.findUnique({
-    select: { inputVersion: true, version: true },
-    where: { id: token.id },
-  });
+  const current = await prisma.orm.public.Plan.where({ id: token.id })
+    .select("inputVersion", "version")
+    .first();
 
   if (current?.inputVersion !== token.inputVersion || current.version !== token.version) {
     throw new PlanConflictError();
@@ -134,7 +132,8 @@ export async function readCurrentGenerationTargets({
 
   const { basis } = manifest;
 
-  const rows = await prisma.$queryRaw<{ lessonId: string }[]>`
+  const rows = await queryRows(
+    sql`
     SELECT t.value->>'lessonId' AS "lessonId"
     FROM plans p
     JOIN goals g ON g.id = p.goal_id
@@ -152,7 +151,9 @@ export async function readCurrentGenerationTargets({
         WHERE i.plan_id = p.id AND i.status = 'todo' AND i.kind = 'lesson'
           AND i.id::text IN (SELECT jsonb_array_elements_text(t.value->'sourceItemIds'))
       )
-  `;
+  `,
+    { lessonId: "pg/text@1" },
+  );
 
   const current = new Set(rows.map((row) => row.lessonId));
   return lessonIds.filter((lessonId) => current.has(lessonId));

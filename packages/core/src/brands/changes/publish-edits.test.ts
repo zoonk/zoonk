@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { type JsonObject } from "@zoonk/utils/json";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
@@ -33,7 +33,7 @@ describe(publishEdits, () => {
     ).resolves.toMatchObject({ kept: ["title"], status: "published" });
 
     await expect(
-      prisma.brandOpening.findUniqueOrThrow({ where: { id: opening.id } }),
+      prisma.orm.public.BrandOpening.where({ id: opening.id }).firstOrThrow(),
     ).resolves.toMatchObject({ place: "Porto", title: "Support lead" });
 
     const order = {
@@ -58,7 +58,11 @@ describe(publishEdits, () => {
     await signInAs(owner);
 
     const map = { id: chapterMap.id, model: "ChapterMindMap" };
-    const { structure } = await prisma.chapterMindMap.findUniqueOrThrow({ where: { id: map.id } });
+
+    const { structure } = await prisma.orm.public.ChapterMindMap.where({
+      id: map.id,
+    }).firstOrThrow();
+
     const theirs = { ...(structure as JsonObject), centralIdea: "Their main idea" };
 
     await expect(
@@ -80,7 +84,7 @@ describe(publishEdits, () => {
     ).resolves.toStrictEqual({ status: "changed" });
 
     await expect(
-      prisma.chapterLesson.count({ where: { chapterId, lessonId: otherLessonId } }),
+      countRows(prisma.orm.public.ChapterLesson.where({ chapterId, lessonId: otherLessonId })),
     ).resolves.toBe(1);
   });
 
@@ -113,7 +117,7 @@ describe(setBrandLanguage, () => {
     await setBrandLanguage({ language: "en", on: false, organizationId });
 
     await expect(
-      prisma.brandSite.findUniqueOrThrow({ where: { organizationId } }),
+      prisma.orm.public.BrandSite.where({ organizationId }).firstOrThrow(),
     ).resolves.toMatchObject({ languages: ["en", "es", "fr"] });
   });
 });

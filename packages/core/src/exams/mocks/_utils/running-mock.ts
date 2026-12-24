@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, or, prisma } from "@zoonk/db";
 import { cacheTag, io } from "next/cache";
 import { getLearnerModelCacheTag } from "../../../cache/tags";
 import { getRequestInstant } from "../../../learner/facts/request-instant";
@@ -36,18 +36,10 @@ export async function findRunningMockId({
 }
 
 async function runningMocks(userId: string, now: number) {
-  const mocks = await prisma.mockExam.findMany({
-    select: {
-      answers: { select: { answer: true } },
-      blockId: true,
-      conditions: true,
-      id: true,
-      sectionIndex: true,
-      sectionStartedAt: true,
-      status: true,
-    },
-    where: { status: "active", userId },
-  });
+  const mocks = await prisma.orm.public.MockExam.where({ status: "active", userId })
+    .select("blockId", "conditions", "id", "sectionIndex", "sectionStartedAt", "status")
+    .include("answers", (answers) => answers.select("answer"))
+    .all();
 
   return mocks.flatMap((mock) => {
     const conditions = mockConditionsSchema.safeParse(mock.conditions).data;
@@ -58,17 +50,18 @@ async function runningMocks(userId: string, now: number) {
   });
 }
 
-export async function outsideRunningMock(userId: string) {
+async function readRunningSectionIds(userId: string): Promise<string[]> {
   "use cache: private";
   cacheTag(getLearnerModelCacheTag(userId));
   const now = await getRequestInstant();
   const mocks = await runningMocks(userId, now.getTime());
 
-  const sections = mocks.flatMap(({ conditions }) =>
+  return mocks.flatMap(({ conditions }) =>
     conditions.sections.flatMap((section) => section.speakingSectionId ?? []),
   );
+}
 
-  return sections.length > 0
-    ? { OR: [{ sectionId: null }, { sectionId: { notIn: sections } }] }
-    : {};
+export async function outsideRunningMock(userId: string): Promise<Filter<"LanguageConversation">> {
+  const sections = await readRunningSectionIds(userId);
+  return (call) => or(call.sectionId.isNull(), call.sectionId.notIn(sections));
 }

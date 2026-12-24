@@ -1,6 +1,16 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { type BrandSite, prisma } from "@zoonk/db";
+import {
+  type BrandSite,
+  and,
+  countRows,
+  found,
+  likePattern,
+  listOf,
+  or,
+  prisma,
+  related,
+} from "@zoonk/db";
 import { isValidLocale } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
@@ -34,35 +44,31 @@ export async function listBrandPages({
     return staff;
   }
 
-  const where = {
-    organization: search
-      ? {
-          OR: [
-            { domain: { contains: search.toLowerCase() } },
-            { slug: { contains: search.toLowerCase() } },
-            { name: { contains: search, mode: "insensitive" as const } },
-          ],
-        }
-      : undefined,
-  };
+  const matching = prisma.orm.public.BrandSite.with(
+    (sites) =>
+      search &&
+      sites.where((site) =>
+        site.organization.some((company) =>
+          or(
+            company.domain.like(likePattern.contains(search.toLowerCase())),
+            company.slug.like(likePattern.contains(search.toLowerCase())),
+            company.name.ilike(likePattern.contains(search)),
+          ),
+        ),
+      ),
+  );
 
   const [rows, total] = await Promise.all([
-    prisma.brandSite.findMany({
-      orderBy: [{ prospectedAt: { nulls: "last", sort: "desc" } }, { id: "desc" }],
-      select: {
-        claimedAt: true,
-        firstOpenedAt: true,
-        organization: { select: { domain: true, logo: true, name: true, slug: true } },
-        organizationId: true,
-        previewKey: true,
-        removedAt: true,
-        state: true,
-      },
-      skip: offset,
-      take: limit,
-      where,
-    }),
-    prisma.brandSite.count({ where }),
+    matching
+      .orderBy([(row) => row.prospectedAt.desc({ nulls: "last" }), (row) => row.id.desc()])
+      .offset(offset)
+      .limit(limit)
+      .select("claimedAt", "firstOpenedAt", "organizationId", "previewKey", "removedAt", "state")
+      .include("organization", (organizationRows) =>
+        organizationRows.select("domain", "logo", "name", "slug"),
+      )
+      .all(),
+    countRows(matching),
   ]);
 
   const subscribed = await findSubscribedBrands(rows.map((row) => row.organizationId));
@@ -76,11 +82,6 @@ export async function listBrandPages({
   return { pages, status: "ready" as const, total };
 }
 
-export type StaffBrandPage = Extract<
-  Awaited<ReturnType<typeof listBrandPages>>,
-  { pages: unknown }
->["pages"][number];
-
 /** The address someone can open this page at: its private link until a company claims it. */
 function linkTo({
   claimedAt,
@@ -90,7 +91,7 @@ function linkTo({
   state,
 }: {
   claimedAt: Date | null;
-  organization: { slug: string };
+  organization: { slug: string } | null;
   previewKey: string;
   removedAt: Date | null;
   state: BrandSite["state"];
@@ -100,7 +101,7 @@ function linkTo({
   }
 
   const path = claimedAt ? "/" : `/open/${previewKey}`;
-  return siteUrl({ path, slug: organization.slug });
+  return siteUrl({ path, slug: related(organization).slug });
 }
 
 /** The same page for staff to look at, without counting as the company's first open. */
@@ -109,10 +110,9 @@ export async function getStaffPageLink(organizationId: string) {
 
   const row =
     staff.status === "ready" && isUuid(organizationId)
-      ? await prisma.brandSite.findUnique({
-          include: { organization: { select: { slug: true } } },
-          where: { organizationId },
-        })
+      ? await prisma.orm.public.BrandSite.where({ organizationId })
+          .include("organization", (organizationRows) => organizationRows.select("slug"))
+          .first()
       : null;
 
   const link = row && linkTo(row);
@@ -134,16 +134,20 @@ export async function switchLanguage(
   { language, on }: LanguageSwitch,
 ) {
   const result = await withTeamLocked(organizationId, async (tx) => {
-    const row = await tx.brandSite.findUnique({
-      where: {
-        organization: { members: { some: { role: { in: ["admin", "owner"] }, userId } } },
-        organizationId,
-        removedAt: null,
-        state: "ready",
-      },
-    });
+    const row = await tx.orm.public.BrandSite.where((brandSite) =>
+      and(
+        brandSite.organization.some((organization) =>
+          organization.members.some((member) =>
+            and(member.role.in(["admin", "owner"]), member.userId.eq(userId)),
+          ),
+        ),
+        brandSite.organizationId.eq(organizationId),
+        brandSite.removedAt.isNull(),
+        brandSite.state.eq("ready"),
+      ),
+    ).first();
 
-    const [primary, ...others] = row?.languages ?? [];
+    const [primary, ...others] = listOf(row?.languages ?? null);
 
     if (!primary) {
       return { status: "notFound" as const };
@@ -152,12 +156,11 @@ export async function switchLanguage(
     const kept = others.filter((code) => code !== language);
     const enabled = on && language !== primary ? [primary, ...kept, language] : [primary, ...kept];
 
-    const pages = await tx.brandPage.findMany({
-      select: { language: true },
-      where: { organizationId },
-    });
+    const pages = await tx.orm.public.BrandPage.where({ organizationId }).select("language").all();
 
-    await tx.brandSite.update({ data: { languages: enabled }, where: { organizationId } });
+    await found(
+      tx.orm.public.BrandSite.where({ organizationId }).updateAll({ languages: enabled }),
+    );
 
     const jobs = enabled
       .filter((code) => !pages.some((page) => page.language === code))
@@ -213,23 +216,22 @@ export async function removeBrandPage({
 
   const removedAt = new Date();
 
-  const result = await prisma.$transaction(async (tx) => {
+  const result = await prisma.transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
 
-    const row = await tx.brandSite.findUnique({
-      include: { organization: { select: { slug: true } } },
-      where: { organizationId },
-    });
+    const row = await tx.orm.public.BrandSite.where({ organizationId })
+      .include("organization", (organizationRows) => organizationRows.select("slug"))
+      .first();
 
     if (!row) {
       return null;
     }
 
     if (!row.removedAt) {
-      await tx.brandSite.update({ data: { removedAt }, where: { organizationId } });
+      await found(tx.orm.public.BrandSite.where({ organizationId }).updateAll({ removedAt }));
     }
 
-    return { domain: await oweDomain(tx, organizationId), slug: row.organization.slug };
+    return { domain: await oweDomain(tx, organizationId), slug: related(row.organization).slug };
   });
 
   if (!result) {

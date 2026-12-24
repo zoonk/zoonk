@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
   learnerSkillFixture,
@@ -18,7 +18,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { changeChapterLessons } from "../../plans/change-chapter-lessons";
@@ -70,9 +70,15 @@ describe(getChapterView, () => {
       statuses: ["done", "done", "done", "todo"],
     });
 
+    assert(lessons[2]);
+
     await Promise.all([
       studied({ skillId: skills[2]?.id ?? "", userId: user.id }),
-      prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lessons[2]?.id } }),
+      found(
+        prisma.orm.public.Lesson.where({ id: lessons[2].id }).updateAll({
+          contentStatus: "completed",
+        }),
+      ),
     ]);
 
     const result = await getChapterView({ chapterId: chapters[1]?.id ?? "" });
@@ -199,8 +205,10 @@ describe(getChapterView, () => {
       return view?.lessons.find((lesson) => lesson.state === "next")?.lessonId;
     };
 
-    await prisma.planItem.update({ data: { position: 10 }, where: { id: items[0]?.id } });
-    await prisma.planItem.update({ data: { position: 0 }, where: { id: items[1]?.id } });
+    assert(items[0]);
+    await found(prisma.orm.public.PlanItem.where({ id: items[0].id }).updateAll({ position: 10 }));
+    assert(items[1]);
+    await found(prisma.orm.public.PlanItem.where({ id: items[1].id }).updateAll({ position: 0 }));
 
     await expect(nextOf()).resolves.toBe(lessons[1]?.id);
 
@@ -268,7 +276,9 @@ describe(getChapterView, () => {
   it("counts a chapter item's lessons done once their skills are studied", async () => {
     const { chapters, items, lessons, plan, skills, user } = await signedInCourseGoal();
 
-    await prisma.planItem.deleteMany({ where: { id: { in: items.map((item) => item.id) } } });
+    await prisma.orm.public.PlanItem.where((row) =>
+      row.id.in(items.map((item) => item.id)),
+    ).deleteAndCount();
 
     await planItemFixture({
       chapterId: chapters[0]?.id ?? null,
@@ -294,15 +304,20 @@ describe(getChapterView, () => {
       statuses: ["done", "todo", "todo", "todo"],
     });
 
+    assert(lessons[0]);
+    assert(lessons[1]);
+
     await Promise.all([
-      prisma.lesson.update({
-        data: { summary: { ideas: [{ text: "Atoms are mostly empty." }] } },
-        where: { id: lessons[0]?.id },
-      }),
-      prisma.lesson.update({
-        data: { summary: { ideas: [{ text: "Not finished yet." }] } },
-        where: { id: lessons[1]?.id },
-      }),
+      found(
+        prisma.orm.public.Lesson.where({ id: lessons[0].id }).updateAll({
+          summary: { ideas: [{ text: "Atoms are mostly empty." }] },
+        }),
+      ),
+      found(
+        prisma.orm.public.Lesson.where({ id: lessons[1].id }).updateAll({
+          summary: { ideas: [{ text: "Not finished yet." }] },
+        }),
+      ),
       playableMistakeFixture({ skillId: skills[0]?.id, userId: user.id }),
       playableMistakeFixture({ skillId: skills[1]?.id, userId: user.id }),
       mistakeFixture({ skillId: skills[1]?.id, status: "fixed", userId: user.id }),
@@ -325,8 +340,8 @@ describe(getChapterView, () => {
     });
 
     await Promise.all([
-      prisma.plan.update({
-        data: {
+      found(
+        prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
           graph: {
             skills: skills.map((skill, index) => ({
               area: index < 2 ? "Removed" : "Kept",
@@ -337,9 +352,8 @@ describe(getChapterView, () => {
             })),
           },
           settings: { skippedAreas: ["Removed"] },
-        },
-        where: { id: plan.id },
-      }),
+        }),
+      ),
       playableMistakeFixture({ skillId: skills[0]?.id, userId: user.id }),
       playableMistakeFixture({ skillId: skills[2]?.id, userId: user.id }),
     ]);

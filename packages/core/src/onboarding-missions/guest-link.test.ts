@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -13,9 +13,9 @@ async function learnerOnMissions({
   skipped: string[];
 }) {
   const user = await userFixture();
-  await prisma.user.update({ data: { isAnonymous }, where: { id: user.id } });
+  await found(prisma.orm.public.User.where({ id: user.id }).updateAll({ isAnonymous }));
   await goalFixture({ userId: user.id });
-  await prisma.onboardingMissions.create({ data: { done: ["goal"], skipped, userId: user.id } });
+  await prisma.orm.public.OnboardingMissions.create({ done: ["goal"], skipped, userId: user.id });
   return user.id;
 }
 
@@ -38,7 +38,7 @@ describe("linking a guest's onboarding missions", () => {
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
     await expect(
-      prisma.onboardingMissions.findUnique({ where: { userId: accountId } }),
+      prisma.orm.public.OnboardingMissions.where({ userId: accountId }).first(),
     ).resolves.toMatchObject({ resolvedAt: expect.any(Date) });
   });
 });

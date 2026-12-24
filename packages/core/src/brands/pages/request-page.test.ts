@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, executeSql, found, prisma, sql } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
@@ -22,14 +22,17 @@ vi.mock("../_utils/daily-count", () => ({ countOnceToday: vi.fn(async () => true
 const newDomain = () => `moss${randomUUID()}.com`;
 
 async function organizationIdOf(domain: string) {
-  const { id } = await prisma.organization.findUniqueOrThrow({ where: { domain } });
+  const { id } = await prisma.orm.public.Organization.where({ domain }).firstOrThrow();
   return id;
 }
 
 /** Ages the page past Prisma's own `updatedAt`. */
 async function lastTouched(organizationId: string, ago: number) {
   const updatedAt = new Date(Date.now() - ago);
-  await prisma.$executeRaw`UPDATE brand_sites SET updated_at = ${updatedAt} WHERE organization_id = ${organizationId}::uuid`;
+
+  await executeSql(
+    sql`UPDATE brand_sites SET updated_at = ${updatedAt} WHERE organization_id = ${organizationId}::uuid`,
+  );
 }
 
 describe("Asking for company pages", () => {
@@ -55,9 +58,9 @@ describe("Asking for company pages", () => {
       { status: "invalid", website: "http://127.0.0.1" },
     ]);
 
-    await expect(prisma.organization.count({ where: { domain: { in: domains } } })).resolves.toBe(
-      48,
-    );
+    await expect(
+      countRows(prisma.orm.public.Organization.where((row) => row.domain.in(domains))),
+    ).resolves.toBe(48);
 
     expect(startPages).toHaveBeenCalledOnce();
 
@@ -92,7 +95,9 @@ describe("Asking for company pages", () => {
       status: "limited",
     });
 
-    await expect(prisma.organization.count({ where: { domain: late } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Organization.where({ domain: late }))).resolves.toBe(
+      0,
+    );
 
     await requestBrandPage({ locale: "en", website: scam });
 
@@ -103,10 +108,11 @@ describe("Asking for company pages", () => {
 
     expect(claimGuestSpend).not.toHaveBeenCalled();
 
-    await prisma.brandSite.update({
-      data: { siteKind: "deceptive", state: "refused" },
-      where: { organizationId: await organizationIdOf(scam) },
-    });
+    await found(
+      prisma.orm.public.BrandSite.where({ organizationId: await organizationIdOf(scam) }).updateAll(
+        { siteKind: "deceptive", state: "refused" },
+      ),
+    );
 
     await expect(requestBrandPage({ locale: "en", website: scam })).resolves.toStrictEqual({
       status: "invalid",
@@ -126,19 +132,18 @@ describe("Asking for company pages", () => {
       throw new Error("Missing pages");
     }
 
-    await prisma.brandSite.updateMany({
-      data: { claimedAt: new Date(), languages: ["en", "pt"], state: "ready" },
-      where: { organizationId: { in: [claimed, old] } },
-    });
+    await prisma.orm.public.BrandSite.where((row) =>
+      row.organizationId.in([claimed, old]),
+    ).updateAndCount({ claimedAt: new Date(), languages: ["en", "pt"], state: "ready" });
 
-    await prisma.brandPage.createMany({
-      data: [claimed, old].map((organizationId) => ({
+    await prisma.orm.public.BrandPage.createAndCount(
+      [claimed, old].map((organizationId) => ({
         example: "keep my moss green",
         language: "en",
         organizationId,
         question: "What do you grow?",
       })),
-    });
+    );
 
     await Promise.all([
       lastTouched(lost, MS_PER_HOUR),
@@ -148,11 +153,11 @@ describe("Asking for company pages", () => {
 
     const ours = new Set([lost, writing, claimed, old]);
     const owed = await listOwedBrandPages();
-    const found = owed.filter((job) => ours.has(job.organizationId));
+    const theirs = owed.filter((job) => ours.has(job.organizationId));
 
-    expect(found).toHaveLength(2);
+    expect(theirs).toHaveLength(2);
 
-    expect(found).toStrictEqual(
+    expect(theirs).toStrictEqual(
       expect.arrayContaining([
         { language: "en", organizationId: lost },
         { language: "pt", organizationId: claimed },

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { prisma, queryRows, related, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../cache/tags";
@@ -26,21 +26,20 @@ export function isDeclinedExplanation(details: Record<string, unknown>): boolean
 
 /** Internal workflow bridge: the public boundary must already have authorized the goal. */
 export async function loadExplainGoal(goalId: string): Promise<ExplainGoal | null> {
-  const goal = await prisma.goal.findUnique({
-    include: {
-      goalSources: { select: { sourceId: true }, where: { origin: "upload" } },
-      plan: {
-        select: {
-          items: {
-            select: { lesson: { select: { contentStatus: true } } },
-            where: { kind: "lesson" },
-          },
-        },
-      },
-      user: { select: { isAnonymous: true } },
-    },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .include("goalSources", (goalSources) =>
+      goalSources.where({ origin: "upload" }).select("sourceId"),
+    )
+    .include("plan", (plan) =>
+      plan.select("id").include("items", (items) =>
+        items
+          .where({ kind: "lesson" })
+          .select("id")
+          .include("lesson", (lesson) => lesson.select("contentStatus")),
+      ),
+    )
+    .include("user", (user) => user.select("isAnonymous"))
+    .first();
 
   if (goal?.kind !== "explain") {
     return null;
@@ -53,7 +52,7 @@ export async function loadExplainGoal(goalId: string): Promise<ExplainGoal | nul
     country: goal.contentCountry,
     declined: isDeclinedExplanation(details),
     id: goal.id,
-    isGuest: goal.user.isAnonymous,
+    isGuest: related(goal.user).isAnonymous,
     language: goal.language,
     question:
       typeof details.question === "string" && details.question.trim()
@@ -67,12 +66,15 @@ export async function loadExplainGoal(goalId: string): Promise<ExplainGoal | nul
 
 /** A question too harmful to explain: nothing is written for it, and its explanation says why. */
 export async function declineExplanation(goalId: string): Promise<void> {
-  const [goal] = await prisma.$queryRaw<{ userId: string }[]>`
+  const [goal] = await queryRows(
+    sql`
     UPDATE goals
     SET details = jsonb_set(details, '{declined}', 'true'::jsonb)
     WHERE id = ${goalId}::uuid AND kind = 'explain'
     RETURNING user_id AS "userId"
-  `;
+  `,
+    { userId: "pg/text@1" },
+  );
 
   if (goal) {
     revalidateCacheTags([getGoalsCacheTag(goal.userId)]);

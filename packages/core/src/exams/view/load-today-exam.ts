@@ -79,9 +79,7 @@ export async function loadTodayExam({
   const [mocksTaken, sessionsDone, result, plan] = await Promise.all([
     readFinishedMockCount(goal.userId, goal.id),
     readStudyDayCount(goal.userId, goal.id),
-    over
-      ? prisma.examResult.findUnique({ select: { id: true }, where: { goalId: goal.id } })
-      : null,
+    over ? prisma.orm.public.ExamResult.where({ goalId: goal.id }).select("id").first() : null,
     over ? readSavedPlan(goal.userId, goal.id) : null,
   ]);
 

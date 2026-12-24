@@ -212,16 +212,14 @@ describe(chooseExamOptionSkills, () => {
 
     const small = { ...item, lessons: 2, name: "Read set notation", skillId: "notation" };
 
-    await prisma.examSkillGraph.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph: { skills: [{ ...item, lessons: 12 }, { ...option, lessons: 8 }, small] },
-        language: blueprint.language,
-        model: "test/fixture",
-        promptVersion: "test",
-        runId: crypto.randomUUID(),
-      },
+    await prisma.orm.public.ExamSkillGraph.create({
+      examBlueprintId: blueprint.id,
+      generatedAt: new Date(),
+      graph: { skills: [{ ...item, lessons: 12 }, { ...option, lessons: 8 }, small] },
+      language: blueprint.language,
+      model: "test/fixture",
+      promptVersion: "test",
+      runId: crypto.randomUUID(),
     });
 
     const planned = await Promise.all(

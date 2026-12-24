@@ -1,6 +1,12 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type LearningEvent, type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import {
+  type LearningEvent,
+  type StudySessionBlock,
+  type TransactionClient,
+  and,
+  found,
+} from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import {
   type FocusTiming,
@@ -94,11 +100,17 @@ export async function startLessonClock({
     return id;
   }
 
-  const blocks = await tx.studySessionBlock.findMany({
-    where: { kind: "learn", lessonId, session: { userId }, sessionId, status: "active" },
-  });
+  const blocks = await tx.orm.public.StudySessionBlock.where((row) =>
+    and(
+      row.kind.eq("learn"),
+      row.lessonId.eq(lessonId),
+      row.session.some((session) => session.userId.eq(userId)),
+      row.sessionId.eq(sessionId),
+      row.status.eq("active"),
+    ),
+  ).all();
 
-  const found =
+  const running =
     blocks.find((block) => {
       const timing = readBlockPayload(block).timing;
       return timing ? timing.activeAt !== null : block.startedAt !== null;
@@ -106,26 +118,25 @@ export async function startLessonClock({
     blocks.find((block) => readBlockPayload(block).timing?.clock?.runId === run.id) ??
     blocks[0];
 
-  if (!found) {
+  if (!running) {
     return null;
   }
 
-  const lockedIds = await lockStudyBlockClocks({ blockId: found.id, tx, userId });
-  const block = await tx.studySessionBlock.findUniqueOrThrow({ where: { id: found.id } });
+  const lockedIds = await lockStudyBlockClocks({ blockId: running.id, tx, userId });
+  const block = await tx.orm.public.StudySessionBlock.where({ id: running.id }).firstOrThrow();
   const now = new Date();
   await pauseOtherStudyBlocks({ blockId: block.id, lockedIds, now, tx });
 
   const timing = await resumeBlockTiming({ block, now, run, tx });
 
-  await tx.studySessionBlock.update({
-    data: {
+  await found(
+    tx.orm.public.StudySessionBlock.where({ id: block.id }).updateAll({
       payload: {
         ...readBlockPayload(block),
         timing: { ...timing, activeAt: now.toISOString(), clock },
       },
-    },
-    where: { id: block.id },
-  });
+    }),
+  );
 
   return id;
 }

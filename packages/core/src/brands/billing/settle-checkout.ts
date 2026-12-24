@@ -1,6 +1,6 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { reconcileCompanyBill } from "./handle-company-event";
 
 /**
@@ -8,10 +8,11 @@ import { reconcileCompanyBill } from "./handle-company-event";
  * never. So whether the company's last checkout was paid is read from Stripe itself.
  */
 export async function hasUnsavedCheckout(organizationId: string): Promise<boolean> {
-  const { stripeCustomerId: customer } = await prisma.organization.findUniqueOrThrow({
-    select: { stripeCustomerId: true },
-    where: { id: organizationId },
-  });
+  const { stripeCustomerId: customer } = await prisma.orm.public.Organization.where({
+    id: organizationId,
+  })
+    .select("stripeCustomerId")
+    .firstOrThrow();
 
   if (!customer) {
     return false;
@@ -23,7 +24,9 @@ export async function hasUnsavedCheckout(organizationId: string): Promise<boolea
 
   return (
     stripeSubscriptionId !== undefined &&
-    (await prisma.subscription.count({ where: { provider: "stripe", stripeSubscriptionId } })) === 0
+    (await countRows(
+      prisma.orm.public.Subscription.where({ provider: "stripe", stripeSubscriptionId }),
+    )) === 0
   );
 }
 

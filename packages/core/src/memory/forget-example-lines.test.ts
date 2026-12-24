@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -24,21 +24,19 @@ async function writeLine(
   const lesson = await libraryLessonFixture({ contentStatus: "completed" });
   const step = await libraryStepFixture({ lessonId: lesson.id });
 
-  return prisma.stepExampleLine.create({
-    data: {
-      contextKey: "facts-hash",
-      model: "openai/gpt-6-luna",
-      promptVersion: "test",
-      runId: crypto.randomUUID(),
-      stepId: step.id,
-      text,
-      userId,
-    },
+  return prisma.orm.public.StepExampleLine.create({
+    contextKey: "facts-hash",
+    model: "openai/gpt-6-luna",
+    promptVersion: "test",
+    runId: crypto.randomUUID(),
+    stepId: step.id,
+    text,
+    userId,
   });
 }
 
 function countLines(userId: string) {
-  return prisma.stepExampleLine.count({ where: { userId } });
+  return countRows(prisma.orm.public.StepExampleLine.where({ userId }));
 }
 
 describe("example lines written from memory", () => {

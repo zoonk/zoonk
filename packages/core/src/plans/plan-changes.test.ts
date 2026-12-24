@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -44,12 +44,13 @@ describe("plan changes", () => {
 
   it("removes a focus that moves no lesson", async () => {
     const { goal, plan } = await setup();
-    const { settings } = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const { settings } = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
-    await prisma.plan.update({
-      data: { settings: { ...(settings as object), focusAreas: ["Math"] } },
-      where: { id: plan.id },
-    });
+    await found(
+      prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
+        settings: { ...(settings as object), focusAreas: ["Math"] },
+      }),
+    );
 
     await expect(
       changeGoalPath({
@@ -58,14 +59,14 @@ describe("plan changes", () => {
       }),
     ).resolves.toMatchObject({ status: "applied" });
 
-    const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const stored = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
     expect(stored.settings).toMatchObject({ focusAreas: [] });
   });
 
   it("answers a focus that moves no lesson unchanged, and saves nothing", async () => {
     const { goal, plan } = await setup();
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const before = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
     await expect(
       changeGoalPath({
@@ -78,12 +79,13 @@ describe("plan changes", () => {
       status: "unchanged",
     });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      settings: before.settings,
-      version: before.version,
-    });
+    await expect(
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ settings: before.settings, version: before.version });
 
-    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.PlanChange.where({ planId: plan.id }))).resolves.toBe(
+      0,
+    );
   });
 
   it("refuses changes that can't apply and changes to other learners' plans", async () => {

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   brandFixture,
@@ -72,14 +72,15 @@ describe(findOrCreateProductCourse, () => {
     const { announced, product } = await storedProduct();
     const made = await findOrCreateProductCourse(request({ productId: product.id }));
 
-    await prisma.course.update({
-      data: { productReleaseId: announced.id },
-      where: { id: made.course.id },
-    });
+    await found(
+      prisma.orm.public.Course.where({ id: made.course.id }).updateAll({
+        productReleaseId: announced.id,
+      }),
+    );
 
-    const found = await findOrCreateProductCourse(request({ productId: product.id }));
+    const again = await findOrCreateProductCourse(request({ productId: product.id }));
 
-    expect(found).toMatchObject({ course: { id: made.course.id }, created: false });
+    expect(again).toMatchObject({ course: { id: made.course.id }, created: false });
   });
 
   it("makes a pinned course per named release, titled with the release, apart from the main course", async () => {

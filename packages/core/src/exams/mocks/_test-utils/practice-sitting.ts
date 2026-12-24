@@ -41,14 +41,12 @@ export async function sittingFixture(
     wrongPenalty: 1,
   });
 
-  const mock = await prisma.mockExam.create({
-    data: {
-      conditions,
-      goalId: owner.goalId ?? null,
-      sectionStartedAt: new Date(),
-      startedAt: new Date(),
-      userId,
-    },
+  const mock = await prisma.orm.public.MockExam.create({
+    conditions,
+    goalId: owner.goalId ?? null,
+    sectionStartedAt: new Date(),
+    startedAt: new Date(),
+    userId,
   });
 
   mockSession(userId);

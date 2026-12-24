@@ -43,9 +43,11 @@ export function playedAll(
 }
 
 export async function findLessonSet(lessonId: string) {
-  const step = await prisma.step.findFirstOrThrow({
-    where: { kind: "activity", lessonId, retiredAt: null },
-  });
+  const step = await prisma.orm.public.Step.where({
+    kind: "activity",
+    lessonId,
+    retiredAt: null,
+  }).firstOrThrow();
 
   const content = parseStepContent("activity", step.content);
   return { fields: playFieldsSchema.parse(content.fields), stepId: step.id };
@@ -115,7 +117,7 @@ export async function goPastInstrumentLesson(lessonId: string) {
 }
 
 export async function findPlaySet(blockId: string): Promise<PlayFields> {
-  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  const block = await prisma.orm.public.StudySessionBlock.where({ id: blockId }).firstOrThrow();
   const { play } = readBlockPayload(block);
 
   if (!play) {

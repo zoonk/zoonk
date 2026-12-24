@@ -2,7 +2,8 @@ import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-a
 import { assessPronunciation } from "@zoonk/ai/tasks/language/assess-pronunciation";
 import { explainSpokenAnswer } from "@zoonk/ai/tasks/language/explain-spoken-answer";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { found, prisma, toJson } from "@zoonk/db";
+import { beforeNextStatement } from "@zoonk/testing/before-next-statement";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -109,27 +110,9 @@ export async function spokenLesson(count = 1) {
  * saved: the take is held inside a transaction, so the write fails there.
  */
 export function dropNextHeldTake() {
-  const transaction = prisma.$transaction.bind(prisma);
-  let dropped = false;
-
-  const dropping = (client: TransactionClient): TransactionClient =>
-    new Proxy(client, {
-      get: (target, key, receiver): unknown =>
-        key === "spokenTake" && !dropped
-          ? {
-              ...target.spokenTake,
-              createMany: () => {
-                dropped = true;
-                return Promise.reject(new Error("Connection lost"));
-              },
-            }
-          : Reflect.get(target, key, receiver),
-    });
-
-  vi.spyOn(prisma, "$transaction").mockImplementation(
-    async (callback: (tx: TransactionClient) => Promise<unknown>, options) =>
-      transaction((tx) => callback(dropping(tx)), options),
-  );
+  beforeNextStatement(/^INSERT INTO .*"spoken_takes"/su, () => {
+    throw new Error("Connection lost");
+  });
 }
 
 /** Says a lesson screen's sentence as `heard`, as a client with a retry key does. */
@@ -179,10 +162,11 @@ export async function spokenMistake(userId: string) {
   mockSession(userId);
   const replay = await loadMistakeReplay({ mistake, userId });
 
-  await prisma.mistake.update({
-    data: { snapshot: { ...snapshot, replay } },
-    where: { id: mistake.id },
-  });
+  await found(
+    prisma.orm.public.Mistake.where({ id: mistake.id }).updateAll({
+      snapshot: toJson({ ...snapshot, replay }),
+    }),
+  );
 
   return { mistake, skill, step };
 }

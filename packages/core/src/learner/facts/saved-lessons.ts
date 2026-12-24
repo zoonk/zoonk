@@ -12,10 +12,10 @@ export async function readSavedLessonIds(userId: string, organizationId?: string
 
   const goalIds = await findCountedGoals(prisma, { organizationId, userId });
 
-  const rows = await prisma.savedLesson.findMany({
-    select: { lessonId: true },
-    where: { userId, ...(goalIds && { goalId: { in: goalIds } }) },
-  });
+  const rows = await prisma.orm.public.SavedLesson.where({ userId })
+    .with((query) => goalIds && query.where((row) => row.goalId.in(goalIds)))
+    .select("lessonId")
+    .all();
 
   return new Set(rows.map((row) => row.lessonId));
 }

@@ -18,14 +18,15 @@ import { getGoalPlacement } from "./get-goal-placement";
 
 async function readProgress(userId: string) {
   const [energy, daily] = await Promise.all([
-    prisma.userProgress.findUnique({ where: { userId } }),
-    prisma.dailyProgress.aggregate({
-      _sum: { correctAnswers: true, incorrectAnswers: true, timeSpentSeconds: true },
-      where: { userId },
-    }),
+    prisma.orm.public.UserProgress.where({ userId }).first(),
+    prisma.orm.public.DailyProgress.where({ userId }).aggregate((aggregate) => ({
+      correctAnswers: aggregate.sum("correctAnswers"),
+      incorrectAnswers: aggregate.sum("incorrectAnswers"),
+      timeSpentSeconds: aggregate.sum("timeSpentSeconds"),
+    })),
   ]);
 
-  return { energy: energy?.currentEnergy ?? 0, ...daily._sum };
+  return { energy: energy?.currentEnergy ?? 0, ...daily };
 }
 
 describe("overlapping Focus tests", () => {
@@ -93,10 +94,9 @@ describe("overlapping Focus tests", () => {
       });
 
       await expect(
-        prisma.learningEvent.findMany({
-          select: { energyDelta: true, goalId: true },
-          where: { lessonKind: "focusTest", userId: user.id },
-        }),
+        prisma.orm.public.LearningEvent.where({ lessonKind: "focusTest", userId: user.id })
+          .select("energyDelta", "goalId")
+          .all(),
       ).resolves.toStrictEqual([{ energyDelta: ENERGY_PER_CORRECT, goalId: goal.id }]);
     },
   );
@@ -111,7 +111,7 @@ describe("a Focus test closed after a plan edit", () => {
     const started = await startSitting(goal.id);
     const itemId = started.next?.itemId ?? "";
     const subject = started.focusTest?.sitting?.subject?.name ?? "";
-    const answered = await prisma.item.findUniqueOrThrow({ where: { id: itemId } });
+    const answered = await prisma.orm.public.Item.where({ id: itemId }).firstOrThrow();
 
     await expect(
       answerPlacementQuestion({
@@ -146,10 +146,9 @@ describe("a Focus test closed after a plan edit", () => {
     });
 
     await expect(
-      prisma.learningEvent.findMany({
-        select: { correctAnswers: true, energyDelta: true, seconds: true },
-        where: { lessonKind: "focusTest", userId: user.id },
-      }),
+      prisma.orm.public.LearningEvent.where({ lessonKind: "focusTest", userId: user.id })
+        .select("correctAnswers", "energyDelta", "seconds")
+        .all(),
     ).resolves.toStrictEqual([{ correctAnswers: 1, energyDelta: ENERGY_PER_CORRECT, seconds: 20 }]);
   });
 });

@@ -1,7 +1,7 @@
 import "server-only";
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { generateExampleLines } from "@zoonk/ai/tasks/variants/example-lines";
-import { MemoryCategory, type StepExampleLine, prisma } from "@zoonk/db";
+import { MemoryCategory, type StepExampleLine, and, prisma, related } from "@zoonk/db";
 import { toUsageClaimTarget } from "../../../entitlements/_utils/usage-claim-target";
 import { type RefusedUsage } from "../../../entitlements/contract";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
@@ -66,28 +66,31 @@ function getSlot(content: unknown) {
 }
 
 export async function loadLessonOfStep({ stepId, userId }: { stepId: string; userId: string }) {
-  const step = await prisma.step.findFirst({
-    include: {
-      lesson: {
-        select: {
-          homeChapter: { select: { homeCourse: { select: { country: true } } } },
-          language: true,
-        },
-      },
-      skill: { select: { country: true } },
-    },
-    where: { id: stepId, ...stepsPlayableBy(userId) },
-  });
+  const step = await prisma.orm.public.Step.where(stepsPlayableBy(userId))
+    .where({ id: stepId })
+    .include("lesson", (lessonRow) =>
+      lessonRow
+        .select("language")
+        .include("homeChapter", (homeChapter) =>
+          homeChapter
+            .select("id")
+            .include("homeCourse", (homeCourse) => homeCourse.select("country")),
+        ),
+    )
+    .include("skill", (skill) => skill.select("country"))
+    .first();
 
   if (!step) {
     return null;
   }
 
+  const lesson = related(step.lesson);
+
   return {
-    country: getLessonCountry({ course: step.lesson.homeChapter?.homeCourse, skill: step.skill }),
+    country: getLessonCountry({ course: lesson.homeChapter?.homeCourse, skill: step.skill }),
     hasSlot: step.kind === "explanation" && Boolean(getSlot(step.content)),
     kind: step.kind,
-    language: step.lesson.language,
+    language: lesson.language,
     lessonId: step.lessonId,
     version: step.version,
   };
@@ -100,11 +103,10 @@ export async function loadSlotScreens({
   lessonId: string;
   version: number;
 }) {
-  const steps = await prisma.step.findMany({
-    orderBy: { position: "asc" },
-    select: { content: true, id: true },
-    where: { kind: "explanation", lessonId, version },
-  });
+  const steps = await prisma.orm.public.Step.where({ kind: "explanation", lessonId, version })
+    .orderBy((row) => row.position.asc())
+    .select("content", "id")
+    .all();
 
   return steps.flatMap((step) => {
     const slot = getSlot(step.content);
@@ -121,9 +123,9 @@ export async function findMissingScreens({
   const screens = await loadSlotScreens({ lessonId, version });
   const stepIds = screens.map((screen) => screen.id);
 
-  const current = await prisma.stepExampleLine.findMany({
-    where: { contextKey: context.key, stepId: { in: stepIds }, userId },
-  });
+  const current = await prisma.orm.public.StepExampleLine.where((row) =>
+    and(row.contextKey.eq(context.key), row.stepId.in(stepIds), row.userId.eq(userId)),
+  ).all();
 
   const missing = screens.filter((screen) => !current.some((row) => row.stepId === screen.id));
 
@@ -137,12 +139,17 @@ async function loadEarlierLines({
   lessonId: string;
   userId: string;
 }): Promise<string[]> {
-  const rows = await prisma.stepExampleLine.findMany({
-    orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-    select: { text: true },
-    take: EARLIER_LINE_LIMIT,
-    where: { step: { lessonId: { not: lessonId } }, text: { not: null }, userId },
-  });
+  const rows = await prisma.orm.public.StepExampleLine.where((row) =>
+    and(
+      row.step.some((step) => step.lessonId.neq(lessonId)),
+      row.text.isNotNull(),
+      row.userId.eq(userId),
+    ),
+  )
+    .orderBy([(row) => row.updatedAt.desc(), (row) => row.id.desc()])
+    .limit(EARLIER_LINE_LIMIT)
+    .select("text")
+    .all();
 
   return rows.flatMap((row) => row.text ?? []);
 }
@@ -251,28 +258,28 @@ export async function writeLessonLines({
       userId,
     });
 
-    const removed = await tx.stepExampleLine.deleteMany({
-      where: { contextKey: { not: context.key }, stepId: { in: missingIds }, userId },
-    });
+    const removed = await tx.orm.public.StepExampleLine.where((row) =>
+      and(row.contextKey.neq(context.key), row.stepId.in(missingIds), row.userId.eq(userId)),
+    ).deleteAndCount();
 
-    const created = await tx.stepExampleLine.createMany({
-      data: missing.map((screen, index) => ({
+    const created = await tx.orm.public.StepExampleLine.createAndCount(
+      missing.map((screen, index) => ({
         ...toProvenanceData(provenance),
         contextKey: context.key,
         stepId: screen.id,
         text: data.lines[index] ?? null,
         userId,
       })),
-      skipDuplicates: true,
-    });
+      { onConflict: "skip" },
+    );
 
-    const lines = await tx.stepExampleLine.findMany({
-      where: { contextKey: context.key, stepId: { in: stepIds }, userId },
-    });
+    const lines = await tx.orm.public.StepExampleLine.where((row) =>
+      and(row.contextKey.eq(context.key), row.stepId.in(stepIds), row.userId.eq(userId)),
+    ).all();
 
     const result = { canRequest: false, lines, status: "ready" as const };
 
-    if (removed.count === 0 && created.count === 0) {
+    if (removed === 0 && created === 0) {
       return unchanged(result);
     }
 

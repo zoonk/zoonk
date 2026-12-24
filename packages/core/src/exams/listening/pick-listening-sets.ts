@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type TransactionClient, and, jsonAt, or, prisma } from "@zoonk/db";
 import { unavailableMockUse } from "../mocks/_utils/mock-item-uses";
 import { type ListeningPart } from "./listening-parts";
 
@@ -17,18 +17,17 @@ export function getPartSetsFilter({
   language: string;
   scriptLanguage: string;
   task: string;
-}) {
-  return {
-    AND: [
-      { content: { equals: task, path: ["task"] } },
-      { content: { equals: scriptLanguage, path: ["scriptLanguage"] } },
-    ],
-    examBlueprintId,
-    items: { some: { retiredAt: null } },
-    kind: "audio" as const,
-    language,
-    mockOnly,
-  };
+}): Filter<"ItemSet"> {
+  return (set, tools) =>
+    and(
+      jsonAt(tools, set.content, ["task"]).eq(task),
+      jsonAt(tools, set.content, ["scriptLanguage"]).eq(scriptLanguage),
+      set.examBlueprintId.eq(examBlueprintId),
+      set.items.some({ retiredAt: null }),
+      set.kind.eq("audio"),
+      set.language.eq(language),
+      set.mockOnly.eq(mockOnly),
+    );
 }
 
 export type ListeningPartPick = {
@@ -102,47 +101,39 @@ export async function pickListeningSets({
 
   const candidates = await Promise.all(
     parts.map((part) =>
-      client.itemSet.findMany({
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        select: {
-          id: true,
-          items: {
-            select: {
-              attempts: {
-                orderBy: { answeredAt: "desc" },
-                select: { answeredAt: true },
-                take: 1,
-                where: { userId },
-              },
-              mockUses: { select: { spentAt: true }, where: { userId } },
-            },
-          },
-          mediaAssetId: true,
-        },
-        where: {
-          ...getPartSetsFilter({
-            examBlueprintId,
-            language,
-            mockOnly,
-            scriptLanguage,
-            task: part.task,
-          }),
-          ...(blocked && {
-            items: {
-              none: {
-                OR: [
-                  { mockUses: { some: blocked } },
-                  ...(reuse ? [] : [{ attempts: { some: { userId } } }]),
-                  { id: { in: [...exclude] } },
-                  { mockOnly: false },
-                  { retiredAt: { not: null } },
-                ],
-              },
-              some: { retiredAt: null },
-            },
-          }),
-        },
-      }),
+      client.orm.public.ItemSet.where(
+        getPartSetsFilter({ examBlueprintId, language, mockOnly, scriptLanguage, task: part.task }),
+      )
+        .with(
+          (query) =>
+            blocked &&
+            query.where((set) =>
+              set.items.none((item) =>
+                or(
+                  item.mockUses.some(blocked),
+                  ...(reuse ? [] : [item.attempts.some({ userId })]),
+                  item.id.in([...exclude]),
+                  item.mockOnly.eq(false),
+                  item.retiredAt.isNotNull(),
+                ),
+              ),
+            ),
+        )
+        .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()])
+        .select("id", "mediaAssetId")
+        .include("items", (rows) =>
+          rows
+            .select("id")
+            .include("attempts", (attempts) =>
+              attempts
+                .where({ userId })
+                .orderBy((row) => row.answeredAt.desc())
+                .limit(1)
+                .select("answeredAt"),
+            )
+            .include("mockUses", (mockUses) => mockUses.where({ userId }).select("spentAt")),
+        )
+        .all(),
     ),
   );
 

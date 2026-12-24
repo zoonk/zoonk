@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type CodeRun, type TransactionClient, prisma } from "@zoonk/db";
+import { type CodeRun, type TransactionClient, and, found, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
@@ -60,9 +60,10 @@ async function claimRun({
   await lockUsageForViewer({ transaction, userId });
   const now = new Date();
 
-  const existing = await transaction.codeRun.findUnique({
-    where: { userId_requestId: { requestId: input.requestId, userId } },
-  });
+  const existing = await transaction.orm.public.CodeRun.where({
+    requestId: input.requestId,
+    userId,
+  }).first();
 
   if (existing?.finishedAt && existing.stop) {
     const errorOutput = existing.errorOutput ?? "";
@@ -90,9 +91,9 @@ async function claimRun({
       : { result: unavailable(existing.id), status: "replay" };
   }
 
-  const active = await transaction.codeRun.findFirst({
-    where: { finishedAt: null, startedAt: { gt: activeSince }, userId },
-  });
+  const active = await transaction.orm.public.CodeRun.where((row) =>
+    and(row.finishedAt.isNull(), row.startedAt.gt(activeSince), row.userId.eq(userId)),
+  ).first();
 
   if (active) {
     return { status: "alreadyRunning" };
@@ -114,14 +115,15 @@ async function claimRun({
     return decision;
   }
 
-  const latest = await transaction.codeRun.findFirst({
-    orderBy: { startedAt: "desc" },
-    where: {
-      language: input.language,
-      startedAt: { gt: new Date(now.getTime() - SANDBOX_IDLE_MS - MAX_RUN_LIFE_MS) },
-      userId,
-    },
-  });
+  const latest = await transaction.orm.public.CodeRun.where((row) =>
+    and(
+      row.language.eq(input.language),
+      row.startedAt.gt(new Date(now.getTime() - SANDBOX_IDLE_MS - MAX_RUN_LIFE_MS)),
+      row.userId.eq(userId),
+    ),
+  )
+    .orderBy((row) => row.startedAt.desc())
+    .first();
 
   const reuseName =
     latest?.finishedAt &&
@@ -131,16 +133,14 @@ async function claimRun({
       ? latest.sandboxName
       : null;
 
-  const row = await transaction.codeRun.create({
-    data: {
-      id,
-      input: input.input ?? [],
-      language: input.language,
-      requestId: input.requestId,
-      sandboxName: `run-${id}`,
-      startedAt: now,
-      userId,
-    },
+  const row = await transaction.orm.public.CodeRun.create({
+    id,
+    input: input.input ?? [],
+    language: input.language,
+    requestId: input.requestId,
+    sandboxName: `run-${id}`,
+    startedAt: now,
+    userId,
   });
 
   return { reuseName, row, status: "ready" };
@@ -250,18 +250,18 @@ async function finishRun({ attempt, row }: { attempt: Attempt; row: CodeRun }) {
   const result = "result" in attempt ? attempt.result : unavailable(row.id);
   const charged = "result" in attempt || attempt.started;
 
-  const userId = await prisma.$transaction(async (transaction) => {
-    const updated = await transaction.codeRun.update({
-      data: {
-        errorOutput: result.errorOutput,
-        finishedAt: new Date(),
-        output: result.output,
-        sandboxName: "result" in attempt ? attempt.sandboxName : row.sandboxName,
-        stop: result.stop,
-      },
-      select: { userId: true },
-      where: { id: row.id },
-    });
+  const userId = await prisma.transaction(async (transaction) => {
+    const updated = await found(
+      transaction.orm.public.CodeRun.where({ id: row.id })
+        .select("userId")
+        .updateAll({
+          errorOutput: result.errorOutput,
+          finishedAt: new Date(),
+          output: result.output,
+          sandboxName: "result" in attempt ? attempt.sandboxName : row.sandboxName,
+          stop: result.stop,
+        }),
+    );
 
     if (!charged) {
       await refundUsageInTransaction({
@@ -319,9 +319,7 @@ export async function runLearnerProgram(input: CodeRunInput): Promise<RunAdmissi
     return { status: "unauthorized" };
   }
 
-  const claim = await prisma.$transaction((transaction) =>
-    claimRun({ input, transaction, viewer }),
-  );
+  const claim = await prisma.transaction((transaction) => claimRun({ input, transaction, viewer }));
 
   if (claim.status !== "ready") {
     return claim;

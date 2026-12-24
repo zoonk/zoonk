@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, countRows, or, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { trackOnboardingProgress } from "../analytics/track-onboarding-progress";
@@ -64,12 +64,16 @@ async function hasValidReferences({ goals, userId }: { goals: GoalDraft[]; userI
   const courseIds = [...new Set(goals.flatMap((goal) => goal.primaryCourseId ?? []))];
 
   const [blueprints, courses] = await Promise.all([
-    prisma.examBlueprint.count({
-      where: { ...ownedRowsVisibleTo(userId), id: { in: blueprintIds } },
-    }),
-    prisma.course.count({
-      where: { OR: [{ visibility: "public" }, { userId }], id: { in: courseIds } },
-    }),
+    countRows(
+      prisma.orm.public.ExamBlueprint.where(ownedRowsVisibleTo(userId)).where((row) =>
+        row.id.in(blueprintIds),
+      ),
+    ),
+    countRows(
+      prisma.orm.public.Course.where((row) =>
+        and(or(row.visibility.eq("public"), row.userId.eq(userId)), row.id.in(courseIds)),
+      ),
+    ),
   ]);
 
   return blueprints === blueprintIds.length && courses === courseIds.length;
@@ -84,10 +88,9 @@ async function loadTestedLanguages(goals: GoalDraft[]): Promise<Map<string, stri
     return new Map();
   }
 
-  const blueprints = await prisma.examBlueprint.findMany({
-    select: { id: true, structure: true },
-    where: { id: { in: ids } },
-  });
+  const blueprints = await prisma.orm.public.ExamBlueprint.where((row) => row.id.in(ids))
+    .select("id", "structure")
+    .all();
 
   return new Map(
     blueprints.flatMap((blueprint) => {
@@ -320,7 +323,7 @@ async function saveGoals({
   await saveWorkAnswerFromGoals({ goalIds: results.ids, userId });
   await Promise.all(results.exams.map((id) => settleExamBackgroundPlacement(id)));
 
-  const rows = await prisma.goal.findMany({ where: { id: { in: results.ids } } });
+  const rows = await prisma.orm.public.Goal.where((row) => row.id.in(results.ids)).all();
   const goals = results.ids.flatMap((id) => rows.find((goal) => goal.id === id) ?? []);
 
   goals

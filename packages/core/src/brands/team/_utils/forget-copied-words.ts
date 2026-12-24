@@ -1,5 +1,5 @@
 import "server-only";
-import { type LessonQuestionWhereInput, type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, and, executeSql, or, sql } from "@zoonk/db";
 
 type Copied = {
   /** Their plans of the team's courses. */
@@ -9,7 +9,7 @@ type Copied = {
   mistakeIds: readonly string[];
   organizationId: string;
   /** What they asked the buddy about any of it. */
-  questions: LessonQuestionWhereInput;
+  questions: Filter<"LessonQuestion">;
   userIds: readonly string[];
 };
 
@@ -18,7 +18,8 @@ async function forgetSaves(
   tx: TransactionClient,
   { lessonIds, organizationId, userIds }: Copied,
 ): Promise<void> {
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     DELETE FROM saved_lessons saved
     WHERE saved.user_id = ANY(${userIds}::uuid[])
       AND (saved.lesson_id = ANY(${lessonIds}::uuid[]) OR EXISTS (
@@ -26,9 +27,12 @@ async function forgetSaves(
         WHERE lesson.id = saved.lesson_id AND lesson.organization_id = ${organizationId}::uuid
           AND lesson.owner_id IS NULL AND lesson.visibility = 'private'
       ))
-  `;
+  `,
+    tx,
+  );
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     DELETE FROM saved_mind_maps saved
     WHERE saved.user_id = ANY(${userIds}::uuid[])
       AND (saved.target_id = ANY(${lessonIds}::uuid[]) OR EXISTS (
@@ -40,7 +44,9 @@ async function forgetSaves(
         WHERE chapter.id = saved.target_id AND chapter.organization_id = ${organizationId}::uuid
           AND chapter.owner_id IS NULL AND chapter.visibility = 'private'
       ))
-  `;
+  `,
+    tx,
+  );
 }
 
 /** The buddy keeps a line about what it heard, with where it heard it. */
@@ -48,19 +54,21 @@ async function forgetHeard(
   tx: TransactionClient,
   { goalIds, questions, userIds }: Copied,
 ): Promise<void> {
-  const userId = { in: [...userIds] };
-  const asked = await tx.lessonQuestion.findMany({ select: { id: true }, where: questions });
+  const asked = await tx.orm.public.LessonQuestion.where(questions).select("id").all();
   const questionIds = asked.map((question) => question.id);
 
-  await tx.learnerSaying.deleteMany({
-    where: { source: "buddy", sourceRef: { in: questionIds }, userId },
-  });
+  await tx.orm.public.LearnerSaying.where((row) =>
+    and(row.source.eq("buddy"), row.sourceRef.in(questionIds), row.userId.in(userIds)),
+  ).deleteAndCount();
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     DELETE FROM memory_facts
     WHERE user_id = ANY(${userIds}::uuid[])
       AND source_ref->>'id' = ANY(${[...goalIds, ...questionIds]}::text[])
-  `;
+  `,
+    tx,
+  );
 }
 
 /**
@@ -71,25 +79,30 @@ async function blankHistory(
   tx: TransactionClient,
   { goalIds, lessonIds, mistakeIds, organizationId, userIds }: Copied,
 ): Promise<void> {
-  await tx.studySessionBlock.updateMany({
-    data: { canDo: null, payload: {} },
-    where: {
-      OR: [
-        { lesson: { organizationId, ownerId: null, visibility: "private" } },
-        { lessonId: { in: [...lessonIds] } },
-        { session: { goalId: { in: [...goalIds] } } },
-      ],
-      session: { userId: { in: [...userIds] } },
-    },
-  });
+  await tx.orm.public.StudySessionBlock.where((row) =>
+    and(
+      or(
+        row.lesson.some((lesson) =>
+          and(
+            lesson.organizationId.eq(organizationId),
+            lesson.ownerId.isNull(),
+            lesson.visibility.eq("private"),
+          ),
+        ),
+        row.lessonId.in([...lessonIds]),
+        row.session.some((session) => session.goalId.in([...goalIds])),
+      ),
+      row.session.some((session) => session.userId.in([...userIds])),
+    ),
+  ).updateAndCount({ canDo: null, payload: {} });
 
   // A day's missions name the chapter to finish. They end with the plan, so nothing reads them.
-  await tx.studySession.updateMany({
-    data: { missions: {} },
-    where: { goalId: { in: [...goalIds] }, userId: { in: [...userIds] } },
-  });
+  await tx.orm.public.StudySession.where((row) =>
+    and(row.goalId.in([...goalIds]), row.userId.in([...userIds])),
+  ).updateAndCount({ missions: {} });
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE learning_events event
     SET title_snapshot = NULL
     WHERE event.user_id = ANY(${userIds}::uuid[]) AND event.title_snapshot IS NOT NULL
@@ -109,9 +122,12 @@ async function blankHistory(
             AND chapter.visibility = 'private'
         )
       )
-  `;
+  `,
+    tx,
+  );
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE model_grades grade
     SET result = NULL
     WHERE grade.user_id = ANY(${userIds}::uuid[]) AND grade.result IS NOT NULL
@@ -133,7 +149,9 @@ async function blankHistory(
             ))
         )
       )
-  `;
+  `,
+    tx,
+  );
 }
 
 /**
@@ -148,7 +166,8 @@ async function forgetInOwnPlans(
     return;
   }
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     DELETE FROM plan_change_snapshots snapshot
     USING plan_changes change, plans plan, goals goal
     WHERE change.id = snapshot.change_id AND plan.id = change.plan_id AND goal.id = plan.goal_id
@@ -157,9 +176,12 @@ async function forgetInOwnPlans(
         SELECT 1 FROM unnest(${lessonIds}::text[]) AS lesson(id)
         WHERE strpos(snapshot.plan::text, lesson.id) > 0
       )
-  `;
+  `,
+    tx,
+  );
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     DELETE FROM plan_changes change
     USING plans plan, goals goal
     WHERE plan.id = change.plan_id AND goal.id = plan.goal_id
@@ -168,11 +190,16 @@ async function forgetInOwnPlans(
         SELECT 1 FROM unnest(${lessonIds}::text[]) AS lesson(id)
         WHERE strpos(change.payload::text, lesson.id) > 0
       )
-  `;
+  `,
+    tx,
+  );
 
-  await tx.planItem.deleteMany({
-    where: { lessonId: { in: [...lessonIds] }, plan: { goal: { userId: { in: [...userIds] } } } },
-  });
+  await tx.orm.public.PlanItem.where((row) =>
+    and(
+      row.lessonId.in([...lessonIds]),
+      row.plan.some((plan) => plan.goal.some((goal) => goal.userId.in([...userIds]))),
+    ),
+  ).deleteAndCount();
 }
 
 /**
@@ -182,19 +209,33 @@ async function forgetInOwnPlans(
  */
 export async function forgetCopiedWords(tx: TransactionClient, copied: Copied): Promise<void> {
   const { mistakeIds, organizationId, userIds } = copied;
-  const userId = { in: [...userIds] };
 
   await forgetSaves(tx, copied);
   await forgetHeard(tx, copied);
   await blankHistory(tx, copied);
 
-  await tx.stepExampleLine.deleteMany({
-    where: { step: { lesson: { organizationId, ownerId: null, visibility: "private" } }, userId },
-  });
+  await tx.orm.public.StepExampleLine.where((row) =>
+    and(
+      row.step.some((step) =>
+        step.lesson.some((lesson) =>
+          and(
+            lesson.organizationId.eq(organizationId),
+            lesson.ownerId.isNull(),
+            lesson.visibility.eq("private"),
+          ),
+        ),
+      ),
+      row.userId.in(userIds),
+    ),
+  ).deleteAndCount();
 
-  await tx.mistakePracticeRound.deleteMany({
-    where: { mistakeIds: { hasSome: [...mistakeIds] }, userId },
-  });
+  await executeSql(
+    sql`
+    DELETE FROM mistake_practice_rounds
+    WHERE user_id = ANY(${userIds}::uuid[]) AND mistake_ids && ${mistakeIds}::uuid[]
+  `,
+    tx,
+  );
 
   await forgetInOwnPlans(tx, copied);
 }

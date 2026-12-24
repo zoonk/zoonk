@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { streamLessonQuestionAnswer } from "@zoonk/ai/tasks/lessons/lesson-question";
 import { streamGoalTutorAnswer } from "@zoonk/ai/tasks/tutor/goal-tutor";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -34,26 +34,22 @@ async function questionWithNeeds(task: "goal" | "lesson") {
     goalFixture({ userId: fixture.user.id }),
   ]);
 
-  await prisma.learnerSaying.createMany({
-    data: [
-      { source: "onboarding", text: "Explain things step by step.", userId: fixture.user.id },
-      { goalId: other.id, source: "buddy", text: "Use chess examples.", userId: fixture.user.id },
-      {
-        removedAt: new Date(),
-        source: "settings",
-        text: "Keep answers short.",
-        userId: fixture.user.id,
-      },
-    ],
-  });
+  await prisma.orm.public.LearnerSaying.createAndCount([
+    { source: "onboarding", text: "Explain things step by step.", userId: fixture.user.id },
+    { goalId: other.id, source: "buddy", text: "Use chess examples.", userId: fixture.user.id },
+    {
+      removedAt: new Date(),
+      source: "settings",
+      text: "Keep answers short.",
+      userId: fixture.user.id,
+    },
+  ]);
 
-  await prisma.learnerCondition.createMany({
-    data: [
-      { condition: "dyscalculia", userId: fixture.user.id },
-      { condition: "motor", userId: fixture.user.id },
-      { condition: "other", note: "I need time to read", userId: fixture.user.id },
-    ],
-  });
+  await prisma.orm.public.LearnerCondition.createAndCount([
+    { condition: "dyscalculia", userId: fixture.user.id },
+    { condition: "motor", userId: fixture.user.id },
+    { condition: "other", note: "I need time to read", userId: fixture.user.id },
+  ]);
 
   if (task === "lesson") {
     return fixture;
@@ -105,20 +101,18 @@ describe("personal tutor inputs", () => {
   it("follows the sayings of the goal the question was asked in, not the goal open now", async () => {
     const { question, user } = await questionWithNeeds("goal");
 
-    const { goalId } = await prisma.lessonQuestion.findUniqueOrThrow({
-      where: { id: question.id },
-    });
+    const { goalId } = await prisma.orm.public.LessonQuestion.where({
+      id: question.id,
+    }).firstOrThrow();
 
     const open = await goalFixture({ userId: user.id });
 
     await Promise.all([
       learningProfileFixture({ activeGoalId: open.id, userId: user.id }),
-      prisma.learnerSaying.createMany({
-        data: [
-          { goalId, source: "buddy", text: "Use cooking examples.", userId: user.id },
-          { goalId: open.id, source: "buddy", text: "Use football examples.", userId: user.id },
-        ],
-      }),
+      prisma.orm.public.LearnerSaying.createAndCount([
+        { goalId, source: "buddy", text: "Use cooking examples.", userId: user.id },
+        { goalId: open.id, source: "buddy", text: "Use football examples.", userId: user.id },
+      ]),
     ]);
 
     await expect(claimLessonQuestionAnswer({ questionId: question.id })).resolves.toMatchObject({
@@ -151,9 +145,9 @@ describe("personal tutor inputs", () => {
       claim: { learnerMemory: expect.arrayContaining(facts.map(({ statement }) => statement)) },
     });
 
-    const used = await prisma.memoryFact.findMany({
-      where: { lastUsedAt: { not: null }, userId: user.id },
-    });
+    const used = await prisma.orm.public.MemoryFact.where((row) =>
+      and(row.lastUsedAt.isNotNull(), row.userId.eq(user.id)),
+    ).all();
 
     expect(used).toHaveLength(3);
   });

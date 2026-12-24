@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma, sql } from "@zoonk/db";
+import { prisma, queryRows, sql } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
@@ -14,7 +14,6 @@ const PAGE_SIZE = 30;
 
 type ConversationScope = { goalId: string; userId: string };
 type ConversationCursor = { id: string; updatedAt: Date };
-type ConversationRow = ConversationCursor & { lastAskedAt: Date; title: string };
 
 type ListBuddyConversationsResult =
   | ({ status: "ready" } & BuddyConversations)
@@ -31,10 +30,13 @@ async function findCursor({ cursor, goalId, userId }: ConversationScope & { curs
   const updatedAt = new Date(parsed.data.slice(0, separator));
   const id = parsed.data.slice(separator + 1);
 
-  const activity = await prisma.tutorQuestionActivity.findFirst({
-    select: { questionId: true },
-    where: { conversationId: id, goalId, userId },
-  });
+  const activity = await prisma.orm.public.TutorQuestionActivity.where({
+    conversationId: id,
+    goalId,
+    userId,
+  })
+    .select("questionId")
+    .first();
 
   return activity ? { id, updatedAt } : null;
 }
@@ -46,10 +48,11 @@ function readConversations({
   userId,
 }: ConversationScope & { from?: ConversationCursor; take: number }) {
   const older = from
-    ? sql`AND (thread.updated_at, thread.id) < (${from.updatedAt}, ${from.id}::uuid)`
+    ? sql`AND (thread.updated_at, thread.id) < (${from.updatedAt}::timestamp, ${from.id}::uuid)`
     : sql``;
 
-  return prisma.$queryRaw<ConversationRow[]>`
+  return queryRows(
+    sql`
     WITH page AS (
       SELECT thread.id, thread.updated_at
       FROM lesson_question_threads AS thread
@@ -73,7 +76,14 @@ function readConversations({
       ORDER BY created_at DESC LIMIT 1
     ) AS last_question
     ORDER BY page.updated_at DESC, page.id DESC
-  `;
+  `,
+    {
+      id: "pg/text@1",
+      lastAskedAt: "pg/timestamp-date@1",
+      title: "pg/text@1",
+      updatedAt: "pg/timestamp-date@1",
+    },
+  );
 }
 
 /** Returns the current conversation across all pages, including when reading an older page. */

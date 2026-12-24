@@ -2,11 +2,7 @@ import "server-only";
 import { type Chapter, type CourseLevel, prisma } from "@zoonk/db";
 import { assertIdentityKeyScope } from "@zoonk/utils/identity-key";
 import { normalizeString, pickAvailableSlug, toSlug } from "@zoonk/utils/string";
-import {
-  COURSE_ORGANIZATION_SELECT,
-  LIBRARY_OWNER,
-  getCourseContentOwner,
-} from "../_utils/content-organization";
+import { LIBRARY_OWNER, getCourseContentOwner } from "../_utils/content-organization";
 import {
   type LibraryProvenance,
   createOrFindByIdentity,
@@ -32,7 +28,7 @@ async function findChapterByIdentity({
   identityKey,
   language,
 }: Pick<CreateLibraryChapterInput, "identityKey" | "language">): Promise<Chapter | null> {
-  return prisma.chapter.findUnique({ where: { languageIdentity: { identityKey, language } } });
+  return prisma.orm.public.Chapter.where({ identityKey, language }).first();
 }
 
 /** A chapter is whoever's its home course is. */
@@ -44,10 +40,10 @@ async function getChapterAccess({
     return toLibraryAccess({ contentOwner: LIBRARY_OWNER, ownerId });
   }
 
-  const course = await prisma.course.findUniqueOrThrow({
-    select: { ...COURSE_ORGANIZATION_SELECT, userId: true, visibility: true },
-    where: { id: homeCourseId },
-  });
+  const course = await prisma.orm.public.Course.where({ id: homeCourseId })
+    .select("organizationId", "userId", "visibility")
+    .include("organization", (organization) => organization.select("slug"))
+    .firstOrThrow();
 
   const contentOwner = getCourseContentOwner(course);
   const access = toLibraryAccess({ contentOwner, ownerId });
@@ -66,10 +62,9 @@ async function getChapterAccess({
 
 async function getAvailableChapterSlug(input: CreateLibraryChapterInput): Promise<string> {
   const taken = input.homeCourseId
-    ? await prisma.chapter.findMany({
-        select: { slug: true },
-        where: { homeCourseId: input.homeCourseId },
-      })
+    ? await prisma.orm.public.Chapter.where({ homeCourseId: input.homeCourseId })
+        .select("slug")
+        .all()
     : [];
 
   return pickAvailableSlug({
@@ -82,21 +77,19 @@ async function insertChapter(
   input: CreateLibraryChapterInput,
   access: Awaited<ReturnType<typeof getChapterAccess>>,
 ): Promise<Chapter> {
-  return prisma.chapter.create({
-    data: {
-      description: input.description,
-      homeCourseId: input.homeCourseId,
-      identityKey: input.identityKey,
-      language: input.language,
-      level: input.level,
-      normalizedTitle: normalizeString(input.title),
-      objectives: input.objectives,
-      slug: await getAvailableChapterSlug(input),
-      targetLanguage: input.targetLanguage,
-      title: input.title,
-      ...access,
-      ...toProvenanceData(input.provenance),
-    },
+  return prisma.orm.public.Chapter.create({
+    description: input.description,
+    homeCourseId: input.homeCourseId,
+    identityKey: input.identityKey,
+    language: input.language,
+    level: input.level,
+    normalizedTitle: normalizeString(input.title),
+    objectives: input.objectives,
+    slug: await getAvailableChapterSlug(input),
+    targetLanguage: input.targetLanguage,
+    title: input.title,
+    ...access,
+    ...toProvenanceData(input.provenance),
   });
 }
 

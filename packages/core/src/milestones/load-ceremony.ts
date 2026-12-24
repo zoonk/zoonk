@@ -1,5 +1,5 @@
 import "server-only";
-import { type BuddyGlasses, type Milestone, prisma } from "@zoonk/db";
+import { type BuddyGlasses, type Milestone, and, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { loadUnshownCertificates } from "../certificates/_utils/unshown-certificates";
 import { type OwnedCertificateFacts } from "../certificates/certificate-contract";
@@ -11,9 +11,9 @@ export async function loadCeremony(
   userId: string,
   preferredGlasses?: BuddyGlasses,
 ): Promise<Milestone | null> {
-  const unshown = await prisma.milestone.findMany({
-    where: { kind: { not: "badge" }, shownAt: null, userId },
-  });
+  const unshown = await prisma.orm.public.Milestone.where((row) =>
+    and(row.kind.neq("badge"), row.shownAt.isNull(), row.userId.eq(userId)),
+  ).all();
 
   return (
     unshown.find(({ key, kind }) => kind === "glasses" && key === preferredGlasses) ??

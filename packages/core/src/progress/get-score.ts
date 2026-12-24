@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import {
   type ProgressHistoryOptions,
   dailyProgressInWindow,
@@ -23,14 +23,16 @@ async function findScore({
   startDate: Date;
   userId: string;
 }): Promise<ScorePerformance | null> {
-  const result = await prisma.dailyProgress.aggregate({
-    _sum: { correctAnswers: true, incorrectAnswers: true },
-    where: { date: { gte: startDate, lte: endDate }, userId },
-  });
+  const result = await prisma.orm.public.DailyProgress.where({ userId })
+    .where((day) => and(day.date.gte(startDate), day.date.lte(endDate)))
+    .aggregate((aggregate) => ({
+      correctAnswers: aggregate.sum("correctAnswers"),
+      incorrectAnswers: aggregate.sum("incorrectAnswers"),
+    }));
 
   return getScorePerformance({
-    correctAnswers: result._sum.correctAnswers ?? 0,
-    incorrectAnswers: result._sum.incorrectAnswers ?? 0,
+    correctAnswers: result.correctAnswers ?? 0,
+    incorrectAnswers: result.incorrectAnswers ?? 0,
   });
 }
 

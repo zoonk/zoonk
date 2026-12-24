@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { DbNull, type MockExamAnswer, type TransactionClient } from "@zoonk/db";
+import { type MockExamAnswer, type TransactionClient } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { judgeForwardOnlySave } from "./_utils/mock-navigation";
 import {
@@ -55,7 +55,7 @@ async function fitsSection({
     return true;
   }
 
-  const item = await tx.item.findUnique({ select: { format: true }, where: { id: input.itemId } });
+  const item = await tx.orm.public.Item.where({ id: input.itemId }).select("format").first();
 
   return (
     item?.format === "typed" &&
@@ -219,7 +219,7 @@ export async function saveMockAnswer({
     }
 
     const draft = {
-      answer: input.answer ?? DbNull,
+      answer: input.answer ?? null,
       durationMs,
       editOrder: input.edit?.order ?? null,
       editWriter: input.edit?.writer ?? null,
@@ -227,16 +227,22 @@ export async function saveMockAnswer({
       revision: crypto.randomUUID(),
     };
 
-    await tx.mockExamAnswer.upsert({
-      create: {
+    const changes = judged.changed ? 1 : 0;
+
+    // The learner's lock keeps another save from adding the answer between the two writes.
+    const updated = await tx.orm.public.MockExamAnswer.where({
+      itemId: input.itemId,
+      mockExamId: mockId,
+    }).updateAndCount((row, { fns }) => ({ ...draft, changes: fns.add(row.changes, changes) }));
+
+    if (updated === 0) {
+      await tx.orm.public.MockExamAnswer.create({
         ...draft,
-        changes: judged.changed ? 1 : 0,
+        changes,
         itemId: input.itemId,
         mockExamId: mockId,
-      },
-      update: { ...draft, ...(judged.changed ? { changes: { increment: 1 } } : {}) },
-      where: { mockItem: { itemId: input.itemId, mockExamId: mockId } },
-    });
+      });
+    }
 
     return { status: "saved" };
   });

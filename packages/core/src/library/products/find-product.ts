@@ -1,7 +1,8 @@
 import "server-only";
-import { type ProductRelease, prisma } from "@zoonk/db";
+import { type Filter, type ProductRelease, and, prisma, related } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { toNameKey, toVersionKey, whereProductNamed } from "./product-keys";
+import { whereProductNamed } from "./named-product";
+import { toNameKey, toVersionKey } from "./product-keys";
 import { toRegistrableDomain } from "./registrable-domain";
 import { isDomainHome } from "./site-addresses";
 
@@ -13,17 +14,14 @@ export type ProductHints = {
   release: string | null;
 };
 
-const PRODUCT_INCLUDE = {
-  organization: true,
-  releases: true,
-  releasesSource: { select: { contentHash: true, fetchedAt: true } },
-} as const;
+async function loadCandidates(where: Filter<"Product">) {
+  const products = await prisma.orm.public.Product.where(where)
+    .include("organization")
+    .include("releases")
+    .include("releasesSource", (source) => source.select("contentHash", "fetchedAt"))
+    .all();
 
-function loadCandidates(nameKey: string) {
-  return prisma.product.findMany({
-    include: PRODUCT_INCLUDE,
-    where: { archivedAt: null, ...whereProductNamed(nameKey) },
-  });
+  return products.map((product) => ({ ...product, organization: related(product.organization) }));
 }
 
 type Candidate = Awaited<ReturnType<typeof loadCandidates>>[number];
@@ -110,7 +108,12 @@ export async function findProduct({
     return null;
   }
 
-  const candidates = await loadCandidates(nameKey);
+  const isNamed = whereProductNamed(nameKey);
+
+  const candidates = await loadCandidates((product, tools) =>
+    and(product.archivedAt.isNull(), isNamed(product, tools)),
+  );
+
   const matches = candidates.filter((candidate) => isNamedBrand({ candidate, hints }));
   const [product] = matches;
 
@@ -133,10 +136,7 @@ export async function findProductById({
   now?: Date;
   productId: string;
 }): Promise<FoundProduct | null> {
-  const product = await prisma.product.findUnique({
-    include: PRODUCT_INCLUDE,
-    where: { id: productId },
-  });
+  const [product] = await loadCandidates((row) => row.id.eq(productId));
 
   return product
     ? { isFresh: isFreshProduct({ now, product }), namedRelease: null, product }

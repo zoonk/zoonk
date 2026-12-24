@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
 import { Response as PageResponse, fetch } from "undici";
@@ -32,7 +32,7 @@ async function page(): Promise<Save> {
 
   const { organizationId } = request.job;
   const runId = randomUUID();
-  await prisma.brandSite.update({ data: { runId }, where: { organizationId } });
+  await found(prisma.orm.public.BrandSite.where({ organizationId }).updateAll({ runId }));
 
   return {
     kind: "business",
@@ -81,8 +81,12 @@ describe("Making a company page", () => {
 
     const owner = await userFixture();
     await signInAs(owner);
-    await prisma.member.create({ data: { organizationId, role: "owner", userId: owner.id } });
-    await prisma.brandSite.update({ data: { claimedAt: new Date() }, where: { organizationId } });
+    await prisma.orm.public.Member.create({ organizationId, role: "owner", userId: owner.id });
+
+    await found(
+      prisma.orm.public.BrandSite.where({ organizationId }).updateAll({ claimedAt: new Date() }),
+    );
+
     const next = { language: "en", organizationId, runId: randomUUID() };
 
     await expect(
@@ -111,13 +115,13 @@ describe("Making a company page", () => {
     await publishWords(translated);
 
     // One fact a product, whatever language its page is written in next.
-    await expect(prisma.product.findMany({ where: { organizationId } })).resolves.toMatchObject([
+    await expect(prisma.orm.public.Product.where({ organizationId }).all()).resolves.toMatchObject([
       { customersKnow: "They speak on a podcast. They have a microphone." },
     ]);
 
-    await prisma.brandPage.updateMany({
-      data: { editedAt: new Date(), question: "Edited" },
-      where: { language: "en", organizationId },
+    await prisma.orm.public.BrandPage.where({ language: "en", organizationId }).updateAndCount({
+      editedAt: new Date(),
+      question: "Edited",
     });
 
     await expect(publishWords(translated)).resolves.toBeNull();
@@ -138,11 +142,11 @@ describe("Making a company page", () => {
     expect(revalidateTag).toHaveBeenCalledWith(BRAND_LIST_CACHE_TAG, { expire: 0 });
 
     await expect(
-      prisma.brandSite.findUnique({ where: { organizationId: person.organizationId } }),
+      prisma.orm.public.BrandSite.where({ organizationId: person.organizationId }).first(),
     ).resolves.toMatchObject({ state: "needsProof" });
 
     await expect(
-      prisma.brandSite.findUnique({ where: { organizationId: scam.organizationId } }),
+      prisma.orm.public.BrandSite.where({ organizationId: scam.organizationId }).first(),
     ).resolves.toMatchObject({ state: "refused" });
 
     await expect(publishWords(removed)).resolves.toBeNull();

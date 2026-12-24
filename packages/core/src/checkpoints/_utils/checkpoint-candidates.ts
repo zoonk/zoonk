@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, prisma } from "@zoonk/db";
 import { isSinglePick } from "../../learner/_utils/choice-items";
 import { getItemAudienceFilter, getPublicItemFilter } from "../../library/items/item-field";
 import { type QuestionBank } from "../../library/items/question-bank";
@@ -25,17 +25,13 @@ async function listCheckpointQuestions({
   skillIds: readonly string[];
   tx?: TransactionClient;
 }): Promise<SessionItem[]> {
-  const items = await tx.item.findMany({
-    orderBy: { id: "asc" },
-    where: {
-      AND: [
-        getItemAudienceFilter({ bank, examBlueprintId }),
-        ...(publicOnly ? [getPublicItemFilter()] : []),
-      ],
-      format: { in: [...QUESTION_ITEM_FORMATS] },
-      skillId: { in: [...skillIds] },
-    },
-  });
+  const items = await tx.orm.public.Item.where(getItemAudienceFilter({ bank, examBlueprintId }))
+    .with((query) => publicOnly && query.where(getPublicItemFilter()))
+    .where((item) =>
+      and(item.format.in([...QUESTION_ITEM_FORMATS]), item.skillId.in([...skillIds])),
+    )
+    .orderBy((item) => item.id.asc())
+    .all();
 
   return items
     .map((item) => parseSessionItem(item))
@@ -58,10 +54,11 @@ export async function loadCheckpointCandidates({
 }): Promise<CheckpointItemCandidate[]> {
   const items = await listCheckpointQuestions({ bank, examBlueprintId, skillIds, tx });
 
-  const seen = await tx.attempt.groupBy({
-    by: ["itemId"],
-    where: { itemId: { in: items.map((item) => item.id) }, userId },
-  });
+  const seen = await tx.orm.public.Attempt.where({ userId })
+    .where((attempt) => attempt.itemId.in(items.map((item) => item.id)))
+    .select("itemId")
+    .distinct("itemId")
+    .all();
 
   const seenIds = new Set(seen.map((attempt) => attempt.itemId));
 

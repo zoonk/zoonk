@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, or, prisma } from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { scoreAnswers } from "../../sessions/brain-power";
 import { loadStudySessionAnswers } from "../../sessions/score-lesson-answers";
@@ -22,10 +22,15 @@ export async function findLessonStudySessionId({
     return null;
   }
 
-  const session = await prisma.studySession.findFirst({
-    select: { id: true },
-    where: { blocks: { some: { lessonId, status: "active" } }, id: studySessionId, userId },
-  });
+  const session = await prisma.orm.public.StudySession.where((row) =>
+    and(
+      row.blocks.some((block) => and(block.lessonId.eq(lessonId), block.status.eq("active"))),
+      row.id.eq(studySessionId),
+      row.userId.eq(userId),
+    ),
+  )
+    .select("id")
+    .first();
 
   return session?.id ?? null;
 }
@@ -43,15 +48,15 @@ async function getKnownStepIds({
 }): Promise<string[]> {
   const itemIds = steps.flatMap((step) => (step.itemId ? [step.itemId] : []));
 
-  const rightAnswers = await prisma.attempt.groupBy({
-    by: ["stepId", "itemId"],
-    where: {
-      OR: [{ stepId: { in: steps.map((step) => step.id) } }, { itemId: { in: itemIds } }],
-      answeredAt: { gte: since, lt: before },
-      isCorrect: true,
-      userId,
-    },
-  });
+  const rightAnswers = await prisma.orm.public.Attempt.where({ isCorrect: true, userId })
+    .where((attempt) =>
+      or(attempt.stepId.in(steps.map((step) => step.id)), attempt.itemId.in(itemIds)),
+    )
+    .where((attempt) => attempt.answeredAt.lt(before))
+    .with((attempts) => since && attempts.where((attempt) => attempt.answeredAt.gte(since)))
+    .select("itemId", "stepId")
+    .distinct("itemId", "stepId")
+    .all();
 
   const known = new Set(rightAnswers.flatMap((answer) => [answer.itemId, answer.stepId]));
 

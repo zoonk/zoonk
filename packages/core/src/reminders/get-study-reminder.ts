@@ -44,10 +44,9 @@ export async function getStudyReminderForAdmin(userId: string): Promise<StudyRem
     return null;
   }
 
-  const user = await prisma.user.findUnique({
-    select: { email: true, id: true, isAnonymous: true },
-    where: { id: userId },
-  });
+  const user = await prisma.orm.public.User.where({ id: userId })
+    .select("email", "id", "isAnonymous")
+    .first();
 
   if (!user) {
     return null;

@@ -17,10 +17,10 @@ export async function confirmCardGoals(input: PathGoalCreateInput) {
     ),
   );
 
-  await prisma.onboardingDraft.createMany({
-    data: [...draftIds].map((id) => ({ id, language: "en", prompt: "", timeZone: "UTC", userId })),
-    skipDuplicates: true,
-  });
+  await prisma.orm.public.OnboardingDraft.createAndCount(
+    [...draftIds].map((id) => ({ id, language: "en", prompt: "", timeZone: "UTC", userId })),
+    { onConflict: "skip" },
+  );
 
   return createPathOnboardingGoals(input);
 }

@@ -119,7 +119,7 @@ describe(decideCliLogin, () => {
     ).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(
-      prisma.deviceCode.findUnique({ where: { userCode: othersLogin.userCode } }),
+      prisma.orm.public.DeviceCode.where({ userCode: othersLogin.userCode }).first(),
     ).resolves.toMatchObject({ status: "pending", userId: other.id });
   });
 

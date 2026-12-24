@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma, toJson } from "@zoonk/db";
 import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { describe, expect, it } from "vitest";
@@ -76,10 +76,11 @@ describe("the Focus test ranking acceptance examples", () => {
 
     const areas = ["Target"];
 
-    await prisma.plan.update({
-      data: { settings: { ...parsePlanSettings(plan.settings), focusAreas: areas } },
-      where: { id: plan.id },
-    });
+    await found(
+      prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
+        settings: { ...parsePlanSettings(plan.settings), focusAreas: areas },
+      }),
+    );
 
     await planChangeFixture({
       payload: { operations: [{ areas, kind: "focusAreas" }], source },
@@ -122,18 +123,17 @@ describe("the Focus test ranking acceptance examples", () => {
     if (sample.target === "Essay") {
       const { structure } = readBlueprintContent(blueprint);
 
-      await prisma.examBlueprint.update({
-        data: {
-          structure: {
+      await found(
+        prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
+          structure: toJson({
             ...structure,
             subjects: (structure?.subjects ?? []).map((subject, index) => ({
               ...subject,
               weight: [0.6, 0.35, 0.05][index],
             })),
-          },
-        },
-        where: { id: blueprint.id },
-      });
+          }),
+        }),
+      );
     }
 
     const item = items.find((entry) => subjectOf(entry.skillId) === sample.asked)!;

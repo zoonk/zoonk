@@ -1,6 +1,6 @@
 import "server-only";
 import { type PastQuestion, type PastQuestionFormat } from "@zoonk/ai/tasks/items/past-questions";
-import { type Source, prisma, sql } from "@zoonk/db";
+import { type Source, and, countRows, prisma, queryRows, sql } from "@zoonk/db";
 import { formatExamName } from "../../exams/exam-name";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
@@ -50,10 +50,9 @@ async function loadGoalSkills(graph: unknown): Promise<PastPaperTarget["skills"]
     .skills.map((skill) => skill.skillId)
     .slice(0, MAX_PAPER_SKILLS);
 
-  const skills = await prisma.skill.findMany({
-    select: { description: true, id: true, name: true },
-    where: { id: { in: skillIds } },
-  });
+  const skills = await prisma.orm.public.Skill.where((row) => row.id.in(skillIds))
+    .select("description", "id", "name")
+    .all();
 
   return skillIds.flatMap((skillId) => skills.find((skill) => skill.id === skillId) ?? []);
 }
@@ -64,10 +63,10 @@ export async function listPastQuestionPapers({
 }: {
   goalId: string;
 }): Promise<PastPaperTarget[]> {
-  const goal = await prisma.goal.findUnique({
-    include: { examBlueprint: { include: { source: true } }, plan: { select: { graph: true } } },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .include("examBlueprint", (examBlueprint) => examBlueprint.include("source"))
+    .include("plan", (plan) => plan.select("graph"))
+    .first();
 
   const official = goal?.examBlueprint;
 
@@ -93,16 +92,17 @@ export async function listPastQuestionPapers({
   }
 
   const [papers, skills] = await Promise.all([
-    prisma.source.findMany({
-      select: { id: true, publisher: true, reusePolicy: true, title: true, url: true },
-      where: {
-        extractedText: { not: null },
-        id: { in: paperIds },
-        items: { none: { examBlueprintId: blueprint.id } },
-        language: goal.language,
-        visibility: "public",
-      },
-    }),
+    prisma.orm.public.Source.where((row) =>
+      and(
+        row.extractedText.isNotNull(),
+        row.id.in(paperIds),
+        row.items.none((item) => item.examBlueprintId.eq(blueprint.id)),
+        row.language.eq(goal.language),
+        row.visibility.eq("public"),
+      ),
+    )
+      .select("id", "publisher", "reusePolicy", "title", "url")
+      .all(),
     loadGoalSkills(goal.plan?.graph),
   ]);
 
@@ -121,10 +121,9 @@ export async function listPastQuestionPapers({
 }
 
 export async function loadPastPaperText(paperId: string): Promise<string | null> {
-  const paper = await prisma.source.findUnique({
-    select: { extractedText: true },
-    where: { id: paperId },
-  });
+  const paper = await prisma.orm.public.Source.where({ id: paperId })
+    .select("extractedText")
+    .first();
 
   return paper?.extractedText ?? null;
 }
@@ -171,23 +170,28 @@ export async function savePastQuestions({
     .filter((entry) => entry.problems.length > 0)
     .map(({ problems, question }) => ({ number: question.number, problems }));
 
-  const created = await prisma.$transaction(async (tx) => {
+  const created = await prisma.transaction(async (tx) => {
     const key = `${target.examBlueprintId}:${target.paper.id}`;
 
-    await tx.$queryRaw(
+    await queryRows(
       sql`SELECT pg_advisory_xact_lock(${IMPORT_LOCK_NAMESPACE}::int, hashtext(${key}))::text`,
+      {},
+      tx,
     );
 
-    const imported = await tx.item.count({
-      where: { examBlueprintId: target.examBlueprintId, sourceId: target.paper.id },
-    });
+    const imported = await countRows(
+      tx.orm.public.Item.where({
+        examBlueprintId: target.examBlueprintId,
+        sourceId: target.paper.id,
+      }),
+    );
 
     if (imported > 0 || passing.length === 0) {
       return 0;
     }
 
-    const { count } = await tx.item.createMany({
-      data: passing.map(({ question, skillId }) => ({
+    const count = await tx.orm.public.Item.createAndCount(
+      passing.map(({ question, skillId }) => ({
         ...toStoredItem(question.item, { quoted: true }),
         examBlueprintId: target.examBlueprintId,
         language: target.language,
@@ -196,7 +200,7 @@ export async function savePastQuestions({
         sourceId: target.paper.id,
         ...toProvenanceData(provenance),
       })),
-    });
+    );
 
     return count;
   });

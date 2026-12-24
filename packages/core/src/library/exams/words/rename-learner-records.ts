@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, found, or, queryRows, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { toKey } from "../../../view-models/syllabus/_utils/syllabus-subjects";
@@ -46,10 +46,18 @@ function renameRequestedMock(request: unknown, names: Names): unknown {
 async function renameGoals(tx: TransactionClient, input: Input) {
   const { examBlueprintId, language } = input;
 
-  const goals = await tx.$queryRaw<{ id: string; details: unknown; requestedMock: unknown }[]>`
+  const goals = await queryRows(
+    sql`
     SELECT id, details, requested_mock AS "requestedMock" FROM goals
     WHERE exam_blueprint_id=${examBlueprintId}::uuid AND lower(split_part(replace(language,'_','-'),'-',1))=${language}
-    ORDER BY id FOR UPDATE`;
+    ORDER BY id FOR UPDATE`,
+    {
+      details: "pg/jsonb@1",
+      id: "pg/text@1",
+      requestedMock: { codecId: "pg/jsonb@1", nullable: true },
+    },
+    tx,
+  );
 
   for (const goal of goals) {
     const details = renameNamedValues(goal.details, input.names, GOAL_DETAIL_KEYS);
@@ -59,13 +67,12 @@ async function renameGoals(tx: TransactionClient, input: Input) {
 
     if (detailsChanged || requestChanged) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
-      await tx.goal.update({
-        data: {
+      await found(
+        tx.orm.public.Goal.where({ id: goal.id }).updateAll({
           ...(detailsChanged && { details: storedJson.parse(details) }),
           ...(requestChanged && { requestedMock: storedJson.parse(requestedMock) }),
-        },
-        where: { id: goal.id },
-      });
+        }),
+      );
     }
   }
 
@@ -76,13 +83,14 @@ async function renameGoals(tx: TransactionClient, input: Input) {
 async function renameSubjectQuestions(tx: TransactionClient, goalIds: string[], names: Names) {
   const keys = new Map([...names].map(([before, after]) => [toKey(before), toKey(after)] as const));
 
-  const threads = await tx.lessonQuestionThread.findMany({
-    select: { id: true, subjectGoalId: true, subjectKey: true, userId: true },
-    where: {
-      subjectGoalId: { in: goalIds },
-      subjectKey: { in: [...new Set([...keys.keys(), ...keys.values()])] },
-    },
-  });
+  const threads = await tx.orm.public.LessonQuestionThread.where((row) =>
+    and(
+      row.subjectGoalId.in(goalIds),
+      row.subjectKey.in([...new Set([...keys.keys(), ...keys.values()])]),
+    ),
+  )
+    .select("id", "subjectGoalId", "subjectKey", "userId")
+    .all();
 
   const threadKey = (thread: (typeof threads)[number], subjectKey: string | null) =>
     JSON.stringify([thread.subjectGoalId, thread.userId, subjectKey]);
@@ -99,16 +107,22 @@ async function renameSubjectQuestions(tx: TransactionClient, goalIds: string[], 
       !taken.has(threadKey(thread, subjectKey))
     ) {
       // oxlint-disable-next-line no-await-in-loop -- Each thread gets its own key, in turn on the transaction's one connection.
-      await tx.lessonQuestionThread.update({ data: { subjectKey }, where: { id: thread.id } });
+      await found(
+        tx.orm.public.LessonQuestionThread.where({ id: thread.id }).updateAll({ subjectKey }),
+      );
+
       taken.delete(threadKey(thread, thread.subjectKey));
       taken.add(threadKey(thread, subjectKey));
     }
   }
 
-  const questions = await tx.lessonQuestion.findMany({
-    select: { id: true, toolOffer: true },
-    where: { thread: { OR: [{ goalId: { in: goalIds } }, { subjectGoalId: { in: goalIds } }] } },
-  });
+  const questions = await tx.orm.public.LessonQuestion.where((row) =>
+    row.thread.some((threadRow) =>
+      or(threadRow.goalId.in(goalIds), threadRow.subjectGoalId.in(goalIds)),
+    ),
+  )
+    .select("id", "toolOffer")
+    .all();
 
   for (const question of questions.filter((row) => isJsonObject(row.toolOffer))) {
     const named = renameNamedValues(question.toolOffer, names, OFFER_KEYS);
@@ -120,10 +134,11 @@ async function renameSubjectQuestions(tx: TransactionClient, goalIds: string[], 
 
     if (!isDeepStrictEqual(toolOffer, question.toolOffer)) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
-      await tx.lessonQuestion.update({
-        data: { toolOffer: storedJson.parse(toolOffer) },
-        where: { id: question.id },
-      });
+      await found(
+        tx.orm.public.LessonQuestion.where({ id: question.id }).updateAll({
+          toolOffer: storedJson.parse(toolOffer),
+        }),
+      );
     }
   }
 }
@@ -133,18 +148,21 @@ async function renameCourseAreas(
   tx: TransactionClient,
   { examBlueprintId, language, names }: Input,
 ) {
-  const courses = await tx.$queryRaw<{ id: string }[]>`
+  const courses = await queryRows(
+    sql`
     SELECT DISTINCT primary_course_id AS id FROM localized_exam_skill_graphs
-    WHERE exam_blueprint_id=${examBlueprintId}::uuid AND language=${language} AND primary_course_id IS NOT NULL`;
+    WHERE exam_blueprint_id=${examBlueprintId}::uuid AND language=${language} AND primary_course_id IS NOT NULL`,
+    { id: "pg/text@1" },
+    tx,
+  );
 
   const courseIds = courses.map((course) => course.id);
 
   await Promise.all(
     [...names].map(([before, after]) =>
-      tx.courseChapter.updateMany({
-        data: { area: after },
-        where: { area: before, courseId: { in: courseIds } },
-      }),
+      tx.orm.public.CourseChapter.where({ area: before })
+        .where((placement) => placement.courseId.in(courseIds))
+        .updateAndCount({ area: after }),
     ),
   );
 }

@@ -51,10 +51,9 @@ async function setup() {
 
   const library = await planLibraryFixture({ rounds: ["Basics", "Further"], skills: SKILLS });
 
-  await prisma.lesson.updateMany({
-    data: { estimatedMinutes: 6 },
-    where: { id: { in: library.lessons.map((lesson) => lesson.id) } },
-  });
+  await prisma.orm.public.Lesson.where((row) =>
+    row.id.in(library.lessons.map((lesson) => lesson.id)),
+  ).updateAndCount({ estimatedMinutes: 6 });
 
   const graph = {
     ...library.graph,
@@ -153,9 +152,9 @@ describe("a plan's headline and its topics tell one truth", () => {
       chapterLessonFixture({ chapterId: appliedChapter.id, lessonId: shared.id, position: 0 }),
     ]);
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: NOW, status: "testedOut" },
-      where: { lessonId: shared.id },
+    await prisma.orm.public.PlanItem.where({ lessonId: shared.id }).updateAndCount({
+      completedAt: NOW,
+      status: "testedOut",
     });
 
     await refreshGoalPath({ goalId: goal.id });

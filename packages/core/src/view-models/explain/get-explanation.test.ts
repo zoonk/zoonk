@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
@@ -140,7 +140,7 @@ describe(getExplanation, () => {
 
     expect(withPlan.status === "ready" && withPlan.explanation.hasStudyGoal).toBe(true);
 
-    await prisma.goal.update({ data: { status: "archived" }, where: { id: study.id } });
+    await found(prisma.orm.public.Goal.where({ id: study.id }).updateAll({ status: "archived" }));
     const archived = await getExplanation({ goalId: goal.id });
 
     expect(archived.status === "ready" && archived.explanation.hasStudyGoal).toBe(false);
@@ -198,12 +198,11 @@ describe("asking a quick question", () => {
     expect(asked.status).toBe("created");
 
     const [profile, usage] = await Promise.all([
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: user.id } }),
-      prisma.usageRecord.findMany({
-        orderBy: { kind: "asc" },
-        select: { costMicros: true, generated: true, kind: true },
-        where: { userId: user.id },
-      }),
+      prisma.orm.public.UserLearningProfile.where({ userId: user.id }).firstOrThrow(),
+      prisma.orm.public.UsageRecord.where({ userId: user.id })
+        .orderBy((row) => row.kind.asc())
+        .select("costMicros", "generated", "kind")
+        .all(),
     ]);
 
     expect(followed.status === "created" && profile.activeGoalId).toBe(

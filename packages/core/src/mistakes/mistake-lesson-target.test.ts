@@ -21,26 +21,24 @@ async function targets({ written }: { written: boolean }) {
     libraryLessonFixture({ contentStatus: written ? "completed" : "pending" }),
   ]);
 
-  await prisma.lessonSkill.createMany({
-    data: [outline, generating, ready, familiar].map((lesson, index) => ({
+  await prisma.orm.public.LessonSkill.createAndCount(
+    [outline, generating, ready, familiar].map((lesson, index) => ({
       createdAt: new Date(Date.UTC(2026, 8, index + 1)),
       lessonId: lesson.id,
       skillId: skill.id,
     })),
-  });
+  );
 
   await Promise.all([
     learningEventFixture({ contentIds: { lessonId: outline.id }, userId: other.id }),
-    prisma.learningEvent.create({
-      data: {
-        contentIds: { lessonId: outline.id },
-        hour: 12,
-        kind: "lesson",
-        localDate: new Date("2026-09-01"),
-        startedAt: new Date("2026-09-01T12:00:00Z"),
-        userId: user.id,
-        weekday: 2,
-      },
+    prisma.orm.public.LearningEvent.create({
+      contentIds: { lessonId: outline.id },
+      hour: 12,
+      kind: "lesson",
+      localDate: new Date("2026-09-01"),
+      startedAt: new Date("2026-09-01T12:00:00Z"),
+      userId: user.id,
+      weekday: 2,
     }),
   ]);
 
@@ -114,10 +112,9 @@ describe("The mistakes notebook's lesson target", () => {
     const { familiar, outline, ready, skill, user } = await targets({ written: true });
     const owner = await userFixture();
 
-    await prisma.lesson.updateMany({
-      data: { ownerId: owner.id, visibility: "private" },
-      where: { id: { in: [ready.id, familiar.id] } },
-    });
+    await prisma.orm.public.Lesson.where((row) =>
+      row.id.in([ready.id, familiar.id]),
+    ).updateAndCount({ ownerId: owner.id, visibility: "private" });
 
     await learningEventFixture({ contentIds: { lessonId: familiar.id }, userId: user.id });
     const mistake = await mistakeFixture({ skillId: skill.id, userId: user.id });

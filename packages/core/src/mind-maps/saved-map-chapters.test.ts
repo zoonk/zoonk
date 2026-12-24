@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -9,7 +9,7 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { courseGoalFixture, signedInCourseGoal } from "../view-models/_test-utils/course-goal";
 import { getChapterView } from "../view-models/chapter/get-chapter-view";
@@ -18,9 +18,8 @@ import { listGoalMindMaps } from "./list-goal-mind-maps";
 import { requestChapterMindMap } from "./request-chapter-mind-map";
 
 async function writeLessons(lessonIds: string[]) {
-  await prisma.lesson.updateMany({
-    data: { contentStatus: "completed" },
-    where: { id: { in: lessonIds } },
+  await prisma.orm.public.Lesson.where((row) => row.id.in(lessonIds)).updateAndCount({
+    contentStatus: "completed",
   });
 }
 
@@ -139,48 +138,46 @@ describe("mind maps read from the saved plan", () => {
       ),
     );
 
+    const owedChapter = owed?.chapters[0];
+    assert(language);
+    assert(owedChapter);
+    assert(setAside?.chapters[1]);
+
     await Promise.all([
-      prisma.goal.update({ data: { kind: "language" }, where: { id: language?.goal.id } }),
+      found(prisma.orm.public.Goal.where({ id: language.goal.id }).updateAll({ kind: "language" })),
       writeLessons([...firstLessons(written), ...firstLessons(owed), ...firstLessons(language)]),
-      prisma.lesson.updateMany({
-        data: { contentStatus: "failed", setAsideAt: new Date() },
-        where: { id: { in: firstLessons(setAside) } },
+      prisma.orm.public.Lesson.where((row) => row.id.in(firstLessons(setAside))).updateAndCount({
+        contentStatus: "failed",
+        setAsideAt: new Date(),
       }),
-      prisma.chapter.update({
-        data: { targetLanguage: "es" },
-        where: { id: setAside?.chapters[1]?.id },
+      found(
+        prisma.orm.public.Chapter.where({ id: setAside.chapters[1].id }).updateAll({
+          targetLanguage: "es",
+        }),
+      ),
+      prisma.orm.public.ChapterMindMap.create({
+        chapterId: stale?.chapters[0]?.id ?? "",
+        language: "en",
+        runId: "ended",
+        status: "running",
       }),
-      prisma.chapterMindMap.create({
-        data: {
-          chapterId: stale?.chapters[0]?.id ?? "",
-          language: "en",
-          runId: "ended",
-          status: "running",
-        },
+      prisma.orm.public.ChapterMindMap.create({
+        chapterId: making?.chapters[0]?.id ?? "",
+        language: "en",
+        runId: "making",
+        status: "running",
       }),
-      prisma.chapterMindMap.create({
-        data: {
-          chapterId: making?.chapters[0]?.id ?? "",
-          language: "en",
-          runId: "making",
-          status: "running",
-        },
+      prisma.orm.public.ChapterMindMap.create({
+        chapterId: broken?.chapters[0]?.id ?? "",
+        language: "en",
+        status: "completed",
+        structure: { title: "Half a map" },
       }),
-      prisma.chapterMindMap.create({
-        data: {
-          chapterId: broken?.chapters[0]?.id ?? "",
-          language: "en",
-          status: "completed",
-          structure: { title: "Half a map" },
-        },
-      }),
-      prisma.followUp.create({
-        data: {
-          input: { chapterId: owed?.chapters[0]?.id, goalId: owed?.goal.id },
-          key: owed?.chapters[0]?.id ?? "",
-          kind: "makeChapterMindMap",
-          userId: user.id,
-        },
+      prisma.orm.public.FollowUp.create({
+        input: { chapterId: owedChapter.id, goalId: owed.goal.id },
+        key: owedChapter.id,
+        kind: "makeChapterMindMap",
+        userId: user.id,
       }),
     ]);
 
@@ -227,7 +224,11 @@ describe("mind maps read from the saved plan", () => {
     const moveItems = (toPosition: (index: number) => number) =>
       Promise.all(
         items.map((item, index) =>
-          prisma.planItem.update({ data: { position: toPosition(index) }, where: { id: item.id } }),
+          found(
+            prisma.orm.public.PlanItem.where({ id: item.id }).updateAll({
+              position: toPosition(index),
+            }),
+          ),
         ),
       );
 
@@ -328,7 +329,7 @@ describe("mind maps read from the saved plan", () => {
           titleSnapshot: lesson.title,
         }),
         writeLessons(lessons.slice(0, 2).map((row) => row.id)),
-        prisma.courseChapter.deleteMany({ where: { chapterId: beginner.id } }),
+        prisma.orm.public.CourseChapter.where({ chapterId: beginner.id }).deleteAndCount(),
       ]);
 
       await expect(getChapterMindMap({ chapterId: beginner.id })).resolves.toStrictEqual({

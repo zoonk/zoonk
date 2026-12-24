@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, and, or, prisma, related } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type PlanGraph } from "../../plans/path/plan-state";
 import { isNewer } from "./current-release";
@@ -29,27 +29,25 @@ export async function loadLearnerReleases({
     return [];
   }
 
-  const courses = await db.course.findMany({
-    orderBy: { id: "asc" },
-    select: {
-      audience: true,
-      id: true,
-      isPinned: true,
-      product: {
-        select: {
-          releases: { select: { id: true, name: true, releasedAt: true, releasedMonthOnly: true } },
-        },
-      },
-      productReleaseId: true,
-    },
-    where: {
-      id: { in: ids },
-      productId: { not: null },
-      productReleaseId: { not: null },
-      userId: null,
-      visibility: "public",
-    },
-  });
+  const courses = await db.orm.public.Course.where((row) =>
+    and(
+      row.id.in(ids),
+      row.productId.isNotNull(),
+      row.productReleaseId.isNotNull(),
+      row.userId.isNull(),
+      row.visibility.eq("public"),
+    ),
+  )
+    .orderBy((row) => row.id.asc())
+    .select("audience", "id", "isPinned", "productReleaseId")
+    .include("product", (product) =>
+      product
+        .select("id")
+        .include("releases", (releases) =>
+          releases.select("id", "name", "releasedAt", "releasedMonthOnly"),
+        ),
+    )
+    .all();
 
   const followed = courses.flatMap((course) => {
     const releases = course.product?.releases ?? [];
@@ -72,51 +70,55 @@ export async function loadLearnerReleases({
   });
 
   const eligible = followed.flatMap(({ courseId, keys }) =>
-    keys.length > 0
-      ? [{ chapter: { homeCourseId: courseId, identityKey: { in: keys } }, courseId }]
-      : [],
+    keys.length > 0 ? [{ courseId, keys }] : [],
   );
 
   const placements =
     eligible.length === 0
       ? []
-      : await db.courseChapter.findMany({
-          select: {
-            chapter: { select: { identityKey: true, title: true } },
-            chapterId: true,
-            courseId: true,
-            position: true,
-          },
-          where: {
-            OR: eligible,
-            chapter: {
-              lessons: { some: { lesson: { setAsideAt: null, visibility: "public" } } },
-              outlineStatus: "completed",
-              visibility: "public",
-            },
-            chapterId,
-          },
-        });
+      : await db.orm.public.CourseChapter.where((placement) =>
+          and(
+            or(
+              ...eligible.map(({ courseId, keys }) =>
+                and(
+                  placement.courseId.eq(courseId),
+                  placement.chapter.some((chapter) =>
+                    and(chapter.homeCourseId.eq(courseId), chapter.identityKey.in(keys)),
+                  ),
+                ),
+              ),
+            ),
+            placement.chapter.some((chapter) =>
+              and(
+                chapter.lessons.some((placed) =>
+                  placed.lesson.some({ setAsideAt: null, visibility: "public" }),
+                ),
+                chapter.outlineStatus.eq("completed"),
+                chapter.visibility.eq("public"),
+              ),
+            ),
+            ...(chapterId ? [placement.chapterId.eq(chapterId)] : []),
+          ),
+        )
+          .select("chapterId", "courseId", "position")
+          .include("chapter", (chapter) => chapter.select("identityKey", "title"))
+          .all();
 
   return followed.map(({ courseId, release, keys }) => {
     const byKey = new Map(
       placements
         .filter((row) => row.courseId === courseId)
-        .map((row) => [row.chapter.identityKey, row]),
+        .map((row) => {
+          const { identityKey, title } = related(row.chapter);
+          return [identityKey, { ...row, title }];
+        }),
     );
 
     const chapters = keys.flatMap((key) => {
       const row = byKey.get(key);
 
       return row
-        ? [
-            {
-              chapterId: row.chapterId,
-              courseId,
-              position: row.position + 1,
-              title: row.chapter.title,
-            },
-          ]
+        ? [{ chapterId: row.chapterId, courseId, position: row.position + 1, title: row.title }]
         : [];
     });
 

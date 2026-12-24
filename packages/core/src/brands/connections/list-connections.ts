@@ -1,6 +1,6 @@
 import "server-only";
 import { BRANDS_CLI_CLIENT_ID } from "@zoonk/auth/brand-access-contract";
-import { prisma } from "@zoonk/db";
+import { and, or, prisma, related } from "@zoonk/db";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { getPersonName } from "../_utils/person-name";
@@ -46,21 +46,20 @@ export async function listBrandConnections({
   const company = actor.organizationId;
 
   const [site, tokens] = await Promise.all([
-    prisma.brandSite.findUniqueOrThrow({ where: { organizationId: company } }),
-    prisma.oauthRefreshToken.findMany({
-      distinct: ["clientId", "userId"],
-      include: {
-        client: { select: { name: true, uri: true } },
-        user: { select: { email: true, name: true } },
-      },
-      orderBy: { createdAt: "desc" },
-      where: {
-        OR: [{ referenceId: company }, { clientId: BRANDS_CLI_CLIENT_ID }],
-        expiresAt: { gt: new Date() },
-        revoked: null,
-        user: { members: { some: { organizationId: company } } },
-      },
-    }),
+    prisma.orm.public.BrandSite.where({ organizationId: company }).firstOrThrow(),
+    prisma.orm.public.OauthRefreshToken.where({ revoked: null })
+      .where((token) =>
+        and(
+          or(token.referenceId.eq(company), token.clientId.eq(BRANDS_CLI_CLIENT_ID)),
+          token.expiresAt.gt(new Date()),
+          token.user.some((user) => user.members.some({ organizationId: company })),
+        ),
+      )
+      .include("client", (client) => client.select("name", "uri"))
+      .include("user", (user) => user.select("email", "name"))
+      .orderBy((token) => token.createdAt.desc())
+      .distinct("clientId", "userId")
+      .all(),
   ]);
 
   return {
@@ -69,13 +68,13 @@ export async function listBrandConnections({
       const isOwn = userId === actor.userId;
 
       return {
-        address: readToolAddresses({ clientId, uri: client.uri })[0] ?? null,
+        address: readToolAddresses({ clientId, uri: related(client).uri })[0] ?? null,
         canEnd: isOwn || (kind === "tool" && holdsRole(actor.role, "admin")),
         clientId,
         kind,
         lastUsedAt: createdAt,
-        name: client.name ?? clientId,
-        person: { id: userId, name: getPersonName(user) },
+        name: related(client).name ?? clientId,
+        person: { id: userId, name: getPersonName(related(user)) },
       };
     }),
     status: "ready",

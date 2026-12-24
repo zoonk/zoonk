@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, found, toJson } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../cache/tags";
 import { countFinishedMocksBefore } from "../exams/mocks/_utils/mock-number";
@@ -51,10 +51,12 @@ async function movePaper(
 
   const settings = { ...facts.settings, movedMock: { afterKey, day: input.day ?? null } };
 
-  await tx.plan.update({
-    data: { inputVersion: { increment: 1 }, settings },
-    where: { id: facts.planId },
-  });
+  await found(
+    tx.orm.public.Plan.where({ id: facts.planId }).updateAll((current, { fns }) => ({
+      inputVersion: fns.add(current.inputVersion, 1),
+      settings,
+    })),
+  );
 
   await owePreparation(tx, { facts: { ...facts, settings }, goal, now });
 
@@ -93,21 +95,22 @@ async function deferTurn({
 
     const from = toIsoDate(addDays(current.today, 1));
 
-    await tx.plan.update({
-      data: {
-        inputVersion: { increment: 1 },
-        // It takes the id of its new day, and gives way to a mock the learner already dated then.
-        settings: withTurn({
-          change: (saved) =>
-            current.settings.mocks.turns.some((other) => other.from === from)
-              ? null
-              : { ...saved, from, id: getMockTurnId({ day: saved.day, from }) },
-          settings: current.settings,
-          turnId: turn.id,
-        }),
-      },
-      where: { id: current.planId },
+    // It takes the id of its new day, and gives way to a mock the learner already dated then.
+    const settings = withTurn({
+      change: (saved) =>
+        current.settings.mocks.turns.some((other) => other.from === from)
+          ? null
+          : { ...saved, from, id: getMockTurnId({ day: saved.day, from }) },
+      settings: current.settings,
+      turnId: turn.id,
     });
+
+    await found(
+      tx.orm.public.Plan.where({ id: current.planId }).updateAll((plan, { fns }) => ({
+        inputVersion: fns.add(plan.inputVersion, 1),
+        settings: toJson(settings),
+      })),
+    );
 
     return { status: "moved" as const };
   });

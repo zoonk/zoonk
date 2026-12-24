@@ -1,12 +1,6 @@
 import "server-only";
 import { type LibraryIdentityCandidate } from "@zoonk/ai/tasks/identity/library-identity-subject";
-import {
-  type ChapterMindMapWhereInput,
-  DbNull,
-  type TransactionClient,
-  prisma,
-  sql,
-} from "@zoonk/db";
+import { type Filter, type TransactionClient, and, listOf, prisma, sql } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { normalizeString } from "@zoonk/utils/string";
 import { type IdentityKindSearch, type MindMapIdentityRequest } from "../_utils/identity-requests";
@@ -25,21 +19,24 @@ export function adoptableChapterMapWhere({
 }: {
   language: string;
   normalizedTitle?: string;
-}): ChapterMindMapWhereInput {
-  return {
-    chapter: {
-      language,
-      normalizedTitle,
-      ownerId: null,
-      targetLanguage: null,
-      visibility: "public",
-    },
-    imageCheckedAt: { not: null },
-    imageUrl: { not: null },
-    redrawOwedAt: null,
-    status: "completed",
-    structure: { not: DbNull },
-  };
+}): Filter<"ChapterMindMap"> {
+  return (row) =>
+    and(
+      row.chapter.some((chapter) =>
+        and(
+          chapter.language.eq(language),
+          ...(normalizedTitle === undefined ? [] : [chapter.normalizedTitle.eq(normalizedTitle)]),
+          chapter.ownerId.isNull(),
+          chapter.targetLanguage.isNull(),
+          chapter.visibility.eq("public"),
+        ),
+      ),
+      row.imageCheckedAt.isNotNull(),
+      row.imageUrl.isNotNull(),
+      row.redrawOwedAt.isNull(),
+      row.status.eq("completed"),
+      row.structure.isNotNull(),
+    );
 }
 
 function adoptableChapterSql(language: string) {
@@ -81,9 +78,7 @@ export async function findPublicMindMapByKey(
   { identityKey, language }: { identityKey: string; language: string },
   client: TransactionClient = prisma,
 ) {
-  return client.mindMap.findUnique({
-    where: { languageIdentity: { identityKey, language }, visibility: "public" },
-  });
+  return client.orm.public.MindMap.where({ identityKey, language, visibility: "public" }).first();
 }
 
 async function findExactMindMap(request: MindMapIdentityRequest): Promise<string | null> {
@@ -94,11 +89,12 @@ async function findExactMindMap(request: MindMapIdentityRequest): Promise<string
     return map.id;
   }
 
-  const chapterMap = await prisma.chapterMindMap.findFirst({
-    orderBy: { createdAt: "asc" },
-    select: { chapterId: true },
-    where: adoptableChapterMapWhere({ language: request.language, normalizedTitle: identityKey }),
-  });
+  const chapterMap = await prisma.orm.public.ChapterMindMap.where(
+    adoptableChapterMapWhere({ language: request.language, normalizedTitle: identityKey }),
+  )
+    .orderBy((row) => row.createdAt.asc())
+    .select("chapterId")
+    .first();
 
   return chapterMap?.chapterId ?? null;
 }
@@ -139,14 +135,12 @@ export async function loadMindMapCandidates(
   ids: readonly string[],
 ): Promise<LibraryIdentityCandidate[]> {
   const [maps, chapters] = await Promise.all([
-    prisma.mindMap.findMany({
-      select: { id: true, scope: true, title: true },
-      where: { id: { in: [...ids] }, visibility: "public" },
-    }),
-    prisma.chapter.findMany({
-      select: { description: true, id: true, objectives: true, title: true },
-      where: { id: { in: [...ids] }, visibility: "public" },
-    }),
+    prisma.orm.public.MindMap.where((row) => and(row.id.in([...ids]), row.visibility.eq("public")))
+      .select("id", "scope", "title")
+      .all(),
+    prisma.orm.public.Chapter.where((row) => and(row.id.in([...ids]), row.visibility.eq("public")))
+      .select("description", "id", "objectives", "title")
+      .all(),
   ]);
 
   return [
@@ -155,7 +149,7 @@ export async function loadMindMapCandidates(
       id: chapter.id,
       item: {
         description: chapter.description,
-        objectives: chapter.objectives,
+        objectives: listOf(chapter.objectives),
         title: chapter.title,
       },
     })),

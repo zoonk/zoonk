@@ -1,4 +1,4 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, prisma, related } from "@zoonk/db";
 import { getPersonName } from "../_utils/person-name";
 import { type BrandActionRefusal } from "../approvals/define-brand-action";
 import { readBrandRole } from "./roles";
@@ -14,11 +14,10 @@ export async function checkMemberChange({
   organizationId: string;
 }) {
   const [member, owners] = await Promise.all([
-    db.member.findFirst({
-      include: { user: { select: { email: true, name: true } } },
-      where: { id: memberId, organizationId },
-    }),
-    db.member.findMany({ select: { id: true }, where: { organizationId, role: "owner" } }),
+    db.orm.public.Member.where({ id: memberId, organizationId })
+      .include("user", (user) => user.select("email", "name"))
+      .first(),
+    db.orm.public.Member.where({ organizationId, role: "owner" }).select("id").all(),
   ]);
 
   const role = member && readBrandRole(member.role);
@@ -30,8 +29,8 @@ export async function checkMemberChange({
   return owners.length === 1 && owners[0]?.id === memberId
     ? ({ problem: "lastOwner", status: "refused" } satisfies BrandActionRefusal)
     : {
-        ...member.user,
-        name: getPersonName(member.user),
+        ...related(member.user),
+        name: getPersonName(related(member.user)),
         role,
         status: "ready" as const,
         userId: member.userId,

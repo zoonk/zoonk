@@ -1,5 +1,13 @@
 import { isDeepStrictEqual } from "node:util";
-import { type MemoryFact, type MemoryOrigin, type TransactionClient } from "@zoonk/db";
+import {
+  type Filter,
+  type MemoryFact,
+  type MemoryOrigin,
+  type TransactionClient,
+  and,
+  jsonAt,
+  or,
+} from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type EntitlementViewer } from "../../../entitlements/_utils/entitlement-viewer";
 import { claimAssistInWrite } from "../../../entitlements/claim-usage";
@@ -37,38 +45,35 @@ export async function replaceProfileFacts({
 
   const added = desired.filter((next) => !existing.some((fact) => matches(fact, next)));
 
-  const questionFacts = {
-    AND: [
-      { sourceRef: { equals: "profile", path: ["kind"] } },
-      { sourceRef: { equals: input.question, path: ["id"] } },
-    ],
-    userId,
-  };
+  const questionFacts: Filter<"MemoryFact"> = (fact, tools) =>
+    and(
+      jsonAt(tools, fact.sourceRef, ["kind"]).eq("profile"),
+      jsonAt(tools, fact.sourceRef, ["id"]).eq(input.question),
+      fact.userId.eq(userId),
+    );
 
-  await tx.memoryFact.updateMany({
-    data: { deletedAt: new Date(), status: "superseded" },
-    where: {
-      ...questionFacts,
-      OR: [{ status: "active" }, { deletedAt: null, status: "superseded" }],
-      id: { notIn: kept },
-    },
-  });
+  await tx.orm.public.MemoryFact.where((row, tools) =>
+    and(
+      questionFacts(row, tools),
+      or(row.status.eq("active"), and(row.deletedAt.isNull(), row.status.eq("superseded"))),
+      row.id.notIn(kept),
+    ),
+  ).updateAndCount({ deletedAt: new Date(), status: "superseded" });
 
   // A newer profile answer closes earlier Memory undos without moving existing purge dates.
-  await tx.memoryFact.updateMany({
-    data: { status: "superseded", supersededById: null },
-    where: { ...questionFacts, status: { in: ["deleted", "superseded"] } },
-  });
+  await tx.orm.public.MemoryFact.where((row, tools) =>
+    and(questionFacts(row, tools), row.status.in(["deleted", "superseded"])),
+  ).updateAndCount({ status: "superseded", supersededById: null });
 
-  const created = await tx.memoryFact.createManyAndReturn({
-    data: added.map((fact) => ({
+  const created = await tx.orm.public.MemoryFact.createAll(
+    added.map((fact) => ({
       ...fact,
       confidence: LEARNER_CONFIDENCE,
       origin,
       sourceRef: { id: input.question, kind: "profile" },
       userId,
     })),
-  });
+  );
 
   const checked: typeof created = [];
 

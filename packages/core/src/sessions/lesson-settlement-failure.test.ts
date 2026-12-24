@@ -87,11 +87,13 @@ describe("a lesson whose story fails to settle after it finished", () => {
     const { goal, planItemId } = await failSettlingLessonFromPlan();
 
     await expect(
-      prisma.studySessionBlock.findFirstOrThrow({ where: { session: { goalId: goal.id } } }),
+      prisma.orm.public.StudySessionBlock.where((row) =>
+        row.session.some((session) => session.goalId.eq(goal.id)),
+      ).firstOrThrow(),
     ).resolves.toMatchObject({ status: "completed" });
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: planItemId } }),
+      prisma.orm.public.PlanItem.where({ id: planItemId }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "done" });
   });
 
@@ -106,7 +108,9 @@ describe("a lesson whose story fails to settle after it finished", () => {
     });
 
     await expect(
-      prisma.studySessionBlock.findFirstOrThrow({ where: { session: { goalId: goal.id } } }),
+      prisma.orm.public.StudySessionBlock.where((row) =>
+        row.session.some((session) => session.goalId.eq(goal.id)),
+      ).firstOrThrow(),
     ).resolves.toMatchObject({ finishedOn: new Date("2026-09-30T00:00:00Z"), status: "completed" });
   });
 });

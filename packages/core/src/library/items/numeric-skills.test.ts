@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { recordNumericWrite } from "./numeric-skills";
 
 async function readVerdict(skillId: string) {
-  const skill = await prisma.skill.findUniqueOrThrow({ where: { id: skillId } });
+  const skill = await prisma.orm.public.Skill.where({ id: skillId }).firstOrThrow();
   return skill.isQuantitative;
 }
 

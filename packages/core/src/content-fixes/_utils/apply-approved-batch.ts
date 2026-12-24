@@ -114,11 +114,11 @@ export async function applyApprovedBatch({
 }: ApprovedBatch & { isWhole?: boolean }): Promise<Decided> {
   const { batchId, deciderId, scope } = batch;
 
-  const approved = await prisma.contentFix.findMany({
-    orderBy: { id: "asc" },
-    select: { id: true },
-    where: { ...ofScope(scope), batchId, deciderId, status: "approved" },
-  });
+  const approved = await prisma.orm.public.ContentFix.where(ofScope(scope))
+    .where({ batchId, deciderId, status: "approved" })
+    .orderBy((row) => row.id.asc())
+    .select("id")
+    .all();
 
   const fixIds = approved.map((fix) => fix.id);
 
@@ -133,7 +133,7 @@ export async function applyApprovedBatch({
 
   return {
     cacheNotified: units.length > 0 ? await notifyApps(units) : null,
-    fixes: await readOutcomes({ batchId }, scope),
+    fixes: await readOutcomes((row) => row.batchId.eq(batchId), scope),
     status: "decided",
   };
 }

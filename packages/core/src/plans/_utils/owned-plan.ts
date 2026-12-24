@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, prisma, related } from "@zoonk/db";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { cacheTag } from "next/cache";
 import {
@@ -12,7 +12,7 @@ import { getOwnedGoal } from "../../learner/get-owned-goal";
 import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
 import { getLearnerSession } from "../../users/get-session";
 import { type PlanChangeView } from "../plan-view-contract";
-import { changeGoalSelect, toPlanChangeView } from "./plan-change-view";
+import { CHANGE_GOAL_COLUMNS, toPlanChangeView } from "./plan-change-view";
 import { type PlanContext, loadPlanContext } from "./plan-context";
 import { loadPlanAtToken } from "./plan-token";
 
@@ -82,20 +82,13 @@ export async function loadPlanChangeView(
   changeId: string,
   tx: TransactionClient = prisma,
 ): Promise<PlanChangeView> {
-  const change = await tx.planChange.findUniqueOrThrow({
-    include: {
-      plan: {
-        select: {
-          goal: { select: { ...changeGoalSelect, examBlueprintId: true, language: true } },
-          graph: true,
-          version: true,
-        },
-      },
-    },
-    where: { id: changeId },
-  });
+  const change = await tx.orm.public.PlanChange.where({ id: changeId })
+    .include("plan", (plans) =>
+      plans.select("version").include("goal", (goals) => goals.select(...CHANGE_GOAL_COLUMNS)),
+    )
+    .firstOrThrow();
 
-  const { goal, version } = change.plan;
+  const { goal, version } = related(change.plan);
 
-  return toPlanChangeView({ change, goal, planVersion: version });
+  return toPlanChangeView({ change, goal: related(goal), planVersion: version });
 }

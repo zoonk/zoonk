@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { io } from "next/cache";
 import "server-only";
 import {
@@ -16,10 +16,10 @@ import { loadLearnerBlueprint } from "../library/exams/words/learner-exam";
 import { type PlayScore } from "../library/instruments/play-score-contract";
 import { scorePlay } from "../library/instruments/score-play";
 import { isQuotedItem } from "../library/items/item-content";
-import { ITEM_IMAGE_INCLUDE } from "../library/items/item-image";
-import { ITEM_SET_INCLUDE, toItemSetView } from "../library/items/item-sets";
+import { withItemImage, withItemSet } from "../library/items/item-relations";
+import { toItemSetView } from "../library/items/item-sets";
 import { itemsReadableBy } from "../library/items/question-bank";
-import { citedSourceSelect, toItemCitation } from "../library/sources/source-citation";
+import { CITED_SOURCE, toItemCitation } from "../library/sources/source-citation";
 import { loadDrillLessons, toDrillView } from "../mistakes/drill-lessons";
 import { getLearnerSession } from "../users/get-session";
 import { readBlockItems } from "./_utils/block-items";
@@ -114,10 +114,14 @@ export async function getOwnStudyBlock(blockId: string): Promise<StudyBlockResul
     return { status: "unauthorized" };
   }
 
-  const block = await prisma.studySessionBlock.findFirst({
-    select: { sessionId: true },
-    where: { id: blockId, session: { userId: session.user.id } },
-  });
+  const block = await prisma.orm.public.StudySessionBlock.where((row) =>
+    and(
+      row.id.eq(blockId),
+      row.session.some((sessionRow) => sessionRow.userId.eq(session.user.id)),
+    ),
+  )
+    .select("sessionId")
+    .first();
 
   return block ? getStudyBlock({ blockId, sessionId: block.sessionId }) : { status: "notFound" };
 }
@@ -125,9 +129,7 @@ export async function getOwnStudyBlock(blockId: string): Promise<StudyBlockResul
 function loadSayItAnswer({ payload, userId }: { payload: BlockPayload; userId: string }) {
   const id = payload.sayIt?.attemptId;
 
-  return id
-    ? prisma.attempt.findFirst({ select: { isCorrect: true }, where: { id, userId } })
-    : null;
+  return id ? prisma.orm.public.Attempt.where({ id, userId }).select("isCorrect").first() : null;
 }
 
 function toSayItView({
@@ -202,24 +204,21 @@ export async function loadStudyBlock(owned: Extract<OwnedStudyBlock, { status: "
     blockedTestOutChapters,
     sayItAnswer,
   ] = await Promise.all([
-    prisma.item.findMany({
-      include: {
-        ...ITEM_IMAGE_INCLUDE,
-        ...ITEM_SET_INCLUDE,
-        source: { select: citedSourceSelect },
-      },
-      where: { ...itemsReadableBy(owned.userId), id: { in: storedItemIds } },
-    }),
-    prisma.attempt.findMany({
-      orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
-      select: { answer: true, id: true, isCorrect: true, itemId: true },
-      where: {
-        OR: getAnswerTargets(storedPayload, storedItemIds),
-        fromLesson: false,
-        studySessionId: sessionId,
-        userId: owned.userId,
-      },
-    }),
+    prisma.orm.public.Item.where(itemsReadableBy(owned.userId))
+      .where((item) => item.id.in(storedItemIds))
+      .with(withItemImage)
+      .with(withItemSet)
+      .include("source", (source) => source.select(...CITED_SOURCE))
+      .all(),
+    prisma.orm.public.Attempt.where({
+      fromLesson: false,
+      studySessionId: sessionId,
+      userId: owned.userId,
+    })
+      .where(getAnswerTargets(storedPayload, storedItemIds))
+      .orderBy([(attempt) => attempt.answeredAt.asc(), (attempt) => attempt.id.asc()])
+      .select("answer", "id", "isCorrect", "itemId")
+      .all(),
     loadDrillLessons(storedPayload.drills.map((drill) => drill.lessonId)),
     owned.session.goal ? loadExamStructure(owned.session.goal, { blueprint: blueprintRead }) : null,
     blueprintRead,

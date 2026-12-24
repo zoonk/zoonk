@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR, toUTCMidnight } from "@zoonk/utils/date";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { recalibrateItemDifficulties } from "./recalibrate-item-difficulty";
 
 function isolatedNow(): Date {
@@ -47,14 +47,16 @@ async function answerByLearners({
   now: Date;
   results: boolean[];
 }) {
-  const users = await prisma.user.createManyAndReturn({
-    data: results.map(() => ({ email: `learner-${randomUUID()}@example.test`, name: "Learner" })),
-  });
+  const users = await prisma.orm.public.User.createAll(
+    results.map(() => ({ email: `learner-${randomUUID()}@example.test`, name: "Learner" })),
+  );
 
   const userIds = users.map((user) => user.id);
   const answeredAt = new Date(now.getTime() - MS_PER_HOUR);
 
-  await prisma.attempt.createMany({ data: attemptRows({ answeredAt, itemId, results, userIds }) });
+  await prisma.orm.public.Attempt.createAndCount(
+    attemptRows({ answeredAt, itemId, results, userIds }),
+  );
 
   return userIds;
 }
@@ -105,11 +107,11 @@ describe(recalibrateItemDifficulties, () => {
       ]);
 
       if (history === "deleted step") {
-        await prisma.step.delete({ where: { id: step.id } });
+        await found(prisma.orm.public.Step.where({ id: step.id }).deleteAll());
       }
 
       if (history === "anonymous") {
-        await prisma.$transaction((transaction) =>
+        await prisma.transaction((transaction) =>
           anonymizeLearnerRecords({ emails: [], transaction, userIds: [learner.id] }),
         );
       }
@@ -117,7 +119,7 @@ describe(recalibrateItemDifficulties, () => {
       await recalibrateItemDifficulties({ now });
 
       await expect(
-        prisma.item.findUniqueOrThrow({ where: { id: item.id } }),
+        prisma.orm.public.Item.where({ id: item.id }).firstOrThrow(),
       ).resolves.toMatchObject({ difficulty: 0 });
     },
   );
@@ -128,14 +130,15 @@ describe(recalibrateItemDifficulties, () => {
     const item = await itemFixture({ content: FOUR_OPTIONS, difficulty: 0, skillId: skill.id });
 
     const [robot] = await answerByLearners({ itemId: item.id, now, results: [true] });
-    await prisma.user.update({ data: { analyticsDisabled: true }, where: { id: robot } });
+    assert(robot);
+    await found(prisma.orm.public.User.where({ id: robot }).updateAll({ analyticsDisabled: true }));
     await answerByLearners({ itemId: item.id, now, results: repeat({ correct: 19, wrong: 0 }) });
 
     await recalibrateItemDifficulties({ now });
 
-    await expect(prisma.item.findUniqueOrThrow({ where: { id: item.id } })).resolves.toMatchObject({
-      difficulty: 0,
-    });
+    await expect(
+      prisma.orm.public.Item.where({ id: item.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ difficulty: 0 });
   });
 
   it("moves each item to the difficulty its learners' answers show, taking lucky guesses out", async () => {
@@ -170,8 +173,8 @@ describe(recalibrateItemDifficulties, () => {
     expect(result.recalibrated).toBe(2);
 
     const [easy, hard] = await Promise.all([
-      prisma.item.findUniqueOrThrow({ where: { id: easyForLearners.id } }),
-      prisma.item.findUniqueOrThrow({ where: { id: hardForLearners.id } }),
+      prisma.orm.public.Item.where({ id: easyForLearners.id }).firstOrThrow(),
+      prisma.orm.public.Item.where({ id: hardForLearners.id }).firstOrThrow(),
     ]);
 
     expect(easy.difficulty).toBeCloseTo(-1, 1);
@@ -189,18 +192,18 @@ describe(recalibrateItemDifficulties, () => {
       results: repeat({ correct: 2, wrong: 18 }),
     });
 
-    await prisma.attempt.createMany({
-      data: attemptRows({
+    await prisma.orm.public.Attempt.createAndCount(
+      attemptRows({
         answeredAt: new Date(now.getTime() - MS_PER_HOUR / 2),
         itemId: item.id,
         results: userIds.map(() => true),
         userIds,
       }),
-    });
+    );
 
     await recalibrateItemDifficulties({ now });
 
-    const updated = await prisma.item.findUniqueOrThrow({ where: { id: item.id } });
+    const updated = await prisma.orm.public.Item.where({ id: item.id }).firstOrThrow();
 
     expect(updated.difficulty).toBeGreaterThan(1);
   });
@@ -212,16 +215,13 @@ describe(recalibrateItemDifficulties, () => {
 
     await Promise.all([
       answerByLearners({ itemId: item.id, now, results: repeat({ correct: 0, wrong: 10 }) }),
-      prisma.anonymousFirstAnswer.createMany({
-        data: repeat({ correct: 0, wrong: 10 }).map((isCorrect) => ({
-          isCorrect,
-          itemId: item.id,
-        })),
-      }),
+      prisma.orm.public.AnonymousFirstAnswer.createAndCount(
+        repeat({ correct: 0, wrong: 10 }).map((isCorrect) => ({ isCorrect, itemId: item.id })),
+      ),
     ]);
 
     const result = await recalibrateItemDifficulties({ now });
-    const updated = await prisma.item.findUniqueOrThrow({ where: { id: item.id } });
+    const updated = await prisma.orm.public.Item.where({ id: item.id }).firstOrThrow();
 
     expect(result.recalibrated).toBe(1);
     expect(updated.difficulty).toBeGreaterThan(1);
@@ -235,7 +235,7 @@ describe(recalibrateItemDifficulties, () => {
     await answerByLearners({ itemId: item.id, now, results: repeat({ correct: 10, wrong: 0 }) });
 
     const result = await recalibrateItemDifficulties({ now });
-    const unchanged = await prisma.item.findUniqueOrThrow({ where: { id: item.id } });
+    const unchanged = await prisma.orm.public.Item.where({ id: item.id }).firstOrThrow();
 
     expect(result.recalibrated).toBe(0);
     expect(unchanged.difficulty).toBe(1);

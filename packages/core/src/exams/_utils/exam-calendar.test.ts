@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type ExamBlueprint } from "@zoonk/db";
+import { type ExamBlueprint, type JsonObject } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { getExamFormat } from "../view/_utils/exam-format";
 import { getExamCalendar, getGoalDateKind } from "./exam-calendar";
@@ -428,7 +428,7 @@ describe(getExamCalendar, () => {
   });
 });
 
-function goalOn(date: string, details: object = {}) {
+function goalOn(date: string, details: JsonObject = {}) {
   return { ...GOAL, details, targetDate: new Date(`${date}T00:00:00Z`) };
 }
 

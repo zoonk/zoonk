@@ -1,4 +1,4 @@
-import { CourseLevel, type TransactionClient, sql } from "@zoonk/db";
+import { CourseLevel, type TransactionClient, found, related, sql } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { conversationScenarioSchema } from "../../language/conversations/conversation-contract";
@@ -37,7 +37,7 @@ export const skillSet = sharedRowHandler({
   },
   fields: skillFields,
   load: async (db, id, scope) => {
-    const row = await db.skill.findUnique({ where: { id } });
+    const row = await db.orm.public.Skill.where({ id }).first();
 
     return (
       row && {
@@ -67,25 +67,28 @@ export const skillSet = sharedRowHandler({
   write: (tx, id, values) => {
     const data = z.object(skillFields).partial().parse(values);
 
-    return tx.skill.update({
-      data: { ...data, ...(data.name ? { normalizedName: normalizeString(data.name) } : {}) },
-      where: { id },
-    });
+    return found(
+      tx.orm.public.Skill.where({ id }).updateAll({
+        ...data,
+        ...(data.name ? { normalizedName: normalizeString(data.name) } : {}),
+      }),
+    );
   },
 });
 
 export const scenarioSet = sharedRowHandler({
   fields: { content: conversationScenarioSchema },
   load: async (db, id) => {
-    const row = await db.conversationScenario.findUnique({
-      include: { chapter: { select: { ownerId: true, visibility: true } } },
-      where: { id },
-    });
+    const row = await db.orm.public.ConversationScenario.where({ id })
+      .include("chapter", (chapter) => chapter.select("ownerId", "visibility"))
+      .first();
 
     return (
       row && {
         problem:
-          row.chapter.ownerId || row.chapter.visibility !== "public" ? PRIVATE_CONTENT : undefined,
+          related(row.chapter).ownerId || related(row.chapter).visibility !== "public"
+            ? PRIVATE_CONTENT
+            : undefined,
         row: { content: toJson(row.content) },
         unit: { id: row.chapterId, kind: "chapter" },
       }
@@ -96,60 +99,58 @@ export const scenarioSet = sharedRowHandler({
     "Public chapters with no owner. Existing conversations keep their scenario snapshot; future conversations read the fix.",
   table: sql`conversation_scenarios`,
   write: (tx, id, values) =>
-    tx.conversationScenario.update({
-      data: { content: conversationScenarioSchema.parse(values.content) },
-      where: { id },
-    }),
+    found(
+      tx.orm.public.ConversationScenario.where({ id }).updateAll({
+        content: toJson(conversationScenarioSchema.parse(values.content)),
+      }),
+    ),
 });
 
 export const tutorAnswerSet = sharedRowHandler({
   audience: "everyone",
   fields: { answer: text },
   load: async (db, id, scope) => {
-    const row = await db.tutorSharedAnswer.findUnique({
-      include: {
-        step: {
-          select: {
-            lesson: { select: { ownerId: true, visibility: true } },
-            lessonId: true,
-            retiredAt: true,
-            staged: true,
-          },
-        },
-      },
-      where: { id },
-    });
+    const row = await db.orm.public.TutorSharedAnswer.where({ id })
+      .include("step", (stepRow) =>
+        stepRow
+          .select("lessonId", "retiredAt", "staged")
+          .include("lesson", (lesson) => lesson.select("ownerId", "visibility")),
+      )
+      .first();
 
-    return (
-      row && {
-        problem:
-          (isPrivateTo(scope, row.step.lesson) ? PRIVATE_CONTENT : undefined) ||
-          (row.step.retiredAt !== null || row.step.staged
-            ? "Only current screens can be fixed."
-            : undefined),
-        row: { answer: row.answer },
-        unit: { id: row.step.lessonId, kind: "lesson" },
-      }
-    );
+    if (!row) {
+      return null;
+    }
+
+    const step = related(row.step);
+
+    return {
+      problem:
+        (isPrivateTo(scope, related(step.lesson)) ? PRIVATE_CONTENT : undefined) ||
+        (step.retiredAt !== null || step.staged ? "Only current screens can be fixed." : undefined),
+      row: { answer: row.answer },
+      unit: { id: step.lessonId, kind: "lesson" },
+    };
   },
   model: "TutorSharedAnswer",
   rules:
     "What the buddy answers on a current screen of a published lesson when someone taps one of its suggestions. Saved learner questions keep their own answer.",
   table: sql`tutor_shared_answers`,
   write: (tx, id, values, { writer }) =>
-    tx.tutorSharedAnswer.update({
-      data: { answer: text.parse(values.answer), model: writer },
-      where: { id },
-    }),
+    found(
+      tx.orm.public.TutorSharedAnswer.where({ id }).updateAll({
+        answer: text.parse(values.answer),
+        model: writer,
+      }),
+    ),
 });
 
 export const mediaAltSet = sharedRowHandler({
   fields: { alt: text.nullable() },
   load: async (db, id) => {
-    const row = await db.mediaAsset.findUnique({
-      select: { alt: true, ownerId: true, visibility: true },
-      where: { id },
-    });
+    const row = await db.orm.public.MediaAsset.where({ id })
+      .select("alt", "ownerId", "visibility")
+      .first();
 
     return (
       row && {
@@ -164,5 +165,7 @@ export const mediaAltSet = sharedRowHandler({
     "Public assets with no owner. Corrects the stored picture-check alt text. Learner-facing alt text lives in screen and item content and is fixed there; pixels stay.",
   table: sql`media_assets`,
   write: (tx, id, values) =>
-    tx.mediaAsset.update({ data: { alt: text.nullable().parse(values.alt) }, where: { id } }),
+    found(
+      tx.orm.public.MediaAsset.where({ id }).updateAll({ alt: text.nullable().parse(values.alt) }),
+    ),
 });

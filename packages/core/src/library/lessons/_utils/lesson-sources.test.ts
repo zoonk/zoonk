@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -106,7 +106,7 @@ describe(loadLessonDocuments, () => {
       libraryStepFixture({ lessonId: lesson.id, sourceId: law.id, sourcePage: 2 }),
     ]);
 
-    await prisma.user.delete({ where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).deleteAll());
 
     const documents = await loadLessonDocuments({
       chapterId: null,
@@ -199,8 +199,10 @@ describe(loadLessonDocuments, () => {
     ]);
 
     await Promise.all([
-      prisma.lessonSource.create({
-        data: { articles: ["Article 20"], lessonId: lesson.id, sourceId: law.id },
+      prisma.orm.public.LessonSource.create({
+        articles: ["Article 20"],
+        lessonId: lesson.id,
+        sourceId: law.id,
       }),
       ...[law, ...newer].map((source) =>
         learnerSourceFixture({

@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { STAFF_PROPOSE_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, or, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
@@ -59,13 +59,13 @@ async function readLimit({
   lessons: number;
   since: Date;
 }): Promise<string | null> {
-  const recent = await db.staffJob.findMany({
-    orderBy: { createdAt: "asc" },
-    select: { _count: { select: { items: true } }, createdAt: true },
-    where: { createdAt: { gte: since } },
-  });
+  const recent = await db.orm.public.StaffJob.where((row) => row.createdAt.gte(since))
+    .orderBy((row) => row.createdAt.asc())
+    .select("createdAt")
+    .include("items", (items) => items.count())
+    .all();
 
-  const claimed = recent.reduce((sum, job) => sum + job._count.items, 0);
+  const claimed = recent.reduce((sum, job) => sum + job.items, 0);
   const over = claimed + lessons - LESSONS_PER_DAY;
 
   if (over <= 0) {
@@ -75,7 +75,7 @@ async function readLimit({
   let freed = 0;
 
   const opens = recent.find((job) => {
-    freed += job._count.items;
+    freed += job.items;
     return freed >= over;
   });
 
@@ -105,9 +105,9 @@ function admit({
         return limit;
       }
 
-      await db.staffJobItem.createMany({
-        data: lessonIds.map((targetId, position) => ({ jobId, position, targetId })),
-      });
+      await db.orm.public.StaffJobItem.createAndCount(
+        lessonIds.map((targetId, position) => ({ jobId, position, targetId })),
+      );
 
       return null;
     },
@@ -254,10 +254,11 @@ async function readSkippedFindings(items: { source: string | null; targetId: str
     return new Map<string, unknown[]>();
   }
 
-  const drafts = await prisma.lessonActivityDraft.findMany({
-    select: { draft: true, lessonId: true },
-    where: { OR: sources },
-  });
+  const drafts = await prisma.orm.public.LessonActivityDraft.where((row) =>
+    or(...sources.map(({ base, lessonId }) => and(row.base.eq(base), row.lessonId.eq(lessonId)))),
+  )
+    .select("draft", "lessonId")
+    .all();
 
   return new Map(
     drafts.flatMap(({ draft, lessonId }) =>
@@ -278,11 +279,12 @@ export function readLessonActivitiesJob(input: unknown) {
       }
 
       const unfinished = job.endedAt
-        ? await prisma.staffJobItem.findMany({
-            orderBy: { position: "asc" },
-            select: { reason: true, source: true, status: true, targetId: true },
-            where: { jobId, status: { in: ["skipped", "failed"] } },
-          })
+        ? await prisma.orm.public.StaffJobItem.where((row) =>
+            and(row.jobId.eq(jobId), row.status.in(["skipped", "failed"])),
+          )
+            .orderBy((row) => row.position.asc())
+            .select("reason", "source", "status", "targetId")
+            .all()
         : [];
 
       const skipped = unfinished.filter(({ status }) => status === "skipped");

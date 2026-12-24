@@ -12,7 +12,7 @@ import { resumeCompanyWork } from "./resume-company-work";
  * once there's room again, a new month's included.
  */
 export async function tidyBill(organizationId: string): Promise<void> {
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     await lockBill(tx, organizationId);
     const now = new Date();
     const period = await openPeriod(tx, { now, organizationId });

@@ -1,6 +1,6 @@
 import "server-only";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
-import { type Goal, type ItemFormat, prisma } from "@zoonk/db";
+import { type Filter, type Goal, type ItemFormat, and, prisma } from "@zoonk/db";
 import { toListeningExam } from "../exams/listening/listening-exam";
 import { getListeningSkillIds } from "../exams/listening/listening-skills";
 import {
@@ -27,10 +27,7 @@ import {
   toLearnerExamGoal,
 } from "../library/exams/words/learner-exam";
 import { getItemAudienceFilter } from "../library/items/item-field";
-import {
-  ITEM_WRITING_SKILL_SELECT,
-  type ItemWritingSkill,
-} from "../library/items/item-writing-skill";
+import { ITEM_WRITING_SKILL, type ItemWritingSkill } from "../library/items/item-writing-skill";
 import { loadQuestionBank } from "../library/items/load-question-bank";
 import { type QuestionBank, getQuestionOwner } from "../library/items/question-bank";
 import { loadUsedSituations } from "../library/items/used-situations";
@@ -189,12 +186,12 @@ function getUnansweredFilter({
   exceptAnswered: boolean;
   forPlacement: boolean;
   goal: Pick<Goal, "details" | "userId"> | null;
-}) {
+}): Filter<"Item"> {
   if (goal && (exceptAnswered || (forPlacement && readPlacementAttempt(goal).attempt))) {
-    return { attempts: { none: { userId: goal.userId } } };
+    return (item) => item.attempts.none({ userId: goal.userId });
   }
 
-  return {};
+  return () => and();
 }
 
 async function loadPlacementPicks({
@@ -206,21 +203,20 @@ async function loadPlacementPicks({
   goalId: string;
   skillIds?: string[];
 }) {
-  const stored = await prisma.goal.findUnique({
-    select: {
-      details: true,
-      examBlueprint: true,
-      examBlueprintId: true,
-      id: true,
-      kind: true,
-      language: true,
-      plan: { select: { graph: true, settings: true } },
-      primaryCourseId: true,
-      targetLanguage: true,
-      userId: true,
-    },
-    where: { id: goalId },
-  });
+  const stored = await prisma.orm.public.Goal.where({ id: goalId })
+    .select(
+      "details",
+      "examBlueprintId",
+      "id",
+      "kind",
+      "language",
+      "primaryCourseId",
+      "targetLanguage",
+      "userId",
+    )
+    .include("examBlueprint")
+    .include("plan", (plan) => plan.select("graph", "settings"))
+    .first();
 
   const goal = stored && (await toLearnerExamGoal(stored, prisma, "store"));
   const nonObjectiveSkillIds = getNonObjectiveSkillIds(goal);
@@ -302,19 +298,15 @@ export async function pickPlacementItemSkills({
 
   const coversTap = (item: SkillItem) => isLowGuessTap(item) && fitsAudience(item);
 
-  const skills = await prisma.skill.findMany({
-    select: {
-      ...ITEM_WRITING_SKILL_SELECT,
-      items: {
-        select: { content: true, examBlueprintId: true, format: true },
-        where: {
-          ...getItemAudienceFilter({ bank, examBlueprintId: blueprint?.id ?? null }),
-          ...getUnansweredFilter({ exceptAnswered, forPlacement, goal }),
-        },
-      },
-    },
-    where: { id: { in: picked } },
-  });
+  const skills = await prisma.orm.public.Skill.where((skill) => skill.id.in(picked))
+    .select(...ITEM_WRITING_SKILL)
+    .include("items", (items) =>
+      items
+        .where(getItemAudienceFilter({ bank, examBlueprintId: blueprint?.id ?? null }))
+        .where(getUnansweredFilter({ exceptAnswered, forPlacement, goal }))
+        .select("content", "examBlueprintId", "format"),
+    )
+    .all();
 
   const rules = { bank, coversQuick, coversTap, exam, writesQuick, writesTaps };
 
@@ -338,15 +330,12 @@ export async function pickPlacementItemSkills({
 }
 
 export async function readPlacementPlanRunId(goalId: string): Promise<string | null> {
-  const plan = await prisma.plan.findUnique({ select: { runId: true }, where: { goalId } });
+  const plan = await prisma.orm.public.Plan.where({ goalId }).select("runId").first();
   return plan?.runId ?? null;
 }
 
 export async function isPlacementPrepared(goalId: string): Promise<boolean> {
-  const plan = await prisma.plan.findUnique({
-    select: { placementPreparedAt: true },
-    where: { goalId },
-  });
+  const plan = await prisma.orm.public.Plan.where({ goalId }).select("placementPreparedAt").first();
 
   return Boolean(plan?.placementPreparedAt);
 }

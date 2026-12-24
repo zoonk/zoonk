@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type Item, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type Item, type TransactionClient, prisma, queryRows, sql } from "@zoonk/db";
 import { type EssayContent, readEssayContent } from "../../essays/_utils/essay-content";
 import { readWritingPrompt, writtenAnswerSchema } from "../../essays/writing-contract";
 import { deliverWritingGrade } from "../../essays/writing-guide";
@@ -42,7 +42,7 @@ export async function loadMockEssayItems(
     return new Map();
   }
 
-  const items = await prisma.item.findMany({ where: { id: { in: [...itemIds] } } });
+  const items = await prisma.orm.public.Item.where((row) => row.id.in([...itemIds])).all();
 
   return new Map(
     items.flatMap((item) => {
@@ -70,14 +70,19 @@ export async function loadMockEssayViews({
   }
 
   const [grading, attempts, items] = await Promise.all([
-    prisma.followUp.findUnique({
-      where: { userKindKey: { key: mock.id, kind: "gradeMockEssays", userId: mock.userId } },
-    }),
-    prisma.$queryRaw<{ answer: unknown }[]>`
+    prisma.orm.public.FollowUp.where({
+      key: mock.id,
+      kind: "gradeMockEssays",
+      userId: mock.userId,
+    }).first(),
+    queryRows(
+      sql`
       SELECT answer FROM attempts
       WHERE mock_exam_id = ${mock.id}::uuid AND user_id = ${mock.userId}::uuid
         AND answer ->> 'itemId' = ANY(${itemIds}::text[])
     `,
+      { answer: "pg/jsonb@1" },
+    ),
     loadMockEssayItems(itemIds),
   ]);
 

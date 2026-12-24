@@ -99,8 +99,11 @@ async function speakingSetup() {
         skillId: reading.id,
       }),
     ),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     }),
   ]);
 
@@ -123,7 +126,7 @@ async function startFullMock(goalId: string) {
 }
 
 async function readSpeakingSectionId(mockId: string) {
-  const mock = await prisma.mockExam.findUniqueOrThrow({ where: { id: mockId } });
+  const mock = await prisma.orm.public.MockExam.where({ id: mockId }).firstOrThrow();
   return mockConditionsSchema.parse(mock.conditions).sections[1]?.speakingSectionId ?? null;
 }
 
@@ -165,14 +168,14 @@ describe(startMockSpeaking, () => {
     const mockId = await startFullMock(goal.id);
 
     await submitMockSection({ blockId: mockId, input: { timeZone: "UTC" }, section: 0 });
-    const before = await prisma.mockExam.findUniqueOrThrow({ where: { id: mockId } });
+    const before = await prisma.orm.public.MockExam.where({ id: mockId }).firstOrThrow();
 
     await expect(startMockSpeaking({ blockId: mockId })).resolves.toStrictEqual({
       status: "preparing",
       writing: { kind: "speakingPaper", mockId, userId: goal.userId },
     });
 
-    const after = await prisma.mockExam.findUniqueOrThrow({ where: { id: mockId } });
+    const after = await prisma.orm.public.MockExam.where({ id: mockId }).firstOrThrow();
 
     expect(after.conditions).toStrictEqual(before.conditions);
     expect(generateExamSpeakingCard).not.toHaveBeenCalled();
@@ -189,10 +192,12 @@ describe(startMockSpeaking, () => {
 
     expect(sectionId).toStrictEqual(expect.any(String));
 
-    const calls = await prisma.languageConversation.findMany({
-      select: { sectionId: true },
-      where: { kind: "examSpeaking", userId: goal.userId },
-    });
+    const calls = await prisma.orm.public.LanguageConversation.where({
+      kind: "examSpeaking",
+      userId: goal.userId,
+    })
+      .select("sectionId")
+      .all();
 
     expect(new Set(calls.map((call) => call.sectionId))).toStrictEqual(new Set([sectionId]));
   });

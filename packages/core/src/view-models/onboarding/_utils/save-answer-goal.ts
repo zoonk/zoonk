@@ -1,6 +1,13 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type Goal, type Plan, type TransactionClient } from "@zoonk/db";
+import {
+  type Goal,
+  type NewRow,
+  type Plan,
+  type TransactionClient,
+  found,
+  listOf,
+} from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { hasCountryReading } from "../../../goals/_utils/goal-content-country";
@@ -27,7 +34,7 @@ function withoutAnswered(details: unknown) {
 
 type AnswerGoal = {
   current: Goal & { plan: Plan | null };
-  data: Parameters<TransactionClient["goal"]["update"]>[0]["data"];
+  data: Partial<NewRow<"Goal">>;
   input: OnboardingAnswerInput;
   own: boolean;
   tx: TransactionClient;
@@ -50,12 +57,14 @@ function needsCurriculumRebuild({
   data,
   input,
 }: Pick<AnswerGoal, "current" | "data" | "input">): boolean {
+  const asked = listOf(current.curriculumQuestions);
+
   if (input.question === "contentCountry") {
-    return current.curriculumQuestions.includes("contentCountry");
+    return asked.includes("contentCountry");
   }
 
   return (
-    current.curriculumQuestions.includes(input.question) &&
+    asked.includes(input.question) &&
     Object.entries(data).some(([key, value]) =>
       key === "details"
         ? !isDeepStrictEqual(withoutAnswered(value), withoutAnswered(current.details))
@@ -83,7 +92,7 @@ async function saveGoalAnswer({ current, data, input, own, tx }: AnswerGoal): Pr
     return false;
   }
 
-  await tx.goal.update({ data, where: { id: current.id } });
+  await found(tx.orm.public.Goal.where({ id: current.id }).updateAll(data));
 
   if (!own || current.planRevealedAt) {
     return true;

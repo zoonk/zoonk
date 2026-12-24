@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, found } from "@zoonk/db";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { studyGoalAt } from "../../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
@@ -30,7 +30,11 @@ export function writeStop<T extends { status: string }>(
       ? { goalIds: [goal.id], planInputs: true, userId }
       : { lockPlanIds: [facts.planId], userId },
     async (tx) => {
-      const current = await tx.goal.findFirst({ where: { id: goal.id, status: "active", userId } });
+      const current = await tx.orm.public.Goal.where({
+        id: goal.id,
+        status: "active",
+        userId,
+      }).first();
 
       if (!current || current.examBlueprintId !== goal.examBlueprintId) {
         return unchanged({ status: "stale" });
@@ -51,7 +55,9 @@ export function writeStop<T extends { status: string }>(
       }
 
       if (result.status === "started" && locked.timezone !== current.timezone) {
-        await tx.goal.update({ data: { timezone: locked.timezone }, where: { id: goal.id } });
+        await found(
+          tx.orm.public.Goal.where({ id: goal.id }).updateAll({ timezone: locked.timezone }),
+        );
       }
 
       return result;

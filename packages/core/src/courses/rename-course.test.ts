@@ -49,7 +49,7 @@ describe(renameCourseForAdmin, () => {
     await expect(renameCourseForAdmin(input)).resolves.toMatchObject({ status: "approvalNeeded" });
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+      prisma.orm.public.Course.where({ id: course.id }).firstOrThrow(),
     ).resolves.toMatchObject({ slug: course.slug, title: course.title });
   });
 
@@ -68,7 +68,7 @@ describe(renameCourseForAdmin, () => {
     ).resolves.toStrictEqual({ slug, status: "renamed", title: "Ação" });
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+      prisma.orm.public.Course.where({ id: course.id }).firstOrThrow(),
     ).resolves.toMatchObject({ normalizedTitle: "acao", slug, title: "Ação" });
 
     for (const tag of [

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
@@ -69,10 +69,12 @@ describe("persisted user progress request fact", () => {
 
     const display = await readUserProgress(user.id);
 
-    await prisma.userProgress.update({
-      data: { currentEnergy: 80, totalBrainPower: 2000n },
-      where: { userId: user.id },
-    });
+    await found(
+      prisma.orm.public.UserProgress.where({ userId: user.id }).updateAll({
+        currentEnergy: 80,
+        totalBrainPower: 2000n,
+      }),
+    );
 
     const metrics = await countDatabaseStatements(() => queryUserProgress({ userId: user.id }));
 

@@ -43,10 +43,10 @@ export async function getResearchAccess({
   }
 
   const [goal, readableIds] = await Promise.all([
-    prisma.goal.findFirst({
-      select: { id: true, researchRunId: true },
-      where: { ...goalsOf(learner), id: goalId },
-    }),
+    prisma.orm.public.Goal.where(goalsOf(learner))
+      .where({ id: goalId })
+      .select("id", "researchRunId")
+      .first(),
     findOwnUploadIds({ ...learner, sourceIds }),
   ]);
 

@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type Filter, type TransactionClient, countRows, found, related, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
@@ -18,12 +18,7 @@ import {
 import { remarkedStep, stepMarksNeed } from "../_utils/screen-marks";
 import { type ContentFixEffect } from "../contract";
 import { checkScreenContentChange } from "../screen-content-rules";
-import {
-  type ScreenRow,
-  bankedCheckRef,
-  screenSelect,
-  syncStepCheckQuestion,
-} from "./check-question";
+import { type ScreenRow, bankedCheckRef, screenRow, syncStepCheckQuestion } from "./check-question";
 import {
   type FieldChange,
   defineFixHandler,
@@ -106,7 +101,7 @@ function resolveContent({
     before,
     content: toJson(normalizeStepContentValue(sent)),
     kind: step.kind,
-    language: step.lesson.targetLanguage,
+    language: related(step.lesson).targetLanguage,
     tables,
   });
 
@@ -154,13 +149,15 @@ function resolveContent({
 }
 
 /** What a model wrote from a screen goes with its old words. What a company wrote is its own to change. */
-const BY_MODEL = { model: { not: COMPANY_WRITER } };
+type WriterColumn = Parameters<Filter<"AnswerExplanation" | "TutorSharedAnswer">>[0]["model"];
+
+const byModel = (row: { model: WriterColumn }) => row.model.neq(COMPANY_WRITER);
 
 /** What a screen fix deletes: answers explained and tutor answers shared, written from the old screen. */
 export async function writtenFromScreen(db: TransactionClient, stepId: string) {
   const [explanations, tutorAnswers] = await Promise.all([
-    db.answerExplanation.count({ where: { ...BY_MODEL, stepId } }),
-    db.tutorSharedAnswer.count({ where: { ...BY_MODEL, stepId } }),
+    countRows(db.orm.public.AnswerExplanation.where({ stepId }).where(byModel)),
+    countRows(db.orm.public.TutorSharedAnswer.where({ stepId }).where(byModel)),
   ]);
 
   return [
@@ -177,9 +174,15 @@ export async function deleteWrittenFromScreens(
   tx: TransactionClient,
   stepIds: readonly string[],
 ): Promise<void> {
-  const where = { ...BY_MODEL, stepId: { in: [...stepIds] } };
-  await tx.answerExplanation.deleteMany({ where });
-  await tx.tutorSharedAnswer.deleteMany({ where });
+  const { AnswerExplanation, TutorSharedAnswer } = tx.orm.public;
+
+  await AnswerExplanation.where((row) => row.stepId.in(stepIds))
+    .where(byModel)
+    .deleteAndCount();
+
+  await TutorSharedAnswer.where((row) => row.stepId.in(stepIds))
+    .where(byModel)
+    .deleteAndCount();
 }
 
 async function withWrittenFromScreen<Stored>(
@@ -201,10 +204,7 @@ async function resolveStepContent(
     return refuse(fieldIssue);
   }
 
-  const step = await db.step.findUnique({
-    select: { ...screenSelect, content: true },
-    where: { id },
-  });
+  const step = await db.orm.public.Step.where({ id }).with(screenRow).first();
 
   if (!step) {
     return refuse(`No Step with id ${id}.`);
@@ -262,10 +262,13 @@ export const stepSet = defineFixHandler({
     const marks = await remarkedStep(tx, { content, id: stored.id, media: context.media });
     await redrawScreenReads(tx, { content, stepId: stored.id });
 
-    const step = await tx.step.update({
-      data: { content, ...owedClipsData(content), ...(marks && { marks }) },
-      where: { id: stored.id },
-    });
+    const step = await found(
+      tx.orm.public.Step.where({ id: stored.id }).updateAll({
+        content,
+        ...owedClipsData(content),
+        ...(marks && { marks }),
+      }),
+    );
 
     await syncStepCheckQuestion(tx, step);
     await deleteWrittenFromScreens(tx, [stored.id]);

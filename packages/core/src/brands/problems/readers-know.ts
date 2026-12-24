@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, likePattern, prisma } from "@zoonk/db";
 import { getAnswerChapterKey } from "./answer-chapter";
 import { findAnsweringCompany } from "./company-pages";
 
@@ -11,7 +11,7 @@ export async function loadCustomersKnow(productIds: readonly string[]): Promise<
   const [productId] = productIds;
 
   const product = productId
-    ? await prisma.product.findUnique({ where: { archivedAt: null, id: productId } })
+    ? await prisma.orm.public.Product.where({ archivedAt: null, id: productId }).first()
     : null;
 
   return product?.customersKnow ?? null;
@@ -21,15 +21,15 @@ export async function loadCustomersKnow(productIds: readonly string[]): Promise<
 async function loadApplicantsKnow(courseId: string): Promise<string | null> {
   const prefix = getAnswerChapterKey({ id: "", kind: "opening", language: "" });
 
-  const chapter = await prisma.chapter.findFirst({
-    where: { homeCourseId: courseId, identityKey: { startsWith: prefix } },
-  });
+  const chapter = await prisma.orm.public.Chapter.where((row) =>
+    and(row.homeCourseId.eq(courseId), row.identityKey.like(likePattern.startsWith(prefix))),
+  ).first();
 
   const opening =
     chapter &&
-    (await prisma.brandOpening.findUnique({
-      where: { id: chapter.identityKey.slice(prefix.length) },
-    }));
+    (await prisma.orm.public.BrandOpening.where({
+      id: chapter.identityKey.slice(prefix.length),
+    }).first());
 
   return opening?.applicantsKnow ?? null;
 }

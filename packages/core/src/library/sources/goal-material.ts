@@ -1,5 +1,5 @@
 import "server-only";
-import { type Course, prisma } from "@zoonk/db";
+import { type Course, type Filter, and, jsonAt, or, prisma } from "@zoonk/db";
 import {
   type MaterialPage,
   type MaterialSource,
@@ -7,7 +7,7 @@ import {
   selectMaterialPages,
   toMaterialPages,
 } from "./material-pages";
-import { materialSourceFields, toReadableMaterial } from "./readable-material";
+import { MATERIAL_SOURCE, toReadableMaterial } from "./readable-material";
 
 const MAX_MATERIAL_SOURCES = 5;
 
@@ -16,16 +16,19 @@ async function findMaterial(goalIds: readonly string[]): Promise<MaterialSource[
     return [];
   }
 
-  const sources = await prisma.source.findMany({
-    orderBy: { createdAt: "asc" },
-    select: materialSourceFields,
-    take: MAX_MATERIAL_SOURCES,
-    where: {
-      OR: [{ readState: null }, { readState: { not: "owed" } }],
-      goalSources: { some: { goalId: { in: [...goalIds] }, origin: "upload" } },
-      hasReadableText: true,
-    },
-  });
+  const sources = await prisma.orm.public.Source.where((source) =>
+    and(
+      or(source.readState.isNull(), source.readState.neq("owed")),
+      source.goalSources.some((link) =>
+        and(link.goalId.in([...goalIds]), link.origin.eq("upload")),
+      ),
+      source.hasReadableText.eq(true),
+    ),
+  )
+    .orderBy((source) => source.createdAt.asc())
+    .limit(MAX_MATERIAL_SOURCES)
+    .select(...MATERIAL_SOURCE)
+    .all();
 
   return toReadableMaterial(sources);
 }
@@ -45,10 +48,12 @@ export async function findCourseMaterialGoalIds(
     return [];
   }
 
-  const goals = await prisma.goal.findMany({
-    select: { id: true },
-    where: { primaryCourseId: course.id, userId: course.userId },
-  });
+  const goals = await prisma.orm.public.Goal.where({
+    primaryCourseId: course.id,
+    userId: course.userId,
+  })
+    .select("id")
+    .all();
 
   return goals.map((goal) => goal.id);
 }
@@ -63,19 +68,26 @@ export async function loadCourseMaterial(
     : null;
 }
 
-function standInGoalsFilter({ courseId, lessonId }: { courseId: string; lessonId: string }) {
-  return {
-    plan: {
-      graph: { array_contains: [{ courseIds: [courseId] }], path: ["skills"] },
-      items: {
-        some: {
-          lessonId: null,
-          skill: { lessons: { some: { lessonId } } },
-          status: "todo" as const,
-        },
-      },
-    },
-  };
+function standInGoalsFilter({
+  courseId,
+  lessonId,
+}: {
+  courseId: string;
+  lessonId: string;
+}): Filter<"Goal"> {
+  return (goal) =>
+    goal.plan.some((plan, tools) =>
+      and(
+        jsonAt(tools, plan.graph, ["skills"]).contains([{ courseIds: [courseId] }]),
+        plan.items.some((item) =>
+          and(
+            item.lessonId.isNull(),
+            item.skill.some((skill) => skill.lessons.some({ lessonId })),
+            item.status.eq("todo"),
+          ),
+        ),
+      ),
+    );
 }
 
 export function lessonGoalsFilter({
@@ -86,40 +98,41 @@ export function lessonGoalsFilter({
   chapterId: string | null;
   courseId: string | null;
   lessonId: string;
-}) {
-  return {
-    OR: [
-      { plan: { items: { some: { lessonId } } } },
-      ...(chapterId ? [{ plan: { items: { some: { chapterId } } } }] : []),
+}): Filter<"Goal"> {
+  return (goal, tools) =>
+    or(
+      goal.plan.some((plan) => plan.items.some({ lessonId })),
+      ...(chapterId ? [goal.plan.some((plan) => plan.items.some({ chapterId }))] : []),
       ...(courseId
-        ? [{ primaryCourseId: courseId }, standInGoalsFilter({ courseId, lessonId })]
+        ? [
+            goal.primaryCourseId.eq(courseId),
+            standInGoalsFilter({ courseId, lessonId })(goal, tools),
+          ]
         : []),
-    ],
-  };
+    );
 }
 
 /** Internal: the lesson must come from the workflow holding its claim. */
 export async function findLessonMaterialGoalIds(lessonId: string): Promise<string[]> {
-  const lesson = await prisma.lesson.findUnique({
-    select: { homeChapter: { select: { homeCourseId: true } }, homeChapterId: true, ownerId: true },
-    where: { id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId })
+    .select("homeChapterId", "ownerId")
+    .include("homeChapter", (homeChapter) => homeChapter.select("homeCourseId"))
+    .first();
 
   if (!lesson?.ownerId) {
     return [];
   }
 
-  const goals = await prisma.goal.findMany({
-    select: { id: true },
-    where: {
-      ...lessonGoalsFilter({
-        chapterId: lesson.homeChapterId,
-        courseId: lesson.homeChapter?.homeCourseId ?? null,
-        lessonId,
-      }),
-      userId: lesson.ownerId,
-    },
-  });
+  const goals = await prisma.orm.public.Goal.where(
+    lessonGoalsFilter({
+      chapterId: lesson.homeChapterId,
+      courseId: lesson.homeChapter?.homeCourseId ?? null,
+      lessonId,
+    }),
+  )
+    .where({ userId: lesson.ownerId })
+    .select("id")
+    .all();
 
   return goals.map((goal) => goal.id);
 }

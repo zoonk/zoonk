@@ -46,10 +46,11 @@ async function writtenCourse(audience: "public" | "team") {
 
   expect(published).toMatchObject({ fixes: [{ status: "applied" }], status: "published" });
 
-  const course = await prisma.course.findFirstOrThrow({
-    include: { courseChapters: { orderBy: { position: "asc" } } },
-    where: { organizationId, title: "Loaner bikes" },
-  });
+  const course = await prisma.orm.public.Course.where({ organizationId, title: "Loaner bikes" })
+    .include("courseChapters", (courseChapters) =>
+      courseChapters.orderBy((courseChapter) => courseChapter.position.asc()),
+    )
+    .firstOrThrow();
 
   return {
     chapterIds: course.courseChapters.map((place) => place.chapterId),
@@ -63,16 +64,15 @@ function publish(organizationId: string, change: object) {
 }
 
 async function readLessons(goalId: string) {
-  const { items } = await prisma.plan.findUniqueOrThrow({
-    select: {
-      items: {
-        orderBy: { position: "asc" },
-        select: { titleSnapshot: true },
-        where: { kind: "lesson" },
-      },
-    },
-    where: { goalId },
-  });
+  const { items } = await prisma.orm.public.Plan.where({ goalId })
+    .select("id")
+    .include("items", (itemsRows) =>
+      itemsRows
+        .where({ kind: "lesson" })
+        .orderBy((itemsRow) => itemsRow.position.asc())
+        .select("titleSnapshot"),
+    )
+    .firstOrThrow();
 
   return items.map((item) => item.titleSnapshot);
 }
@@ -128,7 +128,7 @@ describe("a course the company wrote itself", () => {
     ]);
 
     const [goal, items] = await Promise.all([
-      prisma.goal.findUniqueOrThrow({ where: { id: goalId } }),
+      prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow(),
       loadPathItems({ goalId }),
     ]);
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { findPauseEnd } from "../../../brands/billing/_utils/pause-end";
 import { getAllowanceCacheTag, siteTag } from "../../../cache/tags";
@@ -26,16 +26,15 @@ export async function loadGoalCompanies({
   const organizationIds = [...new Set(theirs.map((goal) => goal.organizationId))];
   cacheTag(getAllowanceCacheTag(userId), ...organizationIds.map((id) => siteTag(id)));
 
-  const organizations = await prisma.organization.findMany({
-    select: {
-      brandSite: { select: { color: true } },
-      id: true,
-      logo: true,
-      name: true,
-      slug: true,
-    },
-    where: { brandSite: { removedAt: null }, id: { in: organizationIds } },
-  });
+  const organizations = await prisma.orm.public.Organization.where((row) =>
+    and(
+      row.brandSite.some((entry) => entry.removedAt.isNull()),
+      row.id.in(organizationIds),
+    ),
+  )
+    .select("id", "logo", "name", "slug")
+    .include("brandSite", (brandSite) => brandSite.select("color"))
+    .all();
 
   const byId = new Map(organizations.map((organization) => [organization.id, organization]));
 

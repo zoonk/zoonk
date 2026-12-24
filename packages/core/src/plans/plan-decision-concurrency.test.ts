@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
@@ -51,12 +51,11 @@ async function setup() {
 
 async function readPlan({ changeId, goal, plan }: Awaited<ReturnType<typeof setup>>) {
   const [savedPlan, savedGoal, snapshots] = await allAndDrain([
-    prisma.plan.findUniqueOrThrow({
-      include: { items: { orderBy: { position: "asc" } } },
-      where: { id: plan.id },
-    }),
-    prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-    prisma.planChangeSnapshot.findMany({ where: { changeId } }),
+    prisma.orm.public.Plan.where({ id: plan.id })
+      .include("items", (rows) => rows.orderBy((row) => row.position.asc()))
+      .firstOrThrow(),
+    prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    prisma.orm.public.PlanChangeSnapshot.where({ changeId }).all(),
   ]);
 
   return { goal: savedGoal, plan: savedPlan, snapshots };
@@ -78,7 +77,11 @@ describe("plan decisions preserve the first committed answer", () => {
 
     const held = holdLearnerLock({
       beforeCommit: (tx) =>
-        tx.planChange.update({ data: { status: "declined" }, where: { id: fixture.changeId } }),
+        found(
+          tx.orm.public.PlanChange.where({ id: fixture.changeId }).updateAll({
+            status: "declined",
+          }),
+        ),
       userId: fixture.user.id,
     });
 
@@ -105,7 +108,7 @@ describe("plan decisions preserve the first committed answer", () => {
     await expect(readPlan(fixture)).resolves.toStrictEqual(before);
 
     await expect(
-      prisma.planChange.findUniqueOrThrow({ where: { id: fixture.changeId } }),
+      prisma.orm.public.PlanChange.where({ id: fixture.changeId }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "declined" });
   });
 
@@ -127,7 +130,7 @@ describe("plan decisions preserve the first committed answer", () => {
     ]);
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: applied.plan.id } }),
+      prisma.orm.public.Plan.where({ id: applied.plan.id }).firstOrThrow(),
     ).resolves.toMatchObject({ lessonsAskedAt: NOW });
 
     const declined = await setup();

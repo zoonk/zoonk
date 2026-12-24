@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, related } from "@zoonk/db";
 import { oweLessonFigures } from "../lesson-questions/figures/claim-figures";
 import { getOutlineStaleBefore } from "../lookahead/_utils/lessons-asked";
 import { findPlanFirstLessonId } from "../plans/_utils/plan-first-lesson";
@@ -30,18 +30,21 @@ export async function oweAskedLessons({
   db: TransactionClient;
   goalId: string;
 }): Promise<void> {
-  const plan = await db.plan.findFirst({
-    select: { goal: { select: { userId: true } }, lessonsAskedAt: true },
-    where: { goalId, lessonsAskedAt: { gt: getOutlineStaleBefore(new Date()) } },
-  });
+  const plan = await db.orm.public.Plan.where((row) =>
+    and(row.goalId.eq(goalId), row.lessonsAskedAt.gt(getOutlineStaleBefore(new Date()))),
+  )
+    .select("lessonsAskedAt")
+    .include("goal", (goal) => goal.select("userId"))
+    .first();
 
   if (!plan?.lessonsAskedAt) {
     return;
   }
 
+  const { userId } = related(plan.goal);
   const lessonsAskedAt = plan.lessonsAskedAt.getTime();
 
-  await oweLessonFigures({ goalId, tx: db, userId: plan.goal.userId });
+  await oweLessonFigures({ goalId, tx: db, userId });
 
   await oweFollowUps({
     db,
@@ -49,6 +52,6 @@ export async function oweAskedLessons({
       { input: { goalId, lessonsAskedAt }, kind: "prepareGoalLessons" },
       ...(await getFirstLessonWrite({ db, goalId })),
     ],
-    userId: plan.goal.userId,
+    userId,
   });
 }

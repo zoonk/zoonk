@@ -22,7 +22,7 @@ describe(holdBackLessonDraft, () => {
     const input = { lessonId: lesson.id, model: "test/fixture", problems: [], workflowRunId };
     await holdBackLessonDraft(input);
     await holdBackLessonDraft(input);
-    const saved = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
+    const saved = await prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow();
 
     expect(saved.contentStatus).toBe("pending");
     expect(saved.heldBackDrafts).toHaveLength(1);
@@ -98,7 +98,7 @@ describe(holdBackLessonDraft, () => {
     const goal = await goalFixture({ userId: user.id });
     const plan = await planFixture({ goalId: goal.id });
     await planItemFixture({ lessonId: lesson.id, planId: plan.id });
-    const readPlan = () => prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const readPlan = () => prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
     const draft = {
       lessonId: lesson.id,
@@ -148,7 +148,10 @@ describe(holdBackLessonDraft, () => {
     ).resolves.toStrictEqual({ setAside: true });
 
     await expect(
-      prisma.planChange.findFirstOrThrow({ where: { kind: "coverageChanged", planId: plan.id } }),
+      prisma.orm.public.PlanChange.where({
+        kind: "coverageChanged",
+        planId: plan.id,
+      }).firstOrThrow(),
     ).resolves.toMatchObject({
       payload: { pathEffect: { lessonsAdded: 0, lessonsRemoved: 1, topics: ["Share dilution"] } },
     });

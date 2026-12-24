@@ -22,10 +22,12 @@ async function releaseAttempt({
   userId: string;
 }) {
   await writeLearnerChange({ userId }, async (tx) => {
-    const { count } = await tx.usageRecord.updateMany({
-      data: { releasedAt: new Date() },
-      where: { kind, releasedAt: null, targetId, userId },
-    });
+    const count = await tx.orm.public.UsageRecord.where({
+      kind,
+      releasedAt: null,
+      targetId,
+      userId,
+    }).updateAndCount({ releasedAt: new Date() });
 
     return count ? true : unchanged(false);
   });

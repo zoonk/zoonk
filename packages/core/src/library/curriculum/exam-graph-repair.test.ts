@@ -1,10 +1,10 @@
 import { checkCoverage } from "@zoonk/ai/tasks/curriculum/coverage-check";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ENGLISH,
   LANGUAGES,
@@ -42,7 +42,7 @@ async function writtenGraph(country?: string) {
   ]);
 
   if (country) {
-    await prisma.examBlueprint.update({ data: { country }, where: { id: blueprint.id } });
+    await found(prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({ country }));
   }
 
   const [reading, math, extra] = await Promise.all([
@@ -79,16 +79,14 @@ async function writtenGraph(country?: string) {
     })),
   };
 
-  await prisma.examSkillGraph.create({
-    data: {
-      examBlueprintId: blueprint.id,
-      generatedAt: new Date(),
-      graph,
-      language: blueprint.language,
-      model: "openai/gpt-6-sol",
-      promptVersion: "graph-test",
-      runId: "graph-run",
-    },
+  await prisma.orm.public.ExamSkillGraph.create({
+    examBlueprintId: blueprint.id,
+    generatedAt: new Date(),
+    graph,
+    language: blueprint.language,
+    model: "openai/gpt-6-sol",
+    promptVersion: "graph-test",
+    runId: "graph-run",
   });
 
   return { blueprint, graph, reading, strategy };
@@ -112,7 +110,7 @@ function mockMissingOptions({ readingId, word }: { readingId: string; word: stri
 }
 
 async function loadGraph(examBlueprintId: string) {
-  const stored = await prisma.examSkillGraph.findFirstOrThrow({ where: { examBlueprintId } });
+  const stored = await prisma.orm.public.ExamSkillGraph.where({ examBlueprintId }).firstOrThrow();
   return parsePlanGraph(stored.graph);
 }
 
@@ -157,10 +155,11 @@ describe(saveReconciledExamGraph, () => {
     ]);
 
     await expect(
-      prisma.skillPrerequisite.findMany({
-        select: { prerequisiteId: true, skillId: true },
-        where: { skillId: { in: added.map((skill) => skill.skillId) } },
-      }),
+      prisma.orm.public.SkillPrerequisite.where((row) =>
+        row.skillId.in(added.map((skill) => skill.skillId)),
+      )
+        .select("prerequisiteId", "skillId")
+        .all(),
     ).resolves.toHaveLength(2);
 
     await expect(
@@ -184,7 +183,8 @@ describe(saveReconciledExamGraph, () => {
     await addCoveredExamSkills({ examBlueprintId: blueprint.id, language: blueprint.language });
     const repaired = await loadGraph(blueprint.id);
     const added = repaired.skills.find((skill) => skill.area === SPANISH);
-    const skill = await prisma.skill.findUniqueOrThrow({ where: { id: added?.skillId } });
+    assert(added);
+    const skill = await prisma.orm.public.Skill.where({ id: added.skillId }).firstOrThrow();
 
     expect(skill.country).toBe("PT");
     expect(skill.id).not.toBe(legacy.id);
@@ -212,20 +212,19 @@ describe(saveReconciledExamGraph, () => {
       await repairNoticePlan({ blueprintId: blueprint.id, goalId: goal.id, movesExamDays: false });
     };
 
-    await prisma.examBlueprint.update({
-      data: {
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
         structure: {
           ...structure,
           subjects: structure.subjects.filter(({ name }) => name !== MATH),
         },
-      },
-      where: { id: blueprint.id },
-    });
+      }),
+    );
 
     await repair();
 
     const readPlan = async () => {
-      const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+      const saved = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
       return parsePlanGraph(saved.graph);
     };
 
@@ -235,7 +234,10 @@ describe(saveReconciledExamGraph, () => {
     expect(areas(await loadGraph(blueprint.id))).toStrictEqual([LANGUAGES]);
     expect(areas(await readPlan())).toStrictEqual([LANGUAGES]);
 
-    await prisma.examBlueprint.update({ data: { structure }, where: { id: blueprint.id } });
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({ structure }),
+    );
+
     await repair();
 
     vi.mocked(checkCoverage).mockResolvedValue({
@@ -285,13 +287,12 @@ describe(saveReconciledExamGraph, () => {
 
     expect(areas(await readPlan())).toStrictEqual([LANGUAGES, MATH]);
 
-    const restored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const restored = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
     await repair();
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      graph: restored.graph,
-      version: restored.version,
-    });
+    await expect(
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ graph: restored.graph, version: restored.version });
   });
 
   it("brings back a restored subject's other skills when one of them stayed in the plan as a base", async () => {
@@ -309,9 +310,8 @@ describe(saveReconciledExamGraph, () => {
 
     const percentages = { ...math, name: other.name, skillId: other.id, topics: ["Porcentagem"] };
 
-    await prisma.examSkillGraph.updateMany({
-      data: { graph: { ...graph, skills: [reading, math, percentages] } },
-      where: { examBlueprintId: blueprint.id },
+    await prisma.orm.public.ExamSkillGraph.where({ examBlueprintId: blueprint.id }).updateAndCount({
+      graph: { ...graph, skills: [reading, math, percentages] },
     });
 
     const goal = await goalFixture({
@@ -329,7 +329,7 @@ describe(saveReconciledExamGraph, () => {
 
     await repair();
 
-    const restored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const restored = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
     expect(parsePlanGraph(restored.graph).skills.map((skill) => skill.skillId)).toStrictEqual([
       reading.skillId,
@@ -339,10 +339,9 @@ describe(saveReconciledExamGraph, () => {
 
     await repair();
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      graph: restored.graph,
-      version: restored.version,
-    });
+    await expect(
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ graph: restored.graph, version: restored.version });
   });
 
   it("brings in no shared skills for a subject the plan teaches with its own", async () => {
@@ -375,10 +374,9 @@ describe(saveReconciledExamGraph, () => {
 
     await repairNoticePlan({ blueprintId: blueprint.id, goalId: goal.id, movesExamDays: false });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      graph: plan.graph,
-      version: plan.version,
-    });
+    await expect(
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ graph: plan.graph, version: plan.version });
   });
 
   it("keeps the winning shared graph when two reconciles read the same draft", async () => {
@@ -420,8 +418,8 @@ describe(saveReconciledExamGraph, () => {
     const structure = examStructureSchema.parse(blueprint.structure);
     const modules = ["Derecho", "Economía", "Psicología"];
 
-    await prisma.examBlueprint.update({
-      data: {
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
         structure: {
           ...structure,
           choiceGroups: [{ name: "Módulos", take: 2 }],
@@ -437,9 +435,8 @@ describe(saveReconciledExamGraph, () => {
             })),
           ],
         },
-      },
-      where: { id: blueprint.id },
-    });
+      }),
+    );
 
     const key = { examBlueprintId: blueprint.id, language: blueprint.language };
     const snapshot = await loadExamGraphReconcile(key);
@@ -523,17 +520,14 @@ describe(prepareNoticeGraphRepair, () => {
 
     await Promise.all([
       skillPrerequisiteFixture({ prerequisiteId: outside.id, skillId: strategy.skillId }),
-      prisma.examSkillGraph.updateMany({
-        data: {
-          graph: {
-            ...graph,
-            skills: [
-              ...graph.skills,
-              { ...first, area: "Lógica", name: outside.name, skillId: outside.id, topics: [] },
-            ],
-          },
+      prisma.orm.public.ExamSkillGraph.where({ examBlueprintId: blueprint.id }).updateAndCount({
+        graph: {
+          ...graph,
+          skills: [
+            ...graph.skills,
+            { ...first, area: "Lógica", name: outside.name, skillId: outside.id, topics: [] },
+          ],
         },
-        where: { examBlueprintId: blueprint.id },
       }),
     ]);
 
@@ -546,9 +540,9 @@ describe(prepareNoticeGraphRepair, () => {
       prepareNoticeGraphRepair({ examBlueprintId: blueprint.id, language: blueprint.language }),
     ).resolves.toStrictEqual(notice);
 
-    const saved = await prisma.examSkillGraph.findFirstOrThrow({
-      where: { examBlueprintId: blueprint.id },
-    });
+    const saved = await prisma.orm.public.ExamSkillGraph.where({
+      examBlueprintId: blueprint.id,
+    }).firstOrThrow();
 
     expect(parsePlanGraph(saved.graph)).toStrictEqual(graph);
   });

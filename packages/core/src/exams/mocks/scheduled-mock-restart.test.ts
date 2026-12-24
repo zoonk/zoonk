@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,16 +24,16 @@ describe("starting a mock linked to a study block", () => {
 
     await expect(startMock({ blockId, input: {} })).resolves.toMatchObject({ status: "ready" });
 
-    await prisma.item.updateMany({
-      data: { retiredAt: SESSION_NOW },
-      where: { examBlueprintId: goal.examBlueprintId, mockOnly: true },
-    });
+    await prisma.orm.public.Item.where({
+      examBlueprintId: goal.examBlueprintId,
+      mockOnly: true,
+    }).updateAndCount({ retiredAt: SESSION_NOW });
 
     vi.setSystemTime(SESSION_NOW.getTime() + 90 * MS_PER_MINUTE);
 
     await expect(startMock({ blockId, input: {} })).resolves.toMatchObject({ status: "preparing" });
 
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+    const block = await prisma.orm.public.StudySessionBlock.where({ id: blockId }).firstOrThrow();
 
     expect.soft(block).toMatchObject({ startedAt: null, status: "active" });
     expect.soft(getBlockElapsedMs({ block, now: new Date(Date.now() + MS_PER_MINUTE) })).toBe(0);
@@ -45,7 +45,7 @@ describe("starting a mock linked to a study block", () => {
 
   it("finishes a legacy block with the questions its sitting served", async () => {
     const { blockId, skills } = await scheduledMockSetup();
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+    const block = await prisma.orm.public.StudySessionBlock.where({ id: blockId }).firstOrThrow();
 
     const legacy = await Promise.all(
       Array.from({ length: 9 }, () =>
@@ -53,14 +53,15 @@ describe("starting a mock linked to a study block", () => {
       ),
     );
 
-    await prisma.studySessionBlock.update({
-      data: { payload: { ...readBlockPayload(block), itemIds: legacy.map((item) => item.id) } },
-      where: { id: blockId },
-    });
+    await found(
+      prisma.orm.public.StudySessionBlock.where({ id: blockId }).updateAll({
+        payload: { ...readBlockPayload(block), itemIds: legacy.map((item) => item.id) },
+      }),
+    );
 
     await expect(startMock({ blockId, input: {} })).resolves.toMatchObject({ status: "ready" });
 
-    const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { blockId } });
+    const sitting = await prisma.orm.public.MockExam.where({ blockId }).firstOrThrow();
 
     const picked = mockConditionsSchema
       .parse(sitting.conditions)
@@ -75,7 +76,9 @@ describe("starting a mock linked to a study block", () => {
       status: "finished",
     });
 
-    const finished = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+    const finished = await prisma.orm.public.StudySessionBlock.where({
+      id: blockId,
+    }).firstOrThrow();
 
     expect(finished.status).toBe("completed");
     expect(readBlockPayload(finished).itemIds).toStrictEqual(picked);

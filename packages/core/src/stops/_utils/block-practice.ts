@@ -215,11 +215,10 @@ export async function buildTopicTest({
 export async function loadLessonSkillIds(lessonIds: readonly string[]): Promise<string[]> {
   const rows =
     lessonIds.length > 0
-      ? await prisma.lessonSkill.findMany({
-          orderBy: { createdAt: "asc" },
-          select: { skillId: true },
-          where: { lessonId: { in: [...lessonIds] } },
-        })
+      ? await prisma.orm.public.LessonSkill.where((row) => row.lessonId.in([...lessonIds]))
+          .orderBy((row) => row.createdAt.asc())
+          .select("skillId")
+          .all()
       : [];
 
   return [...new Set(rows.map((row) => row.skillId))];

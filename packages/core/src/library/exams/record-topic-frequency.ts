@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { executeSql, prisma, sql } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { formatExamName } from "../../exams/exam-name";
@@ -21,7 +21,7 @@ export async function findTopicFrequencyLookup({
 }: {
   examBlueprintId: string;
 }): Promise<TopicFrequencyLookup | null> {
-  const blueprint = await prisma.examBlueprint.findUnique({ where: { id: examBlueprintId } });
+  const blueprint = await prisma.orm.public.ExamBlueprint.where({ id: examBlueprintId }).first();
   const structure = examStructureSchema.safeParse(blueprint?.structure).data;
   const topicFrequency = topicFrequencySchema.safeParse(blueprint?.topicFrequency).data ?? [];
 
@@ -56,13 +56,12 @@ export async function recordTopicFrequency({
   examBlueprintId: string;
   subjects: PastTopicFrequency["subjects"];
 }): Promise<void> {
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     await lockSourceBlueprint(tx, examBlueprintId);
 
-    const blueprint = await tx.examBlueprint.findUnique({
-      select: { structure: true },
-      where: { id: examBlueprintId },
-    });
+    const blueprint = await tx.orm.public.ExamBlueprint.where({ id: examBlueprintId })
+      .select("structure")
+      .first();
 
     const earlier = examStructureSchema.safeParse(blueprint?.structure).data?.pastTopicFrequency;
     const found = new Set(subjects.map((subject) => subject.name));
@@ -76,12 +75,15 @@ export async function recordTopicFrequency({
       ],
     };
 
-    await tx.$executeRaw`
+    await executeSql(
+      sql`
       UPDATE exam_blueprints
       SET structure = jsonb_set(structure, '{pastTopicFrequency}', ${JSON.stringify(pastTopicFrequency)}::jsonb),
         updated_at = ${now}
       WHERE id = ${examBlueprintId}::uuid
-    `;
+    `,
+      tx,
+    );
 
     await requireExamWording(tx, examBlueprintId, { deferred, published: true });
   });

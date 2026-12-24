@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, prisma } from "@zoonk/db";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { isJsonObject } from "@zoonk/utils/json";
 import { LANGUAGE_AIMS, toLanguageAimView } from "../language/aims/language-aims";
@@ -26,7 +26,7 @@ async function findLearnOffer({
 }: OfferInput): Promise<PathNextLevelOffer | null> {
   const [{ course, field }, started] = await Promise.all([
     planCourse ?? loadPlanCourse({ goal, items }),
-    prisma.goal.findUnique({ select: { id: true }, where: { replacesGoalId: goal.id } }),
+    prisma.orm.public.Goal.where({ replacesGoalId: goal.id }).select("id").first(),
   ]);
 
   if (!course?.nextLevel) {
@@ -58,7 +58,7 @@ function getAimOffer(goal: Goal): PathNextLevelOffer | null {
 }
 
 async function loadGraph(goalId: string) {
-  const plan = await prisma.plan.findUnique({ select: { graph: true }, where: { goalId } });
+  const plan = await prisma.orm.public.Plan.where({ goalId }).select("graph").first();
 
   return parsePlanGraph(plan?.graph);
 }
@@ -74,10 +74,12 @@ async function findRelatedOffer({
 
   const rows =
     related.length > 0
-      ? await prisma.course.findMany({
-          select: { id: true, organization: { select: { slug: true } }, slug: true, title: true },
-          where: { id: { in: related }, isPublished: true, visibility: "public" },
-        })
+      ? await prisma.orm.public.Course.where((row) =>
+          and(row.id.in(related), row.isPublished.eq(true), row.visibility.eq("public")),
+        )
+          .select("id", "slug", "title")
+          .include("organization", (organization) => organization.select("slug"))
+          .all()
       : [];
 
   const others = related.flatMap((courseId) => {
@@ -109,7 +111,7 @@ export async function getNextLevelOffer(input: OfferInput): Promise<PathNextLeve
 /** Reads the goal fresh, for the story of the activity that finished it. */
 export async function loadNextLevelOffer(goalId: string): Promise<PathNextLevelOffer | null> {
   const [goal, items] = await Promise.all([
-    prisma.goal.findUnique({ where: { id: goalId } }),
+    prisma.orm.public.Goal.where({ id: goalId }).first(),
     loadPathItems({ goalId }),
   ]);
 

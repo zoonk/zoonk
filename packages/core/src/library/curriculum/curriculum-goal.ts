@@ -1,40 +1,22 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { prisma, related } from "@zoonk/db";
 import { toLearnerBlueprint } from "../exams/words/learner-exam";
-import { GOAL_PRODUCT_SELECT } from "../products/goal-product";
+import { withGoalProduct } from "../products/goal-product";
 
 /** The goal whose curriculum will be saved, with the exam's names in the goal's language. */
 export async function loadCurriculumGoal(goalId: string) {
-  const goal = await prisma.goal.findUnique({
-    include: {
-      examBlueprint: true,
-      plan: { select: { graph: true } },
-      primaryCourse: {
-        select: {
-          audience: true,
-          country: true,
-          id: true,
-          organizationId: true,
-          title: true,
-          userId: true,
-          visibility: true,
-        },
-      },
-      sourceCourse: {
-        select: {
-          format: true,
-          id: true,
-          organizationId: true,
-          title: true,
-          userId: true,
-          visibility: true,
-        },
-      },
-      ...GOAL_PRODUCT_SELECT,
-      user: { select: { isAnonymous: true } },
-    },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .with(withGoalProduct)
+    .include("examBlueprint")
+    .include("plan", (plan) => plan.select("graph"))
+    .include("primaryCourse", (course) =>
+      course.select("audience", "country", "id", "organizationId", "title", "userId", "visibility"),
+    )
+    .include("sourceCourse", (course) =>
+      course.select("format", "id", "organizationId", "title", "userId", "visibility"),
+    )
+    .include("user", (user) => user.select("isAnonymous"))
+    .first();
 
   if (!goal) {
     return null;
@@ -48,5 +30,5 @@ export async function loadCurriculumGoal(goalId: string) {
       wording: "store",
     }));
 
-  return { ...goal, examBlueprint };
+  return { ...goal, examBlueprint, user: related(goal.user) };
 }

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
@@ -71,21 +71,22 @@ describe("what a lesson shows beside its words, changed by hand", () => {
     const { document, organizationId } = world;
     const source = await sourceFixture({ organizationId, title: "Bag guide" });
 
-    await prisma.brandDocumentSource.create({
-      data: { documentId: document.id, sourceId: source.id },
+    await prisma.orm.public.BrandDocumentSource.create({
+      documentId: document.id,
+      sourceId: source.id,
     });
 
     const { lesson, screen, text } = await explanationOf(world);
     const before = await readSaid(world);
     const [underline = ""] = text.split(" ");
 
-    const found = await findLessonSources({
+    const listed = await findLessonSources({
       lessonId: world.lessonId,
       organizationId,
       words: "bag",
     });
 
-    expect(found).toMatchObject({ sources: [{ id: source.id, title: "Bag guide" }] });
+    expect(listed).toMatchObject({ sources: [{ id: source.id, title: "Bag guide" }] });
 
     const answer = await press({
       lesson,
@@ -272,7 +273,7 @@ describe("what a lesson shows beside its words, changed by hand", () => {
     expect(now.questions.some(({ id }) => id === bankItem.id)).toBe(true);
     await expect(undo(world, answer)).resolves.toMatchObject({ status: "published" });
 
-    await prisma.item.delete({ where: { id: typed.id } });
+    await found(prisma.orm.public.Item.where({ id: typed.id }).deleteAll());
 
     await expect(readSaid(world)).resolves.toStrictEqual(before);
   });
@@ -286,8 +287,9 @@ describe("what a lesson shows beside its words, changed by hand", () => {
     const before = await readSaid(world);
     const source = await sourceFixture({ organizationId: theirs.organizationId });
 
-    await prisma.brandDocumentSource.create({
-      data: { documentId: theirs.document.id, sourceId: source.id },
+    await prisma.orm.public.BrandDocumentSource.create({
+      documentId: theirs.document.id,
+      sourceId: source.id,
     });
 
     const answers = await Promise.all([
@@ -335,8 +337,8 @@ describe("what a lesson shows beside its words, changed by hand", () => {
     ).resolves.toStrictEqual({ status: "notFound" });
 
     const own = await findLessonSources({ lessonId: world.lessonId, organizationId, words: "" });
-    const found = own.status === "ready" ? own.sources.map(({ id }) => id) : [];
+    const listed = own.status === "ready" ? own.sources.map(({ id }) => id) : [];
 
-    expect(found).not.toContain(source.id);
+    expect(listed).not.toContain(source.id);
   });
 });

@@ -22,10 +22,10 @@ export async function ensureSecondTake({
   skillId: string;
   userId: string;
 }) {
-  const skill = await prisma.skill.findFirst({
-    select: { language: true, ownerId: true, targetLanguage: true },
-    where: { ...libraryRowsVisibleTo(userId), id: skillId, mergedIntoId: null },
-  });
+  const skill = await prisma.orm.public.Skill.where(libraryRowsVisibleTo(userId))
+    .where({ id: skillId, mergedIntoId: null })
+    .select("language", "ownerId", "targetLanguage")
+    .first();
 
   if (!skill || (skill.ownerId && skill.ownerId !== userId)) {
     return null;
@@ -34,10 +34,9 @@ export async function ensureSecondTake({
   const { ownerId } = skill;
   const identityKey = getSecondTakeIdentityKey({ contentOwner, ownerId, skillId });
 
-  const existing = await prisma.lesson.findUnique({
-    select: { contentStatus: true, id: true, setAsideAt: true },
-    where: { languageIdentity: { identityKey, language: skill.language } },
-  });
+  const existing = await prisma.orm.public.Lesson.where({ identityKey, language: skill.language })
+    .select("contentStatus", "id", "setAsideAt")
+    .first();
 
   if (existing) {
     return lessonToWrite(existing);

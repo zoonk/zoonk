@@ -1,6 +1,6 @@
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { prisma, related } from "@zoonk/db";
 import { loadCourseReadersKnow } from "../../brands/problems/readers-know";
 import { loadLessonLens } from "../../profile/sayings/_utils/lesson-lens";
 import { getContentOwner } from "../_utils/content-organization";
@@ -13,9 +13,10 @@ import { loadLessonExams, loadLessonShortAnswers } from "../lessons/_utils/lesso
 import { toLessonPromptContext } from "../lessons/_utils/lesson-prompt-context";
 import { getTeamName, loadLessonDocuments } from "../lessons/_utils/lesson-sources";
 import { getDeepeningAnchorId } from "../lessons/deepening-lesson-identity";
+import { LESSON_COLUMNS } from "../lessons/lesson-columns";
 import { readLessonMapSentences } from "../lessons/lesson-map";
 import { toPrivateTo } from "../private-to";
-import { COURSE_PRODUCT_SELECT, toPromptProduct } from "../products/course-product";
+import { toPromptProduct, withCourseProduct } from "../products/course-product";
 import {
   getSiblingsChapterId,
   isQuickLessonIdentityKey,
@@ -92,33 +93,31 @@ async function loadSecondTakeSpecInputs({
   };
 }
 
-function readLessonForSpec(lessonId: string) {
-  return prisma.lesson.findUnique({
-    include: {
-      homeChapter: {
-        include: {
-          homeCourse: {
-            select: {
-              ...COURSE_PRODUCT_SELECT,
-              audience: true,
-              country: true,
-              id: true,
-              organization: { select: { name: true } },
-              title: true,
-            },
-          },
-        },
-      },
-      skills: {
-        include: {
-          skill: { select: { audience: true, country: true, identityKey: true, name: true } },
-        },
-        orderBy: { createdAt: "asc" },
-      },
-    },
-    omit: { spec: true, summary: true },
-    where: { id: lessonId },
-  });
+async function readLessonForSpec(lessonId: string) {
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId })
+    .select(...LESSON_COLUMNS)
+    .include("homeChapter", (chapter) =>
+      chapter.include("homeCourse", (course) =>
+        course
+          .with(withCourseProduct)
+          .select("audience", "country", "id", "title")
+          .include("organization", (organization) => organization.select("name")),
+      ),
+    )
+    .include("skills", (tags) =>
+      tags
+        .orderBy((tag) => tag.createdAt.asc())
+        .select("skillId")
+        .include("skill", (skill) => skill.select("audience", "country", "identityKey", "name")),
+    )
+    .first();
+
+  return (
+    lesson && {
+      ...lesson,
+      skills: lesson.skills.map(({ skill, skillId }) => ({ skill: related(skill), skillId })),
+    }
+  );
 }
 
 type LessonForSpec = NonNullable<Awaited<ReturnType<typeof readLessonForSpec>>>;
@@ -138,21 +137,15 @@ async function loadDeepeningSpecInputs({
   const { language, targetLanguage } = lesson;
   const readers = toPrivateTo(lesson);
 
-  const anchor = await prisma.lesson.findFirst({
-    select: {
-      canDo: true,
-      description: true,
-      homeChapter: {
-        select: {
-          homeCourse: { select: { audience: true, country: true, title: true } },
-          title: true,
-        },
-      },
-      summary: true,
-      title: true,
-    },
-    where: { ...libraryRowsFor(readers), id: anchorId, language, targetLanguage },
-  });
+  const anchor = await prisma.orm.public.Lesson.where(libraryRowsFor(readers))
+    .where({ id: anchorId, language, targetLanguage })
+    .select("canDo", "description", "summary", "title")
+    .include("homeChapter", (homeChapter) =>
+      homeChapter
+        .select("title")
+        .include("homeCourse", (homeCourse) => homeCourse.select("audience", "country", "title")),
+    )
+    .first();
 
   if (!anchor) {
     return null;

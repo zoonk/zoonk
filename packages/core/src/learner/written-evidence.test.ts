@@ -147,10 +147,7 @@ describe("written evidence", () => {
     await creditWrittenSkills({ attemptId: last.id, conditions, grade, item: second, tx: prisma });
 
     await expect(
-      prisma.learnerSkill.findMany({
-        select: { skillId: true, state: true },
-        where: { userId: user.id },
-      }),
+      prisma.orm.public.LearnerSkill.where({ userId: user.id }).select("skillId", "state").all(),
     ).resolves.toStrictEqual([{ skillId: survivor.id, state: "mastered" }]);
 
     await expect(claims(survivor.id, skill.id)).resolves.toStrictEqual(

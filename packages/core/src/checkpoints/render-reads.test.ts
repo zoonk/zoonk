@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
@@ -21,12 +21,13 @@ describe("checkpoint render reads", () => {
     const fixture = await sessionGoalFixture({ lessons: 3, userId: user.id });
     const [first, second, third] = fixture.planItems;
 
-    await prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { id: { in: [first!.id, second!.id] } },
-    });
+    await prisma.orm.public.PlanItem.where((row) =>
+      row.id.in([first!.id, second!.id]),
+    ).updateAndCount({ status: "done" });
 
-    await prisma.planItem.update({ data: { position: 5, stage: 2 }, where: { id: third!.id } });
+    await found(
+      prisma.orm.public.PlanItem.where({ id: third!.id }).updateAll({ position: 5, stage: 2 }),
+    );
 
     const boss = await checkpointItemFixture({
       kind: "boss",
@@ -43,9 +44,9 @@ describe("checkpoint render reads", () => {
     expect(counts.writes).toBe(0);
     expect(counts.result.status).toBe("ready");
 
-    await expect(prisma.studySession.count({ where: { goalId: fixture.goal.id } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      countRows(prisma.orm.public.StudySession.where({ goalId: fixture.goal.id })),
+    ).resolves.toBe(0);
 
     const started = await startChallenge({ input: { afterWriting: true }, planItemId: boss.id });
 

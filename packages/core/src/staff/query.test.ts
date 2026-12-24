@@ -80,8 +80,10 @@ describe("staff scalar queries", () => {
   });
 
   it("coerces CLI string values and membership arrays to their scalar types", async () => {
-    const rate = await prisma.rateLimit.create({
-      data: { count: 7, key: randomUUID(), lastRequest: 99n },
+    const rate = await prisma.orm.public.RateLimit.create({
+      count: 7,
+      key: randomUUID(),
+      lastRequest: 99n,
     });
 
     await expect(
@@ -113,8 +115,11 @@ describe("staff scalar queries", () => {
     const user = await userFixture();
     const input = { nested: { contains: "just data" }, values: [true, 3, null] };
 
-    const row = await prisma.followUp.create({
-      data: { input, key: randomUUID(), kind: "refreshPath", userId: user.id },
+    const row = await prisma.orm.public.FollowUp.create({
+      input,
+      key: randomUUID(),
+      kind: "refreshPath",
+      userId: user.id,
     });
 
     const where = [

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { prisma, queryRows, sql } from "@zoonk/db";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { hasUnplacedAreas } from "../../curriculum/settle-notice-areas";
@@ -10,9 +10,8 @@ import { toWrittenPartText } from "./written-part-word";
 
 /** A pre-wording plan in the notice language never passes through a translation write. */
 export async function oweStoredExamPlacements(after: string | null): Promise<string | null> {
-  const plans = await prisma.$queryRaw<
-    { id: string; userId: string; examBlueprintId: string; language: string }[]
-  >`
+  const plans = await queryRows(
+    sql`
     SELECT p.id, g.user_id AS "userId", b.id AS "examBlueprintId", locale.goal AS language
     FROM plans p JOIN goals g ON g.id=p.goal_id JOIN exam_blueprints b ON b.id=g.exam_blueprint_id
     CROSS JOIN LATERAL (SELECT lower(split_part(replace(g.language,'_','-'),'-',1)) AS goal,
@@ -34,7 +33,9 @@ export async function oweStoredExamPlacements(after: string | null): Promise<str
         )
       )
     ORDER BY p.id LIMIT 50
-  `;
+  `,
+    { examBlueprintId: "pg/text@1", id: "pg/text@1", language: "pg/text@1", userId: "pg/text@1" },
+  );
 
   await Promise.all(
     plans.map(async ({ userId, ...plan }) => {

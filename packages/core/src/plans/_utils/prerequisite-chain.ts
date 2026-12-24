@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma, related } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { FEW_LESSONS, type PrerequisiteEdge } from "./gap-size";
 
@@ -22,10 +22,11 @@ export async function loadKnownSkillIds({
     return new Set();
   }
 
-  const rows = await prisma.learnerSkill.findMany({
-    select: { skillId: true },
-    where: { skillId: { in: [...skillIds] }, state: { not: "new" }, userId },
-  });
+  const rows = await prisma.orm.public.LearnerSkill.where((row) =>
+    and(row.skillId.in([...skillIds]), row.state.neq("new"), row.userId.eq(userId)),
+  )
+    .select("skillId")
+    .all();
 
   return new Set(rows.map((row) => row.skillId));
 }
@@ -47,15 +48,19 @@ async function walk({
     return graph;
   }
 
-  const rows = await prisma.skillPrerequisite.findMany({
-    include: { prerequisite: { select: { id: true, name: true } } },
-    orderBy: { createdAt: "asc" },
-    where: {
-      prerequisite: { ...libraryRowsVisibleTo(userId), mergedIntoId: null },
-      prerequisiteId: { notIn: [...excludedIds] },
-      skillId: { in: [...frontier] },
-    },
-  });
+  const visible = libraryRowsVisibleTo(userId);
+
+  const rows = await prisma.orm.public.SkillPrerequisite.where((row) =>
+    and(
+      row.prerequisite.some((skill) => and(visible(skill), skill.mergedIntoId.isNull())),
+      row.prerequisiteId.notIn([...excludedIds]),
+      row.skillId.in([...frontier]),
+    ),
+  )
+    .orderBy((row) => row.createdAt.asc())
+    .select("prerequisiteId", "skillId")
+    .include("prerequisite", (skills) => skills.select("id", "name"))
+    .all();
 
   const found = [...new Set(rows.map((row) => row.prerequisiteId))].filter(
     (skillId) => !graph.skills.has(skillId),
@@ -75,7 +80,7 @@ async function walk({
       ],
       skills: new Map([
         ...graph.skills,
-        ...kept.map((row): [string, NamedSkill] => [row.prerequisite.id, row.prerequisite]),
+        ...kept.map((row): [string, NamedSkill] => [row.prerequisiteId, related(row.prerequisite)]),
       ]),
     },
     userId,

@@ -1,10 +1,10 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { type PlanSnapshot, parsePlanSnapshot } from "./plan-snapshot";
 
 export async function loadPlanSnapshot(changeId: string): Promise<PlanSnapshot | null> {
-  const stored = await prisma.planChangeSnapshot.findUnique({ where: { changeId } });
+  const stored = await prisma.orm.public.PlanChangeSnapshot.where({ changeId }).first();
   return stored ? parsePlanSnapshot(stored.plan) : null;
 }
 
@@ -21,9 +21,9 @@ export async function canRestore(snapshot: PlanSnapshot): Promise<boolean> {
   const skillIds = listIds(snapshot, (item) => item.skillId);
 
   const counts = await Promise.all([
-    prisma.lesson.count({ where: { id: { in: lessonIds } } }),
-    prisma.chapter.count({ where: { id: { in: chapterIds } } }),
-    prisma.skill.count({ where: { id: { in: skillIds } } }),
+    countRows(prisma.orm.public.Lesson.where((row) => row.id.in(lessonIds))),
+    countRows(prisma.orm.public.Chapter.where((row) => row.id.in(chapterIds))),
+    countRows(prisma.orm.public.Skill.where((row) => row.id.in(skillIds))),
   ]);
 
   return isDeepStrictEqual(counts, [lessonIds.length, chapterIds.length, skillIds.length]);

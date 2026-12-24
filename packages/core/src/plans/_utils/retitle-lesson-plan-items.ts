@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and } from "@zoonk/db";
 
 /**
  * A plan keeps this week's items as they were saved, so a renamed lesson's items still to do take
@@ -9,8 +9,12 @@ export async function retitleLessonPlanItems(
   tx: TransactionClient,
   { lessonId, title }: { lessonId: string; title: string },
 ): Promise<void> {
-  await tx.planItem.updateMany({
-    data: { titleSnapshot: title },
-    where: { kind: "lesson", lessonId, status: "todo", titleSnapshot: { not: title } },
-  });
+  await tx.orm.public.PlanItem.where((row) =>
+    and(
+      row.kind.eq("lesson"),
+      row.lessonId.eq(lessonId),
+      row.status.eq("todo"),
+      row.titleSnapshot.neq(title),
+    ),
+  ).updateAndCount({ titleSnapshot: title });
 }

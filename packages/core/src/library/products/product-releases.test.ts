@@ -1,5 +1,5 @@
 import { readProductPages } from "@zoonk/ai/tasks/research/read-product-pages";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { brandFixture, productFixture } from "@zoonk/testing/fixtures/products";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
@@ -19,10 +19,12 @@ describe(readReleasesPage, () => {
     const product = await productFixture({ organizationId: brand.id, releasesSourceId: source.id });
     const page = await findUnreadReleasesPage(product.id);
 
-    await prisma.source.update({
-      data: { contentHash: `${source.contentHash}-newer`, extractedText: "Test Product 3 is out." },
-      where: { id: source.id },
-    });
+    await found(
+      prisma.orm.public.Source.where({ id: source.id }).updateAll({
+        contentHash: `${source.contentHash}-newer`,
+        extractedText: "Test Product 3 is out.",
+      }),
+    );
 
     vi.mocked(readProductPages).mockResolvedValueOnce({
       data: { brand: null, learnerRelease: null, product: null, releases: [] },

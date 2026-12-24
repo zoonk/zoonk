@@ -26,10 +26,10 @@ export function readPlacementChange({
 }
 
 async function readLessonTitles(lessonId: string, db: TransactionClient) {
-  const lesson = await db.lesson.findUnique({
-    select: { homeChapter: { select: { title: true } }, id: true, title: true },
-    where: { id: lessonId },
-  });
+  const lesson = await db.orm.public.Lesson.where({ id: lessonId })
+    .select("id", "title")
+    .include("homeChapter", (homeChapter) => homeChapter.select("title"))
+    .first();
 
   return (
     lesson && { chapter: lesson.homeChapter?.title ?? null, id: lesson.id, title: lesson.title }

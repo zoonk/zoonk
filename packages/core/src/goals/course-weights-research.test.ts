@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -93,7 +93,7 @@ describe(findCourseWeightsLookup, () => {
     ]);
 
     const readPlan = (planId = plan.id) =>
-      prisma.plan.findUniqueOrThrow({ select: { inputVersion: true }, where: { id: planId } });
+      prisma.orm.public.Plan.where({ id: planId }).select("inputVersion").firstOrThrow();
 
     await recordCourseWeights({ finding: FOUND, goalId: goal.id, lookup, provenance });
 
@@ -114,7 +114,7 @@ describe(findCourseWeightsLookup, () => {
 
     await expect(readPlan()).resolves.toMatchObject({ inputVersion: plan.inputVersion + 1 });
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
     expect(readCourseWeights(saved.details)?.subjects).toStrictEqual([
       { name: "Ciências da Natureza", weight: 2 },
@@ -138,10 +138,11 @@ describe(findCourseWeightsLookup, () => {
 
     await expect(findCourseWeightsLookup({ goalId: goal.id, year: YEAR })).resolves.toBeNull();
 
-    await prisma.goal.update({
-      data: { details: { followUps: [], institution: "UFMG", targetCourse: "Direito" } },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        details: { followUps: [], institution: "UFMG", targetCourse: "Direito" },
+      }),
+    );
 
     await expect(findCourseWeightsLookup({ goalId: goal.id, year: YEAR })).resolves.toMatchObject({
       course: "Direito",
@@ -179,7 +180,7 @@ describe(copyStoredCourseWeights, () => {
       provenance,
     });
 
-    await prisma.user.delete({ where: { id: first.userId } });
+    await found(prisma.orm.public.User.where({ id: first.userId }).deleteAll());
 
     const next = await enemGoal({ institution: "ufmg", targetCourse: "medicina" }, examBlueprintId);
 
@@ -187,7 +188,7 @@ describe(copyStoredCourseWeights, () => {
       copyStoredCourseWeights({ goalId: next.id, lookup: await lookUp(next.id) }),
     ).resolves.toBe(true);
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: next.id } });
+    const saved = await prisma.orm.public.Goal.where({ id: next.id }).firstOrThrow();
 
     expect(readCourseWeights(saved.details)).toMatchObject({
       course: "medicina",
@@ -254,7 +255,7 @@ describe(copyStoredCourseWeights, () => {
       provenance,
     });
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: second.id } });
+    const saved = await prisma.orm.public.Goal.where({ id: second.id }).firstOrThrow();
 
     expect(readCourseWeights(saved.details)?.subjects.map((part) => part.weight)).toStrictEqual([
       2, 1, 2,
@@ -318,7 +319,9 @@ describe("background plan inputs", () => {
 
     await expect(saving).resolves.toMatchObject({ status: "saved" });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({
       details: {
         answered: [input.question],
         courseWeights: { status: "found" },
@@ -334,23 +337,24 @@ describe("background plan inputs", () => {
     const lookup = await lookUp(goal.id);
     const plan = await planFixture({ goalId: goal.id });
 
-    await prisma.goal.update({
-      data: { details: { institution: "UFMG", targetCourse: "Direito" } },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        details: { institution: "UFMG", targetCourse: "Direito" },
+      }),
+    );
 
     await recordCourseWeights({ finding: FOUND, goalId: goal.id, lookup, provenance });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      details: { institution: "UFMG", targetCourse: "Direito" },
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ details: { institution: "UFMG", targetCourse: "Direito" } });
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
     expect(readCourseWeights(saved.details)).toBeNull();
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputVersion: plan.inputVersion,
-    });
+    await expect(
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ inputVersion: plan.inputVersion });
   });
 });

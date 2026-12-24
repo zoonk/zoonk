@@ -1,5 +1,5 @@
-import { getActiveSubscriptionQuery } from "@zoonk/auth/active-subscription";
-import { type TransactionClient, type User } from "@zoonk/db";
+import { isActiveSubscription } from "@zoonk/auth/active-subscription";
+import { type TransactionClient, type User, or } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { getUserSearchWhere } from "../users/user-search";
 import { staffFindUserSchema, staffSearchUsersSchema } from "./input";
@@ -25,14 +25,12 @@ async function usersWithPlans({ client, users }: { client: TransactionClient; us
     return [];
   }
 
-  const now = new Date();
-  const queries = users.map((user) => getActiveSubscriptionQuery({ now, userId: user.id }));
-  const [first] = queries;
-
-  const subscriptions = await client.subscription.findMany({
-    orderBy: first?.orderBy,
-    where: { OR: queries.map((query) => query.where) },
-  });
+  const subscriptions = await client.orm.public.Subscription.where((row) =>
+    row.referenceId.in(users.map((user) => user.id)),
+  )
+    .where(isActiveSubscription(new Date()))
+    .orderBy((row) => row.id.desc())
+    .all();
 
   return users.map((user) => ({
     ...userFacts(user),
@@ -50,15 +48,13 @@ export function findStaffUser(input: unknown) {
       const id = uuidSchema().safeParse(query);
 
       const user = await staffTransaction(async (client) => {
-        const found = await client.user.findFirst({
-          where: {
-            OR: [
-              { email: normalized },
-              { username: normalized },
-              ...(id.success ? [{ id: id.data }] : []),
-            ],
-          },
-        });
+        const found = await client.orm.public.User.where((row) =>
+          or(
+            row.email.eq(normalized),
+            row.username.eq(normalized),
+            ...(id.success ? [row.id.eq(id.data)] : []),
+          ),
+        ).first();
 
         const [facts] = await usersWithPlans({ client, users: found ? [found] : [] });
         return facts ?? null;
@@ -76,11 +72,14 @@ export function searchStaffUsers(input: unknown) {
     input,
     run: async ({ query, limit }) => {
       const users = await staffTransaction(async (client) => {
-        const found = await client.user.findMany({
-          orderBy: { id: "asc" },
-          take: limit,
-          where: getUserSearchWhere({ search: query }),
-        });
+        const matching = getUserSearchWhere({ search: query });
+
+        const found = await client.orm.public.User.with(
+          (everyone) => matching && everyone.where(matching),
+        )
+          .orderBy((row) => row.id.asc())
+          .limit(limit)
+          .all();
 
         return usersWithPlans({ client, users: found });
       });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
@@ -31,12 +31,17 @@ describe(getChapterMindMapStatus, () => {
     const reader = vi.fn<() => Promise<string | null>>().mockResolvedValue("writing");
     vi.stubGlobal("zoonkMapRunReader", reader);
 
-    await prisma.chapterMindMap.create({
-      data: { chapterId, language: "en", runId: "writing", status: "running" },
+    await prisma.orm.public.ChapterMindMap.create({
+      chapterId,
+      language: "en",
+      runId: "writing",
+      status: "running",
     });
 
-    await prisma.usageRecord.create({
-      data: { kind: "mindMap", targetId: chapterId, userId: user.id },
+    await prisma.orm.public.UsageRecord.create({
+      kind: "mindMap",
+      targetId: chapterId,
+      userId: user.id,
     });
 
     const counts = await countDatabaseStatements(() =>
@@ -46,30 +51,28 @@ describe(getChapterMindMapStatus, () => {
     expect(counts.writes).toBe(0);
     expect(counts.result).toStrictEqual({ mindMap: { status: "writingLessons" }, status: "ready" });
 
-    await prisma.lesson.updateMany({
-      data: { contentStatus: "completed" },
-      where: { chapters: { some: { chapterId } } },
-    });
+    await prisma.orm.public.Lesson.where((row) =>
+      row.chapters.some((chapter) => chapter.chapterId.eq(chapterId)),
+    ).updateAndCount({ contentStatus: "completed" });
 
     await expect(getChapterMindMapStatus({ chapterId, goalId: goal.id })).resolves.toStrictEqual({
       mindMap: { status: "drawing" },
       status: "ready",
     });
 
-    await prisma.chapterMindMap.update({
-      data: { updatedAt: new Date("2020-01-01T00:00:00Z") },
-      where: { chapterId },
-    });
+    await found(
+      prisma.orm.public.ChapterMindMap.where({ chapterId }).updateAll({
+        updatedAt: new Date("2020-01-01T00:00:00Z"),
+      }),
+    );
 
     reader.mockResolvedValue(null);
 
-    await prisma.followUp.create({
-      data: {
-        input: { chapterId, goalId: goal.id },
-        key: chapterId,
-        kind: "makeChapterMindMap",
-        userId: user.id,
-      },
+    await prisma.orm.public.FollowUp.create({
+      input: { chapterId, goalId: goal.id },
+      key: chapterId,
+      kind: "makeChapterMindMap",
+      userId: user.id,
     });
 
     await expect(getChapterMindMapStatus({ chapterId, goalId: goal.id })).resolves.toStrictEqual({
@@ -77,7 +80,7 @@ describe(getChapterMindMapStatus, () => {
       status: "ready",
     });
 
-    await prisma.followUp.deleteMany({ where: { userId: user.id } });
+    await prisma.orm.public.FollowUp.where({ userId: user.id }).deleteAndCount();
 
     await expect(getChapterMindMapStatus({ chapterId, goalId: goal.id })).resolves.toStrictEqual({
       mindMap: { status: "failed" },
@@ -98,21 +101,18 @@ describe(getChapterMindMapStatus, () => {
 
     const chapterId = chapters[0]!.id;
 
-    await prisma.lesson.updateMany({
-      data: { contentStatus: "completed" },
-      where: { chapters: { some: { chapterId } } },
-    });
+    await prisma.orm.public.Lesson.where((row) =>
+      row.chapters.some((chapter) => chapter.chapterId.eq(chapterId)),
+    ).updateAndCount({ contentStatus: "completed" });
 
     vi.stubGlobal("zoonkMapRunReader", async () => (state.stale ? null : "live"));
 
-    const row = await prisma.chapterMindMap.create({
-      data: {
-        chapterId,
-        language: "en",
-        status: state.status,
-        structure: state.name === "ready" ? STRUCTURE : undefined,
-        updatedAt: state.stale ? new Date("2020-01-01T00:00:00Z") : new Date(),
-      },
+    const row = await prisma.orm.public.ChapterMindMap.create({
+      chapterId,
+      language: "en",
+      status: state.status,
+      structure: state.name === "ready" ? STRUCTURE : undefined,
+      updatedAt: state.stale ? new Date("2020-01-01T00:00:00Z") : new Date(),
     });
 
     const full = await getChapterMindMap({ chapterId, goalId: goal.id });
@@ -126,9 +126,9 @@ describe(getChapterMindMapStatus, () => {
       status: "ready",
     });
 
-    await expect(prisma.chapterMindMap.findUnique({ where: { chapterId } })).resolves.toStrictEqual(
-      row,
-    );
+    await expect(
+      prisma.orm.public.ChapterMindMap.where({ chapterId }).first(),
+    ).resolves.toStrictEqual(row);
   });
 
   it("keeps language units unavailable and private chapters owner-only", async () => {
@@ -137,7 +137,7 @@ describe(getChapterMindMapStatus, () => {
     });
 
     const chapterId = chapters[0]!.id;
-    await prisma.goal.update({ data: { kind: "language" }, where: { id: goal.id } });
+    await found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ kind: "language" }));
 
     await expect(getChapterMindMapStatus({ chapterId, goalId: goal.id })).resolves.toStrictEqual({
       mindMap: { status: "unavailable" },
@@ -146,10 +146,12 @@ describe(getChapterMindMapStatus, () => {
 
     const other = await userFixture();
 
-    await prisma.chapter.update({
-      data: { ownerId: other.id, visibility: "private" },
-      where: { id: chapterId },
-    });
+    await found(
+      prisma.orm.public.Chapter.where({ id: chapterId }).updateAll({
+        ownerId: other.id,
+        visibility: "private",
+      }),
+    );
 
     await expect(getChapterMindMapStatus({ chapterId, goalId: goal.id })).resolves.toStrictEqual({
       status: "notFound",

@@ -39,7 +39,7 @@ export async function loadMeasuredSkills({
 }) {
   const rowRead =
     savedPlan === undefined
-      ? prisma.plan.findUnique({ select: { graph: true, settings: true }, where: { goalId } })
+      ? prisma.orm.public.Plan.where({ goalId }).select("graph", "settings").first()
       : Promise.resolve(savedPlan);
 
   const [plan, row, survivorOf] = await Promise.all([

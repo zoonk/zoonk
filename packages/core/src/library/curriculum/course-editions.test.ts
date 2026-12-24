@@ -70,7 +70,9 @@ describe("naming a goal from its resolved course edition", () => {
       primaryCourseId: edition.id,
     });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject({
+    await expect(
+      prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow(),
+    ).resolves.toMatchObject({
       displayName,
       primaryCourseId: edition.id,
       prompt: source.title,
@@ -104,8 +106,8 @@ async function resolvedPair({
   visibility?: "private" | "public";
 } = {}) {
   const [first, second, user] = await Promise.all([
-    prisma.courseFamily.create({ data: {} }),
-    prisma.courseFamily.create({ data: {} }),
+    prisma.orm.public.CourseFamily.create({}),
+    prisma.orm.public.CourseFamily.create({}),
     userFixture(),
   ]);
 
@@ -158,10 +160,10 @@ async function resolvedPair({
   }
 
   return {
-    edition: await prisma.course.findUniqueOrThrow({ where: { id: edition.id } }),
+    edition: await prisma.orm.public.Course.where({ id: edition.id }).firstOrThrow(),
     expected: source.familyId ?? edition.familyId,
     original: [source.familyId, edition.familyId],
-    source: await prisma.course.findUniqueOrThrow({ where: { id: source.id } }),
+    source: await prisma.orm.public.Course.where({ id: source.id }).firstOrThrow(),
   };
 }
 
@@ -205,8 +207,7 @@ describe("linking a resolved course edition", () => {
         primaryCourseId: edition.id,
       });
 
-    const read = () =>
-      prisma.plan.findUniqueOrThrow({ select: { graph: true }, where: { goalId } });
+    const read = () => prisma.orm.public.Plan.where({ goalId }).select("graph").firstOrThrow();
 
     await save(true);
     await save(true);
@@ -290,7 +291,7 @@ describe("linking a resolved course edition", () => {
     await linkResolvedCourseEdition({ courseId: edition.id });
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: edition.id } }),
+      prisma.orm.public.Course.where({ id: edition.id }).firstOrThrow(),
     ).resolves.toMatchObject({ familyId: null });
   });
 });

@@ -54,7 +54,7 @@ async function setup() {
 }
 
 async function versions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+  const saved = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
   return { inputVersion: saved.inputVersion };
 }
 

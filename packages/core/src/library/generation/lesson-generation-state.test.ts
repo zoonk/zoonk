@@ -23,7 +23,7 @@ describe(completeLessonContent, () => {
     await expect(completeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toBe(true);
     await expect(completeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toBe(true);
 
-    const stored = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
+    const stored = await prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow();
 
     expect(stored.contentStatus).toBe("completed");
     expect(stored.updatedAt.getTime()).toBeGreaterThan(saved.getTime());

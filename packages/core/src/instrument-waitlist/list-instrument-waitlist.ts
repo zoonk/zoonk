@@ -17,10 +17,9 @@ export async function listInstrumentWaitlist(): Promise<InstrumentWaitlistEntryV
 
   cacheTag(getInstrumentWaitlistCacheTag(session.user.id));
 
-  const entries = await prisma.instrumentWaitlistEntry.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { userId: session.user.id },
-  });
+  const entries = await prisma.orm.public.InstrumentWaitlistEntry.where({ userId: session.user.id })
+    .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()])
+    .all();
 
   return entries.map((entry) => toInstrumentWaitlistEntryView(entry));
 }

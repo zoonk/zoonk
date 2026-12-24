@@ -23,11 +23,10 @@ export async function readLearnerExamBlueprint({
   const code = getBaseLanguage(language);
 
   const [version, words] = await Promise.all([
-    prisma.examBlueprint.findUnique({ select: { updatedAt: true }, where: { id: blueprintId } }),
-    prisma.examBlueprintWords.findUnique({
-      select: { updatedAt: true },
-      where: { blueprintLanguage: { examBlueprintId: blueprintId, language: code } },
-    }),
+    prisma.orm.public.ExamBlueprint.where({ id: blueprintId }).select("updatedAt").first(),
+    prisma.orm.public.ExamBlueprintWords.where({ examBlueprintId: blueprintId, language: code })
+      .select("updatedAt")
+      .first(),
   ]);
 
   return version

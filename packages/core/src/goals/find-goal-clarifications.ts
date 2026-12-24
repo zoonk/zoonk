@@ -13,10 +13,9 @@ export async function findGoalClarifications(goal: {
     return [];
   }
 
-  const draft = await prisma.onboardingDraft.findUnique({
-    select: { clarifications: true },
-    where: { id: goal.onboardingDraftId },
-  });
+  const draft = await prisma.orm.public.OnboardingDraft.where({ id: goal.onboardingDraftId })
+    .select("clarifications")
+    .first();
 
   return readClarifications(draft?.clarifications);
 }

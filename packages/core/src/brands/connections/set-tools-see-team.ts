@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { z } from "zod";
 import { defineBrandAction } from "../approvals/define-brand-action";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
@@ -16,7 +16,9 @@ export const setToolsSeeTeam = defineBrandAction({
   returnPath: DASHBOARD_PATHS.aiTools,
   role: "owner",
   async run({ organizationId }, { allowed }) {
-    await prisma.brandSite.update({ data: { toolsSeeTeam: allowed }, where: { organizationId } });
+    await found(
+      prisma.orm.public.BrandSite.where({ organizationId }).updateAll({ toolsSeeTeam: allowed }),
+    );
 
     return { status: "done" };
   },

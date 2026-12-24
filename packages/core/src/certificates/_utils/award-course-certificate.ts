@@ -1,6 +1,13 @@
 import "server-only";
 import { issueEarnedCertificates } from "@zoonk/auth/certificate-issuance";
-import { type Goal, type PlanItem, type TransactionClient } from "@zoonk/db";
+import {
+  type Goal,
+  type PlanItem,
+  type TransactionClient,
+  queryRows,
+  related,
+  sql,
+} from "@zoonk/db";
 import { CourseLevel as COURSE_LEVELS } from "@zoonk/db/enums";
 import { isValidCategory } from "@zoonk/utils/categories";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -13,25 +20,10 @@ import { parsePlanGraph } from "../../plans/path/plan-state";
 import { type CourseCertificateDetails } from "../certificate-contract";
 import { createCertificateCode } from "./certificate-code";
 import { COURSE_GOALS, type CertificateUnit } from "./certificate-units";
-import {
-  UNIT_PLAN_SELECT,
-  type UnitGoal,
-  type UnitPlan,
-  loadCertificateUnits,
-} from "./load-certificate-units";
+import { type UnitGoal, loadCertificateUnits } from "./load-certificate-units";
+import { type UnitPlan, unitPlan } from "./unit-plan";
 
 type CertificateGoal = UnitGoal & Pick<Goal, "language" | "timezone">;
-
-const GOAL_SELECT = {
-  examBlueprintId: true,
-  id: true,
-  kind: true,
-  language: true,
-  primaryCourseId: true,
-  targetDate: true,
-  timezone: true,
-  userId: true,
-} as const;
 
 /** Unknown when any studied lesson has no estimate (legacy items), rather than undercounted. */
 export function sumStudiedMinutes(studied: readonly Pick<PlanItem, "minutes">[]): number | null {
@@ -56,10 +48,11 @@ export function getLastFinishedAt(
 }
 
 async function loadChapters(tx: TransactionClient, units: readonly CertificateUnit[]) {
-  const chapters = await tx.chapter.findMany({
-    select: { id: true, title: true },
-    where: { id: { in: [...new Set(units.flatMap((unit) => unit.chapterIds))] } },
-  });
+  const chapters = await tx.orm.public.Chapter.where((row) =>
+    row.id.in([...new Set(units.flatMap((unit) => unit.chapterIds))]),
+  )
+    .select("id", "title")
+    .all();
 
   return new Map(chapters.map((chapter) => [chapter.id, chapter]));
 }
@@ -125,11 +118,10 @@ export async function writeFinishedUnits(
   const [chapters, category] = await Promise.all([
     loadChapters(tx, due),
     goal.primaryCourseId
-      ? tx.courseCategory.findFirst({
-          orderBy: { createdAt: "asc" },
-          select: { category: true },
-          where: { courseId: goal.primaryCourseId },
-        })
+      ? tx.orm.public.CourseCategory.where({ courseId: goal.primaryCourseId })
+          .orderBy((row) => row.createdAt.asc())
+          .select("category")
+          .first()
       : null,
   ]);
 
@@ -153,7 +145,7 @@ export async function writeFinishedUnits(
     userId: goal.userId,
   }));
 
-  await tx.certificate.createMany({ data: rows });
+  await tx.orm.public.Certificate.createAndCount(rows);
   await issueEarnedCertificates(tx, { now: new Date(), plus: "check", userId: goal.userId });
 
   return {
@@ -163,14 +155,27 @@ export async function writeFinishedUnits(
   };
 }
 
-export function loadCertificatePlan(
+export async function loadCertificatePlan(
   tx: TransactionClient,
   where: { goalId: string } | { id: string },
 ) {
-  return tx.plan.findUnique({
-    select: { ...UNIT_PLAN_SELECT, goal: { select: GOAL_SELECT } },
-    where,
-  });
+  const plan = await tx.orm.public.Plan.where(where)
+    .with(unitPlan)
+    .include("goal", (goals) =>
+      goals.select(
+        "examBlueprintId",
+        "id",
+        "kind",
+        "language",
+        "primaryCourseId",
+        "targetDate",
+        "timezone",
+        "userId",
+      ),
+    )
+    .first();
+
+  return plan && { ...plan, goal: related(plan.goal) };
 }
 
 /**
@@ -183,7 +188,8 @@ async function listPlansWithUnitsOver(
   tx: TransactionClient,
   planIds: readonly string[],
 ): Promise<string[]> {
-  const rows = await tx.$queryRaw<{ planId: string }[]>`
+  const rows = await queryRows(
+    sql`
     WITH lessons AS (
       SELECT item.plan_id, goal.user_id, course.id AS course_id, at_level.level::text AS level,
         item.status IN ('done', 'tested_out') AS over,
@@ -224,7 +230,10 @@ async function listPlansWithUnitsOver(
         SELECT 1 FROM certificates held
         WHERE held.user_id = known.user_id AND held.kind = 'course'
           AND held.key = known.course_id::text || ':' || levels.level
-      )`;
+      )`,
+    { planId: "pg/text@1" },
+    tx,
+  );
 
   return rows.map((row) => row.planId);
 }

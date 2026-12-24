@@ -1,6 +1,6 @@
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { generateLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson";
-import { prisma } from "@zoonk/db";
+import { and, likePattern, or, prisma } from "@zoonk/db";
 import {
   chapterSkillFixture,
   libraryChapterFixture,
@@ -44,7 +44,9 @@ async function writeAndPublishLanguageLesson(
 }
 
 function linksOf(lessonId: string) {
-  return prisma.lessonWord.findMany({ orderBy: { position: "asc" }, where: { lessonId } });
+  return prisma.orm.public.LessonWord.where({ lessonId })
+    .orderBy((row) => row.position.asc())
+    .all();
 }
 
 const SERBIAN_LETTERS = "абвгдђежзијклљмнњопрстћуфхцчџш";
@@ -144,7 +146,7 @@ describe(writeLanguageLessonDraft, () => {
     ).resolves.toMatchObject({ status: "drafted" });
 
     const decisions = () =>
-      prisma.lessonQualityDecision.findMany({ where: { lessonId: lesson.id } });
+      prisma.orm.public.LessonQualityDecision.where({ lessonId: lesson.id }).all();
 
     await expect(decisions()).resolves.toMatchObject([
       { blocking: [], outcome: "passed", phase: "codeCheck", writerRunId },
@@ -173,7 +175,7 @@ describe(writeLanguageLessonDraft, () => {
     ).resolves.toStrictEqual({ status: "heldBack" });
 
     await expect(
-      prisma.lessonQualityDecision.findFirstOrThrow({ where: { lessonId: lesson.id } }),
+      prisma.orm.public.LessonQualityDecision.where({ lessonId: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       blocking: [{ code: "unrenderedText", problem: expect.stringContaining("<b>deposit</b>") }],
     });
@@ -232,17 +234,17 @@ describe(writeLanguageLessonDraft, () => {
       unitTitle: "Alugando um apartamento",
     });
 
-    const saved = await prisma.lesson.findUniqueOrThrow({
-      include: {
-        sentences: { include: { sentence: true }, orderBy: { position: "asc" } },
-        steps: { orderBy: { position: "asc" } },
-        words: {
-          include: { word: { include: { pronunciations: true } } },
-          orderBy: { position: "asc" },
-        },
-      },
-      where: { id: lesson.id },
-    });
+    const saved = await prisma.orm.public.Lesson.where({ id: lesson.id })
+      .include("sentences", (sentences) =>
+        sentences.orderBy((entry) => entry.position.asc()).include("sentence"),
+      )
+      .include("steps", (steps) => steps.orderBy((entry) => entry.position.asc()))
+      .include("words", (words) =>
+        words
+          .orderBy((entry) => entry.position.asc())
+          .include("word", (word) => word.include("pronunciations")),
+      )
+      .firstOrThrow();
 
     expect(saved).toMatchObject({ contentStatus: "completed" });
     expect(saved.sentences).toHaveLength(3);
@@ -279,7 +281,7 @@ describe(writeLanguageLessonDraft, () => {
       runId: writerRunId,
     });
 
-    expect(saved.words[0]?.word.pronunciations).toMatchObject([
+    expect(saved.words[0]?.word?.pronunciations).toMatchObject([
       {
         model: "openai/gpt-6-sol",
         pronunciation: "RÉNT",
@@ -303,7 +305,9 @@ describe(writeLanguageLessonDraft, () => {
       expect(contractVersion).toBe(STEP_CONTRACT_VERSION);
     }
 
-    const distractorWord = await prisma.word.findFirstOrThrow({ where: { word: `income ${key}` } });
+    const distractorWord = await prisma.orm.public.Word.where({
+      word: `income ${key}`,
+    }).firstOrThrow();
 
     expect(distractorWord.audioUrl).toContain("blob.test");
   });
@@ -564,13 +568,12 @@ describe(writeLanguageLessonDraft, () => {
     ).resolves.toMatchObject([{ audioUrl: null, respelling: "ÂP-deit", tip: "ÂP" }]);
 
     await expect(
-      prisma.word.findUniqueOrThrow({ where: { id: original.id } }),
+      prisma.orm.public.Word.where({ id: original.id }).firstOrThrow(),
     ).resolves.toStrictEqual(original);
 
-    await expect(prisma.word.findUniqueOrThrow({ where: { id: row.id } })).resolves.toMatchObject({
-      audioFailures: 1,
-      audioUrl: null,
-    });
+    await expect(
+      prisma.orm.public.Word.where({ id: row.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ audioFailures: 1, audioUrl: null });
   });
 
   it("reuses the target language's words, sentences and audio for another language pair", async () => {
@@ -631,10 +634,11 @@ describe(writeLanguageLessonDraft, () => {
 
     expect(portugueseLinks[0]?.wordId).toBe(voicedRent.id);
 
-    const pronunciations = await prisma.wordPronunciation.findMany({
-      orderBy: { userLanguage: "asc" },
-      where: { wordId: voicedRent.id },
-    });
+    const pronunciations = await prisma.orm.public.WordPronunciation.where({
+      wordId: voicedRent.id,
+    })
+      .orderBy((row) => row.userLanguage.asc())
+      .all();
 
     expect(
       pronunciations.map((row) => [row.userLanguage, row.pronunciation, Boolean(row.tip)]),
@@ -686,13 +690,11 @@ describe(writeLanguageLessonDraft, () => {
         targetLanguage: "ja",
         word: depositWord,
       }),
-      prisma.sentence.create({
-        data: {
-          organizationId: organization.id,
-          romanization: "Yachin wa?",
-          sentence: questionText,
-          targetLanguage: "ja",
-        },
+      prisma.orm.public.Sentence.create({
+        organizationId: organization.id,
+        romanization: "Yachin wa?",
+        sentence: questionText,
+        targetLanguage: "ja",
       }),
     ]);
 
@@ -707,8 +709,8 @@ describe(writeLanguageLessonDraft, () => {
     await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
 
     const [words, sentence] = await Promise.all([
-      prisma.word.findMany({ where: { id: { in: [savedRent.id, savedDeposit.id] } } }),
-      prisma.sentence.findUniqueOrThrow({ where: { id: savedQuestion.id } }),
+      prisma.orm.public.Word.where((row) => row.id.in([savedRent.id, savedDeposit.id])).all(),
+      prisma.orm.public.Sentence.where({ id: savedQuestion.id }).firstOrThrow(),
     ]);
 
     expect(Object.fromEntries(words.map((row) => [row.id, row.romanization]))).toStrictEqual({
@@ -790,14 +792,11 @@ describe(writeLanguageLessonDraft, () => {
 
     await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
 
-    const saved = await prisma.lesson.findUniqueOrThrow({
-      include: {
-        sentences: { include: { sentence: true } },
-        steps: { where: { kind: "spokenAnswer" } },
-        words: { include: { word: true } },
-      },
-      where: { id: lesson.id },
-    });
+    const saved = await prisma.orm.public.Lesson.where({ id: lesson.id })
+      .include("sentences", (sentences) => sentences.include("sentence"))
+      .include("steps", (steps) => steps.where({ kind: "spokenAnswer" }))
+      .include("words", (words) => words.include("word"))
+      .firstOrThrow();
 
     const latin = toSerbianLatin(key);
 
@@ -816,9 +815,11 @@ describe(writeLanguageLessonDraft, () => {
     );
 
     await expect(
-      prisma.word.findFirst({
-        where: { organizationId: organization.id, targetLanguage: "sr", word: "plata" },
-      }),
+      prisma.orm.public.Word.where({
+        organizationId: organization.id,
+        targetLanguage: "sr",
+        word: "plata",
+      }).first(),
     ).resolves.toBeNull();
 
     expect(saved.steps.every((step) => JSON.stringify(step.content).includes(latin))).toBe(true);
@@ -855,9 +856,9 @@ describe(writeLanguageLessonDraft, () => {
     expect(voiced).not.toContain(key);
     expect(voiced).not.toContain("be");
 
-    const caseVariants = await prisma.word.findMany({
-      where: { targetLanguage: "en", word: { equals: key, mode: "insensitive" } },
-    });
+    const caseVariants = await prisma.orm.public.Word.where((row) =>
+      and(row.targetLanguage.eq("en"), row.word.ilike(likePattern.equals(key))),
+    ).all();
 
     expect(Object.fromEntries(caseVariants.map((row) => [row.id, row.audioUrl]))).toStrictEqual({
       [sentenceWord.id]: sentenceWord.audioUrl,
@@ -893,14 +894,14 @@ describe(writeLanguageLessonDraft, () => {
 
     expect(readingTiles.find((tile) => tile.word === key)?.audioUrl).toBe(sentenceWord.audioUrl);
 
-    const phraseWords = await prisma.word.findMany({
-      where: {
-        OR: ["the", "rent"].map((word) => ({ word: { equals: word, mode: "insensitive" } })),
-        audioUrl: { not: null },
-        organizationId: organization.id,
-        targetLanguage: "en",
-      },
-    });
+    const phraseWords = await prisma.orm.public.Word.where({
+      organizationId: organization.id,
+      targetLanguage: "en",
+    })
+      .where((row) =>
+        and(or(row.word.ilike("the"), row.word.ilike("rent")), row.audioUrl.isNotNull()),
+      )
+      .all();
 
     expect(new Set(phraseWords.map((row) => row.word.toLowerCase()))).toStrictEqual(
       new Set(["the", "rent"]),
@@ -965,9 +966,9 @@ describe(writeLanguageLessonDraft, () => {
 
     expect(ichTiles.map((tile) => tile.audioUrl)).toStrictEqual([voicedIch!.audioUrl]);
 
-    const rows = await prisma.word.findMany({
-      where: { targetLanguage: "en", word: { equals: taught, mode: "insensitive" } },
-    });
+    const rows = await prisma.orm.public.Word.where((row) =>
+      and(row.targetLanguage.eq("en"), row.word.ilike(likePattern.equals(taught))),
+    ).all();
 
     expect(rows.map((row) => row.word).toSorted()).toStrictEqual([taught, voicedSie!.word]);
   });
@@ -1001,10 +1002,9 @@ describe(writeLanguageLessonDraft, () => {
       draft.words[0]!.word,
     ]);
 
-    const laterWords = await prisma.lessonWord.findMany({
-      include: { word: true },
-      where: { lessonId: later.lesson.id },
-    });
+    const laterWords = await prisma.orm.public.LessonWord.where({ lessonId: later.lesson.id })
+      .include("word")
+      .all();
 
     expect(laterWords.map((row) => row.word.word)).not.toContain(draft.words[0]!.word);
   });
@@ -1034,10 +1034,9 @@ describe(writeLanguageLessonDraft, () => {
       writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId }),
     ).resolves.toStrictEqual({ status: "heldBack" });
 
-    const saved = await prisma.lesson.findUniqueOrThrow({
-      include: { steps: true },
-      where: { id: lesson.id },
-    });
+    const saved = await prisma.orm.public.Lesson.where({ id: lesson.id })
+      .include("steps")
+      .firstOrThrow();
 
     expect(saved.contentStatus).toBe("failed");
     expect(saved.steps).toHaveLength(0);

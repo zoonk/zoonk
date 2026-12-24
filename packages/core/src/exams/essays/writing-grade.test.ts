@@ -873,14 +873,12 @@ describe(recordEssayGrade, () => {
 
     const admissionId = randomUUID();
 
-    await prisma.writingAdmission.create({
-      data: {
-        extra: false,
-        id: admissionId,
-        itemIds: [item.id],
-        localDate: session.localDate,
-        userId: owner.id,
-      },
+    await prisma.orm.public.WritingAdmission.create({
+      extra: false,
+      id: admissionId,
+      itemIds: [item.id],
+      localDate: session.localDate,
+      userId: owner.id,
     });
 
     const block = await studySessionBlockFixture({

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, found, jsonAt, prisma } from "@zoonk/db";
 import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
 import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it, vi } from "vitest";
@@ -20,7 +20,7 @@ async function overlappingFocus() {
     changeGoalPath({ goalId: goal.id, input: { operations: [{ areas, kind: "focusAreas" }] } }),
   ).resolves.toMatchObject({ status: "applied" });
 
-  const current = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+  const current = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
   const details = isJsonObject(current.details) ? current.details : {};
   const record = readFocusTestRecord(current);
 
@@ -28,10 +28,11 @@ async function overlappingFocus() {
     throw new Error("The fixture did not initialize the test record");
   }
 
-  await prisma.goal.update({
-    data: { details: { ...details, focusTest: { ...record, focus: areas } } },
-    where: { id: goal.id },
-  });
+  await found(
+    prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+      details: { ...details, focusTest: { ...record, focus: areas } },
+    }),
+  );
 
   return fixture;
 }
@@ -55,10 +56,14 @@ async function answerOne(goalId: string) {
 }
 
 async function changes(goalId: string) {
-  const rows = await prisma.planChange.findMany({
-    orderBy: { createdAt: "asc" },
-    where: { payload: { equals: "focusTest", path: ["source"] }, plan: { goalId } },
-  });
+  const rows = await prisma.orm.public.PlanChange.where((row, tools) =>
+    and(
+      jsonAt(tools, row.payload, ["source"]).eq("focusTest"),
+      row.plan.some((planRow) => planRow.goalId.eq(goalId)),
+    ),
+  )
+    .orderBy((row) => row.createdAt.asc())
+    .all();
 
   return rows.map((row) => row.status);
 }
@@ -154,7 +159,7 @@ describe("proposal admission for the full suggested focus", () => {
       }),
     ).resolves.toMatchObject({ change: { status: "applied" }, status: "updated" });
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
     expect(readFocusTestRecord(saved)?.focus).toStrictEqual(["Direito", "Português"]);
   });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
@@ -21,7 +21,7 @@ function setClock() {
 }
 
 async function readMissions(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
   const next = await loadGoalNext({ goal, now: new Date() });
 
   if (!next) {
@@ -39,7 +39,10 @@ describe("the day's missions of a goal on a path", () => {
     const before = await readMissions(goal.id);
 
     expect(before).toContain("somethingNew: todo");
-    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
+    await expect(
+      countRows(prisma.orm.public.StudySession.where({ goalId: goal.id })),
+    ).resolves.toBe(0);
 
     const first = pick(lessons, 0);
 
@@ -73,7 +76,7 @@ describe("the day's missions of a goal on a path", () => {
     await expect(readMissions(goal.id)).resolves.toContain("askBuddy: done");
 
     await expect(
-      prisma.studySession.findMany({ where: { goalId: goal.id } }),
+      prisma.orm.public.StudySession.where({ goalId: goal.id }).all(),
     ).resolves.toMatchObject([{ missions: { source: "path" } }]);
   });
 });
@@ -85,14 +88,12 @@ describe("a study reminder for a goal on a path", () => {
     const first = pick(lessons, 0);
     const claim = { endsAt: REMINDER_ENDS, localDate: PATH_TODAY };
 
-    await prisma.studyReminder.create({
-      data: {
-        emailOn: true,
-        enabledAt: new Date(PATH_NOW.getTime() - MS_PER_DAY),
-        locale: "en",
-        time: "13:00",
-        userId: user.id,
-      },
+    await prisma.orm.public.StudyReminder.create({
+      emailOn: true,
+      enabledAt: new Date(PATH_NOW.getTime() - MS_PER_DAY),
+      locale: "en",
+      time: "13:00",
+      userId: user.id,
     });
 
     const read = () =>
@@ -125,7 +126,7 @@ describe("a notebook run's Up next", () => {
   it("is what comes next in the run's goal, or the learner's open goal, once the run has ended", async () => {
     setClock();
     const { goal, lessons, skills, user } = await pathGoalFixture();
-    const item = await prisma.item.findFirstOrThrow({ where: { skillId: pick(skills, 0).id } });
+    const item = await prisma.orm.public.Item.where({ skillId: pick(skills, 0).id }).firstOrThrow();
 
     const mistake = await mistakeFixture({
       createdAt: new Date(PATH_NOW.getTime() - MS_PER_DAY),
@@ -167,7 +168,7 @@ describe("a notebook run's Up next", () => {
       result: { goalNext: next },
     });
 
-    await prisma.goal.update({ data: { status: "paused" }, where: { id: goal.id } });
+    await found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ status: "paused" }));
 
     await expect(
       finishMistakePractice({ ...run, ended: true, goalId: goal.id }),

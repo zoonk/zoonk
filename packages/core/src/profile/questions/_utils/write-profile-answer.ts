@@ -18,10 +18,13 @@ async function saveSupportSaying(
   tx: TransactionClient,
   { text, userId }: { text: string | null; userId: string },
 ) {
-  const saved = await tx.learnerSaying.findFirst({
-    select: { id: true },
-    where: { ...SUPPORT_SAYING, removedAt: null, userId },
-  });
+  const saved = await tx.orm.public.LearnerSaying.where({
+    ...SUPPORT_SAYING,
+    removedAt: null,
+    userId,
+  })
+    .select("id")
+    .first();
 
   if (saved) {
     await changeSaying(tx, { id: saved.id, text, userId });
@@ -40,12 +43,12 @@ async function saveSettings({
   input: ProfileAnswerInput;
 }) {
   if (input.question === "conditions") {
-    await tx.learnerCondition.deleteMany({ where: { userId } });
+    await tx.orm.public.LearnerCondition.where({ userId }).deleteAndCount();
 
     if (!input.answer.declined && input.answer.conditions.length > 0) {
-      await tx.learnerCondition.createMany({
-        data: input.answer.conditions.map((condition) => ({ ...condition, userId })),
-      });
+      await tx.orm.public.LearnerCondition.createAndCount(
+        input.answer.conditions.map((condition) => ({ ...condition, userId })),
+      );
     }
   }
 
@@ -56,10 +59,10 @@ async function saveSettings({
   if (input.question === "addressForm") {
     const data = { addressForm: input.answer.declined ? null : input.answer.form };
 
-    await tx.userLearningProfile.upsert({
+    await tx.orm.public.UserLearningProfile.upsert({
+      conflictOn: ["userId"],
       create: { userId, ...data },
       update: data,
-      where: { userId },
     });
   }
 }
@@ -104,10 +107,10 @@ export async function writeProfileAnswer({
     version: PROFILE_QUESTION_VERSIONS[input.question],
   };
 
-  await tx.profileAnswer.upsert({
+  await tx.orm.public.ProfileAnswer.upsert({
+    conflictOn: ["userId", "question"],
     create: { question: input.question, userId, ...data },
     update: data,
-    where: { userId_question: { question: input.question, userId } },
   });
 
   if (changesAudienceAnswers([input.question])) {

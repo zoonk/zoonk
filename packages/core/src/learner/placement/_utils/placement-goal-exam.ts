@@ -40,9 +40,8 @@ function getChosenAreaShares({
 export async function loadGoalExam(goalId: string, tx: TransactionClient) {
   const [storedGoal, plan] = await readDatabaseFacts(
     tx,
-    () => tx.goal.findUnique({ include: { examBlueprint: true }, where: { id: goalId } }),
-    () =>
-      tx.plan.findUnique({ select: { graph: true, id: true, settings: true }, where: { goalId } }),
+    () => tx.orm.public.Goal.where({ id: goalId }).include("examBlueprint").first(),
+    () => tx.orm.public.Plan.where({ goalId }).select("graph", "id", "settings").first(),
   );
 
   const goal = storedGoal && (await toLearnerExamGoal(storedGoal, tx));

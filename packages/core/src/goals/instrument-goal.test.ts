@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -40,7 +40,7 @@ function answerLevel(goalId: string, level: "basic" | "intermediate" | "none") {
 }
 
 async function versionsOf(lessonId: string | undefined) {
-  const steps = await prisma.step.findMany({ where: { lessonId, retiredAt: null } });
+  const steps = await prisma.orm.public.Step.where({ lessonId: lessonId!, retiredAt: null }).all();
   return [...new Set(steps.map((step) => step.version))];
 }
 
@@ -48,10 +48,9 @@ describe("a goal to play an instrument", () => {
   it("opens lesson 1 at once, in the learner's language, with no question but how much they play", async () => {
     const { firstLesson, goal } = await startInstrumentGoal({ language: "pt" });
 
-    const lesson = await prisma.lesson.findUniqueOrThrow({
-      include: { steps: { include: { mediaAsset: true }, orderBy: { position: "asc" } } },
-      where: { id: firstLesson?.id },
-    });
+    const lesson = await prisma.orm.public.Lesson.where({ id: firstLesson!.id })
+      .include("steps", (rows) => rows.orderBy((row) => row.position.asc()).include("mediaAsset"))
+      .firstOrThrow();
 
     expect(firstLesson?.status).toBe("ready");
     expect(lesson.steps[0]?.mediaAsset?.url).toBe("/instruments/guitar.webp");
@@ -87,9 +86,9 @@ describe("a goal to play an instrument", () => {
     expect(songs.known).toBe(songs.leading);
     expect(songs.known).toBeGreaterThan(0);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      openingLessonId: songs.first,
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ openingLessonId: songs.first });
 
     await answerLevel(goal.id, "basic");
 
@@ -105,9 +104,9 @@ describe("a goal to play an instrument", () => {
       leading: 0,
     });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      openingLessonId: firstLesson?.id,
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ openingLessonId: firstLesson?.id });
   });
 
   it("still starts later for a learner who plays already when other writes keep beating the new plan's placement", async () => {
@@ -115,7 +114,7 @@ describe("a goal to play an instrument", () => {
     mockSession(user.id);
 
     await createPathGoals({ goals: [instrumentDraft("guitar")], timeZone: "UTC" });
-    const { id: goalId } = await prisma.goal.findFirstOrThrow({ where: { userId: user.id } });
+    const { id: goalId } = await prisma.orm.public.Goal.where({ userId: user.id }).firstOrThrow();
     await answerLevel(goalId, "intermediate");
 
     const busy = vi
@@ -145,7 +144,7 @@ describe("a goal to play an instrument", () => {
     });
 
     expect(again).toMatchObject({ goals: [{ id: goal.id }], status: "created" });
-    await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.Goal.where({ userId: user.id }))).resolves.toBe(1);
     await expect(getUnfinishedOnboardingDraft()).resolves.toBeNull();
   });
 
@@ -159,10 +158,9 @@ describe("a goal to play an instrument", () => {
       timeZone: "UTC",
     });
 
-    const saved = await prisma.goal.findFirstOrThrow({
-      include: { primaryCourse: true },
-      where: { userId: user.id },
-    });
+    const saved = await prisma.orm.public.Goal.where({ userId: user.id })
+      .include("primaryCourse")
+      .firstOrThrow();
 
     expect(created).toMatchObject({ firstLesson: { status: "ready" }, status: "created" });
     expect(saved.primaryCourse?.instrument).toBe("guitar");
@@ -182,9 +180,9 @@ describe("a goal to play an instrument", () => {
     expect(both[1]).toStrictEqual(both[0]);
     expect(other?.courseId).not.toBe(both[0]?.courseId);
 
-    const courses = await prisma.course.findMany({
-      where: { id: { in: [both[0]?.courseId ?? "", other?.courseId ?? ""] } },
-    });
+    const courses = await prisma.orm.public.Course.where((row) =>
+      row.id.in([both[0]?.courseId ?? "", other?.courseId ?? ""]),
+    ).all();
 
     expect(new Set(courses.map((course) => course.familyId)).size).toBe(1);
   });
@@ -200,21 +198,25 @@ describe("a goal to play an instrument", () => {
   it("brings a corrected lesson to a course as a new version, and leaves the rest alone", async () => {
     const course = await publishInstrumentCourse({ instrument: "tuba", language: "de" });
 
-    const [outdated, kept] = await prisma.lesson.findMany({
-      orderBy: { id: "asc" },
-      take: 2,
-      where: { homeChapter: { homeCourseId: course?.courseId } },
-    });
+    const [outdated, kept] = await prisma.orm.public.Lesson.where((row) =>
+      row.homeChapter.some((entry) => entry.homeCourseId.eq(course!.courseId)),
+    )
+      .orderBy((row) => row.id.asc())
+      .limit(2)
+      .all();
 
-    await prisma.course.update({
-      data: { promptVersion: "method:earlier" },
-      where: { id: course?.courseId },
-    });
+    await found(
+      prisma.orm.public.Course.where({ id: course!.courseId }).updateAll({
+        promptVersion: "method:earlier",
+      }),
+    );
 
-    await prisma.lesson.update({
-      data: { promptVersion: "method:earlier", title: "Earlier title" },
-      where: { id: outdated?.id },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: outdated!.id }).updateAll({
+        promptVersion: "method:earlier",
+        title: "Earlier title",
+      }),
+    );
 
     await updateInstrumentCourses();
 
@@ -222,7 +224,7 @@ describe("a goal to play an instrument", () => {
     await expect(versionsOf(kept?.id)).resolves.toStrictEqual([1]);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: outdated?.id } }),
+      prisma.orm.public.Lesson.where({ id: outdated!.id }).firstOrThrow(),
     ).resolves.toMatchObject({ slug: outdated?.slug, title: outdated?.title });
   });
 
@@ -238,9 +240,9 @@ describe("a goal to play an instrument", () => {
 
     const goal = started.status === "created" ? started.goal : null;
 
-    const course = await prisma.course.findUniqueOrThrow({
-      where: { id: goal?.primaryCourseId ?? "" },
-    });
+    const course = await prisma.orm.public.Course.where({
+      id: goal?.primaryCourseId ?? "",
+    }).firstOrThrow();
 
     expect(course).toMatchObject({ instrument: "flute", language: "it" });
   });

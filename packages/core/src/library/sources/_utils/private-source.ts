@@ -1,5 +1,13 @@
 import "server-only";
-import { type Source, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Filter,
+  type Source,
+  type TransactionClient,
+  and,
+  newSource,
+  or,
+  prisma,
+} from "@zoonk/db";
 import { buildSourceIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { type LearnerScope } from "../../../learner/_utils/learner-scope";
@@ -7,6 +15,7 @@ import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-lea
 import { givenTo } from "../own-sources";
 import { type UploadContent, getDefaultTitle } from "../read-upload";
 import { type SourceUploadInput } from "../register-upload";
+import { SOURCE_COLUMNS } from "../source-columns";
 import { SOURCE_READ_VERSION } from "../source-contract";
 import { keepUploadedBlob } from "../upload-blob";
 import { documentStructure } from "./page-readings";
@@ -21,22 +30,29 @@ export function findStoredCopy({
   db?: TransactionClient;
   learner: LearnerScope;
 }) {
-  const own = {
-    kind: "upload" as const,
-    ownerId: userId,
-    visibility: "private" as const,
-    ...(organizationId && { learnerSources: { some: { ...givenTo(organizationId), userId } } }),
-  };
+  const isOwn: Filter<"Source"> = (source) =>
+    and(
+      source.kind.eq("upload"),
+      source.ownerId.eq(userId),
+      source.visibility.eq("private"),
+      ...(organizationId
+        ? [
+            source.learnerSources.some((link, tools) =>
+              and(givenTo(organizationId)(link, tools), link.userId.eq(userId)),
+            ),
+          ]
+        : []),
+    );
 
-  return db.source.findFirst({
-    omit: { extractedText: true },
-    orderBy: { createdAt: "asc" },
-    where: {
-      ...(content.parsed.visualPages ? own : { OR: [{ visibility: "public" as const }, own] }),
-      contentHash: content.hash,
-      organizationId: null,
-    },
-  });
+  return db.orm.public.Source.where({ contentHash: content.hash, organizationId: null })
+    .where((source, tools) =>
+      content.parsed.visualPages
+        ? isOwn(source, tools)
+        : or(source.visibility.eq("public"), isOwn(source, tools)),
+    )
+    .orderBy((source) => source.createdAt.asc())
+    .select(...SOURCE_COLUMNS)
+    .first();
 }
 
 export async function createPrivateSource({
@@ -70,17 +86,16 @@ export async function createPrivateSource({
 
     const stored =
       scanned ??
-      (await tx.source.findUnique({
-        omit: { extractedText: true },
-        where: { languageIdentity: { identityKey, language: input.language } },
-      }));
+      (await tx.orm.public.Source.where({ identityKey, language: input.language })
+        .select(...SOURCE_COLUMNS)
+        .first());
 
     if (stored) {
       return unchanged({ created: false, source: stored });
     }
 
-    const source = await tx.source.create({
-      data: {
+    const source = await tx.orm.public.Source.create(
+      newSource({
         blobUrl: content.blobUrl,
         contentHash: content.hash,
         extractedText: content.parsed.text,
@@ -96,9 +111,8 @@ export async function createPrivateSource({
         title,
         url: content.url ?? null,
         visibility: "private",
-      },
-      omit: { extractedText: true },
-    });
+      }),
+    );
 
     await oweFollowUps({
       db: tx,

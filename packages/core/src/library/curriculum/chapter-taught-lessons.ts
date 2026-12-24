@@ -1,5 +1,5 @@
 import "server-only";
-import { CourseLevel, type TransactionClient, prisma } from "@zoonk/db";
+import { CourseLevel, type TransactionClient, and, prisma, related } from "@zoonk/db";
 import { type SkillCourses, pickSkillPlaces } from "../../plans/_utils/skill-courses";
 import { type PlannerLesson } from "../../plans/path/plan-units";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
@@ -48,37 +48,39 @@ export async function loadChapterTaughtLessons({
 }): Promise<ChapterTaughtLesson[]> {
   const visible = libraryRowsVisibleTo(userId);
 
-  const rows = await db.chapterSkill.findMany({
-    select: {
-      chapter: {
-        select: {
-          courses: {
-            orderBy: { createdAt: "asc" },
-            select: { courseId: true, level: true, position: true },
-          },
-          id: true,
-          lessons: {
-            orderBy: { position: "asc" },
-            select: {
-              lesson: { select: { estimatedMinutes: true, id: true, title: true } },
-              position: true,
-            },
-            where: { lesson: { ...visible, setAsideAt: null } },
-          },
-          tools: true,
-        },
-      },
-      skillId: true,
-    },
-    where: { AND: getBankChapterFilter(bank), chapter: visible, skillId: { in: [...skillIds] } },
-  });
+  const rows = await db.orm.public.ChapterSkill.where(getBankChapterFilter(bank))
+    .where((tag) => and(tag.chapter.some(visible), tag.skillId.in([...skillIds])))
+    .select("skillId")
+    .include("chapter", (taught) =>
+      taught
+        .select("id", "tools")
+        .include("courses", (placements) =>
+          placements
+            .orderBy((placement) => placement.createdAt.asc())
+            .select("courseId", "level", "position"),
+        )
+        .include("lessons", (placed) =>
+          placed
+            .where((entry) =>
+              entry.lesson.some((lesson) => and(visible(lesson), lesson.setAsideAt.isNull())),
+            )
+            .orderBy((entry) => entry.position.asc())
+            .select("position")
+            .include("lesson", (lesson) => lesson.select("estimatedMinutes", "id", "title")),
+        ),
+    )
+    .all();
 
-  const planned = withToolChapters ? rows : rows.filter((row) => !needsTool(row.chapter.tools));
+  const lessons = rows.flatMap((row) => {
+    const chapter = related(row.chapter);
 
-  const lessons = planned.flatMap((row) => {
+    if (!withToolChapters && needsTool(chapter.tools)) {
+      return [];
+    }
+
     const placements = pickSkillPlaces({
       getCourseIds: (placement) => [placement.courseId],
-      places: row.chapter.courses,
+      places: chapter.courses,
       skillCourses,
       skillId: row.skillId,
     });
@@ -89,15 +91,19 @@ export async function loadChapterTaughtLessons({
 
     const [placement] = placements;
 
-    return row.chapter.lessons.map((entry): ChapterTaughtLesson => ({
-      band: placement?.level ?? null,
-      chapterId: row.chapter.id,
-      lessonId: entry.lesson.id,
-      minutes: entry.lesson.estimatedMinutes,
-      order: getCourseOrder({ lessonPosition: entry.position, placement }),
-      skillIds: [row.skillId],
-      title: entry.lesson.title,
-    }));
+    return chapter.lessons.map((entry): ChapterTaughtLesson => {
+      const lesson = related(entry.lesson);
+
+      return {
+        band: placement?.level ?? null,
+        chapterId: chapter.id,
+        lessonId: lesson.id,
+        minutes: lesson.estimatedMinutes,
+        order: getCourseOrder({ lessonPosition: entry.position, placement }),
+        skillIds: [row.skillId],
+        title: lesson.title,
+      };
+    });
   });
 
   return lessons.toSorted(

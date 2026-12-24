@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
   examBlueprintFixture,
@@ -72,7 +72,7 @@ describe(beginGoalCurriculum, () => {
     ]);
 
     await expect(
-      prisma.followUp.findFirstOrThrow({ where: { userId: user.id } }),
+      prisma.orm.public.FollowUp.where({ userId: user.id }).firstOrThrow(),
     ).resolves.toMatchObject({ revision: 1 });
   });
 
@@ -225,7 +225,9 @@ describe(beginGoalCurriculum, () => {
       input: { level: "basic", question: "level" },
     });
 
-    await prisma.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goal.id } });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ planRevealedAt: new Date() }),
+    );
 
     await answerPathOnboardingQuestion({
       goalId: goal.id,

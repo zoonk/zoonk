@@ -20,14 +20,18 @@ async function saveCall(
   tx: TransactionClient,
   { holdId, row }: { holdId: string; row: AiCallRow },
 ): Promise<void> {
-  const hold = await tx.brandHold.findUniqueOrThrow({ where: { id: holdId } });
+  const hold = await tx.orm.public.BrandHold.where({ id: holdId }).firstOrThrow();
   const [linked] = await withLinkedIds([row], tx);
 
   if (row.failed !== null) {
-    await tx.aiCall.deleteMany({ where: { id: row.runId, runId: row.runId } });
+    await tx.orm.public.AiCall.where({ id: row.runId, runId: row.runId }).deleteAndCount();
   }
 
-  await tx.aiCall.create({ data: { ...row, ...linked, payerOrganizationId: hold.organizationId } });
+  await tx.orm.public.AiCall.create({
+    ...row,
+    ...linked,
+    payerOrganizationId: hold.organizationId,
+  });
 
   if (row.failed !== false) {
     return;
@@ -58,7 +62,7 @@ async function saveCall(
  * the hold alone. A failed save throws, so its caller fails instead of the charge going missing.
  */
 export async function savePaidCall(input: { holdId: string; row: AiCallRow }): Promise<void> {
-  const { error } = await safeAsync(() => prisma.$transaction((tx) => saveCall(tx, input)));
+  const { error } = await safeAsync(() => prisma.transaction((tx) => saveCall(tx, input)));
 
   if (error) {
     reportFailure("A company's AI call wasn't saved", {

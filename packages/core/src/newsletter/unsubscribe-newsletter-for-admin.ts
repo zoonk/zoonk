@@ -28,19 +28,18 @@ export async function unsubscribeNewsletterForAdmin({
     return { status: "notFound" };
   }
 
-  const subscriber = await prisma.newsletterSubscriber.findUnique({
-    select: { userId: true },
-    where: { id: subscriberId },
-  });
+  const subscriber = await prisma.orm.public.NewsletterSubscriber.where({ id: subscriberId })
+    .select("userId")
+    .first();
 
   if (!subscriber) {
     return { status: "notFound" };
   }
 
-  await prisma.newsletterSubscriber.updateMany({
-    data: { unsubscribedAt: new Date() },
-    where: { id: subscriberId, unsubscribedAt: null },
-  });
+  await prisma.orm.public.NewsletterSubscriber.where({
+    id: subscriberId,
+    unsubscribedAt: null,
+  }).updateAndCount({ unsubscribedAt: new Date() });
 
   if (subscriber.userId) {
     revalidateCacheTags([getNewsletterCacheTag(subscriber.userId)]);

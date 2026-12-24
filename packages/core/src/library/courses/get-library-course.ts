@@ -1,5 +1,5 @@
 import "server-only";
-import { CourseLevel, prisma } from "@zoonk/db";
+import { CourseLevel, prisma, related } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheLife, cacheTag } from "next/cache";
 import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../../cache/tags";
@@ -13,45 +13,40 @@ import { getDefaultLessonMinutes } from "../lessons/lesson-minutes";
 
 const LEVEL_ORDER = Object.values(CourseLevel);
 
-const outlineLessonSelect = {
-  description: true,
-  estimatedMinutes: true,
-  homeChapterId: true,
-  id: true,
-  identityKey: true,
-  level: true,
-  organizationId: true,
-  ownerId: true,
-  slug: true,
-  targetLanguage: true,
-  title: true,
-  visibility: true,
-} as const;
-
 async function getCachedLibraryCourse(courseId: string) {
   "use cache";
   cacheLife("catalog");
   cacheTag(getCourseCacheTag(courseId), getCourseCurriculumCacheTag(courseId));
 
-  return prisma.course.findUnique({
-    include: {
-      courseChapters: {
-        include: {
-          chapter: {
-            include: {
-              lessons: {
-                include: { lesson: { select: outlineLessonSelect } },
-                orderBy: { position: "asc" },
-              },
-            },
-          },
-        },
-        orderBy: [{ level: "asc" }, { position: "asc" }],
-      },
-      productRelease: { select: { name: true } },
-    },
-    where: { id: courseId },
-  });
+  return prisma.orm.public.Course.where({ id: courseId })
+    .include("courseChapters", (placements) =>
+      placements
+        .orderBy([(placement) => placement.level.asc(), (placement) => placement.position.asc()])
+        .include("chapter", (chapter) =>
+          chapter.include("lessons", (lessons) =>
+            lessons
+              .orderBy((placement) => placement.position.asc())
+              .include("lesson", (lesson) =>
+                lesson.select(
+                  "description",
+                  "estimatedMinutes",
+                  "homeChapterId",
+                  "id",
+                  "identityKey",
+                  "level",
+                  "organizationId",
+                  "ownerId",
+                  "slug",
+                  "targetLanguage",
+                  "title",
+                  "visibility",
+                ),
+              ),
+          ),
+        ),
+    )
+    .include("productRelease", (release) => release.select("name"))
+    .first();
 }
 
 type CachedCourse = NonNullable<Awaited<ReturnType<typeof getCachedLibraryCourse>>>;
@@ -59,18 +54,22 @@ type CachedPlacement = CachedCourse["courseChapters"][number];
 type VisibleRows = typeof filterVisibleLibraryRows;
 
 async function toOutlineChapter(placement: CachedPlacement, visibleRows: VisibleRows) {
-  const { lessons, ...chapter } = placement.chapter;
+  const { lessons, ...chapter } = related(placement.chapter);
 
   const visibleLessons = await visibleRows(
-    lessons.map(({ lesson: { identityKey, targetLanguage, ...lesson }, position }) => ({
-      ...lesson,
-      estimatedMinutes: getDefaultLessonMinutes({
-        estimatedMinutes: lesson.estimatedMinutes,
-        identityKey,
-        targetLanguage,
-      }),
-      position,
-    })),
+    lessons.map(({ lesson: placed, position }) => {
+      const { identityKey, targetLanguage, ...lesson } = related(placed);
+
+      return {
+        ...lesson,
+        estimatedMinutes: getDefaultLessonMinutes({
+          estimatedMinutes: lesson.estimatedMinutes,
+          identityKey,
+          targetLanguage,
+        }),
+        position,
+      };
+    }),
     "lesson",
   );
 
@@ -96,7 +95,7 @@ async function getVisiblePlacements(
   visibleRows: VisibleRows,
 ): Promise<CachedPlacement[]> {
   const visibleChapters = await visibleRows(
-    placements.map((item) => item.chapter),
+    placements.map((item) => related(item.chapter)),
     "chapter",
   );
 

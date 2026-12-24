@@ -1,4 +1,10 @@
-import { type Goal, type TransactionClient, type UserLearningProfile, prisma } from "@zoonk/db";
+import {
+  type Goal,
+  type TransactionClient,
+  type UserLearningProfile,
+  and,
+  prisma,
+} from "@zoonk/db";
 import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
 import { inReadingScript } from "@zoonk/utils/reading-script";
@@ -23,10 +29,11 @@ type PlanRow = { goalId: string; id: string };
 type PlanLessons = ReadonlyMap<string, Awaited<ReturnType<typeof loadPlanLessons>>>;
 
 function loadPlanLessons(planIds: readonly string[]) {
-  return prisma.planItem.findMany({
-    select: { lessons: true, planId: true, status: true },
-    where: { kind: { in: [...LEARN_KINDS] }, planId: { in: [...planIds] } },
-  });
+  return prisma.orm.public.PlanItem.where((row) =>
+    and(row.kind.in([...LEARN_KINDS]), row.planId.in([...planIds])),
+  )
+    .select("lessons", "planId", "status")
+    .all();
 }
 
 function toPlanSummary({
@@ -141,10 +148,11 @@ export async function loadGoalViews({
   readRecentCountries?: typeof loadRecentCountries;
   readScripts?: typeof loadReadingScripts;
 }): Promise<GoalView[]> {
-  const plans = await prisma.plan.findMany({
-    select: { goalId: true, id: true },
-    where: { goalId: { in: goals.map((goal) => goal.id) } },
-  });
+  const plans = await prisma.orm.public.Plan.where((row) =>
+    row.goalId.in(goals.map((goal) => goal.id)),
+  )
+    .select("goalId", "id")
+    .all();
 
   const [rows, countries, scripts] = await Promise.all([
     loadPlanLessons(plans.map((plan) => plan.id)),
@@ -175,14 +183,12 @@ export async function findActiveGoalId(
   organizationId?: string | null,
 ): Promise<string | null> {
   if (organizationId) {
-    const current = await db.brandPerson.findUnique({
-      select: {
-        currentGoal: {
-          select: { id: true, kind: true, organizationId: true, status: true, userId: true },
-        },
-      },
-      where: { organizationUser: { organizationId, userId } },
-    });
+    const current = await db.orm.public.BrandPerson.where({ organizationId, userId })
+      .select("organizationId")
+      .include("currentGoal", (goals) =>
+        goals.select("id", "kind", "organizationId", "status", "userId"),
+      )
+      .first();
 
     const selected = current?.currentGoal;
 
@@ -199,12 +205,13 @@ export async function findActiveGoalId(
     return fallbackGoalId(db, userId);
   }
 
-  const selected = await db.goal.findFirst({
-    select: { id: true, kind: true, status: true, userId: true },
-    where: knownProfile?.activeGoalId
-      ? { id: knownProfile.activeGoalId, userId }
-      : { activeProfile: { userId } },
-  });
+  const known = knownProfile?.activeGoalId;
+
+  const selected = await db.orm.public.Goal.where((goal) =>
+    known ? and(goal.id.eq(known), goal.userId.eq(userId)) : goal.activeProfile.some({ userId }),
+  )
+    .select("id", "kind", "status", "userId")
+    .first();
 
   if ((knownProfile && !selected) || (selected && selected.userId !== userId)) {
     return null;

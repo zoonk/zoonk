@@ -4,7 +4,12 @@ import {
   type CourseLevel,
   type Skill,
   type TransactionClient,
+  and,
+  not,
+  or,
   prisma,
+  queryRows,
+  sql,
 } from "@zoonk/db";
 import { assertIdentityKeyScope } from "@zoonk/utils/identity-key";
 import { normalizeString } from "@zoonk/utils/string";
@@ -40,29 +45,27 @@ export async function createSkill(
 
   const { created, row } = await createOrFindByIdentity({
     create: () =>
-      prisma.skill.create({
-        data: {
-          audience: input.audience ?? null,
-          country: getContentCountryScope(input),
-          description: input.description,
-          example: input.example,
-          id: sourceId,
-          identityKey: input.identityKey,
-          language: input.language,
-          level: input.level,
-          name: input.name,
-          normalizedName: normalizeString(input.name),
-          targetLanguage: input.targetLanguage,
-          ...toPrivateColumns(input),
-          ...toProvenanceData(input.provenance),
-        },
+      prisma.orm.public.Skill.create({
+        audience: input.audience ?? null,
+        country: getContentCountryScope(input),
+        description: input.description,
+        example: input.example,
+        id: sourceId,
+        identityKey: input.identityKey,
+        language: input.language,
+        level: input.level,
+        name: input.name,
+        normalizedName: normalizeString(input.name),
+        targetLanguage: input.targetLanguage,
+        ...toPrivateColumns(input),
+        ...toProvenanceData(input.provenance),
       }),
     findExisting: () =>
-      prisma.skill.findUnique({
-        where: sourceId
+      prisma.orm.public.Skill.where(
+        sourceId
           ? { id: sourceId, ownerId: input.ownerId }
-          : { languageIdentity: { identityKey: input.identityKey, language: input.language } },
-      }),
+          : { identityKey: input.identityKey, language: input.language },
+      ).first(),
   });
 
   return { created, skill: row };
@@ -83,13 +86,17 @@ export async function addSkillsPrerequisites(
 
   const skillIds = links.flatMap((link) => [link.skillId, link.prerequisiteId]);
 
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     // Two graphs that link the same skills, or a merge of one, wait here instead of deadlocking.
-    await tx.$queryRaw`
+    await queryRows(
+      sql`
       SELECT id FROM skills WHERE id = ANY(${skillIds}::uuid[]) ORDER BY id FOR NO KEY UPDATE
-    `;
+    `,
+      {},
+      tx,
+    );
 
-    await tx.skillPrerequisite.createMany({ data: links, skipDuplicates: true });
+    await tx.orm.public.SkillPrerequisite.createAndCount(links, { onConflict: "skip" });
   });
 
   revalidateCacheTags([...new Set(links.map(({ skillId }) => getSkillCacheTag(skillId)))]);
@@ -102,18 +109,28 @@ export async function writeSkillsPrerequisites(
     updates,
   }: { among: ReadonlySet<string>; updates: readonly { kept: string[]; skillId: string }[] },
 ): Promise<void> {
-  await tx.skillPrerequisite.deleteMany({
-    where: {
-      NOT: { OR: updates.map(({ kept, skillId }) => ({ prerequisiteId: { in: kept }, skillId })) },
-      prerequisiteId: { in: [...among] },
-      skillId: { in: updates.map((update) => update.skillId) },
-    },
-  });
+  if (updates.length === 0) {
+    return;
+  }
 
-  await tx.skillPrerequisite.createMany({
-    data: updates.flatMap(({ kept, skillId }) =>
+  await tx.orm.public.SkillPrerequisite.where((link) =>
+    and(
+      link.prerequisiteId.in([...among]),
+      link.skillId.in(updates.map(({ skillId }) => skillId)),
+      not(
+        or(
+          ...updates.map(({ kept, skillId }) =>
+            and(link.prerequisiteId.in(kept), link.skillId.eq(skillId)),
+          ),
+        ),
+      ),
+    ),
+  ).deleteAndCount();
+
+  await tx.orm.public.SkillPrerequisite.createAndCount(
+    updates.flatMap(({ kept, skillId }) =>
       kept.map((prerequisiteId) => ({ prerequisiteId, skillId })),
     ),
-    skipDuplicates: true,
-  });
+    { onConflict: "skip" },
+  );
 }

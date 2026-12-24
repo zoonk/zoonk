@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma, queryRows, sql } from "@zoonk/db";
 import {
   goalFixture,
   planFixture,
@@ -103,7 +103,9 @@ async function readyToFinish(userId: string) {
     }),
   ]);
 
-  await prisma.learningEvent.update({ data: { endedAt: null }, where: { id: ledger.id } });
+  await found(
+    prisma.orm.public.LearningEvent.where({ id: ledger.id }).updateAll({ endedAt: null }),
+  );
 
   return { block, ledger, planItemId, session };
 }
@@ -111,10 +113,13 @@ async function readyToFinish(userId: string) {
 async function waitForBlocked(pid: number) {
   return vi.waitFor(
     async () => {
-      const waiting = await prisma.$queryRaw<{ pid: number }[]>`
+      const waiting = await queryRows(
+        sql`
         SELECT pid FROM pg_stat_activity
         WHERE datname = current_database() AND ${pid} = ANY(pg_blocking_pids(pid))
-      `;
+      `,
+        { pid: "pg/int4@1" },
+      );
 
       const [first] = waiting;
 
@@ -160,21 +165,27 @@ describe("block completion during guest linking", () => {
       await seen.promise;
 
       await expect(
-        prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+        prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
       ).resolves.toMatchObject({ status: "completed" });
 
       const linkRelease = Promise.withResolvers<null>();
       const linkReady = Promise.withResolvers<number>();
 
-      const linkHeld = prisma.$transaction(
+      const linkHeld = prisma.transaction(
         async (transaction) => {
-          await transaction.$queryRaw`
+          await queryRows(
+            sql`
             SELECT id FROM user_progress WHERE user_id = ${account.userId}::uuid FOR UPDATE
-          `;
+          `,
+            {},
+            transaction,
+          );
 
-          const [backend] = await transaction.$queryRaw<
-            { pid: number }[]
-          >`SELECT pg_backend_pid() AS pid`;
+          const [backend] = await queryRows(
+            sql`SELECT pg_backend_pid() AS pid`,
+            { pid: "pg/int4@1" },
+            transaction,
+          );
 
           linkReady.resolve(backend?.pid ?? 0);
           await linkRelease.promise;
@@ -201,7 +212,7 @@ describe("block completion during guest linking", () => {
       }
 
       await expect(linking).resolves.toMatchObject([{ status: "fulfilled" }]);
-      await expect(prisma.user.findUnique({ where: { id: guest.guestId } })).resolves.toBeNull();
+      await expect(prisma.orm.public.User.where({ id: guest.guestId }).first()).resolves.toBeNull();
     } finally {
       permit.resolve(null);
       await finished;
@@ -212,30 +223,33 @@ describe("block completion during guest linking", () => {
       { reason: { message: "Cannot lock a missing learner" }, status: "rejected" },
     ]);
 
-    const transferred = await prisma.userProgress.findUniqueOrThrow({
-      where: { userId: account.userId },
-    });
+    const transferred = await prisma.orm.public.UserProgress.where({
+      userId: account.userId,
+    }).firstOrThrow();
 
-    const paidBlock = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+    const paidBlock = await prisma.orm.public.StudySessionBlock.where({
+      id: block.id,
+    }).firstOrThrow();
 
     expect(paidBlock.brainPower).toBeGreaterThan(0);
     expect(transferred.totalBrainPower).toBe(BigInt(paidBlock.brainPower));
 
-    const before = await prisma.userProgress.update({
-      data: { totalBrainPower: 7475n },
-      where: { userId: account.userId },
-    });
+    const before = await found(
+      prisma.orm.public.UserProgress.where({ userId: account.userId }).updateAll({
+        totalBrainPower: 7475n,
+      }),
+    );
 
     await expect(
-      prisma.milestone.findMany({ where: { userId: account.userId } }),
+      prisma.orm.public.Milestone.where({ userId: account.userId }).all(),
     ).resolves.toMatchObject([{ key: `trapHunter:${planItemId}`, kind: "badge" }]);
 
     await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: session.id } }),
+      prisma.orm.public.StudySession.where({ id: session.id }).firstOrThrow(),
     ).resolves.toMatchObject({ userId: account.userId });
 
     await expect(
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: ledger.id } }),
+      prisma.orm.public.LearningEvent.where({ id: ledger.id }).firstOrThrow(),
     ).resolves.toMatchObject({ brainPower: 0, endedAt: null, userId: account.userId });
 
     mockSession(account.userId);
@@ -251,19 +265,19 @@ describe("block completion during guest linking", () => {
     });
 
     await expect(
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: ledger.id } }),
+      prisma.orm.public.LearningEvent.where({ id: ledger.id }).firstOrThrow(),
     ).resolves.toMatchObject({ brainPower: 0, endedAt: null, userId: account.userId });
 
     await expect(
-      prisma.userProgress.findUniqueOrThrow({ where: { userId: account.userId } }),
+      prisma.orm.public.UserProgress.where({ userId: account.userId }).firstOrThrow(),
     ).resolves.toMatchObject({ totalBrainPower: before.totalBrainPower });
 
     await expect(
-      prisma.dailyProgress.findMany({ where: { userId: account.userId } }),
+      prisma.orm.public.DailyProgress.where({ userId: account.userId }).all(),
     ).resolves.toMatchObject([{ brainPowerEarned: paidBlock.brainPower, correctAnswers: 1 }]);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       ...paidBlock,
       payload: {
@@ -272,7 +286,7 @@ describe("block completion during guest linking", () => {
       },
     });
 
-    const milestones = await prisma.milestone.findMany({ where: { userId: account.userId } });
+    const milestones = await prisma.orm.public.Milestone.where({ userId: account.userId }).all();
 
     expect(milestones.map((row) => `${row.kind}:${row.key}`).toSorted()).toStrictEqual([
       `badge:trapHunter:${planItemId}`,
@@ -287,10 +301,11 @@ describe("block completion during guest linking", () => {
     const { block, planItemId, session } = await readyToFinish(guest.guestId);
     mockGuestSession(guest.guestId);
 
-    await prisma.userProgress.update({
-      data: { totalBrainPower: 7400n },
-      where: { userId: guest.guestId },
-    });
+    await found(
+      prisma.orm.public.UserProgress.where({ userId: guest.guestId }).updateAll({
+        totalBrainPower: 7400n,
+      }),
+    );
 
     const finish = () =>
       finishStudyBlock({ blockId: block.id, input: { timeZone: "UTC" }, sessionId: session.id });
@@ -305,17 +320,20 @@ describe("block completion during guest linking", () => {
       failedAward.mockRestore();
     }
 
-    const paidBlock = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+    const paidBlock = await prisma.orm.public.StudySessionBlock.where({
+      id: block.id,
+    }).firstOrThrow();
 
     // Later learning must not replace the reward interval whose milestone write failed.
-    const later = await prisma.userProgress.update({
-      data: { totalBrainPower: { increment: 10_000 } },
-      where: { userId: guest.guestId },
-    });
+    const later = await found(
+      prisma.orm.public.UserProgress.where({ userId: guest.guestId }).updateAll(
+        (current, { fns }) => ({ totalBrainPower: fns.add(current.totalBrainPower, 10_000n) }),
+      ),
+    );
 
     const retried = await finish();
     const again = await finish();
-    const milestones = await prisma.milestone.findMany({ where: { userId: guest.guestId } });
+    const milestones = await prisma.orm.public.Milestone.where({ userId: guest.guestId }).all();
 
     const expected = [
       `badge:trapHunter:${planItemId}`,
@@ -342,10 +360,10 @@ describe("block completion during guest linking", () => {
     expect(again).toMatchObject({ completion: { milestones: [] }, status: "ready" });
 
     await expect(
-      prisma.userProgress.findUniqueOrThrow({ where: { userId: guest.guestId } }),
+      prisma.orm.public.UserProgress.where({ userId: guest.guestId }).firstOrThrow(),
     ).resolves.toStrictEqual(later);
 
-    const saved = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+    const saved = await prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow();
 
     expect(saved).toMatchObject(paidBlock);
     expect(saved.payload).toMatchObject({ story: { completionId: block.id, version: 1 } });

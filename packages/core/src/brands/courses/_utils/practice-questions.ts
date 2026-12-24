@@ -1,4 +1,5 @@
-import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
+import { type Filter, and } from "@zoonk/db";
+import { isCurrentStep } from "../../../library/lessons/lesson-versions";
 
 /**
  * What practice and review ask about the skills a company's lesson teaches, besides the questions
@@ -10,13 +11,14 @@ export function practicedWith({
 }: {
   organizationId: string;
   skillIds: string[];
-}) {
-  return {
-    examBlueprintId: null,
-    mockOnly: false,
-    organizationId,
-    setId: null,
-    skillId: { in: skillIds },
-    steps: { none: CURRENT_STEPS },
-  };
+}): Filter<"Item"> {
+  return (item) =>
+    and(
+      item.examBlueprintId.isNull(),
+      item.mockOnly.eq(false),
+      item.organizationId.eq(organizationId),
+      item.setId.isNull(),
+      item.skillId.in(skillIds),
+      item.steps.none(isCurrentStep),
+    );
 }

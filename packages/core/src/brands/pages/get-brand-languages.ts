@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { listOf, prisma, queryRows, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
@@ -38,26 +38,27 @@ export async function getBrandLanguages(
   const since = new Date(now.getTime() - DAYS_COUNTED * MS_PER_DAY);
 
   const [site, pages, asked] = await Promise.all([
-    prisma.brandSite.findUniqueOrThrow({
-      select: { languages: true },
-      where: { organizationId: reader.organizationId },
-    }),
-    prisma.brandPage.findMany({
-      select: { language: true },
-      where: { organizationId: reader.organizationId },
-    }),
-    prisma.$queryRaw<{ language: string; people: number }[]>`
+    prisma.orm.public.BrandSite.where({ organizationId: reader.organizationId })
+      .select("languages")
+      .firstOrThrow(),
+    prisma.orm.public.BrandPage.where({ organizationId: reader.organizationId })
+      .select("language")
+      .all(),
+    queryRows(
+      sql`
       SELECT coalesce(reader_language, language) AS language, count(DISTINCT user_id)::int AS people
       FROM onboarding_drafts
       WHERE organization_id = ${reader.organizationId}::uuid AND created_at >= ${since}
       GROUP BY 1
       ORDER BY people DESC, language
     `,
+      { language: "pg/text@1", people: "pg/int4@1" },
+    ),
   ]);
 
   return {
     asked,
-    offered: site.languages,
+    offered: listOf(site.languages),
     status: "ready",
     written: pages.map((page) => page.language),
   };

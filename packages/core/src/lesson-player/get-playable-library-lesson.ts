@@ -1,5 +1,5 @@
 import "server-only";
-import { type LibraryVisibility, prisma } from "@zoonk/db";
+import { type LibraryVisibility, prisma, related } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import {
@@ -29,7 +29,7 @@ import { canViewLibraryRow } from "../library/_utils/library-visibility";
 import { stepsOfVersion } from "../library/lessons/lesson-versions";
 import { getLearnerSession } from "../users/get-session";
 import { withLessonMarks } from "./_utils/lesson-marks";
-import { playableStepInclude } from "./_utils/lesson-rows";
+import { type LessonToPlay, findLessonToPlay } from "./_utils/lesson-to-play";
 import { loadPlayableSteps } from "./_utils/load-playable-steps";
 import { withOwnFileNames } from "./_utils/own-file-names";
 import { showLessonSteps } from "./_utils/shown-step-options";
@@ -60,30 +60,9 @@ type LoadedPlayableLesson = {
   version: number | null;
 };
 
-function findPlayableLessonRow(lessonId: string, version: number | null) {
-  return prisma.lesson.findUnique({
-    include: {
-      homeChapter: { select: { id: true, title: true } },
-      skills: {
-        include: { skill: { select: { id: true, name: true } } },
-        orderBy: { createdAt: "asc" },
-      },
-      steps: {
-        include: playableStepInclude,
-        orderBy: { position: "asc" },
-        where: stepsOfVersion(version),
-      },
-    },
-    omit: { spec: true },
-    where: { id: lessonId },
-  });
-}
-
-type PlayableLessonRow = NonNullable<Awaited<ReturnType<typeof findPlayableLessonRow>>>;
-
 /** A replaced version is served without the lesson map: its fix rewrote the map with its screens. */
 async function toLoadedPlayableLesson(
-  lesson: PlayableLessonRow,
+  lesson: LessonToPlay,
   replaced: boolean,
 ): Promise<LoadedPlayableLesson> {
   const access = {
@@ -129,7 +108,7 @@ async function toLoadedPlayableLesson(
         canDo: lesson.canDo,
         chapter: lesson.homeChapter,
         level: lesson.level,
-        skills: lesson.skills.map((item) => item.skill),
+        skills: lesson.skills.map((item) => related(item.skill)),
         steps,
         summary,
         targetLanguage: lesson.targetLanguage,
@@ -152,7 +131,7 @@ async function getCachedPlayableLesson({
   "use cache";
   cacheTag(getLibraryLessonCacheTag(lessonId));
 
-  const lesson = await findPlayableLessonRow(lessonId, version);
+  const lesson = await findLessonToPlay(lessonId, version);
 
   if (!lesson) {
     return null;
@@ -169,14 +148,13 @@ async function getCachedPlayableLesson({
 
 async function findLessonSave(lessonId: string, version: number | null): Promise<string | null> {
   const [lesson, steps] = await Promise.all([
-    prisma.lesson.findUnique({ select: { updatedAt: true }, where: { id: lessonId } }),
-    prisma.step.aggregate({
-      _max: { updatedAt: true },
-      where: { lessonId, ...stepsOfVersion(version) },
-    }),
+    prisma.orm.public.Lesson.where({ id: lessonId }).select("updatedAt").first(),
+    prisma.orm.public.Step.where({ lessonId })
+      .where(stepsOfVersion(version))
+      .aggregate((aggregate) => ({ updatedAt: aggregate.max("updatedAt") })),
   ]);
 
-  return lesson ? `${lesson.updatedAt.getTime()}:${steps._max.updatedAt?.getTime() ?? 0}` : null;
+  return lesson ? `${lesson.updatedAt.getTime()}:${steps.updatedAt?.getTime() ?? 0}` : null;
 }
 
 /**

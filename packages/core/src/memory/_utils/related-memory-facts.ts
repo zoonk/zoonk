@@ -1,5 +1,5 @@
 import "server-only";
-import { type MemoryFact, type TransactionClient, prisma, sql } from "@zoonk/db";
+import { type MemoryFact, type TransactionClient, prisma, queryRows, sql } from "@zoonk/db";
 import { toTextSearch, toTextSearchSql } from "../../library/identity/_utils/text-search-sql";
 import { MAX_FACTS_CHECKED } from "../memory-limits";
 import { isSameStatement } from "./memory-candidates";
@@ -17,12 +17,14 @@ type Comparison = Scope & { language: string; statement: string };
 export async function findRepeatedFact(
   input: Scope & { before?: string; statement: string; client?: TransactionClient },
 ): Promise<ReconcileTarget | null> {
-  const facts = await (input.client ?? prisma).memoryFact.findMany({
-    orderBy: { id: "desc" },
-    select: { id: true, statement: true },
-    take: REPEAT_PAGE_SIZE,
-    where: { ...currentFactsWhere(input), ...(input.before && { id: { lt: input.before } }) },
-  });
+  const { before, client = prisma } = input;
+
+  const facts = await client.orm.public.MemoryFact.where(currentFactsWhere(input))
+    .with((query) => before && query.where((row) => row.id.lt(before)))
+    .orderBy((row) => row.id.desc())
+    .limit(REPEAT_PAGE_SIZE)
+    .select("id", "statement")
+    .all();
 
   const match = facts.find((fact) => isSameStatement(fact.statement, input.statement));
   const last = facts.at(-1);
@@ -45,7 +47,8 @@ async function comparisonIds({ language, now, statement, userId }: Comparison) {
       }).rank
     : sql`0`;
 
-  const rows = await prisma.$queryRaw<Pick<MemoryFact, "id">[]>`
+  const rows = await queryRows(
+    sql`
     WITH eligible AS (
       SELECT id, category, created_at, ${rank} AS score FROM memory_facts
       WHERE user_id = ${userId}::uuid AND status = 'active'
@@ -56,7 +59,9 @@ async function comparisonIds({ language, now, statement, userId }: Comparison) {
                score DESC, created_at DESC, id DESC
       LIMIT ${MAX_FACTS_CHECKED}
     )
-    SELECT id FROM selected ORDER BY score DESC, created_at DESC, id DESC`;
+    SELECT id FROM selected ORDER BY score DESC, created_at DESC, id DESC`,
+    { id: "pg/text@1" },
+  );
 
   return rows.map((row) => row.id);
 }
@@ -68,11 +73,11 @@ export async function findRelatedMemoryFacts(scope: Comparison & { remainingIds?
   const facts =
     batch.length === 0
       ? []
-      : await prisma.memoryFact.findMany({
-          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-          select: { category: true, id: true, statement: true },
-          where: { ...currentFactsWhere(scope), id: { in: batch } },
-        });
+      : await prisma.orm.public.MemoryFact.where(currentFactsWhere(scope))
+          .where((row) => row.id.in(batch))
+          .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+          .select("category", "id", "statement")
+          .all();
 
   return { facts, remainingIds: ids.slice(RECONCILE_BATCH_SIZE) };
 }

@@ -1,3 +1,4 @@
+import { and, found, jsonAt, queryRows, sql } from "@zoonk/db";
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
@@ -75,7 +76,7 @@ export async function updateLessonClock({
 
   return writeLearnerChange({ userId }, async (tx) => {
     if (!sessionId) {
-      const current = await tx.learningEvent.findUniqueOrThrow({ where: { id: run.id } });
+      const current = await tx.orm.public.LearningEvent.where({ id: run.id }).firstOrThrow();
 
       const timing =
         current.endedAt || getRunStudySessionId(current)
@@ -90,23 +91,28 @@ export async function updateLessonClock({
       return { status: "updated" as const };
     }
 
-    const found = await tx.studySessionBlock.findFirst({
-      where: {
-        kind: "learn",
-        lessonId,
-        payload: { equals: input.clockId, path: ["timing", "clock", "id"] },
-        session: { userId },
-        sessionId,
-        status: "active",
-      },
-    });
+    const running = await tx.orm.public.StudySessionBlock.where((row, tools) =>
+      and(
+        row.kind.eq("learn"),
+        row.lessonId.eq(lessonId),
+        jsonAt(tools, row.payload, ["timing", "clock", "id"]).eq(input.clockId),
+        row.session.some((sessionRow) => sessionRow.userId.eq(userId)),
+        row.sessionId.eq(sessionId),
+        row.status.eq("active"),
+      ),
+    ).first();
 
-    if (!found) {
+    if (!running) {
       return unchanged({ status: "ignored" as const });
     }
 
-    await tx.$queryRaw`SELECT id FROM study_session_blocks WHERE id = ${found.id}::uuid FOR UPDATE`;
-    const block = await tx.studySessionBlock.findUniqueOrThrow({ where: { id: found.id } });
+    await queryRows(
+      sql`SELECT id FROM study_session_blocks WHERE id = ${running.id}::uuid FOR UPDATE`,
+      {},
+      tx,
+    );
+
+    const block = await tx.orm.public.StudySessionBlock.where({ id: running.id }).firstOrThrow();
     const payload = readBlockPayload(block);
     const timing = moveClock({ input, timing: payload.timing });
 
@@ -114,10 +120,11 @@ export async function updateLessonClock({
       return unchanged({ status: "ignored" as const });
     }
 
-    await tx.studySessionBlock.update({
-      data: { payload: { ...payload, timing } },
-      where: { id: block.id },
-    });
+    await found(
+      tx.orm.public.StudySessionBlock.where({ id: block.id }).updateAll({
+        payload: { ...payload, timing },
+      }),
+    );
 
     return { status: "updated" as const };
   });

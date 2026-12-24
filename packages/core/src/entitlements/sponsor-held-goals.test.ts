@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,8 +17,11 @@ async function startedGoal({
 }) {
   const goal = await goalFixture({ organizationId, userId });
 
-  await prisma.usageRecord.create({
-    data: { countedAt: new Date(), kind: "goal", targetId: goal.id, userId },
+  await prisma.orm.public.UsageRecord.create({
+    countedAt: new Date(),
+    kind: "goal",
+    targetId: goal.id,
+    userId,
   });
 
   return goal;
@@ -27,7 +30,7 @@ async function startedGoal({
 /** Someone with two goals of their own, who as a guest just started a plan with a company. */
 async function visitor(organizationId: string) {
   const [guest, account] = await Promise.all([userFixture(), userFixture()]);
-  await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+  await found(prisma.orm.public.User.where({ id: guest.id }).updateAll({ isAnonymous: true }));
 
   await Promise.all([
     startedGoal({ organizationId, userId: guest.id }),
@@ -61,10 +64,12 @@ describe("a company's plan someone started as a guest", () => {
 
       await expect(left()).resolves.toBe(1);
 
-      await prisma.subscription.update({
-        data: { endedAt: new Date(), status: "canceled" },
-        where: { id: subscription.id },
-      });
+      await found(
+        prisma.orm.public.Subscription.where({ id: subscription.id }).updateAll({
+          endedAt: new Date(),
+          status: "canceled",
+        }),
+      );
 
       await expect(left()).resolves.toBe(1);
     },
@@ -73,10 +78,12 @@ describe("a company's plan someone started as a guest", () => {
   it("stays their own until they agree, and when the company doesn't pay", async () => {
     const [paying, free] = await Promise.all([payingCompany(), payingCompany()]);
 
-    await prisma.subscription.update({
-      data: { endedAt: new Date(), status: "canceled" },
-      where: { id: free.subscription.id },
-    });
+    await found(
+      prisma.orm.public.Subscription.where({ id: free.subscription.id }).updateAll({
+        endedAt: new Date(),
+        status: "canceled",
+      }),
+    );
 
     const [silent, unpaid] = await Promise.all([
       visitor(paying.organizationId),

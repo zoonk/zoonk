@@ -7,7 +7,7 @@ import {
   NO_SPEECH_CHECK_MODEL,
   transcribeSpeech,
 } from "@zoonk/ai/tasks/language/transcribe-speech";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { aiOrganizationFixture, organizationFixture } from "@zoonk/testing/fixtures/orgs";
@@ -18,7 +18,7 @@ import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { sentenceFixture } from "@zoonk/testing/fixtures/words";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../_test-utils/guest-out-of-help";
@@ -195,11 +195,11 @@ describe(gradeSpokenAnswer, () => {
     expect(gradingTranscriptions()).toHaveLength(1);
 
     await expect(
-      prisma.attempt.count({ where: { stepId: step.id, userId: user.id } }),
+      countRows(prisma.orm.public.Attempt.where({ stepId: step.id, userId: user.id })),
     ).resolves.toBe(1);
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", userId: user.id })),
     ).resolves.toBe(1);
   });
 
@@ -240,17 +240,16 @@ describe(gradeSpokenAnswer, () => {
       userFixture(),
     ]);
 
-    await prisma.step.update({
-      data: {
+    await found(
+      prisma.orm.public.Step.where({ id: step.id }).updateAll({
         content: {
           language: "zh",
           prompt: "Say the name.",
           romanization: "Wǒ jiào Lín Fāng",
           targetText: "我叫林芳",
         },
-      },
-      where: { id: step.id },
-    });
+      }),
+    );
 
     mockSession(user.id);
     mockTranscript("我叫林方。");
@@ -263,7 +262,7 @@ describe(gradeSpokenAnswer, () => {
     });
 
     expect(assessPronunciation).not.toHaveBeenCalled();
-    await expect(prisma.mistake.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Mistake.where({ userId: user.id }))).resolves.toBe(0);
   });
 
   it("rejects audio it can't grade before calling any model", async () => {
@@ -324,7 +323,7 @@ describe(gradeSpokenAnswer, () => {
       translation: "Quanto é o aluguel?",
     };
 
-    await prisma.step.update({ data: { content: fixed }, where: { id: step.id } });
+    await found(prisma.orm.public.Step.where({ id: step.id }).updateAll({ content: fixed }));
 
     await appliedFixFixture({
       changes: [
@@ -355,8 +354,8 @@ describe(gradeSpokenAnswer, () => {
       status: "graded",
     });
 
-    await expect(prisma.attempt.count({ where: { stepId: step.id } })).resolves.toBe(0);
-    await expect(prisma.mistake.count({ where: { stepId: step.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Attempt.where({ stepId: step.id }))).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Mistake.where({ stepId: step.id }))).resolves.toBe(0);
   });
 
   it("doesn't score a take on a screen whose sentence a fix changed during the open run", async () => {
@@ -396,7 +395,9 @@ describe(gradeSpokenAnswer, () => {
       gradeSpokenAnswer({ audio: AUDIO, fields: FIELDS, stepId: step?.id ?? "" }),
     ).resolves.toMatchObject({ grade: { checked: false }, status: "graded" });
 
-    await expect(prisma.attempt.count({ where: { stepId: step?.id } })).resolves.toBe(0);
+    assert(step);
+
+    await expect(countRows(prisma.orm.public.Attempt.where({ stepId: step.id }))).resolves.toBe(0);
   });
 
   it("grades a sentence said as expected and records the attempt, for guests too", async () => {
@@ -422,7 +423,8 @@ describe(gradeSpokenAnswer, () => {
     expect(gradingTranscriptions()).toStrictEqual([[expect.objectContaining({ language: "en" })]]);
     expect(gradingTranscriptions()[0]?.[0]?.model).toBeUndefined();
 
-    const attempt = await prisma.attempt.findUniqueOrThrow({ where: { id: grade?.attemptId } });
+    assert(grade);
+    const attempt = await prisma.orm.public.Attempt.where({ id: grade.attemptId }).firstOrThrow();
 
     expect(attempt).toMatchObject({
       answer: { kind: "spoken", transcript: "How much is the rent" },
@@ -463,16 +465,17 @@ describe(gradeSpokenAnswer, () => {
         });
       }
 
-      const closing = await prisma.attempt.findFirstOrThrow({
-        where: { stepId: step.id, userId: learner.id },
-      });
+      const closing = await prisma.orm.public.Attempt.where({
+        stepId: step.id,
+        userId: learner.id,
+      }).firstOrThrow();
 
       expect(closing.isCorrect).toBe(true);
 
       const before = await Promise.all([
-        prisma.attempt.findMany({ where: { userId: learner.id } }),
-        prisma.languageSkillLevel.findMany({ where: { userId: learner.id } }),
-        prisma.learnerSkill.findMany({ where: { userId: learner.id } }),
+        prisma.orm.public.Attempt.where({ userId: learner.id }).all(),
+        prisma.orm.public.LanguageSkillLevel.where({ userId: learner.id }).all(),
+        prisma.orm.public.LearnerSkill.where({ userId: learner.id }).all(),
       ]);
 
       mockTranscript("How much is the hent?");
@@ -485,16 +488,19 @@ describe(gradeSpokenAnswer, () => {
       });
 
       const after = await Promise.all([
-        prisma.attempt.findMany({ where: { userId: learner.id } }),
-        prisma.languageSkillLevel.findMany({ where: { userId: learner.id } }),
-        prisma.learnerSkill.findMany({ where: { userId: learner.id } }),
+        prisma.orm.public.Attempt.where({ userId: learner.id }).all(),
+        prisma.orm.public.LanguageSkillLevel.where({ userId: learner.id }).all(),
+        prisma.orm.public.LearnerSkill.where({ userId: learner.id }).all(),
       ]);
 
       expect(after).toStrictEqual(before);
-      await expect(prisma.mistake.count({ where: { userId: learner.id } })).resolves.toBe(0);
 
       await expect(
-        prisma.pronunciationReview.count({ where: { userId: learner.id } }),
+        countRows(prisma.orm.public.Mistake.where({ userId: learner.id })),
+      ).resolves.toBe(0);
+
+      await expect(
+        countRows(prisma.orm.public.PronunciationReview.where({ userId: learner.id })),
       ).resolves.toBe(0);
     },
   );
@@ -521,11 +527,14 @@ describe(gradeSpokenAnswer, () => {
 
     expect(new Set(attemptIds)).toHaveLength(3);
     expect(attemptIds[3]).toBe(attemptIds[2]);
-    await expect(prisma.attempt.count({ where: { userId: learner.id } })).resolves.toBe(3);
 
-    const evidence = await prisma.languageSkillLevel.findFirstOrThrow({
-      where: { userId: learner.id },
-    });
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: learner.id }))).resolves.toBe(
+      3,
+    );
+
+    const evidence = await prisma.orm.public.LanguageSkillLevel.where({
+      userId: learner.id,
+    }).firstOrThrow();
 
     expect(evidence.windowTotal).toBe(3);
   });
@@ -570,11 +579,12 @@ describe(gradeSpokenAnswer, () => {
     vi.mocked(assessPronunciation).mockRejectedValue(new Error("Gemini is down"));
 
     await expect(send()).rejects.toThrow("Gemini is down");
-    await expect(prisma.attempt.count({ where: { stepId: step.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Attempt.where({ stepId: step.id }))).resolves.toBe(0);
 
-    const usage = await prisma.usageRecord.findFirstOrThrow({
-      where: { kind: "assist", userId: user.id },
-    });
+    const usage = await prisma.orm.public.UsageRecord.where({
+      kind: "assist",
+      userId: user.id,
+    }).firstOrThrow();
 
     expect(usage.releasedAt).not.toBeNull();
     expect(usage.costMicros).toBeGreaterThan(0);
@@ -589,7 +599,10 @@ describe(gradeSpokenAnswer, () => {
 
     await expect(send()).resolves.toStrictEqual(GUEST_OUT_OF_HELP);
     expect(gradingTranscriptions()).toHaveLength(1);
-    await expect(prisma.workClaim.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+    await expect(countRows(prisma.orm.public.WorkClaim.where({ userId: user.id }))).resolves.toBe(
+      0,
+    );
   });
 
   it("returns the slip only for the graded take, never the saved verdict on a retry", async () => {
@@ -639,7 +652,7 @@ describe(gradeSpokenAnswer, () => {
       libraryLessonFixture({ language: "pt", targetLanguage: "en" }),
     ]);
 
-    const [step] = await Promise.all([
+    const [step, storedWord] = await Promise.all([
       libraryStepFixture({
         content: {
           language: "en",
@@ -650,22 +663,20 @@ describe(gradeSpokenAnswer, () => {
         lessonId: lesson.id,
         skillId: skill.id,
       }),
-      prisma.word.create({
-        data: {
-          audioUrl: `https://audio.test/${word}.mp3`,
-          organizationId: organization.id,
-          pronunciations: {
-            create: {
-              pronunciation: "kii",
-              tip: "Soa como a letra K dita em inglês.",
-              userLanguage: "pt",
-            },
-          },
-          targetLanguage: "en",
-          word,
-        },
+      prisma.orm.public.Word.create({
+        audioUrl: `https://audio.test/${word}.mp3`,
+        organizationId: organization.id,
+        targetLanguage: "en",
+        word,
       }),
     ]);
+
+    await prisma.orm.public.WordPronunciation.create({
+      pronunciation: "kii",
+      tip: "Soa como a letra K dita em inglês.",
+      userLanguage: "pt",
+      wordId: storedWord.id,
+    });
 
     mockSession(learner.id);
     mockTranscript("Where is the key and the rain?");
@@ -757,7 +768,10 @@ describe(gradeSpokenAnswer, () => {
     });
 
     expect(explainSpokenAnswer).toHaveBeenCalledTimes(4);
-    await expect(prisma.answerExplanation.count({ where: { stepId: step.id } })).resolves.toBe(4);
+
+    await expect(
+      countRows(prisma.orm.public.AnswerExplanation.where({ stepId: step.id })),
+    ).resolves.toBe(4);
   });
 
   it("explains a mistake once and reuses it for the next learner who says the same thing", async () => {
@@ -767,16 +781,14 @@ describe(gradeSpokenAnswer, () => {
       userFixture(),
     ]);
 
-    await prisma.answerExplanation.create({
-      data: {
-        explanation: "An older tip with no word verdict.",
-        language: "pt",
-        model: "test",
-        normalizedAnswer: "how much is the hent",
-        promptVersion: "test",
-        runId: crypto.randomUUID(),
-        stepId: step.id,
-      },
+    await prisma.orm.public.AnswerExplanation.create({
+      explanation: "An older tip with no word verdict.",
+      language: "pt",
+      model: "test",
+      normalizedAnswer: "how much is the hent",
+      promptVersion: "test",
+      runId: crypto.randomUUID(),
+      stepId: step.id,
     });
 
     mockSession(learner.id);
@@ -827,9 +839,10 @@ describe(gradeSpokenAnswer, () => {
 
     await moveOnFromHeldTakes(nextLearner.id);
 
-    const mistake = await prisma.mistake.findFirstOrThrow({
-      where: { stepId: step.id, userId: nextLearner.id },
-    });
+    const mistake = await prisma.orm.public.Mistake.where({
+      stepId: step.id,
+      userId: nextLearner.id,
+    }).firstOrThrow();
 
     expect(mistake.snapshot).toMatchObject({
       answer: "how much is the hent",
@@ -850,7 +863,10 @@ describe(gradeSpokenAnswer, () => {
 
     expect(result).toMatchObject({ grade: { explanation: null, isCorrect: false } });
     expect(sentTips()).toStrictEqual([]);
-    await expect(prisma.answerExplanation.count({ where: { stepId: step.id } })).resolves.toBe(0);
+
+    await expect(
+      countRows(prisma.orm.public.AnswerExplanation.where({ stepId: step.id })),
+    ).resolves.toBe(0);
   });
 
   it("asks a guest who used today's help to sign up before calling any model", async () => {
@@ -874,7 +890,7 @@ describe(gradeSpokenAnswer, () => {
       gradeSpokenAnswer({ audio: AUDIO, fields: FIELDS, stepId: step.id }),
     ).resolves.toStrictEqual({ status: "noSpeech" });
 
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(0);
   });
 
   it("asks again as a missed start when the mic started too late to hear any of the sentence", async () => {
@@ -913,11 +929,13 @@ describe(gradeSpokenAnswer, () => {
     expect(explainSpokenAnswer).not.toHaveBeenCalled();
 
     await Promise.all([
-      expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0),
-      expect(prisma.mistake.count({ where: { userId: user.id } })).resolves.toBe(0),
-      expect(prisma.pronunciationReview.count({ where: { userId: user.id } })).resolves.toBe(0),
+      expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(0),
+      expect(countRows(prisma.orm.public.Mistake.where({ userId: user.id }))).resolves.toBe(0),
       expect(
-        prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+        countRows(prisma.orm.public.PronunciationReview.where({ userId: user.id })),
+      ).resolves.toBe(0),
+      expect(
+        countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", userId: user.id })),
       ).resolves.toBe(1),
     ]);
   });
@@ -951,15 +969,13 @@ describe(gradeSpokenAnswer, () => {
       stepId: foreignStep.id,
     });
 
-    const attempts = await prisma.attempt.findMany({
-      where: {
-        id: {
-          in: [own, foreign].flatMap((result) =>
-            result.status === "graded" ? [result.grade.attemptId] : [],
-          ),
-        },
-      },
-    });
+    const attempts = await prisma.orm.public.Attempt.where((row) =>
+      row.id.in(
+        [own, foreign].flatMap((result) =>
+          result.status === "graded" ? [result.grade.attemptId] : [],
+        ),
+      ),
+    ).all();
 
     expect(attempts).toHaveLength(2);
 
@@ -982,10 +998,9 @@ describe(gradeSpokenAnswer, () => {
     await gradeSpokenAnswer({ audio: AUDIO, fields: FIELDS, stepId: step.id });
     await moveOnFromHeldTakes(learner.id);
 
-    const reviews = await prisma.pronunciationReview.findMany({
-      include: { word: true },
-      where: { userId: learner.id },
-    });
+    const reviews = await prisma.orm.public.PronunciationReview.where({ userId: learner.id })
+      .include("word")
+      .all();
 
     expect(reviews.map((review) => review.word.word.toLowerCase())).toStrictEqual(["rent"]);
     expect(reviews[0]).toMatchObject({ language: "en", stage: 0, userLanguage: "pt" });

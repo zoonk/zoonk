@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { getSpeakingMockExam } from "../../exams/language-exam";
 import {
   type LanguageViewGoalResult,
@@ -52,21 +52,25 @@ export async function listUnitCalls({
     studiedUnits({ goalId: goal.id, userId }),
     getSpeakingLevel({ goal, targetLanguage, userId }),
     readCallAvailability(),
-    prisma.learnerCallScenario.findFirst({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: { scenarioId: true, situation: true },
-      where: { goalId: goal.id, userId },
-    }),
+    prisma.orm.public.LearnerCallScenario.where({ goalId: goal.id, userId })
+      .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+      .select("scenarioId", "situation")
+      .first(),
   ]);
 
   const chapterIds = [...(current ? [current] : []), ...earlier].map((unit) => unit.chapterId);
 
   const saved =
     chapterIds.length > 0
-      ? await prisma.conversationScenario.findMany({
-          select: { chapterId: true, content: true },
-          where: { chapterId: { in: chapterIds }, level, targetRegion: getScenarioRegion(goal) },
-        })
+      ? await prisma.orm.public.ConversationScenario.where((row) =>
+          and(
+            row.chapterId.in(chapterIds),
+            row.level.eq(level),
+            row.targetRegion.eq(getScenarioRegion(goal)),
+          ),
+        )
+          .select("chapterId", "content")
+          .all()
       : [];
 
   const scenarios = new Map(

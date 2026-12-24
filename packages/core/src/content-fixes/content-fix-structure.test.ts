@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { and, countRows, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -48,7 +48,7 @@ describe("staff curriculum collections", () => {
   it("checks two batches that unlink the same editions in opposite order at once", async () => {
     const unlinks = await Promise.all(
       [0, 1].map(async () => {
-        const family = await prisma.courseFamily.create({ data: {} });
+        const family = await prisma.orm.public.CourseFamily.create({});
 
         const [course, edition] = await Promise.all([
           courseFixture({ familyId: family.id, isPublished: true }),
@@ -89,12 +89,12 @@ describe("staff curriculum collections", () => {
     ]);
 
     const fix = await apply([{ id: source.id, linkEdition: edition.id, model: "Course" }]);
-    const linked = await prisma.course.findUniqueOrThrow({ where: { id: source.id } });
+    const linked = await prisma.orm.public.Course.where({ id: source.id }).firstOrThrow();
 
     expect(linked.familyId).toBeTruthy();
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: edition.id } }),
+      prisma.orm.public.Course.where({ id: edition.id }).firstOrThrow(),
     ).resolves.toMatchObject({ familyId: linked.familyId });
 
     await signInProposer();
@@ -115,7 +115,11 @@ describe("staff curriculum collections", () => {
     });
 
     await expect(
-      prisma.course.count({ where: { familyId: null, id: { in: [source.id, edition.id] } } }),
+      countRows(
+        prisma.orm.public.Course.where((row) =>
+          and(row.familyId.isNull(), row.id.in([source.id, edition.id])),
+        ),
+      ),
     ).resolves.toBe(2);
   });
 
@@ -140,8 +144,8 @@ describe("staff curriculum collections", () => {
 
   it("refuses to merge existing course families", async () => {
     const [first, second] = await Promise.all([
-      prisma.courseFamily.create({ data: {} }),
-      prisma.courseFamily.create({ data: {} }),
+      prisma.orm.public.CourseFamily.create({}),
+      prisma.orm.public.CourseFamily.create({}),
     ]);
 
     const [source, edition] = await Promise.all([
@@ -189,11 +193,11 @@ describe("staff curriculum collections", () => {
     const fix = await apply([{ id: chapter.id, model: "Chapter", setLessons: [second.id] }]);
 
     await expect(
-      prisma.chapterLesson.findMany({ where: { chapterId: chapter.id } }),
+      prisma.orm.public.ChapterLesson.where({ chapterId: chapter.id }).all(),
     ).resolves.toMatchObject([{ lessonId: second.id, position: 0 }]);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: first.id } }),
+      prisma.orm.public.Lesson.where({ id: first.id }).firstOrThrow(),
     ).resolves.toMatchObject({ homeChapterId: chapter.id, slug: first.slug });
 
     await signInProposer();
@@ -210,10 +214,9 @@ describe("staff curriculum collections", () => {
     });
 
     await expect(
-      prisma.chapterLesson.findMany({
-        orderBy: { position: "asc" },
-        where: { chapterId: chapter.id },
-      }),
+      prisma.orm.public.ChapterLesson.where({ chapterId: chapter.id })
+        .orderBy((row) => row.position.asc())
+        .all(),
     ).resolves.toMatchObject([{ lessonId: first.id }, { lessonId: second.id }]);
   });
 
@@ -248,10 +251,9 @@ describe("staff curriculum collections", () => {
     ]);
 
     await expect(
-      prisma.courseChapter.findMany({
-        orderBy: { position: "asc" },
-        where: { courseId: course.id },
-      }),
+      prisma.orm.public.CourseChapter.where({ courseId: course.id })
+        .orderBy((row) => row.position.asc())
+        .all(),
     ).resolves.toMatchObject([
       { chapterId: second.id, position: 0 },
       { chapterId: first.id, position: 1 },
@@ -268,9 +270,10 @@ describe("staff curriculum collections", () => {
     await apply([{ id: lesson.id, model: "Lesson", setSkills: [first.id, second.id] }]);
 
     await expect(
-      prisma.lessonSkill.findUniqueOrThrow({
-        where: { lessonId_skillId: { lessonId: lesson.id, skillId: first.id } },
-      }),
+      prisma.orm.public.LessonSkill.where({
+        lessonId: lesson.id,
+        skillId: first.id,
+      }).firstOrThrow(),
     ).resolves.toMatchObject({ createdAt: kept.createdAt });
   });
 
@@ -287,8 +290,9 @@ describe("staff curriculum collections", () => {
       }),
     ).resolves.toMatchObject({ message: expect.stringContaining("cycle"), status: "invalid" });
 
-    await prisma.skillPrerequisite.create({
-      data: { prerequisiteId: first.id, skillId: second.id },
+    await prisma.orm.public.SkillPrerequisite.create({
+      prerequisiteId: first.id,
+      skillId: second.id,
     });
 
     await apply([{ id: first.id, model: "Skill", setPrerequisites: [] }]);
@@ -351,16 +355,14 @@ describe("shared plan graphs", () => {
       ],
     };
 
-    const row = await prisma.languageSkillGraph.create({
-      data: {
-        generatedAt: new Date(),
-        graph,
-        model: "test",
-        primaryCourseId: course.id,
-        promptKey: randomUUID(),
-        promptVersion: "test",
-        runId: "test",
-      },
+    const row = await prisma.orm.public.LanguageSkillGraph.create({
+      generatedAt: new Date(),
+      graph,
+      model: "test",
+      primaryCourseId: course.id,
+      promptKey: randomUUID(),
+      promptVersion: "test",
+      runId: "test",
     });
 
     const fixed = { ...graph, skills: graph.skills.map((entry) => ({ ...entry, lessons: 2 })) };
@@ -372,7 +374,7 @@ describe("shared plan graphs", () => {
     expect(fix.effects).toContainEqual({ kind: "existingPlanGraphsKept" });
 
     await expect(
-      prisma.languageSkillGraph.findUniqueOrThrow({ where: { id: row.id } }),
+      prisma.orm.public.LanguageSkillGraph.where({ id: row.id }).firstOrThrow(),
     ).resolves.toMatchObject({ graph: fixed });
 
     await signInProposer();
@@ -413,7 +415,7 @@ describe("shared plan graphs", () => {
   });
 
   it("refuses a second edition in the same content language", async () => {
-    const family = await prisma.courseFamily.create({ data: {} });
+    const family = await prisma.orm.public.CourseFamily.create({});
 
     const [source, extra] = await Promise.all([
       courseFixture({ familyId: family.id, isPublished: true }),
@@ -438,7 +440,7 @@ describe("shared plan graphs", () => {
 
   it("keeps a detached edition separate when it was linked through another family member", async () => {
     const [family, user] = await Promise.all([
-      prisma.courseFamily.create({ data: {} }),
+      prisma.orm.public.CourseFamily.create({}),
       userFixture(),
     ]);
 
@@ -471,7 +473,7 @@ describe("shared plan graphs", () => {
     await linkResolvedCourseEdition({ courseId: edition.id });
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: edition.id } }),
+      prisma.orm.public.Course.where({ id: edition.id }).firstOrThrow(),
     ).resolves.toMatchObject({ familyId: family.id });
 
     const retained = await candidate(source.id, anchor);
@@ -479,11 +481,11 @@ describe("shared plan graphs", () => {
     await linkResolvedCourseEdition({ courseId: edition.id });
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: edition.id } }),
+      prisma.orm.public.Course.where({ id: edition.id }).firstOrThrow(),
     ).resolves.toMatchObject({ familyId: null });
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: retained.id } }),
+      prisma.orm.public.Plan.where({ id: retained.id }).firstOrThrow(),
     ).resolves.toHaveProperty("graph.editionCandidate", true);
   });
 });

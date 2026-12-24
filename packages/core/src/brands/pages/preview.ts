@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma, related } from "@zoonk/db";
 import { siteUrl } from "../sites/site-url";
 
 /** On a private link Admin opens for staff, so their look isn't taken for the company's. */
@@ -13,10 +13,16 @@ export async function checkBrandPreview({
   previewKey: string;
 }) {
   return Boolean(
-    await prisma.brandSite.findUnique({
-      select: { id: true },
-      where: { claimedAt: null, organization: { slug }, previewKey, removedAt: null },
-    }),
+    await prisma.orm.public.BrandSite.where((row) =>
+      and(
+        row.claimedAt.isNull(),
+        row.organization.some((organization) => organization.slug.eq(slug)),
+        row.previewKey.eq(previewKey),
+        row.removedAt.isNull(),
+      ),
+    )
+      .select("id")
+      .first(),
   );
 }
 
@@ -25,13 +31,16 @@ export async function checkBrandPreview({
  * itself after its company claimed it.
  */
 export async function findPrivatePage(previewKey: string): Promise<string | null> {
-  const site = await prisma.brandSite.findUnique({
-    select: { claimedAt: true, organization: { select: { slug: true } } },
-    where: { previewKey, removedAt: null },
-  });
+  const site = await prisma.orm.public.BrandSite.where({ previewKey, removedAt: null })
+    .select("claimedAt")
+    .include("organization", (organization) => organization.select("slug"))
+    .first();
 
   return (
     site &&
-    siteUrl({ path: site.claimedAt ? "/" : `/open/${previewKey}`, slug: site.organization.slug })
+    siteUrl({
+      path: site.claimedAt ? "/" : `/open/${previewKey}`,
+      slug: related(site.organization).slug,
+    })
   );
 }

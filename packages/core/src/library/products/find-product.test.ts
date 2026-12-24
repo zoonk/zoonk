@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import {
   brandFixture,
   productFixture,
@@ -49,11 +49,11 @@ describe(findProduct, () => {
     const { brand, product } = await storedProduct({ name });
     const spaced = name.replace(".", " ");
 
-    const found = await findProduct({
+    const match = await findProduct({
       hints: hints({ name: spaced, officialDomains: [`docs.${brand.domain}`] }),
     });
 
-    expect(found?.product.id).toBe(product.id);
+    expect(match?.product.id).toBe(product.id);
   });
 
   it("finds a product by an alias learners use", async () => {
@@ -64,11 +64,11 @@ describe(findProduct, () => {
       name: uniqueName("Widget"),
     });
 
-    const found = await findProduct({
+    const match = await findProduct({
       hints: hints({ name: alias, officialDomains: [brand.domain ?? ""] }),
     });
 
-    expect(found?.product.id).toBe(product.id);
+    expect(match?.product.id).toBe(product.id);
   });
 
   it("finds a product by its own site's domain when the hints name only that site", async () => {
@@ -76,9 +76,9 @@ describe(findProduct, () => {
     const site = `framework-${randomUUID()}.test`;
     const { product } = await storedProduct({ name, website: `https://${site}/` });
 
-    const found = await findProduct({ hints: hints({ name, officialDomains: [`docs.${site}`] }) });
+    const match = await findProduct({ hints: hints({ name, officialDomains: [`docs.${site}`] }) });
 
-    expect(found?.product.id).toBe(product.id);
+    expect(match?.product.id).toBe(product.id);
   });
 
   it("never takes a shared host's domain for a product on a repository or a tenant site there", async () => {
@@ -90,9 +90,9 @@ describe(findProduct, () => {
 
     for (const name of [repository, tenant]) {
       // oxlint-disable-next-line no-await-in-loop -- One lookup at a time keeps the failing one clear.
-      const found = await findProduct({ hints: hints({ name, officialDomains: [host] }) });
+      const match = await findProduct({ hints: hints({ name, officialDomains: [host] }) });
 
-      expect(found).toBeNull();
+      expect(match).toBeNull();
     }
   });
 
@@ -100,11 +100,11 @@ describe(findProduct, () => {
     const name = uniqueName("Connect");
     await storedProduct({ name });
 
-    const found = await findProduct({
+    const match = await findProduct({
       hints: hints({ name, officialDomains: ["another-company.test"] }),
     });
 
-    expect(found).toBeNull();
+    expect(match).toBeNull();
   });
 
   it("finds nothing when the hints fit two brands' products", async () => {
@@ -112,14 +112,14 @@ describe(findProduct, () => {
     const first = await storedProduct({ name });
     const second = await storedProduct({ name });
 
-    const found = await findProduct({
+    const match = await findProduct({
       hints: hints({
         name,
         officialDomains: [first.brand.domain ?? "", second.brand.domain ?? ""],
       }),
     });
 
-    expect(found).toBeNull();
+    expect(match).toBeNull();
   });
 
   it("finds the release the learner names by its name or its version", async () => {
@@ -160,7 +160,7 @@ describe(findProduct, () => {
 
     expect(
       [byName, byVersion, byPrefixedVersion, byProductAndVersion].map(
-        (found) => found?.namedRelease?.id,
+        (entry) => entry?.namedRelease?.id,
       ),
     ).toStrictEqual([older.id, older.id, older.id, older.id]);
 
@@ -183,13 +183,15 @@ describe(findProduct, () => {
     ]);
 
     const freshness = async (releasesSourceId: string, releasesHash: string | null) => {
-      await prisma.product.update({
-        data: { releasesHash, releasesSourceId },
-        where: { id: product.id },
-      });
+      await found(
+        prisma.orm.public.Product.where({ id: product.id }).updateAll({
+          releasesHash,
+          releasesSourceId,
+        }),
+      );
 
-      const found = await findProduct({ hints: hints(lookup), now: NOW });
-      return found?.isFresh;
+      const known = await findProduct({ hints: hints(lookup), now: NOW });
+      return known?.isFresh;
     };
 
     expect(withoutPage?.isFresh).toBe(true);

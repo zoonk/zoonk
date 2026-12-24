@@ -74,14 +74,12 @@ describe("essay render reads", () => {
 
     const admissionId = randomUUID();
 
-    await prisma.writingAdmission.create({
-      data: {
-        extra: false,
-        id: admissionId,
-        itemIds: [item.id],
-        localDate: session.localDate,
-        userId: user.id,
-      },
+    await prisma.orm.public.WritingAdmission.create({
+      extra: false,
+      id: admissionId,
+      itemIds: [item.id],
+      localDate: session.localDate,
+      userId: user.id,
     });
 
     const block = await studySessionBlockFixture({

@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { storeSingleUseValue } from "@zoonk/auth/passkeys/single-use-values";
-import { prisma } from "@zoonk/db";
+import { and, countRows, prisma } from "@zoonk/db";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { z } from "zod";
 import { type BrandActor, type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
@@ -11,7 +11,7 @@ import { siteUrl } from "../sites/site-url";
 import { findBrandSubscription } from "../sites/subscription";
 import { countFinishedLessons } from "./_utils/finished-lessons";
 import {
-  PLAN_NAME_SELECT,
+  PLAN_NAME_COLUMNS,
   type PlanName,
   namedPeople,
   sharedGoals,
@@ -31,7 +31,9 @@ async function countPeople(organizationId: string): Promise<number> {
   const subscription = await findBrandSubscription({ organizationId });
 
   return subscription
-    ? prisma.brandPerson.count({ where: namedPeople({ organizationId, view: "everyone" }) })
+    ? countRows(
+        prisma.orm.public.BrandPerson.where(namedPeople({ organizationId, view: "everyone" })),
+      )
     : 0;
 }
 
@@ -77,29 +79,20 @@ export type ExportedPerson = {
 
 async function* readPeople(organizationId: string): AsyncGenerator<ExportedPerson> {
   const read = async (after?: string) =>
-    prisma.brandPerson.findMany({
-      include: {
-        user: {
-          select: {
-            email: true,
-            goals: {
-              orderBy: { updatedAt: "desc" },
-              select: PLAN_NAME_SELECT,
-              take: 1,
-              where: sharedGoals(organizationId),
-            },
-            name: true,
-            username: true,
-          },
-        },
-      },
-      orderBy: { userId: "asc" },
-      take: BATCH,
-      where: {
-        ...namedPeople({ organizationId, view: "everyone" }),
-        userId: after ? { gt: after } : undefined,
-      },
-    });
+    prisma.orm.public.BrandPerson.where(namedPeople({ organizationId, view: "everyone" }))
+      .with((people) => after && people.where((person) => person.userId.gt(after)))
+      .include("user", (user) =>
+        user.select("email", "name", "username").include("goals", (goals) =>
+          goals
+            .where(sharedGoals(organizationId))
+            .orderBy((goal) => goal.updatedAt.desc())
+            .limit(1)
+            .select(...PLAN_NAME_COLUMNS),
+        ),
+      )
+      .orderBy((person) => person.userId.asc())
+      .limit(BATCH)
+      .all();
 
   let rows = await read();
 
@@ -113,7 +106,7 @@ async function* readPeople(organizationId: string): AsyncGenerator<ExportedPerso
     for (const row of rows) {
       const { consentedAt, createdAt, followAgreedAt, followedAt, user, userId } = row;
       const { email, name, username } = toSharedAccount({ consentedAt, user });
-      const [goal] = user.goals;
+      const [goal] = user?.goals ?? [];
 
       yield {
         email,
@@ -148,9 +141,13 @@ export async function openPeopleFile({
   }
 
   const [approved, subscription] = await Promise.all([
-    prisma.verification.findFirst({
-      where: { expiresAt: { gt: new Date() }, identifier: fileIdentifier(actor), value: file },
-    }),
+    prisma.orm.public.Verification.where((verification) =>
+      and(
+        verification.expiresAt.gt(new Date()),
+        verification.identifier.eq(fileIdentifier(actor)),
+        verification.value.eq(file),
+      ),
+    ).first(),
     findBrandSubscription({ organizationId: actor.organizationId }),
   ]);
 

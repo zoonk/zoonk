@@ -3,9 +3,9 @@ import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getLearnerScope } from "../learner/_utils/learner-scope";
 import {
-  lessonQuestionResourceQuery,
   markItemTurnAnswered,
   toLessonQuestionResource,
+  withQuestionResource,
 } from "./_utils/question-resource";
 import { questionsOf } from "./_utils/questions-of";
 import { inTutorReaderScript } from "./_utils/tutor-reader";
@@ -23,11 +23,11 @@ export async function getLessonQuestion({ questionId }: { questionId: string }) 
     return { status: "notFound" as const };
   }
 
-  const question = await prisma.lessonQuestion.findFirst({
-    include: { ...lessonQuestionResourceQuery.include, thread: true },
-    omit: lessonQuestionResourceQuery.omit,
-    where: { id: questionId, ...questionsOf(learner) },
-  });
+  const question = await prisma.orm.public.LessonQuestion.where({ id: questionId })
+    .where(questionsOf(learner))
+    .with(withQuestionResource)
+    .include("thread")
+    .first();
 
   if (!question) {
     return { status: "notFound" as const };

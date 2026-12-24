@@ -34,20 +34,19 @@ function needsResearch(
 
 /** Internal: the caller authorized the goal. */
 export async function readGoalPreparation(goalId: string) {
-  const goal = await prisma.goal.findUnique({
-    select: {
-      details: true,
-      examBlueprintId: true,
-      generationRunId: true,
-      kind: true,
-      primaryCourseId: true,
-      replacesGoalId: true,
-      researchRunId: true,
-      sourcePlanId: true,
-      status: true,
-    },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .select(
+      "details",
+      "examBlueprintId",
+      "generationRunId",
+      "kind",
+      "primaryCourseId",
+      "replacesGoalId",
+      "researchRunId",
+      "sourcePlanId",
+      "status",
+    )
+    .first();
 
   if (!goal || goal.status === "archived") {
     return null;

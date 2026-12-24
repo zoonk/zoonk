@@ -1,5 +1,6 @@
 import "server-only";
-import { prisma, sql } from "@zoonk/db";
+import { prisma, queryRows, sql } from "@zoonk/db";
+import { readStringArray } from "@zoonk/utils/json";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getSavedLessonsCacheTag, getUserProgressCacheTag } from "../cache/tags";
 import {
@@ -66,9 +67,8 @@ export async function listCurrentUserCompletedLessons(
   });
 
   const [rows, groups, savedLessonIds] = await Promise.all([
-    prisma.$queryRaw<
-      (Omit<CompletedLesson, "available" | "group" | "saved"> & { skillIds: string[] })[]
-    >`
+    queryRows(
+      sql`
       SELECT
         latest.lesson_id AS "lessonId",
         latest.title,
@@ -76,7 +76,7 @@ export async function listCurrentUserCompletedLessons(
         to_char(latest.local_date, 'YYYY-MM-DD') AS "finishedOn",
         ${
           goal
-            ? sql`ARRAY(
+            ? sql`to_jsonb(ARRAY(
           SELECT taught.skill_id::text
           FROM (
             SELECT item.skill_id, 0 AS source, item.created_at
@@ -88,8 +88,8 @@ export async function listCurrentUserCompletedLessons(
             FROM lesson_skills skill WHERE skill.lesson_id = latest.lesson_id
           ) taught
           ORDER BY taught.source, taught.created_at, taught.skill_id
-        )`
-            : sql`ARRAY[]::text[]`
+        ))`
+            : sql`'[]'::jsonb`
         } AS "skillIds"
       FROM (
         SELECT DISTINCT ON (run.lesson_id) run.*
@@ -98,6 +98,14 @@ export async function listCurrentUserCompletedLessons(
       ) latest
       LEFT JOIN library_chapters chapter ON chapter.id = latest.home_chapter_id
       ORDER BY latest.ended_at DESC, latest.lesson_id`,
+      {
+        chapterTitle: { codecId: "pg/text@1", nullable: true },
+        finishedOn: "pg/text@1",
+        lessonId: "pg/text@1",
+        skillIds: "pg/jsonb@1",
+        title: "pg/text@1",
+      },
+    ).then((found) => found.map((row) => ({ ...row, skillIds: readStringArray(row.skillIds) }))),
     goal ? loadSkillGroups(goal) : null,
     readSavedLessonIds(userId, session.site?.organizationId),
   ]);
@@ -123,10 +131,10 @@ export async function listCurrentUserCompletedLessons(
   const startable =
     page.length === 0
       ? []
-      : await prisma.lesson.findMany({
-          select: { id: true },
-          where: { ...startableLessonWhere(userId), id: { in: page.map((row) => row.lessonId) } },
-        });
+      : await prisma.orm.public.Lesson.where(startableLessonWhere(userId))
+          .where((row) => row.id.in(page.map(({ lessonId }) => lessonId)))
+          .select("id")
+          .all();
 
   const available = new Set(startable.map((lesson) => lesson.id));
 

@@ -6,7 +6,7 @@ import {
   imageSceneSchema,
 } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { type ImageCanvas, getImagePalette } from "@zoonk/ai/tasks/images/image-style";
-import { prisma } from "@zoonk/db";
+import { type Filter, and, found, or, prisma, queryRows, sql } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { logInfo } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
@@ -35,22 +35,21 @@ export type ImageAssetCheck =
   | { status: "rejected"; findings: string[] };
 
 async function findAsset(assetId: string) {
-  const asset = await prisma.mediaAsset.findUnique({
-    select: {
-      alt: true,
-      height: true,
-      id: true,
-      language: true,
-      organizationId: true,
-      ownerId: true,
-      palette: true,
-      scene: true,
-      url: true,
-      visibility: true,
-      width: true,
-    },
-    where: { id: assetId },
-  });
+  const asset = await prisma.orm.public.MediaAsset.where({ id: assetId })
+    .select(
+      "alt",
+      "height",
+      "id",
+      "language",
+      "organizationId",
+      "ownerId",
+      "palette",
+      "scene",
+      "url",
+      "visibility",
+      "width",
+    )
+    .first();
 
   const scene = imageSceneSchema.safeParse(asset?.scene);
   return asset && scene.success ? { ...asset, scene: scene.data } : null;
@@ -76,18 +75,16 @@ function getAssetCanvas({ height, width }: Pick<CheckedAsset, "height" | "width"
   return width !== null && width === height ? "square" : "landscape";
 }
 
-function usesPicture(assetId: string) {
-  return {
-    OR: [{ mediaAssetId: assetId }, { optionPictures: { some: { mediaAssetId: assetId } } }],
-  };
+function usesPicture(assetId: string): Filter<"Step"> {
+  return (step) =>
+    or(step.mediaAssetId.eq(assetId), step.optionPictures.some({ mediaAssetId: assetId }));
 }
 
 async function findLessonTags(assetId: string): Promise<string[]> {
-  const steps = await prisma.step.findMany({
-    distinct: ["lessonId"],
-    select: { lessonId: true },
-    where: usesPicture(assetId),
-  });
+  const steps = await prisma.orm.public.Step.where(usesPicture(assetId))
+    .distinct("lessonId")
+    .select("lessonId")
+    .all();
 
   return steps.map((step) => getLibraryLessonCacheTag(step.lessonId));
 }
@@ -122,7 +119,7 @@ export async function checkImageAsset({
   }
 
   if (!redraw) {
-    await prisma.mediaAsset.updateMany({ data: { checkOwedAt: null }, where: { id: assetId } });
+    await prisma.orm.public.MediaAsset.where({ id: assetId }).updateAndCount({ checkOwedAt: null });
   }
 
   return { status: "passed" };
@@ -207,20 +204,23 @@ export async function replaceImageAsset({
   const lessonTags = await findLessonTags(assetId);
   const now = new Date();
 
-  const replaced = await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM media_assets WHERE id = ${assetId}::uuid FOR UPDATE`;
+  const replaced = await prisma.transaction(async (tx) => {
+    await queryRows(
+      sql`SELECT id FROM media_assets WHERE id = ${assetId}::uuid FOR UPDATE`,
+      {},
+      tx,
+    );
 
-    const current = await tx.mediaAsset.findUnique({
-      select: { url: true, visibility: true },
-      where: { id: assetId },
-    });
+    const current = await tx.orm.public.MediaAsset.where({ id: assetId })
+      .select("url", "visibility")
+      .first();
 
     if (!current) {
       return null;
     }
 
-    await tx.mediaAsset.update({
-      data: {
+    await found(
+      tx.orm.public.MediaAsset.where({ id: assetId }).updateAll({
         ...toProvenanceData(redraw.provenance),
         checkOwedAt: null,
         height: redraw.height,
@@ -229,23 +229,25 @@ export async function replaceImageAsset({
         scene: redraw.scene,
         url: redraw.url,
         width: redraw.width,
-      },
-      where: { id: assetId },
-    });
+      }),
+    );
 
-    await tx.step.updateMany({ data: { updatedAt: now }, where: usesPicture(assetId) });
+    await tx.orm.public.Step.where(usesPicture(assetId)).updateAndCount({ updatedAt: now });
 
-    const changed = await tx.step.updateManyAndReturn({
-      data: { pictureRemovedAt: now },
-      select: { id: true },
-      where: { kind: "check", optionPictures: { some: { mediaAssetId: assetId } } },
-    });
+    const changed = await tx.orm.public.Step.where((row) =>
+      and(
+        row.kind.eq("check"),
+        row.optionPictures.some((optionPicture) => optionPicture.mediaAssetId.eq(assetId)),
+      ),
+    )
+      .select("id")
+      .updateAll({ pictureRemovedAt: now });
 
-    await tx.stepOptionPicture.deleteMany({
-      where: { stepId: { in: changed.map((step) => step.id) } },
-    });
+    await tx.orm.public.StepOptionPicture.where((row) =>
+      row.stepId.in(changed.map((step) => step.id)),
+    ).deleteAndCount();
 
-    await tx.item.updateMany({ data: { updatedAt: now }, where: { mediaAssetId: assetId } });
+    await tx.orm.public.Item.where({ mediaAssetId: assetId }).updateAndCount({ updatedAt: now });
     return current;
   });
 
@@ -268,32 +270,31 @@ export async function removeImageAsset({ assetId }: { assetId: string }): Promis
   const lessonTags = await findLessonTags(assetId);
   logInfo("[images] Picture taken out of use without a redraw that passed its check", { assetId });
 
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     const removedAt = new Date();
 
-    const asked = await tx.item.findMany({
-      select: { id: true },
-      where: { mediaAssetId: assetId },
-    });
+    const asked = await tx.orm.public.Item.where({ mediaAssetId: assetId }).select("id").all();
 
     await lockItems(
       tx,
       asked.map(({ id }) => id),
     );
 
-    await tx.item.updateMany({ data: { retiredAt: removedAt }, where: { mediaAssetId: assetId } });
-
-    await tx.step.updateMany({
-      data: { pictureRemovedAt: removedAt },
-      where: { optionPictures: { some: { mediaAssetId: assetId } } },
+    await tx.orm.public.Item.where({ mediaAssetId: assetId }).updateAndCount({
+      retiredAt: removedAt,
     });
 
-    await tx.step.updateMany({
-      data: { mediaAssetId: null, pictureAvailableAt: null, pictureRemovedAt: removedAt },
-      where: { mediaAssetId: assetId },
+    await tx.orm.public.Step.where((row) =>
+      row.optionPictures.some((optionPicture) => optionPicture.mediaAssetId.eq(assetId)),
+    ).updateAndCount({ pictureRemovedAt: removedAt });
+
+    await tx.orm.public.Step.where({ mediaAssetId: assetId }).updateAndCount({
+      mediaAssetId: null,
+      pictureAvailableAt: null,
+      pictureRemovedAt: removedAt,
     });
 
-    await tx.mediaAsset.deleteMany({ where: { id: assetId } });
+    await tx.orm.public.MediaAsset.where({ id: assetId }).deleteAndCount();
   });
 
   revalidateCourseContent([getMediaAssetCacheTag(assetId), ...lessonTags]);

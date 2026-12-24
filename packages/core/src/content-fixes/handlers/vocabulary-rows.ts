@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, found } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { z } from "zod";
 import { type Resolution, changedFields, refuse } from "../_utils/resolved-change";
@@ -249,18 +249,24 @@ async function applySet(
       : {};
 
   if (stored.model === "Word") {
-    await tx.word.update({
-      data: { ...romanization, ...voiced, ...(typeof text === "string" ? { word: text } : {}) },
-      where: { id: stored.id },
-    });
+    await found(
+      tx.orm.public.Word.where({ id: stored.id }).updateAll({
+        ...romanization,
+        ...voiced,
+        ...(typeof text === "string" ? { word: text } : {}),
+      }),
+    );
 
     return;
   }
 
-  await tx.sentence.update({
-    data: { ...romanization, ...voiced, ...(typeof text === "string" ? { sentence: text } : {}) },
-    where: { id: stored.id },
-  });
+  await found(
+    tx.orm.public.Sentence.where({ id: stored.id }).updateAll({
+      ...romanization,
+      ...voiced,
+      ...(typeof text === "string" ? { sentence: text } : {}),
+    }),
+  );
 }
 
 /** The whole row too: two changes to one row would each pass its checks against the old row. */

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
@@ -7,7 +7,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { formatMathAnswer } from "@zoonk/utils/math-answer";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { startChallenge } from "../checkpoints/start-challenge";
 import { discountMath, discountQuestion } from "../library/items/_test-utils/math-problems";
@@ -62,9 +62,11 @@ async function mathReviewDay() {
 
   const skillId = skills[0]?.id ?? "";
 
+  assert(planItems[0]);
+
   const [item] = await Promise.all([
     mathItemFixture(skillId),
-    prisma.planItem.update({ data: { status: "done" }, where: { id: planItems[0]?.id } }),
+    found(prisma.orm.public.PlanItem.where({ id: planItems[0].id }).updateAll({ status: "done" })),
     dueSkillFixture({ skillId, userId: user.id }),
   ]);
 
@@ -154,9 +156,10 @@ describe("math problems in sessions", () => {
       status: "ready",
     });
 
-    const attempt = await prisma.attempt.findFirstOrThrow({
-      where: { itemId: item.id, userId: user.id },
-    });
+    const attempt = await prisma.orm.public.Attempt.where({
+      itemId: item.id,
+      userId: user.id,
+    }).firstOrThrow();
 
     expect(attempt.evidence).toBe("independent");
     expect(attempt.answer).toStrictEqual({ number: paid, values: { discount, price } });
@@ -229,9 +232,10 @@ describe("math problems in sessions", () => {
       status: "ready",
     });
 
-    const mistake = await prisma.mistake.findFirstOrThrow({
-      where: { itemId: item.id, userId: user.id },
-    });
+    const mistake = await prisma.orm.public.Mistake.where({
+      itemId: item.id,
+      userId: user.id,
+    }).firstOrThrow();
 
     expect(mistake.snapshot).toMatchObject({
       answer: formatMathAnswer({ language: "en", unit: "R$", value: saved }),
@@ -247,12 +251,15 @@ describe("math problems in sessions", () => {
     const fixture = await sessionGoalFixture({ itemsPerSkill: 0, lessons: 3, userId: user.id });
     const [first, second, third] = fixture.planItems;
 
+    assert(third);
+
     await Promise.all([
-      prisma.planItem.update({ data: { position: 5, stage: 2 }, where: { id: third?.id } }),
-      prisma.planItem.updateMany({
-        data: { status: "done" },
-        where: { id: { in: [first?.id ?? "", second?.id ?? ""] } },
-      }),
+      found(
+        prisma.orm.public.PlanItem.where({ id: third.id }).updateAll({ position: 5, stage: 2 }),
+      ),
+      prisma.orm.public.PlanItem.where((row) =>
+        row.id.in([first?.id ?? "", second?.id ?? ""]),
+      ).updateAndCount({ status: "done" }),
       ...fixture.skills
         .slice(0, 2)
         .flatMap((skill) => [0, 1, 2].map(() => mathItemFixture(skill.id))),

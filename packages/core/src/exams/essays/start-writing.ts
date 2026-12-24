@@ -136,24 +136,24 @@ export async function startWriting({
 
   const userId = actor.user.id;
 
+  const organizationId = actor.site?.organizationId;
+
   const { data: started, error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
+    prisma.transaction(async (tx) => {
       await markLearnerChanged(tx, { userId });
       await lockUsageForViewer({ transaction: tx, userId });
 
-      const block = await tx.studySessionBlock.findFirst({
-        include: { session: { select: { goalId: true } } },
-        where: {
-          id: blockId,
-          kind: "produce",
-          session: {
-            userId,
-            ...(actor.site && { goal: { organizationId: actor.site.organizationId } }),
-          },
-        },
-      });
+      const block = await tx.orm.public.StudySessionBlock.where({ id: blockId, kind: "produce" })
+        .where((row) => row.session.some({ userId }))
+        .with(
+          (query) =>
+            organizationId &&
+            query.where((row) => row.session.some((day) => day.goal.some({ organizationId }))),
+        )
+        .include("session", (sessions) => sessions.select("goalId"))
+        .first();
 
-      if (!block || !block.session.goalId) {
+      if (!block?.session?.goalId) {
         return { status: "notFound" as const };
       }
 
@@ -177,10 +177,9 @@ export async function startWriting({
         };
       }
 
-      const storedGoal = await tx.goal.findUniqueOrThrow({
-        include: { examBlueprint: true },
-        where: { id: block.session.goalId },
-      });
+      const storedGoal = await tx.orm.public.Goal.where({ id: block.session.goalId })
+        .include("examBlueprint")
+        .firstOrThrow();
 
       const goal = await toLearnerExamGoal(storedGoal, tx);
 

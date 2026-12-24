@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getPasskeysCacheTag } from "../cache/tags";
@@ -14,13 +14,18 @@ async function approvesChanges(user: { id: string; role?: string | null }): Prom
     return true;
   }
 
-  const member = await prisma.member.findFirst({
-    select: { id: true },
-    where: {
-      organization: { brandSite: { claimedAt: { not: null }, removedAt: null } },
-      userId: user.id,
-    },
-  });
+  const member = await prisma.orm.public.Member.where((row) =>
+    and(
+      row.organization.some((organization) =>
+        organization.brandSite.some((brandSite) =>
+          and(brandSite.claimedAt.isNotNull(), brandSite.removedAt.isNull()),
+        ),
+      ),
+      row.userId.eq(user.id),
+    ),
+  )
+    .select("id")
+    .first();
 
   return member !== null;
 }
@@ -37,11 +42,10 @@ export async function getPasskeys(): Promise<PasskeyView[] | null> {
 
   cacheTag(getPasskeysCacheTag(session.user.id));
 
-  return prisma.passkey.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { createdAt: true, id: true, name: true },
-    where: { userId: session.user.id },
-  });
+  return prisma.orm.public.Passkey.where({ userId: session.user.id })
+    .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()])
+    .select("createdAt", "id", "name")
+    .all();
 }
 
 /**

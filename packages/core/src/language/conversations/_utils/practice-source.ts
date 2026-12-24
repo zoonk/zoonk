@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { listOf, prisma } from "@zoonk/db";
 import { isCefrLevel } from "@zoonk/utils/cefr";
 import { getLearnerScope } from "../../../learner/_utils/learner-scope";
 import { readAdmittedActiveGoal } from "../../../learner/facts/learning-profile";
@@ -20,7 +20,7 @@ type PracticeRequest = {
 };
 
 export async function personalGoal({ goalId, userId }: { goalId: string; userId: string }) {
-  const goal = await prisma.goal.findFirst({ where: { id: goalId, kind: "language", userId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId, kind: "language", userId }).first();
   return goal?.targetLanguage ? { ...goal, targetLanguage: goal.targetLanguage } : null;
 }
 
@@ -33,9 +33,7 @@ async function personal({ source, userId }: { source: PracticeRequest; userId: s
 
   const [goal, draft] = await Promise.all([
     personalGoal({ goalId, userId }),
-    prisma.learnerCallScenario.findUnique({
-      where: { learnerGoalScenario: { goalId, scenarioId, userId } },
-    }),
+    prisma.orm.public.LearnerCallScenario.where({ goalId, scenarioId, userId }).first(),
   ]);
 
   if (!draft || !goal || !isCefrLevel(draft.level)) {
@@ -78,9 +76,9 @@ export async function practiceSource({
     return null;
   }
 
-  const chapter = await prisma.chapter.findFirst({
-    where: { ...libraryRowsVisibleTo(userId), id: chapterId },
-  });
+  const chapter = await prisma.orm.public.Chapter.where(libraryRowsVisibleTo(userId))
+    .where({ id: chapterId })
+    .first();
 
   if (!chapter) {
     return null;
@@ -112,7 +110,8 @@ export async function practiceSource({
   const level = await getSpeakingLevel({ goal, targetLanguage, userId });
   const targetRegion = getScenarioRegion(goal);
   const { scenario, previewId } = await findSavedScenario({ chapterId, level, targetRegion });
-  const unit = toScenarioUnit({ ...chapter, targetLanguage });
+  const topics = listOf(chapter.objectives);
+  const unit = toScenarioUnit({ ...chapter, objectives: topics, targetLanguage });
   const writing: CallWriting = { kind: "unitScenario", level, targetRegion, unit, userId };
 
   return {
@@ -124,7 +123,7 @@ export async function practiceSource({
     scenario,
     targetLanguage,
     title: chapter.title,
-    topics: chapter.objectives,
+    topics,
     writing,
   };
 }

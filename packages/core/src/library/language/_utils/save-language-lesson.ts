@@ -71,31 +71,32 @@ function toLessonSentences({
 export async function saveLanguageLesson(input: SaveLanguageLessonInput): Promise<boolean> {
   const { content, lessonId, provenance, skillId, steps, workflowRunId } = input;
 
-  const saved = await prisma.$transaction(async (tx) => {
-    const claimed = await tx.lesson.updateMany({
-      data: {
-        contentStatus: "completed",
-        sentenceOrdersAttempts: 0,
-        summary: { ideas: content.summary.map((text) => ({ text })) },
-      },
-      where: { contentRunId: workflowRunId, contentStatus: "running", id: lessonId },
+  const saved = await prisma.transaction(async (tx) => {
+    const claimed = await tx.orm.public.Lesson.where({
+      contentRunId: workflowRunId,
+      contentStatus: "running",
+      id: lessonId,
+    }).updateAndCount({
+      contentStatus: "completed",
+      sentenceOrdersAttempts: 0,
+      summary: { ideas: content.summary.map((text) => ({ text })) },
     });
 
-    if (claimed.count === 0) {
+    if (claimed === 0) {
       return false;
     }
 
     const [version] = await Promise.all([
       startLessonVersion(tx, lessonId),
-      tx.lessonWord.deleteMany({ where: { lessonId } }),
-      tx.lessonSentence.deleteMany({ where: { lessonId } }),
+      tx.orm.public.LessonWord.where({ lessonId }).deleteAndCount(),
+      tx.orm.public.LessonSentence.where({ lessonId }).deleteAndCount(),
     ]);
 
     await Promise.all([
-      tx.lessonWord.createMany({ data: toLessonWords(input) }),
-      tx.lessonSentence.createMany({ data: toLessonSentences(input) }),
-      tx.step.createMany({
-        data: steps.map((step, position) => ({
+      tx.orm.public.LessonWord.createAndCount(toLessonWords(input)),
+      tx.orm.public.LessonSentence.createAndCount(toLessonSentences(input)),
+      tx.orm.public.Step.createAndCount(
+        steps.map((step, position) => ({
           ...toStepData({
             content: step.content,
             contractVersion: STEP_CONTRACT_VERSION,
@@ -110,7 +111,7 @@ export async function saveLanguageLesson(input: SaveLanguageLessonInput): Promis
           position,
           version,
         })),
-      }),
+      ),
     ]);
 
     return true;

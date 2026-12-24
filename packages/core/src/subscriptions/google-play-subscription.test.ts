@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { SignJWT, exportJWK, exportPKCS8, generateKeyPair } from "jose";
@@ -224,14 +224,10 @@ function pushSubscriptionChange(purchaseToken: string, notificationType: number)
 }
 
 function findGoogleSubscription(purchaseToken: string) {
-  return prisma.subscription.findUnique({
-    where: {
-      provider_providerSubscriptionId: {
-        provider: "google",
-        providerSubscriptionId: purchaseToken,
-      },
-    },
-  });
+  return prisma.orm.public.Subscription.where({
+    provider: "google",
+    providerSubscriptionId: purchaseToken,
+  }).first();
 }
 
 /** Holds Google's answer to the next read of a token until the returned function is called. */
@@ -289,19 +285,17 @@ async function wakeAtCheckpoint(subscriptionId: string) {
 function claimDirectly({ purchaseToken, userId }: { purchaseToken: string; userId: string }) {
   const now = new Date();
 
-  return prisma.subscription.create({
-    data: {
-      billingInterval: "month",
-      periodEnd: new Date(now.getTime() + 30 * MS_PER_DAY),
-      periodStart: now,
-      plan: "plus",
-      provider: "google",
-      providerSignedAt: now,
-      providerSubscriptionId: purchaseToken,
-      referenceId: userId,
-      status: "active",
-      userId,
-    },
+  return prisma.orm.public.Subscription.create({
+    billingInterval: "month",
+    periodEnd: new Date(now.getTime() + 30 * MS_PER_DAY),
+    periodStart: now,
+    plan: "plus",
+    provider: "google",
+    providerSignedAt: now,
+    providerSubscriptionId: purchaseToken,
+    referenceId: userId,
+    status: "active",
+    userId,
   });
 }
 
@@ -777,7 +771,7 @@ describe("Google Play subscriptions", () => {
 
     it("saves nothing for a purchase whose account doesn't exist", async () => {
       const user = await userFixture();
-      await prisma.user.delete({ where: { id: user.id } });
+      await found(prisma.orm.public.User.where({ id: user.id }).deleteAll());
       const purchaseToken = makePurchaseToken();
       setPurchase(purchaseToken, { accountId: user.id });
 
@@ -1018,14 +1012,14 @@ describe("Google Play subscriptions", () => {
       let claimed = false;
 
       vi.spyOn(storeSubscriptions, "findStoreSubscription").mockImplementation(async (input) => {
-        const found = await findStoreSubscription(input);
+        const matches = await findStoreSubscription(input);
 
         if (input.providerSubscriptionId === oldToken && !claimed) {
           claimed = true;
           await claimDirectly({ purchaseToken: oldToken, userId: owner.id });
         }
 
-        return found;
+        return matches;
       });
 
       setPurchase(newToken, { accountId: other.id, extra: { linkedPurchaseToken: oldToken } });
@@ -1237,8 +1231,8 @@ describe("Google Play subscriptions", () => {
     it("keeps a renewing purchase past its period until Google says otherwise, not a canceled one", async () => {
       const [renewing, canceled] = await Promise.all([userFixture(), userFixture()]);
 
-      await prisma.subscription.createMany({
-        data: [renewing, canceled].map((user) => ({
+      await prisma.orm.public.Subscription.createAndCount(
+        [renewing, canceled].map((user) => ({
           cancelAtPeriodEnd: user === canceled,
           periodEnd: new Date(Date.now() - MS_PER_MINUTE),
           plan: "plus",
@@ -1248,7 +1242,7 @@ describe("Google Play subscriptions", () => {
           status: "active",
           userId: user.id,
         })),
-      });
+      );
 
       await expect(hasPlus(renewing.id)).resolves.toBe(true);
       await expect(hasPlus(canceled.id)).resolves.toBe(false);
@@ -1265,13 +1259,14 @@ describe("Google Play subscriptions", () => {
       };
 
       await expect(
-        prisma.subscription.create({
-          data: { ...row, providerSubscriptionId: makePurchaseToken() },
+        prisma.orm.public.Subscription.create({
+          ...row,
+          providerSubscriptionId: makePurchaseToken(),
         }),
       ).rejects.toThrow();
 
       await expect(
-        prisma.subscription.create({ data: { ...row, userId: user.id } }),
+        prisma.orm.public.Subscription.create({ ...row, userId: user.id }),
       ).rejects.toThrow();
     });
   });

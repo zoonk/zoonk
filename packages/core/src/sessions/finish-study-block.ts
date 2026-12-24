@@ -1,5 +1,5 @@
 import "server-only";
-import { type LearningEvent, type StudySessionBlock, prisma } from "@zoonk/db";
+import { type LearningEvent, type StudySessionBlock, and, prisma } from "@zoonk/db";
 import { getCheckpointReview } from "../checkpoints/_utils/checkpoint-review";
 import {
   getGoalContentLanguage,
@@ -49,10 +49,7 @@ async function findMissionSource(
     return undefined;
   }
 
-  const mock = await prisma.mockExam.findUnique({
-    select: { id: true },
-    where: { blockId: block.id },
-  });
+  const mock = await prisma.orm.public.MockExam.where({ blockId: block.id }).select("id").first();
 
   return mock ? { id: mock.id, kind: "mockExam" } : undefined;
 }
@@ -65,18 +62,19 @@ async function loadCheckpointReview({
   payload: BlockPayload;
 }) {
   const [rows, attempts] = await Promise.all([
-    prisma.item.findMany({
-      where: { id: { in: payload.checkpointAnswers.map(({ itemId }) => itemId) } },
-    }),
-    prisma.attempt.findMany({
-      select: { answer: true, id: true, isCorrect: true, itemId: true },
-      where: {
-        fromLesson: false,
-        id: { in: payload.checkpointAnswers.map(({ attemptId }) => attemptId) },
-        studySessionId: owned.session.id,
-        userId: owned.userId,
-      },
-    }),
+    prisma.orm.public.Item.where((row) =>
+      row.id.in(payload.checkpointAnswers.map(({ itemId }) => itemId)),
+    ).all(),
+    prisma.orm.public.Attempt.where((row) =>
+      and(
+        row.fromLesson.eq(false),
+        row.id.in(payload.checkpointAnswers.map(({ attemptId }) => attemptId)),
+        row.studySessionId.eq(owned.session.id),
+        row.userId.eq(owned.userId),
+      ),
+    )
+      .select("answer", "id", "isCorrect", "itemId")
+      .all(),
   ]);
 
   return getCheckpointReview({
@@ -98,8 +96,8 @@ async function finishQuestionBlock(
 
   const settled =
     first.status === "blockFinished" && owned.block.status !== "completed"
-      ? await prisma.studySessionBlock
-          .findUniqueOrThrow({ where: { id: owned.block.id } })
+      ? await prisma.orm.public.StudySessionBlock.where({ id: owned.block.id })
+          .firstOrThrow()
           .then((block) =>
             block.status === "completed" ? readSettledQuestionBlock({ ...owned, block }) : first,
           )

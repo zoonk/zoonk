@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, found, prisma, related } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -20,21 +20,26 @@ async function findOpenInvitation(
 ) {
   await io();
 
-  return db.invitation.findFirst({
-    include: {
-      organization: {
-        select: { brandSite: { select: { color: true } }, logo: true, name: true, slug: true },
-      },
-      user: { select: { email: true, name: true } },
-    },
-    where: {
-      email: email.toLowerCase(),
-      expiresAt: { gt: new Date() },
-      id,
-      organization: { brandSite: { claimedAt: { not: null }, removedAt: null } },
-      status: "pending",
-    },
-  });
+  return db.orm.public.Invitation.where((row) =>
+    and(
+      row.email.eq(email.toLowerCase()),
+      row.expiresAt.gt(new Date()),
+      row.id.eq(id),
+      row.organization.some((organization) =>
+        organization.brandSite.some((brandSite) =>
+          and(brandSite.claimedAt.isNotNull(), brandSite.removedAt.isNull()),
+        ),
+      ),
+      row.status.eq("pending"),
+    ),
+  )
+    .include("organization", (organization) =>
+      organization
+        .select("logo", "name", "slug")
+        .include("brandSite", (brandSite) => brandSite.select("color")),
+    )
+    .include("user", (user) => user.select("email", "name"))
+    .first();
 }
 
 /** Only an address its owner proved can take an invitation sent to it. */
@@ -45,7 +50,7 @@ async function getInvited() {
     return { status: "unauthorized" } as const;
   }
 
-  const user = await prisma.user.findUnique({ where: { id: session.user.id } });
+  const user = await prisma.orm.public.User.where({ id: session.user.id }).first();
 
   return user?.emailVerified && !user.banned && !session.session.impersonatedBy
     ? ({ status: "ready", user } as const)
@@ -82,12 +87,12 @@ export async function getTeamInvitation(
     return { status: "notFound" };
   }
 
-  const { brandSite, logo, name } = invitation.organization;
+  const { brandSite, logo, name } = related(invitation.organization);
 
   return {
     company: { color: brandSite?.color ?? null, logo, name },
     email,
-    inviter: getPersonName(invitation.user),
+    inviter: getPersonName(related(invitation.user)),
     role,
     status: "ready",
   };
@@ -121,19 +126,22 @@ export async function joinTeam(
     }
 
     const organizationUser = { organizationId, userId };
-    const member = await tx.member.findUnique({ where: { organizationUser } });
+    const member = await tx.orm.public.Member.where(organizationUser).first();
     const held = member && readBrandRole(member.role);
 
-    await tx.member.upsert({
+    await tx.orm.public.Member.upsert({
+      conflictOn: ["organizationId", "userId"],
       create: { ...organizationUser, role },
       update: { role: held && holdsRole(held, role) ? held : role },
-      where: { organizationUser },
     });
 
-    await tx.invitation.update({ data: { status: "accepted" }, where: { id } });
+    await found(tx.orm.public.Invitation.where({ id }).updateAll({ status: "accepted" }));
 
     return {
-      returnTo: siteUrl({ path: DASHBOARD_PATHS.home, slug: invitation.organization.slug }),
+      returnTo: siteUrl({
+        path: DASHBOARD_PATHS.home,
+        slug: related(invitation.organization).slug,
+      }),
       status: "joined",
     };
   });
@@ -155,16 +163,15 @@ export async function getTeam(organizationId?: string) {
   const where = { organizationId: actor.organizationId };
 
   const [members, invitations] = await Promise.all([
-    prisma.member.findMany({
-      include: { user: { select: { email: true, image: true, name: true } } },
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      where,
-    }),
-    prisma.invitation.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { email: true, expiresAt: true, id: true, role: true },
-      where: { ...where, expiresAt: { gt: new Date() }, status: "pending" },
-    }),
+    prisma.orm.public.Member.where(where)
+      .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()])
+      .include("user", (user) => user.select("email", "image", "name"))
+      .all(),
+    prisma.orm.public.Invitation.where(where)
+      .where((row) => and(row.expiresAt.gt(new Date()), row.status.eq("pending")))
+      .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()])
+      .select("email", "expiresAt", "id", "role")
+      .all(),
   ]);
 
   const canChange = holdsRole(actor.role, "owner");
@@ -181,7 +188,15 @@ export async function getTeam(organizationId?: string) {
       const held = readBrandRole(role);
 
       return held
-        ? [{ ...user, id, isYou: userId === actor.userId, name: getPersonName(user), role: held }]
+        ? [
+            {
+              ...user,
+              id,
+              isYou: userId === actor.userId,
+              name: getPersonName(related(user)),
+              role: held,
+            },
+          ]
         : [];
     }),
     status: "ready" as const,
@@ -202,11 +217,13 @@ export async function cancelInvitation({
     return actor;
   }
 
-  const { count } = isUuid(invitationId)
-    ? await prisma.invitation.deleteMany({
-        where: { id: invitationId, organizationId: actor.organizationId, status: "pending" },
-      })
-    : { count: 0 };
+  const count = isUuid(invitationId)
+    ? await prisma.orm.public.Invitation.where({
+        id: invitationId,
+        organizationId: actor.organizationId,
+        status: "pending",
+      }).deleteAndCount()
+    : 0;
 
   if (count === 0) {
     return { status: "notFound" as const };

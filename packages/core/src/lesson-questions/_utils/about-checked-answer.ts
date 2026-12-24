@@ -1,13 +1,15 @@
 import "server-only";
-import { AnyNull, type LessonQuestionWhereInput, type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type TransactionClient, and, jsonAt, or, prisma } from "@zoonk/db";
 
 /** Checked-answer turns stay hidden during hint-only reattempts to avoid revealing previous solutions. */
-export const aboutCheckedAnswerWhere = {
-  OR: [
-    { contextKind: "answer" },
-    { contextKind: "item", contextSnapshot: { not: AnyNull, path: ["screen", "answer"] } },
-  ],
-} satisfies LessonQuestionWhereInput;
+export const aboutCheckedAnswerWhere: Filter<"LessonQuestion"> = (question, tools) =>
+  or(
+    question.contextKind.eq("answer"),
+    and(
+      question.contextKind.eq("item"),
+      jsonAt(tools, question.contextSnapshot, ["screen", "answer"]).isNotNull(),
+    ),
+  );
 
 export async function findAboutCheckedAnswer({
   client = prisma,
@@ -20,10 +22,11 @@ export async function findAboutCheckedAnswer({
     return new Set();
   }
 
-  const questions = await client.lessonQuestion.findMany({
-    select: { id: true },
-    where: { AND: [aboutCheckedAnswerWhere], id: { in: questionIds } },
-  });
+  const questions = await client.orm.public.LessonQuestion.where((row, tools) =>
+    and(aboutCheckedAnswerWhere(row, tools), row.id.in(questionIds)),
+  )
+    .select("id")
+    .all();
 
   return new Set(questions.map((question) => question.id));
 }

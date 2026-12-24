@@ -58,26 +58,24 @@ async function drawnMap({ ownerId }: { ownerId?: string } = {}) {
   const title = `Photosynthesis ${randomUUID().slice(0, 8)}`;
   const key = normalizeString(title);
 
-  return prisma.mindMap.create({
-    data: {
-      generatedAt: new Date(),
-      identityKey: ownerId ? `${ownerId}:${key}` : key,
-      imageCheckedAt: new Date(),
-      imageHeight: 900,
-      imageModel: "openai/gpt-image-2.5-flare",
-      imageUrl: `https://blob.test/${randomUUID()}.webp`,
-      imageWidth: 1600,
-      language: "en",
-      normalizedTitle: key,
-      ownerId: ownerId ?? null,
-      scope: `${title}, for school`,
-      slug: ownerId ? null : `photosynthesis-${randomUUID().slice(0, 8)}`,
-      status: "completed",
-      structure,
-      thumbnailUrl: `https://blob.test/${randomUUID()}-thumb.webp`,
-      title,
-      visibility: ownerId ? "private" : "public",
-    },
+  return prisma.orm.public.MindMap.create({
+    generatedAt: new Date(),
+    identityKey: ownerId ? `${ownerId}:${key}` : key,
+    imageCheckedAt: new Date(),
+    imageHeight: 900,
+    imageModel: "openai/gpt-image-2.5-flare",
+    imageUrl: `https://blob.test/${randomUUID()}.webp`,
+    imageWidth: 1600,
+    language: "en",
+    normalizedTitle: key,
+    ownerId: ownerId ?? null,
+    scope: `${title}, for school`,
+    slug: ownerId ? null : `photosynthesis-${randomUUID().slice(0, 8)}`,
+    status: "completed",
+    structure,
+    thumbnailUrl: `https://blob.test/${randomUUID()}-thumb.webp`,
+    title,
+    visibility: ownerId ? "private" : "public",
   });
 }
 
@@ -144,7 +142,7 @@ describe("topic mind map fixes", () => {
     serveStoredFile({ data: new Uint8Array(await drawTestImage()), mediaType: "image/webp" });
 
     const [row, page, owed] = await Promise.all([
-      prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
+      prisma.orm.public.MindMap.where({ id: map.id }).firstOrThrow(),
       getPublicMindMap(map.slug ?? ""),
       listOwedStandaloneMindMapRedraws(),
     ]);
@@ -163,7 +161,7 @@ describe("topic mind map fixes", () => {
     await redraw(map.id, winner);
 
     const [redrawn, owedAfter] = await Promise.all([
-      prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
+      prisma.orm.public.MindMap.where({ id: map.id }).firstOrThrow(),
       listOwedStandaloneMindMapRedraws(),
     ]);
 
@@ -248,7 +246,7 @@ describe("topic mind map fixes", () => {
     ]);
 
     await expect(
-      prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
+      prisma.orm.public.MindMap.where({ id: map.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       imageCheckedAt: map.imageCheckedAt,
       imageUrl: map.imageUrl,
@@ -277,7 +275,7 @@ describe("topic mind map fixes", () => {
     await approve({ fixId: revert.fix.id, key: approver.key });
 
     const [row, page, owed] = await Promise.all([
-      prisma.mindMap.findUniqueOrThrow({ where: { id: map.id } }),
+      prisma.orm.public.MindMap.where({ id: map.id }).firstOrThrow(),
       getPublicMindMap(map.slug ?? ""),
       listOwedStandaloneMindMapRedraws(),
     ]);

@@ -180,16 +180,17 @@ export async function undoPathChange({
         ? await toUndone({ change, tx })
         : { status: "undone" as const };
 
-      const { count } = await tx.planChange.updateMany({
-        data:
-          undone.status === "undone"
-            ? {
-                ...undone,
-                payload: toPlanChangePayload({ ...payload, undoneAt: new Date().toISOString() }),
-              }
-            : undone,
-        where: { id: change.id, status: "applied" },
-      });
+      const count = await tx.orm.public.PlanChange.where({
+        id: change.id,
+        status: "applied",
+      }).updateAndCount(
+        undone.status === "undone"
+          ? {
+              ...undone,
+              payload: toPlanChangePayload({ ...payload, undoneAt: new Date().toISOString() }),
+            }
+          : undone,
+      );
 
       if (count === 0) {
         throw new PlanConflictError();

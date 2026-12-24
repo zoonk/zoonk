@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, or, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getItemAudienceFilter, getPublicItemFilter } from "./item-field";
 import { type QuestionBank } from "./question-bank";
@@ -75,20 +75,25 @@ export async function loadUsedSituations({
   }
 
   const audience = getItemAudienceFilter({ bank, examBlueprintId, field, inSets: true });
-  const reserve = { ...getPublicItemFilter(), mockOnly: true, retiredAt: null };
+  const isPublic = getPublicItemFilter();
 
-  const items = await prisma.item.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-    select: { content: true, set: { select: { content: true } }, skillId: true },
-    where: {
-      AND: [
-        ...(publicOnly ? getPublicItemFilter().AND : []),
-        includeMockReserve ? { OR: [audience, reserve] } : audience,
-        ...(lessonId ? [{ steps: { none: { lessonId } } }] : []),
-      ],
-      skillId: { in: [...skillIds] },
-    },
-  });
+  const items = await prisma.orm.public.Item.where((item, tools) =>
+    and(
+      item.skillId.in([...skillIds]),
+      includeMockReserve
+        ? or(
+            audience(item, tools),
+            and(isPublic(item, tools), item.mockOnly.eq(true), item.retiredAt.isNull()),
+          )
+        : audience(item, tools),
+      ...(publicOnly ? [isPublic(item, tools)] : []),
+      ...(lessonId ? [item.steps.none({ lessonId })] : []),
+    ),
+  )
+    .orderBy([(item) => item.createdAt.desc(), (item) => item.id.asc()])
+    .select("content", "skillId")
+    .include("set", (set) => set.select("content"))
+    .all();
 
   const bySkill = Map.groupBy(items, (item) => item.skillId);
 

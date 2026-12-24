@@ -62,17 +62,17 @@ describe("test-out block scope across goals", () => {
     });
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: sourceItem.id } }),
+      prisma.orm.public.PlanItem.where({ id: sourceItem.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "testedOut" });
 
     // Passing one topic must not complete the other goal's broader lesson...
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: otherItem.id } }),
+      prisma.orm.public.PlanItem.where({ id: otherItem.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "todo" });
 
     // ...so that goal's saved day keeps teaching it.
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "active" });
   });
 });

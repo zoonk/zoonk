@@ -12,6 +12,6 @@ export async function markPlanInputsUntil({
     return 0;
   }
 
-  await prisma.$transaction((tx) => markPlansChanged(tx, { planIds: [planId] }));
+  await prisma.transaction((tx) => markPlansChanged(tx, { planIds: [planId] }));
   return 1 + (await markPlanInputsUntil({ planId, signal }));
 }

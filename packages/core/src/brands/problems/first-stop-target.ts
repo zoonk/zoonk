@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { and, countRows, listOf, prisma } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { readRequestOwner } from "./_utils/request-owner";
 import { findGoalAnswer } from "./answer-course";
@@ -27,19 +27,24 @@ function getFirstStopKey({ id, sourceIds }: { id: string; sourceIds: readonly st
 }
 
 async function isFirstLessonReady(chapterId: string): Promise<boolean> {
-  const first = await prisma.chapterLesson.findFirst({
-    orderBy: { position: "asc" },
-    select: { lesson: { select: { contentStatus: true } } },
-    where: { chapterId },
-  });
+  const first = await prisma.orm.public.ChapterLesson.where({ chapterId })
+    .orderBy((place) => place.position.asc())
+    .select("lessonId")
+    .include("lesson", (lesson) => lesson.select("contentStatus"))
+    .first();
 
-  return first?.lesson.contentStatus === "completed";
+  return first?.lesson?.contentStatus === "completed";
 }
 
 async function isPlaced({ goalId, key }: { goalId: string; key: string }): Promise<boolean> {
-  const placed = await prisma.planItem.count({
-    where: { lesson: { identityKey: key }, plan: { goalId } },
-  });
+  const placed = await countRows(
+    prisma.orm.public.PlanItem.where((row) =>
+      and(
+        row.lesson.some((lesson) => lesson.identityKey.eq(key)),
+        row.plan.some((plan) => plan.goalId.eq(goalId)),
+      ),
+    ),
+  );
 
   return placed > 0;
 }
@@ -63,10 +68,9 @@ export async function findFirstStop({
   /** A later request that opened the same plan; the one the goal started from by default. */
   requestId?: string;
 }): Promise<FirstStopTarget | null> {
-  const goal = await prisma.goal.findUnique({
-    select: { onboardingDraftId: true, organizationId: true, userId: true },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .select("onboardingDraftId", "organizationId", "userId")
+    .first();
 
   const isLater = requestId !== undefined;
 
@@ -79,12 +83,16 @@ export async function findFirstStop({
 
   const draft =
     goal?.organizationId && draftId
-      ? await prisma.onboardingDraft.findFirst({
-          where: { id: draftId, organizationId: goal.organizationId, userId: goal.userId },
-        })
+      ? await prisma.orm.public.OnboardingDraft.where({
+          id: draftId,
+          organizationId: goal.organizationId,
+          userId: goal.userId,
+        }).first()
       : null;
 
-  if (!goal || !draft || (isLater && draft.sourceIds.length === 0)) {
+  const sourceIds = listOf(draft?.sourceIds ?? null);
+
+  if (!goal || !draft || (isLater && sourceIds.length === 0)) {
     return null;
   }
 
@@ -94,11 +102,11 @@ export async function findFirstStop({
     return null;
   }
 
-  if (draft.sourceIds.length === 0 && (await isFirstLessonReady(answer.course.chapterId))) {
+  if (sourceIds.length === 0 && (await isFirstLessonReady(answer.course.chapterId))) {
     return null;
   }
 
-  const key = getFirstStopKey(draft);
+  const key = getFirstStopKey({ id: draft.id, sourceIds });
 
   if (await isPlaced({ goalId, key: scopeIdentityKey({ key, ownerId: goal.userId }) })) {
     return null;

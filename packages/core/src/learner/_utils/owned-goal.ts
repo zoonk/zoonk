@@ -20,7 +20,9 @@ export async function findGoalFor({
   userId: string;
 }): Promise<Exclude<OwnedGoal, { status: "unauthorized" }>> {
   const goal = isUuid(goalId)
-    ? await prisma.goal.findFirst({ where: { id: goalId, organizationId, userId } })
+    ? await prisma.orm.public.Goal.where({ id: goalId, userId })
+        .with((query) => organizationId !== undefined && query.where({ organizationId }))
+        .first()
     : null;
 
   return goal ? { goal, status: "ready", userId } : { status: "notFound" };

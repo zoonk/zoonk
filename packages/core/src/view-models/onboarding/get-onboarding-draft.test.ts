@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -90,8 +90,11 @@ describe(getOnboardingDraft, () => {
 
     await expect(readActiveGoalsLeft(draft.id)).resolves.toBe(0);
 
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     });
 
     await expect(readActiveGoalsLeft(draft.id)).resolves.toBeNull();
@@ -276,13 +279,19 @@ describe(releaseConfirmedSetup, () => {
     const first = await goalFixture(input);
     const second = await goalFixture(input);
     const goalIds = [first.id, second.id];
-    const active = () => prisma.goal.count({ where: { id: { in: goalIds }, status: "active" } });
+
+    const active = () =>
+      countRows(
+        prisma.orm.public.Goal.where((row) => and(row.id.in(goalIds), row.status.eq("active"))),
+      );
 
     await expect(releaseConfirmedSetup({ draftId, goalIds: [first.id] })).resolves.toMatchObject({
       status: "conflict",
     });
 
-    await prisma.goal.update({ data: { planRevealedAt: new Date() }, where: { id: second.id } });
+    await found(
+      prisma.orm.public.Goal.where({ id: second.id }).updateAll({ planRevealedAt: new Date() }),
+    );
 
     await expect(releaseConfirmedSetup({ draftId, goalIds })).resolves.toMatchObject({
       status: "conflict",
@@ -290,7 +299,9 @@ describe(releaseConfirmedSetup, () => {
 
     await expect(active()).resolves.toBe(2);
 
-    await prisma.goal.update({ data: { planRevealedAt: null }, where: { id: second.id } });
+    await found(
+      prisma.orm.public.Goal.where({ id: second.id }).updateAll({ planRevealedAt: null }),
+    );
 
     await expect(releaseConfirmedSetup({ draftId, goalIds })).resolves.toMatchObject({
       status: "allowed",
@@ -298,14 +309,14 @@ describe(releaseConfirmedSetup, () => {
 
     await expect(active()).resolves.toBe(0);
 
-    const released = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draftId } });
+    const released = await prisma.orm.public.OnboardingDraft.where({ id: draftId }).firstOrThrow();
 
     await expect(releaseConfirmedSetup({ draftId, goalIds })).resolves.toMatchObject({
       status: "allowed",
     });
 
     await expect(
-      prisma.onboardingDraft.findUnique({ where: { id: draftId } }),
+      prisma.orm.public.OnboardingDraft.where({ id: draftId }).first(),
     ).resolves.toStrictEqual(released);
 
     await expect(getOnboardingDraft({ draftId })).resolves.toMatchObject({

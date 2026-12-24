@@ -1,32 +1,39 @@
 import "server-only";
-import { type GenerationStatus, type Goal, prisma, sql } from "@zoonk/db";
+import { type Goal, queryRows, sql } from "@zoonk/db";
+import { GenerationStatus } from "@zoonk/db/enums";
+import { readStringArray } from "@zoonk/utils/json";
 import { chapterLessonStats } from "./chapter-lesson-stats";
 import { drawableChapter } from "./drawable-chapter";
 import { resolveChapterRun } from "./drawing-run";
 import { type MindMapRow } from "./mind-map-view";
 import { mindMapScopeChapters } from "./scope-chapters";
 
-type MindMapChapterRow = {
-  canHaveMap: boolean;
-  claimed: boolean;
-  chapterId: string;
-  lessonIds: string[];
-  lessonsToWrite: number;
-  mapImageHeight: number | null;
-  mapImageUrl: string | null;
-  mapImageWidth: number | null;
-  launchPending: boolean;
-  mapOwed: boolean;
-  mapRedrawOwedAt: Date | null;
-  mapRunId: string | null;
-  mapStatus: GenerationStatus | null;
-  mapStructure: unknown;
-  mapThumbnailUrl: string | null;
-  mapUpdatedAt: Date | null;
+const nullable = <const Codec extends string>(codecId: Codec) =>
+  ({ codecId, nullable: true }) as const;
+
+const CHAPTER_ROW = {
+  canHaveMap: "pg/bool@1",
+  chapterId: "pg/text@1",
+  claimed: "pg/bool@1",
+  launchPending: nullable("pg/bool@1"),
+  lessonIds: "pg/jsonb@1",
+  lessonsToWrite: "pg/int4@1",
+  mapImageHeight: nullable("pg/int4@1"),
+  mapImageUrl: nullable("pg/text@1"),
+  mapImageWidth: nullable("pg/int4@1"),
+  mapOwed: "pg/bool@1",
+  mapRedrawOwedAt: nullable("pg/timestamp-date@1"),
+  mapRunId: nullable("pg/text@1"),
+  mapStatus: nullable("pg/text@1"),
+  mapStructure: nullable("pg/jsonb@1"),
+  mapThumbnailUrl: nullable("pg/text@1"),
+  mapUpdatedAt: nullable("pg/timestamp-date@1"),
   /** Explicit chapter items precede chapters inferred from lesson membership. */
-  position: number;
-  title: string;
-};
+  position: "pg/int4@1",
+  title: "pg/text@1",
+} as const;
+
+type MindMapChapterRow = Awaited<ReturnType<typeof readChapterRows>>[number];
 
 export type MindMapChapterFacts = {
   /** Outside a language or an instrument, with a lesson written or still to write. */
@@ -46,7 +53,9 @@ export type MindMapChapterFacts = {
 type MindMapGoal = Pick<Goal, "createdAt" | "id" | "kind" | "timezone" | "userId">;
 
 function toMindMapRow(chapter: MindMapChapterRow): MindMapRow | null {
-  if (!chapter.mapStatus || !chapter.mapUpdatedAt) {
+  const status = Object.values(GenerationStatus).find((value) => value === chapter.mapStatus);
+
+  if (!status || !chapter.mapUpdatedAt) {
     return null;
   }
 
@@ -56,8 +65,8 @@ function toMindMapRow(chapter: MindMapChapterRow): MindMapRow | null {
     imageWidth: chapter.mapImageWidth,
     redrawOwedAt: chapter.mapRedrawOwedAt,
     runId: chapter.mapRunId,
-    status: chapter.mapStatus,
-    structure: chapter.mapStructure ?? null,
+    status,
+    structure: chapter.mapStructure,
     thumbnailUrl: chapter.mapThumbnailUrl,
     updatedAt: chapter.mapUpdatedAt,
   };
@@ -73,7 +82,8 @@ function readChapterRows({
 }) {
   const only = chapterIds ? sql`WHERE m."chapterId" = ANY(${[...chapterIds]}::uuid[])` : sql``;
 
-  return prisma.$queryRaw<MindMapChapterRow[]>`
+  return queryRows(
+    sql`
     SELECT * FROM (
       SELECT
         pc.chapter_id AS "chapterId",
@@ -85,7 +95,7 @@ function readChapterRows({
           SELECT 1 FROM usage_records u
           WHERE u.user_id = g.user_id AND u.kind = 'mind_map' AND u.target_id = pc.chapter_id
         ) AS "claimed",
-        stats.lesson_ids AS "lessonIds",
+        to_jsonb(stats.lesson_ids) AS "lessonIds",
         stats.to_write AS "lessonsToWrite",
         EXISTS (
           SELECT 1 FROM follow_ups f
@@ -114,7 +124,9 @@ function readChapterRows({
       LEFT JOIN chapter_mind_maps mm ON mm.chapter_id = pc.chapter_id
     ) m
     ${only}
-    ORDER BY m.position`;
+    ORDER BY m.position`,
+    CHAPTER_ROW,
+  );
 }
 
 export async function loadMindMapChapters({
@@ -148,7 +160,7 @@ export async function loadMindMapChapters({
         canHaveMap: chapter.canHaveMap,
         chapterId: chapter.chapterId,
         claimed: chapter.claimed,
-        lessonIds: chapter.lessonIds,
+        lessonIds: readStringArray(chapter.lessonIds),
         lessonsToWrite: chapter.lessonsToWrite,
         owed: chapter.mapOwed,
         position: chapter.position,

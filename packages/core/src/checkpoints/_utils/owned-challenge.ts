@@ -4,7 +4,10 @@ import {
   type PlanItem,
   type StudySession,
   type StudySessionBlock,
+  and,
+  jsonAt,
   prisma,
+  related,
 } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -52,23 +55,27 @@ export async function findOwnedChallenge({
   }
 
   const userId = session.user.id;
+  const organizationId = session.site?.organizationId;
 
   const item = isUuid(planItemId)
-    ? await prisma.planItem.findFirst({
-        include: {
-          plan: {
-            include: {
-              goal: { include: { examBlueprint: true } },
-              items: { orderBy: { position: "asc" } },
-            },
-          },
-        },
-        where: {
-          id: planItemId,
-          kind: { in: CHALLENGE_KINDS },
-          plan: { goal: { organizationId: session.site?.organizationId, userId } },
-        },
-      })
+    ? await prisma.orm.public.PlanItem.where({ id: planItemId })
+        .where((row) =>
+          and(
+            row.kind.in(CHALLENGE_KINDS),
+            row.plan.some((plan) => plan.goal.some({ userId })),
+          ),
+        )
+        .with(
+          (query) =>
+            organizationId !== undefined &&
+            query.where((row) => row.plan.some((plan) => plan.goal.some({ organizationId }))),
+        )
+        .include("plan", (plans) =>
+          plans
+            .include("goal", (goals) => goals.include("examBlueprint"))
+            .include("items", (items) => items.orderBy((row) => row.position.asc())),
+        )
+        .first()
     : null;
 
   if (!item) {
@@ -76,7 +83,8 @@ export async function findOwnedChallenge({
   }
 
   const { plan, ...planItem } = item;
-  const { goal, items, ...planRow } = plan;
+  const { goal: planGoal, items, ...planRow } = related(plan);
+  const goal = related(planGoal);
   const timeZone = getAnswerTimeZone({ goal, timeZone: requestTimeZone });
 
   const examBlueprint = goal.examBlueprint
@@ -112,15 +120,20 @@ export function findChallengeBlock({
 }: {
   challenge: Pick<OwnedChallenge, "goal" | "item" | "userId">;
 }): Promise<ChallengeBlock | null> {
-  return prisma.studySessionBlock.findFirst({
-    include: { session: true },
-    // Two blocks made in the same instant are told apart by their ids, which follow time too.
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    where: {
-      kind: "checkpoint",
-      payload: { equals: challenge.item.id, path: ["planItemId"] },
-      session: { goalId: challenge.goal.id, userId: challenge.userId },
-      status: { in: ["active", "completed"] },
-    },
-  });
+  return (
+    prisma.orm.public.StudySessionBlock.where((row, tools) =>
+      and(
+        row.kind.eq("checkpoint"),
+        jsonAt(tools, row.payload, ["planItemId"]).eq(challenge.item.id),
+        row.session.some((sessionRow) =>
+          and(sessionRow.goalId.eq(challenge.goal.id), sessionRow.userId.eq(challenge.userId)),
+        ),
+        row.status.in(["active", "completed"]),
+      ),
+    )
+      // Two blocks made in the same instant are told apart by their ids, which follow time too.
+      .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+      .include("session")
+      .first()
+  );
 }

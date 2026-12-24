@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { prisma, related } from "@zoonk/db";
 import { findActiveSubscription } from "../auth/subscription";
 import { type EntitlementTier } from "../entitlements/contract";
 
@@ -9,7 +9,7 @@ export async function getLearnerTier(
   readSubscription: typeof findActiveSubscription = findActiveSubscription,
 ): Promise<EntitlementTier> {
   const [user, subscription] = await Promise.all([
-    prisma.user.findUnique({ select: { isAnonymous: true }, where: { id: userId } }),
+    prisma.orm.public.User.where({ id: userId }).select("isAnonymous").first(),
     readSubscription(userId),
   ]);
 
@@ -27,10 +27,15 @@ export type GoalLearner = { isGuest: boolean; userId: string };
  * owns the goal as that account. Workflow bridge: goalId must be the workflow's authorized goal.
  */
 export async function readGoalLearner(goalId: string): Promise<GoalLearner | null> {
-  const goal = await prisma.goal.findUnique({
-    select: { user: { select: { id: true, isAnonymous: true } } },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .select("id")
+    .include("user", (userRow) => userRow.select("id", "isAnonymous"))
+    .first();
 
-  return goal && { isGuest: goal.user.isAnonymous, userId: goal.user.id };
+  if (!goal) {
+    return null;
+  }
+
+  const user = related(goal.user);
+  return { isGuest: user.isAnonymous, userId: user.id };
 }

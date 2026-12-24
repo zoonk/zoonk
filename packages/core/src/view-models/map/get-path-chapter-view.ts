@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { getUserProgressCacheTag, getUserSubscriptionCacheTag } from "../../cache/tags";
@@ -48,13 +48,12 @@ async function loadChapterProgress({
   const [skills, progress] =
     skillIds.length > 0
       ? await Promise.all([
-          prisma.skill.findMany({
-            select: { description: true, id: true, name: true },
-            where: { id: { in: skillIds } },
-          }),
-          prisma.learnerSkill.findMany({
-            where: { skillId: { in: skillIds }, userId: goal.userId },
-          }),
+          prisma.orm.public.Skill.where((row) => row.id.in(skillIds))
+            .select("description", "id", "name")
+            .all(),
+          prisma.orm.public.LearnerSkill.where((row) =>
+            and(row.skillId.in(skillIds), row.userId.eq(goal.userId)),
+          ).all(),
         ])
       : [[], []];
 

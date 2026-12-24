@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and } from "@zoonk/db";
 import { COMPANY_WRITER } from "../../../library/courses/whole-course";
 import { type AnswerRow, keyOf, readAnswerRows } from "./said-answers";
 import { type ScreenSnapshot, type StoredScreens } from "./schema";
@@ -77,10 +77,9 @@ export async function readLaterAnswers(
 
   const [rows, drawings] = await Promise.all([
     readAnswerRows(db, stepIds),
-    db.tutorFigure.findMany({
-      select: { form: true, id: true, stepId: true },
-      where: { status: "ready", stepId: { in: stepIds } },
-    }),
+    db.orm.public.TutorFigure.where((row) => and(row.status.eq("ready"), row.stepId.in(stepIds)))
+      .select("form", "id", "stepId")
+      .all(),
   ]);
 
   const later = before.screens.flatMap(({ id: now }, index) => {

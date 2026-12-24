@@ -1,5 +1,6 @@
 import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
 import { type WorkField, isWorkField } from "@zoonk/ai/tasks/items/work-fields";
+import { type Filter, and, jsonAt, or } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { type QuestionBank, getBankFilter } from "./question-bank";
 
@@ -56,9 +57,6 @@ type ItemAudience = {
   keepIds?: readonly string[];
 };
 
-/** New picks skip a retired question, even a kept one, such as a mistake's original. */
-const IN_BANK = { retiredAt: null } as const;
-
 /** For a question already asked, which stays answerable once retired from the bank. */
 export function getAskedItemFilter({
   bank,
@@ -68,55 +66,60 @@ export function getAskedItemFilter({
   keepIds = [],
   userId,
   includeMockReserve,
-}: ItemAudience) {
-  const kept = keepIds.length > 0 ? [{ id: { in: [...keepIds] } }] : [];
+}: ItemAudience): Filter<"Item"> {
+  return (item, tools) => {
+    const kept = keepIds.length > 0 ? [item.id.in([...keepIds])] : [];
 
-  const reserve = includeMockReserve
-    ? []
-    : [
-        {
-          OR: [
-            { mockOnly: false },
+    const reserve = includeMockReserve
+      ? []
+      : [
+          or(
+            item.mockOnly.eq(false),
             ...(userId
               ? [
-                  {
-                    AND: [
-                      { mockUses: { some: { mockExam: { status: "finished" as const }, userId } } },
-                      { attempts: { some: { mockExam: { status: "finished" as const }, userId } } },
-                    ],
-                  },
+                  and(
+                    item.mockUses.some((use) =>
+                      and(use.mockExam.some({ status: "finished" }), use.userId.eq(userId)),
+                    ),
+                    item.attempts.some((attempt) =>
+                      and(attempt.mockExam.some({ status: "finished" }), attempt.userId.eq(userId)),
+                    ),
+                  ),
                 ]
               : []),
-          ],
-        },
-      ];
+          ),
+        ];
 
-  return {
-    AND: [
-      getBankFilter(bank),
+    return and(
+      getBankFilter(bank)(item, tools),
       ...reserve,
-      { OR: [{ field: null }, ...(field ? [{ field }] : []), ...kept] },
-      {
-        OR: [{ examBlueprintId: null }, ...(examBlueprintId ? [{ examBlueprintId }] : []), ...kept],
-      },
-      ...(inSets ? [] : [{ OR: [{ setId: null }, ...kept] }]),
-    ],
+      or(item.field.isNull(), ...(field ? [item.field.eq(field)] : []), ...kept),
+      or(
+        item.examBlueprintId.isNull(),
+        ...(examBlueprintId ? [item.examBlueprintId.eq(examBlueprintId)] : []),
+        ...kept,
+      ),
+      ...(inSets ? [] : [or(item.setId.isNull(), ...kept)]),
+    );
   };
 }
 
-export function getPickFilter(picks: readonly OptionSelect[]) {
-  return {
-    OR: [
-      { format: { not: "multipleChoice" as const } },
-      ...picks.map((select) => ({ content: { equals: select, path: ["select"] } })),
-    ],
-  };
+export function getPickFilter(picks: readonly OptionSelect[]): Filter<"Item"> {
+  return (item, tools) =>
+    or(
+      item.format.neq("multipleChoice"),
+      ...picks.map((select) => jsonAt(tools, item.content, ["select"]).eq(select)),
+    );
 }
 
-export function getItemAudienceFilter({ picks, ...audience }: ItemAudience) {
-  return {
-    AND: [...getAskedItemFilter(audience).AND, IN_BANK, ...(picks ? [getPickFilter(picks)] : [])],
-  };
+/** New picks skip a retired question, even a kept one, such as a mistake's original. */
+export function getItemAudienceFilter({ picks, ...audience }: ItemAudience): Filter<"Item"> {
+  return (item, tools) =>
+    and(
+      getAskedItemFilter(audience)(item, tools),
+      item.retiredAt.isNull(),
+      ...(picks ? [getPickFilter(picks)(item, tools)] : []),
+    );
 }
 
 export function getFieldRank({
@@ -129,24 +132,28 @@ export function getFieldRank({
   return field !== null && itemField === field ? 0 : 1;
 }
 
-export function getPublicItemFilter() {
-  const visible = { visibility: "public" as const };
+type MaterialRow = Pick<
+  Parameters<Filter<"Item">>[0],
+  "examBlueprint" | "examBlueprintId" | "mediaAsset" | "mediaAssetId"
+>;
 
-  return {
-    AND: [
-      ...getPublicMaterialFilters(),
-      { OR: [{ sourceId: null }, { source: { is: visible } }] },
-      { skill: visible },
-      { OR: [{ setId: null }, { set: { is: { AND: getPublicMaterialFilters() } } }] },
-    ],
-  };
+/** A question or a set whose picture or recording and exam are everyone's. */
+export function hasPublicMaterial(row: MaterialRow) {
+  return and(
+    or(row.mediaAssetId.isNull(), row.mediaAsset.some({ visibility: "public" })),
+    or(row.examBlueprintId.isNull(), row.examBlueprint.some({ visibility: "public" })),
+  );
 }
 
-export function getPublicMaterialFilters() {
-  const visible = { visibility: "public" as const };
-
-  return [
-    { OR: [{ mediaAssetId: null }, { mediaAsset: { is: visible } }] },
-    { OR: [{ examBlueprintId: null }, { examBlueprint: { is: visible } }] },
-  ];
+export function getPublicItemFilter(): Filter<"Item"> {
+  return (item) =>
+    and(
+      hasPublicMaterial(item),
+      or(item.sourceId.isNull(), item.source.some({ visibility: "public" })),
+      item.skill.some({ visibility: "public" }),
+      or(
+        item.setId.isNull(),
+        item.set.some((set) => hasPublicMaterial(set)),
+      ),
+    );
 }

@@ -1,12 +1,12 @@
 import "server-only";
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
-import { prisma } from "@zoonk/db";
+import { prisma, related } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { toCheckResult } from "../../lesson-player/_utils/check-results";
 import { gradeLessonAnswer } from "../../lesson-player/_utils/grade-lesson-answer";
-import { playableStepInclude } from "../../lesson-player/_utils/lesson-rows";
+import { playableStep } from "../../lesson-player/_utils/lesson-rows";
 import { loadPlayableSteps } from "../../lesson-player/_utils/load-playable-steps";
 import {
   assignScene,
@@ -37,9 +37,9 @@ export type LessonPreview = {
 };
 
 async function readReadyAnswers(stepIds: readonly string[]): Promise<Record<string, ReadyAnswers>> {
-  const answers = await prisma.tutorSharedAnswer.findMany({
-    where: { stepId: { in: [...stepIds] } },
-  });
+  const answers = await prisma.orm.public.TutorSharedAnswer.where((row) =>
+    row.stepId.in([...stepIds]),
+  ).all();
 
   const byStep = Map.groupBy(answers, (answer) => answer.stepId);
 
@@ -188,20 +188,17 @@ export async function checkPreviewAnswer({
   const { userId } = actor;
 
   // Any version: the lesson may have been published again while they were in it.
-  const row = await prisma.step.findFirst({
-    include: { ...playableStepInclude, lesson: true },
-    where: {
-      id: stepId,
-      lesson: { organizationId: actor.organizationId, ownerId: null },
-      staged: false,
-    },
-  });
+  const row = await prisma.orm.public.Step.where({ id: stepId, staged: false })
+    .where((step) => step.lesson.some({ organizationId: actor.organizationId, ownerId: null }))
+    .with(playableStep)
+    .include("lesson")
+    .first();
 
   if (!row) {
     return { status: "notFound" };
   }
 
-  const { lesson } = row;
+  const lesson = related(row.lesson);
   const [loaded] = await loadPlayableSteps({ lesson, rows: [row] });
 
   if (!loaded) {

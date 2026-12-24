@@ -68,9 +68,10 @@ export async function getMemberSession(): Promise<MemberSession | null> {
 
   const { prisma } = await import("@zoonk/db");
 
-  const member = await prisma.member.findFirst({
-    where: { organizationId: learner.site.organizationId, userId: learner.user.id },
-  });
+  const member = await prisma.orm.public.Member.where({
+    organizationId: learner.site.organizationId,
+    userId: learner.user.id,
+  }).first();
 
   return member ? { ...learner, role: member.role, site: learner.site } : null;
 }

@@ -1,11 +1,11 @@
 import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
   levelTestBankFixture,
   recordedLevelTestsFixture,
 } from "@zoonk/testing/fixtures/level-tests";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { tapInLevelTest } from "../../_test-utils/shown-choice";
 import { readGoalDetails } from "../_utils/language-goal";
@@ -21,7 +21,7 @@ async function learnerOfStoredBank() {
   const { pair, questions, runId } = await levelTestBankFixture({ levels: LEVEL_TEST_LEVELS });
   const setup = await languageGoalFixture();
 
-  await prisma.goal.update({ data: pair, where: { id: setup.goal.id } });
+  await found(prisma.orm.public.Goal.where({ id: setup.goal.id }).updateAll(pair));
   mockSession(setup.user.id);
 
   return { goalId: setup.goal.id, pair, questions, runId, userId: setup.user.id };
@@ -53,12 +53,14 @@ async function answerShownQuestion(goalId: string) {
 }
 
 async function readRecordId(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
-  return levelTestProgressSchema.parse(readGoalDetails(goal).levelTest).recordId;
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
+  const { recordId } = levelTestProgressSchema.parse(readGoalDetails(goal).levelTest);
+  assert(recordId);
+  return recordId;
 }
 
 async function storedQuestionIds(pair: Pair) {
-  const row = await prisma.languageLevelTest.findUniqueOrThrow({ where: { languagePair: pair } });
+  const row = await prisma.orm.public.LanguageLevelTest.where(pair).firstOrThrow();
   return levelTestBankSchema.parse(row.content).questions.map((question) => question.id);
 }
 
@@ -83,7 +85,7 @@ describe("level test answers kept for checking the bank", () => {
     const recordId = await readRecordId(goalId);
 
     await expect(
-      prisma.anonymousLevelTest.findUniqueOrThrow({ where: { id: recordId } }),
+      prisma.orm.public.AnonymousLevelTest.where({ id: recordId }).firstOrThrow(),
     ).resolves.toStrictEqual({
       ...pair,
       answers: [firstId, secondId].map((id) => ({
@@ -115,7 +117,10 @@ describe("level test answers kept for checking the bank", () => {
     ]);
 
     const recordId = await readRecordId(goalId);
-    const record = await prisma.anonymousLevelTest.findUniqueOrThrow({ where: { id: recordId } });
+
+    const record = await prisma.orm.public.AnonymousLevelTest.where({
+      id: recordId,
+    }).firstOrThrow();
 
     expect(record.answers).toStrictEqual([
       {
@@ -133,9 +138,11 @@ describe("level test answers kept for checking the bank", () => {
     await answerShownQuestion(goalId);
     const recordId = await readRecordId(goalId);
 
-    await prisma.user.delete({ where: { id: userId } });
+    await found(prisma.orm.public.User.where({ id: userId }).deleteAll());
 
-    await expect(prisma.anonymousLevelTest.count({ where: { id: recordId } })).resolves.toBe(1);
+    await expect(
+      countRows(prisma.orm.public.AnonymousLevelTest.where({ id: recordId })),
+    ).resolves.toBe(1);
   });
 });
 

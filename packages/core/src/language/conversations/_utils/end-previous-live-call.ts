@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { endLiveCall } from "../end-live-call";
@@ -18,9 +18,9 @@ export async function endPreviousLiveCall({
   takeover: boolean;
   userId: string;
 }): Promise<LiveCallRefusal | null> {
-  const open = await prisma.liveCallConnection.findMany({
-    where: { state: { not: "ended" }, userId },
-  });
+  const open = await prisma.orm.public.LiveCallConnection.where((row) =>
+    and(row.state.neq("ended"), row.userId.eq(userId)),
+  ).all();
 
   const refusals = await Promise.all(
     open.map(async (connection): Promise<LiveCallRefusal | null> => {

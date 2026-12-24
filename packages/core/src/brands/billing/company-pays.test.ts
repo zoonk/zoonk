@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -54,9 +54,11 @@ function call({
 }
 
 function findStart({ lessonId, userId }: { lessonId: string; userId: string }) {
-  return prisma.usageRecord.findUnique({
-    where: { userUsageTarget: { kind: "lessonStart", targetId: lessonId, userId } },
-  });
+  return prisma.orm.public.UsageRecord.where({
+    kind: "lessonStart",
+    targetId: lessonId,
+    userId,
+  }).first();
 }
 
 function start({
@@ -142,7 +144,9 @@ describe("what a company pays for", () => {
       companyLearner({ lessonIds: [own.id], organizationId }),
     ]);
 
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.user.id } });
+    await found(
+      prisma.orm.public.User.where({ id: guest.user.id }).updateAll({ isAnonymous: true }),
+    );
 
     const personal = await goalFixture({ userId: learner.user.id });
     await planFixture({ goalId: personal.id, items: [{ kind: "lesson", lessonId: own.id }] });
@@ -163,9 +167,11 @@ describe("what a company pays for", () => {
     }
 
     await expect(
-      prisma.brandHold.count({
-        where: { organizationId: { in: [organizationId, other.organizationId] } },
-      }),
+      countRows(
+        prisma.orm.public.BrandHold.where((row) =>
+          row.organizationId.in([organizationId, other.organizationId]),
+        ),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -174,17 +180,17 @@ describe("what a company pays for", () => {
     {
       change: "the plan ended",
       prepare: (id: string) =>
-        prisma.subscription.updateMany({
-          data: { endedAt: new Date(), status: "canceled" },
-          where: { referenceId: id },
+        prisma.orm.public.Subscription.where({ referenceId: id }).updateAndCount({
+          endedAt: new Date(),
+          status: "canceled",
         }),
     },
     {
       change: "a renewal failed more than a week ago",
       prepare: (id: string) =>
-        prisma.subscription.updateMany({
-          data: { periodStart: new Date(Date.now() - 8 * MS_PER_DAY), status: "past_due" },
-          where: { referenceId: id },
+        prisma.orm.public.Subscription.where({ referenceId: id }).updateAndCount({
+          periodStart: new Date(Date.now() - 8 * MS_PER_DAY),
+          status: "past_due",
         }),
     },
   ])("leaves the start to the learner's own plan when $change", async ({ prepare }) => {
@@ -230,7 +236,9 @@ describe("what a company pays for", () => {
     await logAiCall(call({ costUsd: 0.2, holdId: holdIds[0] }));
     await settleHold(holdIds[0] ?? "");
 
-    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lesson.id } });
+    await found(
+      prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({ contentStatus: "completed" }),
+    );
 
     for (const { goal, user } of people) {
       // oxlint-disable-next-line no-await-in-loop -- One mocked session at a time.
@@ -330,7 +338,7 @@ describe("what a company pays for", () => {
 
     const userId = leaving.user.id;
 
-    const open = await prisma.$transaction((tx) =>
+    const open = await prisma.transaction((tx) =>
       placeHolds(tx, {
         asks: [{ id: randomUUID(), micros: 50_000, work: "call" }],
         goalId: leaving.goal.id,
@@ -342,7 +350,7 @@ describe("what a company pays for", () => {
 
     const before = await getBillPeriod(organizationId);
 
-    await prisma.$transaction((transaction) =>
+    await prisma.transaction((transaction) =>
       anonymizeLearnerRecords({ emails: [], transaction, userIds: [userId] }),
     );
 
@@ -355,14 +363,14 @@ describe("what a company pays for", () => {
       organizationId,
     };
 
-    await prisma.$transaction((tx) => settleFinishedLesson(tx, { ...retry, userId }));
+    await prisma.transaction((tx) => settleFinishedLesson(tx, { ...retry, userId }));
 
-    await prisma.$transaction((tx) =>
+    await prisma.transaction((tx) =>
       settleFinishedLesson(tx, { ...retry, userId: staying.user.id }),
     );
 
     // An answer that was still being written is saved after its learner left.
-    await prisma.user.delete({ where: { id: userId } });
+    await found(prisma.orm.public.User.where({ id: userId }).deleteAll());
     const late = call({ holdId: open.status === "held" ? open.ids[0] : null });
 
     await logAiCall({
@@ -372,7 +380,7 @@ describe("what a company pays for", () => {
 
     const [charges, holds] = await Promise.all([
       listCharges(organizationId),
-      prisma.brandHold.findMany({ where: { organizationId } }),
+      prisma.orm.public.BrandHold.where({ organizationId }).all(),
     ]);
 
     expect(charges.map(({ kind }) => kind)).toStrictEqual(["lesson", "lesson", "ai"]);
@@ -403,9 +411,12 @@ describe("what a company pays for", () => {
     expect(decisions.map(({ status }) => status)).toStrictEqual(people.map(() => "allowed"));
 
     await expect(
-      prisma.usageRecord.count({
-        where: { sponsorOrganizationId: organizationId, targetId: lesson.id },
-      }),
+      countRows(
+        prisma.orm.public.UsageRecord.where({
+          sponsorOrganizationId: organizationId,
+          targetId: lesson.id,
+        }),
+      ),
     ).resolves.toBe(3);
 
     const period = await getBillPeriod(organizationId);
@@ -413,7 +424,7 @@ describe("what a company pays for", () => {
     expect(period.reservedMicros).toBe(300_000n);
 
     await expect(
-      prisma.brandBillNotice.findMany({ where: { periodId: period.id } }),
+      prisma.orm.public.BrandBillNotice.where({ periodId: period.id }).all(),
     ).resolves.toMatchObject([{ kind: "limitReached" }]);
   });
 
@@ -446,15 +457,16 @@ describe("what a company pays for", () => {
 
     // Past ten they go on as if the company weren't paying, on their own plan.
     expect(decisions.map(({ status }) => status)).toStrictEqual(lessons.map(() => "allowed"));
-    await expect(prisma.usageRecord.count({ where: paidFor })).resolves.toBe(10);
+    await expect(countRows(prisma.orm.public.UsageRecord.where(paidFor))).resolves.toBe(10);
 
     await start({ goalId: person.goal.id, lessonId: written.id, userId: person.user.id });
 
-    await expect(prisma.usageRecord.count({ where: paidFor })).resolves.toBe(11);
+    await expect(countRows(prisma.orm.public.UsageRecord.where(paidFor))).resolves.toBe(11);
 
-    const own = await prisma.usageRecord.findFirstOrThrow({
-      where: { sponsorOrganizationId: null, userId: person.user.id },
-    });
+    const own = await prisma.orm.public.UsageRecord.where({
+      sponsorOrganizationId: null,
+      userId: person.user.id,
+    }).firstOrThrow();
 
     await ask(other, own.targetId);
 
@@ -467,7 +479,7 @@ describe("what a company pays for", () => {
     const { organizationId } = await payingCompany();
     const { user } = await companyLearner({ lessonIds: [], organizationId });
 
-    const plans = await prisma.$transaction(async (tx) => {
+    const plans = await prisma.transaction(async (tx) => {
       const placed = [];
 
       for (let plan = 0; plan < 4; plan += 1) {
@@ -533,7 +545,7 @@ describe("what a company pays for", () => {
     ]);
 
     await expect(
-      prisma.aiCall.findMany({ where: { payerOrganizationId: organizationId } }),
+      prisma.orm.public.AiCall.where({ payerOrganizationId: organizationId }).all(),
     ).resolves.toHaveLength(4);
   });
 
@@ -576,10 +588,9 @@ describe("what a company pays for", () => {
           ),
         );
 
-        await prisma.user.updateMany({
-          data: { isAnonymous: true },
-          where: { id: { in: guests.map(({ user }) => user.id) } },
-        });
+        await prisma.orm.public.User.where((row) =>
+          row.id.in(guests.map(({ user }) => user.id)),
+        ).updateAndCount({ isAnonymous: true });
 
         const decisions = await Promise.all(
           guests.map(({ goal, user }) =>
@@ -602,7 +613,7 @@ describe("what a company pays for", () => {
     await expect(readGuestSpentMicros(new Date())).resolves.toBe(shared);
 
     await expect(
-      prisma.brandHold.count({ where: { organizationId: { in: organizationIds } } }),
+      countRows(prisma.orm.public.BrandHold.where((row) => row.organizationId.in(organizationIds))),
     ).resolves.toBe(0);
   });
 
@@ -624,10 +635,11 @@ describe("what a company pays for", () => {
 
     await expect(holdLessonWriting({ ...learner, lessonId: waiting.id })).resolves.toBeNull();
 
-    await prisma.brandHold.update({
-      data: { createdAt: new Date(Date.now() - 25 * MS_PER_HOUR) },
-      where: { id: holdId ?? "" },
-    });
+    await found(
+      prisma.orm.public.BrandHold.where({ id: holdId ?? "" }).updateAll({
+        createdAt: new Date(Date.now() - 25 * MS_PER_HOUR),
+      }),
+    );
 
     await expect(holdLessonWriting({ ...learner, lessonId: waiting.id })).resolves.not.toBeNull();
   });

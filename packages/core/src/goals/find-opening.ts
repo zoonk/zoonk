@@ -5,6 +5,8 @@ import {
   type CourseLevel,
   type Goal,
   type TransactionClient,
+  and,
+  countRows,
   getPublishedCourseWhere,
   prisma,
 } from "@zoonk/db";
@@ -46,16 +48,16 @@ export type GoalOpeningLesson = {
 
 const SUBJECT_FORMATS = ["coding", "core", "instrument", "practical"] as const;
 
-const OPENING_COURSE = {
-  audience: true,
-  country: true,
-  id: true,
-  instrument: true,
-  normalizedTitle: true,
-  title: true,
-} as const;
+const OPENING_COURSE = [
+  "audience",
+  "country",
+  "id",
+  "instrument",
+  "normalizedTitle",
+  "title",
+] as const;
 
-type OpeningCourse = Pick<Course, keyof typeof OPENING_COURSE>;
+type OpeningCourse = Pick<Course, (typeof OPENING_COURSE)[number]>;
 
 /** Two courses for one goal name no start: the learner's own plan picks it. */
 function onlyOne<T>(items: readonly T[]): T | null {
@@ -70,18 +72,18 @@ async function findLanguageCourse(
     return null;
   }
 
-  const courses = await client.course.findMany({
-    select: OPENING_COURSE,
-    where: getPublishedCourseWhere({
+  const courses = await client.orm.public.Course.where(getPublishedCourseWhere())
+    .where({
       audience: null,
       country: null,
       format: "language",
       language,
-      organization: { slug: AI_ORG_SLUG },
       targetLanguage,
       visibility: "public",
-    }),
-  });
+    })
+    .where((course) => course.organization.some({ slug: AI_ORG_SLUG }))
+    .select(...OPENING_COURSE)
+    .all();
 
   const name = normalizeString(getLanguageName({ targetLanguage, userLanguage: language }));
   return onlyOne(courses.filter((course) => course.normalizedTitle === name)) ?? onlyOne(courses);
@@ -102,22 +104,23 @@ async function findSubjectCourse(
   const country = details.countryDependent === true ? goal.contentCountry : null;
   const subject = typeof details.subject === "string" ? details.subject : goal.title;
 
-  const courses = await client.course.findMany({
-    select: OPENING_COURSE,
-    take: 2,
-    where: getPublishedCourseWhere({
+  const courses = await client.orm.public.Course.where(getPublishedCourseWhere())
+    .where({
       audience: goal.audience,
       country: getContentCountryScope({ country, language: goal.language }),
-      format: { in: [...SUBJECT_FORMATS] },
       instrument: null,
       language: goal.language,
       normalizedTitle: normalizeString(subject),
-      organization: { slug: AI_ORG_SLUG },
       productId: null,
       targetLanguage: null,
       visibility: "public",
-    }),
-  });
+    })
+    .where((course) =>
+      and(course.format.in([...SUBJECT_FORMATS]), course.organization.some({ slug: AI_ORG_SLUG })),
+    )
+    .limit(2)
+    .select(...OPENING_COURSE)
+    .all();
 
   return onlyOne(courses);
 }
@@ -129,7 +132,9 @@ async function findOpeningCourse(
 ): Promise<OpeningCourse | null> {
   if (readCourseStart(details)) {
     return goal.primaryCourseId
-      ? client.course.findUnique({ select: OPENING_COURSE, where: { id: goal.primaryCourseId } })
+      ? client.orm.public.Course.where({ id: goal.primaryCourseId })
+          .select(...OPENING_COURSE)
+          .first()
       : null;
   }
 
@@ -174,22 +179,28 @@ async function findCourseStart({
   const started = readCourseStart(details);
 
   if (started?.chapterId) {
+    const { chapterId } = started;
+
     return findChapterStart({
       ...from,
-      where: { chapterId: started.chapterId, courseId: course.id },
+      where: (row) => and(row.chapterId.eq(chapterId), row.courseId.eq(course.id)),
     });
   }
 
   if (started && course.instrument) {
-    const position = { gte: countKnownChapters(getOwnLevel({ goal })) };
-    return findChapterStart({ ...from, where: { courseId: course.id, position } });
+    const known = countKnownChapters(getOwnLevel({ goal }));
+
+    return findChapterStart({
+      ...from,
+      where: (row) => and(row.courseId.eq(course.id), row.position.gte(known)),
+    });
   }
 
   const level = await readGoalStartBand({ client, details, goal });
 
   // A course started whole opens on its own first chapter, whatever band that is.
   if (started && goal.kind === "learn" && level === "beginner") {
-    return findChapterStart({ ...from, where: { courseId: course.id } });
+    return findChapterStart({ ...from, where: (row) => row.courseId.eq(course.id) });
   }
 
   return findBandOpening({
@@ -220,9 +231,12 @@ export async function findOpening(
     return null;
   }
 
-  const startable = await client.lesson.count({
-    where: { AND: [startableLessonWhere(goal.userId), { id: start.lesson.id, setAsideAt: null }] },
-  });
+  const startable = await countRows(
+    client.orm.public.Lesson.where(startableLessonWhere(goal.userId)).where({
+      id: start.lesson.id,
+      setAsideAt: null,
+    }),
+  );
 
   return {
     lesson: start.lesson,

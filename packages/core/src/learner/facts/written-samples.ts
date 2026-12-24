@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma, sql } from "@zoonk/db";
+import { type TransactionClient, prisma, queryRows, sql } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { z } from "zod";
 import { getLearnerModelCacheTag } from "../../cache/tags";
@@ -47,20 +47,6 @@ const sampleGrade = z.discriminatedUnion("kind", [
   }),
 ]);
 
-type SampleRow = {
-  answeredAt: Date;
-  conditions: unknown;
-  durationMs: number;
-  grade: unknown;
-  grader: unknown;
-  id: string;
-  itemId: string;
-  localDate: Date;
-  mockExamId: string | null;
-  prompt: unknown;
-  studySessionId: string | null;
-};
-
 type SampleScope = { goalId: string } | { examBlueprintId: string | null; firstDraft: true };
 
 export async function loadWrittenSamples({
@@ -81,7 +67,8 @@ export async function loadWrittenSamples({
       : sql`AND a.answer ->> 'examBlueprintId' IS NOT DISTINCT FROM ${scope.examBlueprintId}::uuid::text
       AND a.answer #>> '{conditions,version}' = 'firstDraft'`;
 
-  const attempts = await tx.$queryRaw<SampleRow[]>(sql`
+  const attempts = await queryRows(
+    sql`
     SELECT a.id, a.answer ->> 'itemId' AS "itemId", a.answered_at AS "answeredAt", a.local_date AS "localDate",
            a.duration_ms AS "durationMs", a.mock_exam_id AS "mockExamId",
            a.study_session_id AS "studySessionId", a.answer -> 'conditions' AS conditions,
@@ -118,7 +105,22 @@ export async function loadWrittenSamples({
       AND jsonb_typeof(a.answer -> 'writing') = 'object'
       ${filter}
     ORDER BY a.answered_at DESC, a.id DESC
-  `);
+  `,
+    {
+      answeredAt: "pg/timestamp-date@1",
+      conditions: { codecId: "pg/jsonb@1", nullable: true },
+      durationMs: "pg/int4@1",
+      grade: "pg/jsonb@1",
+      grader: { codecId: "pg/jsonb@1", nullable: true },
+      id: "pg/text@1",
+      itemId: "pg/text@1",
+      localDate: "zoonk/day@1",
+      mockExamId: { codecId: "pg/text@1", nullable: true },
+      prompt: "pg/jsonb@1",
+      studySessionId: { codecId: "pg/text@1", nullable: true },
+    },
+    tx,
+  );
 
   return attempts.flatMap(({ conditions, grade, grader, prompt, ...attempt }) => {
     const savedConditions = writtenAnswerSchema.shape.conditions.safeParse(conditions).data;

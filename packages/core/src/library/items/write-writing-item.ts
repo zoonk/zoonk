@@ -3,7 +3,7 @@ import {
   type WritingPromptOutput,
   writeWritingPrompt,
 } from "@zoonk/ai/tasks/items/write-writing-prompt";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { type listPracticeWritingTasks } from "../../exams/essays/_utils/practice-writing-tasks";
 import { type WritingPrompt, writtenItemSchema } from "../../exams/essays/writing-contract";
@@ -151,10 +151,7 @@ export async function writeWritingItem({
 }) {
   const itemId = getWritingPromptId(runId, slot);
 
-  const alreadySaved = await prisma.item.findUnique({
-    select: { id: true },
-    where: { id: itemId },
-  });
+  const alreadySaved = await prisma.orm.public.Item.where({ id: itemId }).select("id").first();
 
   if (alreadySaved) {
     return;
@@ -183,16 +180,17 @@ export async function writeWritingItem({
       ? writtenSkills
       : new Set(graph.skills.map(({ skillId }) => skillId));
 
-  const skills = await prisma.skill.findMany({
-    select: { id: true, name: true },
-    where: {
-      id: { in: [...skillIds] },
-      language: goal.language,
-      mergedIntoId: null,
-      ownerId: blueprint.ownerId,
-      visibility: blueprint.visibility,
-    },
-  });
+  const skills = await prisma.orm.public.Skill.where((row) =>
+    and(
+      row.id.in([...skillIds]),
+      row.language.eq(goal.language),
+      row.mergedIntoId.isNull(),
+      row.ownerId.eq(blueprint.ownerId),
+      row.visibility.eq(blueprint.visibility),
+    ),
+  )
+    .select("id", "name")
+    .all();
 
   if (skills.length === 0) {
     const { skill } = await createSkill({
@@ -254,16 +252,18 @@ export async function writeWritingItem({
     throw new Error("A writing prompt must assess a skill.");
   }
 
-  await prisma.item.createMany({
-    data: {
-      ...toProvenanceData(provenance),
-      content,
-      examBlueprintId: blueprint.id,
-      format: "essay",
-      id: itemId,
-      language: goal.language,
-      skillId,
-    },
-    skipDuplicates: true,
-  });
+  await prisma.orm.public.Item.createAndCount(
+    [
+      {
+        ...toProvenanceData(provenance),
+        content,
+        examBlueprintId: blueprint.id,
+        format: "essay",
+        id: itemId,
+        language: goal.language,
+        skillId,
+      },
+    ],
+    { onConflict: "skip" },
+  );
 }

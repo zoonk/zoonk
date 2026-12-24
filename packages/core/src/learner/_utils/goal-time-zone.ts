@@ -1,15 +1,10 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, and, found, prisma } from "@zoonk/db";
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { getAnswerTimeZone } from "./owned-goal";
 
 type StudyGoal = Pick<Goal, "id" | "timezone" | "userId">;
-
-type StudyReader = Pick<
-  TransactionClient,
-  "attempt" | "studySessionBlock" | "dailyProgress" | "learningEvent"
->;
 
 async function hasStudiedOn({
   client = prisma,
@@ -17,42 +12,52 @@ async function hasStudiedOn({
   goalId,
   userId,
 }: {
-  client?: StudyReader;
+  client?: TransactionClient;
   day: Date;
   goalId: string;
   userId: string;
 }): Promise<boolean> {
-  const answer = await client.attempt.findFirst({
-    select: { id: true },
-    where: { localDate: day, userId },
-  });
+  const answer = await client.orm.public.Attempt.where({ localDate: day, userId })
+    .select("id")
+    .first();
 
   if (answer) {
     return true;
   }
 
-  const finished = await client.dailyProgress.findUnique({
-    select: { lessonsCompleted: true },
-    where: { userDate: { date: day, userId } },
-  });
+  const finished = await client.orm.public.DailyProgress.where({ date: day, userId })
+    .select("lessonsCompleted")
+    .first();
 
   if (finished?.lessonsCompleted) {
     return true;
   }
 
-  const block = await client.studySessionBlock.findFirst({
-    select: { id: true },
-    where: { session: { goalId, localDate: day, userId }, startedAt: { not: null } },
-  });
+  const block = await client.orm.public.StudySessionBlock.where((row) =>
+    and(
+      row.session.some((entry) =>
+        and(entry.goalId.eq(goalId), entry.localDate.eq(day), entry.userId.eq(userId)),
+      ),
+      row.startedAt.isNotNull(),
+    ),
+  )
+    .select("id")
+    .first();
 
   if (block) {
     return true;
   }
 
-  const lesson = await client.learningEvent.findFirst({
-    select: { id: true },
-    where: { endedAt: null, goalId, kind: "lesson", lessonKind: "library", localDate: day, userId },
-  });
+  const lesson = await client.orm.public.LearningEvent.where({
+    endedAt: null,
+    goalId,
+    kind: "lesson",
+    lessonKind: "library",
+    localDate: day,
+    userId,
+  })
+    .select("id")
+    .first();
 
   return lesson !== null;
 }
@@ -64,7 +69,7 @@ export async function studyGoalAt<T extends StudyGoal>({
   now,
   timeZone,
 }: {
-  client?: StudyReader;
+  client?: TransactionClient;
   goal: T;
   now: Date;
   timeZone?: string | null;
@@ -97,10 +102,9 @@ export async function adoptStudyZone(
   const id = goalId === undefined ? await findActiveGoalId(userId, undefined, tx) : goalId;
 
   const saved = id
-    ? await tx.goal.findFirst({
-        select: { id: true, timezone: true, userId: true },
-        where: { id, status: "active", userId },
-      })
+    ? await tx.orm.public.Goal.where({ id, status: "active", userId })
+        .select("id", "timezone", "userId")
+        .first()
     : null;
 
   if (!saved) {
@@ -110,7 +114,7 @@ export async function adoptStudyZone(
   const goal = await studyGoalAt({ client: tx, goal: saved, now, timeZone });
 
   if (goal.timezone !== saved.timezone) {
-    await tx.goal.update({ data: { timezone: goal.timezone }, where: { id: goal.id } });
+    await found(tx.orm.public.Goal.where({ id: goal.id }).updateAll({ timezone: goal.timezone }));
   }
 
   return getAnswerTimeZone({ goal, timeZone });
@@ -139,10 +143,7 @@ export async function getLearnerTimeZone({
   const goalId = await findActiveGoalId(userId);
 
   const goal = goalId
-    ? await prisma.goal.findUnique({
-        select: { id: true, timezone: true, userId: true },
-        where: { id: goalId },
-      })
+    ? await prisma.orm.public.Goal.where({ id: goalId }).select("id", "timezone", "userId").first()
     : null;
 
   return getStudyTimeZone({ goal, timeZone });

@@ -6,8 +6,10 @@ import { celebrateProgress } from "./celebrate-progress";
 async function learnerAt(brainPower: number) {
   const user = await userFixture();
 
-  await prisma.userProgress.create({
-    data: { currentEnergy: 80.5, totalBrainPower: BigInt(brainPower), userId: user.id },
+  await prisma.orm.public.UserProgress.create({
+    currentEnergy: 80.5,
+    totalBrainPower: BigInt(brainPower),
+    userId: user.id,
   });
 
   return user;
@@ -31,7 +33,7 @@ describe(celebrateProgress, () => {
     });
 
     await expect(
-      prisma.milestone.findMany({ select: { key: true, kind: true }, where: { userId: user.id } }),
+      prisma.orm.public.Milestone.where({ userId: user.id }).select("key", "kind").all(),
     ).resolves.toStrictEqual([{ key: "yellow", kind: "belt" }]);
   });
 
@@ -61,13 +63,13 @@ describe(celebrateProgress, () => {
     ).rejects.toThrow("The missions couldn't settle");
 
     await expect(
-      prisma.milestone.findMany({ select: { key: true }, where: { userId: user.id } }),
+      prisma.orm.public.Milestone.where({ userId: user.id }).select("key").all(),
     ).resolves.toStrictEqual([{ key: "yellow" }]);
   });
 
   it("reaches nothing on a repeat, and still opens a milestone not shown yet", async () => {
     const user = await learnerAt(2510);
-    await prisma.milestone.create({ data: { key: "yellow", kind: "belt", userId: user.id } });
+    await prisma.orm.public.Milestone.create({ key: "yellow", kind: "belt", userId: user.id });
 
     await expect(celebrateProgress({ progress: null, userId: user.id })).resolves.toMatchObject({
       ceremony: { key: "yellow", kind: "belt" },

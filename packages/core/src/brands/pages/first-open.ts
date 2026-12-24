@@ -14,8 +14,9 @@ export async function recordFirstOpen(): Promise<void> {
     return;
   }
 
-  await prisma.brandSite.updateMany({
-    data: { firstOpenedAt: new Date() },
-    where: { claimedAt: null, firstOpenedAt: null, organizationId: site.organizationId },
-  });
+  await prisma.orm.public.BrandSite.where({
+    claimedAt: null,
+    firstOpenedAt: null,
+    organizationId: site.organizationId,
+  }).updateAndCount({ firstOpenedAt: new Date() });
 }

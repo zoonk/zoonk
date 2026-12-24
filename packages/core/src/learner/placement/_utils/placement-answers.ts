@@ -1,24 +1,23 @@
-import { sql } from "@zoonk/db";
+import { type Filter, and, or, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { NOT_MISTAKE_PRACTICE } from "../../../mistakes/practice-answer";
 
-const STANDALONE_ANSWER_FILTER = {
-  fromLesson: false,
-  itemId: { not: null },
-  studySessionId: null,
-} as const;
+const isStandaloneAnswer: Filter<"Attempt"> = (attempt) =>
+  and(attempt.fromLesson.eq(false), attempt.itemId.isNotNull(), attempt.studySessionId.isNull());
 
-export const COVERAGE_ANSWER_FILTER = {
-  ...NOT_MISTAKE_PRACTICE,
-  OR: [{ isPlacement: true }, STANDALONE_ANSWER_FILTER],
-  mockExamId: null,
-};
+export const COVERAGE_ANSWER_FILTER: Filter<"Attempt"> = (attempt, tools) =>
+  and(
+    NOT_MISTAKE_PRACTICE(attempt, tools),
+    or(attempt.isPlacement.eq(true), isStandaloneAnswer(attempt, tools)),
+    attempt.mockExamId.isNull(),
+  );
 
-export const SITTING_ANSWER_FILTER = {
-  ...STANDALONE_ANSWER_FILTER,
-  isPlacement: true,
-  mockExamId: null,
-} as const;
+export const SITTING_ANSWER_FILTER: Filter<"Attempt"> = (attempt, tools) =>
+  and(
+    isStandaloneAnswer(attempt, tools),
+    attempt.isPlacement.eq(true),
+    attempt.mockExamId.isNull(),
+  );
 
 const STANDALONE_ANSWER_SQL = sql`item_id IS NOT NULL AND NOT from_lesson AND study_session_id IS NULL`;
 

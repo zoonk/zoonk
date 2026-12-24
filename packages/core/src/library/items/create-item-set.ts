@@ -1,5 +1,5 @@
 import { type GeneratedItem, type ItemFormat } from "@zoonk/ai/tasks/items/item-schemas";
-import { type Item, type ItemSet, type ItemSetKind, prisma } from "@zoonk/db";
+import { type Item, type ItemSet, type ItemSetKind, and, jsonAt, prisma, toJson } from "@zoonk/db";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { type SourceVersion, reconcileItemReviewFlags } from "../sources/content-review-flags";
@@ -75,42 +75,44 @@ export async function createItemSet({
 
   const shared = { examBlueprintId, language, mockOnly };
 
-  const set = await prisma.$transaction(async (transaction) => {
-    const existing = await transaction.itemSet.findFirst({
-      include: { items: { orderBy: { setPosition: "asc" } } },
-      where: {
-        content: { equals: content },
-        examBlueprintId,
-        kind,
-        mockOnly,
-        runId: provenance.runId,
-      },
-    });
+  const set = await prisma.transaction(async (transaction) => {
+    const existing = await transaction.orm.public.ItemSet.where((row, tools) =>
+      and(
+        jsonAt(tools, row.content).eq(content),
+        row.examBlueprintId.eq(examBlueprintId),
+        row.kind.eq(kind),
+        row.mockOnly.eq(mockOnly),
+        row.runId.eq(provenance.runId),
+      ),
+    )
+      .include("items", (itemsRow) => itemsRow.orderBy((entry) => entry.setPosition.asc()))
+      .first();
 
     if (existing) {
       return existing;
     }
 
-    const created = await transaction.itemSet.create({
-      data: {
-        ...shared,
-        content,
-        items: {
-          create: passing.map(({ item, skillId }, position) => ({
-            ...toStoredItem(item, {}),
-            ...shared,
-            setPosition: position,
-            skillId,
-            sourceHash: source?.contentHash ?? null,
-            sourceId: source?.sourceId ?? null,
-            ...toProvenanceData(provenance),
-          })),
-        },
-        kind,
-        ...toProvenanceData(provenance),
-      },
-      include: { items: { orderBy: { setPosition: "asc" } } },
+    const stored = await transaction.orm.public.ItemSet.create({
+      ...shared,
+      content: toJson(content),
+      kind,
+      ...toProvenanceData(provenance),
     });
+
+    const storedItems = await transaction.orm.public.Item.createAll(
+      passing.map(({ item, skillId }, position) => ({
+        ...toStoredItem(item, {}),
+        ...shared,
+        setId: stored.id,
+        setPosition: position,
+        skillId,
+        sourceHash: source?.contentHash ?? null,
+        sourceId: source?.sourceId ?? null,
+        ...toProvenanceData(provenance),
+      })),
+    );
+
+    const created = { ...stored, items: storedItems };
 
     if (source) {
       // A set can be the only thing written from a guideline, so it keeps the guideline checked.

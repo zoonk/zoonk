@@ -1,5 +1,5 @@
 import "server-only";
-import { type GoalKind, type ProductWhereInput, prisma } from "@zoonk/db";
+import { type Filter, type GoalKind, and, countRows, found, or, prisma } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { inWaves } from "@zoonk/utils/waves";
 import { saveNamedChoices } from "../../exams/choices/save-linked-choices";
@@ -24,7 +24,7 @@ import { isOtherCountryExam } from "./exam-country";
 import { toLearnerBlueprint } from "./words/learner-exam";
 
 export function countActiveExamGoals(examBlueprintId: string): Promise<number> {
-  return prisma.goal.count({ where: { examBlueprintId, status: "active" } });
+  return countRows(prisma.orm.public.Goal.where({ examBlueprintId, status: "active" }));
 }
 
 export function countNextEditionGoals({
@@ -34,38 +34,48 @@ export function countNextEditionGoals({
   after: Date;
   examBlueprintId: string;
 }): Promise<number> {
-  return prisma.goal.count({
-    where: { examBlueprintId, status: "active", targetDate: { gt: after } },
-  });
+  return countRows(
+    prisma.orm.public.Goal.where((row) =>
+      and(
+        row.examBlueprintId.eq(examBlueprintId),
+        row.status.eq("active"),
+        row.targetDate.gt(after),
+      ),
+    ),
+  );
 }
 
 /** The goals about the products `product` finds and the learners of their main courses. */
-async function listProductGoalFilters(product: ProductWhereInput) {
-  const mainCourses = await prisma.course.findMany({
-    select: { id: true },
-    where: { isPinned: false, product, userId: null },
-  });
+async function listProductGoalFilters(product: Filter<"Product">): Promise<Filter<"Goal">[]> {
+  const mainCourses = await prisma.orm.public.Course.where((row) =>
+    and(row.isPinned.eq(false), row.product.some(product), row.userId.isNull()),
+  )
+    .select("id")
+    .all();
 
-  return [{ product }, ...mainCourses.flatMap((course) => courseFollowersFilter(course.id).OR)];
+  return [
+    (goal) => goal.product.some(product),
+    ...mainCourses.map((course) => courseFollowersFilter(course.id)),
+  ];
 }
 
 /** A source linked to a lesson counts the learners of the courses that teach that lesson. */
-async function listLessonSourceGoalFilters(sourceId: string) {
-  const chapters = await prisma.chapter.findMany({
-    select: { courses: { select: { courseId: true } }, homeCourseId: true },
-    where: {
-      lessons: {
-        some: {
-          lesson: {
-            OR: [
-              { sources: { some: { sourceId } } },
-              { dataTables: { some: { dataTable: { sourceId } } } },
-            ],
-          },
-        },
-      },
-    },
-  });
+async function listLessonSourceGoalFilters(sourceId: string): Promise<Filter<"Goal">[]> {
+  const chapters = await prisma.orm.public.Chapter.where((row) =>
+    row.lessons.some((lesson) =>
+      lesson.lesson.some((lessonRow) =>
+        or(
+          lessonRow.sources.some((source) => source.sourceId.eq(sourceId)),
+          lessonRow.dataTables.some((dataTable) =>
+            dataTable.dataTable.some((dataTableRow) => dataTableRow.sourceId.eq(sourceId)),
+          ),
+        ),
+      ),
+    ),
+  )
+    .select("homeCourseId")
+    .include("courses", (courses) => courses.select("courseId"))
+    .all();
 
   const courseIds = new Set(
     chapters.flatMap((chapter) => [
@@ -74,7 +84,7 @@ async function listLessonSourceGoalFilters(sourceId: string) {
     ]),
   );
 
-  return [...courseIds].flatMap((courseId) => courseFollowersFilter(courseId).OR);
+  return [...courseIds].map((courseId) => courseFollowersFilter(courseId));
 }
 
 /** A product's page counts the goals about its product and the learners of its main courses. */
@@ -84,25 +94,25 @@ export async function countActiveSourceGoals(sourceId: string): Promise<number> 
     listLessonSourceGoalFilters(sourceId),
   ]);
 
-  return prisma.goal.count({
-    where: {
-      OR: [
-        { goalSources: { some: { sourceId } } },
-        { examBlueprint: { sourceId } },
-        ...productGoals,
-        ...lessonGoals,
-      ],
-      status: "active",
-    },
-  });
+  return countRows(
+    prisma.orm.public.Goal.where({ status: "active" }).where((goal, tools) =>
+      or(
+        goal.goalSources.some({ sourceId }),
+        goal.examBlueprint.some({ sourceId }),
+        ...[...productGoals, ...lessonGoals].map((isLearner) => isLearner(goal, tools)),
+      ),
+    ),
+  );
 }
 
 /** The product has active learners, counted as `countActiveSourceGoals` counts a product's page. */
 export async function hasActiveProductGoals(productId: string): Promise<boolean> {
-  const goal = await prisma.goal.findFirst({
-    select: { id: true },
-    where: { OR: await listProductGoalFilters({ id: productId }), status: "active" },
-  });
+  const filters = await listProductGoalFilters((product) => product.id.eq(productId));
+
+  const goal = await prisma.orm.public.Goal.where({ status: "active" })
+    .where((row, tools) => or(...filters.map((isLearner) => isLearner(row, tools))))
+    .select("id")
+    .first();
 
   return goal !== null;
 }
@@ -118,7 +128,7 @@ export async function linkGoalToExamBlueprint({
   examBlueprintId: string;
   goalId: string;
 }): Promise<boolean> {
-  const goal = await prisma.goal.findUnique({ select: { userId: true }, where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).select("userId").first();
 
   if (!goal) {
     return false;
@@ -130,8 +140,8 @@ export async function linkGoalToExamBlueprint({
       await lockSourceBlueprint(tx, examBlueprintId);
 
       const [blueprint, current] = await Promise.all([
-        tx.examBlueprint.findUnique({ where: { id: examBlueprintId } }),
-        tx.goal.findUnique({ include: { plan: true }, where: { id: goalId } }),
+        tx.orm.public.ExamBlueprint.where({ id: examBlueprintId }).first(),
+        tx.orm.public.Goal.where({ id: goalId }).include("plan").first(),
       ]);
 
       if (!current || !blueprint || isOtherCountryExam({ blueprint, goal: current })) {
@@ -153,10 +163,12 @@ export async function linkGoalToExamBlueprint({
         current.examBlueprintId !== examBlueprintId || current.targetLanguage !== language;
 
       if (linked) {
-        await tx.goal.update({
-          data: { examBlueprintId, targetLanguage: language },
-          where: { id: goalId },
-        });
+        await found(
+          tx.orm.public.Goal.where({ id: goalId }).updateAll({
+            examBlueprintId,
+            targetLanguage: language,
+          }),
+        );
       }
 
       const picked = await saveNamedChoices(tx, {
@@ -176,7 +188,7 @@ export async function linkGoalToExamBlueprint({
 }
 
 export async function unlinkGoalFromSharedExam(goalId: string): Promise<void> {
-  const goal = await prisma.goal.findUnique({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).first();
 
   if (!goal) {
     return;
@@ -185,12 +197,14 @@ export async function unlinkGoalFromSharedExam(goalId: string): Promise<void> {
   await writeLearnerChange(
     { goalIds: [goalId], planInputs: true, userId: goal.userId },
     async (tx) => {
-      const updated = await tx.goal.updateMany({
-        data: { examBlueprintId: null },
-        where: { examBlueprint: { is: { visibility: "public" } }, id: goalId },
-      });
+      const updated = await tx.orm.public.Goal.where((row) =>
+        and(
+          row.examBlueprint.some((examBlueprint) => examBlueprint.visibility.eq("public")),
+          row.id.eq(goalId),
+        ),
+      ).updateAndCount({ examBlueprintId: null });
 
-      if (updated.count === 0) {
+      if (updated === 0) {
         return unchanged(null);
       }
 
@@ -204,10 +218,9 @@ const SUMMARIES_AT_ONCE = 4;
 
 /** After a write to a notice, counts again the Focus test summaries it changed for its learners. */
 export async function refreshFollowerSummaries(examBlueprintId: string): Promise<void> {
-  const goals = await prisma.goal.findMany({
-    select: { details: true, id: true, userId: true },
-    where: { examBlueprintId },
-  });
+  const goals = await prisma.orm.public.Goal.where({ examBlueprintId })
+    .select("details", "id", "userId")
+    .all();
 
   await inWaves(goals, SUMMARIES_AT_ONCE, (goal) => refreshGoalTestSummary(goal));
 }
@@ -219,10 +232,9 @@ export async function linkGoalToResearchSources({
   goalId: string;
   sourceIds: string[];
 }): Promise<void> {
-  const goal = await prisma.goal.findUnique({
-    select: { organizationId: true, userId: true },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .select("organizationId", "userId")
+    .first();
 
   if (!goal) {
     return;
@@ -232,14 +244,10 @@ export async function linkGoalToResearchSources({
   const current = await followSourceRedirects(sourceIds);
 
   await writeLearnerChange({ userId: goal.userId }, async (tx) => {
-    const kept = await tx.learnerSource.createMany({
-      data: current.map((sourceId) => ({
-        origin: "research" as const,
-        sourceId,
-        userId: goal.userId,
-      })),
-      skipDuplicates: true,
-    });
+    const kept = await tx.orm.public.LearnerSource.createAndCount(
+      current.map((sourceId) => ({ origin: "research" as const, sourceId, userId: goal.userId })),
+      { onConflict: "skip" },
+    );
 
     const linked = await linkGoalSources(tx, {
       goalId,
@@ -256,31 +264,31 @@ export async function linkGoalToResearchSources({
         })
       : 0;
 
-    return kept.count + linked + given === 0 ? unchanged(null) : null;
+    return kept + linked + given === 0 ? unchanged(null) : null;
   });
 }
 
 export async function getResearchGoal(goalId: string) {
-  const goal = await prisma.goal.findUnique({
-    select: {
-      contentCountry: true,
-      details: true,
-      examBlueprintId: true,
-      goalSources: {
-        orderBy: { createdAt: "asc" },
-        select: { sourceId: true },
-        where: { origin: "upload" },
-      },
-      id: true,
-      kind: true,
-      language: true,
-      onboardingDraftId: true,
-      prompt: true,
-      title: true,
-      userId: true,
-    },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .select(
+      "contentCountry",
+      "details",
+      "examBlueprintId",
+      "id",
+      "kind",
+      "language",
+      "onboardingDraftId",
+      "prompt",
+      "title",
+      "userId",
+    )
+    .include("goalSources", (goalSourcesRow) =>
+      goalSourcesRow
+        .where({ origin: "upload" })
+        .orderBy((entry) => entry.createdAt.asc())
+        .select("sourceId"),
+    )
+    .first();
 
   if (!goal) {
     return null;

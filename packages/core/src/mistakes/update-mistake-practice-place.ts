@@ -1,3 +1,4 @@
+import { found, listOf } from "@zoonk/db";
 import "server-only";
 import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
@@ -29,14 +30,14 @@ export async function updateMistakePracticePlace(input: MistakePlaceInput) {
   }
 
   return writeLearnerChange<{ status: "ready" | "notFound" }>({ userId }, async (tx) => {
-    const where = { userId_id: { id: roundId, userId } };
-    const round = await tx.mistakePracticeRound.findUnique({ where });
+    const where = { id: roundId, userId };
+    const round = await tx.orm.public.MistakePracticeRound.where(where).first();
 
     if (
       !round ||
       round.endedAt ||
       round.scope !== practiceScopeKey(input) ||
-      !round.mistakeIds.includes(mistakeId)
+      !listOf(round.mistakeIds).includes(mistakeId)
     ) {
       return unchanged({ status: "notFound" });
     }
@@ -54,19 +55,21 @@ export async function updateMistakePracticePlace(input: MistakePlaceInput) {
         return unchanged({ status: "ready" });
       }
 
-      await tx.mistakePracticeRound.update({
-        data: { steps: [...steps, { draft, mistakeId }] },
-        where,
-      });
+      await found(
+        tx.orm.public.MistakePracticeRound.where(where).updateAll({
+          steps: [...steps, { draft, mistakeId }],
+        }),
+      );
     } else {
       if (latest?.mistakeId !== mistakeId || !("debrief" in latest) || !latest.debrief) {
         return unchanged({ status: "ready" });
       }
 
-      await tx.mistakePracticeRound.update({
-        data: { steps: [...steps.slice(0, -1), { answerId: latest.answerId, mistakeId }] },
-        where,
-      });
+      await found(
+        tx.orm.public.MistakePracticeRound.where(where).updateAll({
+          steps: [...steps.slice(0, -1), { answerId: latest.answerId, mistakeId }],
+        }),
+      );
     }
 
     return { status: "ready" };

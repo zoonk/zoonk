@@ -40,8 +40,10 @@ describe("a company's connected tools", () => {
   it("shows the team which tools reach it, and lets only their people and admins end them", async () => {
     const [{ organizationId, owner, teammate }, other] = await Promise.all([team(), team()]);
 
-    await prisma.member.create({
-      data: { organizationId: other.organizationId, role: "member", userId: owner.id },
+    await prisma.orm.public.Member.create({
+      organizationId: other.organizationId,
+      role: "member",
+      userId: owner.id,
     });
 
     const tool = await connectTool({ organizationId, user: owner });

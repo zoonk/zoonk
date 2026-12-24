@@ -1,13 +1,18 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, prisma } from "@zoonk/db";
 import { parsePlanChangePayload } from "./plan-change-payload";
 
 export async function loadCourseStartFacts(goalId: string, tx: TransactionClient = prisma) {
-  const changes = await tx.planChange.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { createdAt: true, id: true, kind: true, payload: true },
-    where: { kind: { in: ["testedOut", "relearn"] }, plan: { goalId }, status: "applied" },
-  });
+  const changes = await tx.orm.public.PlanChange.where((row) =>
+    and(
+      row.kind.in(["testedOut", "relearn"]),
+      row.plan.some((entry) => entry.goalId.eq(goalId)),
+      row.status.eq("applied"),
+    ),
+  )
+    .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()])
+    .select("createdAt", "id", "kind", "payload")
+    .all();
 
   const starts = new Map<string, { at: Date; changeId: string }>();
 

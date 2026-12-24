@@ -25,10 +25,9 @@ export async function getCurrentUserMemory(): Promise<MemoryView | null> {
 
   const [profile, facts] = await Promise.all([
     readLearningProfile(userId),
-    prisma.memoryFact.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      where: currentFactsWhere({ now, userId }),
-    }),
+    prisma.orm.public.MemoryFact.where(currentFactsWhere({ now, userId }))
+      .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+      .all(),
   ]);
 
   return {

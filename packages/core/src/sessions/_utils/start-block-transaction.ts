@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import { type StudySessionBlock, type TransactionClient, found, queryRows, sql } from "@zoonk/db";
 import { fillCheckpointQuestions } from "../../checkpoints/_utils/fill-checkpoint-questions";
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
 import { claimUsageInWrite } from "../../entitlements/claim-usage";
@@ -9,7 +9,7 @@ import { type OweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import {
   isOwnExplanation,
-  ownExplanationItems,
+  isOwnExplanationItem,
   startableLessonWhere,
 } from "../../lesson-player/_utils/lesson-rows";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
@@ -18,7 +18,7 @@ import { type StudyBlockStartInput } from "../contract";
 import { type StartStudyBlockResult } from "../start-study-block";
 import { lockStudyBlockClocks, pausedBlockTiming } from "./block-timing";
 import { startBlockClock } from "./start-block-clock";
-import { STUDY_SESSION_INCLUDE, type StudySessionRow } from "./study-session-access";
+import { type StudySessionRow, withBlocksAndGoal } from "./study-session-access";
 import { withoutReviewedSkills } from "./without-reviewed-skills";
 
 /** Replays and refusals must roll back the marks taken before the domain locks. */
@@ -52,10 +52,13 @@ async function admitLessonBlock({
     return false;
   }
 
-  const lesson = await tx.lesson.findFirst({
-    select: { id: true, planItems: ownExplanationItems(userId) },
-    where: { ...startableLessonWhere(userId), id: block.lessonId },
-  });
+  const lesson = await tx.orm.public.Lesson.where({ id: block.lessonId })
+    .where(startableLessonWhere(userId))
+    .select("id")
+    .include("planItems", (items) =>
+      items.where(isOwnExplanationItem(userId)).limit(1).select("id"),
+    )
+    .first();
 
   if (!lesson || isOwnExplanation(lesson)) {
     return false;
@@ -95,7 +98,7 @@ async function loadStartableBlock({
   timeZone: string;
   tx: TransactionClient;
 }) {
-  const saved = await tx.studySessionBlock.findUnique({ where: { id: blockId } });
+  const saved = await tx.orm.public.StudySessionBlock.where({ id: blockId }).first();
 
   if (!saved || saved.sessionId !== session.id) {
     throw new StudyBlockStartUnchangedError({ status: "notFound" });
@@ -112,16 +115,15 @@ async function loadStartableBlock({
   const current = await withoutReviewedSkills({ block: saved, now, session, timeZone, tx });
 
   if (current !== saved) {
-    await tx.studySessionBlock.update({
-      data: {
+    await found(
+      tx.orm.public.StudySessionBlock.where({ id: blockId }).updateAll({
         payload: {
           ...readBlockPayload(current),
           ...(current.status === "skipped" && { timing: pausedBlockTiming({ block: saved, now }) }),
         },
         status: current.status,
-      },
-      where: { id: blockId },
-    });
+      }),
+    );
   }
 
   return { block: current, changed: current !== saved };
@@ -136,23 +138,23 @@ async function lockStartableSession({
   tx: TransactionClient;
   userId: string;
 }) {
-  await tx.$queryRaw`
+  await queryRows(
+    sql`
       SELECT id FROM study_sessions WHERE id = ${sessionId}::uuid FOR NO KEY UPDATE
-    `;
+    `,
+    {},
+    tx,
+  );
 
-  // Relations load one at a time: a transaction's connection runs one query at once.
-  const locked = await tx.studySession.findFirst({
-    include: { blocks: STUDY_SESSION_INCLUDE.blocks },
-    where: { id: sessionId, userId },
-  });
+  const locked = await tx.orm.public.StudySession.where({ id: sessionId, userId })
+    .with(withBlocksAndGoal)
+    .first();
 
   if (!locked) {
     throw new StudyBlockStartUnchangedError({ status: "notFound" });
   }
 
-  const goal = locked.goalId ? await tx.goal.findUnique({ where: { id: locked.goalId } }) : null;
-
-  return { ...locked, goal };
+  return locked;
 }
 
 export async function startBlockInTransaction({

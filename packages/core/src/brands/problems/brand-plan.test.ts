@@ -4,7 +4,7 @@ import { writeFirstStopPractice } from "@zoonk/ai/tasks/brands/write-first-stop-
 import { generateQuickExplanation } from "@zoonk/ai/tasks/explain/quick-explanation";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, jsonAt, prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import {
   courseChapterFixture,
@@ -70,7 +70,11 @@ const PRIVATE = ["Quillfeather", "48213", "48,213", "zebra-invoices", "my sister
 async function company() {
   const brand = await brandSiteFixture();
   const slug = brand.organization.slug;
-  await prisma.brandProblem.deleteMany({ where: { organizationId: brand.organization.id } });
+
+  await prisma.orm.public.BrandProblem.where({
+    organizationId: brand.organization.id,
+  }).deleteAndCount();
+
   return { ...brand, organizationId: brand.organization.id, slug };
 }
 
@@ -142,12 +146,15 @@ async function planned({ lessons = 4 }: { lessons?: number } = {}) {
 }
 
 function listPlanLessons(goalId: string) {
-  return prisma.planItem
-    .findMany({
-      orderBy: { position: "asc" },
-      select: { lessonId: true, status: true },
-      where: { kind: "lesson", plan: { goalId } },
-    })
+  return prisma.orm.public.PlanItem.where((row) =>
+    and(
+      row.kind.eq("lesson"),
+      row.plan.some((plan) => plan.goalId.eq(goalId)),
+    ),
+  )
+    .orderBy((row) => row.position.asc())
+    .select("lessonId", "status")
+    .all()
     .then((items) => items.map((item) => item.lessonId));
 }
 
@@ -215,20 +222,20 @@ async function readFirstScreen(lessonId: string) {
 
 /** What the lesson's own run would write. */
 async function writeLesson(lessonId: string) {
-  await prisma.step.create({
-    data: {
-      ...PROVENANCE,
-      content: playableStepContent.check,
-      kind: "check",
-      lessonId,
-      position: 0,
-    },
+  await prisma.orm.public.Step.create({
+    ...PROVENANCE,
+    content: playableStepContent.check,
+    kind: "check",
+    lessonId,
+    position: 0,
   });
 
-  await prisma.lesson.update({
-    data: { contentStatus: "completed", specStatus: "completed" },
-    where: { id: lessonId },
-  });
+  await found(
+    prisma.orm.public.Lesson.where({ id: lessonId }).updateAll({
+      contentStatus: "completed",
+      specStatus: "completed",
+    }),
+  );
 }
 
 async function study({ goalId, lessonId }: { goalId: string; lessonId: string }) {
@@ -240,7 +247,7 @@ async function study({ goalId, lessonId }: { goalId: string; lessonId: string })
   }
 
   const { runId } = started.run;
-  const steps = await prisma.step.findMany({ where: { kind: "check", lessonId } });
+  const steps = await prisma.orm.public.Step.where({ kind: "check", lessonId }).all();
 
   await Promise.all(
     steps.map((step) => {
@@ -293,16 +300,14 @@ describe("a problem brought to a company", () => {
     const [brand, first, second] = await Promise.all([company(), userFixture(), userFixture()]);
     const { organizationId } = brand;
 
-    await prisma.brandProblem.create({
-      data: {
-        answerable: true,
-        identityKey: "run a calmer business",
-        language: "en",
-        organizationId,
-        starterPosition: 0,
-        summary: "Run a calmer business",
-        title: "Run a calmer business",
-      },
+    await prisma.orm.public.BrandProblem.create({
+      answerable: true,
+      identityKey: "run a calmer business",
+      language: "en",
+      organizationId,
+      starterPosition: 0,
+      summary: "Run a calmer business",
+      title: "Run a calmer business",
     });
 
     mockNeed();
@@ -320,7 +325,9 @@ describe("a problem brought to a company", () => {
     expect(problems).toStrictEqual([{ key: "N1", title: "Get paid on time" }]);
 
     // The same words can't lend their private line to a problem nobody has read yet.
-    await prisma.brandProblemProduct.deleteMany({ where: { problemId: problemId ?? "" } });
+    await prisma.orm.public.BrandProblemProduct.where({
+      problemId: problemId ?? "",
+    }).deleteAndCount();
 
     await expect(
       readRequestInSteps(
@@ -329,10 +336,9 @@ describe("a problem brought to a company", () => {
     ).resolves.toBeNull();
 
     await expect(
-      prisma.brandProblem.findMany({
-        include: { products: true },
-        where: { organizationId, starterPosition: null },
-      }),
+      prisma.orm.public.BrandProblem.where({ organizationId, starterPosition: null })
+        .include("products")
+        .all(),
     ).resolves.toMatchObject([{ id: problemId, products: [] }]);
 
     mockNeed({ outcome: "unsafe", sameAs: "N1" });
@@ -349,8 +355,8 @@ describe("a problem brought to a company", () => {
     const [brand, user] = await Promise.all([company(), userFixture()]);
     const { organizationId } = brand;
 
-    const added = await prisma.product.createManyAndReturn({
-      data: Array.from({ length: 200 }, (_, index) => ({
+    const added = await prisma.orm.public.Product.createAll(
+      Array.from({ length: 200 }, (_, index) => ({
         createdAt: new Date(Date.now() + index),
         description: index === 199 ? "Turns receipts into a tax report." : "Prints a label.",
         model: "test",
@@ -362,7 +368,7 @@ describe("a problem brought to a company", () => {
         slug: `item-${index}`,
         website: "https://example.com",
       })),
-    });
+    );
 
     const read = vi.mocked(understandBrandNeed);
     mockNeed({ products: [{ key: "P40", line: "Makes the report for you" }] });
@@ -412,9 +418,9 @@ describe("a problem brought to a company", () => {
       vi.mocked(answerBrandProblem).mock.calls,
       vi.mocked(decideLibraryIdentity).mock.calls,
       vi.mocked(generateSearchTerms).mock.calls,
-      await prisma.course.findUnique({ where: { id: answer.courseId } }),
-      await prisma.chapter.findUnique({ where: { id: answer.chapterId } }),
-      await prisma.brandProblem.findMany({ where: { organizationId: brand.organizationId } }),
+      await prisma.orm.public.Course.where({ id: answer.courseId }).first(),
+      await prisma.orm.public.Chapter.where({ id: answer.chapterId }).first(),
+      await prisma.orm.public.BrandProblem.where({ organizationId: brand.organizationId }).all(),
     ];
 
     const text = JSON.stringify(shared).toLowerCase();
@@ -435,12 +441,12 @@ describe("a problem brought to a company", () => {
     await expect(startBrandPlan({ requestId })).resolves.toStrictEqual({ status: "notFound" });
 
     // Starting at a company never moves the person's own goal.
-    const profile = await prisma.userLearningProfile.findUnique({ where: { userId: user.id } });
+    const profile = await prisma.orm.public.UserLearningProfile.where({ userId: user.id }).first();
 
     expect(profile?.activeGoalId ?? null).toBeNull();
 
     await expect(
-      prisma.brandPerson.findFirst({ where: { userId: user.id } }),
+      prisma.orm.public.BrandPerson.where({ userId: user.id }).first(),
     ).resolves.toMatchObject({ consentedAt: null, currentGoalId: goalId });
   });
 
@@ -448,8 +454,11 @@ describe("a problem brought to a company", () => {
     const [brand, user] = await Promise.all([company(), userFixture()]);
     const { organizationId } = brand;
 
-    await prisma.subscription.create({
-      data: { plan: "brand", provider: "stripe", referenceId: organizationId, status: "active" },
+    await prisma.orm.public.Subscription.create({
+      plan: "brand",
+      provider: "stripe",
+      referenceId: organizationId,
+      status: "active",
     });
 
     mockNeed();
@@ -462,14 +471,16 @@ describe("a problem brought to a company", () => {
       status: "consentNeeded",
     });
 
-    await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Goal.where({ userId: user.id }))).resolves.toBe(0);
 
-    await prisma.brandPerson.create({
-      data: { consentedAt: new Date(), organizationId, userId: user.id },
+    await prisma.orm.public.BrandPerson.create({
+      consentedAt: new Date(),
+      organizationId,
+      userId: user.id,
     });
 
     const plan = await startBrandPlan({ requestId });
-    const profile = await prisma.userLearningProfile.findUnique({ where: { userId: user.id } });
+    const profile = await prisma.orm.public.UserLearningProfile.where({ userId: user.id }).first();
 
     expect(plan).toMatchObject({ goal: { id: profile?.activeGoalId }, status: "created" });
   });
@@ -478,13 +489,11 @@ describe("a problem brought to a company", () => {
     const [brand, user] = await Promise.all([company(), userFixture()]);
     const guest = { id: user.id, isAnonymous: true };
 
-    await prisma.subscription.create({
-      data: {
-        plan: "brand",
-        provider: "stripe",
-        referenceId: brand.organizationId,
-        status: "active",
-      },
+    await prisma.orm.public.Subscription.create({
+      plan: "brand",
+      provider: "stripe",
+      referenceId: brand.organizationId,
+      status: "active",
     });
 
     mockNeed();
@@ -511,8 +520,8 @@ describe("a problem brought to a company", () => {
     const answer = await answerInSteps({ id: requestId, kind: "request" });
 
     const [problems, course] = await Promise.all([
-      prisma.brandProblem.count({ where: { organizationId: brand.organizationId } }),
-      prisma.course.findUnique({ where: { id: answer.courseId } }),
+      countRows(prisma.orm.public.BrandProblem.where({ organizationId: brand.organizationId })),
+      prisma.orm.public.Course.where({ id: answer.courseId }).first(),
     ]);
 
     expect(problems).toBe(0);
@@ -527,7 +536,7 @@ describe("a problem brought to a company", () => {
     const problemId = await readRequestInSteps(requestId);
 
     await expect(
-      prisma.brandProblem.findUnique({ where: { id: problemId ?? "" } }),
+      prisma.orm.public.BrandProblem.where({ id: problemId ?? "" }).first(),
     ).resolves.toMatchObject({ answerable: false, courseId: null });
 
     await expect(startBrandPlan({ requestId })).resolves.toStrictEqual({ status: "nothingToPlan" });
@@ -538,8 +547,12 @@ describe("a problem brought to a company", () => {
     const key = { language: "en", organizationId: brand.organizationId };
     const title = "Get paid on time";
 
-    const suggested = await prisma.brandProblem.create({
-      data: { ...key, answerable: true, identityKey: title.toLowerCase(), summary: title, title },
+    const suggested = await prisma.orm.public.BrandProblem.create({
+      ...key,
+      answerable: true,
+      identityKey: title.toLowerCase(),
+      summary: title,
+      title,
     });
 
     const pick = (user: { id: string }) => {
@@ -582,10 +595,11 @@ describe("a problem brought to a company", () => {
       request: { files: [{ id: sourceId, kind: "table" }] },
     });
 
-    await prisma.brandSite.update({
-      data: { removedAt: new Date() },
-      where: { organizationId: brand.organizationId },
-    });
+    await found(
+      prisma.orm.public.BrandSite.where({ organizationId: brand.organizationId }).updateAll({
+        removedAt: new Date(),
+      }),
+    );
 
     await expect(startBrandPlan({ requestId })).resolves.toStrictEqual({ status: "notFound" });
     await expect(readRequest(requestId)).resolves.toBeNull();
@@ -631,13 +645,13 @@ describe("the plan it leads to", () => {
 
     await expect(listPlanLessons(goalId)).resolves.toStrictEqual(answer.lessonIds);
 
-    const skill = await prisma.lessonSkill.findFirstOrThrow({
-      where: { lessonId: answer.lessonIds[0] },
-    });
+    const skill = await prisma.orm.public.LessonSkill.where({
+      lessonId: answer.lessonIds[0] ?? "",
+    }).firstOrThrow();
 
-    const { organizationId } = await prisma.course.findUniqueOrThrow({
-      where: { id: answer.courseId },
-    });
+    const { organizationId } = await prisma.orm.public.Course.where({
+      id: answer.courseId,
+    }).firstOrThrow();
 
     const [later, extra] = await Promise.all([
       libraryChapterFixture({ homeCourseId: answer.courseId, organizationId }),
@@ -650,7 +664,7 @@ describe("the plan it leads to", () => {
       lessonSkillFixture({ lessonId: extra.id, skillId: skill.skillId }),
     ]);
 
-    await prisma.plan.update({ data: { inputsKey: "stale" }, where: { goalId } });
+    await found(prisma.orm.public.Plan.where({ goalId }).updateAll({ inputsKey: "stale" }));
     await refreshGoalPath({ goalId });
 
     await expect(listPlanLessons(goalId)).resolves.toStrictEqual(answer.lessonIds);
@@ -697,25 +711,26 @@ describe("the plan it leads to", () => {
 
     await expect(listPlanLessons(goalId)).resolves.toStrictEqual(lessonIds);
 
-    const [, second] = await prisma.planItem.findMany({
-      orderBy: { position: "asc" },
-      where: { plan: { goalId } },
-    });
+    const [, second] = await prisma.orm.public.PlanItem.where((row) =>
+      row.plan.some((plan) => plan.goalId.eq(goalId)),
+    )
+      .orderBy((row) => row.position.asc())
+      .all();
 
     expect(second?.kind).toBe("lesson");
     await expect(findFirstStop({ goalId })).resolves.toBeNull();
 
-    await prisma.plan.update({ data: { inputsKey: "stale" }, where: { goalId } });
+    await found(prisma.orm.public.Plan.where({ goalId }).updateAll({ inputsKey: "stale" }));
     await refreshGoalPath({ goalId });
 
     await expect(listPlanLessons(goalId)).resolves.toStrictEqual(lessonIds);
 
-    await expect(prisma.lesson.findUnique({ where: { id: lessonId } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.Lesson.where({ id: lessonId }).first()).resolves.toMatchObject({
       ownerId: user.id,
       visibility: "private",
     });
 
-    await expect(prisma.goal.findUnique({ where: { id: goalId } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.Goal.where({ id: goalId }).first()).resolves.toMatchObject({
       openingLessonId: lessonId,
     });
   });
@@ -738,7 +753,7 @@ describe("the plan it leads to", () => {
     const lesson = await loadQuestionLessonContext(access.lesson);
 
     const [saved, asked, seen] = await Promise.all([
-      prisma.lesson.findUnique({ include: { steps: true }, where: { id: lessonId } }),
+      prisma.orm.public.Lesson.where({ id: lessonId }).include("steps").first(),
       buildLibraryQuestionContextSnapshot({
         context: { kind: "lesson" },
         learner: { organizationId: brand.organizationId, userId: user.id },
@@ -751,7 +766,7 @@ describe("the plan it leads to", () => {
     expect(JSON.stringify([saved, asked, seen])).not.toContain("zebra-invoices");
 
     // Without the file, the numbers are still theirs, never an example.
-    await prisma.source.update({ data: { ownerId: null }, where: { id: sourceId } });
+    await found(prisma.orm.public.Source.where({ id: sourceId }).updateAll({ ownerId: null }));
     const unnamed = await readFirstScreen(lessonId);
 
     expect(unnamed).toMatchObject({ content: { visual: { fileId: sourceId } } });
@@ -771,17 +786,18 @@ describe("the plan it leads to", () => {
 
       if (index === 1) {
         // oxlint-disable-next-line no-await-in-loop -- The replan lands between two lessons.
-        await prisma.plan.update({ data: { inputsKey: "stale" }, where: { goalId } });
+        await found(prisma.orm.public.Plan.where({ goalId }).updateAll({ inputsKey: "stale" }));
         // oxlint-disable-next-line no-await-in-loop -- The replan lands between two lessons.
         await refreshGoalPath({ goalId });
       }
     }
 
-    const items = await prisma.planItem.findMany({
-      orderBy: { position: "asc" },
-      select: { kind: true, lessonId: true, stage: true, status: true },
-      where: { plan: { goalId } },
-    });
+    const items = await prisma.orm.public.PlanItem.where((row) =>
+      row.plan.some((plan) => plan.goalId.eq(goalId)),
+    )
+      .orderBy((row) => row.position.asc())
+      .select("kind", "lessonId", "stage", "status")
+      .all();
 
     expect(
       items.flatMap(({ kind, lessonId, status }) =>
@@ -799,10 +815,11 @@ describe("the plan it leads to", () => {
     const { organizationId, product } = brand;
     const place = { language: "en", organizationId };
 
-    const lesson = await prisma.lesson.update({
-      data: { contentStatus: "completed" },
-      where: { id: answer.lessonIds[0] },
-    });
+    const lesson = await found(
+      prisma.orm.public.Lesson.where({ id: answer.lessonIds[0] ?? "" }).updateAll({
+        contentStatus: "completed",
+      }),
+    );
 
     const [home, offered, byProblem, byLesson] = await Promise.all([
       getSitePage(place),
@@ -825,7 +842,11 @@ describe("the plan it leads to", () => {
   it("starts from what the product's customers already know, shared or one person's alone", async () => {
     const customersKnow = "They send invoices every week.";
     const [brand, user] = await Promise.all([company(), userFixture()]);
-    await prisma.product.update({ data: { customersKnow }, where: { id: brand.product.id } });
+
+    await found(
+      prisma.orm.public.Product.where({ id: brand.product.id }).updateAll({ customersKnow }),
+    );
+
     mockAnswer(4);
 
     for (const isPersonal of [false, true]) {
@@ -862,11 +883,12 @@ describe("the plan it leads to", () => {
     await study({ goalId, lessonId: first });
     await writeFirstStopInSteps(goalId);
 
-    const items = await prisma.planItem.findMany({
-      orderBy: { position: "asc" },
-      select: { kind: true, stage: true },
-      where: { plan: { goalId } },
-    });
+    const items = await prisma.orm.public.PlanItem.where((row) =>
+      row.plan.some((plan) => plan.goalId.eq(goalId)),
+    )
+      .orderBy((row) => row.position.asc())
+      .select("kind", "stage")
+      .all();
 
     expect(items.filter((item) => item.kind === "lesson")).toHaveLength(5);
     expect(new Set(items.map((item) => item.stage)).size).toBe(1);
@@ -888,12 +910,16 @@ describe("the plan it leads to", () => {
 
     await expect(prepare()).resolves.toStrictEqual([first]);
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: new Date(), status: "done" },
-      where: { facts: { equals: true, path: ["firstStop"] }, plan: { goalId } },
-    });
+    await prisma.orm.public.PlanItem.where((row, tools) =>
+      and(
+        jsonAt(tools, row.facts, ["firstStop"]).eq(true),
+        row.plan.some((plan) => plan.goalId.eq(goalId)),
+      ),
+    ).updateAndCount({ completedAt: new Date(), status: "done" });
 
-    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: first } });
+    await found(
+      prisma.orm.public.Lesson.where({ id: first }).updateAll({ contentStatus: "completed" }),
+    );
 
     await expect(prepare()).resolves.toStrictEqual([second]);
   });
@@ -917,7 +943,7 @@ describe("the plan it leads to", () => {
 
   it("gives a guest who makes an account meanwhile the opening made from their words", async () => {
     const { answer, goalId, user } = await planned();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).updateAll({ isAnonymous: true }));
     const account = await userFixture();
     const target = await findFirstStop({ goalId });
 
@@ -937,11 +963,12 @@ describe("the plan it leads to", () => {
     expect(isGuest).toBe(false);
 
     await expect(
-      prisma.planItem.findFirstOrThrow({
-        include: { lesson: true },
-        orderBy: { position: "asc" },
-        where: { plan: { goal: { userId: account.id } } },
-      }),
+      prisma.orm.public.PlanItem.where((row) =>
+        row.plan.some((plan) => plan.goal.some((goal) => goal.userId.eq(account.id))),
+      )
+        .orderBy((row) => row.position.asc())
+        .include("lesson")
+        .firstOrThrow(),
     ).resolves.toMatchObject({ lesson: { id: lessonId, ownerId: account.id } });
 
     await expect(

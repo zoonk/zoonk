@@ -42,10 +42,12 @@ export async function getEssay({
     loadEssayDrafts({ itemId: item.id, sessionId, userId }),
     countWritingExtrasLeft({ localDate, tx: prisma, userId }),
     admissionId
-      ? prisma.attempt.findFirst({
-          select: { id: true },
-          where: { id: getWritingAttemptId({ admissionId, itemId: item.id }), userId },
+      ? prisma.orm.public.Attempt.where({
+          id: getWritingAttemptId({ admissionId, itemId: item.id }),
+          userId,
         })
+          .select("id")
+          .first()
       : null,
     writing &&
       loadWritingTask({

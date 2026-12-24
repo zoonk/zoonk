@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { and, countRows, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,
@@ -51,7 +51,7 @@ describe("content fix regressions", () => {
     });
 
     expect({
-      chaptersLeft: await prisma.courseChapter.count({ where: { courseId: course.id } }),
+      chaptersLeft: await countRows(prisma.orm.public.CourseChapter.where({ courseId: course.id })),
       decided: decided.status,
     }).toStrictEqual({ chaptersLeft: 1, decided: "invalid" });
   });
@@ -132,19 +132,17 @@ describe("content fix regressions", () => {
       ],
     };
 
-    const row = await prisma.examSkillGraph.create({
-      data: {
-        createdAt: new Date("2026-01-01"),
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date("2026-01-01"),
-        graph,
-        language: blueprint.language,
-        model: "test",
-        primaryCourseId: course.id,
-        promptVersion: "test",
-        runId: "test",
-        updatedAt: new Date("2026-01-01"),
-      },
+    const row = await prisma.orm.public.ExamSkillGraph.create({
+      createdAt: new Date("2026-01-01"),
+      examBlueprintId: blueprint.id,
+      generatedAt: new Date("2026-01-01"),
+      graph,
+      language: blueprint.language,
+      model: "test",
+      primaryCourseId: course.id,
+      promptVersion: "test",
+      runId: "test",
+      updatedAt: new Date("2026-01-01"),
     });
 
     const extraSkills = graph.skills.map((entry) => ({
@@ -166,7 +164,7 @@ describe("content fix regressions", () => {
 
     expect(fix.effects).toStrictEqual([{ kind: "activeExamPlansMayChange" }]);
 
-    const stored = await prisma.examSkillGraph.findUniqueOrThrow({ where: { id: row.id } });
+    const stored = await prisma.orm.public.ExamSkillGraph.where({ id: row.id }).firstOrThrow();
 
     expect(stored.graph).toMatchObject({ extraSkills });
 
@@ -191,11 +189,12 @@ describe("content fix regressions", () => {
     const { key } = await signInApprover();
     await approve({ fixId: inverse.fix.id, key });
 
-    const repairs = await prisma.followUp.findMany({
-      orderBy: { requestedAt: "asc" },
-      select: { input: true },
-      where: { key: { in: [fix.id, inverse.fix.id] }, kind: "repairExamGraphPlans" },
-    });
+    const repairs = await prisma.orm.public.FollowUp.where((owed) =>
+      and(owed.key.in([fix.id, inverse.fix.id]), owed.kind.eq("repairExamGraphPlans")),
+    )
+      .orderBy((followUp) => followUp.requestedAt.asc())
+      .select("input")
+      .all();
 
     // Approving starts the active plans' repair; the revert also names the extra it removes.
     expect(repairs.map((repair) => repair.input)).toStrictEqual([
@@ -228,15 +227,13 @@ describe("content fix regressions", () => {
         ],
       };
 
-      const row = await prisma.languageSkillGraph.create({
-        data: {
-          generatedAt: new Date(),
-          graph,
-          model: "test",
-          promptKey: randomUUID(),
-          promptVersion: "test",
-          runId: "test",
-        },
+      const row = await prisma.orm.public.LanguageSkillGraph.create({
+        generatedAt: new Date(),
+        graph,
+        model: "test",
+        promptKey: randomUUID(),
+        promptVersion: "test",
+        runId: "test",
       });
 
       await signInProposer();

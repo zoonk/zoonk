@@ -2,7 +2,7 @@ import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
 import { getBrandAmounts } from "@zoonk/brand-prices/amounts";
-import { type Subscription, prisma } from "@zoonk/db";
+import { type Subscription, and, prisma } from "@zoonk/db";
 import { z } from "zod";
 import { type BrandActor } from "../_utils/brand-actor";
 import { type BrandActionResult, defineBrandAction } from "../approvals/define-brand-action";
@@ -18,16 +18,17 @@ import { syncCompanySubscription } from "./handle-company-event";
 import { settleUnsavedCheckout } from "./settle-checkout";
 
 function findLiveSubscription(organizationId: string): Promise<Subscription | null> {
-  return prisma.subscription.findFirst({
-    orderBy: { id: "desc" },
-    where: {
-      endedAt: null,
-      plan: COMPANY_PLAN.name,
-      provider: "stripe",
-      referenceId: organizationId,
-      status: { notIn: ["canceled", "incomplete", "incomplete_expired"] },
-    },
-  });
+  return prisma.orm.public.Subscription.where((row) =>
+    and(
+      row.endedAt.isNull(),
+      row.plan.eq(COMPANY_PLAN.name),
+      row.provider.eq("stripe"),
+      row.referenceId.eq(organizationId),
+      row.status.notIn(["canceled", "incomplete", "incomplete_expired"]),
+    ),
+  )
+    .orderBy((row) => row.id.desc())
+    .first();
 }
 
 function isEnding(subscription: Subscription): boolean {
@@ -68,11 +69,8 @@ async function openCheckout(actor: BrandActor): Promise<BrandActionResult> {
   const { organizationId, slug, userId } = actor;
 
   const [user, { domain }, price] = await Promise.all([
-    prisma.user.findUniqueOrThrow({ select: { email: true }, where: { id: userId } }),
-    prisma.organization.findUniqueOrThrow({
-      select: { domain: true },
-      where: { id: organizationId },
-    }),
+    prisma.orm.public.User.where({ id: userId }).select("email").firstOrThrow(),
+    prisma.orm.public.Organization.where({ id: organizationId }).select("domain").firstOrThrow(),
     getCompanyPriceId(),
   ]);
 

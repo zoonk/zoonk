@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, or } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
@@ -97,10 +97,9 @@ async function quoteProblem(
     return null;
   }
 
-  const steps = await db.step.findMany({
-    select: { content: true, id: true, kind: true, position: true },
-    where: { lessonId, ...CURRENT_STEPS },
-  });
+  const steps = await db.orm.public.Step.where({ lessonId, ...CURRENT_STEPS })
+    .select("content", "id", "kind", "position")
+    .all();
 
   const screens = steps.map((step) => ({
     ...step,
@@ -166,14 +165,15 @@ async function deletedExplanationProblem(
     .filter((change) => change.op === "set" && change.model === "Item")
     .map((change) => change.id);
 
-  const deleted = await db.answerExplanation.findFirst({
-    select: { id: true },
-    where: {
-      OR: [{ stepId: { in: [...screenContents(changes).keys()] } }, { itemId: { in: itemIds } }],
-      id: { in: explanationIds },
-      model: { not: COMPANY_WRITER },
-    },
-  });
+  const deleted = await db.orm.public.AnswerExplanation.where((row) =>
+    and(
+      or(row.stepId.in([...screenContents(changes).keys()]), row.itemId.in(itemIds)),
+      row.id.in(explanationIds),
+      row.model.neq(COMPANY_WRITER),
+    ),
+  )
+    .select("id")
+    .first();
 
   return deleted
     ? `Fixing a screen or a question deletes its saved answer explanations, AnswerExplanation ${deleted.id} among them. Leave that change out; a new one is written from the fixed content.`

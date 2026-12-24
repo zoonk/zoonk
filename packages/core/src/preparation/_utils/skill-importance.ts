@@ -1,4 +1,4 @@
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, prisma } from "@zoonk/db";
 import "server-only";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
@@ -22,22 +22,13 @@ async function loadBankDifficulty({
   examBlueprintId: string | null;
   skillIds: string[];
 }): Promise<Map<string, { count: number; sum: number }>> {
-  const rows = await prisma.item.groupBy({
-    _avg: { difficulty: true },
-    _count: { difficulty: true },
-    by: ["skillId"],
-    where: {
-      difficulty: { not: null },
-      skillId: { in: skillIds },
-      ...getItemAudienceFilter({ bank, examBlueprintId }),
-    },
-  });
+  const rows = await prisma.orm.public.Item.where(getItemAudienceFilter({ bank, examBlueprintId }))
+    .where((item) => and(item.difficulty.isNotNull(), item.skillId.in(skillIds)))
+    .groupBy("skillId")
+    .aggregate((aggregate) => ({ average: aggregate.avg("difficulty"), count: aggregate.count() }));
 
   return new Map(
-    rows.map((row) => [
-      row.skillId,
-      { count: row._count.difficulty, sum: (row._avg.difficulty ?? 0) * row._count.difficulty },
-    ]),
+    rows.map((row) => [row.skillId, { count: row.count, sum: (row.average ?? 0) * row.count }]),
   );
 }
 

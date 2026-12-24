@@ -1,7 +1,7 @@
 import "server-only";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
-import { type StepKind, prisma } from "@zoonk/db";
+import { type StepKind, and, prisma, related } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { libraryRowsFor } from "../../_utils/library-visibility";
 import { type PrivateTo } from "../../private-to";
@@ -95,34 +95,32 @@ export async function loadChapterLessons({
     return [];
   }
 
-  const placements = await prisma.chapterLesson.findMany({
-    include: {
-      lesson: {
-        select: {
-          canDo: true,
-          spec: true,
-          steps: {
-            orderBy: { position: "asc" },
-            select: { content: true, kind: true },
-            where: CURRENT_STEPS,
-          },
-          summary: true,
-          title: true,
-        },
-      },
-    },
-    orderBy: { position: "asc" },
-    where: { chapterId, lesson: libraryRowsFor(readers) },
-  });
+  const placements = await prisma.orm.public.ChapterLesson.where((row) =>
+    and(row.chapterId.eq(chapterId), row.lesson.some(libraryRowsFor(readers))),
+  )
+    .orderBy((row) => row.position.asc())
+    .include("lesson", (lesson) =>
+      lesson.select("canDo", "spec", "summary", "title").include("steps", (steps) =>
+        steps
+          .where(CURRENT_STEPS)
+          .orderBy((entry) => entry.position.asc())
+          .select("content", "kind"),
+      ),
+    )
+    .all();
 
   const ownPosition = placements.find((placement) => placement.lessonId === lessonId)?.position;
 
   return placements
     .filter((placement) => placement.lessonId !== lessonId)
-    .map(({ lesson, position }) => ({
-      canDo: lesson.canDo ?? undefined,
-      order: ownPosition !== undefined && position < ownPosition ? "before" : "after",
-      title: lesson.title,
-      ...describeLesson(lesson),
-    }));
+    .map(({ lesson: placed, position }) => {
+      const lesson = related(placed);
+
+      return {
+        canDo: lesson.canDo ?? undefined,
+        order: ownPosition !== undefined && position < ownPosition ? "before" : "after",
+        title: lesson.title,
+        ...describeLesson(lesson),
+      };
+    });
 }

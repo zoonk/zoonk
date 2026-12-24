@@ -12,18 +12,17 @@ describe(purgeExpiredAuthRecords, () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(now);
 
-    const user = await prisma.user.create({
-      data: { email: `${randomUUID()}@example.test`, name: "Retention" },
+    const user = await prisma.orm.public.User.create({
+      email: `${randomUUID()}@example.test`,
+      name: "Retention",
     });
 
     const sessions = await Promise.all(
       [-1, 0, 1].map((offset) =>
-        prisma.session.create({
-          data: {
-            expiresAt: new Date(now.getTime() + offset),
-            token: randomUUID(),
-            userId: user.id,
-          },
+        prisma.orm.public.Session.create({
+          expiresAt: new Date(now.getTime() + offset),
+          token: randomUUID(),
+          userId: user.id,
         }),
       ),
     );
@@ -31,7 +30,9 @@ describe(purgeExpiredAuthRecords, () => {
     await purgeExpiredAuthRecords();
 
     await expect(
-      prisma.session.findMany({ orderBy: { expiresAt: "asc" }, where: { userId: user.id } }),
+      prisma.orm.public.Session.where({ userId: user.id })
+        .orderBy((row) => row.expiresAt.asc())
+        .all(),
     ).resolves.toStrictEqual(sessions.slice(1));
   });
 
@@ -40,8 +41,9 @@ describe(purgeExpiredAuthRecords, () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(now);
 
-    const user = await prisma.user.create({
-      data: { email: `${randomUUID()}@example.test`, name: "Retention" },
+    const user = await prisma.orm.public.User.create({
+      email: `${randomUUID()}@example.test`,
+      name: "Retention",
     });
 
     const tokenAt = (offset: number) => ({
@@ -53,25 +55,23 @@ describe(purgeExpiredAuthRecords, () => {
     });
 
     const [, rotated, live] = await Promise.all([
-      prisma.oauthRefreshToken.create({ data: tokenAt(-1) }),
-      prisma.oauthRefreshToken.create({ data: { ...tokenAt(0), revoked: now, rotatedAt: now } }),
-      prisma.oauthRefreshToken.create({ data: tokenAt(1) }),
+      prisma.orm.public.OauthRefreshToken.create(tokenAt(-1)),
+      prisma.orm.public.OauthRefreshToken.create({ ...tokenAt(0), revoked: now, rotatedAt: now }),
+      prisma.orm.public.OauthRefreshToken.create(tokenAt(1)),
     ]);
 
     const [, liveAccess] = await Promise.all([
-      prisma.oauthAccessToken.create({ data: { ...tokenAt(-1), refreshId: live.id } }),
-      prisma.oauthAccessToken.create({ data: { ...tokenAt(0), refreshId: live.id } }),
+      prisma.orm.public.OauthAccessToken.create({ ...tokenAt(-1), refreshId: live.id }),
+      prisma.orm.public.OauthAccessToken.create({ ...tokenAt(0), refreshId: live.id }),
     ]);
 
     const deviceCodes = await Promise.all(
       [-1, 0].map((offset) =>
-        prisma.deviceCode.create({
-          data: {
-            deviceCode: randomUUID(),
-            expiresAt: new Date(now.getTime() + offset),
-            status: "pending",
-            userCode: randomUUID(),
-          },
+        prisma.orm.public.DeviceCode.create({
+          deviceCode: randomUUID(),
+          expiresAt: new Date(now.getTime() + offset),
+          status: "pending",
+          userCode: randomUUID(),
         }),
       ),
     );
@@ -79,12 +79,13 @@ describe(purgeExpiredAuthRecords, () => {
     await purgeExpiredAuthRecords();
 
     const [refreshTokens, accessTokens, remainingCodes] = await Promise.all([
-      prisma.oauthRefreshToken.findMany({
-        orderBy: { expiresAt: "asc" },
-        where: { userId: user.id },
-      }),
-      prisma.oauthAccessToken.findMany({ where: { userId: user.id } }),
-      prisma.deviceCode.findMany({ where: { id: { in: deviceCodes.map((code) => code.id) } } }),
+      prisma.orm.public.OauthRefreshToken.where({ userId: user.id })
+        .orderBy((row) => row.expiresAt.asc())
+        .all(),
+      prisma.orm.public.OauthAccessToken.where({ userId: user.id }).all(),
+      prisma.orm.public.DeviceCode.where((row) =>
+        row.id.in(deviceCodes.map((code) => code.id)),
+      ).all(),
     ]);
 
     expect(refreshTokens.map((token) => token.id)).toStrictEqual([rotated.id, live.id]);
@@ -100,13 +101,11 @@ describe(purgeExpiredAuthRecords, () => {
 
     const records = await Promise.all(
       [-1, 0, 1].map((offset) =>
-        prisma.accessRecord.create({
-          data: {
-            createdAt: new Date(boundary.getTime() + offset),
-            id: randomUUID(),
-            ipAddress: "203.0.113.1",
-            userId,
-          },
+        prisma.orm.public.AccessRecord.create({
+          createdAt: new Date(boundary.getTime() + offset),
+          id: randomUUID(),
+          ipAddress: "203.0.113.1",
+          userId,
         }),
       ),
     );
@@ -114,7 +113,9 @@ describe(purgeExpiredAuthRecords, () => {
     await purgeExpiredAuthRecords();
 
     await expect(
-      prisma.accessRecord.findMany({ orderBy: { createdAt: "asc" }, where: { userId } }),
+      prisma.orm.public.AccessRecord.where({ userId })
+        .orderBy((row) => row.createdAt.asc())
+        .all(),
     ).resolves.toStrictEqual(records.slice(1));
   });
 });

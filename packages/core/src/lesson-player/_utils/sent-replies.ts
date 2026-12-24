@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 import { withTileWords } from "../../player/contracts/prepare-lesson-data";
 import { writeSentReply } from "../../player/contracts/sent-reply";
@@ -27,17 +27,19 @@ export async function loadSentReplies({
 }): Promise<ReadonlyMap<string, string>> {
   const since = await loadProgressSince({ lessonId: row.lessonId, organizationId, until, userId });
 
-  const rights = await prisma.attempt.findMany({
-    orderBy: { answeredAt: "asc" },
-    select: { answer: true, stepId: true },
-    where: {
-      ...NOT_MISTAKE_PRACTICE,
-      answeredAt: { gte: since },
-      isCorrect: true,
-      step: { id: { not: row.id }, kind: "reply", lessonId: row.lessonId },
-      userId,
-    },
-  });
+  const rights = await prisma.orm.public.Attempt.where({ isCorrect: true, userId })
+    .where(NOT_MISTAKE_PRACTICE)
+    .where((attempt) =>
+      and(
+        attempt.answeredAt.gte(since),
+        attempt.step.some((step) =>
+          and(step.id.neq(row.id), step.kind.eq("reply"), step.lessonId.eq(row.lessonId)),
+        ),
+      ),
+    )
+    .orderBy((attempt) => attempt.answeredAt.asc())
+    .select("answer", "stepId")
+    .all();
 
   if (rights.length === 0) {
     return new Map();

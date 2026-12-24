@@ -196,7 +196,7 @@ export async function offerCountry({
 
   const profile =
     kind === "homeCountry"
-      ? await prisma.userLearningProfile.findUnique({ where: { userId: goal.userId } })
+      ? await prisma.orm.public.UserLearningProfile.where({ userId: goal.userId }).first()
       : null;
 
   const ownCountry = getLanguageCountry(goal.language);

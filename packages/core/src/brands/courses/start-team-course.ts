@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma, queryRows, sql } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import {
@@ -33,12 +33,16 @@ export type StartTeamCourseResult =
 async function keepForMembers(membership: { organizationId: string; userId: string }) {
   const { organizationId, userId } = membership;
 
-  return prisma.$transaction(async (tx) => {
-    const members = await tx.$queryRaw<{ id: string }[]>`
+  return prisma.transaction(async (tx) => {
+    const members = await queryRows(
+      sql`
       SELECT id FROM members
       WHERE organization_id = ${organizationId}::uuid AND user_id = ${userId}::uuid
       FOR SHARE
-    `;
+    `,
+      { id: "pg/text@1" },
+      tx,
+    );
 
     if (members.length > 0) {
       return true;
@@ -53,7 +57,7 @@ async function keepForMembers(membership: { organizationId: string; userId: stri
 async function openPlan(place: { goalId: string; organizationId: string; userId: string }) {
   const { goalId, organizationId, userId } = place;
 
-  await prisma.$transaction((tx) =>
+  await prisma.transaction((tx) =>
     setActiveGoal(tx, { activeGoalId: goalId, organizationId, userId }),
   );
 
@@ -63,9 +67,7 @@ async function openPlan(place: { goalId: string; organizationId: string; userId:
     getLearningProfileCacheTag(userId),
   ]);
 
-  const person = await prisma.brandPerson.findUnique({
-    where: { organizationUser: { organizationId, userId } },
-  });
+  const person = await prisma.orm.public.BrandPerson.where({ organizationId, userId }).first();
 
   return !person?.consentedAt;
 }
@@ -96,14 +98,13 @@ export async function startTeamCourse({
   const [viewer, course] = await Promise.all([
     getEntitlementViewerFor(userId),
     isUuid(courseId)
-      ? prisma.course.findFirst({
-          where: {
-            ...TEAM_COURSE,
-            archivedAt: null,
-            id: courseId,
-            organization: { brandSite: { removedAt: null }, id: organizationId },
-          },
-        })
+      ? prisma.orm.public.Course.where({ ...TEAM_COURSE, archivedAt: null, id: courseId })
+          .where((offered) =>
+            offered.organization.some((company) =>
+              and(company.brandSite.some({ removedAt: null }), company.id.eq(organizationId)),
+            ),
+          )
+          .first()
       : null,
   ]);
 

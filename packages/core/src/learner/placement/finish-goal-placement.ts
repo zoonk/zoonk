@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, found, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { logWarning } from "@zoonk/utils/logger";
@@ -28,17 +28,18 @@ async function declinePlacement(goal: Goal) {
   const declined = await writeLearnerChange(
     { planInputs: true, userId: goal.userId },
     async (tx) => {
-      const current = await tx.goal.findUnique({ where: { id: goal.id } });
+      const current = await tx.orm.public.Goal.where({ id: goal.id }).first();
       const details = isJsonObject(current?.details) ? current.details : {};
 
       if (!current || details.placementDeclined === true) {
         return unchanged(null);
       }
 
-      await tx.goal.update({
-        data: { details: { ...details, placementDeclined: true } },
-        where: { id: goal.id },
-      });
+      await found(
+        tx.orm.public.Goal.where({ id: goal.id }).updateAll({
+          details: { ...details, placementDeclined: true },
+        }),
+      );
 
       return current;
     },

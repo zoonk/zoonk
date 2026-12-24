@@ -1,5 +1,5 @@
 import "server-only";
-import { type LessonGetPayload, type LibraryVisibility, prisma } from "@zoonk/db";
+import { type Lesson, type LibraryVisibility, prisma, related } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { getLibraryChapterCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { loadLessonIcons } from "../../lesson-player/_utils/lesson-marks";
@@ -23,20 +23,17 @@ export type ChapterLessonMap = {
 
 type ChapterVersion = { chapterId: string; version: number };
 
-const LESSON_MAP_SELECT = {
-  contentStatus: true,
-  id: true,
-  organizationId: true,
-  ownerId: true,
-  summary: true,
-  title: true,
-  visibility: true,
-} as const;
+const LESSON_MAP_COLUMNS = [
+  "contentStatus",
+  "id",
+  "organizationId",
+  "ownerId",
+  "summary",
+  "title",
+  "visibility",
+] as const satisfies readonly (keyof Lesson)[];
 
-type PlacedLesson = {
-  lesson: LessonGetPayload<{ select: typeof LESSON_MAP_SELECT }>;
-  position: number;
-};
+type PlacedLesson = { lesson: Pick<Lesson, (typeof LESSON_MAP_COLUMNS)[number]>; position: number };
 
 function isWrittenMap({ lesson }: PlacedLesson): boolean {
   return lesson.contentStatus === "completed";
@@ -84,18 +81,20 @@ async function readChapterLessonMaps({
 
   const chapterIds = chapters.map((chapter) => chapter.chapterId);
 
-  const placements = await prisma.chapterLesson.findMany({
-    orderBy: { position: "asc" },
-    select: { chapterId: true, lesson: { select: LESSON_MAP_SELECT } },
-    where: { chapterId: { in: chapterIds } },
-  });
+  const placements = await prisma.orm.public.ChapterLesson.where((row) =>
+    row.chapterId.in(chapterIds),
+  )
+    .orderBy((row) => row.position.asc())
+    .select("chapterId")
+    .include("lesson", (lesson) => lesson.select(...LESSON_MAP_COLUMNS))
+    .all();
 
   const grouped = Map.groupBy(placements, (placement) => placement.chapterId);
 
   const placed = chapterIds.map((chapterId) => ({
     chapterId,
     lessons: (grouped.get(chapterId) ?? []).map(({ lesson }, index) => ({
-      lesson,
+      lesson: related(lesson),
       position: index + 1,
     })),
   }));
@@ -120,14 +119,19 @@ async function readChapterLessonMaps({
 
 /** Each app has its own cache and the API writes lessons, so a fresh key sees its writes. */
 async function findChapterVersions(chapterIds: readonly string[]): Promise<ChapterVersion[]> {
-  const placements = await prisma.chapterLesson.findMany({
-    select: { chapterId: true, lesson: { select: { updatedAt: true } } },
-    where: { chapterId: { in: [...chapterIds] } },
-  });
+  const placements = await prisma.orm.public.ChapterLesson.where((chapterLesson) =>
+    chapterLesson.chapterId.in([...chapterIds]),
+  )
+    .select("chapterId")
+    .include("lesson", (lesson) => lesson.select("updatedAt"))
+    .all();
 
   const versions = placements.reduce(
     (latest, { chapterId, lesson }) =>
-      latest.set(chapterId, Math.max(latest.get(chapterId) ?? 0, lesson.updatedAt.getTime())),
+      latest.set(
+        chapterId,
+        Math.max(latest.get(chapterId) ?? 0, related(lesson).updatedAt.getTime()),
+      ),
     new Map<string, number>(),
   );
 

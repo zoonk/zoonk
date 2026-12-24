@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma, queryRows, sql } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { listeningContentSchema } from "../../library/listening/listening-content";
 import { readMockPlays } from "./_utils/mock-plays";
@@ -16,10 +16,15 @@ async function findPlayLimit({
   itemIds: string[];
   setId: string;
 }): Promise<number | null> {
-  const set = await prisma.itemSet.findFirst({
-    select: { content: true },
-    where: { id: setId, items: { some: { id: { in: itemIds } } }, kind: "audio" },
-  });
+  const set = await prisma.orm.public.ItemSet.where((row) =>
+    and(
+      row.id.eq(setId),
+      row.items.some((entry) => entry.id.in(itemIds)),
+      row.kind.eq("audio"),
+    ),
+  )
+    .select("content")
+    .first();
 
   const content = set ? listeningContentSchema.safeParse(set.content) : null;
   return content?.success ? content.data.plays : null;
@@ -59,7 +64,8 @@ export async function recordMockPlay({
   }
 
   const counted = await writeLearnerChange({ userId: found.owned.userId }, async (tx) => {
-    const rows = await tx.$queryRaw<{ played: number }[]>`
+    const rows = await queryRows(
+      sql`
     UPDATE mock_exams
     SET listening_plays = jsonb_set(
           listening_plays,
@@ -72,7 +78,10 @@ export async function recordMockPlay({
       AND section_index = ${mock.sectionIndex}
       AND COALESCE((listening_plays ->> ${setId}::text)::int, 0) < ${limit}
     RETURNING (listening_plays ->> ${setId}::text)::int AS played
-  `;
+  `,
+      { played: "pg/int4@1" },
+      tx,
+    );
 
     return rows.length > 0 ? rows : unchanged(rows);
   });
@@ -83,10 +92,9 @@ export async function recordMockPlay({
     return { played, status: "counted" };
   }
 
-  const stored = await prisma.mockExam.findUnique({
-    select: { listeningPlays: true, sectionIndex: true, status: true },
-    where: { id: mock.id },
-  });
+  const stored = await prisma.orm.public.MockExam.where({ id: mock.id })
+    .select("listeningPlays", "sectionIndex", "status")
+    .first();
 
   if (stored?.status !== "active" || stored.sectionIndex !== mock.sectionIndex) {
     return { status: "notRunning" };

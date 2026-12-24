@@ -1,6 +1,6 @@
 import "server-only";
 import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getMemoryCacheTag } from "../cache/tags";
 import { oweAudienceBackgroundReview } from "../goals/_utils/owe-audience-judgments";
@@ -17,7 +17,7 @@ export async function checkFactSensitivity({
   factId: string;
   statement: string;
 }): Promise<void> {
-  const fact = await prisma.memoryFact.findFirst({ where: { id: factId, statement } });
+  const fact = await prisma.orm.public.MemoryFact.where({ id: factId, statement }).first();
 
   if (!fact) {
     return;
@@ -33,15 +33,19 @@ export async function checkFactSensitivity({
   }
 
   const changed = await writeLearnerChange({ userId: fact.userId }, async (tx) => {
-    const current = await tx.memoryFact.findUnique({
-      where: { id: factId, statement, userId: fact.userId },
-    });
+    const current = await tx.orm.public.MemoryFact.where({
+      id: factId,
+      statement,
+      userId: fact.userId,
+    }).first();
 
     if (!current || current.sensitive === verdict.sensitive) {
       return unchanged(false);
     }
 
-    await tx.memoryFact.update({ data: { sensitive: verdict.sensitive }, where: { id: factId } });
+    await found(
+      tx.orm.public.MemoryFact.where({ id: factId }).updateAll({ sensitive: verdict.sensitive }),
+    );
 
     if (current.status === "active" && current.category === "background") {
       await oweAudienceBackgroundReview({ tx, userId: fact.userId });

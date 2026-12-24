@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, executeSql, found, prisma, queryRows, sql } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../../cache/tags";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -54,10 +54,9 @@ async function findPlanBlock(mock: MockSitting): Promise<PlanBlock | null> {
     return null;
   }
 
-  const block = await prisma.studySessionBlock.findUnique({
-    select: { sessionId: true },
-    where: { id: mock.blockId },
-  });
+  const block = await prisma.orm.public.StudySessionBlock.where({ id: mock.blockId })
+    .select("sessionId")
+    .first();
 
   const owned = block
     ? await findStudyBlockFor({
@@ -98,17 +97,18 @@ async function keepAskedQuestions({
   tx: TransactionClient;
 }) {
   const asked = getAskedItemIds(mock.conditions).map((entry) => entry.itemId);
-  const block = await tx.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  const block = await tx.orm.public.StudySessionBlock.where({ id: blockId }).firstOrThrow();
   const payload = readBlockPayload(block);
 
   if (
     asked.length !== payload.itemIds.length ||
     asked.some((id, index) => id !== payload.itemIds[index])
   ) {
-    await tx.studySessionBlock.update({
-      data: { payload: { ...payload, itemIds: asked } },
-      where: { id: blockId },
-    });
+    await found(
+      tx.orm.public.StudySessionBlock.where({ id: blockId }).updateAll({
+        payload: { ...payload, itemIds: asked },
+      }),
+    );
   }
 }
 
@@ -157,9 +157,13 @@ async function settleProgress({
   const { finishedAt, mock } = facts;
 
   return writeLearnerChange({ planInputs: true, userId: mock.userId }, async (tx) => {
-    const [locked] = await tx.$queryRaw<{ result: unknown; status: string }[]>`
+    const [locked] = await queryRows(
+      sql`
       SELECT status, result FROM mock_exams WHERE id = ${mock.id}::uuid FOR UPDATE
-    `;
+    `,
+      { result: { codecId: "pg/jsonb@1", nullable: true }, status: "pg/text@1" },
+      tx,
+    );
 
     const zone = mock.blockId
       ? timeZone
@@ -188,7 +192,8 @@ async function settleProgress({
       transaction: tx,
     });
 
-    await tx.$executeRaw`
+    await executeSql(
+      sql`
       UPDATE attempts
       SET evidence = CASE WHEN answer->'mockReplay' = 'true'::jsonb
         THEN 'replay'::"AttemptEvidence" ELSE 'independent'::"AttemptEvidence" END
@@ -196,7 +201,9 @@ async function settleProgress({
         AND user_id = ${mock.userId}::uuid
         AND skill_id IS NOT NULL
         AND answer <> ${JSON.stringify(MOCK_BLANK_ANSWER)}::jsonb
-    `;
+    `,
+      tx,
+    );
 
     const reached = await creditMock({ facts, timeZone: zone, tx });
     const measuredAfter = await measureIn({ facts: facts.preparation, now: finishedAt, tx });
@@ -212,7 +219,7 @@ async function settleProgress({
       reached,
     };
 
-    await tx.mockExam.update({ data: { result }, where: { id: mock.id } });
+    await found(tx.orm.public.MockExam.where({ id: mock.id }).updateAll({ result }));
 
     return { recorded, zone };
   });
@@ -229,11 +236,11 @@ async function finishSettledMock({
   mock: MockSitting;
   timeZone: string;
 }): Promise<boolean> {
-  return prisma.$transaction(async (tx) => {
-    const { count } = await tx.mockExam.updateMany({
-      data: { status: "finished" },
-      where: { id: mock.id, status: "handedIn" },
-    });
+  return prisma.transaction(async (tx) => {
+    const count = await tx.orm.public.MockExam.where({
+      id: mock.id,
+      status: "handedIn",
+    }).updateAndCount({ status: "finished" });
 
     if (count > 0) {
       await oweFollowUps({

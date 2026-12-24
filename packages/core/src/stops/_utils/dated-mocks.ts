@@ -62,7 +62,7 @@ export async function loadTurnStates({
   targetDate,
   today,
 }: {
-  client?: Pick<TransactionClient, "studySessionBlock">;
+  client?: Pick<TransactionClient, "orm">;
   settings: Pick<PlanSettings, "mocks">;
   targetDate: Date | null;
   today: Date;
@@ -72,10 +72,9 @@ export async function loadTurnStates({
 
   const blocks =
     blockIds.length > 0
-      ? await client.studySessionBlock.findMany({
-          select: { id: true, startedAt: true, status: true },
-          where: { id: { in: blockIds } },
-        })
+      ? await client.orm.public.StudySessionBlock.where((row) => row.id.in(blockIds))
+          .select("id", "startedAt", "status")
+          .all()
       : [];
 
   const byId = new Map(blocks.map((block) => [block.id, block]));

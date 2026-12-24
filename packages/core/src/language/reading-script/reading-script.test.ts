@@ -130,10 +130,9 @@ describe("reading Serbian in Latin", () => {
     expect(filled).toMatchObject({ result: { feedback: "Ljubav is love.", isCorrect: true } });
     expect(arranged).toMatchObject({ result: { isCorrect: true } });
 
-    const attempts = await prisma.attempt.findMany({
-      select: { answer: true, stepId: true },
-      where: { userId: user.id },
-    });
+    const attempts = await prisma.orm.public.Attempt.where({ userId: user.id })
+      .select("answer", "stepId")
+      .all();
 
     expect(attempts).toContainEqual({
       answer: { kind: "fillBlank", userAnswers: ["љубав"] },
@@ -156,7 +155,7 @@ describe("reading Serbian in Latin", () => {
     expect(again).toStrictEqual(first);
 
     await expect(
-      prisma.learnerLanguage.findMany({ where: { userId: user.id } }),
+      prisma.orm.public.LearnerLanguage.where({ userId: user.id }).all(),
     ).resolves.toMatchObject([{ language: "sr", readingScript: "Latn" }]);
 
     await expect(
@@ -171,10 +170,9 @@ describe("reading Serbian in Latin", () => {
     await setReadingScript({ input: { readingScript: "Cyrl" }, language: "sr" });
 
     await expect(
-      prisma.learnerLanguage.findMany({
-        select: { language: true, readingScript: true },
-        where: { userId: user.id },
-      }),
+      prisma.orm.public.LearnerLanguage.where({ userId: user.id })
+        .select("language", "readingScript")
+        .all(),
     ).resolves.toStrictEqual([{ language: "sr", readingScript: "Cyrl" }]);
   });
 });

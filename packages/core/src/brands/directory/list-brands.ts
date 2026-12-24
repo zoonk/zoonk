@@ -1,5 +1,5 @@
 import "server-only";
-import { type OrganizationWhereInput, getListedCourseWhere, prisma } from "@zoonk/db";
+import { type Filter, and, getListedCourseWhere, or, prisma } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
 import { cacheTag } from "next/cache";
@@ -13,32 +13,42 @@ import { type BrandSummary } from "./contract";
 export type PublicBrand = BrandSummary & { isListed: boolean; productNames: string[] };
 
 /** A course written as one problem's or one opening's answer isn't a course about the product. */
-export function getProductCourseWhere(language?: string) {
-  return getListedCourseWhere({
-    brandOpenings: { none: {} },
-    brandProblems: { none: {} },
-    language,
-  });
+export function getProductCourseWhere(language?: string): Filter<"Course"> {
+  return getListedCourseWhere((course) =>
+    and(
+      course.brandOpenings.none(),
+      course.brandProblems.none(),
+      ...(language === undefined ? [] : [course.language.eq(language)]),
+    ),
+  );
 }
-
-const byName = { name: "asc" } as const;
 
 /**
  * Brands with a page anyone can open: a company's own once it's claimed and written, or the courses
  * we wrote about its products. A page nobody claimed is private, and one taken down stays down.
  */
-export function getPublicBrandWhere(language?: string) {
-  return {
-    OR: [
-      { brandSite: { claimedAt: { not: null }, removedAt: null, state: "ready" } },
-      {
-        OR: [{ brandSite: null }, { brandSite: { removedAt: null } }],
-        courses: { some: getProductCourseWhere(language) },
-      },
-    ],
-    kind: "brand",
-    slug: { not: AI_ORG_SLUG },
-  } satisfies OrganizationWhereInput;
+export function getPublicBrandWhere(language?: string): Filter<"Organization"> {
+  return (row) =>
+    and(
+      or(
+        row.brandSite.some((brandSite) =>
+          and(
+            brandSite.claimedAt.isNotNull(),
+            brandSite.removedAt.isNull(),
+            brandSite.state.eq("ready"),
+          ),
+        ),
+        and(
+          or(
+            row.brandSite.none(),
+            row.brandSite.some((brandSite) => brandSite.removedAt.isNull()),
+          ),
+          row.courses.some(getProductCourseWhere(language)),
+        ),
+      ),
+      row.kind.eq("brand"),
+      row.slug.neq(AI_ORG_SLUG),
+    );
 }
 
 /** Every brand with a page: companies first, then brands Zoonk wrote about, each group by name. */
@@ -46,15 +56,14 @@ export async function listPublicBrands({ language }: { language: string }): Prom
   "use cache";
   cacheTag(COURSE_LIST_CACHE_TAG, BRAND_LIST_CACHE_TAG);
 
-  const brands = await prisma.organization.findMany({
-    include: {
-      brandPages: { where: { language } },
-      brandSite: true,
-      products: { orderBy: byName, select: { name: true } },
-    },
-    orderBy: [byName, { id: "asc" }],
-    where: getPublicBrandWhere(language),
-  });
+  const brands = await prisma.orm.public.Organization.where(getPublicBrandWhere(language))
+    .include("brandPages", (pages) => pages.where({ language }))
+    .include("brandSite")
+    .include("products", (products) =>
+      products.orderBy((product) => product.name.asc()).select("name"),
+    )
+    .orderBy([(brand) => brand.name.asc(), (brand) => brand.id.asc()])
+    .all();
 
   const companies = brands.filter(
     ({ brandSite }) => brandSite?.claimedAt && brandSite.state === "ready",

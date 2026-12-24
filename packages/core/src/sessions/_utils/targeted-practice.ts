@@ -32,7 +32,7 @@ import { findTargetLesson } from "./target-lesson";
 
 async function loadPracticePlan(goalId: string | null, tx: TransactionClient) {
   const plan = goalId
-    ? await tx.plan.findUnique({ select: { graph: true, settings: true }, where: { goalId } })
+    ? await tx.orm.public.Plan.where({ goalId }).select("graph", "settings").first()
     : null;
 
   return {
@@ -252,7 +252,7 @@ async function startInDay({
     throw new StudyBlockStartUnchangedError({ status: "notFound" });
   }
 
-  const current = await tx.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+  const current = await tx.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow();
   return { block: current, record };
 }
 

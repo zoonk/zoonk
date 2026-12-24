@@ -1,9 +1,10 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma, related } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getLearnerScope } from "../../learner/_utils/learner-scope";
 import { canViewLibraryRow } from "../_utils/library-visibility";
 import { givenTo } from "./own-sources";
+import { SOURCE_COLUMNS } from "./source-columns";
 import { withSourceReadStatus } from "./source-read-status";
 
 /** An upload merged into a shared copy reads as that copy, for its owner only. */
@@ -16,16 +17,18 @@ async function findMergedSource(sourceId: string) {
 
   const { organizationId, userId } = learner;
 
-  const redirect = await prisma.sourceRedirect.findFirst({
-    include: { to: { omit: { extractedText: true } } },
-    where: {
-      fromId: sourceId,
-      to: { learnerSources: { some: { ...givenTo(organizationId), userId } } },
-      userId,
-    },
-  });
+  const redirect = await prisma.orm.public.SourceRedirect.where({ fromId: sourceId, userId })
+    .where((moved) =>
+      moved.to.some((source) =>
+        source.learnerSources.some((link, tools) =>
+          and(givenTo(organizationId)(link, tools), link.userId.eq(userId)),
+        ),
+      ),
+    )
+    .include("to", (source) => source.select(...SOURCE_COLUMNS))
+    .first();
 
-  return redirect ? withSourceReadStatus(redirect.to) : null;
+  return redirect ? withSourceReadStatus(related(redirect.to)) : null;
 }
 
 export async function getSource({ sourceId }: { sourceId: string }) {
@@ -33,10 +36,9 @@ export async function getSource({ sourceId }: { sourceId: string }) {
     return null;
   }
 
-  const source = await prisma.source.findUnique({
-    omit: { extractedText: true },
-    where: { id: sourceId },
-  });
+  const source = await prisma.orm.public.Source.where({ id: sourceId })
+    .select(...SOURCE_COLUMNS)
+    .first();
 
   if (!source) {
     return findMergedSource(sourceId);

@@ -1,5 +1,12 @@
 import "server-only";
-import { type Goal, type Plan, type PlanItem, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Goal,
+  type Plan,
+  type PlanItem,
+  type TransactionClient,
+  listOf,
+  prisma,
+} from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { readLanguageAim } from "../../language/aims/language-aims";
@@ -33,23 +40,23 @@ export type PlanContext = {
   today: Date;
 };
 
-const itemSelect = {
-  chapterId: true,
-  completedAt: true,
-  facts: true,
-  id: true,
-  kind: true,
-  lessonId: true,
-  lessons: true,
-  position: true,
-  skillId: true,
-  stage: true,
-  status: true,
-  titleSnapshot: true,
-} as const;
+const ITEM_COLUMNS = [
+  "chapterId",
+  "completedAt",
+  "facts",
+  "id",
+  "kind",
+  "lessonId",
+  "lessons",
+  "position",
+  "skillId",
+  "stage",
+  "status",
+  "titleSnapshot",
+] as const;
 
 /** The same item fields whether the plan was read here or by `readSavedPlan`. */
-function toContextItem(item: Pick<PlanItem, keyof typeof itemSelect>): ContextPlanItem {
+function toContextItem(item: Pick<PlanItem, (typeof ITEM_COLUMNS)[number]>): ContextPlanItem {
   return {
     chapterId: item.chapterId,
     completedAt: item.completedAt,
@@ -92,10 +99,11 @@ export function getStateTargetDate(state: PlanState): Date | null {
 }
 
 function loadPlan(goalId: string, db: TransactionClient) {
-  return db.plan.findUnique({
-    include: { items: { orderBy: { position: "asc" }, select: itemSelect } },
-    where: { goalId },
-  });
+  return db.orm.public.Plan.where({ goalId })
+    .include("items", (items) =>
+      items.orderBy((item) => item.position.asc()).select(...ITEM_COLUMNS),
+    )
+    .first();
 }
 
 export async function loadPlanContext({
@@ -131,7 +139,7 @@ export async function loadPlanContext({
       lastStage: plan.lastStage,
       lessonsAskedAt: plan.lessonsAskedAt,
       noticeWaitUntil: plan.noticeWaitUntil,
-      sourceSkillIds: plan.sourceSkillIds,
+      sourceSkillIds: listOf(plan.sourceSkillIds),
       version: plan.version,
     },
     state: getPlanState({ goal, plan }),

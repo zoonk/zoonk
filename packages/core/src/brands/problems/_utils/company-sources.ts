@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, type SourceWhereInput, prisma } from "@zoonk/db";
+import { type Filter, and, countRows, jsonAt, or, prisma } from "@zoonk/db";
 import { libraryRowsFor } from "../../../library/_utils/library-visibility";
 import { listProductPageIds } from "../../../library/products/product-pages";
 import { type SourceTopic, toSourceTitle } from "../../../library/sources/source-contract";
@@ -15,17 +15,17 @@ const MAX_NAMES = 2000;
 /** An official notice or a table is never about how to use what a company sells. */
 const COMPANY_TOPICS = ["guideline", "product", "regulation", "software"] satisfies SourceTopic[];
 
-const FILE = { kind: "upload" } as const satisfies SourceWhereInput;
-const NOT_A_FILE = { kind: { not: "upload" } } as const satisfies SourceWhereInput;
+const isFile: Filter<"Source"> = (source) => source.kind.eq("upload");
+const isWebPage: Filter<"Source"> = (source) => source.kind.neq("upload");
 
-const READ_COLUMNS = {
-  contentHash: true,
-  extractedText: true,
-  id: true,
-  mimeType: true,
-  structure: true,
-  title: true,
-} as const;
+const READ_COLUMNS = [
+  "contentHash",
+  "extractedText",
+  "id",
+  "mimeType",
+  "structure",
+  "title",
+] as const;
 
 /** Which of a company's pages may be read, and what they help with. */
 export type CompanyReading = {
@@ -43,41 +43,55 @@ export type CourseReading = CompanyReading & { courseId: string | null };
  * every one is public, so what's written from them may be too. Everything that lists, picks or reads
  * a company's pages goes through here.
  */
-async function whereReadable({ organizationId, uses }: CompanyReading) {
-  const productPages = uses.includes("product") ? await listProductPageIds({ organizationId }) : [];
+async function whereReadable({ organizationId, uses }: CompanyReading): Promise<Filter<"Source">> {
+  const productPages = uses.includes("product")
+    ? await listProductPageIds((product) => product.organizationId.eq(organizationId))
+    : [];
 
-  const inDocuments = {
-    brandDocuments: {
-      some: {
-        document: { OR: uses.map((use) => DOCUMENT_USES[use]), archivedAt: null, organizationId },
-      },
-    },
-  };
+  const readableTo = libraryRowsFor({
+    ownerId: null,
+    teamId: uses.includes("team") ? organizationId : null,
+  });
 
-  const aboutCompany = [
-    { structure: { equals: DbNull } },
-    ...COMPANY_TOPICS.map((topic) => ({ structure: { equals: topic, path: ["topic"] } })),
-  ];
-
-  return {
-    AND: [
-      { OR: [{ id: { in: productPages } }, inDocuments] },
-      { OR: aboutCompany },
-      libraryRowsFor({ ownerId: null, teamId: uses.includes("team") ? organizationId : null }),
-    ],
-    extractedText: { not: null },
-    replacedById: null,
-  };
+  return (source, tools) =>
+    and(
+      or(
+        source.id.in(productPages),
+        source.brandDocuments.some((read) =>
+          read.document.some((document) =>
+            and(
+              document.archivedAt.isNull(),
+              document.organizationId.eq(organizationId),
+              or(
+                ...uses.map((use) =>
+                  and(
+                    document.audience.eq(DOCUMENT_USES[use].audience),
+                    document.topic.eq(DOCUMENT_USES[use].topic),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+      or(
+        source.structure.isNull(),
+        ...COMPANY_TOPICS.map((topic) => jsonAt(tools, source.structure, ["topic"]).eq(topic)),
+      ),
+      readableTo(source),
+      source.extractedText.isNotNull(),
+      source.replacedById.isNull(),
+    );
 }
 
 /** Every web page there is to pick from, by name. Files are always read. */
 export async function listCompanyPageNames(reading: CompanyReading) {
-  const sources = await prisma.source.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { id: true, structure: true, title: true, url: true },
-    take: MAX_NAMES,
-    where: { AND: [await whereReadable(reading), NOT_A_FILE] },
-  });
+  const sources = await prisma.orm.public.Source.where(await whereReadable(reading))
+    .where(isWebPage)
+    .orderBy([(source) => source.createdAt.asc(), (source) => source.id.asc()])
+    .limit(MAX_NAMES)
+    .select("id", "structure", "title", "url")
+    .all();
 
   return sources.map(({ id, structure, title, url }) => ({
     id,
@@ -86,11 +100,15 @@ export async function listCompanyPageNames(reading: CompanyReading) {
   }));
 }
 
-async function listPickedIds({ courseId, where }: { courseId: string; where: SourceWhereInput }) {
-  const picks = await prisma.chapterSource.findMany({
-    orderBy: { position: "asc" },
-    where: { chapter: { homeCourseId: courseId }, source: where },
-  });
+async function listPickedIds({ courseId, where }: { courseId: string; where: Filter<"Source"> }) {
+  const picks = await prisma.orm.public.ChapterSource.where((row) =>
+    and(
+      row.chapter.some((chapter) => chapter.homeCourseId.eq(courseId)),
+      row.source.some(where),
+    ),
+  )
+    .orderBy((row) => row.position.asc())
+    .all();
 
   return picks.map((pick) => pick.sourceId);
 }
@@ -103,17 +121,19 @@ async function whereOnTheWeb({
 }: {
   pickedIds: readonly string[];
   uses: CompanyReading["uses"];
-  where: SourceWhereInput;
-}): Promise<SourceWhereInput | null> {
-  const pages = { AND: [where, NOT_A_FILE] };
+  where: Filter<"Source">;
+}): Promise<Filter<"Source"> | null> {
+  const pages: Filter<"Source"> = (source, tools) =>
+    and(where(source, tools), isWebPage(source, tools));
 
   if (pickedIds.length > 0) {
-    return { AND: [pages, { id: { in: [...pickedIds] } }] };
+    return (source, tools) => and(pages(source, tools), source.id.in(pickedIds));
   }
 
   // A team is taught what it's given, so pages that aren't about the need would be lessons.
   const isLeftOut =
-    uses.includes("team") && (await prisma.source.count({ where: pages })) > MAX_PICKED_PAGES;
+    uses.includes("team") &&
+    (await countRows(prisma.orm.public.Source.where(pages))) > MAX_PICKED_PAGES;
 
   return isLeftOut ? null : pages;
 }
@@ -129,22 +149,23 @@ export async function loadCompanySources({ courseId, ...reading }: CourseReading
   const web = await whereOnTheWeb({ pickedIds, uses, where });
 
   const [files, pages, productPages] = await Promise.all([
-    prisma.source.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-      select: READ_COLUMNS,
-      take: MAX_SOURCES,
-      where: { AND: [where, FILE] },
-    }),
+    prisma.orm.public.Source.where(where)
+      .where(isFile)
+      .orderBy([(source) => source.createdAt.desc(), (source) => source.id.asc()])
+      .limit(MAX_SOURCES)
+      .select(...READ_COLUMNS)
+      .all(),
     web
-      ? prisma.source.findMany({
-          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-          select: READ_COLUMNS,
-          take: MAX_SOURCES,
-          where: web,
-        })
+      ? prisma.orm.public.Source.where(web)
+          .orderBy([(source) => source.createdAt.asc(), (source) => source.id.asc()])
+          .limit(MAX_SOURCES)
+          .select(...READ_COLUMNS)
+          .all()
       : [],
     pickedIds.length === 0 && productIds.length > 0
-      ? listProductPageIds({ id: { in: [...productIds] }, organizationId })
+      ? listProductPageIds((product) =>
+          and(product.id.in(productIds), product.organizationId.eq(organizationId)),
+        )
       : [],
   ]);
 

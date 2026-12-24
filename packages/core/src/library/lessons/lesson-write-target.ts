@@ -13,15 +13,10 @@ export type LessonWriteTarget = {
 
 /** Which writer a lesson's content needs, whose it is, and how its pictures are drawn. */
 export async function getLessonWriteTarget(lessonId: string): Promise<LessonWriteTarget | null> {
-  const lesson = await prisma.lesson.findUnique({
-    select: {
-      owner: { select: { isAnonymous: true } },
-      ownerId: true,
-      targetLanguage: true,
-      visibility: true,
-    },
-    where: { id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId })
+    .select("ownerId", "targetLanguage", "visibility")
+    .include("owner", (owner) => owner.select("isAnonymous"))
+    .first();
 
   if (!lesson) {
     return null;
@@ -37,10 +32,10 @@ export async function getLessonWriteTarget(lessonId: string): Promise<LessonWrit
 
 /** How a published lesson's pictures are drawn, for a quality fix that redraws them. */
 export async function getLessonImageScope(lessonId: string): Promise<ImageScope> {
-  const lesson = await prisma.lesson.findUnique({
-    select: { owner: { select: { isAnonymous: true } }, visibility: true },
-    where: { id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId })
+    .select("visibility")
+    .include("owner", (owner) => owner.select("isAnonymous"))
+    .first();
 
   return lesson ? getImageScope(lesson) : null;
 }

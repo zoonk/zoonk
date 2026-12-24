@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import {
   type PlanGenerationManifest,
   readCurrentGenerationTargets,
@@ -10,21 +10,25 @@ export type { PlanGenerationManifest } from "./_utils/generation-manifest";
 
 /** Workflow bridge: authorize goalId first; changes with every plan or learner write that can move the opening. */
 export async function readPlanOpeningToken(goalId: string): Promise<string | null> {
-  const plan = await prisma.plan.findUnique({
-    select: { inputVersion: true, version: true },
-    where: { goalId },
-  });
+  const plan = await prisma.orm.public.Plan.where({ goalId })
+    .select("inputVersion", "version")
+    .first();
 
   return plan ? `${plan.version}:${plan.inputVersion}` : null;
 }
 
 /** The skill of the plan's first lesson still to do, the one a new learner waits on. */
 export async function readPlanFirstLessonSkill(goalId: string): Promise<string | null> {
-  const first = await prisma.planItem.findFirst({
-    orderBy: { position: "asc" },
-    select: { skillId: true },
-    where: { kind: "lesson", plan: { goalId }, status: "todo" },
-  });
+  const first = await prisma.orm.public.PlanItem.where((row) =>
+    and(
+      row.kind.eq("lesson"),
+      row.plan.some((plan) => plan.goalId.eq(goalId)),
+      row.status.eq("todo"),
+    ),
+  )
+    .orderBy((row) => row.position.asc())
+    .select("skillId")
+    .first();
 
   return first?.skillId ?? null;
 }

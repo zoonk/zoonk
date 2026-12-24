@@ -32,15 +32,18 @@ async function oneStepShort(mission: OnboardingMissionKey, step: string) {
   const user = await userFixture();
   const done = ONBOARDING_MISSIONS[mission].filter((key) => key !== step);
 
-  await prisma.onboardingMissions.create({ data: { done, userId: user.id } });
+  await prisma.orm.public.OnboardingMissions.create({ done, userId: user.id });
   mockSession(user.id);
 
   return user;
 }
 
 function saveLessonRecord(userId: string) {
-  return prisma.savedLesson.create({
-    data: { goalId: randomUUID(), lessonId: randomUUID(), title: "Saved", userId },
+  return prisma.orm.public.SavedLesson.create({
+    goalId: randomUUID(),
+    lessonId: randomUUID(),
+    title: "Saved",
+    userId,
   });
 }
 
@@ -79,14 +82,12 @@ describe("the missions a write finished", () => {
 
     const { finished } = await trackFinishedMissions(() =>
       prisma
-        .$transaction(async (tx) => {
-          await tx.savedLesson.create({
-            data: {
-              goalId: randomUUID(),
-              lessonId: randomUUID(),
-              title: "Saved",
-              userId: rolledBack.id,
-            },
+        .transaction(async (tx) => {
+          await tx.orm.public.SavedLesson.create({
+            goalId: randomUUID(),
+            lessonId: randomUUID(),
+            title: "Saved",
+            userId: rolledBack.id,
           });
 
           await settleOnboardingMissions(tx, { userId: rolledBack.id });

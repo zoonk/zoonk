@@ -23,27 +23,23 @@ describe.each(["apple"] as const)("website billing alongside a newer %s purchase
       const user = await userFixture();
       vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
 
-      const website = await prisma.subscription.create({
-        data: {
-          periodEnd: new Date(Date.now() + 86_400_000),
-          plan: "plus",
-          provider: "stripe",
-          referenceId: user.id,
-          status,
-          stripeSubscriptionId: `sub_${randomUUID()}`,
-        },
+      const website = await prisma.orm.public.Subscription.create({
+        periodEnd: new Date(Date.now() + 86_400_000),
+        plan: "plus",
+        provider: "stripe",
+        referenceId: user.id,
+        status,
+        stripeSubscriptionId: `sub_${randomUUID()}`,
       });
 
-      const store = await prisma.subscription.create({
-        data: {
-          periodEnd: new Date(Date.now() + 86_400_000),
-          plan: "plus",
-          provider,
-          providerSubscriptionId: randomUUID(),
-          referenceId: user.id,
-          status: "active",
-          userId: user.id,
-        },
+      const store = await prisma.orm.public.Subscription.create({
+        periodEnd: new Date(Date.now() + 86_400_000),
+        plan: "plus",
+        provider,
+        providerSubscriptionId: randomUUID(),
+        referenceId: user.id,
+        status: "active",
+        userId: user.id,
       });
 
       await expect(getActiveSubscription()).resolves.toStrictEqual(store);
@@ -64,28 +60,24 @@ describe(getWebPlusSubscription, () => {
     const user = await userFixture();
     vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
 
-    const subscription = await prisma.subscription.create({
-      data: {
-        cancelAtPeriodEnd: true,
-        periodEnd: new Date(Date.now() + 86_400_000),
-        plan: "plus",
-        provider: "stripe",
-        referenceId: user.id,
-        status: "active",
-        stripeSubscriptionId: `sub_${randomUUID()}`,
-      },
+    const subscription = await prisma.orm.public.Subscription.create({
+      cancelAtPeriodEnd: true,
+      periodEnd: new Date(Date.now() + 86_400_000),
+      plan: "plus",
+      provider: "stripe",
+      referenceId: user.id,
+      status: "active",
+      stripeSubscriptionId: `sub_${randomUUID()}`,
     });
 
-    await prisma.subscription.create({
-      data: {
-        periodEnd: new Date(Date.now() + 86_400_000),
-        plan: "plus",
-        provider: "apple",
-        providerSubscriptionId: randomUUID(),
-        referenceId: user.id,
-        status: "active",
-        userId: user.id,
-      },
+    await prisma.orm.public.Subscription.create({
+      periodEnd: new Date(Date.now() + 86_400_000),
+      plan: "plus",
+      provider: "apple",
+      providerSubscriptionId: randomUUID(),
+      referenceId: user.id,
+      status: "active",
+      userId: user.id,
     });
 
     await expect(getWebPlusSubscription()).resolves.toStrictEqual({
@@ -102,16 +94,14 @@ describe(getWebPlusSubscription, () => {
     vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
     const cancelAt = new Date(Date.now() + 43_200_000);
 
-    await prisma.subscription.create({
-      data: {
-        cancelAt,
-        periodEnd: new Date(Date.now() + 86_400_000),
-        plan: "plus",
-        provider: "stripe",
-        referenceId: user.id,
-        status: "active",
-        stripeSubscriptionId: `sub_${randomUUID()}`,
-      },
+    await prisma.orm.public.Subscription.create({
+      cancelAt,
+      periodEnd: new Date(Date.now() + 86_400_000),
+      plan: "plus",
+      provider: "stripe",
+      referenceId: user.id,
+      status: "active",
+      stripeSubscriptionId: `sub_${randomUUID()}`,
     });
 
     await expect(getWebPlusSubscription()).resolves.toStrictEqual({
@@ -127,25 +117,21 @@ describe(getWebPlusSubscription, () => {
     const user = await userFixture();
     vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
 
-    const active = await prisma.subscription.create({
-      data: {
-        periodEnd: new Date(Date.now() + 86_400_000),
-        plan: "plus",
-        provider: "stripe",
-        referenceId: user.id,
-        status: "active",
-        stripeSubscriptionId: `sub_${randomUUID()}`,
-      },
+    const active = await prisma.orm.public.Subscription.create({
+      periodEnd: new Date(Date.now() + 86_400_000),
+      plan: "plus",
+      provider: "stripe",
+      referenceId: user.id,
+      status: "active",
+      stripeSubscriptionId: `sub_${randomUUID()}`,
     });
 
-    await prisma.subscription.create({
-      data: {
-        plan: "plus",
-        provider: "stripe",
-        referenceId: user.id,
-        status: "past_due",
-        stripeSubscriptionId: `sub_${randomUUID()}`,
-      },
+    await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "stripe",
+      referenceId: user.id,
+      status: "past_due",
+      stripeSubscriptionId: `sub_${randomUUID()}`,
     });
 
     await expect(countDatabaseStatements(getWebPlusSubscription)).resolves.toMatchObject({

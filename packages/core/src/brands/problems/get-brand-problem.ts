@@ -1,10 +1,10 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { prisma, queryRows, sql } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { toListPage } from "../_utils/list-page";
-import { type AskedProblem, type ProblemSummary, askedProblems } from "./_utils/asked-problems";
+import { ASKED_COLUMNS, type ProblemSummary, askedProblems } from "./_utils/asked-problems";
 import { type ProblemWords, listWords } from "./_utils/problem-words";
 
 export type { ProblemWords } from "./_utils/problem-words";
@@ -22,7 +22,7 @@ export type BrandProblemDetail = ProblemSummary & {
   summary: string | null;
 };
 
-const COURSE_SELECT = { archivedAt: true, id: true, outlineStatus: true, title: true } as const;
+const ANSWER_COLUMNS = ["archivedAt", "id", "outlineStatus", "title"] as const;
 
 function toOnPage({
   publishedAt,
@@ -73,23 +73,23 @@ export async function getBrandProblem({
     return { status: "notFound" };
   }
 
-  const own = { id: problemId, organizationId: reader.organizationId };
-
   const [[asked], row] = await Promise.all([
-    prisma.$queryRaw<AskedProblem[]>`
+    queryRows(
+      sql`
       SELECT * FROM (${askedProblems(reader.organizationId)}) asked WHERE id = ${problemId}::uuid
     `,
-    prisma.brandProblem.findFirst({
-      include: {
-        course: { select: COURSE_SELECT },
-        merged: {
-          orderBy: { title: "asc" },
-          select: { course: { select: COURSE_SELECT }, id: true, title: true },
-        },
-        mergedInto: { select: { id: true, title: true } },
-      },
-      where: own,
-    }),
+      ASKED_COLUMNS,
+    ),
+    prisma.orm.public.BrandProblem.where({ id: problemId, organizationId: reader.organizationId })
+      .include("course", (course) => course.select(...ANSWER_COLUMNS))
+      .include("merged", (merged) =>
+        merged
+          .orderBy((problem) => problem.title.asc())
+          .select("id", "title")
+          .include("course", (course) => course.select(...ANSWER_COLUMNS)),
+      )
+      .include("mergedInto", (problem) => problem.select("id", "title"))
+      .first(),
   ]);
 
   if (!row) {

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
@@ -65,10 +65,10 @@ export async function retryBrandRequest({
   }
 
   const retried = await writeLearnerChange<Retry>({ userId: session.user.id }, async (tx) => {
-    const { count } = await tx.onboardingDraft.updateMany({
-      data: { runId: null, status: "understanding" },
-      where: { id: draft.id, status: "failed" },
-    });
+    const count = await tx.orm.public.OnboardingDraft.where({
+      id: draft.id,
+      status: "failed",
+    }).updateAndCount({ runId: null, status: "understanding" });
 
     if (count === 0) {
       return unchanged({ status: "ready" });
@@ -80,10 +80,11 @@ export async function retryBrandRequest({
       return unchanged(usage);
     }
 
-    await tx.onboardingDraft.update({
-      data: { brandHoldId: usage.brandHoldId },
-      where: { id: draft.id },
-    });
+    await found(
+      tx.orm.public.OnboardingDraft.where({ id: draft.id }).updateAll({
+        brandHoldId: usage.brandHoldId,
+      }),
+    );
 
     return { status: "ready" };
   });
@@ -94,13 +95,13 @@ export async function retryBrandRequest({
 
   revalidateCacheTags([getAllowanceCacheTag(session.user.id)]);
 
-  const current = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
+  const current = await prisma.orm.public.OnboardingDraft.where({ id: draft.id }).firstOrThrow();
   return { request: await toBrandRequestView(current), status: "start" };
 }
 
 /** Internal: the request was just read by its own run or start. What its plan would answer. */
 export async function findRequestAnswer(requestId: string): Promise<AnswerTarget | null> {
-  const draft = await prisma.onboardingDraft.findUnique({ where: { id: requestId } });
+  const draft = await prisma.orm.public.OnboardingDraft.where({ id: requestId }).first();
 
   return draft
     ? getAnswerTarget({ draft, understanding: readBrandUnderstanding(draft.understanding) })

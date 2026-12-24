@@ -21,7 +21,7 @@ export async function saveFeedbackMessage({
   subject?: string;
   userId: string | null;
 }) {
-  const feedback = await prisma.feedback.create({ data: { context, email, message, userId } });
+  const feedback = await prisma.orm.public.Feedback.create({ context, email, message, userId });
   const { error } = await sendFeedbackMessage({ context, email, message, subject });
 
   if (error) {

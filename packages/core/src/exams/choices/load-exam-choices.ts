@@ -15,7 +15,7 @@ export async function loadExamPicks(
   goalId: string,
   tx: TransactionClient = prisma,
 ): Promise<ExamPicks> {
-  const plan = await tx.plan.findUnique({ select: { settings: true }, where: { goalId } });
+  const plan = await tx.orm.public.Plan.where({ goalId }).select("settings").first();
   return readExamPicks(plan?.settings);
 }
 

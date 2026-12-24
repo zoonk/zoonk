@@ -9,7 +9,7 @@ function graphSkill(key: string, prerequisites: string[] = []) {
 }
 
 async function listPrerequisiteIds(skillId: string): Promise<string[]> {
-  const edges = await prisma.skillPrerequisite.findMany({ where: { skillId } });
+  const edges = await prisma.orm.public.SkillPrerequisite.where({ skillId }).all();
   return edges.map((edge) => edge.prerequisiteId).toSorted();
 }
 
@@ -24,9 +24,9 @@ describe(linkGoalSkillPrerequisites, () => {
 
     await linkGoalSkillPrerequisites({ idsByKey, skills });
 
-    const edges = await prisma.skillPrerequisite.findMany({
-      where: { skillId: { in: rows.map((row) => row.id) } },
-    });
+    const edges = await prisma.orm.public.SkillPrerequisite.where((row) =>
+      row.skillId.in(rows.map((entry) => entry.id)),
+    ).all();
 
     expect(edges.map(({ skillId, prerequisiteId }) => ({ prerequisiteId, skillId }))).toStrictEqual(
       expect.arrayContaining(
@@ -44,8 +44,9 @@ describe(linkGoalSkillPrerequisites, () => {
       skillFixture(),
     ]);
 
-    await prisma.skillPrerequisite.create({
-      data: { prerequisiteId: previous.id, skillId: first.id },
+    await prisma.orm.public.SkillPrerequisite.create({
+      prerequisiteId: previous.id,
+      skillId: first.id,
     });
 
     await expect(
@@ -70,8 +71,9 @@ describe(linkGoalSkillPrerequisites, () => {
       skillFixture(),
     ]);
 
-    await prisma.skillPrerequisite.create({
-      data: { prerequisiteId: project.id, skillId: caseStudy.id },
+    await prisma.orm.public.SkillPrerequisite.create({
+      prerequisiteId: project.id,
+      skillId: caseStudy.id,
     });
 
     await linkGoalSkillPrerequisites({
@@ -97,8 +99,10 @@ describe(linkGoalSkillPrerequisites, () => {
 
     const createdAt = new Date("2026-01-01T00:00:00Z");
 
-    await prisma.skillPrerequisite.create({
-      data: { createdAt, prerequisiteId: first.id, skillId: skill.id },
+    await prisma.orm.public.SkillPrerequisite.create({
+      createdAt,
+      prerequisiteId: first.id,
+      skillId: skill.id,
     });
 
     await linkGoalSkillPrerequisites({
@@ -116,9 +120,10 @@ describe(linkGoalSkillPrerequisites, () => {
     );
 
     await expect(
-      prisma.skillPrerequisite.findUniqueOrThrow({
-        where: { skillId_prerequisiteId: { prerequisiteId: first.id, skillId: skill.id } },
-      }),
+      prisma.orm.public.SkillPrerequisite.where({
+        prerequisiteId: first.id,
+        skillId: skill.id,
+      }).firstOrThrow(),
     ).resolves.toMatchObject({ createdAt });
   });
 });

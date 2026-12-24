@@ -8,21 +8,16 @@ import {
   getLibraryLessonCacheTag,
 } from "../../cache/tags";
 
-const homeCourseSelect = {
-  id: true,
-  isPublished: true,
-  language: true,
-  organization: { select: { kind: true, slug: true } },
-  slug: true,
-  visibility: true,
-} as const;
-
-const homeChapterSelect = {
-  homeCourse: { select: homeCourseSelect },
-  id: true,
-  slug: true,
-  visibility: true,
-} as const;
+/** A chapter with what its own page's address needs. */
+const withHomeCourse = prisma.orm.public.Chapter.fragment((chapters) =>
+  chapters
+    .select("id", "slug", "visibility")
+    .include("homeCourse", (course) =>
+      course
+        .select("id", "isPublished", "language", "slug", "visibility")
+        .include("organization", (organization) => organization.select("kind", "slug")),
+    ),
+);
 
 type HomeCourse = {
   isPublished: boolean;
@@ -68,10 +63,9 @@ async function getCachedChapterHomeRoute(chapterId: string) {
   cacheLife("catalog");
   cacheTag(getLibraryChapterCacheTag(chapterId));
 
-  const chapter = await prisma.chapter.findUnique({
-    select: homeChapterSelect,
-    where: { id: chapterId },
-  });
+  const chapter = await prisma.orm.public.Chapter.where({ id: chapterId })
+    .with(withHomeCourse)
+    .first();
 
   if (chapter?.homeCourse) {
     cacheTag(getCourseCacheTag(chapter.homeCourse.id));
@@ -85,10 +79,10 @@ async function getCachedLessonHomeRoute(lessonId: string) {
   cacheLife("catalog");
   cacheTag(getLibraryLessonCacheTag(lessonId));
 
-  const lesson = await prisma.lesson.findUnique({
-    select: { homeChapter: { select: homeChapterSelect }, slug: true, visibility: true },
-    where: { id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId })
+    .select("slug", "visibility")
+    .include("homeChapter", (chapter) => chapter.with(withHomeCourse))
+    .first();
 
   const homeChapter = lesson?.homeChapter ?? null;
 

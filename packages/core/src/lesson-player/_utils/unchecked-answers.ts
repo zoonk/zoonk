@@ -1,5 +1,5 @@
 import "server-only";
-import { type LearningEvent, prisma } from "@zoonk/db";
+import { type LearningEvent, found, prisma } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { isJsonObject, readStringArray } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -26,17 +26,16 @@ export async function excuseUncheckedAnswer({
 }) {
   // Reopening the lesson under another study session rewrites the run's ids under the learner's
   // lock, so this write takes it too instead of racing that rewrite.
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     await lockLearner(tx, { userId });
 
     if (!(await lockOpenRun(tx, runId))) {
       return;
     }
 
-    const { contentIds } = await tx.learningEvent.findUniqueOrThrow({
-      select: { contentIds: true },
-      where: { id: runId },
-    });
+    const { contentIds } = await tx.orm.public.LearningEvent.where({ id: runId })
+      .select("contentIds")
+      .firstOrThrow();
 
     const content = isJsonObject(contentIds) ? contentIds : {};
     const key = deferred ? "deferredStepIds" : "uncheckedStepIds";
@@ -46,10 +45,11 @@ export async function excuseUncheckedAnswer({
       return;
     }
 
-    await tx.learningEvent.update({
-      data: { contentIds: { ...content, [key]: [...excused, stepId] } },
-      where: { id: runId },
-    });
+    await found(
+      tx.orm.public.LearningEvent.where({ id: runId }).updateAll({
+        contentIds: { ...content, [key]: [...excused, stepId] },
+      }),
+    );
   });
 
   if (deferred) {

@@ -1,24 +1,32 @@
 import "server-only";
-import { getListedCourseWhere, prisma } from "@zoonk/db";
-import { escapeLike } from "@zoonk/db/utils";
+import { type Filter, and, getListedCourseWhere, likePattern, or, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 
-type ChapterFindManyArgs = NonNullable<Parameters<typeof prisma.chapter.findMany>[0]>;
-type ChapterWhere = NonNullable<ChapterFindManyArgs["where"]>;
-
-const searchResultInclude = {
-  homeCourse: {
-    select: { id: true, organization: { select: { slug: true } }, slug: true, title: true },
-  },
-} as const;
-
-function findMatches({ limit, where }: { limit: number; where: ChapterWhere }) {
-  return prisma.chapter.findMany({
-    include: searchResultInclude,
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: limit,
-    where,
-  });
+function findMatches({
+  language,
+  limit,
+  where,
+}: {
+  language: string;
+  limit: number;
+  where: Filter<"Chapter">;
+}) {
+  return prisma.orm.public.Chapter.where((chapter) =>
+    and(
+      chapter.homeCourse.some(getListedCourseWhere()),
+      chapter.language.eq(language),
+      chapter.visibility.eq("public"),
+    ),
+  )
+    .where(where)
+    .orderBy([(chapter) => chapter.createdAt.desc(), (chapter) => chapter.id.desc()])
+    .limit(limit)
+    .include("homeCourse", (course) =>
+      course
+        .select("id", "slug", "title")
+        .include("organization", (organization) => organization.select("slug")),
+    )
+    .all();
 }
 
 type ChapterMatch = Awaited<ReturnType<typeof findMatches>>[number];
@@ -29,14 +37,11 @@ function getDescriptionWhere({
 }: {
   normalizedSearch: string;
   query: string;
-}) {
+}): Filter<"Chapter"> {
   const terms = [...new Set([query.trim(), normalizedSearch].filter(Boolean))];
 
-  return {
-    OR: terms.map((term) => ({
-      description: { contains: escapeLike(term), mode: "insensitive" as const },
-    })),
-  };
+  return (chapter) =>
+    or(...terms.map((term) => chapter.description.ilike(likePattern.contains(term))));
 }
 
 function keepFirstPerId(chapters: ChapterMatch[]) {
@@ -60,25 +65,18 @@ export async function searchLibraryChapters({
     return [];
   }
 
-  const baseWhere: ChapterWhere = {
-    homeCourse: getListedCourseWhere(),
-    language,
-    visibility: "public",
-  };
-
   const ranks = await Promise.all([
-    findMatches({ limit, where: { ...baseWhere, normalizedTitle: normalizedSearch } }),
     findMatches({
+      language,
       limit,
-      where: {
-        ...baseWhere,
-        normalizedTitle: { contains: escapeLike(normalizedSearch), mode: "insensitive" },
-      },
+      where: (chapter) => chapter.normalizedTitle.eq(normalizedSearch),
     }),
     findMatches({
+      language,
       limit,
-      where: { ...baseWhere, ...getDescriptionWhere({ normalizedSearch, query }) },
+      where: (chapter) => chapter.normalizedTitle.ilike(likePattern.contains(normalizedSearch)),
     }),
+    findMatches({ language, limit, where: getDescriptionWhere({ normalizedSearch, query }) }),
   ]);
 
   return keepFirstPerId(ranks.flat()).slice(0, limit);

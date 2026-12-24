@@ -64,9 +64,11 @@ describe("checkpoint stored correction evidence", () => {
       answerStudyQuestion({ blockId: block.id, input, sessionId: session.id }),
     ).resolves.toMatchObject({ feedback: { isCorrect: true }, status: "ready" });
 
-    const attempt = await prisma.attempt.findFirstOrThrow({
-      where: { itemId: item.id, studySessionId: session.id, userId: user.id },
-    });
+    const attempt = await prisma.orm.public.Attempt.where({
+      itemId: item.id,
+      studySessionId: session.id,
+      userId: user.id,
+    }).firstOrThrow();
 
     expect(attempt.answer).toStrictEqual({
       earnedGlasses: "flipUp",
@@ -75,7 +77,7 @@ describe("checkpoint stored correction evidence", () => {
     });
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      prisma.orm.public.Mistake.where({ id: mistake.id }).firstOrThrow(),
     ).resolves.toMatchObject({ fixedAt: attempt.answeredAt, status: "fixed" });
 
     await expect(

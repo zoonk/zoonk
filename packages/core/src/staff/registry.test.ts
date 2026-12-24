@@ -45,7 +45,7 @@ describe("staff registry", () => {
     const session = models.find((model) => model.name === "Session");
 
     expect(session?.fields.map((field) => field.name)).not.toContain("token");
-    expect(session?.relations).toStrictEqual(["user", "studyReminders"]);
+    expect(session?.relations).toStrictEqual(["studyReminders", "user"]);
 
     expect(models.find((model) => model.name === "FollowUp")?.fields).toContainEqual(
       expect.objectContaining({ name: "kind", values: expect.arrayContaining(["refreshPath"]) }),

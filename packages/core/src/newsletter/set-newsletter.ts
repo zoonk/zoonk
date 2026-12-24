@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { executeSql, sql } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getNewsletterCacheTag } from "../cache/tags";
 import { getSession } from "../users/get-session";
@@ -15,7 +15,7 @@ type Account = { email: string; userId: string };
  * deletion. Turning on keeps when and where a row that's already on started.
  */
 async function turnOn({ account, locale }: { account: Account; locale: string }) {
-  await prisma.$executeRaw`
+  await executeSql(sql`
     INSERT INTO newsletter_subscribers (email, user_id, locale, source)
     VALUES (${account.email}, ${account.userId}::uuid, ${locale}, 'app')
     ON CONFLICT (email) DO UPDATE SET
@@ -25,17 +25,17 @@ async function turnOn({ account, locale }: { account: Account; locale: string })
         THEN newsletter_subscribers.source ELSE EXCLUDED.source END,
       subscribed_at = CASE WHEN newsletter_subscribers.unsubscribed_at IS NULL
         THEN newsletter_subscribers.subscribed_at ELSE now() END,
-      unsubscribed_at = NULL`;
+      unsubscribed_at = NULL`);
 }
 
 /** Off is kept as a row, even for an address that was never on, so a typed signup can't turn it on. */
 async function turnOff({ account, locale }: { account: Account; locale: string }) {
-  await prisma.$executeRaw`
+  await executeSql(sql`
     INSERT INTO newsletter_subscribers (email, user_id, locale, source, unsubscribed_at)
     VALUES (${account.email}, ${account.userId}::uuid, ${locale}, 'app', now())
     ON CONFLICT (email) DO UPDATE SET
       user_id = EXCLUDED.user_id,
-      unsubscribed_at = COALESCE(newsletter_subscribers.unsubscribed_at, now())`;
+      unsubscribed_at = COALESCE(newsletter_subscribers.unsubscribed_at, now())`);
 }
 
 /** The account's own address only; guests and unverified addresses get `accountRequired`. */

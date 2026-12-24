@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { courseBandsFixture, courseChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -70,47 +70,42 @@ async function examCourse(
     ...attrs,
   });
 
-  await prisma.examSkillGraph.create({
-    data: {
-      examBlueprintId: blueprint.id,
-      generatedAt: NOW,
-      graph: untaught
-        ? {
-            ...fixture.library.graph,
-            skills: [
-              ...fixture.library.graph.skills,
-              {
-                area: "Engineering",
-                lessons: 2,
-                name: untaught.name,
-                round: 0,
-                skillId: untaught.id,
-                weight: null,
-              },
-            ],
-          }
-        : fixture.library.graph,
-      language: blueprint.language,
-      model: "test",
-      primaryCourseId: fixture.course.id,
-      promptVersion: "test",
-      runId: crypto.randomUUID(),
-    },
+  await prisma.orm.public.ExamSkillGraph.create({
+    examBlueprintId: blueprint.id,
+    generatedAt: NOW,
+    graph: untaught
+      ? {
+          ...fixture.library.graph,
+          skills: [
+            ...fixture.library.graph.skills,
+            {
+              area: "Engineering",
+              lessons: 2,
+              name: untaught.name,
+              round: 0,
+              skillId: untaught.id,
+              weight: null,
+            },
+          ],
+        }
+      : fixture.library.graph,
+    language: blueprint.language,
+    model: "test",
+    primaryCourseId: fixture.course.id,
+    promptVersion: "test",
+    runId: crypto.randomUUID(),
   });
 
   return { ...fixture, blueprint };
 }
 
 async function examCourseGraph(examBlueprintId: string) {
-  const stored = await prisma.examSkillGraph.findFirst({ where: { examBlueprintId } });
+  const stored = await prisma.orm.public.ExamSkillGraph.where({ examBlueprintId }).first();
   return stored ? parsePlanGraph(stored.graph) : null;
 }
 
 async function readGoal(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({
-    include: { plan: true },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).include("plan").firstOrThrow();
 
   return { goal, settings: parsePlanSettings(goal.plan?.settings) };
 }
@@ -152,10 +147,11 @@ describe("course-start deadlines", () => {
       onboarding: { examDays: { choices: [], days: [EXAM_DATE], estimated: false } },
     });
 
-    await prisma.examBlueprint.update({
-      data: { edition: edition("2020-10-18") },
-      where: { id: blueprint.id },
-    });
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
+        edition: edition("2020-10-18"),
+      }),
+    );
 
     await followNoticeReading({ goalId, graph: parsePlanGraph(saved.goal.plan?.graph) });
 

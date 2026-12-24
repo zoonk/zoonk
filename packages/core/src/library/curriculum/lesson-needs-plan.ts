@@ -15,10 +15,9 @@ export function writesFromPlan(lesson: {
 }
 
 export async function lessonNeedsPlan(lessonId: string): Promise<boolean> {
-  const lesson = await prisma.lesson.findUnique({
-    select: { identityKey: true, targetLanguage: true },
-    where: { id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId })
+    .select("identityKey", "targetLanguage")
+    .first();
 
   return !lesson || writesFromPlan(lesson);
 }

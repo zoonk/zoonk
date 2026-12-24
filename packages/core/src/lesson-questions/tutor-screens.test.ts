@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import {
   catalogCourseFixture,
@@ -44,7 +44,7 @@ async function askCreated(input: Parameters<typeof ask>[0]) {
 }
 
 async function storedSnapshot(questionId: string) {
-  const stored = await prisma.lessonQuestion.findUniqueOrThrow({ where: { id: questionId } });
+  const stored = await prisma.orm.public.LessonQuestion.where({ id: questionId }).firstOrThrow();
   return parseLessonQuestionContextSnapshot(stored.contextSnapshot);
 }
 
@@ -93,7 +93,7 @@ describe("the tutor beyond lessons", () => {
     );
 
     await expect(
-      prisma.lessonQuestionThread.findMany({ where: { userId: user.id } }),
+      prisma.orm.public.LessonQuestionThread.where({ userId: user.id }).all(),
     ).resolves.toMatchObject([{ chapterId: chapter.id, kind: "chapter", libraryLessonId: null }]);
 
     await expect(getLessonQuestionThread({ target })).resolves.toMatchObject({
@@ -140,7 +140,11 @@ describe("the tutor beyond lessons", () => {
     expect(results).toStrictEqual([{ status: "invalidContext" }, { status: "invalidContext" }]);
 
     await expect(
-      prisma.lessonQuestion.count({ where: { thread: { userId: user.id } } }),
+      countRows(
+        prisma.orm.public.LessonQuestion.where((row) =>
+          row.thread.some((thread) => thread.userId.eq(user.id)),
+        ),
+      ),
     ).resolves.toBe(0);
   });
 

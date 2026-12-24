@@ -1,10 +1,10 @@
 import "server-only";
-import { prisma, sql } from "@zoonk/db";
+import { prisma, queryRows, related, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { OFFERED_PRODUCT } from "../../problems/_utils/answered-problem";
-import { type AskedProblem, askedProblems } from "../../problems/_utils/asked-problems";
+import { isOfferedProduct } from "../../problems/_utils/answered-problem";
+import { ASKED_COLUMNS, askedProblems } from "../../problems/_utils/asked-problems";
 import { listWords } from "../../problems/_utils/problem-words";
 import {
   CUSTOMER_TEXT_KEY,
@@ -55,11 +55,14 @@ export const listProblems = defineCapability({
   run: async ({ organizationId }, { answered, days, page }) => {
     const { skip, take } = readPage(page);
 
-    const found = await prisma.$queryRaw<AskedProblem[]>(sql`
+    const found = await queryRows(
+      sql`
       SELECT * FROM (${askedProblems(organizationId, daysAgo(days))}) asked
       ${answered === undefined ? sql`` : sql`WHERE "hasLesson" = ${answered}`}
       ORDER BY people + tickets DESC, id
-      LIMIT ${take} OFFSET ${skip}`);
+      LIMIT ${take} OFFSET ${skip}`,
+      ASKED_COLUMNS,
+    );
 
     const { nextPage, rows } = toPage(found, page);
     return { data: { nextPage, problems: rows }, status: "ok" };
@@ -94,19 +97,20 @@ export const getProblem = defineCapability({
   role: "member",
   run: async ({ organizationId }, { days, page, problemId }) => {
     const [[asked], problem, { pages, words }] = await Promise.all([
-      prisma.$queryRaw<AskedProblem[]>(sql`
+      queryRows(
+        sql`
         SELECT * FROM (${askedProblems(organizationId, daysAgo(days))}) asked
-        WHERE id = ${problemId}::uuid`),
-      prisma.brandProblem.findFirst({
-        include: {
-          products: {
-            include: { product: { select: { name: true } } },
-            orderBy: { position: "asc" },
-            where: OFFERED_PRODUCT,
-          },
-        },
-        where: { id: problemId, organizationId },
-      }),
+        WHERE id = ${problemId}::uuid`,
+        ASKED_COLUMNS,
+      ),
+      prisma.orm.public.BrandProblem.where({ id: problemId, organizationId })
+        .include("products", (products) =>
+          products
+            .where(isOfferedProduct)
+            .orderBy((product) => product.position.asc())
+            .include("product", (productRows) => productRows.select("name")),
+        )
+        .first(),
       listWords({ organizationId, page, problemId }),
     ]);
 
@@ -126,7 +130,7 @@ export const getProblem = defineCapability({
         products: problem.products.map(({ line, product, productId }) => ({
           id: productId,
           line,
-          name: product.name,
+          name: related(product).name,
         })),
         summary: problem.summary,
         tickets: asked?.tickets ?? 0,

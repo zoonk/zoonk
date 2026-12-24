@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -14,7 +14,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { createGoalPath } from "../../plans/create-goal-plan";
 import { mockDecision, mockSearchTerms, uniqueWord } from "../identity/_test-utils/identity-mocks";
 import { findUntaughtSkills } from "./course-outline-state";
@@ -153,13 +153,15 @@ describe("reuse across courses", () => {
     });
 
     const [englishLesson, ownLesson] = await Promise.all(
-      [english, own].map((saved) =>
-        prisma.lesson.findUniqueOrThrow({
-          include: { skills: true },
-          omit: { spec: true, summary: true },
-          where: { id: saved.lessonIds[0] },
-        }),
-      ),
+      [english, own].map((saved) => {
+        const [lessonId] = saved.lessonIds;
+        assert(lessonId);
+
+        return prisma.orm.public.Lesson.where({ id: lessonId })
+          .select("id")
+          .include("skills")
+          .firstOrThrow();
+      }),
     );
 
     expect(ownLesson?.skills.map((row) => row.skillId)).toStrictEqual(
@@ -284,7 +286,7 @@ describe("taught skills per course", () => {
       courseChapterFixture({ chapterId: chapter.id, courseId: foreign.id, position: 0 }),
       chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
       lessonSkillFixture({ lessonId: lesson.id, skillId: byLesson.id }),
-      prisma.chapterSkill.create({ data: { chapterId: chapter.id, skillId: byChapter.id } }),
+      prisma.orm.public.ChapterSkill.create({ chapterId: chapter.id, skillId: byChapter.id }),
     ]);
 
     const skillIds = [byLesson.id, byChapter.id];
@@ -334,9 +336,10 @@ describe("planning a skill from its own course", () => {
       chapterLessonFixture({ chapterId: ownChapter.id, lessonId: ownLesson.id, position: 0 }),
       lessonSkillFixture({ lessonId: foreignLesson.id, skillId: skill.id }),
       lessonSkillFixture({ lessonId: ownLesson.id, skillId: skill.id }),
-      prisma.chapterSkill.create({ data: { chapterId: foreignChapter.id, skillId: skill.id } }),
-      prisma.plan.create({
-        data: { goalId: goal.id, settings: { startDate: new Date().toISOString().slice(0, 10) } },
+      prisma.orm.public.ChapterSkill.create({ chapterId: foreignChapter.id, skillId: skill.id }),
+      prisma.orm.public.Plan.create({
+        goalId: goal.id,
+        settings: { startDate: new Date().toISOString().slice(0, 10) },
       }),
     ]);
 
@@ -357,10 +360,14 @@ describe("planning a skill from its own course", () => {
       },
     });
 
-    const items = await prisma.planItem.findMany({
-      orderBy: { position: "asc" },
-      where: { kind: "lesson", plan: { goalId: goal.id } },
-    });
+    const items = await prisma.orm.public.PlanItem.where((row) =>
+      and(
+        row.kind.eq("lesson"),
+        row.plan.some((plan) => plan.goalId.eq(goal.id)),
+      ),
+    )
+      .orderBy((row) => row.position.asc())
+      .all();
 
     expect(items.map((item) => [item.lessonId, item.chapterId])).toStrictEqual([
       [ownLesson.id, ownChapter.id],

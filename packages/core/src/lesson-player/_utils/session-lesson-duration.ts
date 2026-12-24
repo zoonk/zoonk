@@ -1,5 +1,10 @@
 import "server-only";
-import { type LearningEvent, type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import {
+  type LearningEvent,
+  type StudySessionBlock,
+  type TransactionClient,
+  found,
+} from "@zoonk/db";
 import {
   getCappedLessonDurationSeconds,
   pauseTiming,
@@ -46,10 +51,11 @@ export async function getLessonCompletionSeconds({
     return seconds;
   }
 
-  await tx.studySessionBlock.update({
-    data: { payload: { ...payload, timing: { ...timing, recordedMs: timing.elapsedMs } } },
-    where: { id: block.id },
-  });
+  await found(
+    tx.orm.public.StudySessionBlock.where({ id: block.id }).updateAll({
+      payload: { ...payload, timing: { ...timing, recordedMs: timing.elapsedMs } },
+    }),
+  );
 
   return seconds;
 }

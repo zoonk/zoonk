@@ -1,4 +1,4 @@
-import { DbNull, type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, found } from "@zoonk/db";
 import { z } from "zod";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { type MockShape, mockShapeSchema } from "../mock-contract";
@@ -19,7 +19,7 @@ export function mockPaperKey(paper: MockShape) {
 }
 
 export function storedMockRequest({ shape, papers, planned }: z.infer<typeof requestSchema>) {
-  return shape || papers.length > 0 ? { papers, shape, ...(planned && { planned }) } : DbNull;
+  return shape || papers.length > 0 ? { papers, shape, ...(planned && { planned }) } : null;
 }
 
 export async function clearStartedPaperRequest({
@@ -37,16 +37,15 @@ export async function clearStartedPaperRequest({
   const papers = saved.papers.filter((asked) => asked !== key);
 
   if (saved.planned === key || saved.shape !== shape || saved.papers.length !== papers.length) {
-    await tx.goal.update({
-      data: {
+    await found(
+      tx.orm.public.Goal.where({ id: goal.id }).updateAll({
         requestedMock: storedMockRequest({
           papers,
           planned: saved.planned === key ? undefined : saved.planned,
           shape,
         }),
-      },
-      where: { id: goal.id },
-    });
+      }),
+    );
   }
 
   return shape;
@@ -65,10 +64,9 @@ export async function oweMockPaper({
 }): Promise<void> {
   const shape = { area: paper.area, day: paper.day, kind: paper.kind };
 
-  const current = await tx.goal.findUniqueOrThrow({
-    select: { id: true, requestedMock: true },
-    where: { id: goal.id },
-  });
+  const current = await tx.orm.public.Goal.where({ id: goal.id })
+    .select("id", "requestedMock")
+    .firstOrThrow();
 
   const saved = readMockSupplyRequest(current.requestedMock);
   const key = mockPaperKey(shape);
@@ -79,10 +77,11 @@ export async function oweMockPaper({
   if (!covered || !same || plannedKey !== saved.planned) {
     const papers = covered ? saved.papers : [...saved.papers, key];
 
-    await tx.goal.update({
-      data: { requestedMock: storedMockRequest({ papers, planned: plannedKey, shape }) },
-      where: { id: goal.id },
-    });
+    await found(
+      tx.orm.public.Goal.where({ id: goal.id }).updateAll({
+        requestedMock: storedMockRequest({ papers, planned: plannedKey, shape }),
+      }),
+    );
   }
 
   if (!covered) {

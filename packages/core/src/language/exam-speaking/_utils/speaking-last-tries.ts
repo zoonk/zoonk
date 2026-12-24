@@ -44,17 +44,16 @@ export async function loadLastTries({
   format: SpeakingFormat;
   goal: Pick<Goal, "id" | "userId">;
 }): Promise<Map<string, LastTry>> {
-  const rows = await prisma.languageConversation.findMany({
-    orderBy: { endedAt: "desc" },
-    select: { feedback: true, id: true, scenario: true },
-    where: {
-      ...(await outsideRunningMock(goal.userId)),
-      goalId: goal.id,
-      kind: "examSpeaking",
-      status: "completed",
-      userId: goal.userId,
-    },
-  });
+  const rows = await prisma.orm.public.LanguageConversation.where({
+    goalId: goal.id,
+    kind: "examSpeaking",
+    status: "completed",
+    userId: goal.userId,
+  })
+    .where(await outsideRunningMock(goal.userId))
+    .orderBy((call) => call.endedAt.desc())
+    .select("feedback", "id", "scenario")
+    .all();
 
   const tries = new Map<string, LastTry>();
 

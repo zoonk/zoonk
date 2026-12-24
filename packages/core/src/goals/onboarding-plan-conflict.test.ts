@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockAccountSession } from "../_test-utils/mock-session";
@@ -18,7 +18,7 @@ async function duringReplans<T>(
   run: () => Promise<T>,
 ): Promise<T> {
   await replanWaitingGoal(goalId);
-  const { skillId } = await prisma.lessonSkill.findFirstOrThrow({ where: { lessonId } });
+  const { skillId } = await prisma.orm.public.LessonSkill.where({ lessonId }).firstOrThrow();
   const finished = { value: false };
   let refreshes = 0;
   const saving = run();
@@ -68,16 +68,17 @@ async function duringReplans<T>(
 describe.each([true, false])("background re-plan bursts (guest: %s)", (isAnonymous) => {
   it("builds the plan after placement while outline bands re-plan", async () => {
     const user = await userFixture();
-    await prisma.user.update({ data: { isAnonymous }, where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).updateAll({ isAnonymous }));
 
     const { goal, lessons, skills } = await sessionGoalFixture({ lessons: 3, userId: user.id });
 
     mockAccountSession({ isAnonymous, user });
 
-    await prisma.goal.update({
-      data: { details: { answered: ["purpose", "level", "targetDate", "buddy"], level: "basic" } },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        details: { answered: ["purpose", "level", "targetDate", "buddy"], level: "basic" },
+      }),
+    );
 
     await createGoalPath({
       goalId: goal.id,

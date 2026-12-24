@@ -1,8 +1,8 @@
 import "server-only";
-import { DbNull, type LearningEvent, type TransactionClient } from "@zoonk/db";
+import { type LearningEvent, type TransactionClient, and, found, jsonAt } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { pauseRunBlockClocks } from "../../sessions/_utils/block-timing";
-import { LESSON_RUN_KINDS, getRunStudySessionId } from "./lesson-runs";
+import { getRunStudySessionId, lessonRunsWhere } from "./lesson-runs";
 
 /** Runs older than the counted lesson-time limit must restart rather than resume. */
 const RUN_RESUME_WINDOW_MS = 1_800_000;
@@ -17,7 +17,7 @@ export async function readGoalOrganizationId(
   goalId: string | null,
 ): Promise<string | null> {
   const goal = goalId
-    ? await tx.goal.findUnique({ select: { organizationId: true }, where: { id: goalId } })
+    ? await tx.orm.public.Goal.where({ id: goalId }).select("organizationId").first()
     : null;
 
   return goal?.organizationId ?? null;
@@ -40,19 +40,14 @@ export async function findResumableRun(
     userId: string;
   },
 ): Promise<LearningEvent | null> {
-  const runs = await tx.learningEvent.findMany({
-    orderBy: { startedAt: "desc" },
-    where: {
-      AND: [
-        { contentIds: { equals: lessonId, path: ["lessonId"] } },
-        { contentIds: { equals: askedRedoBlockId ?? DbNull, path: ["askedRedoBlockId"] } },
-      ],
-      endedAt: null,
-      kind: { in: [...LESSON_RUN_KINDS] },
-      startedAt: { gte: resumableSince(now) },
-      userId,
-    },
-  });
+  const runs = await tx.orm.public.LearningEvent.where(lessonRunsWhere({ lessonId, userId }))
+    .where((run, tools) => {
+      const askedRedo = jsonAt(tools, run.contentIds, ["askedRedoBlockId"]);
+      return askedRedoBlockId ? askedRedo.eq(askedRedoBlockId) : askedRedo.isNull();
+    })
+    .where((run) => and(run.endedAt.isNull(), run.startedAt.gte(resumableSince(now))))
+    .orderBy((run) => run.startedAt.desc())
+    .all();
 
   const [latest] = runs;
 
@@ -60,10 +55,11 @@ export async function findResumableRun(
     return latest ?? null;
   }
 
-  const goals = await tx.goal.findMany({
-    select: { id: true, organizationId: true },
-    where: { id: { in: [goalId, ...runs.map((run) => run.goalId)].filter((id) => id !== null) } },
-  });
+  const goals = await tx.orm.public.Goal.where((row) =>
+    row.id.in([goalId, ...runs.map((run) => run.goalId)].filter((id) => id !== null)),
+  )
+    .select("id", "organizationId")
+    .all();
 
   const organizations = new Map(goals.map((goal) => [goal.id, goal.organizationId]));
   const organizationOf = (id: string | null) => (id && organizations.get(id)) ?? null;
@@ -99,13 +95,12 @@ export async function moveRun({
 
   const { clockBlockId: _block, studySessionId: _session, ...outside } = content;
 
-  return tx.learningEvent.update({
-    data: {
+  return found(
+    tx.orm.public.LearningEvent.where({ id: run.id }).updateAll({
       contentIds: leaves
         ? { ...outside, timing: { activeAt: null, elapsedMs: 0 } }
         : { ...content, ...(studySessionId && { studySessionId }) },
       goalId,
-    },
-    where: { id: run.id },
-  });
+    }),
+  );
 }

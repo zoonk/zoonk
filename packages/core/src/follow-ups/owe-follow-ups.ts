@@ -104,7 +104,11 @@ function getFollowUpKey(followUp: FollowUp): string {
   }
 }
 
-function askFor({
+/**
+ * Adds the work, or asks again for what is still pending. Prisma's upsert can't raise a count, so
+ * each step decides alone: a row that ended between the two is added again.
+ */
+async function askFor({
   db,
   followUp,
   requestedAt,
@@ -114,15 +118,26 @@ function askFor({
   followUp: FollowUp;
   requestedAt: Date;
   userId: string;
-}) {
+}): Promise<void> {
   const { input, kind } = followUp;
   const key = getFollowUpKey(followUp);
 
-  return db.followUp.upsert({
-    create: { input, key, kind, requestedAt, userId },
-    update: { failedAt: null, input, requestedAt, revision: { increment: 1 } },
-    where: { userKindKey: { key, kind, userId } },
-  });
+  const added = await db.orm.public.FollowUp.createAndCount(
+    [{ input, key, kind, requestedAt, userId }],
+    { onConflict: "skip" },
+  );
+
+  if (added > 0) {
+    return;
+  }
+
+  const askedAgain = await db.orm.public.FollowUp.where({ key, kind, userId }).updateAndCount(
+    (row, { fns }) => ({ failedAt: null, input, requestedAt, revision: fns.add(row.revision, 1) }),
+  );
+
+  if (askedAgain === 0) {
+    await askFor({ db, followUp, requestedAt, userId });
+  }
 }
 
 type FollowUpRequest = {
@@ -150,15 +165,15 @@ export async function recordFollowUps({
   const requestedAt = new Date();
 
   if (keepExisting) {
-    await db.followUp.createMany({
-      data: followUps.map((followUp) => ({
+    await db.orm.public.FollowUp.createAndCount(
+      followUps.map((followUp) => ({
         ...followUp,
         key: getFollowUpKey(followUp),
         requestedAt,
         userId,
       })),
-      skipDuplicates: true,
-    });
+      { onConflict: "skip" },
+    );
 
     return;
   }

@@ -1,10 +1,11 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, queryRows, sql } from "@zoonk/db";
 import { getAllowanceCacheTag } from "../../cache/tags";
 
 /** Retire the replay key with the claim. A later redraft must earn a fresh admission. */
 export async function releaseUnplayedLessons(tx: TransactionClient, lessonId: string) {
-  const released = await tx.$queryRaw<{ userId: string }[]>`
+  const released = await queryRows(
+    sql`
     UPDATE usage_records AS usage
     SET released_at = NOW(), target_id = usage.id
     WHERE usage.kind = 'lesson_start' AND usage.target_id = ${lessonId}::uuid
@@ -14,7 +15,10 @@ export async function releaseUnplayedLessons(tx: TransactionClient, lessonId: st
           AND event.content_ids @> jsonb_build_object('lessonId', ${lessonId}::text)
       )
     RETURNING usage.user_id AS "userId"
-  `;
+  `,
+    { userId: "pg/text@1" },
+    tx,
+  );
 
   return released.map(({ userId }) => getAllowanceCacheTag(userId));
 }

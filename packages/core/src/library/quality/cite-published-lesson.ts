@@ -30,16 +30,17 @@ export async function citePublishedLesson({
     citation ? [{ citation, position }] : [],
   );
 
-  const updates = await prisma.$transaction(
-    cited.map(({ citation, position }) =>
-      prisma.step.updateMany({
-        data: { sourceId: citation.sourceId, sourcePage: citation.page },
-        where: { lessonId: context.lessonId, position, version: plan.version, ...CURRENT_STEPS },
-      }),
+  const updates = await prisma.transaction((tx) =>
+    Promise.all(
+      cited.map(({ citation, position }) =>
+        tx.orm.public.Step.where(CURRENT_STEPS)
+          .where({ lessonId: context.lessonId, position, version: plan.version })
+          .updateAndCount({ sourceId: citation.sourceId, sourcePage: citation.page }),
+      ),
     ),
   );
 
-  const count = updates.reduce((total, update) => total + update.count, 0);
+  const count = updates.reduce((total, updated) => total + updated, 0);
 
   if (count > 0) {
     revalidateCourseContent([getLibraryLessonCacheTag(context.lessonId)]);

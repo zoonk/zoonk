@@ -58,10 +58,9 @@ describe("whole ItemSet fixes", () => {
       status: "decided",
     });
 
-    const original = await prisma.itemSet.findUniqueOrThrow({
-      include: { items: true },
-      where: { id: set.id },
-    });
+    const original = await prisma.orm.public.ItemSet.where({ id: set.id })
+      .include("items")
+      .firstOrThrow();
 
     expect(original.content).toStrictEqual(set.content);
 
@@ -77,10 +76,9 @@ describe("whole ItemSet fixes", () => {
       throw new Error("Expected whole-set replacement");
     }
 
-    const copy = await prisma.itemSet.findUniqueOrThrow({
-      include: { items: true },
-      where: { id: change.replacementId },
-    });
+    const copy = await prisma.orm.public.ItemSet.where({ id: change.replacementId })
+      .include("items")
+      .firstOrThrow();
 
     expect(copy.content).toStrictEqual(input.changes[0]?.replace.content);
     expect(copy.items[0]).toMatchObject({ content: item.content, retiredAt: null });
@@ -99,12 +97,18 @@ describe("whole ItemSet fixes", () => {
       { fix: { status: "applied" }, status: "decided" },
     );
 
-    await expect(prisma.item.findUniqueOrThrow({ where: { id: item.id } })).resolves.toMatchObject({
-      retiredAt: null,
-    });
+    await expect(
+      prisma.orm.public.Item.where({ id: item.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ retiredAt: null });
+
+    const [copied] = copy.items;
+
+    if (!copied) {
+      throw new Error("The copied set holds no question");
+    }
 
     await expect(
-      prisma.item.findUniqueOrThrow({ where: { id: copy.items[0]?.id } }),
+      prisma.orm.public.Item.where({ id: copied.id }).firstOrThrow(),
     ).resolves.toMatchObject({ retiredAt: expect.any(Date) });
   });
 

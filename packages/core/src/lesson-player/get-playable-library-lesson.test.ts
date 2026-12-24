@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { and, found, prisma } from "@zoonk/db";
 import {
   activityContentFixtures,
   engineModeFixtures,
@@ -18,7 +18,7 @@ import {
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
-import { beforeEach, describe, expect, it } from "vitest";
+import { assert, beforeEach, describe, expect, it } from "vitest";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "../library/language/sentence-orders-constants";
 import { getPublicLibraryLesson } from "../library/lessons/get-public-library-lesson";
@@ -114,10 +114,12 @@ describe(getPlayableLibraryLesson, () => {
     const { lesson, sentence } = await languageLessonFixture();
     const distractors = ["are", "many", "cost", "pay", "house", "flat"];
 
-    await prisma.lessonSentence.update({
-      data: { distractors },
-      where: { lessonId_sentenceId: { lessonId: lesson.id, sentenceId: sentence.id } },
-    });
+    await found(
+      prisma.orm.public.LessonSentence.where({
+        lessonId: lesson.id,
+        sentenceId: sentence.id,
+      }).updateAll({ distractors }),
+    );
 
     async function readTiles() {
       const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
@@ -391,11 +393,12 @@ describe(getPlayableLibraryLesson, () => {
     const steps = result?.status === "ready" ? result.lesson.steps : [];
     const questions = steps.filter((step) => step.kind === "hook" || step.kind === "check");
 
-    const stored = await prisma.step.findMany({
-      orderBy: { position: "asc" },
-      select: { marks: true },
-      where: { kind: { in: ["hook", "check"] }, lessonId: lesson.id },
-    });
+    const stored = await prisma.orm.public.Step.where((row) =>
+      and(row.kind.in(["hook", "check"]), row.lessonId.eq(lesson.id)),
+    )
+      .orderBy((row) => row.position.asc())
+      .select("marks")
+      .all();
 
     expect(stored.map((step) => readSavedStepMarks(step.marks)?.ideaIndex)).toStrictEqual([0, 1]);
 
@@ -483,13 +486,15 @@ describe(getPlayableLibraryLesson, () => {
   it("serves language screens with the pair's translation, note, sound tip and word banks", async () => {
     const { lesson, sentence, word } = await languageLessonFixture();
 
-    await prisma.lessonSentence.update({
-      data: {
+    await found(
+      prisma.orm.public.LessonSentence.where({
+        lessonId: lesson.id,
+        sentenceId: sentence.id,
+      }).updateAll({
         otherSentenceOrders: ["The rent is how much?"],
         otherTranslationOrders: ["O aluguel é quanto?"],
-      },
-      where: { lessonId_sentenceId: { lessonId: lesson.id, sentenceId: sentence.id } },
-    });
+      }),
+    );
 
     const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
     const steps = result?.status === "ready" ? result.lesson.steps : [];
@@ -555,15 +560,18 @@ describe(getPlayableLibraryLesson, () => {
     async ({ attempts, expected, ordersOwedAt }) => {
       const { lesson, sentence } = await languageLessonFixture();
 
-      await prisma.lessonSentence.update({
-        data: { ordersOwedAt },
-        where: { lessonId_sentenceId: { lessonId: lesson.id, sentenceId: sentence.id } },
-      });
+      await found(
+        prisma.orm.public.LessonSentence.where({
+          lessonId: lesson.id,
+          sentenceId: sentence.id,
+        }).updateAll({ ordersOwedAt }),
+      );
 
-      await prisma.lesson.update({
-        data: { sentenceOrdersAttempts: attempts },
-        where: { id: lesson.id },
-      });
+      await found(
+        prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({
+          sentenceOrdersAttempts: attempts,
+        }),
+      );
 
       const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
       const steps = result?.status === "ready" ? result.lesson.steps : [];
@@ -619,16 +627,16 @@ describe(getPlayableLibraryLesson, () => {
       }),
     ]);
 
-    await prisma.step.updateMany({
-      data: {
-        content: {
-          cue: "Ask about the monthly price.",
-          partner: "Landlord",
-          thread: [{ speaker: "them", text: "What would you like to know?" }],
-        },
-        kind: "reply",
+    await prisma.orm.public.Step.where({
+      kind: "reading",
+      lessonId: silent.lesson.id,
+    }).updateAndCount({
+      content: {
+        cue: "Ask about the monthly price.",
+        partner: "Landlord",
+        thread: [{ speaker: "them", text: "What would you like to know?" }],
       },
-      where: { kind: "reading", lessonId: silent.lesson.id },
+      kind: "reply",
     });
 
     const [heard, unheard] = await Promise.all([
@@ -674,16 +682,14 @@ describe(getPlayableLibraryLesson, () => {
       ],
     });
 
-    await prisma.step.create({
-      data: {
-        content: {},
-        kind: "vocabulary",
-        lessonId: lesson.id,
-        model: "test",
-        position: 10,
-        promptVersion: "test",
-        runId: randomUUID(),
-      },
+    await prisma.orm.public.Step.create({
+      content: {},
+      kind: "vocabulary",
+      lessonId: lesson.id,
+      model: "test",
+      position: 10,
+      promptVersion: "test",
+      runId: randomUUID(),
     });
 
     const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
@@ -714,12 +720,17 @@ describe(getPlayableLibraryLesson, () => {
       }),
     ]);
 
+    assert(steps[0]);
+    assert(steps[1]);
+
     await Promise.all([
-      prisma.step.update({ data: { sourceId: law.id }, where: { id: steps[0]?.id } }),
-      prisma.step.update({
-        data: { sourceId: slides.id, sourcePage: 4 },
-        where: { id: steps[1]?.id },
-      }),
+      found(prisma.orm.public.Step.where({ id: steps[0].id }).updateAll({ sourceId: law.id })),
+      found(
+        prisma.orm.public.Step.where({ id: steps[1].id }).updateAll({
+          sourceId: slides.id,
+          sourcePage: 4,
+        }),
+      ),
     ]);
 
     mockSession(owner.id);

@@ -43,14 +43,15 @@ export async function getOnboardingResume(): Promise<OnboardingResumeResult> {
   }
 
   const userId = session.user.id;
+  const organizationId = session.site?.organizationId;
 
   const [draft, goals] = await Promise.all([
-    findResumeDraft(userId, session.site?.organizationId),
-    prisma.goal.findMany({
-      orderBy: { createdAt: "desc" },
-      select: { id: true, kind: true, planRevealedAt: true, status: true, title: true },
-      where: { organizationId: session.site?.organizationId, userId },
-    }),
+    findResumeDraft(userId, organizationId),
+    prisma.orm.public.Goal.where({ userId })
+      .with((rows) => organizationId && rows.where({ organizationId }))
+      .orderBy((goal) => goal.createdAt.desc())
+      .select("id", "kind", "planRevealedAt", "status", "title")
+      .all(),
   ]);
 
   return { resume: toResume({ draft, goals }), status: "ready" };

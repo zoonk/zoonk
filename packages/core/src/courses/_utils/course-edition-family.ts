@@ -1,4 +1,4 @@
-import { type Course, type TransactionClient } from "@zoonk/db";
+import { type Course, type TransactionClient, and, queryRows, sql } from "@zoonk/db";
 import { getContentLocale } from "@zoonk/utils/locale";
 
 type EditionCourse = Pick<
@@ -25,10 +25,20 @@ export async function readCourseEditionPair(
   db: TransactionClient,
   { courseId, editionId }: { courseId: string; editionId: string },
 ): Promise<CourseEditionPair | null> {
-  const courses = await db.course.findMany({
-    omit: { landingPage: true },
-    where: { id: { in: [courseId, editionId] } },
-  });
+  const courses = await db.orm.public.Course.where((row) => row.id.in([courseId, editionId]))
+    .select(
+      "audience",
+      "country",
+      "familyId",
+      "format",
+      "id",
+      "isPublished",
+      "language",
+      "targetLanguage",
+      "userId",
+      "visibility",
+    )
+    .all();
 
   const course = courses.find((row) => row.id === courseId);
   const edition = courses.find((row) => row.id === editionId);
@@ -74,7 +84,11 @@ async function hasConflictingMember(tx: TransactionClient, { course, edition }: 
     return false;
   }
 
-  await tx.$queryRaw`SELECT id FROM course_families WHERE id = ${familyId}::uuid FOR NO KEY UPDATE`;
+  await queryRows(
+    sql`SELECT id FROM course_families WHERE id = ${familyId}::uuid FOR NO KEY UPDATE`,
+    {},
+    tx,
+  );
 
   const languagesToJoin = new Set(
     [course, edition]
@@ -82,7 +96,7 @@ async function hasConflictingMember(tx: TransactionClient, { course, edition }: 
       .map((row) => courseContentLanguage(row.language)),
   );
 
-  const members = await tx.course.findMany({ select: { language: true }, where: { familyId } });
+  const members = await tx.orm.public.Course.where({ familyId }).select("language").all();
 
   return members.some((member) => languagesToJoin.has(courseContentLanguage(member.language)));
 }
@@ -93,10 +107,9 @@ export async function joinCourseEditionFamily(
   { course, edition }: CourseEditionPair,
 ) {
   const existing = course.familyId ?? edition.familyId;
-  const family = existing ? { id: existing } : await tx.courseFamily.create({ data: {} });
+  const family = existing ? { id: existing } : await tx.orm.public.CourseFamily.create({});
 
-  await tx.course.updateMany({
-    data: { familyId: family.id },
-    where: { familyId: null, id: { in: [course.id, edition.id] } },
-  });
+  await tx.orm.public.Course.where((row) =>
+    and(row.familyId.isNull(), row.id.in([course.id, edition.id])),
+  ).updateAndCount({ familyId: family.id });
 }

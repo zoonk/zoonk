@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, executeSql, sql } from "@zoonk/db";
 import { type PlanContext } from "../_utils/plan-context";
 import { type PathItem } from "./path-item";
 
@@ -25,7 +25,9 @@ export async function savePathItems({
   const removed = context.items.filter((item) => !kept.has(item.id)).map((item) => item.id);
 
   if (removed.length > 0) {
-    await tx.planItem.deleteMany({ where: { id: { in: removed }, planId } });
+    await tx.orm.public.PlanItem.where((row) =>
+      and(row.id.in(removed), row.planId.eq(planId)),
+    ).deleteAndCount();
   }
 
   if (retained.length > 0) {
@@ -40,13 +42,13 @@ export async function savePathItems({
       // Past every position in use, even for a lesson placed before the first one, at -1.
       const offset = Math.max(...taken) - Math.min(...taken) + 1;
 
-      await tx.planItem.updateMany({
-        data: { position: { increment: offset } },
-        where: { id: { in: [...moving] }, planId },
-      });
+      await tx.orm.public.PlanItem.where((row) =>
+        and(row.id.in([...moving]), row.planId.eq(planId)),
+      ).updateAndCount((current, { fns }) => ({ position: fns.add(current.position, offset) }));
     }
 
-    await tx.$executeRaw`
+    await executeSql(
+      sql`
       UPDATE plan_items AS item
       SET chapter_id = value.chapter_id,
         completed_at = value.completed_at,
@@ -73,15 +75,17 @@ export async function savePathItems({
         ${retained.map((item) => item.titleSnapshot)}::text[]
       ) AS value(id, chapter_id, completed_at, facts, kind, lessons, position, skill_id, stage, status, title_snapshot)
       WHERE item.plan_id = ${planId}::uuid AND item.id = value.id
-    `;
+    `,
+      tx,
+    );
   }
 
   if (created.length > 0) {
-    await tx.planItem.createMany({
-      data: created.map((item) => ({
+    await tx.orm.public.PlanItem.createAndCount(
+      created.map((item) => ({
         chapterId: item.chapterId,
         completedAt: item.completedAt,
-        facts: item.facts ?? DbNull,
+        facts: item.facts ?? null,
         id: item.id ?? undefined,
         kind: item.kind,
         lessonId: item.lessonId,
@@ -93,6 +97,6 @@ export async function savePathItems({
         status: item.status,
         titleSnapshot: item.titleSnapshot,
       })),
-    });
+    );
   }
 }

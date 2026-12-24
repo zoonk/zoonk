@@ -182,7 +182,7 @@ describe(getMistakePractice, () => {
       libraryLessonFixture({ summary: { ideas: [{ text: "Series resistors add up." }] } }),
     ]);
 
-    await prisma.lessonSkill.deleteMany({ where: { skillId: skill.id } });
+    await prisma.orm.public.LessonSkill.where({ skillId: skill.id }).deleteAndCount();
     await lessonSkillFixture({ lessonId: hidden.id, skillId: skill.id });
     await lessonSkillFixture({ lessonId: shared.id, skillId: skill.id });
 
@@ -332,7 +332,7 @@ describe(getMistakePractice, () => {
     };
 
     const missed = await answerMistakePractice({ input: wrongTap, mistakeId: mistake.id });
-    const moved = await prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } });
+    const moved = await prisma.orm.public.Mistake.where({ id: mistake.id }).firstOrThrow();
 
     expect(missed).toMatchObject({
       feedback: { correctAnswer: rightBefore, isCorrect: false },
@@ -413,7 +413,7 @@ describe(answerMistakePractice, () => {
     });
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      prisma.orm.public.Mistake.where({ id: mistake.id }).firstOrThrow(),
     ).resolves.toMatchObject({ cause: "gap", fixedAt: null, status: "open" });
 
     expect(classifyMistakeCause).not.toHaveBeenCalled();
@@ -465,9 +465,9 @@ describe(answerMistakePractice, () => {
       }),
     ).resolves.toStrictEqual({ status: "invalidItem" });
 
-    await expect(prisma.attempt.findMany({ where: { userId: user.id } })).resolves.toMatchObject([
-      { cause: null, evidence: "replay", isCorrect: true },
-    ]);
+    await expect(prisma.orm.public.Attempt.where({ userId: user.id }).all()).resolves.toMatchObject(
+      [{ cause: null, evidence: "replay", isCorrect: true }],
+    );
   });
 
   it("gives concurrent same-day submissions their own verdicts and credit only once", async () => {
@@ -520,10 +520,13 @@ describe(answerMistakePractice, () => {
     expect(new Set(feedback.map((entry) => entry.answerId)).size).toBe(3);
 
     const [attempts, skillStates, runs, saved] = await Promise.all([
-      prisma.attempt.findMany({ where: { userId: user.id } }),
-      prisma.learnerSkill.findMany({ where: { skillId: skill.id, userId: user.id } }),
-      prisma.learningEvent.findMany({ where: { lessonKind: "mistakePractice", userId: user.id } }),
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      prisma.orm.public.Attempt.where({ userId: user.id }).all(),
+      prisma.orm.public.LearnerSkill.where({ skillId: skill.id, userId: user.id }).all(),
+      prisma.orm.public.LearningEvent.where({
+        lessonKind: "mistakePractice",
+        userId: user.id,
+      }).all(),
+      prisma.orm.public.Mistake.where({ id: mistake.id }).firstOrThrow(),
     ]);
 
     expect(attempts.filter(({ evidence }) => evidence === "replay")).toHaveLength(1);
@@ -568,10 +571,9 @@ describe(answerMistakePractice, () => {
     await rehearse(1);
     await rehearse(2);
 
-    const attempts = await prisma.attempt.findMany({
-      orderBy: { answeredAt: "asc" },
-      where: { userId: user.id },
-    });
+    const attempts = await prisma.orm.public.Attempt.where({ userId: user.id })
+      .orderBy((row) => row.answeredAt.asc())
+      .all();
 
     expect(attempts).toMatchObject([
       { cause: "gap", evidence: "replay", isCorrect: false },
@@ -633,7 +635,7 @@ describe(answerMistakePractice, () => {
     });
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      prisma.orm.public.Mistake.where({ id: mistake.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "open" });
   });
 
@@ -815,7 +817,7 @@ describe(answerMistakePractice, () => {
     expect(result).toMatchObject({ feedback: { isCorrect: false, trap: null }, status: "ready" });
 
     await expect(
-      prisma.attempt.findFirstOrThrow({ where: { itemId: unmatched.id, userId: user.id } }),
+      prisma.orm.public.Attempt.where({ itemId: unmatched.id, userId: user.id }).firstOrThrow(),
     ).resolves.toMatchObject({ isCorrect: false });
   });
 

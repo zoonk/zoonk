@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
-import { prisma } from "@zoonk/db";
+import { Sql, executeSql, prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
@@ -93,6 +93,11 @@ function claim(input: { connectionId: string; conversationId: string; userId: st
     claimConversationReview({ ...input, replaces, runId });
 }
 
+/** Names hold only a fixed prefix and UUID hex; DDL can't bind identifiers as values. */
+function runDdl(statement: string) {
+  return executeSql(new Sql([statement], []));
+}
+
 async function failSettling({ failures, userId }: { failures: number; userId: string }) {
   const suffix = randomUUID().replaceAll("-", "");
   const sequence = `settle_fault_seq_${suffix}`;
@@ -100,15 +105,14 @@ async function failSettling({ failures, userId }: { failures: number; userId: st
   const trigger = `settle_fault_trigger_${suffix}`;
 
   onTestFinished(async () => {
-    await prisma.$executeRawUnsafe(`DROP TRIGGER IF EXISTS ${trigger} ON learning_events`);
-    await prisma.$executeRawUnsafe(`DROP FUNCTION IF EXISTS ${fault}()`);
-    await prisma.$executeRawUnsafe(`DROP SEQUENCE IF EXISTS ${sequence}`);
+    await runDdl(`DROP TRIGGER IF EXISTS ${trigger} ON learning_events`);
+    await runDdl(`DROP FUNCTION IF EXISTS ${fault}()`);
+    await runDdl(`DROP SEQUENCE IF EXISTS ${sequence}`);
   });
 
-  /** Names hold only a fixed prefix and UUID hex; DDL can't bind identifiers as values. */
-  await prisma.$executeRawUnsafe(`CREATE SEQUENCE ${sequence}`);
+  await runDdl(`CREATE SEQUENCE ${sequence}`);
 
-  await prisma.$executeRawUnsafe(`CREATE FUNCTION ${fault}() RETURNS trigger LANGUAGE plpgsql AS $fault$
+  await runDdl(`CREATE FUNCTION ${fault}() RETURNS trigger LANGUAGE plpgsql AS $fault$
     BEGIN
       IF NEW.user_id = '${userId}'::uuid AND nextval('${sequence}') <= ${failures} THEN
         RAISE EXCEPTION 'Test-owned settlement failure';
@@ -117,7 +121,7 @@ async function failSettling({ failures, userId }: { failures: number; userId: st
     END
   $fault$`);
 
-  await prisma.$executeRawUnsafe(
+  await runDdl(
     `CREATE TRIGGER ${trigger} BEFORE INSERT ON learning_events FOR EACH ROW EXECUTE FUNCTION ${fault}()`,
   );
 }
@@ -144,11 +148,11 @@ describe("a completed call's review", () => {
     ).resolves.toStrictEqual({ status: "conversationEnded" });
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: first.conversationId } }),
+      prisma.orm.public.LanguageConversation.where({ id: first.conversationId }).firstOrThrow(),
     ).resolves.toMatchObject({ reviewRunId: null, status: "ready" });
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: second.setup.connectionId } }),
+      prisma.orm.public.LiveCallConnection.where({ id: second.setup.connectionId }).firstOrThrow(),
     ).resolves.toMatchObject({ state: "reserved" });
   });
 
@@ -190,7 +194,7 @@ describe("a completed call's review", () => {
     });
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: call.conversationId } }),
+      prisma.orm.public.LanguageConversation.where({ id: call.conversationId }).firstOrThrow(),
     ).resolves.toMatchObject({ feedback: null, spoke: true, unitEvidence: true });
   });
 
@@ -204,9 +208,9 @@ describe("a completed call's review", () => {
       complete({ connectionId: setup.connectionId, conversationId: conversation.id }),
     ).resolves.toMatchObject({ status: "completed" });
 
-    const saved = await prisma.languageConversation.findUniqueOrThrow({
-      where: { id: conversation.id },
-    });
+    const saved = await prisma.orm.public.LanguageConversation.where({
+      id: conversation.id,
+    }).firstOrThrow();
 
     expect(saved).toMatchObject({ feedback: null, status: "completed" });
 
@@ -223,7 +227,7 @@ describe("a completed call's review", () => {
     });
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: call.conversationId } }),
+      prisma.orm.public.LanguageConversation.where({ id: call.conversationId }).firstOrThrow(),
     ).resolves.toMatchObject({ feedback: FEEDBACK, status: "ready" });
 
     await expect(complete(call)).resolves.toMatchObject({

@@ -22,10 +22,9 @@ export async function claimStudyReminderOffer(
   const userId = session.user.id;
 
   const claimed = await writeLearnerChange({ userId }, async (tx) => {
-    const current = await tx.studyReminder.findUnique({
-      include: { pushSession: { select: { expiresAt: true } } },
-      where: { userId },
-    });
+    const current = await tx.orm.public.StudyReminder.where({ userId })
+      .include("pushSession", (pushSession) => pushSession.select("expiresAt"))
+      .first();
 
     const offeredAt = new Date();
 
@@ -33,10 +32,10 @@ export async function claimStudyReminderOffer(
       return unchanged(false);
     }
 
-    await tx.studyReminder.upsert({
+    await tx.orm.public.StudyReminder.upsert({
+      conflictOn: ["userId"],
       create: { locale: input.locale, offeredAt, time: DEFAULT_REMINDER_TIME, userId },
       update: { locale: input.locale, offeredAt },
-      where: { userId },
     });
 
     return true;

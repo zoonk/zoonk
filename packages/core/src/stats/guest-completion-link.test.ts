@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma, queryRows, sql } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it, vi } from "vitest";
@@ -27,10 +27,13 @@ async function createLinkOwners() {
 async function waitForBlocked(pid: number) {
   return vi.waitFor(
     async () => {
-      const waiting = await prisma.$queryRaw<{ pid: number }[]>`
+      const waiting = await queryRows(
+        sql`
         SELECT pid FROM pg_stat_activity
         WHERE datname = current_database() AND ${pid} = ANY(pg_blocking_pids(pid))
-      `;
+      `,
+        { pid: "pg/int4@1" },
+      );
 
       const [first] = waiting;
 
@@ -58,15 +61,21 @@ async function linkBeforeSettlement({
   const release = Promise.withResolvers<null>();
   const ready = Promise.withResolvers<number>();
 
-  const held = prisma.$transaction(
+  const held = prisma.transaction(
     async (transaction) => {
-      await transaction.$queryRaw`
+      await queryRows(
+        sql`
         SELECT id FROM user_progress WHERE user_id = ${account.userId}::uuid FOR UPDATE
-      `;
+      `,
+        {},
+        transaction,
+      );
 
-      const [session] = await transaction.$queryRaw<
-        { pid: number }[]
-      >`SELECT pg_backend_pid() AS pid`;
+      const [session] = await queryRows(
+        sql`SELECT pg_backend_pid() AS pid`,
+        { pid: "pg/int4@1" },
+        transaction,
+      );
 
       ready.resolve(session?.pid ?? 0);
       await release.promise;
@@ -101,15 +110,23 @@ async function linkBeforeSettlement({
     [{ reason: rejection, status: "rejected" }],
   ]);
 
-  await expect(prisma.user.findUnique({ where: { id: guest.guestId } })).resolves.toBeNull();
+  await expect(prisma.orm.public.User.where({ id: guest.guestId }).first()).resolves.toBeNull();
 
   await expect(
-    prisma.userProgress.findUniqueOrThrow({ where: { userId: account.userId } }),
+    prisma.orm.public.UserProgress.where({ userId: account.userId }).firstOrThrow(),
   ).resolves.toMatchObject({ currentEnergy: 0, totalBrainPower: 0n });
 
-  await expect(prisma.dailyProgress.count({ where: { userId: account.userId } })).resolves.toBe(0);
-  await expect(prisma.dailyProgress.count({ where: { userId: guest.guestId } })).resolves.toBe(0);
-  await expect(prisma.userProgress.count({ where: { userId: guest.guestId } })).resolves.toBe(0);
+  await expect(
+    countRows(prisma.orm.public.DailyProgress.where({ userId: account.userId })),
+  ).resolves.toBe(0);
+
+  await expect(
+    countRows(prisma.orm.public.DailyProgress.where({ userId: guest.guestId })),
+  ).resolves.toBe(0);
+
+  await expect(
+    countRows(prisma.orm.public.UserProgress.where({ userId: guest.guestId })),
+  ).resolves.toBe(0);
 }
 
 function recordAnsweredActivity(activity: AnsweredActivity) {
@@ -133,11 +150,11 @@ describe("guest completion during account linking", () => {
       const ready = Promise.withResolvers<{ date: Date; pid: number }>();
       const write = Promise.withResolvers<null>();
 
-      await expect(prisma.userProgress.count({ where: { userId: guest.guestId } })).resolves.toBe(
-        1,
-      );
+      await expect(
+        countRows(prisma.orm.public.UserProgress.where({ userId: guest.guestId })),
+      ).resolves.toBe(1);
 
-      const writing = prisma.$transaction(
+      const writing = prisma.transaction(
         async (transaction) => {
           const context = await getCompletionEnergyContext({
             timeZone: "UTC",
@@ -145,9 +162,11 @@ describe("guest completion during account linking", () => {
             userId,
           });
 
-          const [session] = await transaction.$queryRaw<
-            { pid: number }[]
-          >`SELECT pg_backend_pid() AS pid`;
+          const [session] = await queryRows(
+            sql`SELECT pg_backend_pid() AS pid`,
+            { pid: "pg/int4@1" },
+            transaction,
+          );
 
           ready.resolve({ date: context.completionDate, pid: session?.pid ?? 0 });
           await write.promise;
@@ -180,8 +199,10 @@ describe("guest completion during account linking", () => {
       if (owner === "account") {
         await Promise.all(
           [guest.guestId, account.userId].map((dayOwner) =>
-            prisma.dailyProgress.create({
-              data: { date, dayOfWeek: date.getUTCDay(), userId: dayOwner },
+            prisma.orm.public.DailyProgress.create({
+              date,
+              dayOfWeek: date.getUTCDay(),
+              userId: dayOwner,
             }),
           ),
         );
@@ -208,14 +229,14 @@ describe("guest completion during account linking", () => {
 
       await writing;
 
-      await expect(prisma.user.findUnique({ where: { id: guest.guestId } })).resolves.toBeNull();
+      await expect(prisma.orm.public.User.where({ id: guest.guestId }).first()).resolves.toBeNull();
 
       await expect(
-        prisma.userProgress.findUniqueOrThrow({ where: { userId: account.userId } }),
+        prisma.orm.public.UserProgress.where({ userId: account.userId }).firstOrThrow(),
       ).resolves.toMatchObject({ currentEnergy: 1, totalBrainPower: 7n });
 
       await expect(
-        prisma.dailyProgress.findMany({ where: { userId: account.userId } }),
+        prisma.orm.public.DailyProgress.where({ userId: account.userId }).all(),
       ).resolves.toMatchObject([
         {
           brainPowerEarned: 7,
@@ -227,13 +248,13 @@ describe("guest completion during account linking", () => {
         },
       ]);
 
-      await expect(prisma.dailyProgress.count({ where: { userId: guest.guestId } })).resolves.toBe(
-        0,
-      );
+      await expect(
+        countRows(prisma.orm.public.DailyProgress.where({ userId: guest.guestId })),
+      ).resolves.toBe(0);
 
-      await expect(prisma.userProgress.count({ where: { userId: guest.guestId } })).resolves.toBe(
-        0,
-      );
+      await expect(
+        countRows(prisma.orm.public.UserProgress.where({ userId: guest.guestId })),
+      ).resolves.toBe(0);
     },
   );
 
@@ -254,7 +275,7 @@ describe("guest completion during account linking", () => {
     });
 
     await expect(
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: run.id } }),
+      prisma.orm.public.LearningEvent.where({ id: run.id }).firstOrThrow(),
     ).resolves.toMatchObject({ brainPower: 0, endedAt: null, userId: account.userId });
 
     mockSession(account.userId);
@@ -267,15 +288,15 @@ describe("guest completion during account linking", () => {
     await expect(complete()).resolves.toMatchObject({ status: "completed" });
 
     await expect(
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: run.id } }),
+      prisma.orm.public.LearningEvent.where({ id: run.id }).firstOrThrow(),
     ).resolves.toMatchObject({ brainPower: 10, endedAt: expect.any(Date), userId: account.userId });
 
     await expect(
-      prisma.dailyProgress.findMany({ where: { userId: account.userId } }),
+      prisma.orm.public.DailyProgress.where({ userId: account.userId }).all(),
     ).resolves.toMatchObject([{ brainPowerEarned: 10, lessonsCompleted: 1 }]);
 
     await expect(
-      prisma.userProgress.findUniqueOrThrow({ where: { userId: account.userId } }),
+      prisma.orm.public.UserProgress.where({ userId: account.userId }).firstOrThrow(),
     ).resolves.toMatchObject({ totalBrainPower: 10n });
   });
 
@@ -298,18 +319,20 @@ describe("guest completion during account linking", () => {
       settle: () => recordAnsweredActivity({ ...activity, userId: guest.guestId }),
     });
 
-    await expect(prisma.learningEvent.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.LearningEvent.where({ goalId: goal.id })),
+    ).resolves.toBe(0);
 
     await recordAnsweredActivity({ ...activity, userId: account.userId });
 
     await expect(
-      prisma.dailyProgress.findMany({ where: { userId: account.userId } }),
+      prisma.orm.public.DailyProgress.where({ userId: account.userId }).all(),
     ).resolves.toMatchObject([
       { brainPowerEarned: 0, correctAnswers: 1, lessonsCompleted: 1, timeSpentSeconds: 21 },
     ]);
 
     await expect(
-      prisma.learningEvent.findMany({ where: { goalId: goal.id } }),
+      prisma.orm.public.LearningEvent.where({ goalId: goal.id }).all(),
     ).resolves.toMatchObject([
       { correctAnswers: 1, lessonKind: "testOut", seconds: 21, userId: account.userId },
     ]);

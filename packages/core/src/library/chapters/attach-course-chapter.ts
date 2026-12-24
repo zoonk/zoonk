@@ -2,10 +2,7 @@ import "server-only";
 import { type CourseChapter, type CourseLevel, type TransactionClient, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getCourseCurriculumCacheTag } from "../../cache/tags";
-import {
-  COURSE_ORGANIZATION_SELECT,
-  getCourseOrganizationId,
-} from "../_utils/content-organization";
+import { getCourseOrganizationId } from "../_utils/content-organization";
 import { assertPlacementVisibility } from "../_utils/placement-visibility";
 
 /**
@@ -29,14 +26,13 @@ export async function attachChapterToCourse({
   skillIds?: readonly string[];
 }): Promise<CourseChapter & { kept: boolean }> {
   const [chapter, course] = await Promise.all([
-    prisma.chapter.findUniqueOrThrow({
-      select: { organizationId: true, ownerId: true, visibility: true },
-      where: { id: chapterId },
-    }),
-    prisma.course.findUniqueOrThrow({
-      select: { ...COURSE_ORGANIZATION_SELECT, userId: true, visibility: true },
-      where: { id: courseId },
-    }),
+    prisma.orm.public.Chapter.where({ id: chapterId })
+      .select("organizationId", "ownerId", "visibility")
+      .firstOrThrow(),
+    prisma.orm.public.Course.where({ id: courseId })
+      .select("organizationId", "userId", "visibility")
+      .include("organization", (organization) => organization.select("slug"))
+      .firstOrThrow(),
   ]);
 
   assertPlacementVisibility({
@@ -48,11 +44,10 @@ export async function attachChapterToCourse({
     },
   });
 
-  const placement = await prisma.$transaction(async (tx) => {
-    const placed = await tx.courseChapter.findUnique({
-      select: { level: true, position: true },
-      where: { courseId_chapterId: { chapterId, courseId } },
-    });
+  const placement = await prisma.transaction(async (tx) => {
+    const placed = await tx.orm.public.CourseChapter.where({ chapterId, courseId })
+      .select("level", "position")
+      .first();
 
     const kept = placed?.level === level;
 
@@ -64,10 +59,10 @@ export async function attachChapterToCourse({
       position: kept ? placed.position : position,
     });
 
-    await tx.chapterSkill.createMany({
-      data: skillIds.map((skillId) => ({ chapterId, skillId })),
-      skipDuplicates: true,
-    });
+    await tx.orm.public.ChapterSkill.createAndCount(
+      skillIds.map((skillId) => ({ chapterId, skillId })),
+      { onConflict: "skip" },
+    );
 
     return { ...attached, kept };
   });
@@ -93,9 +88,9 @@ export function attachChapterToCourseInTransaction(
     position: number;
   },
 ): Promise<CourseChapter> {
-  return tx.courseChapter.upsert({
+  return tx.orm.public.CourseChapter.upsert({
+    conflictOn: ["courseId", "chapterId"],
     create: { area, chapterId, courseId, level, position },
     update: { area, level, position },
-    where: { courseId_chapterId: { chapterId, courseId } },
   });
 }

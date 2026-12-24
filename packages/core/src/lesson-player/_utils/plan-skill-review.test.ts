@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it, vi } from "vitest";
@@ -60,10 +60,11 @@ function finish({ lesson, runId }: Awaited<ReturnType<typeof owedReviewsFixture>
 }
 
 async function readMemories({ skillIds, user }: Awaited<ReturnType<typeof owedReviewsFixture>>) {
-  return prisma.learnerSkill.findMany({
-    orderBy: { skillId: "asc" },
-    where: { skillId: { in: skillIds }, userId: user.id },
-  });
+  return prisma.orm.public.LearnerSkill.where((row) =>
+    and(row.skillId.in(skillIds), row.userId.eq(user.id)),
+  )
+    .orderBy((row) => row.skillId.asc())
+    .all();
 }
 
 describe("atomic plan-skill reviews on lesson completion", () => {
@@ -94,9 +95,9 @@ describe("atomic plan-skill reviews on lesson completion", () => {
       fault.mockRestore();
     }
 
-    const interrupted = await prisma.learningEvent.findUniqueOrThrow({
-      where: { id: setup.runId },
-    });
+    const interrupted = await prisma.orm.public.LearningEvent.where({
+      id: setup.runId,
+    }).firstOrThrow();
 
     const interruptedMemories = await readMemories(setup);
 
@@ -111,9 +112,9 @@ describe("atomic plan-skill reviews on lesson completion", () => {
     expect(interruptedMemories).toHaveLength(0);
 
     const [run, progress, day] = await Promise.all([
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: setup.runId } }),
-      prisma.userProgress.findUniqueOrThrow({ where: { userId: setup.user.id } }),
-      prisma.dailyProgress.findFirstOrThrow({ where: { userId: setup.user.id } }),
+      prisma.orm.public.LearningEvent.where({ id: setup.runId }).firstOrThrow(),
+      prisma.orm.public.UserProgress.where({ userId: setup.user.id }).firstOrThrow(),
+      prisma.orm.public.DailyProgress.where({ userId: setup.user.id }).firstOrThrow(),
     ]);
 
     expect(run.endedAt).not.toBeNull();

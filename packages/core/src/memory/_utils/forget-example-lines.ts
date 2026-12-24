@@ -8,5 +8,5 @@ export async function forgetExampleLines({
   client?: TransactionClient;
   userId: string;
 }): Promise<void> {
-  await client.stepExampleLine.deleteMany({ where: { userId } });
+  await client.orm.public.StepExampleLine.where({ userId }).deleteAndCount();
 }

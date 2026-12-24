@@ -1,5 +1,5 @@
 import "server-only";
-import { type Plan, type PlanItem, type TransactionClient, prisma } from "@zoonk/db";
+import { type Plan, type PlanItem, type TransactionClient, and, prisma } from "@zoonk/db";
 import { getLessonSkillRows, toIdKey } from "../../library/_utils/shared-rows";
 import { loadCourseStartFacts } from "../../plans/_utils/course-starts";
 import { loadPassedOverClaims } from "../../plans/_utils/load-passed-over-claims";
@@ -47,10 +47,9 @@ async function loadClaimLessonSkills({
   }
 
   return lessonIds.length > 0
-    ? prisma.lessonSkill.findMany({
-        select: { lessonId: true, skillId: true },
-        where: { lessonId: { in: [...lessonIds] } },
-      })
+    ? prisma.orm.public.LessonSkill.where((row) => row.lessonId.in([...lessonIds]))
+        .select("lessonId", "skillId")
+        .all()
     : [];
 }
 
@@ -67,16 +66,17 @@ async function loadPlanEvents({
   const [items, plan] =
     known === undefined
       ? await Promise.all([
-          prisma.planItem.findMany({
-            select: { completedAt: true, id: true, lessonId: true, skillId: true, status: true },
-            where: {
-              completedAt: { not: null },
-              kind: { in: [...LEARN_KINDS] },
-              plan: { goalId },
-              status: { in: ["done", "testedOut"] },
-            },
-          }),
-          prisma.plan.findUnique({ select: { graph: true }, where: { goalId } }),
+          prisma.orm.public.PlanItem.where((row) =>
+            and(
+              row.completedAt.isNotNull(),
+              row.kind.in([...LEARN_KINDS]),
+              row.plan.some((entry) => entry.goalId.eq(goalId)),
+              row.status.in(["done", "testedOut"]),
+            ),
+          )
+            .select("completedAt", "id", "lessonId", "skillId", "status")
+            .all(),
+          prisma.orm.public.Plan.where({ goalId }).select("graph").first(),
         ])
       : [known?.items.filter((item) => isClaimingItem(item)) ?? [], known];
 
@@ -240,10 +240,7 @@ export async function loadSkillsToConfirm({
   goalId: string;
   userId: string;
 }): Promise<string[]> {
-  const plan = await prisma.plan.findUnique({
-    select: { graph: true, settings: true },
-    where: { goalId },
-  });
+  const plan = await prisma.orm.public.Plan.where({ goalId }).select("graph", "settings").first();
 
   const skillIds = plan
     ? getPlanSkillIds({ graph: parsePlanGraph(plan.graph), settings: plan.settings })

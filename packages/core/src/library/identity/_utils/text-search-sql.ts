@@ -1,5 +1,5 @@
 import "server-only";
-import { type Sql, prisma, sql } from "@zoonk/db";
+import { type Sql, queryRows, sql } from "@zoonk/db";
 import { type SearchTerm, parseSearchTerms, toTermTsQuery, toTsQuery } from "../text-search-query";
 
 export const MAX_IDENTITY_CANDIDATES = 5;
@@ -109,11 +109,14 @@ export async function findRankedIds({
 
   const { rank } = toTextSearchSql({ document, search });
 
-  const rows = await prisma.$queryRaw<{ id: string }[]>`
+  const rows = await queryRows(
+    sql`
     SELECT ${alias}.id FROM ${table} ${alias}
     WHERE ${alias}.id IN (SELECT id FROM (${matches}) term_matches)
     ORDER BY ${rank} DESC, ${alias}.id
-    LIMIT ${MAX_IDENTITY_CANDIDATES}`;
+    LIMIT ${MAX_IDENTITY_CANDIDATES}`,
+    { id: "pg/text@1" },
+  );
 
   return rows.map((row) => row.id);
 }

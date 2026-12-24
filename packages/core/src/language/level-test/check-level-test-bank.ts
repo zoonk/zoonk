@@ -5,7 +5,7 @@ import {
   checkLevelTestQuestions,
   findLevelTestQuestionProblem,
 } from "@zoonk/ai/tasks/language/check-level-test-questions";
-import { prisma } from "@zoonk/db";
+import { type Filter, and, prisma } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { logInfo } from "@zoonk/utils/logger";
 import {
@@ -60,16 +60,16 @@ export async function checkLevelTestBankQuestions<Question extends CheckableQues
   return questions.filter((_, index) => !problems[index]);
 }
 
-const owesCheck = { checkedAt: null, model: { not: "" } };
+const owesCheck: Filter<"LanguageLevelTest"> = (bank) =>
+  and(bank.checkedAt.isNull(), bank.model.neq(""));
 
 /** Internal workflow bridge for the daily sweep: banks stored before their questions were checked. */
 export async function listOwedLevelTestBankChecks(): Promise<LanguagePair[]> {
-  return prisma.languageLevelTest.findMany({
-    orderBy: { generatedAt: "asc" },
-    select: { language: true, targetLanguage: true },
-    take: OWED_BANKS_PER_SWEEP,
-    where: owesCheck,
-  });
+  return prisma.orm.public.LanguageLevelTest.where(owesCheck)
+    .orderBy((row) => row.generatedAt.asc())
+    .limit(OWED_BANKS_PER_SWEEP)
+    .select("language", "targetLanguage")
+    .all();
 }
 
 /**
@@ -79,17 +79,18 @@ export async function listOwedLevelTestBankChecks(): Promise<LanguagePair[]> {
 export async function claimLevelTestBankCheck(
   pair: LanguagePair,
 ): Promise<LevelTestQuestion[] | null> {
-  const row = await prisma.languageLevelTest.findFirst({ where: { ...owesCheck, ...pair } });
+  const row = await prisma.orm.public.LanguageLevelTest.where(owesCheck).where(pair).first();
   const bank = readBank(row);
 
   if (!row || !bank) {
     return null;
   }
 
-  const { count } = await prisma.languageLevelTest.updateMany({
-    data: { checkedAt: new Date() },
-    where: { checkedAt: null, id: row.id, runId: row.runId },
-  });
+  const count = await prisma.orm.public.LanguageLevelTest.where({
+    checkedAt: null,
+    id: row.id,
+    runId: row.runId,
+  }).updateAndCount({ checkedAt: new Date() });
 
   return count > 0 ? bank.questions : null;
 }

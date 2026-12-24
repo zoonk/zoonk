@@ -1,5 +1,14 @@
 import "server-only";
-import { type Mistake, type TransactionClient } from "@zoonk/db";
+import {
+  type Filter,
+  type Mistake,
+  type TransactionClient,
+  and,
+  executeSql,
+  jsonAt,
+  or,
+  sql,
+} from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { type FollowUp } from "../../follow-ups/follow-up-contract";
@@ -50,18 +59,28 @@ function getTargets({
   replayItemIds,
   replayStepIds,
   stepIds,
-}: NotebookTargets) {
+}: NotebookTargets): Filter<"Mistake">[] {
   return [
-    itemIds.length > 0 ? { itemId: { in: unique(itemIds) } } : null,
-    stepIds.length > 0 ? { stepId: { in: unique(stepIds) } } : null,
-    mistakeIds.length > 0 ? { id: { in: unique(mistakeIds) } } : null,
-    ...unique(replayItemIds).map((id) => ({
-      snapshot: { equals: id, path: ["replay", "item", "id"] },
-    })),
-    ...unique(replayStepIds).map((id) => ({
-      snapshot: { equals: id, path: ["replay", "lesson", "step", "id"] },
-    })),
-  ].filter((target) => target !== null);
+    ...(itemIds.length > 0
+      ? [((mistake) => mistake.itemId.in(unique(itemIds))) satisfies Filter<"Mistake">]
+      : []),
+    ...(stepIds.length > 0
+      ? [((mistake) => mistake.stepId.in(unique(stepIds))) satisfies Filter<"Mistake">]
+      : []),
+    ...(mistakeIds.length > 0
+      ? [((mistake) => mistake.id.in(unique(mistakeIds))) satisfies Filter<"Mistake">]
+      : []),
+    ...unique(replayItemIds).map(
+      (id): Filter<"Mistake"> =>
+        (mistake, tools) =>
+          jsonAt(tools, mistake.snapshot, ["replay", "item", "id"]).eq(id),
+    ),
+    ...unique(replayStepIds).map(
+      (id): Filter<"Mistake"> =>
+        (mistake, tools) =>
+          jsonAt(tools, mistake.snapshot, ["replay", "lesson", "step", "id"]).eq(id),
+    ),
+  ];
 }
 
 export async function loadNotebook({
@@ -73,14 +92,17 @@ export async function loadNotebook({
   transaction: TransactionClient;
   userId: string;
 }): Promise<Notebook> {
-  const or = getTargets(targets);
+  const matches = getTargets(targets);
 
   const entries =
-    or.length > 0
-      ? await transaction.mistake.findMany({
-          orderBy: [{ status: "asc" }, { id: "asc" }],
-          where: { AND: [visibleMistakeWhere, { OR: or }], userId },
-        })
+    matches.length > 0
+      ? await transaction.orm.public.Mistake.where(visibleMistakeWhere)
+          .where({ userId })
+          .where((mistake, tools) =>
+            or(...matches.map((matchesTarget) => matchesTarget(mistake, tools))),
+          )
+          .orderBy([(mistake) => mistake.status.asc(), (mistake) => mistake.id.asc()])
+          .all()
       : [];
 
   return {
@@ -156,11 +178,15 @@ async function fixEntries(notebook: Notebook, transaction: TransactionClient) {
         return [];
       }
 
-      return transaction.mistake.updateManyAndReturn({
-        data: { fixedAt: first[1], status: "fixed" },
-        select: { cause: true, id: true, skillId: true },
-        where: { id: { in: group.map(([id]) => id) }, status: "open", userId: notebook.userId },
-      });
+      return transaction.orm.public.Mistake.where((row) =>
+        and(
+          row.id.in(group.map(([id]) => id)),
+          row.status.eq("open"),
+          row.userId.eq(notebook.userId),
+        ),
+      )
+        .select("cause", "id", "skillId")
+        .updateAll({ fixedAt: first[1], status: "fixed" });
     }),
   );
 
@@ -174,7 +200,8 @@ async function saveReused(notebook: Notebook, transaction: TransactionClient) {
   );
 
   if (entries.length > 0) {
-    await transaction.$executeRaw`
+    await executeSql(
+      sql`
       UPDATE mistakes AS entry
       SET cause = change.cause,
         fixed_at = change.fixed_at,
@@ -191,7 +218,9 @@ async function saveReused(notebook: Notebook, transaction: TransactionClient) {
         ${entries.map((reused) => reused.status)}::"MistakeStatus"[]
       ) AS change(id, cause, fixed_at, missed_at, snapshot, status)
       WHERE entry.id = change.id
-    `;
+    `,
+      transaction,
+    );
   }
 
   return entries;
@@ -203,7 +232,8 @@ async function insertEntries(entries: readonly Mistake[], transaction: Transacti
   }
 
   // One statement with an array per column: Prisma's multi-row insert costs more than the write.
-  await transaction.$executeRaw`
+  await executeSql(
+    sql`
     INSERT INTO mistakes (id, user_id, skill_id, item_id, step_id, attempt_id, cause, status,
       fixed_at, missed_at, snapshot, created_at, updated_at)
     SELECT * FROM unnest(
@@ -221,7 +251,9 @@ async function insertEntries(entries: readonly Mistake[], transaction: Transacti
       ${entries.map((entry) => entry.createdAt.toISOString())}::timestamp[],
       ${entries.map((entry) => entry.updatedAt.toISOString())}::timestamp[]
     )
-  `;
+  `,
+    transaction,
+  );
 }
 
 /**
@@ -239,10 +271,9 @@ export async function writeNotebook(
 
   await Promise.all(
     notebook.missedAgain.map(({ id, missedAt }) =>
-      transaction.mistake.updateMany({
-        data: { missedAt },
-        where: { id, missedAt: { lt: missedAt }, status: "open", userId: notebook.userId },
-      }),
+      transaction.orm.public.Mistake.where({ id, status: "open", userId: notebook.userId })
+        .where((mistake) => mistake.missedAt.lt(missedAt))
+        .updateAndCount({ missedAt }),
     ),
   );
 

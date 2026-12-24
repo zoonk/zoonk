@@ -1,5 +1,5 @@
 import { findMistakePattern } from "@zoonk/ai/tasks/language/mistake-pattern";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -106,7 +106,7 @@ describe(writeLanguageStepEvidence, () => {
       const { user } = await languageMistakes(count);
       const isCorrect = answer === "right";
 
-      await prisma.$transaction((tx) =>
+      await prisma.transaction((tx) =>
         writeLanguageStepEvidence(tx, {
           isCorrect,
           skill: {
@@ -133,7 +133,7 @@ describe("mistake patterns", () => {
 
     await checkMistakePattern({ language: "en", userId: user.id });
 
-    const saved = await prisma.mistakePattern.findFirstOrThrow({ where: { userId: user.id } });
+    const saved = await prisma.orm.public.MistakePattern.where({ userId: user.id }).firstOrThrow();
 
     expect(saved).toMatchObject({ kind: "pattern", language: "en", title: "since e for" });
 
@@ -158,10 +158,11 @@ describe("mistake patterns", () => {
             userId: user.id,
           });
 
-          await prisma.mistake.update({
-            data: { attemptId: attempt.id },
-            where: { id: mistake.id },
-          });
+          await found(
+            prisma.orm.public.Mistake.where({ id: mistake.id }).updateAll({
+              attemptId: attempt.id,
+            }),
+          );
 
           return attempt;
         }),
@@ -170,10 +171,9 @@ describe("mistake patterns", () => {
       mockPatternFound({ ...PATTERN_OUTPUT, kind });
       await checkMistakePattern({ language: "en", userId: user.id });
 
-      const gaps = await prisma.attempt.findMany({
-        select: { id: true },
-        where: { cause: "gap", userId: user.id },
-      });
+      const gaps = await prisma.orm.public.Attempt.where({ cause: "gap", userId: user.id })
+        .select("id")
+        .all();
 
       expect(new Set(gaps.map(({ id }) => id))).toStrictEqual(
         new Set(kind === "pattern" ? [attempts[0]?.id, attempts[2]?.id] : []),
@@ -214,7 +214,7 @@ describe("mistake patterns", () => {
 
     await checkMistakePattern({ language: "en", userId: user.id });
 
-    const saved = await prisma.mistakePattern.findFirstOrThrow({ where: { userId: user.id } });
+    const saved = await prisma.orm.public.MistakePattern.where({ userId: user.id }).firstOrThrow();
 
     expect(saved.content).toMatchObject({
       drill: drill
@@ -247,7 +247,7 @@ describe("mistake patterns", () => {
       }),
     );
 
-    const saved = await prisma.mistakePattern.findFirstOrThrow({ where: { userId: user.id } });
+    const saved = await prisma.orm.public.MistakePattern.where({ userId: user.id }).firstOrThrow();
 
     expect(saved).toMatchObject({
       kind: "pattern",
@@ -266,6 +266,8 @@ describe("mistake patterns", () => {
       expect.objectContaining({ mistakes: expect.arrayContaining([expect.anything()]) }),
     );
 
-    await expect(prisma.mistakePattern.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(
+      countRows(prisma.orm.public.MistakePattern.where({ userId: user.id })),
+    ).resolves.toBe(1);
   });
 });

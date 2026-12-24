@@ -6,7 +6,7 @@ import { contentIdentityKey, getContentCountryScope } from "../../content-countr
 import { INSTRUMENT_IDENTITY_PREFIX } from "../../instruments/contract";
 import { getPrivateReaderId, toPrivateTo } from "../../private-to";
 import { findSurvivingSkill } from "../../skills/_utils/find-surviving-skill";
-import { listChaptersCourses } from "../_utils/candidate-courses";
+import { listChaptersCourses, withCourseTitles } from "../_utils/candidate-courses";
 import { type IdentityKindSearch, type SkillIdentityRequest } from "../_utils/identity-requests";
 import { SKILL_DOCUMENT } from "../_utils/search-documents";
 import { type TextSearch, findRankedIds } from "../_utils/text-search-sql";
@@ -22,10 +22,9 @@ async function findExactSkill({
   identityKey: string;
   request: SkillIdentityRequest;
 }): Promise<string | null> {
-  const skill = await prisma.skill.findUnique({
-    select: { id: true },
-    where: { languageIdentity: { identityKey, language: request.language } },
-  });
+  const skill = await prisma.orm.public.Skill.where({ identityKey, language: request.language })
+    .select("id")
+    .first();
 
   if (!skill) {
     return null;
@@ -68,25 +67,14 @@ async function findSkillCandidateIds({
 export async function loadSkillCandidates(
   ids: readonly string[],
 ): Promise<LibraryIdentityCandidate[]> {
-  const skills = await prisma.skill.findMany({
-    include: {
-      chapters: {
-        orderBy: { createdAt: "asc" },
-        select: {
-          chapter: {
-            select: {
-              courses: {
-                orderBy: { createdAt: "asc" },
-                select: { course: { select: { title: true } } },
-              },
-              homeCourse: { select: { title: true } },
-            },
-          },
-        },
-      },
-    },
-    where: { id: { in: [...ids] } },
-  });
+  const skills = await prisma.orm.public.Skill.where((skill) => skill.id.in([...ids]))
+    .include("chapters", (tags) =>
+      tags
+        .orderBy((tag) => tag.createdAt.asc())
+        .select("chapterId")
+        .include("chapter", (chapter) => chapter.with(withCourseTitles())),
+    )
+    .all();
 
   return skills.map((skill) => ({
     id: skill.id,

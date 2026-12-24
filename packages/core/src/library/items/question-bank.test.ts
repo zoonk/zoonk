@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
@@ -153,7 +153,7 @@ describe(loadQuestionBank, () => {
     }
 
     await expect(
-      prisma.learnerSkill.count({ where: { skillId: skill.id, userId: user.id } }),
+      countRows(prisma.orm.public.LearnerSkill.where({ skillId: skill.id, userId: user.id })),
     ).resolves.toBe(1);
   });
 
@@ -186,7 +186,7 @@ describe(loadQuestionBank, () => {
     const { fromLibrary, fromPaper, skill, user } = await sharedSkill();
     const survivor = await skillFixture();
 
-    await prisma.learnerSkill.deleteMany({ where: { skillId: skill.id } });
+    await prisma.orm.public.LearnerSkill.where({ skillId: skill.id }).deleteAndCount();
     await mergeSkills({ duplicateId: skill.id, survivorId: survivor.id });
 
     const bank = await bankOf({
@@ -210,7 +210,7 @@ describe(loadQuestionBank, () => {
         skillIds: [skill.id],
         visibility: "private",
       }),
-      prisma.member.create({ data: { organizationId: paper.id, userId: colleague.id } }),
+      prisma.orm.public.Member.create({ organizationId: paper.id, userId: colleague.id }),
     ]);
 
     const ask = async (courseId: string, userId: string) => {
@@ -224,7 +224,7 @@ describe(loadQuestionBank, () => {
     await expect(ask(fromPaper.course.id, customer.id)).resolves.not.toContain(teamItemId);
     await expect(ask(team.course.id, colleague.id)).resolves.toContain(teamItemId);
 
-    await prisma.member.deleteMany({ where: { userId: colleague.id } });
+    await prisma.orm.public.Member.where({ userId: colleague.id }).deleteAndCount();
 
     await expect(ask(team.course.id, colleague.id)).resolves.not.toContain(teamItemId);
   });

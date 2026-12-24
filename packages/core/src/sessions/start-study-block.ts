@@ -74,7 +74,7 @@ export async function startStudyBlock({
       : undefined;
 
   const attempt = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
+    prisma.transaction(async (tx) => {
       const result = await startBlockInTransaction({
         blockId,
         expectedLessonId,

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { readCurrentLessonVersion } from "../lessons/lesson-versions";
 import { type ExampleLineContext, loadExampleLineContext } from "./_utils/example-line-context";
 import {
@@ -55,10 +55,11 @@ export async function listExampleLineLessons({
     return [];
   }
 
-  const written = await prisma.lesson.findMany({
-    select: { id: true },
-    where: { contentStatus: "completed", id: { in: [...lessonIds] } },
-  });
+  const written = await prisma.orm.public.Lesson.where((row) =>
+    and(row.contentStatus.eq("completed"), row.id.in([...lessonIds])),
+  )
+    .select("id")
+    .all();
 
   const writtenIds = new Set(written.map((lesson) => lesson.id));
   const candidates = lessonIds.filter((lessonId) => writtenIds.has(lessonId));

@@ -1,11 +1,20 @@
 import "server-only";
-import { type LessonQuestionGetPayload, type LessonQuestionThreadGetPayload } from "@zoonk/db";
+import {
+  type Goal,
+  type LessonQuestion,
+  type LessonQuestionThread,
+  type PlanChange,
+  type TeachingChange,
+  type TutorFigure,
+  prisma,
+  related,
+} from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { readEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { getAnytimeMockAccess } from "../../exams/mocks/_utils/anytime-mock-access";
 import { loadCallLengths } from "../../language/conversations/_utils/practice-call";
-import { changeGoalSelect, toPlanChangeView } from "../../plans/_utils/plan-change-view";
+import { CHANGE_GOAL_COLUMNS, toPlanChangeView } from "../../plans/_utils/plan-change-view";
 import { WRITTEN_CADENCES } from "../../plans/path/plan-state";
 import { getLessonsBetweenEssays } from "../../stops/_utils/due-long-task";
 import { readAnswerStatus } from "../answer-status";
@@ -19,31 +28,54 @@ import { type TutorToolOffer, tutorToolOfferSchema } from "../tutor-tool-offer-c
 import { findAboutCheckedAnswer } from "./about-checked-answer";
 import { getStartGoalAccess } from "./start-goal-access";
 
-export const lessonQuestionResourceOmit = { contextSnapshot: true } as const;
+/** A question without the snapshot of what it was asked about, a large column its readers don't show. */
+const QUESTION_COLUMNS = [
+  "answer",
+  "contextKind",
+  "createdAt",
+  "generationRevision",
+  "goalId",
+  "id",
+  "libraryStepId",
+  "question",
+  "requestFingerprint",
+  "requestId",
+  "status",
+  "stepNumber",
+  "suggestion",
+  "threadId",
+  "toolOffer",
+  "updatedAt",
+] as const satisfies readonly (keyof LessonQuestion)[];
 
-export const lessonQuestionResourceQuery = {
-  include: {
-    planChange: {
-      include: { plan: { select: { goal: { select: changeGoalSelect }, version: true } } },
-    },
-    teachingChange: { include: { figure: true } },
-  },
-  omit: lessonQuestionResourceOmit,
-} as const;
+/** What `toLessonQuestionResource` reads: `questions.with(withQuestionResource)`. */
+export const withQuestionResource = prisma.orm.public.LessonQuestion.fragment((questions) =>
+  questions
+    .select(...QUESTION_COLUMNS)
+    .include("planChange", (change) =>
+      change.include("plan", (plan) =>
+        plan.select("version").include("goal", (goal) => goal.select(...CHANGE_GOAL_COLUMNS)),
+      ),
+    )
+    .include("teachingChange", (change) => change.include("figure")),
+);
 
-export type LessonQuestionResourceSource = LessonQuestionGetPayload<{
-  omit: typeof lessonQuestionResourceOmit;
-}> &
-  Partial<
-    Pick<
-      LessonQuestionGetPayload<typeof lessonQuestionResourceQuery>,
-      "planChange" | "teachingChange"
-    >
-  >;
+export type LessonQuestionResourceSource = Pick<
+  LessonQuestion,
+  (typeof QUESTION_COLUMNS)[number]
+> & {
+  planChange?:
+    | (PlanChange & {
+        plan: {
+          goal: Pick<Goal, (typeof CHANGE_GOAL_COLUMNS)[number]> | null;
+          version: number;
+        } | null;
+      })
+    | null;
+  teachingChange?: (TeachingChange & { figure: TutorFigure | null }) | null;
+};
 
-type ThreadWithQuestions = LessonQuestionThreadGetPayload<{
-  include: { questions: typeof lessonQuestionResourceQuery };
-}>;
+type ThreadWithQuestions = LessonQuestionThread & { questions: LessonQuestionResourceSource[] };
 
 function getContextSummary(question: LessonQuestionResourceSource): LessonQuestionContextSummary {
   const kind = question.contextKind;
@@ -117,6 +149,7 @@ export async function toLessonQuestionResource(
   question: LessonQuestionResourceSource,
 ): Promise<LessonQuestionResource> {
   const { planChange } = question;
+  const plan = planChange && related(planChange.plan);
   const figure = toTutorFigureView(question.teachingChange?.figure ?? null);
 
   return {
@@ -125,13 +158,14 @@ export async function toLessonQuestionResource(
     createdAt: question.createdAt.toISOString(),
     figure,
     id: question.id,
-    planChange: planChange
-      ? toPlanChangeView({
-          change: planChange,
-          goal: planChange.plan.goal,
-          planVersion: planChange.plan.version,
-        })
-      : null,
+    planChange:
+      planChange && plan
+        ? toPlanChangeView({
+            change: planChange,
+            goal: related(plan.goal),
+            planVersion: plan.version,
+          })
+        : null,
     question: question.question,
     status: readAnswerStatus({ now: new Date(), question }),
     teachingChange: question.teachingChange

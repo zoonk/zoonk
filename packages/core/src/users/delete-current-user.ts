@@ -61,7 +61,10 @@ async function getAccountDeletionAuthorization({
     };
   }
 
-  const appleAccount = await prisma.account.findFirst({ where: { providerId: "apple", userId } });
+  const appleAccount = await prisma.orm.public.Account.where({
+    providerId: "apple",
+    userId,
+  }).first();
 
   if (!appleAccount) {
     return { headers: requestHeaders };
@@ -107,7 +110,7 @@ async function throwAfterTemporarySessionCleanup({
   sessionToken: string;
 }): Promise<never> {
   try {
-    await prisma.session.deleteMany({ where: { token: sessionToken } });
+    await prisma.orm.public.Session.where({ token: sessionToken }).deleteAndCount();
   } catch (cleanupError) {
     throw new Error("Account deletion reauthentication session cleanup failed", {
       cause: cleanupError,
@@ -119,7 +122,7 @@ async function throwAfterTemporarySessionCleanup({
 
 /** Retain the deleted account's analytics id for manual removal; logging failure must not fail account deletion. */
 async function logAccountDeletion(userId: string) {
-  const { error } = await safeAsync(() => prisma.accountDeletion.create({ data: { userId } }));
+  const { error } = await safeAsync(() => prisma.orm.public.AccountDeletion.create({ userId }));
 
   if (error) {
     reportFailure("Couldn't log the account deletion; remove its analytics by hand", {

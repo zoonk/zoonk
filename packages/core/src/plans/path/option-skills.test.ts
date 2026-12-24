@@ -130,8 +130,10 @@ describe(chooseExamOptionSkills, () => {
 
     const goal = { examBlueprintId: blueprint.id, kind: "exam" as const, language: "en" };
 
-    await prisma.examBlueprintWords.create({
-      data: { examBlueprintId: blueprint.id, language: goal.language, words },
+    await prisma.orm.public.ExamBlueprintWords.create({
+      examBlueprintId: blueprint.id,
+      language: goal.language,
+      words,
     });
 
     const picks = { examChoices: [], examSubjects: ["Physics"] };
@@ -202,16 +204,14 @@ describe(chooseExamOptionSkills, () => {
 
     expect(ids(pickedFrench)).toStrictEqual(["french-reading", "french-writing", "common-writing"]);
 
-    await prisma.examSkillGraph.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph: full,
-        language: blueprint.language,
-        model: "test",
-        promptVersion: "test",
-        runId: crypto.randomUUID(),
-      },
+    await prisma.orm.public.ExamSkillGraph.create({
+      examBlueprintId: blueprint.id,
+      generatedAt: new Date(),
+      graph: full,
+      language: blueprint.language,
+      model: "test",
+      promptVersion: "test",
+      runId: crypto.randomUUID(),
     });
 
     const rebuilt = await pick({ ...full, skills: [common] }, french);

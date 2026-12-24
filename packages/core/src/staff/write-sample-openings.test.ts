@@ -1,5 +1,5 @@
 import { STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { type GoalKind, prisma } from "@zoonk/db";
+import { type GoalKind, found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
@@ -127,10 +127,12 @@ describe(writeSampleOpenings, () => {
       writing: [{ forExam: true, lessonId: portuguese }],
     });
 
-    await prisma.lesson.update({
-      data: { contentRunId: "wrun_portuguese", contentStatus: "running" },
-      where: { id: portuguese },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: portuguese }).updateAll({
+        contentRunId: "wrun_portuguese",
+        contentStatus: "running",
+      }),
+    );
 
     await expect(
       writeSampleOpenings({
@@ -160,10 +162,12 @@ describe(writeSampleOpenings, () => {
     await signInCli();
 
     const writtenBy = async (runId: string) => {
-      await prisma.lesson.update({
-        data: { contentRunId: runId, contentStatus: "running" },
-        where: { id: portuguese },
-      });
+      await found(
+        prisma.orm.public.Lesson.where({ id: portuguese }).updateAll({
+          contentRunId: runId,
+          contentStatus: "running",
+        }),
+      );
 
       const [preview, applied] = await Promise.all([
         writeSampleOpenings({ apply: false, languages: [shelf], writerActivity }),
@@ -192,7 +196,7 @@ describe(writeSampleOpenings, () => {
     });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: portuguese } }),
+      prisma.orm.public.Lesson.where({ id: portuguese }).firstOrThrow(),
     ).resolves.toMatchObject({ contentRunId: "wrun_ended", contentStatus: "running" });
   });
 });

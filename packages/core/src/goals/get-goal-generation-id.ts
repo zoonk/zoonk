@@ -23,10 +23,12 @@ export async function getGoalGenerationId({
     return { status: "notFound" };
   }
 
-  const goal = await prisma.goal.findFirst({
-    select: { generationRunId: true },
-    where: { id: goalId, organizationId: session.site?.organizationId, userId: session.user.id },
-  });
+  const organizationId = session.site?.organizationId;
+
+  const goal = await prisma.orm.public.Goal.where({ id: goalId, userId: session.user.id })
+    .with((query) => organizationId !== undefined && query.where({ organizationId }))
+    .select("generationRunId")
+    .first();
 
   return goal ? { generationId: goal.generationRunId, status: "ready" } : { status: "notFound" };
 }

@@ -1,5 +1,13 @@
 import "server-only";
-import { type Goal, type Plan, type PlanItem, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Goal,
+  type TransactionClient,
+  and,
+  likePattern,
+  or,
+  prisma,
+  related,
+} from "@zoonk/db";
 import { loadSkillConfirmations } from "../../learner/_utils/load-skill-claims";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { loadCourseStartFacts } from "../../plans/_utils/course-starts";
@@ -13,6 +21,7 @@ import {
   listCertificateUnits,
 } from "./certificate-units";
 import { loadSkillCourseLevels } from "./skill-course-levels";
+import { type UnitPlan } from "./unit-plan";
 
 export type UnitGoal = Pick<
   Goal,
@@ -26,61 +35,20 @@ export type UnitGoal = Pick<
   | "userId"
 >;
 
-export type UnitPlan = Pick<Plan, "createdAt" | "graph" | "settings"> & {
-  items: readonly Pick<
-    PlanItem,
-    | "chapterId"
-    | "id"
-    | "completedAt"
-    | "kind"
-    | "lessonId"
-    | "lessons"
-    | "minutes"
-    | "skillId"
-    | "stage"
-    | "status"
-  >[];
-};
-
-export const UNIT_PLAN_SELECT = {
-  createdAt: true,
-  graph: true,
-  items: {
-    orderBy: { position: "asc" },
-    select: {
-      chapterId: true,
-      completedAt: true,
-      id: true,
-      kind: true,
-      lessonId: true,
-      lessons: true,
-      minutes: true,
-      skillId: true,
-      stage: true,
-      status: true,
-    },
-  },
-  settings: true,
-} as const;
-
 /** A level counts only the chapters this learner can see, so another learner's private chapter in a shared level never blocks it. */
 async function loadPrimaryCourse(db: TransactionClient, goal: UnitGoal) {
   if (!goal.primaryCourseId) {
     return null;
   }
 
-  return db.course.findUnique({
-    select: {
-      courseChapters: {
-        select: { chapterId: true, createdAt: true, level: true },
-        where: { chapter: libraryRowsVisibleTo(goal.userId) },
-      },
-      format: true,
-      title: true,
-      visibility: true,
-    },
-    where: { id: goal.primaryCourseId },
-  });
+  return db.orm.public.Course.where({ id: goal.primaryCourseId })
+    .select("format", "title", "visibility")
+    .include("courseChapters", (rows) =>
+      rows
+        .where((row) => row.chapter.some(libraryRowsVisibleTo(goal.userId)))
+        .select("chapterId", "createdAt", "level"),
+    )
+    .first();
 }
 
 type UnitCourse = NonNullable<Awaited<ReturnType<typeof loadPrimaryCourse>>>;
@@ -94,10 +62,9 @@ async function loadHomeChapters(db: TransactionClient, plan: UnitPlan) {
     return new Map<string, string | null>();
   }
 
-  const lessons = await db.lesson.findMany({
-    select: { homeChapterId: true, id: true },
-    where: { id: { in: lessonIds } },
-  });
+  const lessons = await db.orm.public.Lesson.where((row) => row.id.in(lessonIds))
+    .select("homeChapterId", "id")
+    .all();
 
   return new Map(lessons.map((lesson) => [lesson.id, lesson.homeChapterId]));
 }
@@ -138,35 +105,39 @@ async function findChaptersTaughtInPlan(
   );
 
   const [chapters, finishedSkills] = await Promise.all([
-    db.chapter.findMany({
-      select: {
-        id: true,
-        lessons: {
-          select: {
-            lesson: {
-              select: { skills: { select: { skillId: true }, where: { skill: visible } } },
-            },
-          },
-          where: { lesson: { ...visible, setAsideAt: null } },
-        },
-      },
-      where: { id: { in: missing } },
-    }),
-    db.lessonSkill.findMany({
-      select: { skillId: true },
-      where: { lessonId: { in: finished.flatMap((item) => item.lessonId ?? []) } },
-    }),
+    db.orm.public.Chapter.where((chapter) => chapter.id.in(missing))
+      .select("id")
+      .include("lessons", (entries) =>
+        entries
+          .where((entry) =>
+            entry.lesson.some((lesson) => and(visible(lesson), lesson.setAsideAt.isNull())),
+          )
+          .select("lessonId")
+          .include("lesson", (lessons) =>
+            lessons
+              .select("id")
+              .include("skills", (tags) =>
+                tags.where((tag) => tag.skill.some(visible)).select("skillId"),
+              ),
+          ),
+      )
+      .all(),
+    db.orm.public.LessonSkill.where((row) =>
+      row.lessonId.in(finished.flatMap((item) => item.lessonId ?? [])),
+    )
+      .select("skillId")
+      .all(),
   ]);
 
   const taught = new Set([
-    ...finishedSkills.map((row) => row.skillId),
+    ...finishedSkills.map(({ skillId }) => skillId),
     ...finished.flatMap((item) => (isStandIn(item) && item.skillId ? item.skillId : [])),
   ]);
 
   return new Set(
     chapters.flatMap((chapter) =>
       chapter.lessons.every(({ lesson }) =>
-        lesson.skills.every((skill) => taught.has(skill.skillId)),
+        related(lesson).skills.every((skill) => taught.has(skill.skillId)),
       )
         ? chapter.id
         : [],
@@ -175,17 +146,17 @@ async function findChaptersTaughtInPlan(
 }
 
 export function loadHeldCertificates(db: TransactionClient, goal: UnitGoal) {
-  return db.certificate.findMany({
-    select: { code: true, issuedAt: true, key: true },
-    where: {
-      OR: [
-        { key: goal.id },
-        ...(goal.primaryCourseId ? [{ key: { startsWith: `${goal.primaryCourseId}:` } }] : []),
-      ],
-      kind: "course",
-      userId: goal.userId,
-    },
-  });
+  return db.orm.public.Certificate.where({ kind: "course", userId: goal.userId })
+    .where((row) =>
+      or(
+        row.key.eq(goal.id),
+        ...(goal.primaryCourseId
+          ? [row.key.like(likePattern.startsWith(`${goal.primaryCourseId}:`))]
+          : []),
+      ),
+    )
+    .select("code", "issuedAt", "key")
+    .all();
 }
 
 type UnitInput = { goal: UnitGoal; plan: UnitPlan };
@@ -221,10 +192,12 @@ async function nameUnits(
 
   const chapters =
     chapterIds.length > 0
-      ? await db.chapter.findMany({
-          select: { homeCourse: { select: { title: true } }, id: true },
-          where: { homeCourseId: { not: null }, id: { in: chapterIds } },
-        })
+      ? await db.orm.public.Chapter.where((row) =>
+          and(row.homeCourseId.isNotNull(), row.id.in(chapterIds)),
+        )
+          .select("id")
+          .include("homeCourse", (rows) => rows.select("title"))
+          .all()
       : [];
 
   const titles = new Map(chapters.map((chapter) => [chapter.id, chapter.homeCourse?.title]));
@@ -290,17 +263,18 @@ export async function loadCertificateUnits(
 
   const pendingLessons =
     unproven.size > 0
-      ? await db.lessonSkill.findMany({
-          select: { lessonId: true, skillId: true },
-          where: {
-            lessonId: {
-              in: plan.items.flatMap((item) =>
+      ? await db.orm.public.LessonSkill.where((row) =>
+          and(
+            row.lessonId.in(
+              plan.items.flatMap((item) =>
                 item.status === "testedOut" && item.lessonId ? [item.lessonId] : [],
               ),
-            },
-            skillId: { in: [...unproven] },
-          },
-        })
+            ),
+            row.skillId.in([...unproven]),
+          ),
+        )
+          .select("lessonId", "skillId")
+          .all()
       : [];
 
   const pendingByLesson = Map.groupBy(pendingLessons, (row) => row.lessonId);
@@ -330,7 +304,7 @@ export async function loadCertificateUnits(
   });
 
   const taught = await findChaptersTaughtInPlan(db, { course, goal, items, plan });
-  const heldKeys = new Set(held.map((row) => row.key));
+  const heldKeys = new Set(held.map(({ key }) => key));
 
   const units = listCertificateUnits({
     goal,

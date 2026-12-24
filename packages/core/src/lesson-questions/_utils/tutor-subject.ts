@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type LessonQuestionThread, prisma } from "@zoonk/db";
+import { type Goal, type LessonQuestionThread, and, not, or, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { HANDED_IN } from "../../exams/mocks/_utils/handed-in-mock";
 import { type LearnerScope, goalsOf } from "../../learner/_utils/learner-scope";
@@ -64,10 +64,10 @@ async function findChapterSubject({
   chapterId: string;
   learner: LearnerScope;
 }) {
-  const chapter = await prisma.chapter.findFirst({
-    select: { id: true, language: true, targetLanguage: true },
-    where: { ...libraryRowsVisibleTo(learner.userId), id: chapterId },
-  });
+  const chapter = await prisma.orm.public.Chapter.where(libraryRowsVisibleTo(learner.userId))
+    .where({ id: chapterId })
+    .select("id", "language", "targetLanguage")
+    .first();
 
   if (!chapter || !(await opensHere(learner, { id: chapter.id, kind: "chapter" }))) {
     return NOT_FOUND;
@@ -90,7 +90,7 @@ async function findPlanSubject({
     return NOT_FOUND;
   }
 
-  const goal = await prisma.goal.findFirst({ where: { id: goalId, ...goalsOf(learner) } });
+  const goal = await prisma.orm.public.Goal.where(goalsOf(learner)).where({ id: goalId }).first();
   return toAccess(goal && { conversationId, goal, kind: "plan", language: goal.language });
 }
 
@@ -106,7 +106,7 @@ async function findSyllabusSubject({
   const { getPathSyllabusView } = await import("../../view-models/syllabus/get-syllabus-view");
 
   const [goal, syllabus] = await Promise.all([
-    prisma.goal.findFirst({ where: { id: goalId, ...goalsOf(learner) } }),
+    prisma.orm.public.Goal.where(goalsOf(learner)).where({ id: goalId }).first(),
     getPathSyllabusView({ goalId }),
   ]);
 
@@ -123,16 +123,17 @@ async function findSyllabusSubject({
 }
 
 async function isOnRunningCheckpoint({ itemId, userId }: { itemId: string; userId: string }) {
-  const blocks = await prisma.studySessionBlock.findMany({
-    select: { payload: true },
-    // A plan's mock handed in keeps its block open until it settles, but nothing is being sat.
-    where: {
-      NOT: { mockExam: { status: "handedIn" } },
-      kind: "checkpoint",
-      session: { userId },
-      status: "active",
-    },
-  });
+  const blocks = await prisma.orm.public.StudySessionBlock.where((row) =>
+    and(
+      // A plan's mock handed in keeps its block open until it settles, but nothing is being sat.
+      not(row.mockExam.some({ status: "handedIn" })),
+      row.kind.eq("checkpoint"),
+      row.session.some((session) => session.userId.eq(userId)),
+      row.status.eq("active"),
+    ),
+  )
+    .select("payload")
+    .all();
 
   return blocks.some((block) => getBlockItemIds(readBlockPayload(block)).includes(itemId));
 }
@@ -142,10 +143,10 @@ async function findItemSubject({ itemId, userId }: { itemId: string; userId: str
   const { findRunningMockId } = await import("../../exams/mocks/_utils/running-mock");
 
   const [item, runningMockId, onRunningCheckpoint] = await Promise.all([
-    prisma.item.findFirst({
-      select: { id: true, language: true },
-      where: { ...itemsReadableBy(userId), id: itemId, skill: libraryRowsVisibleTo(userId) },
-    }),
+    prisma.orm.public.Item.where(itemsReadableBy(userId))
+      .where((row) => and(row.id.eq(itemId), row.skill.some(libraryRowsVisibleTo(userId))))
+      .select("id", "language")
+      .first(),
     findRunningMockId({ match: { itemId }, userId }),
     isOnRunningCheckpoint({ itemId, userId }),
   ]);
@@ -165,21 +166,18 @@ async function findMockSubject({
   learner: LearnerScope;
   where: { blockId: string } | { id: string };
 }) {
-  // Anytime mocks have no block and use their own id at the mock route.
-  const opened = "blockId" in where ? { OR: [where, { blockId: null, id: where.blockId }] } : where;
-
-  const mock = await prisma.mockExam.findFirst({
-    include: {
-      examBlueprint: { select: { language: true } },
-      goal: { select: { language: true } },
-    },
-    where: {
-      ...opened,
-      ...(organizationId && { goal: { organizationId } }),
-      status: HANDED_IN,
-      userId,
-    },
-  });
+  const mock = await prisma.orm.public.MockExam.where({ userId })
+    .where(HANDED_IN)
+    .where((row) =>
+      // Anytime mocks have no block and use their own id at the mock route.
+      "blockId" in where
+        ? or(row.blockId.eq(where.blockId), and(row.blockId.isNull(), row.id.eq(where.blockId)))
+        : row.id.eq(where.id),
+    )
+    .with((mocks) => organizationId && mocks.where((row) => row.goal.some({ organizationId })))
+    .include("examBlueprint", (blueprint) => blueprint.select("language"))
+    .include("goal", (goal) => goal.select("language"))
+    .first();
 
   const language = mock?.goal?.language ?? mock?.examBlueprint?.language;
 

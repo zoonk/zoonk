@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { brandFixture } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -20,19 +20,19 @@ async function countTeamContent(organizationId: string) {
   const own = { organizationId, visibility: "private" } as const;
 
   const counts = await Promise.all([
-    prisma.brandDocument.count({ where: { audience: "team", organizationId } }),
-    prisma.source.count({ where: own }),
-    prisma.course.count({ where: own }),
-    prisma.chapter.count({ where: own }),
-    prisma.lesson.count({ where: own }),
-    prisma.skill.count({ where: own }),
+    countRows(prisma.orm.public.BrandDocument.where({ audience: "team", organizationId })),
+    countRows(prisma.orm.public.Source.where(own)),
+    countRows(prisma.orm.public.Course.where(own)),
+    countRows(prisma.orm.public.Chapter.where(own)),
+    countRows(prisma.orm.public.Lesson.where(own)),
+    countRows(prisma.orm.public.Skill.where(own)),
   ]);
 
   return counts.reduce((total, count) => total + count, 0);
 }
 
 const move = (input: Parameters<typeof moveTeamContent>[1]) =>
-  prisma.$transaction((tx) => moveTeamContent(tx, input));
+  prisma.transaction((tx) => moveTeamContent(tx, input));
 
 const NAME = { language: "en", title: "Lend a bike" };
 
@@ -68,12 +68,13 @@ describe(moveTeamContent, () => {
       ]),
     );
 
-    await expect(prisma.goal.findFirst({ where: { userId: owner.id } })).resolves.toMatchObject({
-      organizationId: hidden.id,
-      status: "archived",
-    });
+    await expect(prisma.orm.public.Goal.where({ userId: owner.id }).first()).resolves.toMatchObject(
+      { organizationId: hidden.id, status: "archived" },
+    );
 
-    await expect(prisma.contentFix.count({ where: { organizationId } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.ContentFix.where({ organizationId }))).resolves.toBe(
+      0,
+    );
   });
 
   it("gives all of it back, and none of the newer team's", async () => {
@@ -85,15 +86,13 @@ describe(moveTeamContent, () => {
     await expect(countTeamContent(organizationId)).resolves.toBe(had);
     await expect(countTeamContent(hidden.id)).resolves.toBe(0);
 
-    await expect(prisma.course.findUnique({ where: { id: newer } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.Course.where({ id: newer }).first()).resolves.toMatchObject({
       organizationId: other.id,
     });
 
-    await expect(prisma.goal.findFirst({ where: { userId: owner.id } })).resolves.toMatchObject({
-      organizationId,
-      primaryCourseId: answer.courseId,
-      status: "paused",
-    });
+    await expect(prisma.orm.public.Goal.where({ userId: owner.id }).first()).resolves.toMatchObject(
+      { organizationId, primaryCourseId: answer.courseId, status: "paused" },
+    );
   });
 });
 
@@ -110,7 +109,7 @@ describe("someone who isn't back when the page is", () => {
     await studied({ chapterId: answer.chapterId, lessonId, stepId, userId });
 
     await move({ from: organizationId, hides: true, to: hidden.id });
-    await prisma.member.delete({ where: { id: teammate.member.id } });
+    await found(prisma.orm.public.Member.where({ id: teammate.member.id }).deleteAll());
     await move({ from: hidden.id, hides: false, to: organizationId });
 
     await expect(findWordsKept({ userId, words: SECRET })).resolves.toStrictEqual([]);
@@ -123,31 +122,44 @@ describe(deleteTeamContent, () => {
     const { id: userId } = await userFixture();
 
     await Promise.all([
-      prisma.brandHandover.create({
-        data: {
+      prisma.transaction(async (tx) => {
+        const handover = await tx.orm.public.BrandHandover.create({
           hiddenId: hidden.id,
           organizationId,
-          people: { create: { role: "member", userId } },
-        },
+        });
+
+        await tx.orm.public.BrandHandoverPerson.create({
+          handoverId: handover.id,
+          role: "member",
+          userId,
+        });
       }),
-      prisma.savedLesson.create({
-        data: { goalId: randomUUID(), lessonId: answer.lessonIds[0] ?? "", title: SECRET, userId },
+      prisma.orm.public.SavedLesson.create({
+        goalId: randomUUID(),
+        lessonId: answer.lessonIds[0] ?? "",
+        title: SECRET,
+        userId,
       }),
     ]);
 
-    const { files } = await prisma.$transaction((tx) => deleteTeamContent(tx, hidden.id));
+    const { files } = await prisma.transaction((tx) => deleteTeamContent(tx, hidden.id));
 
     expect(files).toStrictEqual([FILE]);
     await expect(findWordsKept({ userId, words: SECRET })).resolves.toStrictEqual([]);
     await expect(countTeamContent(hidden.id)).resolves.toBe(0);
-    await expect(prisma.goal.count({ where: { organizationId: hidden.id } })).resolves.toBe(0);
 
     await expect(
-      prisma.source.count({ where: { extractedText: SECRET, organizationId: hidden.id } }),
+      countRows(prisma.orm.public.Goal.where({ organizationId: hidden.id })),
     ).resolves.toBe(0);
 
     await expect(
-      prisma.course.count({ where: { organizationId, visibility: "public" } }),
+      countRows(
+        prisma.orm.public.Source.where({ extractedText: SECRET, organizationId: hidden.id }),
+      ),
+    ).resolves.toBe(0);
+
+    await expect(
+      countRows(prisma.orm.public.Course.where({ organizationId, visibility: "public" })),
     ).resolves.toBeGreaterThan(0);
   });
 });

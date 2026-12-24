@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, prisma, related } from "@zoonk/db";
 import { loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
 import { type StudySessionRow } from "../../sessions/_utils/study-session-access";
 import { type MissionDocument } from "../../sessions/missions/catalog";
@@ -24,10 +24,13 @@ export async function loadNewDayMissions({
   goal: Goal;
   now: Date;
 }): Promise<MissionDocument | null> {
-  const saved = await prisma.studySession.findUnique({
-    select: { id: true },
-    where: { userGoalDate: { goalId: goal.id, localDate: facts.today, userId: goal.userId } },
-  });
+  const saved = await prisma.orm.public.StudySession.where({
+    goalId: goal.id,
+    localDate: facts.today,
+    userId: goal.userId,
+  })
+    .select("id")
+    .first();
 
   if (saved) {
     return null;
@@ -61,16 +64,15 @@ export async function ensureDayRecord(
 ): Promise<StudySessionRow> {
   const key = { goalId: goal.id, localDate: today, userId: goal.userId };
 
-  const record = await tx.studySession.upsert({
-    create: { ...key, ...(missions && { missions }) },
-    update: {},
-    where: { userGoalDate: key },
+  await tx.orm.public.StudySession.createAndCount([{ ...key, ...(missions && { missions }) }], {
+    onConflict: "skip",
   });
 
-  const blocks = await tx.studySessionBlock.findMany({
-    orderBy: { position: "asc" },
-    where: { sessionId: record.id },
-  });
+  const record = await tx.orm.public.StudySession.where(key).firstOrThrow();
+
+  const blocks = await tx.orm.public.StudySessionBlock.where({ sessionId: record.id })
+    .orderBy((row) => row.position.asc())
+    .all();
 
   return { ...record, blocks, goal };
 }
@@ -87,29 +89,26 @@ export async function openFinishDay({
   blockId: string;
   userId: string;
 }): Promise<string | null> {
-  const block = await prisma.studySessionBlock.findFirst({
-    select: {
-      completedAt: true,
-      finishedOn: true,
-      session: { select: { goal: true, id: true, localDate: true } },
-    },
-    where: { id: blockId, session: { userId } },
-  });
+  const block = await prisma.orm.public.StudySessionBlock.where({ id: blockId })
+    .where((row) => row.session.some({ userId }))
+    .select("completedAt", "finishedOn")
+    .include("session", (session) => session.select("id", "localDate").include("goal"))
+    .first();
 
-  const goal = block?.session.goal;
-  const finishedOn = block?.finishedOn;
-
-  if (
-    !block ||
-    !goal ||
-    !finishedOn ||
-    finishedOn.getTime() === block.session.localDate.getTime()
-  ) {
-    return block?.session.id ?? null;
+  if (!block) {
+    return null;
   }
 
-  const now = block.completedAt ?? new Date();
-  return (await openGoalDay({ goal, localDate: finishedOn, now })) ?? block.session.id;
+  const { completedAt, finishedOn } = block;
+  const session = related(block.session);
+  const { goal } = session;
+
+  if (!goal || !finishedOn || finishedOn.getTime() === session.localDate.getTime()) {
+    return session.id;
+  }
+
+  const now = completedAt ?? new Date();
+  return (await openGoalDay({ goal, localDate: finishedOn, now })) ?? session.id;
 }
 
 /**
@@ -127,7 +126,7 @@ export async function openGoalDay({
   now: Date;
 }): Promise<string | null> {
   const day = { goalId: goal.id, localDate, userId: goal.userId };
-  const saved = await prisma.studySession.findUnique({ where: { userGoalDate: day } });
+  const saved = await prisma.orm.public.StudySession.where(day).select("id").first();
 
   if (saved) {
     return saved.id;
@@ -140,9 +139,12 @@ export async function openGoalDay({
   }
 
   const missions = await loadMissionDocument({ goal, next, now });
-  await prisma.studySession.createMany({ data: [{ ...day, missions }], skipDuplicates: true });
 
-  const record = await prisma.studySession.findUnique({ where: { userGoalDate: day } });
+  await prisma.orm.public.StudySession.createAndCount([{ ...day, missions }], {
+    onConflict: "skip",
+  });
+
+  const record = await prisma.orm.public.StudySession.where(day).select("id").first();
   return record?.id ?? null;
 }
 
@@ -153,8 +155,11 @@ export async function appendBlock(
 ): Promise<StudySessionRow> {
   const position = Math.max(-1, ...record.blocks.map((row) => row.position)) + 1;
 
-  const created = await tx.studySessionBlock.create({
-    data: { ...block, position, sessionId: record.id, status: "active" },
+  const created = await tx.orm.public.StudySessionBlock.create({
+    ...block,
+    position,
+    sessionId: record.id,
+    status: "active",
   });
 
   return { ...record, blocks: [...record.blocks, created] };

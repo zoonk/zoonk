@@ -1,5 +1,12 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import {
+  AttemptEvidence,
+  MistakeCause,
+  type TransactionClient,
+  prisma,
+  queryRows,
+  sql,
+} from "@zoonk/db";
 import { SECOND_TAKE_IDENTITY_PATTERN } from "../library/second-takes/second-take-identity";
 import { CAPSULE_LEDGER_KIND } from "../milestones/award-milestones";
 import {
@@ -10,8 +17,6 @@ import {
   getSkillMistakeSignal,
   getSkillSignalWindowStart,
 } from "./skill-mistake-signal";
-
-type SignalRow = SkillTeachingHistory & ({ skillId: string } & (SkillSignalAttempt | { id: null }));
 
 /** Pass authorized candidate skills. The transaction can see changes made while opening the day. */
 export async function readSkillMistakeSignals({
@@ -29,7 +34,8 @@ export async function readSkillMistakeSignals({
     return new Map();
   }
 
-  const rows = await db.$queryRaw<SignalRow[]>`
+  const rows = await queryRows(
+    sql`
     WITH candidates AS (
       SELECT DISTINCT unnest(${[...skillIds]}::uuid[]) AS skill_id
     ), completed_lessons AS (
@@ -87,21 +93,64 @@ export async function readSkillMistakeSignals({
     FROM boundaries boundary
     LEFT JOIN recent_attempts attempt ON attempt.skill_id = boundary.skill_id
       AND (boundary.helped_at IS NULL OR attempt.answered_at > boundary.helped_at)
-  `;
+  `,
+    {
+      answeredAt: { codecId: "pg/timestamp-date@1", nullable: true },
+      cause: { codecId: "pg/text@1", nullable: true },
+      evidence: { codecId: "pg/text@1", nullable: true },
+      helpedAt: { codecId: "pg/timestamp-date@1", nullable: true },
+      id: { codecId: "pg/text@1", nullable: true },
+      isCorrect: { codecId: "pg/bool@1", nullable: true },
+      itemId: { codecId: "pg/text@1", nullable: true },
+      localDate: { codecId: "zoonk/day@1", nullable: true },
+      mockExamId: { codecId: "pg/text@1", nullable: true },
+      replayedAt: { codecId: "pg/timestamp-date@1", nullable: true },
+      secondTakeAt: { codecId: "pg/timestamp-date@1", nullable: true },
+      skillId: "pg/text@1",
+      stepId: { codecId: "pg/text@1", nullable: true },
+    },
+    db,
+  );
 
   const grouped = new Map<
     string,
     { attempts: SkillSignalAttempt[]; history: SkillTeachingHistory }
   >();
 
-  for (const { skillId, helpedAt, replayedAt, secondTakeAt, ...row } of rows) {
+  for (const row of rows) {
+    const {
+      answeredAt,
+      helpedAt,
+      id,
+      isCorrect,
+      itemId,
+      localDate,
+      mockExamId,
+      replayedAt,
+      secondTakeAt,
+      skillId,
+      stepId,
+    } = row;
+
     const group = grouped.get(skillId) ?? {
       attempts: [],
       history: { helpedAt, replayedAt, secondTakeAt },
     };
 
-    if (row.id !== null) {
-      group.attempts.push(row);
+    // A skill with no recent answer still has a row, without an attempt.
+    if (id !== null && answeredAt !== null && isCorrect !== null && localDate !== null) {
+      group.attempts.push({
+        answeredAt,
+        cause: Object.values(MistakeCause).find((cause) => cause === row.cause) ?? null,
+        evidence:
+          Object.values(AttemptEvidence).find((evidence) => evidence === row.evidence) ?? null,
+        id,
+        isCorrect,
+        itemId,
+        localDate,
+        mockExamId,
+        stepId,
+      });
     }
 
     grouped.set(skillId, group);

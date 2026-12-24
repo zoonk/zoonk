@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, found, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { trackOnboardingProgress } from "../analytics/track-onboarding-progress";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
@@ -38,7 +38,7 @@ async function replaceWithExamGoal({
   const details = isJsonObject(goal.details) ? goal.details : {};
   const id = randomUUID();
 
-  await tx.goal.update({ data: { status: "archived" }, where: { id: goal.id } });
+  await found(tx.orm.public.Goal.where({ id: goal.id }).updateAll({ status: "archived" }));
 
   await insertGoalWithPlan(tx, {
     card: getCardPlace(goal),
@@ -87,16 +87,15 @@ export async function moveLanguageGoalToExam(goalId: string): Promise<MoveLangua
   const outcome = await writeLearnerChange<MoveOutcome>(
     { planInputs: true, userId },
     async (tx) => {
-      const goal = await tx.goal.findFirst({ where: { id: goalId, userId } });
+      const goal = await tx.orm.public.Goal.where({ id: goalId, userId }).first();
 
       if (!goal) {
         return unchanged({ status: "notFound" });
       }
 
-      const replacement = await tx.goal.findUnique({
-        select: { id: true },
-        where: { kind: "exam", replacesGoalId: goal.id },
-      });
+      const replacement = await tx.orm.public.Goal.where({ kind: "exam", replacesGoalId: goal.id })
+        .select("id")
+        .first();
 
       if (replacement) {
         return unchanged({ goalId: replacement.id, status: "alreadyMoved" });
@@ -130,8 +129,8 @@ export async function moveLanguageGoalToExam(goalId: string): Promise<MoveLangua
   }
 
   const [exam, profile] = await Promise.all([
-    prisma.goal.findUniqueOrThrow({ where: { id: outcome.goalId } }),
-    prisma.userLearningProfile.findUnique({ select: { activeGoalId: true }, where: { userId } }),
+    prisma.orm.public.Goal.where({ id: outcome.goalId }).firstOrThrow(),
+    prisma.orm.public.UserLearningProfile.where({ userId }).select("activeGoalId").first(),
   ]);
 
   const [goal] = await loadGoalViews({

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { analyzeMock, getMockMeasure } from "../mock-analysis";
@@ -56,18 +56,16 @@ async function loadPreviousMeasure(mock: MockSitting): Promise<number | null> {
     return null;
   }
 
-  const previous = await prisma.mockExam.findMany({
-    orderBy: { finishedAt: "desc" },
-    select: { conditions: true, result: true },
-    take: PREVIOUS_MOCKS_READ,
-    where: {
-      goalId: mock.goalId,
-      id: { not: mock.id },
-      result: { not: { equals: null } },
-      status: HANDED_IN,
-      ...(mock.finishedAt && { finishedAt: { lt: mock.finishedAt } }),
-    },
-  });
+  const { finishedAt } = mock;
+
+  const previous = await prisma.orm.public.MockExam.where(HANDED_IN)
+    .where({ goalId: mock.goalId })
+    .where((row) => and(row.id.neq(mock.id), row.result.isNotNull()))
+    .with((query) => finishedAt && query.where((row) => row.finishedAt.lt(finishedAt)))
+    .orderBy((row) => row.finishedAt.desc())
+    .limit(PREVIOUS_MOCKS_READ)
+    .select("conditions", "result")
+    .all();
 
   const like = previous.find((row) => {
     const conditions = mockConditionsSchema.safeParse(row.conditions).data;

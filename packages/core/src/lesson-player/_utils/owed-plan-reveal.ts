@@ -28,11 +28,15 @@ export async function findOwedPlanReveal({
   lessonId: string;
   userId: string;
 }): Promise<LibraryLessonCompletion["planReveal"]> {
-  const goals = await prisma.goal.findMany({
-    orderBy: { createdAt: "desc" },
-    select: { displayName: true, id: true, questionsLaterAt: true },
-    where: { openingLessonId: lessonId, planRevealedAt: null, status: "active", userId },
-  });
+  const goals = await prisma.orm.public.Goal.where({
+    openingLessonId: lessonId,
+    planRevealedAt: null,
+    status: "active",
+    userId,
+  })
+    .orderBy((row) => row.createdAt.desc())
+    .select("displayName", "id", "questionsLaterAt")
+    .all();
 
   const goal = goals.find(({ id }) => id === goalId) ?? goals[0];
 

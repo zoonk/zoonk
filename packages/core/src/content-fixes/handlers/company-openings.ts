@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, found, sql } from "@zoonk/db";
 import { BrandOpeningStatus } from "@zoonk/db/enums";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { webUrlSchema } from "@zoonk/utils/web-url";
@@ -35,7 +35,7 @@ export const openingSet = sharedRowHandler({
   audience: "company",
   fields: openingFields,
   load: async (db, id) => {
-    const row = await db.brandOpening.findUnique({ where: { id } });
+    const row = await db.orm.public.BrandOpening.where({ id }).first();
 
     return (
       row && {
@@ -55,10 +55,12 @@ export const openingSet = sharedRowHandler({
   rules: "A job opening. Its address keeps its slug.",
   table: sql`brand_openings`,
   write: (tx, id, values) =>
-    tx.brandOpening.update({
-      data: { ...z.object(openingFields).partial().parse(values), editedAt: new Date() },
-      where: { id },
-    }),
+    found(
+      tx.orm.public.BrandOpening.where({ id }).updateAll({
+        ...z.object(openingFields).partial().parse(values),
+        editedAt: new Date(),
+      }),
+    ),
 });
 
 /** Undoing an opening closes it, as filling it does, since people may already have a plan for it. */
@@ -85,21 +87,16 @@ export const openingCreate = createHandler({
   undo: closeOpening,
   unit: (id) => ({ id, kind: "brandOpening" }),
   write: async (tx, { id, organizationId, row }) => {
-    const taken = await tx.brandOpening.findMany({
-      select: { slug: true },
-      where: { organizationId },
-    });
+    const taken = await tx.orm.public.BrandOpening.where({ organizationId }).select("slug").all();
 
-    await tx.brandOpening.create({
-      data: {
-        ...row,
-        id,
-        organizationId,
-        slug: pickAvailableSlug({
-          base: toSlug(row.title) || "job",
-          taken: taken.map((opening) => opening.slug),
-        }),
-      },
+    await tx.orm.public.BrandOpening.create({
+      ...row,
+      id,
+      organizationId,
+      slug: pickAvailableSlug({
+        base: toSlug(row.title) || "job",
+        taken: taken.map((opening) => opening.slug),
+      }),
     });
   },
 });

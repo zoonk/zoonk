@@ -1,7 +1,7 @@
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, jsonAt, prisma } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { FREE_LESSON_LIMIT } from "../entitlements/limits";
@@ -48,7 +48,11 @@ describe(startStop, () => {
     expect(first?.opening).toStrictEqual(second?.opening);
 
     await expect(
-      prisma.studySessionBlock.count({ where: { session: { goalId: goal.id } } }),
+      countRows(
+        prisma.orm.public.StudySessionBlock.where((row) =>
+          row.session.some((session) => session.goalId.eq(goal.id)),
+        ),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -57,10 +61,11 @@ describe(startStop, () => {
     const { chapters, goal, lessons } = await pathGoalFixture();
     const [first, second, third] = lessons.map(({ id }) => `lesson:${id}`);
 
-    await prisma.goal.update({
-      data: { openingLessonId: pick(lessons, 0).id },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        openingLessonId: pick(lessons, 0).id,
+      }),
+    );
 
     await playLesson({
       lessonId: pick(lessons, 0).id,
@@ -91,7 +96,10 @@ describe(startStop, () => {
     const [first, second] = [pick(lessons, 0), pick(lessons, 1)];
     const steps = (index: number) => pick(pick(chapters, 0).rows, index).steps;
 
-    await prisma.goal.update({ data: { openingLessonId: first.id }, where: { id: goal.id } });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ openingLessonId: first.id }),
+    );
+
     await playLesson({ lessonId: first.id, steps: steps(0) });
 
     const started = await startedStop({ goalId: goal.id, stopKey: `lesson:${second.id}` });
@@ -110,20 +118,20 @@ describe(startStop, () => {
     });
 
     const [opening, blocks] = await Promise.all([
-      prisma.learningEvent.findFirstOrThrow({
-        select: { brainPower: true },
-        where: { contentIds: { equals: first.id, path: ["lessonId"] }, endedAt: { not: null } },
-      }),
-      prisma.studySessionBlock.aggregate({
-        _sum: { brainPower: true },
-        where: { session: { goalId: goal.id }, status: "completed" },
-      }),
+      prisma.orm.public.LearningEvent.where((row, tools) =>
+        and(jsonAt(tools, row.contentIds, ["lessonId"]).eq(first.id), row.endedAt.isNotNull()),
+      )
+        .select("brainPower")
+        .firstOrThrow(),
+      prisma.orm.public.StudySessionBlock.where({ status: "completed" })
+        .where((row) => row.session.some({ goalId: goal.id }))
+        .aggregate((aggregate) => ({ brainPower: aggregate.sum("brainPower") })),
     ]);
 
     expect(opening.brainPower).toBeGreaterThan(0);
 
     expect(completion.story?.beats.at(-1)).toMatchObject({
-      brainPower: opening.brainPower + (blocks._sum.brainPower ?? 0),
+      brainPower: opening.brainPower + (blocks.brainPower ?? 0),
       kind: "block",
     });
   });
@@ -134,10 +142,11 @@ describe(startStop, () => {
     const stopKey = `lesson:${lessons[0]?.id}`;
     const { next, opening, stop } = await startedStop({ goalId: goal.id, stopKey });
 
-    const block = await prisma.studySessionBlock.findFirstOrThrow({
-      include: { session: true },
-      where: { session: { goalId: goal.id } },
-    });
+    const block = await prisma.orm.public.StudySessionBlock.where((row) =>
+      row.session.some((session) => session.goalId.eq(goal.id)),
+    )
+      .include("session")
+      .firstOrThrow();
 
     expect(opening).toStrictEqual({
       blockId: block.id,
@@ -192,9 +201,9 @@ describe(startStop, () => {
       "practice",
     ]);
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputsKey: expect.stringMatching(/^stages:/u),
-    });
+    await expect(
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ inputsKey: expect.stringMatching(/^stages:/u) });
   });
 
   it("answers changed with what's there for a stop the goal no longer holds", async () => {
@@ -219,7 +228,11 @@ describe(startStop, () => {
     }
 
     await expect(
-      prisma.studySessionBlock.count({ where: { session: { goalId: goal.id } } }),
+      countRows(
+        prisma.orm.public.StudySessionBlock.where((row) =>
+          row.session.some((session) => session.goalId.eq(goal.id)),
+        ),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -227,10 +240,11 @@ describe(startStop, () => {
     setClock();
     const { goal, lessons } = await pathGoalFixture();
 
-    await prisma.lesson.update({
-      data: { contentStatus: "pending" },
-      where: { id: lessons[0]?.id },
-    });
+    assert(lessons[0]);
+
+    await found(
+      prisma.orm.public.Lesson.where({ id: lessons[0].id }).updateAll({ contentStatus: "pending" }),
+    );
 
     await expect(
       startStop({ goalId: goal.id, stopKey: `lesson:${lessons[0]?.id}`, timeZone: PATH_ZONE }),
@@ -239,18 +253,27 @@ describe(startStop, () => {
       writing: { kind: "lesson", lessonId: lessons[0]?.id },
     });
 
-    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
-    await expect(prisma.usageRecord.count({ where: { userId: goal.userId } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.StudySession.where({ goalId: goal.id })),
+    ).resolves.toBe(0);
+
+    await expect(
+      countRows(prisma.orm.public.UsageRecord.where({ userId: goal.userId })),
+    ).resolves.toBe(0);
   });
 
   it("takes a withdrawn lesson still on the path off it", async () => {
     setClock();
     const { goal, lessons, plan } = await pathGoalFixture();
 
-    await prisma.lesson.update({
-      data: { contentStatus: "failed", setAsideAt: PATH_NOW },
-      where: { id: lessons[0]?.id },
-    });
+    assert(lessons[0]);
+
+    await found(
+      prisma.orm.public.Lesson.where({ id: lessons[0].id }).updateAll({
+        contentStatus: "failed",
+        setAsideAt: PATH_NOW,
+      }),
+    );
 
     await expect(
       startStop({ goalId: goal.id, stopKey: `lesson:${lessons[0]?.id}`, timeZone: PATH_ZONE }),
@@ -272,10 +295,13 @@ describe(startStop, () => {
     await expect(startStop(input)).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(goal.userId);
-    await prisma.goal.update({ data: { status: "paused" }, where: { id: goal.id } });
+    await found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ status: "paused" }));
 
     await expect(startStop(input)).resolves.toStrictEqual({ status: "goalNotActive" });
-    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+
+    await expect(
+      countRows(prisma.orm.public.StudySession.where({ goalId: goal.id })),
+    ).resolves.toBe(0);
   });
 });
 
@@ -319,7 +345,10 @@ describe("a lesson's ring", () => {
 
     await expect(ring()).resolves.toBe(1 / answerable);
 
-    await prisma.step.updateMany({ data: { retiredAt: PATH_NOW }, where: { lessonId: second.id } });
+    await prisma.orm.public.Step.where({ lessonId: second.id }).updateAndCount({
+      retiredAt: PATH_NOW,
+    });
+
     await libraryStepFixture({ lessonId: second.id, position: 0, version: 2 });
 
     await expect(ring()).resolves.toBe(1 / answerable);
@@ -349,7 +378,9 @@ async function studyLessons({
     await playLesson({ lessonId: lesson.id, steps });
   }
 
-  return prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blocks.at(-1) } });
+  const last = blocks.at(-1);
+  assert(last);
+  return prisma.orm.public.StudySessionBlock.where({ id: last }).firstOrThrow();
 }
 
 describe("finishing a lesson", () => {
@@ -376,8 +407,10 @@ describe("finishing a lesson", () => {
 
     expect(block.payload).not.toHaveProperty("storyFacts.finishedBlock");
 
+    assert(items[0]);
+
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: items[0]?.id } }),
+      prisma.orm.public.PlanItem.where({ id: items[0].id }).firstOrThrow(),
     ).resolves.toMatchObject({ completedAt: PATH_NOW, status: "done" });
 
     const next = await readNext(goal.id);
@@ -399,7 +432,7 @@ describe("finishing a lesson", () => {
     const [practice, later] = [pick(items, 3), pick(items, 4)];
 
     await settleItems({ ids: [practice.id], status: "skipped" });
-    await prisma.planItem.update({ data: { lessonId: null }, where: { id: later.id } });
+    await found(prisma.orm.public.PlanItem.where({ id: later.id }).updateAll({ lessonId: null }));
 
     const block = await studyLessons({ chapters, goalId: goal.id, indexes: [0, 1, 2] });
 
@@ -458,9 +491,9 @@ describe("a day's record", () => {
     const { opening } = await startedStop({ goalId: goal.id, stopKey });
     const tomorrow = new Date(PATH_TODAY.getTime() + 24 * 60 * 60 * 1000);
 
-    const first = await prisma.studySession.findUniqueOrThrow({
-      where: { id: opening.kind === "lesson" ? opening.sessionId : "" },
-    });
+    const first = await prisma.orm.public.StudySession.where({
+      id: opening.kind === "lesson" ? opening.sessionId : "",
+    }).firstOrThrow();
 
     expect(first.localDate).toStrictEqual(PATH_TODAY);
     expect(first.missions).toMatchObject({ source: "path", version: 1 });
@@ -469,14 +502,13 @@ describe("a day's record", () => {
 
     await playLesson({ lessonId: lessons[0]?.id ?? "", steps: chapters[0]?.rows[0]?.steps ?? [] });
 
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: opening.kind === "lesson" ? opening.blockId : "" },
-    });
+    const block = await prisma.orm.public.StudySessionBlock.where({
+      id: opening.kind === "lesson" ? opening.blockId : "",
+    }).firstOrThrow();
 
-    const records = await prisma.studySession.findMany({
-      orderBy: { localDate: "asc" },
-      where: { goalId: goal.id },
-    });
+    const records = await prisma.orm.public.StudySession.where({ goalId: goal.id })
+      .orderBy((row) => row.localDate.asc())
+      .all();
 
     expect(block).toMatchObject({ finishedOn: tomorrow, sessionId: first.id, status: "completed" });
     expect(records.map((record) => record.localDate)).toStrictEqual([PATH_TODAY, tomorrow]);
@@ -491,15 +523,15 @@ async function finishFirstLesson({ capped }: { capped: boolean }) {
   await startedStop({ goalId: goal.id, stopKey: `lesson:${first.id}` });
 
   if (capped) {
-    await prisma.usageRecord.createMany({
-      data: Array.from({ length: FREE_LESSON_LIMIT }, () => ({
+    await prisma.orm.public.UsageRecord.createAndCount(
+      Array.from({ length: FREE_LESSON_LIMIT }, () => ({
         countedAt: PATH_NOW,
         createdAt: PATH_NOW,
         kind: "lessonStart" as const,
         targetId: crypto.randomUUID(),
         userId: user.id,
       })),
-    });
+    );
   }
 
   const finished = await playLesson({

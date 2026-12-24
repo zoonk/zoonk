@@ -4,6 +4,6 @@ import { getPathQuote } from "../_utils/plan-change-quote";
 
 /** The quote an app showing the change right now holds, which an accept sends back. */
 export async function seenQuote(changeId: string): Promise<string | null> {
-  const change = await prisma.planChange.findUniqueOrThrow({ where: { id: changeId } });
+  const change = await prisma.orm.public.PlanChange.where({ id: changeId }).firstOrThrow();
   return getPathQuote(parsePlanChangePayload(change.payload).pathEffect);
 }

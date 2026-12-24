@@ -31,7 +31,7 @@ function isFresh(lookup: Pick<SourceLookup, "checkedAt" | "kind">): boolean {
 }
 
 function findLookup(source: Pick<SourceRequest, "issuer" | "kind" | "language" | "name">) {
-  return prisma.sourceLookup.findUnique({ where: { lookupKey: toSourceLookupKey(source) } });
+  return prisma.orm.public.SourceLookup.where(toSourceLookupKey(source)).first();
 }
 
 /**
@@ -88,10 +88,10 @@ export async function recordSourceLookup({
   const checkedAt = new Date();
   const searchPlan = toSearchPlan(source);
 
-  await prisma.sourceLookup.upsert({
+  await prisma.orm.public.SourceLookup.upsert({
+    conflictOn: ["kind", "issuer", "language", "name"],
     create: { ...key, checkedAt, searchPlan, sourceId },
     update: source.kind === "law" ? { checkedAt, searchPlan, sourceId } : { checkedAt, sourceId },
-    where: { lookupKey: key },
   });
 
   // Learners see a law's title in citations, and a page's own can be just "L9784". A guideline keeps

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -85,9 +85,9 @@ describe(createLessonQuestion, () => {
         throw new Error(`Expected a created question, received ${result.status}`);
       }
 
-      const stored = await prisma.lessonQuestion.findUniqueOrThrow({
-        where: { id: result.question.id },
-      });
+      const stored = await prisma.orm.public.LessonQuestion.where({
+        id: result.question.id,
+      }).firstOrThrow();
 
       expect(parseLessonQuestionContextSnapshot(stored.contextSnapshot)).toMatchObject({
         lessonSteps: orderedSteps.map((step) => ({ content: step.content })),
@@ -110,7 +110,7 @@ describe(createLessonQuestion, () => {
     expect(result).toStrictEqual({ status: "unauthorized" });
 
     await expect(
-      prisma.lessonQuestionThread.count({ where: { libraryLessonId: lesson.id } }),
+      countRows(prisma.orm.public.LessonQuestionThread.where({ libraryLessonId: lesson.id })),
     ).resolves.toBe(0);
   });
 
@@ -135,9 +135,14 @@ describe(createLessonQuestion, () => {
     await flush();
 
     await expect(
-      prisma.milestone.count({
-        where: { key: "diamond", kind: "glasses", shownAt: null, userId: user.id },
-      }),
+      countRows(
+        prisma.orm.public.Milestone.where({
+          key: "diamond",
+          kind: "glasses",
+          shownAt: null,
+          userId: user.id,
+        }),
+      ),
     ).resolves.toBe(1);
 
     expect(trackServerEvent).toHaveBeenCalledExactlyOnceWith(
@@ -155,9 +160,13 @@ describe(createLessonQuestion, () => {
     expect(replay.question).toStrictEqual(first.question);
 
     await expect(
-      prisma.lessonQuestion.count({
-        where: { thread: { libraryLessonId: lesson.id, userId: user.id } },
-      }),
+      countRows(
+        prisma.orm.public.LessonQuestion.where((row) =>
+          row.thread.some((thread) =>
+            and(thread.libraryLessonId.eq(lesson.id), thread.userId.eq(user.id)),
+          ),
+        ),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -179,9 +188,13 @@ describe(createLessonQuestion, () => {
     expect([first.status, second.status].toSorted()).toStrictEqual(["conflict", "created"]);
 
     await expect(
-      prisma.lessonQuestion.count({
-        where: { thread: { libraryLessonId: lesson.id, userId: user.id } },
-      }),
+      countRows(
+        prisma.orm.public.LessonQuestion.where((row) =>
+          row.thread.some((thread) =>
+            and(thread.libraryLessonId.eq(lesson.id), thread.userId.eq(user.id)),
+          ),
+        ),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -218,9 +231,13 @@ describe(createLessonQuestion, () => {
     expect(conflict).toStrictEqual({ status: "conflict" });
 
     await expect(
-      prisma.lessonQuestion.count({
-        where: { thread: { libraryLessonId: lesson.id, userId: user.id } },
-      }),
+      countRows(
+        prisma.orm.public.LessonQuestion.where((row) =>
+          row.thread.some((thread) =>
+            and(thread.libraryLessonId.eq(lesson.id), thread.userId.eq(user.id)),
+          ),
+        ),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -240,12 +257,11 @@ describe(createLessonQuestion, () => {
       question: "Keep this context for my history",
     });
 
-    await prisma.lesson.delete({ where: { id: lesson.id } });
+    await found(prisma.orm.public.Lesson.where({ id: lesson.id }).deleteAll());
 
-    const question = await prisma.lessonQuestion.findUniqueOrThrow({
-      include: { thread: true },
-      where: { id: created.id },
-    });
+    const question = await prisma.orm.public.LessonQuestion.where({ id: created.id })
+      .include("thread")
+      .firstOrThrow();
 
     expect({
       lessonId: question.thread.libraryLessonId,
@@ -309,14 +325,14 @@ describe(getLessonQuestionThread, () => {
       question: "First step question",
     });
 
-    const source = await prisma.lessonQuestion.findUniqueOrThrow({ where: { id: created.id } });
+    const source = await prisma.orm.public.LessonQuestion.where({ id: created.id }).firstOrThrow();
 
     const contextSnapshot = toDatabaseLessonQuestionContextSnapshot(
       parseLessonQuestionContextSnapshot(source.contextSnapshot),
     );
 
-    await prisma.lessonQuestion.createMany({
-      data: Array.from({ length: 55 }, (_, index) => ({
+    await prisma.orm.public.LessonQuestion.createAndCount(
+      Array.from({ length: 55 }, (_, index) => ({
         contextKind: "step",
         contextSnapshot,
         libraryStepId: secondStep.id,
@@ -326,19 +342,17 @@ describe(getLessonQuestionThread, () => {
         stepNumber: 2,
         threadId: source.threadId,
       })),
-    });
+    );
 
-    const explanation = await prisma.lessonQuestion.create({
-      data: {
-        contextKind: "answer",
-        contextSnapshot,
-        libraryStepId: firstStep.id,
-        question: "Explain my answer",
-        requestFingerprint: "explanation",
-        requestId: randomUUID(),
-        stepNumber: 1,
-        threadId: source.threadId,
-      },
+    const explanation = await prisma.orm.public.LessonQuestion.create({
+      contextKind: "answer",
+      contextSnapshot,
+      libraryStepId: firstStep.id,
+      question: "Explain my answer",
+      requestFingerprint: "explanation",
+      requestId: randomUUID(),
+      stepNumber: 1,
+      threadId: source.threadId,
     });
 
     await expect(
@@ -381,9 +395,9 @@ describe(getLessonQuestionThread, () => {
       question: "Question 1",
     });
 
-    const firstQuestion = await prisma.lessonQuestion.findUniqueOrThrow({
-      where: { id: created.id },
-    });
+    const firstQuestion = await prisma.orm.public.LessonQuestion.where({
+      id: created.id,
+    }).firstOrThrow();
 
     const contextSnapshot = toDatabaseLessonQuestionContextSnapshot(
       parseLessonQuestionContextSnapshot(firstQuestion.contextSnapshot),
@@ -391,13 +405,16 @@ describe(getLessonQuestionThread, () => {
 
     const firstCreatedAt = new Date("2026-01-01T00:00:00.000Z");
 
-    await prisma.$transaction([
-      prisma.lessonQuestion.update({
-        data: { createdAt: firstCreatedAt, updatedAt: firstCreatedAt },
-        where: { id: firstQuestion.id },
-      }),
-      prisma.lessonQuestion.createMany({
-        data: Array.from({ length: 54 }, (_, index) => {
+    await prisma.transaction(async (tx) => {
+      await found(
+        tx.orm.public.LessonQuestion.where({ id: firstQuestion.id }).updateAll({
+          createdAt: firstCreatedAt,
+          updatedAt: firstCreatedAt,
+        }),
+      );
+
+      await tx.orm.public.LessonQuestion.createAndCount(
+        Array.from({ length: 54 }, (_, index) => {
           const questionNumber = index + 2;
           const createdAt = new Date(firstCreatedAt.getTime() + questionNumber * 1000);
 
@@ -412,8 +429,8 @@ describe(getLessonQuestionThread, () => {
             updatedAt: createdAt,
           };
         }),
-      }),
-    ]);
+      );
+    });
 
     const result = await getLessonQuestionThread({
       target: { kind: "lesson", lessonId: lesson.id },

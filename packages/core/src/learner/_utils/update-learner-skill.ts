@@ -1,4 +1,4 @@
-import { type LearnerSkill, type TransactionClient, prisma } from "@zoonk/db";
+import { type LearnerSkill, type TransactionClient, and, prisma } from "@zoonk/db";
 import { type SkillReview } from "../answer-events";
 import { type GradedAnswer } from "../answer-rating";
 import { reviewSkillMemory } from "../fsrs-scheduler";
@@ -34,10 +34,11 @@ export async function loadSkillSurvivorMap(
     return new Map();
   }
 
-  const merged = await transaction.skill.findMany({
-    select: { id: true, mergedIntoId: true },
-    where: { id: { in: [...skillIds] }, mergedIntoId: { not: null } },
-  });
+  const merged = await transaction.orm.public.Skill.where((row) =>
+    and(row.id.in([...skillIds]), row.mergedIntoId.isNotNull()),
+  )
+    .select("id", "mergedIntoId")
+    .all();
 
   return new Map(merged.map((skill) => [skill.id, skill.mergedIntoId ?? skill.id]));
 }
@@ -51,8 +52,11 @@ async function getOrCreateLearnerSkill({
   transaction: TransactionClient;
   userId: string;
 }) {
-  await transaction.learnerSkill.createMany({ data: [{ skillId, userId }], skipDuplicates: true });
-  return transaction.learnerSkill.findUniqueOrThrow({ where: { userSkill: { skillId, userId } } });
+  await transaction.orm.public.LearnerSkill.createAndCount([{ skillId, userId }], {
+    onConflict: "skip",
+  });
+
+  return transaction.orm.public.LearnerSkill.where({ skillId, userId }).firstOrThrow();
 }
 
 async function applyWithRetries({
@@ -71,10 +75,10 @@ async function applyWithRetries({
     timeZone: input.timeZone,
   });
 
-  const { count } = await transaction.learnerSkill.updateMany({
-    data: next,
-    where: { id: current.id, reps: current.reps },
-  });
+  const count = await transaction.orm.public.LearnerSkill.where({
+    id: current.id,
+    reps: current.reps,
+  }).updateAndCount(next);
 
   if (count === 1) {
     return { after: { ...current, ...next }, before: current };

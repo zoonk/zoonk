@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -29,7 +29,7 @@ async function placedGoal() {
 
   await Promise.all(
     (["beginner", "intermediate"] as const).map((level, index) =>
-      prisma.skill.update({ data: { level }, where: { id: library.skills[index]?.id } }),
+      found(prisma.orm.public.Skill.where({ id: library.skills[index]!.id }).updateAll({ level })),
     ),
   );
 
@@ -103,8 +103,8 @@ describe("test-outs from the same read of the plan", () => {
     }
 
     const [testedOut, announced] = await Promise.all([
-      prisma.planItem.findMany({ select: { id: true }, where: { planId, status: "testedOut" } }),
-      prisma.planChange.findMany({ where: { kind: "testedOut", planId } }),
+      prisma.orm.public.PlanItem.where({ planId, status: "testedOut" }).select("id").all(),
+      prisma.orm.public.PlanChange.where({ kind: "testedOut", planId }).all(),
     ]);
 
     expect(testedOut).toHaveLength(2);

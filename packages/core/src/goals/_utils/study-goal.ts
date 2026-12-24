@@ -1,11 +1,13 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 
 export async function hasStudyGoal(userId: string, organizationId?: string): Promise<boolean> {
-  const goal = await prisma.goal.findFirst({
-    select: { id: true },
-    where: { kind: { not: "explain" }, organizationId, status: { not: "archived" }, userId },
-  });
+  const goal = await prisma.orm.public.Goal.where((row) =>
+    and(row.kind.neq("explain"), row.status.neq("archived"), row.userId.eq(userId)),
+  )
+    .with((query) => organizationId !== undefined && query.where({ organizationId }))
+    .select("id")
+    .first();
 
   return goal !== null;
 }

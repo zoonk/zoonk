@@ -1,5 +1,5 @@
-import { prisma } from "@zoonk/db";
-import { describe, expect, it, vi } from "vitest";
+import { found, prisma } from "@zoonk/db";
+import { assert, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { sameLanguageLessonDraft } from "../library/language/_test-utils/language-lesson-draft";
 import { getMistakePractice } from "../mistakes/get-mistake-practice";
@@ -40,7 +40,7 @@ async function startPractice(goalId: string) {
   }
 
   const payload = readBlockPayload(
-    await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: ids.blockId } }),
+    await prisma.orm.public.StudySessionBlock.where({ id: ids.blockId }).firstOrThrow(),
   );
 
   return {
@@ -78,9 +78,9 @@ describe("a language block's practice", () => {
     expect(questions).toHaveLength(6);
     expect(questions.every((question) => question.capsuleKey === "wordMeanings")).toBe(true);
 
-    const steps = await prisma.step.findMany({
-      where: { id: { in: asked.map((question) => question.stepId) } },
-    });
+    const steps = await prisma.orm.public.Step.where((row) =>
+      row.id.in(asked.map((question) => question.stepId)),
+    ).all();
 
     expect(new Set(steps.map((step) => step.lessonId))).toStrictEqual(
       new Set(lessons.slice(0, 3).map((lesson) => lesson.id)),
@@ -105,7 +105,7 @@ describe("a language block's practice", () => {
 
     // Only the missed word gets a date: a right match minutes after the lesson proves nothing yet.
     await expect(
-      prisma.wordMeaningReview.findMany({ where: { userId: goal.userId } }),
+      prisma.orm.public.WordMeaningReview.where({ userId: goal.userId }).all(),
     ).resolves.toMatchObject([
       { dueOn: new Date("2026-10-01"), stage: 0, wordId: payload.wordBoard?.pairs[0]?.wordId },
     ]);
@@ -169,9 +169,9 @@ describe("a language block's practice", () => {
       await languageBlockFixture({ contents, ends: [] }).then(({ goal }) => startPractice(goal.id)),
     ];
 
-    const steps = await prisma.step.findMany({
-      where: { id: { in: studied.asked.map((question) => question.stepId) } },
-    });
+    const steps = await prisma.orm.public.Step.where((row) =>
+      row.id.in(studied.asked.map((question) => question.stepId)),
+    ).all();
 
     expect(studied.questions.length).toBeGreaterThanOrEqual(5);
 
@@ -190,9 +190,10 @@ describe("a language block's practice", () => {
       ends: ["done", "done", "done"],
     });
 
-    await prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { lessonId: earlier.lessons[3]?.id },
+    assert(earlier.lessons[3]);
+
+    await prisma.orm.public.PlanItem.where({ lessonId: earlier.lessons[3].id }).updateAndCount({
+      status: "done",
     });
 
     await expect(startPractice(earlier.goal.id)).resolves.toMatchObject({
@@ -248,7 +249,7 @@ describe("a language block's practice", () => {
       throw new Error("Expected a question");
     }
 
-    await prisma.step.delete({ where: { id: question.stepId } });
+    await found(prisma.orm.public.Step.where({ id: question.stepId }).deleteAll());
 
     await expect(
       answerStudyQuestion({

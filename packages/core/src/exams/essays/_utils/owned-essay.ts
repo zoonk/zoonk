@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type Item, type StudySessionBlock, prisma } from "@zoonk/db";
+import { type Goal, type Item, type StudySessionBlock, prisma, related } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readBlockPayload } from "../../../sessions/block-payload";
 import { getLearnerSession } from "../../../users/get-session";
@@ -27,24 +27,23 @@ export async function findOwnedEssay(blockId: string): Promise<OwnedEssayResult>
   }
 
   const userId = session.user.id;
+  const organizationId = session.site?.organizationId;
 
   const block = isUuid(blockId)
-    ? await prisma.studySessionBlock.findFirst({
-        include: { session: { include: { goal: true } } },
-        where: {
-          id: blockId,
-          kind: "produce",
-          session: {
-            userId,
-            ...(session.site && { goal: { organizationId: session.site.organizationId } }),
-          },
-        },
-      })
+    ? await prisma.orm.public.StudySessionBlock.where({ id: blockId, kind: "produce" })
+        .where((row) => row.session.some({ userId }))
+        .with(
+          (query) =>
+            organizationId &&
+            query.where((row) => row.session.some((day) => day.goal.some({ organizationId }))),
+        )
+        .include("session", (sessions) => sessions.include("goal"))
+        .first()
     : null;
 
   const payload = block ? readBlockPayload(block) : null;
   const itemId = payload?.writing && !payload.writing.admissionId ? undefined : payload?.itemIds[0];
-  const item = itemId ? await prisma.item.findUnique({ where: { id: itemId } }) : null;
+  const item = itemId ? await prisma.orm.public.Item.where({ id: itemId }).first() : null;
   const content = readEssayContent(item);
 
   if (!block || !item || !content) {
@@ -57,7 +56,7 @@ export async function findOwnedEssay(blockId: string): Promise<OwnedEssayResult>
     owned: {
       block: row,
       content,
-      goal: studySession.goal,
+      goal: related(studySession).goal,
       item,
       sessionId: block.sessionId,
       userId,

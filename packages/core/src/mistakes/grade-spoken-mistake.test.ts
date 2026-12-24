@@ -1,7 +1,7 @@
 import { assessPronunciation } from "@zoonk/ai/tasks/language/assess-pronunciation";
 import { explainSpokenAnswer } from "@zoonk/ai/tasks/language/explain-spoken-answer";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma, toJson } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -67,17 +67,16 @@ async function setup() {
 
   expect(replay).not.toBeNull();
 
-  await prisma.mistake.update({
-    data: {
-      snapshot: {
+  await found(
+    prisma.orm.public.Mistake.where({ id: mistake.id }).updateAll({
+      snapshot: toJson({
         answer: "How much rent?",
         correctAnswer: TARGET_TEXT,
         question: `Ask about the rent.\n\n${TARGET_TEXT}`,
         replay,
-      },
-    },
-    where: { id: mistake.id },
-  });
+      }),
+    }),
+  );
 
   return { mistake, step, user };
 }
@@ -110,7 +109,7 @@ function hearTarget() {
 describe("Original notebook questions", () => {
   it("grades the saved spoken question after deletion and replays its recording without another model call", async () => {
     const { mistake, step, user } = await setup();
-    await prisma.step.delete({ where: { id: step.id } });
+    await found(prisma.orm.public.Step.where({ id: step.id }).deleteAll());
     hearTarget();
 
     const input = {
@@ -138,7 +137,7 @@ describe("Original notebook questions", () => {
 
     expect(second).toMatchObject(first);
     expect(gradingTranscriptions()).toHaveLength(1);
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(1);
   });
 
   it("rejects another learner's mistake and a different question before spending", async () => {
@@ -193,20 +192,22 @@ describe("Original notebook questions", () => {
     expect(explainSpokenAnswer).not.toHaveBeenCalled();
 
     await Promise.all([
-      expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0),
+      expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(0),
       expect(
-        prisma.mistake.findUnique({ select: { status: true }, where: { id: mistake.id } }),
+        prisma.orm.public.Mistake.where({ id: mistake.id }).select("status").first(),
       ).resolves.toStrictEqual({ status: mistake.status }),
-      expect(prisma.pronunciationReview.count({ where: { userId: user.id } })).resolves.toBe(0),
       expect(
-        prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+        countRows(prisma.orm.public.PronunciationReview.where({ userId: user.id })),
+      ).resolves.toBe(0),
+      expect(
+        countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", userId: user.id })),
       ).resolves.toBe(1),
     ]);
   });
 
   it("counts a right answer to a mistake made against the clock however long it took", async () => {
     const { mistake, step, user } = await setup();
-    await prisma.mistake.update({ data: { cause: "time" }, where: { id: mistake.id } });
+    await found(prisma.orm.public.Mistake.where({ id: mistake.id }).updateAll({ cause: "time" }));
     hearTarget();
 
     const result = await gradeSpokenAnswer({
@@ -226,10 +227,9 @@ describe("Original notebook questions", () => {
       status: "graded",
     });
 
-    await expect(prisma.attempt.findFirst({ where: { userId: user.id } })).resolves.toMatchObject({
-      durationMs: 50_000,
-      isCorrect: true,
-    });
+    await expect(
+      prisma.orm.public.Attempt.where({ userId: user.id }).first(),
+    ).resolves.toMatchObject({ durationMs: 50_000, isCorrect: true });
   });
 
   it("admits concurrent recording retries once and allows the saved result to be read again", async () => {
@@ -271,10 +271,10 @@ describe("Original notebook questions", () => {
     expect(recorded.status).toBe("graded");
     await expect(gradeSpokenAnswer(input)).resolves.toMatchObject(recorded);
     expect(gradingTranscriptions()).toHaveLength(1);
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(1);
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", userId: user.id })),
     ).resolves.toBe(1);
   });
 
@@ -335,8 +335,12 @@ describe("Original notebook questions", () => {
 
     await expect(record(recording)).resolves.toStrictEqual(first);
     expect(gradingTranscriptions()).toHaveLength(1);
-    await expect(prisma.usageRecord.count({ where: { kind: "assist", userId } })).resolves.toBe(1);
-    await expect(prisma.attempt.count({ where: { userId } })).resolves.toBe(0);
+
+    await expect(
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", userId })),
+    ).resolves.toBe(1);
+
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId }))).resolves.toBe(0);
 
     const heldId = first.status === "graded" ? first.grade.disputeId : null;
     assert(heldId);
@@ -353,10 +357,10 @@ describe("Original notebook questions", () => {
       finishMistakePractice({ answerIds: [heldId], blockId: block.id, roundId, timeZone: "UTC" }),
     ).resolves.toMatchObject({ status: "ready" });
 
-    await expect(prisma.attempt.count({ where: { userId } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId }))).resolves.toBe(1);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "completed" });
 
     await expect(
@@ -374,13 +378,18 @@ describe("Original notebook questions", () => {
     ).resolves.toMatchObject({ grade: { isCorrect: false }, status: "graded" });
 
     expect(gradingTranscriptions()).toHaveLength(2);
-    await expect(prisma.usageRecord.count({ where: { kind: "assist", userId } })).resolves.toBe(2);
+
+    await expect(
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", userId })),
+    ).resolves.toBe(2);
 
     await moveOnFromHeldTakes(userId);
 
     const [attempts, skillStates] = await Promise.all([
-      prisma.attempt.findMany({ orderBy: { answeredAt: "asc" }, where: { userId } }),
-      prisma.learnerSkill.findMany({ where: { skillId: mistake.skillId!, userId } }),
+      prisma.orm.public.Attempt.where({ userId })
+        .orderBy((row) => row.answeredAt.asc())
+        .all(),
+      prisma.orm.public.LearnerSkill.where({ skillId: mistake.skillId!, userId }).all(),
     ]);
 
     expect(attempts).toMatchObject([
@@ -422,13 +431,13 @@ describe("Original notebook questions", () => {
 
     const count = getUsageRule({ kind: "assist", tier: "free" }).day ?? 0;
 
-    await prisma.usageRecord.createMany({
-      data: Array.from({ length: count }, () => ({
+    await prisma.orm.public.UsageRecord.createAndCount(
+      Array.from({ length: count }, () => ({
         kind: "assist",
         targetId: crypto.randomUUID(),
         userId,
       })),
-    });
+    );
 
     await expect(
       gradeSpokenAnswer({
@@ -447,7 +456,7 @@ describe("Original notebook questions", () => {
     expect(transcribeSpeech).not.toHaveBeenCalled();
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "active" });
 
     const practice = await getMistakePractice({ blockId: block.id });
@@ -471,11 +480,11 @@ describe("Original notebook questions", () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "completed" });
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      prisma.orm.public.Mistake.where({ id: mistake.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "open" });
   });
 
@@ -513,9 +522,9 @@ describe("Original notebook questions", () => {
     await expect(assistsUsed()).resolves.toBe(1);
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", userId: user.id })),
     ).resolves.toBe(2);
 
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(1);
   });
 });

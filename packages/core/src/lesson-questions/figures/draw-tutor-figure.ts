@@ -1,7 +1,7 @@
 import "server-only";
 import { checkScreenFigure } from "@zoonk/ai/tasks/tutor/check-screen-figure";
 import { drawFigure } from "@zoonk/ai/tasks/tutor/draw-figure";
-import { prisma } from "@zoonk/db";
+import { prisma, related } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type ActivityIssue } from "../../library/activities/define-activity-template";
 import { withoutDrawingRequests } from "../_utils/drawing-requests";
@@ -37,23 +37,22 @@ function readScreen(content: unknown): { text: string; title: string | null } | 
   return { text: JSON.stringify(withoutDrawingRequests(content)), title: null };
 }
 
-const stepSelect = {
-  content: true,
-  id: true,
-  lesson: { select: { language: true, title: true, visibility: true } },
-} as const;
-
 async function readFigure(figureId: string, userId: string) {
-  const figure = await prisma.tutorFigure.findUnique({
-    select: { form: true, status: true, step: { select: stepSelect } },
-    where: { id: figureId },
-  });
+  const figure = await prisma.orm.public.TutorFigure.where({ id: figureId })
+    .select("form", "status")
+    .include("step", (step) =>
+      step
+        .select("content", "id")
+        .include("lesson", (lesson) => lesson.select("language", "title", "visibility")),
+    )
+    .first();
 
   if (!figure?.step || figure.status !== "drawing" || !isDrawnForm(figure.form)) {
     return null;
   }
 
   const { step, form } = figure;
+  const lesson = related(step.lesson);
   const screen = readScreen(step.content);
 
   if (!screen) {
@@ -62,12 +61,11 @@ async function readFigure(figureId: string, userId: string) {
 
   return {
     analytics: {
-      contentScope:
-        step.lesson.visibility === "private" ? ("personal" as const) : ("shared" as const),
+      contentScope: lesson.visibility === "private" ? ("personal" as const) : ("shared" as const),
       distinctId: userId,
     },
     form,
-    language: step.lesson.language,
+    language: lesson.language,
     screen,
     step,
   };
@@ -94,7 +92,7 @@ export async function drawTutorFigure({
     brief: form,
     earlier: earlier?.fields,
     language,
-    lessonTitle: step.lesson.title,
+    lessonTitle: related(step.lesson).title,
     problems: earlier?.problems,
     screen,
     template: describeFigureTemplate(form),
@@ -137,20 +135,17 @@ export async function finishTutorFigure({
   const where = { id: figureId, status: "drawing" as const };
 
   if (result.status !== "valid") {
-    await prisma.tutorFigure.updateMany({ data: { status: "failed" }, where });
+    await prisma.orm.public.TutorFigure.where(where).updateAndCount({ status: "failed" });
     return;
   }
 
   const { content, provenance } = result;
 
-  await prisma.tutorFigure.updateMany({
-    data: {
-      ...provenance,
-      content,
-      generatedAt: new Date(provenance.generatedAt),
-      status: "ready",
-    },
-    where,
+  await prisma.orm.public.TutorFigure.where(where).updateAndCount({
+    ...provenance,
+    content,
+    generatedAt: new Date(provenance.generatedAt),
+    status: "ready",
   });
 }
 

@@ -1,5 +1,13 @@
 import "server-only";
-import { type Mistake, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Mistake,
+  type TransactionClient,
+  and,
+  found,
+  jsonAt,
+  prisma,
+  related,
+} from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
@@ -19,20 +27,22 @@ export async function findPracticeBlock({
     return null;
   }
 
-  const block = await prisma.studySessionBlock.findFirst({
-    include: { session: { include: { goal: true } } },
-    where: {
-      id: blockId,
-      session: { ...(organizationId && { goal: { organizationId } }), userId },
-    },
-  });
+  const block = await prisma.orm.public.StudySessionBlock.where({ id: blockId })
+    .where((row) => row.session.some({ userId }))
+    .with(
+      (query) =>
+        organizationId &&
+        query.where((row) => row.session.some((day) => day.goal.some({ organizationId }))),
+    )
+    .include("session", (sessions) => sessions.include("goal"))
+    .first();
 
   if (!block) {
     return null;
   }
 
   const { mistakeIds } = readBlockPayload(block);
-  return mistakeIds.length > 0 ? { block, mistakeIds, session: block.session } : null;
+  return mistakeIds.length > 0 ? { block, mistakeIds, session: related(block.session) } : null;
 }
 
 /**
@@ -64,9 +74,13 @@ export async function addUncheckedBlockMistakes(
   tx: TransactionClient,
   { blockId, mistakeIds, userId }: { blockId: string; mistakeIds: string[]; userId: string },
 ): Promise<boolean> {
-  const block = await tx.studySessionBlock.findFirst({
-    where: { id: blockId, session: { userId }, status: "active" },
-  });
+  const block = await tx.orm.public.StudySessionBlock.where((row) =>
+    and(
+      row.id.eq(blockId),
+      row.session.some((entry) => entry.userId.eq(userId)),
+      row.status.eq("active"),
+    ),
+  ).first();
 
   const payload = block ? readBlockPayload(block) : null;
 
@@ -78,12 +92,11 @@ export async function addUncheckedBlockMistakes(
     return false;
   }
 
-  await tx.studySessionBlock.update({
-    data: {
+  await found(
+    tx.orm.public.StudySessionBlock.where({ id: block.id }).updateAll({
       payload: { ...payload, uncheckedMistakeIds: [...payload.uncheckedMistakeIds, ...added] },
-    },
-    where: { id: block.id },
-  });
+    }),
+  );
 
   return true;
 }
@@ -103,17 +116,18 @@ export async function loadPendingBlockMistakes({
   }
 
   const [open, attempts] = await Promise.all([
-    prisma.mistake.findMany({
-      where: { ...openVisibleMistakeWhere, id: { in: mistakeIds }, userId },
-    }),
-    prisma.attempt.findMany({
-      select: { answer: true },
-      where: {
-        answer: { equals: blockId, path: ["practiceBlockId"] },
-        studySessionId: null,
-        userId,
-      },
-    }),
+    prisma.orm.public.Mistake.where(openVisibleMistakeWhere)
+      .where((row) => and(row.id.in(mistakeIds), row.userId.eq(userId)))
+      .all(),
+    prisma.orm.public.Attempt.where((row, tools) =>
+      and(
+        jsonAt(tools, row.answer, ["practiceBlockId"]).eq(blockId),
+        row.studySessionId.isNull(),
+        row.userId.eq(userId),
+      ),
+    )
+      .select("answer")
+      .all(),
   ]);
 
   const answered = new Set(attempts.map((attempt) => readPracticeMistakeId(attempt.answer)));

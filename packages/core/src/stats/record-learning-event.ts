@@ -1,4 +1,4 @@
-import { type LearningEvent, type TransactionClient } from "@zoonk/db";
+import { type LearningEvent, type TransactionClient, executeSql, sql } from "@zoonk/db";
 import { type JsonObject } from "@zoonk/utils/json";
 import { getLearnerLocalTime } from "../learner/_utils/local-time";
 
@@ -14,8 +14,10 @@ export function startLearningEvent(
   tx: TransactionClient,
   { startedAt, timeZone, ...event }: LedgerIdentity,
 ) {
-  return tx.learningEvent.create({
-    data: { ...event, startedAt, ...getLearnerLocalTime({ date: startedAt, timeZone }) },
+  return tx.orm.public.LearningEvent.create({
+    ...event,
+    startedAt,
+    ...getLearnerLocalTime({ date: startedAt, timeZone }),
   });
 }
 
@@ -24,10 +26,13 @@ export async function mergeLearningEventContentIds(
   eventId: string,
   contentIds: JsonObject,
 ): Promise<void> {
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE learning_events
     SET content_ids = (CASE WHEN jsonb_typeof(content_ids) = 'object'
       THEN content_ids ELSE '{}'::jsonb END) || ${JSON.stringify(contentIds)}::jsonb
     WHERE id = ${eventId}::uuid
-  `;
+  `,
+    tx,
+  );
 }

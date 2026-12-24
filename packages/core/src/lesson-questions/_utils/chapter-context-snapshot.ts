@@ -1,5 +1,6 @@
-import "server-only";
 import { type ChapterScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
+import "server-only";
+import { listOf } from "@zoonk/db";
 import { listFinishedLessonIds } from "../../catalog/_utils/finished-lessons";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { getLibraryChapter } from "../../library/chapters/get-library-chapter";
@@ -24,7 +25,7 @@ export async function buildChapterContextSnapshot({
     chapter: {
       description: chapter.description,
       level: chapter.level,
-      objectives: chapter.objectives,
+      objectives: listOf(chapter.objectives),
       title: chapter.title,
     },
     course: chapter.homeCourse ? { title: chapter.homeCourse.title } : null,

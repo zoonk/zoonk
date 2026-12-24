@@ -1,7 +1,7 @@
 import "server-only";
-import { type Milestone, type TransactionClient } from "@zoonk/db";
+import { type Milestone, type TransactionClient, and, or } from "@zoonk/db";
 import { BELT_COLORS_ORDER, getBeltStartBrainPower } from "@zoonk/utils/belt-level";
-import { CERTIFICATE_FACTS_INCLUDE } from "../../certificates/_utils/certificate-facts";
+import { withCertificateFacts } from "../../certificates/_utils/certificate-facts";
 import { type OwnedCertificateFacts } from "../../certificates/certificate-contract";
 import { type BrainPowerReward } from "../../milestones/milestone-reward";
 import {
@@ -82,17 +82,24 @@ export function loadEarnedAwards(
 ) {
   return Promise.all([
     awards.length > 0
-      ? tx.milestone.findMany({
-          orderBy: [{ earnedAt: "desc" }, { id: "asc" }],
-          where: { OR: awards, userId },
-        })
+      ? tx.orm.public.Milestone.where({ userId })
+          .where((milestone) =>
+            or(
+              ...awards.map(({ key, kind }) => and(milestone.key.eq(key), milestone.kind.eq(kind))),
+            ),
+          )
+          .orderBy([(milestone) => milestone.earnedAt.desc(), (milestone) => milestone.id.asc()])
+          .all()
       : [],
     codes && codes.length > 0
-      ? tx.certificate.findMany({
-          include: CERTIFICATE_FACTS_INCLUDE,
-          orderBy: [{ createdAt: "asc" }, { code: "asc" }],
-          where: { code: { in: codes }, userId },
-        })
+      ? tx.orm.public.Certificate.where({ userId })
+          .where((certificate) => certificate.code.in(codes))
+          .orderBy([
+            (certificate) => certificate.createdAt.asc(),
+            (certificate) => certificate.code.asc(),
+          ])
+          .with(withCertificateFacts)
+          .all()
       : [],
   ]);
 }

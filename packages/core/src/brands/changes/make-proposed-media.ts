@@ -29,17 +29,11 @@ export async function makeProposedMedia({
     return { status: "notFound" };
   }
 
-  await prisma.$transaction(async (tx) => {
-    const started = await tx.contentFix.updateManyAndReturn({
-      data: { mediaOwedAt: new Date(), mediaUnconfirmed: false },
-      select: { id: true, proposerId: true },
-      where: {
-        ...ofScope(companyScope(actor)),
-        batchId,
-        mediaUnconfirmed: true,
-        status: "proposed",
-      },
-    });
+  await prisma.transaction(async (tx) => {
+    const started = await tx.orm.public.ContentFix.where(ofScope(companyScope(actor)))
+      .where({ batchId, mediaUnconfirmed: true, status: "proposed" })
+      .select("id", "proposerId")
+      .updateAll({ mediaOwedAt: new Date(), mediaUnconfirmed: false });
 
     const [first] = started;
 

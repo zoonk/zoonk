@@ -1,5 +1,5 @@
 import "server-only";
-import { type LiveCallConnection } from "@zoonk/db";
+import { type LiveCallConnection, found } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { getStoredScript } from "@zoonk/utils/reading-script";
@@ -89,12 +89,16 @@ async function prepareCreation({
     const now = new Date();
 
     const [connection, conversation, learnerNote] = await Promise.all([
-      transaction.liveCallConnection.findFirst({
-        where: { conversationId, id: connectionId, userId },
-      }),
-      transaction.languageConversation.findFirst({
-        where: { id: conversationId, ...(organizationId && { goal: { organizationId } }), userId },
-      }),
+      transaction.orm.public.LiveCallConnection.where({
+        conversationId,
+        id: connectionId,
+        userId,
+      }).first(),
+      transaction.orm.public.LanguageConversation.where({ id: conversationId, userId })
+        .with(
+          (calls) => organizationId && calls.where((call) => call.goal.some({ organizationId })),
+        )
+        .first(),
       readCallNote({ conversationId, now, transaction, userId }),
     ]);
 
@@ -135,10 +139,12 @@ async function prepareCreation({
       return unchanged(unusable);
     }
 
-    const starting = await transaction.liveCallConnection.update({
-      data: { liveModel: first.model, state: "starting" },
-      where: { id: connection.id },
-    });
+    const starting = await found(
+      transaction.orm.public.LiveCallConnection.where({ id: connection.id }).updateAll({
+        liveModel: first.model,
+        state: "starting",
+      }),
+    );
 
     return {
       buildCall: (provider) => {
@@ -178,13 +184,13 @@ async function moveStart({
   return writeLearnerChange<boolean>({ userId }, async (transaction) => {
     await lockUsageForViewer({ transaction, userId });
 
-    const connection = await transaction.liveCallConnection.findUniqueOrThrow({
-      where: { id: connectionId },
-    });
+    const connection = await transaction.orm.public.LiveCallConnection.where({
+      id: connectionId,
+    }).firstOrThrow();
 
-    const conversation = await transaction.languageConversation.findUnique({
-      where: { id: connection.conversationId },
-    });
+    const conversation = await transaction.orm.public.LanguageConversation.where({
+      id: connection.conversationId,
+    }).first();
 
     if (
       connection.state !== "starting" ||
@@ -195,13 +201,15 @@ async function moveStart({
       return unchanged(false);
     }
 
-    await transaction.liveCallConnection.update({ data, where: { id: connection.id } });
+    await found(
+      transaction.orm.public.LiveCallConnection.where({ id: connection.id }).updateAll(data),
+    );
 
     if (data.startedAt) {
-      await transaction.languageConversation.updateMany({
-        data: { liveModel: provider.model, startedAt: data.startedAt },
-        where: { id: conversation.id, startedAt: null },
-      });
+      await transaction.orm.public.LanguageConversation.where({
+        id: conversation.id,
+        startedAt: null,
+      }).updateAndCount({ liveModel: provider.model, startedAt: data.startedAt });
     }
 
     return true;

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -87,18 +87,16 @@ async function sharedCourse({
         ),
       };
 
-      const stored = await prisma.examSkillGraph.create({
-        data: {
-          examBlueprintId: blueprint.id,
-          generatedAt: NOW,
-          graph,
-          language: blueprint.language,
-          model: "fixture",
-          primaryCourseId: primary ? course.id : null,
-          promptVersion: "fixture",
-          runId: "fixture",
-          updatedAt: new Date(NOW.getTime() + index * 60_000),
-        },
+      const stored = await prisma.orm.public.ExamSkillGraph.create({
+        examBlueprintId: blueprint.id,
+        generatedAt: NOW,
+        graph,
+        language: blueprint.language,
+        model: "fixture",
+        primaryCourseId: primary ? course.id : null,
+        promptVersion: "fixture",
+        runId: "fixture",
+        updatedAt: new Date(NOW.getTime() + index * 60_000),
       });
 
       return { blueprint, graph, stored };
@@ -109,10 +107,11 @@ async function sharedCourse({
 }
 
 async function touchFirstGraph(exams: Awaited<ReturnType<typeof sharedCourse>>["exams"]) {
-  await prisma.examSkillGraph.update({
-    data: { updatedAt: new Date(NOW.getTime() + 120_000) },
-    where: { id: exams[0]!.stored.id },
-  });
+  await found(
+    prisma.orm.public.ExamSkillGraph.where({ id: exams[0]!.stored.id }).updateAll({
+      updatedAt: new Date(NOW.getTime() + 120_000),
+    }),
+  );
 }
 
 describe("exams sharing a primary course", () => {
@@ -153,7 +152,7 @@ describe("exams sharing a primary course", () => {
         status: "created",
       });
 
-      const saved = await prisma.goal.findFirstOrThrow({ where: { userId: user.id } });
+      const saved = await prisma.orm.public.Goal.where({ userId: user.id }).firstOrThrow();
 
       expect(saved).toMatchObject({ examBlueprintId: null, kind: "exam", targetDate: null });
     },
@@ -166,10 +165,12 @@ describe("exams sharing a primary course", () => {
       const own = exams[0]!.blueprint;
 
       if (!hasSitting) {
-        await prisma.examBlueprint.update({
-          data: { edition: {}, examDate: null },
-          where: { id: own.id },
-        });
+        await found(
+          prisma.orm.public.ExamBlueprint.where({ id: own.id }).updateAll({
+            edition: {},
+            examDate: null,
+          }),
+        );
       }
 
       const goal = await goalFixture({
@@ -203,7 +204,7 @@ describe("exams sharing a primary course", () => {
     await planFixture({ goalId: goal.id, graph: {} });
 
     await prepareCourseGoalPlan({ goalId: goal.id });
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const plan = await prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow();
 
     expect(parsePlanGraph(plan.graph).skills.map((skill) => skill.topics)).toStrictEqual(
       exams[0]!.graph.skills.map((skill) => skill.topics),

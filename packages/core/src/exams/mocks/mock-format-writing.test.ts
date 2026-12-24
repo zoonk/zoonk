@@ -118,8 +118,11 @@ async function formatsSetup(bank: Bank) {
         }),
       ),
     ),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     }),
   ]);
 
@@ -314,8 +317,11 @@ describe("a mock in the exam's own mix of formats", () => {
       ),
     );
 
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     });
 
     const { papers } = await listMockPrepWrites({ goalId: goal.id, only: mockPaperKey(FULL) });

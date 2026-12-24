@@ -102,16 +102,15 @@ export async function markMilestoneShown(milestoneId: string): Promise<Milestone
 
   const userId = session.user.id;
 
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     await markLearnerChanged(tx, { userId });
 
-    await tx.milestone.updateMany({
-      data: { shownAt: new Date() },
-      where: { id: milestoneId, shownAt: null, userId },
+    await tx.orm.public.Milestone.where({ id: milestoneId, shownAt: null, userId }).updateAndCount({
+      shownAt: new Date(),
     });
   });
 
-  const milestone = await prisma.milestone.findFirst({ where: { id: milestoneId, userId } });
+  const milestone = await prisma.orm.public.Milestone.where({ id: milestoneId, userId }).first();
 
   return milestone ? { milestone, status: "ready" } : { status: "notFound" };
 }

@@ -21,16 +21,11 @@ import {
 import { parsePlanGraph } from "../plans/path/plan-state";
 
 export async function readItemExamPlan(goalId: string) {
-  const goal = await prisma.goal.findUnique({
-    select: {
-      examBlueprint: true,
-      kind: true,
-      language: true,
-      plan: { select: { graph: true } },
-      targetLanguage: true,
-    },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .select("kind", "language", "targetLanguage")
+    .include("examBlueprint")
+    .include("plan", (plan) => plan.select("graph"))
+    .first();
 
   if (goal?.kind !== "exam" || !goal.examBlueprint) {
     return null;

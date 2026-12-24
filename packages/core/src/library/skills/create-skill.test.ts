@@ -69,7 +69,7 @@ describe(addSkillsPrerequisites, () => {
     await addSkillsPrerequisites(new Map([[skill.id, [first.id, skill.id, first.id]]]));
     await addSkillsPrerequisites(new Map([[skill.id, [first.id, second.id]]]));
 
-    const edges = await prisma.skillPrerequisite.findMany({ where: { skillId: skill.id } });
+    const edges = await prisma.orm.public.SkillPrerequisite.where({ skillId: skill.id }).all();
 
     expect(edges.map((edge) => edge.prerequisiteId).toSorted()).toStrictEqual(
       [first.id, second.id].toSorted(),

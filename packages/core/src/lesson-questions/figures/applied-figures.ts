@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, prisma } from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { readAdmittedActiveGoal } from "../../learner/facts/learning-profile";
 import { readOpenedLessonGoal } from "../../learner/facts/lesson-progress-runs";
@@ -8,11 +8,17 @@ import { isDrawnForm } from "./figure-template";
 import { toTutorFigureView } from "./teaching-change-view";
 
 export async function preferredForm(db: TransactionClient, goalId: string, userId: string) {
-  const change = await db.teachingChange.findFirst({
-    orderBy: [{ decidedAt: "desc" }, { id: "desc" }],
-    select: { form: true, id: true },
-    where: { goalId, saying: { removedAt: null, userId }, status: "applied", userId },
-  });
+  const change = await db.orm.public.TeachingChange.where((row) =>
+    and(
+      row.goalId.eq(goalId),
+      row.saying.some((saying) => and(saying.removedAt.isNull(), saying.userId.eq(userId))),
+      row.status.eq("applied"),
+      row.userId.eq(userId),
+    ),
+  )
+    .orderBy([(row) => row.decidedAt.desc(), (row) => row.id.desc()])
+    .select("form", "id")
+    .first();
 
   return change && isDrawnForm(change.form) ? { form: change.form, id: change.id } : null;
 }
@@ -40,9 +46,9 @@ export async function appliedFigures({
     return {};
   }
 
-  const rows = await prisma.tutorFigure.findMany({
-    where: { form: change.form, stepId: { in: stepIds } },
-  });
+  const rows = await prisma.orm.public.TutorFigure.where((row) =>
+    and(row.form.eq(change.form), row.stepId.in(stepIds)),
+  ).all();
 
   const figures = rows.flatMap((row) => {
     const figure = toTutorFigureView(row);

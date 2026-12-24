@@ -32,13 +32,8 @@ export async function findMissingConsent({
 
   const [subscription, person, organization] = await Promise.all([
     findBrandSubscription({ organizationId }),
-    prisma.brandPerson.findUnique({
-      where: { organizationUser: { organizationId, userId: session.user.id } },
-    }),
-    prisma.organization.findUniqueOrThrow({
-      select: { slug: true },
-      where: { id: organizationId },
-    }),
+    prisma.orm.public.BrandPerson.where({ organizationId, userId: session.user.id }).first(),
+    prisma.orm.public.Organization.where({ id: organizationId }).select("slug").firstOrThrow(),
   ]);
 
   if (!subscription || person?.consentedAt) {
@@ -68,7 +63,7 @@ export async function makeCurrent({
 }): Promise<void> {
   const userId = session.user.id;
 
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     await setActiveGoal(tx, { activeGoalId: goalId, organizationId, userId });
 
     if (!session.site) {

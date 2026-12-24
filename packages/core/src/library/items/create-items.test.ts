@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { put } from "@vercel/blob";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
 import {
   drawBlankImage,
@@ -56,7 +56,7 @@ async function biologySkill() {
     courseCategoryFixture({ category: "science", courseId: course.id }),
   ]);
 
-  await prisma.chapterSkill.create({ data: { chapterId: chapter.id, skillId: skill.id } });
+  await prisma.orm.public.ChapterSkill.create({ chapterId: chapter.id, skillId: skill.id });
   return skill;
 }
 
@@ -157,11 +157,12 @@ describe(createItems, () => {
     expect(checkLessonImage).not.toHaveBeenCalled();
     expect(unchecked).toStrictEqual([created[1]?.mediaAssetId]);
 
-    const rows = await prisma.item.findMany({
-      include: { mediaAsset: true },
-      orderBy: { createdAt: "asc" },
-      where: { id: { in: created.map((item) => item.id) } },
-    });
+    const rows = await prisma.orm.public.Item.where((row) =>
+      row.id.in(created.map((item) => item.id)),
+    )
+      .orderBy((row) => row.createdAt.asc())
+      .include("mediaAsset")
+      .all();
 
     expect(
       rows.map((row) => [parseItemContent(row).content, row.mediaAsset?.palette]),
@@ -172,7 +173,9 @@ describe(createItems, () => {
 
     await createItems(input);
 
-    await expect(prisma.item.count({ where: { runId: provenance.runId } })).resolves.toBe(2);
+    await expect(
+      countRows(prisma.orm.public.Item.where({ runId: provenance.runId })),
+    ).resolves.toBe(2);
   });
 
   it("keeps a picture owing its check when the step that stored it fails before starting it and the retry reuses it", async () => {
@@ -193,13 +196,14 @@ describe(createItems, () => {
 
     const stored = await createItems(input);
     const retried = await createItems(input);
-    const assetId = stored.unchecked[0];
+    const [assetId] = stored.unchecked;
+    assert(assetId);
 
     expect(retried.created.map((item) => item.mediaAssetId)).toStrictEqual([assetId]);
     expect(retried.unchecked).toStrictEqual([]);
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: assetId } }),
+      prisma.orm.public.MediaAsset.where({ id: assetId }).firstOrThrow(),
     ).resolves.toMatchObject({ alt: figure.alt, checkOwedAt: expect.any(Date) });
   });
 
@@ -345,7 +349,7 @@ describe(createItems, () => {
     ]);
 
     expect(rejected.map((entry) => entry.index)).toStrictEqual([0, 1, 2]);
-    await expect(prisma.item.count({ where: { skillId: skill.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.Item.where({ skillId: skill.id }))).resolves.toBe(1);
   });
 
   it("returns the stored items instead of copies when a workflow step retries", async () => {
@@ -368,7 +372,7 @@ describe(createItems, () => {
       first.created.map((item) => item.id),
     );
 
-    await expect(prisma.item.count({ where: { skillId: skill.id } })).resolves.toBe(2);
+    await expect(countRows(prisma.orm.public.Item.where({ skillId: skill.id }))).resolves.toBe(2);
   });
 
   it("stores each format one run wrote for a skill, and still no copies on a retry", async () => {
@@ -394,10 +398,9 @@ describe(createItems, () => {
       stored.created.map((item) => item.id),
     );
 
-    const formats = await prisma.item.findMany({
-      select: { format: true },
-      where: { skillId: skill.id },
-    });
+    const formats = await prisma.orm.public.Item.where({ skillId: skill.id })
+      .select("format")
+      .all();
 
     expect(formats.map((item) => item.format).toSorted()).toStrictEqual([
       "multipleChoice",
@@ -442,10 +445,9 @@ describe(createItems, () => {
       stored.created.map((item) => item.id),
     );
 
-    const selects = await prisma.item.findMany({
-      select: { content: true },
-      where: { skillId: skill.id },
-    });
+    const selects = await prisma.orm.public.Item.where({ skillId: skill.id })
+      .select("content")
+      .all();
 
     expect(
       selects

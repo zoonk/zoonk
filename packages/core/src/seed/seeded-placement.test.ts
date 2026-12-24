@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { type SeedPersonaName } from "@zoonk/db/prisma/seed/learners/seed-personas";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { fixtureLanguageCode } from "@zoonk/testing/fixtures/level-tests";
@@ -85,9 +85,10 @@ async function reseed(course: SeedCourse) {
   const organization = await organizationFixture();
   await writeLibraryCourse({ course, organizationId: organization.id, prisma });
 
-  const stored = await prisma.languageLevelTest.findUniqueOrThrow({
-    where: { languagePair: { language: "pt", targetLanguage: course.targetLanguage ?? "" } },
-  });
+  const stored = await prisma.orm.public.LanguageLevelTest.where({
+    language: "pt",
+    targetLanguage: course.targetLanguage ?? "",
+  }).firstOrThrow();
 
   return levelTestBankSchema.parse(stored.content);
 }
@@ -99,17 +100,18 @@ describe("a reseed of a language course's level test", () => {
 
     const { goal, user } = await languageGoalFixture();
 
-    await prisma.goal.update({
-      data: { targetLanguage: course.targetLanguage },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        targetLanguage: course.targetLanguage,
+      }),
+    );
 
     mockSession(user.id);
     const started = await startLanguageLevelTest({ goalId: goal.id });
 
-    const owed = await prisma.followUp.count({
-      where: { kind: "prepareLevelTestBank", userId: user.id },
-    });
+    const owed = await countRows(
+      prisma.orm.public.FollowUp.where({ kind: "prepareLevelTestBank", userId: user.id }),
+    );
 
     expect(
       started.status === "ready" && started.test.status === "ready" && started.test.next.kind,

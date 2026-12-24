@@ -7,7 +7,7 @@ import {
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { citeMaterial } from "@zoonk/ai/tasks/material/cite-material";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -101,11 +101,10 @@ async function createClaimedLesson({ ownerId = null }: { ownerId?: string | null
 }
 
 function listSteps(lessonId: string) {
-  return prisma.step.findMany({
-    include: { item: true },
-    orderBy: { position: "asc" },
-    where: { lessonId },
-  });
+  return prisma.orm.public.Step.where({ lessonId })
+    .orderBy((row) => row.position.asc())
+    .include("item")
+    .all();
 }
 
 function review(issues: { screen: number; problem: string; fix: string }[] = []) {
@@ -158,10 +157,9 @@ describe(writeLessonContent, () => {
     expect(checkLessonQuality).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.lessonQualityDecision.findMany({
-        orderBy: { id: "asc" },
-        where: { lessonId: lesson.id },
-      }),
+      prisma.orm.public.LessonQualityDecision.where({ lessonId: lesson.id })
+        .orderBy((row) => row.id.asc())
+        .all(),
     ).resolves.toMatchObject([
       { outcome: "passed", phase: "codeCheck", reviewerRunId: null, writerRunId: draft.runId },
       {
@@ -174,7 +172,7 @@ describe(writeLessonContent, () => {
 
     const [steps, stored] = await Promise.all([
       listSteps(lesson.id),
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ]);
 
     expect(stored).toMatchObject({ contentRunId: workflowRunId, contentStatus: "running" });
@@ -318,17 +316,16 @@ describe(writeLessonContent, () => {
       runId: draft.runId,
     });
 
-    const stored = await prisma.lesson.findUniqueOrThrow({
-      select: { spec: true },
-      where: { id: lesson.id },
-    });
+    const stored = await prisma.orm.public.Lesson.where({ id: lesson.id })
+      .select("spec")
+      .firstOrThrow();
 
     expect(stored.spec).toMatchObject({
       screens: temperatureSpec().screens.filter((_, index) => index !== 5),
     });
 
     await expect(
-      prisma.lessonQualityDecision.findMany({ where: { lessonId: lesson.id } }),
+      prisma.orm.public.LessonQualityDecision.where({ lessonId: lesson.id }).all(),
     ).resolves.toMatchObject([
       {
         blocking: [
@@ -361,7 +358,7 @@ describe(writeLessonContent, () => {
 
     const [steps, stored] = await Promise.all([
       listSteps(lesson.id),
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ]);
 
     expect(steps).toStrictEqual([]);
@@ -371,10 +368,9 @@ describe(writeLessonContent, () => {
     expect(stored.setAsideAt).toBeNull();
 
     await expect(
-      prisma.lessonQualityDecision.findMany({
-        orderBy: { id: "asc" },
-        where: { lessonId: lesson.id },
-      }),
+      prisma.orm.public.LessonQualityDecision.where({ lessonId: lesson.id })
+        .orderBy((row) => row.id.asc())
+        .all(),
     ).resolves.toMatchObject([
       {
         blocking: [expect.objectContaining({ screen: 4, source: "code" })],
@@ -406,8 +402,8 @@ describe(writeLessonContent, () => {
     );
 
     const [stored, planItem] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
-      prisma.planItem.findUnique({ where: { id: item.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
+      prisma.orm.public.PlanItem.where({ id: item.id }).first(),
     ]);
 
     expect(stored.contentStatus).toBe("failed");
@@ -415,7 +411,7 @@ describe(writeLessonContent, () => {
     expect(planItem).toBeNull();
 
     await expect(
-      prisma.lessonQualityDecision.count({ where: { lessonId: lesson.id } }),
+      countRows(prisma.orm.public.LessonQualityDecision.where({ lessonId: lesson.id })),
     ).resolves.toBe(0);
   });
 
@@ -460,10 +456,9 @@ describe(writeLessonContent, () => {
     expect(fixLessonDraft).not.toHaveBeenCalled();
     expect(checkLessonQuality).toHaveBeenCalledOnce();
 
-    const stored = await prisma.lesson.findUniqueOrThrow({
-      select: { spec: true },
-      where: { id: lesson.id },
-    });
+    const stored = await prisma.orm.public.Lesson.where({ id: lesson.id })
+      .select("spec")
+      .firstOrThrow();
 
     expect(stored.spec).toMatchObject({
       screens: expect.arrayContaining([
@@ -477,9 +472,10 @@ describe(writeLessonContent, () => {
     });
 
     await expect(
-      prisma.lessonQualityDecision.findFirst({
-        where: { lessonId: lesson.id, phase: "practiceLoss" },
-      }),
+      prisma.orm.public.LessonQualityDecision.where({
+        lessonId: lesson.id,
+        phase: "practiceLoss",
+      }).first(),
     ).resolves.toMatchObject({
       blocking: [
         {
@@ -528,7 +524,7 @@ describe(writeLessonContent, () => {
       .filter((_, index) => [0, 1, 2, 4, 5].includes(index))
       .map((screen) => (screen.kind === "activity" ? { ...screen, kind: "application" } : screen));
 
-    await prisma.lesson.update({ data: { spec }, where: { id: lesson.id } });
+    await found(prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({ spec }));
 
     const draft = {
       ...written,
@@ -576,9 +572,10 @@ describe(writeLessonContent, () => {
     });
 
     await expect(
-      prisma.lessonQualityDecision.findFirst({
-        where: { lessonId: lesson.id, phase: "practiceLoss" },
-      }),
+      prisma.orm.public.LessonQualityDecision.where({
+        lessonId: lesson.id,
+        phase: "practiceLoss",
+      }).first(),
     ).resolves.toMatchObject({
       blocking: [expect.objectContaining({ reason: "review", screen: 4 })],
     });
@@ -594,7 +591,7 @@ describe(writeLessonContent, () => {
         : screen,
     );
 
-    await prisma.lesson.update({ data: { spec }, where: { id: lesson.id } });
+    await found(prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({ spec }));
 
     const written = writtenTemperatureLesson();
 
@@ -626,10 +623,9 @@ describe(writeLessonContent, () => {
       ]),
     );
 
-    const stored = await prisma.lesson.findUniqueOrThrow({
-      select: { spec: true },
-      where: { id: lesson.id },
-    });
+    const stored = await prisma.orm.public.Lesson.where({ id: lesson.id })
+      .select("spec")
+      .firstOrThrow();
 
     expect(stored.spec).toMatchObject({
       screens: expect.arrayContaining([
@@ -683,9 +679,10 @@ describe(writeLessonContent, () => {
     expect(fixLessonDraft).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.lessonQualityDecision.findFirstOrThrow({
-        where: { lessonId: lesson.id, phase: "codeCheck" },
-      }),
+      prisma.orm.public.LessonQualityDecision.where({
+        lessonId: lesson.id,
+        phase: "codeCheck",
+      }).firstOrThrow(),
     ).resolves.toMatchObject({
       blocking: [expect.objectContaining({ code: "longSentence", source: "code" })],
     });
@@ -711,19 +708,12 @@ describe(writeLessonContent, () => {
 
     const other = await goalFixture({ userId: user.id });
 
-    await prisma.learnerSaying.createMany({
-      data: [
-        { source: "settings", text: "Use football examples", userId: user.id },
-        { goalId: goal.id, source: "settings", text: "Use tables", userId: user.id },
-        { goalId: other.id, source: "settings", text: "Use charts", userId: user.id },
-        {
-          removedAt: new Date(),
-          source: "settings",
-          text: "Use cooking examples",
-          userId: user.id,
-        },
-      ],
-    });
+    await prisma.orm.public.LearnerSaying.createAndCount([
+      { source: "settings", text: "Use football examples", userId: user.id },
+      { goalId: goal.id, source: "settings", text: "Use tables", userId: user.id },
+      { goalId: other.id, source: "settings", text: "Use charts", userId: user.id },
+      { removedAt: new Date(), source: "settings", text: "Use cooking examples", userId: user.id },
+    ]);
 
     await learnerSourceFixture({ goalId: goal.id, sourceId: slides.id, userId: user.id });
     mockDraft(writtenTemperatureLesson());
@@ -753,10 +743,12 @@ describe(writeLessonContent, () => {
     const old = await libraryStepFixture({ lessonId: lesson.id, position: 0 });
     const workflowRunId = randomUUID();
 
-    await prisma.lesson.update({
-      data: { contentRunId: null, contentStatus: "failed" },
-      where: { id: lesson.id },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({
+        contentRunId: null,
+        contentStatus: "failed",
+      }),
+    );
 
     await expect(
       claimLibraryGeneration({ id: lesson.id, target: "lessonContent", workflowRunId }),
@@ -784,10 +776,9 @@ describe(writeLessonContent, () => {
     const draft = writtenTemperatureLesson();
 
     vi.mocked(writeLessonDraft).mockImplementationOnce(async () => {
-      await prisma.lesson.update({
-        data: { contentRunId: randomUUID() },
-        where: { id: lesson.id },
-      });
+      await found(
+        prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({ contentRunId: randomUUID() }),
+      );
 
       return {
         data: draft,

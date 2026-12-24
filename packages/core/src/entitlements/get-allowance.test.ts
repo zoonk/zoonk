@@ -92,8 +92,11 @@ describe(getAllowance, () => {
   it("shows Plus as fair use with no remaining count", async () => {
     const user = await userFixture();
 
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     });
 
     mockSession(user.id);

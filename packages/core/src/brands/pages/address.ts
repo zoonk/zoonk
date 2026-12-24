@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { type TransactionClient, prisma, sql } from "@zoonk/db";
+import { type TransactionClient, found, prisma, queryRows, sql } from "@zoonk/db";
 import { toSlug } from "@zoonk/utils/string";
 import { parse } from "tldts";
 import { isPublicUrl } from "../../library/sources/_utils/public-url";
@@ -58,7 +58,7 @@ function skeleton(slug: string) {
 }
 
 export async function lockNames(tx: TransactionClient) {
-  await tx.$queryRaw`SELECT pg_advisory_xact_lock(51885, 0)::text`;
+  await queryRows(sql`SELECT pg_advisory_xact_lock(51885, 0)::text`, {}, tx);
 }
 
 const SAME_LOOK = sql`replace(replace(translate(o.slug, '01-', 'ol'), 'rn', 'm'), 'vv', 'w')`;
@@ -108,14 +108,18 @@ export async function checkName({
     return "reserved";
   }
 
-  const [match] = await tx.$queryRaw<{ slug: string }[]>(sql`
+  const [match] = await queryRows(
+    sql`
     SELECT o.slug FROM organizations o
     WHERE ${SAME_LOOK} = ${key}
       AND o.id IS DISTINCT FROM ${organizationId ?? null}::uuid
       ${proven ? sql`AND NOT ${givesWayTo(slug)}` : sql``}
     ORDER BY (o.slug = ${slug}) DESC
     LIMIT 1
-  `);
+  `,
+    { slug: "pg/text@1" },
+    tx,
+  );
 
   if (!match) {
     return "available";
@@ -137,16 +141,24 @@ export async function makeWay({
   slug: string;
   tx: TransactionClient;
 }): Promise<{ id: string; slug: string }[]> {
-  const moved = await tx.$queryRaw<{ id: string; slug: string }[]>(sql`
+  const moved = await queryRows(
+    sql`
     SELECT o.id, o.slug FROM organizations o
     WHERE ${SAME_LOOK} = ${skeleton(slug)}
       AND o.id <> ${organizationId}::uuid
       AND ${givesWayTo(slug)}
-  `);
+  `,
+    { id: "pg/text@1", slug: "pg/text@1" },
+    tx,
+  );
 
   await Promise.all(
     moved.map((page) =>
-      tx.organization.update({ data: { slug: withSuffix(page.slug) }, where: { id: page.id } }),
+      found(
+        tx.orm.public.Organization.where({ id: page.id }).updateAll({
+          slug: withSuffix(page.slug),
+        }),
+      ),
     ),
   );
 

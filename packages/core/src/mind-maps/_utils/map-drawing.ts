@@ -3,10 +3,11 @@ import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-eve
 import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
 import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
 import { mindMapStructureSchema } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
-import { type GenerationStatus } from "@zoonk/db";
+import { and } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { readStoredFile } from "../../files/read-stored-file";
 import { findMapRun } from "../map-run";
+import { type DrawingFilter, type DrawingRow, type DrawingRows } from "./drawing-rows";
 import { type SavedMindMapImage, saveMindMapImage } from "./save-mind-map-image";
 
 export type MindMapAnalytics = Pick<AiGenerationContext, "distinctId" | "goalId" | "holdId"> & {
@@ -14,59 +15,6 @@ export type MindMapAnalytics = Pick<AiGenerationContext, "distinctId" | "goalId"
 };
 
 /** What drawing reads from a map's row, chapter map or standalone map alike. */
-type DrawingRow = {
-  generatedAt: Date | null;
-  imageUrl: string | null;
-  language: string;
-  /** Who a private map's picture belongs to; null for shared maps. */
-  ownerId: string | null;
-  /**
-   * Written from the library alone (a public chapter's lessons), so its prompts may reach any
-   * provider. A standalone map's text was read from someone's words, so it never is.
-   */
-  libraryOnly: boolean;
-  /** The run finishes the map itself after the check (a chapter's redraw, a standalone map). */
-  keepRunning: boolean;
-  /** The picture shows only once it passed its check, so whoever asked waits on the check. */
-  shownAfterCheck: boolean;
-  /** Set when a staff fix changed the outline and its picture must be drawn again. */
-  redrawOwedAt: Date | null;
-  runId: string | null;
-  status: GenerationStatus;
-  structure: unknown;
-};
-
-type DrawingData = {
-  generatedAt?: Date;
-  imageCheckedAt?: Date | null;
-  imageHeight?: number | null;
-  imageModel?: string | null;
-  imageUrl?: string | null;
-  imageWidth?: number | null;
-  redrawAttempts?: { increment: number };
-  redrawOwedAt?: null;
-  runId?: string;
-  status?: GenerationStatus;
-  thumbnailUrl?: string | null;
-};
-
-type DrawingWhere = {
-  imageUrl?: string;
-  redrawAttempts?: { gte: number } | { lt: number };
-  redrawOwedAt?: { not: null } | null;
-  runId: string | null;
-  status?: GenerationStatus;
-};
-
-/** One map's row: the chapter's map or a standalone map, so both draw through the same steps. */
-export type DrawingRows = {
-  find: () => Promise<DrawingRow | null>;
-  /** Updates the map only where the filter still holds, so a run that lost the map writes nothing. */
-  update: (args: { data: DrawingData; where: DrawingWhere }) => Promise<{ count: number }>;
-  /** Names the map in errors and logs. */
-  label: string;
-};
-
 export function toDrawingContext({
   analytics,
   libraryOnly,
@@ -121,10 +69,11 @@ export async function holdDrawing({
 
   const claimed = await rows.update({
     data: { runId },
-    where: { redrawOwedAt: null, runId: map.runId, status: "running" },
+    where: (row) =>
+      and(row.redrawOwedAt.isNull(), row.runId.eq(map.runId), row.status.eq("running")),
   });
 
-  return claimed.count === 1;
+  return claimed === 1;
 }
 
 /** A run that fails gives its redraw up itself; this ends the redraws whose runs keep dying before they can. */
@@ -156,24 +105,26 @@ export async function claimRedraw({
     return false;
   }
 
-  const unowned = {
-    redrawOwedAt: { not: null },
-    runId: map.runId,
-    status: running ? ("running" as const) : ("completed" as const),
-  };
+  const isUnowned: DrawingFilter = (row) =>
+    and(
+      row.redrawOwedAt.isNotNull(),
+      row.runId.eq(map.runId),
+      row.status.eq(running ? "running" : "completed"),
+    );
 
   const claimed = await rows.update({
-    data: { redrawAttempts: { increment: 1 }, runId, status: "running" },
-    where: { ...unowned, redrawAttempts: { lt: MAX_REDRAW_ATTEMPTS } },
+    data: { runId, status: "running" },
+    triesRedraw: true,
+    where: (row) => and(isUnowned(row), row.redrawAttempts.lt(MAX_REDRAW_ATTEMPTS)),
   });
 
-  if (claimed.count > 0) {
+  if (claimed > 0) {
     return true;
   }
 
   await rows.update({
     data: { redrawOwedAt: null, status: "completed" },
-    where: { ...unowned, redrawAttempts: { gte: MAX_REDRAW_ATTEMPTS } },
+    where: (row) => and(isUnowned(row), row.redrawAttempts.gte(MAX_REDRAW_ATTEMPTS)),
   });
 
   return false;
@@ -231,7 +182,7 @@ export async function showMap({
   if (!drawn) {
     await rows.update({
       data: { generatedAt: map.generatedAt ?? new Date(), status },
-      where: { runId },
+      where: (row) => row.runId.eq(runId),
     });
 
     return;
@@ -250,7 +201,7 @@ export async function showMap({
       status,
       thumbnailUrl: saved.thumbnailUrl,
     },
-    where: { runId },
+    where: (row) => row.runId.eq(runId),
   });
 }
 
@@ -305,7 +256,7 @@ export async function showCandidate({
       imageWidth: candidate.width,
       thumbnailUrl: candidate.thumbnailUrl,
     },
-    where: { runId },
+    where: (row) => row.runId.eq(runId),
   });
 }
 
@@ -343,7 +294,7 @@ export async function checkMapImage({
   if (data.passed && !candidate) {
     await rows.update({
       data: { imageCheckedAt: new Date() },
-      where: { imageUrl, runId: analytics.runId },
+      where: (row) => and(row.imageUrl.eq(imageUrl), row.runId.eq(analytics.runId)),
     });
   }
 
@@ -372,5 +323,8 @@ export async function removeMapImage({
   rows: DrawingRows;
   runId: string;
 }): Promise<void> {
-  await rows.update({ data: NO_IMAGE, where: { imageUrl, runId } });
+  await rows.update({
+    data: NO_IMAGE,
+    where: (row) => and(row.imageUrl.eq(imageUrl), row.runId.eq(runId)),
+  });
 }

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma, queryRows, sql } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { logInfo } from "@zoonk/utils/logger";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -56,16 +56,15 @@ describe("staff reads", () => {
 
   it("reads account facts without selecting credentials", async () => {
     const user = await userFixture();
-    const account = await prisma.account.findFirstOrThrow({ where: { userId: user.id } });
+    const account = await prisma.orm.public.Account.where({ userId: user.id }).firstOrThrow();
 
-    await prisma.account.update({
-      data: {
+    await found(
+      prisma.orm.public.Account.where({ id: account.id }).updateAll({
         accessToken: "private-access",
         idToken: "private-id",
         refreshToken: "private-refresh",
-      },
-      where: { id: account.id },
-    });
+      }),
+    );
 
     const result = ready(await getStaffRecord({ id: account.id, model: "Account" }));
 
@@ -75,8 +74,10 @@ describe("staff reads", () => {
       expect(result.record).not.toHaveProperty(field);
     }
 
-    const session = await prisma.session.create({
-      data: { expiresAt: new Date("2030-01-01"), token: randomUUID(), userId: user.id },
+    const session = await prisma.orm.public.Session.create({
+      expiresAt: new Date("2030-01-01"),
+      token: randomUUID(),
+      userId: user.id,
     });
 
     expect(
@@ -148,10 +149,11 @@ describe("staff reads", () => {
     const name = `staff-filter-${randomUUID()}`;
     const users = await Promise.all([userFixture({ name }), userFixture({ name })]);
 
-    await prisma.user.update({
-      data: { username: `staff_${randomUUID()}` },
-      where: { id: users[1]!.id },
-    });
+    await found(
+      prisma.orm.public.User.where({ id: users[1]!.id }).updateAll({
+        username: `staff_${randomUUID()}`,
+      }),
+    );
 
     const where = [{ field: "id", op: "in", value: users.map((user) => user.id) }];
 
@@ -206,12 +208,11 @@ describe("staff reads", () => {
     const users = await Promise.all(Array.from({ length: 3 }, () => userFixture({ name })));
     const [first, second, third] = users.map((user) => user.id);
 
-    await prisma.user.updateMany({
-      data: { role: "admin" },
-      where: { id: { in: [first!, second!] } },
+    await prisma.orm.public.User.where((row) => row.id.in([first!, second!])).updateAndCount({
+      role: "admin",
     });
 
-    await prisma.user.update({ data: { role: null }, where: { id: third! } });
+    await found(prisma.orm.public.User.where({ id: third! }).updateAll({ role: null }));
 
     const where = [{ field: "name", op: "eq", value: name }];
     const groups = ready(await groupStaffRecords({ by: "role", model: "User", where }));
@@ -263,9 +264,12 @@ describe("staff reads", () => {
       task,
     });
 
-    await prisma.aiCall.createMany({
-      data: [call("a", 0.25), call("a", 0.5), call("b", 1), call("b", null)],
-    });
+    await prisma.orm.public.AiCall.createAndCount([
+      call("a", 0.25),
+      call("a", 0.5),
+      call("b", 1),
+      call("b", null),
+    ]);
 
     const where = [{ field: "task", op: "eq", value: task }];
 
@@ -345,10 +349,10 @@ describe("staff reads", () => {
   });
 
   it("sets the default statement timeout to five seconds inside the transaction", async () => {
-    const [setting] = await staffTransaction(
-      (client) => client.$queryRaw<[{ statement_timeout: string }]>`SHOW statement_timeout`,
+    const [setting] = await staffTransaction((client) =>
+      queryRows(sql`SHOW statement_timeout`, { statement_timeout: "pg/text@1" }, client),
     );
 
-    expect(setting.statement_timeout).toBe("5s");
+    expect(setting?.statement_timeout).toBe("5s");
   });
 });

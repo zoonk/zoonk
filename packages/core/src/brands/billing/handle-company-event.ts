@@ -1,7 +1,7 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { refundLatestPayment, toDate } from "@zoonk/auth/stripe/stop-web-plus";
-import { prisma } from "@zoonk/db";
+import { and, countRows, or, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -94,10 +94,11 @@ const LIVE_STATUSES = new Set<Stripe.Subscription.Status>([
 
 /** When the company lost its page, because it was taken down or went to someone else. */
 async function findLostAt(organizationId: string): Promise<Date | null> {
-  const company = await prisma.organization.findUniqueOrThrow({
-    select: { brandSite: { select: { removedAt: true } }, hiddenFrom: true },
-    where: { id: organizationId },
-  });
+  const company = await prisma.orm.public.Organization.where({ id: organizationId })
+    .select("id")
+    .include("brandSite", (brandSite) => brandSite.select("removedAt"))
+    .include("hiddenFrom")
+    .firstOrThrow();
 
   return company.hiddenFrom?.createdAt ?? company.brandSite?.removedAt ?? null;
 }
@@ -120,14 +121,16 @@ async function endSecondSubscription({
   organizationId,
   subscription,
 }: CompanySubscription): Promise<boolean> {
-  const others = await prisma.subscription.count({
-    where: {
-      endedAt: null,
-      plan: COMPANY_PLAN.name,
-      referenceId: organizationId,
-      stripeSubscriptionId: { not: subscription.id },
-    },
-  });
+  const others = await countRows(
+    prisma.orm.public.Subscription.where((row) =>
+      and(
+        row.endedAt.isNull(),
+        row.plan.eq(COMPANY_PLAN.name),
+        row.referenceId.eq(organizationId),
+        row.stripeSubscriptionId.neq(subscription.id),
+      ),
+    ),
+  );
 
   if (others === 0 || !LIVE_STATUSES.has(subscription.status)) {
     return false;
@@ -222,33 +225,38 @@ const LATE_CHECKOUT_MS = 2 * MS_PER_DAY;
  * lost their page is here only until their plan ended and its last bill went out.
  */
 export async function listBilledCompanies(): Promise<string[]> {
-  const running = await prisma.subscription.findMany({
-    select: { referenceId: true },
-    where: { endedAt: null, plan: COMPANY_PLAN.name, provider: "stripe" },
-  });
+  const running = await prisma.orm.public.Subscription.where({
+    endedAt: null,
+    plan: COMPANY_PLAN.name,
+    provider: "stripe",
+  })
+    .select("referenceId")
+    .all();
 
-  const companies = await prisma.organization.findMany({
-    select: { id: true },
-    where: {
-      OR: [
-        { brandSite: { isNot: null } },
-        { id: { in: running.map((plan) => plan.referenceId) } },
-        { hiddenFrom: { createdAt: { gt: new Date(Date.now() - LATE_CHECKOUT_MS) } } },
-        { brandPeriods: { some: { billedAt: null } } },
-      ],
-      stripeCustomerId: { not: null },
-    },
-  });
+  const companies = await prisma.orm.public.Organization.where((row) =>
+    and(
+      or(
+        row.brandSite.some(),
+        row.id.in(running.map((plan) => plan.referenceId)),
+        row.hiddenFrom.some((hiddenFrom) =>
+          hiddenFrom.createdAt.gt(new Date(Date.now() - LATE_CHECKOUT_MS)),
+        ),
+        row.brandPeriods.some((brandPeriod) => brandPeriod.billedAt.isNull()),
+      ),
+      row.stripeCustomerId.isNotNull(),
+    ),
+  )
+    .select("id")
+    .all();
 
   return companies.map(({ id }) => id);
 }
 
 /** Repairs what a missed event or a run that died left behind for one company. */
 export async function reconcileCompanyBill(organizationId: string): Promise<void> {
-  const company = await prisma.organization.findUnique({
-    select: { stripeCustomerId: true },
-    where: { id: organizationId },
-  });
+  const company = await prisma.orm.public.Organization.where({ id: organizationId })
+    .select("stripeCustomerId")
+    .first();
 
   if (!company?.stripeCustomerId) {
     return;
@@ -279,9 +287,11 @@ export async function reconcileCompanyBill(organizationId: string): Promise<void
  * hourly run ends the plan.
  */
 export async function endPlanOfLostPage(organizationId: string): Promise<void> {
-  const paying = await prisma.organization.count({
-    where: { id: organizationId, stripeCustomerId: { not: null } },
-  });
+  const paying = await countRows(
+    prisma.orm.public.Organization.where((row) =>
+      and(row.id.eq(organizationId), row.stripeCustomerId.isNotNull()),
+    ),
+  );
 
   if (paying === 0) {
     return;

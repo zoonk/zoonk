@@ -14,15 +14,11 @@ export async function listCompanyProducts({
   organizationId: string;
 }) {
   const [products, page] = await Promise.all([
-    prisma.product.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { description: true, id: true, imageUrl: true, name: true, slug: true },
-      where: { archivedAt: null, organizationId },
-    }),
-    prisma.brandPage.findUnique({
-      select: { productLines: true },
-      where: { organizationLanguage: { language, organizationId } },
-    }),
+    prisma.orm.public.Product.where({ archivedAt: null, organizationId })
+      .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()])
+      .select("description", "id", "imageUrl", "name", "slug")
+      .all(),
+    prisma.orm.public.BrandPage.where({ language, organizationId }).select("productLines").first(),
   ]);
 
   const lines = getProductLines(page);

@@ -8,21 +8,21 @@ describe("Apple subscription constraints", () => {
 
     try {
       await expect(
-        prisma.subscription.create({
-          data: {
-            periodEnd: new Date(Date.now() + 86_400_000),
-            plan: "plus",
-            provider: "apple",
-            referenceId: user.id,
-            status: "active",
-            userId: user.id,
-          },
+        prisma.orm.public.Subscription.create({
+          periodEnd: new Date(Date.now() + 86_400_000),
+          plan: "plus",
+          provider: "apple",
+          referenceId: user.id,
+          status: "active",
+          userId: user.id,
         }),
       ).rejects.toThrow();
     } finally {
-      await prisma.subscription.deleteMany({
-        where: { provider: "apple", providerSubscriptionId: null, referenceId: user.id },
-      });
+      await prisma.orm.public.Subscription.where({
+        provider: "apple",
+        providerSubscriptionId: null,
+        referenceId: user.id,
+      }).deleteAndCount();
     }
   });
 });

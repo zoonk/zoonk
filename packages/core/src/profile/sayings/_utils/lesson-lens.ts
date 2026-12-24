@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, or, prisma } from "@zoonk/db";
 import { lessonGoalsFilter } from "../../../library/sources/goal-material";
 import { MAX_SAYINGS } from "../saying-contract";
 
@@ -15,24 +15,24 @@ export async function readLessonPreferences({
   organizationId?: string | null;
   userId: string;
 }) {
-  const sayings = await client.learnerSaying.findMany({
-    orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-    select: {
-      teachingChanges: {
-        orderBy: [{ decidedAt: "desc" }, { id: "desc" }],
-        select: { form: true },
-        take: 1,
-        where: { status: "applied", userId },
-      },
-      text: true,
-    },
-    take: MAX_SAYINGS,
-    where: {
-      OR: [...(organizationId ? [] : [{ goalId: null }]), ...(goalId ? [{ goalId }] : [])],
-      removedAt: null,
-      userId,
-    },
-  });
+  const sayings = await client.orm.public.LearnerSaying.where({ removedAt: null, userId })
+    .where((saying) =>
+      or(
+        ...(organizationId ? [] : [saying.goalId.isNull()]),
+        ...(goalId ? [saying.goalId.eq(goalId)] : []),
+      ),
+    )
+    .orderBy([(saying) => saying.updatedAt.desc(), (saying) => saying.id.desc()])
+    .limit(MAX_SAYINGS)
+    .select("text")
+    .include("teachingChanges", (changes) =>
+      changes
+        .where({ status: "applied", userId })
+        .orderBy([(change) => change.decidedAt.desc(), (change) => change.id.desc()])
+        .limit(1)
+        .select("form"),
+    )
+    .all();
 
   return sayings
     .map(({ teachingChanges, text }) => ({ form: teachingChanges[0]?.form ?? null, text }))
@@ -50,11 +50,11 @@ export async function loadLessonLens({
     return [];
   }
 
-  const goals = await prisma.goal.findMany({
-    select: { id: true, organizationId: true },
-    take: 2,
-    where: { ...lessonGoalsFilter(goalsOf), status: { not: "archived" }, userId: ownerId },
-  });
+  const goals = await prisma.orm.public.Goal.where(lessonGoalsFilter(goalsOf))
+    .where((row) => and(row.status.neq("archived"), row.userId.eq(ownerId)))
+    .limit(2)
+    .select("id", "organizationId")
+    .all();
 
   const [goal] = goals;
 

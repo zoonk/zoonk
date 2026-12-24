@@ -19,7 +19,7 @@ describe("a course start before lessons are laid out", () => {
     });
 
     mockSession(user.id);
-    await prisma.planItem.deleteMany({ where: { planId: plan.id } });
+    await prisma.orm.public.PlanItem.where({ planId: plan.id }).deleteAndCount();
 
     const sitting = await coursePlacementSitting(
       goal.id,
@@ -42,11 +42,10 @@ describe("a course start before lessons are laid out", () => {
     await refreshGoalPath({ goalId: goal.id });
 
     const statuses = () =>
-      prisma.planItem.findMany({
-        orderBy: { position: "asc" },
-        select: { skillId: true, status: true },
-        where: { kind: "lesson", planId: plan.id },
-      });
+      prisma.orm.public.PlanItem.where({ kind: "lesson", planId: plan.id })
+        .orderBy((row) => row.position.asc())
+        .select("skillId", "status")
+        .all();
 
     const applied = await statuses();
 

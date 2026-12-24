@@ -14,10 +14,9 @@ const storedLandingPage = {
 };
 
 async function readCourse(courseId: string) {
-  return prisma.course.findUniqueOrThrow({
-    include: { categories: { orderBy: { category: "asc" } } },
-    where: { id: courseId },
-  });
+  return prisma.orm.public.Course.where({ id: courseId })
+    .include("categories", (categories) => categories.orderBy((entry) => entry.category.asc()))
+    .firstOrThrow();
 }
 
 describe(writeCourseDetails, () => {

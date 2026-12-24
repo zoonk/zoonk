@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -12,7 +12,7 @@ async function waitingPlan() {
   const plan = await planFixture({ goalId: goal.id, lessonsAskedAt: askedAt });
 
   async function readAsk() {
-    const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const saved = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
     return saved.lessonsAskedAt;
   }
 
@@ -29,7 +29,10 @@ describe(endLessonsAsk, () => {
 
     await expect(readAsk()).resolves.toStrictEqual(askedAt);
 
-    await prisma.course.update({ data: { outlineStatus: "completed" }, where: { id: course.id } });
+    await found(
+      prisma.orm.public.Course.where({ id: course.id }).updateAll({ outlineStatus: "completed" }),
+    );
+
     await endLessonsAsk(input);
 
     await expect(readAsk()).resolves.toBeNull();

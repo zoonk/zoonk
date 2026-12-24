@@ -63,16 +63,16 @@ async function outlineSkills(skillIds: readonly string[]) {
       ]);
 
       await Promise.all([
-        prisma.chapterLesson.createMany({
-          data: lessons.map((lesson, position) => ({
+        prisma.orm.public.ChapterLesson.createAndCount(
+          lessons.map((lesson, position) => ({
             chapterId: chapter.id,
             lessonId: lesson.id,
             position,
           })),
-        }),
-        prisma.lessonSkill.createMany({
-          data: lessons.map((lesson) => ({ lessonId: lesson.id, skillId })),
-        }),
+        ),
+        prisma.orm.public.LessonSkill.createAndCount(
+          lessons.map((lesson) => ({ lessonId: lesson.id, skillId })),
+        ),
       ]);
     }),
   );
@@ -115,11 +115,16 @@ describe("an exam plan after placement", () => {
     await outlineSkills(library.skills.map((skill) => skill.id));
     await createGoalPath({ goalId: goal.id, graph: library.graph });
 
-    const planned = await prisma.planItem.findMany({
-      include: { lesson: { select: { skills: { select: { skillId: true } } } } },
-      orderBy: { position: "asc" },
-      where: { kind: "lesson", planId: plan.id, status: "todo" },
-    });
+    const planned = await prisma.orm.public.PlanItem.where({
+      kind: "lesson",
+      planId: plan.id,
+      status: "todo",
+    })
+      .orderBy((row) => row.position.asc())
+      .include("lesson", (lesson) =>
+        lesson.select("id").include("skills", (skills) => skills.select("skillId")),
+      )
+      .all();
 
     const skillOf = (item: (typeof planned)[number]) =>
       item.skillId ?? item.lesson?.skills[0]?.skillId ?? null;

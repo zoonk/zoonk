@@ -2,7 +2,7 @@ import "server-only";
 import { isBrandScope } from "@zoonk/auth/brand-access-contract";
 import { acceptConnection, refuseConnection } from "@zoonk/auth/connect-company";
 import { isSignedConnectQuery } from "@zoonk/auth/connect-query";
-import { prisma } from "@zoonk/db";
+import { listOf, prisma } from "@zoonk/db";
 import { headers } from "next/headers";
 import { getSession } from "../../users/get-session";
 import { getBrandActor } from "../_utils/brand-actor";
@@ -38,11 +38,11 @@ export async function getConnectRequest(oauthQuery: string): Promise<ConnectRequ
   const clientId = query.get("client_id") ?? "";
 
   const [client, mine] = await Promise.all([
-    prisma.oauthClient.findUnique({ where: { clientId } }),
+    prisma.orm.public.OauthClient.where({ clientId }).first(),
     getMyCompanies(),
   ]);
 
-  if (!client || !client.scopes.some((scope) => isBrandScope(scope)) || !mine) {
+  if (!client || !listOf(client.scopes).some((scope) => isBrandScope(scope)) || !mine) {
     return { status: "expired" };
   }
 

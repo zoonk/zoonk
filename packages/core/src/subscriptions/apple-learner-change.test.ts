@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -40,7 +40,7 @@ async function learner() {
 }
 
 async function versions({ planId }: { planId: string; userId: string }) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = await prisma.orm.public.Plan.where({ id: planId }).firstOrThrow();
   return { inputs: plan.inputVersion };
 }
 
@@ -114,9 +114,11 @@ describe("Apple entitlement writes", () => {
       await waitForBlockedStatement(pid, LEARNER_LOCK);
 
       await expect(
-        prisma.subscription.count({
-          where: { providerSubscriptionId: state.originalTransactionId },
-        }),
+        countRows(
+          prisma.orm.public.Subscription.where({
+            providerSubscriptionId: state.originalTransactionId,
+          }),
+        ),
       ).resolves.toBe(0);
     } finally {
       holder.release();

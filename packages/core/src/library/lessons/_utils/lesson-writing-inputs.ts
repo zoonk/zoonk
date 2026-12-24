@@ -3,7 +3,7 @@ import {
   type LessonSpecSkill,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import "server-only";
-import { type CourseLevel, type Skill, prisma } from "@zoonk/db";
+import { type CourseLevel, type Skill, prisma, related } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { loadCourseReadersKnow } from "../../../brands/problems/readers-know";
 import { loadLessonLens } from "../../../profile/sayings/_utils/lesson-lens";
@@ -22,6 +22,7 @@ import { type LessonWritingContext } from "../../quality/lesson-quality-gate";
 import { formatThematicMapIds } from "../../quality/map-visuals";
 import { getSiblingsChapterId } from "../../quick-lessons/quick-lesson-identity";
 import { type MaterialPage, formatMaterialPages } from "../../sources/material-pages";
+import { LESSON_COLUMNS } from "../lesson-columns";
 import { type ChapterLesson, loadChapterLessons } from "./chapter-lessons";
 import { loadLessonExams, loadLessonShortAnswers } from "./lesson-exams";
 import { getTeamName, loadLessonDocuments } from "./lesson-sources";
@@ -70,14 +71,17 @@ function matchSpecSkills({
 }
 
 async function findLessonToWrite(lessonId: string) {
-  return prisma.lesson.findUnique({
-    include: {
-      homeChapter: { include: { homeCourse: { include: { organization: true } } } },
-      skills: { include: { skill: true }, orderBy: [{ createdAt: "asc" }, { skillId: "asc" }] },
-    },
-    omit: { summary: true },
-    where: { id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId })
+    .select(...LESSON_COLUMNS, "spec")
+    .include("homeChapter", (chapter) =>
+      chapter.include("homeCourse", (course) => course.include("organization")),
+    )
+    .include("skills", (tags) =>
+      tags.orderBy([(tag) => tag.createdAt.asc(), (tag) => tag.skillId.asc()]).include("skill"),
+    )
+    .first();
+
+  return lesson && { ...lesson, skills: lesson.skills.map(({ skill }) => related(skill)) };
 }
 
 type LessonToWrite = NonNullable<Awaited<ReturnType<typeof findLessonToWrite>>>;
@@ -127,14 +131,14 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       includeMockReserve: true,
       lessonId: lesson.id,
       publicOnly: true,
-      skillIds: lesson.skills.map((entry) => entry.skillId),
+      skillIds: lesson.skills.map((skill) => skill.id),
     }),
     loadLessonDataTables(lesson.id),
     loadCourseReadersKnow(goalsOf.courseId),
   ]);
 
   const course = lesson.homeChapter?.homeCourse;
-  const place = { course, skill: lesson.skills[0]?.skill };
+  const place = { course, skill: lesson.skills[0] };
 
   return {
     inputs: {
@@ -156,10 +160,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       practitioner: getLessonAudience(place) === "practitioner",
       readersKnow,
       shortAnswers,
-      skillIds: matchSpecSkills({
-        lessonSkills: lesson.skills.map((item) => item.skill),
-        specSkills: spec.skills,
-      }),
+      skillIds: matchSpecSkills({ lessonSkills: lesson.skills, specSkills: spec.skills }),
       sources,
       spec,
       team: getTeamName({ course, lesson }),

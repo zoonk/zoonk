@@ -1,4 +1,4 @@
-import { type Goal, type ProfileQuestion, type TransactionClient } from "@zoonk/db";
+import { type Goal, type ProfileQuestion, type TransactionClient, and, or } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { loadProfileQuestionState } from "../../profile/questions/_utils/profile-question-state";
 import {
@@ -9,16 +9,10 @@ import {
 
 const GOAL_PAGE_SIZE = 50;
 
-const AUDIENCE_PAGE_SELECT = {
-  details: true,
-  id: true,
-  kind: true,
-  language: true,
-  planRevealedAt: true,
-  replacesGoalId: true,
-} as const;
-
-type AudiencePageGoal = Pick<Goal, keyof typeof AUDIENCE_PAGE_SELECT>;
+type AudiencePageGoal = Pick<
+  Goal,
+  "details" | "id" | "kind" | "language" | "planRevealedAt" | "replacesGoalId"
+>;
 
 export function changesAudienceAnswers(questions: readonly ProfileQuestion[]): boolean {
   return questions.includes("work") || questions.includes("studies");
@@ -35,18 +29,14 @@ async function forEachAudienceGoalPage({
   tx: TransactionClient;
   userId: string;
 }): Promise<void> {
-  const goals = await tx.goal.findMany({
-    orderBy: { id: "asc" },
-    select: AUDIENCE_PAGE_SELECT,
-    take: GOAL_PAGE_SIZE,
-    where: {
-      ...AUDIENCE_GOALS,
-      AND: [{ OR: [{ audienceBuildStartedAt: { not: null } }, { planRevealedAt: { not: null } }] }],
-      audienceChoice: null,
-      ...(afterId && { id: { gt: afterId } }),
-      userId,
-    },
-  });
+  const goals = await tx.orm.public.Goal.where({ audienceChoice: null, userId })
+    .where(AUDIENCE_GOALS)
+    .where((goal) => or(goal.audienceBuildStartedAt.isNotNull(), goal.planRevealedAt.isNotNull()))
+    .with((query) => afterId && query.where((goal) => goal.id.gt(afterId)))
+    .orderBy((goal) => goal.id.asc())
+    .limit(GOAL_PAGE_SIZE)
+    .select("details", "id", "kind", "language", "planRevealedAt", "replacesGoalId")
+    .all();
 
   const last = goals.at(-1);
 
@@ -100,10 +90,9 @@ export async function dropAudienceJudgments({
   tx: TransactionClient;
   userId: string;
 }): Promise<void> {
-  await tx.goal.updateMany({
-    data: { audienceClaimId: null },
-    where: { audienceClaimId: { not: null }, userId },
-  });
+  await tx.orm.public.Goal.where((row) =>
+    and(row.audienceClaimId.isNotNull(), row.userId.eq(userId)),
+  ).updateAndCount({ audienceClaimId: null });
 
   await oweAudienceBackgroundReview({ tx, userId });
 }

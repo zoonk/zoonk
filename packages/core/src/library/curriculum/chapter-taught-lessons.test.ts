@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import {
   chapterSkillFixture,
   libraryChapterFixture,
@@ -73,10 +73,11 @@ describe(loadChapterTaughtLessons, () => {
 
     await tagInOrder({ chapterIds: byId.toReversed(), skillId: skill.id });
 
-    await prisma.chapter.update({
-      data: { description: "Rewritten after its tag" },
-      where: { id: byId[0] ?? "" },
-    });
+    await found(
+      prisma.orm.public.Chapter.where({ id: byId[0] ?? "" }).updateAll({
+        description: "Rewritten after its tag",
+      }),
+    );
 
     const taught = await loadTaught(skill.id);
 

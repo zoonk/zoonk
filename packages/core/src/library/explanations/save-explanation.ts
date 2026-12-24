@@ -1,7 +1,7 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type QuickExplanation } from "@zoonk/ai/tasks/explain/quick-explanation";
-import { prisma } from "@zoonk/db";
+import { and, found, listOf, prisma, toJson } from "@zoonk/db";
 import { buildLessonIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -32,16 +32,17 @@ export async function findExplanationLesson({
   ownerId: string | null;
   skillId: string;
 }): Promise<string | null> {
-  const lesson = await prisma.lesson.findFirst({
-    orderBy: { createdAt: "asc" },
-    select: { id: true },
-    where: {
-      ...libraryRowsVisibleTo(ownerId),
-      contentStatus: "completed",
-      level: "overview",
-      skills: { some: { skillId } },
-    },
-  });
+  const lesson = await prisma.orm.public.Lesson.where(libraryRowsVisibleTo(ownerId))
+    .where((row) =>
+      and(
+        row.contentStatus.eq("completed"),
+        row.level.eq("overview"),
+        row.skills.some((skill) => skill.skillId.eq(skillId)),
+      ),
+    )
+    .orderBy((row) => row.createdAt.asc())
+    .select("id")
+    .first();
 
   return lesson?.id ?? null;
 }
@@ -61,25 +62,26 @@ async function publishSteps({
   steps: readonly ExplanationStep[];
   workflowRunId: string;
 }): Promise<boolean> {
-  const saved = await prisma.$transaction(async (tx) => {
-    const claimed = await tx.lesson.updateMany({
-      data: {
-        contentStatus: "completed",
-        relatedQuestions: explanation.goFurther.relatedQuestions,
-        summary: { ideas: explanation.recap.map((text) => ({ text })) },
-      },
-      where: { contentRunId: workflowRunId, contentStatus: "running", id: lessonId },
+  const saved = await prisma.transaction(async (tx) => {
+    const claimed = await tx.orm.public.Lesson.where({
+      contentRunId: workflowRunId,
+      contentStatus: "running",
+      id: lessonId,
+    }).updateAndCount({
+      contentStatus: "completed",
+      relatedQuestions: explanation.goFurther.relatedQuestions,
+      summary: { ideas: explanation.recap.map((text) => ({ text })) },
     });
 
-    if (claimed.count === 0) {
+    if (claimed === 0) {
       return false;
     }
 
     const version = await startLessonVersion(tx, lessonId);
 
-    await tx.step.createMany({
-      data: steps.map((step, position) => ({
-        content: step.content,
+    await tx.orm.public.Step.createAndCount(
+      steps.map((step, position) => ({
+        content: toJson(step.content),
         contractVersion: STEP_CONTRACT_VERSION,
         kind: step.kind,
         lessonId,
@@ -88,7 +90,7 @@ async function publishSteps({
         version,
         ...toProvenanceData(provenance),
       })),
-    });
+    );
 
     return true;
   });
@@ -199,7 +201,7 @@ async function saveExplanationLink({
   goalId: string;
   relatedQuestions: string[];
 }): Promise<void> {
-  const goal = await prisma.goal.findUnique({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).first();
 
   if (!goal) {
     return;
@@ -210,7 +212,7 @@ async function saveExplanationLink({
   const marker = { planInputs, userId: goal.userId };
 
   const retry = await writeLearnerChange(marker, async (tx) => {
-    const current = await tx.goal.findUnique({ where: { id: goalId } });
+    const current = await tx.orm.public.Goal.where({ id: goalId }).first();
 
     if (!current) {
       return unchanged(false);
@@ -230,10 +232,12 @@ async function saveExplanationLink({
       return unchanged(false);
     }
 
-    await tx.goal.update({
-      data: { details: { ...details, relatedQuestions }, primaryCourseId },
-      where: { id: goalId },
-    });
+    await found(
+      tx.orm.public.Goal.where({ id: goalId }).updateAll({
+        details: { ...details, relatedQuestions },
+        primaryCourseId,
+      }),
+    );
 
     return false;
   });
@@ -255,13 +259,9 @@ export async function linkGoFurtherCourse({
   lessonId: string;
 }): Promise<void> {
   const [goal] = await Promise.all([
-    prisma.goal.findUnique({
-      select: { primaryCourseId: true, userId: true },
-      where: { id: goalId },
-    }),
-    prisma.lesson.updateMany({
-      data: { goFurtherCourseId: courseId },
-      where: { goFurtherCourseId: null, id: lessonId },
+    prisma.orm.public.Goal.where({ id: goalId }).select("primaryCourseId", "userId").first(),
+    prisma.orm.public.Lesson.where({ goFurtherCourseId: null, id: lessonId }).updateAndCount({
+      goFurtherCourseId: courseId,
     }),
   ]);
 
@@ -272,12 +272,12 @@ export async function linkGoFurtherCourse({
   const marker = { planInputs: true, userId: goal.userId };
 
   await writeLearnerChange(marker, async (tx) => {
-    const updated = await tx.goal.updateMany({
-      data: { primaryCourseId: courseId },
-      where: { id: goalId, primaryCourseId: null },
-    });
+    const updated = await tx.orm.public.Goal.where({
+      id: goalId,
+      primaryCourseId: null,
+    }).updateAndCount({ primaryCourseId: courseId });
 
-    if (updated.count === 0) {
+    if (updated === 0) {
       return unchanged(null);
     }
   });
@@ -296,15 +296,15 @@ export function readRelatedQuestions(details: Record<string, unknown>): string[]
 export async function findExplanationGoFurther(
   lessonId: string,
 ): Promise<{ courseId: string | null; relatedQuestions: string[] }> {
-  const lesson = await prisma.lesson.findUnique({
-    select: { goFurtherCourse: { select: { id: true, visibility: true } }, relatedQuestions: true },
-    where: { id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId })
+    .select("relatedQuestions")
+    .include("goFurtherCourse", (goFurtherCourse) => goFurtherCourse.select("id", "visibility"))
+    .first();
 
   const course = lesson?.goFurtherCourse;
 
   return {
     courseId: course?.visibility === "public" ? course.id : null,
-    relatedQuestions: lesson?.relatedQuestions ?? [],
+    relatedQuestions: listOf(lesson?.relatedQuestions ?? null),
   };
 }

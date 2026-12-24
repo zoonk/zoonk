@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { signInProposer } from "../content-fixes/_test-utils/content-fix-steps";
 import { readLessonActivitiesSource } from "../library/lessons/add-lesson-activities";
@@ -46,7 +46,7 @@ async function started(lessonIds: string[]) {
 
 /** Ends what a test left running: one job of a kind runs at a time across staff. */
 async function endRunningJobs() {
-  await prisma.staffJob.updateMany({ data: { endedAt: new Date() }, where: { endedAt: null } });
+  await prisma.orm.public.StaffJob.where({ endedAt: null }).updateAndCount({ endedAt: new Date() });
 }
 
 describe(startLessonActivitiesJob, () => {
@@ -82,9 +82,8 @@ describe(startLessonActivitiesJob, () => {
     const lessonIds = ids(2);
     const first = await started(lessonIds);
 
-    await prisma.staffJobItem.updateMany({
-      data: { status: "drafted" },
-      where: { jobId: first.id },
+    await prisma.orm.public.StaffJobItem.where({ jobId: first.id }).updateAndCount({
+      status: "drafted",
     });
 
     await endLessonActivitiesJob(first.id);
@@ -97,21 +96,23 @@ describe(startLessonActivitiesJob, () => {
   it("refuses a start past the day's limit, all or nothing, and says when it fits", async () => {
     const user = await signInProposer();
 
-    const filler = await prisma.staffJob.create({
-      data: { endedAt: new Date(), key: randomUUID(), proposerId: user.id },
+    const filler = await prisma.orm.public.StaffJob.create({
+      endedAt: new Date(),
+      key: randomUUID(),
+      proposerId: user.id,
     });
 
     try {
-      await prisma.staffJobItem.createMany({
-        data: ids(LESSONS_PER_DAY - 5).map((targetId, position) => ({
+      await prisma.orm.public.StaffJobItem.createAndCount(
+        ids(LESSONS_PER_DAY - 5).map((targetId, position) => ({
           jobId: filler.id,
           position,
           status: "drafted",
           targetId,
         })),
-      });
+      );
 
-      const before = await prisma.staffJob.count();
+      const before = await countRows(prisma.orm.public.StaffJob);
 
       await expect(startLessonActivitiesJob({ lessonIds: ids(20) })).resolves.toStrictEqual({
         message: expect.stringMatching(
@@ -123,9 +124,9 @@ describe(startLessonActivitiesJob, () => {
         status: "limited",
       });
 
-      await expect(prisma.staffJob.count()).resolves.toBe(before);
+      await expect(countRows(prisma.orm.public.StaffJob)).resolves.toBe(before);
     } finally {
-      await prisma.staffJob.delete({ where: { id: filler.id } });
+      await found(prisma.orm.public.StaffJob.where({ id: filler.id }).deleteAll());
     }
   });
 });
@@ -174,10 +175,9 @@ describe(claimNextLessonActivity, () => {
 
     await expect(claimNextLessonActivity({ jobId, lane: 0 })).resolves.toBe(first);
 
-    await prisma.staffJobItem.updateMany({
-      data: { status: "drafted" },
-      where: { jobId, targetId: { in: claimed } },
-    });
+    await prisma.orm.public.StaffJobItem.where((row) =>
+      and(row.jobId.eq(jobId), row.targetId.in(claimed)),
+    ).updateAndCount({ status: "drafted" });
 
     await endLessonActivitiesJob(jobId);
 
@@ -202,31 +202,37 @@ describe(readLessonActivitiesProposal, () => {
       lessonId === changed ? "newer" : "base",
     );
 
-    const job = await prisma.staffJob.create({
-      data: { endedAt: new Date(), key: randomUUID(), proposerId: user.id },
+    const job = await prisma.orm.public.StaffJob.create({
+      endedAt: new Date(),
+      key: randomUUID(),
+      proposerId: user.id,
     });
 
-    await prisma.lessonActivityDraft.createMany({
-      data: [...lessonIds, changed].map((lessonId) => ({
+    await prisma.orm.public.LessonActivityDraft.createAndCount(
+      [...lessonIds, changed].map((lessonId) => ({
         base: "base",
         draft: draft(lessonId),
         lessonId,
       })),
+    );
+
+    await prisma.orm.public.StaffJobItem.create({
+      jobId: job.id,
+      position: 9,
+      source: "base",
+      status: "drafted",
+      targetId: changed,
     });
 
-    await prisma.staffJobItem.create({
-      data: { jobId: job.id, position: 9, source: "base", status: "drafted", targetId: changed },
-    });
-
-    await prisma.staffJobItem.createMany({
-      data: lessonIds.map((targetId, position) => ({
+    await prisma.orm.public.StaffJobItem.createAndCount(
+      lessonIds.map((targetId, position) => ({
         jobId: job.id,
         position: 2 - position,
         source: "base",
         status: position === 1 ? "skipped" : "drafted",
         targetId,
       })),
-    });
+    );
 
     const page = await readLessonActivitiesProposal({ jobId: job.id, page: 1 });
 

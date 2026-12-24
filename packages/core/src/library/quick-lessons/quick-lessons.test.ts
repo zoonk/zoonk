@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   chapterSkillFixture,
@@ -12,7 +12,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { loadSkillLessons } from "../../plans/_utils/planner-lessons";
 import { LIBRARY_BANK } from "../items/question-bank";
 import {
@@ -76,10 +76,12 @@ describe(ensureQuickLessons, () => {
 
     expect(again.get(skill.id)).toStrictEqual(quick);
 
-    const lesson = await prisma.lesson.findUniqueOrThrow({
-      include: { chapters: true, skills: true },
-      where: { id: quick?.lessonId },
-    });
+    assert(quick);
+
+    const lesson = await prisma.orm.public.Lesson.where({ id: quick.lessonId })
+      .include("chapters")
+      .include("skills")
+      .firstOrThrow();
 
     expect(lesson).toMatchObject({
       canDo: "Relacionar estrutura proteica e função",
@@ -116,9 +118,10 @@ describe(ensureQuickLessons, () => {
 
     const quickLessons = await ensureQuickLessons({ skillIds: [skill.id] });
     const quick = quickLessons.get(skill.id);
+    assert(quick);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: quick?.lessonId } }),
+      prisma.orm.public.Lesson.where({ id: quick.lessonId }).firstOrThrow(),
     ).resolves.toMatchObject({ homeChapterId: null, ownerId: owner.id, visibility: "private" });
   });
 
@@ -149,20 +152,24 @@ describe(findQuickLessons, () => {
 
     const made = await ensureQuickLessons({ skillIds: [skill.id, setAside.id] });
 
-    await prisma.lesson.update({
-      data: { setAsideAt: new Date() },
-      where: { id: made.get(setAside.id)?.lessonId },
-    });
+    const left = made.get(setAside.id);
+    assert(left);
 
-    const found = await findQuickLessons({ skillIds: [skill.id, other.id, setAside.id] });
+    await found(
+      prisma.orm.public.Lesson.where({ id: left.lessonId }).updateAll({ setAsideAt: new Date() }),
+    );
 
-    expect(found).toStrictEqual(new Map([[skill.id, made.get(skill.id)]]));
+    const existing = await findQuickLessons({ skillIds: [skill.id, other.id, setAside.id] });
+
+    expect(existing).toStrictEqual(new Map([[skill.id, made.get(skill.id)]]));
     await expect(ensureQuickLessons({ skillIds: [setAside.id] })).resolves.toStrictEqual(new Map());
 
     await expect(
-      prisma.lesson.count({
-        where: { identityKey: getQuickLessonIdentityKey({ ownerId: null, skillId: other.id }) },
-      }),
+      countRows(
+        prisma.orm.public.Lesson.where({
+          identityKey: getQuickLessonIdentityKey({ ownerId: null, skillId: other.id }),
+        }),
+      ),
     ).resolves.toBe(0);
   });
 });

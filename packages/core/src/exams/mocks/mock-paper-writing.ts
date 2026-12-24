@@ -17,10 +17,14 @@ async function isPaperOwed({
   paper: string;
   userId: string;
 }): Promise<boolean> {
-  const ask = await prisma.followUp.findFirst({
-    select: { input: true, kind: true },
-    where: { failedAt: null, key: goalId, kind: "prepareMockSupply", userId },
-  });
+  const ask = await prisma.orm.public.FollowUp.where({
+    failedAt: null,
+    key: goalId,
+    kind: "prepareMockSupply",
+    userId,
+  })
+    .select("input", "kind")
+    .first();
 
   const owed = followUpSchema.safeParse(ask).data;
   return owed?.kind === "prepareMockSupply" && owed.input.paper === paper;

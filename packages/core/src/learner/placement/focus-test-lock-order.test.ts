@@ -32,8 +32,8 @@ describe("starting a skipped Focus test alongside a plan-input writer", () => {
     expect(results.filter((result) => result.status === "rejected")).toStrictEqual([]);
     await expect(started).resolves.toMatchObject({ status: "ready" });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      placementPreparedAt: null,
-    });
+    await expect(
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ placementPreparedAt: null });
   });
 });

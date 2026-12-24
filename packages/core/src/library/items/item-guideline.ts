@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, jsonAt, listOf, prisma, related } from "@zoonk/db";
 import { findCurrentSources } from "../lessons/lesson-laws";
 import { type SourceVersion } from "../sources/content-review-flags";
 import { toLinkedSourcePages } from "../sources/law-pages";
@@ -62,24 +62,29 @@ async function findSkillGuidelineLink({
   skillIds: readonly string[];
   sourceId?: string | null;
 }) {
-  const links = await prisma.lessonSource.findMany({
-    orderBy: { createdAt: "asc" },
-    select: {
-      lesson: { select: { skills: { select: { skillId: true } } } },
-      searchTerms: true,
-      sourceId: true,
-    },
-    where: {
-      lesson: { skills: { some: { skillId: { in: [...skillIds] } } } },
-      source: sourceId
-        ? { id: sourceId }
-        : { replacedById: null, structure: { equals: "guideline", path: ["topic"] } },
-    },
-  });
+  const links = await prisma.orm.public.LessonSource.where((link) =>
+    and(
+      link.lesson.some((lesson) => lesson.skills.some((tag) => tag.skillId.in([...skillIds]))),
+      link.source.some((source, tools) =>
+        sourceId
+          ? source.id.eq(sourceId)
+          : and(
+              source.replacedById.isNull(),
+              jsonAt(tools, source.structure, ["topic"]).eq("guideline"),
+            ),
+      ),
+    ),
+  )
+    .orderBy((link) => link.createdAt.asc())
+    .select("searchTerms", "sourceId")
+    .include("lesson", (lesson) =>
+      lesson.select("id").include("skills", (tags) => tags.select("skillId")),
+    )
+    .all();
 
   return skillIds
     .map((skillId) =>
-      links.find((link) => link.lesson.skills.some((skill) => skill.skillId === skillId)),
+      links.find((link) => related(link.lesson).skills.some((tag) => tag.skillId === skillId)),
     )
     .find((link) => link !== undefined);
 }
@@ -105,5 +110,9 @@ export async function loadLinkedItemGuideline({
     return null;
   }
 
-  return loadItemGuideline({ query, searchTerms: link?.searchTerms ?? [], sourceId: linked });
+  return loadItemGuideline({
+    query,
+    searchTerms: listOf(link?.searchTerms ?? null),
+    sourceId: linked,
+  });
 }

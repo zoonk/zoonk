@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { PASSKEY_REGISTRATION_ORIGIN } from "@zoonk/auth/passkeys/relying-party";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { type PasskeyHold, passPasskeyGate } from "../../approvals/passkey-gate";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
@@ -87,14 +87,12 @@ export async function getBrandActionRequest(requestId: string): Promise<
   const { clientId } = opened.stored.request;
 
   const [company, passkeys, client] = await Promise.all([
-    prisma.organization.findUniqueOrThrow({
-      select: { brandSite: { select: { color: true } }, logo: true, name: true },
-      where: { id: organizationId },
-    }),
-    prisma.passkey.count({ where: { userId } }),
-    clientId
-      ? prisma.oauthClient.findUnique({ select: { name: true }, where: { clientId } })
-      : null,
+    prisma.orm.public.Organization.where({ id: organizationId })
+      .select("logo", "name")
+      .include("brandSite", (brandSite) => brandSite.select("color"))
+      .firstOrThrow(),
+    countRows(prisma.orm.public.Passkey.where({ userId })),
+    clientId ? prisma.orm.public.OauthClient.where({ clientId }).select("name").first() : null,
   ]);
 
   return {

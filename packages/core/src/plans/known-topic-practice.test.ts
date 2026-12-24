@@ -298,10 +298,10 @@ describe("a free learner's known topic on an older exam goal", () => {
   it("keeps confirming it in practice after seven days", async () => {
     const { goal, itemsOf, ordinary, user } = await setup(PUBLIC_EXAM);
 
-    await prisma.learnerSkill.updateMany({
-      data: { due: day(40) },
-      where: { skillId: ordinary.id, userId: user.id },
-    });
+    await prisma.orm.public.LearnerSkill.where({
+      skillId: ordinary.id,
+      userId: user.id,
+    }).updateAndCount({ due: day(40) });
 
     setClock(8);
 

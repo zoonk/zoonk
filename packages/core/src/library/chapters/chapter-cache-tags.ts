@@ -4,10 +4,9 @@ import { getCourseCurriculumCacheTag, getLibraryChapterCacheTag } from "../../ca
 
 /** Tag outlines by course: Next.js limits entries to 128 tags, fewer than a course may have chapters. */
 export async function getChapterCacheTags(chapterId: string): Promise<string[]> {
-  const placements = await prisma.courseChapter.findMany({
-    select: { courseId: true },
-    where: { chapterId },
-  });
+  const placements = await prisma.orm.public.CourseChapter.where({ chapterId })
+    .select("courseId")
+    .all();
 
   return [
     getLibraryChapterCacheTag(chapterId),
@@ -16,10 +15,11 @@ export async function getChapterCacheTags(chapterId: string): Promise<string[]> 
 }
 
 export async function getLessonOutlineCacheTags(lessonId: string): Promise<string[]> {
-  const placements = await prisma.courseChapter.findMany({
-    select: { courseId: true },
-    where: { chapter: { lessons: { some: { lessonId } } } },
-  });
+  const placements = await prisma.orm.public.CourseChapter.where((row) =>
+    row.chapter.some((chapter) => chapter.lessons.some((lesson) => lesson.lessonId.eq(lessonId))),
+  )
+    .select("courseId")
+    .all();
 
   return placements.map((placement) => getCourseCurriculumCacheTag(placement.courseId));
 }

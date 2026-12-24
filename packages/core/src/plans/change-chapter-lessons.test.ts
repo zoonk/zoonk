@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
   chapterSkillFixture,
@@ -45,10 +45,9 @@ describe(changeChapterLessons, () => {
     await changeChapterLessons({ ...target, quote: change?.quote ?? "" });
 
     const saved = () =>
-      prisma.planItem.findMany({
-        orderBy: { position: "asc" },
-        where: { kind: "lesson", planId: plan.id },
-      });
+      prisma.orm.public.PlanItem.where({ kind: "lesson", planId: plan.id })
+        .orderBy((row) => row.position.asc())
+        .all();
 
     const added = await saved();
 
@@ -85,7 +84,7 @@ describe(changeChapterLessons, () => {
 
     expect(removed.map((item) => item.lessonId)).toStrictEqual(lessons.map((row) => row.id));
 
-    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.Plan.where({ id: plan.id }).first()).resolves.toMatchObject({
       settings: { practice: { amount: "more" } },
     });
   });
@@ -194,10 +193,9 @@ describe(changeChapterLessons, () => {
     await changeChapterLessons({ ...target, quote: change?.quote ?? "" });
 
     await expect(
-      prisma.planItem.findFirst({
-        orderBy: { position: "desc" },
-        where: { kind: "lesson", planId: plan.id },
-      }),
+      prisma.orm.public.PlanItem.where({ kind: "lesson", planId: plan.id })
+        .orderBy((row) => row.position.desc())
+        .first(),
     ).resolves.toMatchObject({ lessonId: lesson.id });
 
     const saved = await getLanguageUnitView(target);
@@ -208,7 +206,7 @@ describe(changeChapterLessons, () => {
     await changeChapterLessons({ ...target, quote: undo?.quote ?? "" });
 
     await expect(
-      prisma.planItem.count({ where: { lessonId: lesson.id, planId: plan.id } }),
+      countRows(prisma.orm.public.PlanItem.where({ lessonId: lesson.id, planId: plan.id })),
     ).resolves.toBe(0);
   });
 
@@ -247,7 +245,7 @@ describe(changeChapterLessons, () => {
     await refreshGoalPath({ goalId: goal.id });
 
     await expect(
-      prisma.planItem.count({ where: { lessonId: extra.id, planId: plan.id } }),
+      countRows(prisma.orm.public.PlanItem.where({ lessonId: extra.id, planId: plan.id })),
     ).resolves.toBe(0);
 
     await expect(change()).resolves.toMatchObject({ count: 1, kind: "add" });

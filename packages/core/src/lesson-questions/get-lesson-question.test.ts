@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -36,16 +36,25 @@ describe(getLessonQuestion, () => {
   it("gives a Latin reader of Serbian the answer in Latin, and their question as they wrote it", async () => {
     const { lesson, question, user } = await createLessonQuestionFixture();
 
-    await prisma.$transaction([
-      prisma.lesson.update({ data: { targetLanguage: "sr" }, where: { id: lesson.id } }),
-      prisma.lessonQuestion.update({
-        data: { answer: "Кажемо „Здраво“.", question: "Како се каже hello?", status: "completed" },
-        where: { id: question.id },
-      }),
-      prisma.learnerLanguage.create({
-        data: { language: "sr", readingScript: "Latn", userId: user.id },
-      }),
-    ]);
+    await prisma.transaction(async (tx) => {
+      await found(
+        tx.orm.public.Lesson.where({ id: lesson.id }).updateAll({ targetLanguage: "sr" }),
+      );
+
+      await found(
+        tx.orm.public.LessonQuestion.where({ id: question.id }).updateAll({
+          answer: "Кажемо „Здраво“.",
+          question: "Како се каже hello?",
+          status: "completed",
+        }),
+      );
+
+      await tx.orm.public.LearnerLanguage.create({
+        language: "sr",
+        readingScript: "Latn",
+        userId: user.id,
+      });
+    });
 
     await expect(getLessonQuestion({ questionId: question.id })).resolves.toMatchObject({
       question: { answer: "Kažemo „Zdravo“.", question: "Како се каже hello?" },
@@ -74,15 +83,20 @@ describe(getLessonQuestion, () => {
       throw new Error(`Expected a created question, received ${created.status}`);
     }
 
-    await prisma.$transaction([
-      prisma.lessonQuestion.update({
-        data: { answer: "Кажемо „Здраво“.", status: "completed" },
-        where: { id: created.question.id },
-      }),
-      prisma.learnerLanguage.create({
-        data: { language: "sr", readingScript: "Latn", userId: user.id },
-      }),
-    ]);
+    await prisma.transaction(async (tx) => {
+      await found(
+        tx.orm.public.LessonQuestion.where({ id: created.question.id }).updateAll({
+          answer: "Кажемо „Здраво“.",
+          status: "completed",
+        }),
+      );
+
+      await tx.orm.public.LearnerLanguage.create({
+        language: "sr",
+        readingScript: "Latn",
+        userId: user.id,
+      });
+    });
 
     await expect(getLessonQuestion({ questionId: created.question.id })).resolves.toMatchObject({
       question: { answer: "Kažemo „Zdravo“.", question: "Како се каже hello?" },

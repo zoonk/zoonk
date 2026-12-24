@@ -1,5 +1,5 @@
 import { del } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { sentenceFixture, wordFixture } from "@zoonk/testing/fixtures/words";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
@@ -79,7 +79,7 @@ describe(saveSilentAudio, () => {
 
     await saveSilentAudio({ candidate: candidate(), row });
 
-    const saved = await prisma.sentence.findUniqueOrThrow({ where: { id: sentence.id } });
+    const saved = await prisma.orm.public.Sentence.where({ id: sentence.id }).firstOrThrow();
 
     expect(saved.audioUrl).toBe("https://blob.test/clip.mp3");
     expect(saved.audioRunId).toBe("speech-run");
@@ -99,16 +99,18 @@ describe(saveSilentAudio, () => {
 
     expect(del).not.toHaveBeenCalled();
 
-    await prisma.word.update({
-      data: { audioUrl: null, word: `${word.word}-new` },
-      where: { id: word.id },
-    });
+    await found(
+      prisma.orm.public.Word.where({ id: word.id }).updateAll({
+        audioUrl: null,
+        word: `${word.word}-new`,
+      }),
+    );
 
     await saveSilentAudio({ candidate: candidate("https://blob.test/stale.mp3"), row });
 
-    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
-      audioUrl: null,
-    });
+    await expect(
+      prisma.orm.public.Word.where({ id: word.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ audioUrl: null });
 
     expect(del).toHaveBeenCalledExactlyOnceWith("https://blob.test/stale.mp3");
   });
@@ -127,8 +129,8 @@ describe(recordUnvoiceableAudio, () => {
     await recordUnvoiceableAudio(row);
     await recordUnvoiceableAudio(row);
 
-    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
-      audioFailures: 1,
-    });
+    await expect(
+      prisma.orm.public.Word.where({ id: word.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ audioFailures: 1 });
   });
 });

@@ -54,11 +54,10 @@ export async function loadListeningCandidates({
 
   const setIds = picks.flatMap((pick) => pick.setId ?? []);
 
-  const items = await client.item.findMany({
-    orderBy: { setPosition: "asc" },
-    select: { content: true, difficulty: true, format: true, id: true, setId: true, skillId: true },
-    where: { setId: { in: setIds } },
-  });
+  const items = await client.orm.public.Item.where((row) => row.setId.in(setIds))
+    .orderBy((row) => row.setPosition.asc())
+    .select("content", "difficulty", "format", "id", "setId", "skillId")
+    .all();
 
   const bySet = Map.groupBy(items, (item) => item.setId ?? "");
 

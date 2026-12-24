@@ -39,7 +39,7 @@ async function plannedExam(examDay: "booked" | "official") {
   mockSession(user.id);
   await createGoalPath({ goalId: goal.id, graph: library.graph });
 
-  const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+  const saved = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
   return saved.targetDate?.toISOString().slice(0, 10) ?? null;
 }
 

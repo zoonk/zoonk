@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma, related } from "@zoonk/db";
 import { type ProgressChange } from "../stats/credit-activity";
 import { type StudyBlockCompletion } from "./completion-contract";
 import { finishLessonBlock } from "./finish-study-block";
@@ -19,10 +19,14 @@ export async function settleFinishedLesson({
   timeZone: string;
   userId: string;
 }): Promise<StudyBlockCompletion | null> {
-  const found = await prisma.studySessionBlock.findFirst({
-    include: { session: { include: { goal: true } } },
-    where: { id: blockId, session: { userId } },
-  });
+  const found = await prisma.orm.public.StudySessionBlock.where((row) =>
+    and(
+      row.id.eq(blockId),
+      row.session.some((sessionRow) => sessionRow.userId.eq(userId)),
+    ),
+  )
+    .include("session", (sessionRow) => sessionRow.include("goal"))
+    .first();
 
   if (!found) {
     return null;
@@ -30,7 +34,14 @@ export async function settleFinishedLesson({
 
   const { session, ...block } = found;
 
-  const result = await finishLessonBlock({ block, energy, saved, session, timeZone, userId });
+  const result = await finishLessonBlock({
+    block,
+    energy,
+    saved,
+    session: related(session),
+    timeZone,
+    userId,
+  });
 
   return result.status === "ready" ? result.completion : null;
 }

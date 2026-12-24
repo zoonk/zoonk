@@ -63,31 +63,15 @@ async function loadPublishedAlphabetLesson({
     return null;
   }
 
-  const lesson = await prisma.lesson.findFirst({
-    select: {
-      canDo: true,
-      description: true,
-      language: true,
-      model: true,
-      runId: true,
-      steps: {
-        orderBy: { position: "asc" },
-        select: {
-          content: true,
-          generatedAt: true,
-          kind: true,
-          model: true,
-          promptVersion: true,
-          runId: true,
-          version: true,
-        },
-        where: CURRENT_STEPS,
-      },
-      targetLanguage: true,
-      title: true,
-    },
-    where: { contentStatus: "completed", id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ contentStatus: "completed", id: lessonId })
+    .select("canDo", "description", "language", "model", "runId", "targetLanguage", "title")
+    .include("steps", (steps) =>
+      steps
+        .where(CURRENT_STEPS)
+        .orderBy((entry) => entry.position.asc())
+        .select("content", "generatedAt", "kind", "model", "promptVersion", "runId", "version"),
+    )
+    .first();
 
   const [first] = lesson?.steps ?? [];
 
@@ -257,7 +241,7 @@ export async function publishAlphabetFix({
   });
 
   const { data: version, error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
+    prisma.transaction(async (tx) => {
       if (
         (await lockCurrentLessonVersion(tx, lessonId)) !== replaces ||
         (await readLessonRepairBase({ lessonId, version: replaces }, tx)) !== repairBase

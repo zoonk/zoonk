@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -9,7 +9,7 @@ import {
   pictureCheckContent,
 } from "@zoonk/testing/fixtures/playable-step-contents";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it } from "vitest";
+import { assert, beforeEach, describe, expect, it } from "vitest";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { publishStagedLessonVersion } from "../library/lessons/_utils/save-lesson-content";
 import { getLessonPictures } from "./get-lesson-pictures";
@@ -57,7 +57,11 @@ describe(getLessonPictures, () => {
     await expect(getLessonPictures({ lessonId: lesson.id })).resolves.toStrictEqual([]);
 
     const asset = await mediaAssetFixture({ height: 1024, width: 1536 });
-    await prisma.step.update({ data: { mediaAssetId: asset.id }, where: { id: step?.id } });
+    assert(step);
+
+    await found(
+      prisma.orm.public.Step.where({ id: step.id }).updateAll({ mediaAssetId: asset.id }),
+    );
 
     await expect(getLessonPictures({ lessonId: lesson.id })).resolves.toStrictEqual([
       {
@@ -74,7 +78,10 @@ describe(getLessonPictures, () => {
 
     const opened = steps[0]?.id ?? "";
     const [current, fixed] = await Promise.all([mediaAssetFixture(), mediaAssetFixture()]);
-    await prisma.step.update({ data: { mediaAssetId: current.id }, where: { id: opened } });
+
+    await found(
+      prisma.orm.public.Step.where({ id: opened }).updateAll({ mediaAssetId: current.id }),
+    );
 
     const staged = await libraryStepFixture({
       content: check,
@@ -104,10 +111,13 @@ describe(getLessonPictures, () => {
       steps: [{ content: check, kind: "check" }],
     });
 
-    await prisma.step.update({
-      data: { generatedAt: new Date(Date.now() - 3_600_000) },
-      where: { id: steps[0]?.id },
-    });
+    assert(steps[0]);
+
+    await found(
+      prisma.orm.public.Step.where({ id: steps[0].id }).updateAll({
+        generatedAt: new Date(Date.now() - 3_600_000),
+      }),
+    );
 
     const played = await getPlayableLibraryLesson({ lessonId: lesson.id });
 
@@ -161,8 +171,10 @@ describe(getLessonPictures, () => {
 
     const asset = await mediaAssetFixture();
 
-    await prisma.stepOptionPicture.create({
-      data: { mediaAssetId: asset.id, optionId: "gothic", stepId: steps[0]?.id ?? "" },
+    await prisma.orm.public.StepOptionPicture.create({
+      mediaAssetId: asset.id,
+      optionId: "gothic",
+      stepId: steps[0]?.id ?? "",
     });
 
     await expect(getLessonPictures({ lessonId: lesson.id })).resolves.toStrictEqual([]);
@@ -192,9 +204,8 @@ describe(getLessonPictures, () => {
 
     expect(fresh?.status === "ready" && fresh.lesson.steps).toHaveLength(3);
 
-    await prisma.step.updateMany({
-      data: { generatedAt: new Date(Date.now() - 3_600_000) },
-      where: { lessonId: lesson.id },
+    await prisma.orm.public.Step.where({ lessonId: lesson.id }).updateAndCount({
+      generatedAt: new Date(Date.now() - 3_600_000),
     });
 
     const played = await getPlayableLibraryLesson({ lessonId: lesson.id });

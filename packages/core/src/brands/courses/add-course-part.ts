@@ -111,7 +111,7 @@ export async function addCoursePart({
     return answer;
   }
 
-  const fix = await prisma.contentFix.findFirst({ where: { batchId: answer.batchId } });
+  const fix = await prisma.orm.public.ContentFix.where({ batchId: answer.batchId }).first();
   const [change] = fix ? contentFixChangesSchema.parse(fix.changes) : [];
 
   return { ...answer, ...readAdded(change) };

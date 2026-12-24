@@ -1,7 +1,7 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
-import { type BrandChargeKind, type BrandPeriod, prisma } from "@zoonk/db";
+import { type BrandChargeKind, type BrandPeriod, and, found, not, prisma } from "@zoonk/db";
 import { toCents } from "./_utils/bill-amounts";
 import { COMPANY_PLAN } from "./_utils/company-plan";
 import { lockBill } from "./_utils/lock-bill";
@@ -19,14 +19,14 @@ type Line = { cents: number; count: number; kind: BrandChargeKind };
  * nothing.
  */
 async function closePeriod(period: BrandPeriod): Promise<void> {
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     await lockBill(tx, period.organizationId);
     const now = new Date();
 
-    const { count } = await tx.brandPeriod.updateMany({
-      data: { closedAt: now, reservedMicros: 0 },
-      where: { closedAt: null, id: period.id },
-    });
+    const count = await tx.orm.public.BrandPeriod.where({
+      closedAt: null,
+      id: period.id,
+    }).updateAndCount({ closedAt: now, reservedMicros: 0n });
 
     if (count === 0) {
       return;
@@ -34,35 +34,38 @@ async function closePeriod(period: BrandPeriod): Promise<void> {
 
     const next = await findNextPeriod(tx, { now, period });
 
-    const running = await tx.brandHold.updateManyAndReturn({
-      data: next ? { periodId: next.id } : { settledAt: now },
-      where: { periodId: period.id, settledAt: null },
-    });
+    const running = await tx.orm.public.BrandHold.where({
+      periodId: period.id,
+      settledAt: null,
+    }).updateAll(next ? { periodId: next.id } : { settledAt: now });
 
     if (next) {
-      await tx.brandPeriod.update({
-        data: {
-          reservedMicros: { increment: running.reduce((sum, hold) => sum + getHeldLeft(hold), 0) },
-        },
-        where: { id: next.id },
-      });
+      await found(
+        tx.orm.public.BrandPeriod.where({ id: next.id }).updateAll((current, { fns }) => ({
+          reservedMicros: fns.add(
+            current.reservedMicros,
+            BigInt(running.reduce((sum, hold) => sum + getHeldLeft(hold), 0)),
+          ),
+        })),
+      );
     }
   });
 }
 
 /** What the ledger says a closed period owes, in whole cents, rounded down. */
 async function readLines(periodId: string): Promise<Line[]> {
-  const sums = await prisma.brandCharge.groupBy({
-    _count: { id: true },
-    _sum: { amountMicros: true },
-    by: ["kind"],
-    where: { amountMicros: { gt: 0 }, periodId },
-  });
+  const sums = await prisma.orm.public.BrandCharge.where({ periodId })
+    .where((charge) => charge.amountMicros.gt(0))
+    .groupBy("kind")
+    .aggregate((charges) => ({
+      amountMicros: charges.sumBigInt("amountMicros"),
+      count: charges.count(),
+    }));
 
   return KINDS.flatMap((kind) => {
     const sum = sums.find((row) => row.kind === kind);
-    const cents = toCents(BigInt(sum?._sum.amountMicros ?? 0));
-    return sum && cents > 0 ? [{ cents, count: sum._count.id, kind }] : [];
+    const cents = toCents(sum?.amountMicros ?? 0n);
+    return sum && cents > 0 ? [{ cents, count: sum.count, kind }] : [];
   });
 }
 
@@ -238,30 +241,35 @@ export async function billPeriod({
     await invoicePeriod({ cardId, customerId, draft, lines, period });
   }
 
-  await prisma.brandPeriod.update({ data: { billedAt: new Date() }, where: { id: period.id } });
+  await found(
+    prisma.orm.public.BrandPeriod.where({ id: period.id }).updateAll({ billedAt: new Date() }),
+  );
 }
 
 /** The company's periods that ended and aren't billed yet: all but the one each live plan is in. */
 export async function listPeriodsToBill(organizationId: string): Promise<BrandPeriod[]> {
-  const live = await prisma.subscription.findMany({
-    select: { id: true, periodStart: true },
-    where: {
-      endedAt: null,
-      plan: COMPANY_PLAN.name,
-      provider: "stripe",
-      referenceId: organizationId,
-    },
-  });
+  const live = await prisma.orm.public.Subscription.where({
+    endedAt: null,
+    plan: COMPANY_PLAN.name,
+    provider: "stripe",
+    referenceId: organizationId,
+  })
+    .select("id", "periodStart")
+    .all();
 
-  return prisma.brandPeriod.findMany({
-    orderBy: { startsAt: "asc" },
-    where: {
-      NOT: live.map(({ id, periodStart }) => ({
-        startsAt: periodStart ?? undefined,
-        subscriptionId: id,
-      })),
-      billedAt: null,
-      organizationId,
-    },
-  });
+  return prisma.orm.public.BrandPeriod.where({ billedAt: null, organizationId })
+    .where((period) =>
+      and(
+        ...live.map(({ id, periodStart }) =>
+          not(
+            and(
+              period.subscriptionId.eq(id),
+              ...(periodStart ? [period.startsAt.eq(periodStart)] : []),
+            ),
+          ),
+        ),
+      ),
+    )
+    .orderBy((row) => row.startsAt.asc())
+    .all();
 }

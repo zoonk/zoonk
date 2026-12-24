@@ -1,12 +1,12 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { type SafeReturn, safeAsync } from "@zoonk/utils/error";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
-import { STUDY_SESSION_INCLUDE, type StudySessionRow } from "../_utils/study-session-access";
+import { type StudySessionRow, withBlocksAndGoal } from "../_utils/study-session-access";
 import { type Mission } from "../missions";
 import {
   type BlockMissionResult,
@@ -108,13 +108,12 @@ export async function settleMissions({
   source?: MissionCompletionSource;
 }) {
   const outcome = await safeAsync(() =>
-    prisma.$transaction(async (tx): Promise<MissionSettlement> => {
+    prisma.transaction(async (tx): Promise<MissionSettlement> => {
       await markLearnerChanged(tx, { userId });
 
-      const session = await tx.studySession.findFirstOrThrow({
-        include: STUDY_SESSION_INCLUDE,
-        where: { id: sessionId, userId },
-      });
+      const session = await tx.orm.public.StudySession.where({ id: sessionId, userId })
+        .with(withBlocksAndGoal)
+        .firstOrThrow();
 
       const goal =
         timeZone && session.goal ? { ...session.goal, timezone: timeZone } : session.goal;
@@ -150,8 +149,8 @@ export async function settleMissions({
         ) ?? [];
 
       if (document && (newlyDone.length > 0 || claimed.length > 0)) {
-        await tx.studySession.update({
-          data: {
+        await found(
+          tx.orm.public.StudySession.where({ id: session.id }).updateAll({
             missions: {
               ...document,
               picks: document.picks.map((pick) => {
@@ -162,9 +161,8 @@ export async function settleMissions({
                   : { ...pick, ...done };
               }),
             },
-          },
-          where: { id: session.id },
-        });
+          }),
+        );
       }
 
       const settled = {

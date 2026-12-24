@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -59,36 +59,34 @@ async function examGoal(name = "ENEM") {
 }
 
 function irtMock({ goalId, theta, userId }: { goalId: string; theta: number; userId: string }) {
-  return prisma.mockExam.create({
-    data: {
-      conditions: {
-        fullLength: false,
-        purpose: "practice",
-        shape: { area: null, day: null, kind: "half" },
-      },
-      finishedAt: new Date("2026-10-20T12:00:00Z"),
-      goalId,
-      result: {
-        areas: [],
-        blank: 0,
-        calibration: null,
-        coherence: null,
-        correct: 30,
-        irt: { high: 700, low: 620, score: 660, se: 0.3, theta },
-        minutesUsed: 100,
-        net: null,
-        plannedMinutes: 150,
-        preparation: null,
-        previous: null,
-        scoring: "irt",
-        topics: [],
-        total: 45,
-        unansweredAtTimeout: 0,
-      },
-      sectionStartedAt: new Date("2026-10-20T10:00:00Z"),
-      status: "finished",
-      userId,
+  return prisma.orm.public.MockExam.create({
+    conditions: {
+      fullLength: false,
+      purpose: "practice",
+      shape: { area: null, day: null, kind: "half" },
     },
+    finishedAt: new Date("2026-10-20T12:00:00Z"),
+    goalId,
+    result: {
+      areas: [],
+      blank: 0,
+      calibration: null,
+      coherence: null,
+      correct: 30,
+      irt: { high: 700, low: 620, score: 660, se: 0.3, theta },
+      minutesUsed: 100,
+      net: null,
+      plannedMinutes: 150,
+      preparation: null,
+      previous: null,
+      scoring: "irt",
+      topics: [],
+      total: 45,
+      unansweredAtTimeout: 0,
+    },
+    sectionStartedAt: new Date("2026-10-20T10:00:00Z"),
+    status: "finished",
+    userId,
   });
 }
 
@@ -110,10 +108,11 @@ describe("how did it go", () => {
 
     await Promise.all([
       irtMock({ goalId: goal.id, theta: 1.6, userId: user.id }),
-      prisma.examBlueprint.update({
-        data: { structure: { ...CGU, mock: { ...CGU.mock, scoring: structure.mock.scoring } } },
-        where: { id: blueprint.id },
-      }),
+      found(
+        prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
+          structure: { ...CGU, mock: { ...CGU.mock, scoring: structure.mock.scoring } },
+        }),
+      ),
     ]);
 
     const result = await getPathGoalPreparation(goal.id);
@@ -150,7 +149,7 @@ describe("how did it go", () => {
     });
 
     await reportExamResult({ goalId: goal.id, input });
-    const stored = await prisma.examResult.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const stored = await prisma.orm.public.ExamResult.where({ goalId: goal.id }).firstOrThrow();
 
     expect(stored).toMatchObject({ examName: "ENEM", mocksTaken: 1, score: 702 });
     expect(stored.estimateLow).toBeLessThan(stored.estimateHigh ?? 0);
@@ -177,21 +176,21 @@ describe("how did it go", () => {
     const report = { estimateHigh: 640, estimateLow: 600, scale: "irt", score: 680 };
 
     await Promise.all([
-      prisma.examResult.createMany({
-        data: others.map((other) => ({
+      prisma.orm.public.ExamResult.createAndCount(
+        others.map((other) => ({
           ...report,
           examBlueprintId: blueprint.id,
           examName: "ENEM",
           userId: other.id,
         })),
-      }),
-      prisma.anonymousExamResult.createMany({
-        data: Array.from({ length: 2 }, () => ({
+      ),
+      prisma.orm.public.AnonymousExamResult.createAndCount(
+        Array.from({ length: 2 }, () => ({
           ...report,
           examBlueprintId: blueprint.id,
           reportedOn: new Date("2026-01-20T00:00:00Z"),
         })),
-      }),
+      ),
     ]);
 
     mockSession(user.id);
@@ -215,23 +214,21 @@ describe("how did it go", () => {
         kind: "mock",
         userId: user.id,
       }),
-      prisma.mockExam.create({
-        data: {
-          conditions: {},
-          finishedAt: new Date("2026-10-20T12:00:00Z"),
-          goalId: goal.id,
-          result: { correct: 30, total: 40 },
-          sectionStartedAt: new Date("2026-10-20T10:00:00Z"),
-          status: "finished",
-          userId: user.id,
-        },
+      prisma.orm.public.MockExam.create({
+        conditions: {},
+        finishedAt: new Date("2026-10-20T12:00:00Z"),
+        goalId: goal.id,
+        result: { correct: 30, total: 40 },
+        sectionStartedAt: new Date("2026-10-20T10:00:00Z"),
+        status: "finished",
+        userId: user.id,
       }),
     ]);
 
     const input = { maxScore: 80, passed: true, scale: "points" as const, score: 64 };
     await reportExamResult({ goalId: goal.id, input });
 
-    const stored = await prisma.examResult.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const stored = await prisma.orm.public.ExamResult.where({ goalId: goal.id }).firstOrThrow();
 
     expect(stored).toMatchObject({ maxScore: 80, scale: "points", score: 64 });
     expect(stored.estimateLow).toBeLessThan(60);
@@ -240,8 +237,8 @@ describe("how did it go", () => {
 
     const others = await Promise.all(Array.from({ length: 4 }, () => userFixture()));
 
-    await prisma.examResult.createMany({
-      data: others.map((other) => ({
+    await prisma.orm.public.ExamResult.createAndCount(
+      others.map((other) => ({
         estimateHigh: 64,
         estimateLow: 56,
         examBlueprintId: blueprint.id,
@@ -251,7 +248,7 @@ describe("how did it go", () => {
         score: 72,
         userId: other.id,
       })),
-    });
+    );
 
     mockSession(user.id);
     const preparation = await getPathGoalPreparation(goal.id);
@@ -288,7 +285,7 @@ describe("how did it go", () => {
     });
 
     await expect(
-      prisma.examResult.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      prisma.orm.public.ExamResult.where({ goalId: goal.id }).firstOrThrow(),
     ).resolves.toMatchObject({ estimateHigh: 1430, estimateLow: 1170, scale: "sat", score: 1350 });
   });
 

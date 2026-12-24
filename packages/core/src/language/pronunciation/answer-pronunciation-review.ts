@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, or, prisma } from "@zoonk/db";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type RefusedUsage } from "../../entitlements/contract";
@@ -51,7 +51,7 @@ async function replayFinishedRoundGrade({
   recordingId: string;
   userId: string;
 }): Promise<AnswerPronunciationReviewResult> {
-  const saved = await prisma.modelGrade.findFirst({ where: { id: recordingId, userId } });
+  const saved = await prisma.orm.public.ModelGrade.where({ id: recordingId, userId }).first();
   const result = saved?.result;
 
   if (!isJsonObject(result)) {
@@ -67,7 +67,10 @@ async function replayFinishedRoundGrade({
 
   const heard = heardTakeSchema.safeParse(result);
 
-  if (!heard.success || !(await prisma.attempt.findFirst({ where: { id: recordingId, userId } }))) {
+  if (
+    !heard.success ||
+    !(await prisma.orm.public.Attempt.where({ id: recordingId, userId }).first())
+  ) {
     return { status: "notFound" };
   }
 
@@ -186,10 +189,10 @@ export async function answerPronunciationReview({
     return { status: "notFound" };
   }
 
-  const review = await prisma.pronunciationReview.findFirst({
-    include: { sentence: true, word: true },
-    where: { id: reviewId, userId },
-  });
+  const review = await prisma.orm.public.PronunciationReview.where({ id: reviewId, userId })
+    .include("sentence")
+    .include("word")
+    .first();
 
   const sentence = review?.sentence;
 
@@ -248,12 +251,13 @@ export async function answerPronunciationReview({
       // A new answer moves past the round's previous takes and earlier takes of the same word.
       await countHeldTakes({
         userId,
-        where: {
-          OR: [{ questionId: review.id }, { roundId: fields.roundId }],
-          createdAt: { lt: receivedAt },
-          id: { not: recordingId },
-          surface: "review",
-        },
+        where: (row) =>
+          and(
+            or(row.questionId.eq(review.id), row.roundId.eq(fields.roundId)),
+            row.createdAt.lt(receivedAt),
+            row.id.neq(recordingId),
+            row.surface.eq("review"),
+          ),
       });
 
       if (take.status !== "graded") {

@@ -1,12 +1,12 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, countRows, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { gradedTestAnswer, testEventContext, trackTestEvents } from "../../analytics/test-events";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../cache/tags";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { getAskedItemFilter } from "../../library/items/item-field";
-import { ITEM_IMAGE_INCLUDE } from "../../library/items/item-image";
+import { withItemImage } from "../../library/items/item-relations";
 import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { createLearnerAttempt } from "../_utils/create-learner-attempt";
 import { findOwnedGoal, getAnswerTimeZone } from "../_utils/owned-goal";
@@ -45,14 +45,13 @@ async function findGoalItem({
 }): Promise<(PlacementItem & { difficulty: number | null }) | null> {
   const bank = await loadQuestionBank({ goal });
 
-  const item = await prisma.item.findFirst({
-    include: ITEM_IMAGE_INCLUDE,
-    where: {
-      id: itemId,
-      skill: libraryRowsVisibleTo(goal.userId),
-      ...getAskedItemFilter({ bank, examBlueprintId: goal.examBlueprintId }),
-    },
-  });
+  const item = await prisma.orm.public.Item.where(
+    getAskedItemFilter({ bank, examBlueprintId: goal.examBlueprintId }),
+  )
+    .where({ id: itemId })
+    .where((row) => row.skill.some(libraryRowsVisibleTo(goal.userId)))
+    .with(withItemImage)
+    .first();
 
   const parsed = item ? parsePlacementItem(item) : null;
   return item && parsed ? { ...parsed, difficulty: item.difficulty } : null;
@@ -96,7 +95,12 @@ function countSittingAnswers(
   tx: TransactionClient,
 ) {
   return sitting
-    ? tx.attempt.count({ where: { ...SITTING_ANSWER_FILTER, focusTestId: sitting.id, userId } })
+    ? countRows(
+        tx.orm.public.Attempt.where(SITTING_ANSWER_FILTER).where({
+          focusTestId: sitting.id,
+          userId,
+        }),
+      )
     : 0;
 }
 
@@ -111,15 +115,11 @@ function readStoredAnswer({
   userId: string;
   tx: TransactionClient;
 }) {
-  return tx.attempt.findFirst({
-    select: { isCorrect: true },
-    where: {
-      ...SITTING_ANSWER_FILTER,
-      ...(attemptId && { focusTestId: attemptId }),
-      itemId,
-      userId,
-    },
-  });
+  return tx.orm.public.Attempt.where(SITTING_ANSWER_FILTER)
+    .where({ itemId, userId })
+    .with((query) => attemptId && query.where({ focusTestId: attemptId }))
+    .select("isCorrect")
+    .first();
 }
 
 function answerTarget({
@@ -167,7 +167,7 @@ async function recordPlacementAnswer({
   const { attemptId, itemId } = request;
 
   const saved = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
-    const goal = await tx.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const goal = await tx.orm.public.Goal.where({ id: goalId }).firstOrThrow();
     const target = answerTarget({ goal, observed, request });
 
     if (!target) {

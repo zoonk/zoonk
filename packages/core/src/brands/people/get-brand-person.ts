@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
@@ -45,13 +45,12 @@ export async function getBrandPerson({
 
   const row =
     reader.subscribed && isUuid(personId)
-      ? await prisma.brandPerson.findFirst({
-          include: { user: { select: { email: true, image: true, name: true, username: true } } },
-          where: {
-            ...namedPeople({ organizationId: reader.organizationId, view: "everyone" }),
-            userId: personId,
-          },
-        })
+      ? await prisma.orm.public.BrandPerson.where(
+          namedPeople({ organizationId: reader.organizationId, view: "everyone" }),
+        )
+          .where({ userId: personId })
+          .include("user", (user) => user.select("email", "image", "name", "username"))
+          .first()
       : null;
 
   const since = row && (row.consentedAt ?? row.followAgreedAt);
@@ -63,11 +62,11 @@ export async function getBrandPerson({
   const { organizationId: company, userId } = row;
 
   const [asked, learning, lessons] = await Promise.all([
-    prisma.onboardingDraft.findFirst({
-      orderBy: { createdAt: "desc" },
-      select: { prompt: true },
-      where: { ...sharedRequests(company), prompt: { not: "" }, userId },
-    }),
+    prisma.orm.public.OnboardingDraft.where(sharedRequests(company))
+      .where((draft) => and(draft.prompt.neq(""), draft.userId.eq(userId)))
+      .orderBy((onboardingDraft) => onboardingDraft.createdAt.desc())
+      .select("prompt")
+      .first(),
     listLearning({ organizationId: company, userId }),
     countFinishedLessons({ organizationId: company, userIds: [userId] }),
   ]);

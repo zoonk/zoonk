@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
@@ -24,10 +24,12 @@ const DAYS_AGO_2 = 2 * MS_PER_DAY;
 async function tagSkills({ skills }: { skills: { id: string }[] }) {
   await Promise.all(
     skills.map((skill, index) =>
-      prisma.skill.update({
-        data: { cefrLevel: index < 2 ? "A1" : "A2", level: "beginner" },
-        where: { id: skill.id },
-      }),
+      found(
+        prisma.orm.public.Skill.where({ id: skill.id }).updateAll({
+          cefrLevel: index < 2 ? "A1" : "A2",
+          level: "beginner",
+        }),
+      ),
     ),
   );
 }
@@ -35,10 +37,9 @@ async function tagSkills({ skills }: { skills: { id: string }[] }) {
 async function finishArriving({ items }: { items: { id: string }[] }) {
   const completedAt = new Date(Date.now() - DAYS_AGO_2);
 
-  await prisma.planItem.updateMany({
-    data: { completedAt, status: "done" },
-    where: { id: { in: items.slice(0, 2).map((item) => item.id) } },
-  });
+  await prisma.orm.public.PlanItem.where((row) =>
+    row.id.in(items.slice(0, 2).map((item) => item.id)),
+  ).updateAndCount({ completedAt, status: "done" });
 }
 
 describe("language view models", () => {
@@ -48,8 +49,12 @@ describe("language view models", () => {
     mockSession(user.id);
     await Promise.all([tagSkills(setup), finishArriving(setup)]);
 
-    await prisma.languageSkillLevel.create({
-      data: { language: "en", score: B1, skill: "listening", startScore: A2, userId: user.id },
+    await prisma.orm.public.LanguageSkillLevel.create({
+      language: "en",
+      score: B1,
+      skill: "listening",
+      startScore: A2,
+      userId: user.id,
     });
 
     const result = await getLanguageProgressView({ goalId: goal.id });
@@ -89,10 +94,11 @@ describe("language view models", () => {
     await Promise.all([tagSkills(setup), finishArriving(setup)]);
 
     const levelsFor = async (targetLevel: string) => {
-      await prisma.goal.update({
-        data: { details: { ...(goal.details as object), level: "none", targetLevel } },
-        where: { id: goal.id },
-      });
+      await found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+          details: { ...(goal.details as object), level: "none", targetLevel },
+        }),
+      );
 
       const [progress, today] = await Promise.all([
         getLanguageProgressView({ goalId: goal.id }),
@@ -157,10 +163,11 @@ describe("language view models", () => {
     const { goal, user } = await languageGoalFixture();
     mockSession(user.id);
 
-    await prisma.goal.update({
-      data: { details: { level: "B1+", reason: "Entrevista de emprego", targetScore: "B2" } },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        details: { level: "B1+", reason: "Entrevista de emprego", targetScore: "B2" },
+      }),
+    );
 
     const result = await getLanguageProgressView({ goalId: goal.id });
 
@@ -174,15 +181,14 @@ describe("language view models", () => {
     const { goal, user } = await languageGoalFixture();
     mockSession(user.id);
 
-    await prisma.goal.update({
-      data: {
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
         details: {
           ...(goal.details as object),
           skillLevels: { listening: "A1+", reading: "A2", writing: "A1+" },
         },
-      },
-      where: { id: goal.id },
-    });
+      }),
+    );
 
     const skillsShown = async () => {
       const result = await getLanguageProgressView({ goalId: goal.id });
@@ -191,24 +197,24 @@ describe("language view models", () => {
 
     await expect(skillsShown()).resolves.toStrictEqual(["reading", "listening", "writing"]);
 
-    const speaking = await prisma.languageSkillLevel.create({
-      data: {
-        language: "en",
-        score: A2,
-        skill: "speaking",
-        startScore: A2,
-        userId: user.id,
-        windowCorrect: 1,
-        windowTotal: 1,
-      },
+    const speaking = await prisma.orm.public.LanguageSkillLevel.create({
+      language: "en",
+      score: A2,
+      skill: "speaking",
+      startScore: A2,
+      userId: user.id,
+      windowCorrect: 1,
+      windowTotal: 1,
     });
 
     await expect(skillsShown()).resolves.toStrictEqual(["reading", "listening", "writing"]);
 
-    await prisma.languageSkillLevel.update({
-      data: { windowCorrect: 4, windowTotal: 5 },
-      where: { id: speaking.id },
-    });
+    await found(
+      prisma.orm.public.LanguageSkillLevel.where({ id: speaking.id }).updateAll({
+        windowCorrect: 4,
+        windowTotal: 5,
+      }),
+    );
 
     await expect(skillsShown()).resolves.toStrictEqual([
       "reading",
@@ -222,14 +228,16 @@ describe("language view models", () => {
     const [ielts, toefl] = await Promise.all([languageGoalFixture(), languageGoalFixture()]);
 
     await Promise.all([
-      prisma.goal.update({
-        data: { details: { reason: "Vou fazer o IELTS em março" } },
-        where: { id: ielts.goal.id },
-      }),
-      prisma.goal.update({
-        data: { details: { reason: "Preciso do TOEFL para o mestrado" } },
-        where: { id: toefl.goal.id },
-      }),
+      found(
+        prisma.orm.public.Goal.where({ id: ielts.goal.id }).updateAll({
+          details: { reason: "Vou fazer o IELTS em março" },
+        }),
+      ),
+      found(
+        prisma.orm.public.Goal.where({ id: toefl.goal.id }).updateAll({
+          details: { reason: "Preciso do TOEFL para o mestrado" },
+        }),
+      ),
     ]);
 
     mockSession(ielts.user.id);
@@ -247,17 +255,19 @@ describe("language view models", () => {
   it("gives a language goal the speaking paper of the exam it names, at its target", async () => {
     const setup = await languageGoalFixture();
 
-    await prisma.goal.update({
-      data: {
+    await found(
+      prisma.orm.public.Goal.where({ id: setup.goal.id }).updateAll({
         details: { reason: "Quero fazer o DELE um dia", targetLevel: "B2" },
         targetLanguage: "es",
         title: "Espanhol",
-      },
-      where: { id: setup.goal.id },
-    });
+      }),
+    );
 
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: setup.user.id, status: "active" },
+    await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: setup.user.id,
+      status: "active",
     });
 
     mockSession(setup.user.id);
@@ -361,7 +371,9 @@ describe("language view models", () => {
     async function levelRangeWith(levels: ["A2" | null, "A2" | "B1"]) {
       await Promise.all(
         unitSkills.map((skill, index) =>
-          prisma.skill.update({ data: { cefrLevel: levels[index] }, where: { id: skill.id } }),
+          found(
+            prisma.orm.public.Skill.where({ id: skill.id }).updateAll({ cefrLevel: levels[index] }),
+          ),
         ),
       );
 
@@ -376,7 +388,7 @@ describe("language view models", () => {
 
   it("keeps the free-account recovery for a guest instead of claiming a global pause", async () => {
     const { renting, user } = await languageGoalFixture();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).updateAll({ isAnonymous: true }));
     mockGuestSession(user.id);
     const result = await getLanguageUnitView({ chapterId: renting.id });
 
@@ -449,21 +461,19 @@ describe("language view models", () => {
     const { arriving, goal, renting, user } = setup;
     mockSession(user.id);
 
-    await prisma.languageConversation.create({
-      data: {
-        chapterId: arriving.id,
-        endedAt: new Date(),
-        kind: "checkpoint",
-        language: "pt",
-        level: "A2",
-        minutes: 2,
-        scenario: RENTING_SCENARIO,
-        status: "completed",
-        targetLanguage: "en",
-        titleSnapshot: RENTING_SCENARIO.title,
-        unitEvidence: true,
-        userId: user.id,
-      },
+    await prisma.orm.public.LanguageConversation.create({
+      chapterId: arriving.id,
+      endedAt: new Date(),
+      kind: "checkpoint",
+      language: "pt",
+      level: "A2",
+      minutes: 2,
+      scenario: RENTING_SCENARIO,
+      status: "completed",
+      targetLanguage: "en",
+      titleSnapshot: RENTING_SCENARIO.title,
+      unitEvidence: true,
+      userId: user.id,
     });
 
     const [progress, units] = await Promise.all([
@@ -489,8 +499,12 @@ describe("language view models", () => {
 
     await Promise.all([
       tagSkills(setup),
-      prisma.languageSkillLevel.create({
-        data: { language: "en", score: B1, skill: "listening", startScore: A2, userId: user.id },
+      prisma.orm.public.LanguageSkillLevel.create({
+        language: "en",
+        score: B1,
+        skill: "listening",
+        startScore: A2,
+        userId: user.id,
       }),
     ]);
 

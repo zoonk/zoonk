@@ -34,33 +34,33 @@ export async function finishEmptyBlock({
 
   if (!payload.checkpointAbandoned) {
     const { error } = await safeAsync(() =>
-      prisma.$transaction(async (tx) => {
+      prisma.transaction(async (tx) => {
         await markLearnerChanged(tx, { planInputs: true, userId });
 
-        const { count } = await tx.studySessionBlock.updateMany({
-          data: {
-            completedAt: now,
-            payload: {
-              ...payload,
-              checkpointAbandoned: true,
-              story: {
-                beats: [
-                  doneBeat({
-                    brainPower: 0,
-                    completionId: block.id,
-                    correct: 0,
-                    taskKind: block.kind,
-                    total: 0,
-                  }),
-                ],
-                completionId: block.id,
-                version: 1,
-              },
-              timing: pausedBlockTiming({ block, now }),
+        const count = await tx.orm.public.StudySessionBlock.where({
+          id: block.id,
+          status: "active",
+        }).updateAndCount({
+          completedAt: now,
+          payload: {
+            ...payload,
+            checkpointAbandoned: true,
+            story: {
+              beats: [
+                doneBeat({
+                  brainPower: 0,
+                  completionId: block.id,
+                  correct: 0,
+                  taskKind: block.kind,
+                  total: 0,
+                }),
+              ],
+              completionId: block.id,
+              version: 1,
             },
-            status: "skipped",
+            timing: pausedBlockTiming({ block, now }),
           },
-          where: { id: block.id, status: "active" },
+          status: "skipped",
         });
 
         if (count === 0) {
@@ -70,7 +70,9 @@ export async function finishEmptyBlock({
     );
 
     if (error instanceof EmptyBlockUnchangedError) {
-      const current = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+      const current = await prisma.orm.public.StudySessionBlock.where({
+        id: block.id,
+      }).firstOrThrow();
 
       return readBlockPayload(current).checkpointAbandoned
         ? finishNeutralMoment({ block: current, session, timeZone, userId })

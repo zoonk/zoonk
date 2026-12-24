@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and } from "@zoonk/db";
 import { loadSavedPlan } from "../../learner/facts/saved-plan";
 import { hasSavedPath } from "./compute-path";
 import { isCloser } from "./path-item";
@@ -37,9 +37,8 @@ export async function exemptKnownClosers(
   );
 
   if (known.length > 0) {
-    await tx.planItem.updateMany({
-      data: { status: "testedOut" },
-      where: { id: { in: known }, status: "todo" },
-    });
+    await tx.orm.public.PlanItem.where((row) =>
+      and(row.id.in(known), row.status.eq("todo")),
+    ).updateAndCount({ status: "testedOut" });
   }
 }

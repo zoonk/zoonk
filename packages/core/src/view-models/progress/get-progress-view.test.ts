@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import {
   attemptFixture,
   learnerSkillFixture,
@@ -115,10 +115,10 @@ describe(getPathProgressView, () => {
   it("asks an exam for Solid only on skills that weigh a lot", async () => {
     const { goal, plan, skills, user } = await setup();
 
-    await prisma.goal.update({ data: { kind: "exam" }, where: { id: goal.id } });
+    await found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ kind: "exam" }));
 
-    await prisma.plan.update({
-      data: {
+    await found(
+      prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
         graph: {
           skills: skills.map((skill, index) => ({
             area: "Math",
@@ -129,9 +129,8 @@ describe(getPathProgressView, () => {
             weight: index === 1 ? 5 : 1,
           })),
         },
-      },
-      where: { id: plan.id },
-    });
+      }),
+    );
 
     await Promise.all(
       skills.map((skill) => fadedSkill({ days: 2, skillId: skill.id, userId: user.id })),
@@ -149,7 +148,7 @@ describe(getPathProgressView, () => {
 
   it("keeps a quick explanation's progress without a preparation to show", async () => {
     const { goal } = await setup();
-    await prisma.goal.update({ data: { kind: "explain" }, where: { id: goal.id } });
+    await found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ kind: "explain" }));
 
     const result = await getPathProgressView();
 

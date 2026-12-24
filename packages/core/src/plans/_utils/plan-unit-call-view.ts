@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, prisma } from "@zoonk/db";
 import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
 import { getScenarioRegion } from "../../language/conversations/_utils/unit-scenario";
 import { conversationScenarioSchema } from "../../language/conversations/conversation-contract";
@@ -33,18 +33,24 @@ export async function readPlanUnitCalls({
   const level = await getSpeakingLevel({ goal, targetLanguage, userId });
 
   const [scenarios, blocks] = await Promise.all([
-    prisma.conversationScenario.findMany({
-      select: { chapterId: true, content: true },
-      where: {
-        chapterId: { in: closers.map(({ chapterId }) => chapterId) },
-        level,
-        targetRegion: getScenarioRegion(goal),
-      },
-    }),
-    prisma.studySessionBlock.findMany({
-      orderBy: { createdAt: "asc" },
-      where: { kind: "checkpoint", session: { goalId: goal.id }, status: "active" },
-    }),
+    prisma.orm.public.ConversationScenario.where((row) =>
+      and(
+        row.chapterId.in(closers.map(({ chapterId }) => chapterId)),
+        row.level.eq(level),
+        row.targetRegion.eq(getScenarioRegion(goal)),
+      ),
+    )
+      .select("chapterId", "content")
+      .all(),
+    prisma.orm.public.StudySessionBlock.where((row) =>
+      and(
+        row.kind.eq("checkpoint"),
+        row.session.some((entry) => entry.goalId.eq(goal.id)),
+        row.status.eq("active"),
+      ),
+    )
+      .orderBy((row) => row.createdAt.asc())
+      .all(),
   ]);
 
   const byChapter = new Map(

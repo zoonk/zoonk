@@ -1,5 +1,5 @@
 import "server-only";
-import { type SpokenTakeWhereInput, prisma } from "@zoonk/db";
+import { type Filter, and, or, prisma } from "@zoonk/db";
 import { countHeldTakes } from "../../spoken-takes/_utils/count-held-takes";
 import { type MistakePracticeFinishInput } from "../contract";
 
@@ -11,29 +11,36 @@ import { type MistakePracticeFinishInput } from "../contract";
  * narrows which ones count, as the daily sweep counts only takes left for over an hour.
  */
 export async function resolveHeldAnswers({
-  held = {},
+  held,
   heldScope,
   input,
   sweep = false,
   userId,
 }: {
-  held?: SpokenTakeWhereInput;
+  held?: Filter<"SpokenTake">;
   heldScope?: "named" | "none";
   input: MistakePracticeFinishInput;
   sweep?: boolean;
   userId: string;
 }): Promise<{ answerIds: string[]; uncountedIds: string[] }> {
-  const named = input.answerIds.length > 0 ? [{ id: { in: input.answerIds } }] : [];
+  const { answerIds, blockId } = input;
 
-  const inBlock =
-    input.blockId && heldScope !== "named" ? [{ practiceBlockId: input.blockId }] : [];
+  const inRun: Filter<"SpokenTake"> = (take, tools) =>
+    and(
+      or(
+        ...(answerIds.length > 0 ? [take.id.in(answerIds)] : []),
+        ...(blockId && heldScope !== "named" ? [take.practiceBlockId.eq(blockId)] : []),
+      ),
+      take.surface.eq("replay"),
+      ...(held ? [held(take, tools)] : []),
+    );
 
   if (heldScope !== "none") {
     await countHeldTakes({
       keepReplayForSettlement: sweep,
       platform: sweep ? null : undefined,
       userId,
-      where: { AND: [{ OR: [...named, ...inBlock], surface: "replay" }, held] },
+      where: inRun,
     });
   }
 
@@ -42,11 +49,12 @@ export async function resolveHeldAnswers({
   }
 
   const [takes, attempts] = await Promise.all([
-    prisma.spokenTake.findMany({
-      select: { disputedAt: true, id: true, userId: true },
-      where: { id: { in: input.answerIds } },
-    }),
-    prisma.attempt.findMany({ select: { id: true }, where: { id: { in: input.answerIds } } }),
+    prisma.orm.public.SpokenTake.where((row) => row.id.in(input.answerIds))
+      .select("disputedAt", "id", "userId")
+      .all(),
+    prisma.orm.public.Attempt.where((row) => row.id.in(input.answerIds))
+      .select("id")
+      .all(),
   ]);
 
   const found = new Set([...takes, ...attempts].map((row) => row.id));

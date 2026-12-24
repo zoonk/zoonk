@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -19,9 +19,12 @@ import { createGoalPath } from "./create-goal-plan";
 import { refreshGoalPath } from "./refresh-goal-path";
 
 async function changeGoalLevel({ goalId, userId }: { goalId: string; userId: string }) {
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     await markLearnerChanged(tx, { planInputs: true, userId });
-    await tx.goal.update({ data: { details: { level: "advanced" } }, where: { id: goalId } });
+
+    await found(
+      tx.orm.public.Goal.where({ id: goalId }).updateAll({ details: { level: "advanced" } }),
+    );
   });
 }
 
@@ -52,8 +55,9 @@ describe("a plan worked out while the learner changes what it's planned from", (
     const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
     const goal = await goalFixture({ userId: user.id });
 
-    await prisma.plan.create({
-      data: { goalId: goal.id, settings: { startDate: WAITING_START.toISOString().slice(0, 10) } },
+    await prisma.orm.public.Plan.create({
+      goalId: goal.id,
+      settings: { startDate: WAITING_START.toISOString().slice(0, 10) },
     });
 
     landAfterGoalRead(() => changeGoalLevel({ goalId: goal.id, userId: user.id }));

@@ -1,7 +1,8 @@
+import { type JsonObject } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { readLevelTestSummary } from "./read-level-test-summary";
 
-function goalAt(level: string, levelsSkipped: string[] = []) {
+function goalAt(level: string, levelsSkipped: string[] = []): { details: JsonObject } {
   return {
     details: {
       level,

@@ -1,10 +1,7 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type Filter, type TransactionClient, and, executeSql, sql } from "@zoonk/db";
 import { CourseLevel } from "@zoonk/db/enums";
 import { z } from "zod";
-import {
-  COURSE_ORGANIZATION_SELECT,
-  getCourseOrganizationId,
-} from "../../library/_utils/content-organization";
+import { getCourseOrganizationId } from "../../library/_utils/content-organization";
 import { attachChapterToCourseInTransaction } from "../../library/chapters/attach-course-chapter";
 import { placeChapterLessonsInTransaction } from "../../library/lessons/place-chapter-lessons";
 import { stopReplacingLessons } from "../../plans/_utils/stop-replacing-lessons";
@@ -13,8 +10,6 @@ import { idSchema } from "./fix-handler";
 
 const rules =
   "Every child exists, is public with no owner, belongs to the same company or to the library as its container, and shares the language and target language; positions come from the order. No identity, address or learner history changes. Plans refresh at the next planning write.";
-
-const COURSE_OWNER = { organization: COURSE_ORGANIZATION_SELECT.organization } as const;
 
 function organizationProblem(
   organizationId: string | null,
@@ -40,11 +35,11 @@ async function listTaughtSkillIds(
   tx: TransactionClient,
   lessonIds: readonly string[],
 ): Promise<string[]> {
-  const skills = await tx.lessonSkill.findMany({
-    distinct: ["skillId"],
-    orderBy: { skillId: "asc" },
-    where: { lessonId: { in: [...lessonIds] } },
-  });
+  const skills = await tx.orm.public.LessonSkill.where((row) => row.lessonId.in(lessonIds))
+    .select("skillId")
+    .distinct("skillId")
+    .orderBy((row) => row.skillId.asc())
+    .all();
 
   return skills.map((row) => row.skillId);
 }
@@ -54,15 +49,20 @@ export async function writeCourseChapters(
   tx: TransactionClient,
   { chapters, courseId }: { chapters: readonly CourseChapterPlace[]; courseId: string },
 ): Promise<void> {
-  const removed = { chapterId: { notIn: chapters.map((chapter) => chapter.chapterId) }, courseId };
+  const isRemoved: Filter<"CourseChapter"> = (row) =>
+    and(
+      row.chapterId.notIn(chapters.map((chapter) => chapter.chapterId)),
+      row.courseId.eq(courseId),
+    );
 
-  const lessons = await tx.chapterLesson.findMany({
-    where: { chapter: { courses: { some: removed } } },
-  });
+  const lessons = await tx.orm.public.ChapterLesson.where((row) =>
+    row.chapter.some((chapterRow) => chapterRow.courses.some(isRemoved)),
+  ).all();
 
-  await tx.courseChapter.deleteMany({ where: removed });
+  await tx.orm.public.CourseChapter.where(isRemoved).deleteAndCount();
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
       WITH temporary AS (
         SELECT chapter_id,
           (LEAST(MIN(position) OVER (), 0) - ROW_NUMBER() OVER (ORDER BY chapter_id))::int AS position
@@ -70,7 +70,9 @@ export async function writeCourseChapters(
       )
       UPDATE course_chapters AS placement SET position = temporary.position
       FROM temporary WHERE placement.course_id = ${courseId}::uuid AND placement.chapter_id = temporary.chapter_id
-    `;
+    `,
+    tx,
+  );
 
   const positions = new Map<string, number>();
 
@@ -96,8 +98,10 @@ export async function writeChapterLessons(
   { chapterId, lessonIds }: { chapterId: string; lessonIds: readonly string[] },
 ): Promise<void> {
   const [removed, courses] = [
-    await tx.chapterLesson.findMany({ where: { chapterId, lessonId: { notIn: [...lessonIds] } } }),
-    await tx.courseChapter.findMany({ where: { chapterId } }),
+    await tx.orm.public.ChapterLesson.where((row) =>
+      and(row.chapterId.eq(chapterId), row.lessonId.notIn([...lessonIds])),
+    ).all(),
+    await tx.orm.public.CourseChapter.where({ chapterId }).all(),
   ];
 
   await placeChapterLessonsInTransaction(tx, { chapterId, lessonIds });
@@ -117,14 +121,15 @@ export const courseChapters = collectionHandler({
     const after = chaptersSchema.parse(value);
 
     const [row, chapters] = await Promise.all([
-      db.course.findUnique({
-        include: {
-          ...COURSE_OWNER,
-          courseChapters: { orderBy: [{ level: "asc" }, { position: "asc" }] },
-        },
-        where: { id },
-      }),
-      db.chapter.findMany({ where: { id: { in: after.map((chapter) => chapter.chapterId) } } }),
+      db.orm.public.Course.where({ id })
+        .include("courseChapters", (places) =>
+          places.orderBy([(place) => place.level.asc(), (place) => place.position.asc()]),
+        )
+        .include("organization", (organization) => organization.select("slug"))
+        .first(),
+      db.orm.public.Chapter.where((entry) =>
+        entry.id.in(after.map((chapter) => chapter.chapterId)),
+      ).all(),
     ]);
 
     if (!row) {
@@ -167,22 +172,24 @@ export const chapterLessons = collectionHandler({
     const after = collectionIds.parse(value);
 
     const [row, lessons] = await Promise.all([
-      db.chapter.findUnique({
-        include: { lessons: { orderBy: { position: "asc" } } },
-        where: { id },
-      }),
-      db.lesson.findMany({ where: { id: { in: after } } }),
+      db.orm.public.Chapter.where({ id })
+        .include("lessons", (lessonsRows) =>
+          lessonsRows.orderBy((lessonsRow) => lessonsRow.position.asc()),
+        )
+        .first(),
+      db.orm.public.Lesson.where((entry) => entry.id.in(after)).all(),
     ]);
 
     const orphan =
       row &&
-      (await db.lesson.findFirst({
-        where: {
-          chapters: { none: { chapterId: { not: id } } },
-          id: { in: row.lessons.map((lesson) => lesson.lessonId), notIn: after },
-          skills: { some: {} },
-        },
-      }));
+      (await db.orm.public.Lesson.where((lesson) =>
+        and(
+          lesson.chapters.none((place) => place.chapterId.neq(id)),
+          lesson.id.in(row.lessons.map(({ lessonId }) => lessonId)),
+          lesson.id.notIn(after),
+          lesson.skills.some(),
+        ),
+      ).first());
 
     return (
       row && {

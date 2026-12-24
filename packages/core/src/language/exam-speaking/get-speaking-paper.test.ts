@@ -1,6 +1,6 @@
 import { isGeminiLiveAvailable } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
 import { isGptLiveAvailable } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
@@ -26,17 +26,19 @@ describe("the speaking paper read", () => {
   it.each([false, true])("matches Progress's full task field with Plus: %s", async (plus) => {
     const { goal, user } = await languageGoalFixture();
 
-    await prisma.goal.update({
-      data: {
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
         details: { reason: "Quero fazer o DELE um dia", targetLevel: "B2" },
         targetLanguage: "es",
-      },
-      where: { id: goal.id },
-    });
+      }),
+    );
 
     if (plus) {
-      await prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+      await prisma.orm.public.Subscription.create({
+        plan: "plus",
+        provider: "zoonk",
+        referenceId: user.id,
+        status: "active",
       });
     }
 
@@ -66,53 +68,46 @@ describe("the speaking paper read", () => {
     const { goal, user } = await languageGoalFixture();
 
     await Promise.all([
-      prisma.goal.update({
-        data: {
+      found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
           details: { reason: "Quero fazer o DELE um dia", targetLevel: "B2" },
           targetLanguage: "es",
-        },
-        where: { id: goal.id },
-      }),
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+        }),
+      ),
+      prisma.orm.public.Subscription.create({
+        plan: "plus",
+        provider: "zoonk",
+        referenceId: user.id,
+        status: "active",
       }),
     ]);
 
-    const conversation = await prisma.languageConversation.create({
-      data: {
-        endedAt: new Date("2026-10-01T12:00:00Z"),
-        feedback: {
-          brief: false,
-          criteria: [{ bandHigh: 3, bandLow: 3, criterion: "coherence", evidence: "", tip: "" }],
-          focus: "coherence",
-          heard: true,
-          kind: "examSpeaking",
-        },
-        goalId: goal.id,
+    const conversation = await prisma.orm.public.LanguageConversation.create({
+      endedAt: new Date("2026-10-01T12:00:00Z"),
+      feedback: {
+        brief: false,
+        criteria: [{ bandHigh: 3, bandLow: 3, criterion: "coherence", evidence: "", tip: "" }],
+        focus: "coherence",
+        heard: true,
         kind: "examSpeaking",
-        language: "en",
-        level: "B2",
-        minutes: 5,
-        scenario: {
-          examTask: {
-            card: {
-              instructions: [],
-              photos: [],
-              prompts: [],
-              summary: "",
-              table: null,
-              text: null,
-            },
-            exam: "dele",
-            level: "B2",
-            task: "t3",
-          },
-        },
-        status: "completed",
-        targetLanguage: "es",
-        titleSnapshot: "DELE B2 task 3",
-        userId: user.id,
       },
+      goalId: goal.id,
+      kind: "examSpeaking",
+      language: "en",
+      level: "B2",
+      minutes: 5,
+      scenario: {
+        examTask: {
+          card: { instructions: [], photos: [], prompts: [], summary: "", table: null, text: null },
+          exam: "dele",
+          level: "B2",
+          task: "t3",
+        },
+      },
+      status: "completed",
+      targetLanguage: "es",
+      titleSnapshot: "DELE B2 task 3",
+      userId: user.id,
     });
 
     mockSession(user.id);

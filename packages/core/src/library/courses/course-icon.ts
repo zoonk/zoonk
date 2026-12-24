@@ -86,7 +86,7 @@ export async function drawCourseIcon({
   analytics?: IconAnalytics;
   courseId: string;
 }): Promise<DrawnIcon | null> {
-  const course = await prisma.course.findUnique({ where: { id: courseId } });
+  const course = await prisma.orm.public.Course.where({ id: courseId }).first();
 
   if (!course || course.imageUrl || course.visibility !== "public" || course.targetLanguage) {
     return null;
@@ -103,7 +103,7 @@ export async function saveCourseIcon({
   courseId: string;
   icon: DrawnIcon | null;
 }): Promise<string | null> {
-  const course = await prisma.course.findUnique({ where: { id: courseId } });
+  const course = await prisma.orm.public.Course.where({ id: courseId }).first();
 
   if (!course || course.imageUrl || !icon) {
     return course?.imageUrl ?? null;
@@ -111,9 +111,9 @@ export async function saveCourseIcon({
 
   const url = await uploadIcon({ image: icon.image, slug: course.slug });
 
-  await prisma.course.updateMany({
-    data: { imageUrl: url, ...toIconProvenanceData(icon.provenance) },
-    where: { id: courseId, imageUrl: null },
+  await prisma.orm.public.Course.where({ id: courseId, imageUrl: null }).updateAndCount({
+    imageUrl: url,
+    ...toIconProvenanceData(icon.provenance),
   });
 
   revalidateCourseContent([getCourseCacheTag(courseId), COURSE_LIST_CACHE_TAG]);

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, likePattern, prisma } from "@zoonk/db";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -118,7 +118,7 @@ async function answerQuestion({ questionId, text }: { questionId: string; text: 
 }
 
 function countTutorMessages(userId: string) {
-  return prisma.usageRecord.count({ where: { kind: "tutorMessage", userId } });
+  return countRows(prisma.orm.public.UsageRecord.where({ kind: "tutorMessage", userId }));
 }
 
 describe("shared answers to the tutor's suggestions on a screen", () => {
@@ -141,9 +141,11 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
       ]);
 
       await (profile === "a condition"
-        ? prisma.learnerCondition.create({ data: { condition: "dyslexia", userId: personal.id } })
-        : prisma.learnerSaying.create({
-            data: { source: "settings", text: "Use diagrams for me", userId: personal.id },
+        ? prisma.orm.public.LearnerCondition.create({ condition: "dyslexia", userId: personal.id })
+        : prisma.orm.public.LearnerSaying.create({
+            source: "settings",
+            text: "Use diagrams for me",
+            userId: personal.id,
           }));
 
       if (hasShared) {
@@ -183,10 +185,12 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
       });
 
       await expect(
-        prisma.lessonQuestion.findUniqueOrThrow({ where: { id: asked.id } }),
+        prisma.orm.public.LessonQuestion.where({ id: asked.id }).firstOrThrow(),
       ).resolves.toMatchObject({ sharedAnswerId: null });
 
-      const rows = await prisma.tutorSharedAnswer.findMany({ where: { stepId: shared.step.id } });
+      const rows = await prisma.orm.public.TutorSharedAnswer.where({
+        stepId: shared.step.id,
+      }).all();
 
       expect(rows.map((row) => row.answer)).toStrictEqual(
         hasShared ? ["A general explanation."] : [],
@@ -208,7 +212,7 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
       }
 
       await expect(
-        prisma.tutorSharedAnswer.findMany({ where: { stepId: shared.step.id } }),
+        prisma.orm.public.TutorSharedAnswer.where({ stepId: shared.step.id }).all(),
       ).resolves.toMatchObject([{ answer: "A general explanation." }]);
     },
   );
@@ -251,9 +255,10 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
     expect(findMemoryForTask).not.toHaveBeenCalled();
     expect(updateMemoryFromActivity).not.toHaveBeenCalled();
 
-    const saved = await prisma.tutorSharedAnswer.findUniqueOrThrow({
-      where: { stepSuggestion: { stepId: shared.step.id, suggestion: "simpler" } },
-    });
+    const saved = await prisma.orm.public.TutorSharedAnswer.where({
+      stepId: shared.step.id,
+      suggestion: "simpler",
+    }).firstOrThrow();
 
     expect(saved).toMatchObject({
       answer: "A simpler take.",
@@ -273,7 +278,7 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
     expect(again).toMatchObject({ answer: "A simpler take.", status: "completed" });
 
     await expect(
-      prisma.lessonQuestion.findUniqueOrThrow({ where: { id: again.id } }),
+      prisma.orm.public.LessonQuestion.where({ id: again.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       answer: "A simpler take.",
       generatedAt: saved.generatedAt,
@@ -293,16 +298,14 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
     const [shared, learner] = await Promise.all([sharedLesson(), userFixture()]);
     const answer = "The pressure difference drives the flow against resistance.";
 
-    const saved = await prisma.tutorSharedAnswer.create({
-      data: {
-        answer,
-        model: MODEL,
-        promptVersion: "earlier-deeper-prompt",
-        question: WORDS.deeper,
-        runId: randomUUID(),
-        stepId: shared.step.id,
-        suggestion: "deeper",
-      },
+    const saved = await prisma.orm.public.TutorSharedAnswer.create({
+      answer,
+      model: MODEL,
+      promptVersion: "earlier-deeper-prompt",
+      question: WORDS.deeper,
+      runId: randomUUID(),
+      stepId: shared.step.id,
+      suggestion: "deeper",
     });
 
     const asked = await askOnScreen({
@@ -315,7 +318,7 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
     expect(asked).toMatchObject({ answer, status: "completed" });
 
     await expect(
-      prisma.lessonQuestion.findUniqueOrThrow({ where: { id: asked.id } }),
+      prisma.orm.public.LessonQuestion.where({ id: asked.id }).firstOrThrow(),
     ).resolves.toMatchObject({ promptVersion: saved.promptVersion, sharedAnswerId: saved.id });
 
     await expect(countTutorMessages(learner.id)).resolves.toBe(0);
@@ -402,11 +405,11 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
     });
 
     await expect(
-      prisma.tutorSharedAnswer.findMany({ where: { stepId: shared.step.id } }),
+      prisma.orm.public.TutorSharedAnswer.where({ stepId: shared.step.id }).all(),
     ).resolves.toMatchObject([{ question: WORDS.simpler }]);
 
     await expect(
-      prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } }),
+      prisma.orm.public.MemoryFact.where({ id: fact.id }).firstOrThrow(),
     ).resolves.toMatchObject({ lastUsedAt: expect.any(Date) });
   });
 
@@ -426,14 +429,17 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
     await answerQuestion({ questionId: asked.id, text: "A simpler take." });
 
     await expect(
-      prisma.tutorSharedAnswer.findMany({
-        select: { question: true, suggestion: true },
-        where: { stepId: shared.step.id },
-      }),
+      prisma.orm.public.TutorSharedAnswer.where({ stepId: shared.step.id })
+        .select("question", "suggestion")
+        .all(),
     ).resolves.toStrictEqual([{ question: WORDS.simpler, suggestion: "simpler" }]);
 
     await expect(
-      prisma.lessonQuestion.count({ where: { question: { contains: "divorce" } } }),
+      countRows(
+        prisma.orm.public.LessonQuestion.where((row) =>
+          row.question.like(likePattern.contains("divorce")),
+        ),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -463,20 +469,23 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
 
     expect(asked).toMatchObject({ answer: "A simpler take.", status: "completed" });
 
-    await prisma.learnerSaying.create({
-      data: { source: "settings", text: "Explain things step by step.", userId: learner.id },
+    await prisma.orm.public.LearnerSaying.create({
+      source: "settings",
+      text: "Explain things step by step.",
+      userId: learner.id,
     });
 
     await expect(claimLessonQuestionAnswer({ questionId: asked.id })).resolves.toStrictEqual({
       status: "conflict",
     });
 
-    const saved = await prisma.tutorSharedAnswer.findUniqueOrThrow({
-      where: { stepSuggestion: { stepId: shared.step.id, suggestion: "simpler" } },
-    });
+    const saved = await prisma.orm.public.TutorSharedAnswer.where({
+      stepId: shared.step.id,
+      suggestion: "simpler",
+    }).firstOrThrow();
 
     await expect(
-      prisma.lessonQuestion.findUniqueOrThrow({ where: { id: asked.id } }),
+      prisma.orm.public.LessonQuestion.where({ id: asked.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       answer: "A simpler take.",
       generatedAt: saved.generatedAt,
@@ -488,7 +497,7 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
     });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "tutorMessage", targetId: asked.id } }),
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "tutorMessage", targetId: asked.id })),
     ).resolves.toBe(0);
   });
 
@@ -598,13 +607,13 @@ describe("shared answers to the tutor's suggestions on a screen", () => {
       }),
     );
 
-    const saved = await prisma.tutorSharedAnswer.findMany({ where: { stepId: shared.step.id } });
+    const saved = await prisma.orm.public.TutorSharedAnswer.where({ stepId: shared.step.id }).all();
 
     expect(saved).toHaveLength(1);
 
-    const stored = await prisma.lessonQuestion.findMany({
-      where: { id: { in: questions.map((question) => question.id) } },
-    });
+    const stored = await prisma.orm.public.LessonQuestion.where((row) =>
+      row.id.in(questions.map((question) => question.id)),
+    ).all();
 
     expect(stored.map((question) => question.sharedAnswerId)).toStrictEqual([
       saved[0]?.id,

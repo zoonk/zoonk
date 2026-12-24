@@ -11,10 +11,10 @@ async function recordDuelWin(
   tx: TransactionClient,
   { earnedAt, planItemId, userId }: { earnedAt: Date; planItemId: string; userId: string },
 ) {
-  const [badge] = await tx.milestone.createManyAndReturn({
-    data: [{ ...getTrapHunterBadge(planItemId), earnedAt, userId }],
-    skipDuplicates: true,
-  });
+  const [badge] = await tx.orm.public.Milestone.createAll(
+    [{ ...getTrapHunterBadge(planItemId), earnedAt, userId }],
+    { onConflict: "skip" },
+  );
 
   const receipt = badge ?? (await findChallengeWin({ planItemId, userId }, tx));
 

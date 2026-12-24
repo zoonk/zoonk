@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { API_URL } from "@zoonk/utils/url";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
@@ -24,15 +24,13 @@ describe(oweFollowUps, () => {
     const user = await userFixture();
     const goalId = crypto.randomUUID();
 
-    const row = await prisma.followUp.create({
-      data: {
-        failedAt: new Date(),
-        input: { goalId },
-        key: goalId,
-        kind: "rebuildGoalCurriculum",
-        requestedAt: new Date(0),
-        userId: user.id,
-      },
+    const row = await prisma.orm.public.FollowUp.create({
+      failedAt: new Date(),
+      input: { goalId },
+      key: goalId,
+      kind: "rebuildGoalCurriculum",
+      requestedAt: new Date(0),
+      userId: user.id,
     });
 
     await expect(listFollowUps(user.id)).resolves.toStrictEqual([]);
@@ -44,7 +42,7 @@ describe(oweFollowUps, () => {
     });
 
     await expect(
-      prisma.followUp.findUniqueOrThrow({ where: { id: row.id } }),
+      prisma.orm.public.FollowUp.where({ id: row.id }).firstOrThrow(),
     ).resolves.toMatchObject({ failedAt: null, revision: 1 });
 
     await expect(listFollowUps(user.id)).resolves.toHaveLength(1);
@@ -53,8 +51,8 @@ describe(oweFollowUps, () => {
   it("reads beyond started rows and still sees a new revision of one", async () => {
     const user = await userFixture();
 
-    await prisma.followUp.createMany({
-      data: Array.from({ length: 51 }, () => {
+    await prisma.orm.public.FollowUp.createAndCount(
+      Array.from({ length: 51 }, () => {
         const goalId = crypto.randomUUID();
 
         return {
@@ -64,17 +62,18 @@ describe(oweFollowUps, () => {
           userId: user.id,
         };
       }),
-    });
+    );
 
     const first = await listFollowUps(user.id);
     const started = first.map(({ id, revision }) => ({ id, revision }));
 
     await expect(listFollowUps(user.id, started)).resolves.toHaveLength(1);
 
-    await prisma.followUp.update({
-      data: { revision: { increment: 1 } },
-      where: { id: first[0]!.id },
-    });
+    await found(
+      prisma.orm.public.FollowUp.where({ id: first[0]!.id }).updateAll((current, { fns }) => ({
+        revision: fns.add(current.revision, 1),
+      })),
+    );
 
     await expect(listFollowUps(user.id, started)).resolves.toHaveLength(2);
   });
@@ -95,7 +94,7 @@ describe(oweFollowUps, () => {
     const user = await userFixture();
 
     await expect(
-      prisma.$transaction(async (tx) => {
+      prisma.transaction(async (tx) => {
         await oweFollowUps({ db: tx, followUps: [writeLesson()], userId: user.id });
         throw new Error("The write failed");
       }),
@@ -135,7 +134,7 @@ describe(oweFollowUps, () => {
     await oweFollowUps({ followUps: [writeLesson()], userId: user.id });
     await flush();
 
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.FollowUp.where({ userId: user.id }))).resolves.toBe(1);
   });
 
   it("starts the learner's work itself in an app that registered a starter, without a request", async () => {
@@ -178,7 +177,7 @@ describe(endFollowUp, () => {
 
     await endFollowUp({ id: again?.id ?? "", revision: again?.revision ?? 0 });
 
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.FollowUp.where({ userId: user.id }))).resolves.toBe(0);
   });
 });
 
@@ -199,14 +198,17 @@ describe(listFollowUps, () => {
     await oweFollowUps({ followUps: [writeLesson(second)], userId: user.id });
     await oweFollowUps({ followUps: [writeLesson()], userId: other.id });
 
-    await prisma.followUp.create({
-      data: { input: { lesson: "?" }, key: "broken", kind: "writeLesson", userId: user.id },
+    await prisma.orm.public.FollowUp.create({
+      input: { lesson: "?" },
+      key: "broken",
+      kind: "writeLesson",
+      userId: user.id,
     });
 
     const owed = await listFollowUps(user.id);
 
     expect(owed.map((row) => row.key)).toStrictEqual([LESSON_ID, second]);
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(2);
+    await expect(countRows(prisma.orm.public.FollowUp.where({ userId: user.id }))).resolves.toBe(2);
   });
 });
 
@@ -219,9 +221,8 @@ describe(listLearnersWithOldFollowUps, () => {
       oweFollowUps({ followUps: [writeLesson()], userId: recent.id }),
     ]);
 
-    await prisma.followUp.updateMany({
-      data: { requestedAt: new Date(Date.now() - 20 * 60_000) },
-      where: { userId: waiting.id },
+    await prisma.orm.public.FollowUp.where({ userId: waiting.id }).updateAndCount({
+      requestedAt: new Date(Date.now() - 20 * 60_000),
     });
 
     const learners = await listLearnersWithOldFollowUps();

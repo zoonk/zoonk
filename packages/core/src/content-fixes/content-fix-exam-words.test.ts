@@ -60,8 +60,10 @@ async function wordedExam() {
     goalFixture({ examBlueprintId: blueprint.id, kind: "exam", language, userId });
 
   const [words, reader, native] = await Promise.all([
-    prisma.examBlueprintWords.create({
-      data: { examBlueprintId: blueprint.id, language: "en", words: EGE_WORDS },
+    prisma.orm.public.ExamBlueprintWords.create({
+      examBlueprintId: blueprint.id,
+      language: "en",
+      words: EGE_WORDS,
     }),
     goalOf(english.id, "en"),
     goalOf(russian.id, "ru"),
@@ -92,16 +94,17 @@ async function wordedExam() {
     }),
     planFixture({ goalId: reader.id, graph, settings }),
     planFixture({ goalId: native.id, graph, settings }),
-    prisma.examSkillGraph.create({
-      data: { examBlueprintId: blueprint.id, graph, language: "en", ...provenance },
+    prisma.orm.public.ExamSkillGraph.create({
+      examBlueprintId: blueprint.id,
+      graph,
+      language: "en",
+      ...provenance,
     }),
-    prisma.examResult.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        examName: "EGE, Advanced Mathematics",
-        goalId: reader.id,
-        userId: english.id,
-      },
+    prisma.orm.public.ExamResult.create({
+      examBlueprintId: blueprint.id,
+      examName: "EGE, Advanced Mathematics",
+      goalId: reader.id,
+      userId: english.id,
     }),
   ]);
 
@@ -118,16 +121,10 @@ describe("fixing an exam's words", () => {
     const { blueprint, item, native, otherItem, reader, words } = await wordedExam();
 
     const versions = () =>
-      prisma.plan.findUniqueOrThrow({
-        select: { inputVersion: true },
-        where: { goalId: reader.id },
-      });
+      prisma.orm.public.Plan.where({ goalId: reader.id }).select("inputVersion").firstOrThrow();
 
     const nativeVersion = () =>
-      prisma.plan.findUniqueOrThrow({
-        select: { inputVersion: true },
-        where: { goalId: native.id },
-      });
+      prisma.orm.public.Plan.where({ goalId: native.id }).select("inputVersion").firstOrThrow();
 
     const nativeBefore = await nativeVersion();
     const before = await versions();
@@ -161,13 +158,13 @@ describe("fixing an exam's words", () => {
 
     const [renamed, untouched, shared, result, kept, renamedItem, untouchedItem] =
       await Promise.all([
-        prisma.plan.findUniqueOrThrow({ where: { goalId: reader.id } }),
-        prisma.plan.findUniqueOrThrow({ where: { goalId: native.id } }),
-        prisma.examSkillGraph.findFirstOrThrow({ where: { examBlueprintId: blueprint.id } }),
-        prisma.examResult.findUniqueOrThrow({ where: { goalId: reader.id } }),
-        prisma.examBlueprintWords.findUniqueOrThrow({ where: { id: words.id } }),
-        prisma.item.findUniqueOrThrow({ where: { id: item.id } }),
-        prisma.item.findUniqueOrThrow({ where: { id: otherItem.id } }),
+        prisma.orm.public.Plan.where({ goalId: reader.id }).firstOrThrow(),
+        prisma.orm.public.Plan.where({ goalId: native.id }).firstOrThrow(),
+        prisma.orm.public.ExamSkillGraph.where({ examBlueprintId: blueprint.id }).firstOrThrow(),
+        prisma.orm.public.ExamResult.where({ goalId: reader.id }).firstOrThrow(),
+        prisma.orm.public.ExamBlueprintWords.where({ id: words.id }).firstOrThrow(),
+        prisma.orm.public.Item.where({ id: item.id }).firstOrThrow(),
+        prisma.orm.public.Item.where({ id: otherItem.id }).firstOrThrow(),
       ]);
 
     expect(kept.words).toMatchObject({
@@ -219,8 +216,10 @@ describe("fixing an exam's words", () => {
 
     const key = { examBlueprintId: blueprint.id, language: "en" };
 
-    await prisma.examBlueprintWords.create({
-      data: { ...key, wordedAt: new Date(), words: { [blueprint.name]: "Test exam" } },
+    await prisma.orm.public.ExamBlueprintWords.create({
+      ...key,
+      wordedAt: new Date(),
+      words: { [blueprint.name]: "Test exam" },
     });
 
     await signInProposer();
@@ -236,9 +235,9 @@ describe("fixing an exam's words", () => {
       fix: { status: "applied" },
     });
 
-    await expect(
-      prisma.examBlueprintWords.findUnique({ where: { blueprintLanguage: key } }),
-    ).resolves.toMatchObject({ wordingDue: true });
+    await expect(prisma.orm.public.ExamBlueprintWords.where(key).first()).resolves.toMatchObject({
+      wordingDue: true,
+    });
   });
 
   it("refuses a fix that removes a text's wording", async () => {
@@ -255,7 +254,7 @@ describe("fixing an exam's words", () => {
     ).resolves.toMatchObject({ status: "invalid" });
 
     await expect(
-      prisma.examBlueprintWords.findUniqueOrThrow({ where: { id: words.id } }),
+      prisma.orm.public.ExamBlueprintWords.where({ id: words.id }).firstOrThrow(),
     ).resolves.toMatchObject({ words: EGE_WORDS });
   });
 });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, countRows, prisma } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
   studySessionBlockFixture,
@@ -115,7 +115,14 @@ describe("an essay between two blocks", () => {
     });
 
     await expect(
-      prisma.studySessionBlock.count({ where: { kind: "produce", session: { goalId: goal.id } } }),
+      countRows(
+        prisma.orm.public.StudySessionBlock.where((row) =>
+          and(
+            row.kind.eq("produce"),
+            row.session.some((session) => session.goalId.eq(goal.id)),
+          ),
+        ),
+      ),
     ).resolves.toBe(0);
 
     writePrompt();
@@ -124,7 +131,7 @@ describe("an essay between two blocks", () => {
 
     const { opening, stop } = await startedStop(start);
     const blockId = opening.kind === "essay" ? opening.blockId : "";
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+    const block = await prisma.orm.public.StudySessionBlock.where({ id: blockId }).firstOrThrow();
 
     expect(stop).toMatchObject({ kind: "essay", status: "active" });
 

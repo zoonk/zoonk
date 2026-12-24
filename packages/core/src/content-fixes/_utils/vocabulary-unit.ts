@@ -1,10 +1,11 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, and, countRows } from "@zoonk/db";
 import { type FollowUp } from "../../follow-ups/follow-up-contract";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type ContentFixEffect, type StoredChange } from "../contract";
 import { type FixContext } from "../handlers/fix-handler";
 import { deleteWrittenFromScreens, writtenFromScreen } from "../handlers/screens";
+import { anyOf } from "./any-of";
 import { findFixApprover } from "./fix-approver";
 import { type FixUnit } from "./resolved-change";
 import { copySentences, findSentenceCopies } from "./sentence-copies";
@@ -28,25 +29,26 @@ export async function findLessonsShowing(
   db: TransactionClient,
   unit: VocabularyUnit,
 ): Promise<string[]> {
-  const select = { lessonId: true } as const;
-
   if (unit.kind === "sentence") {
     const [links, steps] = await Promise.all([
-      db.lessonSentence.findMany({ select, where: { sentenceId: unit.id } }),
-      db.step.findMany({ select, where: { sentenceId: unit.id, ...CURRENT_STEPS } }),
+      db.orm.public.LessonSentence.where({ sentenceId: unit.id }).select("lessonId").all(),
+      db.orm.public.Step.where({ sentenceId: unit.id, ...CURRENT_STEPS })
+        .select("lessonId")
+        .all(),
     ]);
 
     return uniqueIds([...links, ...steps]);
   }
 
-  const word = await db.word.findUnique({
-    select: { targetLanguage: true, word: true },
-    where: { id: unit.id },
-  });
+  const word = await db.orm.public.Word.where({ id: unit.id })
+    .select("targetLanguage", "word")
+    .first();
 
   const rows = await Promise.all([
-    db.lessonWord.findMany({ select, where: { wordId: unit.id } }),
-    db.step.findMany({ select, where: { wordId: unit.id, ...CURRENT_STEPS } }),
+    db.orm.public.LessonWord.where({ wordId: unit.id }).select("lessonId").all(),
+    db.orm.public.Step.where({ wordId: unit.id, ...CURRENT_STEPS })
+      .select("lessonId")
+      .all(),
     word ? findLessonsWithWordTiles(db, word) : [],
   ]);
 
@@ -62,20 +64,21 @@ function lessonOf(change: StoredChange): string | null {
 }
 
 /** The screens that show what the changes write: a shared row's in every lesson, a lesson row's in its own. */
-function screensWhere(change: StoredChange) {
+function screensWhere(change: StoredChange): Filter<"Step"> | null {
   if (change.op !== "set") {
     return null;
   }
 
   const lessonId = lessonOf(change);
-  const scope = { ...CURRENT_STEPS, ...(lessonId ? { lessonId } : {}) };
+  const { id } = change;
+  const inScope: Filter<"Step"> = (row) => (lessonId ? row.lessonId.eq(lessonId) : and());
 
   if (change.model === "Word" || change.model === "LessonWord") {
-    return { ...scope, wordId: change.id };
+    return (row, tools) => and(inScope(row, tools), row.wordId.eq(id));
   }
 
   return change.model === "Sentence" || change.model === "LessonSentence"
-    ? { ...scope, sentenceId: change.id }
+    ? (row, tools) => and(inScope(row, tools), row.sentenceId.eq(id))
     : null;
 }
 
@@ -89,17 +92,21 @@ async function findShowingScreens(
     return [];
   }
 
-  const steps = await db.step.findMany({ select: { id: true }, where: { OR: where } });
+  const steps = await db.orm.public.Step.where(CURRENT_STEPS)
+    .where(anyOf(where))
+    .select("id")
+    .all();
+
   return [...new Set(steps.map((step) => step.id))].toSorted();
 }
 
-function copiedWhere(change: StoredChange) {
+function copiedWhere(change: StoredChange): Filter<"Step"> | null {
   if (change.op === "mergeInto" && change.model === "Sentence") {
-    return { id: { in: change.stepIds } };
+    return (row) => row.id.in(change.stepIds);
   }
 
   if (change.model === "Sentence" && changedFieldsOf(change).length > 0) {
-    return { sentenceId: change.id };
+    return (row) => row.sentenceId.eq(change.id);
   }
 
   const lessonId = lessonOf(change);
@@ -107,7 +114,7 @@ function copiedWhere(change: StoredChange) {
   return change.model === "LessonSentence" &&
     lessonId &&
     changedFieldsOf(change).includes("translation")
-    ? { lessonId, sentenceId: change.id }
+    ? (row) => and(row.lessonId.eq(lessonId), row.sentenceId.eq(change.id))
     : null;
 }
 
@@ -117,12 +124,17 @@ async function findCopyingScreens(db: TransactionClient, changes: readonly Store
 }
 
 /** Word orders are built from a sentence's text and its lesson's translation. */
-function ordersWhere(change: StoredChange) {
+function ordersWhere(change: StoredChange): Filter<"LessonSentence"> | null {
+  if (change.op === "mergeInto" && change.model === "Sentence") {
+    return (row) =>
+      and(row.lessonId.in(change.lessonIds), row.sentenceId.in([change.id, change.mergeInto]));
+  }
+
   const fields = changedFieldsOf(change);
   const lessonId = lessonOf(change);
 
   if (change.model === "Sentence" && fields.includes("sentence")) {
-    return { sentenceId: change.id };
+    return (row) => row.sentenceId.eq(change.id);
   }
 
   const bankChanged = ["translation", "distractors", "translationDistractors"].some((field) =>
@@ -130,27 +142,18 @@ function ordersWhere(change: StoredChange) {
   );
 
   return change.model === "LessonSentence" && lessonId && bankChanged
-    ? { lessonId, sentenceId: change.id }
+    ? (row) => and(row.lessonId.eq(lessonId), row.sentenceId.eq(change.id))
     : null;
 }
 
 async function findOwedOrders(db: TransactionClient, changes: readonly StoredChange[]) {
-  const where = changes
-    .map((change) =>
-      change.op === "mergeInto" && change.model === "Sentence"
-        ? { lessonId: { in: change.lessonIds }, sentenceId: { in: [change.id, change.mergeInto] } }
-        : ordersWhere(change),
-    )
-    .filter((condition) => condition !== null);
+  const where = changes.flatMap((change) => ordersWhere(change) ?? []);
 
   if (where.length === 0) {
     return { lessonIds: [], where };
   }
 
-  const rows = await db.lessonSentence.findMany({
-    select: { lessonId: true },
-    where: { OR: where },
-  });
+  const rows = await db.orm.public.LessonSentence.where(anyOf(where)).select("lessonId").all();
 
   return { lessonIds: uniqueIds(rows), where };
 }
@@ -172,7 +175,7 @@ export async function findLessonsWritten(
   const [screens, orders] = await Promise.all([
     where.length === 0
       ? []
-      : db.step.findMany({ select: { lessonId: true }, where: { OR: where } }),
+      : db.orm.public.Step.where(CURRENT_STEPS).where(anyOf(where)).select("lessonId").all(),
     findOwedOrders(db, changes),
   ]);
 
@@ -193,16 +196,18 @@ async function keptPronunciations(
     return [];
   }
 
-  const count = await db.wordPronunciation.count({
-    where: {
-      id: {
-        notIn: changes
-          .filter((change) => change.model === "WordPronunciation")
-          .map((change) => change.id),
-      },
-      wordId: word.id,
-    },
-  });
+  const count = await countRows(
+    db.orm.public.WordPronunciation.where((row) =>
+      and(
+        row.id.notIn(
+          changes
+            .filter((change) => change.model === "WordPronunciation")
+            .map((change) => change.id),
+        ),
+        row.wordId.eq(word.id),
+      ),
+    ),
+  );
 
   return count > 0 ? [{ count, kind: "pronunciationsKept", wordId: word.id }] : [];
 }
@@ -251,14 +256,14 @@ async function oweSentenceOrders(
     return [];
   }
 
-  await tx.lessonSentence.updateMany({
-    data: { ordersOwedAt: context.now, otherSentenceOrders: [], otherTranslationOrders: [] },
-    where: { OR: orders.where },
+  await tx.orm.public.LessonSentence.where(anyOf(orders.where)).updateAndCount({
+    ordersOwedAt: context.now,
+    otherSentenceOrders: [],
+    otherTranslationOrders: [],
   });
 
-  await tx.lesson.updateMany({
-    data: { sentenceOrdersAttempts: 0 },
-    where: { id: { in: orders.lessonIds } },
+  await tx.orm.public.Lesson.where((row) => row.id.in(orders.lessonIds)).updateAndCount({
+    sentenceOrdersAttempts: 0,
   });
 
   return orders.lessonIds.map((lessonId) => ({

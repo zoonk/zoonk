@@ -1,7 +1,6 @@
 import { staffCountSchema, staffGetSchema, staffGroupSchema, staffListSchema } from "./input";
 import {
   requireStaffModel,
-  staffDelegate,
   staffGroupBy,
   staffId,
   staffOrder,
@@ -9,6 +8,7 @@ import {
   staffSum,
   staffWhere,
 } from "./query";
+import { countStaffRows, groupStaffRows, readStaffRows } from "./query-rows";
 import { staffRead, staffTransaction } from "./read";
 import { serializeStaffValue } from "./serialize";
 
@@ -20,14 +20,13 @@ export function getStaffRecord(input: unknown) {
       const model = requireStaffModel(parsed.model);
       const where = staffId({ id: parsed.id, model });
 
-      const record = await staffTransaction((client) =>
-        staffDelegate({ client, model }).findUnique({
-          select: staffSelect({ fields: parsed.fields, model }),
-          where,
-        }),
+      const select = staffSelect({ fields: parsed.fields, model });
+
+      const [record] = await staffTransaction((client) =>
+        readStaffRows({ client, limit: 1, model, select, where }),
       );
 
-      if (record === null) {
+      if (record === undefined) {
         return { message: `No ${model.name} with that id.`, rows: 0, status: "notFound" };
       }
 
@@ -45,13 +44,16 @@ export function listStaffRecords(input: unknown) {
       const model = requireStaffModel(parsed.model);
       const where = staffWhere({ filters: parsed.where, model });
       const orderBy = staffOrder({ model, orderBy: parsed.orderBy });
+      const select = staffSelect({ fields: parsed.fields, model });
 
       const records = await staffTransaction((client) =>
-        staffDelegate({ client, model }).findMany({
+        readStaffRows({
+          client,
+          limit: parsed.limit + 1,
+          model,
+          offset: parsed.offset,
           orderBy,
-          select: staffSelect({ fields: parsed.fields, model }),
-          skip: parsed.offset,
-          take: parsed.limit + 1,
+          select,
           where,
         }),
       );
@@ -76,35 +78,19 @@ export function countStaffRecords(input: unknown) {
       const model = requireStaffModel(parsed.model);
       const where = staffWhere({ filters: parsed.where, model });
 
-      const summed = staffSum({ model, sum: parsed.sum });
-
-      if (!parsed.sum) {
-        const count = await staffTransaction((client) =>
-          staffDelegate({ client, model }).count({ where }),
-        );
-
-        return { data: { count }, rows: count };
-      }
+      const sum = staffSum({ model, sum: parsed.sum });
 
       const totals = await staffTransaction((client) =>
-        staffDelegate({ client, model }).aggregate({ _count: true, ...summed, where }),
+        countStaffRows({ client, model, sum, where }),
       );
 
-      const count = Number(totals._count);
-
       return {
-        data: { count, sum: serializeStaffValue(readSum(totals, parsed.sum)) },
-        rows: count,
+        data: { count: totals.count, ...(sum ? { sum: serializeStaffValue(totals.sum) } : {}) },
+        rows: totals.count,
       };
     },
     schema: staffCountSchema,
   });
-}
-
-/** The total of a summed field; null when no row has a value. */
-function readSum(totals: Record<string, unknown>, field: string): unknown {
-  const sums = totals._sum;
-  return sums && typeof sums === "object" ? (Reflect.get(sums, field) ?? null) : null;
 }
 
 /** How many records match per value of one field, the largest groups first. */
@@ -116,31 +102,24 @@ export function groupStaffRecords(input: unknown) {
       const model = requireStaffModel(parsed.model);
       const where = staffWhere({ filters: parsed.where, model });
 
-      const groupBy = {
-        ...staffGroupBy({ by: parsed.by, model }),
-        ...staffSum({ model, sum: parsed.sum }),
-      };
+      const by = staffGroupBy({ by: parsed.by, model });
+      const sum = staffSum({ model, sum: parsed.sum });
 
       const groups = await staffTransaction((client) =>
-        staffDelegate({ client, model }).groupBy({
-          ...groupBy,
-          skip: parsed.offset,
-          take: parsed.limit + 1,
+        groupStaffRows({
+          by,
+          client,
+          limit: parsed.limit + 1,
+          model,
+          offset: parsed.offset,
+          sum,
           where,
         }),
       );
 
       return {
         data: {
-          groups: serializeStaffValue(
-            groups
-              .slice(0, parsed.limit)
-              .map((group) => ({
-                count: group._count,
-                ...(parsed.sum ? { sum: readSum(group, parsed.sum) } : {}),
-                value: group[parsed.by],
-              })),
-          ),
+          groups: serializeStaffValue(groups.slice(0, parsed.limit)),
           hasMore: groups.length > parsed.limit,
         },
         rows: Math.min(groups.length, parsed.limit),

@@ -28,7 +28,7 @@ describe(getCourseDetail, () => {
   });
 
   it("opens an ownerless edition by id before it has a catalog address or description", async () => {
-    const family = await prisma.courseFamily.create({ data: {} });
+    const family = await prisma.orm.public.CourseFamily.create({});
 
     const edition = await courseFixture({
       description: null,

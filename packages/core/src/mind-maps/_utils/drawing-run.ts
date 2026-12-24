@@ -31,10 +31,10 @@ export async function resolveDrawing<T extends Drawing>({
     const where = { redrawOwedAt: null, runId, status: "running", updatedAt } as const;
 
     const released = await (kind === "chapter"
-      ? prisma.chapterMindMap.updateMany({ data, where: { ...where, chapterId: id } })
-      : prisma.mindMap.updateMany({ data, where: { ...where, id } }));
+      ? prisma.orm.public.ChapterMindMap.where({ ...where, chapterId: id }).updateAndCount(data)
+      : prisma.orm.public.MindMap.where({ ...where, id }).updateAndCount(data));
 
-    if (released.count > 0) {
+    if (released > 0) {
       return { ...row, ...data };
     }
   }
@@ -61,7 +61,7 @@ export function resolveChapterRun(row: RunningChapter, releaseEnded: boolean) {
     id: chapterId,
     kind: "chapter",
     releaseEnded,
-    reload: () => prisma.chapterMindMap.findUnique({ where: { chapterId } }),
+    reload: () => prisma.orm.public.ChapterMindMap.where({ chapterId }).first(),
     row: { ...row, status: "running" },
   });
 }

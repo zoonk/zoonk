@@ -1,5 +1,5 @@
 import "server-only";
-import { type Mistake, type MistakePracticeRound } from "@zoonk/db";
+import { type Mistake, type MistakePracticeRound, listOf } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import {
   findNextRule,
@@ -64,7 +64,7 @@ export async function loadRunMistakes({
   const { skillId } = input;
 
   const answered = new Set(round ? roundSteps(round).map((step) => step.mistakeId) : []);
-  const pending = round?.mistakeIds.filter((id) => !answered.has(id));
+  const pending = round ? listOf(round.mistakeIds).filter((id) => !answered.has(id)) : undefined;
   const skillIds = narrowToSkill({ scopeSkillIds: scope.skillIds, skillId });
 
   if (block) {
@@ -94,7 +94,7 @@ export async function loadRunMistakes({
   });
 
   const rules = await loadMistakeRules({
-    mistakeIds: round?.mistakeIds ?? entries.map(({ id }) => id),
+    mistakeIds: round ? listOf(round.mistakeIds) : entries.map(({ id }) => id),
     owner,
   });
 

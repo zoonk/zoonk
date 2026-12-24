@@ -9,7 +9,11 @@ export async function loadMissingSteps(
   client: TransactionClient | typeof prisma,
   userId: string,
 ): Promise<MissingSteps> {
-  const exams = await client.goal.findMany({ where: { kind: "exam", status: "active", userId } });
+  const exams = await client.orm.public.Goal.where({
+    kind: "exam",
+    status: "active",
+    userId,
+  }).all();
 
   if (exams.length === 0) {
     return new Set();

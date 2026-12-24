@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, or, prisma } from "@zoonk/db";
 import {
   attemptFixture,
   learnerSkillFixture,
@@ -77,18 +77,17 @@ describe(mergeSkillForAdmin, () => {
 
     const [merged, learnerSkills, movedAttempt, mistakes, movedItem, lessonSkills, edges] =
       await Promise.all([
-        prisma.skill.findUniqueOrThrow({ where: { id: duplicate.id } }),
-        prisma.learnerSkill.findMany({
-          orderBy: { reps: "asc" },
-          where: { userId: { in: [onlyDuplicate.id, both.id] } },
-        }),
-        prisma.attempt.findUniqueOrThrow({ where: { id: attempt.id } }),
-        prisma.mistake.findMany({ where: { userId: onlyDuplicate.id } }),
-        prisma.item.findUniqueOrThrow({ where: { id: item.id } }),
-        prisma.lessonSkill.findMany({ where: { lessonId: lesson.id } }),
-        prisma.skillPrerequisite.findMany({
-          where: { OR: [{ skillId: survivor.id }, { prerequisiteId: survivor.id }] },
-        }),
+        prisma.orm.public.Skill.where({ id: duplicate.id }).firstOrThrow(),
+        prisma.orm.public.LearnerSkill.where((row) => row.userId.in([onlyDuplicate.id, both.id]))
+          .orderBy((row) => row.reps.asc())
+          .all(),
+        prisma.orm.public.Attempt.where({ id: attempt.id }).firstOrThrow(),
+        prisma.orm.public.Mistake.where({ userId: onlyDuplicate.id }).all(),
+        prisma.orm.public.Item.where({ id: item.id }).firstOrThrow(),
+        prisma.orm.public.LessonSkill.where({ lessonId: lesson.id }).all(),
+        prisma.orm.public.SkillPrerequisite.where((row) =>
+          or(row.skillId.eq(survivor.id), row.prerequisiteId.eq(survivor.id)),
+        ).all(),
       ]);
 
     expect(merged.mergedIntoId).toBe(survivor.id);
@@ -112,7 +111,9 @@ describe(mergeSkillForAdmin, () => {
       ]),
     );
 
-    await expect(prisma.learnerSkill.count({ where: { skillId: duplicate.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.LearnerSkill.where({ skillId: duplicate.id })),
+    ).resolves.toBe(0);
   });
 
   it("keeps the survivor's row when the learner reviewed it more", async () => {
@@ -131,7 +132,7 @@ describe(mergeSkillForAdmin, () => {
     await merge({ duplicateId: duplicate.id, survivorId: survivor.id });
 
     await expect(
-      prisma.learnerSkill.findMany({ where: { userId: user.id } }),
+      prisma.orm.public.LearnerSkill.where({ userId: user.id }).all(),
     ).resolves.toMatchObject([{ reps: 5, skillId: survivor.id, state: "mastered" }]);
   });
 
@@ -144,8 +145,12 @@ describe(mergeSkillForAdmin, () => {
     ]);
 
     await Promise.all([
-      prisma.skill.update({ data: { mergedIntoId: root.id }, where: { id: survivor.id } }),
-      prisma.skill.update({ data: { mergedIntoId: duplicate.id }, where: { id: earlier.id } }),
+      found(
+        prisma.orm.public.Skill.where({ id: survivor.id }).updateAll({ mergedIntoId: root.id }),
+      ),
+      found(
+        prisma.orm.public.Skill.where({ id: earlier.id }).updateAll({ mergedIntoId: duplicate.id }),
+      ),
     ]);
 
     const merge = await signInAdmin();
@@ -155,7 +160,7 @@ describe(mergeSkillForAdmin, () => {
     ).resolves.toMatchObject({ status: "merged", survivorId: root.id });
 
     await expect(
-      prisma.skill.findMany({ where: { id: { in: [duplicate.id, earlier.id] } } }),
+      prisma.orm.public.Skill.where((row) => row.id.in([duplicate.id, earlier.id])).all(),
     ).resolves.toStrictEqual([
       expect.objectContaining({ mergedIntoId: root.id }),
       expect.objectContaining({ mergedIntoId: root.id }),
@@ -172,7 +177,10 @@ describe(mergeSkillForAdmin, () => {
       skillFixture(),
     ]);
 
-    await prisma.skill.update({ data: { mergedIntoId: english.id }, where: { id: looped.id } });
+    await found(
+      prisma.orm.public.Skill.where({ id: looped.id }).updateAll({ mergedIntoId: english.id }),
+    );
+
     const merge = await signInAdmin();
 
     const results = await Promise.all([
@@ -186,7 +194,7 @@ describe(mergeSkillForAdmin, () => {
     expect(results).toStrictEqual(Array.from({ length: 5 }, () => ({ status: "invalid" })));
 
     await expect(
-      prisma.skill.findUniqueOrThrow({ where: { id: english.id } }),
+      prisma.orm.public.Skill.where({ id: english.id }).firstOrThrow(),
     ).resolves.toMatchObject({ mergedIntoId: null });
   });
 
@@ -212,7 +220,7 @@ describe(mergeSkillForAdmin, () => {
     await expect(merge()).resolves.toMatchObject({ status: "approvalNeeded" });
 
     await expect(
-      prisma.skill.findUniqueOrThrow({ where: { id: duplicate.id } }),
+      prisma.orm.public.Skill.where({ id: duplicate.id }).firstOrThrow(),
     ).resolves.toMatchObject({ mergedIntoId: null });
   });
 });

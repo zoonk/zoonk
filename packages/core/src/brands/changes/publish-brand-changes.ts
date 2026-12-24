@@ -61,10 +61,9 @@ async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishRe
     proposerId: actor.userId,
   };
 
-  const fixes = await prisma.contentFix.findMany({
-    include: { reverts: { select: { proposerClientId: true } } },
-    where: own,
-  });
+  const fixes = await prisma.orm.public.ContentFix.where(own)
+    .include("reverts", (reverts) => reverts.select("proposerClientId"))
+    .all();
 
   if (fixes.length === 0) {
     return { message: `No changes of yours in ${batchId}.`, status: "notFound" };
@@ -81,10 +80,11 @@ async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishRe
     return { batchId, status: isFull ? "limitReached" : "preparing" };
   }
 
-  await prisma.contentFix.updateMany({
-    data: { deciderId: actor.userId, status: "approved" },
-    where: { ...own, mediaOwedAt: null, status: "proposed" },
-  });
+  await prisma.orm.public.ContentFix.where({
+    ...own,
+    mediaOwedAt: null,
+    status: "proposed",
+  }).updateAndCount({ deciderId: actor.userId, status: "approved" });
 
   // One press goes live whole, and so does its undo. What a tool proposed were separate changes.
   const isWhole = fixes.every(

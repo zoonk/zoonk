@@ -21,12 +21,15 @@ export const getChapterMap = defineCapability({
   path: "/chapters/{chapterId}/map",
   role: "member",
   run: async (actor, { chapterId }) => {
-    const map = await prisma.chapterMindMap.findFirst({
-      where: {
-        chapter: { organizationId: actor.organizationId, ownerId: null, ...contentSeenBy(actor) },
-        chapterId,
-      },
-    });
+    const map = await prisma.orm.public.ChapterMindMap.where({ chapterId })
+      .where((row) =>
+        row.chapter.some({
+          organizationId: actor.organizationId,
+          ownerId: null,
+          ...contentSeenBy(actor),
+        }),
+      )
+      .first();
 
     const structure = mindMapStructureSchema.safeParse(map?.structure);
 

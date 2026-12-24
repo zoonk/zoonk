@@ -1,6 +1,6 @@
 import "server-only";
 import { type DrawnForm } from "@zoonk/ai/tasks/tutor/figure-forms";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and } from "@zoonk/db";
 import {
   type EntitlementViewer,
   getEntitlementViewerFor,
@@ -34,11 +34,10 @@ export async function claimFigures({
 }) {
   const stepIds = batches.flatMap((batch) => batch.stepIds);
 
-  const claimed = await tx.tutorFigure.createManyAndReturn({
-    data: stepIds.toSorted().map((stepId) => ({ form, stepId })),
-    select: { id: true, stepId: true },
-    skipDuplicates: true,
-  });
+  const claimed = await tx.orm.public.TutorFigure.select("id", "stepId").createAll(
+    stepIds.toSorted().map((stepId) => ({ form, stepId })),
+    { onConflict: "skip" },
+  );
 
   const byStep = new Map(claimed.map(({ id, stepId }) => [stepId, id]));
   const followUps: FollowUp[] = [];
@@ -58,9 +57,9 @@ export async function claimFigures({
   }
 
   if (refused.length > 0) {
-    await tx.tutorFigure.deleteMany({
-      where: { id: { in: refused.flatMap((batch) => batch.figureIds) } },
-    });
+    await tx.orm.public.TutorFigure.where((row) =>
+      row.id.in(refused.flatMap((batch) => batch.figureIds)),
+    ).deleteAndCount();
   }
 
   if (followUps.length > 0) {
@@ -124,17 +123,17 @@ export async function oweLessonFigures({
     return false;
   }
 
-  const steps = await tx.step.findMany({
-    orderBy: { position: "asc" },
-    select: { id: true, lessonId: true },
-    where: {
-      ...CURRENT_STEPS,
-      kind: "explanation",
-      lesson: libraryRowsVisibleTo(userId),
-      lessonId: { in: lessonIds },
-      tutorFigures: { none: { form: change.form } },
-    },
-  });
+  const steps = await tx.orm.public.Step.where({ ...CURRENT_STEPS, kind: "explanation" })
+    .where((step) =>
+      and(
+        step.lesson.some(libraryRowsVisibleTo(userId)),
+        step.lessonId.in(lessonIds),
+        step.tutorFigures.none({ form: change.form }),
+      ),
+    )
+    .orderBy((step) => step.position.asc())
+    .select("id", "lessonId")
+    .all();
 
   if (steps.length === 0) {
     return false;
@@ -184,22 +183,29 @@ export async function owePublishedLessonFigures({
     return;
   }
 
-  const goal = await tx.goal.findUnique({
-    select: { userId: true },
-    where: {
-      id: goalId,
-      ...(!planGoalId && {
-        user: {
-          usageRecords: {
-            some: { generated: true, kind: "lessonStart", releasedAt: null, targetId: lessonId },
-          },
-        },
-      }),
-      plan: { items: { some: { lessonId, status: "todo" } } },
-      status: "active",
-      teachingChanges: { some: { status: "applied" } },
-    },
-  });
+  const goal = await tx.orm.public.Goal.where({ id: goalId, status: "active" })
+    .where((row) =>
+      and(
+        row.plan.some((plan) => plan.items.some({ lessonId, status: "todo" })),
+        row.teachingChanges.some({ status: "applied" }),
+      ),
+    )
+    .with(
+      (goals) =>
+        !planGoalId &&
+        goals.where((row) =>
+          row.user.some((user) =>
+            user.usageRecords.some({
+              generated: true,
+              kind: "lessonStart",
+              releasedAt: null,
+              targetId: lessonId,
+            }),
+          ),
+        ),
+    )
+    .select("userId")
+    .first();
 
   if (goal) {
     await oweLessonFigures({ goalId, publishedLessonId: lessonId, tx, userId: goal.userId });

@@ -1,4 +1,4 @@
-import { sql } from "@zoonk/db";
+import { and, sql } from "@zoonk/db";
 import { COURSE_CATEGORIES } from "@zoonk/utils/categories";
 import { z } from "zod";
 import { collectionHandler } from "./collection-handler";
@@ -12,10 +12,10 @@ const categoriesSchema = z
 
 export const courseCategories = collectionHandler({
   load: async (db, id) => {
-    const row = await db.course.findUnique({
-      select: { categories: { select: { category: true } }, userId: true, visibility: true },
-      where: { id },
-    });
+    const row = await db.orm.public.Course.where({ id })
+      .select("userId", "visibility")
+      .include("categories", (categories) => categories.select("category"))
+      .first();
 
     return (
       row && {
@@ -37,13 +37,13 @@ export const courseCategories = collectionHandler({
   write: async (tx, id, after) => {
     const categories = categoriesSchema.parse(after);
 
-    await tx.courseCategory.deleteMany({
-      where: { category: { notIn: categories }, courseId: id },
-    });
+    await tx.orm.public.CourseCategory.where((row) =>
+      and(row.category.notIn(categories), row.courseId.eq(id)),
+    ).deleteAndCount();
 
-    await tx.courseCategory.createMany({
-      data: categories.map((category) => ({ category, courseId: id })),
-      skipDuplicates: true,
-    });
+    await tx.orm.public.CourseCategory.createAndCount(
+      categories.map((category) => ({ category, courseId: id })),
+      { onConflict: "skip" },
+    );
   },
 });

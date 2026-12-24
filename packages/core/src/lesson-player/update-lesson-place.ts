@@ -1,4 +1,4 @@
-import { type Step } from "@zoonk/db";
+import { type Step, found } from "@zoonk/db";
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
@@ -131,10 +131,9 @@ export async function updateLessonPlace({
     // A background fix may have replaced the version the learner plays: the place names it, and a
     // save from another version (a tab left open on it) never overwrites the one the sitting plays.
     const [placed, played] = await Promise.all([
-      tx.step.findFirst({
-        select: { version: true },
-        where: { id: place.stepId, lessonId, staged: false },
-      }),
+      tx.orm.public.Step.where({ id: place.stepId, lessonId, staged: false })
+        .select("version")
+        .first(),
       findSittingVersion({
         client: tx,
         completions: practiceAnswers(runs),
@@ -149,11 +148,11 @@ export async function updateLessonPlace({
       return unchanged({ status: "ignored" });
     }
 
-    const steps = await tx.step.findMany({
-      orderBy: { position: "asc" },
-      select: { content: true, id: true, itemId: true, kind: true },
-      where: { lessonId, ...stepsOfVersion(placed.version) },
-    });
+    const steps = await tx.orm.public.Step.where(stepsOfVersion(placed.version))
+      .where({ lessonId })
+      .orderBy((row) => row.position.asc())
+      .select("content", "id", "itemId", "kind")
+      .all();
 
     if (!fitsLesson(place, steps)) {
       return unchanged({ status: "ignored" });
@@ -167,7 +166,7 @@ export async function updateLessonPlace({
       return unchanged({ status: "ignored" });
     }
 
-    await tx.learningEvent.update({ data: { place: next }, where: { id: run.id } });
+    await found(tx.orm.public.LearningEvent.where({ id: run.id }).updateAll({ place: next }));
     return { status: "updated" };
   });
 

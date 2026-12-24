@@ -1,7 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { type BrandSite, type Organization, prisma } from "@zoonk/db";
+import { type BrandSite, type Organization, found, listOf, prisma } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
@@ -37,7 +37,7 @@ function admitted(site: BrandSite, slug: string): Admission {
   return {
     job:
       site.state === "reading"
-        ? { language: site.languages[0] ?? "en", organizationId: site.organizationId }
+        ? { language: listOf(site.languages)[0] ?? "en", organizationId: site.organizationId }
         : null,
     previewKey: site.claimedAt ? null : site.previewKey,
     slug,
@@ -62,20 +62,21 @@ async function requestPage({
 
   const { domain } = address;
 
-  const result = await prisma.$transaction<Admission>(async (tx) => {
+  const result = await prisma.transaction(async (tx): Promise<Admission> => {
     await lockNames(tx);
 
-    const existing = await tx.organization.findUnique({
-      include: { brandSite: true },
-      where: { domain },
-    });
+    const existing = await tx.orm.public.Organization.where({ domain })
+      .include("brandSite")
+      .first();
 
     const now = new Date();
     const current = existing?.brandSite;
     const readAgain = current && canReadAgain(current);
 
     if (current && prospect && !current.prospectedAt) {
-      await tx.brandSite.update({ data: { prospectedAt: now }, where: { id: current.id } });
+      await found(
+        tx.orm.public.BrandSite.where({ id: current.id }).updateAll({ prospectedAt: now }),
+      );
     }
 
     if (current && !readAgain) {
@@ -91,23 +92,20 @@ async function requestPage({
     }
 
     if (readAgain) {
-      const site = await tx.brandSite.update({
-        data: { state: "reading" },
-        where: { id: current.id },
-      });
+      const site = await found(
+        tx.orm.public.BrandSite.where({ id: current.id }).updateAll({ state: "reading" }),
+      );
 
       return admitted(site, existing.slug);
     }
 
     const company: Organization =
       existing ??
-      (await tx.organization.create({
-        data: {
-          domain,
-          name: domain,
-          slug: await reserveName({ domain, tx }),
-          website: address.website,
-        },
+      (await tx.orm.public.Organization.create({
+        domain,
+        name: domain,
+        slug: await reserveName({ domain, tx }),
+        website: address.website,
       }));
 
     // A brand we wrote about before keeps its address only when its own website spells it.
@@ -118,17 +116,15 @@ async function requestPage({
 
     if (existing && !keepsName) {
       const slug = await reserveName({ domain, tx });
-      await tx.organization.update({ data: { slug }, where: { id: company.id } });
+      await found(tx.orm.public.Organization.where({ id: company.id }).updateAll({ slug }));
       company.slug = slug;
     }
 
-    const site = await tx.brandSite.create({
-      data: {
-        languages: [locale],
-        organizationId: company.id,
-        previewKey: randomBytes(KEY_BYTES).toString("base64url"),
-        prospectedAt: prospect ? now : null,
-      },
+    const site = await tx.orm.public.BrandSite.create({
+      languages: [locale],
+      organizationId: company.id,
+      previewKey: randomBytes(KEY_BYTES).toString("base64url"),
+      prospectedAt: prospect ? now : null,
     });
 
     return admitted(site, company.slug);

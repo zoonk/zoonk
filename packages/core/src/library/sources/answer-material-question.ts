@@ -19,7 +19,7 @@ import {
   type MaterialQuestionInput,
 } from "./material-question-contract";
 import { findOwnSources } from "./own-sources";
-import { materialSourceFields, toReadableMaterial } from "./readable-material";
+import { MATERIAL_SOURCE, toReadableMaterial } from "./readable-material";
 
 export type MaterialQuestionResult =
   | { answer: MaterialQuestionAnswer; status: "answered" }
@@ -30,10 +30,9 @@ export type MaterialQuestionResult =
 async function findOwnMaterial({ sourceIds, ...learner }: LearnerScope & { sourceIds: string[] }) {
   const { resolved } = await findOwnSources({ ...learner, sourceIds });
 
-  const sources = await prisma.source.findMany({
-    select: materialSourceFields,
-    where: { id: { in: resolved } },
-  });
+  const sources = await prisma.orm.public.Source.where((source) => source.id.in(resolved))
+    .select(...MATERIAL_SOURCE)
+    .all();
 
   return resolved.flatMap((sourceId) => sources.find((source) => source.id === sourceId) ?? []);
 }

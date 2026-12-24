@@ -1,4 +1,4 @@
-import { type Certificate, type Course, type User } from "@zoonk/db";
+import { type Certificate, type Course, type User, prisma } from "@zoonk/db";
 import {
   CERTIFIED_LEVELS,
   type CertificateFacts,
@@ -10,14 +10,16 @@ import {
 
 const LOGICAL_DATE_LENGTH = 10;
 
-export const CERTIFICATE_FACTS_INCLUDE = {
-  course: { select: { isPublished: true, visibility: true } },
-  user: { select: { isAnonymous: true, name: true } },
-} as const;
+/** A certificate with what `toCertificateFacts` shows beside it. */
+export const withCertificateFacts = prisma.orm.public.Certificate.fragment((certificates) =>
+  certificates
+    .include("course", (courses) => courses.select("isPublished", "visibility"))
+    .include("user", (users) => users.select("isAnonymous", "name")),
+);
 
 export type CertificateRow = Certificate & {
   course: Pick<Course, "isPublished" | "visibility"> | null;
-  user: Pick<User, "isAnonymous" | "name">;
+  user: Pick<User, "isAnonymous" | "name"> | null;
 };
 
 const NO_DETAILS = {
@@ -31,7 +33,7 @@ const NO_DETAILS = {
 
 /** A guest has no profile to name. */
 function getRecipientName(user: CertificateRow["user"]): string | null {
-  return user.isAnonymous ? null : user.name.trim() || null;
+  return user && !user.isAnonymous ? user.name.trim() || null : null;
 }
 
 function toCertifiedLevel(level: string | null): CertifiedLevel | null {

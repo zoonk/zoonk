@@ -40,16 +40,9 @@ async function loadLessons({
 }): Promise<Map<string, StopLesson>> {
   const rows =
     lessonIds.length > 0
-      ? await client.lesson.findMany({
-          select: {
-            contentRunId: true,
-            contentStatus: true,
-            description: true,
-            id: true,
-            title: true,
-          },
-          where: { id: { in: [...lessonIds] } },
-        })
+      ? await client.orm.public.Lesson.where((row) => row.id.in([...lessonIds]))
+          .select("contentRunId", "contentStatus", "description", "id", "title")
+          .all()
       : [];
 
   return new Map(
@@ -79,14 +72,13 @@ async function loadProgress({
 
   const answered =
     itemIds.length > 0
-      ? await context.client.attempt.findMany({
-          select: { id: true, itemId: true },
-          where: {
-            OR: getAnswerTargets(block.payload, itemIds),
-            studySessionId: block.sessionId,
-            userId: context.goal.userId,
-          },
+      ? await context.client.orm.public.Attempt.where({
+          studySessionId: block.sessionId,
+          userId: context.goal.userId,
         })
+          .where(getAnswerTargets(block.payload, itemIds))
+          .select("id", "itemId")
+          .all()
       : [];
 
   return { answered: new Set(answered.map(({ id, itemId }) => itemId ?? id)).size, screens: null };

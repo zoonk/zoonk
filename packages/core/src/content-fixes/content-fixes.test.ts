@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
@@ -83,12 +83,12 @@ describe(proposeContentFix, () => {
       ]),
     );
 
-    await expect(prisma.step.findUniqueOrThrow({ where: { id: check.id } })).resolves.toMatchObject(
-      { content: question },
-    );
+    await expect(
+      prisma.orm.public.Step.where({ id: check.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ content: question });
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } }),
+      prisma.orm.public.ContentFix.where({ id: fix.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       proposerId: proposer.id,
       reason: "Spell out the operation for screen readers.",
@@ -233,10 +233,9 @@ describe(proposeContentFix, () => {
     });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({
-        select: { contentStatus: true, description: true, title: true },
-        where: { id: lesson.id },
-      }),
+      prisma.orm.public.Lesson.where({ id: lesson.id })
+        .select("contentStatus", "description", "title")
+        .firstOrThrow(),
     ).resolves.toStrictEqual({
       contentStatus: "pending",
       description: "Prices in złoty help you discuss a purchase in a Polish shop.",
@@ -337,15 +336,15 @@ describe(approveContentFixes, () => {
       status: "decided",
     });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputVersion: plan.inputVersion,
-    });
+    await expect(
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ inputVersion: plan.inputVersion });
 
     const [step, explanations, stored, after] = await Promise.all([
-      prisma.step.findUniqueOrThrow({ where: { id: check.id } }),
-      prisma.answerExplanation.count({ where: { stepId: check.id } }),
-      prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } }),
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Step.where({ id: check.id }).firstOrThrow(),
+      countRows(prisma.orm.public.AnswerExplanation.where({ stepId: check.id })),
+      prisma.orm.public.ContentFix.where({ id: fix.id }).firstOrThrow(),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ]);
 
     expect(step.content).toMatchObject({ question: "What is 2 plus 2?" });
@@ -402,11 +401,13 @@ describe(approveContentFixes, () => {
       fix: { status: "applied" },
     });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputVersion: plan.inputVersion,
-    });
+    await expect(
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ inputVersion: plan.inputVersion });
 
-    const items = await prisma.planItem.findMany({ where: { id: { in: [todo.id, done.id] } } });
+    const items = await prisma.orm.public.PlanItem.where((row) =>
+      row.id.in([todo.id, done.id]),
+    ).all();
 
     expect(new Map(items.map((item) => [item.id, item.titleSnapshot]))).toStrictEqual(
       new Map([
@@ -422,7 +423,7 @@ describe(approveContentFixes, () => {
     const fix = await proposeFix(fixedQuestion(check));
 
     const edited = { ...question, question: "How much is 2 + 2?" };
-    await prisma.step.update({ data: { content: edited }, where: { id: check.id } });
+    await found(prisma.orm.public.Step.where({ id: check.id }).updateAll({ content: edited }));
 
     const { key } = await signInApprover();
 
@@ -431,9 +432,9 @@ describe(approveContentFixes, () => {
       status: "decided",
     });
 
-    await expect(prisma.step.findUniqueOrThrow({ where: { id: check.id } })).resolves.toMatchObject(
-      { content: edited },
-    );
+    await expect(
+      prisma.orm.public.Step.where({ id: check.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ content: edited });
   });
 
   it("applies once when the same approval arrives twice at the same moment", async () => {
@@ -462,9 +463,9 @@ describe(approveContentFixes, () => {
       results.filter((result) => result.status === "decided" && result.cacheNotified === true),
     ).toHaveLength(1);
 
-    await expect(prisma.step.findUniqueOrThrow({ where: { id: check.id } })).resolves.toMatchObject(
-      { content: { question: "What is 2 plus 2?" } },
-    );
+    await expect(
+      prisma.orm.public.Step.where({ id: check.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ content: { question: "What is 2 plus 2?" } });
   });
 
   it.each([
@@ -490,7 +491,7 @@ describe(approveContentFixes, () => {
     ).resolves.toStrictEqual({ status: "assertionInvalid" });
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } }),
+      prisma.orm.public.ContentFix.where({ id: fix.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "proposed" });
   });
 
@@ -582,10 +583,9 @@ describe(approveContentFixes, () => {
     const { key } = await signInApprover();
     await approve({ fixId: fix.id, key });
 
-    const steps = await prisma.step.findMany({
-      select: { id: true, mediaAssetId: true, pictureRemovedAt: true },
-      where: { lessonId: lesson.id },
-    });
+    const steps = await prisma.orm.public.Step.where({ lessonId: lesson.id })
+      .select("id", "mediaAssetId", "pictureRemovedAt")
+      .all();
 
     expect(steps.find((step) => step.id === pictured.id)).toMatchObject({
       mediaAssetId: null,
@@ -602,7 +602,7 @@ describe(approveContentFixes, () => {
       pictureRemovedAt: null,
     });
 
-    await expect(prisma.mediaAsset.count({ where: { id: asset.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.MediaAsset.where({ id: asset.id }))).resolves.toBe(1);
   });
 
   it("retires a practice question nothing else asks, and refuses one in a set", async () => {
@@ -632,7 +632,7 @@ describe(approveContentFixes, () => {
     await approve({ fixId: fix.id, key });
 
     await expect(
-      prisma.item.findUniqueOrThrow({ where: { id: standalone.id } }),
+      prisma.orm.public.Item.where({ id: standalone.id }).firstOrThrow(),
     ).resolves.toMatchObject({ retiredAt: expect.any(Date) });
   });
 });
@@ -654,7 +654,7 @@ describe(rejectContentFix, () => {
     ).resolves.toMatchObject({ fix: { status: "rejected" }, status: "decided" });
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } }),
+      prisma.orm.public.ContentFix.where({ id: fix.id }).firstOrThrow(),
     ).resolves.toMatchObject({ deciderId: user.id });
   });
 });
@@ -724,7 +724,7 @@ describe(proposeContentFixRevert, () => {
     ).resolves.toMatchObject({ fix: { status: "applied" } });
 
     await expect(
-      prisma.step.findUniqueOrThrow({ where: { id: pictured.id } }),
+      prisma.orm.public.Step.where({ id: pictured.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       mediaAssetId: asset.id,
       pictureAvailableAt: expect.any(Date),
@@ -763,9 +763,9 @@ describe(proposeContentFixRevert, () => {
       fix: { status: "applied" },
     });
 
-    await expect(prisma.item.findUniqueOrThrow({ where: { id: item.id } })).resolves.toMatchObject({
-      retiredAt: null,
-    });
+    await expect(
+      prisma.orm.public.Item.where({ id: item.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ retiredAt: null });
 
     await expect(approve({ fixId: second.fix.id, key: approver.key })).resolves.toMatchObject({
       fix: { status: "stale" },
@@ -787,16 +787,16 @@ describe(proposeContentFixRevertInAdmin, () => {
     expect(revert).toMatchObject({ fix: { revertsId: fix.id }, status: "proposed" });
 
     await expect(
-      prisma.contentFix.findFirstOrThrow({ where: { revertsId: fix.id } }),
+      prisma.orm.public.ContentFix.where({ revertsId: fix.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       proposerClientId: "admin",
       proposerId: user.id,
       status: "proposed",
     });
 
-    await expect(prisma.step.findUniqueOrThrow({ where: { id: check.id } })).resolves.toMatchObject(
-      { content: { question: "What is 2 plus 2?" } },
-    );
+    await expect(
+      prisma.orm.public.Step.where({ id: check.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ content: { question: "What is 2 plus 2?" } });
 
     const learner = await userFixture();
     mockSession(learner.id);
@@ -843,8 +843,8 @@ describe("content fix approval regressions", () => {
 
       const before =
         kind === "item"
-          ? await prisma.item.findUniqueOrThrow({ where: { id: item.id } })
-          : await prisma.step.findUniqueOrThrow({ where: { id: step.id } });
+          ? await prisma.orm.public.Item.where({ id: item.id }).firstOrThrow()
+          : await prisma.orm.public.Step.where({ id: step.id }).firstOrThrow();
 
       await expect(approve({ fixId: oldRevert.fix.id, key: approver.key })).resolves.toMatchObject({
         fix: { status: "stale" },
@@ -852,8 +852,8 @@ describe("content fix approval regressions", () => {
 
       const after =
         kind === "item"
-          ? await prisma.item.findUniqueOrThrow({ where: { id: item.id } })
-          : await prisma.step.findUniqueOrThrow({ where: { id: step.id } });
+          ? await prisma.orm.public.Item.where({ id: item.id }).firstOrThrow()
+          : await prisma.orm.public.Step.where({ id: step.id }).firstOrThrow();
 
       expect(after).toStrictEqual(before);
     },
@@ -891,7 +891,7 @@ describe("content fix approval regressions", () => {
     ).resolves.toStrictEqual({ status: "forbidden" });
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } }),
+      prisma.orm.public.ContentFix.where({ id: fix.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "proposed" });
   });
 });
@@ -913,11 +913,8 @@ describe("stale removal reverts", () => {
 
       const read = () =>
         kind === "item"
-          ? prisma.item.findUniqueOrThrow({ select: { retiredAt: true }, where: { id: item.id } })
-          : prisma.step.findUniqueOrThrow({
-              select: { mediaAssetId: true },
-              where: { id: step.id },
-            });
+          ? prisma.orm.public.Item.where({ id: item.id }).select("retiredAt").firstOrThrow()
+          : prisma.orm.public.Step.where({ id: step.id }).select("mediaAssetId").firstOrThrow();
 
       await signInProposer();
       const firstRemoval = await proposeFix({ changes, reason: "First removal" });
@@ -1026,11 +1023,10 @@ describe("stale removal reverts", () => {
 
     await expect(
       Promise.all([
-        prisma.lesson.findUniqueOrThrow({
-          select: { description: true, title: true },
-          where: { id: lesson.id },
-        }),
-        prisma.step.findUniqueOrThrow({ select: { mediaAssetId: true }, where: { id: step.id } }),
+        prisma.orm.public.Lesson.where({ id: lesson.id })
+          .select("description", "title")
+          .firstOrThrow(),
+        prisma.orm.public.Step.where({ id: step.id }).select("mediaAssetId").firstOrThrow(),
       ]),
     ).resolves.toStrictEqual([
       { description: "New description", title: lesson.title },

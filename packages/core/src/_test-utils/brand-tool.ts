@@ -58,18 +58,19 @@ export async function customerFixture({
   user: { id: string };
 }) {
   const [draft] = await Promise.all([
-    prisma.onboardingDraft.create({
-      data: {
-        brandProblemId: problemId,
-        language: "en",
-        organizationId,
-        prompt,
-        timeZone: "UTC",
-        userId: user.id,
-      },
+    prisma.orm.public.OnboardingDraft.create({
+      brandProblemId: problemId,
+      language: "en",
+      organizationId,
+      prompt,
+      timeZone: "UTC",
+      userId: user.id,
     }),
-    prisma.brandPerson.create({
-      data: { consentedAt, followedAt: new Date(), organizationId, userId: user.id },
+    prisma.orm.public.BrandPerson.create({
+      consentedAt,
+      followedAt: new Date(),
+      organizationId,
+      userId: user.id,
     }),
   ]);
 

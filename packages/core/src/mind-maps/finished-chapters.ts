@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma, sql } from "@zoonk/db";
+import { type TransactionClient, prisma, queryRows, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { findActiveGoalId } from "../goals/_utils/goal-view";
@@ -8,8 +8,6 @@ import { type FinishedChapter } from "../sessions/completion-contract";
 import { chapterLessonStats } from "./_utils/chapter-lesson-stats";
 import { drawableChapter } from "./_utils/drawable-chapter";
 import { planChapters } from "./_utils/plan-chapters";
-
-type FinishedChapterRow = FinishedChapter & { owesMap: boolean };
 
 /**
  * Pass the write's transaction and the plan items it just marked done or tested out: returns the
@@ -33,7 +31,8 @@ export async function settleFinishedChapters(
     WHERE i.id = ANY(${touched}::uuid[])
   )`;
 
-  const rows = await tx.$queryRaw<FinishedChapterRow[]>`
+  const rows = await queryRows(
+    sql`
     SELECT
       pc.chapter_id AS "chapterId",
       pc.goal_id AS "goalId",
@@ -50,7 +49,10 @@ export async function settleFinishedChapters(
     CROSS JOIN LATERAL (${chapterLessonStats(sql`pc.chapter_id`)}) stats
     WHERE pc.finished AND pc.item_ids && ${touched}::uuid[]
       AND ${drawableChapter}
-    ORDER BY pc.goal_id, pc.plan_position`;
+    ORDER BY pc.goal_id, pc.plan_position`,
+    { chapterId: "pg/text@1", goalId: "pg/text@1", owesMap: "pg/bool@1", title: "pg/text@1" },
+    tx,
+  );
 
   await oweFollowUps({
     db: tx,
@@ -96,10 +98,7 @@ export async function readFinishedChapter(contentIds: unknown): Promise<Finished
     return null;
   }
 
-  const chapter = await prisma.chapter.findUnique({
-    select: { title: true },
-    where: { id: chapterId },
-  });
+  const chapter = await prisma.orm.public.Chapter.where({ id: chapterId }).select("title").first();
 
   return chapter ? { chapterId, goalId, title: chapter.title } : null;
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { listOf, prisma, related } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import {
@@ -10,21 +10,18 @@ import { saveBankWords } from "./_utils/shared-vocabulary";
 import { type SilentRow, listLessonSilentAudio } from "./silent-audio";
 
 async function readLesson(lessonId: string) {
-  return prisma.lesson.findUnique({
-    select: {
-      generatedAt: true,
-      model: true,
-      promptVersion: true,
-      runId: true,
-      sentences: {
-        select: { distractors: true, sentence: { select: { sentence: true } }, sentenceId: true },
-      },
-      steps: { select: { content: true, kind: true, sentenceId: true } },
-      targetLanguage: true,
-      words: { select: { word: { select: { word: true } } } },
-    },
-    where: { id: lessonId },
-  });
+  return prisma.orm.public.Lesson.where({ id: lessonId })
+    .select("generatedAt", "model", "promptVersion", "runId", "targetLanguage")
+    .include("sentences", (links) =>
+      links
+        .select("distractors", "sentenceId")
+        .include("sentence", (sentence) => sentence.select("sentence")),
+    )
+    .include("steps", (steps) => steps.select("content", "kind", "sentenceId"))
+    .include("words", (links) =>
+      links.select("wordId").include("word", (word) => word.select("word")),
+    )
+    .first();
 }
 
 /**
@@ -44,17 +41,17 @@ export async function saveLessonTileWords({
     return [];
   }
 
-  const organization = await prisma.organization.findUniqueOrThrow({
-    where: { slug: AI_ORG_SLUG },
-  });
+  const organization = await prisma.orm.public.Organization.where({
+    slug: AI_ORG_SLUG,
+  }).firstOrThrow();
 
   const toKey = (word: string) => normalizeWordKey({ language: targetLanguage, word });
-  const lessonWordKeys = new Set(lesson.words.map((link) => toKey(link.word.word)));
+  const lessonWordKeys = new Set(lesson.words.map((link) => toKey(related(link.word).word)));
 
   const sentences = new Map(
     lesson.sentences.map((link) => [
       link.sentenceId,
-      { distractors: link.distractors, sentence: link.sentence.sentence },
+      { distractors: listOf(link.distractors), sentence: related(link.sentence).sentence },
     ]),
   );
 

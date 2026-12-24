@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import { type StudySessionBlock, type TransactionClient, executeSql, sql } from "@zoonk/db";
 import { finishLessonChapters, toFinishedChapterIds } from "../../mind-maps/finished-chapters";
 import { type StoryFacts, doneBeat } from "../../sessions/story-facts";
 import { type ProgressChange } from "../../stats/credit-activity";
@@ -71,10 +71,13 @@ export async function recordLessonStoryFacts(
   });
 
   if (block) {
-    await tx.$executeRaw`
+    await executeSql(
+      sql`
       UPDATE study_session_blocks
       SET payload = payload || jsonb_build_object('storyFacts', ${JSON.stringify(facts)}::jsonb)
       WHERE id = ${block.id}::uuid
-    `;
+    `,
+      tx,
+    );
   }
 }

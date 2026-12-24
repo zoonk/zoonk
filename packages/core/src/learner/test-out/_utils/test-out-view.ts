@@ -7,8 +7,8 @@ import {
   inLearnerScript,
 } from "../../../language/reading-script/_utils/learner-script";
 import { getTrueFalseLabels } from "../../../library/exams/true-false-labels";
-import { ITEM_IMAGE_INCLUDE } from "../../../library/items/item-image";
-import { ITEM_SET_INCLUDE, toItemSetView } from "../../../library/items/item-sets";
+import { withItemImage, withItemSet } from "../../../library/items/item-relations";
+import { toItemSetView } from "../../../library/items/item-sets";
 import { itemsReadableBy } from "../../../library/items/question-bank";
 import { parsePlanChangePayload } from "../../../plans/_utils/plan-change-payload";
 import { canUndoChange } from "../../../plans/_utils/plan-change-view";
@@ -50,19 +50,13 @@ export async function loadSittingAnswers({
   tx?: TransactionClient;
   userId: string;
 }) {
-  const answers = await tx.attempt.findMany({
-    orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
-    select: {
-      answer: true,
-      durationMs: true,
-      isCorrect: true,
-      item: { select: { content: true, format: true, set: { select: { kind: true } } } },
-      itemId: true,
-      localDate: true,
-      skillId: true,
-    },
-    where: { focusTestId: testOutId, userId },
-  });
+  const answers = await tx.orm.public.Attempt.where({ focusTestId: testOutId, userId })
+    .orderBy([(row) => row.answeredAt.asc(), (row) => row.id.asc()])
+    .select("answer", "durationMs", "isCorrect", "itemId", "localDate", "skillId")
+    .include("item", (item) =>
+      item.select("content", "format").include("set", (set) => set.select("kind")),
+    )
+    .all();
 
   return answers.filter(
     (answer, index) => answers.findIndex((other) => other.itemId === answer.itemId) === index,
@@ -70,10 +64,11 @@ export async function loadSittingAnswers({
 }
 
 async function loadQuestions(refs: ReturnType<typeof readQuestionRefs>, userId: string) {
-  const rows = await prisma.item.findMany({
-    include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE },
-    where: { ...itemsReadableBy(userId), id: { in: refs.map(({ id }) => id) } },
-  });
+  const rows = await prisma.orm.public.Item.where(itemsReadableBy(userId))
+    .where((item) => item.id.in(refs.map(({ id }) => id)))
+    .with(withItemImage)
+    .with(withItemSet)
+    .all();
 
   return refs.flatMap(({ id, sortsOptions }) => {
     const row = rows.find((candidate) => candidate.id === id);
@@ -169,7 +164,7 @@ export async function readTestOutView({
     finished ? [] : loadQuestions(refs, userId),
     loadSittingAnswers({ testOutId: sitting.id, userId }),
     sitting.chapterId
-      ? prisma.chapter.findUnique({ select: { title: true }, where: { id: sitting.chapterId } })
+      ? prisma.orm.public.Chapter.where({ id: sitting.chapterId }).select("title").first()
       : null,
     loadExamStructure(goal),
     finished || refs.length === 0 ? 0 : countLessonsAhead(goal, refs),

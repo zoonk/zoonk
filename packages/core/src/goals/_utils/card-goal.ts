@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type OnboardingDraft, type TransactionClient } from "@zoonk/db";
+import { type Goal, type OnboardingDraft, type TransactionClient, and, listOf } from "@zoonk/db";
 import { composeGoalWords, readClarifications } from "../goal-clarifications";
 import { type GoalDraft } from "../goal-contract";
 
@@ -75,27 +75,24 @@ export async function findCardGoal(
     return { draft, status: "new" };
   }
 
-  const saved = await tx.onboardingDraft.findFirst({
-    select: {
-      clarifications: true,
-      goals: {
-        orderBy: { createdAt: "desc" },
-        select: { id: true },
-        take: 1,
-        where: { onboardingPlace: card.place, status: { not: "archived" } },
-      },
-      materialIntent: true,
-      prompt: true,
-      sourceIds: true,
-    },
-    where: { id: card.draftId, organizationId, userId },
-  });
+  const saved = await tx.orm.public.OnboardingDraft.where({ id: card.draftId, userId })
+    .with((query) => organizationId !== undefined && query.where({ organizationId }))
+    .select("clarifications", "materialIntent", "prompt", "sourceIds")
+    .include("goals", (goals) =>
+      goals
+        .where((goal) => and(goal.onboardingPlace.eq(card.place), goal.status.neq("archived")))
+        .orderBy((goal) => goal.createdAt.desc())
+        .limit(1)
+        .select("id"),
+    )
+    .first();
 
   if (!saved) {
     return { status: "invalidReference" };
   }
 
-  const { clarifications, goals, prompt, ...material } = saved;
+  const { clarifications, goals, prompt } = saved;
+  const material = { materialIntent: saved.materialIntent, sourceIds: listOf(saved.sourceIds) };
   const [started] = goals;
 
   if (started) {

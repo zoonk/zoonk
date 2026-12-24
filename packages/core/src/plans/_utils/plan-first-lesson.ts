@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, or, prisma } from "@zoonk/db";
 
 export async function findPlanFirstLessonId({
   currentLessonId,
@@ -12,19 +12,27 @@ export async function findPlanFirstLessonId({
   db?: TransactionClient;
   goalId: string;
 }): Promise<string | null> {
-  const first = await db.planItem.findFirst({
-    orderBy: { position: "asc" },
-    select: { lessonId: true },
-    where: {
-      kind: "lesson",
-      plan: {
-        goalId,
-        ...(userId && { goal: { kind: { not: "explain" }, status: "active", userId } }),
-      },
-      status: "todo",
-      ...(currentLessonId && { OR: [{ lessonId: null }, { lessonId: { not: currentLessonId } }] }),
-    },
-  });
+  const first = await db.orm.public.PlanItem.where({ kind: "lesson", status: "todo" })
+    .where((item) => item.plan.some({ goalId }))
+    .with(
+      (query) =>
+        userId &&
+        query.where((item) =>
+          item.plan.some((plan) =>
+            plan.goal.some((goal) =>
+              and(goal.kind.neq("explain"), goal.status.eq("active"), goal.userId.eq(userId)),
+            ),
+          ),
+        ),
+    )
+    .with(
+      (query) =>
+        currentLessonId &&
+        query.where((item) => or(item.lessonId.isNull(), item.lessonId.neq(currentLessonId))),
+    )
+    .orderBy((item) => item.position.asc())
+    .select("lessonId")
+    .first();
 
   return first?.lessonId ?? null;
 }

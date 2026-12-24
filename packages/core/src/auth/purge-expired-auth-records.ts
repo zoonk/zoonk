@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { executeSql, prisma, sql } from "@zoonk/db";
 
 /**
  * A rotated refresh token stays until it expires: presenting one again is how the OAuth provider
@@ -7,15 +7,15 @@ import { prisma } from "@zoonk/db";
  * also deletes the access tokens issued with it.
  */
 async function purgeExpiredOauthTokens(now: Date): Promise<number> {
-  const accessTokens = await prisma.oauthAccessToken.deleteMany({
-    where: { expiresAt: { lt: now } },
-  });
+  const accessTokens = await prisma.orm.public.OauthAccessToken.where((row) =>
+    row.expiresAt.lt(now),
+  ).deleteAndCount();
 
-  const refreshTokens = await prisma.oauthRefreshToken.deleteMany({
-    where: { expiresAt: { lt: now } },
-  });
+  const refreshTokens = await prisma.orm.public.OauthRefreshToken.where((row) =>
+    row.expiresAt.lt(now),
+  ).deleteAndCount();
 
-  return accessTokens.count + refreshTokens.count;
+  return accessTokens + refreshTokens;
 }
 
 export async function purgeExpiredAuthRecords(): Promise<{
@@ -26,18 +26,18 @@ export async function purgeExpiredAuthRecords(): Promise<{
   const now = new Date();
 
   const [sessions, recordsPurged, deviceCodes, oauthTokensPurged] = await Promise.all([
-    prisma.session.deleteMany({ where: { expiresAt: { lt: now } } }),
-    prisma.$executeRaw`
+    prisma.orm.public.Session.where((row) => row.expiresAt.lt(now)).deleteAndCount(),
+    executeSql(sql`
       DELETE FROM access_records
       WHERE created_at < ${now}::timestamp - INTERVAL '6 months'
-    `,
-    prisma.deviceCode.deleteMany({ where: { expiresAt: { lt: now } } }),
+    `),
+    prisma.orm.public.DeviceCode.where((row) => row.expiresAt.lt(now)).deleteAndCount(),
     purgeExpiredOauthTokens(now),
   ]);
 
   return {
-    oauthRecordsPurged: deviceCodes.count + oauthTokensPurged,
+    oauthRecordsPurged: deviceCodes + oauthTokensPurged,
     recordsPurged,
-    sessionsPurged: sessions.count,
+    sessionsPurged: sessions,
   };
 }

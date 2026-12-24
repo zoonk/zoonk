@@ -57,12 +57,12 @@ export async function turnOffStudyReminderEmail(token: string): Promise<"invalid
     return "invalid";
   }
 
-  const updated = await prisma.studyReminder.updateMany({
-    data: { emailOn: false },
-    where: { emailOn: true, userId },
-  });
+  const updated = await prisma.orm.public.StudyReminder.where({
+    emailOn: true,
+    userId,
+  }).updateAndCount({ emailOn: false });
 
-  if (updated.count > 0) {
+  if (updated > 0) {
     revalidateCacheTags([getStudyReminderCacheTag(userId)]);
   }
 

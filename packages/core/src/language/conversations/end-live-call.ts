@@ -47,12 +47,12 @@ async function settle({
   connection: LiveCallConnection;
   reason: LiveCallEndReason;
 }): Promise<{ costMicros: number; seconds: number } | "moved" | null> {
-  return prisma.$transaction(async (transaction) => {
+  return prisma.transaction(async (transaction) => {
     await lockUsageForViewer({ transaction, userId: connection.userId ?? connection.id });
 
-    const current = await transaction.liveCallConnection.findUniqueOrThrow({
-      where: { id: connection.id },
-    });
+    const current = await transaction.orm.public.LiveCallConnection.where({
+      id: connection.id,
+    }).firstOrThrow();
 
     if (
       current.providerSessionId !== connection.providerSessionId ||
@@ -135,7 +135,7 @@ export async function endLiveCall({
   cutsOff?: boolean;
   reason: LiveCallEndReason;
 }): Promise<EndLiveCallResult> {
-  const connection = await prisma.liveCallConnection.findUnique({ where: { id: connectionId } });
+  const connection = await prisma.orm.public.LiveCallConnection.where({ id: connectionId }).first();
 
   if (!connection) {
     return { status: "notFound" };
@@ -159,10 +159,10 @@ export async function endLiveCall({
   const closing = unanswered ? null : await closeSession(call);
 
   if (closing === "held") {
-    await prisma.liveCallConnection.updateMany({
-      data: { lastActiveAt: new Date() },
-      where: { id: connection.id, state: "live" },
-    });
+    await prisma.orm.public.LiveCallConnection.where({
+      id: connection.id,
+      state: "live",
+    }).updateAndCount({ lastActiveAt: new Date() });
 
     return { status: "held" };
   }

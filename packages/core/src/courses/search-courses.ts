@@ -1,17 +1,40 @@
 import "server-only";
-import { type CourseGetPayload, type Organization, getListedCourseWhere, prisma } from "@zoonk/db";
-import { clampQueryItems, escapeLike } from "@zoonk/db/utils";
+import {
+  type Filter,
+  type Organization,
+  and,
+  countRows,
+  getListedCourseWhere,
+  likePattern,
+  not,
+  prisma,
+} from "@zoonk/db";
+import { clampQueryItems } from "@zoonk/db/utils";
 import { DEFAULT_SEARCH_LIMIT } from "@zoonk/utils/search";
 import { normalizeString } from "@zoonk/utils/string";
-import { getSearchLanguageFilter } from "../_utils/search-language-filter";
 
-type CourseSearchRow = CourseGetPayload<{ include: { organization: true } }>;
+function findCourseRows({
+  limit,
+  offset,
+  where,
+}: {
+  limit: number;
+  offset: number;
+  where: Filter<"Course">;
+}) {
+  return prisma.orm.public.Course.where(where)
+    .orderBy([(course) => course.createdAt.desc(), (course) => course.id.desc()])
+    .offset(offset)
+    .limit(limit)
+    .include("organization")
+    .all();
+}
+
+type CourseSearchRow = Awaited<ReturnType<typeof findCourseRows>>[number];
 
 type CourseWithOrganization = Omit<CourseSearchRow, "organization"> & {
   organization: Organization;
 };
-
-type CourseSearchWhere = ReturnType<typeof getListedCourseWhere>;
 
 type SearchCoursesParams = {
   filterByLanguage?: boolean;
@@ -21,7 +44,7 @@ type SearchCoursesParams = {
   offset?: number;
 };
 
-type CourseSearchSegment = { bucketIndex: number; skip: number; take: number };
+type CourseSearchSegment = { skip: number; take: number; where: Filter<"Course"> };
 
 function hasCourseSearchOrganization(course: CourseSearchRow): course is CourseWithOrganization {
   return course.organization !== null;
@@ -33,28 +56,30 @@ function getCourseSearchBuckets({
   language,
   normalizedSearch,
 }: {
-  baseWhere: CourseSearchWhere;
+  baseWhere: Filter<"Course">;
   filterByLanguage?: boolean;
   language?: string;
   normalizedSearch: string;
-}): CourseSearchWhere[] {
-  const exactMatchWhere = { ...baseWhere, normalizedTitle: normalizedSearch };
+}): Filter<"Course">[] {
+  const exactMatchWhere: Filter<"Course"> = (course, tools) =>
+    and(baseWhere(course, tools), course.normalizedTitle.eq(normalizedSearch));
 
-  const containsMatchWhere = {
-    ...baseWhere,
-    NOT: { normalizedTitle: normalizedSearch },
-    normalizedTitle: { contains: escapeLike(normalizedSearch), mode: "insensitive" as const },
-  };
+  const containsMatchWhere: Filter<"Course"> = (course, tools) =>
+    and(
+      baseWhere(course, tools),
+      not(course.normalizedTitle.eq(normalizedSearch)),
+      course.normalizedTitle.ilike(likePattern.contains(normalizedSearch)),
+    );
 
   if (!language || filterByLanguage) {
     return [exactMatchWhere, containsMatchWhere];
   }
 
   return [
-    { ...exactMatchWhere, language },
-    { ...containsMatchWhere, language },
-    { ...exactMatchWhere, language: { not: language } },
-    { ...containsMatchWhere, language: { not: language } },
+    (course, tools) => and(exactMatchWhere(course, tools), course.language.eq(language)),
+    (course, tools) => and(containsMatchWhere(course, tools), course.language.eq(language)),
+    (course, tools) => and(exactMatchWhere(course, tools), course.language.neq(language)),
+    (course, tools) => and(containsMatchWhere(course, tools), course.language.neq(language)),
   ];
 }
 
@@ -68,12 +93,14 @@ function getCourseSearchSegment({
   bucketIndex,
   limit,
   offset,
+  where,
 }: {
   bucketCount: number;
   bucketCounts: number[];
   bucketIndex: number;
   limit: number;
   offset: number;
+  where: Filter<"Course">;
 }): CourseSearchSegment | null {
   const bucketStart = sumCourseSearchResults(bucketCounts.slice(0, bucketIndex));
   const bucketEnd = bucketStart + bucketCount;
@@ -85,7 +112,7 @@ function getCourseSearchSegment({
     return null;
   }
 
-  return { bucketIndex, skip: overlapStart - bucketStart, take: overlapEnd - overlapStart };
+  return { skip: overlapStart - bucketStart, take: overlapEnd - overlapStart, where };
 }
 
 function isCourseSearchSegment(
@@ -96,16 +123,25 @@ function isCourseSearchSegment(
 
 function getCourseSearchSegments({
   bucketCounts,
+  buckets,
   limit,
   offset,
 }: {
   bucketCounts: number[];
+  buckets: Filter<"Course">[];
   limit: number;
   offset: number;
 }): CourseSearchSegment[] {
-  return bucketCounts
-    .map((bucketCount, bucketIndex) =>
-      getCourseSearchSegment({ bucketCount, bucketCounts, bucketIndex, limit, offset }),
+  return buckets
+    .map((where, bucketIndex) =>
+      getCourseSearchSegment({
+        bucketCount: bucketCounts[bucketIndex] ?? 0,
+        bucketCounts,
+        bucketIndex,
+        limit,
+        offset,
+        where,
+      }),
     )
     .filter((segment) => isCourseSearchSegment(segment));
 }
@@ -114,18 +150,11 @@ async function searchFirstCourseRows({
   buckets,
   limit,
 }: {
-  buckets: CourseSearchWhere[];
+  buckets: Filter<"Course">[];
   limit: number;
 }): Promise<CourseWithOrganization[]> {
   const pages = await Promise.all(
-    buckets.map((where) =>
-      prisma.course.findMany({
-        include: { organization: true },
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        take: limit,
-        where,
-      }),
-    ),
+    buckets.map((where) => findCourseRows({ limit, offset: 0, where })),
   );
 
   return pages
@@ -147,7 +176,9 @@ async function searchCourseRows({
   normalizedSearch: string;
   offset: number;
 }): Promise<CourseWithOrganization[]> {
-  const baseWhere = getListedCourseWhere(getSearchLanguageFilter({ filterByLanguage, language }));
+  const baseWhere = getListedCourseWhere(
+    filterByLanguage && language ? (course) => course.language.eq(language) : undefined,
+  );
 
   const buckets = getCourseSearchBuckets({
     baseWhere,
@@ -160,19 +191,14 @@ async function searchCourseRows({
     return searchFirstCourseRows({ buckets, limit });
   }
 
-  const bucketCounts = await Promise.all(buckets.map((where) => prisma.course.count({ where })));
-  const segments = getCourseSearchSegments({ bucketCounts, limit, offset });
+  const bucketCounts = await Promise.all(
+    buckets.map((where) => countRows(prisma.orm.public.Course.where(where))),
+  );
+
+  const segments = getCourseSearchSegments({ bucketCounts, buckets, limit, offset });
 
   const pages = await Promise.all(
-    segments.map((segment) =>
-      prisma.course.findMany({
-        include: { organization: true },
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        skip: segment.skip,
-        take: segment.take,
-        where: buckets[segment.bucketIndex],
-      }),
-    ),
+    segments.map(({ skip, take, where }) => findCourseRows({ limit: take, offset: skip, where })),
   );
 
   return pages.flat().filter((course) => hasCourseSearchOrganization(course));

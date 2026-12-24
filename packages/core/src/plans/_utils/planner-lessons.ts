@@ -1,5 +1,14 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Filter,
+  type Goal,
+  type TransactionClient,
+  and,
+  likePattern,
+  not,
+  prisma,
+  related,
+} from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { loadCourseOutline } from "../../goals/_utils/course-outline";
 import { type CourseOutlineChapter } from "../../goals/_utils/course-plan-graph";
@@ -40,56 +49,53 @@ async function loadLessons({
   userId: string | null;
   withToolChapters: boolean;
 }): Promise<CourseOrderedLesson[]> {
-  const rows = await db.lessonSkill.findMany({
-    select: {
-      lesson: {
-        select: {
-          chapters: {
-            select: {
-              chapter: {
-                select: {
-                  courses: {
-                    orderBy: { createdAt: "asc" },
-                    select: { courseId: true, level: true, position: true },
-                  },
-                  tools: true,
-                },
-              },
-              chapterId: true,
-              position: true,
-            },
-            where: { chapter: libraryRowsVisibleTo(userId) },
-          },
-          createdAt: true,
-          estimatedMinutes: true,
-          homeChapterId: true,
-          id: true,
-          title: true,
-        },
-      },
-      skillId: true,
-    },
-    where: {
-      AND: getBankLessonFilter(bank),
-      lesson: {
-        ...libraryRowsVisibleTo(userId),
-        NOT: [
-          QUICK_LESSON_KEY_WHERE,
-          SECOND_TAKE_KEY_WHERE,
-          { identityKey: { contains: "plan-deepening:" } },
-        ],
-        setAsideAt: null,
-      },
-      skillId: { in: skillIds },
-    },
-  });
+  const visible = libraryRowsVisibleTo(userId);
+
+  const rows = await db.orm.public.LessonSkill.where(getBankLessonFilter(bank))
+    .where((tag, tools) =>
+      and(
+        tag.skillId.in(skillIds),
+        tag.lesson.some((lesson) =>
+          and(
+            visible(lesson),
+            not(QUICK_LESSON_KEY_WHERE(lesson, tools)),
+            not(SECOND_TAKE_KEY_WHERE(lesson, tools)),
+            not(lesson.identityKey.like(likePattern.contains("plan-deepening:"))),
+            lesson.setAsideAt.isNull(),
+          ),
+        ),
+      ),
+    )
+    .select("skillId")
+    .include("lesson", (lessons) =>
+      lessons
+        .select("createdAt", "estimatedMinutes", "homeChapterId", "id", "title")
+        .include("chapters", (entries) =>
+          entries
+            .where((entry) => entry.chapter.some(visible))
+            .select("chapterId", "position")
+            .include("chapter", (chapters) =>
+              chapters
+                .select("tools")
+                .include("courses", (placements) =>
+                  placements
+                    .orderBy((placement) => placement.createdAt.asc())
+                    .select("courseId", "level", "position"),
+                ),
+            ),
+        ),
+    )
+    .all();
 
   const taught = rows.flatMap((row) => {
-    const places = withToolChapters
-      ? row.lesson.chapters
-      : row.lesson.chapters.filter((entry) => !needsTool(entry.chapter.tools));
+    const lesson = related(row.lesson);
+    const listed = lesson.chapters.map((entry) => ({ ...entry, chapter: related(entry.chapter) }));
 
-    if (places.length === 0 && row.lesson.chapters.length > 0) {
+    const places = withToolChapters
+      ? listed
+      : listed.filter((entry) => !needsTool(entry.chapter.tools));
+
+    if (places.length === 0 && listed.length > 0) {
       return [];
     }
 
@@ -100,7 +106,7 @@ async function loadLessons({
       skillId: row.skillId,
     });
 
-    return chapters ? [{ ...row, chapters }] : [];
+    return chapters ? [{ chapters, lesson, skillId: row.skillId }] : [];
   });
 
   const lessons = new Map(taught.map((row) => [row.lesson.id, row]));
@@ -184,22 +190,32 @@ async function withGoalCourse({
   }
 
   const visible = libraryRowsVisibleTo(userId);
-  const inCourse = { ...visible, courses: { some: { courseId: primaryCourseId } } };
+
+  const inCourse: Filter<"Chapter"> = (chapter) =>
+    and(visible(chapter), chapter.courses.some({ courseId: primaryCourseId }));
 
   const [byLesson, byChapter] = await Promise.all([
-    db.lessonSkill.findMany({
-      distinct: ["skillId"],
-      select: { skillId: true },
-      where: {
-        lesson: { ...visible, chapters: { some: { chapter: inCourse } }, setAsideAt: null },
-        skillId: { in: unlisted },
-      },
-    }),
-    db.chapterSkill.findMany({
-      distinct: ["skillId"],
-      select: { skillId: true },
-      where: { chapter: inCourse, skillId: { in: unlisted } },
-    }),
+    db.orm.public.LessonSkill.where((tag) =>
+      and(
+        tag.skillId.in(unlisted),
+        tag.lesson.some((lesson) =>
+          and(
+            visible(lesson),
+            lesson.chapters.some((entry) => entry.chapter.some(inCourse)),
+            lesson.setAsideAt.isNull(),
+          ),
+        ),
+      ),
+    )
+      .select("skillId")
+      .distinct("skillId")
+      .all(),
+    db.orm.public.ChapterSkill.where((tag) =>
+      and(tag.chapter.some(inCourse), tag.skillId.in(unlisted)),
+    )
+      .select("skillId")
+      .distinct("skillId")
+      .all(),
   ]);
 
   const taught = [...new Set([...byLesson, ...byChapter].map((row) => row.skillId))];

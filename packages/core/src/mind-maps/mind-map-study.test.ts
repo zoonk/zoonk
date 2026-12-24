@@ -1,5 +1,5 @@
 import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
-import { DbNull, prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
   chapterLessonFixture,
@@ -7,7 +7,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { getUsagePeriodStarts, getUsageResets } from "../entitlements/_utils/usage-periods";
@@ -36,15 +36,18 @@ const structure: MindMapStructure = {
 const lessonMap = { ideas: [{ text: "Atoms are tiny." }] };
 
 function writeLessons(lessonIds: readonly string[]) {
-  return prisma.lesson.updateMany({
-    data: { contentStatus: "completed", summary: lessonMap },
-    where: { id: { in: [...lessonIds] } },
+  return prisma.orm.public.Lesson.where((lesson) => lesson.id.in([...lessonIds])).updateAndCount({
+    contentStatus: "completed",
+    summary: lessonMap,
   });
 }
 
 function drawMap(chapterId: string) {
-  return prisma.chapterMindMap.create({
-    data: { chapterId, language: "en", status: "completed", structure },
+  return prisma.orm.public.ChapterMindMap.create({
+    chapterId,
+    language: "en",
+    status: "completed",
+    structure,
   });
 }
 
@@ -72,7 +75,7 @@ async function writtenCourseGoal() {
 }
 
 function countMapClaims(userId: string) {
-  return prisma.usageRecord.count({ where: { kind: "mindMap", userId } });
+  return countRows(prisma.orm.public.UsageRecord.where({ kind: "mindMap", userId }));
 }
 
 describe("mind maps study page", () => {
@@ -108,7 +111,7 @@ describe("mind maps study page", () => {
 
   it("keeps an exam goal to its plan's chapters", async () => {
     const { beginner, goal } = await writtenCourseGoal();
-    await prisma.goal.update({ data: { kind: "exam" }, where: { id: goal.id } });
+    await found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ kind: "exam" }));
 
     const list = await readyList(goal.id);
 
@@ -123,13 +126,25 @@ describe("mind maps study page", () => {
     const { beginner, extra, first, goal, lessons, second } = await writtenCourseGoal();
     const [labelless, staged, unwritten, broken] = lessons;
 
+    assert(staged);
+    assert(unwritten);
+    assert(broken);
+
     await Promise.all([
-      prisma.lesson.update({
-        data: { stagedSummary: lessonMap, summary: DbNull },
-        where: { id: staged?.id },
-      }),
-      prisma.lesson.update({ data: { contentStatus: "pending" }, where: { id: unwritten?.id } }),
-      prisma.lesson.update({ data: { summary: { ideas: [] } }, where: { id: broken?.id } }),
+      found(
+        prisma.orm.public.Lesson.where({ id: staged.id }).updateAll({
+          stagedSummary: lessonMap,
+          summary: null,
+        }),
+      ),
+      found(
+        prisma.orm.public.Lesson.where({ id: unwritten.id }).updateAll({
+          contentStatus: "pending",
+        }),
+      ),
+      found(
+        prisma.orm.public.Lesson.where({ id: broken.id }).updateAll({ summary: { ideas: [] } }),
+      ),
     ]);
 
     const list = await readyList(goal.id);
@@ -168,10 +183,9 @@ describe("mind maps study page", () => {
     await Promise.all([
       chapterLessonFixture({ chapterId: second, lessonId: shared?.id ?? "", position: 2 }),
       chapterLessonFixture({ chapterId: beginner.id, lessonId: shared?.id ?? "", position: 1 }),
-      prisma.lesson.updateMany({
-        data: { contentStatus: "pending" },
-        where: { id: { in: secondLessons.map((lesson) => lesson.id) } },
-      }),
+      prisma.orm.public.Lesson.where((row) =>
+        row.id.in(secondLessons.map((lesson) => lesson.id)),
+      ).updateAndCount({ contentStatus: "pending" }),
     ]);
 
     await saveMindMap({ goalId: goal.id, kind: "lesson", saved: true, targetId: shared?.id ?? "" });
@@ -209,12 +223,20 @@ describe("mind maps study page", () => {
     const saves = await Promise.all(asks.map((ask) => saveMindMap(ask)));
 
     expect(saves).toStrictEqual(asks.map(() => ({ saved: true, status: "ready" })));
-    await expect(prisma.savedMindMap.count({ where: { goalId: goal.id } })).resolves.toBe(3);
 
     await expect(
-      prisma.milestone.count({
-        where: { key: "hexagon", kind: "glasses", shownAt: null, userId: goal.userId },
-      }),
+      countRows(prisma.orm.public.SavedMindMap.where({ goalId: goal.id })),
+    ).resolves.toBe(3);
+
+    await expect(
+      countRows(
+        prisma.orm.public.Milestone.where({
+          key: "hexagon",
+          kind: "glasses",
+          shownAt: null,
+          userId: goal.userId,
+        }),
+      ),
     ).resolves.toBe(1);
 
     const list = await readyList(goal.id);
@@ -283,9 +305,12 @@ describe("mind maps study page", () => {
     await saveMindMap({ goalId: goal.id, kind: "chapter", saved: true, targetId: first });
 
     await Promise.all([
-      prisma.planItem.deleteMany({ where: { chapterId: first } }),
-      prisma.courseChapter.deleteMany({ where: { chapterId: first, courseId: course.id } }),
-      prisma.chapter.update({ data: { title: "Renamed" }, where: { id: first } }),
+      prisma.orm.public.PlanItem.where({ chapterId: first }).deleteAndCount(),
+      prisma.orm.public.CourseChapter.where({
+        chapterId: first,
+        courseId: course.id,
+      }).deleteAndCount(),
+      found(prisma.orm.public.Chapter.where({ id: first }).updateAll({ title: "Renamed" })),
     ]);
 
     const list = await readyList(goal.id);
@@ -348,14 +373,15 @@ describe("making all of a goal's chapter maps", () => {
     await expect(countMapClaims(user.id)).resolves.toBe(3);
 
     await expect(
-      prisma.chapterMindMap.findMany({
-        select: { chapterId: true },
-        where: { chapterId: { in: [first, second, beginner.id] }, status: "running" },
-      }),
+      prisma.orm.public.ChapterMindMap.where((row) =>
+        and(row.chapterId.in([first, second, beginner.id]), row.status.eq("running")),
+      )
+        .select("chapterId")
+        .all(),
     ).resolves.toStrictEqual([{ chapterId: first }]);
 
     await expect(
-      prisma.followUp.findMany({ select: { input: true, kind: true }, where: { userId: user.id } }),
+      prisma.orm.public.FollowUp.where({ userId: user.id }).select("input", "kind").all(),
     ).resolves.toStrictEqual([
       {
         input: {
@@ -381,10 +407,11 @@ describe("making all of a goal's chapter maps", () => {
     const { beginner, first, goal, lessons, second } = await writtenCourseGoal();
     await drawMap(first);
 
-    await prisma.lesson.update({
-      data: { contentStatus: "pending" },
-      where: { id: lessons[2]?.id },
-    });
+    assert(lessons[2]);
+
+    await found(
+      prisma.orm.public.Lesson.where({ id: lessons[2].id }).updateAll({ contentStatus: "pending" }),
+    );
 
     await expect(readyList(goal.id)).resolves.toMatchObject({
       createOffer: { eligible: 1, needLessons: 1, startable: 1, stop: null },
@@ -402,8 +429,10 @@ describe("making all of a goal's chapter maps", () => {
     const { first, goal, user } = await writtenCourseGoal();
     const input = { chapterId: first, goalId: goal.id };
 
-    await prisma.chapterMindMap.create({
-      data: { chapterId: first, language: "en", status: "failed" },
+    await prisma.orm.public.ChapterMindMap.create({
+      chapterId: first,
+      language: "en",
+      status: "failed",
     });
 
     await usageRecordsFixture({
@@ -432,9 +461,8 @@ describe("making all of a goal's chapter maps", () => {
     const unwritten = [...lessons.slice(2), extra].map((lesson) => lesson.id);
 
     await Promise.all([
-      prisma.lesson.updateMany({
-        data: { contentStatus: "pending" },
-        where: { id: { in: unwritten } },
+      prisma.orm.public.Lesson.where((row) => row.id.in(unwritten)).updateAndCount({
+        contentStatus: "pending",
       }),
       usageRecordsFixture({ count: 2, createdAt: new Date(), kind: "mindMap", userId: user.id }),
     ]);
@@ -442,8 +470,11 @@ describe("making all of a goal's chapter maps", () => {
     await requestGoalMindMaps({ goalId: goal.id });
 
     // Its run started, then failed.
-    await prisma.followUp.deleteMany({ where: { userId: user.id } });
-    await prisma.chapterMindMap.update({ data: { status: "failed" }, where: { chapterId: first } });
+    await prisma.orm.public.FollowUp.where({ userId: user.id }).deleteAndCount();
+
+    await found(
+      prisma.orm.public.ChapterMindMap.where({ chapterId: first }).updateAll({ status: "failed" }),
+    );
 
     await expect(readyList(goal.id)).resolves.toMatchObject({
       chapters: [{ status: "failed" }, { status: "available" }, { chapterId: beginner.id }],
@@ -504,7 +535,7 @@ describe("making all of a goal's chapter maps", () => {
 
 async function guestCourseGoal() {
   const guest = await userFixture();
-  await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+  await found(prisma.orm.public.User.where({ id: guest.id }).updateAll({ isAnonymous: true }));
   const fixture = await courseGoalFixture({ userId: guest.id });
   await writeLessons(fixture.lessons.map((lesson) => lesson.id));
   mockGuestSession(guest.id);
@@ -512,16 +543,16 @@ async function guestCourseGoal() {
 }
 
 function spendGuestDay() {
-  return prisma.guestSpendDay.create({
-    data: {
-      day: getUsagePeriodStarts(new Date()).day,
-      spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
-    },
+  return prisma.orm.public.GuestSpendDay.create({
+    day: getUsagePeriodStarts(new Date()).day,
+    spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
   });
 }
 
 function readGuestSpend() {
-  return prisma.guestSpendDay.findUnique({ where: { day: getUsagePeriodStarts(new Date()).day } });
+  return prisma.orm.public.GuestSpendDay.where({
+    day: getUsagePeriodStarts(new Date()).day,
+  }).first();
 }
 
 describe("a guest making all chapter maps", () => {
@@ -561,11 +592,9 @@ describe("a guest making all chapter maps", () => {
   });
 
   it("starts nothing once the day all guests share is spent", async () => {
-    await prisma.guestSpendDay.create({
-      data: {
-        day: getUsagePeriodStarts(new Date()).day,
-        spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
-      },
+    await prisma.orm.public.GuestSpendDay.create({
+      day: getUsagePeriodStarts(new Date()).day,
+      spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
     });
 
     const { goal, guest } = await guestCourseGoal();
@@ -578,6 +607,9 @@ describe("a guest making all chapter maps", () => {
     });
 
     await expect(countMapClaims(guest.id)).resolves.toBe(0);
-    await expect(prisma.followUp.count({ where: { userId: guest.id } })).resolves.toBe(0);
+
+    await expect(countRows(prisma.orm.public.FollowUp.where({ userId: guest.id }))).resolves.toBe(
+      0,
+    );
   });
 });

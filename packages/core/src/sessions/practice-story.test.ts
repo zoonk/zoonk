@@ -1,11 +1,11 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mistakeShowing, pickInMistake } from "../_test-utils/shown-choice";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
@@ -39,8 +39,14 @@ describe("a mistakes practice block's story", () => {
       userId: user.id,
     });
 
+    assert(fixture.planItems[0]);
+
     await Promise.all([
-      prisma.planItem.update({ data: { status: "done" }, where: { id: fixture.planItems[0]?.id } }),
+      found(
+        prisma.orm.public.PlanItem.where({ id: fixture.planItems[0].id }).updateAll({
+          status: "done",
+        }),
+      ),
       dueSkillFixture({ skillId: firstSkill?.id ?? "", userId: user.id }),
     ]);
 

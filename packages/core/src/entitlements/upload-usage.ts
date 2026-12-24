@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, found } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
@@ -33,17 +33,20 @@ async function uploadRefusal({
     const starts = getUsagePeriodStarts(now);
     const period = decision.limit.period;
 
-    const first = await transaction.usageRecord.findFirst({
-      orderBy: { expiresAt: "asc" },
-      select: { expiresAt: true },
-      where: {
-        expiresAt: { gt: now },
-        kind: "upload",
-        releasedAt: null,
-        userId,
-        ...(period === "total" ? {} : { createdAt: { gte: starts[period] } }),
-      },
-    });
+    const first = await transaction.orm.public.UsageRecord.where({
+      kind: "upload",
+      releasedAt: null,
+      userId,
+    })
+      .where((row) =>
+        and(
+          row.expiresAt.gt(now),
+          ...(period === "total" ? [] : [row.createdAt.gte(starts[period])]),
+        ),
+      )
+      .orderBy((row) => row.expiresAt.asc())
+      .select("expiresAt")
+      .first();
 
     if (first?.expiresAt) {
       const retryAfterSeconds = Math.ceil(
@@ -76,33 +79,40 @@ async function admitUpload({
     await lockUsageForViewer({ transaction, userId });
     const now = new Date();
 
-    const held = await transaction.usageRecord.findUnique({
-      where: { userUsageTarget: { kind: "upload", targetId, userId } },
-    });
+    const held = await transaction.orm.public.UsageRecord.where({
+      kind: "upload",
+      targetId,
+      userId,
+    }).first();
 
     // A token signed by the preceding release already counted under the file's path.
     const legacy = held && !held.expiresAt && !expiresAt && !held.countedAt && !held.releasedAt;
 
     if (legacy || (held?.expiresAt && held.expiresAt > now && !held.releasedAt)) {
       if (expiresAt && held.expiresAt) {
-        await transaction.usageRecord.update({
-          data: { signings: (held.signings ?? 1) + 1 },
-          where: { id: held.id },
-        });
+        await found(
+          transaction.orm.public.UsageRecord.where({ id: held.id }).updateAll({
+            signings: (held.signings ?? 1) + 1,
+          }),
+        );
 
         return { expiresAt: held.expiresAt, recordId: held.id, recorded: false, status: "allowed" };
       }
 
-      await transaction.usageRecord.update({
-        data: { expiresAt: null, targetId: held.id },
-        where: { id: held.id },
-      });
+      await found(
+        transaction.orm.public.UsageRecord.where({ id: held.id }).updateAll({
+          expiresAt: null,
+          targetId: held.id,
+        }),
+      );
 
       return { expiresAt: null, recordId: held.id, recorded: true, status: "allowed" };
     }
 
     if (held) {
-      await transaction.usageRecord.update({ data: { targetId: held.id }, where: { id: held.id } });
+      await found(
+        transaction.orm.public.UsageRecord.where({ id: held.id }).updateAll({ targetId: held.id }),
+      );
     }
 
     const key = expiresAt ? targetId : randomUUID();
@@ -159,17 +169,14 @@ export async function releaseUploadInWrite({
   transaction: TransactionClient;
   userId: string;
 }) {
-  return transaction.usageRecord.updateMany({
-    data: { releasedAt: new Date() },
-    where: {
-      countedAt: null,
-      expiresAt: null,
-      id: recordId,
-      kind: "upload",
-      releasedAt: null,
-      userId,
-    },
-  });
+  return transaction.orm.public.UsageRecord.where({
+    countedAt: null,
+    expiresAt: null,
+    id: recordId,
+    kind: "upload",
+    releasedAt: null,
+    userId,
+  }).updateAndCount({ releasedAt: new Date() });
 }
 
 export async function releaseUpload(
@@ -186,34 +193,34 @@ export async function releaseUpload(
 
   await writeLearnerChange({ userId }, async (transaction) => {
     if (!signing) {
-      const { count } = await releaseUploadInWrite({ recordId, transaction, userId });
+      const count = await releaseUploadInWrite({ recordId, transaction, userId });
       return count ? true : unchanged(false);
     }
 
-    const where = {
+    const hold = await transaction.orm.public.UsageRecord.where({
       countedAt: null,
-      expiresAt: { not: null },
       id: recordId,
-      kind: "upload" as const,
+      kind: "upload",
       userId,
-    };
-
-    const hold = await transaction.usageRecord.findFirst({ where });
+    })
+      .where((row) => row.expiresAt.isNotNull())
+      .first();
 
     if (!hold) {
       return unchanged(false);
     }
 
     if ((hold.signings ?? 1) > 1) {
-      await transaction.usageRecord.update({
-        data: { signings: { decrement: 1 } },
-        where: { id: recordId },
-      });
+      await found(
+        transaction.orm.public.UsageRecord.where({ id: recordId }).updateAll(
+          (current, { fns }) => ({ signings: fns.subtract(current.signings, 1) }),
+        ),
+      );
 
       return true;
     }
 
-    await transaction.usageRecord.delete({ where: { id: recordId } });
+    await found(transaction.orm.public.UsageRecord.where({ id: recordId }).deleteAll());
 
     if (hold.guestSpendMicros) {
       await refundGuestSpend({

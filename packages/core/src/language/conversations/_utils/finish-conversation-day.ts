@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, jsonAt, prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../../cache/tags";
 import { getLearnerTimeZone } from "../../../learner/_utils/goal-time-zone";
@@ -38,21 +38,27 @@ export async function finishConversationDay({
     return { status: "notFound" as const };
   }
 
+  const { studyBlockId } = finished.row;
+
   if (finished.row.status === "completed") {
     const timeZone = await getLearnerTimeZone({ timeZone: input.timeZone, userId });
     const source = { id: conversationId, kind: "conversation" };
 
-    const block = finished.row.studyBlockId
-      ? await prisma.studySessionBlock.findFirst({
-          select: { id: true, sessionId: true },
-          where: { id: finished.row.studyBlockId, session: { userId } },
-        })
+    const block = studyBlockId
+      ? await prisma.orm.public.StudySessionBlock.where({ id: studyBlockId })
+          .where((row) => row.session.some({ userId }))
+          .select("id", "sessionId")
+          .first()
       : null;
 
-    const callEvent = await prisma.learningEvent.findFirst({
-      select: { contentIds: true },
-      where: { contentIds: { equals: conversationId, path: ["conversationId"] }, userId },
-    });
+    const callEvent = await prisma.orm.public.LearningEvent.where((row, tools) =>
+      and(
+        jsonAt(tools, row.contentIds, ["conversationId"]).eq(conversationId),
+        row.userId.eq(userId),
+      ),
+    )
+      .select("contentIds")
+      .first();
 
     const celebration = await celebrateProgress({
       preferredGlasses: prefersGlasses(callEvent?.contentIds, "heart"),

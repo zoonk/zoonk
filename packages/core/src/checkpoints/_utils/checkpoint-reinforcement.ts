@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, prisma } from "@zoonk/db";
+import { type StudySessionBlock, and, prisma } from "@zoonk/db";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { REINFORCEMENT_LESSONS, getMissedSkills } from "../checkpoint-rules";
@@ -23,11 +23,16 @@ export async function loadCheckpointReinforcement({
     return [];
   }
 
-  const answers = await prisma.attempt.findMany({
-    orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
-    select: { isCorrect: true, itemId: true, skillId: true },
-    where: { itemId: { in: getBlockItemIds(payload) }, studySessionId: block.sessionId, userId },
-  });
+  const answers = await prisma.orm.public.Attempt.where((row) =>
+    and(
+      row.itemId.in(getBlockItemIds(payload)),
+      row.studySessionId.eq(block.sessionId),
+      row.userId.eq(userId),
+    ),
+  )
+    .orderBy([(row) => row.answeredAt.asc(), (row) => row.id.asc()])
+    .select("isCorrect", "itemId", "skillId")
+    .all();
 
   const latest = new Map(answers.map((answer) => [answer.itemId, answer]));
   const skillIds = getMissedSkills([...latest.values()]);
@@ -36,12 +41,12 @@ export async function loadCheckpointReinforcement({
     return [];
   }
 
-  return prisma.lesson.findMany({
-    orderBy: { id: "asc" },
-    select: { id: true },
-    take: REINFORCEMENT_LESSONS,
-    where: { ...startableLessonWhere(userId), skills: { some: { skillId: { in: skillIds } } } },
-  });
+  return prisma.orm.public.Lesson.where(startableLessonWhere(userId))
+    .where((row) => row.skills.some((entry) => entry.skillId.in(skillIds)))
+    .orderBy((row) => row.id.asc())
+    .limit(REINFORCEMENT_LESSONS)
+    .select("id")
+    .all();
 }
 
 export async function loadResultReinforcement({
@@ -51,17 +56,18 @@ export async function loadResultReinforcement({
   result: CheckpointResult | null;
   userId: string;
 }) {
-  if (!result || result.passed || !result.studySessionBlockId || !result.studySessionId) {
+  const { studySessionBlockId, studySessionId } = result ?? {};
+
+  if (!result || result.passed || !studySessionBlockId || !studySessionId) {
     return [];
   }
 
-  const block = await prisma.studySessionBlock.findFirst({
-    where: {
-      id: result.studySessionBlockId,
-      session: { userId },
-      sessionId: result.studySessionId,
-    },
-  });
+  const block = await prisma.orm.public.StudySessionBlock.where({
+    id: studySessionBlockId,
+    sessionId: studySessionId,
+  })
+    .where((row) => row.session.some({ userId }))
+    .first();
 
   return loadCheckpointReinforcement({ block, userId });
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { executeSql, prisma, related, sql } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { COURSE_QUESTION_LIMIT } from "../course-search";
 import { readCourseBank } from "./course-placement-bank";
@@ -13,28 +13,27 @@ export async function recordPlacementPrepared({
   goalId: string;
   planRunId: string | null;
 }): Promise<void> {
-  const plan = await prisma.plan.findUnique({
-    select: { goal: { select: { userId: true } }, id: true },
-    where: { goalId },
-  });
+  const plan = await prisma.orm.public.Plan.where({ goalId })
+    .select("id")
+    .include("goal", (goal) => goal.select("userId"))
+    .first();
 
   if (!plan) {
     return;
   }
 
-  await prisma.$transaction(async (tx) => {
-    await lockLearner(tx, { lockPlanIds: [plan.id], userId: plan.goal.userId });
+  await prisma.transaction(async (tx) => {
+    await lockLearner(tx, { lockPlanIds: [plan.id], userId: related(plan.goal).userId });
 
-    const marked = await tx.plan.updateMany({
-      data: { placementPreparedAt: new Date() },
-      where: { goalId, runId: planRunId },
+    const marked = await tx.orm.public.Plan.where({ goalId, runId: planRunId }).updateAndCount({
+      placementPreparedAt: new Date(),
     });
 
-    if (!marked.count) {
+    if (!marked) {
       return;
     }
 
-    const goal = await tx.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const goal = await tx.orm.public.Goal.where({ id: goalId }).firstOrThrow();
     const { attempt } = readPlacementAttempt(goal);
 
     if (!attempt || attempt.search.topics !== null) {
@@ -45,11 +44,14 @@ export async function recordPlacementPrepared({
 
     if (!bank.possible && bank.topics.length > 0) {
       // A test opened before its plan existed, on a course too short for one.
-      await tx.$executeRaw`
+      await executeSql(
+        sql`
         UPDATE goals SET details = details #- '{placementTest,attempt}'
         WHERE id=${goalId}::uuid AND details #>> '{placementTest,attempt,id}'=${attempt.id}
         AND details #> '{placementTest,attempt,search,topics}'='null'::jsonb
-      `;
+      `,
+        tx,
+      );
 
       return;
     }
@@ -66,10 +68,13 @@ export async function recordPlacementPrepared({
         }
       : { ...attempt.search, failed: true };
 
-    await tx.$executeRaw`
+    await executeSql(
+      sql`
       UPDATE goals SET details=jsonb_set(details,'{placementTest,attempt,search}',${JSON.stringify(search)}::jsonb)
       WHERE id=${goalId}::uuid AND details #>> '{placementTest,attempt,id}'=${attempt.id}
       AND details #> '{placementTest,attempt,search,topics}'='null'::jsonb
-    `;
+    `,
+      tx,
+    );
   });
 }

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { executeSql, prisma, queryRows, sql } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -43,15 +43,13 @@ async function runningMockFixture() {
     wrongPenalty: 1,
   });
 
-  const mock = await prisma.mockExam.create({
-    data: {
-      conditions,
-      goalId: goal.id,
-      sectionStartedAt: INSTANT,
-      startedAt: INSTANT,
-      status: "active",
-      userId: user.id,
-    },
+  const mock = await prisma.orm.public.MockExam.create({
+    conditions,
+    goalId: goal.id,
+    sectionStartedAt: INSTANT,
+    startedAt: INSTANT,
+    status: "active",
+    userId: user.id,
   });
 
   return { goal, mock, user };
@@ -72,8 +70,11 @@ describe("GET request instant", () => {
     const goal = await goalFixture({ kind, userId: user.id });
 
     if (tier === "plus") {
-      await prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+      await prisma.orm.public.Subscription.create({
+        plan: "plus",
+        provider: "zoonk",
+        referenceId: user.id,
+        status: "active",
       });
     }
 
@@ -102,7 +103,7 @@ describe("GET request instant", () => {
     });
 
     await expect(
-      prisma.$transaction((client) =>
+      prisma.transaction((client) =>
         findRunningAnytimeMock({ client, goalId: goal.id, userId: user.id }),
       ),
     ).resolves.toBeNull();
@@ -117,14 +118,16 @@ describe("GET request instant", () => {
       const ready = Promise.withResolvers<number>();
       const release = Promise.withResolvers<null>();
 
-      const holding = prisma.$transaction(
+      const holding = prisma.transaction(
         async (client) => {
-          await client.$executeRaw`SET LOCAL lock_timeout = '1s'`;
-          await client.$executeRaw`LOCK TABLE mock_exams IN ACCESS EXCLUSIVE MODE`;
+          await executeSql(sql`SET LOCAL lock_timeout = '1s'`, client);
+          await executeSql(sql`LOCK TABLE mock_exams IN ACCESS EXCLUSIVE MODE`, client);
 
-          const [connection] = await client.$queryRaw<
-            { pid: number }[]
-          >`SELECT pg_backend_pid() AS pid`;
+          const [connection] = await queryRows(
+            sql`SELECT pg_backend_pid() AS pid`,
+            { pid: "pg/int4@1" },
+            client,
+          );
 
           ready.resolve(connection?.pid ?? 0);
           await release.promise;
@@ -139,9 +142,9 @@ describe("GET request instant", () => {
         const holderPid = await ready.promise;
 
         const reading = Promise.allSettled([
-          prisma.$transaction(
+          prisma.transaction(
             async (client) => {
-              await client.$executeRaw`SET LOCAL lock_timeout = '5s'`;
+              await executeSql(sql`SET LOCAL lock_timeout = '5s'`, client);
 
               return findRunningAnytimeMock({
                 client,
@@ -157,11 +160,15 @@ describe("GET request instant", () => {
         try {
           await expect
             .poll(
-              async () => prisma.$queryRaw<{ pid: number }[]>`
+              async () =>
+                queryRows(
+                  sql`
               SELECT pid FROM pg_stat_activity
               WHERE datname = current_database() AND ${holderPid} = ANY(pg_blocking_pids(pid))
                 AND query ~* 'mock_exams'
             `,
+                  { pid: "pg/int4@1" },
+                ),
               { interval: 10, timeout: 4000 },
             )
             .not.toHaveLength(0);

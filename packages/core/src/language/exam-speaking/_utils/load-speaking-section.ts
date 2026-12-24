@@ -51,15 +51,10 @@ export async function loadSpeakingSection({
   sectionId: string;
 }): Promise<SpeakingSectionView | null> {
   const [rows, runningMockId] = await Promise.all([
-    prisma.languageConversation.findMany({
-      select: { feedback: true, id: true, scenario: true, spokenSeconds: true, status: true },
-      where: {
-        ...(organizationId && { goal: { organizationId } }),
-        kind: "examSpeaking",
-        sectionId,
-        userId,
-      },
-    }),
+    prisma.orm.public.LanguageConversation.where({ kind: "examSpeaking", sectionId, userId })
+      .with((calls) => organizationId && calls.where((call) => call.goal.some({ organizationId })))
+      .select("feedback", "id", "scenario", "spokenSeconds", "status")
+      .all(),
     findRunningMockId({ match: { speakingSectionId: sectionId }, userId }),
   ]);
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Mistake, type MistakeCause, prisma } from "@zoonk/db";
+import { type Filter, type Mistake, type MistakeCause, and, listOf, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { cacheTag, io } from "next/cache";
 import { getLearnerModelCacheTag } from "../cache/tags";
@@ -58,17 +58,14 @@ export type CurrentUserMistakes =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
-async function countMistakes(
-  where: ReturnType<typeof mistakesOf> & { skillId?: { in: string[] } },
-) {
-  const groups = await prisma.mistake.groupBy({
-    _count: { id: true },
-    by: ["cause", "status"],
-    where: { ...visibleMistakeWhere, ...where },
-  });
+async function countMistakes(where: Filter<"Mistake">) {
+  const groups = await prisma.orm.public.Mistake.where(visibleMistakeWhere)
+    .where(where)
+    .groupBy("cause", "status")
+    .aggregate((aggregate) => ({ count: aggregate.count() }));
 
   const sum = (match: (group: (typeof groups)[number]) => boolean) =>
-    groups.filter((group) => match(group)).reduce((total, group) => total + group._count.id, 0);
+    groups.filter((group) => match(group)).reduce((total, group) => total + group.count, 0);
 
   return {
     byCause: {
@@ -119,24 +116,28 @@ export async function listCurrentUserMistakes(
     getPracticeTimeZone({ goal, timeZone: input.timeZone, userId }),
   ]);
 
-  const scope = {
-    ...mistakesOf(goal ?? learner),
-    ...(skillIds ? { skillId: { in: skillIds } } : {}),
-  };
+  const isTheirs = mistakesOf(goal ?? learner);
+
+  const scope: Filter<"Mistake"> = (mistake, tools) =>
+    skillIds
+      ? and(isTheirs(mistake, tools), mistake.skillId.in(skillIds))
+      : isTheirs(mistake, tools);
+
+  const { cause } = input;
 
   const filter = filterMistakes(input.status, readyIds);
 
   const [rows, round, counts] = await Promise.all([
-    prisma.mistake.findMany({
-      include: {
-        skill: { select: { id: true, name: true } },
-        step: { select: { lessonId: true } },
-      },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      skip: input.offset,
-      take: input.limit + 1,
-      where: { ...visibleMistakeWhere, ...scope, cause: input.cause, ...filter },
-    }),
+    prisma.orm.public.Mistake.where(visibleMistakeWhere)
+      .where(scope)
+      .with((query) => filter && query.where(filter))
+      .with((query) => cause !== undefined && query.where({ cause }))
+      .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+      .offset(input.offset)
+      .limit(input.limit + 1)
+      .include("skill", (skill) => skill.select("id", "name"))
+      .include("step", (step) => step.select("lessonId"))
+      .all(),
     openPracticeRound({
       input,
       localDate: getDateInTimeZone({ date: new Date(), timeZone }),
@@ -148,7 +149,8 @@ export async function listCurrentUserMistakes(
   const unavailable = Math.max(0, counts.open - readyIds.size);
 
   const resume = Boolean(
-    round && (roundSteps(round).length > 0 || round.mistakeIds.some((id) => readyIds.has(id))),
+    round &&
+    (roundSteps(round).length > 0 || listOf(round.mistakeIds).some((id) => readyIds.has(id))),
   );
 
   const page = rows.slice(0, input.limit);
@@ -205,10 +207,22 @@ export async function listCurrentUserMistakes(
   };
 }
 
-function filterMistakes(status: MistakeListInput["status"], readyIds: ReadonlySet<string>) {
-  if (status === "unavailable") {
-    return { id: { notIn: [...readyIds] }, status: "open" as const };
+function filterMistakes(
+  status: MistakeListInput["status"],
+  readyIds: ReadonlySet<string>,
+): Filter<"Mistake"> | null {
+  if (!status) {
+    return null;
   }
 
-  return status === "open" ? { id: { in: [...readyIds] }, status } : { status };
+  switch (status) {
+    case "fixed":
+      return (mistake) => mistake.status.eq("fixed");
+    case "open":
+      return (mistake) => and(mistake.id.in([...readyIds]), mistake.status.eq("open"));
+    case "unavailable":
+      return (mistake) => and(mistake.id.notIn([...readyIds]), mistake.status.eq("open"));
+    default:
+      return status satisfies never;
+  }
 }

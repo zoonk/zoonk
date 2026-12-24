@@ -1,3 +1,4 @@
+import { found } from "@zoonk/db";
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -28,7 +29,7 @@ export const removeMember = defineBrandAction({
         return member;
       }
 
-      await tx.member.delete({ where: { id: memberId } });
+      await found(tx.orm.public.Member.where({ id: memberId }).deleteAll());
       await endTeamStudy(tx, { organizationId, userIds: [member.userId] });
       await endConnections(tx, { organizationId, userId: member.userId });
       await withdrawInvitationsFrom({ organizationId, tx, userId: member.userId });

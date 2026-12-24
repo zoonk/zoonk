@@ -1,5 +1,16 @@
 import "server-only";
-import { type Mistake, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Mistake,
+  type TransactionClient,
+  and,
+  executeSql,
+  found,
+  jsonAt,
+  listOf,
+  or,
+  prisma,
+  sql,
+} from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { type MistakeReplay, loadMistakeReplays } from "../../mistakes/mistake-replay";
 import { type MistakeSnapshot } from "../../mistakes/mistake-snapshot";
@@ -41,17 +52,21 @@ export async function loadMistakeRules({
     return [];
   }
 
-  const rows = await prisma.mistakePattern.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { content: true, id: true, kind: true, mistakeIds: true, title: true },
-    where: { mistakeIds: { hasSome: [...mistakeIds] }, userId },
-  });
+  const rows = await prisma.orm.public.MistakePattern.where({ userId })
+    .where((pattern, { fns }) =>
+      or(
+        ...mistakeIds.map((id) => fns.raw`${id} = ANY(${pattern.mistakeIds})`.returns("pg/bool@1")),
+      ),
+    )
+    .orderBy([(pattern) => pattern.createdAt.desc(), (pattern) => pattern.id.desc()])
+    .select("content", "id", "kind", "mistakeIds", "title")
+    .all();
 
   const left = new Set(mistakeIds);
 
   return rows.flatMap((row) => {
     const content = mistakePatternContentSchema.safeParse(row.content).data;
-    const shared = content ? row.mistakeIds.filter((id) => left.delete(id)) : [];
+    const shared = content ? listOf(row.mistakeIds).filter((id) => left.delete(id)) : [];
 
     return content && shared.length > 0
       ? [
@@ -61,7 +76,7 @@ export async function loadMistakeRules({
             isTypos: row.kind === "typos",
             mistakeIds: shared,
             rule: content.rule,
-            sourceIds: row.mistakeIds,
+            sourceIds: listOf(row.mistakeIds),
             title: row.title,
             unasked: content.drill
               .filter((question) => !question.asked)
@@ -140,10 +155,11 @@ async function toRuleMistakes({
   userId: string;
 }): Promise<RuleMistake[]> {
   // oxlint-disable-next-line zoonk/visible-mistakes -- Only their lesson is read, never shown.
-  const sources = await prisma.mistake.findMany({
-    orderBy: { id: "asc" },
-    where: { id: { in: [...sourceIds] }, userId },
-  });
+  const sources = await prisma.orm.public.Mistake.where((row) =>
+    and(row.id.in([...sourceIds]), row.userId.eq(userId)),
+  )
+    .orderBy((row) => row.id.asc())
+    .all();
 
   const replays = await loadMistakeReplays({ mistakes: sources, userId });
 
@@ -208,10 +224,14 @@ function findQuestionRow(
   db: TransactionClient,
   { questionId, userId }: { questionId: string; userId: string },
 ) {
-  return db.mistakePattern.findFirst({
-    select: { content: true, id: true, mistakeIds: true },
-    where: { content: { array_contains: [{ id: questionId }], path: ["drill"] }, userId },
-  });
+  return db.orm.public.MistakePattern.where((row, tools) =>
+    and(
+      jsonAt(tools, row.content, ["drill"]).contains([{ id: questionId }]),
+      row.userId.eq(userId),
+    ),
+  )
+    .select("content", "id", "mistakeIds")
+    .first();
 }
 
 /** By its own id, asked or not, so an answer sent again reads its first result. */
@@ -232,7 +252,7 @@ export async function findRuleMistake({
   const [mistake] = await toRuleMistakes({
     questions: content.drill.filter((question) => question.id === questionId),
     ruleId: row.id,
-    sourceIds: row.mistakeIds,
+    sourceIds: listOf(row.mistakeIds),
     userId,
   });
 
@@ -258,7 +278,7 @@ export async function askRuleQuestion(
     ),
   };
 
-  await tx.mistakePattern.update({ data: { content: asked }, where: { id: row.id } });
+  await found(tx.orm.public.MistakePattern.where({ id: row.id }).updateAll({ content: asked }));
   return true;
 }
 
@@ -268,12 +288,17 @@ export async function keepMissedRuleQuestion(
   { attemptId, ruleId, userId }: { attemptId: string; ruleId: string; userId: string },
 ): Promise<void> {
   // oxlint-disable-next-line zoonk/visible-mistakes -- The mistake this answer just made.
-  const missed = await tx.mistake.findFirst({ select: { id: true }, where: { attemptId, userId } });
+  const missed = await tx.orm.public.Mistake.where({ attemptId, userId }).select("id").first();
 
   if (missed) {
-    await tx.mistakePattern.update({
-      data: { mistakeIds: { push: missed.id } },
-      where: { id: ruleId },
-    });
+    const changed = await executeSql(
+      sql`UPDATE mistake_patterns SET mistake_ids = mistake_ids || ${[missed.id]}::text[]
+        WHERE id = ${ruleId}::uuid`,
+      tx,
+    );
+
+    if (changed === 0) {
+      throw new Error("The rule a missed question belongs to is gone");
+    }
   }
 }

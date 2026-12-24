@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -24,8 +24,8 @@ function openingGoal(attrs: Partial<OpeningGoal>): OpeningGoal {
 }
 
 async function findLessonId(attrs: Partial<OpeningGoal>) {
-  const found = await findOpening(openingGoal(attrs));
-  return found?.lesson.id ?? null;
+  const opening = await findOpening(openingGoal(attrs));
+  return opening?.lesson.id ?? null;
 }
 
 function openSubject(title: string) {
@@ -121,7 +121,10 @@ describe(findOpening, () => {
     ]);
 
     const [first, second] = held.chapters[0]?.lessons ?? [];
-    await prisma.lesson.update({ data: { setAsideAt: new Date() }, where: { id: first?.id } });
+
+    await found(
+      prisma.orm.public.Lesson.where({ id: first!.id }).updateAll({ setAsideAt: new Date() }),
+    );
 
     await expect(openSubject(unwritten.course.title)).resolves.toMatchObject({
       lesson: { id: unwritten.chapters[0]?.lessons[0]?.id },

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, prisma } from "@zoonk/db";
 import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
 import { getUnitCallMinutes } from "../../language/conversations/conversation-rules";
 import { readPlanClaimEvents } from "../../learner/facts/plan-claim-events";
@@ -23,13 +23,18 @@ import { type BuildPathInput } from "./build-path";
 import { withLessonSubjects } from "./lesson-subject";
 
 export async function loadStartedItemIds(
-  client: Pick<TransactionClient, "studySessionBlock">,
+  client: TransactionClient,
   goalId: string,
 ): Promise<string[]> {
-  const blocks = await client.studySessionBlock.findMany({
-    select: { id: true, payload: true },
-    where: { session: { goalId }, startedAt: { not: null }, status: "active" },
-  });
+  const blocks = await client.orm.public.StudySessionBlock.where((row) =>
+    and(
+      row.session.some((entry) => entry.goalId.eq(goalId)),
+      row.startedAt.isNotNull(),
+      row.status.eq("active"),
+    ),
+  )
+    .select("id", "payload")
+    .all();
 
   return [
     ...new Set(blocks.flatMap((block) => readBlockPayload(block).planItemId ?? [])),
@@ -44,22 +49,23 @@ async function hasOldPracticeOpen({
   client,
   context,
 }: {
-  client: Pick<TransactionClient, "studySessionBlock">;
+  client: TransactionClient;
   context: PlanContext;
 }): Promise<boolean> {
   if (context.items.some((item) => item.stage !== null)) {
     return false;
   }
 
-  const blocks = await client.studySessionBlock.findMany({
-    select: { id: true, payload: true },
-    where: {
-      kind: "practice",
-      session: { goalId: context.goal.id },
-      startedAt: { not: null },
-      status: "active",
-    },
-  });
+  const blocks = await client.orm.public.StudySessionBlock.where((row) =>
+    and(
+      row.kind.eq("practice"),
+      row.session.some((entry) => entry.goalId.eq(context.goal.id)),
+      row.startedAt.isNotNull(),
+      row.status.eq("active"),
+    ),
+  )
+    .select("id", "payload")
+    .all();
 
   return blocks.some((block) => {
     const payload = readBlockPayload(block);
@@ -71,17 +77,18 @@ async function loadHeldLessons({
   client,
   lessonIds,
 }: {
-  client: Pick<TransactionClient, "lesson">;
+  client: TransactionClient;
   lessonIds: readonly string[];
 }) {
   if (lessonIds.length === 0) {
     return new Set<string>();
   }
 
-  const rows = await client.lesson.findMany({
-    select: { id: true },
-    where: { id: { in: [...new Set(lessonIds)] }, setAsideAt: { not: null } },
-  });
+  const rows = await client.orm.public.Lesson.where((row) =>
+    and(row.id.in([...new Set(lessonIds)]), row.setAsideAt.isNotNull()),
+  )
+    .select("id")
+    .all();
 
   return new Set(rows.map((lesson) => lesson.id));
 }
@@ -146,7 +153,7 @@ export async function loadPathInputs({
   state,
   wording,
 }: {
-  client?: Pick<TransactionClient, "lesson" | "studySessionBlock">;
+  client?: TransactionClient;
   context: PlanContext;
   known?: {
     resolved: PlanState["graph"];

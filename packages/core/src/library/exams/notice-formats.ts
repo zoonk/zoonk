@@ -1,6 +1,6 @@
 import "server-only";
 import { type QuestionFormat } from "@zoonk/ai/tasks/research/extract-question-formats";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, executeSql, prisma, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { type ExamStructure, examStructureSchema } from "./blueprint-contract";
@@ -60,19 +60,22 @@ export async function recordGoalNoticeFormats({
     return;
   }
 
-  const goal = await prisma.goal.findUnique({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).first();
 
   if (!goal) {
     return;
   }
 
   await writeLearnerChange({ userId: goal.userId }, async (tx) => {
-    const count = await tx.$executeRaw`
+    const count = await executeSql(
+      sql`
       UPDATE goals
       SET details = jsonb_set(details, '{noticeFormats}', ${JSON.stringify(cited)}::jsonb)
       WHERE id = ${goalId}::uuid
         AND details->'noticeFormats' IS DISTINCT FROM ${JSON.stringify(cited)}::jsonb
-    `;
+    `,
+      tx,
+    );
 
     if (count === 0) {
       return unchanged(null);
@@ -88,15 +91,10 @@ export function awaitsExamBlueprint(
 
 /** Internal workflow bridge: the goal must belong to the research run. */
 export async function getPlacementExamWait(goalId: string): Promise<"blueprint" | null> {
-  const goal = await prisma.goal.findUnique({
-    select: {
-      examBlueprintId: true,
-      kind: true,
-      plan: { select: { noticeWaitEndedAt: true } },
-      targetLanguage: true,
-    },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .select("examBlueprintId", "kind", "targetLanguage")
+    .include("plan", (plan) => plan.select("noticeWaitEndedAt"))
+    .first();
 
   return goal && awaitsExamBlueprint(goal) && !goal.plan?.noticeWaitEndedAt ? "blueprint" : null;
 }

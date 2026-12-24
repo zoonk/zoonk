@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -8,9 +8,10 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInMistake } from "../_test-utils/shown-choice";
+import { interceptQueries } from "../learner/_test-utils/intercept-queries";
 import { answerMistakePractice } from "./answer-mistake-practice";
 import { finishMistakePractice } from "./finish-mistake-practice";
 import { getMistakePractice } from "./get-mistake-practice";
@@ -131,7 +132,9 @@ describe("mistake practice round", () => {
     });
 
     await expect(
-      prisma.learningEvent.count({ where: { lessonKind: "mistakePractice", userId: user.id } }),
+      countRows(
+        prisma.orm.public.LearningEvent.where({ lessonKind: "mistakePractice", userId: user.id }),
+      ),
     ).resolves.toBe(1);
 
     await expect(read()).resolves.toMatchObject({ progress: [] });
@@ -157,10 +160,11 @@ describe("mistake practice round", () => {
     const first = await read();
     const retired = first.practice[0]!;
 
-    await prisma.item.update({
-      data: { retiredAt: new Date() },
-      where: { id: retired.questions[0]!.itemId },
-    });
+    await found(
+      prisma.orm.public.Item.where({ id: retired.questions[0]!.itemId }).updateAll({
+        retiredAt: new Date(),
+      }),
+    );
 
     const list = { limit: 10, offset: 0 };
 
@@ -181,10 +185,11 @@ describe("mistake practice round", () => {
     await answer(batch, false);
     await add(6);
 
-    await prisma.item.update({
-      data: { retiredAt: new Date() },
-      where: { id: batch.practice[1]!.questions[0]!.itemId },
-    });
+    await found(
+      prisma.orm.public.Item.where({ id: batch.practice[1]!.questions[0]!.itemId }).updateAll({
+        retiredAt: new Date(),
+      }),
+    );
 
     const resumed = await read();
 
@@ -200,9 +205,9 @@ describe("mistake practice round", () => {
     const { user } = await prepare();
     const [left, right] = await Promise.all([read(), read()]);
 
-    await expect(prisma.mistakePracticeRound.count({ where: { userId: user.id } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      countRows(prisma.orm.public.MistakePracticeRound.where({ userId: user.id })),
+    ).resolves.toBe(0);
 
     const first = await Promise.all([answer(left, false), answer(right, false)]);
 
@@ -216,7 +221,7 @@ describe("mistake practice round", () => {
     const current = await read();
 
     expect(current.progress).toHaveLength(2);
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(2);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(2);
   });
 
   it("continues a Today block with one question left after another retired", async () => {
@@ -234,10 +239,11 @@ describe("mistake practice round", () => {
     const start = await read(block.id);
     await answer(start, true, block.id);
 
-    await prisma.item.update({
-      data: { retiredAt: new Date() },
-      where: { id: start.practice[1]!.questions[0]!.itemId },
-    });
+    await found(
+      prisma.orm.public.Item.where({ id: start.practice[1]!.questions[0]!.itemId }).updateAll({
+        retiredAt: new Date(),
+      }),
+    );
 
     const next = await read(block.id);
 
@@ -266,7 +272,7 @@ describe("mistake practice round", () => {
     ).resolves.toMatchObject({ result: { correct: 1, total: 2 }, status: "ready" });
 
     await expect(
-      prisma.studySessionBlock.findUnique({ where: { id: block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).first(),
     ).resolves.toMatchObject({ status: "completed" });
   });
 
@@ -279,10 +285,12 @@ describe("mistake practice round", () => {
       getMistakePractice({ includeAllFormats: true, skillId: skill.id, timeZone: "UTC" }),
     ).resolves.toMatchObject({ progress: [] });
 
-    await prisma.mistakePracticeRound.update({
-      data: { localDate: new Date("2001-01-01") },
-      where: { userId_id: { id: first.roundId, userId: user.id } },
-    });
+    await found(
+      prisma.orm.public.MistakePracticeRound.where({
+        id: first.roundId,
+        userId: user.id,
+      }).updateAll({ localDate: new Date("2001-01-01") }),
+    );
 
     const fresh = await read();
 
@@ -296,18 +304,33 @@ describe("mistake practice round", () => {
     const { user } = await prepare();
     const first = await read();
 
-    const failure = vi
-      .spyOn(prisma.spokenTake, "findMany")
-      .mockRejectedValueOnce(new Error("Connection lost"));
+    const failure = { left: 1 };
+
+    const restore = interceptQueries(({ run, text }) => {
+      if (
+        failure.left > 0 &&
+        /^SELECT[\s\S]* FROM "public"\."spoken_takes"/u.test(text) &&
+        !text.endsWith("LIMIT 1")
+      ) {
+        failure.left -= 1;
+        return Promise.reject(new Error("Connection lost"));
+      }
+
+      return run();
+    });
 
     try {
       await expect(answer(first, true)).resolves.toMatchObject({ status: "ready" });
     } finally {
-      failure.mockRestore();
+      restore();
+
+      expect(failure.left).toBe(0);
     }
 
     await expect(
-      prisma.learningEvent.count({ where: { lessonKind: "mistakePractice", userId: user.id } }),
+      countRows(
+        prisma.orm.public.LearningEvent.where({ lessonKind: "mistakePractice", userId: user.id }),
+      ),
     ).resolves.toBe(0);
 
     const resumed = await read();
@@ -317,7 +340,10 @@ describe("mistake practice round", () => {
     await answer(resumed, false);
 
     await expect(
-      prisma.learningEvent.findMany({ where: { lessonKind: "mistakePractice", userId: user.id } }),
+      prisma.orm.public.LearningEvent.where({
+        lessonKind: "mistakePractice",
+        userId: user.id,
+      }).all(),
     ).resolves.toMatchObject([{ correctAnswers: 1, incorrectAnswers: 1 }]);
   });
 });

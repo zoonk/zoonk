@@ -1,7 +1,7 @@
 import "server-only";
 import { toIconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
-import { prisma, sql } from "@zoonk/db";
+import { and, found, prisma, queryRows, sql } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { type ClipCandidate, type ClipDestination } from "../audio/voice-clip";
 import { deleteStoredFile } from "../files/delete-stored-file";
@@ -27,10 +27,11 @@ export {
 } from "./_utils/prepare-fix-picture";
 
 export async function listPendingFixMedia(fixId: string): Promise<ContentFixMediaNeed[]> {
-  const fix = await prisma.contentFix.findFirst({
-    select: { media: true },
-    where: { id: fixId, mediaOwedAt: { not: null }, status: "proposed" },
-  });
+  const fix = await prisma.orm.public.ContentFix.where((row) =>
+    and(row.id.eq(fixId), row.mediaOwedAt.isNotNull(), row.status.eq("proposed")),
+  )
+    .select("media")
+    .first();
 
   if (!fix) {
     return [];
@@ -52,10 +53,14 @@ export async function recordFixMedia({
   problems?: string[];
   result: ProducedContentFixMedia | "failed";
 }): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    const [fix] = await tx.$queryRaw<{ media: unknown }[]>(sql`
+  await prisma.transaction(async (tx) => {
+    const [fix] = await queryRows(
+      sql`
       SELECT media FROM content_fixes WHERE id = ${fixId}::uuid
-        AND status = 'proposed' AND voice_owed_at IS NOT NULL FOR UPDATE`);
+        AND status = 'proposed' AND voice_owed_at IS NOT NULL FOR UPDATE`,
+      { media: "pg/jsonb@1" },
+      tx,
+    );
 
     if (!fix) {
       return;
@@ -76,15 +81,14 @@ export async function recordFixMedia({
       entry === item ? { ...entry, result, ...(problems && { problems }) } : entry,
     );
 
-    await tx.contentFix.update({
-      data: {
+    await found(
+      tx.orm.public.ContentFix.where({ id: fixId }).updateAll({
         media: updated,
         ...(updated.every((entry) => entry.result && entry.result !== "failed")
           ? { mediaOwedAt: null }
           : {}),
-      },
-      where: { id: fixId },
-    });
+      }),
+    );
   });
 }
 
@@ -128,7 +132,7 @@ export async function prepareFixClip({
 }
 
 async function findSavedFixClipUrl({ fixId, key }: { fixId: string; key: string }) {
-  const fix = await prisma.contentFix.findUnique({ select: { media: true }, where: { id: fixId } });
+  const fix = await prisma.orm.public.ContentFix.where({ id: fixId }).select("media").first();
   const item = fix ? readContentFixMedia(fix.media).find(({ need }) => need.key === key) : null;
 
   return item?.result && item.result !== "failed" && item.result.kind === "clip"
@@ -197,19 +201,18 @@ export async function produceFixIdeaIcon({
   }
 
   // Lessons skip a name that failed to draw, but a fix asks for it on purpose, so it draws it again.
-  const reclaimed = await prisma.lessonIcon.updateMany({
-    data: { runId, status: "running" },
-    where: { id: claim.iconId, status: "failed" },
-  });
+  const reclaimed = await prisma.orm.public.LessonIcon.where({
+    id: claim.iconId,
+    status: "failed",
+  }).updateAndCount({ runId, status: "running" });
 
-  if (claim.claimed || reclaimed.count > 0) {
+  if (claim.claimed || reclaimed > 0) {
     await drawLessonIcon({ iconId: claim.iconId, need });
   }
 
-  const icon = await prisma.lessonIcon.findUnique({
-    select: { status: true, url: true },
-    where: { id: claim.iconId },
-  });
+  const icon = await prisma.orm.public.LessonIcon.where({ id: claim.iconId })
+    .select("status", "url")
+    .first();
 
   if (icon?.status === "running") {
     throw new Error(`The idea icon ${claim.iconId} is still being drawn.`);
@@ -251,10 +254,12 @@ export async function failFixMedia({
   const icon = need.kind === "ideaIcon" ? toIconNeed(need.need) : null;
 
   if (icon) {
-    const row = await prisma.lessonIcon.findUnique({
-      select: { id: true },
-      where: { name: icon.name, runId: iconRunId({ fixId, key: need.key }) },
-    });
+    const row = await prisma.orm.public.LessonIcon.where({
+      name: icon.name,
+      runId: iconRunId({ fixId, key: need.key }),
+    })
+      .select("id")
+      .first();
 
     if (row) {
       await failLessonIcon(row.id);

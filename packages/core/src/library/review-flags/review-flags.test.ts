@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -98,7 +98,7 @@ describe("flags on a changed source", () => {
 
     const notice = await noticeFor(law.id);
 
-    const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: notice.id } });
+    const flags = await prisma.orm.public.ContentReviewFlag.where({ noticeId: notice.id }).all();
 
     expect(flags.map((flag) => flag.lessonId ?? flag.itemId)).toStrictEqual(
       expect.arrayContaining([citing.id, drill.id]),
@@ -128,7 +128,7 @@ describe("flags on a changed source", () => {
       sourceId: original.id,
     });
 
-    await prisma.$transaction((tx) =>
+    await prisma.transaction((tx) =>
       createSourceChangeNotice({
         data: {
           contentHash: "new",
@@ -149,7 +149,7 @@ describe("flags on a changed source", () => {
     );
 
     await expect(
-      prisma.contentReviewFlag.count({ where: { lessonId: lesson.id, status: "open" } }),
+      countRows(prisma.orm.public.ContentReviewFlag.where({ lessonId: lesson.id, status: "open" })),
     ).resolves.toBe(1);
   });
 });
@@ -160,10 +160,12 @@ describe("a rewritten lesson", () => {
     const notice = await noticeFor(law.id);
     const workflowRunId = crypto.randomUUID();
 
-    await prisma.lesson.update({
-      data: { contentRunId: workflowRunId, contentStatus: "running" },
-      where: { id: citing.id },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: citing.id }).updateAll({
+        contentRunId: workflowRunId,
+        contentStatus: "running",
+      }),
+    );
 
     const saved = await saveLessonContent({
       language: "pt",
@@ -184,9 +186,10 @@ describe("a rewritten lesson", () => {
     expect(saved).toBe(2);
 
     await expect(
-      prisma.contentReviewFlag.findFirstOrThrow({
-        where: { lessonId: citing.id, noticeId: notice.id },
-      }),
+      prisma.orm.public.ContentReviewFlag.where({
+        lessonId: citing.id,
+        noticeId: notice.id,
+      }).firstOrThrow(),
     ).resolves.toMatchObject({ resolvedAt: expect.any(Date), status: "rewritten" });
   });
 });
@@ -196,7 +199,7 @@ describe("the flag sweep", () => {
     const { citing, drill, law } = await lawWithDependents();
     const notice = await noticeFor(law.id);
 
-    const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: notice.id } });
+    const flags = await prisma.orm.public.ContentReviewFlag.where({ noticeId: notice.id }).all();
     const flagIds = flags.map((flag) => flag.id);
 
     const flagged = await prepareFlaggedContent({ flagIds });
@@ -248,7 +251,7 @@ describe("the flag sweep", () => {
     ]);
 
     const notice = await noticeFor(law.id);
-    const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: notice.id } });
+    const flags = await prisma.orm.public.ContentReviewFlag.where({ noticeId: notice.id }).all();
     const { drillGroups } = await prepareFlaggedContent({ flagIds: flags.map(({ id }) => id) });
 
     expect(drillGroups).toHaveLength(4);
@@ -267,9 +270,10 @@ describe("the flag sweep", () => {
     const { drill, law } = await lawWithDependents();
     const notice = await noticeFor(law.id);
 
-    const flag = await prisma.contentReviewFlag.findFirstOrThrow({
-      where: { itemId: drill.id, noticeId: notice.id },
-    });
+    const flag = await prisma.orm.public.ContentReviewFlag.where({
+      itemId: drill.id,
+      noticeId: notice.id,
+    }).firstOrThrow();
 
     const { drillGroups } = await prepareFlaggedContent({ flagIds: [flag.id] });
     const [group] = drillGroups;
@@ -300,8 +304,8 @@ describe("the flag sweep", () => {
     expect(rewritten).toBe(1);
 
     const [item, resolved] = await Promise.all([
-      prisma.item.findUniqueOrThrow({ where: { id: drill.id } }),
-      prisma.contentReviewFlag.findUniqueOrThrow({ where: { id: flag.id } }),
+      prisma.orm.public.Item.where({ id: drill.id }).firstOrThrow(),
+      prisma.orm.public.ContentReviewFlag.where({ id: flag.id }).firstOrThrow(),
     ]);
 
     expect(item).toMatchObject({
@@ -317,9 +321,10 @@ describe("the flag sweep", () => {
     const { drill, law } = await lawWithDependents();
     const notice = await noticeFor(law.id);
 
-    const flag = await prisma.contentReviewFlag.findFirstOrThrow({
-      where: { itemId: drill.id, noticeId: notice.id },
-    });
+    const flag = await prisma.orm.public.ContentReviewFlag.where({
+      itemId: drill.id,
+      noticeId: notice.id,
+    }).firstOrThrow();
 
     const {
       drillGroups: [group],
@@ -342,7 +347,7 @@ describe("the flag sweep", () => {
     expect(daily.drillGroups.flatMap((candidate) => candidate.itemIds)).not.toContain(drill.id);
 
     await expect(
-      prisma.contentReviewFlag.findUniqueOrThrow({ where: { id: flag.id } }),
+      prisma.orm.public.ContentReviewFlag.where({ id: flag.id }).firstOrThrow(),
     ).resolves.toMatchObject({ rewriteFailedAt: expect.any(Date), status: "open" });
 
     const manual = await prepareFlaggedContent({ flagIds: [flag.id] });
@@ -353,23 +358,25 @@ describe("the flag sweep", () => {
   it("leaves drills on an article the new text dropped for admins", async () => {
     const { drill, law } = await lawWithDependents();
 
-    await prisma.source.update({
-      data: { extractedText: "Art. 14. A posse depende de inspeção médica oficial e prévia." },
-      where: { id: law.id },
-    });
+    await found(
+      prisma.orm.public.Source.where({ id: law.id }).updateAll({
+        extractedText: "Art. 14. A posse depende de inspeção médica oficial e prévia.",
+      }),
+    );
 
     const notice = await noticeFor(law.id);
 
-    const flag = await prisma.contentReviewFlag.findFirstOrThrow({
-      where: { itemId: drill.id, noticeId: notice.id },
-    });
+    const flag = await prisma.orm.public.ContentReviewFlag.where({
+      itemId: drill.id,
+      noticeId: notice.id,
+    }).firstOrThrow();
 
     await expect(prepareFlaggedContent({ flagIds: [flag.id] })).resolves.toMatchObject({
       drillGroups: [],
     });
 
     await expect(
-      prisma.contentReviewFlag.findUniqueOrThrow({ where: { id: flag.id } }),
+      prisma.orm.public.ContentReviewFlag.where({ id: flag.id }).firstOrThrow(),
     ).resolves.toMatchObject({ rewriteFailedAt: expect.any(Date), status: "open" });
   });
 });
@@ -379,9 +386,9 @@ describe("review flags in admin", () => {
     const { law } = await lawWithDependents();
     const notice = await noticeFor(law.id);
 
-    const flag = await prisma.contentReviewFlag.findFirstOrThrow({
-      where: { noticeId: notice.id },
-    });
+    const flag = await prisma.orm.public.ContentReviewFlag.where({
+      noticeId: notice.id,
+    }).firstOrThrow();
 
     const [learner, admin] = await Promise.all([userFixture(), userFixture({ role: "admin" })]);
 
@@ -406,7 +413,7 @@ describe("review flags in admin", () => {
     await expect(dismissReviewFlagForAdmin(flag.id)).resolves.toStrictEqual({ status: "ready" });
 
     await expect(
-      prisma.contentReviewFlag.findUniqueOrThrow({ where: { id: flag.id } }),
+      prisma.orm.public.ContentReviewFlag.where({ id: flag.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "dismissed" });
 
     await expect(rewrite()).resolves.toStrictEqual({ status: "notFound" });

@@ -39,13 +39,13 @@ describe("diagnostic progress outside the recent model evidence window", () => {
     await finishGoalPlacement({ goalId: goal.id, input: {} });
 
     const saved = readFocusTestRecord(
-      await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+      await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
     );
 
     expect(saved?.summary).toMatchObject({ asked: 1 });
 
-    await prisma.attempt.createMany({
-      data: Array.from({ length: 1000 }, (_, index) => ({
+    await prisma.orm.public.Attempt.createAndCount(
+      Array.from({ length: 1000 }, (_, index) => ({
         answer: { selectedIndex: 0 },
         answeredAt: new Date(at.getTime() + index + 10),
         durationMs: 1000,
@@ -58,7 +58,7 @@ describe("diagnostic progress outside the recent model evidence window", () => {
         userId: user.id,
         weekday: 1,
       })),
-    });
+    );
 
     const read = await loadEvidence({ skillIds: skills.map((skill) => skill.id), userId: user.id });
 
@@ -83,7 +83,7 @@ describe("diagnostic progress outside the recent model evidence window", () => {
     expect(continued.next).toBeNull();
 
     const after = readFocusTestRecord(
-      await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+      await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
     );
 
     expect(after?.summary).toMatchObject({ asked: 1, unasked: 0 });
@@ -181,8 +181,8 @@ describe("a finished Focus test after later study", () => {
     const at = new Date(Date.now() + 60_000);
     const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
 
-    await prisma.attempt.createMany({
-      data: Array.from({ length: 1000 }, (_, index) => ({
+    await prisma.orm.public.Attempt.createAndCount(
+      Array.from({ length: 1000 }, (_, index) => ({
         answer: { selectedIndex: 0 },
         answeredAt: new Date(at.getTime() + index),
         durationMs: 1000,
@@ -195,7 +195,7 @@ describe("a finished Focus test after later study", () => {
         userId: user.id,
         weekday: 1,
       })),
-    });
+    );
 
     for (const kind of ["skipAreas", "restoreAreas"] as const) {
       // oxlint-disable-next-line no-await-in-loop -- Restore follows the persisted skip.
@@ -208,8 +208,8 @@ describe("a finished Focus test after later study", () => {
     expect(read.status === "ready" && read.placement.knownSkillIds).toStrictEqual([skills[0]!.id]);
 
     expect(
-      readFocusTestRecord(await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }))?.summary
-        ?.complete,
+      readFocusTestRecord(await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow())
+        ?.summary?.complete,
     ).toBe(true);
   });
 });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import * as logger from "@zoonk/utils/logger";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,7 +24,7 @@ function markPlanAfterRead({ goalId, planId }: { goalId: string; planId: string 
     const context = await load(id, options);
 
     if (id === goalId) {
-      await prisma.$transaction((tx) => markPlansChanged(tx, { planIds: [planId] }));
+      await prisma.transaction((tx) => markPlansChanged(tx, { planIds: [planId] }));
     }
 
     return context;
@@ -128,10 +128,11 @@ describe(replanGoalsWaitingOnSkills, () => {
     const skill = await skillFixture();
     const { goal, plan } = await waitingGoal(skill);
 
-    await prisma.goal.update({
-      data: { details: { answered: ["purpose"] } },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        details: { answered: ["purpose"] },
+      }),
+    );
 
     const lessons = await outlineSkill(skill);
     await replanWaitingGoal(goal.id);

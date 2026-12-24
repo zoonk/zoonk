@@ -1,7 +1,15 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { sendBrandClaimCode } from "@zoonk/auth/brand-claim-emails";
-import { type BrandClaimProof, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type BrandClaimProof,
+  type TransactionClient,
+  and,
+  countRows,
+  likePattern,
+  or,
+  prisma,
+} from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { headers } from "next/headers";
@@ -75,16 +83,19 @@ export async function readClaimant(organizationId: string) {
     return { status: "refused" } as const;
   }
 
-  const session = await prisma.session.findUnique({
-    select: { id: true, userId: true },
-    where: {
-      expiresAt: { gt: new Date() },
-      id: account.session.id,
-      impersonatedBy: null,
-      user: { OR: [{ banned: false }, { banned: null }], isAnonymous: false },
-      userId: account.user.id,
-    },
-  });
+  const session = await prisma.orm.public.Session.where((row) =>
+    and(
+      row.expiresAt.gt(new Date()),
+      row.id.eq(account.session.id),
+      row.impersonatedBy.isNull(),
+      row.user.some((user) =>
+        and(or(user.banned.eq(false), user.banned.isNull()), user.isAnonymous.eq(false)),
+      ),
+      row.userId.eq(account.user.id),
+    ),
+  )
+    .select("id", "userId")
+    .first();
 
   return session
     ? ({ sessionId: session.id, status: "account", userId: session.userId } as const)
@@ -100,32 +111,32 @@ export async function findClaimable({
   organizationId,
   userId,
 }: Omit<Claim, "slug"> & { userId: string | null }) {
-  const row = await prisma.brandSite.findUnique({
-    include: {
-      organization: {
-        include: { members: { where: { role: "owner", userId: { in: userId ? [userId] : [] } } } },
-      },
-    },
-    where: {
-      organizationId,
-      removedAt: null,
-      state: { in: ["ready", "needsProof", "unreadable"] },
-    },
-  });
+  const row = await prisma.orm.public.BrandSite.where((brandSite) =>
+    and(
+      brandSite.organizationId.eq(organizationId),
+      brandSite.removedAt.isNull(),
+      brandSite.state.in(["ready", "needsProof", "unreadable"]),
+    ),
+  )
+    .include("organization", (organizationRows) =>
+      organizationRows.include("members", (members) =>
+        members.where((member) =>
+          and(member.role.eq("owner"), member.userId.in(userId ? [userId] : [])),
+        ),
+      ),
+    )
+    .first();
 
-  const domain = row?.organization.domain;
+  const domain = row?.organization?.domain;
 
-  if (!row || !domain) {
+  if (!row?.organization || !domain) {
     return { status: "refused" } as const;
   }
 
+  const { organization } = row;
   const byEmail = method === "email";
 
-  if (
-    row.claimedAt &&
-    row.organization.members.length > 0 &&
-    (byEmail || row.claimProof !== "email")
-  ) {
+  if (row.claimedAt && organization.members.length > 0 && (byEmail || row.claimProof !== "email")) {
     return { status: "yours" } as const;
   }
 
@@ -139,7 +150,7 @@ export async function findClaimable({
     return { status: "address" } as const;
   }
 
-  return { domain, email, row, status: "ready" } as const;
+  return { domain, email, row: { ...row, organization }, status: "ready" } as const;
 }
 
 export async function claimContext(input: Claim, claimant: Claimant) {
@@ -221,15 +232,17 @@ export async function saveProof({
 
   const token = byEmail ? randomCode() : randomBytes(TOKEN_BYTES).toString("base64url");
 
-  return prisma.$transaction(async (tx) => {
+  return prisma.transaction(async (tx) => {
     await lockNames(tx);
 
-    const open = await tx.verification.count({
-      where: {
-        expiresAt: { gt: new Date() },
-        identifier: { startsWith: `brand-claim:${userId}:${method}:` },
-      },
-    });
+    const open = await countRows(
+      tx.orm.public.Verification.where((verification) =>
+        and(
+          verification.expiresAt.gt(new Date()),
+          verification.identifier.like(likePattern.startsWith(`brand-claim:${userId}:${method}:`)),
+        ),
+      ),
+    );
 
     if (open >= MAX_PROOFS) {
       return { status: byEmail ? "mailLimited" : "limited" } as const;
@@ -243,8 +256,10 @@ export async function saveProof({
       return { status: "mailLimited" } as const;
     }
 
-    const { id } = await tx.verification.create({
-      data: { expiresAt, identifier, value: digest(identifier + token) },
+    const { id } = await tx.orm.public.Verification.create({
+      expiresAt,
+      identifier,
+      value: digest(identifier + token),
     });
 
     return { expiresAt, id, status: "saved", token } as const;
@@ -253,10 +268,9 @@ export async function saveProof({
 
 /** One try for each code, right or wrong, so nobody can count up to it. */
 export async function spend({ id, value }: { id: string; value: string }) {
-  const { count } = await prisma.verification.updateMany({
-    data: { value: SPENT },
-    where: { expiresAt: { gt: new Date() }, id, value },
-  });
+  const count = await prisma.orm.public.Verification.where((row) =>
+    and(row.expiresAt.gt(new Date()), row.id.eq(id), row.value.eq(value)),
+  ).updateAndCount({ value: SPENT });
 
   return count > 0;
 }
@@ -274,9 +288,14 @@ export async function checkProof({
 }): Promise<"expired" | "pending" | "proved" | "refused"> {
   const { domain, identifier } = context;
 
-  const proof = await prisma.verification.findFirst({
-    where: { expiresAt: { gt: new Date() }, id, identifier, value: { not: SPENT } },
-  });
+  const proof = await prisma.orm.public.Verification.where((row) =>
+    and(
+      row.expiresAt.gt(new Date()),
+      row.id.eq(id),
+      row.identifier.eq(identifier),
+      row.value.neq(SPENT),
+    ),
+  ).first();
 
   if (!proof || (method === "email" && !(await spend(proof)))) {
     return "expired";

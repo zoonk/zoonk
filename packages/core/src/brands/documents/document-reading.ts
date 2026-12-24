@@ -1,12 +1,12 @@
 import "server-only";
-import { DbNull, prisma } from "@zoonk/db";
+import { and, found, or, prisma, related } from "@zoonk/db";
 import { type BrandDocumentOrigin, type BrandDocumentProblem } from "@zoonk/db/enums";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { type PageReading, pageReadingsSchema } from "../../library/sources/_utils/page-readings";
 import { findBrandSubscription } from "../sites/subscription";
 import { listPaidDocuments } from "./_utils/paid-documents";
 
-export const NOTHING_UNREAD = { pagesRead: DbNull, unreadPages: [] };
+export const NOTHING_UNREAD = { pagesRead: null, unreadPages: [] };
 export const NO_REPLACEMENT = { replacementTitle: null, replacementUrl: null } as const;
 
 export type DocumentToRead = {
@@ -34,23 +34,27 @@ export async function startDocumentReading({
   runId: string;
   skipUnread?: boolean;
 }): Promise<DocumentToRead | null> {
-  const document = await prisma.brandDocument.findFirst({
-    include: { sources: { select: { source: { select: { url: true } } } } },
-    where: { archivedAt: null, id: documentId, organization: { brandSite: { removedAt: null } } },
-  });
+  const document = await prisma.orm.public.BrandDocument.where({ archivedAt: null, id: documentId })
+    .where((row) => row.organization.some((company) => company.brandSite.some({ removedAt: null })))
+    .include("sources", (pages) =>
+      pages.select("sourceId").include("source", (source) => source.select("url")),
+    )
+    .first();
 
   if (!document || !(await findBrandSubscription({ organizationId: document.organizationId }))) {
     return null;
   }
 
-  const { origin, pagesRead, replacementTitle, replacementUrl, title, url } =
-    await prisma.brandDocument.update({
-      data: { nextReadAt: new Date(Date.now() + MS_PER_DAY), runId, state: "reading" },
-      where: { id: documentId },
-    });
+  const { origin, pagesRead, replacementTitle, replacementUrl, title, url } = await found(
+    prisma.orm.public.BrandDocument.where({ id: documentId }).updateAll({
+      nextReadAt: new Date(Date.now() + MS_PER_DAY),
+      runId,
+      state: "reading",
+    }),
+  );
 
   return {
-    known: document.sources.flatMap(({ source }) => source.url ?? []),
+    known: document.sources.flatMap(({ source }) => related(source).url ?? []),
     organizationId: document.organizationId,
     origin,
     pagesRead: skipUnread ? pageReadingsSchema.nullable().parse(pagesRead) : null,
@@ -109,41 +113,41 @@ export async function finishDocumentReading({
 }): Promise<void> {
   const now = new Date();
 
-  await prisma.$transaction(async (tx) => {
-    const { count: owned } = await tx.brandDocument.updateMany({
-      data: { ...toState(outcome, now), runId: null },
-      where: { id: documentId, runId },
-    });
+  await prisma.transaction(async (tx) => {
+    const owned = await tx.orm.public.BrandDocument.where({ id: documentId, runId }).updateAndCount(
+      { ...toState(outcome, now), runId: null },
+    );
 
     if (owned === 0) {
       return;
     }
 
     if (outcome.status === "read" && outcome.gone.length > 0) {
-      await tx.brandDocumentSource.deleteMany({
-        where: { documentId, source: { url: { in: outcome.gone } } },
-      });
+      await tx.orm.public.BrandDocumentSource.where((brandDocumentSource) =>
+        and(
+          brandDocumentSource.documentId.eq(documentId),
+          brandDocumentSource.source.some((source) => source.url.in(outcome.gone)),
+        ),
+      ).deleteAndCount();
     }
 
     if (outcome.status === "waiting") {
       return;
     }
 
-    const document = await tx.brandDocument.findUniqueOrThrow({
-      select: { _count: { select: { sources: true } }, origin: true },
-      where: { id: documentId },
-    });
+    const { origin, sources: kept } = await tx.orm.public.BrandDocument.where({ id: documentId })
+      .select("origin")
+      .include("sources", (pages) => pages.count())
+      .firstOrThrow();
 
-    const kept = document._count.sources;
-    const found = outcome.status === "read" && outcome.found > kept ? outcome.found : null;
+    const pagesFound = outcome.status === "read" && outcome.found > kept ? outcome.found : null;
 
-    await tx.brandDocument.update({
-      data: {
-        nextReadAt: document.origin === "upload" ? null : new Date(now.getTime() + MS_PER_WEEK),
-        ...(outcome.status === "read" && { pagesFound: found }),
-      },
-      where: { id: documentId },
-    });
+    await found(
+      tx.orm.public.BrandDocument.where({ id: documentId }).updateAll({
+        nextReadAt: origin === "upload" ? null : new Date(now.getTime() + MS_PER_WEEK),
+        ...(outcome.status === "read" && { pagesFound }),
+      }),
+    );
   });
 }
 
@@ -153,7 +157,7 @@ export async function finishDocumentReading({
  */
 export function listDueDocuments(now = new Date()): Promise<string[]> {
   return listPaidDocuments({
-    orderBy: [{ nextReadAt: { nulls: "first", sort: "asc" } }, { id: "asc" }],
-    where: { OR: [{ nextReadAt: { lte: now } }, { state: { in: ["owed", "reading"] } }] },
+    dueFirst: true,
+    where: (document) => or(document.nextReadAt.lte(now), document.state.in(["owed", "reading"])),
   });
 }

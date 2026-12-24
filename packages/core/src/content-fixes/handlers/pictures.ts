@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, found, sql } from "@zoonk/db";
 import { z } from "zod";
 import { shouldOmitNumberedPicture } from "../../lesson-player/picture-policy";
 import { PICTURE_REDRAWS } from "../../library/media/removed-pictures";
@@ -17,17 +17,9 @@ async function resolvePictureDetach(
   db: TransactionClient,
   id: string,
 ): Promise<Resolution<PictureStored<"detachPicture">>> {
-  const step = await db.step.findUnique({
-    select: {
-      content: true,
-      kind: true,
-      lessonId: true,
-      mediaAssetId: true,
-      retiredAt: true,
-      staged: true,
-    },
-    where: { id },
-  });
+  const step = await db.orm.public.Step.where({ id })
+    .select("content", "kind", "lessonId", "mediaAssetId", "retiredAt", "staged")
+    .first();
 
   if (!step) {
     return refuse(`No Step with id ${id}.`);
@@ -62,17 +54,10 @@ async function resolvePictureAttach(
   { id, mediaAssetId }: { id: string; mediaAssetId: string },
 ): Promise<Resolution<PictureStored<"attachPicture">>> {
   const [step, asset] = await Promise.all([
-    db.step.findUnique({
-      select: {
-        lessonId: true,
-        mediaAssetId: true,
-        pictureRemovedAt: true,
-        retiredAt: true,
-        staged: true,
-      },
-      where: { id },
-    }),
-    db.mediaAsset.findUnique({ select: { visibility: true }, where: { id: mediaAssetId } }),
+    db.orm.public.Step.where({ id })
+      .select("lessonId", "mediaAssetId", "pictureRemovedAt", "retiredAt", "staged")
+      .first(),
+    db.orm.public.MediaAsset.where({ id: mediaAssetId }).select("visibility").first(),
   ]);
 
   if (!step) {
@@ -106,10 +91,13 @@ const pictureTarget = ({ id }: { id: string }) => [{ id, model: "Step", part: "p
 
 export const stepAttachPicture = defineFixHandler({
   apply: async (tx, stored, { now }) => {
-    await tx.step.update({
-      data: { mediaAssetId: stored.mediaAssetId, pictureAvailableAt: now, pictureRemovedAt: null },
-      where: { id: stored.id },
-    });
+    await found(
+      tx.orm.public.Step.where({ id: stored.id }).updateAll({
+        mediaAssetId: stored.mediaAssetId,
+        pictureAvailableAt: now,
+        pictureRemovedAt: null,
+      }),
+    );
   },
   audience: "everyone",
   model: "Step",
@@ -127,15 +115,14 @@ export const stepAttachPicture = defineFixHandler({
 export const stepDetachPicture = defineFixHandler({
   apply: async (tx, stored, { now }) => {
     // A picture staff took off is wrong for its screen, so the daily sweep never draws it again.
-    await tx.step.update({
-      data: {
+    await found(
+      tx.orm.public.Step.where({ id: stored.id }).updateAll({
         mediaAssetId: null,
         pictureAvailableAt: null,
         pictureRedraws: PICTURE_REDRAWS,
         pictureRemovedAt: now,
-      },
-      where: { id: stored.id },
-    });
+      }),
+    );
   },
   audience: "everyone",
   model: "Step",

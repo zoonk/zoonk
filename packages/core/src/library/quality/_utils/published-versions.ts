@@ -55,10 +55,9 @@ export async function toTaskAnalytics({
   lessonId,
   workflowRunId,
 }: CheckContext): Promise<LessonAnalytics> {
-  const lesson = await prisma.lesson.findUnique({
-    select: { visibility: true },
-    where: { id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId })
+    .select("visibility")
+    .first();
 
   return {
     ...analytics,
@@ -111,11 +110,10 @@ export async function readVersionWriterRunId({
   lessonId: string;
   version: number;
 }): Promise<string | undefined> {
-  const step = await prisma.step.findFirst({
-    orderBy: { position: "asc" },
-    select: { runId: true },
-    where: { lessonId, version },
-  });
+  const step = await prisma.orm.public.Step.where({ lessonId, version })
+    .orderBy((row) => row.position.asc())
+    .select("runId")
+    .first();
 
   return step?.runId;
 }
@@ -127,21 +125,20 @@ export async function loadVersionSteps({
   lessonId: string;
   version: number;
 }) {
-  return prisma.step.findMany({
-    orderBy: { position: "asc" },
-    select: {
-      content: true,
-      generatedAt: true,
-      kind: true,
-      mediaAssetId: true,
-      model: true,
-      promptVersion: true,
-      runId: true,
-      sourceId: true,
-      sources: { select: { contentHash: true, sourceId: true } },
-    },
-    where: { lessonId, version },
-  });
+  return prisma.orm.public.Step.where({ lessonId, version })
+    .orderBy((row) => row.position.asc())
+    .select(
+      "content",
+      "generatedAt",
+      "kind",
+      "mediaAssetId",
+      "model",
+      "promptVersion",
+      "runId",
+      "sourceId",
+    )
+    .include("sources", (sources) => sources.select("contentHash", "sourceId"))
+    .all();
 }
 
 type VersionStep = Awaited<ReturnType<typeof loadVersionSteps>>[number];

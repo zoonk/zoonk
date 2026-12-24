@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, found, prisma } from "@zoonk/db";
 import { unplannedCheckpointFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
@@ -15,12 +15,12 @@ async function selectedCheckpointFixture() {
   await createGoalPath({ goalId: fixture.goal.id, graph: fixture.graph });
   mockSession(user.id);
 
-  await prisma.$transaction(async (tx) => {
-    await tx.planItem.deleteMany({
-      where: { kind: { in: ["boss", "practice"] }, planId: fixture.plan.id },
-    });
+  await prisma.transaction(async (tx) => {
+    await tx.orm.public.PlanItem.where((row) =>
+      and(row.kind.in(["boss", "practice"]), row.planId.eq(fixture.plan.id)),
+    ).deleteAndCount();
 
-    await tx.plan.update({ data: { inputsKey: null }, where: { id: fixture.plan.id } });
+    await found(tx.orm.public.Plan.where({ id: fixture.plan.id }).updateAll({ inputsKey: null }));
   });
 
   const result = await getGoalPath(fixture.goal.id);

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, or, prisma } from "@zoonk/db";
 import { stepsOfVersion } from "../lessons/lesson-versions";
 import { parseStepContent } from "../steps/contract/step-contract";
 
@@ -31,17 +31,21 @@ export async function findTaught({
   skillId: string | null;
   version: number;
 }): Promise<string[]> {
-  const steps = await prisma.step.findMany({
-    orderBy: { position: "asc" },
-    select: { content: true, kind: true },
-    where: {
-      kind: { in: ["explanation", "workedExample"] },
-      lessonId,
-      position: { lt: position },
-      ...stepsOfVersion(version),
-      ...(skillId ? { OR: [{ skillId }, { skillId: null }] } : {}),
-    },
-  });
+  const steps = await prisma.orm.public.Step.where(stepsOfVersion(version))
+    .where((step) =>
+      and(
+        step.kind.in(["explanation", "workedExample"]),
+        step.lessonId.eq(lessonId),
+        step.position.lt(position),
+      ),
+    )
+    .with(
+      (rows) =>
+        skillId && rows.where((step) => or(step.skillId.eq(skillId), step.skillId.isNull())),
+    )
+    .orderBy((step) => step.position.asc())
+    .select("content", "kind")
+    .all();
 
   const texts = steps.flatMap((step) => teachingText(step) ?? []);
   const kept: string[] = [];

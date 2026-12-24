@@ -33,18 +33,17 @@ export async function getFinishedLessonStudyBlock({
 
   cacheTag(getUserProgressCacheTag(actor.user.id));
 
-  const block = await prisma.studySessionBlock.findFirst({
-    orderBy: { position: "asc" },
-    select: { id: true },
-    where: {
-      ...(blockId && { id: blockId }),
-      kind: "learn",
-      lessonId,
-      session: { userId: actor.user.id },
-      sessionId,
-      status: "completed",
-    },
-  });
+  const block = await prisma.orm.public.StudySessionBlock.where({
+    kind: "learn",
+    lessonId,
+    sessionId,
+    status: "completed",
+  })
+    .where((row) => row.session.some({ userId: actor.user.id }))
+    .with((rows) => blockId && rows.where({ id: blockId }))
+    .orderBy((row) => row.position.asc())
+    .select("id")
+    .first();
 
   return block?.id ?? null;
 }

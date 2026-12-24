@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
   answerExplanationFixture,
@@ -26,16 +26,14 @@ import { proposeContentFix } from "./propose-content-fix";
 const fillBlank = playableStepContent.fillBlank;
 
 function sharedTutorAnswer(stepId: string) {
-  return prisma.tutorSharedAnswer.create({
-    data: {
-      answer: "A cloud maps where the electron is likely to be.",
-      model: "test",
-      promptVersion: "test",
-      question: "Why a cloud?",
-      runId: "test",
-      stepId,
-      suggestion: "simpler",
-    },
+  return prisma.orm.public.TutorSharedAnswer.create({
+    answer: "A cloud maps where the electron is likely to be.",
+    model: "test",
+    promptVersion: "test",
+    question: "Why a cloud?",
+    runId: "test",
+    stepId,
+    suggestion: "simpler",
   });
 }
 
@@ -96,10 +94,9 @@ describe("banked lesson checks", () => {
     const { key } = await signInApprover();
     await approve({ fixId: fix.id, key });
 
-    const updated = await prisma.step.findUniqueOrThrow({
-      include: { item: true },
-      where: { id: step.id },
-    });
+    const updated = await prisma.orm.public.Step.where({ id: step.id })
+      .include("item")
+      .firstOrThrow();
 
     expect(updated.itemId).not.toBe(item.id);
 
@@ -108,9 +105,9 @@ describe("banked lesson checks", () => {
       retiredAt: null,
     });
 
-    await expect(prisma.item.findUniqueOrThrow({ where: { id: item.id } })).resolves.toMatchObject({
-      retiredAt: expect.any(Date),
-    });
+    await expect(
+      prisma.orm.public.Item.where({ id: item.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ retiredAt: expect.any(Date) });
   });
 
   it("keeps a retired bank question out of the bank after a staff wording edit", async () => {
@@ -128,19 +125,18 @@ describe("banked lesson checks", () => {
     const { key } = await signInApprover();
     await approve({ fixId: fix.id, key });
 
-    await expect(prisma.step.findUniqueOrThrow({ where: { id: step.id } })).resolves.toMatchObject({
-      content: { question: changed.question },
-      itemId: null,
-    });
+    await expect(
+      prisma.orm.public.Step.where({ id: step.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ content: { question: changed.question }, itemId: null });
 
-    await expect(prisma.item.findMany({ where: { skillId: skill.id } })).resolves.toMatchObject([
+    await expect(prisma.orm.public.Item.where({ skillId: skill.id }).all()).resolves.toMatchObject([
       { id: item.id, retiredAt },
     ]);
   });
 
   it("keeps a retired bank question out of the bank after a lesson screens edit", async () => {
     const { content, item, skill, step } = await bankedCheckFixture();
-    await prisma.item.update({ data: { retiredAt: new Date() }, where: { id: item.id } });
+    await found(prisma.orm.public.Item.where({ id: item.id }).updateAll({ retiredAt: new Date() }));
 
     await signInProposer();
     const changed = { ...content, question: "Which number is the sum of two and two?" };
@@ -163,11 +159,11 @@ describe("banked lesson checks", () => {
     });
 
     await expect(
-      prisma.step.findMany({ where: { lessonId: step.lessonId, version: step.version + 1 } }),
+      prisma.orm.public.Step.where({ lessonId: step.lessonId, version: step.version + 1 }).all(),
     ).resolves.toMatchObject([{ content: { question: changed.question }, itemId: null }]);
 
     await expect(
-      prisma.item.count({ where: { retiredAt: null, skillId: skill.id } }),
+      countRows(prisma.orm.public.Item.where({ retiredAt: null, skillId: skill.id })),
     ).resolves.toBe(0);
   });
 });
@@ -209,12 +205,17 @@ describe("language exercise screens", () => {
     const { key } = await signInApprover();
     await approve({ fixId: fix.id, key });
 
-    await expect(prisma.step.findUniqueOrThrow({ where: { id: step.id } })).resolves.toMatchObject({
-      content: fixed,
-    });
+    await expect(
+      prisma.orm.public.Step.where({ id: step.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ content: fixed });
 
-    await expect(prisma.answerExplanation.count({ where: { stepId: step.id } })).resolves.toBe(0);
-    await expect(prisma.tutorSharedAnswer.count({ where: { stepId: step.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.AnswerExplanation.where({ stepId: step.id })),
+    ).resolves.toBe(0);
+
+    await expect(
+      countRows(prisma.orm.public.TutorSharedAnswer.where({ stepId: step.id })),
+    ).resolves.toBe(0);
   });
 
   it("sends a spoken screen's sentence and a word screen to their rows, and fixes the screen's own prompt", async () => {
@@ -349,14 +350,13 @@ describe("numeric screens", () => {
     const { key } = await signInApprover();
     await approve({ fixId: fix.id, key });
 
-    await expect(prisma.step.findUniqueOrThrow({ where: { id: step.id } })).resolves.toMatchObject({
-      content: fixed.content,
-    });
+    await expect(
+      prisma.orm.public.Step.where({ id: step.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ content: fixed.content });
 
-    await expect(prisma.item.findUniqueOrThrow({ where: { id: item.id } })).resolves.toMatchObject({
-      content: fixed.item,
-      retiredAt: null,
-    });
+    await expect(
+      prisma.orm.public.Item.where({ id: item.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ content: fixed.item, retiredAt: null });
   });
 
   it("refuses the screen or its question changed alone, showing the screen the question draws", async () => {

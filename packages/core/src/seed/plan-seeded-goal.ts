@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type PlanItem, prisma } from "@zoonk/db";
+import { type Goal, type PlanItem, found, prisma } from "@zoonk/db";
 import { parsePlanChangePayload, toPlanChangePayload } from "../plans/_utils/plan-change-payload";
 import { loadPlanContext } from "../plans/_utils/plan-context";
 import { loadGoalPlannerLessons } from "../plans/_utils/planner-lessons";
@@ -30,7 +30,7 @@ async function writeLessonSkills({
 
       return skillId === item.skillId
         ? Promise.resolve(item)
-        : prisma.planItem.update({ data: { skillId }, where: { id: item.id } });
+        : found(prisma.orm.public.PlanItem.where({ id: item.id }).updateAll({ skillId }));
     }),
   );
 }
@@ -93,8 +93,8 @@ async function addTestedOutStandIns({
 
   const lastPosition = Math.max(...items.map((item) => item.position));
 
-  const created = await prisma.planItem.createManyAndReturn({
-    data: skills.map((skill, index) => ({
+  const created = await prisma.orm.public.PlanItem.createAll(
+    skills.map((skill, index) => ({
       completedAt: testOut.completedAt,
       kind: "lesson" as const,
       lessons: standIns.get(skill.skillId) ?? null,
@@ -104,29 +104,28 @@ async function addTestedOutStandIns({
       status: "testedOut" as const,
       titleSnapshot: skill.name,
     })),
-  });
+  );
 
-  const changes = await prisma.planChange.findMany({
-    where: { kind: "testedOut", planId: plan.id },
-  });
+  const changes = await prisma.orm.public.PlanChange.where({
+    kind: "testedOut",
+    planId: plan.id,
+  }).all();
 
   await Promise.all(
     changes.map((change) =>
-      prisma.planChange.update({
-        data: {
+      found(
+        prisma.orm.public.PlanChange.where({ id: change.id }).updateAll({
           payload: listStandInsOnChange({ items, payload: change.payload, standIns: created }),
-        },
-        where: { id: change.id },
-      }),
+        }),
+      ),
     ),
   );
 }
 
 async function prepareHistory(goal: Goal): Promise<void> {
-  const plan = await prisma.plan.findUniqueOrThrow({
-    include: { items: true },
-    where: { goalId: goal.id },
-  });
+  const plan = await prisma.orm.public.Plan.where({ goalId: goal.id })
+    .include("items")
+    .firstOrThrow();
 
   const seeded = { graph: parsePlanGraph(plan.graph), id: plan.id, items: plan.items };
 
@@ -137,13 +136,13 @@ async function prepareHistory(goal: Goal): Promise<void> {
 }
 
 export async function pathSeededGoal({ goalId, now }: { goalId: string; now: Date }) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
   await prepareHistory(goal);
   await saveSeededPath({ goalId, now });
 }
 
 export async function saveSeededPath({ goalId, now }: { goalId: string; now: Date }) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
   const context = await loadPlanContext({ goal, now });
 
   if (!context) {

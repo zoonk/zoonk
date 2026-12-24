@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, and, found, sql } from "@zoonk/db";
 import { z } from "zod";
 import { changedExamNames } from "../../library/exams/words/changed-exam-names";
 import { changedWordingProblems } from "../../library/exams/words/exam-word-problems";
@@ -14,10 +14,9 @@ const wordsSchema = z.record(z.string().min(1), z.string().trim().min(1));
 export const examWordsSet = sharedRowHandler({
   fields: { words: wordsSchema },
   load: async (db, id) => {
-    const row = await db.examBlueprintWords.findUnique({
-      include: { examBlueprint: true },
-      where: { id },
-    });
+    const row = await db.orm.public.ExamBlueprintWords.where({ id })
+      .include("examBlueprint")
+      .first();
 
     if (!row) {
       return null;
@@ -44,10 +43,9 @@ export const examWordsSet = sharedRowHandler({
     return removed.length > 0 ? "A text's wording can be changed, never removed." : null;
   },
   write: async (tx, id, values) => {
-    const current = await tx.examBlueprintWords.findUniqueOrThrow({
-      include: { examBlueprint: true },
-      where: { id },
-    });
+    const current = await tx.orm.public.ExamBlueprintWords.where({ id })
+      .include("examBlueprint")
+      .firstOrThrow();
 
     const words = wordsSchema.parse(values.words);
     const exam = toExamText(current.examBlueprint);
@@ -63,7 +61,7 @@ export const examWordsSet = sharedRowHandler({
       throw new Error("The new wording would make two of the exam's names read the same.");
     }
 
-    await tx.examBlueprintWords.update({ data: { words }, where: { id } });
+    await found(tx.orm.public.ExamBlueprintWords.where({ id }).updateAll({ words }));
 
     await renameExamNames(tx, {
       after: words,
@@ -83,10 +81,11 @@ export async function lockExamWordCorrections(
     fields: readonly { field: string; before: unknown; after: unknown }[];
   }[],
 ) {
-  const rows = await tx.examBlueprintWords.findMany({
-    include: { examBlueprint: true },
-    where: { examBlueprintId, id: { in: changes.map((change) => change.id) } },
-  });
+  const rows = await tx.orm.public.ExamBlueprintWords.where((row) =>
+    and(row.examBlueprintId.eq(examBlueprintId), row.id.in(changes.map((change) => change.id))),
+  )
+    .include("examBlueprint")
+    .all();
 
   const byId = new Map(rows.map((row) => [row.id, row]));
 

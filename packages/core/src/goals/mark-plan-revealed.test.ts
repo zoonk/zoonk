@@ -25,9 +25,9 @@ describe(markPlanRevealed, () => {
       status: "ready",
     });
 
-    const profile = await prisma.userLearningProfile.findUniqueOrThrow({
-      where: { userId: user.id },
-    });
+    const profile = await prisma.orm.public.UserLearningProfile.where({
+      userId: user.id,
+    }).firstOrThrow();
 
     expect(profile.activeGoalId).toBe(revealed.id);
   });

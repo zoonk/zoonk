@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma, queryRows, sql } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -80,15 +80,13 @@ describe(saveProductResearch, () => {
     const { organization, product, releases } = await saveProductResearch(input);
     const organizationId = organization.id;
 
-    await prisma.brandSite.create({
-      data: {
-        claimProof: "dns",
-        claimedAt: new Date(),
-        languages: ["en"],
-        organizationId,
-        previewKey: randomUUID(),
-        state: "ready",
-      },
+    await prisma.orm.public.BrandSite.create({
+      claimProof: "dns",
+      claimedAt: new Date(),
+      languages: ["en"],
+      organizationId,
+      previewKey: randomUUID(),
+      state: "ready",
     });
 
     await expect(
@@ -102,7 +100,7 @@ describe(saveProductResearch, () => {
       saveProductResearch({ ...input, product: { ...input.product, name: "Other" } }),
     ).rejects.toThrow("manages its own products");
 
-    await expect(prisma.product.count({ where: { organizationId } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.Product.where({ organizationId }))).resolves.toBe(1);
   });
 
   it("stores the brand by its domain, the product under it, its releases and its pages", async () => {
@@ -197,7 +195,7 @@ describe(saveProductResearch, () => {
     expect(second.product.id).toBe(first.product.id);
 
     await expect(
-      prisma.productRelease.count({ where: { productId: first.product.id } }),
+      countRows(prisma.orm.public.ProductRelease.where({ productId: first.product.id })),
     ).resolves.toBe(2);
 
     expect([...first.newReleaseIds, ...second.newReleaseIds].toSorted()).toStrictEqual(
@@ -315,7 +313,11 @@ describe(saveProductResearch, () => {
     ).rejects.toThrow();
 
     await expect(
-      prisma.product.count({ where: { organization: { domain: input.brand.domain } } }),
+      countRows(
+        prisma.orm.public.Product.where((row) =>
+          row.organization.some((organization) => organization.domain.eq(input.brand.domain)),
+        ),
+      ),
     ).resolves.toBe(0);
   });
 });
@@ -328,7 +330,11 @@ describe(saveProductReleases, () => {
 
     const approval = holdProductLock({
       beforeCommit: (tx) =>
-        tx.$queryRaw`SELECT id FROM product_releases WHERE id = ANY(${releaseIds}::uuid[]) FOR NO KEY UPDATE`,
+        queryRows(
+          sql`SELECT id FROM product_releases WHERE id = ANY(${releaseIds}::uuid[]) FOR NO KEY UPDATE`,
+          { id: "pg/text@1" },
+          tx,
+        ),
       productId: saved.product.id,
     });
 

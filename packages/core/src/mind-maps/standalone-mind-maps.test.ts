@@ -6,7 +6,7 @@ import { readMindMapRequest } from "@zoonk/ai/tasks/mind-maps/mind-map-request";
 import { type MindMapRequestReading } from "@zoonk/ai/tasks/mind-maps/mind-map-request-schema";
 import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
 import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -97,7 +97,7 @@ async function signedIn() {
 
 async function asGuest() {
   const guest = await userFixture();
-  await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+  await found(prisma.orm.public.User.where({ id: guest.id }).updateAll({ isAnonymous: true }));
   mockGuestSession(guest.id);
   return guest;
 }
@@ -177,19 +177,20 @@ async function privateMaterialMap(words: string) {
 
 async function drawnPrivateMap() {
   const made = await privateMaterialMap("Explain this page");
-  const row = await prisma.learnerMindMap.findUniqueOrThrow({ where: { id: made.mindMap.id } });
+  const row = await prisma.orm.public.LearnerMindMap.where({ id: made.mindMap.id }).firstOrThrow();
 
-  await prisma.source.update({
-    data: { extractedText: "Leaves make sugar from light." },
-    where: { id: made.source.id },
-  });
+  await found(
+    prisma.orm.public.Source.where({ id: made.source.id }).updateAll({
+      extractedText: "Leaves make sugar from light.",
+    }),
+  );
 
   await drawRun(row.mindMapId ?? "");
   return { ...made, mindMapId: row.mindMapId ?? "" };
 }
 
 function countUsage({ kind, userId }: { kind: "assist" | "mindMap"; userId: string }) {
-  return prisma.usageRecord.count({ where: { kind, userId } });
+  return countRows(prisma.orm.public.UsageRecord.where({ kind, userId }));
 }
 
 describe("standalone mind maps", () => {
@@ -236,7 +237,10 @@ describe("standalone mind maps", () => {
     expect(first).toMatchObject({ mindMap: { status: "reading" }, status: "ready" });
     expect(second).toStrictEqual(first);
 
-    await expect(prisma.learnerMindMap.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(
+      countRows(prisma.orm.public.LearnerMindMap.where({ userId: user.id })),
+    ).resolves.toBe(1);
+
     await expect(countUsage({ kind: "assist", userId: user.id })).resolves.toBe(1);
     await expect(send("Cell division")).resolves.toStrictEqual({ status: "conflict" });
   });
@@ -256,8 +260,8 @@ describe("standalone mind maps", () => {
     await drawRun(mindMapId);
 
     const [map, followUps] = await Promise.all([
-      prisma.mindMap.findUniqueOrThrow({ where: { id: mindMapId } }),
-      prisma.followUp.findMany({ where: { userId: user.id } }),
+      prisma.orm.public.MindMap.where({ id: mindMapId }).firstOrThrow(),
+      prisma.orm.public.FollowUp.where({ userId: user.id }).all(),
     ]);
 
     expect(map).toMatchObject({ ownerId: null, status: "completed", title, visibility: "public" });
@@ -292,11 +296,13 @@ describe("standalone mind maps", () => {
 
     expect(draws.filter(Boolean)).toHaveLength(1);
 
-    await expect(prisma.mindMap.count({ where: { title } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.MindMap.where({ title }))).resolves.toBe(1);
 
-    const drawings = await prisma.usageRecord.count({
-      where: { kind: "mindMap", userId: { in: [first.id, second.id] } },
-    });
+    const drawings = await countRows(
+      prisma.orm.public.UsageRecord.where((row) =>
+        and(row.kind.eq("mindMap"), row.userId.in([first.id, second.id])),
+      ),
+    );
 
     expect(drawings).toBe(1);
   });
@@ -319,7 +325,7 @@ describe("standalone mind maps", () => {
     expect(reused).toMatchObject({ draw: false, status: "linked" });
     await expect(countUsage({ kind: "mindMap", userId: guest.id })).resolves.toBe(1);
 
-    const existing = await prisma.mindMap.findFirstOrThrow({ where: { title } });
+    const existing = await prisma.orm.public.MindMap.where({ title }).firstOrThrow();
 
     vi.mocked(decideLibraryIdentity).mockResolvedValue({
       match: null,
@@ -356,19 +362,21 @@ describe("standalone mind maps", () => {
       throw new Error("The request is missing.");
     }
 
-    await prisma.$transaction([
-      prisma.learnerMindMap.update({ data: { userId: account.id }, where: { id: request.id } }),
-      prisma.user.delete({ where: { id: request.userId } }),
-    ]);
+    await prisma.transaction(async (tx) => {
+      await found(
+        tx.orm.public.LearnerMindMap.where({ id: request.id }).updateAll({ userId: account.id }),
+      );
+
+      await found(tx.orm.public.User.where({ id: request.userId }).deleteAll());
+    });
 
     await expect(
       admitMindMapRequest({ request, target: { kind: "private", reading } }),
     ).resolves.toMatchObject({ draw: true, status: "linked" });
 
-    const row = await prisma.learnerMindMap.findUniqueOrThrow({
-      include: { mindMap: true },
-      where: { id: requested.id },
-    });
+    const row = await prisma.orm.public.LearnerMindMap.where({ id: requested.id })
+      .include("mindMap")
+      .firstOrThrow();
 
     expect(row.mindMap?.ownerId).toBe(account.id);
     await expect(countUsage({ kind: "mindMap", userId: account.id })).resolves.toBe(1);
@@ -395,18 +403,16 @@ describe("standalone mind maps", () => {
     const title = `Glaciers ${randomUUID().slice(0, 8)}`;
     vi.stubGlobal("zoonkMapRunReader", async () => "quiet");
 
-    await prisma.mindMap.create({
-      data: {
-        identityKey: getMindMapIdentityKey(title),
-        language: "en",
-        normalizedTitle: getMindMapIdentityKey(title),
-        runId: "quiet",
-        scope: "",
-        status: "running",
-        title,
-        updatedAt: new Date(Date.now() - 11 * 60_000),
-        visibility: "public",
-      },
+    await prisma.orm.public.MindMap.create({
+      identityKey: getMindMapIdentityKey(title),
+      language: "en",
+      normalizedTitle: getMindMapIdentityKey(title),
+      runId: "quiet",
+      scope: "",
+      status: "running",
+      title,
+      updatedAt: new Date(Date.now() - 11 * 60_000),
+      visibility: "public",
     });
 
     const requested = await submit(title);
@@ -422,17 +428,15 @@ describe("standalone mind maps", () => {
 
     vi.stubGlobal("zoonkMapRunReader", async () => null);
 
-    const stopped = await prisma.mindMap.create({
-      data: {
-        identityKey: getMindMapIdentityKey(title),
-        language: "en",
-        normalizedTitle: getMindMapIdentityKey(title),
-        runId: "ended",
-        scope: "",
-        status: "running",
-        title,
-        visibility: "public",
-      },
+    const stopped = await prisma.orm.public.MindMap.create({
+      identityKey: getMindMapIdentityKey(title),
+      language: "en",
+      normalizedTitle: getMindMapIdentityKey(title),
+      runId: "ended",
+      scope: "",
+      status: "running",
+      title,
+      visibility: "public",
     });
 
     const requested = await submit(title);
@@ -480,14 +484,15 @@ describe("standalone mind maps", () => {
       sourceIds: [upload.id],
     });
 
-    const failed = await prisma.learnerMindMap.findUniqueOrThrow({
-      where: { id: first.status === "ready" ? first.mindMap.id : "" },
-    });
+    const failed = await prisma.orm.public.LearnerMindMap.where({
+      id: first.status === "ready" ? first.mindMap.id : "",
+    }).firstOrThrow();
 
-    await prisma.mindMap.update({
-      data: { status: "failed" },
-      where: { id: failed.mindMapId ?? "" },
-    });
+    await found(
+      prisma.orm.public.MindMap.where({ id: failed.mindMapId ?? "" }).updateAll({
+        status: "failed",
+      }),
+    );
 
     await mergeIntoSharedCopy(upload);
 
@@ -496,19 +501,20 @@ describe("standalone mind maps", () => {
     expect(retried).toMatchObject({ mindMap: { status: "drawing" }, status: "ready" });
 
     await expect(
-      prisma.learnerMindMap.findUniqueOrThrow({
-        where: { id: retried.status === "ready" ? retried.mindMap.id : "" },
-      }),
+      prisma.orm.public.LearnerMindMap.where({
+        id: retried.status === "ready" ? retried.mindMap.id : "",
+      }).firstOrThrow(),
     ).resolves.toMatchObject({ mindMapId: failed.mindMapId, sourceIds: [shared.id] });
 
     await expect(countUsage({ kind: "mindMap", userId: user.id })).resolves.toBe(1);
 
-    await prisma.mindMap.update({
-      data: { status: "failed" },
-      where: { id: failed.mindMapId ?? "" },
-    });
+    await found(
+      prisma.orm.public.MindMap.where({ id: failed.mindMapId ?? "" }).updateAll({
+        status: "failed",
+      }),
+    );
 
-    await prisma.learnerSource.deleteMany({ where: { userId: user.id } });
+    await prisma.orm.public.LearnerSource.where({ userId: user.id }).deleteAndCount();
 
     await expect(retryMindMap({ clientKey: randomUUID(), id: failed.id })).resolves.toStrictEqual({
       sourceIds: [upload.id],
@@ -518,7 +524,7 @@ describe("standalone mind maps", () => {
 
   it("keeps a private map, its picture and its title out of every other account's reach", async () => {
     const { mindMap, mindMapId, user } = await drawnPrivateMap();
-    const map = await prisma.mindMap.findUniqueOrThrow({ where: { id: mindMapId } });
+    const map = await prisma.orm.public.MindMap.where({ id: mindMapId }).firstOrThrow();
 
     expect(map.imageUrl).toContain(getPrivateImageFolder(user.id));
 
@@ -543,7 +549,7 @@ describe("standalone mind maps", () => {
 
     await runRequest(asked.id);
 
-    const theirs = await prisma.learnerMindMap.findUniqueOrThrow({ where: { id: asked.id } });
+    const theirs = await prisma.orm.public.LearnerMindMap.where({ id: asked.id }).firstOrThrow();
 
     expect(theirs.mindMapId).not.toBe(mindMapId);
     expect(theirs.userId).toBe(other.id);
@@ -586,7 +592,7 @@ describe("standalone mind maps", () => {
 
     expect(second.status).toBe("ready");
     expect([newest?.visibility, oldest?.visibility]).toStrictEqual(["private", "private"]);
-    await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Goal.where({ userId: user.id }))).resolves.toBe(0);
 
     const shared = await shareOwnMindMap(oldest?.id ?? "");
     const code = shared.status === "ready" ? (shared.shareCode ?? "") : "";
@@ -597,10 +603,10 @@ describe("standalone mind maps", () => {
     await expect(getOwnMindMap(newest?.id ?? "")).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      prisma.learnerSource.count({ where: { sourceId: source.id, userId: user.id } }),
+      countRows(prisma.orm.public.LearnerSource.where({ sourceId: source.id, userId: user.id })),
     ).resolves.toBe(1);
 
-    await expect(prisma.mindMap.count({ where: { ownerId: user.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.MindMap.where({ ownerId: user.id }))).resolves.toBe(1);
   });
 
   it("keeps one saved row when the same public map is saved twice at once", async () => {
@@ -611,7 +617,7 @@ describe("standalone mind maps", () => {
     const requested = await submit("tides");
     const made = await runRequest(requested.id);
     await drawRun(made.status === "linked" ? made.mindMapId : "");
-    const map = await prisma.mindMap.findFirstOrThrow({ where: { title } });
+    const map = await prisma.orm.public.MindMap.where({ title }).firstOrThrow();
 
     const saves = await Promise.all([
       savePublicMindMap(map.slug ?? ""),
@@ -623,9 +629,13 @@ describe("standalone mind maps", () => {
     expect(new Set(ids).size).toBe(1);
 
     await expect(
-      prisma.learnerMindMap.count({
-        where: { mindMapId: map.id, origin: "saved", userId: user.id },
-      }),
+      countRows(
+        prisma.orm.public.LearnerMindMap.where({
+          mindMapId: map.id,
+          origin: "saved",
+          userId: user.id,
+        }),
+      ),
     ).resolves.toBe(1);
   });
 });

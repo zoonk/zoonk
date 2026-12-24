@@ -1,5 +1,5 @@
 import "server-only";
-import { type ExamBlueprint, prisma } from "@zoonk/db";
+import { type ExamBlueprint, and, found, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
@@ -138,10 +138,10 @@ async function updateBlueprint({
     stored: { board: current.board, read: readBlueprintContent(current) },
   });
 
-  const { blueprint, noticeId } = await prisma.$transaction(async (tx) => {
+  const { blueprint, noticeId } = await prisma.transaction(async (tx) => {
     await lockExamPlans(tx, { examBlueprintId: current.id });
 
-    const locked = await tx.examBlueprint.findUnique({ where: { id: current.id } });
+    const locked = await tx.orm.public.ExamBlueprint.where({ id: current.id }).first();
 
     const written = toWrittenContent({
       changes,
@@ -151,15 +151,14 @@ async function updateBlueprint({
       read,
     });
 
-    const updated = await tx.examBlueprint.update({
-      data: {
+    const updated = await found(
+      tx.orm.public.ExamBlueprint.where({ id: current.id }).updateAll({
         ...toContentColumns(written),
         board,
         sourceId: input.sourceId,
         ...(changes.length > 0 ? toProvenanceData(input.provenance) : {}),
-      },
-      where: { id: current.id },
-    });
+      }),
+    );
 
     await requireExamWording(tx, current.id, {
       captions: input.notice ? [{ kind: "changeNotice", text: input.notice.message }] : [],
@@ -224,10 +223,9 @@ async function keepNoticeUntilExam({
     return;
   }
 
-  await prisma.source.updateMany({
-    data: { validUntil: blueprint.examDate },
-    where: { id: sourceId, kind: { not: "upload" } },
-  });
+  await prisma.orm.public.Source.where((row) =>
+    and(row.id.eq(sourceId), row.kind.neq("upload")),
+  ).updateAndCount({ validUntil: blueprint.examDate });
 }
 
 /** A notice read from an upload that was merged into a shared copy meanwhile is saved as that copy. */
@@ -239,22 +237,20 @@ export async function saveExamBlueprint(sent: SaveExamBlueprintInput): Promise<S
 
   const { created, row } = await createOrFindByIdentity({
     create: () =>
-      prisma.examBlueprint.create({
-        data: {
-          board: input.board ?? null,
-          country: identity.country,
-          identityKey,
-          language: identity.language,
-          name: identity.name,
-          role: identity.role,
-          sourceId: input.sourceId,
-          ...toLibraryVisibility(identity.ownerId),
-          ...toContentColumns({
-            ...input.content,
-            structure: withWrittenTaskKeys({ current: null, next: input.content.structure }),
-          }),
-          ...toProvenanceData(input.provenance),
-        },
+      prisma.orm.public.ExamBlueprint.create({
+        board: input.board ?? null,
+        country: identity.country,
+        identityKey,
+        language: identity.language,
+        name: identity.name,
+        role: identity.role,
+        sourceId: input.sourceId,
+        ...toLibraryVisibility(identity.ownerId),
+        ...toContentColumns({
+          ...input.content,
+          structure: withWrittenTaskKeys({ current: null, next: input.content.structure }),
+        }),
+        ...toProvenanceData(input.provenance),
       }),
     findExisting: () => findExamBlueprintByKey({ identityKey, language: identity.language }),
   });

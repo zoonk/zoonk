@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { prisma } from "@zoonk/db";
+import { listOf, prisma } from "@zoonk/db";
 import "server-only";
 import { sameInput } from "../../library/activities/programs/program-input";
 import { isSandboxLanguage } from "../../library/activities/programs/program-languages";
@@ -67,16 +67,16 @@ export async function resolveMeasuredOutput({
     return null;
   }
 
-  const run = await prisma.codeRun.findFirst({
-    where: { finishedAt: { not: null }, id: answer.answer.runId, language, userId },
-  });
+  const run = await prisma.orm.public.CodeRun.where({ id: answer.answer.runId, language, userId })
+    .where((row) => row.finishedAt.isNotNull())
+    .first();
 
   // Only a run on the activity's own input printed the output it asks for.
   if (
     run?.output === null ||
     !run?.stop ||
     run.stop === "unavailable" ||
-    !sameInput(run.input, input)
+    !sameInput(listOf(run.input), input)
   ) {
     return null;
   }

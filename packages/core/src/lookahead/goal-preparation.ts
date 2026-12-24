@@ -93,7 +93,7 @@ export async function listGoalPreparation({
   userId: string;
 }): Promise<GoalPreparation> {
   const [goal, tier] = await Promise.all([
-    prisma.goal.findUnique({ where: { id: goalId, userId } }),
+    prisma.orm.public.Goal.where({ id: goalId, userId }).first(),
     getLearnerTier(userId),
   ]);
 

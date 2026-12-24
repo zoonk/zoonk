@@ -58,8 +58,9 @@ async function setup() {
     completeLibraryLesson({ input: { runId: input.runId, timeZone: "UTC" }, lessonId: lesson.id });
 
   const timing = async () =>
-    readBlockPayload(await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }))
-      .timing;
+    readBlockPayload(
+      await prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
+    ).timing;
 
   return { block, finish, input, lesson, session, timing, transition, user };
 }
@@ -152,11 +153,11 @@ describe(updateLessonClock, () => {
     await expect(finish()).resolves.toMatchObject(completed);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "completed" });
 
     await expect(
-      prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } }),
+      prisma.orm.public.DailyProgress.where({ userId: user.id }).firstOrThrow(),
     ).resolves.toMatchObject({ timeSpentSeconds: 120 });
   });
 
@@ -182,7 +183,7 @@ describe(updateLessonClock, () => {
     });
 
     await expect(
-      prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } }),
+      prisma.orm.public.DailyProgress.where({ userId: user.id }).firstOrThrow(),
     ).resolves.toMatchObject({ timeSpentSeconds: 120 });
   });
 
@@ -351,7 +352,7 @@ describe(updateLessonClock, () => {
 
     expect(
       readBlockPayload(
-        await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: other.id } }),
+        await prisma.orm.public.StudySessionBlock.where({ id: other.id }).firstOrThrow(),
       ).timing,
     ).toMatchObject({ activeAt: null, clock: null, elapsedMs: 480_000 });
 
@@ -380,13 +381,17 @@ describe(updateLessonClock, () => {
 
     at(2);
     await startStudyBlock({ blockId: other.id, input: { timeZone: "UTC" }, sessionId: session.id });
-    const current = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: other.id } });
+
+    const current = await prisma.orm.public.StudySessionBlock.where({
+      id: other.id,
+    }).firstOrThrow();
+
     at(8);
 
     await expect(transition("running", 1)).resolves.toStrictEqual({ status: "ignored" });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: other.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: other.id }).firstOrThrow(),
     ).resolves.toStrictEqual(current);
 
     await expect(timing()).resolves.toMatchObject({ activeAt: null, elapsedMs: 120_000 });
@@ -425,11 +430,11 @@ describe(updateLessonClock, () => {
     }
 
     const first = readBlockPayload(
-      await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      await prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
     ).timing;
 
     const second = readBlockPayload(
-      await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: duplicate.id } }),
+      await prisma.orm.public.StudySessionBlock.where({ id: duplicate.id }).firstOrThrow(),
     ).timing;
 
     expect(newer.run.runId).toBe(input.runId);

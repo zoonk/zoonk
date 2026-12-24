@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -49,11 +49,10 @@ async function setup(details: Record<string, unknown>) {
 
 async function readPlan(planId: string) {
   const [items, saved] = await Promise.all([
-    prisma.planItem.findMany({
-      orderBy: { position: "asc" },
-      where: { kind: "lesson", planId, status: "todo" },
-    }),
-    prisma.plan.findUniqueOrThrow({ where: { id: planId } }),
+    prisma.orm.public.PlanItem.where({ kind: "lesson", planId, status: "todo" })
+      .orderBy((row) => row.position.asc())
+      .all(),
+    prisma.orm.public.Plan.where({ id: planId }).firstOrThrow(),
   ]);
 
   const lessons = Map.groupBy(items, (item) => item.skillId);
@@ -85,7 +84,7 @@ async function answerWell({
 }) {
   for (let window = 0; window < windows; window += 1) {
     // oxlint-disable-next-line no-await-in-loop -- Each window works from the previous live score.
-    await prisma.$transaction((tx) =>
+    await prisma.transaction((tx) =>
       addSkillEvidence(tx, {
         evidence: {
           ceiling: BEGINNER_CEILING,
@@ -130,17 +129,15 @@ describe("a language plan while lessons raise the learner's level", () => {
     const { goal, pair, plan, user } = await setup({ level: "none" });
     const before = await readPlan(plan.id);
 
-    await prisma.languageSkillLevel.create({
-      data: {
-        language: pair.targetLanguage,
-        score: 3,
-        skill: "reading",
-        startScore: 3,
-        userId: user.id,
-      },
+    await prisma.orm.public.LanguageSkillLevel.create({
+      language: pair.targetLanguage,
+      score: 3,
+      skill: "reading",
+      startScore: 3,
+      userId: user.id,
     });
 
-    await prisma.$transaction((tx) =>
+    await prisma.transaction((tx) =>
       addSkillEvidence(tx, {
         evidence: { ceiling: BEGINNER_CEILING, correct: 0, total: LEVEL_WINDOW_ANSWERS },
         language: pair.targetLanguage,
@@ -162,24 +159,24 @@ describe("a language plan while lessons raise the learner's level", () => {
     const { goal, library, plan } = await setup({ level: "none" });
     const before = await readPlan(plan.id);
 
-    await prisma.goal.update({
-      data: {
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
         details: {
           level: "none",
           skillLevels: { listening: "B1", reading: "B1" },
           targetScore: "C1",
         },
-      },
-      where: { id: goal.id },
-    });
+      }),
+    );
 
     await refreshGoalPath({ goalId: goal.id });
     const cut = await readPlan(plan.id);
 
-    await prisma.goal.update({
-      data: { details: { level: "none", targetScore: "C1" } },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        details: { level: "none", targetScore: "C1" },
+      }),
+    );
 
     await refreshGoalPath({ goalId: goal.id });
     const after = await readPlan(plan.id);

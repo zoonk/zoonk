@@ -125,20 +125,20 @@ async function isOwnScreen(subject: ScreenSubject): Promise<boolean> {
       return [lesson, chapter, chapter?.homeCourse].some((row) => row?.visibility === "private");
     }
     case "chapter": {
-      const chapter = await prisma.chapter.findUnique({
-        select: { homeCourse: { select: { visibility: true } }, visibility: true },
-        where: { id: subject.chapterId },
-      });
+      const chapter = await prisma.orm.public.Chapter.where({ id: subject.chapterId })
+        .select("visibility")
+        .include("homeCourse", (homeCourse) => homeCourse.select("visibility"))
+        .first();
 
       return [chapter, chapter?.homeCourse].some((row) => row?.visibility === "private");
     }
     case "item": {
-      const item = await prisma.item.findUnique({
-        select: { skill: { select: { visibility: true } }, teamOnly: true },
-        where: { id: subject.item.id },
-      });
+      const item = await prisma.orm.public.Item.where({ id: subject.item.id })
+        .select("teamOnly")
+        .include("skill", (skill) => skill.select("visibility"))
+        .first();
 
-      return item?.teamOnly === true || item?.skill.visibility === "private";
+      return item?.teamOnly === true || item?.skill?.visibility === "private";
     }
     case "mock":
     case "subject":

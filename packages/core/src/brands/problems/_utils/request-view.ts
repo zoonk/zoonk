@@ -1,5 +1,5 @@
 import "server-only";
-import { type OnboardingDraft, prisma } from "@zoonk/db";
+import { type OnboardingDraft, and, listOf, prisma, related } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { findOwnSources } from "../../../library/sources/own-sources";
 import { CSV_CONTENT_TYPE } from "../../../library/sources/source-limits";
@@ -58,14 +58,16 @@ export async function findOwnedRequest({
     return null;
   }
 
-  const draft = await prisma.onboardingDraft.findFirst({
-    where: {
-      id: requestId,
-      organization: { brandSite: { removedAt: null } },
-      organizationId: session.site?.organizationId ?? { not: null },
-      userId: session.user.id,
-    },
-  });
+  const { site, user } = session;
+
+  const draft = await prisma.orm.public.OnboardingDraft.where({ id: requestId, userId: user.id })
+    .where((row) =>
+      and(
+        row.organization.some((company) => company.brandSite.some({ removedAt: null })),
+        site ? row.organizationId.eq(site.organizationId) : row.organizationId.isNotNull(),
+      ),
+    )
+    .first();
 
   return draft?.organizationId ? { ...draft, organizationId: draft.organizationId } : null;
 }
@@ -86,12 +88,16 @@ async function loadFiles({
 }: Pick<OnboardingDraft, "organizationId" | "sourceIds" | "userId">): Promise<
   BrandRequestView["files"]
 > {
-  const uploads = await findOwnSources({ organizationId, origin: "upload", sourceIds, userId });
-
-  const sources = await prisma.source.findMany({
-    select: { id: true, mimeType: true },
-    where: { id: { in: uploads.resolved } },
+  const uploads = await findOwnSources({
+    organizationId,
+    origin: "upload",
+    sourceIds: listOf(sourceIds),
+    userId,
   });
+
+  const sources = await prisma.orm.public.Source.where((row) => row.id.in(uploads.resolved))
+    .select("id", "mimeType")
+    .all();
 
   const kinds = new Map(sources.map(({ id, mimeType }) => [id, toFileKind(mimeType)]));
 
@@ -106,20 +112,22 @@ async function loadAnswer(target: AnswerTarget | null): Promise<BrandRequestView
 
   const chapter =
     course?.status === "completed"
-      ? await prisma.chapter.findUnique({
-          select: {
-            lessons: {
-              orderBy: { position: "asc" },
-              select: { lesson: { select: { title: true } } },
-            },
-            title: true,
-          },
-          where: { id: course.chapterId },
-        })
+      ? await prisma.orm.public.Chapter.where({ id: course.chapterId })
+          .select("title")
+          .include("lessons", (taught) =>
+            taught
+              .orderBy((row) => row.position.asc())
+              .select("lessonId")
+              .include("lesson", (lesson) => lesson.select("title")),
+          )
+          .first()
       : null;
 
   return (
-    chapter && { lessons: chapter.lessons.map(({ lesson }) => lesson.title), title: chapter.title }
+    chapter && {
+      lessons: chapter.lessons.map(({ lesson }) => related(lesson).title),
+      title: chapter.title,
+    }
   );
 }
 
@@ -138,16 +146,16 @@ function toStatus({
 }
 
 async function loadCompany(organizationId: string | null): Promise<BrandRequestView["company"]> {
-  const { brandSite, domain, ...company } = await prisma.organization.findUniqueOrThrow({
-    select: {
-      brandSite: { select: { claimedAt: true, color: true } },
-      domain: true,
-      logo: true,
-      name: true,
-      slug: true,
-    },
-    where: { id: organizationId ?? undefined },
-  });
+  if (!organizationId) {
+    throw new Error("The request belongs to no company");
+  }
+
+  const { brandSite, domain, ...company } = await prisma.orm.public.Organization.where({
+    id: organizationId,
+  })
+    .select("domain", "logo", "name", "slug")
+    .include("brandSite", (brandSiteRow) => brandSiteRow.select("claimedAt", "color"))
+    .firstOrThrow();
 
   return {
     ...company,
@@ -161,15 +169,20 @@ export async function toBrandRequestView(draft: Draft): Promise<BrandRequestView
   const helping = understanding?.status === "helps" ? understanding.products : [];
 
   const [products, goal, files, answer, company] = await Promise.all([
-    prisma.product.findMany({
-      select: { id: true, imageUrl: true, name: true },
-      where: { archivedAt: null, id: { in: helping.map((product) => product.productId) } },
-    }),
-    prisma.goal.findFirst({
-      orderBy: { createdAt: "desc" },
-      select: { id: true },
-      where: { onboardingDraftId: draft.id, status: { not: "archived" } },
-    }),
+    prisma.orm.public.Product.where((productRow) =>
+      and(
+        productRow.archivedAt.isNull(),
+        productRow.id.in(helping.map((product) => product.productId)),
+      ),
+    )
+      .select("id", "imageUrl", "name")
+      .all(),
+    prisma.orm.public.Goal.where((goalRow) =>
+      and(goalRow.onboardingDraftId.eq(draft.id), goalRow.status.neq("archived")),
+    )
+      .orderBy((goalRow) => goalRow.createdAt.desc())
+      .select("id")
+      .first(),
     loadFiles(draft),
     loadAnswer(getAnswerTarget({ draft, understanding })),
     loadCompany(draft.organizationId),

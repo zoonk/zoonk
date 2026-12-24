@@ -1,4 +1,4 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, jsonAt, or, prisma, related } from "@zoonk/db";
 import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -9,7 +9,7 @@ import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { prepareNoticeGraphRepair } from "../library/curriculum/exam-graph-repair";
 import { loadLearnerExamCaptionReader } from "../library/exams/words/learner-exam";
-import { noticeGraphPayload } from "./_utils/notice-graph-proposal";
+import { PROPOSES_NOTICE_GRAPH } from "./_utils/notice-graph-proposal";
 import { type PlanContext } from "./_utils/plan-context";
 import { endPlanSetupTask, endPlanSetupTaskWith } from "./_utils/plan-setup-tasks";
 import { loadPlanAtToken } from "./_utils/plan-token";
@@ -73,10 +73,10 @@ async function loadNoticeMessage({
     return APP_SAID_REASON;
   }
 
-  const notice = await prisma.sourceChangeNotice.findUnique({
-    select: { examBlueprint: { select: { id: true, language: true } }, message: true },
-    where: { id: noticeId },
-  });
+  const notice = await prisma.orm.public.SourceChangeNotice.where({ id: noticeId })
+    .select("message")
+    .include("examBlueprint", (examBlueprint) => examBlueprint.select("id", "language"))
+    .first();
 
   if (!notice?.examBlueprint) {
     return notice?.message ?? APP_SAID_REASON;
@@ -104,15 +104,14 @@ async function replaceNoticeProposals({
   context: PlanContext;
   graphOnly: boolean;
 }): Promise<void> {
-  const waiting = await prisma.planChange.findMany({
-    select: { id: true },
-    where: {
-      AND: graphOnly ? { payload: noticeGraphPayload } : undefined,
-      payload: { equals: NOTICE_SOURCE, path: ["source"] },
-      planId: context.plan.id,
-      status: "proposed",
-    },
-  });
+  const waiting = await prisma.orm.public.PlanChange.where({
+    planId: context.plan.id,
+    status: "proposed",
+  })
+    .where((change, tools) => jsonAt(tools, change.payload, ["source"]).eq(NOTICE_SOURCE))
+    .with((query) => graphOnly && query.where(PROPOSES_NOTICE_GRAPH))
+    .select("id")
+    .all();
 
   const ids = waiting.map((change) => change.id);
 
@@ -121,12 +120,11 @@ async function replaceNoticeProposals({
   }
 
   await writeLearnerChange({ userId: context.goal.userId }, async (tx) => {
-    const updated = await tx.planChange.updateMany({
-      data: { status: "replaced" },
-      where: { id: { in: ids }, planId: context.plan.id, status: "proposed" },
-    });
+    const updated = await tx.orm.public.PlanChange.where((row) =>
+      and(row.id.in(ids), row.planId.eq(context.plan.id), row.status.eq("proposed")),
+    ).updateAndCount({ status: "replaced" });
 
-    if (updated.count === 0) {
+    if (updated === 0) {
       return unchanged(null);
     }
   });
@@ -179,16 +177,20 @@ async function proposeForGoal({
 }
 
 async function loadWaitingNoticeGraph(goalId: string) {
-  const waiting = await prisma.planChange.findFirst({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { payload: true, plan: { select: { goal: { select: { examBlueprintId: true } } } } },
-    where: {
-      AND: { payload: noticeGraphPayload },
-      payload: { equals: NOTICE_SOURCE, path: ["source"] },
-      plan: { goalId },
-      status: "proposed",
-    },
-  });
+  const waiting = await prisma.orm.public.PlanChange.where((row, tools) =>
+    and(
+      PROPOSES_NOTICE_GRAPH(row, tools),
+      jsonAt(tools, row.payload, ["source"]).eq(NOTICE_SOURCE),
+      row.plan.some((planRow) => planRow.goalId.eq(goalId)),
+      row.status.eq("proposed"),
+    ),
+  )
+    .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+    .select("payload")
+    .include("plan", (plan) =>
+      plan.select("id").include("goal", (goal) => goal.select("examBlueprintId")),
+    )
+    .first();
 
   if (!waiting) {
     return null;
@@ -197,7 +199,7 @@ async function loadWaitingNoticeGraph(goalId: string) {
   const { payload, plan } = waiting;
   const graph = isJsonObject(payload) ? planGraphSchema.safeParse(payload.noticeGraph).data : null;
 
-  return { blueprintId: plan.goal.examBlueprintId, graph };
+  return { blueprintId: related(related(plan).goal).examBlueprintId, graph };
 }
 
 export async function proposeNoticeChange(
@@ -223,26 +225,19 @@ export async function proposeNoticeChange(
  */
 async function isNoticeDayOwed(goalId: string): Promise<boolean> {
   const [goal, waiting] = await Promise.all([
-    prisma.goal.findUnique({
-      select: {
-        details: true,
-        examBlueprintId: true,
-        id: true,
-        kind: true,
-        plan: { select: { settings: true } },
-        targetDate: true,
-        timezone: true,
-      },
-      where: { id: goalId },
-    }),
-    prisma.planChange.findFirst({
-      select: { id: true },
-      where: {
-        payload: { equals: NOTICE_SOURCE, path: ["source"] },
-        plan: { goalId },
-        status: "proposed",
-      },
-    }),
+    prisma.orm.public.Goal.where({ id: goalId })
+      .select("details", "examBlueprintId", "id", "kind", "targetDate", "timezone")
+      .include("plan", (plan) => plan.select("settings"))
+      .first(),
+    prisma.orm.public.PlanChange.where((row, tools) =>
+      and(
+        jsonAt(tools, row.payload, ["source"]).eq(NOTICE_SOURCE),
+        row.plan.some((planRow) => planRow.goalId.eq(goalId)),
+        row.status.eq("proposed"),
+      ),
+    )
+      .select("id")
+      .first(),
   ]);
 
   if (!goal?.plan || waiting) {
@@ -279,7 +274,7 @@ export async function repairNoticePlan({
       ? waiting.graph
       : undefined;
 
-  const goal = await prisma.goal.findUnique({ select: { language: true }, where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).select("language").first();
 
   // Read per plan, so a step retried after another fix changed the shared graph starts from it.
   const notice =
@@ -325,22 +320,18 @@ export async function listNoticeGoals({
   examBlueprintId: string;
   exceptGoalId: string | null;
 }): Promise<{ goalIds: string[]; next: string | null }> {
-  const goals = await prisma.goal.findMany({
-    orderBy: { id: "asc" },
-    select: { id: true },
-    take: NOTICE_GOALS_PAGE,
-    where: {
-      examBlueprintId,
-      kind: "exam",
-      plan: { isNot: null },
-      status: "active",
-      ...(after || exceptGoalId
-        ? {
-            id: { ...(after ? { gt: after } : {}), ...(exceptGoalId ? { not: exceptGoalId } : {}) },
-          }
-        : {}),
-    },
-  });
+  const goals = await prisma.orm.public.Goal.where({
+    examBlueprintId,
+    kind: "exam",
+    status: "active",
+  })
+    .where((goal) => goal.plan.some())
+    .with((query) => after && query.where((goal) => goal.id.gt(after)))
+    .with((query) => exceptGoalId && query.where((goal) => goal.id.neq(exceptGoalId)))
+    .orderBy((goal) => goal.id.asc())
+    .limit(NOTICE_GOALS_PAGE)
+    .select("id")
+    .all();
 
   const goalIds = goals.map((goal) => goal.id);
 
@@ -348,18 +339,19 @@ export async function listNoticeGoals({
 }
 
 export async function listNoticeRepairBlueprints(after: string | null): Promise<string[]> {
-  const rows = await prisma.examBlueprint.findMany({
-    orderBy: { id: "asc" },
-    select: { id: true },
-    take: NOTICE_GOALS_PAGE,
-    where: {
-      ...(after && { id: { gt: after } }),
-      OR: [
-        { skillGraphs: { some: {} } },
-        { goals: { some: { kind: "exam", plan: { isNot: null }, status: "active" } } },
-      ],
-    },
-  });
+  const rows = await prisma.orm.public.ExamBlueprint.where((exam) =>
+    or(
+      exam.skillGraphs.some(),
+      exam.goals.some((goal) =>
+        and(goal.kind.eq("exam"), goal.plan.some(), goal.status.eq("active")),
+      ),
+    ),
+  )
+    .with((query) => after && query.where((exam) => exam.id.gt(after)))
+    .orderBy((exam) => exam.id.asc())
+    .limit(NOTICE_GOALS_PAGE)
+    .select("id")
+    .all();
 
   return rows.map((row) => row.id);
 }

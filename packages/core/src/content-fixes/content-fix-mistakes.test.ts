@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
@@ -41,10 +41,11 @@ async function apply(changes: object[]) {
 async function missedCheck() {
   const { check, lesson, reading } = await publishedLesson();
 
-  await prisma.step.update({
-    data: { content: { ...question, context: inlineProgram } },
-    where: { id: check.id },
-  });
+  await found(
+    prisma.orm.public.Step.where({ id: check.id }).updateAll({
+      content: { ...question, context: inlineProgram },
+    }),
+  );
 
   const user = await userFixture();
   mockSession(user.id);
@@ -64,7 +65,7 @@ async function missedCheck() {
     stepId: check.id,
   });
 
-  const mistake = await prisma.mistake.findFirstOrThrow({ where: { userId: user.id } });
+  const mistake = await prisma.orm.public.Mistake.where({ userId: user.id }).firstOrThrow();
   return { check, lesson, mistake, reading, user };
 }
 
@@ -86,9 +87,10 @@ describe("an open mistake after staff correct its question", () => {
       },
     ]);
 
-    const current = await prisma.step.findMany({
-      where: { lessonId: lesson.id, ...CURRENT_STEPS },
-    });
+    const current = await prisma.orm.public.Step.where({
+      lessonId: lesson.id,
+      ...CURRENT_STEPS,
+    }).all();
 
     const intro = current.find(({ kind }) => kind !== "check");
     const moved = current.find(({ kind }) => kind === "check");
@@ -105,12 +107,14 @@ describe("an open mistake after staff correct its question", () => {
       },
     ]);
 
-    const corrected = await prisma.step.findFirstOrThrow({
-      where: { kind: "check", lessonId: lesson.id, ...CURRENT_STEPS },
-    });
+    const corrected = await prisma.orm.public.Step.where({
+      kind: "check",
+      lessonId: lesson.id,
+      ...CURRENT_STEPS,
+    }).firstOrThrow();
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      prisma.orm.public.Mistake.where({ id: mistake.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       snapshot: {
         answer: "5",
@@ -123,7 +127,10 @@ describe("an open mistake after staff correct its question", () => {
       stepId: corrected.id,
     });
 
-    await prisma.mistake.update({ data: { missedAt: YESTERDAY }, where: { id: mistake.id } });
+    await found(
+      prisma.orm.public.Mistake.where({ id: mistake.id }).updateAll({ missedAt: YESTERDAY }),
+    );
+
     mockSession(user.id);
 
     await expect(
@@ -165,7 +172,7 @@ describe("an open mistake after staff correct its question", () => {
     ]);
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      prisma.orm.public.Mistake.where({ id: mistake.id }).firstOrThrow(),
     ).resolves.toMatchObject({ fixedAt: expect.any(Date), status: "fixed", stepId: check.id });
   });
 
@@ -214,7 +221,7 @@ describe("an open mistake after staff correct its question", () => {
     await apply([{ id: item.id, model: "Item", set: { content: reworded } }]);
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      prisma.orm.public.Mistake.where({ id: mistake.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       snapshot: {
         answer: wrong.text,
@@ -268,7 +275,7 @@ describe("an open mistake after staff correct its question", () => {
     await apply([{ id: item.id, model: "Item", set: { content: reworded } }]);
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      prisma.orm.public.Mistake.where({ id: mistake.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       snapshot: {
         answer: "Stop; then retry",
@@ -326,7 +333,7 @@ describe("an open mistake after staff correct its question", () => {
     await apply([{ id: item.id, model: "Item", set: { content: reworded } }]);
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      prisma.orm.public.Mistake.where({ id: mistake.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       snapshot: {
         answer: "Right answer; Stop; then retry",
@@ -365,7 +372,7 @@ describe("an open mistake after staff correct its question", () => {
       stepId: activity.id,
     });
 
-    const mistake = await prisma.mistake.findFirstOrThrow({ where: { userId: user.id } });
+    const mistake = await prisma.orm.public.Mistake.where({ userId: user.id }).firstOrThrow();
     const prompt = "At 7 am it's −3 °C. By noon, it's 8 degrees warmer.";
 
     await apply([
@@ -377,7 +384,7 @@ describe("an open mistake after staff correct its question", () => {
     ]);
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      prisma.orm.public.Mistake.where({ id: mistake.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       snapshot: { replay: { lesson: { step: { content: { prompt }, id: activity.id } } } },
       status: "open",
@@ -388,7 +395,7 @@ describe("an open mistake after staff correct its question", () => {
     const { check, mistake } = await missedCheck();
     const pictures = { mediaAssetId: null, optionPictures: [] };
 
-    await prisma.$transaction((tx) =>
+    await prisma.transaction((tx) =>
       refreshFixedMistakes(tx, {
         items: [],
         screens: [
@@ -406,7 +413,7 @@ describe("an open mistake after staff correct its question", () => {
     );
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      prisma.orm.public.Mistake.where({ id: mistake.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       snapshot: { replay: { lesson: { step: { content: { context: inlineProgram } } } } },
       status: "open",

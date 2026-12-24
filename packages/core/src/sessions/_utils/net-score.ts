@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
+import { type StudySessionBlock, type TransactionClient, and, prisma } from "@zoonk/db";
 import { type BlockPayload, getBlockItemIds, readBlockPayload } from "../block-payload";
 import { readRecordedAnswer } from "./session-items";
 
@@ -53,7 +53,7 @@ export async function getNetScore({
 }: {
   answers: readonly { id: string; itemId: string | null }[];
   block: StudySessionBlock;
-  db?: Pick<TransactionClient, "attempt">;
+  db?: Pick<TransactionClient, "orm">;
   userId: string;
 }): Promise<number | null> {
   const netItemIds = getNetScoredItemIds(block);
@@ -64,10 +64,11 @@ export async function getNetScore({
 
   const attempts =
     attemptIds.length > 0
-      ? await db.attempt.findMany({
-          select: { answer: true, isCorrect: true },
-          where: { id: { in: attemptIds }, userId },
-        })
+      ? await db.orm.public.Attempt.where((row) =>
+          and(row.id.in(attemptIds), row.userId.eq(userId)),
+        )
+          .select("answer", "isCorrect")
+          .all()
       : [];
 
   if (attempts.length === 0) {

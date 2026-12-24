@@ -1,4 +1,4 @@
-import { type Skill, prisma } from "@zoonk/db";
+import { type Skill, and, countRows, prisma } from "@zoonk/db";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -65,9 +65,14 @@ async function passedOverBasics() {
   expect(changed.status).toBe("applied");
 
   const onPath = (skill: Skill) =>
-    prisma.planItem.count({
-      where: { kind: "lesson", planId: plan.id, skillId: skill.id, status: "todo" },
-    });
+    countRows(
+      prisma.orm.public.PlanItem.where({
+        kind: "lesson",
+        planId: plan.id,
+        skillId: skill.id,
+        status: "todo",
+      }),
+    );
 
   await expect(Promise.all([onPath(grammar), onPath(vocabulary)])).resolves.toStrictEqual([0, 0]);
 
@@ -77,9 +82,9 @@ async function passedOverBasics() {
 async function claimQuestions(goalId: string) {
   const { block, session } = await dailyReviewFixture(goalId);
 
-  const items = await prisma.item.findMany({
-    where: { id: { in: getBlockItemIds(readBlockPayload(block)) } },
-  });
+  const items = await prisma.orm.public.Item.where((row) =>
+    row.id.in(getBlockItemIds(readBlockPayload(block))),
+  ).all();
 
   const answer = (skill: Skill, right: boolean) => {
     const item = items.find((row) => row.skillId === skill.id);
@@ -137,11 +142,20 @@ describe("a claim the plan rests on, asked in the day's Review", () => {
     await Promise.all([answer(grammar, false), answer(grammar, false)]);
 
     await expect(
-      prisma.attempt.count({ where: { skillId: grammar.id, studySessionId: block.sessionId } }),
+      countRows(
+        prisma.orm.public.Attempt.where({ skillId: grammar.id, studySessionId: block.sessionId }),
+      ),
     ).resolves.toBe(1);
 
     await expect(
-      prisma.planChange.count({ where: { kind: "relearn", plan: { goalId: goal.id } } }),
+      countRows(
+        prisma.orm.public.PlanChange.where((row) =>
+          and(
+            row.kind.eq("relearn"),
+            row.plan.some((plan) => plan.goalId.eq(goal.id)),
+          ),
+        ),
+      ),
     ).resolves.toBe(1);
   });
 });

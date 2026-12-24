@@ -211,7 +211,7 @@ describe(savePastQuestions, () => {
       rejected: [{ number: "92", problems: ["The command isn't in the paper as printed."] }],
     });
 
-    const [item] = await prisma.item.findMany({ where: { sourceId: paper.paper.id } });
+    const [item] = await prisma.orm.public.Item.where({ sourceId: paper.paper.id }).all();
 
     expect(item).toMatchObject({
       examBlueprintId: paper.examBlueprintId,

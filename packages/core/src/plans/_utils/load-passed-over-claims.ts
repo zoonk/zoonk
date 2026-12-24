@@ -18,10 +18,9 @@ export async function loadPassedOverClaims({
 }): Promise<ClaimEvent[]> {
   const plan =
     known === undefined
-      ? await prisma.plan.findUnique({
-          select: { createdAt: true, graph: true, id: true, settings: true },
-          where: { goalId },
-        })
+      ? await prisma.orm.public.Plan.where({ goalId })
+          .select("createdAt", "graph", "id", "settings")
+          .first()
       : known;
 
   const graph = parsePlanGraph(plan?.graph);
@@ -44,11 +43,10 @@ export async function loadPassedOverClaims({
     return [];
   }
 
-  const changes = await prisma.planChange.findMany({
-    orderBy: { createdAt: "desc" },
-    select: { createdAt: true, payload: true },
-    where: { planId: plan.id, status: "applied" },
-  });
+  const changes = await prisma.orm.public.PlanChange.where({ planId: plan.id, status: "applied" })
+    .orderBy((row) => row.createdAt.desc())
+    .select("createdAt", "payload")
+    .all();
 
   return toPassedOverClaims({
     changes: changes.map((change) => ({

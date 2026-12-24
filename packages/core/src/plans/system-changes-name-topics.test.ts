@@ -62,10 +62,9 @@ async function setup({
 
   const library = await planLibraryFixture({ rounds: ["Basics", "Further"], skills: SKILLS });
 
-  await prisma.lesson.updateMany({
-    data: { estimatedMinutes: lessonMinutes },
-    where: { id: { in: library.lessons.map((lesson) => lesson.id) } },
-  });
+  await prisma.orm.public.Lesson.where((row) =>
+    row.id.in(library.lessons.map((lesson) => lesson.id)),
+  ).updateAndCount({ estimatedMinutes: lessonMinutes });
 
   const graph = {
     ...library.graph,
@@ -96,7 +95,7 @@ async function plannedTopics({
   library: { skills: readonly { id: string }[] };
   planId: string;
 }): Promise<Set<string>> {
-  const items = await prisma.planItem.findMany({ where: { kind: "lesson", planId } });
+  const items = await prisma.orm.public.PlanItem.where({ kind: "lesson", planId }).all();
   const skillIds = new Set(items.flatMap((item) => (item.skillId ? [item.skillId] : [])));
 
   return new Set(
@@ -148,9 +147,10 @@ describe("a change the learner didn't make names the topics it moves", () => {
       timeZone: "UTC",
     });
 
-    const result = await prisma.planChange.findFirstOrThrow({
-      where: { kind: "testedOut", planId: plan.id },
-    });
+    const result = await prisma.orm.public.PlanChange.where({
+      kind: "testedOut",
+      planId: plan.id,
+    }).firstOrThrow();
 
     expect(parsePlanChangePayload(result.payload).pathEffect?.topics).toContain(
       "Matemática: fundamentos",

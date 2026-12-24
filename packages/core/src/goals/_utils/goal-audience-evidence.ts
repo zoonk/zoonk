@@ -1,6 +1,15 @@
 import { createHash } from "node:crypto";
 import { type PractitionerAudienceParams } from "@zoonk/ai/tasks/profile/practitioner-audience";
-import { AnyNull, type Goal, type MemoryFact, type TransactionClient } from "@zoonk/db";
+import {
+  type Filter,
+  type Goal,
+  type MemoryFact,
+  type TransactionClient,
+  and,
+  jsonAt,
+  not,
+  or,
+} from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import {
   type ProfileQuestionState,
@@ -13,14 +22,15 @@ import { readCourseStart } from "../course-start-details";
 const MAX_BACKGROUND_STATEMENTS = 6;
 const MAX_BACKGROUND_LENGTH = 500;
 
-export const AUDIENCE_GOALS = {
-  OR: [{ primaryCourseId: null }, { primaryCourse: { visibility: "public" as const } }],
-  goalSources: { none: { origin: "upload" as const } },
-  kind: "learn" as const,
-  sourceCourseId: null,
-  status: "active" as const,
-  subjectIsDiscipline: true,
-};
+export const AUDIENCE_GOALS: Filter<"Goal"> = (goal) =>
+  and(
+    or(goal.primaryCourseId.isNull(), goal.primaryCourse.some({ visibility: "public" })),
+    goal.goalSources.none({ origin: "upload" }),
+    goal.kind.eq("learn"),
+    goal.sourceCourseId.isNull(),
+    goal.status.eq("active"),
+    goal.subjectIsDiscipline.eq(true),
+  );
 
 export type AudienceEvidence = Omit<
   PractitionerAudienceParams,
@@ -32,10 +42,10 @@ export function supportsGoalAudience(goal: Pick<Goal, "details">): boolean {
 }
 
 export async function findAudienceGoal(tx: TransactionClient, goalId: string) {
-  const goal = await tx.goal.findUnique({
-    include: { plan: { select: { graph: true, id: true } } },
-    where: { id: goalId, ...AUDIENCE_GOALS },
-  });
+  const goal = await tx.orm.public.Goal.where({ id: goalId })
+    .where(AUDIENCE_GOALS)
+    .include("plan", (plan) => plan.select("graph", "id"))
+    .first();
 
   return goal && supportsGoalAudience(goal) ? goal : null;
 }
@@ -68,26 +78,23 @@ export async function readAudienceInputs({
     return { evidence: null, hasBackground: false, hash: null, state };
   }
 
-  const facts = await tx.memoryFact.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { statement: true },
-    take: MAX_BACKGROUND_STATEMENTS,
-    where: {
-      AND: [
-        { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
-        {
-          OR: [
-            { sourceRef: { equals: AnyNull } },
-            { NOT: { sourceRef: { equals: "profile", path: ["kind"] } } },
-          ],
-        },
-      ],
-      category: "background",
-      sensitive: false,
-      status: "active",
-      userId: goal.userId,
-    },
-  });
+  const facts = await tx.orm.public.MemoryFact.where((row, tools) =>
+    and(
+      or(row.expiresAt.isNull(), row.expiresAt.gt(new Date())),
+      or(
+        jsonAt(tools, row.sourceRef).isNull(),
+        not(jsonAt(tools, row.sourceRef, ["kind"]).eq("profile")),
+      ),
+      row.category.eq("background"),
+      row.sensitive.eq(false),
+      row.status.eq("active"),
+      row.userId.eq(goal.userId),
+    ),
+  )
+    .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+    .limit(MAX_BACKGROUND_STATEMENTS)
+    .select("statement")
+    .all();
 
   const workAndStudies = readWorkAndStudies({ locale: goal.language, state });
   const background = facts.map(({ statement }) => statement.slice(0, MAX_BACKGROUND_LENGTH));

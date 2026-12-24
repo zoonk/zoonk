@@ -73,7 +73,7 @@ async function measureProgress({
 }): Promise<{ brainPower: number; energy: number }> {
   const progress =
     providedProgress === undefined
-      ? await prisma.userProgress.findUnique({ where: { userId } })
+      ? await prisma.orm.public.UserProgress.where({ userId }).first()
       : await providedProgress;
 
   if (!progress) {
@@ -157,9 +157,7 @@ export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStat
 
   const [userProgress, todayRow, collected, goalMissions] = await Promise.all([
     getUserProgress(),
-    session.site
-      ? null
-      : prisma.dailyProgress.findUnique({ where: { userDate: { date: today, userId } } }),
+    session.site ? null : prisma.orm.public.DailyProgress.where({ date: today, userId }).first(),
     session.site ? NOTHING_COLLECTED : loadCollection({ timeZone, userId, weekStart }),
     loadActiveGoalMissions({ goal, now }),
   ]);

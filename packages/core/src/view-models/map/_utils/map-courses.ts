@@ -1,5 +1,5 @@
 import "server-only";
-import { type GoalKind, prisma } from "@zoonk/db";
+import { type GoalKind, and, or, prisma } from "@zoonk/db";
 import { type PlanCourseView } from "../../../plans/plan-course-contract";
 import { type StudyNextView } from "../map-contract";
 
@@ -13,16 +13,12 @@ export async function loadMapCourses({
   courseIds: readonly string[];
   userId: string;
 }): Promise<MapCourse[]> {
-  const rows = await prisma.course.findMany({
-    select: {
-      id: true,
-      organization: { select: { slug: true } },
-      slug: true,
-      title: true,
-      visibility: true,
-    },
-    where: { OR: [{ visibility: "public" }, { userId }], id: { in: [...courseIds] } },
-  });
+  const rows = await prisma.orm.public.Course.where((row) =>
+    and(or(row.visibility.eq("public"), row.userId.eq(userId)), row.id.in([...courseIds])),
+  )
+    .select("id", "slug", "title", "visibility")
+    .include("organization", (organization) => organization.select("slug"))
+    .all();
 
   return courseIds.flatMap((courseId) => {
     const row = rows.find((course) => course.id === courseId);

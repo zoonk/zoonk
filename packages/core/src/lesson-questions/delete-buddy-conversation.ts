@@ -1,3 +1,4 @@
+import { found } from "@zoonk/db";
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
@@ -29,32 +30,41 @@ export async function deleteBuddyConversation({
   const { userId } = access;
 
   const result = await writeLearnerChange<DeleteOutcome>({ userId }, async (transaction) => {
-    const thread = await transaction.lessonQuestionThread.findFirst({
-      select: { id: true },
-      where: { goalId, id: conversationId, kind: "plan", userId },
-    });
+    const thread = await transaction.orm.public.LessonQuestionThread.where({
+      goalId,
+      id: conversationId,
+      kind: "plan",
+      userId,
+    })
+      .select("id")
+      .first();
 
     if (!thread) {
-      const removed = await transaction.tutorQuestionActivity.findFirst({
-        select: { questionId: true },
-        where: { conversationId, goalId, userId },
-      });
+      const removed = await transaction.orm.public.TutorQuestionActivity.where({
+        conversationId,
+        goalId,
+        userId,
+      })
+        .select("questionId")
+        .first();
 
       return unchanged({ status: removed ? "deleted" : "notFound" });
     }
 
     await lockLessonQuestionThread({ threadId: thread.id, transaction });
 
-    const answering = await transaction.lessonQuestion.findFirst({
-      select: { id: true },
-      where: { ...blockingQuestionWhere({ now: new Date() }), threadId: thread.id },
-    });
+    const answering = await transaction.orm.public.LessonQuestion.where(
+      blockingQuestionWhere({ now: new Date() }),
+    )
+      .where({ threadId: thread.id })
+      .select("id")
+      .first();
 
     if (answering) {
       return unchanged({ status: "conflict" });
     }
 
-    await transaction.lessonQuestionThread.delete({ where: { id: thread.id } });
+    await found(transaction.orm.public.LessonQuestionThread.where({ id: thread.id }).deleteAll());
     return { status: "deleted" };
   });
 

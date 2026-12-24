@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
@@ -46,28 +46,33 @@ async function openOnSite({ chapters, goal, lessons, skills, user }: Fixture) {
   const { id: courseId } = await courseFixture(owned);
 
   await Promise.all([
-    prisma.goal.update({ data: { ...owned, primaryCourseId: courseId }, where: { id: goal.id } }),
-    prisma.chapter.updateMany({
-      data: { ...owned, homeCourseId: courseId },
-      where: { id: { in: chapters.map(({ chapter }) => chapter.id) } },
-    }),
-    prisma.lesson.updateMany({
-      data: owned,
-      where: { id: { in: lessons.map((lesson) => lesson.id) } },
-    }),
-    prisma.item.updateMany({
-      data: owned,
-      // A mock's questions are its exam's, whoever prepares for it.
-      where: { mockOnly: false, skillId: { in: skills.map((skill) => skill.id) } },
-    }),
+    found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        ...owned,
+        primaryCourseId: courseId,
+      }),
+    ),
+    prisma.orm.public.Chapter.where((row) =>
+      row.id.in(chapters.map(({ chapter }) => chapter.id)),
+    ).updateAndCount({ ...owned, homeCourseId: courseId }),
+    prisma.orm.public.Lesson.where((row) =>
+      row.id.in(lessons.map((lesson) => lesson.id)),
+    ).updateAndCount(owned),
+    // A mock's questions are its exam's, whoever prepares for it.
+    prisma.orm.public.Item.where((row) =>
+      and(row.mockOnly.eq(false), row.skillId.in(skills.map((skill) => skill.id))),
+    ).updateAndCount(owned),
   ]);
 
   mockSiteSession({ organizationId, userId: user.id });
 }
 
 function subscribe(userId: string) {
-  return prisma.subscription.create({
-    data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
+  return prisma.orm.public.Subscription.create({
+    plan: "plus",
+    provider: "zoonk",
+    referenceId: userId,
+    status: "active",
   });
 }
 
@@ -159,10 +164,9 @@ const REACHED: Record<GoalStop["kind"], () => Promise<Reached>> = {
     await Promise.all([
       subscribe(fixture.user.id),
       settleBefore({ fixture, position: 2 }),
-      prisma.chapter.updateMany({
-        data: { targetLanguage: "es" },
-        where: { id: { in: fixture.chapters.map(({ chapter }) => chapter.id) } },
-      }),
+      prisma.orm.public.Chapter.where((row) =>
+        row.id.in(fixture.chapters.map(({ chapter }) => chapter.id)),
+      ).updateAndCount({ targetLanguage: "es" }),
     ]);
 
     return { fixture, stopKey: `checkpoint:lesson:${pick(fixture.items, 0).lessonId}` };
@@ -207,7 +211,7 @@ const REACHED: Record<GoalStop["kind"], () => Promise<Reached>> = {
     await settleBefore({ fixture, position: fight.position + 1 });
 
     const skillId = pick(fixture.skills, 0).id;
-    const item = await prisma.item.findFirstOrThrow({ where: { skillId } });
+    const item = await prisma.orm.public.Item.where({ skillId }).firstOrThrow();
 
     const session = await studySessionFixture({
       goalId: fixture.goal.id,
@@ -234,10 +238,9 @@ const REACHED: Record<GoalStop["kind"], () => Promise<Reached>> = {
 
     await Promise.all([
       subscribe(fixture.user.id),
-      prisma.item.updateMany({
-        data: { examBlueprintId: blueprint.id, mockOnly: true },
-        where: { skillId: { in: fixture.skills.map((skill) => skill.id) } },
-      }),
+      prisma.orm.public.Item.where((row) =>
+        row.skillId.in(fixture.skills.map((skill) => skill.id)),
+      ).updateAndCount({ examBlueprintId: blueprint.id, mockOnly: true }),
     ]);
 
     return { fixture, stopKey: `mock:${FIRST_LONG_TASK}` };
@@ -259,10 +262,9 @@ const REACHED: Record<GoalStop["kind"], () => Promise<Reached>> = {
   test: async () => {
     const { blueprint, fixture } = await examGoal(FIRST_LONG_TASK);
 
-    await prisma.item.updateMany({
-      data: { examBlueprintId: blueprint.id },
-      where: { skillId: { in: fixture.skills.map((skill) => skill.id) } },
-    });
+    await prisma.orm.public.Item.where((row) =>
+      row.skillId.in(fixture.skills.map((skill) => skill.id)),
+    ).updateAndCount({ examBlueprintId: blueprint.id });
 
     return { fixture, stopKey: `test:${FIRST_LONG_TASK}` };
   },

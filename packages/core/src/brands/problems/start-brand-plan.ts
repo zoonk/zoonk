@@ -48,7 +48,7 @@ async function readPlanTitle({
 }): Promise<string> {
   const problem =
     target.kind === "problem"
-      ? await prisma.brandProblem.findUnique({ select: { title: true }, where: { id: target.id } })
+      ? await prisma.orm.public.BrandProblem.where({ id: target.id }).select("title").first()
       : null;
 
   return capitalizeFirst(problem?.title ?? title);

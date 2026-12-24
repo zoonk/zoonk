@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -7,7 +7,7 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { dailyReviewFixture } from "./_test-utils/block-questions";
 import {
@@ -48,8 +48,12 @@ describe("swipe capsules", () => {
 
     const skillId = skills[0]?.id ?? "";
 
+    assert(planItems[0]);
+
     await Promise.all([
-      prisma.planItem.update({ data: { status: "done" }, where: { id: planItems[0]?.id } }),
+      found(
+        prisma.orm.public.PlanItem.where({ id: planItems[0].id }).updateAll({ status: "done" }),
+      ),
       dueSkillFixture({ skillId, userId: user.id }),
       ...[true, true, false].map((isTrue) =>
         itemFixture({ content: statementContent(isTrue), format: "trueFalse", skillId }),

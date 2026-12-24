@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
@@ -183,9 +183,10 @@ describe("mock exams", () => {
 
     await expectExport(blockId);
 
-    const event = await prisma.learningEvent.findFirst({
-      where: { goalId: goal.id, kind: "mock" },
-    });
+    const event = await prisma.orm.public.LearningEvent.where({
+      goalId: goal.id,
+      kind: "mock",
+    }).first();
 
     expect(event).toMatchObject({ correctAnswers: 6, incorrectAnswers: 3 });
 
@@ -261,8 +262,8 @@ describe(finishMock, () => {
     });
 
     const [attempts, mistakes] = await Promise.all([
-      prisma.attempt.findMany({ where: { userId: user.id } }),
-      prisma.mistake.count({ where: { userId: user.id } }),
+      prisma.orm.public.Attempt.where({ userId: user.id }).all(),
+      countRows(prisma.orm.public.Mistake.where({ userId: user.id })),
     ]);
 
     expect(attempts).toHaveLength(9);
@@ -311,7 +312,7 @@ describe(finishMock, () => {
     await settleHandedInMocks(user.id);
 
     await expect(getMock(blockId)).resolves.toStrictEqual(graded);
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(9);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(9);
   });
 
   it("finishes more simultaneous hand-ins of one sitting than the database pool holds", async () => {
@@ -328,12 +329,12 @@ describe(finishMock, () => {
     ).toStrictEqual(Array.from({ length: 12 }, () => "finished"));
 
     await expect(
-      prisma.followUp.count({ where: { kind: "settleMock", userId: user.id } }),
+      countRows(prisma.orm.public.FollowUp.where({ kind: "settleMock", userId: user.id })),
     ).resolves.toBe(1);
 
     await settleHandedInMocks(user.id);
 
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(9);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(9);
   });
 
   it("starts a settlement whose first start was lost when the same hand-in comes again", async () => {
@@ -376,27 +377,24 @@ describe(finishMock, () => {
 
     await expect(settleHandedInMocks(userId)).rejects.toThrow("Connection lost");
 
-    await expect(prisma.attempt.count({ where: { userId } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId }))).resolves.toBe(0);
 
-    await expect(prisma.mockExam.findUniqueOrThrow({ where: { blockId } })).resolves.toMatchObject({
-      result: { correct: 9, preparation: null },
-      status: "handedIn",
-    });
+    await expect(
+      prisma.orm.public.MockExam.where({ blockId }).firstOrThrow(),
+    ).resolves.toMatchObject({ result: { correct: 9, preparation: null }, status: "handedIn" });
 
     await settleHandedInMocks(userId);
 
-    const perItem = await prisma.attempt.groupBy({
-      _count: true,
-      by: ["itemId"],
-      where: { userId },
-    });
+    const perItem = await prisma.orm.public.Attempt.where({ userId })
+      .groupBy("itemId")
+      .aggregate((aggregate) => ({ count: aggregate.count() }));
 
     expect(perItem).toHaveLength(9);
-    expect(perItem.every((row) => row._count === 1)).toBe(true);
+    expect(perItem.every((row) => row.count === 1)).toBe(true);
 
-    await expect(prisma.mockExam.findUniqueOrThrow({ where: { blockId } })).resolves.toMatchObject({
-      status: "finished",
-    });
+    await expect(
+      prisma.orm.public.MockExam.where({ blockId }).firstOrThrow(),
+    ).resolves.toMatchObject({ status: "finished" });
   });
 
   it.each([

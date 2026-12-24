@@ -2,7 +2,7 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { GENERATED_ITEM_SCHEMAS, type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { lessonVisualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";
-import { type Item, type TransactionClient } from "@zoonk/db";
+import { type Item, type TransactionClient, and, found, or } from "@zoonk/db";
 import { z } from "zod";
 import { asStoredJson } from "../../../_utils/stored-json";
 import { type ContentOwner, getContentOwner } from "../../_utils/content-organization";
@@ -10,7 +10,7 @@ import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-r
 import { normalizeItem, parseItemContent, toStoredItem } from "../../items/item-content";
 import { isSecondTakeIdentityKey } from "../../second-takes/second-take-identity";
 import { type ScreenMathItem } from "../../steps/written-screens";
-import { CURRENT_STEPS } from "../lesson-versions";
+import { isCurrentStep } from "../lesson-versions";
 
 /** A screen's question carries the visual as core drew it, with its source, not as the writer wrote it. */
 export const screenQuestionSchema = z.discriminatedUnion("format", [
@@ -124,8 +124,8 @@ export async function reuseQuestionItem(
   { item, updatedChoice }: QuestionMatch,
 ): Promise<string> {
   if (updatedChoice && !isDeepStrictEqual(item.content, updatedChoice)) {
-    await tx.item.update({ data: { content: updatedChoice }, where: { id: item.id } });
-    await tx.answerExplanation.deleteMany({ where: { itemId: item.id } });
+    await found(tx.orm.public.Item.where({ id: item.id }).updateAll({ content: updatedChoice }));
+    await tx.orm.public.AnswerExplanation.where({ itemId: item.id }).deleteAndCount();
   }
 
   return item.id;
@@ -172,11 +172,9 @@ export async function saveQuestionItem(
     return reuseQuestionItem(tx, match);
   }
 
-  const item = await tx.item.create({
-    data: {
-      ...questionItemData({ contentOwner, language, question, skillId }),
-      ...toProvenanceData(provenance),
-    },
+  const item = await tx.orm.public.Item.create({
+    ...questionItemData({ contentOwner, language, question, skillId }),
+    ...toProvenanceData(provenance),
   });
 
   return item.id;
@@ -200,10 +198,11 @@ export async function saveQuestionItems(
   }
 
   const [asked, { contentOwner, skills: matchingSkills }] = await Promise.all([
-    tx.item.findMany({
-      select: { content: true, format: true, id: true, skillId: true },
-      where: { steps: { some: { lessonId, ...CURRENT_STEPS } } },
-    }),
+    tx.orm.public.Item.where((row, tools) =>
+      row.steps.some((step) => and(step.lessonId.eq(lessonId), isCurrentStep(step, tools))),
+    )
+      .select("content", "format", "id", "skillId")
+      .all(),
     findMatchingSkills(tx, { lessonId, skillIds }),
   ]);
 
@@ -223,10 +222,9 @@ async function findMatchingSkills(
   tx: TransactionClient,
   { lessonId, skillIds }: { lessonId: string; skillIds: string[] },
 ) {
-  const lesson = await tx.lesson.findUniqueOrThrow({
-    select: { identityKey: true, organizationId: true, ownerId: true, visibility: true },
-    where: { id: lessonId },
-  });
+  const lesson = await tx.orm.public.Lesson.where({ id: lessonId })
+    .select("identityKey", "organizationId", "ownerId", "visibility")
+    .firstOrThrow();
 
   const contentOwner = getContentOwner(lesson);
 
@@ -234,14 +232,15 @@ async function findMatchingSkills(
     return { contentOwner, skills: [] };
   }
 
-  const skills = await tx.skill.findMany({
-    select: { id: true },
-    where: {
-      OR: [{ organizationId: null }, { organizationId: contentOwner.organizationId }],
-      id: { in: skillIds },
-      ownerId: lesson.ownerId,
-    },
-  });
+  const skills = await tx.orm.public.Skill.where((row) =>
+    and(
+      or(row.organizationId.isNull(), row.organizationId.eq(contentOwner.organizationId)),
+      row.id.in(skillIds),
+      row.ownerId.eq(lesson.ownerId),
+    ),
+  )
+    .select("id")
+    .all();
 
   return { contentOwner, skills };
 }

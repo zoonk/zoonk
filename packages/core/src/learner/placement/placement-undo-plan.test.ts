@@ -18,16 +18,14 @@ import { finishGoalPlacement } from "./finish-goal-placement";
 import { startPlacementSitting } from "./start-placement-sitting";
 
 async function readLessons(goalId: string) {
-  const { graph, items } = await prisma.plan.findUniqueOrThrow({
-    include: {
-      items: {
-        orderBy: { position: "asc" },
-        select: { lessonId: true, skillId: true, stage: true, status: true },
-        where: { kind: "lesson" },
-      },
-    },
-    where: { goalId },
-  });
+  const { graph, items } = await prisma.orm.public.Plan.where({ goalId })
+    .include("items", (rows) =>
+      rows
+        .where({ kind: "lesson" })
+        .orderBy((row) => row.position.asc())
+        .select("lessonId", "skillId", "stage", "status"),
+    )
+    .firstOrThrow();
 
   return { graph: parsePlanGraph(graph), items };
 }
@@ -117,7 +115,7 @@ describe("placement Undo restores the plan", () => {
 
         await refreshTestedOutPlan({ goalId, userId });
 
-        const change = await prisma.planChange.findUniqueOrThrow({ where: { id: changeId } });
+        const change = await prisma.orm.public.PlanChange.where({ id: changeId }).firstOrThrow();
 
         expect(change.payload).toMatchObject({
           testOutRescheduled: true,

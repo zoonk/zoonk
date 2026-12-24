@@ -9,5 +9,5 @@ export async function readUserProgress(userId: string) {
 
   cacheTag(getUserProgressCacheTag(userId));
 
-  return prisma.userProgress.findUnique({ where: { userId } });
+  return prisma.orm.public.UserProgress.where({ userId }).first();
 }

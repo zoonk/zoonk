@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, found, or, prisma } from "@zoonk/db";
 import { settlePlanOpening } from "../../goals/_utils/plan-opening";
 import { clearChangedTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { keepSummaryCurrent } from "../../learner/placement/_utils/test-sitting";
@@ -37,19 +37,15 @@ async function maintainChanges({
 }) {
   const { plan } = context;
 
-  const changes = await tx.planChange.findMany({
-    select: {
-      id: true,
-      kind: true,
-      payload: true,
-      snapshot: { select: { changeId: true } },
-      status: true,
-    },
-    where: {
-      OR: [{ status: "proposed" }, { snapshot: { isNot: null }, status: "applied" }],
-      planId: plan.id,
-    },
-  });
+  const changes = await tx.orm.public.PlanChange.where((row) =>
+    and(
+      or(row.status.eq("proposed"), and(row.snapshot.some(), row.status.eq("applied"))),
+      row.planId.eq(plan.id),
+    ),
+  )
+    .select("id", "kind", "payload", "status")
+    .include("snapshot", (snapshot) => snapshot.select("changeId"))
+    .all();
 
   const stale = changes.flatMap(({ id, payload, status }) =>
     status === "proposed" &&
@@ -62,7 +58,9 @@ async function maintainChanges({
   );
 
   if (stale.length > 0) {
-    await tx.planChange.updateMany({ data: { status: "replaced" }, where: { id: { in: stale } } });
+    await tx.orm.public.PlanChange.where((row) => row.id.in(stale)).updateAndCount({
+      status: "replaced",
+    });
   }
 
   const open = changes.find((change) => {
@@ -80,8 +78,8 @@ async function maintainChanges({
   });
 
   if (open && keepsOpenUndo) {
-    await tx.planChange.update({
-      data: {
+    await found(
+      tx.orm.public.PlanChange.where({ id: open.id }).updateAll({
         payload: toPlanChangePayload({
           ...parsePlanChangePayload(open.payload),
           ...(keepsOpenUndo === "testOut"
@@ -89,17 +87,16 @@ async function maintainChanges({
             : { replannedSince: true }),
           versionAfter: plan.version + 1,
         }),
-      },
-      where: { id: open.id },
-    });
+      }),
+    );
   }
 
-  await tx.planChangeSnapshot.deleteMany({
-    where: {
-      change: { planId: plan.id },
-      ...(open && keepsOpenUndo && { changeId: { not: open.id } }),
-    },
-  });
+  await tx.orm.public.PlanChangeSnapshot.where((row) => row.change.some({ planId: plan.id }))
+    .with(
+      (query) =>
+        open !== undefined && keepsOpenUndo && query.where((row) => row.changeId.neq(open.id)),
+    )
+    .deleteAndCount();
 }
 
 async function writePathMetadata({
@@ -128,18 +125,19 @@ async function writePathMetadata({
     ]),
   ].toSorted();
 
-  const { count } = await tx.plan.updateMany({
-    data: {
-      ...(owesNew && { connectionsCheckedAt: null }),
-      graph: toStoredGraph(graph),
-      inputsKey: computed.inputsKey,
-      lastStage: built.lastStage,
-      settings: state.settings,
-      sourceSkillIds,
-      version: { increment: 1 },
-    },
-    where: { id: plan.id, inputVersion: plan.inputVersion, version: plan.version },
-  });
+  const count = await tx.orm.public.Plan.where({
+    id: plan.id,
+    inputVersion: plan.inputVersion,
+    version: plan.version,
+  }).updateAndCount((current, { fns }) => ({
+    ...(owesNew && { connectionsCheckedAt: null }),
+    graph: toStoredGraph(graph),
+    inputsKey: computed.inputsKey,
+    lastStage: built.lastStage,
+    settings: state.settings,
+    sourceSkillIds,
+    version: fns.add(current.version, 1),
+  }));
 
   if (count === 0) {
     throw new PlanConflictError();
@@ -152,10 +150,12 @@ async function writePathMetadata({
 
   const updated =
     details || changesDate
-      ? await tx.goal.update({
-          data: { ...(details && { details }), ...(changesDate && { targetDate: date }) },
-          where: { id: goal.id },
-        })
+      ? await found(
+          tx.orm.public.Goal.where({ id: goal.id }).updateAll({
+            ...(details && { details }),
+            ...(changesDate && { targetDate: date }),
+          }),
+        )
       : examGoal;
 
   if (updated?.kind === "exam") {
@@ -180,7 +180,7 @@ export async function commitPath({
   keepsOpenUndo?: boolean | "testOut";
   revalidate?: boolean;
 }): Promise<string | null> {
-  const changeId = await prisma.$transaction(async (tx) => {
+  const changeId = await prisma.transaction(async (tx) => {
     const plan = await markPlanWrite(tx, context.plan);
     const started = await loadStartedItemIds(tx, context.goal.id);
 
@@ -212,15 +212,13 @@ export async function commitPath({
       return null;
     }
 
-    const created = await tx.planChange.create({
-      data: {
-        kind: change.kind,
-        payload: { ...change.payload, versionAfter: context.plan.version + 1 },
-        planId: plan.id,
-        reason: change.reason,
-        status: change.status,
-        ...change.provenance,
-      },
+    const created = await tx.orm.public.PlanChange.create({
+      kind: change.kind,
+      payload: { ...change.payload, versionAfter: context.plan.version + 1 },
+      planId: plan.id,
+      reason: change.reason,
+      status: change.status,
+      ...change.provenance,
     });
 
     await afterChange?.(tx, created.id);

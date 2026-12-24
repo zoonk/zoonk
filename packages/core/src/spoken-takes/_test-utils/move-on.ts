@@ -5,5 +5,5 @@ import { countHeldTakes } from "../_utils/count-held-takes";
  * round, or the daily sweep would: each counts as its grade would have.
  */
 export function moveOnFromHeldTakes(userId: string): Promise<number> {
-  return countHeldTakes({ userId, where: {} });
+  return countHeldTakes({ userId, where: (take) => take.userId.eq(userId) });
 }

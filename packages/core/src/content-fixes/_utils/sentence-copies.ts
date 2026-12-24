@@ -1,26 +1,21 @@
-import { type StepWhereInput, type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, and, found, or, related, toJson } from "@zoonk/db";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { conversationLine } from "../../library/language/_utils/language-lesson-activities";
 import { copySpokenSentence } from "../../library/language/_utils/language-lesson-steps";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { parseStepContent } from "../../library/steps/contract/step-contract";
+import { anyOf } from "./any-of";
 
-export async function findSentenceCopies(db: TransactionClient, where: StepWhereInput[]) {
+export async function findSentenceCopies(db: TransactionClient, where: Filter<"Step">[]) {
   const sources =
     where.length === 0
       ? []
-      : await db.step.findMany({
-          orderBy: { id: "asc" },
-          select: {
-            content: true,
-            id: true,
-            kind: true,
-            lessonId: true,
-            position: true,
-            sentenceId: true,
-          },
-          where: { OR: where, kind: { in: ["spokenAnswer", "reply"] }, ...CURRENT_STEPS },
-        });
+      : await db.orm.public.Step.where(CURRENT_STEPS)
+          .where((row) => row.kind.in(["spokenAnswer", "reply"]))
+          .where(anyOf(where))
+          .orderBy((row) => row.id.asc())
+          .select("content", "id", "kind", "lessonId", "position", "sentenceId")
+          .all();
 
   const spoken = sources.filter((step) => step.kind === "spokenAnswer");
   const replies = sources.filter((step) => step.kind === "reply");
@@ -29,14 +24,17 @@ export async function findSentenceCopies(db: TransactionClient, where: StepWhere
     return { spoken, threads: [] };
   }
 
-  const later = await db.step.findMany({
-    select: { content: true, id: true, lessonId: true, position: true },
-    where: {
-      ...CURRENT_STEPS,
-      OR: replies.map(({ lessonId, position }) => ({ lessonId, position: { gt: position } })),
-      kind: "reply",
-    },
-  });
+  const later = await db.orm.public.Step.where(CURRENT_STEPS)
+    .where({ kind: "reply" })
+    .where((row) =>
+      or(
+        ...replies.map(({ lessonId, position }) =>
+          and(row.lessonId.eq(lessonId), row.position.gt(position)),
+        ),
+      ),
+    )
+    .select("content", "id", "lessonId", "position")
+    .all();
 
   const byLesson = Map.groupBy(later, (step) => step.lessonId);
 
@@ -75,19 +73,16 @@ export async function copySentences(
     return;
   }
 
-  const links = await tx.lessonSentence.findMany({
-    select: {
-      lessonId: true,
-      sentence: { select: { romanization: true, sentence: true } },
-      sentenceId: true,
-      translation: true,
-    },
-    where: {
-      OR: screens.flatMap(({ lessonId, sentenceId }) =>
-        sentenceId ? [{ lessonId, sentenceId }] : [],
+  const links = await tx.orm.public.LessonSentence.where((row) =>
+    or(
+      ...screens.flatMap(({ lessonId, sentenceId }) =>
+        sentenceId ? [and(row.lessonId.eq(lessonId), row.sentenceId.eq(sentenceId))] : [],
       ),
-    },
-  });
+    ),
+  )
+    .select("lessonId", "sentenceId", "translation")
+    .include("sentence", (sentence) => sentence.select("romanization", "sentence"))
+    .all();
 
   const linkOf = new Map(links.map((link) => [`${link.lessonId}:${link.sentenceId}`, link]));
 
@@ -95,7 +90,7 @@ export async function copySentences(
     const link = linkOf.get(`${screen.lessonId}:${screen.sentenceId}`);
 
     if (link && isJsonObject(screen.content)) {
-      const sentence = { ...link.sentence, translation: link.translation };
+      const sentence = { ...related(link.sentence), translation: link.translation };
 
       const content =
         "index" in screen
@@ -109,7 +104,9 @@ export async function copySentences(
           : { ...spokenPrompt(screen.content), ...copySpokenSentence(sentence) };
 
       // oxlint-disable-next-line no-await-in-loop -- Each screen gets its own content, and an interactive transaction runs one statement at a time.
-      await tx.step.update({ data: { content }, where: { id: screen.id } });
+      await found(
+        tx.orm.public.Step.where({ id: screen.id }).updateAll({ content: toJson(content) }),
+      );
     }
   }
 }

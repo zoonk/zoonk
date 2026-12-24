@@ -62,10 +62,7 @@ export async function insertLessons(
     lessons,
   }: { chapterId: string; context: FixContext; home: Home; lessons: readonly LessonRow[] },
 ): Promise<void> {
-  const taken = await tx.lesson.findMany({
-    select: { slug: true },
-    where: { homeChapterId: chapterId },
-  });
+  const taken = await tx.orm.public.Lesson.where({ homeChapterId: chapterId }).select("slug").all();
 
   const slugs = assignSlugs(
     lessons.map((lesson) => lesson.title),
@@ -75,8 +72,8 @@ export async function insertLessons(
 
   const isPrivate = home.visibility === "private";
 
-  await tx.skill.createMany({
-    data: lessons.map((lesson) => ({
+  await tx.orm.public.Skill.createAndCount(
+    lessons.map((lesson) => ({
       ...companyProvenance(context),
       description: lesson.canDo ?? lesson.description,
       id: lesson.skillId,
@@ -89,10 +86,10 @@ export async function insertLessons(
       targetLanguage: home.targetLanguage,
       visibility: home.visibility,
     })),
-  });
+  );
 
-  await tx.lesson.createMany({
-    data: lessons.map((lesson, index) => ({
+  await tx.orm.public.Lesson.createAndCount(
+    lessons.map((lesson, index) => ({
       ...companyProvenance(context),
       ...sharedRowData(home),
       canDo: lesson.canDo,
@@ -105,11 +102,11 @@ export async function insertLessons(
       slug: slugs[index] ?? lesson.id,
       title: lesson.title,
     })),
-  });
+  );
 
-  await tx.lessonSkill.createMany({
-    data: lessons.map((lesson) => ({ lessonId: lesson.id, skillId: lesson.skillId })),
-  });
+  await tx.orm.public.LessonSkill.createAndCount(
+    lessons.map((lesson) => ({ lessonId: lesson.id, skillId: lesson.skillId })),
+  );
 
   for (const { written } of lessons) {
     if (written) {
@@ -129,11 +126,10 @@ export async function insertChapters(
   }: { chapters: readonly ChapterRow[]; context: FixContext; courseId: string; home: Home },
 ): Promise<void> {
   const [taken, last] = [
-    await tx.chapter.findMany({ select: { slug: true }, where: { homeCourseId: courseId } }),
-    await tx.courseChapter.aggregate({
-      _max: { position: true },
-      where: { courseId, level: home.level },
-    }),
+    await tx.orm.public.Chapter.where({ homeCourseId: courseId }).select("slug").all(),
+    await tx.orm.public.CourseChapter.where({ courseId, level: home.level }).aggregate((rows) => ({
+      position: rows.max("position"),
+    })),
   ];
 
   const slugs = assignSlugs(
@@ -142,10 +138,10 @@ export async function insertChapters(
     "chapter",
   );
 
-  const start = (last._max.position ?? -1) + 1;
+  const start = (last.position ?? -1) + 1;
 
-  await tx.chapter.createMany({
-    data: chapters.map((chapter, index) => ({
+  await tx.orm.public.Chapter.createAndCount(
+    chapters.map((chapter, index) => ({
       ...companyProvenance(context),
       ...sharedRowData(home),
       description: chapter.description,
@@ -157,16 +153,16 @@ export async function insertChapters(
       slug: slugs[index] ?? chapter.id,
       title: chapter.title,
     })),
-  });
+  );
 
-  await tx.courseChapter.createMany({
-    data: chapters.map((chapter, index) => ({
+  await tx.orm.public.CourseChapter.createAndCount(
+    chapters.map((chapter, index) => ({
       chapterId: chapter.id,
       courseId,
       level: home.level,
       position: start + index,
     })),
-  });
+  );
 
   for (const chapter of chapters) {
     // oxlint-disable-next-line no-await-in-loop -- An interactive transaction runs one statement at a time.

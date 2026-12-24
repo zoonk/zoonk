@@ -1,4 +1,4 @@
-import { type StepKind } from "@zoonk/db";
+import { type StepKind, toJson } from "@zoonk/db";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
 import { owedClipsData } from "../screen-clips";
 
@@ -17,7 +17,7 @@ type LibraryStepInput = {
 
 export function toStepData(step: LibraryStepInput) {
   return {
-    content: step.content,
+    content: toJson(step.content),
     contractVersion: step.contractVersion,
     itemId: step.itemId ?? null,
     kind: step.kind,

@@ -75,11 +75,10 @@ export async function findGuestHome(
   transaction: TransactionClient,
   userId: string,
 ): Promise<string | null> {
-  const goal = await transaction.goal.findFirst({
-    orderBy: { createdAt: "desc" },
-    select: { organizationId: true },
-    where: { userId },
-  });
+  const goal = await transaction.orm.public.Goal.where({ userId })
+    .orderBy((row) => row.createdAt.desc())
+    .select("organizationId")
+    .first();
 
   return goal?.organizationId ?? null;
 }
@@ -97,10 +96,9 @@ export async function claimGuestShare({
   transaction: TransactionClient;
   userId: string;
 }): Promise<boolean> {
-  const user = await transaction.user.findUnique({
-    select: { isAnonymous: true },
-    where: { id: userId },
-  });
+  const user = await transaction.orm.public.User.where({ id: userId })
+    .select("isAnonymous")
+    .first();
 
   if (!user?.isAnonymous) {
     return true;

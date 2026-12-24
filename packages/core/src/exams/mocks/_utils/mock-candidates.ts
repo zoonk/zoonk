@@ -1,10 +1,15 @@
 import "server-only";
 import {
+  type Filter,
   type Goal,
   type ItemFormat,
   type Plan,
   type PlanItem,
   type TransactionClient,
+  and,
+  jsonAt,
+  not,
+  or,
   prisma,
 } from "@zoonk/db";
 import { readDatabaseFacts } from "../../../_utils/read-database-facts";
@@ -58,11 +63,10 @@ async function loadAreaLessonSkills({
     return rows.filter((row) => wanted.has(row.lessonId));
   }
 
-  return client.lessonSkill.findMany({
-    orderBy: { createdAt: "asc" },
-    select: { lessonId: true, skillId: true },
-    where: { lessonId: { in: [...lessonIds] } },
-  });
+  return client.orm.public.LessonSkill.where((row) => row.lessonId.in([...lessonIds]))
+    .orderBy((row) => row.createdAt.asc())
+    .select("lessonId", "skillId")
+    .all();
 }
 
 export async function loadExamPlanAreas(
@@ -72,13 +76,10 @@ export async function loadExamPlanAreas(
 ) {
   const plan =
     known ??
-    (await client.plan.findUnique({
-      select: {
-        graph: true,
-        items: { select: { chapterId: true, lessonId: true, skillId: true } },
-      },
-      where: { goalId },
-    }));
+    (await client.orm.public.Plan.where({ goalId })
+      .select("graph")
+      .include("items", (items) => items.select("chapterId", "lessonId", "skillId"))
+      .first());
 
   const graph = parsePlanGraph(plan?.graph);
 
@@ -118,22 +119,19 @@ function listTypedFormats(structure: ExamStructure | null): ItemFormat[] {
   ];
 }
 
-export function getFormatFilter(typed: readonly ItemFormat[]) {
-  return {
-    OR: [
-      {
-        format: { in: [...GRADABLE_ITEM_FORMATS, ...typed.filter((format) => format !== "typed")] },
-      },
+export function getFormatFilter(typed: readonly ItemFormat[]): Filter<"Item"> {
+  return (item, tools) =>
+    or(
+      item.format.in([...GRADABLE_ITEM_FORMATS, ...typed.filter((format) => format !== "typed")]),
       ...(typed.includes("typed")
         ? [
-            {
-              NOT: { content: { equals: [], path: ["acceptedAnswers"] } },
-              format: "typed" as const,
-            },
+            and(
+              not(jsonAt(tools, item.content, ["acceptedAnswers"]).eq([])),
+              item.format.eq("typed"),
+            ),
           ]
         : []),
-    ],
-  };
+    );
 }
 
 export async function loadMockCandidates({
@@ -166,34 +164,25 @@ export async function loadMockCandidates({
   const [items, areas] = await readDatabaseFacts(
     client,
     () =>
-      client.item.findMany({
-        orderBy: { id: "asc" },
-        select: {
-          content: true,
-          difficulty: true,
-          format: true,
-          id: true,
-          mockUses: { select: { spentAt: true }, where: { userId } },
-          set: { select: { _count: { select: { items: true } } } },
-          setId: true,
-          setPosition: true,
-          skillId: true,
-        },
-        where: {
-          ...getFormatFilter(typed),
-          ...(blocked && { mockUses: { none: blocked } }),
-          ...(itemIds
-            ? { id: { in: [...itemIds] } }
-            : {
-                NOT: { set: { is: { kind: "audio" } } },
-                examBlueprintId: goal.examBlueprintId,
-                mockOnly: true,
-                organizationId: null,
-                retiredAt: null,
-                skillId: { in: [...skillIds] },
-              }),
-        },
-      }),
+      client.orm.public.Item.where(getFormatFilter(typed))
+        .with((query) => blocked && query.where((item) => item.mockUses.none(blocked)))
+        .where((item) =>
+          itemIds
+            ? item.id.in([...itemIds])
+            : and(
+                not(item.set.some({ kind: "audio" })),
+                item.examBlueprintId.eq(goal.examBlueprintId),
+                item.mockOnly.eq(true),
+                item.organizationId.isNull(),
+                item.retiredAt.isNull(),
+                item.skillId.in([...skillIds]),
+              ),
+        )
+        .orderBy((item) => item.id.asc())
+        .select("content", "difficulty", "format", "id", "setId", "setPosition", "skillId")
+        .include("mockUses", (uses) => uses.where({ userId }).select("spentAt"))
+        .include("set", (sets) => sets.select("id").include("items", (members) => members.count()))
+        .all(),
     () => (goal.id ? loadSkillAreas(goal.id, plan, client) : new Map<string, string>()),
   );
 
@@ -210,7 +199,7 @@ export async function loadMockCandidates({
       skillId: item.skillId,
       ...(item.set &&
         item.setId && {
-          set: { id: item.setId, position: item.setPosition ?? 0, size: item.set._count.items },
+          set: { id: item.setId, position: item.setPosition ?? 0, size: item.set.items },
         }),
     }));
 }

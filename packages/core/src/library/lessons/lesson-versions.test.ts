@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { deleteRetiredSteps } from "./lesson-versions";
 
 function readRetirement(id: string) {
-  return prisma.item.findUniqueOrThrow({ select: { retiredAt: true }, where: { id } });
+  return prisma.orm.public.Item.where({ id }).select("retiredAt").firstOrThrow();
 }
 
 describe(deleteRetiredSteps, () => {
@@ -38,8 +38,8 @@ describe(deleteRetiredSteps, () => {
     await expect(deleteRetiredSteps({ now })).resolves.toBeGreaterThanOrEqual(1);
 
     const [steps, attempt] = await Promise.all([
-      prisma.step.findMany({ select: { id: true }, where: { lessonId: lesson.id } }),
-      prisma.attempt.findUniqueOrThrow({ where: { id: answer.id } }),
+      prisma.orm.public.Step.where({ lessonId: lesson.id }).select("id").all(),
+      prisma.orm.public.Attempt.where({ id: answer.id }).firstOrThrow(),
     ]);
 
     expect(steps.map((step) => step.id).toSorted()).toStrictEqual(

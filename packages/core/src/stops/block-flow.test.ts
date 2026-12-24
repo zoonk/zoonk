@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { brazilRegionsMapFixture } from "@zoonk/testing/fixtures/map-visuals";
 import { choiceItemContent, itemFixture, itemSetFixture } from "@zoonk/testing/fixtures/skills";
@@ -130,15 +130,15 @@ describe("a block's closing practice", () => {
       throw new Error("Expected the practice to open on the session screen");
     }
 
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: opening.blockId },
-    });
+    const block = await prisma.orm.public.StudySessionBlock.where({
+      id: opening.blockId,
+    }).firstOrThrow();
 
     const taught = new Set(skills.slice(1, 3).map((skill) => skill.id));
 
-    const asked = await prisma.item.findMany({
-      where: { id: { in: getBlockItemIds(readBlockPayload(block)) } },
-    });
+    const asked = await prisma.orm.public.Item.where((row) =>
+      row.id.in(getBlockItemIds(readBlockPayload(block))),
+    ).all();
 
     expect(block).toMatchObject({ kind: "practice", status: "active" });
     expect(stop).toMatchObject({ kind: "practice", questions: 6, status: "active" });
@@ -159,7 +159,7 @@ describe("a block's closing practice", () => {
     const finished = completion.story?.beats.at(-1);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: opening.blockId } }),
+      prisma.orm.public.StudySessionBlock.where({ id: opening.blockId }).firstOrThrow(),
     ).resolves.toMatchObject({ finishedOn: PATH_TODAY, status: "completed" });
 
     expect(finished).toMatchObject({
@@ -248,13 +248,13 @@ describe("a block's closing practice", () => {
       stopKey: practiceKey(fixture),
     });
 
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: opening.kind === "session" ? (opening.blockId ?? "") : "" },
-    });
+    const block = await prisma.orm.public.StudySessionBlock.where({
+      id: opening.kind === "session" ? (opening.blockId ?? "") : "",
+    }).firstOrThrow();
 
-    const asked = await prisma.item.findMany({
-      where: { id: { in: getBlockItemIds(readBlockPayload(block)) } },
-    });
+    const asked = await prisma.orm.public.Item.where((row) =>
+      row.id.in(getBlockItemIds(readBlockPayload(block))),
+    ).all();
 
     expect(asked.map((item) => item.skillId).toSorted()).toStrictEqual(
       fixture.skills
@@ -316,9 +316,9 @@ describe("a block's closing practice", () => {
     const { goal, items, lessons, skills } = fixture;
     const shared = pick(skills, 0).id;
 
-    await prisma.item.deleteMany({
-      where: { skillId: { in: skills.flatMap(({ id }) => (id === shared ? [] : [id])) } },
-    });
+    await prisma.orm.public.Item.where((row) =>
+      row.skillId.in(skills.flatMap(({ id }) => (id === shared ? [] : [id]))),
+    ).deleteAndCount();
 
     await Promise.all([
       lessonSkillFixture({ lessonId: pick(lessons, 3).id, skillId: shared }),
@@ -376,10 +376,15 @@ describe("a block's closing practice", () => {
 
     await playBlock({ blockId: opening.blockId, sessionId: opening.sessionId });
 
-    const answers = await prisma.attempt.findMany({
-      select: { isCorrect: true },
-      where: { fromLesson: false, itemId: { in: answered }, studySessionId: opening.sessionId },
-    });
+    const answers = await prisma.orm.public.Attempt.where((row) =>
+      and(
+        row.fromLesson.eq(false),
+        row.itemId.in(answered),
+        row.studySessionId.eq(opening.sessionId),
+      ),
+    )
+      .select("isCorrect")
+      .all();
 
     expect(answers.filter(({ isCorrect }) => isCorrect)).toHaveLength(answered.length);
     expect(answers.filter(({ isCorrect }) => !isCorrect)).toHaveLength(answered.length);
@@ -393,7 +398,7 @@ describe("a block's closing practice", () => {
     const stopKey = practiceKey(fixture);
 
     await studyFirstBlock(fixture);
-    await prisma.item.deleteMany({ where: { skillId: { in: taught } } });
+    await prisma.orm.public.Item.where((row) => row.skillId.in(taught)).deleteAndCount();
 
     const start = (afterWriting?: boolean) =>
       startStop({ afterWriting, goalId: goal.id, stopKey, timeZone: PATH_ZONE });

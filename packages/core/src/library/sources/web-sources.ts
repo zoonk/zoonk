@@ -1,5 +1,5 @@
 import "server-only";
-import { type Source, prisma } from "@zoonk/db";
+import { type Source, found, newSource, prisma, queryRows, sql } from "@zoonk/db";
 import { buildSourceIdentityKey } from "@zoonk/utils/identity-key";
 import { getSourceIdentitySearch } from "../identity/kinds/source-identity";
 import { resolveLibraryIdentity } from "../identity/resolve-library-identity";
@@ -18,6 +18,7 @@ import {
 } from "./read-public-pdf";
 import { retitleFileNameSource } from "./retitle-source";
 import { getKnownReusePolicy } from "./reuse-policy";
+import { SOURCE_COLUMNS } from "./source-columns";
 import {
   SOURCE_READ_VERSION,
   type SourceStructure,
@@ -120,7 +121,7 @@ function saveChangedContent({
   sourceId: string;
   topic: SourceTopic;
 }): Promise<WebSource> {
-  return prisma.$transaction(async (tx) => {
+  return prisma.transaction(async (tx) => {
     const scanned =
       content.mimeType === PDF_CONTENT_TYPE &&
       (Boolean(content.structure.visualPages) || !content.extractedText);
@@ -135,11 +136,9 @@ function saveChangedContent({
       tx,
     });
 
-    const saved = await tx.source.update({
-      data: { ...content, ...owed },
-      omit: { extractedText: true },
-      where: { id: sourceId },
-    });
+    const saved = await found(
+      tx.orm.public.Source.where({ id: sourceId }).updateAll({ ...content, ...owed }),
+    );
 
     if (previousReading?.sameFile && previousReading.hash !== saved.contentHash) {
       await keepExamReading({
@@ -168,7 +167,6 @@ export async function storeWebSource(
 
   const urlKey = buildSourceIdentityKey({ contentHash: null, url: fetched.url });
   const identityKey = input.topic === "dataArtifact" ? `data-artifact:${urlKey}` : urlKey;
-  const where = { languageIdentity: { identityKey, language: input.language } };
   const now = new Date();
 
   const content = await toSourceContent({
@@ -180,10 +178,9 @@ export async function storeWebSource(
     validUntil: getSourceValidUntil({ fetchedAt: now, topic: input.topic }),
   });
 
-  const stored = await prisma.source.findUnique({
-    select: { contentHash: true, id: true, readVersion: true },
-    where,
-  });
+  const stored = await prisma.orm.public.Source.where({ identityKey, language: input.language })
+    .select("contentHash", "id", "readVersion")
+    .first();
 
   if (stored) {
     await retitleFileNameSource({ sourceId: stored.id, title: input.title });
@@ -197,7 +194,7 @@ export async function storeWebSource(
           sourceId: stored.id,
           topic: input.topic,
         })
-      : await upsertWebSource({ content, fetched, identityKey, input, where });
+      : await upsertWebSource({ content, fetched, identityKey, input });
 
   await keepPublicFileCopy({
     download: toDownload(fetched),
@@ -213,16 +210,15 @@ function upsertWebSource({
   fetched,
   identityKey,
   input,
-  where,
 }: {
   content: Awaited<ReturnType<typeof toSourceContent>>;
   fetched: Awaited<ReturnType<typeof fetchAndParse>>;
   identityKey: string;
   input: StoreWebSourceInput;
-  where: { languageIdentity: { identityKey: string; language: string } };
 }): Promise<WebSource> {
-  return prisma.source.upsert({
-    create: {
+  return prisma.orm.public.Source.select(...SOURCE_COLUMNS).upsert({
+    conflictOn: ["language", "identityKey"],
+    create: newSource({
       ...content,
       identityKey,
       kind: input.kind,
@@ -233,10 +229,8 @@ function upsertWebSource({
       title: input.title,
       url: fetched.url,
       visibility: "public",
-    },
-    omit: { extractedText: true },
+    }),
     update: content,
-    where,
   });
 }
 
@@ -266,10 +260,7 @@ export async function findWebSourceCopy({
     return null;
   }
 
-  const copy = await prisma.source.findUnique({
-    select: { url: true },
-    where: { id: resolution.id },
-  });
+  const copy = await prisma.orm.public.Source.where({ id: resolution.id }).select("url").first();
 
   const site = toRegistrableDomain(input.url);
   return site && copy?.url && toRegistrableDomain(copy.url) === site ? resolution.id : null;
@@ -280,9 +271,12 @@ export async function listReadableSourceIds(sourceIds: readonly string[]): Promi
     return [];
   }
 
-  const rows = await prisma.$queryRaw<{ id: string }[]>`
+  const rows = await queryRows(
+    sql`
     SELECT s.id FROM sources s
-    WHERE s.id = ANY(${[...sourceIds]}::uuid[]) AND ${READABLE_SOURCE_FILTER}`;
+    WHERE s.id = ANY(${[...sourceIds]}::uuid[]) AND ${READABLE_SOURCE_FILTER}`,
+    { id: "pg/text@1" },
+  );
 
   const readable = new Set(rows.map((row) => row.id));
 
@@ -295,10 +289,9 @@ export async function refreshWebSource(
   sourceId: string,
   readScan?: ReadScan,
 ): Promise<SourceRefresh | null> {
-  const source = await prisma.source.findUnique({
-    omit: { extractedText: true },
-    where: { id: sourceId },
-  });
+  const source = await prisma.orm.public.Source.where({ id: sourceId })
+    .select(...SOURCE_COLUMNS)
+    .first();
 
   if (!source?.url) {
     return null;
@@ -323,11 +316,13 @@ export async function refreshWebSource(
 
   const saved =
     status === "unchanged" && !needsReading
-      ? await prisma.source.update({
-          data: { fetchedAt: now, readVersion: SOURCE_READ_VERSION, validUntil },
-          omit: { extractedText: true },
-          where: { id: source.id },
-        })
+      ? await found(
+          prisma.orm.public.Source.where({ id: source.id }).updateAll({
+            fetchedAt: now,
+            readVersion: SOURCE_READ_VERSION,
+            validUntil,
+          }),
+        )
       : await saveChangedContent({
           content: await toSourceContent({ fetched, now, readScan, topic, validUntil }),
           previousReading: await matchStoredReading({ fetched, stored: source, topic }),

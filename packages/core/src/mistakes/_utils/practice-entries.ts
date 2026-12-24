@@ -29,15 +29,12 @@ export async function loadPracticeEntries({
     return [];
   }
 
-  const mistakes = await prisma.mistake.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: {
-      ...openVisibleMistakeWhere,
-      ...(mistakeIds && { id: { in: mistakeIds } }),
-      ...(mockId ? await mockMistakeWhere({ mockId, userId }) : mistakesOf(owner)),
-      ...(skillIds && { skillId: { in: skillIds } }),
-    },
-  });
+  const mistakes = await prisma.orm.public.Mistake.where(openVisibleMistakeWhere)
+    .where(mockId ? await mockMistakeWhere({ mockId, userId }) : mistakesOf(owner))
+    .with((query) => mistakeIds && query.where((row) => row.id.in(mistakeIds)))
+    .with((query) => skillIds && query.where((row) => row.skillId.in(skillIds)))
+    .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()])
+    .all();
 
   const replays = await loadMistakeReplays({ mistakes, userId });
 

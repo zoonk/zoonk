@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type CourseLevel, type Goal, type PlanItem, prisma } from "@zoonk/db";
+import { type CourseLevel, type Goal, type PlanItem, and, found, prisma } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   goalFixture,
@@ -145,14 +145,15 @@ async function setGraphSkill(
   { plan }: CourseGoal,
   skill: { id: string; lessons: number; name: string },
 ) {
-  const { graph } = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+  const { graph } = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
   const stored = parsePlanGraph(graph);
   const others = stored.skills.filter((entry) => entry.skillId !== skill.id);
 
-  await prisma.plan.update({
-    data: { graph: { ...stored, skills: [...others, ...plannedSkills([skill])] } },
-    where: { id: plan.id },
-  });
+  await found(
+    prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
+      graph: { ...stored, skills: [...others, ...plannedSkills([skill])] },
+    }),
+  );
 }
 
 function lastTodo({ plan }: CourseGoal) {
@@ -184,7 +185,9 @@ async function finishLesson(fixture: CourseGoal, item = lastTodo(fixture)) {
 }
 
 function listCertificates(userId: string) {
-  return prisma.certificate.findMany({ orderBy: { createdAt: "asc" }, where: { userId } });
+  return prisma.orm.public.Certificate.where({ userId })
+    .orderBy((row) => row.createdAt.asc())
+    .all();
 }
 
 async function readMapCertificates() {
@@ -234,9 +237,9 @@ describe("course certificates", () => {
   it("dates it on the learner's day, not the server's", async () => {
     const fixture = await courseGoal();
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: new Date("2026-11-03T01:30:00Z"), status: "done" },
-      where: { planId: fixture.plan.id },
+    await prisma.orm.public.PlanItem.where({ planId: fixture.plan.id }).updateAndCount({
+      completedAt: new Date("2026-11-03T01:30:00Z"),
+      status: "done",
     });
 
     const result = await claimCourseCertificate(fixture.goal.id);
@@ -456,7 +459,7 @@ describe("level and plan certificates", () => {
       setGraphSkill(fixture, { id: skill.id, lessons: 1, name: skill.name }),
     ]);
 
-    await prisma.goal.update({ data: { details: {} }, where: { id: fixture.goal.id } });
+    await found(prisma.orm.public.Goal.where({ id: fixture.goal.id }).updateAll({ details: {} }));
 
     await expect(claimCourseCertificate(fixture.goal.id)).resolves.toMatchObject({
       certificates: [
@@ -608,7 +611,9 @@ describe(claimCourseCertificate, () => {
       items: [{ status: "done" }, { status: "done" }, WON_CHALLENGE],
     });
 
-    await prisma.goal.update({ data: { primaryCourseId: null }, where: { id: fixture.goal.id } });
+    await found(
+      prisma.orm.public.Goal.where({ id: fixture.goal.id }).updateAll({ primaryCourseId: null }),
+    );
 
     await expect(readMapCertificates()).resolves.toBeNull();
 
@@ -616,10 +621,11 @@ describe(claimCourseCertificate, () => {
       status: "notFinished",
     });
 
-    await prisma.chapter.update({
-      data: { homeCourseId: fixture.course.id },
-      where: { id: fixture.chapters[1]?.id },
-    });
+    await found(
+      prisma.orm.public.Chapter.where({ id: fixture.chapters[1]!.id }).updateAll({
+        homeCourseId: fixture.course.id,
+      }),
+    );
 
     await expect(readMapCertificates()).resolves.toStrictEqual({
       earned: [],
@@ -631,10 +637,10 @@ describe(claimCourseCertificate, () => {
       status: "ready",
     });
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: null, status: "todo" },
-      where: { kind: "lesson", planId: fixture.plan.id },
-    });
+    await prisma.orm.public.PlanItem.where({
+      kind: "lesson",
+      planId: fixture.plan.id,
+    }).updateAndCount({ completedAt: null, status: "todo" });
 
     const [certificate] = await listCertificates(fixture.user.id);
 
@@ -700,10 +706,11 @@ describe("a certificate as anyone sees it", () => {
       "topics",
     ]);
 
-    await prisma.user.update({
-      data: { name: "Ana Beatriz Souza" },
-      where: { id: fixture.user.id },
-    });
+    await found(
+      prisma.orm.public.User.where({ id: fixture.user.id }).updateAll({
+        name: "Ana Beatriz Souza",
+      }),
+    );
 
     await expect(getPublicCertificate(code)).resolves.toMatchObject({
       recipientName: "Ana Beatriz Souza",
@@ -719,7 +726,7 @@ describe("a certificate as anyone sees it", () => {
     await expect(getPublicCertificate("0000-0000-0000")).resolves.toBeNull();
     await expect(getPublicCertificate("not a code")).resolves.toBeNull();
 
-    await expect(prisma.certificate.findUnique({ where: { code } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.Certificate.where({ code }).first()).resolves.toMatchObject({
       shownAt: null,
     });
   });
@@ -730,7 +737,7 @@ describe("a certificate as anyone sees it", () => {
     await finishLesson(fixture);
     const [row] = await listCertificates(fixture.user.id);
 
-    await prisma.course.delete({ where: { id: fixture.course.id } });
+    await found(prisma.orm.public.Course.where({ id: fixture.course.id }).deleteAll());
 
     await expect(getPublicCertificate(row?.code ?? "")).resolves.toMatchObject({
       courseId: null,
@@ -740,8 +747,9 @@ describe("a certificate as anyone sees it", () => {
 });
 
 function listCourseKeys(userId: string) {
-  return prisma.certificate
-    .findMany({ orderBy: { key: "asc" }, where: { kind: "course", userId } })
+  return prisma.orm.public.Certificate.where({ kind: "course", userId })
+    .orderBy((row) => row.key.asc())
+    .all()
     .then((rows) => rows.map((row) => row.key));
 }
 
@@ -795,10 +803,14 @@ async function startBeginnerCourse(skillLevels: (CourseLevel | null)[], lessonSk
 }
 
 async function finishPlan({ goal, user }: { goal: Pick<Goal, "id">; user: { id: string } }) {
-  const items = await prisma.planItem.findMany({
-    orderBy: { position: "asc" },
-    where: { plan: { goalId: goal.id }, status: "todo" },
-  });
+  const items = await prisma.orm.public.PlanItem.where((row) =>
+    and(
+      row.plan.some((entry) => entry.goalId.eq(goal.id)),
+      row.status.eq("todo"),
+    ),
+  )
+    .orderBy((row) => row.position.asc())
+    .all();
 
   for (const item of items) {
     // oxlint-disable-next-line no-await-in-loop -- A learner finishes one item at a time.
@@ -996,10 +1008,9 @@ describe("a course level, its skills where its course teaches them", () => {
       (item) => item.stage === 1 && (item.status === "testedOut" || item.kind === "boss"),
     );
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: null, status: "todo" },
-      where: { id: { in: own.map((item) => item.id) } },
-    });
+    await prisma.orm.public.PlanItem.where((row) =>
+      row.id.in(own.map((item) => item.id)),
+    ).updateAndCount({ completedAt: null, status: "todo" });
 
     await finishWithItem(user.id, { id: "", lessonId: lessons[4]?.id ?? null });
 
@@ -1007,10 +1018,12 @@ describe("a course level, its skills where its course teaches them", () => {
 
     const [lesson, challenge] = own;
 
-    await prisma.planItem.update({
-      data: { completedAt: new Date(), status: "testedOut" },
-      where: { id: lesson?.id ?? "" },
-    });
+    await found(
+      prisma.orm.public.PlanItem.where({ id: lesson?.id ?? "" }).updateAll({
+        completedAt: new Date(),
+        status: "testedOut",
+      }),
+    );
 
     await expect(listCourseKeys(user.id)).resolves.toStrictEqual([]);
 

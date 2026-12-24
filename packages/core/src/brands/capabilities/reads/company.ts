@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { listOf, prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { withoutTeamOnly } from "../../../content-fixes/_utils/team-only-batches";
@@ -63,16 +63,14 @@ export const getCompany = defineCapability({
   role: "member",
   run: async ({ organizationId, role, seesTeam, slug }) => {
     const [company, subscription, waiting] = await Promise.all([
-      prisma.organization.findUniqueOrThrow({
-        include: { brandSite: true },
-        where: { id: organizationId },
-      }),
+      prisma.orm.public.Organization.where({ id: organizationId })
+        .include("brandSite")
+        .firstOrThrow(),
       findBrandSubscription({ organizationId }),
-      prisma.contentFix.findMany({
-        distinct: ["batchId"],
-        select: { batchId: true },
-        where: { organizationId, status: "proposed" },
-      }),
+      prisma.orm.public.ContentFix.where({ organizationId, status: "proposed" })
+        .select("batchId")
+        .distinct("batchId")
+        .all(),
     ]);
 
     const seen = await withoutTeamOnly(waiting, { organizationId, seesTeam });
@@ -85,7 +83,7 @@ export const getCompany = defineCapability({
         color: company.brandSite?.color ?? null,
         description: company.description,
         id: company.id,
-        languages: company.brandSite?.languages ?? [],
+        languages: listOf(company.brandSite?.languages ?? null),
         links: {
           billing: link(DASHBOARD_PATHS.billing),
           changes: link(DASHBOARD_PATHS.changes),
@@ -135,10 +133,9 @@ export const getPage = defineCapability({
   path: "/page",
   role: "member",
   run: async ({ organizationId }) => {
-    const pages = await prisma.brandPage.findMany({
-      orderBy: { language: "asc" },
-      where: { organizationId },
-    });
+    const pages = await prisma.orm.public.BrandPage.where({ organizationId })
+      .orderBy((row) => row.language.asc())
+      .all();
 
     return {
       data: {

@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, found, related, sql } from "@zoonk/db";
 import { z } from "zod";
 import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
 import { isAskedAs, toOriginId } from "../_utils/origin-id";
@@ -49,28 +49,19 @@ async function resolveExplanation(
     return refuse("explanation must be text that isn't blank.");
   }
 
-  const row = await db.answerExplanation.findUnique({
-    select: {
-      explanation: true,
-      item: {
-        select: {
-          retiredAt: true,
-          skill: { select: { ownerId: true, visibility: true } },
-          teamOnly: true,
-        },
-      },
-      itemId: true,
-      step: {
-        select: {
-          lesson: { select: { ownerId: true, visibility: true } },
-          lessonId: true,
-          retiredAt: true,
-          staged: true,
-        },
-      },
-    },
-    where: { id },
-  });
+  const row = await db.orm.public.AnswerExplanation.where({ id })
+    .select("explanation", "itemId")
+    .include("item", (item) =>
+      item
+        .select("retiredAt", "teamOnly")
+        .include("skill", (skill) => skill.select("ownerId", "visibility")),
+    )
+    .include("step", (step) =>
+      step
+        .select("lessonId", "retiredAt", "staged")
+        .include("lesson", (lesson) => lesson.select("ownerId", "visibility")),
+    )
+    .first();
 
   if (!row) {
     return refuse(`No AnswerExplanation with id ${id}.`);
@@ -92,7 +83,7 @@ async function resolveExplanation(
       return refuse(NOT_CURRENT_SCREEN);
     }
 
-    return isPrivateTo(scope, row.step.lesson)
+    return isPrivateTo(scope, related(row.step.lesson))
       ? refuse(PRIVATE_CONTENT)
       : { effects: [], ok: true, stored, unit: { id: row.step.lessonId, kind: "lesson" } };
   }
@@ -147,17 +138,10 @@ async function resolveItemRestore(
   id: string,
   scope: FixScope,
 ): Promise<Resolution<RetirementStored<"unretire">>> {
-  const item = await db.item.findUnique({
-    select: {
-      id: true,
-      originId: true,
-      retiredAt: true,
-      skill: { select: { ownerId: true, visibility: true } },
-      skillId: true,
-      teamOnly: true,
-    },
-    where: { id },
-  });
+  const item = await db.orm.public.Item.where({ id })
+    .select("id", "originId", "retiredAt", "skillId", "teamOnly")
+    .include("skill", (skill) => skill.select("ownerId", "visibility"))
+    .first();
 
   if (!item) {
     return refuse(`No Item with id ${id}.`);
@@ -195,10 +179,12 @@ function explanationOf(fields: readonly FieldChange[]): string {
 
 export const explanationSet = defineFixHandler({
   apply: async (tx, stored, { writer }) => {
-    await tx.answerExplanation.update({
-      data: { explanation: explanationOf(stored.fields), model: writer },
-      where: { id: stored.id },
-    });
+    await found(
+      tx.orm.public.AnswerExplanation.where({ id: stored.id }).updateAll({
+        explanation: explanationOf(stored.fields),
+        model: writer,
+      }),
+    );
   },
   audience: "everyone",
   model: "AnswerExplanation",
@@ -234,7 +220,7 @@ const retirementTarget = ({ id }: { id: string }) => [{ id, model: "Item", part:
 
 export const itemRetire = defineFixHandler({
   apply: async (tx, stored, { now }) => {
-    await tx.item.update({ data: { retiredAt: now }, where: { id: stored.id } });
+    await found(tx.orm.public.Item.where({ id: stored.id }).updateAll({ retiredAt: now }));
   },
   audience: "everyone",
   model: "Item",
@@ -255,7 +241,7 @@ export const itemRetire = defineFixHandler({
 
 export const itemUnretire = defineFixHandler({
   apply: async (tx, stored) => {
-    await tx.item.update({ data: { retiredAt: null }, where: { id: stored.id } });
+    await found(tx.orm.public.Item.where({ id: stored.id }).updateAll({ retiredAt: null }));
   },
   audience: "everyone",
   model: "Item",

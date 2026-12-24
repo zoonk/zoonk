@@ -18,10 +18,14 @@ export async function readExamChapterAreas(courseId: string) {
   cacheLife("catalog");
   cacheTag(getCourseCacheTag(courseId), getCourseCurriculumCacheTag(courseId));
 
-  const course = await prisma.course.findFirst({
-    select: { title: true },
-    where: { format: "exam", id: courseId, isPublished: true, visibility: "public" },
-  });
+  const course = await prisma.orm.public.Course.where({
+    format: "exam",
+    id: courseId,
+    isPublished: true,
+    visibility: "public",
+  })
+    .select("title")
+    .first();
 
   if (!course) {
     return null;

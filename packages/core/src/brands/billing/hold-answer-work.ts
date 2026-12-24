@@ -13,7 +13,7 @@ const ANSWER_MICROS = 60_000;
 export async function holdAnswerWork(
   courseId: string,
 ): Promise<{ holdId: string | null; status: "ready" } | { status: "waiting" }> {
-  const course = await prisma.course.findUnique({ where: { id: courseId } });
+  const course = await prisma.orm.public.Course.where({ id: courseId }).first();
   const organizationId = course?.organizationId;
 
   if (!organizationId || readAiPrice() === null) {

@@ -13,20 +13,18 @@ async function loadPayloadSkillIds(payload: BlockPayload): Promise<string[]> {
     return payload.skillIds;
   }
 
-  const items = await prisma.item.findMany({
-    select: { skillId: true },
-    where: { id: { in: itemIds } },
-  });
+  const items = await prisma.orm.public.Item.where((row) => row.id.in(itemIds))
+    .select("skillId")
+    .all();
 
   const asked = new Set(items.map((item) => item.skillId));
   return payload.skillIds.filter((skillId) => asked.has(skillId));
 }
 
 async function nameSkills(skillIds: readonly string[]): Promise<Map<string, string>> {
-  const skills = await prisma.skill.findMany({
-    select: { id: true, name: true },
-    where: { id: { in: [...skillIds] } },
-  });
+  const skills = await prisma.orm.public.Skill.where((row) => row.id.in([...skillIds]))
+    .select("id", "name")
+    .all();
 
   return new Map(skills.map((skill) => [skill.id, skill.name]));
 }

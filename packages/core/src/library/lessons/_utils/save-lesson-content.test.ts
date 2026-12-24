@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma, queryRows, sql } from "@zoonk/db";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { DETECTOR_SCAN_PLOT } from "@zoonk/testing/fixtures/plot-visuals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -123,7 +123,7 @@ async function saveReadyLesson(input: Parameters<typeof saveLessonContent>[0]) {
 describe(saveLessonContent, () => {
   it("counts each missing runner once per lesson across duplicate saves without retaining arbitrary tags", async () => {
     const { lesson, skill, workflowRunId } = await claimedLesson();
-    const before = await prisma.codeLanguageDemand.findMany();
+    const before = await prisma.orm.public.CodeLanguageDemand.all();
 
     const screens = ["CLJ", "clojure", "zig", "py", "sql", "lisp", "person@example.invalid"].map(
       (tag) => ({
@@ -142,7 +142,10 @@ describe(saveLessonContent, () => {
 
     await saveLessonContent(input);
     await saveLessonContent(input);
-    const after = await prisma.codeLanguageDemand.findMany({ orderBy: { language: "asc" } });
+
+    const after = await prisma.orm.public.CodeLanguageDemand.orderBy((row) =>
+      row.language.asc(),
+    ).all();
 
     expect(
       after.filter(
@@ -171,10 +174,9 @@ describe(saveLessonContent, () => {
       workflowRunId,
     });
 
-    const step = await prisma.step.findFirstOrThrow({
-      include: { item: true },
-      where: { lessonId: lesson.id },
-    });
+    const step = await prisma.orm.public.Step.where({ lessonId: lesson.id })
+      .include("item")
+      .firstOrThrow();
 
     expect(step.item).toMatchObject({
       content: { question: content.question, select: 1 },
@@ -195,7 +197,7 @@ describe(saveLessonContent, () => {
     });
 
     await expect(
-      prisma.attempt.findFirstOrThrow({ where: { stepId: step.id, userId: user.id } }),
+      prisma.orm.public.Attempt.where({ stepId: step.id, userId: user.id }).firstOrThrow(),
     ).resolves.toMatchObject({ fromLesson: true, isCorrect: true, itemId: step.itemId });
   });
 
@@ -222,7 +224,7 @@ describe(saveLessonContent, () => {
       workflowRunId,
     });
 
-    const steps = await prisma.step.findMany({ where: { lessonId: lesson.id } });
+    const steps = await prisma.orm.public.Step.where({ lessonId: lesson.id }).all();
 
     expect(steps.map(({ itemId }) => itemId)).toStrictEqual([null, null, null]);
   });
@@ -241,7 +243,7 @@ describe(saveLessonContent, () => {
     });
 
     await expect(
-      prisma.step.findFirstOrThrow({ where: { lessonId: lesson.id } }),
+      prisma.orm.public.Step.where({ lessonId: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ itemId: null, skillId: skill.id });
   });
 
@@ -249,10 +251,12 @@ describe(saveLessonContent, () => {
     const { lesson, skill, workflowRunId } = await claimedLesson();
     const user = await userFixture();
 
-    await prisma.lesson.update({
-      data: { ownerId: user.id, visibility: "private" },
-      where: { id: lesson.id },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({
+        ownerId: user.id,
+        visibility: "private",
+      }),
+    );
 
     await saveReadyLesson({
       language: "en",
@@ -263,10 +267,10 @@ describe(saveLessonContent, () => {
     });
 
     await expect(
-      prisma.step.findFirstOrThrow({ where: { lessonId: lesson.id } }),
+      prisma.orm.public.Step.where({ lessonId: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ itemId: null, skillId: skill.id });
 
-    await expect(prisma.item.count({ where: { skillId: skill.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Item.where({ skillId: skill.id }))).resolves.toBe(0);
   });
 
   it("keeps the bank item's option indexes when re-saving and replaces it when the key changes", async () => {
@@ -282,10 +286,9 @@ describe(saveLessonContent, () => {
     };
 
     const current = () =>
-      prisma.step.findFirstOrThrow({
-        include: { item: true },
-        where: { lessonId: lesson.id, retiredAt: null, staged: false },
-      });
+      prisma.orm.public.Step.where({ lessonId: lesson.id, retiredAt: null, staged: false })
+        .include("item")
+        .firstOrThrow();
 
     await saveLessonContent(input);
     const first = await current();
@@ -339,7 +342,7 @@ describe(saveLessonContent, () => {
     expect(replaced.itemId).not.toBe(first.item.id);
 
     await expect(
-      prisma.item.findUniqueOrThrow({ where: { id: first.item.id } }),
+      prisma.orm.public.Item.where({ id: first.item.id }).firstOrThrow(),
     ).resolves.toMatchObject({ retiredAt: expect.any(Date) });
   });
 
@@ -365,7 +368,7 @@ describe(saveLessonContent, () => {
     expect(version).toBe(2);
 
     await expect(
-      prisma.step.findFirstOrThrow({ where: { lessonId: lesson.id, version: 2 } }),
+      prisma.orm.public.Step.where({ lessonId: lesson.id, version: 2 }).firstOrThrow(),
     ).resolves.toMatchObject({
       itemId: null,
       staged: true,
@@ -375,10 +378,9 @@ describe(saveLessonContent, () => {
     await publishStagedLessonVersion({ lessonId: lesson.id, version: 2 });
 
     await expect(
-      prisma.step.findFirstOrThrow({
-        include: { item: true },
-        where: { lessonId: lesson.id, version: 2 },
-      }),
+      prisma.orm.public.Step.where({ lessonId: lesson.id, version: 2 })
+        .include("item")
+        .firstOrThrow(),
     ).resolves.toMatchObject({
       item: { format: "multipleChoice" },
       staged: false,
@@ -430,11 +432,10 @@ describe(saveLessonContent, () => {
       publishStagedLessonVersion({ lessonId: lesson.id, version: version ?? 0 }),
     ).resolves.toBe(2);
 
-    const steps = await prisma.step.findMany({
-      include: { item: true },
-      orderBy: { position: "asc" },
-      where: { lessonId: lesson.id, version: 2 },
-    });
+    const steps = await prisma.orm.public.Step.where({ lessonId: lesson.id, version: 2 })
+      .orderBy((row) => row.position.asc())
+      .include("item")
+      .all();
 
     expect(steps.map(({ item }) => item && parseItemContent(item).content)).toMatchObject([
       { visual: { drawnFrom: sourcedChart.drawnFrom, sourceUrl: sourcedChart.sourceUrl } },
@@ -448,7 +449,11 @@ describe(saveLessonContent, () => {
 
     await Promise.all([
       lessonSkillFixture({ lessonId: lesson.id, skillId: survivor.id }),
-      prisma.skill.update({ data: { mergedIntoId: survivor.id }, where: { id: duplicate.id } }),
+      found(
+        prisma.orm.public.Skill.where({ id: duplicate.id }).updateAll({
+          mergedIntoId: survivor.id,
+        }),
+      ),
     ]);
 
     await saveLessonContent({
@@ -460,7 +465,7 @@ describe(saveLessonContent, () => {
     });
 
     await expect(
-      prisma.step.findFirstOrThrow({ where: { lessonId: lesson.id } }),
+      prisma.orm.public.Step.where({ lessonId: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ skillId: survivor.id });
   });
 
@@ -479,14 +484,32 @@ describe(saveLessonContent, () => {
     const held = Promise.withResolvers<number>();
     const released = Promise.withResolvers<null>();
 
-    const merge = prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM skills WHERE id = ${duplicate.id}::uuid FOR UPDATE`;
-      const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+    const merge = prisma.transaction(async (tx) => {
+      await queryRows(
+        sql`SELECT id FROM skills WHERE id = ${duplicate.id}::uuid FOR UPDATE`,
+        {},
+        tx,
+      );
+
+      const [backend] = await queryRows(
+        sql`SELECT pg_backend_pid() AS pid`,
+        { pid: "pg/int4@1" },
+        tx,
+      );
+
       held.resolve(backend?.pid ?? 0);
       await released.promise;
-      await tx.lessonSkill.deleteMany({ where: { lessonId: lesson.id, skillId: duplicate.id } });
-      await tx.lessonSkill.create({ data: { lessonId: lesson.id, skillId: survivor.id } });
-      await tx.skill.update({ data: { mergedIntoId: survivor.id }, where: { id: duplicate.id } });
+
+      await tx.orm.public.LessonSkill.where({
+        lessonId: lesson.id,
+        skillId: duplicate.id,
+      }).deleteAndCount();
+
+      await tx.orm.public.LessonSkill.create({ lessonId: lesson.id, skillId: survivor.id });
+
+      await found(
+        tx.orm.public.Skill.where({ id: duplicate.id }).updateAll({ mergedIntoId: survivor.id }),
+      );
     });
 
     merge.catch((error: unknown) => held.reject(error));
@@ -510,7 +533,7 @@ describe(saveLessonContent, () => {
     await writing;
 
     await expect(
-      prisma.step.findFirstOrThrow({ include: { item: true }, where: { lessonId: lesson.id } }),
+      prisma.orm.public.Step.where({ lessonId: lesson.id }).include("item").firstOrThrow(),
     ).resolves.toMatchObject({ item: { skillId: survivor.id }, skillId: survivor.id });
   });
 
@@ -527,10 +550,9 @@ describe(saveLessonContent, () => {
       workflowRunId,
     });
 
-    const steps = await prisma.step.findMany({
-      orderBy: { position: "asc" },
-      where: { lessonId: lesson.id },
-    });
+    const steps = await prisma.orm.public.Step.where({ lessonId: lesson.id })
+      .orderBy((row) => row.position.asc())
+      .all();
 
     expect(steps.map((step) => step.skillId)).toStrictEqual([skill.id, skill.id, second.id]);
   });
@@ -553,10 +575,10 @@ describe(saveLessonContent, () => {
       }),
     ).rejects.toThrow("no linked skill");
 
-    await expect(prisma.step.count({ where: { lessonId: lesson.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Step.where({ lessonId: lesson.id }))).resolves.toBe(0);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ contentStatus: "running" });
   });
 
@@ -588,9 +610,10 @@ describe(saveLessonContent, () => {
 
     await publishStagedLessonVersion({ lessonId: lesson.id, version: version ?? 0 });
 
-    const step = await prisma.step.findFirstOrThrow({
-      where: { lessonId: lesson.id, version: version ?? 0 },
-    });
+    const step = await prisma.orm.public.Step.where({
+      lessonId: lesson.id,
+      version: version ?? 0,
+    }).firstOrThrow();
 
     expect(step.itemId).not.toBeNull();
 
@@ -629,9 +652,10 @@ describe(saveLessonContent, () => {
 
     await publishStagedLessonVersion({ lessonId: lesson.id, version: version ?? 0 });
 
-    const fixed = await prisma.step.findFirstOrThrow({
-      where: { lessonId: lesson.id, version: version ?? 0 },
-    });
+    const fixed = await prisma.orm.public.Step.where({
+      lessonId: lesson.id,
+      version: version ?? 0,
+    }).firstOrThrow();
 
     await expect(listAskable({ skillId: skill.id, userId: user.id })).resolves.toStrictEqual({
       checkpoint: [fixed.itemId],
@@ -653,7 +677,7 @@ describe(saveLessonContent, () => {
       workflowRunId,
     });
 
-    const old = await prisma.step.findFirstOrThrow({ where: { lessonId: lesson.id } });
+    const old = await prisma.orm.public.Step.where({ lessonId: lesson.id }).firstOrThrow();
     const itemId = old.itemId ?? "";
     mockSession(user.id);
     const session = await studySessionFixture({ userId: user.id });
@@ -705,12 +729,13 @@ describe(saveLessonContent, () => {
     await save();
     await save();
 
-    const current = await prisma.step.findFirstOrThrow({
-      where: { lessonId: lesson.id, retiredAt: null },
-    });
+    const current = await prisma.orm.public.Step.where({
+      lessonId: lesson.id,
+      retiredAt: null,
+    }).firstOrThrow();
 
     await expect(
-      prisma.item.findMany({ select: { id: true }, where: { retiredAt: null, skillId: skill.id } }),
+      prisma.orm.public.Item.where({ retiredAt: null, skillId: skill.id }).select("id").all(),
     ).resolves.toStrictEqual([{ id: current.itemId }]);
   });
 
@@ -725,9 +750,11 @@ describe(saveLessonContent, () => {
       workflowRunId,
     });
 
-    const first = await prisma.step.findFirstOrThrow({
-      where: { lessonId: lesson.id, position: 1, version: 1 },
-    });
+    const first = await prisma.orm.public.Step.where({
+      lessonId: lesson.id,
+      position: 1,
+      version: 1,
+    }).firstOrThrow();
 
     const fixedScreen = {
       ...screen(skill.id),
@@ -745,13 +772,15 @@ describe(saveLessonContent, () => {
     await publishStagedLessonVersion({ lessonId: lesson.id, version: version ?? 0 });
 
     await expect(
-      prisma.step.findFirstOrThrow({
-        where: { lessonId: lesson.id, position: 1, version: version ?? 0 },
-      }),
+      prisma.orm.public.Step.where({
+        lessonId: lesson.id,
+        position: 1,
+        version: version ?? 0,
+      }).firstOrThrow(),
     ).resolves.toMatchObject({ itemId: first.itemId });
 
     await expect(
-      prisma.item.findMany({ select: { id: true }, where: { retiredAt: null, skillId: skill.id } }),
+      prisma.orm.public.Item.where({ retiredAt: null, skillId: skill.id }).select("id").all(),
     ).resolves.toStrictEqual([{ id: first.itemId }]);
   });
 
@@ -779,9 +808,19 @@ describe(saveLessonContent, () => {
     const held = Promise.withResolvers<number>();
     const released = Promise.withResolvers<null>();
 
-    const holder = prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM library_lessons WHERE id = ${lesson.id}::uuid FOR SHARE`;
-      const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+    const holder = prisma.transaction(async (tx) => {
+      await queryRows(
+        sql`SELECT id FROM library_lessons WHERE id = ${lesson.id}::uuid FOR SHARE`,
+        {},
+        tx,
+      );
+
+      const [backend] = await queryRows(
+        sql`SELECT pg_backend_pid() AS pid`,
+        { pid: "pg/int4@1" },
+        tx,
+      );
+
       held.resolve(backend?.pid ?? 0);
       await released.promise;
     });
@@ -829,12 +868,13 @@ describe(saveLessonContent, () => {
     const version = await stage();
     await publishStagedLessonVersion({ lessonId: lesson.id, version: version ?? 0 });
 
-    const published = await prisma.step.findFirstOrThrow({
-      where: { lessonId: lesson.id, version: version ?? 0 },
-    });
+    const published = await prisma.orm.public.Step.where({
+      lessonId: lesson.id,
+      version: version ?? 0,
+    }).firstOrThrow();
 
     await expect(
-      prisma.item.findMany({ select: { id: true }, where: { skillId: skill.id } }),
+      prisma.orm.public.Item.where({ skillId: skill.id }).select("id").all(),
     ).resolves.toStrictEqual([{ id: published.itemId }]);
   });
 
@@ -858,7 +898,7 @@ describe(saveLessonContent, () => {
     });
 
     await expect(
-      prisma.step.findFirstOrThrow({ where: { lessonId: lesson.id, version: 2 } }),
+      prisma.orm.public.Step.where({ lessonId: lesson.id, version: 2 }).firstOrThrow(),
     ).resolves.toMatchObject({ skillId: skill.id });
   });
 });

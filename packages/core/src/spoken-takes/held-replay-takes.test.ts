@@ -1,4 +1,5 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
+import { beforeNextStatement } from "@zoonk/testing/before-next-statement";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -6,7 +7,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
-import { assert, describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { finishMistakePractice } from "../mistakes/finish-mistake-practice";
 import { getMistakePractice } from "../mistakes/get-mistake-practice";
 import { SENTENCE, TIME_ZONE, sayInReplay, spokenMistake } from "./_test-utils/spoken-takes";
@@ -25,14 +26,16 @@ async function abandonedReplay(ageHours: number) {
     stepId: step.id,
   });
 
-  const { context } = await prisma.spokenTake.findUniqueOrThrow({ where: { id: attemptId } });
+  const { context } = await prisma.orm.public.SpokenTake.where({ id: attemptId }).firstOrThrow();
   const when = new Date(Date.now() - ageHours * MS_PER_HOUR);
   assert(isJsonObject(context));
 
-  await prisma.spokenTake.update({
-    data: { context: { ...context, answeredAt: when.toISOString() }, createdAt: when },
-    where: { id: attemptId },
-  });
+  await found(
+    prisma.orm.public.SpokenTake.where({ id: attemptId }).updateAll({
+      context: { ...context, answeredAt: when.toISOString() },
+      createdAt: when,
+    }),
+  );
 
   return { attemptId, userId: user.id, when };
 }
@@ -43,14 +46,12 @@ describe("held replay takes", () => {
 
     await countAbandonedSpokenTakes();
 
-    await expect(prisma.attempt.findUnique({ where: { id: attemptId } })).resolves.toMatchObject({
-      answeredAt: when,
-      evidence: "replay",
-      isCorrect: false,
-    });
+    await expect(prisma.orm.public.Attempt.where({ id: attemptId }).first()).resolves.toMatchObject(
+      { answeredAt: when, evidence: "replay", isCorrect: false },
+    );
 
     await expect(
-      prisma.learningEvent.findFirst({ where: { lessonKind: "mistakePractice", userId } }),
+      prisma.orm.public.LearningEvent.where({ lessonKind: "mistakePractice", userId }).first(),
     ).resolves.toMatchObject({ incorrectAnswers: 1 });
 
     await expect(
@@ -99,7 +100,10 @@ describe("held replay takes", () => {
     });
 
     await expect(
-      prisma.learningEvent.findFirst({ where: { lessonKind: "mistakePractice", userId: user.id } }),
+      prisma.orm.public.LearningEvent.where({
+        lessonKind: "mistakePractice",
+        userId: user.id,
+      }).first(),
     ).resolves.toMatchObject({ incorrectAnswers: 1 });
   });
 
@@ -150,35 +154,19 @@ describe("held replay takes", () => {
     const { attemptId, userId } = await abandonedReplay(2);
     const where = { lessonKind: "mistakePractice" as const, userId };
     const failure = "Connection lost while reading the run's recorded answers";
-    const findMany = prisma.attempt.findMany.bind(prisma.attempt);
 
     // Interrupt the read after the real attempt transaction commits, without interrupting its write.
-    const interrupted = vi.spyOn(prisma.attempt, "findMany").mockImplementation((args) => {
-      const answer = args?.where?.answer;
-      const ids = args?.where?.id;
-
-      if (
-        answer &&
-        "path" in answer &&
-        answer.path?.includes("practiceMistakeId") &&
-        typeof ids === "object" &&
-        Array.isArray(ids.in) &&
-        ids.in.includes(attemptId)
-      ) {
+    beforeNextStatement(
+      /^SELECT .*"evidence".*FROM "public"\."attempts".*"answered_at" >= /su,
+      () => {
         throw new Error(failure);
-      }
+      },
+    );
 
-      return findMany(args);
-    });
+    await expect(countAbandonedSpokenTakes()).rejects.toThrow(failure);
 
-    try {
-      await expect(countAbandonedSpokenTakes()).rejects.toThrow(failure);
-    } finally {
-      interrupted.mockRestore();
-    }
-
-    await expect(prisma.attempt.count({ where: { id: attemptId } })).resolves.toBe(1);
-    await expect(prisma.learningEvent.count({ where })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Attempt.where({ id: attemptId }))).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.LearningEvent.where(where))).resolves.toBe(0);
 
     await expect(disputeSpokenTake({ takeId: attemptId })).resolves.toMatchObject({
       status: "counted",
@@ -186,12 +174,12 @@ describe("held replay takes", () => {
 
     await Promise.all([countAbandonedSpokenTakes(), countAbandonedSpokenTakes()]);
 
-    await expect(prisma.attempt.count({ where: { id: attemptId } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.Attempt.where({ id: attemptId }))).resolves.toBe(1);
 
-    await expect(prisma.learningEvent.findMany({ where })).resolves.toMatchObject([
+    await expect(prisma.orm.public.LearningEvent.where(where).all()).resolves.toMatchObject([
       { incorrectAnswers: 1 },
     ]);
 
-    await expect(prisma.spokenTake.count({ where: { id: attemptId } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.SpokenTake.where({ id: attemptId }))).resolves.toBe(0);
   });
 });

@@ -1,5 +1,5 @@
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, countRows, sql } from "@zoonk/db";
 import { z } from "zod";
 import { getContentOwner } from "../../library/_utils/content-organization";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
@@ -15,7 +15,7 @@ import {
 import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
 import { isAskedAs } from "../_utils/origin-id";
 import { PRIVATE_CONTENT, refuse } from "../_utils/resolved-change";
-import { QUESTION_READERS, questionPartProblem } from "./bank-item";
+import { questionPartProblem, questionReaders } from "./bank-item";
 import { createHandler } from "./company-create";
 import { buddyAnswerRemoval, explanationRemoval, screenPartProblem } from "./company-removals";
 import { idSchema } from "./fix-handler";
@@ -26,7 +26,7 @@ import { resolveItemRetire } from "./practice";
 const text = z.string().trim().min(1);
 
 async function loadScreen(db: TransactionClient, id: string, scope: FixScope) {
-  const step = await db.step.findUniqueOrThrow({ include: { lesson: true }, where: { id } });
+  const step = await db.orm.public.Step.where({ id }).include("lesson").firstOrThrow();
   return { problem: screenPartProblem(step, scope), step };
 }
 
@@ -44,7 +44,7 @@ export const buddyAnswerCreate = createHandler({
   prepare: async (db, { fields, scope }) => {
     const { problem, step } = await loadScreen(db, fields.stepId, scope);
     const { stepId, suggestion } = fields;
-    const taken = await db.tutorSharedAnswer.count({ where: { stepId, suggestion } });
+    const taken = await countRows(db.orm.public.TutorSharedAnswer.where({ stepId, suggestion }));
 
     if (problem || taken > 0) {
       return { problem: problem ?? "That screen already has this answer. Set it instead." };
@@ -60,16 +60,14 @@ export const buddyAnswerCreate = createHandler({
   undo: buddyAnswerRemoval.undoCreate,
   unit: (_id, { lessonId }) => ({ id: lessonId, kind: "lesson" }),
   write: (tx, { id, row: { lessonId: _lessonId, ...row } }, { fixId, now, writer }) =>
-    tx.tutorSharedAnswer.create({
-      data: {
-        ...row,
-        generatedAt: now,
-        id,
-        model: writer,
-        promptVersion: "create",
-        question: row.suggestion,
-        runId: fixId,
-      },
+    tx.orm.public.TutorSharedAnswer.create({
+      ...row,
+      generatedAt: now,
+      id,
+      model: writer,
+      promptVersion: "create",
+      question: row.suggestion,
+      runId: fixId,
     }),
   writes: ["answer"],
 });
@@ -84,6 +82,19 @@ const explanationFields = z
   .refine(({ itemId, stepId }) => (itemId === undefined) !== (stepId === undefined), {
     error: "Name one stepId or one itemId.",
   });
+
+/** An explanation belongs to one screen or one question, so a filter always names which. */
+function askedOn({ itemId, stepId }: { itemId?: string; stepId?: string }) {
+  if (stepId !== undefined) {
+    return { stepId };
+  }
+
+  if (itemId === undefined) {
+    throw new Error("An explanation names neither a screen nor a question");
+  }
+
+  return { itemId };
+}
 
 const explanationRow = z.object({
   answer: text,
@@ -102,10 +113,7 @@ export const explanationCreate = createHandler({
     const screen = stepId ? await loadScreen(db, stepId, scope) : null;
 
     const item = itemId
-      ? await db.item.findUniqueOrThrow({
-          select: { ...QUESTION_READERS.select, language: true },
-          where: { id: itemId },
-        })
+      ? await db.orm.public.Item.where({ id: itemId }).with(questionReaders).firstOrThrow()
       : null;
 
     const problem = screen?.problem ?? (item ? questionPartProblem(scope, item) : undefined);
@@ -114,13 +122,18 @@ export const explanationCreate = createHandler({
       return { problem };
     }
 
-    const language = screen?.step.lesson.language ?? item?.language ?? "";
+    const language = screen?.step.lesson?.language ?? item?.language ?? "";
     const normalizedAnswer = normalizeTypedAnswer(answer);
 
     // Ours for the same answer isn't told: what the company writes takes its place.
-    const taken = await db.answerExplanation.count({
-      where: { itemId, language, model: COMPANY_WRITER, normalizedAnswer, stepId },
-    });
+    const taken = await countRows(
+      db.orm.public.AnswerExplanation.where({
+        ...askedOn({ itemId, stepId }),
+        language,
+        model: COMPANY_WRITER,
+        normalizedAnswer,
+      }),
+    );
 
     return taken > 0 || !normalizedAnswer
       ? { problem: "That answer already has an explanation. Set it instead." }
@@ -138,23 +151,25 @@ export const explanationCreate = createHandler({
     const { answer, explanation, itemId, language, stepId } = row;
     const normalizedAnswer = normalizeTypedAnswer(answer);
 
-    await tx.answerExplanation.deleteMany({
-      where: { itemId, language, model: { not: COMPANY_WRITER }, normalizedAnswer, stepId },
-    });
+    await tx.orm.public.AnswerExplanation.where({
+      ...askedOn({ itemId, stepId }),
+      language,
+      normalizedAnswer,
+    })
+      .where((answerExplanation) => answerExplanation.model.neq(COMPANY_WRITER))
+      .deleteAndCount();
 
-    return tx.answerExplanation.create({
-      data: {
-        explanation,
-        generatedAt: now,
-        id,
-        itemId,
-        language,
-        model: writer,
-        normalizedAnswer,
-        promptVersion: "create",
-        runId: fixId,
-        stepId,
-      },
+    return tx.orm.public.AnswerExplanation.create({
+      explanation,
+      generatedAt: now,
+      id,
+      itemId,
+      language,
+      model: writer,
+      normalizedAnswer,
+      promptVersion: "create",
+      runId: fixId,
+      stepId,
     });
   },
   writes: ["explanation"],
@@ -191,10 +206,14 @@ export const questionCreate = createHandler({
       return { problem: "originId: leave it out, since Zoonk names what you add." };
     }
 
-    const lesson = await db.lesson.findUniqueOrThrow({
-      include: { skills: { orderBy: [{ createdAt: "asc" }, { skillId: "asc" }] } },
-      where: { id: fields.lessonId },
-    });
+    const lesson = await db.orm.public.Lesson.where({ id: fields.lessonId })
+      .include("skills", (skills) =>
+        skills.orderBy([
+          (skillRow) => skillRow.createdAt.asc(),
+          (skillRow) => skillRow.skillId.asc(),
+        ]),
+      )
+      .firstOrThrow();
 
     if (isPrivateTo(scope, lesson)) {
       return { problem: PRIVATE_CONTENT };
@@ -238,26 +257,23 @@ export const questionCreate = createHandler({
   },
   unit: (id) => ({ id, kind: "item" }),
   write: async (tx, { id, row }, { fixId, now, writer }) => {
-    const lesson = await tx.lesson.findUniqueOrThrow({
-      select: { language: true, organizationId: true, ownerId: true, visibility: true },
-      where: { id: row.lessonId },
-    });
+    const lesson = await tx.orm.public.Lesson.where({ id: row.lessonId })
+      .select("language", "organizationId", "ownerId", "visibility")
+      .firstOrThrow();
 
-    await tx.item.create({
-      data: {
-        ...questionItemData({
-          contentOwner: getContentOwner(lesson),
-          language: lesson.language,
-          question: row.question,
-          skillId: row.skillId,
-        }),
-        generatedAt: now,
-        id,
-        model: writer,
-        originId: row.originId,
-        promptVersion: "create",
-        runId: fixId,
-      },
+    await tx.orm.public.Item.create({
+      ...questionItemData({
+        contentOwner: getContentOwner(lesson),
+        language: lesson.language,
+        question: row.question,
+        skillId: row.skillId,
+      }),
+      generatedAt: now,
+      id,
+      model: writer,
+      originId: row.originId,
+      promptVersion: "create",
+      runId: fixId,
     });
   },
   writes: ["content", "retired"],

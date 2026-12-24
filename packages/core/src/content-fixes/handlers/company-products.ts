@@ -1,8 +1,9 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, found, sql } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
-import { toNameKey, whereProductNamed } from "../../library/products/product-keys";
+import { whereProductNamed } from "../../library/products/named-product";
+import { toNameKey } from "../../library/products/product-keys";
 import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { archiveHandlers } from "./company-archive";
 import { createHandler } from "./company-create";
@@ -30,9 +31,10 @@ export async function productNameProblem(
     return "name needs a letter or a number.";
   }
 
-  const other = await db.product.findFirst({
-    where: { organizationId, ...whereProductNamed(key), ...(id && { id: { not: id } }) },
-  });
+  const other = await db.orm.public.Product.where(whereProductNamed(key))
+    .where({ organizationId })
+    .with((products) => id && products.where((row) => row.id.neq(id)))
+    .first();
 
   if (!other) {
     return null;
@@ -56,10 +58,9 @@ export async function companyWebsiteProblem(
     website,
   }: { current?: string; organizationId: string; website: string },
 ): Promise<string | null> {
-  const { domain } = await db.organization.findUniqueOrThrow({
-    select: { domain: true },
-    where: { id: organizationId },
-  });
+  const { domain } = await db.orm.public.Organization.where({ id: organizationId })
+    .select("domain")
+    .firstOrThrow();
 
   const own = [domain, current && toRegistrableDomain(current)].filter(Boolean);
   const asked = toRegistrableDomain(website);
@@ -69,7 +70,7 @@ export async function companyWebsiteProblem(
 
 export const productArchive = archiveHandlers({
   load: async (db, id) => {
-    const product = await db.product.findUnique({ where: { id } });
+    const product = await db.orm.public.Product.where({ id }).first();
     return product && { archived: product.archivedAt !== null, state: {} };
   },
   model: "Product",
@@ -78,7 +79,7 @@ export const productArchive = archiveHandlers({
   table: sql`products`,
   unit: (id) => ({ id, kind: "product" }),
   write: (tx, { archived, id }, { now }) =>
-    tx.product.update({ data: { archivedAt: archived ? now : null }, where: { id } }),
+    found(tx.orm.public.Product.where({ id }).updateAll({ archivedAt: archived ? now : null })),
 });
 
 const productFields = z.strictObject({
@@ -110,25 +111,23 @@ export const productCreate = createHandler({
   undo: productArchive.undoCreate,
   unit: (id) => ({ id, kind: "product" }),
   write: async (tx, { id, organizationId, row }, { fixId, now }) => {
-    const taken = await tx.product.findMany({ select: { slug: true }, where: { organizationId } });
+    const taken = await tx.orm.public.Product.where({ organizationId }).select("slug").all();
 
     const normalizedName = toNameKey(row.name);
 
-    await tx.product.create({
-      data: {
-        ...row,
-        generatedAt: now,
-        id,
-        model: "company",
-        normalizedName,
-        organizationId,
-        promptVersion: "create",
-        runId: fixId,
-        slug: pickAvailableSlug({
-          base: toSlug(row.name) || normalizedName,
-          taken: taken.map((product) => product.slug),
-        }),
-      },
+    await tx.orm.public.Product.create({
+      ...row,
+      generatedAt: now,
+      id,
+      model: "company",
+      normalizedName,
+      organizationId,
+      promptVersion: "create",
+      runId: fixId,
+      slug: pickAvailableSlug({
+        base: toSlug(row.name) || normalizedName,
+        taken: taken.map((product) => product.slug),
+      }),
     });
   },
 });

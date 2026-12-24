@@ -1,5 +1,16 @@
 import "server-only";
-import { AnyNull, type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Filter,
+  type LearningEvent,
+  type TransactionClient,
+  and,
+  found as foundRow,
+  jsonAt,
+  or,
+  prisma,
+  queryRows,
+  sql,
+} from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { loadNextLevelOffer } from "../../goals/next-level-offer";
 import { awardMilestones } from "../../milestones/award-milestones";
@@ -37,9 +48,11 @@ export function isAskedRedoRun(run: Pick<LearningEvent, "contentIds">): boolean 
   return getString(run.contentIds, "askedRedoBlockId") !== null;
 }
 
-const STOP_BLOCK_WHERE = ["planItemId", "returning"].map((field) => ({
-  payload: { not: AnyNull, path: [field] },
-}));
+const isStopBlock: Filter<"StudySessionBlock"> = (block, tools) =>
+  or(
+    jsonAt(tools, block.payload, ["planItemId"]).isNotNull(),
+    jsonAt(tools, block.payload, ["returning"]).isNotNull(),
+  );
 
 /** Caller must hold the learner's progress lock. */
 export async function lockRunBlock({
@@ -59,57 +72,56 @@ export async function lockRunBlock({
   // A run opened outside the session can predate its block.
   const bound = studySessionId && getString(run.contentIds, "clockBlockId");
 
-  const owner =
+  const isOwner: Filter<"StudySessionBlock"> = (block) =>
     bound && studySessionId
-      ? { id: bound, sessionId: studySessionId }
-      : { startedAt: { lte: run.startedAt } };
+      ? and(block.id.eq(bound), block.sessionId.eq(studySessionId))
+      : block.startedAt.lte(run.startedAt);
 
-  const lesson = { kind: "learn", lessonId, session: { userId }, status: "active" } as const;
-  const include = { session: true } as const;
+  const blocks = tx.orm.public.StudySessionBlock.where({ kind: "learn", lessonId })
+    .where((block) => block.session.some({ userId }))
+    .include("session");
 
-  const ofStop =
-    askedRedoBlockId || bound
-      ? null
-      : await tx.studySessionBlock.findFirst({
-          include,
-          orderBy: { startedAt: "desc" },
-          where: { ...lesson, OR: STOP_BLOCK_WHERE },
-        });
+  const active = blocks.where({ status: "active" }).orderBy((block) => block.startedAt.desc());
+
+  const ofStop = askedRedoBlockId || bound ? null : await active.where(isStopBlock).first();
+
+  const askedRedo =
+    askedRedoBlockId &&
+    active
+      .where({ id: askedRedoBlockId })
+      .where((block, tools) => jsonAt(tools, block.payload, ["returning"]).eq("asked"));
 
   const found =
     ofStop ??
-    (await tx.studySessionBlock.findFirst({
-      include,
-      orderBy: { startedAt: "desc" },
-      where: {
-        ...lesson,
-        ...(askedRedoBlockId
-          ? { id: askedRedoBlockId, payload: { equals: "asked", path: ["returning"] } }
-          : { ...(studySessionId && { sessionId: studySessionId }), ...owner }),
-      },
-    }));
+    (await (
+      askedRedo ||
+      active
+        .where(isOwner)
+        .with((rows) => studySessionId && rows.where({ sessionId: studySessionId }))
+    ).first());
 
   // A block another sitting of this run's lesson already finished: it paid the study time.
   const settled =
     found ??
-    (await tx.studySessionBlock.findFirst({
-      include,
-      orderBy: { completedAt: "desc" },
-      where: {
-        ...lesson,
-        completedAt: { gte: run.startedAt },
-        ...owner,
-        status: "completed",
-        ...(askedRedoBlockId && { id: askedRedoBlockId }),
-      },
-    }));
+    (await blocks
+      .where({ status: "completed" })
+      .where(isOwner)
+      .where((block) => block.completedAt.gte(run.startedAt))
+      .with((rows) => askedRedoBlockId && rows.where({ id: askedRedoBlockId }))
+      .orderBy((block) => block.completedAt.desc())
+      .first());
 
   if (!settled) {
     return null;
   }
 
-  await tx.$queryRaw`SELECT id FROM study_session_blocks WHERE id = ${settled.id}::uuid FOR UPDATE`;
-  const block = await tx.studySessionBlock.findUnique({ where: { id: settled.id } });
+  await queryRows(
+    sql`SELECT id FROM study_session_blocks WHERE id = ${settled.id}::uuid FOR UPDATE`,
+    {},
+    tx,
+  );
+
+  const block = await tx.orm.public.StudySessionBlock.where({ id: settled.id }).first();
 
   return block && { ...block, session: settled.session };
 }
@@ -146,22 +158,20 @@ export async function completeRunBlock(
     return false;
   }
 
-  const current = await tx.studySessionBlock.findUniqueOrThrow({
-    select: { payload: true },
-    where: { id: block.id },
-  });
+  const current = await tx.orm.public.StudySessionBlock.where({ id: block.id })
+    .select("payload")
+    .firstOrThrow();
 
   const payload = readBlockPayload(current);
 
-  await tx.studySessionBlock.update({
-    data: {
+  await foundRow(
+    tx.orm.public.StudySessionBlock.where({ id: block.id }).updateAll({
       brainPower: brainPower.after - brainPower.before,
       completedAt: now,
       payload: { ...payload, milestoneReward: { bossWon: false, brainPower } },
       status: "completed",
-    },
-    where: { id: block.id },
-  });
+    }),
+  );
 
   if (payload.lessonRedoId && block.lessonId && block.session.goalId) {
     await settleLessonRedo(tx, {
@@ -194,13 +204,10 @@ async function keepStandaloneStory({
 
   const offer = facts.finishedGoalId ? await loadNextLevelOffer(facts.finishedGoalId) : null;
 
-  return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM learning_events WHERE id = ${id}::uuid FOR UPDATE`;
+  return prisma.transaction(async (tx) => {
+    await queryRows(sql`SELECT id FROM learning_events WHERE id = ${id}::uuid FOR UPDATE`, {}, tx);
 
-    const row = await tx.learningEvent.findUniqueOrThrow({
-      select: { contentIds: true },
-      where: { id },
-    });
+    const row = await tx.orm.public.LearningEvent.where({ id }).select("contentIds").firstOrThrow();
 
     const latest = isJsonObject(row.contentIds) ? row.contentIds : {};
     const stored = completionStorySchema.safeParse(latest.story).data;
@@ -217,7 +224,10 @@ async function keepStandaloneStory({
       userId,
     });
 
-    await tx.learningEvent.update({ data: { contentIds: { ...latest, story } }, where: { id } });
+    await foundRow(
+      tx.orm.public.LearningEvent.where({ id }).updateAll({ contentIds: { ...latest, story } }),
+    );
+
     return story;
   });
 }

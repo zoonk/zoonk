@@ -1,5 +1,5 @@
 import { rewriteLessonLine } from "@zoonk/ai/tasks/brands/rewrite-lesson-line";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
@@ -25,12 +25,9 @@ function askAbout({ lessonId }: { lessonId: string }) {
 
 /** The month the company is being billed for, which its limit is counted in. */
 async function openMonth(organizationId: string) {
-  await prisma.subscription.updateMany({
-    data: {
-      periodEnd: new Date(Date.now() + MS_PER_DAY),
-      periodStart: new Date(Date.now() - MS_PER_DAY),
-    },
-    where: { referenceId: organizationId },
+  await prisma.orm.public.Subscription.where({ referenceId: organizationId }).updateAndCount({
+    periodEnd: new Date(Date.now() + MS_PER_DAY),
+    periodStart: new Date(Date.now() - MS_PER_DAY),
   });
 }
 
@@ -62,7 +59,7 @@ describe(suggestLine, () => {
       text: REWRITTEN,
     });
 
-    const [hold] = await prisma.brandHold.findMany({ where: { organizationId } });
+    const [hold] = await prisma.orm.public.BrandHold.where({ organizationId }).all();
 
     expect(hold?.settledAt).toBeInstanceOf(Date);
 
@@ -92,10 +89,11 @@ describe(suggestLine, () => {
     await signInAs(world.owner);
     await openMonth(world.organizationId);
 
-    await prisma.brandSite.update({
-      data: { monthlyLimitMicros: 1 },
-      where: { organizationId: world.organizationId },
-    });
+    await found(
+      prisma.orm.public.BrandSite.where({ organizationId: world.organizationId }).updateAll({
+        monthlyLimitMicros: 1n,
+      }),
+    );
 
     await expect(suggestLine({ ask, organizationId: world.organizationId })).resolves.toStrictEqual(
       { status: "limitReached" },

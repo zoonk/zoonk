@@ -1,11 +1,11 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, executeSql, prisma, sql } from "@zoonk/db";
 import { type SafeReturn, safeAsync, toError } from "@zoonk/utils/error";
 import { logInfo } from "@zoonk/utils/logger";
 import { unstable_rethrow } from "next/navigation";
 import { type ZodType } from "zod";
 import { getStaffActor } from "./get-staff-actor";
-import { StaffInputError, parseStaffInput } from "./input";
+import { StaffInputError, VALUE_DOES_NOT_FIT, parseStaffInput } from "./input";
 import { readableFields, readableModels } from "./registry";
 
 /** `error` carries the failure it holds, for the route to report. */
@@ -37,28 +37,11 @@ type ActorRead<T> = { call: Call; run: (actor: { userId: string }) => Promise<Re
 
 type ReadOptions<T, Input extends object> = InputRead<T, Input> | ActorRead<T>;
 
+/** PostgreSQL's own code for a failed query. */
 function queryErrorCode(error: unknown): string | undefined {
-  if (!error || typeof error !== "object") {
-    return;
-  }
-
-  const meta = "meta" in error ? error.meta : undefined;
-
-  if (meta && typeof meta === "object") {
-    const adapter = "driverAdapterError" in meta ? meta.driverAdapterError : undefined;
-    const cause = adapter instanceof Error ? adapter.cause : undefined;
-
-    if (
-      cause &&
-      typeof cause === "object" &&
-      "originalCode" in cause &&
-      typeof cause.originalCode === "string"
-    ) {
-      return cause.originalCode;
-    }
-  }
-
-  return "code" in error && typeof error.code === "string" ? error.code : undefined;
+  return error instanceof Error && "sqlState" in error && typeof error.sqlState === "string"
+    ? error.sqlState
+    : undefined;
 }
 
 function failedRead(error: unknown): ReadFailure {
@@ -75,12 +58,13 @@ function failedRead(error: unknown): ReadFailure {
     };
   }
 
-  if (code === "P2029") {
+  // PostgreSQL counts a query's values in 16 bits, and refuses the request when there are more.
+  if (code === "08P01") {
     return { message: "Too many filter values in one request.", status: "invalid" };
   }
 
   if (code?.startsWith("22")) {
-    return { message: "A value in this request doesn't fit its column.", status: "invalid" };
+    return { message: VALUE_DOES_NOT_FIT, status: "invalid" };
   }
 
   return { error: toError(error), status: "error" };
@@ -180,9 +164,9 @@ export function staffTransaction<T>(
   run: (client: TransactionClient) => Promise<T>,
   { isolationLevel }: { isolationLevel?: "RepeatableRead" } = {},
 ): Promise<T> {
-  return prisma.$transaction(
+  return prisma.transaction(
     async (client) => {
-      await client.$executeRaw`SET LOCAL statement_timeout = '5s'`;
+      await executeSql(sql`SET LOCAL statement_timeout = '5s'`, client);
       return run(client);
     },
     { isolationLevel, timeout: 10_000 },

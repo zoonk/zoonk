@@ -19,7 +19,7 @@ type PlanLinkStartResult<View = GoalView> =
 
 async function getOwnGoalView({ goalId, userId }: { goalId: string; userId: string }) {
   const [goal, activeGoalId] = await Promise.all([
-    prisma.goal.findUniqueOrThrow({ where: { id: goalId } }),
+    prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow(),
     findActiveGoalId(userId),
   ]);
 

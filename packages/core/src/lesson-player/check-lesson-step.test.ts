@@ -3,7 +3,7 @@ import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { inspectSketch } from "@zoonk/ai/tasks/grading/sketch-feedback";
 import { giveWritingFeedback } from "@zoonk/ai/tasks/grading/writing-feedback";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma, queryRows, sql } from "@zoonk/db";
 import {
   activityContentFixtures,
   engineModeFixtures,
@@ -21,7 +21,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { settleWithin } from "@zoonk/utils/timeout";
 import sharp from "sharp";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import { mockSession } from "../_test-utils/mock-session";
@@ -95,13 +95,15 @@ async function setupSentenceOrderRun() {
     }),
   ]);
 
-  await prisma.lessonSentence.update({
-    data: {
+  await found(
+    prisma.orm.public.LessonSentence.where({
+      lessonId: lesson.id,
+      sentenceId: sentence.id,
+    }).updateAll({
       otherSentenceOrders: ["The bus arrived yesterday."],
       otherTranslationOrders: ["O ônibus chegou ontem."],
-    },
-    where: { lessonId_sentenceId: { lessonId: lesson.id, sentenceId: sentence.id } },
-  });
+    }),
+  );
 
   const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
   mockSession(user.id);
@@ -120,11 +122,17 @@ async function whileLearnerLocked<T>({
   const holder = Promise.withResolvers<number>();
   const release = Promise.withResolvers<null>();
 
-  const holding = prisma.$transaction(
+  const holding = prisma.transaction(
     async (tx) => {
-      const [{ pid }] = await tx.$queryRaw<[{ pid: number }]>`SELECT pg_backend_pid() AS pid`;
-      await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
-      holder.resolve(pid);
+      const [backend] = await queryRows(
+        sql`SELECT pg_backend_pid() AS pid`,
+        { pid: "pg/int4@1" },
+        tx,
+      );
+
+      assert(backend);
+      await queryRows(sql`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`, {}, tx);
+      holder.resolve(backend.pid);
       await release.promise;
     },
     { timeout: 30_000 },
@@ -136,17 +144,19 @@ async function whileLearnerLocked<T>({
   await vi.waitFor(
     async () => {
       // PostgreSQL queues later row waiters behind the first, so traverse the full wait chain.
-      const [{ count }] = await prisma.$queryRaw<[{ count: number }]>`
-        WITH RECURSIVE waiting(pid) AS (
-          SELECT pid FROM pg_stat_activity WHERE ${pid}::int = ANY(pg_blocking_pids(pid))
-          UNION
-          SELECT activity.pid FROM pg_stat_activity AS activity
-          JOIN waiting ON waiting.pid = ANY(pg_blocking_pids(activity.pid))
-        )
-        SELECT count(*)::int AS count FROM waiting
-      `;
+      const [blocked] = await queryRows(
+        sql`
+          WITH RECURSIVE waiting(pid) AS (
+            SELECT pid FROM pg_stat_activity WHERE ${pid}::int = ANY(pg_blocking_pids(pid))
+            UNION
+            SELECT activity.pid FROM pg_stat_activity AS activity
+            JOIN waiting ON waiting.pid = ANY(pg_blocking_pids(activity.pid))
+          )
+          SELECT count(*)::int AS count FROM waiting`,
+        { count: "pg/int4@1" },
+      );
 
-      expect(count).toBe(waiters);
+      expect(blocked?.count).toBe(waiters);
     },
     { interval: 20, timeout: 10_000 },
   );
@@ -162,10 +172,11 @@ describe(checkLessonStep, () => {
     const session = await studySessionFixture({ userId: user.id });
     await studySessionBlockFixture({ lessonId: lesson.id, sessionId: session.id });
 
-    await prisma.learningEvent.update({
-      data: { contentIds: { lessonId: lesson.id, studySessionId: session.id } },
-      where: { id: run.id },
-    });
+    await found(
+      prisma.orm.public.LearningEvent.where({ id: run.id }).updateAll({
+        contentIds: { lessonId: lesson.id, studySessionId: session.id },
+      }),
+    );
 
     const stepId = stepOfKind(steps, "typedAnswer").id;
     const attemptId = randomUUID();
@@ -182,10 +193,10 @@ describe(checkLessonStep, () => {
     const first = await check({ answer: accepted, attemptId, runId: run.id, stepId });
 
     const before = await Promise.all([
-      prisma.attempt.findMany({ where: { userId: user.id } }),
-      prisma.mistake.findMany({ where: { userId: user.id } }),
-      prisma.learnerSkill.findMany({ where: { userId: user.id } }),
-      prisma.modelGrade.findMany({ where: { userId: user.id } }),
+      prisma.orm.public.Attempt.where({ userId: user.id }).all(),
+      prisma.orm.public.Mistake.where({ userId: user.id }).all(),
+      prisma.orm.public.LearnerSkill.where({ userId: user.id }).all(),
+      prisma.orm.public.ModelGrade.where({ userId: user.id }).all(),
     ]);
 
     const refused = await check({
@@ -212,10 +223,10 @@ describe(checkLessonStep, () => {
     ).resolves.toMatchObject({ result: { isCorrect: true, score: 1 }, status: first.status });
 
     const after = await Promise.all([
-      prisma.attempt.findMany({ where: { userId: user.id } }),
-      prisma.mistake.findMany({ where: { userId: user.id } }),
-      prisma.learnerSkill.findMany({ where: { userId: user.id } }),
-      prisma.modelGrade.findMany({ where: { userId: user.id } }),
+      prisma.orm.public.Attempt.where({ userId: user.id }).all(),
+      prisma.orm.public.Mistake.where({ userId: user.id }).all(),
+      prisma.orm.public.LearnerSkill.where({ userId: user.id }).all(),
+      prisma.orm.public.ModelGrade.where({ userId: user.id }).all(),
     ]);
 
     expect(after).toStrictEqual(before);
@@ -238,15 +249,25 @@ describe(checkLessonStep, () => {
         status: "checked",
       });
 
-      await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(1);
-      await expect(prisma.mistake.count({ where: { userId: user.id } })).resolves.toBe(0);
+      await expect(
+        countRows(prisma.orm.public.Attempt.where({ stepId, userId: user.id })),
+      ).resolves.toBe(1);
 
-      await prisma.learningEvent.update({ data: { endedAt: new Date() }, where: { id: next.id } });
+      await expect(countRows(prisma.orm.public.Mistake.where({ userId: user.id }))).resolves.toBe(
+        0,
+      );
+
+      await found(
+        prisma.orm.public.LearningEvent.where({ id: next.id }).updateAll({ endedAt: new Date() }),
+      );
+
       vi.setSystemTime(new Date(Date.now() + 3_600_000));
       const fresh = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
       await check({ answer, runId: fresh.id, stepId });
 
-      await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(2);
+      await expect(
+        countRows(prisma.orm.public.Attempt.where({ stepId, userId: user.id })),
+      ).resolves.toBe(2);
     } finally {
       vi.useRealTimers();
     }
@@ -277,7 +298,9 @@ describe(checkLessonStep, () => {
         third,
       );
 
-      await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(3);
+      await expect(
+        countRows(prisma.orm.public.Attempt.where({ stepId, userId: user.id })),
+      ).resolves.toBe(3);
     },
   );
 
@@ -301,7 +324,9 @@ describe(checkLessonStep, () => {
       { result: { isCorrect: true, savedMistake: false }, status: "checked" },
     ]);
 
-    await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(1);
+    await expect(
+      countRows(prisma.orm.public.Attempt.where({ stepId, userId: user.id })),
+    ).resolves.toBe(1);
   });
 
   it("grades a repeated id once while it's checked, and replays it after a different right answer", async () => {
@@ -342,7 +367,10 @@ describe(checkLessonStep, () => {
       status: "checked",
     });
 
-    await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(2);
+    await expect(
+      countRows(prisma.orm.public.Attempt.where({ stepId, userId: user.id })),
+    ).resolves.toBe(2);
+
     expect(gradeTypedAnswer).toHaveBeenCalledTimes(2);
   });
 
@@ -354,18 +382,16 @@ describe(checkLessonStep, () => {
     const stepId = stepOfKind(steps, "activity").id;
     const codeRunId = randomUUID();
 
-    await prisma.codeRun.create({
-      data: {
-        finishedAt: new Date(),
-        id: codeRunId,
-        language: "java",
-        output: fixture.fields.expectedOutput,
-        requestId: randomUUID(),
-        sandboxName: `run-${codeRunId}`,
-        startedAt: new Date(),
-        stop: "done",
-        userId: user.id,
-      },
+    await prisma.orm.public.CodeRun.create({
+      finishedAt: new Date(),
+      id: codeRunId,
+      language: "java",
+      output: fixture.fields.expectedOutput,
+      requestId: randomUUID(),
+      sandboxName: `run-${codeRunId}`,
+      startedAt: new Date(),
+      stop: "done",
+      userId: user.id,
     });
 
     const attemptId = randomUUID();
@@ -378,13 +404,13 @@ describe(checkLessonStep, () => {
     });
 
     await expect(
-      prisma.attempt.findFirst({ where: { stepId, userId: user.id } }),
+      prisma.orm.public.Attempt.where({ stepId, userId: user.id }).first(),
     ).resolves.toMatchObject({
       answer: { answer: { ...answer, output: fixture.fields.expectedOutput }, kind: "activity" },
       isCorrect: true,
     });
 
-    await prisma.codeRun.delete({ where: { id: codeRunId } });
+    await found(prisma.orm.public.CodeRun.where({ id: codeRunId }).deleteAll());
 
     await expect(check({ ...input, answer: { answer, kind: "activity" } })).resolves.toMatchObject({
       result: { isCorrect: true },
@@ -408,7 +434,7 @@ describe(checkLessonStep, () => {
     await check({ answer: { kind: "check", optionId: "likely" }, runId: run.id, stepId: step.id });
 
     await expect(
-      prisma.attempt.findFirstOrThrow({ where: { stepId: step.id, userId: user.id } }),
+      prisma.orm.public.Attempt.where({ stepId: step.id, userId: user.id }).firstOrThrow(),
     ).resolves.toMatchObject({ studySessionId: session.id });
   });
 
@@ -432,7 +458,7 @@ describe(checkLessonStep, () => {
       status: "checked",
     });
 
-    const mistake = await prisma.mistake.findFirstOrThrow({ where: { userId: user.id } });
+    const mistake = await prisma.orm.public.Mistake.where({ userId: user.id }).firstOrThrow();
 
     expect(mistake).toMatchObject({
       snapshot: {
@@ -465,7 +491,7 @@ describe(checkLessonStep, () => {
       const missed = { result: { isCorrect: false, savedMistake: true }, status: "checked" };
 
       const place = lessonPlace(input.stepId);
-      await prisma.learningEvent.update({ data: { place }, where: { id: run.id } });
+      await found(prisma.orm.public.LearningEvent.where({ id: run.id }).updateAll({ place }));
 
       const first = delivery === "lost reply" ? await check(input) : null;
 
@@ -495,11 +521,11 @@ describe(checkLessonStep, () => {
       const where = { stepId: input.stepId };
 
       await expect(
-        prisma.attempt.findMany({ select: { userId: true }, where }),
+        prisma.orm.public.Attempt.where(where).select("userId").all(),
       ).resolves.toStrictEqual([{ userId: account.id }]);
 
       await expect(
-        prisma.mistake.findMany({ select: { userId: true }, where }),
+        prisma.orm.public.Mistake.where(where).select("userId").all(),
       ).resolves.toStrictEqual([{ userId: account.id }]);
     },
   );
@@ -515,7 +541,7 @@ describe(checkLessonStep, () => {
     const run = await lessonRunFixture({ ...source, startedAt });
     const done = await lessonRunFixture({ ...source, endedAt: new Date(), startedAt });
     const place = lessonPlace(stepOfKind(steps, "check").id);
-    await prisma.learningEvent.update({ data: { place }, where: { id: run.id } });
+    await found(prisma.orm.public.LearningEvent.where({ id: run.id }).updateAll({ place }));
     await linkGuestAccount({ account, guestUserId: user.id });
     mockSession(account.id);
 
@@ -723,9 +749,11 @@ describe(checkLessonStep, () => {
     expect(first).toMatchObject({ result: { savedMistake: true }, status: "checked" });
     expect(again).toStrictEqual(first);
 
-    await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(1);
+    await expect(
+      countRows(prisma.orm.public.Attempt.where({ stepId, userId: user.id })),
+    ).resolves.toBe(1);
 
-    await expect(prisma.mistake.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.Mistake.where({ userId: user.id }))).resolves.toBe(1);
   });
 
   it("records the same answer sent twice at once a single time", async () => {
@@ -747,9 +775,11 @@ describe(checkLessonStep, () => {
     expect(outcomes).toStrictEqual([outcomes[0], outcomes[0]]);
     expect(outcomes[0]).toMatchObject({ result: { savedMistake: true }, status: "checked" });
 
-    await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(1);
+    await expect(
+      countRows(prisma.orm.public.Attempt.where({ stepId, userId: user.id })),
+    ).resolves.toBe(1);
 
-    await expect(prisma.mistake.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.Mistake.where({ userId: user.id }))).resolves.toBe(1);
   });
 
   it("records no more than a run's answers to a screen when they're sent at once", async () => {
@@ -773,7 +803,9 @@ describe(checkLessonStep, () => {
       vi.useRealTimers();
     }
 
-    await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(3);
+    await expect(
+      countRows(prisma.orm.public.Attempt.where({ stepId, userId: user.id })),
+    ).resolves.toBe(3);
   });
 
   it("replays the run's last recorded answer to a copy of it sent at once", async () => {
@@ -796,7 +828,10 @@ describe(checkLessonStep, () => {
     });
 
     expect(outcomes[1]).toStrictEqual(outcomes[0]);
-    await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(3);
+
+    await expect(
+      countRows(prisma.orm.public.Attempt.where({ stepId, userId: user.id })),
+    ).resolves.toBe(3);
   });
 
   it("keeps two learners' answers apart when they send the same id", async () => {
@@ -826,7 +861,9 @@ describe(checkLessonStep, () => {
     expect(theirOutcome).toMatchObject({ result: { isCorrect: false, savedMistake: true } });
 
     const counts = await Promise.all(
-      [mine.user.id, theirs.user.id].map((userId) => prisma.attempt.count({ where: { userId } })),
+      [mine.user.id, theirs.user.id].map((userId) =>
+        countRows(prisma.orm.public.Attempt.where({ userId })),
+      ),
     );
 
     expect(counts).toStrictEqual([1, 1]);
@@ -835,10 +872,9 @@ describe(checkLessonStep, () => {
   it("records an answer to another screen sent with an id already used here", async () => {
     const { lesson, run, user } = await setupRun({ steps: ["check", "check"] });
 
-    const [first, second] = await prisma.step.findMany({
-      orderBy: { position: "asc" },
-      where: { lessonId: lesson.id },
-    });
+    const [first, second] = await prisma.orm.public.Step.where({ lessonId: lesson.id })
+      .orderBy((row) => row.position.asc())
+      .all();
 
     const attemptId = randomUUID();
     const answer = { kind: "check", optionId: "likely" } as const;
@@ -847,7 +883,7 @@ describe(checkLessonStep, () => {
     await check({ answer, attemptId, runId: run.id, stepId: second?.id ?? "" });
     await check({ answer, attemptId, runId: run.id, stepId: second?.id ?? "" });
 
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(2);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(2);
   });
 
   it("doesn't record an answer whose run was finished while it was graded", async () => {
@@ -855,7 +891,9 @@ describe(checkLessonStep, () => {
     const stepId = stepOfKind(steps, "typedAnswer").id;
 
     vi.mocked(gradeTypedAnswer).mockImplementationOnce(async () => {
-      await prisma.learningEvent.update({ data: { endedAt: new Date() }, where: { id: run.id } });
+      await found(
+        prisma.orm.public.LearningEvent.where({ id: run.id }).updateAll({ endedAt: new Date() }),
+      );
 
       return {
         data: {
@@ -882,7 +920,7 @@ describe(checkLessonStep, () => {
     });
 
     expect(outcome).toStrictEqual({ status: "runEnded" });
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(0);
   });
 
   it("doesn't record a grade the screen stopped waiting for once the answer checked after it was recorded", async () => {
@@ -927,7 +965,7 @@ describe(checkLessonStep, () => {
     });
 
     await expect(
-      prisma.attempt.findMany({ select: { isCorrect: true }, where: { stepId, userId: user.id } }),
+      prisma.orm.public.Attempt.where({ stepId, userId: user.id }).select("isCorrect").all(),
     ).resolves.toStrictEqual([{ isCorrect: true }]);
   });
 
@@ -976,11 +1014,10 @@ describe(checkLessonStep, () => {
     await expect(later).resolves.toMatchObject({ result: { isCorrect: true } });
 
     await expect(
-      prisma.attempt.findMany({
-        orderBy: { answeredAt: "asc" },
-        select: { isCorrect: true },
-        where: { stepId, userId: user.id },
-      }),
+      prisma.orm.public.Attempt.where({ stepId, userId: user.id })
+        .orderBy((row) => row.answeredAt.asc())
+        .select("isCorrect")
+        .all(),
     ).resolves.toStrictEqual([{ isCorrect: false }, { isCorrect: true }]);
   });
 
@@ -993,10 +1030,9 @@ describe(checkLessonStep, () => {
         steps: ["typedAnswer", "typedAnswer"],
       });
 
-      const [first, second] = await prisma.step.findMany({
-        orderBy: { position: "asc" },
-        where: { lessonId: lesson.id },
-      });
+      const [first, second] = await prisma.orm.public.Step.where({ lessonId: lesson.id })
+        .orderBy((row) => row.position.asc())
+        .all();
 
       const entered = Promise.withResolvers<null>();
       const release = Promise.withResolvers<null>();
@@ -1037,21 +1073,19 @@ describe(checkLessonStep, () => {
       });
 
       await expect(
-        prisma.attempt.findMany({
-          orderBy: { answeredAt: "asc" },
-          select: { answeredAt: true, localDate: true },
-          where: { userId: user.id },
-        }),
+        prisma.orm.public.Attempt.where({ userId: user.id })
+          .orderBy((row) => row.answeredAt.asc())
+          .select("answeredAt", "localDate")
+          .all(),
       ).resolves.toStrictEqual([
         { answeredAt: new Date("2026-09-01T23:59:50Z"), localDate: new Date("2026-09-01") },
         { answeredAt: new Date("2026-09-02T00:00:05Z"), localDate: new Date("2026-09-02") },
       ]);
 
       await expect(
-        prisma.learnerSkill.findFirstOrThrow({
-          select: { lastReviewedAt: true },
-          where: { skillId: skill.id, userId: user.id },
-        }),
+        prisma.orm.public.LearnerSkill.where({ skillId: skill.id, userId: user.id })
+          .select("lastReviewedAt")
+          .firstOrThrow(),
       ).resolves.toStrictEqual({ lastReviewedAt: new Date("2026-09-02T00:00:05Z") });
     } finally {
       vi.useRealTimers();
@@ -1079,24 +1113,23 @@ describe(checkLessonStep, () => {
     });
 
     await expect(check(sent)).rejects.toThrow("Connection terminated unexpectedly");
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(0);
 
     await expect(check(sent)).resolves.toMatchObject({
       result: { isCorrect: true },
       status: "checked",
     });
 
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(1);
 
     await expect(
-      prisma.languageSkillLevel.findMany({
-        select: { windowCorrect: true, windowTotal: true },
-        where: { userId: user.id },
-      }),
+      prisma.orm.public.LanguageSkillLevel.where({ userId: user.id })
+        .select("windowCorrect", "windowTotal")
+        .all(),
     ).resolves.toStrictEqual([{ windowCorrect: 1, windowTotal: 1 }]);
 
     await expect(
-      prisma.learnerWord.count({ where: { userId: user.id, wordId: word.id } }),
+      countRows(prisma.orm.public.LearnerWord.where({ userId: user.id, wordId: word.id })),
     ).resolves.toBe(1);
   });
 
@@ -1131,7 +1164,10 @@ describe(checkLessonStep, () => {
     expect(first).toMatchObject({ result: { checked: true, isCorrect: true, score: 1 } });
     expect(again).toMatchObject({ result: { checked: true, isCorrect: true, score: 1 } });
     expect(gradeTypedAnswer).toHaveBeenCalledOnce();
-    await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(1);
+
+    await expect(
+      countRows(prisma.orm.public.Attempt.where({ stepId, userId: user.id })),
+    ).resolves.toBe(1);
   });
 
   it("saves a miss on a screen without its own skill under the lesson's first skill, so the notebook lists it", async () => {
@@ -1143,8 +1179,8 @@ describe(checkLessonStep, () => {
     await check({ answer: { kind: "check", optionId: "size" }, runId: run.id, stepId: step.id });
 
     const [mistake, attempt] = await Promise.all([
-      prisma.mistake.findFirstOrThrow({ where: { userId: user.id } }),
-      prisma.attempt.findFirstOrThrow({ where: { stepId: step.id, userId: user.id } }),
+      prisma.orm.public.Mistake.where({ userId: user.id }).firstOrThrow(),
+      prisma.orm.public.Attempt.where({ stepId: step.id, userId: user.id }).firstOrThrow(),
     ]);
 
     expect(mistake).toMatchObject({ skillId: skill.id, status: "open", stepId: step.id });
@@ -1168,8 +1204,8 @@ describe(checkLessonStep, () => {
     ).rejects.toThrow("grade every key point");
 
     const [attempts, mistakes] = await Promise.all([
-      prisma.attempt.count({ where: { stepId: step.id, userId: user.id } }),
-      prisma.mistake.count({ where: { stepId: step.id, userId: user.id } }),
+      countRows(prisma.orm.public.Attempt.where({ stepId: step.id, userId: user.id })),
+      countRows(prisma.orm.public.Mistake.where({ stepId: step.id, userId: user.id })),
     ]);
 
     expect([attempts, mistakes]).toStrictEqual([0, 0]);
@@ -1195,17 +1231,18 @@ describe(checkLessonStep, () => {
       status: "checked",
     });
 
-    await expect(prisma.mistake.count({ where: { stepId, userId: user.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.Mistake.where({ stepId, userId: user.id })),
+    ).resolves.toBe(0);
 
     await expect(
-      prisma.attempt.findFirstOrThrow({ where: { stepId, userId: user.id } }),
+      prisma.orm.public.Attempt.where({ stepId, userId: user.id }).firstOrThrow(),
     ).resolves.toMatchObject({ isCorrect: true });
 
     await expect(
-      prisma.languageSkillLevel.findMany({
-        select: { windowCorrect: true, windowTotal: true },
-        where: { userId: user.id },
-      }),
+      prisma.orm.public.LanguageSkillLevel.where({ userId: user.id })
+        .select("windowCorrect", "windowTotal")
+        .all(),
     ).resolves.toStrictEqual([{ windowCorrect: 1, windowTotal: 1 }]);
   });
 
@@ -1224,7 +1261,9 @@ describe(checkLessonStep, () => {
       status: "checked",
     });
 
-    await expect(prisma.mistake.count({ where: { stepId, userId: user.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.Mistake.where({ stepId, userId: user.id })),
+    ).resolves.toBe(0);
   });
 
   it("grades a spoken screen played as listening, and saves a miss as a listening mistake", async () => {
@@ -1281,7 +1320,10 @@ describe(checkLessonStep, () => {
       status: "checked",
     });
 
-    const mistake = await prisma.mistake.findFirstOrThrow({ where: { stepId, userId: user.id } });
+    const mistake = await prisma.orm.public.Mistake.where({
+      stepId,
+      userId: user.id,
+    }).firstOrThrow();
 
     expect(mistake.snapshot).toMatchObject({ answer: "o Quanto é aluguel?", format: "listening" });
 
@@ -1316,7 +1358,7 @@ describe(checkLessonStep, () => {
     ).resolves.toMatchObject({ status: "checked" });
 
     await expect(
-      prisma.languageSkillLevel.findMany({ select: { skill: true }, where: { userId: user.id } }),
+      prisma.orm.public.LanguageSkillLevel.where({ userId: user.id }).select("skill").all(),
     ).resolves.toStrictEqual([{ skill: "writing" }]);
   });
 
@@ -1347,7 +1389,7 @@ describe(checkLessonStep, () => {
       });
 
       await expect(
-        prisma.mistake.findFirstOrThrow({ where: { stepId, userId: user.id } }),
+        prisma.orm.public.Mistake.where({ stepId, userId: user.id }).firstOrThrow(),
       ).resolves.toMatchObject({ snapshot: { ...snapshot, format: answer.kind } });
     },
   );
@@ -1369,7 +1411,7 @@ describe(checkLessonStep, () => {
     ]);
 
     expect([hook, mismatch]).toStrictEqual([{ status: "invalid" }, { status: "invalid" }]);
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(0);
   });
 
   it("only counts answers toward the learner's own open run of that lesson", async () => {
@@ -1447,7 +1489,7 @@ describe(checkLessonStep, () => {
       expect(gradeTypedAnswer).toHaveBeenCalledOnce();
 
       await expect(
-        prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+        countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", userId: user.id })),
       ).resolves.toBe(capped);
     },
   );
@@ -1456,9 +1498,9 @@ describe(checkLessonStep, () => {
     const { run, steps, user } = await setupRun();
     const stepId = stepOfKind(steps, "typedAnswer").id;
 
-    await prisma.modelGrade.createMany({
-      data: Array.from({ length: 5 }, () => ({ questionId: stepId, userId: user.id })),
-    });
+    await prisma.orm.public.ModelGrade.createAndCount(
+      Array.from({ length: 5 }, () => ({ questionId: stepId, userId: user.id })),
+    );
 
     const paraphrase = await check({
       answer: { kind: "typedAnswer", text: "Because it's probably around there" },
@@ -1489,10 +1531,12 @@ describe(checkLessonStep, () => {
     expect(gradeTypedAnswer).not.toHaveBeenCalled();
 
     const [attempts, mistakes] = await Promise.all([
-      prisma.attempt.count({
-        where: { answeredAt: { gte: run.startedAt }, stepId, userId: user.id },
-      }),
-      prisma.mistake.count({ where: { stepId, userId: user.id } }),
+      countRows(
+        prisma.orm.public.Attempt.where((row) =>
+          and(row.answeredAt.gte(run.startedAt), row.stepId.eq(stepId), row.userId.eq(user.id)),
+        ),
+      ),
+      countRows(prisma.orm.public.Mistake.where({ stepId, userId: user.id })),
     ]);
 
     expect([attempts, mistakes]).toStrictEqual([1, 0]);
@@ -1535,11 +1579,9 @@ describe(checkLessonStep, () => {
     try {
       await useIsolatedBudgetDay();
 
-      await prisma.guestSpendDay.create({
-        data: {
-          day: getUsagePeriodStarts(new Date()).day,
-          spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
-        },
+      await prisma.orm.public.GuestSpendDay.create({
+        day: getUsagePeriodStarts(new Date()).day,
+        spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
       });
 
       const outcome = await check({
@@ -1550,7 +1592,10 @@ describe(checkLessonStep, () => {
 
       expect(outcome).toMatchObject({ result: { checked: false }, status: "checked" });
       expect(gradeTypedAnswer).not.toHaveBeenCalled();
-      await expect(prisma.modelGrade.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+      await expect(
+        countRows(prisma.orm.public.ModelGrade.where({ userId: user.id })),
+      ).resolves.toBe(0);
     } finally {
       vi.useRealTimers();
       vi.mocked(gradeTypedAnswer).mockReset();
@@ -1675,10 +1720,10 @@ describe("short writing feedback", () => {
     const userId = setup.user.id;
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId } }),
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", releasedAt: null, userId })),
     ).resolves.toBe(1);
 
-    await expect(prisma.attempt.count({ where: { stepId, userId } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Attempt.where({ stepId, userId }))).resolves.toBe(0);
 
     const revised = "Sam, can you send me the price list today?";
 
@@ -1724,7 +1769,7 @@ describe("short writing feedback", () => {
     expect(giveWritingFeedback).toHaveBeenCalledTimes(2);
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId } }),
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", releasedAt: null, userId })),
     ).resolves.toBe(2);
   });
 
@@ -1763,7 +1808,9 @@ describe("short writing feedback", () => {
       expect(giveWritingFeedback).toHaveBeenCalledTimes(count ? 0 : 1);
 
       await expect(
-        prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId } }),
+        countRows(
+          prisma.orm.public.UsageRecord.where({ kind: "assist", releasedAt: null, userId }),
+        ),
       ).resolves.toBe(count);
 
       await expect(
@@ -1790,7 +1837,7 @@ describe("short writing feedback", () => {
     });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId } }),
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", releasedAt: null, userId })),
     ).resolves.toBe(1);
   });
 });
@@ -1904,7 +1951,9 @@ describe("a sketch practice", () => {
       ).resolves.toMatchObject({ run: { answers: [{ result }] } });
 
       await expect(
-        prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId } }),
+        countRows(
+          prisma.orm.public.UsageRecord.where({ kind: "assist", releasedAt: null, userId }),
+        ),
       ).resolves.toBe(count);
 
       expect(inspectSketch).toHaveBeenCalledTimes(reason === "timeout" || count ? 0 : 1);
@@ -1991,11 +2040,17 @@ describe("a sketch practice", () => {
       expect(readUploadedBlob).toHaveBeenCalledTimes(3);
 
       await expect(
-        prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId: user.id } }),
+        countRows(
+          prisma.orm.public.UsageRecord.where({
+            kind: "assist",
+            releasedAt: null,
+            userId: user.id,
+          }),
+        ),
       ).resolves.toBe(assessed ? 1 : 0);
 
       await expect(
-        prisma.usageRecord.count({ where: { kind: "upload", userId: user.id } }),
+        countRows(prisma.orm.public.UsageRecord.where({ kind: "upload", userId: user.id })),
       ).resolves.toBe(3);
     },
   );
@@ -2113,7 +2168,7 @@ describe("a sketch practice", () => {
     const read = await getPlayableLibraryLesson({ lessonId });
 
     expect(read?.status === "ready" && read.lesson.deferredPractice).toBeUndefined();
-    await expect(prisma.attempt.count({ where: { stepId } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Attempt.where({ stepId }))).resolves.toBe(0);
   });
 });
 
@@ -2168,7 +2223,7 @@ describe("a spoken practice", () => {
     const read = await getPlayableLibraryLesson({ lessonId });
 
     expect(read?.status === "ready" && read.lesson.deferredPractice).toBeUndefined();
-    await expect(prisma.attempt.count({ where: { stepId } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Attempt.where({ stepId }))).resolves.toBe(0);
   });
 
   it("refuses typed transcripts, keeps silence open and restores a take without uploading twice", async () => {
@@ -2219,7 +2274,7 @@ describe("a spoken practice", () => {
 
     expect(transcribeSpeech).toHaveBeenCalledTimes(2);
 
-    const run = await prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } });
+    const run = await prisma.orm.public.LearningEvent.where({ id: runId }).firstOrThrow();
 
     expect(JSON.stringify(run.contentIds)).not.toContain(
       Buffer.from(ONE_SECOND_RECORDING).toString("base64"),

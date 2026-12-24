@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { getPracticeTimeZone } from "../mistake-availability";
@@ -26,13 +26,11 @@ async function getMockAnswerScope({
     return null;
   }
 
-  const member = await prisma.mistake.count({
-    where: {
-      ...visibleMistakeWhere,
-      ...(await mockMistakeWhere({ mockId, userId })),
-      id: mistakeId,
-    },
-  });
+  const member = await countRows(
+    prisma.orm.public.Mistake.where(visibleMistakeWhere)
+      .where(await mockMistakeWhere({ mockId, userId }))
+      .where({ id: mistakeId }),
+  );
 
   return member
     ? {

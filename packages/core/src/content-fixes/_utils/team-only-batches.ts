@@ -1,4 +1,4 @@
-import { type ContentFix, prisma } from "@zoonk/db";
+import { type ContentFix, and, or, prisma } from "@zoonk/db";
 import { EVERYONE, type PrivateTo } from "../../library/private-to";
 import { contentFixChangesSchema } from "../contract";
 import { type CompanyViewer, findTeamIds, idsIn } from "./company-rows";
@@ -17,10 +17,9 @@ function namesTeam({ changes, unitId }: ReadFix, teamIds: ReadonlySet<string>): 
 
 /** Who may open what a change adds, such as a picture: the team alone when its lesson is theirs. */
 export async function findFixReaders(fixId: string): Promise<PrivateTo> {
-  const fix = await prisma.contentFix.findUniqueOrThrow({
-    select: { batchId: true, changes: true, organizationId: true, unitId: true },
-    where: { id: fixId },
-  });
+  const fix = await prisma.orm.public.ContentFix.where({ id: fixId })
+    .select("batchId", "changes", "organizationId", "unitId")
+    .firstOrThrow();
 
   const { changes, organizationId, unitId } = fix;
 
@@ -44,13 +43,14 @@ export async function withoutTeamOnly<Row extends { batchId: string }>(
     return [...rows];
   }
 
-  const fixes: ReadFix[] = await prisma.contentFix.findMany({
-    select: { batchId: true, changes: true, unitId: true },
-    where: {
-      OR: [{ organizationId }, { organizationId: null }],
-      batchId: { in: [...new Set(rows.map((row) => row.batchId))] },
-    },
-  });
+  const fixes: ReadFix[] = await prisma.orm.public.ContentFix.where((row) =>
+    and(
+      or(row.organizationId.eq(organizationId), row.organizationId.isNull()),
+      row.batchId.in([...new Set(rows.map((contentFix) => contentFix.batchId))]),
+    ),
+  )
+    .select("batchId", "changes", "unitId")
+    .all();
 
   const teamIds = await findTeamIds(
     prisma,

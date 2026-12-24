@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
@@ -81,7 +81,7 @@ describe(getLearnerSummary, () => {
     const item = await itemFixture({ content: choiceItemContent(), skillId: skill.id });
 
     await Promise.all([
-      prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } }),
+      found(prisma.orm.public.User.where({ id: guest.id }).updateAll({ isAnonymous: true })),
       learningEventFixture({
         contentIds: { lessonId: lesson.id },
         endedAt: NOW,
@@ -149,8 +149,10 @@ describe(getLearnerSummary, () => {
     const [own, other] = await Promise.all([
       goalFixture({ timezone: "UTC", userId: user.id }),
       goalFixture({ organizationId: open.organizationId, timezone: "UTC", userId: user.id }),
-      prisma.brandPerson.create({
-        data: { consentedAt: NOW, organizationId: open.organizationId, userId: user.id },
+      prisma.orm.public.BrandPerson.create({
+        consentedAt: NOW,
+        organizationId: open.organizationId,
+        userId: user.id,
       }),
     ]);
 
@@ -168,25 +170,26 @@ describe(getLearnerSummary, () => {
     );
 
     // A job's plan the company doesn't pay for was never on its bill.
-    const opening = await prisma.brandOpening.create({
-      data: {
-        applyUrl: "https://halden.example/apply",
-        organizationId: full.organizationId,
-        slug: "mechanic",
-        title: "Mechanic",
-      },
+    const opening = await prisma.orm.public.BrandOpening.create({
+      applyUrl: "https://halden.example/apply",
+      organizationId: full.organizationId,
+      slug: "mechanic",
+      title: "Mechanic",
     });
 
-    await prisma.goal.update({ data: { brandOpeningId: opening.id }, where: { id: goal.id } });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ brandOpeningId: opening.id }),
+    );
 
     const unpaid = await readGoalCompanies();
 
     expect(unpaid.get(goal.id)).toMatchObject({ lessonsBackAt: null, name });
 
-    await prisma.brandSite.update({
-      data: { removedAt: NOW },
-      where: { organizationId: full.organizationId },
-    });
+    await found(
+      prisma.orm.public.BrandSite.where({ organizationId: full.organizationId }).updateAll({
+        removedAt: NOW,
+      }),
+    );
 
     const removed = await readGoalCompanies();
 
@@ -272,10 +275,10 @@ describe(getLearnerSummary, () => {
       null,
     ]);
 
-    await prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { chapterId: intermediate.id, planId: plan.id },
-    });
+    await prisma.orm.public.PlanItem.where({
+      chapterId: intermediate.id,
+      planId: plan.id,
+    }).updateAndCount({ status: "done" });
 
     const later = await getLearnerSummary();
 
@@ -427,10 +430,11 @@ describe(getLearnerSummary, () => {
     const day = await studySessionFixture({ goalId: goal.id, localDate: TODAY, userId: other.id });
     await studySessionBlockFixture({ sessionId: day.id });
 
-    await prisma.userLearningProfile.update({
-      data: { activeGoalId: goal.id },
-      where: { userId: user.id },
-    });
+    await found(
+      prisma.orm.public.UserLearningProfile.where({ userId: user.id }).updateAll({
+        activeGoalId: goal.id,
+      }),
+    );
 
     await expect(getLearnerSummary()).resolves.toMatchObject({
       activeGoalId: null,
@@ -446,7 +450,11 @@ async function learnerWithPlannedGoal() {
   const fixture = await learnerGoalFixture({ rounds: [2], userId: user.id });
 
   await Promise.all([
-    prisma.goal.update({ data: { timezone: "America/Sao_Paulo" }, where: { id: fixture.goal.id } }),
+    found(
+      prisma.orm.public.Goal.where({ id: fixture.goal.id }).updateAll({
+        timezone: "America/Sao_Paulo",
+      }),
+    ),
     learningProfileFixture({ activeGoalId: fixture.goal.id, userId: user.id }),
   ]);
 

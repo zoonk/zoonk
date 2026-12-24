@@ -1,8 +1,8 @@
-import { type Item, prisma } from "@zoonk/db";
+import { type Item, countRows, prisma } from "@zoonk/db";
 import { listeningContent } from "@zoonk/testing/fixtures/listening";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { generatedMultipleChoice, generatedProvenance } from "./_test-utils/generated-items";
 import { createItemSet } from "./create-item-set";
 import { parseItemContent } from "./item-content";
@@ -54,10 +54,11 @@ describe(createItemSet, () => {
       runId: provenance.runId,
     });
 
-    const stored = await prisma.item.findMany({
-      orderBy: { setPosition: "asc" },
-      where: { setId: set?.id },
-    });
+    assert(set);
+
+    const stored = await prisma.orm.public.Item.where({ setId: set.id })
+      .orderBy((row) => row.setPosition.asc())
+      .all();
 
     expect(
       stored.map((item) => ({
@@ -105,10 +106,11 @@ describe(createItemSet, () => {
 
     expect(rejected.map(({ index }) => index)).toStrictEqual([1]);
 
-    const stored = await prisma.item.findMany({
-      orderBy: { setPosition: "asc" },
-      where: { setId: set?.id },
-    });
+    assert(set);
+
+    const stored = await prisma.orm.public.Item.where({ setId: set.id })
+      .orderBy((row) => row.setPosition.asc())
+      .all();
 
     expect(stored.map((item) => [item.setPosition, readQuestion(item)])).toStrictEqual([
       [0, first?.item.question],
@@ -133,8 +135,14 @@ describe(createItemSet, () => {
     const retried = await createItemSet(input);
 
     expect(retried.set?.id).toBe(first.set?.id);
-    await expect(prisma.itemSet.count({ where: { runId: provenance.runId } })).resolves.toBe(1);
-    await expect(prisma.item.count({ where: { setId: first.set?.id } })).resolves.toBe(3);
+
+    assert(first.set);
+
+    await expect(
+      countRows(prisma.orm.public.ItemSet.where({ runId: provenance.runId })),
+    ).resolves.toBe(1);
+
+    await expect(countRows(prisma.orm.public.Item.where({ setId: first.set.id }))).resolves.toBe(3);
   });
 
   it("stores a second set a run writes as a set of its own", async () => {
@@ -146,6 +154,9 @@ describe(createItemSet, () => {
     const second = await createItemSet({ ...shared, content: listeningContent(), provenance });
 
     expect(second.set?.id).not.toBe(first.set?.id);
-    await expect(prisma.itemSet.count({ where: { runId: provenance.runId } })).resolves.toBe(2);
+
+    await expect(
+      countRows(prisma.orm.public.ItemSet.where({ runId: provenance.runId })),
+    ).resolves.toBe(2);
   });
 });

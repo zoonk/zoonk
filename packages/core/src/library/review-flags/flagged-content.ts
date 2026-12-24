@@ -1,10 +1,15 @@
 import "server-only";
 import {
   type ContentAudience,
-  type ContentReviewFlagWhereInput,
+  type Filter,
   type ItemFormat,
   type TransactionClient,
+  and,
+  countRows,
+  not,
+  or,
   prisma,
+  related,
 } from "@zoonk/db";
 import { findFullCompanies } from "../../brands/billing/full-bills";
 import {
@@ -13,8 +18,12 @@ import {
   splitStatuteArticles,
   toStatuteShortName,
 } from "../../exams/statutes/statute-articles";
-import { WRITTEN_BY_COMPANY } from "../lessons/company-written";
-import { type FlaggedItemRewrite, listFlaggedItemRewrites } from "./flagged-items";
+import { isWrittenByCompany } from "../lessons/company-written";
+import {
+  type FlaggedItemRewrite,
+  listFlaggedItemRewrites,
+  pickOldestGroups,
+} from "./flagged-items";
 
 const MAX_FLAGGED_LESSONS = 10;
 const MAX_DRILL_GROUPS = 10;
@@ -118,10 +127,11 @@ async function toDrillGroups({
     (item) => item.source && isStatuteSource({ title: item.source.title, url: item.source.url }),
   );
 
-  const sources = await prisma.source.findMany({
-    select: { contentHash: true, extractedText: true, id: true },
-    where: { id: { in: [...new Set(drills.flatMap((item) => item.source?.id ?? []))] } },
-  });
+  const sources = await prisma.orm.public.Source.where((row) =>
+    row.id.in([...new Set(drills.flatMap((item) => item.source?.id ?? []))]),
+  )
+    .select("contentHash", "extractedText", "id")
+    .all();
 
   const laws = new Map(
     sources.map((source) => [
@@ -150,27 +160,33 @@ async function toDrillGroups({
  * A company's lessons wait while its limit is full, and leave this run's places to the others. One it
  * wrote itself is never written over unasked.
  */
-async function listFlaggedLessons(openFlags: ContentReviewFlagWhereInput) {
-  const flagged = {
-    NOT: [{ organization: { hiddenFrom: { isNot: null } } }, WRITTEN_BY_COMPANY],
-    contentStatus: "completed" as const,
-    reviewFlags: { some: openFlags },
-  };
+async function listFlaggedLessons(openFlags: Filter<"ContentReviewFlag">) {
+  const isFlagged: Filter<"Lesson"> = (lesson, tools) =>
+    and(
+      not(lesson.organization.some((organization) => organization.hiddenFrom.some())),
+      not(isWrittenByCompany(lesson, tools)),
+      lesson.contentStatus.eq("completed"),
+      lesson.reviewFlags.some(openFlags),
+    );
 
-  const owners = await prisma.lesson.findMany({
-    distinct: ["organizationId"],
-    select: { organizationId: true },
-    where: { ...flagged, organizationId: { not: null } },
-  });
+  const owners = await prisma.orm.public.Lesson.where(isFlagged)
+    .where((lesson) => lesson.organizationId.isNotNull())
+    .distinct("organizationId")
+    .select("organizationId")
+    .all();
 
   const full = await findFullCompanies(owners.flatMap((owner) => owner.organizationId ?? []));
 
-  return prisma.lesson.findMany({
-    orderBy: { updatedAt: "asc" },
-    select: { id: true },
-    take: MAX_FLAGGED_LESSONS,
-    where: { ...flagged, OR: [{ organizationId: null }, { organizationId: { notIn: [...full] } }] },
-  });
+  return prisma.orm.public.Lesson.where((row, tools) =>
+    and(
+      isFlagged(row, tools),
+      or(row.organizationId.isNull(), row.organizationId.notIn([...full])),
+    ),
+  )
+    .orderBy((row) => row.updatedAt.asc())
+    .limit(MAX_FLAGGED_LESSONS)
+    .select("id")
+    .all();
 }
 
 /** Internal workflow bridge for the daily sweep and admin API. */
@@ -178,51 +194,53 @@ export async function prepareFlaggedContent({
   flagIds,
 }: { flagIds?: readonly string[] } = {}): Promise<FlaggedContent> {
   const preparedAt = new Date();
-  const openFlags = { status: "open" as const, ...(flagIds ? { id: { in: [...flagIds] } } : {}) };
 
-  const drillFlags = { ...openFlags, ...(!flagIds && { rewriteFailedAt: null }) };
+  const openFlags: Filter<"ContentReviewFlag"> = (flag) =>
+    and(flag.status.eq("open"), ...(flagIds ? [flag.id.in([...flagIds])] : []));
 
-  const drillWhere = {
-    format: { in: ["multipleChoice", "trueFalse", "typed"] satisfies ItemFormat[] },
-    reviewFlags: { some: drillFlags },
-    sourceCitation: { not: null },
-  };
+  const isFlaggedDrill: Filter<"Item"> = (item) =>
+    and(
+      item.format.in(["multipleChoice", "trueFalse", "typed"]),
+      item.reviewFlags.some((flag, tools) =>
+        and(openFlags(flag, tools), ...(flagIds ? [] : [flag.rewriteFailedAt.isNull()])),
+      ),
+      item.sourceCitation.isNotNull(),
+    );
 
-  const [lessons, keys] = await Promise.all([
+  const [lessons, groups] = await Promise.all([
     listFlaggedLessons(openFlags),
-    prisma.item.groupBy({
-      by: ["sourceId", "sourceCitation", "format"],
-      orderBy: [
-        { _min: { createdAt: "asc" } },
-        { sourceId: "asc" },
-        { sourceCitation: "asc" },
-        { format: "asc" },
-      ],
-      take: MAX_DRILL_GROUPS,
-      where: drillWhere,
-    }),
+    prisma.orm.public.Item.where(isFlaggedDrill)
+      .groupBy("sourceId", "sourceCitation", "format")
+      .orderBy([
+        (item) => item.sourceId.asc(),
+        (item) => item.sourceCitation.asc(),
+        (item) => item.format.asc(),
+      ])
+      .aggregate((drills) => ({ firstCreatedAt: drills.min("createdAt") })),
   ]);
 
-  const items = await prisma.item.findMany({
-    orderBy: { id: "asc" },
-    select: {
-      examBlueprint: { select: { country: true } },
-      format: true,
-      id: true,
-      language: true,
-      skill: { select: { audience: true } },
-      source: { select: { id: true, title: true, url: true } },
-      sourceCitation: true,
-    },
-    where: {
-      ...drillWhere,
-      OR: keys.map(({ format, sourceCitation, sourceId }) => ({
-        format,
-        sourceCitation,
-        sourceId,
-      })),
-    },
-  });
+  const oldest = pickOldestGroups(groups, MAX_DRILL_GROUPS);
+
+  const rows = await prisma.orm.public.Item.where(isFlaggedDrill)
+    .where((item) =>
+      or(
+        ...oldest.map(({ format, sourceCitation, sourceId }) =>
+          and(
+            item.format.eq(format),
+            item.sourceCitation.eq(sourceCitation),
+            item.sourceId.eq(sourceId),
+          ),
+        ),
+      ),
+    )
+    .orderBy((item) => item.id.asc())
+    .select("format", "id", "language", "sourceCitation")
+    .include("examBlueprint", (exam) => exam.select("country"))
+    .include("skill", (skill) => skill.select("audience"))
+    .include("source", (source) => source.select("id", "title", "url"))
+    .all();
+
+  const items = rows.map(({ skill, ...item }) => ({ ...item, skill: related(skill) }));
 
   const drillGroups = await toDrillGroups({ items, preparedAt });
   const grouped = new Set(drillGroups.flatMap((group) => group.itemIds));
@@ -240,7 +258,7 @@ export async function prepareFlaggedContent({
 }
 
 export function countOpenReviewFlags(): Promise<number> {
-  return prisma.contentReviewFlag.count({ where: { status: "open" } });
+  return countRows(prisma.orm.public.ContentReviewFlag.where({ status: "open" }));
 }
 
 export function recordFailedDrillRewrites({
@@ -250,10 +268,9 @@ export function recordFailedDrillRewrites({
 }: {
   itemIds: readonly string[];
   preparedAt: Date;
-  tx?: Pick<TransactionClient, "contentReviewFlag">;
-}) {
-  return tx.contentReviewFlag.updateMany({
-    data: { rewriteFailedAt: new Date() },
-    where: { createdAt: { lte: preparedAt }, itemId: { in: [...itemIds] }, status: "open" },
-  });
+  tx?: Pick<TransactionClient, "orm">;
+}): Promise<number> {
+  return tx.orm.public.ContentReviewFlag.where((flag) =>
+    and(flag.createdAt.lte(preparedAt), flag.itemId.in([...itemIds]), flag.status.eq("open")),
+  ).updateAndCount({ rewriteFailedAt: new Date() });
 }

@@ -16,7 +16,7 @@ async function setup() {
 }
 
 async function versions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+  const saved = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
   return { inputVersion: saved.inputVersion };
 }
 
@@ -29,7 +29,7 @@ describe("milestone writes", () => {
       awardMilestones({ brainPower: { after: 7600, before: 7400 }, userId: day.user.id });
 
     await Promise.all([award(), award()]);
-    const rows = await prisma.milestone.findMany({ where: { userId: day.user.id } });
+    const rows = await prisma.orm.public.Milestone.where({ userId: day.user.id }).all();
 
     expect(rows.map(({ key, kind }) => `${kind}:${key}`).toSorted()).toStrictEqual([
       "belt:orange",
@@ -52,7 +52,7 @@ describe("milestone writes", () => {
       Promise.all([markMilestoneShown(row.id), markMilestoneShown(row.id)]),
     ).resolves.toMatchObject([{ status: "ready" }, { status: "ready" }]);
 
-    const shown = await prisma.milestone.findUniqueOrThrow({ where: { id: row.id } });
+    const shown = await prisma.orm.public.Milestone.where({ id: row.id }).firstOrThrow();
 
     expect(shown.shownAt).toBeInstanceOf(Date);
 
@@ -79,7 +79,7 @@ describe("milestone writes", () => {
     await expect(versions(day)).resolves.toStrictEqual(before);
 
     await expect(
-      prisma.milestone.findUniqueOrThrow({ where: { id: row.id } }),
+      prisma.orm.public.Milestone.where({ id: row.id }).firstOrThrow(),
     ).resolves.toMatchObject({ shownAt: null, userId: other.id });
   });
 });

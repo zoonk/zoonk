@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, found, prisma } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
@@ -7,7 +7,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { setupPlayableLesson } from "../lesson-player/_test-utils/playable-lesson-setup";
@@ -79,7 +79,10 @@ async function setup(durationMs = 5 * MS_PER_MINUTE) {
   };
 
   const seconds = async () => {
-    const progress = await prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } });
+    const progress = await prisma.orm.public.DailyProgress.where({
+      userId: user.id,
+    }).firstOrThrow();
+
     return progress.timeSpentSeconds;
   };
 
@@ -106,19 +109,25 @@ describe("session focus time", () => {
     await start(0);
     at(2);
 
-    await prisma.studySessionBlock.update({
-      data: { status: "skipped" },
-      where: { id: blocks[0]?.id },
-    });
+    assert(blocks[0]);
+
+    await found(
+      prisma.orm.public.StudySessionBlock.where({ id: blocks[0].id }).updateAll({
+        status: "skipped",
+      }),
+    );
 
     at(4);
     await start(1);
     at(5);
 
-    await prisma.studySessionBlock.update({
-      data: { status: "active" },
-      where: { id: blocks[0]?.id },
-    });
+    assert(blocks[0]);
+
+    await found(
+      prisma.orm.public.StudySessionBlock.where({ id: blocks[0].id }).updateAll({
+        status: "active",
+      }),
+    );
 
     at(7);
     await finish(0);
@@ -157,12 +166,12 @@ describe("session focus time", () => {
     await start(0);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: stopped.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: stopped.id }).firstOrThrow(),
     ).resolves.toStrictEqual(stopped);
 
     expect(
       readBlockPayload(
-        await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: untimed.id } }),
+        await prisma.orm.public.StudySessionBlock.where({ id: untimed.id }).firstOrThrow(),
       ).timing,
     ).toMatchObject({ activeAt: null, elapsedMs: 7 * MS_PER_MINUTE });
   });
@@ -176,15 +185,15 @@ describe("session focus time", () => {
       throw new Error("Missing second block");
     }
 
-    await prisma.studySessionBlock.update({
-      data: { sessionId: other.id },
-      where: { id: second.id },
-    });
+    await found(
+      prisma.orm.public.StudySessionBlock.where({ id: second.id }).updateAll({
+        sessionId: other.id,
+      }),
+    );
 
-    await prisma.attempt.updateMany({
-      data: { studySessionId: other.id },
-      where: { itemId: { in: readBlockPayload(second).itemIds }, userId: user.id },
-    });
+    await prisma.orm.public.Attempt.where((row) =>
+      and(row.itemId.in(readBlockPayload(second).itemIds), row.userId.eq(user.id)),
+    ).updateAndCount({ studySessionId: other.id });
 
     await start(0);
     at(4);
@@ -272,7 +281,7 @@ describe("session focus time", () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } }),
+      prisma.orm.public.DailyProgress.where({ userId: user.id }).firstOrThrow(),
     ).resolves.toMatchObject({ timeSpentSeconds: 480 });
   });
 
@@ -287,9 +296,10 @@ describe("session focus time", () => {
 
     await expect(seconds()).resolves.toBe(600);
 
-    const ledger = await prisma.learningEvent.findMany({
-      where: { kind: "questions", userId: user.id },
-    });
+    const ledger = await prisma.orm.public.LearningEvent.where({
+      kind: "questions",
+      userId: user.id,
+    }).all();
 
     expect(ledger.map((row) => row.seconds).toSorted((a, b) => a - b)).toStrictEqual([300, 300]);
   });

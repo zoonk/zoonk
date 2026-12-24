@@ -13,7 +13,7 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { confirmCardGoals } from "../../_test-utils/card-goals";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -78,8 +78,11 @@ async function useLearner({ plus = false } = {}) {
   const user = await userFixture();
 
   if (plus) {
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     });
   }
 
@@ -124,7 +127,7 @@ describe("onboarding a new goal", () => {
     await expect(listOwed(user.id)).resolves.toStrictEqual([]);
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow(),
     ).resolves.toMatchObject({ placementPreparedAt: null });
   });
 
@@ -152,10 +155,10 @@ describe("onboarding a new goal", () => {
     });
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow(),
     ).resolves.toMatchObject({ placementPreparedAt: null });
 
-    const owed = await prisma.followUp.findFirstOrThrow({ where: { userId: user.id } });
+    const owed = await prisma.orm.public.FollowUp.where({ userId: user.id }).firstOrThrow();
 
     await answerPathOnboardingQuestion({
       goalId: goal.id,
@@ -163,7 +166,7 @@ describe("onboarding a new goal", () => {
     });
 
     await expect(
-      prisma.followUp.findUniqueOrThrow({ where: { id: owed.id } }),
+      prisma.orm.public.FollowUp.where({ id: owed.id }).firstOrThrow(),
     ).resolves.toMatchObject({ revision: owed.revision });
   });
 
@@ -214,7 +217,7 @@ describe("onboarding a new goal", () => {
     );
 
     await expect(
-      prisma.memoryFact.findMany({ select: { statement: true }, where: { userId: user.id } }),
+      prisma.orm.public.MemoryFact.where({ userId: user.id }).select("statement").all(),
     ).resolves.toStrictEqual([{ statement: "Works as a data analyst" }]);
   });
 
@@ -231,8 +234,10 @@ describe("onboarding a new goal", () => {
 
     const [goal] = result.status === "created" ? result.goals : [];
 
+    assert(goal);
+
     await expect(
-      prisma.goalSource.findMany({ select: { sourceId: true }, where: { goalId: goal?.id } }),
+      prisma.orm.public.GoalSource.where({ goalId: goal.id }).select("sourceId").all(),
     ).resolves.toStrictEqual([{ sourceId: notes.id }]);
   });
 
@@ -404,15 +409,13 @@ describe("onboarding a new goal", () => {
       skill: "reading",
     }));
 
-    await prisma.languageLevelTest.create({
-      data: {
-        content: { questions },
-        language,
-        model: "test",
-        promptVersion: "test",
-        runId: "test",
-        targetLanguage,
-      },
+    await prisma.orm.public.LanguageLevelTest.create({
+      content: { questions },
+      language,
+      model: "test",
+      promptVersion: "test",
+      runId: "test",
+      targetLanguage,
     });
 
     await expect(getPathOnboarding({ goalId: goal.id })).resolves.toMatchObject({
@@ -426,62 +429,54 @@ describe("onboarding a new goal", () => {
     const user = await useLearner();
     const citation = { passage: "notice", sourceId: randomUUID() };
 
-    const blueprint = await prisma.examBlueprint.create({
-      data: {
-        country: "BR",
-        identityKey: `e2e-exam-${randomUUID()}`,
-        language: "en",
-        model: "test",
-        name: "Test exam",
-        promptVersion: "test",
-        runId: "test",
-        structure: {
-          formats: [],
-          mock: {
-            adaptive: false,
-            citations: [],
-            order: null,
-            scoring: { description: "", method: "raw" },
-            sections: [
-              {
-                day: null,
-                kind: "objective",
-                minutes: null,
-                name: "Objective test",
-                questions: 90,
-              },
-              {
-                day: null,
-                kind: "written",
-                minutes: 180,
-                name: "Written test (P3)",
-                questions: null,
-              },
-            ],
-            timeLimitMinutes: null,
-            totalQuestions: null,
-          },
-          rules: [],
-          subjects: [
-            ...["Languages", "Mathematics and its Technologies"].map((name) => ({
-              citation,
-              name,
-              questions: 45,
-              shortName: name === "Languages" ? null : "Math",
-              topics: [],
-              weight: null,
-            })),
+    const blueprint = await prisma.orm.public.ExamBlueprint.create({
+      country: "BR",
+      identityKey: `e2e-exam-${randomUUID()}`,
+      language: "en",
+      model: "test",
+      name: "Test exam",
+      promptVersion: "test",
+      runId: "test",
+      structure: {
+        formats: [],
+        mock: {
+          adaptive: false,
+          citations: [],
+          order: null,
+          scoring: { description: "", method: "raw" },
+          sections: [
+            { day: null, kind: "objective", minutes: null, name: "Objective test", questions: 90 },
             {
-              citation,
-              group: "Written test (P3)",
-              name: "Discursive answers",
+              day: null,
+              kind: "written",
+              minutes: 180,
+              name: "Written test (P3)",
               questions: null,
-              topics: ["Two discursive questions"],
-              weight: null,
             },
-            { citation, name: "Essay", questions: null, topics: [], weight: null },
           ],
+          timeLimitMinutes: null,
+          totalQuestions: null,
         },
+        rules: [],
+        subjects: [
+          ...["Languages", "Mathematics and its Technologies"].map((name) => ({
+            citation,
+            name,
+            questions: 45,
+            shortName: name === "Languages" ? null : "Math",
+            topics: [],
+            weight: null,
+          })),
+          {
+            citation,
+            group: "Written test (P3)",
+            name: "Discursive answers",
+            questions: null,
+            topics: ["Two discursive questions"],
+            weight: null,
+          },
+          { citation, name: "Essay", questions: null, topics: [], weight: null },
+        ],
       },
     });
 
@@ -515,7 +510,7 @@ describe("onboarding a new goal", () => {
       "plan",
     ]);
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const saved = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
     expect(saved.details).toMatchObject({ answered: ["level"], level: "basic" });
   });
@@ -530,9 +525,9 @@ describe("onboarding a new goal", () => {
       input: { buddy: { kind: "otto", name: "Octavia" }, question: "buddy" },
     });
 
-    const profile = await prisma.userLearningProfile.findUniqueOrThrow({
-      where: { userId: user.id },
-    });
+    const profile = await prisma.orm.public.UserLearningProfile.where({
+      userId: user.id,
+    }).firstOrThrow();
 
     expect(profile).toMatchObject({ buddyKind: "otto", buddyName: "Octavia" });
     await expect(getSteps(goalId)).resolves.not.toContain("buddy");
@@ -548,7 +543,7 @@ describe("onboarding a new goal", () => {
       input: { knownSubjects: ["Língua Portuguesa"], level: null, question: "level" },
     });
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const saved = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
     expect(saved.details).toMatchObject({ knownSubjects: ["Língua Portuguesa"] });
     expect(saved.details).not.toHaveProperty("level");
@@ -558,8 +553,10 @@ describe("onboarding a new goal", () => {
     const user = await useLearner();
     const blueprint = await examBlueprintFixture({ language: "en" });
 
-    await prisma.examBlueprintWords.create({
-      data: { examBlueprintId: blueprint.id, language: "en", words: { Математика: "Mathematics" } },
+    await prisma.orm.public.ExamBlueprintWords.create({
+      examBlueprintId: blueprint.id,
+      language: "en",
+      words: { Математика: "Mathematics" },
     });
 
     const goal = await goalFixture({
@@ -575,9 +572,9 @@ describe("onboarding a new goal", () => {
       input: { knownSubjects: ["Математика"], level: null, question: "level" },
     });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      details: { knownSubjects: ["Mathematics"] },
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ details: { knownSubjects: ["Mathematics"] } });
   });
 
   it("replaces the subjects the learner knows when they go back and answer again", async () => {
@@ -595,7 +592,7 @@ describe("onboarding a new goal", () => {
       input: { knownSubjects: [], level: null, question: "level" },
     });
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const saved = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
     expect(saved.details).not.toHaveProperty("knownSubjects");
   });
@@ -612,7 +609,7 @@ describe("onboarding a new goal", () => {
 
     await answerPathOnboardingQuestion({ goalId, input: { level: null, question: "level" } });
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const saved = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
     expect(saved.details).not.toHaveProperty("level");
   });
@@ -627,7 +624,7 @@ describe("onboarding a new goal", () => {
     const goalId = goal?.id ?? "";
     await answerPathOnboardingQuestion({ goalId, input: { question: "target", target: "Agente" } });
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const saved = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
     expect(saved.details).toMatchObject({ targetPosition: "Agente" });
     await expect(getSteps(goalId)).resolves.not.toContain("target");

@@ -1,10 +1,10 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, and, or, sql } from "@zoonk/db";
 import { z } from "zod";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { type FixScope } from "../_utils/fix-scope";
 import { type Resolution, refuse } from "../_utils/resolved-change";
-import { QUESTION_READERS, questionPartProblem } from "./bank-item";
-import { ON_SCREEN, screenPartProblem } from "./company-removals";
+import { questionPartProblem, questionReaders } from "./bank-item";
+import { onScreen, screenPartProblem } from "./company-removals";
 import { defineFixHandler, fieldChangeSchema, idSchema } from "./fix-handler";
 
 const model = "AnswerExplanation" as const;
@@ -19,7 +19,7 @@ const forgetStored = z.object({
 });
 
 async function findPlace(db: TransactionClient, id: string, scope: FixScope) {
-  const step = await db.step.findUnique({ ...ON_SCREEN, where: { id } });
+  const step = await db.orm.public.Step.where({ id }).with(onScreen).first();
 
   if (step) {
     return {
@@ -28,7 +28,7 @@ async function findPlace(db: TransactionClient, id: string, scope: FixScope) {
     };
   }
 
-  const item = await db.item.findUnique({ ...QUESTION_READERS, where: { id } });
+  const item = await db.orm.public.Item.where({ id }).with(questionReaders).first();
   return item && { problem: questionPartProblem(scope, item), unit: { id, kind: "item" as const } };
 }
 
@@ -54,18 +54,30 @@ async function resolveForget(
  */
 export const explanationsForget = defineFixHandler({
   apply: async (tx, { id, unit }) => {
-    const replaced = { retiredAt: { not: null } };
+    const item =
+      unit.kind === "item" ? await tx.orm.public.Item.where({ id }).firstOrThrow() : null;
 
-    const item = unit.kind === "item" ? await tx.item.findUniqueOrThrow({ where: { id } }) : null;
-
-    const place = item
-      ? [
-          { itemId: id },
-          { item: { ...replaced, organizationId: item.organizationId, skillId: item.skillId } },
-        ]
-      : [{ stepId: id }, { step: { ...replaced, lessonId: unit.id } }];
-
-    await tx.answerExplanation.deleteMany({ where: { OR: place, model: { not: COMPANY_WRITER } } });
+    await tx.orm.public.AnswerExplanation.where((row) => row.model.neq(COMPANY_WRITER))
+      .where((row) =>
+        item
+          ? or(
+              row.itemId.eq(id),
+              row.item.some((replaced) =>
+                and(
+                  replaced.retiredAt.isNotNull(),
+                  replaced.organizationId.eq(item.organizationId),
+                  replaced.skillId.eq(item.skillId),
+                ),
+              ),
+            )
+          : or(
+              row.stepId.eq(id),
+              row.step.some((replaced) =>
+                and(replaced.retiredAt.isNotNull(), replaced.lessonId.eq(unit.id)),
+              ),
+            ),
+      )
+      .deleteAndCount();
   },
   audience: "company",
   lockIds: () => [],

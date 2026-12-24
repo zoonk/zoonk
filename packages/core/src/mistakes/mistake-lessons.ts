@@ -1,5 +1,5 @@
 import "server-only";
-import { type Lesson, prisma } from "@zoonk/db";
+import { type Lesson, and, not, prisma, queryRows, related, sql } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { SECOND_TAKE_KEY_WHERE } from "../library/second-takes/second-take-identity";
 import { getMistakeOwner, loadMistakeOwners } from "./_utils/mistake-owners";
@@ -58,16 +58,22 @@ async function findNotebookTeachingLessons({
     return new Map();
   }
 
-  const rows = await prisma.lessonSkill.findMany({
-    include: {
-      lesson: { select: { contentStatus: true, id: true, organizationId: true, title: true } },
-    },
-    orderBy: { createdAt: "asc" },
-    where: {
-      lesson: { ...libraryRowsVisibleTo(userId), NOT: SECOND_TAKE_KEY_WHERE, setAsideAt: null },
-      skillId: { in: [...skillIds] },
-    },
-  });
+  const visible = libraryRowsVisibleTo(userId);
+
+  const rows = await prisma.orm.public.LessonSkill.where((tag, tools) =>
+    and(
+      tag.lesson.some((lesson) =>
+        and(visible(lesson), not(SECOND_TAKE_KEY_WHERE(lesson, tools)), lesson.setAsideAt.isNull()),
+      ),
+      tag.skillId.in([...skillIds]),
+    ),
+  )
+    .orderBy((tag) => tag.createdAt.asc())
+    .select("lessonId", "skillId")
+    .include("lesson", (lessons) =>
+      lessons.select("contentStatus", "id", "organizationId", "title"),
+    )
+    .all();
 
   if (rows.length === 0) {
     return new Map();
@@ -75,21 +81,26 @@ async function findNotebookTeachingLessons({
 
   const lessonIds = [...new Set(rows.map((row) => row.lessonId))];
 
-  const completions = await prisma.$queryRaw<{ lessonId: string }[]>`
+  const completions = await queryRows(
+    sql`
     SELECT DISTINCT content_ids->>'lessonId' AS "lessonId"
     FROM learning_events
     WHERE user_id = ${userId}::uuid
       AND kind IN ('lesson', 'review')
       AND ended_at IS NOT NULL
-      AND content_ids->>'lessonId' = ANY(${lessonIds}::text[])`;
+      AND content_ids->>'lessonId' = ANY(${lessonIds}::text[])`,
+    { lessonId: "pg/text@1" },
+  );
 
   const finished = new Set(completions.map((row) => row.lessonId));
 
-  const preferred = rows.toSorted(
-    (left, right) =>
-      lessonPreference({ finished, lesson: left.lesson }) -
-      lessonPreference({ finished, lesson: right.lesson }),
-  );
+  const preferred = rows
+    .map((row) => ({ lesson: related(row.lesson), skillId: row.skillId }))
+    .toSorted(
+      (left, right) =>
+        lessonPreference({ finished, lesson: left.lesson }) -
+        lessonPreference({ finished, lesson: right.lesson }),
+    );
 
   const bySkill = new Map<string, MistakeLesson>();
 
@@ -123,15 +134,16 @@ export async function findMistakeLessons({
     findNotebookTeachingLessons({ skillIds, userId }),
     loadMistakeOwners({ mistakeIds: places.map((place) => place.id), userId }),
     lessonIds.length > 0
-      ? prisma.lesson.findMany({
-          select: { id: true, title: true },
-          where: {
-            ...libraryRowsVisibleTo(userId),
-            NOT: SECOND_TAKE_KEY_WHERE,
-            id: { in: lessonIds },
-            setAsideAt: null,
-          },
-        })
+      ? prisma.orm.public.Lesson.where(libraryRowsVisibleTo(userId))
+          .where((row, tools) =>
+            and(
+              not(SECOND_TAKE_KEY_WHERE(row, tools)),
+              row.id.in(lessonIds),
+              row.setAsideAt.isNull(),
+            ),
+          )
+          .select("id", "title")
+          .all()
       : [],
   ]);
 

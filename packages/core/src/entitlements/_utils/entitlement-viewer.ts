@@ -49,10 +49,9 @@ export async function getEntitlementViewerFor(
   userId: string,
   tx?: TransactionClient,
 ): Promise<EntitlementViewer | null> {
-  const user = await (tx ?? prisma).user.findUnique({
-    select: { isAnonymous: true },
-    where: { id: userId },
-  });
+  const user = await (tx ?? prisma).orm.public.User.where({ id: userId })
+    .select("isAnonymous")
+    .first();
 
   if (!user) {
     return null;

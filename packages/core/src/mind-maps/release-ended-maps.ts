@@ -3,27 +3,32 @@ import { prisma } from "@zoonk/db";
 import { resolveChapterRun } from "./_utils/drawing-run";
 import { resolveStandaloneMap } from "./_utils/standalone-map-run";
 
+const MAPS_PER_SWEEP = 100;
+
 /** A crashed workflow can't record its failure. Clear abandoned drawings even if nobody asks again. */
 export async function releaseEndedMaps(): Promise<void> {
-  const query = {
-    orderBy: { updatedAt: "asc" },
-    take: 100,
-    where: { redrawOwedAt: null, status: "running" },
-  } as const;
-
   const [chapters, maps] = await Promise.all([
-    prisma.chapterMindMap.findMany(query),
-    prisma.mindMap.findMany(query),
+    prisma.orm.public.ChapterMindMap.where({ redrawOwedAt: null, status: "running" })
+      .orderBy((row) => row.updatedAt.asc())
+      .limit(MAPS_PER_SWEEP)
+      .all(),
+    prisma.orm.public.MindMap.where({ redrawOwedAt: null, status: "running" })
+      .orderBy((row) => row.updatedAt.asc())
+      .limit(MAPS_PER_SWEEP)
+      .all(),
   ]);
 
-  const launches = await prisma.followUp.findMany({
-    select: { key: true },
-    where: {
-      failedAt: null,
-      key: { in: chapters.filter((row) => !row.runId).map((row) => `${row.chapterId}:launch`) },
-      kind: "makeChapterMindMap",
-    },
-  });
+  const launchKeys = chapters
+    .filter((chapter) => !chapter.runId)
+    .map((chapter) => `${chapter.chapterId}:launch`);
+
+  const launches = await prisma.orm.public.FollowUp.where({
+    failedAt: null,
+    kind: "makeChapterMindMap",
+  })
+    .where((row) => row.key.in(launchKeys))
+    .select("key")
+    .all();
 
   const pending = new Set(launches.map((launch) => launch.key));
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type LessonQuestion, type TransactionClient } from "@zoonk/db";
+import { type Goal, type LessonQuestion, type TransactionClient, and, or } from "@zoonk/db";
 import { getLessonAudience } from "../../library/content-country";
 
 type AudienceQuestion = Pick<LessonQuestion, "goalId" | "threadId">;
@@ -17,8 +17,6 @@ export type TutorAudience = {
   private: boolean;
 };
 
-const audienceCourseSelect = { audience: true, id: true } as const;
-
 async function findScreen({
   threadId,
   transaction,
@@ -26,19 +24,28 @@ async function findScreen({
   threadId: string;
   transaction: TransactionClient;
 }): Promise<Screen | null> {
-  const thread = await transaction.lessonQuestionThread.findUnique({
-    select: {
-      chapter: { select: { homeCourse: { select: audienceCourseSelect } } },
-      item: { select: { skill: { select: { audience: true } }, skillId: true } },
-      libraryLesson: {
-        select: {
-          homeChapter: { select: { homeCourse: { select: audienceCourseSelect } } },
-          skills: { select: { skill: { select: { audience: true } } }, take: 1 },
-        },
-      },
-    },
-    where: { id: threadId },
-  });
+  const thread = await transaction.orm.public.LessonQuestionThread.where({ id: threadId })
+    .select("id")
+    .include("chapter", (chapter) =>
+      chapter.select("id").include("homeCourse", (course) => course.select("audience", "id")),
+    )
+    .include("item", (item) =>
+      item.select("skillId").include("skill", (skill) => skill.select("audience")),
+    )
+    .include("libraryLesson", (lesson) =>
+      lesson
+        .select("id")
+        .include("homeChapter", (chapter) =>
+          chapter.select("id").include("homeCourse", (course) => course.select("audience", "id")),
+        )
+        .include("skills", (skills) =>
+          skills
+            .limit(1)
+            .select("skillId")
+            .include("skill", (skill) => skill.select("audience")),
+        ),
+    )
+    .first();
 
   if (thread?.libraryLesson) {
     const course = thread.libraryLesson.homeChapter?.homeCourse;
@@ -54,7 +61,7 @@ async function findScreen({
   }
 
   return thread?.item
-    ? { practitioner: thread.item.skill.audience === "practitioner", skillId: thread.item.skillId }
+    ? { practitioner: thread.item.skill?.audience === "practitioner", skillId: thread.item.skillId }
     : null;
 }
 
@@ -79,13 +86,19 @@ async function isInField({
     return screen.courseId === courseId;
   }
 
-  const membership = await transaction.chapterSkill.findFirst({
-    select: { skillId: true },
-    where: {
-      chapter: { OR: [{ homeCourseId: courseId }, { courses: { some: { courseId } } }] },
-      skillId: screen.skillId,
-    },
-  });
+  const membership = await transaction.orm.public.ChapterSkill.where((chapterSkill) =>
+    and(
+      chapterSkill.chapter.some((chapter) =>
+        or(
+          chapter.homeCourseId.eq(courseId),
+          chapter.courses.some((course) => course.courseId.eq(courseId)),
+        ),
+      ),
+      chapterSkill.skillId.eq(screen.skillId),
+    ),
+  )
+    .select("skillId")
+    .first();
 
   return membership !== null;
 }
@@ -135,15 +148,9 @@ export async function decideTutorAudience({
   const [screen, goal] = await Promise.all([
     findScreen({ threadId: question.threadId, transaction }),
     goalId
-      ? transaction.goal.findUnique({
-          select: {
-            audience: true,
-            audienceChoice: true,
-            audienceJudgedPractitioner: true,
-            primaryCourseId: true,
-          },
-          where: { id: goalId },
-        })
+      ? transaction.orm.public.Goal.where({ id: goalId })
+          .select("audience", "audienceChoice", "audienceJudgedPractitioner", "primaryCourseId")
+          .first()
       : null,
   ]);
 

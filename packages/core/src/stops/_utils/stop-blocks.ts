@@ -41,21 +41,14 @@ async function loadLessonBlock({
   lessonId: string;
   toPayload: (lesson: { skills: { skillId: string }[]; title: string }) => BlockPayload;
 }): Promise<StopBlockPlan> {
-  const lesson = await prisma.lesson.findFirst({
-    select: {
-      canDo: true,
-      estimatedMinutes: true,
-      skills: { select: { skillId: true } },
-      title: true,
-    },
-    where: { ...startableLessonWhere(goal.userId), id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where(startableLessonWhere(goal.userId))
+    .where({ id: lessonId })
+    .select("canDo", "estimatedMinutes", "title")
+    .include("skills", (skillsRow) => skillsRow.select("skillId"))
+    .first();
 
   if (!lesson) {
-    const row = await prisma.lesson.findUnique({
-      select: { setAsideAt: true },
-      where: { id: lessonId },
-    });
+    const row = await prisma.orm.public.Lesson.where({ id: lessonId }).select("setAsideAt").first();
 
     return row && row.setAsideAt === null
       ? { lessonId, status: "lessonNotWritten" }

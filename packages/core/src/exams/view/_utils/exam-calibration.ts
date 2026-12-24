@@ -1,16 +1,9 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, queryRows, sql } from "@zoonk/db";
 import { handedInSql } from "../../mocks/_utils/handed-in-mock";
 import { type MockResult } from "../../mocks/mock-contract";
 
-type CalibrationTotals = {
-  blankingGain: number;
-  count: number;
-  sureAnswered: number;
-  sureRight: number;
-  unsureAnswered: number;
-  unsureRight: number;
-};
+const TOTAL = { codecId: "pg/float8@1", nullable: true } as const;
 
 export async function loadExamCalibration({
   goalId,
@@ -19,7 +12,8 @@ export async function loadExamCalibration({
   goalId: string;
   transaction: TransactionClient;
 }): Promise<Omit<NonNullable<MockResult["calibration"]>, "advice"> | null> {
-  const [totals] = await transaction.$queryRaw<CalibrationTotals[]>`
+  const [totals] = await queryRows(
+    sql`
     SELECT count(*)::int AS count,
       sum((result #>> '{calibration,blankingGain}')::numeric)::float8 AS "blankingGain",
       sum((result #>> '{calibration,sure,answered}')::numeric)::float8 AS "sureAnswered",
@@ -33,15 +27,25 @@ export async function loadExamCalibration({
       AND jsonb_typeof(result #> '{calibration,sure,right}') = 'number'
       AND jsonb_typeof(result #> '{calibration,unsure,answered}') = 'number'
       AND jsonb_typeof(result #> '{calibration,unsure,right}') = 'number'
-  `;
+  `,
+    {
+      blankingGain: TOTAL,
+      count: "pg/int4@1",
+      sureAnswered: TOTAL,
+      sureRight: TOTAL,
+      unsureAnswered: TOTAL,
+      unsureRight: TOTAL,
+    },
+    transaction,
+  );
 
   if (!totals || totals.count === 0) {
     return null;
   }
 
   return {
-    blankingGain: totals.blankingGain,
-    sure: { answered: totals.sureAnswered, right: totals.sureRight },
-    unsure: { answered: totals.unsureAnswered, right: totals.unsureRight },
+    blankingGain: totals.blankingGain ?? 0,
+    sure: { answered: totals.sureAnswered ?? 0, right: totals.sureRight ?? 0 },
+    unsure: { answered: totals.unsureAnswered ?? 0, right: totals.unsureRight ?? 0 },
   };
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, likePattern } from "@zoonk/db";
 import { pickAvailableSlug } from "@zoonk/utils/string";
 import { getCourseSlugForTitle } from "../../courses/course-slug";
 
@@ -14,10 +14,10 @@ export async function getAvailableCourseSlug(
 ): Promise<string> {
   const base = getCourseSlugForTitle({ language, title }) || "course";
 
-  const taken = await tx.course.findMany({
-    select: { slug: true },
-    where: { ...home, slug: { startsWith: base } },
-  });
+  const taken = await tx.orm.public.Course.where(home)
+    .where((course) => course.slug.like(likePattern.startsWith(base)))
+    .select("slug")
+    .all();
 
   return pickAvailableSlug({ base, taken: taken.map((course) => course.slug) });
 }

@@ -3,8 +3,6 @@ import { prisma } from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { canViewLibraryRow } from "./library-visibility";
 
-const ACCESS = { id: true, organizationId: true, ownerId: true, visibility: true } as const;
-
 /**
  * On a company's site, one of someone's own lessons or chapters opens only when their study there
  * made it. Everywhere else the caller's own query already settled who may open it.
@@ -17,12 +15,16 @@ export async function opensHere(
     return true;
   }
 
-  const query = { select: ACCESS, where: { id: row.id } };
+  const { Chapter, Lesson } = prisma.orm.public;
 
   const found =
     row.kind === "chapter"
-      ? await prisma.chapter.findUnique(query)
-      : await prisma.lesson.findUnique(query);
+      ? await Chapter.where({ id: row.id })
+          .select("id", "organizationId", "ownerId", "visibility")
+          .first()
+      : await Lesson.where({ id: row.id })
+          .select("id", "organizationId", "ownerId", "visibility")
+          .first();
 
   return found !== null && canViewLibraryRow(found, row.kind);
 }
@@ -32,7 +34,7 @@ export async function stepOpensHere(learner: LearnerScope, stepId: string): Prom
     return true;
   }
 
-  const step = await prisma.step.findUnique({ select: { lessonId: true }, where: { id: stepId } });
+  const step = await prisma.orm.public.Step.where({ id: stepId }).select("lessonId").first();
 
   return step !== null && opensHere(learner, { id: step.lessonId, kind: "lesson" });
 }

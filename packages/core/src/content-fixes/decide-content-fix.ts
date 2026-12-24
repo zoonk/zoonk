@@ -7,7 +7,7 @@ import {
   type PasskeyApprovalOptions,
   type PasskeyAssertion,
 } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { and, countRows, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getStaffSessionUser } from "../staff/_utils/staff-session";
 import { applyApprovedBatch } from "./_utils/apply-approved-batch";
@@ -34,7 +34,7 @@ export async function getStaffPasskeyStatus(): Promise<
     return decider;
   }
 
-  const passkeys = await prisma.passkey.count({ where: { userId: decider.userId } });
+  const passkeys = await countRows(prisma.orm.public.Passkey.where({ userId: decider.userId }));
   return { hasPasskey: passkeys > 0, status: "ready", userId: decider.userId };
 }
 
@@ -78,22 +78,21 @@ export async function getContentFixApprovalOptions({
     return { status: "needsPasskey" };
   }
 
-  const challenged = await prisma.$transaction(async (tx) => {
+  const challenged = await prisma.transaction(async (tx) => {
     const cleared = { approvalChallenge: null, approvalExpiresAt: null };
     const proposed = { ...ofScope(STAFF_SCOPE), batchId, status: "proposed" as const };
 
-    await tx.contentFix.updateMany({ data: cleared, where: proposed });
+    await tx.orm.public.ContentFix.where(proposed).updateAndCount(cleared);
 
-    const { count } = await tx.contentFix.updateMany({
-      data: {
+    const count = await tx.orm.public.ContentFix.where(proposed)
+      .where((row) => and(row.id.in(selected), row.mediaOwedAt.isNull()))
+      .updateAndCount({
         approvalChallenge: options.challenge,
         approvalExpiresAt: new Date(Date.now() + options.timeout),
-      },
-      where: { ...proposed, id: { in: selected }, mediaOwedAt: null },
-    });
+      });
 
     if (count !== selected.length) {
-      await tx.contentFix.updateMany({ data: cleared, where: proposed });
+      await tx.orm.public.ContentFix.where(proposed).updateAndCount(cleared);
     }
 
     return count === selected.length;
@@ -111,16 +110,13 @@ async function approve({
   batchId: string;
   deciderId: string;
 }): Promise<ContentFixDecision> {
-  const [pending] = await prisma.contentFix.findMany({
-    select: { approvalChallenge: true, approvalExpiresAt: true },
-    take: 1,
-    where: {
-      ...ofScope(STAFF_SCOPE),
-      approvalChallenge: { not: null },
-      batchId,
-      status: "proposed",
-    },
-  });
+  const [pending] = await prisma.orm.public.ContentFix.where(ofScope(STAFF_SCOPE))
+    .where((row) =>
+      and(row.approvalChallenge.isNotNull(), row.batchId.eq(batchId), row.status.eq("proposed")),
+    )
+    .limit(1)
+    .select("approvalChallenge", "approvalExpiresAt")
+    .all();
 
   if (!pending?.approvalChallenge) {
     return applyApprovedBatch({ batchId, deciderId, scope: STAFF_SCOPE });
@@ -142,17 +138,22 @@ async function approve({
     return { status: "assertionInvalid" };
   }
 
-  await prisma.contentFix.updateMany({
-    data: { approvalChallenge: null, approvalExpiresAt: null, deciderId, status: "approved" },
-    where: {
-      ...ofScope(STAFF_SCOPE),
-      approvalChallenge: pending.approvalChallenge,
-      approvalExpiresAt: { gt: now },
-      batchId,
-      mediaOwedAt: null,
-      status: "proposed",
-    },
-  });
+  await prisma.orm.public.ContentFix.where(ofScope(STAFF_SCOPE))
+    .where((row) =>
+      and(
+        row.approvalChallenge.eq(pending.approvalChallenge),
+        row.approvalExpiresAt.gt(now),
+        row.batchId.eq(batchId),
+        row.mediaOwedAt.isNull(),
+        row.status.eq("proposed"),
+      ),
+    )
+    .updateAndCount({
+      approvalChallenge: null,
+      approvalExpiresAt: null,
+      deciderId,
+      status: "approved",
+    });
 
   return applyApprovedBatch({ batchId, deciderId, scope: STAFF_SCOPE });
 }

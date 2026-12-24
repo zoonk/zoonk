@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, queryRows, sql } from "@zoonk/db";
+import { readStringArray } from "@zoonk/utils/json";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { normalizeString } from "@zoonk/utils/string";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
@@ -19,7 +20,7 @@ const CANDIDATES = 100;
 
 type Candidate = Omit<WordBoard["pairs"][number], "reviewedAt"> & {
   reviewedAt: Date | null;
-  senses: string[];
+  senses: readonly string[];
   skillId: string;
 };
 
@@ -101,9 +102,8 @@ export async function loadTaughtWordBoard({
     return null;
   }
 
-  const reviews = await prisma.$queryRaw<
-    { meaning: string; reviewedAt: Date | null; stage: number }[]
-  >`
+  const reviews = await queryRows(
+    sql`
     SELECT taught.meaning, coalesce(r.stage, 0) AS stage, r.last_reviewed_at AS "reviewedAt"
     FROM (
       SELECT word_id, lower(normalize(btrim(translation))) AS meaning, place
@@ -116,7 +116,13 @@ export async function loadTaughtWordBoard({
       ON r.user_id = ${userId}::uuid AND r.word_id = taught.word_id
       AND r.user_language = ${language} AND r.meaning = taught.meaning
     ORDER BY taught.place
-  `;
+  `,
+    {
+      meaning: "pg/text@1",
+      reviewedAt: { codecId: "pg/timestamp-date@1", nullable: true },
+      stage: "pg/int4@1",
+    },
+  );
 
   return {
     id: randomUUID(),
@@ -170,7 +176,8 @@ export async function loadWordBoard({
 
   const start = getStartOfLocalDay({ localDate: today, timeZone });
 
-  const rows = await prisma.$queryRaw<Candidate[]>`
+  const rows = await queryRows(
+    sql`
     WITH taught AS (
       SELECT DISTINCT ON (w.id, lower(normalize(btrim(lw.translation))))
         w.id AS "wordId", btrim(w.word) AS "left", btrim(lw.translation) AS "right",
@@ -193,7 +200,7 @@ export async function loadWordBoard({
         )
       ORDER BY w.id, lower(normalize(btrim(lw.translation))), l.id, ls.skill_id
     )
-    SELECT taught.*, array_agg(taught.meaning) OVER (PARTITION BY lower(normalize(taught."left"))) AS senses,
+    SELECT taught.*, jsonb_agg(taught.meaning) OVER (PARTITION BY lower(normalize(taught."left"))) AS senses,
       coalesce(r.stage, 0) AS stage, r.last_reviewed_at AS "reviewedAt",
       (r.due_on IS NULL OR r.due_on <= ${today}::date) AS due
     FROM taught LEFT JOIN word_meaning_reviews r
@@ -204,9 +211,21 @@ export async function loadWordBoard({
     ORDER BY due DESC, coalesce(r.stage = 0, false) DESC, coalesce(r.due_on, taught.learned_at),
       taught."wordId", taught.meaning
     LIMIT ${CANDIDATES}
-  `;
+  `,
+    {
+      due: "pg/bool@1",
+      left: "pg/text@1",
+      meaning: "pg/text@1",
+      reviewedAt: { codecId: "pg/timestamp-date@1", nullable: true },
+      right: "pg/text@1",
+      senses: "pg/jsonb@1",
+      skillId: "pg/text@1",
+      stage: "pg/int4@1",
+      wordId: "pg/text@1",
+    },
+  );
 
-  const chosen = choosePairs(rows);
+  const chosen = choosePairs(rows.map((row) => ({ ...row, senses: readStringArray(row.senses) })));
   const first = chosen[0];
 
   if (!first || chosen.length < MIN_PAIRS) {

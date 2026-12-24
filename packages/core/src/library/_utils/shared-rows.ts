@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 
 /** Use for shared-row cache arguments so equivalent id sets share a cache entry. */
 export function toIdKey(ids: Iterable<string | null | undefined>): string[] {
@@ -13,11 +13,10 @@ export async function getLessonSkillRows(lessonIds: string[]) {
     return [];
   }
 
-  return prisma.lessonSkill.findMany({
-    orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
-    select: { lessonId: true, skillId: true },
-    where: { lessonId: { in: lessonIds } },
-  });
+  return prisma.orm.public.LessonSkill.where((row) => row.lessonId.in(lessonIds))
+    .orderBy([(row) => row.createdAt.asc(), (row) => row.skillId.asc()])
+    .select("lessonId", "skillId")
+    .all();
 }
 
 export async function getLessonHomeChapterRows(lessonIds: string[]) {
@@ -27,10 +26,9 @@ export async function getLessonHomeChapterRows(lessonIds: string[]) {
     return [];
   }
 
-  return prisma.lesson.findMany({
-    select: { homeChapterId: true, id: true },
-    where: { id: { in: lessonIds } },
-  });
+  return prisma.orm.public.Lesson.where((row) => row.id.in(lessonIds))
+    .select("homeChapterId", "id")
+    .all();
 }
 
 export async function getChapterSkillRows(chapterIds: string[]) {
@@ -40,11 +38,10 @@ export async function getChapterSkillRows(chapterIds: string[]) {
     return [];
   }
 
-  return prisma.chapterSkill.findMany({
-    orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
-    select: { chapterId: true, skillId: true },
-    where: { chapterId: { in: chapterIds } },
-  });
+  return prisma.orm.public.ChapterSkill.where((row) => row.chapterId.in(chapterIds))
+    .orderBy([(row) => row.createdAt.asc(), (row) => row.skillId.asc()])
+    .select("chapterId", "skillId")
+    .all();
 }
 
 export type LessonSkillRow = Awaited<ReturnType<typeof getLessonSkillRows>>[number];
@@ -56,10 +53,11 @@ export async function getSkillPrerequisiteRows(skillIds: string[]) {
     return [];
   }
 
-  return prisma.skillPrerequisite.findMany({
-    select: { prerequisiteId: true, skillId: true },
-    where: { prerequisiteId: { in: skillIds }, skillId: { in: skillIds } },
-  });
+  return prisma.orm.public.SkillPrerequisite.where((row) =>
+    and(row.prerequisiteId.in(skillIds), row.skillId.in(skillIds)),
+  )
+    .select("prerequisiteId", "skillId")
+    .all();
 }
 
 export async function getSkillLevelRows(skillIds: string[]) {
@@ -69,10 +67,9 @@ export async function getSkillLevelRows(skillIds: string[]) {
     return [];
   }
 
-  return prisma.skill.findMany({
-    select: { cefrLevel: true, id: true, level: true },
-    where: { id: { in: skillIds } },
-  });
+  return prisma.orm.public.Skill.where((row) => row.id.in(skillIds))
+    .select("cefrLevel", "id", "level")
+    .all();
 }
 
 export async function getChapterTitleRows(chapterIds: string[]) {
@@ -82,10 +79,9 @@ export async function getChapterTitleRows(chapterIds: string[]) {
     return [];
   }
 
-  return prisma.chapter.findMany({
-    select: { id: true, title: true },
-    where: { id: { in: chapterIds } },
-  });
+  return prisma.orm.public.Chapter.where((row) => row.id.in(chapterIds))
+    .select("id", "title")
+    .all();
 }
 
 export async function getCourseCardRows(courseIds: string[]) {
@@ -95,8 +91,7 @@ export async function getCourseCardRows(courseIds: string[]) {
     return [];
   }
 
-  return prisma.course.findMany({
-    select: { id: true, imageUrl: true, title: true },
-    where: { id: { in: courseIds } },
-  });
+  return prisma.orm.public.Course.where((row) => row.id.in(courseIds))
+    .select("id", "imageUrl", "title")
+    .all();
 }

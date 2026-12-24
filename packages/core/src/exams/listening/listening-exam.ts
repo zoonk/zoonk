@@ -49,10 +49,10 @@ export async function loadListeningExam(
   tx: TransactionClient = prisma,
   wording?: "read" | "store",
 ): Promise<ListeningExam | null> {
-  const goal = await tx.goal.findUnique({
-    select: { examBlueprint: true, kind: true, language: true, targetLanguage: true },
-    where: { id: goalId },
-  });
+  const goal = await tx.orm.public.Goal.where({ id: goalId })
+    .select("kind", "language", "targetLanguage")
+    .include("examBlueprint")
+    .first();
 
   return goal ? toListeningExam(await toLearnerExamGoal(goal, tx, wording)) : null;
 }

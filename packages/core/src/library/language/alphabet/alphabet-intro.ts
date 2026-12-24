@@ -59,10 +59,13 @@ async function readsScript({
     return false;
   }
 
-  const reading = await prisma.languageSkillLevel.findUnique({
-    select: { score: true },
-    where: { userLanguageSkill: { language, skill: "reading", userId } },
-  });
+  const reading = await prisma.orm.public.LanguageSkillLevel.where({
+    language,
+    skill: "reading",
+    userId,
+  })
+    .select("score")
+    .first();
 
   return (reading?.score ?? 0) >= READS_SCRIPT_SCORE;
 }
@@ -89,12 +92,12 @@ export async function loadAlphabetIntro({
     return null;
   }
 
-  const lesson = await prisma.lesson.findUnique({
-    select: { canDo: true, contentStatus: true, id: true, title: true },
-    where: {
-      languageIdentity: { identityKey: getAlphabetIdentityKey(target), language: goal.language },
-    },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({
+    identityKey: getAlphabetIdentityKey(target),
+    language: goal.language,
+  })
+    .select("canDo", "contentStatus", "id", "title")
+    .first();
 
   if (!lesson || lesson.contentStatus !== "completed") {
     return null;

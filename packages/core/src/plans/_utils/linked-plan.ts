@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, and, countRows, not, prisma, related } from "@zoonk/db";
 import { TEAM_COURSE } from "../../brands/team/_utils/end-team-study";
 import { toLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { type PlanGraph } from "../path/plan-state";
@@ -16,35 +16,39 @@ export async function loadLinkedPlan({
   db?: TransactionClient;
   planId: string;
 }) {
-  return db.plan.findUnique({
-    select: {
-      goal: {
-        select: {
-          audience: true,
-          examBlueprint: { select: { id: true, language: true, name: true, visibility: true } },
-          id: true,
-          kind: true,
-          language: true,
-          primaryCourse: {
-            select: {
-              description: true,
-              format: true,
-              id: true,
-              instrument: true,
-              isPublished: true,
-              title: true,
-              visibility: true,
-            },
-          },
-          subjectIsDiscipline: true,
-          targetLanguage: true,
-          userId: true,
-        },
-      },
-      graph: true,
-    },
-    where: { NOT: { goal: { primaryCourse: TEAM_COURSE } }, id: planId },
-  });
+  const plan = await db.orm.public.Plan.where((row) =>
+    and(not(row.goal.some((goal) => goal.primaryCourse.some(TEAM_COURSE))), row.id.eq(planId)),
+  )
+    .select("graph")
+    .include("goal", (goals) =>
+      goals
+        .select(
+          "audience",
+          "id",
+          "kind",
+          "language",
+          "subjectIsDiscipline",
+          "targetLanguage",
+          "userId",
+        )
+        .include("examBlueprint", (examBlueprint) =>
+          examBlueprint.select("id", "language", "name", "visibility"),
+        )
+        .include("primaryCourse", (primaryCourse) =>
+          primaryCourse.select(
+            "description",
+            "format",
+            "id",
+            "instrument",
+            "isPublished",
+            "title",
+            "visibility",
+          ),
+        ),
+    )
+    .first();
+
+  return plan && { ...plan, goal: related(plan.goal) };
 }
 
 /** Whether `loadLinkedPlan` finds this goal's plan, so nobody is offered a link that opens nothing. */
@@ -56,7 +60,10 @@ export async function hasPlanLink({
     return true;
   }
 
-  const teamCourses = await prisma.course.count({ where: { ...TEAM_COURSE, id: primaryCourseId } });
+  const teamCourses = await countRows(
+    prisma.orm.public.Course.where({ ...TEAM_COURSE, id: primaryCourseId }),
+  );
+
   return teamCourses === 0;
 }
 
@@ -84,10 +91,11 @@ export async function getLinkSubject(
 export async function keepPublicGraph(graph: PlanGraph): Promise<PlanGraph> {
   const candidates = [...graph.skills, ...(graph.extraSkills ?? [])];
 
-  const publicSkills = await prisma.skill.findMany({
-    select: { id: true },
-    where: { id: { in: candidates.map((skill) => skill.skillId) }, visibility: "public" },
-  });
+  const publicSkills = await prisma.orm.public.Skill.where((row) =>
+    and(row.id.in(candidates.map((skill) => skill.skillId)), row.visibility.eq("public")),
+  )
+    .select("id")
+    .all();
 
   const publicIds = new Set(publicSkills.map((skill) => skill.id));
   const isPublic = (skill: PlanGraph["skills"][number]) => publicIds.has(skill.skillId);

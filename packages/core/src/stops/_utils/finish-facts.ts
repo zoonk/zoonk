@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, found, queryRows, sql } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { NOT_A_CAPSULE, lessonRunsWhere } from "../../lesson-player/_utils/lesson-runs";
 import { markLessonsAsked } from "../../lookahead/_utils/lessons-asked";
@@ -58,15 +58,14 @@ async function findOpeningBrainPower({
   );
 
   const run = opening?.lessonId
-    ? await tx.learningEvent.findFirst({
-        orderBy: { endedAt: "asc" },
-        select: { brainPower: true },
-        where: {
-          ...lessonRunsWhere({ lessonId: opening.lessonId, userId: goal.userId }),
-          ...NOT_A_CAPSULE,
-          endedAt: { not: null },
-        },
-      })
+    ? await tx.orm.public.LearningEvent.where(
+        lessonRunsWhere({ lessonId: opening.lessonId, userId: goal.userId }),
+      )
+        .where(NOT_A_CAPSULE)
+        .where((row) => row.endedAt.isNotNull())
+        .orderBy((row) => row.endedAt.asc())
+        .select("brainPower")
+        .first()
     : null;
 
   return run?.brainPower ?? 0;
@@ -83,13 +82,17 @@ async function sumBrainPower({
 }): Promise<number> {
   const ids = items.flatMap((item) => item.id ?? []);
 
-  const rows = await tx.$queryRaw<{ id: string; total: number }[]>`
+  const rows = await queryRows(
+    sql`
     SELECT b.payload ->> 'planItemId' AS id, COALESCE(sum(b.brain_power), 0)::int AS total
     FROM study_session_blocks b JOIN study_sessions s ON s.id = b.session_id
     WHERE s.goal_id = ${goal.id}::uuid AND b.status = 'completed'
       AND b.payload ->> 'planItemId' = ANY(${ids}::text[])
     GROUP BY 1
-  `;
+  `,
+    { id: "pg/text@1", total: "pg/int4@1" },
+    tx,
+  );
 
   const counted = new Set(rows.map((row) => row.id));
   const opening = await findOpeningBrainPower({ counted, goal, items, tx });
@@ -269,7 +272,7 @@ async function passOverUnplayed({ facts, goal, item, place, tx }: Ended): Promis
     return false;
   }
 
-  await tx.planItem.update({ data: { status: "skipped" }, where: { id: closer.id } });
+  await found(tx.orm.public.PlanItem.where({ id: closer.id }).updateAll({ status: "skipped" }));
   return true;
 }
 
@@ -277,12 +280,12 @@ async function loadEnded(
   tx: TransactionClient,
   { itemId, now }: Pick<FinishedStop, "itemId" | "now">,
 ): Promise<Ended | null> {
-  const saved = await tx.planItem.findUnique({
-    select: { plan: { select: { goal: true } } },
-    where: { id: itemId },
-  });
+  const saved = await tx.orm.public.PlanItem.where({ id: itemId })
+    .select("id")
+    .include("plan", (plan) => plan.select("id").include("goal"))
+    .first();
 
-  const goal = saved?.plan.goal;
+  const goal = saved?.plan?.goal;
   const facts = goal ? await loadPathFacts({ client: tx, goal, now }) : null;
   const item = facts?.items.find(({ id }) => id === itemId);
   const place = facts && item ? findBlockPlace(facts.items, item.key) : null;

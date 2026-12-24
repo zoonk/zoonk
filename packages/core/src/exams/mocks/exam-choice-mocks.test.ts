@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -105,8 +105,11 @@ async function setup(examChoices: readonly { group: string; subjects: string[] }
         }),
       ),
     ),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     }),
   ]);
 
@@ -132,10 +135,11 @@ describe("mocks of an exam with a choice of subject", () => {
     const asked = mock.status === "ready" ? (mock.mock.current?.questions ?? []) : [];
     const areaOf = new Map(skills.map(({ area, skill }) => [skill.id, area]));
 
-    const items = await prisma.item.findMany({
-      select: { id: true, skillId: true },
-      where: { id: { in: asked.map((question) => question.itemId) } },
-    });
+    const items = await prisma.orm.public.Item.where((row) =>
+      row.id.in(asked.map((question) => question.itemId)),
+    )
+      .select("id", "skillId")
+      .all();
 
     const count = (area: string) =>
       items.filter((item) => item.skillId && areaOf.get(item.skillId) === area).length;
@@ -155,10 +159,11 @@ describe("mocks of an exam with a choice of subject", () => {
       input: { shape: { area: null, day: 1, kind: "full" } },
     });
 
-    await prisma.plan.update({
-      data: { settings: { examChoices: [{ group: GROUP, subjects: ["Spanish"] }] } },
-      where: { goalId: goal.id },
-    });
+    await found(
+      prisma.orm.public.Plan.where({ goalId: goal.id }).updateAll({
+        settings: { examChoices: [{ group: GROUP, subjects: ["Spanish"] }] },
+      }),
+    );
 
     const mock = started.status === "started" ? await getMock(started.id) : null;
 

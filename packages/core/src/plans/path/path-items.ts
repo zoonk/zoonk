@@ -90,7 +90,7 @@ export async function loadPathItems({
     return toPathItems(plan.items);
   }
 
-  const goal = await client.goal.findUnique({ where: { id: goalId } });
+  const goal = await client.orm.public.Goal.where({ id: goalId }).first();
 
   const now = new Date();
   const context = goal ? await loadPlanContext({ goal, now, saved: plan }) : null;

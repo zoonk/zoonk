@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, and, jsonAt, or, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { logWarning } from "@zoonk/utils/logger";
 import { findFullCompanies } from "../../brands/billing/full-bills";
@@ -41,51 +41,54 @@ function pickNextRelease<TRelease extends DatedRelease>({
 }
 
 /** Active goals whose plan studies the course: as their own course, or a graph skill mapped to it. */
-export function courseFollowersFilter(courseId: string) {
-  return {
-    OR: [
-      { primaryCourseId: courseId },
-      { plan: { graph: { array_contains: [{ courseIds: [courseId] }], path: ["skills"] } } },
-    ],
-    status: "active" as const,
-  };
+export function courseFollowersFilter(courseId: string): Filter<"Goal"> {
+  return (goal) =>
+    and(
+      or(
+        goal.primaryCourseId.eq(courseId),
+        goal.plan.some((plan, tools) =>
+          jsonAt(tools, plan.graph, ["skills"]).contains([{ courseIds: [courseId] }]),
+        ),
+      ),
+      goal.status.eq("active"),
+    );
 }
 
 async function hasFollower(courseId: string): Promise<boolean> {
-  const goal = await prisma.goal.findFirst({
-    select: { id: true },
-    where: courseFollowersFilter(courseId),
-  });
+  const goal = await prisma.orm.public.Goal.where(courseFollowersFilter(courseId))
+    .select("id")
+    .first();
 
   return goal !== null;
 }
 
-function loadMainCourses(where: { id?: string | { in: string[] }; productId?: string }) {
-  return prisma.course.findMany({
-    select: {
-      id: true,
-      isPinned: true,
-      organizationId: true,
-      product: {
-        select: {
-          docsSourceId: true,
-          releases: {
-            select: { id: true, releasedAt: true, releasedMonthOnly: true, sourceId: true },
-          },
-          releasesSourceId: true,
-        },
-      },
-      productReleaseId: true,
-    },
-    where: {
-      archivedAt: null,
-      isPinned: false,
-      product: { archivedAt: null },
-      userId: null,
-      visibility: "public",
-      ...where,
-    },
-  });
+async function loadMainCourses({
+  courseIds,
+  productId,
+}: {
+  courseIds?: string[];
+  productId?: string;
+}) {
+  return prisma.orm.public.Course.where((row) =>
+    and(
+      ...(courseIds ? [row.id.in(courseIds)] : []),
+      ...(productId ? [row.productId.eq(productId)] : []),
+      row.archivedAt.isNull(),
+      row.isPinned.eq(false),
+      row.product.some((product) => product.archivedAt.isNull()),
+      row.userId.isNull(),
+      row.visibility.eq("public"),
+    ),
+  )
+    .select("id", "isPinned", "organizationId", "productReleaseId")
+    .include("product", (product) =>
+      product
+        .select("docsSourceId", "releasesSourceId")
+        .include("releases", (releases) =>
+          releases.select("id", "releasedAt", "releasedMonthOnly", "sourceId"),
+        ),
+    )
+    .all();
 }
 
 type MainCourse = Awaited<ReturnType<typeof loadMainCourses>>[number];
@@ -106,10 +109,7 @@ export async function listCoursesBehind({
   now = new Date(),
   productId,
 }: { courseIds?: string[]; now?: Date; productId?: string } = {}): Promise<string[]> {
-  const courses = await loadMainCourses({
-    ...(courseIds ? { id: { in: courseIds } } : {}),
-    ...(productId ? { productId } : {}),
-  });
+  const courses = await loadMainCourses({ courseIds, productId });
 
   const outdated = courses.filter((course) => findNextRelease({ course, now }));
   const full = await findFullCompanies(outdated.flatMap((course) => course.organizationId ?? []));
@@ -129,14 +129,17 @@ export async function listCoursesBehind({
 const REWRITE_DAYS = 2;
 
 async function hasOpenFlags({ courseId, now }: { courseId: string; now: Date }): Promise<boolean> {
-  const flag = await prisma.contentReviewFlag.findFirst({
-    select: { id: true },
-    where: {
-      createdAt: { gt: new Date(now.getTime() - REWRITE_DAYS * MS_PER_DAY) },
-      lesson: { homeChapter: { homeCourseId: courseId } },
-      status: "open",
-    },
-  });
+  const flag = await prisma.orm.public.ContentReviewFlag.where((row) =>
+    and(
+      row.createdAt.gt(new Date(now.getTime() - REWRITE_DAYS * MS_PER_DAY)),
+      row.lesson.some((lesson) =>
+        lesson.homeChapter.some((homeChapter) => homeChapter.homeCourseId.eq(courseId)),
+      ),
+      row.status.eq("open"),
+    ),
+  )
+    .select("id")
+    .first();
 
   return flag !== null;
 }
@@ -165,7 +168,7 @@ export async function loadCourseRelease({
   courseId: string;
   now?: Date;
 }): Promise<CourseReleaseState> {
-  const [course] = await loadMainCourses({ id: courseId });
+  const [course] = await loadMainCourses({ courseIds: [courseId] });
 
   if (!course?.product) {
     return { status: "notMain" };

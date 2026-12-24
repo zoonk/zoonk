@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type PlanSetupTask, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type PlanSetupTask, type TransactionClient, found, prisma } from "@zoonk/db";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { oweOpeningLessons } from "../follow-ups/owe-goal-lessons";
 import { verifyGoalRebuild } from "../goals/_utils/verify-goal-rebuild";
@@ -33,10 +33,11 @@ async function keepKnownSkills({
   editionCandidate: _previous,
   ...graph
 }: PlanGraph): Promise<PlanGraph> {
-  const known = await prisma.skill.findMany({
-    select: { id: true },
-    where: { id: { in: graph.skills.map((skill) => skill.skillId) } },
-  });
+  const known = await prisma.orm.public.Skill.where((row) =>
+    row.id.in(graph.skills.map((skill) => skill.skillId)),
+  )
+    .select("id")
+    .all();
 
   const ids = new Set(known.map((skill) => skill.id));
   return { ...graph, skills: graph.skills.filter((skill) => ids.has(skill.skillId)) };
@@ -168,7 +169,7 @@ async function planFromGraph({
     }
 
     if (Object.keys(plan).length > 0) {
-      await tx.plan.update({ data: plan, where: { id: context.plan.id } });
+      await found(tx.orm.public.Plan.where({ id: context.plan.id }).updateAll(plan));
     }
 
     if (isFirst && (await hasFinishedLesson(tx, context.plan.id))) {
@@ -183,10 +184,9 @@ async function planFromGraph({
 
 /** Saving a first plan checks off the lessons the learner finished before it existed. */
 async function hasFinishedLesson(tx: TransactionClient, planId: string): Promise<boolean> {
-  const finished = await tx.planItem.findFirst({
-    select: { id: true },
-    where: { kind: "lesson", planId, status: "done" },
-  });
+  const finished = await tx.orm.public.PlanItem.where({ kind: "lesson", planId, status: "done" })
+    .select("id")
+    .first();
 
   return finished !== null;
 }
@@ -229,14 +229,13 @@ export async function createGoalPath({
    */
   waitsForNotice?: boolean;
 }): Promise<GoalPlanCreation> {
-  const goal = await prisma.goal.findUnique({ select: { id: true }, where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).select("id").first();
 
   if (!goal) {
     return { setupTasks: [], status: "notFound" };
   }
 
-  // Not an upsert: Prisma's upsert reads first, so a concurrent run's insert would fail it.
-  await prisma.plan.createMany({ data: [{ goalId }], skipDuplicates: true });
+  await prisma.orm.public.Plan.createAndCount([{ goalId }], { onConflict: "skip" });
 
   const built = await withPlanRetry(() =>
     planFromGraph({

@@ -46,7 +46,7 @@ async function setup() {
 }
 
 async function loadStudiedAreas(planId: string): Promise<string[]> {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = await prisma.orm.public.Plan.where({ id: planId }).firstOrThrow();
   const studied = new Set(parsePlanGraph(plan.graph).skills.map((skill) => skill.area));
   return AREAS.filter((area) => studied.has(area));
 }

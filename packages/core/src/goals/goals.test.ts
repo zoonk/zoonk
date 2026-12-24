@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -26,8 +26,11 @@ async function useLearner({ plus = false } = {}) {
   const user = await userFixture();
 
   if (plus) {
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     });
   }
 
@@ -71,13 +74,13 @@ describe(createPathGoals, () => {
     });
 
     const goalId = result.status === "created" ? result.goals[0]?.id : "";
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+    const plan = await prisma.orm.public.Plan.where({ goalId: goalId! }).firstOrThrow();
 
     expect(plan.settings).not.toHaveProperty("weekdayMinutes");
 
-    const profile = await prisma.userLearningProfile.findUniqueOrThrow({
-      where: { userId: user.id },
-    });
+    const profile = await prisma.orm.public.UserLearningProfile.where({
+      userId: user.id,
+    }).firstOrThrow();
 
     expect(profile.activeGoalId).toBe(goalId);
   });
@@ -99,7 +102,7 @@ describe(createPathGoals, () => {
     });
 
     const goalId = result.status === "created" ? result.goals[0]?.id : "";
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+    const plan = await prisma.orm.public.Plan.where({ goalId: goalId! }).firstOrThrow();
 
     expect(plan.settings).toMatchObject({ stopsAtAim: true });
   });
@@ -124,10 +127,9 @@ describe(createPathGoals, () => {
     });
 
     await expect(
-      prisma.learnerLanguage.findMany({
-        select: { language: true, readingScript: true },
-        where: { userId: user.id },
-      }),
+      prisma.orm.public.LearnerLanguage.where({ userId: user.id })
+        .select("language", "readingScript")
+        .all(),
     ).resolves.toStrictEqual([{ language: "sr", readingScript: "Latn" }]);
   });
 
@@ -152,18 +154,19 @@ describe(createPathGoals, () => {
     });
 
     await expect(
-      prisma.learnerLanguage.findMany({
-        select: { language: true, readingScript: true },
-        where: { userId: user.id },
-      }),
+      prisma.orm.public.LearnerLanguage.where({ userId: user.id })
+        .select("language", "readingScript")
+        .all(),
     ).resolves.toStrictEqual([{ language: "sr", readingScript: "Latn" }]);
   });
 
   it("keeps the learner's script when a Serbian goal names none", async () => {
     const user = await useLearner({ plus: true });
 
-    await prisma.learnerLanguage.create({
-      data: { language: "sr", readingScript: "Latn", userId: user.id },
+    await prisma.orm.public.LearnerLanguage.create({
+      language: "sr",
+      readingScript: "Latn",
+      userId: user.id,
     });
 
     const input = goalCreateInputSchema.parse({
@@ -198,7 +201,7 @@ describe(createPathGoals, () => {
     });
 
     const goalId = result.status === "created" ? result.goals[0]?.id : "";
-    const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const goal = await prisma.orm.public.Goal.where({ id: goalId! }).firstOrThrow();
 
     expect(goal.targetLanguage).toBe("es");
   });
@@ -240,7 +243,7 @@ describe(createPathGoals, () => {
     });
 
     const ids = result.status === "created" ? result.goals.map((goal) => goal.id) : [];
-    const goals = await prisma.goal.findMany({ where: { id: { in: ids } } });
+    const goals = await prisma.orm.public.Goal.where((row) => row.id.in(ids)).all();
 
     expect(
       Object.fromEntries(goals.map((goal) => [goal.title, goal.targetLanguage])),
@@ -261,7 +264,7 @@ describe(createPathGoals, () => {
     });
 
     const [first] = result.status === "created" ? result.goals : [];
-    await prisma.goal.update({ data: { status: "paused" }, where: { id: first?.id } });
+    await found(prisma.orm.public.Goal.where({ id: first!.id }).updateAll({ status: "paused" }));
 
     await expect(createPathGoals({ goals: [draft()] })).resolves.toMatchObject({
       refused: [
@@ -299,7 +302,7 @@ describe(listCurrentUserGoalPaths, () => {
     });
 
     const old = created.status === "created" ? created.goals.at(-1) : undefined;
-    await prisma.goal.update({ data: { status: "archived" }, where: { id: old?.id } });
+    await found(prisma.orm.public.Goal.where({ id: old!.id }).updateAll({ status: "archived" }));
 
     const list = await listCurrentUserGoalPaths();
 
@@ -345,11 +348,12 @@ describe(listCurrentUserGoalPaths, () => {
     const [first] = created.status === "created" ? created.goals : [];
 
     await Promise.all([
-      prisma.goal.update({ data: { status: "paused" }, where: { id: first?.id } }),
-      prisma.userLearningProfile.update({
-        data: { activeGoalId: null },
-        where: { userId: user.id },
-      }),
+      found(prisma.orm.public.Goal.where({ id: first!.id }).updateAll({ status: "paused" })),
+      found(
+        prisma.orm.public.UserLearningProfile.where({ userId: user.id }).updateAll({
+          activeGoalId: null,
+        }),
+      ),
     ]);
 
     const list = await listCurrentUserGoalPaths();

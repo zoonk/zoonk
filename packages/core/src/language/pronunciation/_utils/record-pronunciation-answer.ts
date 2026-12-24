@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, or } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { persistLearnerAnswer } from "../../../learner/record-learner-answer";
@@ -32,10 +32,9 @@ export async function writePronunciationAnswer(
     userId,
   }: { answer: PronunciationAnswer; attemptId: string; reviewId: string; userId: string },
 ) {
-  const review = await tx.pronunciationReview.findFirst({
-    select: { id: true, language: true, stage: true, userLanguage: true },
-    where: { id: reviewId, userId },
-  });
+  const review = await tx.orm.public.PronunciationReview.where({ id: reviewId, userId })
+    .select("id", "language", "stage", "userLanguage")
+    .first();
 
   if (!review) {
     return null;
@@ -71,13 +70,9 @@ export async function writePronunciationAnswer(
     transaction: tx,
   });
 
-  await tx.pronunciationReview.updateMany({
-    data: { ...next, lastReviewedAt: answeredAt },
-    where: {
-      OR: [{ lastReviewedAt: null }, { lastReviewedAt: { lt: answeredAt } }],
-      id: review.id,
-    },
-  });
+  await tx.orm.public.PronunciationReview.where((row) =>
+    and(or(row.lastReviewedAt.isNull(), row.lastReviewedAt.lt(answeredAt)), row.id.eq(review.id)),
+  ).updateAndCount({ ...next, lastReviewedAt: answeredAt });
 
   return answered;
 }

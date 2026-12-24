@@ -59,18 +59,9 @@ async function loadGoalWithTest({
 }) {
   const goal =
     providedGoal ??
-    (await prisma.goal.findUnique({
-      select: {
-        details: true,
-        examBlueprintId: true,
-        id: true,
-        kind: true,
-        language: true,
-        primaryCourseId: true,
-        userId: true,
-      },
-      where: { id: goalId },
-    }));
+    (await prisma.orm.public.Goal.where({ id: goalId })
+      .select("details", "examBlueprintId", "id", "kind", "language", "primaryCourseId", "userId")
+      .first());
 
   return { goal, test: await loadGoalTest({ goal, subscription, userId }) };
 }

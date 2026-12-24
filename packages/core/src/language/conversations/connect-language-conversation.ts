@@ -46,7 +46,7 @@ async function startCheckpointBlock(
     return null;
   }
 
-  const block = await prisma.studySessionBlock.findUnique({ where: { id: studyBlockId } });
+  const block = await prisma.orm.public.StudySessionBlock.where({ id: studyBlockId }).first();
 
   if (!block) {
     return { status: "notFound" };

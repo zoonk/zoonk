@@ -1,6 +1,6 @@
 import "server-only";
 import { type LessonVisual } from "@zoonk/ai/tasks/visuals/visual-schema";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { toFileName } from "../../library/sources/source-limits";
 import { type PlayableLibraryStep } from "../playable-lesson";
 
@@ -41,7 +41,10 @@ export async function withOwnFileNames({
     return steps;
   }
 
-  const files = await prisma.source.findMany({ where: { id: { in: ids }, ownerId: userId } });
+  const files = await prisma.orm.public.Source.where((row) =>
+    and(row.id.in(ids), row.ownerId.eq(userId)),
+  ).all();
+
   const names = new Map(files.map((file) => [file.id, toFileName(file)]));
 
   return steps.map((step) => nameStepFile(step, names));

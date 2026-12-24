@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uploadAudio } from "../audio/upload-audio";
@@ -27,8 +27,8 @@ async function resourceExists({
 
   const count =
     resourceKind === "word"
-      ? await prisma.word.count({ where: { id: resourceId } })
-      : await prisma.sentence.count({ where: { id: resourceId } });
+      ? await countRows(prisma.orm.public.Word.where({ id: resourceId }))
+      : await countRows(prisma.orm.public.Sentence.where({ id: resourceId }));
 
   return count > 0;
 }
@@ -43,11 +43,11 @@ async function saveAudioUrl({
   resourceKind: MissingAudioResourceKind;
 }) {
   if (resourceKind === "word") {
-    await prisma.word.update({ data: { audioUrl }, where: { id: resourceId } });
+    await found(prisma.orm.public.Word.where({ id: resourceId }).updateAll({ audioUrl }));
     return;
   }
 
-  await prisma.sentence.update({ data: { audioUrl }, where: { id: resourceId } });
+  await found(prisma.orm.public.Sentence.where({ id: resourceId }).updateAll({ audioUrl }));
 }
 
 /**

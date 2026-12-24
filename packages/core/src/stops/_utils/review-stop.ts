@@ -1,3 +1,4 @@
+import { and } from "@zoonk/db";
 import "server-only";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { isReviewOff } from "../../plans/path/study-choices";
@@ -16,16 +17,24 @@ const RECENT_LESSONS = 5;
  */
 async function loadReviewDay({ client, facts, goal }: Omit<NextContext, "now">) {
   const [record, lessons] = await Promise.all([
-    client.studySession.findUnique({
-      select: { id: true, reviewClaimedAt: true },
-      where: { userGoalDate: { goalId: goal.id, localDate: facts.today, userId: goal.userId } },
-    }),
-    client.studySessionBlock.findMany({
-      orderBy: { completedAt: "desc" },
-      select: { finishedOn: true },
-      take: RECENT_LESSONS,
-      where: { kind: "learn", session: { goalId: goal.id }, status: "completed" },
-    }),
+    client.orm.public.StudySession.where({
+      goalId: goal.id,
+      localDate: facts.today,
+      userId: goal.userId,
+    })
+      .select("id", "reviewClaimedAt")
+      .first(),
+    client.orm.public.StudySessionBlock.where((row) =>
+      and(
+        row.kind.eq("learn"),
+        row.session.some((session) => session.goalId.eq(goal.id)),
+        row.status.eq("completed"),
+      ),
+    )
+      .orderBy((row) => row.completedAt.desc())
+      .limit(RECENT_LESSONS)
+      .select("finishedOn")
+      .all(),
   ]);
 
   const lessonDone = lessons.some((block) => block.finishedOn?.getTime() === facts.today.getTime());
@@ -100,17 +109,12 @@ export async function loadReviewStop({
   const { afterKey, waitsForLesson } = reviewPosition({ lessonDone, nextIndex, stops });
 
   if (record?.reviewClaimedAt) {
-    const blocks = await client.studySessionBlock.findMany({
-      select: {
-        estimatedMinutes: true,
-        id: true,
-        payload: true,
-        sessionId: true,
-        startedAt: true,
-        status: true,
-      },
-      where: { kind: "review", sessionId: record.id },
-    });
+    const blocks = await client.orm.public.StudySessionBlock.where({
+      kind: "review",
+      sessionId: record.id,
+    })
+      .select("estimatedMinutes", "id", "payload", "sessionId", "startedAt", "status")
+      .all();
 
     const block = blocks.find((row) => readBlockPayload(row).daily);
 

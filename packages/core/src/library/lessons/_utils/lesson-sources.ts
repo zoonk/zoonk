@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, type Source, prisma } from "@zoonk/db";
+import { type Filter, type Source, and, jsonAt, listOf, or, prisma, related } from "@zoonk/db";
 import { findAnsweringCompany, selectCompanyPages } from "../../../brands/problems/company-pages";
 import { toPrivateTo } from "../../private-to";
 import { listProductPageIds } from "../../products/product-pages";
@@ -26,16 +26,16 @@ const MIN_SHARED_TERMS = 3;
 /** Exam notices describe one exam's syllabus; using them as factual sources would leak that context into shared lessons. */
 const FACT_TOPICS = ["guideline", "product", "regulation", "software"] satisfies SourceTopic[];
 
-const SOURCE_SELECT = {
-  contentHash: true,
-  extractedText: true,
-  id: true,
-  mimeType: true,
-  structure: true,
-  title: true,
-} as const;
+const LESSON_SOURCE = [
+  "contentHash",
+  "extractedText",
+  "id",
+  "mimeType",
+  "structure",
+  "title",
+] as const;
 
-type LessonSourceRow = Pick<Source, keyof typeof SOURCE_SELECT>;
+type LessonSourceRow = Pick<Source, (typeof LESSON_SOURCE)[number]>;
 
 type FactSource = MaterialSource & { topic: SourceTopic | null };
 
@@ -48,13 +48,24 @@ function toFactSource(source: LessonSourceRow): FactSource[] {
 }
 
 async function findLinkedLaws(lessonId: string) {
-  const links = await prisma.lessonSource.findMany({
-    orderBy: { createdAt: "asc" },
-    select: { articles: true, searchTerms: true, source: { select: SOURCE_SELECT } },
-    where: { lessonId, source: { extractedText: { not: null } } },
-  });
+  const links = await prisma.orm.public.LessonSource.where((link) =>
+    and(
+      link.lessonId.eq(lessonId),
+      link.source.some((source) => source.extractedText.isNotNull()),
+    ),
+  )
+    .orderBy((link) => link.createdAt.asc())
+    .select("articles", "searchTerms")
+    .include("source", (source) => source.select(...LESSON_SOURCE))
+    .all();
 
-  return links.flatMap((link) => toFactSource(link.source).map((source) => ({ ...link, source })));
+  return links.flatMap((link) =>
+    toFactSource(related(link.source)).map((source) => ({
+      articles: listOf(link.articles),
+      searchTerms: listOf(link.searchTerms),
+      source,
+    })),
+  );
 }
 
 async function findFactSources({
@@ -62,41 +73,36 @@ async function findFactSources({
   lessonId,
   productPageIds,
 }: {
-  goals: ReturnType<typeof lessonGoalsFilter>;
+  goals: Filter<"Goal">;
   lessonId: string;
   productPageIds: string[];
 }): Promise<FactSource[]> {
-  const sources = await prisma.source.findMany({
-    orderBy: { fetchedAt: "desc" },
-    select: SOURCE_SELECT,
-    take: MAX_LESSON_SOURCES,
-    where: {
-      AND: [
-        {
-          OR: [
-            { goalSources: { some: { goal: goals } } },
-            { steps: { some: { lessonId } } },
-            { stepSources: { some: { step: { lessonId } } } },
-            { id: { in: productPageIds } },
-          ],
-        },
-        {
-          OR: [
-            { structure: { equals: DbNull } },
-            ...FACT_TOPICS.map((topic) => ({ structure: { equals: topic, path: ["topic"] } })),
-          ],
-        },
-      ],
-      extractedText: { not: null },
-      kind: { not: "upload" },
-      lessons: { none: { lessonId } },
+  const sources = await prisma.orm.public.Source.where((source, tools) =>
+    and(
+      or(
+        source.goalSources.some((link) => link.goal.some(goals)),
+        source.steps.some({ lessonId }),
+        source.stepSources.some((link) => link.step.some({ lessonId })),
+        source.id.in(productPageIds),
+      ),
+      or(
+        source.structure.isNull(),
+        ...FACT_TOPICS.map((topic) => jsonAt(tools, source.structure, ["topic"]).eq(topic)),
+      ),
+      source.extractedText.isNotNull(),
+      source.kind.neq("upload"),
+      source.lessons.none({ lessonId }),
       // A company's pages come through its Docs, which leave out what it took out.
-      organizationId: null,
+      source.organizationId.isNull(),
       // A withdrawn edition's steps still point at it; the lesson reads its successor through its link.
-      replacedById: null,
-      visibility: "public",
-    },
-  });
+      source.replacedById.isNull(),
+      source.visibility.eq("public"),
+    ),
+  )
+    .orderBy((source) => source.fetchedAt.desc())
+    .limit(MAX_LESSON_SOURCES)
+    .select(...LESSON_SOURCE)
+    .all();
 
   return sources.flatMap((source) => toFactSource(source));
 }
@@ -144,7 +150,7 @@ async function loadLessonSourcePages({
   MaterialPage[]
 > {
   const productPageIds = courseId
-    ? await listProductPageIds({ courses: { some: { id: courseId } } })
+    ? await listProductPageIds((product) => product.courses.some({ id: courseId }))
     : [];
 
   const [laws, sources, companyPages] = await Promise.all([

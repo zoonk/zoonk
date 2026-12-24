@@ -97,10 +97,9 @@ export async function getExamDaysLookupForAdmin(
     return null;
   }
 
-  const blueprint = await prisma.examBlueprint.findUnique({
-    include: { source: { select: { url: true } } },
-    where: { id: examBlueprintId },
-  });
+  const blueprint = await prisma.orm.public.ExamBlueprint.where({ id: examBlueprintId })
+    .include("source", (source) => source.select("url"))
+    .first();
 
   if (!blueprint) {
     return null;

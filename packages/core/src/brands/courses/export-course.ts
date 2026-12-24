@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { prisma, related } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
@@ -45,34 +45,35 @@ export async function exportCourse({
   }
 
   const course = isUuid(courseId)
-    ? await prisma.course.findFirst({
-        include: {
-          courseChapters: {
-            include: {
-              chapter: {
-                include: {
-                  lessons: {
-                    include: {
-                      lesson: {
-                        include: {
-                          steps: {
-                            include: { mediaAsset: { select: { alt: true, url: true } } },
-                            orderBy: { position: "asc" },
-                            where: CURRENT_STEPS,
-                          },
-                        },
-                      },
-                    },
-                    orderBy: { position: "asc" },
-                  },
-                },
-              },
-            },
-            orderBy: [{ level: "asc" }, { position: "asc" }],
-          },
-        },
-        where: { id: courseId, organizationId: actor.organizationId, userId: null },
+    ? await prisma.orm.public.Course.where({
+        id: courseId,
+        organizationId: actor.organizationId,
+        userId: null,
       })
+        .include("courseChapters", (courseChapters) =>
+          courseChapters
+            .orderBy([
+              (courseChapter) => courseChapter.level.asc(),
+              (courseChapter) => courseChapter.position.asc(),
+            ])
+            .include("chapter", (chapterRows) =>
+              chapterRows.include("lessons", (lessons) =>
+                lessons
+                  .orderBy((lesson) => lesson.position.asc())
+                  .include("lesson", (lessonRows) =>
+                    lessonRows.include("steps", (steps) =>
+                      steps
+                        .where(CURRENT_STEPS)
+                        .orderBy((step) => step.position.asc())
+                        .include("mediaAsset", (mediaAssetRows) =>
+                          mediaAssetRows.select("alt", "url"),
+                        ),
+                    ),
+                  ),
+              ),
+            ),
+        )
+        .first()
     : null;
 
   if (!course) {
@@ -81,16 +82,22 @@ export async function exportCourse({
 
   return {
     course: {
-      chapters: course.courseChapters.map(({ chapter }) => ({
-        lessons: chapter.lessons.map(({ lesson }) => ({
-          screens: lesson.steps.map(({ content, mediaAsset }) => ({
-            lines: toLines(content),
-            picture: mediaAsset?.url ? { alt: mediaAsset.alt ?? "", url: mediaAsset.url } : null,
-          })),
-          title: lesson.title,
+      chapters: course.courseChapters
+        .map((place) => related(place.chapter))
+        .map((chapter) => ({
+          lessons: chapter.lessons
+            .map((taught) => related(taught.lesson))
+            .map((lesson) => ({
+              screens: lesson.steps.map(({ content, mediaAsset }) => ({
+                lines: toLines(content),
+                picture: mediaAsset?.url
+                  ? { alt: mediaAsset.alt ?? "", url: mediaAsset.url }
+                  : null,
+              })),
+              title: lesson.title,
+            })),
+          title: chapter.title,
         })),
-        title: chapter.title,
-      })),
       description: course.description,
       language: course.language,
       title: course.title,

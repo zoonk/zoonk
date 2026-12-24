@@ -1,5 +1,5 @@
 import { mindMapStructureSchema } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
-import { type MindMap, type TransactionClient, sql } from "@zoonk/db";
+import { type MindMap, type TransactionClient, found, sql } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { after as afterResponse } from "next/server";
 import { z } from "zod";
@@ -60,7 +60,7 @@ const setSchema = z.strictObject({
 });
 
 async function loadMap(db: TransactionClient, id: string) {
-  const row = await db.mindMap.findUnique({ where: { id } });
+  const row = await db.orm.public.MindMap.where({ id }).first();
 
   if (!row) {
     return { problem: `No ${MODEL} with id ${id}.` };
@@ -92,10 +92,12 @@ async function findTitleProblem({
   language: string;
   title: string;
 }): Promise<string | null> {
-  const holder = await db.mindMap.findUnique({
-    select: { id: true },
-    where: { languageIdentity: { identityKey: getMindMapIdentityKey(title), language } },
-  });
+  const holder = await db.orm.public.MindMap.where({
+    identityKey: getMindMapIdentityKey(title),
+    language,
+  })
+    .select("id")
+    .first();
 
   return holder && holder.id !== id
     ? `Another map in this language already has this title: ${holder.id}.`
@@ -171,8 +173,8 @@ async function apply(tx: TransactionClient, stored: Stored, context: FixContext)
   const restored = stored.picture?.after;
   const redraw = stored.picture !== null && !restored;
 
-  await tx.mindMap.update({
-    data: {
+  await found(
+    tx.orm.public.MindMap.where({ id: stored.id }).updateAll({
       ...(title !== undefined && {
         identityKey: getMindMapIdentityKey(title),
         normalizedTitle: normalizeString(title),
@@ -188,9 +190,8 @@ async function apply(tx: TransactionClient, stored: Stored, context: FixContext)
         status: "completed",
         structure: mindMapStructureSchema.parse(field("structure")),
       }),
-    },
-    where: { id: stored.id },
-  });
+    }),
+  );
 
   if (redraw) {
     afterResponse(() => startMindMapRedraw({ mindMapId: stored.id }));

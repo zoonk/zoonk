@@ -1,5 +1,5 @@
 import { setTimeout as wait } from "node:timers/promises";
-import { prisma } from "@zoonk/db";
+import { countRows, or, prisma } from "@zoonk/db";
 import { logWarning, reportFailure } from "@zoonk/utils/logger";
 import { loadMissing, owesOnlyPartNames } from "./exam-wording-input";
 
@@ -16,23 +16,21 @@ export async function withExamWordingClaim(
   const owned = { ...pair, wordingOwner: owner };
 
   const claim = () =>
-    prisma.examBlueprintWords.updateMany({
-      data: { wordingOwner: owner },
-      where: {
-        ...pair,
-        OR: [
-          { wordingOwner: null },
-          { wordingOwner: owner },
-          { updatedAt: { lt: new Date(Date.now() - CLAIM_ABANDONED_MS) } },
-        ],
-      },
-    });
+    prisma.orm.public.ExamBlueprintWords.where(pair)
+      .where((words) =>
+        or(
+          words.wordingOwner.isNull(),
+          words.wordingOwner.eq(owner),
+          words.updatedAt.lt(new Date(Date.now() - CLAIM_ABANDONED_MS)),
+        ),
+      )
+      .updateAndCount({ wordingOwner: owner });
 
   let acquired = await claim();
 
-  while (!acquired.count) {
+  while (!acquired) {
     // oxlint-disable-next-line no-await-in-loop -- A deleted exam has no owner left to join.
-    if (!(await prisma.examBlueprintWords.count({ where: pair }))) {
+    if (!(await countRows(prisma.orm.public.ExamBlueprintWords.where(pair)))) {
       return false;
     }
     // oxlint-disable-next-line no-await-in-loop -- Wait between claims without occupying a connection.
@@ -42,14 +40,14 @@ export async function withExamWordingClaim(
   }
 
   const heartbeat = setInterval(() => {
-    void prisma.examBlueprintWords
-      .updateMany({ data: { updatedAt: new Date() }, where: owned })
+    void prisma.orm.public.ExamBlueprintWords.where(owned)
+      .updateAndCount({ updatedAt: new Date() })
       .catch((error: unknown) => logWarning("Exam wording claim renewal failed", error));
   }, CLAIM_HEARTBEAT_MS);
 
   try {
     const result = await work();
-    await prisma.examBlueprintWords.updateMany({ data: { wordingOwner: null }, where: owned });
+    await prisma.orm.public.ExamBlueprintWords.where(owned).updateAndCount({ wordingOwner: null });
     return result;
   } finally {
     clearInterval(heartbeat);
@@ -61,11 +59,9 @@ export async function withExamWordingClaim(
  * whole without what it couldn't write, so whoever asked can carry on.
  */
 export async function finishFailedExamWording(owner: string, unusable: boolean): Promise<boolean> {
-  const rows = await prisma.examBlueprintWords.updateManyAndReturn({
-    data: { wordingOwner: null, ...(unusable && { wordingFailedAt: new Date() }) },
-    select: { examBlueprintId: true, language: true },
-    where: { wordingOwner: owner },
-  });
+  const rows = await prisma.orm.public.ExamBlueprintWords.where({ wordingOwner: owner })
+    .select("examBlueprintId", "language")
+    .updateAll({ wordingOwner: null, ...(unusable && { wordingFailedAt: new Date() }) });
 
   for (const row of rows) {
     if (unusable) {

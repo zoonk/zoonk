@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { type Filter, and, likePattern, not, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { markReadingPlansChanged } from "../../learner/_utils/mark-learner-changed";
@@ -14,13 +14,14 @@ export type SetAsideRedraftApproval =
   | { status: "forbidden" | "notFound" | "unauthorized" };
 
 /** An alphabet lesson has its own writer, which an ordinary writing run doesn't start. */
-function setAsideShared(lessonId: string) {
-  return {
-    NOT: { identityKey: { startsWith: ALPHABET_IDENTITY_PREFIX } },
-    id: lessonId,
-    ownerId: null,
-    setAsideAt: { not: null },
-  };
+function setAsideShared(lessonId: string): Filter<"Lesson"> {
+  return (lesson) =>
+    and(
+      lesson.id.eq(lessonId),
+      not(lesson.identityKey.like(likePattern.startsWith(ALPHABET_IDENTITY_PREFIX))),
+      lesson.ownerId.isNull(),
+      lesson.setAsideAt.isNotNull(),
+    );
 }
 
 /**
@@ -45,10 +46,9 @@ export async function approveSetAsideRedraft({
     return gate;
   }
 
-  const lesson = await prisma.lesson.findFirst({
-    select: { id: true },
-    where: setAsideShared(lessonId),
-  });
+  const lesson = await prisma.orm.public.Lesson.where(setAsideShared(lessonId))
+    .select("id")
+    .first();
 
   return lesson ? { status: "approved" } : { status: "notFound" };
 }
@@ -59,11 +59,8 @@ export async function approveSetAsideRedraft({
  * set aside is left as it is, so a step run again changes nothing.
  */
 export async function releaseSetAsideLesson(lessonId: string): Promise<void> {
-  const released = await prisma.$transaction(async (tx) => {
-    const current = await tx.lesson.findFirst({
-      select: { id: true },
-      where: setAsideShared(lessonId),
-    });
+  const released = await prisma.transaction(async (tx) => {
+    const current = await tx.orm.public.Lesson.where(setAsideShared(lessonId)).select("id").first();
 
     if (!current) {
       return false;
@@ -71,9 +68,11 @@ export async function releaseSetAsideLesson(lessonId: string): Promise<void> {
 
     await markReadingPlansChanged(tx, { lessonIds: [lessonId] });
 
-    const { count } = await tx.lesson.updateMany({
-      data: { contentRunId: null, contentStatus: "pending", heldBackDrafts: [], setAsideAt: null },
-      where: setAsideShared(lessonId),
+    const count = await tx.orm.public.Lesson.where(setAsideShared(lessonId)).updateAndCount({
+      contentRunId: null,
+      contentStatus: "pending",
+      heldBackDrafts: [],
+      setAsideAt: null,
     });
 
     return count > 0;

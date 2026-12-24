@@ -1,7 +1,7 @@
 import "server-only";
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
-import { type Product, prisma } from "@zoonk/db";
+import { type Filter, type Product, and, or, prisma, related } from "@zoonk/db";
 import { listCoursesBehind } from "./course-release";
 import { pickCurrentRelease, pickNewestByVersion } from "./current-release";
 import { type ProductSourcesReading, readSourceVersions } from "./read-product-sources";
@@ -14,7 +14,11 @@ export type ReleasesReading = Pick<ProductSourcesReading, "provenance" | "releas
 };
 
 /** A company that runs its page still hears of its new releases, and decides on them itself. */
-const PAGE_NOT_REMOVED = { OR: [{ brandSite: null }, { brandSite: { removedAt: null } }] };
+const PAGE_NOT_REMOVED: Filter<"Organization"> = (organization) =>
+  or(
+    organization.brandSite.none(),
+    organization.brandSite.some((site) => site.removedAt.isNull()),
+  );
 
 /** The page's text with its hash, so every retry reads and records the same version. */
 export type UnreadReleasesPage = {
@@ -49,26 +53,15 @@ export function isReleasesPageUnread({
 export async function findUnreadReleasesPage(
   productId: string,
 ): Promise<UnreadReleasesPage | null> {
-  const product = await prisma.product.findUnique({
-    select: {
-      name: true,
-      organization: { select: { name: true } },
-      organizationId: true,
-      releasesHash: true,
-      releasesSource: {
-        select: {
-          contentHash: true,
-          extractedText: true,
-          id: true,
-          language: true,
-          title: true,
-          url: true,
-        },
-      },
-      unreadableReleasesHash: true,
-    },
-    where: { archivedAt: null, id: productId, organization: PAGE_NOT_REMOVED },
-  });
+  const product = await prisma.orm.public.Product.where((row) =>
+    and(row.archivedAt.isNull(), row.id.eq(productId), row.organization.some(PAGE_NOT_REMOVED)),
+  )
+    .select("name", "organizationId", "releasesHash", "unreadableReleasesHash")
+    .include("organization", (organization) => organization.select("name"))
+    .include("releasesSource", (releasesSource) =>
+      releasesSource.select("contentHash", "extractedText", "id", "language", "title", "url"),
+    )
+    .first();
 
   const source = product?.releasesSource;
 
@@ -82,7 +75,7 @@ export async function findUnreadReleasesPage(
   }
 
   return {
-    brand: product.organization.name,
+    brand: related(product.organization).name,
     contentHash: source.contentHash,
     language: source.language,
     name: product.name,
@@ -114,8 +107,9 @@ export async function readReleasesPage({
     known: true,
     language: page.language,
     products: {
-      own: { id: page.productId },
-      siblings: { NOT: { id: page.productId }, organizationId: page.organizationId },
+      own: (product) => product.id.eq(page.productId),
+      siblings: (product) =>
+        and(product.id.neq(page.productId), product.organizationId.eq(page.organizationId)),
     },
     serviceTier,
     sources: [{ ...page, id: page.sourceId, isReleasesPage: true }],
@@ -135,10 +129,9 @@ export async function recordUnreadableReleasesPage({
   contentHash,
   productId,
 }: Pick<UnreadReleasesPage, "contentHash" | "productId">): Promise<void> {
-  await prisma.product.updateMany({
-    data: { unreadableReleasesHash: contentHash },
-    where: { id: productId, organization: PAGE_NOT_REMOVED },
-  });
+  await prisma.orm.public.Product.where((row) =>
+    and(row.id.eq(productId), row.organization.some(PAGE_NOT_REMOVED)),
+  ).updateAndCount({ unreadableReleasesHash: contentHash });
 }
 
 /**
@@ -168,23 +161,23 @@ export async function saveReadReleases({
 export async function findNewestReleaseSearch(
   productId: string,
 ): Promise<{ language: string; release: string; releaseId: string } | null> {
-  const product = await prisma.product.findUnique({
-    select: {
-      releases: {
-        select: {
-          id: true,
-          name: true,
-          pageSearchedAt: true,
-          releasedAt: true,
-          releasedMonthOnly: true,
-          version: true,
-        },
-      },
-      releasesSource: { select: { language: true } },
-      websiteSource: { select: { language: true } },
-    },
-    where: { id: productId, organization: PAGE_NOT_REMOVED },
-  });
+  const product = await prisma.orm.public.Product.where((row) =>
+    and(row.id.eq(productId), row.organization.some(PAGE_NOT_REMOVED)),
+  )
+    .select("id")
+    .include("releases", (releasesRow) =>
+      releasesRow.select(
+        "id",
+        "name",
+        "pageSearchedAt",
+        "releasedAt",
+        "releasedMonthOnly",
+        "version",
+      ),
+    )
+    .include("releasesSource", (releasesSource) => releasesSource.select("language"))
+    .include("websiteSource", (websiteSource) => websiteSource.select("language"))
+    .first();
 
   const releases = product?.releases ?? [];
   const isCurrent = pickCurrentRelease({ now: new Date(), releases }) !== null;
@@ -201,8 +194,10 @@ export async function findNewestReleaseSearch(
  * retry fixes, so a page that dates nothing isn't paid for again.
  */
 export async function recordReleasePageSearched(releaseId: string): Promise<void> {
-  await prisma.productRelease.updateMany({
-    data: { pageSearchedAt: new Date() },
-    where: { id: releaseId, product: { organization: PAGE_NOT_REMOVED } },
-  });
+  await prisma.orm.public.ProductRelease.where((row) =>
+    and(
+      row.id.eq(releaseId),
+      row.product.some((product) => product.organization.some(PAGE_NOT_REMOVED)),
+    ),
+  ).updateAndCount({ pageSearchedAt: new Date() });
 }

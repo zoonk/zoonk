@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { type PlanSettings } from "../path/plan-state";
 import { type PlannerLesson } from "../path/plan-units";
@@ -25,15 +25,11 @@ export async function loadDeepeningPlannerLessons({
 
   const rows =
     targets.size > 0
-      ? await prisma.lesson.findMany({
-          orderBy: { id: "asc" },
-          select: { estimatedMinutes: true, id: true, title: true },
-          where: {
-            ...libraryRowsVisibleTo(userId),
-            id: { in: [...targets.keys()] },
-            setAsideAt: null,
-          },
-        })
+      ? await prisma.orm.public.Lesson.where(libraryRowsVisibleTo(userId))
+          .where((row) => and(row.id.in([...targets.keys()]), row.setAsideAt.isNull()))
+          .orderBy((row) => row.id.asc())
+          .select("estimatedMinutes", "id", "title")
+          .all()
       : [];
 
   return [

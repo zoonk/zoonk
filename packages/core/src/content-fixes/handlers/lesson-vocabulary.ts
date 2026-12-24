@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, found, listOf, related, sql } from "@zoonk/db";
 import { z } from "zod";
 import { scriptProblem } from "../../library/language/_utils/romanization";
 import { STAFF_SCOPE } from "../_utils/fix-scope";
@@ -68,27 +68,24 @@ async function loadLessonRow(
   { id, lessonId, model }: { id: string; lessonId: string; model: LessonRowModel },
 ): Promise<Record<string, Json> | null> {
   if (model === "LessonWord") {
-    return db.lessonWord.findUnique({
-      select: {
-        distractors: true,
-        note: true,
-        pronunciation: true,
-        pronunciationTip: true,
-        translation: true,
-      },
-      where: { lessonId_wordId: { lessonId, wordId: id } },
-    });
+    const word = await db.orm.public.LessonWord.where({ lessonId, wordId: id })
+      .select("distractors", "note", "pronunciation", "pronunciationTip", "translation")
+      .first();
+
+    return word && { ...word, distractors: listOf(word.distractors) };
   }
 
-  return db.lessonSentence.findUnique({
-    select: {
-      distractors: true,
-      explanation: true,
-      translation: true,
-      translationDistractors: true,
-    },
-    where: { lessonId_sentenceId: { lessonId, sentenceId: id } },
-  });
+  const sentence = await db.orm.public.LessonSentence.where({ lessonId, sentenceId: id })
+    .select("distractors", "explanation", "translation", "translationDistractors")
+    .first();
+
+  return (
+    sentence && {
+      ...sentence,
+      distractors: listOf(sentence.distractors),
+      translationDistractors: listOf(sentence.translationDistractors),
+    }
+  );
 }
 
 async function lessonWordEffects(
@@ -101,17 +98,17 @@ async function lessonWordEffects(
     return [];
   }
 
-  const links = await db.lessonWord.findMany({
-    select: { translation: true, word: { select: { word: true } }, wordId: true },
-    where: { lessonId },
-  });
+  const links = await db.orm.public.LessonWord.where({ lessonId })
+    .select("translation", "wordId")
+    .include("word", (word) => word.select("word"))
+    .all();
 
   return translationDistractorEffects({
     distractors,
     wordId: id,
     words: links.map((link) => ({
       translation: link.wordId === id ? (translation ?? link.translation) : link.translation,
-      word: link.word.word,
+      word: related(link.word).word,
     })),
   });
 }
@@ -136,7 +133,7 @@ async function resolveLessonRow<Model extends LessonRowModel>(
   const [row, lesson, language] = await Promise.all([
     loadLessonRow(db, { id, lessonId, model }),
     lessonProblem(db, { lessonId, scope: STAFF_SCOPE }),
-    db.lesson.findUnique({ select: { targetLanguage: true }, where: { id: lessonId } }),
+    db.orm.public.Lesson.where({ id: lessonId }).select("targetLanguage").first(),
   ]);
 
   if (!row) {
@@ -203,14 +200,11 @@ async function applyLessonRow(
   const data = writeData(fields);
 
   if (model === "LessonWord") {
-    await tx.lessonWord.update({ data, where: { lessonId_wordId: { lessonId, wordId: id } } });
+    await found(tx.orm.public.LessonWord.where({ lessonId, wordId: id }).updateAll(data));
     return;
   }
 
-  await tx.lessonSentence.update({
-    data,
-    where: { lessonId_sentenceId: { lessonId, sentenceId: id } },
-  });
+  await found(tx.orm.public.LessonSentence.where({ lessonId, sentenceId: id }).updateAll(data));
 }
 
 /** One row per lesson: `id` is the word or sentence it uses, and `lessonId` the lesson. */

@@ -1,4 +1,4 @@
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, found, prisma } from "@zoonk/db";
 import { type PastCheckpoint, type SeededPast } from "@zoonk/db/prisma/seed";
 import "server-only";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
@@ -145,17 +145,23 @@ async function fillBoss({
   past: SeededPast;
 }): Promise<void> {
   const item = checkpoint.planItemId
-    ? await prisma.planItem.findUnique({ where: { id: checkpoint.planItemId } })
+    ? await prisma.orm.public.PlanItem.where({ id: checkpoint.planItemId }).first()
     : null;
 
   if (!item) {
     return;
   }
 
-  const taught = await prisma.planItem.findMany({
-    select: { skillId: true },
-    where: { kind: "lesson", planId: item.planId, skillId: { not: null }, stage: item.stage },
-  });
+  const taught = await prisma.orm.public.PlanItem.where((row) =>
+    and(
+      row.kind.eq("lesson"),
+      row.planId.eq(item.planId),
+      row.skillId.isNotNull(),
+      row.stage.eq(item.stage),
+    ),
+  )
+    .select("skillId")
+    .all();
 
   const skillIds = [...new Set(taught.flatMap(({ skillId }) => skillId ?? []))];
 
@@ -167,7 +173,7 @@ async function fillBoss({
   });
 
   const itemIds = selectCheckpointItems({ candidates, skillIds }).slice(0, checkpoint.total);
-  const rows = await prisma.item.findMany({ where: { id: { in: itemIds } } });
+  const rows = await prisma.orm.public.Item.where((row) => row.id.in(itemIds)).all();
   const byId = new Map(rows.map((row) => [row.id, row]));
   const asked = itemIds.flatMap((id) => byId.get(id) ?? []);
   const correct = scaleCorrect({ asked: asked.length, checkpoint });
@@ -188,17 +194,21 @@ async function fillBoss({
   const durationMs = Math.round((getSeconds(ended) * MS_PER_SECOND) / Math.max(graded.length, 1));
 
   const [block, progress, future] = await Promise.all([
-    prisma.studySessionBlock.findUniqueOrThrow({ where: { id: checkpoint.blockId } }),
-    prisma.userProgress.findUniqueOrThrow({ where: { userId: goal.userId } }),
-    prisma.learningEvent.aggregate({
-      _sum: { brainPower: true },
-      where: { endedAt: { gt: ended.completedAt }, userId: goal.userId },
-    }),
+    prisma.orm.public.StudySessionBlock.where({ id: checkpoint.blockId }).firstOrThrow(),
+    prisma.orm.public.UserProgress.where({ userId: goal.userId }).firstOrThrow(),
+    prisma.orm.public.LearningEvent.where((event) =>
+      and(event.endedAt.gt(ended.completedAt), event.userId.eq(goal.userId)),
+    ).aggregate((events) => ({ brainPower: events.sum("brainPower") })),
   ]);
 
-  const after = Number(progress.totalBrainPower) - (future._sum.brainPower ?? 0);
+  const after = Number(progress.totalBrainPower) - (future.brainPower ?? 0);
 
   const payload = readBlockPayload(block);
+
+  const bossWon = hasPassedCheckpoint({
+    correct: ended.correct,
+    passMark: getPassMark(ended.total),
+  });
 
   const causes = await inferCauses({
     answers: graded.map(({ answer, row }) => ({
@@ -212,8 +222,8 @@ async function fillBoss({
   });
 
   await Promise.all([
-    prisma.attempt.createMany({
-      data: graded.map(({ answer, row }, index) => {
+    prisma.orm.public.Attempt.createAndCount(
+      graded.map(({ answer, row }, index) => {
         const answeredAt = moments[index] ?? ended.completedAt;
 
         return {
@@ -231,9 +241,9 @@ async function fillBoss({
           ...localFields(answeredAt, goal.timezone ?? "UTC"),
         };
       }),
-    }),
-    prisma.studySessionBlock.update({
-      data: {
+    ),
+    found(
+      prisma.orm.public.StudySessionBlock.where({ id: checkpoint.blockId }).updateAll({
         payload: toBlockPayload({
           ...payload,
           checkpoint: payload.checkpoint && {
@@ -241,18 +251,11 @@ async function fillBoss({
             passMark: getPassMark(graded.length),
           },
           itemIds: graded.map(({ row }) => row.id),
-          milestoneReward: {
-            bossWon: hasPassedCheckpoint({
-              correct: ended.correct,
-              passMark: getPassMark(ended.total),
-            }),
-            brainPower: { after, before: after - block.brainPower },
-          },
+          milestoneReward: { bossWon, brainPower: { after, before: after - block.brainPower } },
           skillIds,
         }),
-      },
-      where: { id: checkpoint.blockId },
-    }),
+      }),
+    ),
   ]);
 }
 
@@ -300,7 +303,7 @@ async function answerMock({
   questions: readonly { item: MockItem; section: number }[];
   skillIds: readonly string[];
 }) {
-  const skills = await prisma.skill.findMany({ where: { id: { in: [...skillIds] } } });
+  const skills = await prisma.orm.public.Skill.where((row) => row.id.in([...skillIds])).all();
   const skillNames = new Map(skills.map((skill) => [skill.id, skill.name]));
 
   return questions.map(({ item, section }, index) => {
@@ -357,8 +360,8 @@ async function writeMockAttempts({
     userId: goal.userId,
   });
 
-  await prisma.attempt.createMany({
-    data: graded.map(({ grade, item }, index) => {
+  await prisma.orm.public.Attempt.createAndCount(
+    graded.map(({ grade, item }, index) => {
       const answeredAt = moments[index] ?? ended.completedAt;
 
       return {
@@ -377,7 +380,7 @@ async function writeMockAttempts({
         ...localFields(answeredAt, goal.timezone ?? "UTC"),
       };
     }),
-  });
+  );
 }
 
 /**
@@ -387,7 +390,7 @@ async function writeMockAttempts({
  */
 async function sitPastMock({ checkpoint, goal }: { checkpoint: PastCheckpoint; goal: Goal }) {
   const [block, setup, paper] = await Promise.all([
-    prisma.studySessionBlock.findUniqueOrThrow({ where: { id: checkpoint.blockId } }),
+    prisma.orm.public.StudySessionBlock.where({ id: checkpoint.blockId }).firstOrThrow(),
     loadAnytimeMockSetup({ goal, wording: "store" }),
     loadMockPaper({ goal }),
   ]);
@@ -409,7 +412,7 @@ async function sitPastMock({ checkpoint, goal }: { checkpoint: PastCheckpoint; g
     requests: listMockWrittenRequests({ shape: option, structure: setup.structure }),
   });
 
-  const started = await prisma.$transaction((tx) =>
+  const started = await prisma.transaction((tx) =>
     sitOwnQuestions({
       goal,
       perArea: paper.questions,
@@ -501,23 +504,22 @@ async function fillMock({
   const payload = readBlockPayload(block);
 
   await Promise.all([
-    prisma.mockExam.update({
-      data: {
+    found(
+      prisma.orm.public.MockExam.where({ id: mock.id }).updateAll({
         finishedAt: ended.completedAt,
         result,
         sectionIndex: conditions.sections.length,
         status: "finished",
-      },
-      where: { id: mock.id },
-    }),
-    prisma.mockExamAnswer.createMany({
-      data: graded.map(({ answer, item }) => ({
+      }),
+    ),
+    prisma.orm.public.MockExamAnswer.createAndCount(
+      graded.map(({ answer, item }) => ({
         answer: answer ?? undefined,
         durationMs,
         itemId: item.id,
         mockExamId: mock.id,
       })),
-    }),
+    ),
     writeMockAttempts({
       checkpoint,
       durationMs,
@@ -527,8 +529,8 @@ async function fillMock({
       mockId: mock.id,
       timeLimitMs: (timeLimit * MS_PER_MINUTE) / Math.max(questions.length, 1),
     }),
-    prisma.studySessionBlock.update({
-      data: {
+    found(
+      prisma.orm.public.StudySessionBlock.where({ id: checkpoint.blockId }).updateAll({
         payload: toBlockPayload({
           ...payload,
           checkpoint: payload.checkpoint && {
@@ -540,15 +542,14 @@ async function fillMock({
           itemIds: asked.map((entry) => entry.itemId),
           skillIds,
         }),
-      },
-      where: { id: checkpoint.blockId },
-    }),
+      }),
+    ),
   ]);
 }
 
 /** Seed tooling only; grades recorded history without model calls. */
 export async function buildSeededPast({ goalId, past }: { goalId: string; past: SeededPast }) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
   // Later checkpoints must see earlier questions as already answered.
   await past.checkpoints.reduce(

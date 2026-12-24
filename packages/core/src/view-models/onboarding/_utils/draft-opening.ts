@@ -1,5 +1,5 @@
 import "server-only";
-import { type OnboardingDraft, prisma } from "@zoonk/db";
+import { type OnboardingDraft, and, countRows, listOf, prisma } from "@zoonk/db";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { getCountryDetails } from "../../../goals/_utils/goal-content-country";
 import { findOpening } from "../../../goals/find-opening";
@@ -54,10 +54,7 @@ async function readInstrumentStart({
 
   const course =
     locale &&
-    (await prisma.course.findUnique({
-      select: { id: true },
-      where: { instrumentLanguage: { instrument, language: locale } },
-    }));
+    (await prisma.orm.public.Course.where({ instrument, language: locale }).select("id").first());
 
   return {
     courseId: course?.id ?? null,
@@ -81,7 +78,9 @@ async function readDraftGuide({
   const [profile, profileState, earlierGoals] = await Promise.all([
     findLearningProfileView({ knownProfile: readLearningProfile(userId), userId }),
     readProfileQuestionState(userId),
-    prisma.goal.count({ where: { kind: { not: "explain" }, userId } }),
+    countRows(
+      prisma.orm.public.Goal.where((row) => and(row.kind.neq("explain"), row.userId.eq(userId))),
+    ),
   ]);
 
   const created = { details, kind: draft.kind, planRevealedAt: null, replacesGoalId: null };
@@ -154,7 +153,7 @@ export async function readDraftOpening({
     audience: null,
     contentCountry: goal.contentCountry?.code ?? draft.contentCountry ?? null,
     details,
-    hasMaterial: sourceIds.length > 0,
+    hasMaterial: listOf(sourceIds).length > 0,
     kind: draft.kind,
     language: draft.language,
     primaryCourseId: start?.courseId ?? null,

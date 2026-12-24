@@ -77,9 +77,10 @@ async function recordPracticeAnswer(
 ): Promise<MistakePracticeAnswerResult> {
   const { userId } = learner;
 
-  const missed = await prisma.mistake.findFirst({
-    where: { ...visibleMistakeWhere, ...mistakesOf(learner), id: mistakeId },
-  });
+  const missed = await prisma.orm.public.Mistake.where(visibleMistakeWhere)
+    .where(mistakesOf(learner))
+    .where({ id: mistakeId })
+    .first();
 
   const ruleQuestion = missed ? null : await findRuleMistake({ learner, questionId: mistakeId });
   const mistake = missed ?? ruleQuestion;

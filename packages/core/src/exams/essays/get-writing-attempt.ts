@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, jsonAt, or, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { getLearnerSession } from "../../users/get-session";
@@ -32,15 +32,15 @@ async function findRewriteBlock({
     return null;
   }
 
-  const block = await prisma.studySessionBlock.findFirst({
-    where: {
-      kind: "produce",
-      payload: { equals: itemId, path: ["itemIds", "0"] },
-      session: { userId },
-      sessionId,
-      status: { not: "skipped" },
-    },
-  });
+  const block = await prisma.orm.public.StudySessionBlock.where((row, tools) =>
+    and(
+      row.kind.eq("produce"),
+      jsonAt(tools, row.payload, ["itemIds", "0"]).eq(itemId),
+      row.session.some((sessionRow) => sessionRow.userId.eq(userId)),
+      row.sessionId.eq(sessionId),
+      row.status.neq("skipped"),
+    ),
+  ).first();
 
   const current = block && readBlockPayload(block).writing?.admissionId;
 
@@ -56,10 +56,12 @@ async function findRewriteBlock({
     return null;
   }
 
-  const rewritten = await prisma.attempt.findFirst({
-    select: { id: true },
-    where: { id: getWritingAttemptId({ admissionId: current, itemId }), userId },
-  });
+  const rewritten = await prisma.orm.public.Attempt.where({
+    id: getWritingAttemptId({ admissionId: current, itemId }),
+    userId,
+  })
+    .select("id")
+    .first();
 
   return rewritten ? null : block.id;
 }
@@ -73,26 +75,24 @@ export async function getWritingAttempt(attemptId: string) {
 
   const userId = session.user.id;
 
+  const organizationId = session.site?.organizationId;
+
   const attempt = isUuid(attemptId)
-    ? await prisma.attempt.findFirst({
-        select: {
-          answer: true,
-          answeredAt: true,
-          mockExam: { select: { goalId: true } },
-          studySession: { select: { goalId: true } },
-          studySessionId: true,
-        },
-        where: {
-          id: attemptId,
-          userId,
-          ...(session.site && {
-            OR: [
-              { studySession: { goal: { organizationId: session.site.organizationId } } },
-              { mockExam: { goal: { organizationId: session.site.organizationId } } },
-            ],
-          }),
-        },
-      })
+    ? await prisma.orm.public.Attempt.where({ id: attemptId, userId })
+        .with(
+          (query) =>
+            organizationId &&
+            query.where((row) =>
+              or(
+                row.studySession.some((day) => day.goal.some({ organizationId })),
+                row.mockExam.some((mock) => mock.goal.some({ organizationId })),
+              ),
+            ),
+        )
+        .select("answer", "answeredAt", "studySessionId")
+        .include("mockExam", (mockExam) => mockExam.select("goalId"))
+        .include("studySession", (studySession) => studySession.select("goalId"))
+        .first()
     : null;
 
   if (!attempt) {
@@ -109,7 +109,7 @@ export async function getWritingAttempt(attemptId: string) {
   const { admissionId } = answer.conditions;
 
   const [item, blockId, previous] = await Promise.all([
-    answer.mockPrompt ? null : prisma.item.findUnique({ where: { id: itemId } }),
+    answer.mockPrompt ? null : prisma.orm.public.Item.where({ id: itemId }).first(),
     findRewriteBlock({ admissionId, attemptId, itemId, sessionId: attempt.studySessionId, userId }),
     findPreviousGrade({ ...attempt, itemId, userId, version: answer.conditions.version }),
   ]);

@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import { type StudySessionBlock, type TransactionClient, toJson } from "@zoonk/db";
 import { readBlockPayload } from "../block-payload";
 import { oweBlockCompletion } from "../settle-owed-session-day";
 import { type StoryFacts } from "../story-facts";
@@ -35,9 +35,15 @@ export async function completeDrillBlock(
     timing: pausedBlockTiming({ block, now }),
   };
 
-  const { count } = await tx.studySessionBlock.updateMany({
-    data: { brainPower, completedAt: now, payload, startedAt, status: "completed" },
-    where: { id: block.id, status: "active" },
+  const count = await tx.orm.public.StudySessionBlock.where({
+    id: block.id,
+    status: "active",
+  }).updateAndCount({
+    brainPower,
+    completedAt: now,
+    payload: toJson(payload),
+    startedAt,
+    status: "completed",
   });
 
   if (count > 0) {

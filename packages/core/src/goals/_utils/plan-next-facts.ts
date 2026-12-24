@@ -1,5 +1,5 @@
 import "server-only";
-import { type CourseLevel, prisma, sql } from "@zoonk/db";
+import { CourseLevel, queryRows, sql } from "@zoonk/db";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 
 export type PlanNextFacts = {
@@ -25,7 +25,8 @@ export async function loadPlanNextFacts(
       ? sql`p.id = ANY(${[...scope.planIds]}::uuid[])`
       : sql`g.user_id = ${scope.userId}::uuid AND g.status <> 'archived'`;
 
-  return prisma.$queryRaw<PlanNextFacts[]>`
+  const rows = await queryRows(
+    sql`
     SELECT
       p.id AS "planId",
       p.goal_id AS "goalId",
@@ -67,5 +68,18 @@ export async function loadPlanNextFacts(
         ORDER BY i.position ASC
         LIMIT 1
     ) next ON true
-    WHERE ${where}`;
+    WHERE ${where}`,
+    {
+      goalId: "pg/text@1",
+      nextChapterId: { codecId: "pg/text@1", nullable: true },
+      nextLevel: { codecId: "pg/text@1", nullable: true },
+      planId: "pg/text@1",
+      stage: { codecId: "pg/int4@1", nullable: true },
+    },
+  );
+
+  return rows.map((row) => ({
+    ...row,
+    nextLevel: Object.values(CourseLevel).find((level) => level === row.nextLevel) ?? null,
+  }));
 }

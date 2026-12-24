@@ -12,8 +12,7 @@ export async function subscribeEmailToNewsletter({
   locale,
   source,
 }: NewsletterSignupInput & { source: Exclude<NewsletterSource, "app"> }): Promise<void> {
-  await prisma.newsletterSubscriber.createMany({
-    data: [{ email, locale, source }],
-    skipDuplicates: true,
+  await prisma.orm.public.NewsletterSubscriber.createAndCount([{ email, locale, source }], {
+    onConflict: "skip",
   });
 }

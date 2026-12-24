@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
@@ -53,11 +53,12 @@ describe("learner code run admission", () => {
     await expect(runLearnerProgram(admitted)).resolves.toStrictEqual({ status: "alreadyRunning" });
     expect(sandboxDriver.fork).not.toHaveBeenCalled();
 
-    const [row] = await prisma.codeRun.findMany({ where: { userId: user.id } });
+    const [row] = await prisma.orm.public.CodeRun.where({ userId: user.id }).all();
 
-    const [charge] = await prisma.usageRecord.findMany({
-      where: { kind: "codeRun", userId: user.id },
-    });
+    const [charge] = await prisma.orm.public.UsageRecord.where({
+      kind: "codeRun",
+      userId: user.id,
+    }).all();
 
     expect(charge).toMatchObject({
       costMicros: sandboxCostMicros(admitted.language),
@@ -88,9 +89,9 @@ describe("learner code run admission", () => {
     const second = await finish(await runLearnerProgram(program()));
     await finish(await runLearnerProgram(program()));
 
-    const rows = await prisma.codeRun.findMany({
-      where: { id: { in: [first.runId, second.runId] } },
-    });
+    const rows = await prisma.orm.public.CodeRun.where((row) =>
+      row.id.in([first.runId, second.runId]),
+    ).all();
 
     expect(new Set(rows.map(({ sandboxName }) => sandboxName)).size).toBe(1);
     expect(sandboxDriver.fork).toHaveBeenCalledTimes(2);
@@ -130,13 +131,12 @@ describe("learner code run admission", () => {
       },
     ]);
 
-    await expect(prisma.codeRun.findUnique({ where: { id: lost.runId } })).resolves.toMatchObject({
-      finishedAt: expect.any(Date),
-      stop: "unavailable",
-    });
+    await expect(
+      prisma.orm.public.CodeRun.where({ id: lost.runId }).first(),
+    ).resolves.toMatchObject({ finishedAt: expect.any(Date), stop: "unavailable" });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "codeRun", userId: user.id } }),
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "codeRun", userId: user.id })),
     ).resolves.toBe(1);
   });
 
@@ -162,7 +162,7 @@ describe("learner code run admission", () => {
     expect(sandboxDriver.fork).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "codeRun", userId: user.id } }),
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "codeRun", userId: user.id })),
     ).resolves.toBe(2);
   });
 
@@ -201,10 +201,9 @@ describe("learner code run admission", () => {
       }),
     ).rejects.toThrow("Stream closed");
 
-    await expect(prisma.codeRun.findFirst({ where: { userId: user.id } })).resolves.toMatchObject({
-      finishedAt: expect.any(Date),
-      stop: "unavailable",
-    });
+    await expect(
+      prisma.orm.public.CodeRun.where({ userId: user.id }).first(),
+    ).resolves.toMatchObject({ finishedAt: expect.any(Date), stop: "unavailable" });
 
     await expect(runLearnerProgram(program())).resolves.toMatchObject({ status: "start" });
   });
@@ -242,9 +241,10 @@ describe("learner code run admission", () => {
       expect(failed.stop).toBe("unavailable");
       await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(startedCost);
 
-      const records = await prisma.usageRecord.findMany({
-        where: { kind: "codeRun", userId: user.id },
-      });
+      const records = await prisma.orm.public.UsageRecord.where({
+        kind: "codeRun",
+        userId: user.id,
+      }).all();
 
       expect(records.map(({ targetId }) => targetId)).toStrictEqual([completed.runId]);
     } finally {
@@ -259,7 +259,7 @@ describe("learner code run admission", () => {
       await useIsolatedBudgetDay();
       const claimedAt = new Date();
       const [account, guest] = await Promise.all([userFixture(), userFixture()]);
-      await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+      await found(prisma.orm.public.User.where({ id: guest.id }).updateAll({ isAnonymous: true }));
       mockGuestSession(guest.id);
 
       const input = program("java");
@@ -293,7 +293,7 @@ describe("learner code run admission", () => {
 
       expect(result.stop).toBe("unavailable");
 
-      const run = await prisma.codeRun.findUnique({ where: { id: result.runId } });
+      const run = await prisma.orm.public.CodeRun.where({ id: result.runId }).first();
 
       expect(run).toMatchObject({
         finishedAt: expect.any(Date),
@@ -302,7 +302,7 @@ describe("learner code run admission", () => {
       });
 
       await expect(
-        prisma.usageRecord.count({ where: { kind: "codeRun", targetId: result.runId } }),
+        countRows(prisma.orm.public.UsageRecord.where({ kind: "codeRun", targetId: result.runId })),
       ).resolves.toBe(0);
 
       await expect(readGuestSpentMicros(claimedAt)).resolves.toBe(0);
@@ -317,15 +317,13 @@ describe("learner code run admission", () => {
     const lost = program();
     const id = randomUUID();
 
-    await prisma.codeRun.create({
-      data: {
-        id,
-        language: lost.language,
-        requestId: lost.requestId,
-        sandboxName: `run-${id}`,
-        startedAt: new Date(Date.now() - 120_000),
-        userId: user.id,
-      },
+    await prisma.orm.public.CodeRun.create({
+      id,
+      language: lost.language,
+      requestId: lost.requestId,
+      sandboxName: `run-${id}`,
+      startedAt: new Date(Date.now() - 120_000),
+      userId: user.id,
     });
 
     await expect(runLearnerProgram(lost)).resolves.toMatchObject({
@@ -352,7 +350,7 @@ describe("learner code run admission", () => {
       status: "limitReached",
     });
 
-    await expect(prisma.codeRun.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.CodeRun.where({ userId: user.id }))).resolves.toBe(0);
     expect(sandboxDriver.fork).not.toHaveBeenCalled();
   });
 
@@ -365,18 +363,19 @@ describe("learner code run admission", () => {
       mockGuestSession(user.id);
       const now = new Date();
 
-      await prisma.guestSpendDay.create({
-        data: {
-          day: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())),
-          spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
-        },
+      await prisma.orm.public.GuestSpendDay.create({
+        day: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())),
+        spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
       });
 
       await expect(runLearnerProgram(program())).resolves.toStrictEqual({
         status: "signUpRequired",
       });
 
-      await expect(prisma.codeRun.count({ where: { userId: user.id } })).resolves.toBe(0);
+      await expect(countRows(prisma.orm.public.CodeRun.where({ userId: user.id }))).resolves.toBe(
+        0,
+      );
+
       expect(sandboxDriver.fork).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();

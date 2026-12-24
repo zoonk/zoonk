@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
@@ -97,7 +97,7 @@ async function setup() {
     });
 
   await Promise.all([
-    prisma.lesson.update({ data: { title: OSMOSIS }, where: { id: osmosis?.id ?? "" } }),
+    found(prisma.orm.public.Lesson.where({ id: osmosis?.id ?? "" }).updateAll({ title: OSMOSIS })),
     answer(0, false),
     answer(1, false),
     answer(2, true),
@@ -133,10 +133,9 @@ describe("a class test whose material announces its questions", () => {
   it("keeps the lesson on his miss the teacher announced an essay on, before what he knows", async () => {
     const { nucleus, passive, plan, virus } = await setup();
 
-    const lessons = await prisma.planItem.findMany({
-      orderBy: { position: "asc" },
-      where: { kind: "lesson", planId: plan.id },
-    });
+    const lessons = await prisma.orm.public.PlanItem.where({ kind: "lesson", planId: plan.id })
+      .orderBy((row) => row.position.asc())
+      .all();
 
     const titles = lessons.map((item) => item.titleSnapshot);
     const order = lessons.map((item) => item.skillId);
@@ -187,10 +186,14 @@ const FORMAT_SKILLS = [
 ];
 
 async function listSkillTitles({ planId, skillId }: { planId: string; skillId: string }) {
-  const items = await prisma.planItem.findMany({
-    orderBy: { position: "asc" },
-    where: { kind: "lesson", planId, skillId, status: "todo" },
-  });
+  const items = await prisma.orm.public.PlanItem.where({
+    kind: "lesson",
+    planId,
+    skillId,
+    status: "todo",
+  })
+    .orderBy((row) => row.position.asc())
+    .all();
 
   return items.map((item) => item.titleSnapshot).toSorted();
 }

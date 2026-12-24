@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { formatLabel } from "@zoonk/utils/chart";
 import {
   type ProgressHistoryOptions,
@@ -72,10 +72,11 @@ async function findScoreHistoryRows({
   startDate: Date;
   userId: string;
 }): Promise<DatedAnswerCounts[]> {
-  const rows = await prisma.dailyProgress.findMany({
-    orderBy: { date: "asc" },
-    where: { date: { gte: startDate, lte: endDate }, userId },
-  });
+  const rows = await prisma.orm.public.DailyProgress.where((row) =>
+    and(row.date.gte(startDate), row.date.lte(endDate), row.userId.eq(userId)),
+  )
+    .orderBy((row) => row.date.asc())
+    .all();
 
   return rows.map((row) => toDatedAnswerCounts(row));
 }

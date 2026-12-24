@@ -1,6 +1,6 @@
 import "server-only";
 import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { interleaveByWeight } from "@zoonk/utils/interleave";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
@@ -106,6 +106,37 @@ function orderPracticeSkills({
     .map((row) => row.skillId);
 }
 
+/** What the learner has studied of these topics, and which of them hold a mistake they still see. */
+async function loadSkillMemory({
+  pool,
+  tx,
+  userId,
+}: {
+  pool: string[];
+  tx: TransactionClient;
+  userId: string;
+}) {
+  const [studied, mistakes] = await readDatabaseFacts(
+    tx,
+    () =>
+      tx.orm.public.LearnerSkill.where((row) =>
+        and(row.reps.gt(0), row.skillId.in(pool), row.userId.eq(userId)),
+      ).all(),
+    () =>
+      tx.orm.public.Mistake.where({ userId })
+        .where(openVisibleMistakeWhere)
+        .where((mistake) => mistake.skillId.in(pool))
+        .select("skillId")
+        .distinct("skillId")
+        .all(),
+  );
+
+  return {
+    missed: new Set(mistakes.map((mistake) => mistake.skillId)),
+    studiedBySkill: new Map(studied.map((row) => [row.skillId, row])),
+  };
+}
+
 /**
  * Never repeats an answer from the last day, unless `closesBlock`; review days prioritize unseen
  * questions and repeat only misses.
@@ -170,19 +201,7 @@ export async function loadPracticeItems({
   const claimed = new Set([...claims.first, ...claims.last]);
   const pool = [...new Set([...skillIds, ...claimed, ...firstSkillIds])];
 
-  const [studied, mistakes] = await readDatabaseFacts(
-    tx,
-    () => tx.learnerSkill.findMany({ where: { reps: { gt: 0 }, skillId: { in: pool }, userId } }),
-    () =>
-      tx.mistake.findMany({
-        distinct: ["skillId"],
-        select: { skillId: true },
-        where: { ...openVisibleMistakeWhere, skillId: { in: pool }, userId },
-      }),
-  );
-
-  const studiedBySkill = new Map(studied.map((row) => [row.skillId, row]));
-  const missed = new Set(mistakes.map((mistake) => mistake.skillId));
+  const { missed, studiedBySkill } = await loadSkillMemory({ pool, tx, userId });
 
   const unstudied = pool.filter(
     (skillId) =>
@@ -195,15 +214,14 @@ export async function loadPracticeItems({
   const [items, sets] = await readDatabaseFacts(
     tx,
     () =>
-      tx.item.findMany({
-        orderBy: { id: "asc" },
-        select: { difficulty: true, examBlueprintId: true, field: true, id: true, skillId: true },
-        where: {
-          ...getPracticeItemFilter({ typed }),
-          skillId: { in: candidates.filter((skillId) => !listeningSkillIds.has(skillId)) },
-          ...getItemAudienceFilter({ bank: questionBank, examBlueprintId, field, picks, userId }),
-        },
-      }),
+      tx.orm.public.Item.where(getPracticeItemFilter({ typed }))
+        .where(getItemAudienceFilter({ bank: questionBank, examBlueprintId, field, picks, userId }))
+        .where((row) =>
+          row.skillId.in(candidates.filter((skillId) => !listeningSkillIds.has(skillId))),
+        )
+        .orderBy((row) => row.id.asc())
+        .select("difficulty", "examBlueprintId", "field", "id", "skillId")
+        .all(),
     () =>
       listItemSetsForSkills({
         bank: questionBank,

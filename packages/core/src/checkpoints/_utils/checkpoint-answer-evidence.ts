@@ -1,3 +1,4 @@
+import { type Filter, or } from "@zoonk/db";
 import { type BlockPayload, getSavedQuestionIds } from "../../sessions/block-payload";
 import { isTricksterDuel } from "../../sessions/brain-power";
 
@@ -42,28 +43,27 @@ export function getCheckpointQuestionCount({
   return new Set([...answeredItemIds, ...askableItemIds]).size;
 }
 
-export function getSessionAttemptTarget(payload: BlockPayload, itemId: string) {
+export function getSessionAttemptTarget(payload: BlockPayload, itemId: string): Filter<"Attempt"> {
   if (getSavedQuestionIds(payload).includes(itemId)) {
-    return { id: itemId };
+    return (attempt) => attempt.id.eq(itemId);
   }
 
   if (!countsOwnAnswersOnly(payload)) {
-    return { itemId };
+    return (attempt) => attempt.itemId.eq(itemId);
   }
 
   const stored = payload.checkpointAnswers.find((answer) => answer.itemId === itemId);
-  return { id: { in: stored ? [stored.attemptId] : [] } };
+  return (attempt) => attempt.id.in(stored ? [stored.attemptId] : []);
 }
 
-export function getAnswerTargets(payload: BlockPayload, itemIds: string[]) {
-  const stored = {
-    id: {
-      in: [
-        ...payload.checkpointAnswers.map((answer) => answer.attemptId),
-        ...getSavedQuestionIds(payload),
-      ],
-    },
-  };
+export function getAnswerTargets(payload: BlockPayload, itemIds: string[]): Filter<"Attempt"> {
+  const storedIds = [
+    ...payload.checkpointAnswers.map((answer) => answer.attemptId),
+    ...getSavedQuestionIds(payload),
+  ];
 
-  return countsOwnAnswersOnly(payload) ? [stored] : [{ itemId: { in: itemIds } }, stored];
+  return (attempt) =>
+    countsOwnAnswersOnly(payload)
+      ? attempt.id.in(storedIds)
+      : or(attempt.itemId.in(itemIds), attempt.id.in(storedIds));
 }

@@ -172,14 +172,12 @@ describe("profile write analytics", () => {
       userId: user.id,
     });
 
-    await prisma.profileAnswer.create({
-      data: {
-        answeredAt: new Date(),
-        outcome: "answered",
-        question: "watch",
-        userId: user.id,
-        version: 1,
-      },
+    await prisma.orm.public.ProfileAnswer.create({
+      answeredAt: new Date(),
+      outcome: "answered",
+      question: "watch",
+      userId: user.id,
+      version: 1,
     });
 
     const flush = runDeferredWork();

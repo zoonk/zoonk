@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -106,7 +106,7 @@ describe("learning profile request facts", () => {
     }
 
     await learningProfileFixture({ activeGoalId: selected.id, userId: owner.id });
-    await prisma.goal.update({ data: { userId: other.id }, where: { id: selected.id } });
+    await found(prisma.orm.public.Goal.where({ id: selected.id }).updateAll({ userId: other.id }));
     mockSession(owner.id);
 
     await expect(getActiveGoalId()).resolves.toBeNull();
@@ -178,10 +178,12 @@ describe("learning profile request facts", () => {
     const profile = await learningProfileFixture({ soundsEnabled: false, userId: user.id });
     vi.spyOn(profileFacts, "readLearningProfile").mockResolvedValue(profile);
 
-    await prisma.userLearningProfile.update({
-      data: { activeGoalId: goal.id, soundsEnabled: true },
-      where: { userId: user.id },
-    });
+    await found(
+      prisma.orm.public.UserLearningProfile.where({ userId: user.id }).updateAll({
+        activeGoalId: goal.id,
+        soundsEnabled: true,
+      }),
+    );
 
     await expect(findActiveGoalId(user.id)).resolves.toBe(goal.id);
 

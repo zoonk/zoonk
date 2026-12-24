@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, executeSql, found, sql } from "@zoonk/db";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../../cache/tags";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
@@ -29,7 +29,8 @@ async function recordLevelTestAnswer(
   const answers = JSON.stringify([record.answer]);
   const questions = JSON.stringify([record.question]);
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     INSERT INTO anonymous_level_tests
       (id, language, target_language, bank_run_id, start_score, answers, questions)
     VALUES (
@@ -38,7 +39,9 @@ async function recordLevelTestAnswer(
     )
     ON CONFLICT (id) DO UPDATE SET
       answers = anonymous_level_tests.answers || EXCLUDED.answers,
-      questions = anonymous_level_tests.questions || EXCLUDED.questions`;
+      questions = anonymous_level_tests.questions || EXCLUDED.questions`,
+    tx,
+  );
 }
 
 /** Returns false if progress changed since `from`; callers must reload rather than overwrite it. */
@@ -54,7 +57,7 @@ export async function saveLevelTestProgress({
   record?: LevelTestAnswerRecord;
 }): Promise<boolean> {
   const saved = await writeLearnerChange({ userId: goal.userId }, async (tx) => {
-    const current = await tx.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const current = await tx.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
     if (
       !canWriteLevelTest(current, from) ||
@@ -63,10 +66,11 @@ export async function saveLevelTestProgress({
       return unchanged(false);
     }
 
-    await tx.goal.update({
-      data: { details: levelTestDetailsWithProgress(current, progress) },
-      where: { id: goal.id },
-    });
+    await found(
+      tx.orm.public.Goal.where({ id: goal.id }).updateAll({
+        details: levelTestDetailsWithProgress(current, progress),
+      }),
+    );
 
     if (record) {
       await recordLevelTestAnswer(tx, record);

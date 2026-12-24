@@ -1,15 +1,13 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { queryRows, sql } from "@zoonk/db";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { LIST_PAGE_SIZE, countPages, getPageOffset, toListPage } from "../_utils/list-page";
-import { type AskedProblem, type ProblemSummary, askedProblems } from "./_utils/asked-problems";
+import { ASKED_COLUMNS, type ProblemSummary, askedProblems } from "./_utils/asked-problems";
 
 export type { ProblemSummary } from "./_utils/asked-problems";
 
 export type ProblemList = { page: number; pages: number; problems: ProblemSummary[] };
-
-type ListedRow = AskedProblem & { total: number };
 
 async function listGroup({
   hasLesson,
@@ -20,12 +18,15 @@ async function listGroup({
   organizationId: string;
   page: number;
 }): Promise<ProblemList> {
-  const rows = await prisma.$queryRaw<ListedRow[]>`
+  const rows = await queryRows(
+    sql`
     SELECT *, (count(*) OVER ())::int AS total FROM (${askedProblems(organizationId)}) asked
     WHERE "hasLesson" = ${hasLesson}
     ORDER BY people + tickets DESC, id
     LIMIT ${LIST_PAGE_SIZE} OFFSET ${getPageOffset(page)}
-  `;
+  `,
+    { ...ASKED_COLUMNS, total: "pg/int4@1" },
+  );
 
   return {
     page,

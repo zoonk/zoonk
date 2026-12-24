@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { prisma, related } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheLife, cacheTag } from "next/cache";
 import {
@@ -8,6 +8,7 @@ import {
   getLibraryLessonCacheTag,
 } from "../../cache/tags";
 import { canViewLibraryRow, filterVisibleLibraryRows } from "../_utils/library-visibility";
+import { LESSON_COLUMNS } from "../lessons/lesson-columns";
 import { getDefaultLessonMinutes } from "../lessons/lesson-minutes";
 
 async function getCachedLibraryChapter(chapterId: string) {
@@ -15,16 +16,14 @@ async function getCachedLibraryChapter(chapterId: string) {
   cacheLife("catalog");
   cacheTag(getLibraryChapterCacheTag(chapterId));
 
-  const chapter = await prisma.chapter.findUnique({
-    include: {
-      homeCourse: { select: { id: true, language: true, slug: true, title: true } },
-      lessons: {
-        include: { lesson: { omit: { spec: true, summary: true } } },
-        orderBy: { position: "asc" },
-      },
-    },
-    where: { id: chapterId },
-  });
+  const chapter = await prisma.orm.public.Chapter.where({ id: chapterId })
+    .include("homeCourse", (course) => course.select("id", "language", "slug", "title"))
+    .include("lessons", (placements) =>
+      placements
+        .orderBy((placement) => placement.position.asc())
+        .include("lesson", (lesson) => lesson.select(...LESSON_COLUMNS)),
+    )
+    .first();
 
   if (chapter?.homeCourse) {
     cacheTag(getCourseCacheTag(chapter.homeCourse.id));
@@ -49,11 +48,10 @@ export async function getLibraryChapter({ chapterId }: { chapterId: string }) {
   }
 
   const lessons = await filterVisibleLibraryRows(
-    chapter.lessons.map(({ lesson, position }) => ({
-      ...lesson,
-      estimatedMinutes: getDefaultLessonMinutes(lesson),
-      position,
-    })),
+    chapter.lessons.map(({ lesson: placed, position }) => {
+      const lesson = related(placed);
+      return { ...lesson, estimatedMinutes: getDefaultLessonMinutes(lesson), position };
+    }),
     "lesson",
   );
 

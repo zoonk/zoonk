@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, found } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getGoalStartLevel } from "../../library/curriculum/goal-course-level";
 import { goalOpeningSkillSchema } from "../../library/curriculum/opening-graph";
@@ -20,31 +20,29 @@ export async function markOpeningStarted(
   tx: TransactionClient,
   { goalId, lessonId, now }: { goalId: string; lessonId: string; now: Date },
 ): Promise<boolean> {
-  const { count } = await tx.goal.updateMany({
-    data: { openingStartedAt: now },
-    where: { id: goalId, openingLessonId: lessonId, openingStartedAt: null },
-  });
+  const count = await tx.orm.public.Goal.where({
+    id: goalId,
+    openingLessonId: lessonId,
+    openingStartedAt: null,
+  }).updateAndCount({ openingStartedAt: now });
 
   return count > 0;
 }
 
 export async function resolveReadyOpening(tx: TransactionClient, goal: OpeningGoal) {
-  const found = await findOpening(goal, tx);
+  const opening = await findOpening(goal, tx);
 
-  return found?.ready
-    ? { openingLessonId: found.lesson.id, openingSkill: found.skill }
-    : { openingLessonId: null, openingSkill: DbNull };
+  return opening?.ready
+    ? { openingLessonId: opening.lesson.id, openingSkill: opening.skill }
+    : { openingLessonId: null, openingSkill: null };
 }
 
 /** Nothing once the plan exists: saving its path settles the first lesson. */
 export async function refreshReadyOpening(tx: TransactionClient, goalId: string): Promise<void> {
-  const goal = await tx.goal.findUniqueOrThrow({
-    include: {
-      goalSources: { select: { sourceId: true }, take: 1, where: { origin: "upload" } },
-      plan: { select: { graph: true } },
-    },
-    where: { id: goalId },
-  });
+  const goal = await tx.orm.public.Goal.where({ id: goalId })
+    .include("goalSources", (rows) => rows.where({ origin: "upload" }).limit(1).select("sourceId"))
+    .include("plan", (rows) => rows.select("graph"))
+    .firstOrThrow();
 
   if (
     parsePlanGraph(goal.plan?.graph).skills.length > 0 ||
@@ -68,6 +66,6 @@ export async function refreshReadyOpening(tx: TransactionClient, goalId: string)
     saved?.skill.level === getGoalStartLevel({ details, kind: goal.kind });
 
   if (next.openingLessonId || !fits) {
-    await tx.goal.update({ data: next, where: { id: goalId } });
+    await found(tx.orm.public.Goal.where({ id: goalId }).updateAll(next));
   }
 }

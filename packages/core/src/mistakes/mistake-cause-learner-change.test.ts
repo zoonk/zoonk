@@ -35,15 +35,15 @@ describe(resolveMistakeCause, () => {
     await resolveMistakeCause({ cause: CAUSE, mistakeId: mistake.id, userId: user.id });
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      prisma.orm.public.Mistake.where({ id: mistake.id }).firstOrThrow(),
     ).resolves.toMatchObject({ cause: "trap" });
 
     await expect(
-      prisma.attempt.findUniqueOrThrow({ where: { id: original.id } }),
+      prisma.orm.public.Attempt.where({ id: original.id }).firstOrThrow(),
     ).resolves.toMatchObject({ cause: "trap" });
 
     await expect(
-      prisma.attempt.findUniqueOrThrow({ where: { id: later.id } }),
+      prisma.orm.public.Attempt.where({ id: later.id }).firstOrThrow(),
     ).resolves.toMatchObject({ cause: null });
   });
 
@@ -58,7 +58,7 @@ describe(resolveMistakeCause, () => {
     ).resolves.toBeNull();
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: settled.id } }),
+      prisma.orm.public.Mistake.where({ id: settled.id }).firstOrThrow(),
     ).resolves.toMatchObject({ cause: "time" });
   });
 
@@ -73,7 +73,7 @@ describe(resolveMistakeCause, () => {
     ).rejects.toThrow("model down");
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: open.id } }),
+      prisma.orm.public.Mistake.where({ id: open.id }).firstOrThrow(),
     ).resolves.toMatchObject({ cause: null });
   });
 });

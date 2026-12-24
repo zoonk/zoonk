@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -44,7 +44,7 @@ async function setup(examBlueprintId?: string) {
 
   await createGoalPath({ goalId: goal.id, graph: library.graph });
   mockSession(user.id);
-  const read = () => prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+  const read = () => prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow();
   return { goal, library, read, user };
 }
 
@@ -134,10 +134,13 @@ describe("saved input writers", () => {
     const lesson = library.lessons[0]!;
     const workflowRunId = randomUUID();
 
-    await prisma.lesson.update({
-      data: { contentRunId: workflowRunId, contentStatus: "running", ownerId: user.id },
-      where: { id: lesson.id },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({
+        contentRunId: workflowRunId,
+        contentStatus: "running",
+        ownerId: user.id,
+      }),
+    );
 
     const renew = vi
       .spyOn(refresh, "refreshGoalPath")
@@ -153,7 +156,7 @@ describe("saved input writers", () => {
     await expect(holdBackLessonDraft(input)).rejects.toThrow("Refresh interrupted");
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ setAsideAt: expect.any(Date) });
 
     await expect(holdBackLessonDraft(input)).resolves.toStrictEqual({ setAside: true });
@@ -165,10 +168,13 @@ describe("saved input writers", () => {
     const lesson = library.lessons[0]!;
     const runId = randomUUID();
 
-    await prisma.lesson.update({
-      data: { contentRunId: runId, contentStatus: "running", ownerId: user.id },
-      where: { id: lesson.id },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({
+        contentRunId: runId,
+        contentStatus: "running",
+        ownerId: user.id,
+      }),
+    );
 
     const before = await read();
 
@@ -185,7 +191,7 @@ describe("saved input writers", () => {
 
     expect(saved.inputVersion).toBeGreaterThan(before.inputVersion);
 
-    const changes = await prisma.planChange.findMany({ where: { planId: saved.id } });
+    const changes = await prisma.orm.public.PlanChange.where({ planId: saved.id }).all();
 
     expect(changes).toStrictEqual(
       expect.arrayContaining([
@@ -198,9 +204,11 @@ describe("saved input writers", () => {
     );
 
     await expect(
-      prisma.planItem.findFirst({
-        where: { lessonId: lesson.id, planId: saved.id, status: "todo" },
-      }),
+      prisma.orm.public.PlanItem.where({
+        lessonId: lesson.id,
+        planId: saved.id,
+        status: "todo",
+      }).first(),
     ).resolves.toBeNull();
   });
 });

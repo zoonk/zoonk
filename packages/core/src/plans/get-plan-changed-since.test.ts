@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -54,10 +54,11 @@ describe(getPlanChangedSince, () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     afterRead(readAt);
 
-    await prisma.goal.update({
-      data: { details: { focusTest: { pausedAt: new Date().toISOString() } } },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        details: { focusTest: { pausedAt: new Date().toISOString() } },
+      }),
+    );
 
     vi.useRealTimers();
 
@@ -71,7 +72,11 @@ describe(getPlanChangedSince, () => {
 
     vi.useFakeTimers({ toFake: ["Date"] });
     afterRead(readAt);
-    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: planned.id } });
+
+    await found(
+      prisma.orm.public.Lesson.where({ id: planned.id }).updateAll({ contentStatus: "completed" }),
+    );
+
     vi.useRealTimers();
 
     await expect(
@@ -87,8 +92,12 @@ describe(getPlanChangedSince, () => {
     afterRead(Math.max(first.readAt, second.readAt));
 
     await Promise.all([
-      prisma.plan.update({ data: { version: { increment: 1 } }, where: { id: first.plan.id } }),
-      prisma.planItem.update({ data: { status: "done" }, where: { id: second.item.id } }),
+      found(
+        prisma.orm.public.Plan.where({ id: first.plan.id }).updateAll((current, { fns }) => ({
+          version: fns.add(current.version, 1),
+        })),
+      ),
+      found(prisma.orm.public.PlanItem.where({ id: second.item.id }).updateAll({ status: "done" })),
     ]);
 
     vi.useRealTimers();
@@ -117,10 +126,11 @@ describe(getPlanChangedSince, () => {
 
     await Promise.all([
       studySessionBlockFixture({ lessonId: lesson.id, position: 1, sessionId: first.session.id }),
-      prisma.lesson.update({
-        data: { contentStatus: "completed" },
-        where: { id: second.stopLesson.id },
-      }),
+      found(
+        prisma.orm.public.Lesson.where({ id: second.stopLesson.id }).updateAll({
+          contentStatus: "completed",
+        }),
+      ),
     ]);
 
     vi.useRealTimers();
@@ -172,9 +182,8 @@ describe(getPlanChangedSince, () => {
       vi.useFakeTimers({ toFake: ["Date"] });
       afterRead(readAt);
 
-      await prisma.course.updateMany({
-        data: { outlineStatus: "completed" },
-        where: { id: course.id },
+      await prisma.orm.public.Course.where({ id: course.id }).updateAndCount({
+        outlineStatus: "completed",
       });
 
       vi.useRealTimers();
@@ -207,10 +216,12 @@ describe(getPlanChangedSince, () => {
     const { goal, plan, readAt } = await setup();
     const askedAt = new Date(readAt - 60_000);
 
-    await prisma.plan.update({
-      data: { lessonsAskedAt: askedAt, updatedAt: askedAt },
-      where: { id: plan.id },
-    });
+    await found(
+      prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
+        lessonsAskedAt: askedAt,
+        updatedAt: askedAt,
+      }),
+    );
 
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(readAt + 15 * 60_000);

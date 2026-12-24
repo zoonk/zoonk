@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { prisma, toJson } from "@zoonk/db";
 import {
   getDatabaseUrl,
   getLocalDatabaseUrl,
@@ -39,13 +39,13 @@ if (!parsed.success) {
 }
 
 try {
-  const user = await prisma.user.findUniqueOrThrow({ select: { id: true }, where: { email } });
+  const user = await prisma.orm.public.User.where({ email }).select("id").firstOrThrow();
 
-  const session = await prisma.studySession.findFirst({
-    orderBy: { localDate: "desc" },
-    select: { blocks: { select: { position: true } }, id: true, localDate: true },
-    where: { userId: user.id },
-  });
+  const session = await prisma.orm.public.StudySession.where({ userId: user.id })
+    .orderBy((day) => day.localDate.desc())
+    .select("id", "localDate")
+    .include("blocks", (blocks) => blocks.select("position"))
+    .first();
 
   if (!session) {
     throw new Error("This learner has no study day yet. Finish a lesson as them first.");
@@ -53,16 +53,16 @@ try {
 
   const blockId = randomUUID();
 
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     const beats = await Promise.all(
       parsed.data.beats.map(async (beat) => {
         if (beat.kind === "milestone") {
           const key = { key: beat.key, kind: beat.milestoneKind, userId: user.id };
 
-          const row = await tx.milestone.upsert({
+          const row = await tx.orm.public.Milestone.upsert({
+            conflictOn: ["userId", "kind", "key"],
             create: { ...key, earnedAt: new Date(0) },
             update: { shownAt: null },
-            where: { userMilestone: key },
           });
 
           return beat.carried ? null : { ...beat, id: `milestone:${row.id}`, milestoneId: row.id };
@@ -71,18 +71,16 @@ try {
         if (beat.kind === "certificate") {
           const code = createCertificateCode();
 
-          await tx.certificate.create({
-            data: {
-              code,
-              completedOn: new Date(beat.certificate.completedOn),
-              courseLevel: beat.certificate.courseLevel,
-              issuedAt: new Date(),
-              key: blockId,
-              kind: "course",
-              language: beat.certificate.language,
-              title: beat.certificate.title,
-              userId: user.id,
-            },
+          await tx.orm.public.Certificate.create({
+            code,
+            completedOn: new Date(beat.certificate.completedOn),
+            courseLevel: beat.certificate.courseLevel,
+            issuedAt: new Date(),
+            key: blockId,
+            kind: "course",
+            language: beat.certificate.language,
+            title: beat.certificate.title,
+            userId: user.id,
           });
 
           return {
@@ -94,8 +92,10 @@ try {
         }
 
         if (beat.kind === "duelOutcome" && beat.outcome === "won") {
-          const badge = await tx.milestone.create({
-            data: { key: `trapHunter:${blockId}`, kind: "badge", userId: user.id },
+          const badge = await tx.orm.public.Milestone.create({
+            key: `trapHunter:${blockId}`,
+            kind: "badge",
+            userId: user.id,
           });
 
           return { ...beat, badgeId: badge.id, id: `duelOutcome:${blockId}` };
@@ -113,35 +113,33 @@ try {
 
     const opening = story.beats[0];
 
-    await tx.studySessionBlock.create({
-      data: {
-        brainPower: fixture?.brainPower ?? 0,
-        completedAt: new Date(),
-        finishedOn: session.localDate,
-        id: blockId,
-        kind: opening?.kind === "done" ? opening.taskKind : "checkpoint",
-        payload: {
-          ...(opening?.kind === "duelOutcome" && {
-            checkpoint: {
-              kind: "boss",
-              mock: false,
-              passMark: opening.passMark,
-              rematch: false,
-              timeLimitMinutes: null,
-            },
-          }),
-          story,
-          title: "Waves",
-        },
-        position: Math.max(0, ...session.blocks.map(({ position }) => position + 1)),
-        sessionId: session.id,
-        status: "completed",
-      },
+    await tx.orm.public.StudySessionBlock.create({
+      brainPower: fixture?.brainPower ?? 0,
+      completedAt: new Date(),
+      finishedOn: session.localDate,
+      id: blockId,
+      kind: opening?.kind === "done" ? opening.taskKind : "checkpoint",
+      payload: toJson({
+        ...(opening?.kind === "duelOutcome" && {
+          checkpoint: {
+            kind: "boss",
+            mock: false,
+            passMark: opening.passMark,
+            rematch: false,
+            timeLimitMinutes: null,
+          },
+        }),
+        story,
+        title: "Waves",
+      }),
+      position: Math.max(0, ...session.blocks.map(({ position }) => position + 1)),
+      sessionId: session.id,
+      status: "completed",
     });
   });
 
   process.stderr.write("Added to the learner's latest day.\n");
   process.stdout.write(`/v1/study-sessions/${session.id}/blocks/${blockId}/completions\n`);
 } finally {
-  await prisma.$disconnect();
+  await prisma.close();
 }

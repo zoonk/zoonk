@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
   examBlueprintFixture,
@@ -124,7 +124,7 @@ describe(approveFreshnessCommand, () => {
       approved({ command: "checkNow", target: { kind: "source", sourceId: randomUUID() } }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    await prisma.examBlueprint.delete({ where: { id: blueprint.id } });
+    await found(prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).deleteAll());
 
     await expect(approved(checkNow)).resolves.toStrictEqual({ status: "notFound" });
   });

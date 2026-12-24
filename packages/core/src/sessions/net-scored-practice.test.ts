@@ -1,9 +1,9 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
 import { blockPracticeFixture } from "./_test-utils/block-questions";
@@ -42,7 +42,11 @@ async function netScoredPracticeDay() {
     ),
   );
 
-  await prisma.planItem.update({ data: { status: "done" }, where: { id: planItems[0]?.id } });
+  assert(planItems[0]);
+
+  await found(
+    prisma.orm.public.PlanItem.where({ id: planItems[0].id }).updateAll({ status: "done" }),
+  );
 
   await learnerSkillFixture({
     due: new Date("2026-10-05T00:00:00Z"),
@@ -163,10 +167,12 @@ describe("net-scored practice", () => {
 
     const blueprint = await examBlueprintFixture({ structure: NET_SCORED_EXAM_STRUCTURE });
 
-    await prisma.goal.update({
-      data: { examBlueprintId: blueprint.id, kind: "exam" },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        examBlueprintId: blueprint.id,
+        kind: "exam",
+      }),
+    );
 
     await expect(practiceArea(chapters[1]?.id)).resolves.toMatchObject({
       block: { kind: "practice", netScored: true },

@@ -1,11 +1,11 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, queryRows, sql } from "@zoonk/db";
 import { handedInSql } from "../../exams/mocks/_utils/handed-in-mock";
 import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 import { NOTICE_SOURCE } from "../../plans/plan-change-contract";
 import { ONBOARDING_STEP_KEYS, type OnboardingStepKey } from "../catalog";
 
-type StepFacts = Record<OnboardingStepKey, boolean>;
+const BOOLEAN = "pg/bool@1" as const;
 
 /**
  * What the learner did, read from records their own writes leave, account-wide. Skips, defaults
@@ -13,10 +13,11 @@ type StepFacts = Record<OnboardingStepKey, boolean>;
  * neither an answer read from their goals nor a change the system made to their plan counts.
  */
 export async function loadEarnedSteps(
-  client: Pick<TransactionClient, "$queryRaw">,
+  client: TransactionClient,
   userId: string,
 ): Promise<OnboardingStepKey[]> {
-  const [row] = await client.$queryRaw<StepFacts[]>`
+  const [row] = await queryRows(
+    sql`
     WITH own_goals AS (
       SELECT id, kind, details, plan_revealed_at, opening_lesson_id, status
       FROM goals WHERE user_id = ${userId}::uuid
@@ -104,7 +105,36 @@ export async function loadEarnedSteps(
         EXISTS (SELECT 1 FROM mock_exams WHERE user_id = ${userId}::uuid AND ${handedInSql})
         OR EXISTS (SELECT 1 FROM events WHERE kind = 'mock')
       ) AS "mock",
-      EXISTS (SELECT 1 FROM finished_blocks WHERE kind = 'produce') AS "essay"`;
+      EXISTS (SELECT 1 FROM finished_blocks WHERE kind = 'produce') AS "essay"`,
+    {
+      askBuddy: BOOLEAN,
+      call: BOOLEAN,
+      challenge: BOOLEAN,
+      chapterTest: BOOLEAN,
+      courseGoal: BOOLEAN,
+      editPlan: BOOLEAN,
+      essay: BOOLEAN,
+      examGoal: BOOLEAN,
+      explain: BOOLEAN,
+      focus: BOOLEAN,
+      goal: BOOLEAN,
+      languageGoal: BOOLEAN,
+      lesson: BOOLEAN,
+      levelTest: BOOLEAN,
+      mindMap: BOOLEAN,
+      mistakes: BOOLEAN,
+      mock: BOOLEAN,
+      pathPractice: BOOLEAN,
+      personalize: BOOLEAN,
+      placement: BOOLEAN,
+      plan: BOOLEAN,
+      pronunciation: BOOLEAN,
+      review: BOOLEAN,
+      saveLesson: BOOLEAN,
+      upload: BOOLEAN,
+    },
+    client,
+  );
 
   if (!row) {
     throw new Error("The onboarding step facts returned no row");

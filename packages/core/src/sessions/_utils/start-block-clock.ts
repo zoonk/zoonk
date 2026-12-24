@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import { type StudySessionBlock, type TransactionClient, found } from "@zoonk/db";
 import { readBlockPayload } from "../block-payload";
 import { pauseOtherStudyBlocks, pausedBlockTiming } from "./block-timing";
 
@@ -15,27 +15,27 @@ export async function startBlockClock({
   tx: TransactionClient;
 }) {
   // Filling a checkpoint may have replaced its payload since the start read.
-  const filled = await tx.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+  const filled = await tx.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow();
   const payload = readBlockPayload(filled);
 
   await pauseOtherStudyBlocks({ blockId: block.id, lockedIds, now, tx });
 
-  const started = await tx.studySessionBlock.update({
-    data: {
-      payload: {
-        ...payload,
-        timing: {
-          ...pausedBlockTiming({ block: filled, now }),
-          activeAt: now.toISOString(),
-          clock: null,
+  const started = await found(
+    tx.orm.public.StudySessionBlock.where({ id: block.id })
+      .select("id", "kind", "lessonId", "startedAt", "status")
+      .updateAll({
+        payload: {
+          ...payload,
+          timing: {
+            ...pausedBlockTiming({ block: filled, now }),
+            activeAt: now.toISOString(),
+            clock: null,
+          },
         },
-      },
-      startedAt: filled.startedAt ?? now,
-      status: "active",
-    },
-    select: { id: true, kind: true, lessonId: true, startedAt: true, status: true },
-    where: { id: block.id },
-  });
+        startedAt: filled.startedAt ?? now,
+        status: "active",
+      }),
+  );
 
   return { block: started, status: "ready" as const };
 }

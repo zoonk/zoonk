@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, countRows, or, related } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { ZodError } from "zod";
 import { asStoredJson } from "../../_utils/stored-json";
 import { parseItemContent } from "../../library/items/item-content";
-import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { isCurrentStep } from "../../library/lessons/lesson-versions";
 import { toMathCheckContent } from "../../library/steps/_utils/math-check-content";
 import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
 import {
@@ -30,10 +30,15 @@ export function findAskingScreen(
   db: TransactionClient,
   itemId: string,
 ): Promise<AskingScreen | null> {
-  return db.step.findFirst({
-    select: { id: true, lessonId: true },
-    where: { item: { format: "numeric" }, itemId, ...CURRENT_STEPS },
-  });
+  return db.orm.public.Step.where((row, tools) =>
+    and(
+      row.item.some((item) => item.format.eq("numeric")),
+      row.itemId.eq(itemId),
+      isCurrentStep(row, tools),
+    ),
+  )
+    .select("id", "lessonId")
+    .first();
 }
 
 function classifyPath(path: string): "answerKey" | "prose" | "question" {
@@ -52,12 +57,11 @@ export async function resolveScreenItemSet(
   db: TransactionClient,
   { id, scope, screen, sent }: { id: string; scope: FixScope; screen: AskingScreen; sent: Json },
 ): Promise<Resolution<SetStored>> {
-  const item = await db.item.findUniqueOrThrow({
-    include: { skill: { select: { ownerId: true, visibility: true } } },
-    where: { id },
-  });
+  const item = await db.orm.public.Item.where({ id })
+    .include("skill", (skill) => skill.select("ownerId", "visibility"))
+    .firstOrThrow();
 
-  if (isPrivateTo(scope, item.skill)) {
+  if (isPrivateTo(scope, related(item.skill))) {
     return refuse(PRIVATE_CONTENT);
   }
 
@@ -82,7 +86,7 @@ export async function resolveScreenItemSet(
     );
   }
 
-  const explanations = await db.answerExplanation.count({ where: { itemId: id } });
+  const explanations = await countRows(db.orm.public.AnswerExplanation.where({ itemId: id }));
 
   const effects: ContentFixEffect[] = [
     ...(classes.has("answerKey")
@@ -192,19 +196,17 @@ export async function numericScreenProblem(
     return null;
   }
 
-  const steps = await db.step.findMany({
-    select: {
-      content: true,
-      id: true,
-      item: { select: { content: true, id: true } },
-      lesson: { select: { language: true } },
-    },
-    where: {
-      OR: [{ id: { in: [...screens.keys()] } }, { itemId: { in: [...items.keys()] } }],
-      item: { format: "numeric" },
-      ...CURRENT_STEPS,
-    },
-  });
+  const steps = await db.orm.public.Step.where((row, tools) =>
+    and(
+      or(row.id.in([...screens.keys()]), row.itemId.in([...items.keys()])),
+      row.item.some((item) => item.format.eq("numeric")),
+      isCurrentStep(row, tools),
+    ),
+  )
+    .select("content", "id")
+    .include("item", (item) => item.select("content", "id"))
+    .include("lesson", (lesson) => lesson.select("language"))
+    .all();
 
   const problems = steps.map(({ content, id, item, lesson }) => {
     const screen = screens.get(id) ?? content;
@@ -215,7 +217,7 @@ export async function numericScreenProblem(
 
     const drawn = renderScreen({
       item: items.get(item.id) ?? item.content,
-      language: lesson.language,
+      language: related(lesson).language,
       screen,
     });
 

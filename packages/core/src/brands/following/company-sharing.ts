@@ -1,13 +1,11 @@
 import "server-only";
 import { endSiteLogins } from "@zoonk/auth/site-login";
-import { prisma } from "@zoonk/db";
+import { and, or, prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getFollowedBrandsCacheTag } from "../../cache/tags";
 import { getSession } from "../../users/get-session";
 import { type SharedCompany } from "../directory/contract";
 import { lockTeam } from "../team/lock-team";
-
-const AGREED = { OR: [{ consentedAt: { not: null } }, { followAgreedAt: { not: null } }] };
 
 export type SharedCompanies =
   | { companies: SharedCompany[]; status: "ready" }
@@ -25,13 +23,30 @@ export async function listSharedCompanies(): Promise<SharedCompanies> {
     return { status: "unauthorized" };
   }
 
-  const agreed = { some: { ...AGREED, userId: session.user.id } };
+  const userId = session.user.id;
 
-  const companies = await prisma.organization.findMany({
-    orderBy: [{ name: "asc" }, { id: "asc" }],
-    select: { brandSite: { select: { color: true } }, id: true, logo: true, name: true },
-    where: { OR: [{ brandPeople: agreed }, { brandHandovers: { some: { agreements: agreed } } }] },
-  });
+  const companies = await prisma.orm.public.Organization.where((company) =>
+    or(
+      company.brandPeople.some((person) =>
+        and(
+          or(person.consentedAt.isNotNull(), person.followAgreedAt.isNotNull()),
+          person.userId.eq(userId),
+        ),
+      ),
+      company.brandHandovers.some((handover) =>
+        handover.agreements.some((agreement) =>
+          and(
+            or(agreement.consentedAt.isNotNull(), agreement.followAgreedAt.isNotNull()),
+            agreement.userId.eq(userId),
+          ),
+        ),
+      ),
+    ),
+  )
+    .orderBy([(row) => row.name.asc(), (row) => row.id.asc()])
+    .select("id", "logo", "name")
+    .include("brandSite", (brandSite) => brandSite.select("color"))
+    .all();
 
   return {
     companies: companies.map(({ brandSite, id, logo, name }) => ({
@@ -61,23 +76,27 @@ export async function stopSharingWithCompany({
 
   const userId = session.user.id;
 
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     // A page changing hands, or going back, takes the same lock, so it never undoes this.
     await lockTeam(tx, brandId);
 
-    await tx.brandHandoverAgreement.deleteMany({
-      where: { handover: { organizationId: brandId }, userId },
+    await tx.orm.public.BrandHandoverAgreement.where((row) =>
+      and(
+        row.handover.some((handover) => handover.organizationId.eq(brandId)),
+        row.userId.eq(userId),
+      ),
+    ).deleteAndCount();
+
+    await tx.orm.public.BrandPerson.where({ organizationId: brandId, userId }).updateAndCount({
+      consentedAt: null,
+      followAgreedAt: null,
+      followedAt: null,
+      newsSeenAt: null,
     });
 
-    await tx.brandPerson.updateMany({
-      data: { consentedAt: null, followAgreedAt: null, followedAt: null, newsSeenAt: null },
-      where: { organizationId: brandId, userId },
-    });
-
-    const domain = await tx.brandDomain.findUnique({
-      select: { hostname: true, verifiedAt: true },
-      where: { organizationId: brandId },
-    });
+    const domain = await tx.orm.public.BrandDomain.where({ organizationId: brandId })
+      .select("hostname", "verifiedAt")
+      .first();
 
     if (domain?.verifiedAt) {
       await endSiteLogins(tx, { hostname: domain.hostname, userId });

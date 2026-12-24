@@ -19,20 +19,13 @@ describe(listCurrentUserMilestoneWins, () => {
     ];
 
     const [wins] = await Promise.all([
-      prisma.milestone.createManyAndReturn({
-        data: keys.map((id) => ({
-          earnedAt,
-          key: `trapHunter:${id}`,
-          kind: "badge",
-          userId: owner.id,
-        })),
-      }),
-      prisma.milestone.createMany({
-        data: [
-          { earnedAt, key: "otherBadge", kind: "badge", userId: owner.id },
-          { earnedAt, key: `trapHunter:${planItemId}`, kind: "badge", userId: stranger.id },
-        ],
-      }),
+      prisma.orm.public.Milestone.createAll(
+        keys.map((id) => ({ earnedAt, key: `trapHunter:${id}`, kind: "badge", userId: owner.id })),
+      ),
+      prisma.orm.public.Milestone.createAndCount([
+        { earnedAt, key: "otherBadge", kind: "badge", userId: owner.id },
+        { earnedAt, key: `trapHunter:${planItemId}`, kind: "badge", userId: stranger.id },
+      ]),
       learningEventFixture({
         contentIds: { planItemId: untitledPlanItemId },
         endedAt: earnedAt,

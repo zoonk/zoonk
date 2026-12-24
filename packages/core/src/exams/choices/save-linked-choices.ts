@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type Goal, type Plan, type TransactionClient } from "@zoonk/db";
+import { type Goal, type Plan, type TransactionClient, found } from "@zoonk/db";
 import { z } from "zod";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import {
@@ -73,15 +73,14 @@ export async function saveNamedChoices(
     return false;
   }
 
-  await tx.plan.update({
-    data: {
+  await found(
+    tx.orm.public.Plan.where({ id: plan.id }).updateAll((row, { fns }) => ({
       settings:
         named.length > 0 ? applied.state.settings : z.record(z.string(), z.json()).parse(settings),
       ...(changedGraph && { graph: z.record(z.string(), z.json()).parse(graph) }),
-      ...(names.size > 0 && { version: { increment: 1 } }),
-    },
-    where: { id: plan.id },
-  });
+      ...(names.size > 0 && { version: fns.add(row.version, 1) }),
+    })),
+  );
 
   return true;
 }

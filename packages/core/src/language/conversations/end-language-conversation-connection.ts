@@ -26,23 +26,26 @@ export async function endLanguageConversationConnection({
     return { status: "unauthorized" };
   }
 
+  const organizationId = session.site?.organizationId;
+
   if (
-    session.site &&
-    !(await prisma.languageConversation.findFirst({
-      select: { id: true },
-      where: {
-        goal: { organizationId: session.site.organizationId },
-        id: conversationId,
-        userId: session.user.id,
-      },
-    }))
+    organizationId &&
+    !(await prisma.orm.public.LanguageConversation.where({
+      id: conversationId,
+      userId: session.user.id,
+    })
+      .where((call) => call.goal.some({ organizationId }))
+      .select("id")
+      .first())
   ) {
     return { status: "notFound" };
   }
 
-  const connection = await prisma.liveCallConnection.findFirst({
-    where: { conversationId, id: connectionId, userId: session.user.id },
-  });
+  const connection = await prisma.orm.public.LiveCallConnection.where({
+    conversationId,
+    id: connectionId,
+    userId: session.user.id,
+  }).first();
 
   if (!connection) {
     return { status: "notFound" };

@@ -37,7 +37,7 @@ export async function getStaffActor(
     return { status: "unauthorized" };
   }
 
-  const user = await prisma.user.findUnique({ where: { id: access.userId } });
+  const user = await prisma.orm.public.User.where({ id: access.userId }).first();
 
   if (!user) {
     return { status: "unauthorized" };

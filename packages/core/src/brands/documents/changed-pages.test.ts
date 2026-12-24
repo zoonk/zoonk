@@ -1,5 +1,5 @@
 import { findChangedLessons } from "@zoonk/ai/tasks/brands/find-changed-lessons";
-import { type BrandDocument, type Source, prisma } from "@zoonk/db";
+import { type BrandDocument, type Source, found, prisma } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { companyWorld } from "../../_test-utils/company-world";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
@@ -27,10 +27,12 @@ function page(name: string, text: string) {
 }
 
 async function teachFrom({ lessonId, source }: { lessonId: string; source: Source }) {
-  const step = await prisma.step.findFirstOrThrow({ where: { lessonId, ...CURRENT_STEPS } });
+  const step = await prisma.orm.public.Step.where({ lessonId, ...CURRENT_STEPS }).firstOrThrow();
 
-  await prisma.stepSource.create({
-    data: { contentHash: source.contentHash, sourceId: source.id, stepId: step.id },
+  await prisma.orm.public.StepSource.create({
+    contentHash: source.contentHash,
+    sourceId: source.id,
+    stepId: step.id,
   });
 }
 
@@ -38,17 +40,18 @@ async function teachFrom({ lessonId, source }: { lessonId: string; source: Sourc
 async function taughtDocument(document: Partial<Pick<BrandDocument, "audience" | "title">> = {}) {
   const world = await companyWorld();
   const documentId = world.document.id;
-  await prisma.brandDocument.update({ data: document, where: { id: documentId } });
+  await found(prisma.orm.public.BrandDocument.where({ id: documentId }).updateAll(document));
 
   await saveDocumentPages({
     documentId,
     pages: [page("refunds", "Refunds take 30 days."), page("chain", "Clean it monthly.")],
   });
 
-  const sources = await prisma.source.findMany({
-    orderBy: { title: "desc" },
-    where: { brandDocuments: { some: { documentId } } },
-  });
+  const sources = await prisma.orm.public.Source.where((row) =>
+    row.brandDocuments.some((brandDocument) => brandDocument.documentId.eq(documentId)),
+  )
+    .orderBy((row) => row.title.desc())
+    .all();
 
   const [refunds, chain] = sources;
 
@@ -82,10 +85,13 @@ async function checkLessons(documentId: string) {
 }
 
 async function waitingFor(organizationId: string) {
-  const fixes = await prisma.contentFix.findMany({
-    orderBy: { id: "asc" },
-    where: { organizationId, proposerClientId: REWRITE_CLIENT, status: "proposed" },
-  });
+  const fixes = await prisma.orm.public.ContentFix.where({
+    organizationId,
+    proposerClientId: REWRITE_CLIENT,
+    status: "proposed",
+  })
+    .orderBy((row) => row.id.asc())
+    .all();
 
   return fixes.map(({ changes, reason, unitId }) => ({ changes, reason, unitId }));
 }
@@ -115,7 +121,7 @@ describe("a page its lessons were written from changes", () => {
       { changes: [{ op: "rewrite", why: "Refunds now take 20 days, not 30." }], unitId: lessonId },
     ]);
 
-    await expect(prisma.lesson.findUnique({ where: { id: lessonId } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.Lesson.where({ id: lessonId }).first()).resolves.toMatchObject({
       contentStatus: "completed",
     });
   });
@@ -195,7 +201,7 @@ describe("a page its lessons were written from changes", () => {
     await expect(waitingFor(organizationId)).resolves.toStrictEqual([]);
 
     await expect(
-      prisma.stepSource.findFirst({ where: { sourceId: refunds.id } }),
+      prisma.orm.public.StepSource.where({ sourceId: refunds.id }).first(),
     ).resolves.toMatchObject({ contentHash: "Refunds take 30 days. We reply fast." });
   });
 });

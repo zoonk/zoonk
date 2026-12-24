@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { productFixture } from "@zoonk/testing/fixtures/products";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
@@ -83,7 +83,7 @@ describe("a company's page as its team edits it", () => {
       company: { logo: `https://pictures.example/brands/${organizationId}/logo.webp` },
     });
 
-    await prisma.subscription.deleteMany({ where: { referenceId: organizationId } });
+    await prisma.orm.public.Subscription.where({ referenceId: organizationId }).deleteAndCount();
 
     await expect(changeBrandLogo({ image: null, organizationId })).resolves.toStrictEqual({
       status: "subscriptionNeeded",
@@ -143,7 +143,9 @@ describe("a company's page as its team edits it", () => {
 
     await change({ archive: true, id: product.id, model: "Product" });
 
-    await prisma.brandSite.update({ data: { languages: ["en", "fr"] }, where: { organizationId } });
+    await found(
+      prisma.orm.public.BrandSite.where({ organizationId }).updateAll({ languages: ["en", "fr"] }),
+    );
 
     await expect(
       publishBrandPage({
@@ -160,7 +162,7 @@ describe("a company's page as its team edits it", () => {
     await change({ id: page.id, model: "BrandPage", set: { productLines: lines } });
 
     await expect(
-      prisma.brandPage.findUniqueOrThrow({ where: { id: page.id } }),
+      prisma.orm.public.BrandPage.where({ id: page.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       productLines: [...lines, { line: "Sends an invoice in a minute.", productId: product.id }],
     });

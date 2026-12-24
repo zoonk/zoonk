@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, or, prisma } from "@zoonk/db";
 import { type FixedRow, findRowsFixedSince } from "../../content-fixes/fixed-since";
 import { type LessonStepCheckOutcome } from "../check-lesson-step";
 import { isAnswerableStep } from "../lesson-run";
@@ -67,16 +67,26 @@ async function missingLessonRows(screens: readonly Screen[]): Promise<string[]> 
 
   const [linkedWords, linkedSentences] = await Promise.all([
     words.length > 0
-      ? prisma.lessonWord.findMany({
-          select: { lessonId: true, wordId: true },
-          where: { OR: words },
-        })
+      ? prisma.orm.public.LessonWord.where((link) =>
+          or(
+            ...words.map(({ lessonId, wordId }) =>
+              and(link.lessonId.eq(lessonId), link.wordId.eq(wordId)),
+            ),
+          ),
+        )
+          .select("lessonId", "wordId")
+          .all()
       : [],
     sentences.length > 0
-      ? prisma.lessonSentence.findMany({
-          select: { lessonId: true, sentenceId: true },
-          where: { OR: sentences },
-        })
+      ? prisma.orm.public.LessonSentence.where((link) =>
+          or(
+            ...sentences.map(({ lessonId, sentenceId }) =>
+              and(link.lessonId.eq(lessonId), link.sentenceId.eq(sentenceId)),
+            ),
+          ),
+        )
+          .select("lessonId", "sentenceId")
+          .all()
       : [],
   ]);
 

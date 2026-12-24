@@ -4,7 +4,9 @@ import {
   type MockExamAnswer,
   type StudySessionBlock,
   type TransactionClient,
+  and,
   prisma,
+  related,
 } from "@zoonk/db";
 import "server-only";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
@@ -74,11 +76,9 @@ export async function findMockSitting(
   mockId: string,
 ): Promise<MockSitting | null> {
   return toSitting(
-    await client.mockExam.findUnique({ include: { answers: true }, where: { id: mockId } }),
+    await client.orm.public.MockExam.where({ id: mockId }).include("answers").first(),
   );
 }
-
-const OWNED_GOAL_INCLUDE = { examBlueprint: true, plan: { select: { settings: true } } } as const;
 
 /** Its block, goal and sitting are read side by side: each nested read would be one more round trip. */
 export async function findPlanMock({
@@ -89,15 +89,21 @@ export async function findPlanMock({
   userId: string;
 }): Promise<OwnedMock | null> {
   const [block, goal, mock] = await Promise.all([
-    prisma.studySessionBlock.findFirst({
-      include: { session: { select: { localDate: true } } },
-      where: { id, kind: "checkpoint", session: { userId } },
-    }),
-    prisma.goal.findFirst({
-      include: OWNED_GOAL_INCLUDE,
-      where: { studySessions: { some: { blocks: { some: { id } } } }, userId },
-    }),
-    prisma.mockExam.findFirst({ include: { answers: true }, where: { blockId: id, userId } }),
+    prisma.orm.public.StudySessionBlock.where((row) =>
+      and(
+        row.id.eq(id),
+        row.kind.eq("checkpoint"),
+        row.session.some((entry) => entry.userId.eq(userId)),
+      ),
+    )
+      .include("session", (rows) => rows.select("localDate"))
+      .first(),
+    prisma.orm.public.Goal.where({ userId })
+      .where((owner) => owner.studySessions.some((day) => day.blocks.some({ id })))
+      .include("examBlueprint")
+      .include("plan", (plans) => plans.select("settings"))
+      .first(),
+    prisma.orm.public.MockExam.where({ blockId: id, userId }).include("answers").first(),
   ]);
 
   const payload = block ? readBlockPayload(block) : null;
@@ -121,7 +127,7 @@ export async function findPlanMock({
     mock: toSitting(mock),
     payload,
     picks,
-    sessionDate: studySession.localDate,
+    sessionDate: related(studySession).localDate,
     structure: blueprint ? readMockStructure({ blueprint, picks }) : null,
     unpicked: readUnpickedChoices({ blueprint, picks }),
     userId,
@@ -136,14 +142,14 @@ async function findAnytimeMock({
   userId: string;
 }): Promise<OwnedMock | null> {
   const [row, goal] = await Promise.all([
-    prisma.mockExam.findFirst({
-      include: { answers: true, examBlueprint: true },
-      where: { blockId: null, id, userId },
-    }),
-    prisma.goal.findFirst({
-      include: { plan: OWNED_GOAL_INCLUDE.plan },
-      where: { mockExams: { some: { blockId: null, id } }, userId },
-    }),
+    prisma.orm.public.MockExam.where({ blockId: null, id, userId })
+      .include("answers")
+      .include("examBlueprint")
+      .first(),
+    prisma.orm.public.Goal.where({ userId })
+      .where((owner) => owner.mockExams.some({ blockId: null, id }))
+      .include("plan", (plans) => plans.select("settings"))
+      .first(),
   ]);
 
   if (!row) {

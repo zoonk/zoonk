@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, listOf, prisma } from "@zoonk/db";
 import { openVisibleMistakeWhere } from "../mistakes/_utils/visible-mistake";
 import {
   getNextProfileQuestion,
@@ -19,10 +19,8 @@ import {
 import { type OnboardingMissionKey } from "./catalog";
 import { type OnboardingMissionsView } from "./onboarding-missions-contract";
 
-type Client = TransactionClient | typeof prisma;
-
 type ViewInput = {
-  client?: Client;
+  client?: TransactionClient;
   /** The goal the learner is on, whose stops lead the path steps. */
   goalId?: string | null;
   /** Missions the request's write finished. */
@@ -55,26 +53,19 @@ async function loadTargetFacts({
   userId,
 }: Omit<ViewInput, "finished"> & {
   asksSetup: boolean;
-  client: Client;
+  client: TransactionClient;
   current: Goal | null;
 }): Promise<TargetFacts> {
   const [user, goals, mistake, profileState] = await Promise.all([
-    client.user.findUnique({ select: { isAnonymous: true }, where: { id: userId } }),
-    client.goal.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: {
-        id: true,
-        kind: true,
-        plan: { select: { _count: { select: { items: true } } } },
-        planRevealedAt: true,
-        primaryCourse: { select: { instrument: true } },
-      },
-      where: { kind: { not: "explain" }, organizationId: null, status: "active", userId },
-    }),
-    client.mistake.findFirst({
-      select: { id: true },
-      where: { ...openVisibleMistakeWhere, userId },
-    }),
+    client.orm.public.User.where({ id: userId }).select("isAnonymous").first(),
+    client.orm.public.Goal.where({ organizationId: null, status: "active", userId })
+      .where((goal) => goal.kind.neq("explain"))
+      .orderBy([(goal) => goal.createdAt.desc(), (goal) => goal.id.desc()])
+      .select("id", "kind", "planRevealedAt")
+      .include("plan", (plans) => plans.select("id").include("items", (items) => items.count()))
+      .include("primaryCourse", (courses) => courses.select("instrument"))
+      .all(),
+    client.orm.public.Mistake.where(openVisibleMistakeWhere).where({ userId }).select("id").first(),
     goalId ? loadProfileQuestionState({ client, userId }) : null,
   ]);
 
@@ -88,7 +79,7 @@ async function loadTargetFacts({
   const targets: TargetGoal[] = goals.map((goal) => ({
     id: goal.id,
     kind: goal.kind,
-    planReady: (goal.plan?._count.items ?? 0) > 0,
+    planReady: (goal.plan?.items ?? 0) > 0,
     planRevealed: goal.planRevealedAt !== null,
     playsInstrument: Boolean(goal.primaryCourse?.instrument),
   }));
@@ -128,14 +119,16 @@ export async function loadOnboardingMissionsView({
 }: ViewInput): Promise<OnboardingMissionsView | null> {
   const { goalId, userId } = input;
 
-  const [record, current] = await Promise.all([
-    client.onboardingMissions.findUnique({ where: { userId } }),
-    goalId ? client.goal.findFirst({ where: { id: goalId, userId } }) : null,
+  const [saved, current] = await Promise.all([
+    client.orm.public.OnboardingMissions.where({ userId }).first(),
+    goalId ? client.orm.public.Goal.where({ id: goalId, userId }).first() : null,
   ]);
 
-  if (!record || current?.organizationId || (record.resolvedAt && finished.length === 0)) {
+  if (!saved || current?.organizationId || (saved.resolvedAt && finished.length === 0)) {
     return null;
   }
+
+  const record = { ...saved, done: listOf(saved.done), skipped: listOf(saved.skipped) };
 
   const asksSetup = ![...record.done, ...record.skipped].some((key) =>
     ["personalize", "firstSteps"].includes(key),

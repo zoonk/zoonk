@@ -4,6 +4,10 @@ import {
   type LanguageSkill,
   type StepKind,
   type TransactionClient,
+  found,
+  queryRows,
+  sql,
+  toJson,
 } from "@zoonk/db";
 import { toCefrLevel } from "@zoonk/utils/cefr";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -53,30 +57,38 @@ export async function addSkillEvidence(
 ): Promise<void> {
   // `INSERT ... ON CONFLICT DO NOTHING`: an upsert with nothing to update isn't a database upsert
   // in Prisma, so two first answers would both try to create the row.
-  await tx.languageSkillLevel.createMany({
-    data: { language, score: startScore, skill, startScore, userId },
-    skipDuplicates: true,
-  });
+  await tx.orm.public.LanguageSkillLevel.createAndCount(
+    [{ language, score: startScore, skill, startScore, userId }],
+    { onConflict: "skip" },
+  );
 
-  await tx.$queryRaw`
+  await queryRows(
+    sql`
     SELECT "id" FROM "language_skill_levels"
     WHERE "user_id" = ${userId}::uuid
       AND "language" = ${language}
       AND "skill" = ${skill}::"LanguageSkill"
     FOR UPDATE
-  `;
+  `,
+    {},
+    tx,
+  );
 
-  const current = await tx.languageSkillLevel.findUniqueOrThrow({
-    where: { userLanguageSkill: { language, skill, userId } },
-  });
+  const current = await tx.orm.public.LanguageSkillLevel.where({
+    language,
+    skill,
+    userId,
+  }).firstOrThrow();
 
   const next = applyLevelEvidence(current, evidence);
   const raised = next.score > current.score;
 
-  await tx.languageSkillLevel.update({
-    data: { ...next, ...(raised && current.raisedAt === null && { raisedAt: new Date() }) },
-    where: { id: current.id },
-  });
+  await found(
+    tx.orm.public.LanguageSkillLevel.where({ id: current.id }).updateAll({
+      ...next,
+      ...(raised && current.raisedAt === null && { raisedAt: new Date() }),
+    }),
+  );
 }
 
 /** Callers must derive `userId` from the authenticated session. */
@@ -141,26 +153,34 @@ export async function writeLanguageStepEvidence(
 
   if (word) {
     // Key-share locks keep a staff merge from deleting this word before the learned row is saved.
-    const [original] = await tx.$queryRaw<{ id: string; word: string }[]>`
+    const [original] = await queryRows(
+      sql`
       SELECT id, word FROM words WHERE id = ${word.wordId}::uuid FOR KEY SHARE
-    `;
+    `,
+      { id: "pg/text@1", word: "pg/text@1" },
+      tx,
+    );
 
     const [current] =
       original || !word.stepId
         ? []
-        : await tx.$queryRaw<{ id: string; word: string }[]>`
+        : await queryRows(
+            sql`
           SELECT word.id, word.word FROM library_steps AS step
           JOIN words AS word ON word.id = step.word_id
           WHERE step.id = ${word.stepId}::uuid FOR KEY SHARE OF word
-        `;
+        `,
+            { id: "pg/text@1", word: "pg/text@1" },
+            tx,
+          );
 
     const learned = original ?? current;
 
     if (learned) {
-      await tx.learnerWord.createMany({
-        data: { language, text: learned.word, userId, wordId: learned.id },
-        skipDuplicates: true,
-      });
+      await tx.orm.public.LearnerWord.createAndCount(
+        [{ language, text: learned.word, userId, wordId: learned.id }],
+        { onConflict: "skip" },
+      );
     }
   }
 
@@ -193,12 +213,11 @@ export async function recordLanguageLessonWindow(
     userId: string;
   },
 ) {
-  const where = { userLanguageSkill: { language, skill, userId } };
+  const where = { language, skill, userId };
 
-  const current = await tx.languageSkillLevel.findUnique({
-    select: { livingPlanWindow: true, score: true, startScore: true },
-    where,
-  });
+  const current = await tx.orm.public.LanguageSkillLevel.where(where)
+    .select("livingPlanWindow", "score", "startScore")
+    .first();
 
   const livingPlanWindow = recordLivingPlanAnswers({
     answers,
@@ -228,10 +247,10 @@ export async function recordLanguageLessonWindow(
     }
   }
 
-  await tx.languageSkillLevel.upsert({
-    create: { language, livingPlanWindow, score: startScore, skill, startScore, userId },
-    update: { livingPlanWindow },
-    where,
+  await tx.orm.public.LanguageSkillLevel.upsert({
+    conflictOn: ["userId", "language", "skill"],
+    create: { ...where, livingPlanWindow: toJson(livingPlanWindow), score: startScore, startScore },
+    update: { livingPlanWindow: toJson(livingPlanWindow) },
   });
 
   return closed;

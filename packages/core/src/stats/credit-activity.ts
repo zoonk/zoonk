@@ -1,4 +1,4 @@
-import { type LearningEvent, type TransactionClient } from "@zoonk/db";
+import { type LearningEvent, type TransactionClient, executeSql, found, sql } from "@zoonk/db";
 import { type JsonObject } from "@zoonk/utils/json";
 import { getLearnerLocalTime } from "../learner/_utils/local-time";
 import { clampEnergy } from "../progress/energy";
@@ -39,7 +39,7 @@ type Ended = { endedAt: Date; hour: number; localDate: Date; weekday: number };
 
 function writeRow(tx: TransactionClient, row: ActivityRow, ended: Ended, userId: string) {
   if (!("id" in row)) {
-    return tx.learningEvent.create({ data: { ...row, ...ended, userId } });
+    return tx.orm.public.LearningEvent.create({ ...row, ...ended, userId });
   }
 
   const {
@@ -53,18 +53,17 @@ function writeRow(tx: TransactionClient, row: ActivityRow, ended: Ended, userId:
     ...rest
   } = row;
 
-  return tx.learningEvent.update({
-    data: {
+  return found(
+    tx.orm.public.LearningEvent.where({ endedAt, id, userId }).updateAll((current, { fns }) => ({
       ...rest,
       ...ended,
-      brainPower: { increment: brainPower },
-      correctAnswers: { increment: correctAnswers },
-      energyDelta: { increment: energyDelta },
-      incorrectAnswers: { increment: incorrectAnswers },
-      seconds: { increment: seconds },
-    },
-    where: { endedAt, id, userId },
-  });
+      brainPower: fns.add(current.brainPower, brainPower),
+      correctAnswers: fns.add(current.correctAnswers, correctAnswers),
+      energyDelta: fns.add(current.energyDelta, energyDelta),
+      incorrectAnswers: fns.add(current.incorrectAnswers, incorrectAnswers),
+      seconds: fns.add(current.seconds, seconds),
+    })),
+  );
 }
 
 function sum(rows: readonly ActivityRow[], field: keyof Outcome): number {
@@ -104,17 +103,16 @@ export async function creditActivity(
   const energy = clampEnergy(lock.currentEnergy + sum(rows, "energyDelta"));
   const finished = rows.some((row) => !("id" in row) || row.endedAt === null);
 
-  const progress = await tx.userProgress.update({
-    data: {
+  const progress = await found(
+    tx.orm.public.UserProgress.where({ userId }).updateAll((current, { fns }) => ({
       currentEnergy: energy,
       lastActiveAt:
         lock.lastActiveAt && lock.lastActiveAt > lock.completedAt
           ? lock.lastActiveAt
           : lock.completedAt,
-      totalBrainPower: { increment: brainPower },
-    },
-    where: { userId },
-  });
+      totalBrainPower: fns.add(current.totalBrainPower, BigInt(brainPower)),
+    })),
+  );
 
   const day = {
     brainPowerEarned: brainPower,
@@ -124,25 +122,26 @@ export async function creditActivity(
   };
 
   // One row per learner and day across all goals; the day's first credit makes it studied.
-  await tx.dailyProgress.upsert({
-    create: {
-      ...day,
-      date: ended.localDate,
-      dayOfWeek: ended.localDate.getUTCDay(),
-      energyAtEnd: energy,
-      lessonsCompleted: 1,
-      userId,
-    },
-    update: {
-      brainPowerEarned: { increment: day.brainPowerEarned },
-      correctAnswers: { increment: day.correctAnswers },
-      energyAtEnd: energy,
-      incorrectAnswers: { increment: day.incorrectAnswers },
-      lessonsCompleted: { increment: Number(finished) },
-      timeSpentSeconds: { increment: day.timeSpentSeconds },
-    },
-    where: { userDate: { date: ended.localDate, userId } },
-  });
+  await executeSql(
+    sql`
+      INSERT INTO daily_progress AS day (
+        user_id, date, day_of_week, brain_power_earned, correct_answers, incorrect_answers,
+        time_spent_seconds, energy_at_end, lessons_completed
+      )
+      VALUES (
+        ${userId}::uuid, ${ended.localDate}::date, ${ended.localDate.getUTCDay()},
+        ${day.brainPowerEarned}, ${day.correctAnswers}, ${day.incorrectAnswers},
+        ${day.timeSpentSeconds}, ${energy}, 1
+      )
+      ON CONFLICT (user_id, date) DO UPDATE SET
+        brain_power_earned = day.brain_power_earned + EXCLUDED.brain_power_earned,
+        correct_answers = day.correct_answers + EXCLUDED.correct_answers,
+        energy_at_end = EXCLUDED.energy_at_end,
+        incorrect_answers = day.incorrect_answers + EXCLUDED.incorrect_answers,
+        lessons_completed = day.lessons_completed + ${Number(finished)}::int,
+        time_spent_seconds = day.time_spent_seconds + EXCLUDED.time_spent_seconds`,
+    tx,
+  );
 
   const after = Number(progress.totalBrainPower);
 

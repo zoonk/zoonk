@@ -2,7 +2,7 @@ import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
 import { isUnpaid, toDate } from "@zoonk/auth/stripe/stop-web-plus";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, found, prisma } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { sitePageTags } from "../sites/get-site";
@@ -17,10 +17,7 @@ import type Stripe from "stripe";
  * can use, and which stays with whoever paid when their page goes to someone else.
  */
 async function findPayer(tx: TransactionClient, stripeCustomerId: string): Promise<string | null> {
-  const company = await tx.organization.findFirst({
-    select: { id: true },
-    where: { stripeCustomerId },
-  });
+  const company = await tx.orm.public.Organization.where({ stripeCustomerId }).select("id").first();
 
   return company?.id ?? null;
 }
@@ -59,7 +56,7 @@ const READ_STRIPE = { timeout: 30_000 };
 export async function saveCompanySubscription(
   subscriptionId: string,
 ): Promise<{ organizationId: string; subscription: Stripe.Subscription } | null> {
-  const saved = await prisma.$transaction(async (tx) => {
+  const saved = await prisma.transaction(async (tx) => {
     await lockPlan(tx, subscriptionId);
     const subscription = await stripeClient.subscriptions.retrieve(subscriptionId);
     return readCompanyId(subscription) ? saveRead(tx, subscription) : null;
@@ -92,30 +89,29 @@ async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription
 
   await lockBill(tx, organizationId);
 
-  const saved = await tx.subscription.findFirst({
-    where: { provider: "stripe", stripeSubscriptionId: subscription.id },
-  });
+  const saved = await tx.orm.public.Subscription.where({
+    provider: "stripe",
+    stripeSubscriptionId: subscription.id,
+  }).first();
 
   await (saved
-    ? tx.subscription.update({ data: row, where: { id: saved.id } })
-    : tx.subscription.create({
-        data: {
-          ...row,
-          billingInterval: "month",
-          plan: COMPANY_PLAN.name,
-          provider: "stripe",
-          referenceId: organizationId,
-          stripeSubscriptionId: subscription.id,
-        },
+    ? found(tx.orm.public.Subscription.where({ id: saved.id }).updateAll(row))
+    : tx.orm.public.Subscription.create({
+        ...row,
+        billingInterval: "month",
+        plan: COMPANY_PLAN.name,
+        provider: "stripe",
+        referenceId: organizationId,
+        stripeSubscriptionId: subscription.id,
       }));
 
   const period = await openPeriod(tx, { now: new Date(), organizationId });
 
   if (period && isUnpaid(subscription)) {
-    await tx.brandBillNotice.createMany({
-      data: [{ kind: "paymentFailed", periodId: period.id }],
-      skipDuplicates: true,
-    });
+    await tx.orm.public.BrandBillNotice.createAndCount(
+      [{ kind: "paymentFailed", periodId: period.id }],
+      { onConflict: "skip" },
+    );
   }
 
   return {

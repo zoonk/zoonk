@@ -183,14 +183,12 @@ describe(readOwnFile, () => {
     const thumbnail = `${guestFolder}/map-${randomUUID()}.webp`;
     const chapter = await libraryChapterFixture({ ownerId: account.id, visibility: "private" });
 
-    await prisma.chapterMindMap.create({
-      data: {
-        chapterId: chapter.id,
-        imageUrl: `https://store.private.blob.vercel-storage.com/${image}`,
-        language: "en",
-        status: "completed",
-        thumbnailUrl: `https://store.private.blob.vercel-storage.com/${thumbnail}`,
-      },
+    await prisma.orm.public.ChapterMindMap.create({
+      chapterId: chapter.id,
+      imageUrl: `https://store.private.blob.vercel-storage.com/${image}`,
+      language: "en",
+      status: "completed",
+      thumbnailUrl: `https://store.private.blob.vercel-storage.com/${thumbnail}`,
     });
 
     vi.mocked(get).mockImplementation(async (pathname) => storedFile({ bytes: "map", pathname }));

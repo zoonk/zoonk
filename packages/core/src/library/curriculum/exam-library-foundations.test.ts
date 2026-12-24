@@ -51,8 +51,9 @@ describe("a foundation the frame's own course teaches", () => {
       chapterSkillFixture({ chapterId: physicsPlace.chapter.id, skillId: applied.id }),
       lessonSkillFixture({ lessonId: physicsPlace.lessons[0]!.id, skillId: foundation.id }),
       lessonSkillFixture({ lessonId: otherPlace.lessons[0]!.id, skillId: foundation.id }),
-      prisma.skillPrerequisite.create({
-        data: { prerequisiteId: foundation.id, skillId: applied.id },
+      prisma.orm.public.SkillPrerequisite.create({
+        prerequisiteId: foundation.id,
+        skillId: applied.id,
       }),
     ]);
 

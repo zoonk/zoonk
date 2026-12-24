@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma, sql } from "@zoonk/db";
+import { queryRows, sql } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSession } from "../users/get-session";
@@ -12,8 +12,6 @@ import { CHALLENGE_WIN_PREFIX } from "./milestone-rules";
 
 const PAGE_SIZE = 30;
 const cursorSchema = z.tuple([z.iso.datetime(), uuidSchema()]);
-
-type WinRow = { earnedAt: Date; id: string; lessonKind: string | null; title: string | null };
 
 export type MilestoneWinsResult =
   | { page: MilestoneWinsPage; status: "ready" }
@@ -39,7 +37,8 @@ export async function listCurrentUserMilestoneWins({
     return { status: "invalidCursor" };
   }
 
-  const rows = await prisma.$queryRaw<WinRow[]>`
+  const rows = await queryRows(
+    sql`
     WITH page AS (
       SELECT id, key, earned_at, user_id FROM milestones
       WHERE user_id = ${session.user.id}::uuid AND kind = 'badge'
@@ -60,7 +59,14 @@ export async function listCurrentUserMilestoneWins({
       LIMIT 1
     ) event ON true
     ORDER BY page.earned_at DESC, page.id DESC
-  `;
+  `,
+    {
+      earnedAt: "pg/timestamp-date@1",
+      id: "pg/text@1",
+      lessonKind: { codecId: "pg/text@1", nullable: true },
+      title: { codecId: "pg/text@1", nullable: true },
+    },
+  );
 
   const page = rows.slice(0, PAGE_SIZE);
   const last = page.at(-1);

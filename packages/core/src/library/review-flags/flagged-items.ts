@@ -1,12 +1,12 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, and, jsonAt, or, prisma, related } from "@zoonk/db";
 import { type PlacementQuickFormat } from "../../learner/placement/placement-quick-format";
 import { toItemExam } from "../../lookahead/item-exam";
 import { type ItemSetTarget } from "../../lookahead/item-set-targets";
 import { loadLearnerBlueprint } from "../exams/words/learner-exam";
 import { type FieldItemTarget } from "../items/field-items";
 import { readItemSetTitle } from "../items/item-set-content";
-import { ITEM_WRITING_SKILL_SELECT } from "../items/item-writing-skill";
+import { ITEM_WRITING_SKILL } from "../items/item-writing-skill";
 import { lockItems } from "../items/lock-items";
 
 const MAX_ITEM_REWRITES = 5;
@@ -60,16 +60,14 @@ async function toSetRewrite({
   setId: string;
   sourceId: string | null;
 }): Promise<FlaggedItemRewrite | null> {
-  const set = await prisma.itemSet.findUnique({
-    include: {
-      items: {
-        orderBy: { setPosition: "asc" },
-        select: { format: true, id: true, skillId: true },
-        where: { retiredAt: null },
-      },
-    },
-    where: { id: setId },
-  });
+  const set = await prisma.orm.public.ItemSet.where({ id: setId })
+    .include("items", (items) =>
+      items
+        .where({ retiredAt: null })
+        .orderBy((entry) => entry.setPosition.asc())
+        .select("format", "id", "skillId"),
+    )
+    .first();
 
   const format = set?.items[0]?.format;
 
@@ -86,7 +84,9 @@ async function toSetRewrite({
   const skillIds = [...new Set(set.items.map((item) => item.skillId))];
 
   const [skills, blueprint] = await Promise.all([
-    prisma.skill.findMany({ select: ITEM_WRITING_SKILL_SELECT, where: { id: { in: skillIds } } }),
+    prisma.orm.public.Skill.where((skill) => skill.id.in(skillIds))
+      .select(...ITEM_WRITING_SKILL)
+      .all(),
     set.examBlueprintId
       ? loadLearnerBlueprint({ examBlueprintId: set.examBlueprintId, language: set.language })
       : null,
@@ -126,10 +126,9 @@ async function toFieldRewrite({
 
   const skill =
     first &&
-    (await prisma.skill.findUnique({
-      select: { ...ITEM_WRITING_SKILL_SELECT, example: true },
-      where: { id: first.skillId },
-    }));
+    (await prisma.orm.public.Skill.where({ id: first.skillId })
+      .select(...ITEM_WRITING_SKILL, "example")
+      .first());
 
   if (!first?.field || !skill) {
     return null;
@@ -149,6 +148,16 @@ async function toFieldRewrite({
   };
 }
 
+/** The groups waiting longest. One is waiting since its first question was written. */
+export function pickOldestGroups<Group extends { firstCreatedAt: Date | null }>(
+  groups: readonly Group[],
+  limit: number,
+): Group[] {
+  return groups
+    .toSorted((one, other) => Number(one.firstCreatedAt) - Number(other.firstCreatedAt))
+    .slice(0, limit);
+}
+
 /** Internal workflow bridge for the daily sweep and admin API. */
 export async function listFlaggedItemRewrites({
   flagIds,
@@ -157,61 +166,61 @@ export async function listFlaggedItemRewrites({
   flagIds?: readonly string[];
   preparedAt: Date;
 }): Promise<FlaggedItemRewrite[]> {
-  const flags = {
-    status: "open" as const,
-    ...(flagIds ? { id: { in: [...flagIds] } } : { rewriteFailedAt: null }),
-  };
+  const isOpen: Filter<"ContentReviewFlag"> = (flag) =>
+    and(flag.status.eq("open"), flagIds ? flag.id.in([...flagIds]) : flag.rewriteFailedAt.isNull());
 
-  const where = { retiredAt: null, reviewFlags: { some: flags }, sourceCitation: null };
+  const flaggedItems = prisma.orm.public.Item.where((item) =>
+    and(item.retiredAt.isNull(), item.reviewFlags.some(isOpen), item.sourceCitation.isNull()),
+  );
 
-  const keys = await prisma.item.groupBy({
-    by: ["setId", "field", "skillId", "organizationId", "teamOnly"],
-    orderBy: [
-      { _min: { createdAt: "asc" } },
-      { setId: "asc" },
-      { field: "asc" },
-      { skillId: "asc" },
-      { organizationId: "asc" },
-      { teamOnly: "asc" },
-    ],
-    take: MAX_ITEM_REWRITES,
-    where,
-  });
+  const waiting = await flaggedItems
+    .groupBy("setId", "field", "skillId", "organizationId", "teamOnly")
+    .orderBy([
+      (item) => item.setId.asc(),
+      (item) => item.field.asc(),
+      (item) => item.skillId.asc(),
+      (item) => item.organizationId.asc(),
+    ])
+    .aggregate((group) => ({ firstCreatedAt: group.min("createdAt") }));
 
-  const flagged = await prisma.item.findMany({
-    orderBy: { createdAt: "asc" },
-    select: {
-      field: true,
-      id: true,
-      organizationId: true,
-      reviewFlags: {
-        orderBy: { createdAt: "desc" },
-        select: { notice: { select: { sourceId: true } } },
-        take: 1,
-        where: {
-          ...flags,
-          notice: { source: { structure: { equals: "guideline", path: ["topic"] } } },
-        },
-      },
-      setId: true,
-      skillId: true,
-      teamOnly: true,
-    },
-    where: {
-      ...where,
-      OR: keys.map(({ field, organizationId, setId, skillId, teamOnly }) => ({
-        field,
-        organizationId,
-        setId,
-        skillId,
-        teamOnly,
-      })),
-    },
-  });
+  const oldest = pickOldestGroups(waiting, MAX_ITEM_REWRITES);
 
-  const items: FlaggedItem[] = flagged.map(({ reviewFlags, ...item }) => ({
+  const flagged = await flaggedItems
+    .where((item) =>
+      or(
+        ...oldest.map(({ field, organizationId, setId, skillId, teamOnly }) =>
+          and(
+            item.field.eq(field),
+            item.organizationId.eq(organizationId),
+            item.setId.eq(setId),
+            item.skillId.eq(skillId),
+            item.teamOnly.eq(teamOnly),
+          ),
+        ),
+      ),
+    )
+    .orderBy((item) => item.createdAt.asc())
+    .select("field", "id", "organizationId", "setId", "skillId", "teamOnly")
+    .include("reviewFlags", (flags) =>
+      flags
+        .where(isOpen)
+        .where((flag) =>
+          flag.notice.some((notice) =>
+            notice.source.some((source, tools) =>
+              jsonAt(tools, source.structure, ["topic"]).eq("guideline"),
+            ),
+          ),
+        )
+        .orderBy((flag) => flag.createdAt.desc())
+        .limit(1)
+        .select("id")
+        .include("notice", (notice) => notice.select("sourceId")),
+    )
+    .all();
+
+  const items: FlaggedItem[] = flagged.map(({ reviewFlags: [flag], ...item }) => ({
     ...item,
-    sourceId: reviewFlags[0]?.notice.sourceId ?? null,
+    sourceId: flag ? related(flag.notice).sourceId : null,
   }));
 
   const groups = [
@@ -244,18 +253,16 @@ export async function retireRewrittenItems({
   itemIds: readonly string[];
   preparedAt: Date;
 }): Promise<void> {
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     const now = new Date();
     await lockItems(tx, itemIds);
 
-    await tx.item.updateMany({
-      data: { retiredAt: now },
-      where: { id: { in: [...itemIds] }, retiredAt: null },
-    });
+    await tx.orm.public.Item.where((row) =>
+      and(row.id.in([...itemIds]), row.retiredAt.isNull()),
+    ).updateAndCount({ retiredAt: now });
 
-    await tx.contentReviewFlag.updateMany({
-      data: { resolvedAt: now, status: "rewritten" },
-      where: { createdAt: { lte: preparedAt }, itemId: { in: [...itemIds] }, status: "open" },
-    });
+    await tx.orm.public.ContentReviewFlag.where((row) =>
+      and(row.createdAt.lte(preparedAt), row.itemId.in([...itemIds]), row.status.eq("open")),
+    ).updateAndCount({ resolvedAt: now, status: "rewritten" });
   });
 }

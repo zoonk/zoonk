@@ -63,18 +63,14 @@ export async function lookUpMistakes({
 }): Promise<GoalTutorLookUpResult> {
   const skillIds = await loadSkillIds({ area, goal });
 
-  const rows = await prisma.mistake.findMany({
-    orderBy: { createdAt: "desc" },
-    select: {
-      cause: true,
-      createdAt: true,
-      skill: { select: { name: true } },
-      snapshot: true,
-      status: true,
-    },
-    take: SEARCHED_MISTAKES,
-    where: { ...visibleMistakeWhere, ...mistakesOf(goal), skillId: { in: skillIds } },
-  });
+  const rows = await prisma.orm.public.Mistake.where(visibleMistakeWhere)
+    .where(mistakesOf(goal))
+    .where((row) => row.skillId.in(skillIds))
+    .orderBy((row) => row.createdAt.desc())
+    .limit(SEARCHED_MISTAKES)
+    .select("cause", "createdAt", "snapshot", "status")
+    .include("skill", (skill) => skill.select("name"))
+    .all();
 
   const mistakes = rows
     .map((row) => ({ ...row, snapshot: readMistakeSnapshot(row.snapshot) }))

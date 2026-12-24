@@ -1,6 +1,14 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type Attempt, type Mistake, type StepKind, type TransactionClient } from "@zoonk/db";
+import {
+  type Attempt,
+  type Mistake,
+  type StepKind,
+  type TransactionClient,
+  and,
+  jsonAt,
+  or,
+} from "@zoonk/db";
 import { type ChoiceItem, gradeChoiceAnswer } from "../learner/_utils/choice-items";
 import { type ChoiceAnswer } from "../learner/contract";
 import { gradeLessonAnswer } from "../lesson-player/_utils/grade-lesson-answer";
@@ -252,26 +260,19 @@ export async function refreshFixedMistakes(
   }
 
   // oxlint-disable-next-line zoonk/visible-mistakes -- A content repair updates every saved copy, including one a mock still hides.
-  const mistakes = await tx.mistake.findMany({
-    select: {
-      attempt: { select: { answer: true } },
-      id: true,
-      itemId: true,
-      snapshot: true,
-      stepId: true,
-      userId: true,
-    },
-    where: {
-      OR: [
-        ...stepIds.map((id) => ({
-          snapshot: { equals: id, path: ["replay", "lesson", "step", "id"] },
-        })),
-        ...itemIds.map((id) => ({ snapshot: { equals: id, path: ["replay", "item", "id"] } })),
-        ...(itemIds.length > 0 ? [{ itemId: { in: itemIds }, stepId: null }] : []),
-      ],
-      status: "open",
-    },
-  });
+  const mistakes = await tx.orm.public.Mistake.where({ status: "open" })
+    .where((mistake, tools) =>
+      or(
+        ...stepIds.map((id) =>
+          jsonAt(tools, mistake.snapshot, ["replay", "lesson", "step", "id"]).eq(id),
+        ),
+        ...itemIds.map((id) => jsonAt(tools, mistake.snapshot, ["replay", "item", "id"]).eq(id)),
+        ...(itemIds.length > 0 ? [and(mistake.itemId.in(itemIds), mistake.stepId.isNull())] : []),
+      ),
+    )
+    .select("id", "itemId", "snapshot", "stepId", "userId")
+    .include("attempt", (attempts) => attempts.select("answer"))
+    .all();
 
   const refreshed = await Promise.all(
     mistakes.map((mistake) => refreshMistake({ items, mistake, screens })),

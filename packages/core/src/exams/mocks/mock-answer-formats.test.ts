@@ -133,8 +133,11 @@ async function formatsSetup() {
 
   await Promise.all([
     planItemFixture({ kind: "lesson", planId: plan.id, position: 0, skillId: skill.id }),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     }),
   ]);
 
@@ -247,7 +250,7 @@ describe("a mock in the exam's own answer formats", () => {
       outcome: "partial",
     });
 
-    const attempts = await prisma.attempt.findMany({ where: { mockExamId: id } });
+    const attempts = await prisma.orm.public.Attempt.where({ mockExamId: id }).all();
     const numberAttempt = attempts.find((attempt) => attempt.itemId === itemIds.number);
 
     expect(numberAttempt).toMatchObject({ answer: { number: 2 / 3 }, isCorrect: true });

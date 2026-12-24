@@ -1,6 +1,6 @@
 import "server-only";
 import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { loadLastAnswers } from "../../learner/_utils/answer-per-item";
 import { isLowGuessTap } from "../../learner/_utils/placement-guess-rate";
 import { getItemAudienceFilter } from "../../library/items/item-field";
@@ -59,16 +59,19 @@ export async function loadClaimCapsules({
 
   const [sources, items, sets] = await Promise.all([
     loadCapsuleSources({ bank, planLessons, skillIds: claimSkillIds }),
-    prisma.item.findMany({
-      orderBy: { id: "asc" },
-      select: { content: true, field: true, format: true, id: true, skillId: true },
-      where: {
-        format: { in: [...CLAIM_ITEM_FORMATS] },
-        id: { notIn: [...reserved] },
-        skillId: { in: claimSkillIds.filter((skillId) => !listeningSkillIds.has(skillId)) },
-        ...getItemAudienceFilter({ bank, examBlueprintId, field, picks, userId }),
-      },
-    }),
+    prisma.orm.public.Item.where(
+      getItemAudienceFilter({ bank, examBlueprintId, field, picks, userId }),
+    )
+      .where((row) =>
+        and(
+          row.format.in([...CLAIM_ITEM_FORMATS]),
+          row.id.notIn([...reserved]),
+          row.skillId.in(claimSkillIds.filter((skillId) => !listeningSkillIds.has(skillId))),
+        ),
+      )
+      .orderBy((row) => row.id.asc())
+      .select("content", "field", "format", "id", "skillId")
+      .all(),
     listening.length > 0
       ? listItemSetsForSkills({
           bank,

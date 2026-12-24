@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -134,7 +134,7 @@ describe(checkFreshness, () => {
       status: "scheduled",
     });
 
-    const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+    const stored = await prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).firstOrThrow();
 
     expect(stored.nextCheckAt).toStrictEqual(daysFromNow(1));
   });
@@ -183,17 +183,21 @@ describe(checkFreshness, () => {
         version: 2,
       });
 
-      await prisma.source.update({
-        data: { contentHash, mimeType: "application/pdf", readVersion: 2 },
-        where: { id: source.id },
-      });
+      await found(
+        prisma.orm.public.Source.where({ id: source.id }).updateAll({
+          contentHash,
+          mimeType: "application/pdf",
+          readVersion: 2,
+        }),
+      );
 
       const edition = examEditionSchema.parse(blueprint.edition);
 
-      await prisma.examBlueprint.update({
-        data: { edition: { ...edition, sourceHash: contentHash } },
-        where: { id: blueprint.id },
-      });
+      await found(
+        prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
+          edition: { ...edition, sourceHash: contentHash },
+        }),
+      );
 
       const other = await examBlueprintFixture({
         edition: {
@@ -231,11 +235,11 @@ describe(checkFreshness, () => {
         blueprintUpdate,
       });
 
-      const saved = await prisma.source.findUniqueOrThrow({ where: { id: source.id } });
+      const saved = await prisma.orm.public.Source.where({ id: source.id }).firstOrThrow();
 
       expect(saved.contentHash).not.toBe(contentHash);
 
-      const kept = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: other.id } });
+      const kept = await prisma.orm.public.ExamBlueprint.where({ id: other.id }).firstOrThrow();
 
       expect(kept.edition).toMatchObject({
         setAside: { sourceHash: copy === "kept" ? saved.contentHash : contentHash },
@@ -255,20 +259,19 @@ describe(checkFreshness, () => {
 
     await checkFreshness({ now: NOW, target });
 
-    const { contentHash } = await prisma.source.findUniqueOrThrow({ where: { id: source.id } });
-    const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+    const { contentHash } = await prisma.orm.public.Source.where({ id: source.id }).firstOrThrow();
+    const stored = await prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).firstOrThrow();
     const edition = examEditionSchema.parse(stored.edition);
     const problem = { kind: "wholeExamSubjects" as const, subjects: ["A", "B"], total: 60 };
 
-    await prisma.examBlueprint.update({
-      data: {
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
         edition: {
           ...edition,
           setAside: { checkedAt: NOW.toISOString(), problems: [problem], sourceHash: contentHash },
         },
-      },
-      where: { id: blueprint.id },
-    });
+      }),
+    );
 
     await expect(checkFreshness({ now: NOW, target })).resolves.toMatchObject({
       blueprintUpdate: null,
@@ -302,7 +305,7 @@ describe(checkFreshness, () => {
       checkFreshness({ now: NOW, target: { examBlueprintId: blueprint.id, kind: "exam" } }),
     ).resolves.toStrictEqual({ reason: "examPassed", status: "stopped" });
 
-    const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+    const stored = await prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).firstOrThrow();
 
     expect(stored.nextCheckAt).toBeNull();
   });
@@ -326,7 +329,7 @@ describe(checkFreshness, () => {
       status: "scheduled",
     });
 
-    const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+    const stored = await prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).firstOrThrow();
 
     expect(stored.nextCheckAt).toStrictEqual(daysFromNow(7));
   });
@@ -334,16 +337,15 @@ describe(checkFreshness, () => {
   it("stops when nobody studies the exam anymore", async () => {
     const { blueprint } = await examWithLearner({ examDate: daysFromNow(90) });
 
-    await prisma.goal.updateMany({
-      data: { status: "completed" },
-      where: { examBlueprintId: blueprint.id },
+    await prisma.orm.public.Goal.where({ examBlueprintId: blueprint.id }).updateAndCount({
+      status: "completed",
     });
 
     await expect(
       checkFreshness({ now: NOW, target: { examBlueprintId: blueprint.id, kind: "exam" } }),
     ).resolves.toStrictEqual({ reason: "noLearners", status: "stopped" });
 
-    const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+    const stored = await prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).firstOrThrow();
 
     expect(stored.nextCheckAt).toBeNull();
   });
@@ -390,17 +392,18 @@ describe(checkFreshness, () => {
 
     await linkSourceToGoal(source.id);
 
-    await prisma.source.update({
-      data: { validUntil: new Date(Date.now() - MS_PER_DAY) },
-      where: { id: source.id },
-    });
+    await found(
+      prisma.orm.public.Source.where({ id: source.id }).updateAll({
+        validUntil: new Date(Date.now() - MS_PER_DAY),
+      }),
+    );
 
     mockDecision(source.id);
 
     await expect(findStoredResearchSources(request)).resolves.toStrictEqual([]);
 
     const check = await checkFreshness({ target: { kind: "source", sourceId: source.id } });
-    const stored = await prisma.source.findUniqueOrThrow({ where: { id: source.id } });
+    const stored = await prisma.orm.public.Source.where({ id: source.id }).firstOrThrow();
     const validUntil = getSourceValidUntil({ fetchedAt: stored.fetchedAt, topic });
 
     expect(stored).toMatchObject({ nextCheckAt: validUntil, validUntil });
@@ -495,10 +498,11 @@ describe(checkFreshness, () => {
 
     await expect(check()).resolves.toMatchObject({ releasesUpdate: { productIds: [product.id] } });
 
-    await prisma.productRelease.update({
-      data: { pageSearchedAt: NOW },
-      where: { id: newest?.id ?? "" },
-    });
+    await found(
+      prisma.orm.public.ProductRelease.where({ id: newest?.id ?? "" }).updateAll({
+        pageSearchedAt: NOW,
+      }),
+    );
 
     await expect(check()).resolves.toMatchObject({ releasesUpdate: null });
   });
@@ -577,19 +581,19 @@ describe(checkFreshness, () => {
     };
 
     await Promise.all([
-      prisma.lessonSource.create({
-        data: { articles: [], lessonId: lesson.id, sourceId: source.id },
+      prisma.orm.public.LessonSource.create({
+        articles: [],
+        lessonId: lesson.id,
+        sourceId: source.id,
       }),
-      prisma.sourceLookup.create({
-        data: {
-          checkedAt: new Date(NOW.getTime() - 31 * MS_PER_DAY),
-          issuer: "asrm",
-          kind: "guideline",
-          language: "en",
-          name,
-          searchPlan,
-          sourceId: source.id,
-        },
+      prisma.orm.public.SourceLookup.create({
+        checkedAt: new Date(NOW.getTime() - 31 * MS_PER_DAY),
+        issuer: "asrm",
+        kind: "guideline",
+        language: "en",
+        name,
+        searchPlan,
+        sourceId: source.id,
       }),
     ]);
 
@@ -609,8 +613,10 @@ describe(checkFreshness, () => {
       url: `https://www.asrm.org/${randomUUID()}`,
     });
 
-    await prisma.lessonSource.create({
-      data: { articles: [], lessonId: lesson.id, sourceId: replaced.id },
+    await prisma.orm.public.LessonSource.create({
+      articles: [],
+      lessonId: lesson.id,
+      sourceId: replaced.id,
     });
 
     await expect(

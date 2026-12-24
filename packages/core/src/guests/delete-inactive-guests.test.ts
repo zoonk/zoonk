@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { del, list } from "@vercel/blob";
 import { auth } from "@zoonk/auth";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { feedbackFixture } from "@zoonk/testing/fixtures/feedback";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
@@ -30,19 +30,19 @@ async function createUser({
 }) {
   const user = await userFixture();
 
-  await prisma.user.update({
-    data: { createdAt: daysAgo(createdDaysAgo), isAnonymous },
-    where: { id: user.id },
-  });
+  await found(
+    prisma.orm.public.User.where({ id: user.id }).updateAll({
+      createdAt: daysAgo(createdDaysAgo),
+      isAnonymous,
+    }),
+  );
 
   if (sessionUsedDaysAgo !== undefined) {
-    await prisma.session.create({
-      data: {
-        expiresAt: new Date(Date.now() + MS_PER_DAY),
-        token: randomUUID(),
-        updatedAt: daysAgo(sessionUsedDaysAgo),
-        userId: user.id,
-      },
+    await prisma.orm.public.Session.create({
+      expiresAt: new Date(Date.now() + MS_PER_DAY),
+      token: randomUUID(),
+      updatedAt: daysAgo(sessionUsedDaysAgo),
+      userId: user.id,
     });
   }
 
@@ -81,7 +81,7 @@ describe(deleteInactiveGuests, () => {
       await deleteInactiveGuests();
 
       await expect(
-        prisma.user.findUnique({ select: { id: true }, where: { id: guest.id } }),
+        prisma.orm.public.User.where({ id: guest.id }).select("id").first(),
       ).resolves.toStrictEqual({ id: guest.id });
     } finally {
       vi.useRealTimers();
@@ -102,16 +102,17 @@ describe(deleteInactiveGuests, () => {
 
     expect(deleted).toBeGreaterThanOrEqual(1);
 
-    const remaining = await prisma.user.findMany({
-      select: { id: true },
-      where: { id: { in: [inactiveGuest.id, returningGuest.id, newGuest.id, oldAccount.id] } },
-    });
+    const remaining = await prisma.orm.public.User.where((row) =>
+      row.id.in([inactiveGuest.id, returningGuest.id, newGuest.id, oldAccount.id]),
+    )
+      .select("id")
+      .all();
 
     expect(remaining.map((user) => user.id).toSorted()).toStrictEqual(
       [returningGuest.id, newGuest.id, oldAccount.id].toSorted(),
     );
 
-    await expect(prisma.goal.findUnique({ where: { id: goal.id } })).resolves.toBeNull();
+    await expect(prisma.orm.public.Goal.where({ id: goal.id }).first()).resolves.toBeNull();
   });
 
   it("keeps what an inactive guest's study teaches everyone, with nothing pointing at them", async () => {
@@ -136,8 +137,8 @@ describe(deleteInactiveGuests, () => {
 
     await expect(
       Promise.all([
-        prisma.anonymousFirstAnswer.findMany({ omit: { id: true }, where: { itemId: item.id } }),
-        prisma.feedback.findUnique({ where: { id: feedback.id } }),
+        prisma.orm.public.AnonymousFirstAnswer.where({ itemId: item.id }).all(),
+        prisma.orm.public.Feedback.where({ id: feedback.id }).first(),
       ]),
     ).resolves.toMatchObject([
       [{ isCorrect: false, itemId: item.id }],
@@ -146,8 +147,8 @@ describe(deleteInactiveGuests, () => {
 
     await expect(
       Promise.all([
-        prisma.attempt.count({ where: { id: returningAttempt.id } }),
-        prisma.anonymousFirstAnswer.count({ where: { itemId: returningItem.id } }),
+        countRows(prisma.orm.public.Attempt.where({ id: returningAttempt.id })),
+        countRows(prisma.orm.public.AnonymousFirstAnswer.where({ itemId: returningItem.id })),
       ]),
     ).resolves.toStrictEqual([1, 0]);
   });
@@ -189,7 +190,7 @@ describe(deleteInactiveGuests, () => {
       expect.objectContaining({ prefix: `images/${returningGuest.id}/` }),
     );
 
-    await expect(prisma.user.findUnique({ where: { id: guest.id } })).resolves.toBeNull();
+    await expect(prisma.orm.public.User.where({ id: guest.id }).first()).resolves.toBeNull();
 
     vi.unstubAllEnvs();
   });
@@ -214,8 +215,10 @@ describe(deleteInactiveGuests, () => {
     });
 
     await Promise.all([
-      prisma.sourceUpload.create({
-        data: { id: randomUUID(), sourceId: source.id, userId: uploader.id },
+      prisma.orm.public.SourceUpload.create({
+        id: randomUUID(),
+        sourceId: source.id,
+        userId: uploader.id,
       }),
       spokenTakeFixture({
         disputedAt: daysAgo(40),
@@ -255,7 +258,7 @@ describe(deleteInactiveGuests, () => {
     );
 
     await expect(
-      prisma.user.count({ where: { id: { in: [speaker.id, uploader.id] } } }),
+      countRows(prisma.orm.public.User.where((row) => row.id.in([speaker.id, uploader.id]))),
     ).resolves.toBe(0);
 
     vi.unstubAllEnvs();
@@ -277,17 +280,18 @@ describe(deleteInactiveGuests, () => {
       libraryChapterFixture(),
     ]);
 
-    const sharedMap = await prisma.chapterMindMap.create({
-      data: {
-        chapterId: sharedChapter.id,
-        imageUrl: "https://public.blob.vercel-storage.com/library/mind-maps/map.webp",
-        language: "en",
-        status: "completed",
-      },
+    const sharedMap = await prisma.orm.public.ChapterMindMap.create({
+      chapterId: sharedChapter.id,
+      imageUrl: "https://public.blob.vercel-storage.com/library/mind-maps/map.webp",
+      language: "en",
+      status: "completed",
     });
 
-    await prisma.chapterMindMap.create({
-      data: { chapterId: privateChapter.id, imageUrl: mapUrl, language: "en", status: "completed" },
+    await prisma.orm.public.ChapterMindMap.create({
+      chapterId: privateChapter.id,
+      imageUrl: mapUrl,
+      language: "en",
+      status: "completed",
     });
 
     vi.mocked(list).mockImplementation(
@@ -305,11 +309,11 @@ describe(deleteInactiveGuests, () => {
     expect(del).toHaveBeenCalledWith([mapUrl], expect.objectContaining({ storeId: "store_test" }));
 
     await expect(
-      prisma.chapter.findUnique({ where: { id: privateChapter.id } }),
+      prisma.orm.public.Chapter.where({ id: privateChapter.id }).first(),
     ).resolves.toBeNull();
 
     await expect(
-      prisma.chapterMindMap.findUnique({ where: { id: sharedMap.id } }),
+      prisma.orm.public.ChapterMindMap.where({ id: sharedMap.id }).first(),
     ).resolves.not.toBeNull();
 
     vi.unstubAllEnvs();

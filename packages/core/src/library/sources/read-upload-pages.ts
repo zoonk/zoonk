@@ -1,6 +1,6 @@
 import "server-only";
 import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material";
-import { prisma } from "@zoonk/db";
+import { type Filter, and, prisma } from "@zoonk/db";
 import { limitFunction } from "p-limit";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getOnboardingDraftsCacheTag } from "../../cache/tags";
@@ -13,17 +13,14 @@ import { PDF_CONTENT_TYPE } from "./source-limits";
 import { readUploadedBlob, stagePdf } from "./upload-blob";
 
 export async function findOwedUpload(sourceId: string) {
-  const source = await prisma.source.findFirst({
-    select: {
-      blobUrl: true,
-      mimeType: true,
-      organizationId: true,
-      ownerId: true,
-      structure: true,
-      updatedAt: true,
-    },
-    where: { id: sourceId, kind: "upload", readState: "owed", visibility: "private" },
-  });
+  const source = await prisma.orm.public.Source.where({
+    id: sourceId,
+    kind: "upload",
+    readState: "owed",
+    visibility: "private",
+  })
+    .select("blobUrl", "mimeType", "organizationId", "ownerId", "structure", "updatedAt")
+    .first();
 
   if (!source) {
     return null;
@@ -145,23 +142,24 @@ export async function saveUploadReading({
   sourceId: string;
   updatedAt?: Date;
 }): Promise<boolean> {
-  const where = { id: sourceId, readState: "owed" as const, updatedAt };
+  const isOwed: Filter<"Source"> = (owed) =>
+    and(
+      owed.id.eq(sourceId),
+      owed.readState.eq("owed"),
+      ...(updatedAt ? [owed.updatedAt.eq(updatedAt)] : []),
+    );
 
-  const source = await prisma.source.findFirst({
-    select: { extractedText: true, ownerId: true },
-    where,
-  });
+  const source = await prisma.orm.public.Source.where(isOwed)
+    .select("extractedText", "ownerId")
+    .first();
 
   if (!source?.ownerId) {
     return false;
   }
 
-  const { count } = await prisma.source.updateMany({
-    data: {
-      extractedText: withPageReadings({ pages, text: source.extractedText }),
-      readState: failed ? "failed" : "read",
-    },
-    where,
+  const count = await prisma.orm.public.Source.where(isOwed).updateAndCount({
+    extractedText: withPageReadings({ pages, text: source.extractedText }),
+    readState: failed ? "failed" : "read",
   });
 
   if (count === 0) {

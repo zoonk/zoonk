@@ -1,3 +1,4 @@
+import { and } from "@zoonk/db";
 import "server-only";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { spendSection } from "./_utils/mock-item-uses";
@@ -20,17 +21,17 @@ export async function endMockBreak({ blockId }: { blockId: string }): Promise<En
   }
 
   const count = await writeLearnerChange({ userId: found.owned.userId }, async (tx) => {
-    const updated = await tx.mockExam.updateMany({
-      data: { sectionStartedAt: now },
-      where: {
-        id: mock.id,
-        sectionIndex: mock.sectionIndex,
-        sectionStartedAt: { equals: mock.sectionStartedAt, gt: now },
-        status: "active",
-      },
-    });
+    const updated = await tx.orm.public.MockExam.where((row) =>
+      and(
+        row.id.eq(mock.id),
+        row.sectionIndex.eq(mock.sectionIndex),
+        row.sectionStartedAt.eq(mock.sectionStartedAt),
+        row.sectionStartedAt.gt(now),
+        row.status.eq("active"),
+      ),
+    ).updateAndCount({ sectionStartedAt: now });
 
-    if (updated.count) {
+    if (updated) {
       await spendSection({
         conditions: mock.conditions,
         mockExamId: mock.id,
@@ -41,7 +42,7 @@ export async function endMockBreak({ blockId }: { blockId: string }): Promise<En
       });
     }
 
-    return updated.count > 0 ? updated.count : unchanged(updated.count);
+    return updated > 0 ? updated : unchanged(updated);
   });
 
   return { status: count === 0 ? "notOnBreak" : "started" };

@@ -1,5 +1,5 @@
 import "server-only";
-import { type DailyProgress, type TransactionClient, prisma } from "@zoonk/db";
+import { type DailyProgress, type TransactionClient, and, prisma, queryRows, sql } from "@zoonk/db";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { cacheTag } from "next/cache";
 import { type z } from "zod";
@@ -27,23 +27,18 @@ async function loadCompanyDays({
 }): Promise<WeekDay[]> {
   const goalIds = await findCountedGoals(prisma, { organizationId, userId });
 
-  const days = await prisma.learningEvent.groupBy({
-    _count: { endedAt: true },
-    _sum: { seconds: true },
-    by: ["localDate"],
-    where: {
-      goalId: { in: goalIds },
-      kind: { not: "session" },
-      localDate: { gte: weekStart, lte: today },
-      userId,
-    },
-  });
-
-  return days.map(({ _count, _sum, localDate }) => ({
-    date: localDate,
-    lessonsCompleted: _count.endedAt,
-    timeSpentSeconds: _sum.seconds ?? 0,
-  }));
+  return queryRows(
+    sql`
+    SELECT event.local_date AS date, count(event.ended_at)::int AS "lessonsCompleted",
+      coalesce(sum(event.seconds), 0)::int AS "timeSpentSeconds"
+    FROM learning_events event
+    WHERE event.user_id = ${userId}::uuid AND event.goal_id = ANY(${goalIds ?? []}::uuid[])
+      AND event.kind <> 'session'
+      AND event.local_date BETWEEN ${toIsoDate(weekStart)}::date AND ${toIsoDate(today)}::date
+    GROUP BY event.local_date
+  `,
+    { date: "zoonk/day@1", lessonsCompleted: "pg/int4@1", timeSpentSeconds: "pg/int4@1" },
+  );
 }
 
 /** The week that holds `today`, in any goal, read fresh for writes. */
@@ -52,15 +47,15 @@ export async function loadLearnerWeek({
   today,
   userId,
 }: {
-  client?: Pick<TransactionClient, "dailyProgress">;
+  client?: TransactionClient;
   today: Date;
   userId: string;
 }): Promise<LearnerWeek> {
   const weekStart = getStartOfWeek(today);
 
-  const rows = await client.dailyProgress.findMany({
-    where: { date: { gte: weekStart, lte: today }, userId },
-  });
+  const rows = await client.orm.public.DailyProgress.where((row) =>
+    and(row.date.gte(weekStart), row.date.lte(today), row.userId.eq(userId)),
+  ).all();
 
   return toLearnerWeek({ rows, today, weekStart });
 }

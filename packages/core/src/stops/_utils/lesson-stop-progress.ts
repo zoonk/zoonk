@@ -79,11 +79,11 @@ export async function lessonStopProgress({
   const progress = { lessonId, since, userId, version };
 
   const [rows, answers] = await Promise.all([
-    client.step.findMany({
-      orderBy: { position: "asc" },
-      select: { id: true, kind: true },
-      where: { lessonId, ...stepsOfVersion(version) },
-    }),
+    client.orm.public.Step.where(stepsOfVersion(version))
+      .where({ lessonId })
+      .orderBy((row) => row.position.asc())
+      .select("id", "kind")
+      .all(),
     loadProgressAnswers(progress),
   ]);
 

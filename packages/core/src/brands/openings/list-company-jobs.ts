@@ -49,15 +49,13 @@ export async function listCompanyJobs({
   cacheTag(siteTag(reader.organizationId));
 
   const [{ brandSite, domain }, openings, preparing, now] = await Promise.all([
-    prisma.organization.findUniqueOrThrow({
-      include: { brandSite: true },
-      where: { id: reader.organizationId },
-    }),
-    prisma.brandOpening.findMany({
-      orderBy: [{ title: "asc" }, { id: "asc" }],
-      select: { id: true, place: true, postingUrl: true, status: true, title: true },
-      where: { organizationId: reader.organizationId },
-    }),
+    prisma.orm.public.Organization.where({ id: reader.organizationId })
+      .include("brandSite")
+      .firstOrThrow(),
+    prisma.orm.public.BrandOpening.where({ organizationId: reader.organizationId })
+      .orderBy([(row) => row.title.asc(), (row) => row.id.asc()])
+      .select("id", "place", "postingUrl", "status", "title")
+      .all(),
     countPreparing(reader.organizationId),
     getRequestInstant(),
   ]);

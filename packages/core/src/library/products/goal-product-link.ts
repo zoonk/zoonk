@@ -7,12 +7,12 @@ import { type GoalProductLink } from "./link-goal-product";
  * product, and that course's release only when the course is pinned to it.
  */
 export async function findCourseProductLink(goalId: string): Promise<GoalProductLink | null> {
-  const goal = await prisma.goal.findUnique({
-    select: {
-      primaryCourse: { select: { isPinned: true, productId: true, productReleaseId: true } },
-    },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .select("id")
+    .include("primaryCourse", (primaryCourse) =>
+      primaryCourse.select("isPinned", "productId", "productReleaseId"),
+    )
+    .first();
 
   const course = goal?.primaryCourse;
 
@@ -31,10 +31,9 @@ export async function findCourseProductLink(goalId: string): Promise<GoalProduct
  * the product, its releases page, else its docs. Marketing pages change too often to follow.
  */
 export async function findProductCheckedSourceId(productId: string): Promise<string | null> {
-  const product = await prisma.product.findUnique({
-    select: { docsSourceId: true, releasesSourceId: true },
-    where: { id: productId },
-  });
+  const product = await prisma.orm.public.Product.where({ id: productId })
+    .select("docsSourceId", "releasesSourceId")
+    .first();
 
   return product ? (product.releasesSourceId ?? product.docsSourceId) : null;
 }

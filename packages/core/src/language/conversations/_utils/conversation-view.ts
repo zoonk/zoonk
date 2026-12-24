@@ -5,7 +5,7 @@ import {
   getLiveConversationLanguageName,
   hasLiveCallVariety,
 } from "@zoonk/ai/tasks/language/live-conversation-instructions";
-import { type Chapter, type LanguageConversation } from "@zoonk/db";
+import { type Chapter, type LanguageConversation, listOf } from "@zoonk/db";
 import { isCefrLevel } from "@zoonk/utils/cefr";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type ReadingScript } from "@zoonk/utils/reading-script";
@@ -179,7 +179,7 @@ function toResult({
         spoke: row.spoke,
         testParts:
           row.kind === "speakingMock" || row.kind === "examSpeaking"
-            ? row.objectivesMet.length
+            ? listOf(row.objectivesMet).length
             : null,
       }),
     feedback: feedback.success ? toFeedbackView({ examTask, feedback: feedback.data }) : null,
@@ -289,7 +289,7 @@ export function toConversationView({
     return null;
   }
 
-  const met = new Set(row.objectivesMet);
+  const met = new Set(listOf(row.objectivesMet));
 
   const examTask = data.examTask
     ? toExamTaskView({ sectionId: row.sectionId, snapshot: data.examTask })

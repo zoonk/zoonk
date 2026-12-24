@@ -31,11 +31,10 @@ export async function getLessonGoalConnection({
     return null;
   }
 
-  const skills = await prisma.lessonSkill.findMany({
-    orderBy: { createdAt: "asc" },
-    select: { skillId: true },
-    where: { lessonId },
-  });
+  const skills = await prisma.orm.public.LessonSkill.where({ lessonId })
+    .orderBy((row) => row.createdAt.asc())
+    .select("skillId")
+    .all();
 
   return findGoalConnection({ connections, skillIds: skills.map((skill) => skill.skillId) });
 }

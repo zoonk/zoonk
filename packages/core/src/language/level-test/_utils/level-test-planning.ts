@@ -78,22 +78,15 @@ export async function saveLevelTestSkillLevels(
 
   const levels = listLevelTestLevels(scores);
 
-  await tx.languageSkillLevel.createMany({
-    data: levels.map(({ score, skill }) => ({ language, score, skill, startScore: score, userId })),
-    skipDuplicates: true,
-  });
+  await tx.orm.public.LanguageSkillLevel.createAndCount(
+    levels.map(({ score, skill }) => ({ language, score, skill, startScore: score, userId })),
+    { onConflict: "skip" },
+  );
 
   for (const { score, skill } of levels) {
     // oxlint-disable-next-line no-await-in-loop -- An interactive transaction uses one Postgres connection.
-    await tx.languageSkillLevel.updateMany({
-      data: { score, startScore: score },
-      where: {
-        language,
-        raisedAt: null,
-        score: { equals: tx.languageSkillLevel.fields.startScore },
-        skill,
-        userId,
-      },
-    });
+    await tx.orm.public.LanguageSkillLevel.where({ language, raisedAt: null, skill, userId })
+      .where((level) => level.score.eq(level.startScore))
+      .updateAndCount({ score, startScore: score });
   }
 }

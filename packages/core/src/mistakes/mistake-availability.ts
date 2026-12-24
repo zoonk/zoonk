@@ -50,20 +50,21 @@ async function loadPracticeEligibleMistakes({
     return skillId ? mistakes.filter((mistake) => mistake.skillId === skillId) : mistakes;
   }
 
-  const mistakes = await prisma.mistake.findMany({
-    select: {
-      attemptId: true,
-      createdAt: true,
-      id: true,
-      itemId: true,
-      missedAt: true,
-      skillId: true,
-      snapshot: true,
-      stepId: true,
-      userId: true,
-    },
-    where: { ...openVisibleMistakeWhere, skillId, userId },
-  });
+  const mistakes = await prisma.orm.public.Mistake.where(openVisibleMistakeWhere)
+    .where({ userId })
+    .with((query) => skillId !== undefined && query.where({ skillId }))
+    .select(
+      "attemptId",
+      "createdAt",
+      "id",
+      "itemId",
+      "missedAt",
+      "skillId",
+      "snapshot",
+      "stepId",
+      "userId",
+    )
+    .all();
 
   return filterMistakesWithPracticeMaterial({ mistakes });
 }
@@ -89,10 +90,10 @@ export async function hasReadyMistakes({
 
   cacheTag(getGoalsCacheTag(userId), getLearnerModelCacheTag(userId));
 
-  const candidate = await prisma.mistake.findFirst({
-    select: { id: true },
-    where: { ...openVisibleMistakeWhere, userId },
-  });
+  const candidate = await prisma.orm.public.Mistake.where(openVisibleMistakeWhere)
+    .where({ userId })
+    .select("id")
+    .first();
 
   if (!candidate) {
     return false;

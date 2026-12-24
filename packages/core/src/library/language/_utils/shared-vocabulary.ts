@@ -1,6 +1,6 @@
 import "server-only";
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
-import { prisma } from "@zoonk/db";
+import { and, found, likePattern, or, prisma } from "@zoonk/db";
 import { normalizeWordKey } from "../../../player/contracts/build-word-bank-options";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
 import { computesRomanization, isInStoredScript, toStoredRomanization } from "./romanization";
@@ -26,20 +26,17 @@ type BankWordsInput = {
   texts: readonly string[];
 };
 
-function findBankWords({
+async function findBankWords({
   organizationId,
   targetLanguage,
   texts,
 }: Omit<BankWordsInput, "provenance">) {
-  return prisma.word.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: {
-      organizationId,
-      readingKey: "",
-      targetLanguage,
-      word: { in: [...texts], mode: "insensitive" },
-    },
-  });
+  return texts.length === 0
+    ? []
+    : prisma.orm.public.Word.where({ organizationId, readingKey: "", targetLanguage })
+        .where((row) => or(...texts.map((text) => row.word.ilike(likePattern.equals(text)))))
+        .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()])
+        .all();
 }
 
 type WordRow = Awaited<ReturnType<typeof findBankWords>>[number];
@@ -90,15 +87,13 @@ export async function saveBankWords({
   const existing = await findBankWords({ organizationId, targetLanguage, texts });
   const existingKeys = new Set(existing.map((row) => toKey(row.word)));
 
-  await prisma.word.createMany({
-    data: uniqueByKey({
-      language: targetLanguage,
-      texts: inStoredScript({ targetLanguage, texts }),
-    })
+  await prisma.orm.public.Word.createAndCount(
+    uniqueByKey({ language: targetLanguage, texts: inStoredScript({ targetLanguage, texts }) })
       .filter((word) => !existingKeys.has(toKey(word)))
       .map((word) => ({
         ...toProvenanceData(provenance),
         organizationId,
+        readingKey: "",
         romanization: toStoredRomanization({
           language: targetLanguage,
           romanization: null,
@@ -107,8 +102,8 @@ export async function saveBankWords({
         targetLanguage,
         word,
       })),
-    skipDuplicates: true,
-  });
+    { onConflict: "skip" },
+  );
 
   const rows = pickRowByKey({
     language: targetLanguage,
@@ -164,16 +159,18 @@ async function saveWords({
     };
   });
 
-  return prisma.$transaction(async (tx) => {
-    await tx.word.createMany({ data, skipDuplicates: true });
+  return prisma.transaction(async (tx) => {
+    await tx.orm.public.Word.createAndCount(data, { onConflict: "skip" });
 
-    const rows = await tx.word.findMany({
-      where: {
-        OR: data.map(({ readingKey: key, word }) => ({ readingKey: key, word })),
-        organizationId,
-        targetLanguage,
-      },
-    });
+    const rows = await tx.orm.public.Word.where({ organizationId, targetLanguage })
+      .where((row) =>
+        or(
+          ...data.map(({ readingKey: key, word }) =>
+            and(row.readingKey.eq(key), row.word.eq(word)),
+          ),
+        ),
+      )
+      .all();
 
     const computed = computesRomanization(targetLanguage);
 
@@ -186,16 +183,16 @@ async function saveWords({
         }
 
         return [
-          tx.word.updateMany({
-            data: { ...written, romanization },
-            where: { id: row.id, romanization: row.romanization },
+          tx.orm.public.Word.where({ id: row.id, romanization: row.romanization }).updateAndCount({
+            ...written,
+            romanization,
           }),
         ];
       }),
     );
 
-    await tx.wordPronunciation.createMany({
-      data: rows.flatMap((row) => {
+    await tx.orm.public.WordPronunciation.createAndCount(
+      rows.flatMap((row) => {
         const card = cards.get(row.word);
 
         return card?.pronunciation
@@ -210,8 +207,8 @@ async function saveWords({
             ]
           : [];
       }),
-      skipDuplicates: true,
-    });
+      { onConflict: "skip" },
+    );
 
     return new Map(rows.map((row) => [row.word, row.id]));
   });
@@ -241,27 +238,38 @@ async function saveSentences({
       text: sentence,
     });
 
-  await prisma.sentence.createMany({
-    data: texts.map((sentence) => ({
+  await prisma.orm.public.Sentence.createAndCount(
+    texts.map((sentence) => ({
       ...written,
       organizationId,
       romanization: romanizationOf(sentence),
       sentence,
       targetLanguage,
     })),
-    skipDuplicates: true,
-  });
+    { onConflict: "skip" },
+  );
 
-  const rows = await prisma.sentence.findMany({
-    where: { organizationId, sentence: { in: texts }, targetLanguage },
-  });
+  const rows = await prisma.orm.public.Sentence.where((row) =>
+    and(
+      row.organizationId.eq(organizationId),
+      row.sentence.in(texts),
+      row.targetLanguage.eq(targetLanguage),
+    ),
+  ).all();
 
   await Promise.all(
     rows.flatMap((row) => {
       const romanization = romanizationOf(row.sentence);
 
       return romanization && romanization !== row.romanization
-        ? [prisma.sentence.update({ data: { ...written, romanization }, where: { id: row.id } })]
+        ? [
+            found(
+              prisma.orm.public.Sentence.where({ id: row.id }).updateAll({
+                ...written,
+                romanization,
+              }),
+            ),
+          ]
         : [];
     }),
   );

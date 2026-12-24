@@ -1,4 +1,4 @@
-import { type CourseLevel, type Skill, prisma } from "@zoonk/db";
+import { type CourseLevel, type Skill, countRows, prisma } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { listeningBlueprintFixture } from "@zoonk/testing/fixtures/listening";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -66,12 +66,17 @@ async function settledLearner(
     marks = await marking;
   }
 
-  const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+  const saved = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
   const todo = (skill: Skill | undefined) =>
-    prisma.planItem.count({
-      where: { kind: "lesson", planId: plan.id, skillId: skill?.id, status: "todo" },
-    });
+    countRows(
+      prisma.orm.public.PlanItem.where({
+        kind: "lesson",
+        planId: plan.id,
+        skillId: skill!.id,
+        status: "todo",
+      }),
+    );
 
   return {
     goal,
@@ -200,12 +205,17 @@ async function placedLearner({
   const finished = await finishGoalPlacement({ goalId: goal.id, input: {} });
   await refreshGoalPath({ goalId: goal.id });
 
-  const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+  const saved = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
   const todo = (skill: Skill | undefined) =>
-    prisma.planItem.count({
-      where: { kind: "lesson", planId: plan.id, skillId: skill?.id, status: "todo" },
-    });
+    countRows(
+      prisma.orm.public.PlanItem.where({
+        kind: "lesson",
+        planId: plan.id,
+        skillId: skill!.id,
+        status: "todo",
+      }),
+    );
 
   return { finished, settings: parsePlanSettings(saved.settings), skills: library.skills, todo };
 }

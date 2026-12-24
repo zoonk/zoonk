@@ -36,20 +36,16 @@ export async function eraseMemoryFactForSupport({
     return { status: "notFound" };
   }
 
-  const fact = await prisma.memoryFact.findUnique({
-    select: { userId: true },
-    where: { id: factId },
-  });
+  const fact = await prisma.orm.public.MemoryFact.where({ id: factId }).select("userId").first();
 
   if (!fact) {
     return { status: "notFound" };
   }
 
   const result = await writeLearnerChange({ userId: fact.userId }, async (transaction) => {
-    const current = await transaction.memoryFact.findUnique({
-      select: { status: true },
-      where: { id: factId },
-    });
+    const current = await transaction.orm.public.MemoryFact.where({ id: factId })
+      .select("status")
+      .first();
 
     if (!current) {
       return unchanged(null);
@@ -61,10 +57,10 @@ export async function eraseMemoryFactForSupport({
       transaction,
     });
 
-    const [{ count }] = await Promise.all([
-      transaction.memoryFact.deleteMany({
-        where: { id: { in: [factId, ...historyIds] }, userId: fact.userId },
-      }),
+    const [count] = await Promise.all([
+      transaction.orm.public.MemoryFact.where({ userId: fact.userId })
+        .where((row) => row.id.in([factId, ...historyIds]))
+        .deleteAndCount(),
       forgetExampleLines({ client: transaction, userId: fact.userId }),
     ]);
 

@@ -1,11 +1,11 @@
 import "server-only";
 import { type WordReading } from "@zoonk/ai/tasks/audio/language-audio-prompt";
-import { prisma } from "@zoonk/db";
+import { type Filter, and, prisma, related } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { type ClipCandidate } from "../../audio/voice-clip";
 import { deleteStoredFile } from "../../files/delete-stored-file";
 import { toAudioData } from "./_utils/audio-data";
-import { readingSelect, wordReading } from "./_utils/word-reading";
+import { READING_COLUMNS, wordReading } from "./_utils/word-reading";
 
 type SilentAudioKind = "sentence" | "word";
 
@@ -29,6 +29,12 @@ const AUDIO_FAILURES = 3;
 
 const SILENT_AUDIO_PER_SWEEP = 500;
 
+/** The columns a word and a sentence share, so one filter serves both. */
+type SilentColumns = Pick<
+  Parameters<Filter<"Word">>[0],
+  "audioFailures" | "audioUrl" | "targetLanguage"
+>;
+
 /**
  * Words and sentences without a recording in a language a voice can speak, including those every
  * voice failed, which staff still see. Learners meet a word as a lesson word, a word-bank tile or
@@ -37,28 +43,27 @@ const SILENT_AUDIO_PER_SWEEP = 500;
  */
 export async function getSilentAudioWhere() {
   const [words, sentences] = await Promise.all([
-    prisma.word.groupBy({ by: ["targetLanguage"], where: { audioUrl: null } }),
-    prisma.sentence.groupBy({ by: ["targetLanguage"], where: { audioUrl: null } }),
+    prisma.orm.public.Word.where({ audioUrl: null })
+      .distinct("targetLanguage")
+      .select("targetLanguage")
+      .all(),
+    prisma.orm.public.Sentence.where({ audioUrl: null })
+      .distinct("targetLanguage")
+      .select("targetLanguage")
+      .all(),
   ]);
 
   const languages = [...new Set([...words, ...sentences].map((row) => row.targetLanguage))].filter(
     (language) => isTTSSupportedLanguage(language),
   );
 
-  return { audioUrl: null, targetLanguage: { in: languages } };
+  return (row: SilentColumns) => and(row.audioUrl.isNull(), row.targetLanguage.in(languages));
 }
-
-const select = {
-  audioFailures: true,
-  id: true,
-  organization: { select: { slug: true } },
-  targetLanguage: true,
-} as const;
 
 type SelectedRow = {
   audioFailures: number;
   id: string;
-  organization: { slug: string };
+  organization: { slug: string } | null;
   targetLanguage: string;
 };
 
@@ -70,7 +75,7 @@ function toWordRow(
     id: row.id,
     kind: "word",
     language: row.targetLanguage,
-    orgSlug: row.organization.slug,
+    orgSlug: related(row.organization).slug,
     reading: wordReading(row),
     readingKey: row.readingKey,
     text: row.word,
@@ -83,30 +88,43 @@ function toSentenceRow(row: SelectedRow & { sentence: string }): SilentRow {
     id: row.id,
     kind: "sentence",
     language: row.targetLanguage,
-    orgSlug: row.organization.slug,
+    orgSlug: related(row.organization).slug,
     text: row.sentence,
   };
 }
 
-const voiceable = { audioFailures: { lt: AUDIO_FAILURES }, audioUrl: null };
+const isVoiceable = (row: SilentColumns) =>
+  and(row.audioFailures.lt(AUDIO_FAILURES), row.audioUrl.isNull());
+
+const silentWords = prisma.orm.public.Word.where(isVoiceable)
+  .select("audioFailures", "id", "targetLanguage", "word", ...READING_COLUMNS)
+  .include("organization", (organization) => organization.select("slug"))
+  .include("pronunciations", (guides) => guides.select("pronunciation", "userLanguage"));
+
+const silentSentences = prisma.orm.public.Sentence.where(isVoiceable)
+  .select("audioFailures", "id", "sentence", "targetLanguage")
+  .include("organization", (organization) => organization.select("slug"));
 
 /**
  * Internal bridge for the daily sweep: the rows untouched longest first, leaving out those every
  * voice already failed, so they never hold voiceable rows out of the batch.
  */
 export async function listSilentAudio(): Promise<SilentAudio[]> {
-  const where = { ...(await getSilentAudioWhere()), ...voiceable };
-
-  const query = {
-    orderBy: { updatedAt: "asc" },
-    select: { id: true },
-    take: SILENT_AUDIO_PER_SWEEP,
-    where,
-  } as const;
+  const isSilent = await getSilentAudioWhere();
 
   const [words, sentences] = await Promise.all([
-    prisma.word.findMany(query),
-    prisma.sentence.findMany(query),
+    prisma.orm.public.Word.where(isSilent)
+      .where(isVoiceable)
+      .orderBy((word) => word.updatedAt.asc())
+      .limit(SILENT_AUDIO_PER_SWEEP)
+      .select("id")
+      .all(),
+    prisma.orm.public.Sentence.where(isSilent)
+      .where(isVoiceable)
+      .orderBy((sentence) => sentence.updatedAt.asc())
+      .limit(SILENT_AUDIO_PER_SWEEP)
+      .select("id")
+      .all(),
   ]);
 
   return [
@@ -130,42 +148,38 @@ export async function listLessonSilentAudio({
   }
 
   const [words, sentences] = await Promise.all([
-    prisma.word.findMany({
-      select: { ...select, ...readingSelect, word: true },
-      where: { ...voiceable, id: { in: [...wordIds] } },
-    }),
-    prisma.sentence.findMany({
-      select: { ...select, sentence: true },
-      where: { ...voiceable, id: { in: [...sentenceIds] } },
-    }),
+    silentWords.where((word) => word.id.in([...wordIds])).all(),
+    silentSentences.where((sentence) => sentence.id.in([...sentenceIds])).all(),
   ]);
 
   return [...words.map((row) => toWordRow(row)), ...sentences.map((row) => toSentenceRow(row))];
 }
 
+async function findSilentRow({ id, kind }: SilentAudio): Promise<SilentRow | null> {
+  if (kind === "word") {
+    const word = await silentWords.where({ id }).first();
+    return word && toWordRow(word);
+  }
+
+  const sentence = await silentSentences.where({ id }).first();
+  return sentence && toSentenceRow(sentence);
+}
+
 /** Internal workflow bridge: null when the row has a clip, every voice failed it, or none speaks it. */
-export async function findSilentAudio({ id, kind }: SilentAudio): Promise<SilentRow | null> {
-  const where = { ...voiceable, id };
-
-  const row =
-    kind === "word"
-      ? await prisma.word
-          .findFirst({ select: { ...select, ...readingSelect, word: true }, where })
-          .then((word) => (word ? toWordRow(word) : null))
-      : await prisma.sentence
-          .findFirst({ select: { ...select, sentence: true }, where })
-          .then((sentence) => (sentence ? toSentenceRow(sentence) : null));
-
+export async function findSilentAudio(audio: SilentAudio): Promise<SilentRow | null> {
+  const row = await findSilentRow(audio);
   return row && isTTSSupportedLanguage(row.language) ? row : null;
 }
 
 function findSavedUrl({ id, kind }: SilentAudio): Promise<string | null | undefined> {
   return kind === "word"
-    ? prisma.word
-        .findUnique({ select: { audioUrl: true }, where: { id } })
+    ? prisma.orm.public.Word.where({ id })
+        .select("audioUrl")
+        .first()
         .then((row) => row?.audioUrl)
-    : prisma.sentence
-        .findUnique({ select: { audioUrl: true }, where: { id } })
+    : prisma.orm.public.Sentence.where({ id })
+        .select("audioUrl")
+        .first()
         .then((row) => row?.audioUrl);
 }
 
@@ -183,16 +197,18 @@ export async function saveSilentAudio({
 }): Promise<void> {
   const data = toAudioData(candidate);
 
-  const { count } =
-    row.kind === "word"
-      ? await prisma.word.updateMany({
-          data,
-          where: { audioUrl: null, id: row.id, readingKey: row.readingKey ?? "", word: row.text },
-        })
-      : await prisma.sentence.updateMany({
-          data,
-          where: { audioUrl: null, id: row.id, sentence: row.text },
-        });
+  const count = await (row.kind === "word"
+    ? prisma.orm.public.Word.where({
+        audioUrl: null,
+        id: row.id,
+        readingKey: row.readingKey ?? "",
+        word: row.text,
+      }).updateAndCount(data)
+    : prisma.orm.public.Sentence.where({
+        audioUrl: null,
+        id: row.id,
+        sentence: row.text,
+      }).updateAndCount(data));
 
   if (count === 0 && (await findSavedUrl(row)) !== candidate.url) {
     await deleteStoredFile({ url: candidate.url });
@@ -208,9 +224,8 @@ export async function recordUnvoiceableAudio(row: SilentRow): Promise<void> {
   const data = { audioFailures: row.audioFailures + 1 };
 
   await (row.kind === "word"
-    ? prisma.word.updateMany({
-        data,
-        where: { ...where, readingKey: row.readingKey ?? "", word: row.text },
-      })
-    : prisma.sentence.updateMany({ data, where: { ...where, sentence: row.text } }));
+    ? prisma.orm.public.Word.where(where)
+        .where({ readingKey: row.readingKey ?? "", word: row.text })
+        .updateAndCount(data)
+    : prisma.orm.public.Sentence.where(where).where({ sentence: row.text }).updateAndCount(data));
 }

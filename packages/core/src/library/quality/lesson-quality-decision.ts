@@ -25,27 +25,32 @@ export async function recordLessonQualityDecision({
     return;
   }
 
-  const shared = await prisma.lesson.findFirst({
-    select: { id: true },
-    where: { id: lessonId, ownerId: null, visibility: "public" },
-  });
+  const shared = await prisma.orm.public.Lesson.where({
+    id: lessonId,
+    ownerId: null,
+    visibility: "public",
+  })
+    .select("id")
+    .first();
 
   if (!shared) {
     return;
   }
 
-  await prisma.lessonQualityDecision.createMany({
-    data: {
-      blocking,
-      lessonId,
-      minor,
-      outcome: blocking.length === 0 ? "passed" : "needsFix",
-      phase,
-      reviewerRunId,
-      writerRunId,
-    },
-    skipDuplicates: true,
-  });
+  await prisma.orm.public.LessonQualityDecision.createAndCount(
+    [
+      {
+        blocking,
+        lessonId,
+        minor,
+        outcome: blocking.length === 0 ? "passed" : "needsFix",
+        phase,
+        reviewerRunId,
+        writerRunId,
+      },
+    ],
+    { onConflict: "skip" },
+  );
 }
 
 export async function recordDraftChecks({
@@ -144,15 +149,17 @@ export async function recordPracticeLosses({
     return;
   }
 
-  await prisma.lessonQualityDecision.createMany({
-    data: {
-      blocking: losses,
-      lessonId,
-      minor: [],
-      outcome: "needsFix",
-      phase: "practiceLoss",
-      writerRunId: runId,
-    },
-    skipDuplicates: true,
-  });
+  await prisma.orm.public.LessonQualityDecision.createAndCount(
+    [
+      {
+        blocking: losses,
+        lessonId,
+        minor: [],
+        outcome: "needsFix",
+        phase: "practiceLoss",
+        writerRunId: runId,
+      },
+    ],
+    { onConflict: "skip" },
+  );
 }

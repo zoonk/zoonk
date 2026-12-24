@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, jsonAt, prisma, queryRows, sql } from "@zoonk/db";
 import { type z } from "zod";
 import { type ProposedFix, prepareBatch, storeBatch } from "../../content-fixes/_utils/fix-batch";
 import { resolveReleaseMove } from "../../content-fixes/handlers/course-release";
@@ -36,19 +36,21 @@ function closeOlder(
     source,
   }: { lessonIds: readonly string[]; organizationId: string; source: Source },
 ) {
-  return tx.contentFix.updateMany({
-    data: { decidedAt: new Date(), status: "withdrawn" },
-    where: {
-      changes: {
-        array_contains: [{ op: "rewrite", source: { id: source.id, kind: source.kind } }],
-      },
-      organizationId,
-      proposerClientId: REWRITE_CLIENT,
-      status: "proposed",
-      unit: "lesson",
-      unitId: { in: [...lessonIds] },
-    },
-  });
+  return tx.orm.public.ContentFix.where({
+    organizationId,
+    proposerClientId: REWRITE_CLIENT,
+    status: "proposed",
+    unit: "lesson",
+  })
+    .where((fix, tools) =>
+      and(
+        fix.unitId.in(lessonIds),
+        jsonAt(tools, fix.changes).contains([
+          { op: "rewrite", source: { id: source.id, kind: source.kind } },
+        ]),
+      ),
+    )
+    .updateAndCount({ decidedAt: new Date(), status: "withdrawn" });
 }
 
 /** Leaves out what can't be written again, so one archived lesson doesn't stop the others. */
@@ -103,12 +105,15 @@ async function propose({
 
   const stored = await storeBatch<{ batchId: string }>({
     admit: async (tx) => {
-      await tx.$queryRaw`SELECT id FROM organizations WHERE id = ${organizationId}::uuid FOR NO KEY UPDATE`;
+      await queryRows(
+        sql`SELECT id FROM organizations WHERE id = ${organizationId}::uuid FOR NO KEY UPDATE`,
+        {},
+        tx,
+      );
 
-      const earlier = await tx.contentFix.findUnique({
-        select: { batchId: true },
-        where: { organizationRequest: { organizationId, requestKey } },
-      });
+      const earlier = await tx.orm.public.ContentFix.where({ organizationId, requestKey })
+        .select("batchId")
+        .first();
 
       if (!earlier && source.kind !== "release") {
         await closeOlder(tx, {

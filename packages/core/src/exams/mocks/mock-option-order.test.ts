@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { choiceItemContent } from "@zoonk/testing/fixtures/skills";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
@@ -15,7 +15,7 @@ const RIGHT = "Right answer";
 async function startedMock() {
   const setup = await scheduledMockSetup();
   await startMock({ blockId: setup.blockId, input: {} });
-  const mock = await prisma.mockExam.findUniqueOrThrow({ where: { blockId: setup.blockId } });
+  const mock = await prisma.orm.public.MockExam.where({ blockId: setup.blockId }).firstOrThrow();
   return { ...setup, mock };
 }
 
@@ -107,7 +107,9 @@ describe("the order a mock shows each question's options in", () => {
     const { blockId, mock } = await startedMock();
     const { shufflesOptions: _, ...before } = mockConditionsSchema.parse(mock.conditions);
 
-    await prisma.mockExam.update({ data: { conditions: before }, where: { id: mock.id } });
+    await found(
+      prisma.orm.public.MockExam.where({ id: mock.id }).updateAll({ conditions: before }),
+    );
 
     const running = await runningMock(blockId);
     const questions = running.current?.questions ?? [];

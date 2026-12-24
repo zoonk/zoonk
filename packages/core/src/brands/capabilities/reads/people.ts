@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { countPages } from "../../_utils/list-page";
@@ -122,10 +122,12 @@ export const getPerson = defineCapability({
   path: "/people/{personId}",
   role: "member",
   run: async ({ organizationId, seesTeam }, { personId }) => {
-    const person = await prisma.brandPerson.findFirst({
-      include: { user: { select: { email: true, name: true, username: true } } },
-      where: { ...namedPeople({ organizationId, view: "everyone" }), userId: personId },
-    });
+    const person = await prisma.orm.public.BrandPerson.where(
+      namedPeople({ organizationId, view: "everyone" }),
+    )
+      .where({ userId: personId })
+      .include("user", (user) => user.select("email", "name", "username"))
+      .first();
 
     if (!person) {
       return { message: "No one who agreed to be seen has that id.", status: "notFound" };
@@ -134,11 +136,11 @@ export const getPerson = defineCapability({
     const [lessons, learning, drafts] = await Promise.all([
       countFinishedLessons({ organizationId, seesTeam, userIds: [personId] }),
       listLearning({ organizationId, seesTeam, userId: personId }),
-      prisma.onboardingDraft.findMany({
-        orderBy: { id: "desc" },
-        take: MAX_WROTE,
-        where: { ...sharedRequests(organizationId), prompt: { not: "" }, userId: personId },
-      }),
+      prisma.orm.public.OnboardingDraft.where(sharedRequests(organizationId))
+        .where((row) => and(row.prompt.neq(""), row.userId.eq(personId)))
+        .orderBy((row) => row.id.desc())
+        .limit(MAX_WROTE)
+        .all(),
     ]);
 
     const { email, name, username } = toSharedAccount(person);

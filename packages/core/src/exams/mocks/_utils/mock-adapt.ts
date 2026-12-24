@@ -29,7 +29,7 @@ export async function loadMockPlanOffers({
 
   const [plan, row] = await Promise.all([
     loadGoalPlan(goal.id),
-    prisma.plan.findUnique({ select: { graph: true, settings: true }, where: { goalId: goal.id } }),
+    prisma.orm.public.Plan.where({ goalId: goal.id }).select("graph", "settings").first(),
   ]);
 
   if (!row) {
@@ -57,9 +57,9 @@ export async function loadMockPlanOffers({
     return null;
   }
 
-  const skippedItems = await prisma.planItem.findMany({
-    where: { id: { in: skippable.map((item) => item.id) } },
-  });
+  const skippedItems = await prisma.orm.public.PlanItem.where((planItem) =>
+    planItem.id.in(skippable.map((item) => item.id)),
+  ).all();
 
   return { aced, plan, view: { skip: { lessons: countLessons(skippedItems), topics } } };
 }

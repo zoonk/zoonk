@@ -136,14 +136,16 @@ async function resolve(
 
   const [lesson, latest] = await Promise.all([
     readLessonScreens(db, id),
-    db.step.aggregate({ _max: { version: true }, where: { lessonId: id } }),
+    db.orm.public.Step.where({ lessonId: id }).aggregate((steps) => ({
+      version: steps.max("version"),
+    })),
   ]);
 
   if (!lesson) {
     return refuse("id: this lesson is missing. Choose a published lesson.");
   }
 
-  const version = (latest._max.version ?? 0) + 1;
+  const version = (latest.version ?? 0) + 1;
 
   const { problems, written } =
     "restore" in proposed

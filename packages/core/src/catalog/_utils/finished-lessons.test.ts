@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -30,22 +30,17 @@ describe("bounded catalog completion ledger", () => {
 
     const { id: _id, place: _place, ...event } = seed;
 
-    await prisma.learningEvent.createMany({
-      data: [
-        ...unrelated.lessons
-          .flat()
-          .map((lesson) => ({ ...event, contentIds: { lessonId: lesson.id } })),
-        ...Array.from({ length: 1000 }, () => ({
-          ...event,
-          contentIds: { lessonId: randomUUID() },
-        })),
-        { ...event, contentIds: { lessonId: replay!.id }, kind: "review" },
-        { ...event, contentIds: { lessonId: replay!.id }, kind: "review" },
-        { ...event, contentIds: { lessonId: unfinished!.id }, endedAt: null },
-        { ...event, contentIds: { lessonId: unfinished!.id }, kind: "questions" },
-        { ...event, contentIds: { lessonId: unfinished!.id }, userId: other.id },
-      ],
-    });
+    await prisma.orm.public.LearningEvent.createAndCount([
+      ...unrelated.lessons
+        .flat()
+        .map((lesson) => ({ ...event, contentIds: { lessonId: lesson.id } })),
+      ...Array.from({ length: 1000 }, () => ({ ...event, contentIds: { lessonId: randomUUID() } })),
+      { ...event, contentIds: { lessonId: replay!.id }, kind: "review" },
+      { ...event, contentIds: { lessonId: replay!.id }, kind: "review" },
+      { ...event, contentIds: { lessonId: unfinished!.id }, endedAt: null },
+      { ...event, contentIds: { lessonId: unfinished!.id }, kind: "questions" },
+      { ...event, contentIds: { lessonId: unfinished!.id }, userId: other.id },
+    ]);
 
     mockSession(learner.id);
 
@@ -83,7 +78,7 @@ describe("bounded catalog completion ledger", () => {
       userId: learner.id,
     });
 
-    await prisma.lesson.delete({ where: { id: lessonId } });
+    await found(prisma.orm.public.Lesson.where({ id: lessonId }).deleteAll());
     mockSession(learner.id);
 
     await expect(loadViewerFinishedLessons([lessonId, lessonId])).resolves.toStrictEqual({

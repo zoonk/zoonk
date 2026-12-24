@@ -72,10 +72,7 @@ export const courseCreate = createHandler({
   ],
   prepare: async (db, { allocated, fields, scope }) => {
     const product = fields.productId
-      ? await db.product.findUnique({
-          select: { archivedAt: true },
-          where: { id: fields.productId },
-        })
+      ? await db.orm.public.Product.where({ id: fields.productId }).select("archivedAt").first()
       : null;
 
     if (product?.archivedAt) {
@@ -117,26 +114,24 @@ export const courseCreate = createHandler({
     const visibility = row.audience === "team" ? "private" : "public";
     const { language } = row;
 
-    await tx.course.create({
-      data: {
-        ...companyProvenance(context),
-        description: row.description,
-        format: "core",
-        id,
-        isPublished: visibility === "public",
+    await tx.orm.public.Course.create({
+      ...companyProvenance(context),
+      description: row.description,
+      format: "core",
+      id,
+      isPublished: visibility === "public",
+      language,
+      normalizedTitle: normalizeString(row.title),
+      organizationId,
+      outlineStatus: "completed",
+      productId: row.productId,
+      slug: await getAvailableCourseSlug(tx, {
+        home: { organizationId },
         language,
-        normalizedTitle: normalizeString(row.title),
-        organizationId,
-        outlineStatus: "completed",
-        productId: row.productId,
-        slug: await getAvailableCourseSlug(tx, {
-          home: { organizationId },
-          language,
-          title: row.title,
-        }),
         title: row.title,
-        visibility,
-      },
+      }),
+      title: row.title,
+      visibility,
     });
 
     await insertChapters(tx, {
@@ -166,7 +161,7 @@ export const chapterCreate = createHandler({
   named: ({ courseId, ...chapter }) => [courseId, rowsNamedInChapter(chapter)],
   planRoots: ({ courseId }) => ({ courseIds: [courseId] }),
   prepare: async (db, { allocated, fields, scope }) => {
-    const course = await db.course.findUnique({ where: { id: fields.courseId } });
+    const course = await db.orm.public.Course.where({ id: fields.courseId }).first();
 
     if (!course || course.archivedAt) {
       return { problem: "That course is archived. Restore it before adding a chapter." };
@@ -192,11 +187,10 @@ export const chapterCreate = createHandler({
   unit: (id) => ({ id, kind: "chapter" }),
   write: async (tx, { id, organizationId, row }, context) => {
     const [course, last] = [
-      await tx.course.findUniqueOrThrow({ where: { id: row.courseId } }),
-      await tx.courseChapter.findFirst({
-        orderBy: [{ level: "desc" }, { position: "desc" }],
-        where: { courseId: row.courseId },
-      }),
+      await tx.orm.public.Course.where({ id: row.courseId }).firstOrThrow(),
+      await tx.orm.public.CourseChapter.where({ courseId: row.courseId })
+        .orderBy([(shelf) => shelf.level.desc(), (courseChapter) => courseChapter.position.desc()])
+        .first(),
     ];
 
     await insertChapters(tx, {
@@ -224,7 +218,7 @@ export const lessonCreate = createHandler({
   planRoots: ({ chapterId }) => ({ chapterIds: [chapterId] }),
   prepare: async (db, { allocated, fields: { chapterId, ...lesson }, id, scope }) => {
     const [chapter, [skillId]] = [
-      await db.chapter.findUniqueOrThrow({ where: { id: chapterId } }),
+      await db.orm.public.Chapter.where({ id: chapterId }).firstOrThrow(),
       allocated ? [allocated.skillId] : await newRowIds(db, 1),
     ];
 
@@ -248,8 +242,10 @@ export const lessonCreate = createHandler({
     const { chapterId, ...lesson } = row;
 
     const [chapter, last] = [
-      await tx.chapter.findUniqueOrThrow({ where: { id: chapterId } }),
-      await tx.chapterLesson.aggregate({ _max: { position: true }, where: { chapterId } }),
+      await tx.orm.public.Chapter.where({ id: chapterId }).firstOrThrow(),
+      await tx.orm.public.ChapterLesson.where({ chapterId }).aggregate((rows) => ({
+        position: rows.max("position"),
+      })),
     ];
 
     await insertLessons(tx, {
@@ -259,8 +255,10 @@ export const lessonCreate = createHandler({
       lessons: [{ ...lesson, id }],
     });
 
-    await tx.chapterLesson.create({
-      data: { chapterId, lessonId: id, position: (last._max.position ?? -1) + 1 },
+    await tx.orm.public.ChapterLesson.create({
+      chapterId,
+      lessonId: id,
+      position: (last.position ?? -1) + 1,
     });
   },
 });

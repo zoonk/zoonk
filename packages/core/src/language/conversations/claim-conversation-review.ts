@@ -1,3 +1,4 @@
+import { found } from "@zoonk/db";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 
@@ -24,11 +25,10 @@ export async function claimConversationReview({
     await lockUsageForViewer({ transaction, userId });
 
     const [conversation, latest] = await Promise.all([
-      transaction.languageConversation.findFirst({ where: { id: conversationId, userId } }),
-      transaction.liveCallConnection.findFirst({
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        where: { conversationId, userId },
-      }),
+      transaction.orm.public.LanguageConversation.where({ id: conversationId, userId }).first(),
+      transaction.orm.public.LiveCallConnection.where({ conversationId, userId })
+        .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+        .first(),
     ]);
 
     if (!conversation) {
@@ -53,10 +53,11 @@ export async function claimConversationReview({
       return unchanged({ runId: conversation.reviewRunId, status: "joined" as const });
     }
 
-    await transaction.languageConversation.update({
-      data: { reviewRunId: runId },
-      where: { id: conversationId },
-    });
+    await found(
+      transaction.orm.public.LanguageConversation.where({ id: conversationId }).updateAll({
+        reviewRunId: runId,
+      }),
+    );
 
     return { status: "owner" as const, test };
   });

@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { groupBrandTickets } from "@zoonk/ai/tasks/brands/group-brand-tickets";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, listOf } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { brandTeamTag } from "../../cache/tags";
@@ -21,18 +21,23 @@ const MATCH_LIMIT = 100;
 const READING_MINUTES = 2;
 
 async function pageLanguage(tx: TransactionClient, { organizationId, userId }: BrandActor) {
-  const site = await tx.brandSite.findUnique({
-    select: { languages: true },
-    where: {
-      claimedAt: { not: null },
-      organization: { members: { some: { role: { in: ["admin", "owner"] }, userId } } },
-      organizationId,
-      removedAt: null,
-      state: "ready",
-    },
-  });
+  const site = await tx.orm.public.BrandSite.where((row) =>
+    and(
+      row.claimedAt.isNotNull(),
+      row.organization.some((organization) =>
+        organization.members.some((member) =>
+          and(member.role.in(["admin", "owner"]), member.userId.eq(userId)),
+        ),
+      ),
+      row.organizationId.eq(organizationId),
+      row.removedAt.isNull(),
+      row.state.eq("ready"),
+    ),
+  )
+    .select("languages")
+    .first();
 
-  return site?.languages[0];
+  return listOf(site?.languages ?? null)[0];
 }
 
 async function reserveImport(actor: BrandActor) {
@@ -46,28 +51,29 @@ async function reserveImport(actor: BrandActor) {
       return { status: "notFound" as const };
     }
 
-    if (await tx.verification.findFirst({ where: { expiresAt: { gt: new Date() }, identifier } })) {
+    if (
+      await tx.orm.public.Verification.where((row) =>
+        and(row.expiresAt.gt(new Date()), row.identifier.eq(identifier)),
+      ).first()
+    ) {
       return { status: "limited" as const };
     }
 
-    const { id: importId } = await tx.verification.create({
-      data: {
-        expiresAt: new Date(Date.now() + READING_MINUTES * MS_PER_MINUTE),
-        identifier,
-        value: randomUUID(),
-      },
+    const { id: importId } = await tx.orm.public.Verification.create({
+      expiresAt: new Date(Date.now() + READING_MINUTES * MS_PER_MINUTE),
+      identifier,
+      value: randomUUID(),
     });
 
-    const problems = await tx.brandProblem.findMany({
-      orderBy: [
-        { starterPosition: { nulls: "last", sort: "asc" } },
-        { ticketCount: "desc" },
-        { id: "asc" },
-      ],
-      select: { id: true, identityKey: true, title: true },
-      take: MATCH_LIMIT,
-      where: { language, organizationId },
-    });
+    const problems = await tx.orm.public.BrandProblem.where({ language, organizationId })
+      .orderBy([
+        (row) => row.starterPosition.asc({ nulls: "last" }),
+        (row) => row.ticketCount.desc(),
+        (row) => row.id.asc(),
+      ])
+      .limit(MATCH_LIMIT)
+      .select("id", "identityKey", "title")
+      .all();
 
     return { importId, language, problems, status: "ready" as const };
   });
@@ -164,21 +170,20 @@ export async function importBrandTickets({
       return { status: "notFound" as const };
     }
 
-    await tx.verification.updateMany({
-      data: { expiresAt: new Date(Date.now() + MS_PER_DAY) },
-      where: { id: importId },
+    await tx.orm.public.Verification.where({ id: importId }).updateAndCount({
+      expiresAt: new Date(Date.now() + MS_PER_DAY),
     });
 
-    await tx.brandProblem.updateMany({
-      data: { ticketCount: 0 },
-      where: { language, organizationId, ticketCount: { gt: 0 } },
-    });
+    await tx.orm.public.BrandProblem.where((row) =>
+      and(row.language.eq(language), row.organizationId.eq(organizationId), row.ticketCount.gt(0)),
+    ).updateAndCount({ ticketCount: 0 });
 
     const selected = await Promise.all(
       [...counts].map(([identityKey, { title, count }]) => {
         const key = { identityKey, language, organizationId };
 
-        return tx.brandProblem.upsert({
+        return tx.orm.public.BrandProblem.select("id", "identityKey", "title").upsert({
+          conflictOn: ["organizationId", "language", "identityKey"],
           create: {
             ...key,
             ...toProvenanceData(provenance),
@@ -187,9 +192,7 @@ export async function importBrandTickets({
             ticketCount: count,
             title,
           },
-          select: { id: true, identityKey: true, title: true },
           update: { ticketCount: count },
-          where: { organizationLanguageIdentity: key },
         });
       }),
     );

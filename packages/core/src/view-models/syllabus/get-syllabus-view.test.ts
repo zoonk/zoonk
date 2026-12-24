@@ -1,4 +1,4 @@
-import { DbNull, prisma } from "@zoonk/db";
+import { and, found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
@@ -249,10 +249,11 @@ describe(getPathSyllabusView, () => {
 
     await expect(subjects()).resolves.toStrictEqual([[group, "Geografia"]]);
 
-    await prisma.plan.update({
-      data: { settings: { examChoices: [{ group: choiceGroup, subjects: ["Língua Espanhola"] }] } },
-      where: { id: plan.id },
-    });
+    await found(
+      prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
+        settings: { examChoices: [{ group: choiceGroup, subjects: ["Língua Espanhola"] }] },
+      }),
+    );
 
     await expect(subjects()).resolves.toStrictEqual([
       [group, "Geografia"],
@@ -308,16 +309,14 @@ describe(getPathSyllabusView, () => {
       skillFixture({ name: "Solve equations" }),
     ]);
 
-    await prisma.examBlueprintWords.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        language: "en",
-        wordedAt: new Date(),
-        words: {
-          ...EGE_WORDS,
-          "Основной период 2026": "Main period 2026",
-          "Разбор экзамена": "Exam review",
-        },
+    await prisma.orm.public.ExamBlueprintWords.create({
+      examBlueprintId: blueprint.id,
+      language: "en",
+      wordedAt: new Date(),
+      words: {
+        ...EGE_WORDS,
+        "Основной период 2026": "Main period 2026",
+        "Разбор экзамена": "Exam review",
       },
     });
 
@@ -606,8 +605,8 @@ describe(getPathSyllabusView, () => {
     const { goal } = await signedInExamLearner({ topics: false });
     const source = { title: "Os assuntos que mais caem", url: "https://example.com/ranking" };
 
-    await prisma.examBlueprint.update({
-      data: {
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: goal.examBlueprintId ?? "" }).updateAll({
         structure: {
           ...noticeStructure(),
           pastTopicFrequency: {
@@ -643,9 +642,8 @@ describe(getPathSyllabusView, () => {
             topic: "Ortografia",
           },
         ],
-      },
-      where: { id: goal.examBlueprintId ?? "" },
-    });
+      }),
+    );
 
     const result = await getPathSyllabusView();
     const subjects = result.status === "ready" ? result.syllabus.subjects : [];
@@ -670,13 +668,16 @@ describe(getPathSyllabusView, () => {
 
   it("says a topic is known only after its own quick answer and three low-guess taps", async () => {
     const { goal, lawChapter, user } = await signedInExamLearner({ topics: true });
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const plan = await prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow();
 
     const skillId =
       parsePlanGraph(plan.graph).skills.find((entry) => entry.name === "Aplicar os princípios")
         ?.skillId ?? "";
 
-    await prisma.planItem.deleteMany({ where: { chapterId: lawChapter.id, planId: plan.id } });
+    await prisma.orm.public.PlanItem.where({
+      chapterId: lawChapter.id,
+      planId: plan.id,
+    }).deleteAndCount();
 
     const trueFalse = await Promise.all(
       Array.from({ length: 3 }, () => itemFixture({ format: "trueFalse", skillId })),
@@ -874,9 +875,12 @@ describe(getPathSyllabusView, () => {
         state: "learning",
         userId: user.id,
       }),
-      prisma.planItem.deleteMany({
-        where: { chapterId: lawChapter.id, plan: { goalId: goal.id } },
-      }),
+      prisma.orm.public.PlanItem.where((row) =>
+        and(
+          row.chapterId.eq(lawChapter.id),
+          row.plan.some((plan) => plan.goalId.eq(goal.id)),
+        ),
+      ).deleteAndCount(),
     ]);
 
     const read = async () => {
@@ -900,10 +904,11 @@ describe(getPathSyllabusView, () => {
     expect(portuguese?.preparation).toBeGreaterThan(value ?? 1);
     expect(value).toBeGreaterThanOrEqual(0);
 
-    await prisma.plan.update({
-      data: { settings: { skippedAreas: ["Direito Constitucional"] } },
-      where: { goalId: goal.id },
-    });
+    await found(
+      prisma.orm.public.Plan.where({ goalId: goal.id }).updateAll({
+        settings: { skippedAreas: ["Direito Constitucional"] },
+      }),
+    );
 
     const skipped = await read();
 
@@ -950,7 +955,7 @@ describe(getPathSyllabusView, () => {
     expect(syllabus?.subjects.map((subject) => subject.preparation)).toStrictEqual([null, null]);
     expect(syllabus?.lessons).toStrictEqual({ done: 2, known: 1, total: 3 });
 
-    await prisma.planItem.update({ data: { status: "done" }, where: { id: ahead.id } });
+    await found(prisma.orm.public.PlanItem.where({ id: ahead.id }).updateAll({ status: "done" }));
 
     const finished = await getPathSyllabusView();
 
@@ -979,15 +984,14 @@ describe(getPathSyllabusView, () => {
 
       await createGoalPath({ goalId: goal.id, graph });
 
-      await prisma.planItem.updateMany({
-        data: { completedAt: new Date(), status: "done" },
-        where: { lessonId: lessons[0]?.id ?? "" },
+      await prisma.orm.public.PlanItem.where({ lessonId: lessons[0]?.id ?? "" }).updateAndCount({
+        completedAt: new Date(),
+        status: "done",
       });
 
-      await prisma.planItem.updateMany({
-        data: { completedAt: new Date(), status: "testedOut" },
-        where: { lessonId: { in: lessons.slice(1, 3).map((lesson) => lesson.id) } },
-      });
+      await prisma.orm.public.PlanItem.where((row) =>
+        row.lessonId.in(lessons.slice(1, 3).map((lesson) => lesson.id)),
+      ).updateAndCount({ completedAt: new Date(), status: "testedOut" });
 
       const check = async () => {
         mockSession(user.id);
@@ -1012,9 +1016,8 @@ describe(getPathSyllabusView, () => {
       };
 
       if (target === "across") {
-        await prisma.planItem.updateMany({
-          data: { facts: DbNull },
-          where: { lessonId: lessons[0]?.id ?? "" },
+        await prisma.orm.public.PlanItem.where({ lessonId: lessons[0]?.id ?? "" }).updateAndCount({
+          facts: null,
         });
       }
 
@@ -1046,7 +1049,7 @@ describe(getPathSyllabusView, () => {
 
       await check();
 
-      await prisma.lesson.delete({ where: { id: lessons[0]?.id ?? "" } });
+      await found(prisma.orm.public.Lesson.where({ id: lessons[0]?.id ?? "" }).deleteAll());
       await check();
     },
   );

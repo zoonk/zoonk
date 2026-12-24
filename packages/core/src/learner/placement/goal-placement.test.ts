@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import {
@@ -227,10 +227,12 @@ describe(finishGoalPlacement, () => {
 
     const blueprint = await examBlueprintFixture({ ownerId: user.id });
 
-    await prisma.goal.update({
-      data: { examBlueprintId: blueprint.id, kind: "exam" },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        examBlueprintId: blueprint.id,
+        kind: "exam",
+      }),
+    );
 
     const organelles = items.filter((item) => item.skillId === skills[2]?.id).slice(0, 2);
 
@@ -253,10 +255,14 @@ describe(finishGoalPlacement, () => {
       skills[2]?.id,
     ]);
 
-    const planItems = await prisma.planItem.findMany({
-      select: { skillId: true, status: true },
-      where: { plan: { goalId: goal.id }, skillId: { not: null } },
-    });
+    const planItems = await prisma.orm.public.PlanItem.where((row) =>
+      and(
+        row.plan.some((entry) => entry.goalId.eq(goal.id)),
+        row.skillId.isNotNull(),
+      ),
+    )
+      .select("skillId", "status")
+      .all();
 
     const statusOf = (index: number) =>
       planItems.find((item) => item.skillId === skills[index]?.id)?.status;
@@ -283,14 +289,15 @@ describe(finishGoalPlacement, () => {
     const blueprint = await examBlueprintFixture({ ownerId: user.id });
 
     await Promise.all([
-      prisma.goal.update({
-        data: { examBlueprintId: blueprint.id, kind: "exam" },
-        where: { id: goal.id },
-      }),
-      prisma.item.updateMany({
-        data: { examBlueprintId: blueprint.id },
-        where: { id: { in: items.map((item) => item.id) } },
-      }),
+      found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+          examBlueprintId: blueprint.id,
+          kind: "exam",
+        }),
+      ),
+      prisma.orm.public.Item.where((row) => row.id.in(items.map((item) => item.id))).updateAndCount(
+        { examBlueprintId: blueprint.id },
+      ),
     ]);
 
     const bank = await Promise.all(skills.map((skill) => lowGuessTapItems(skill.id)));
@@ -344,14 +351,15 @@ describe(finishGoalPlacement, () => {
     const blueprint = await examBlueprintFixture({ ownerId: user.id });
 
     await Promise.all([
-      prisma.goal.update({
-        data: { examBlueprintId: blueprint.id, kind: "exam" },
-        where: { id: goal.id },
-      }),
-      prisma.item.updateMany({
-        data: { examBlueprintId: blueprint.id },
-        where: { id: { in: items.map((item) => item.id) } },
-      }),
+      found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+          examBlueprintId: blueprint.id,
+          kind: "exam",
+        }),
+      ),
+      prisma.orm.public.Item.where((row) => row.id.in(items.map((item) => item.id))).updateAndCount(
+        { examBlueprintId: blueprint.id },
+      ),
     ]);
 
     let placement = await askPlacement(goal.id);
@@ -380,11 +388,11 @@ describe(finishGoalPlacement, () => {
   it("starts every area at its beginning from scratch and changes nothing", async () => {
     const { goal, plan, planItems, skills, user } = await setup();
 
-    await prisma.lesson.deleteMany({
-      where: { id: { in: planItems.flatMap((item) => item.lessonId ?? []) } },
-    });
+    await prisma.orm.public.Lesson.where((row) =>
+      row.id.in(planItems.flatMap((item) => item.lessonId ?? [])),
+    ).deleteAndCount();
 
-    await prisma.planItem.updateMany({ data: { chapterId: null }, where: { planId: plan.id } });
+    await prisma.orm.public.PlanItem.where({ planId: plan.id }).updateAndCount({ chapterId: null });
 
     const result = await finishGoalPlacement({ goalId: goal.id, input: { fromScratch: true } });
 
@@ -404,6 +412,8 @@ describe(finishGoalPlacement, () => {
       testedOutPlanItemIds: [],
     });
 
-    await expect(prisma.learnerSkill.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.LearnerSkill.where({ userId: user.id })),
+    ).resolves.toBe(0);
   });
 });

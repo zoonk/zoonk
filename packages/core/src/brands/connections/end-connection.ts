@@ -35,12 +35,12 @@ export async function endBrandConnection({
   if (isCli) {
     const where = { clientId, userId };
 
-    await prisma.$transaction([
-      prisma.oauthAccessToken.deleteMany({ where }),
-      prisma.oauthRefreshToken.deleteMany({ where }),
-    ]);
+    await prisma.transaction(async (tx) => {
+      await tx.orm.public.OauthAccessToken.where(where).deleteAndCount();
+      await tx.orm.public.OauthRefreshToken.where(where).deleteAndCount();
+    });
   } else {
-    await prisma.$transaction((tx) =>
+    await prisma.transaction((tx) =>
       endConnections(tx, { clientId, organizationId: actor.organizationId, userId }),
     );
   }

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
 import { recordFollowUps } from "../follow-ups/owe-follow-ups";
@@ -24,7 +24,7 @@ const DAYS_TO_EXAM = 21;
  * whatever the plan's own cadence says.
  */
 async function reachMock({ goalId, now }: { goalId: string; now: Date }): Promise<void> {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
   const facts = await loadPathFacts({ goal, now });
 
   if (!facts) {
@@ -39,17 +39,21 @@ async function reachMock({ goalId, now }: { goalId: string; now: Date }): Promis
     .flat()
     .flatMap((item) => (item.status === "todo" && item.id ? [item.id] : []));
 
-  await prisma.$transaction([
-    prisma.planItem.updateMany({ data: { status: "skipped" }, where: { id: { in: left } } }),
-    prisma.goal.update({
-      data: { targetDate: addDays(facts.today, DAYS_TO_EXAM) },
-      where: { id: goalId },
-    }),
-  ]);
+  await prisma.transaction(async (tx) => {
+    await tx.orm.public.PlanItem.where((row) => row.id.in(left)).updateAndCount({
+      status: "skipped",
+    });
+
+    await found(
+      tx.orm.public.Goal.where({ id: goalId }).updateAll({
+        targetDate: addDays(facts.today, DAYS_TO_EXAM),
+      }),
+    );
+  });
 }
 
 async function loadMockStop({ goalId, now }: { goalId: string; now: Date }) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
   const facts = await loadPathFacts({ goal, now });
   const current = facts && findCurrentBlock(facts);
 
@@ -76,7 +80,7 @@ async function startMockStop({ goalId, now }: { goalId: string; now: Date }): Pr
   const perArea = block.payload.checkpoint?.mockQuestions ?? 0;
 
   const { data: blockId, error } = await safeAsync(() =>
-    prisma.$transaction((tx) =>
+    prisma.transaction((tx) =>
       sitOwnQuestions({
         goal,
         perArea,
@@ -140,7 +144,7 @@ export async function openSeededMockStop({
     const { block, goal } = await loadMockStop({ goalId: copy.goalId, now });
     const perArea = block.payload.checkpoint?.mockQuestions ?? 0;
 
-    await prisma.$transaction((tx) => writeOwnQuestions({ goal, perArea, tx }));
+    await prisma.transaction((tx) => writeOwnQuestions({ goal, perArea, tx }));
 
     return;
   }

@@ -43,10 +43,9 @@ export async function findReminderAsk({
   userId: string;
 }): Promise<ReminderAsk> {
   const [reminder, platform] = await Promise.all([
-    prisma.studyReminder.findUnique({
-      include: { pushSession: { select: { expiresAt: true } } },
-      where: { userId },
-    }),
+    prisma.orm.public.StudyReminder.where({ userId })
+      .include("pushSession", (pushSession) => pushSession.select("expiresAt"))
+      .first(),
     getRequestPlatform(),
   ]);
 

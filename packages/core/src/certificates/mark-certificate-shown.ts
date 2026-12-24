@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 import { getSession } from "../users/get-session";
 import { normalizeCertificateCode } from "./certificate-contract";
@@ -22,15 +22,16 @@ export async function markCertificateShown(code: string): Promise<CertificateSho
 
   const userId = session.user.id;
 
-  const found = await prisma.$transaction(async (tx) => {
+  const found = await prisma.transaction(async (tx) => {
     await markLearnerChanged(tx, { userId });
 
-    await tx.certificate.updateMany({
-      data: { shownAt: new Date() },
-      where: { code: normalized, shownAt: null, userId },
-    });
+    await tx.orm.public.Certificate.where({
+      code: normalized,
+      shownAt: null,
+      userId,
+    }).updateAndCount({ shownAt: new Date() });
 
-    return tx.certificate.count({ where: { code: normalized, userId } });
+    return countRows(tx.orm.public.Certificate.where({ code: normalized, userId }));
   });
 
   return { status: found > 0 ? "ready" : "notFound" };

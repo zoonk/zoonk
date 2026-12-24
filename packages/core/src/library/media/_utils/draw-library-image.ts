@@ -108,10 +108,7 @@ export async function renderLibraryImage({
   plan: NonNullable<Awaited<ReturnType<typeof prepareLibraryImage>>>;
   corrections: readonly string[];
 }): Promise<LibraryPicture | { flaw: string } | null> {
-  const existing = await prisma.mediaAsset.findUnique({
-    select: { id: true },
-    where: { reuseKey },
-  });
+  const existing = await prisma.orm.public.MediaAsset.where({ reuseKey }).select("id").first();
 
   if (existing) {
     return { assetId: existing.id, drawn: false };

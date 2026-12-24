@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, prisma } from "@zoonk/db";
 import { interleave } from "@zoonk/utils/interleave";
 import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
 import { MINUTES_PER_REVIEW } from "../../learner/review-load";
@@ -25,10 +25,15 @@ async function loadMissedStepIds({
   stepIds: readonly string[];
   userId: string;
 }): Promise<Set<string | null>> {
-  const missed = await prisma.attempt.groupBy({
-    by: ["stepId"],
-    where: { fromLesson: true, isCorrect: false, stepId: { in: [...stepIds] }, userId },
-  });
+  const missed = await prisma.orm.public.Attempt.where({
+    fromLesson: true,
+    isCorrect: false,
+    userId,
+  })
+    .where((attempt) => attempt.stepId.in([...stepIds]))
+    .select("stepId")
+    .distinct("stepId")
+    .all();
 
   return new Set(missed.map((attempt) => attempt.stepId));
 }
@@ -40,16 +45,17 @@ async function loadTaughtSteps({
   goal: Goal;
   lessonIds: readonly string[];
 }): Promise<TaughtStep[]> {
-  const steps = await prisma.step.findMany({
-    orderBy: { position: "asc" },
-    select: { id: true, lessonId: true },
-    where: {
-      kind: { in: ["fillBlank", "listening", "matchColumns", "reading", "translation"] },
-      lesson: { language, setAsideAt: null, targetLanguage },
-      lessonId: { in: [...lessonIds] },
-      ...CURRENT_STEPS,
-    },
-  });
+  const steps = await prisma.orm.public.Step.where(CURRENT_STEPS)
+    .where((step) =>
+      and(
+        step.kind.in(["fillBlank", "listening", "matchColumns", "reading", "translation"]),
+        step.lesson.some({ language, setAsideAt: null, targetLanguage }),
+        step.lessonId.in([...lessonIds]),
+      ),
+    )
+    .orderBy((step) => step.position.asc())
+    .select("id", "lessonId")
+    .all();
 
   const stepIds = steps.map((step) => step.id);
 

@@ -26,9 +26,9 @@ export async function resetExamSkillGraphForAdmin({
     return { status: "notFound" };
   }
 
-  const { count } = await prisma.$transaction(async (tx) => {
+  const count = await prisma.transaction(async (tx) => {
     await lockSourceBlueprint(tx, examBlueprintId);
-    return tx.examSkillGraph.deleteMany({ where: { examBlueprintId } });
+    return tx.orm.public.ExamSkillGraph.where({ examBlueprintId }).deleteAndCount();
   });
 
   return { status: count > 0 ? "reset" : "notFound" };

@@ -45,7 +45,7 @@ export function findSavedAttempt({
   attemptId: string;
   userId: string;
 }): Promise<Attempt | null> {
-  return prisma.attempt.findFirst({ where: { id: attemptId, userId } });
+  return prisma.orm.public.Attempt.where({ id: attemptId, userId }).first();
 }
 
 class AnswerRefusedError extends Error {
@@ -85,7 +85,7 @@ export async function recordAnswerOnce<Refusal extends string>({
   const refused: { refusal: Refusal | null } = { refusal: null };
 
   const { data, error } = await safeAsync(() =>
-    prisma.$transaction(async (transaction) => {
+    prisma.transaction(async (transaction) => {
       await markLearnerChanged(transaction, { planInputs: true, userId: answer.userId });
       refused.refusal = (await refuse?.(transaction)) ?? null;
 

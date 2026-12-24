@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma, sql } from "@zoonk/db";
+import { prisma, queryRows, sql } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { getLearnerScope } from "../../learner/_utils/learner-scope";
@@ -25,7 +25,8 @@ async function findFinishedLessonIds({
     ? sql`AND content_ids @> ANY(${lessonIds.map((lessonId) => JSON.stringify({ lessonId }))}::jsonb[])`
     : sql``;
 
-  const rows = await prisma.$queryRaw<{ lessonId: string }[]>`
+  const rows = await queryRows(
+    sql`
     SELECT DISTINCT content_ids->>'lessonId' AS "lessonId"
     FROM learning_events
     WHERE user_id = ${userId}::uuid
@@ -33,7 +34,9 @@ async function findFinishedLessonIds({
       AND ended_at IS NOT NULL
       AND content_ids->>'lessonId' IS NOT NULL
       ${counted}
-      ${requestedLessons}`;
+      ${requestedLessons}`,
+    { lessonId: "pg/text@1" },
+  );
 
   return new Set(rows.map((row) => row.lessonId));
 }

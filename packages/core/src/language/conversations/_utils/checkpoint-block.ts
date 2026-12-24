@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type StudySessionBlock, prisma } from "@zoonk/db";
+import { type Goal, type StudySessionBlock, and, prisma, related } from "@zoonk/db";
 import {
   type BlockCheckpoint,
   isCallCheckpoint,
@@ -40,10 +40,9 @@ async function findBlockChapter({ checkpoint, planItemId }: ReturnType<typeof re
     return chapterId;
   }
 
-  const item = await prisma.planItem.findUnique({
-    select: { chapterId: true },
-    where: { id: planItemId },
-  });
+  const item = await prisma.orm.public.PlanItem.where({ id: planItemId })
+    .select("chapterId")
+    .first();
 
   return item?.chapterId;
 }
@@ -58,16 +57,21 @@ export async function findLanguageCheckpointBlock({
   | { block: StudySessionBlock; goal: Goal; status: "ready"; unit: LanguageUnit }
   | { status: "notFound" | "notLanguage" }
 > {
-  const block = await prisma.studySessionBlock.findFirst({
-    include: { session: { include: { goal: true } } },
-    where: { id: blockId, kind: "checkpoint", session: { userId } },
-  });
+  const block = await prisma.orm.public.StudySessionBlock.where((row) =>
+    and(
+      row.id.eq(blockId),
+      row.kind.eq("checkpoint"),
+      row.session.some((session) => session.userId.eq(userId)),
+    ),
+  )
+    .include("session", (session) => session.include("goal"))
+    .first();
 
   if (!block) {
     return { status: "notFound" };
   }
 
-  const goal = block.session.goal;
+  const { goal } = related(block.session);
   const payload = readBlockPayload(block);
 
   if (goal?.kind !== "language" || !isCallCheckpoint({ ...payload, goalKind: goal.kind })) {

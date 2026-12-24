@@ -61,7 +61,7 @@ export async function answerStarted({
 
   const [facts, block] = await Promise.all([
     loadPathFacts({ goal, now, readBlueprint, timeZone }),
-    prisma.studySessionBlock.findUnique({ where: { id: started.blockId } }),
+    prisma.orm.public.StudySessionBlock.where({ id: started.blockId }).first(),
   ]);
 
   if (!facts) {

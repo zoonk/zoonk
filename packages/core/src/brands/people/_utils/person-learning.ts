@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { goalsSeenBy } from "../../_utils/team-only";
 import { type PlanName, sharedGoals, toPlanName } from "./named-people";
 
@@ -14,20 +14,18 @@ export async function listLearning({
   seesTeam?: boolean;
   userId: string;
 }): Promise<PersonLearning[]> {
-  const goals = await prisma.goal.findMany({
-    include: {
-      plan: {
-        include: {
-          items: {
-            select: { status: true },
-            where: { kind: "lesson", status: { not: "skipped" } },
-          },
-        },
-      },
-    },
-    orderBy: { updatedAt: "desc" },
-    where: { ...sharedGoals(organizationId), userId, ...goalsSeenBy({ seesTeam }) },
-  });
+  const goals = await prisma.orm.public.Goal.where(sharedGoals(organizationId))
+    .where(goalsSeenBy({ seesTeam }))
+    .where({ userId })
+    .orderBy((row) => row.updatedAt.desc())
+    .include("plan", (planRows) =>
+      planRows.include("items", (itemsRows) =>
+        itemsRows
+          .where((itemsRow) => and(itemsRow.kind.eq("lesson"), itemsRow.status.neq("skipped")))
+          .select("status"),
+      ),
+    )
+    .all();
 
   return goals.map(({ id, plan, ...goal }) => {
     const items = plan?.items ?? [];

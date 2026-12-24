@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, and, or } from "@zoonk/db";
 import { markReadingPlansChanged } from "../../../learner/_utils/mark-learner-changed";
 import { forgetCopiedWords } from "./forget-copied-words";
 
@@ -23,29 +23,32 @@ async function followMistakes(
   tx: TransactionClient,
   { lessonIds, mistakeIds, organizationId, userIds }: Followed & Leaving,
 ): Promise<Followed> {
-  const userId = { in: [...userIds] };
-
-  const lessons = await tx.lesson.findMany({
-    select: { id: true },
-    where: {
-      ownerId: userId,
-      skills: {
-        some: { OR: [{ skillId: { in: mistakeIds } }, { skill: ownedByTeam(organizationId) }] },
-      },
-    },
-  });
+  const lessons = await tx.orm.public.Lesson.where((row) =>
+    and(
+      row.ownerId.in(userIds),
+      row.skills.some((skill) =>
+        or(skill.skillId.in(mistakeIds), skill.skill.some(ownedByTeam(organizationId))),
+      ),
+    ),
+  )
+    .select("id")
+    .all();
 
   const written = lessons.map((lesson) => lesson.id);
 
   // oxlint-disable-next-line zoonk/visible-mistakes -- A hidden one holds the team's words too.
-  const next = await tx.mistake.findMany({
-    select: { id: true },
-    where: {
-      OR: [{ skillId: { in: mistakeIds } }, { step: { lessonId: { in: written } } }],
-      id: { notIn: mistakeIds },
-      userId,
-    },
-  });
+  const next = await tx.orm.public.Mistake.where((row) =>
+    and(
+      or(
+        row.skillId.in(mistakeIds),
+        row.step.some((step) => step.lessonId.in(written)),
+      ),
+      row.id.notIn(mistakeIds),
+      row.userId.in(userIds),
+    ),
+  )
+    .select("id")
+    .all();
 
   const found = { lessonIds: [...new Set([...lessonIds, ...written])], mistakeIds };
 
@@ -67,15 +70,22 @@ async function forgetTeamWords(
   tx: TransactionClient,
   { goalIds, organizationId, userIds }: Leaving & { goalIds: string[] },
 ): Promise<void> {
-  const userId = { in: [...userIds] };
   const item = { organizationId, teamOnly: true };
   const own = ownedByTeam(organizationId);
 
   // oxlint-disable-next-line zoonk/visible-mistakes -- One still hidden, such as a mock's, holds the team's words too.
-  const missed = await tx.mistake.findMany({
-    select: { id: true },
-    where: { OR: [{ item }, { skill: own }, { step: { lesson: own } }], userId },
-  });
+  const missed = await tx.orm.public.Mistake.where((row) =>
+    and(
+      or(
+        row.item.some(item),
+        row.skill.some(own),
+        row.step.some((step) => step.lesson.some(own)),
+      ),
+      row.userId.in(userIds),
+    ),
+  )
+    .select("id")
+    .all();
 
   const { lessonIds, mistakeIds } = await followMistakes(tx, {
     lessonIds: [],
@@ -89,30 +99,41 @@ async function forgetTeamWords(
     await markReadingPlansChanged(tx, { lessonIds, skillIds: mistakeIds });
   }
 
-  const threads = {
-    OR: [
-      { item },
-      { libraryLesson: own },
-      { chapter: own },
-      { libraryLessonId: { in: lessonIds } },
-      { goalId: { in: goalIds } },
-    ],
-    userId,
-  };
+  const isTeamThread: Filter<"LessonQuestionThread"> = (thread) =>
+    and(
+      or(
+        thread.item.some(item),
+        thread.libraryLesson.some(own),
+        thread.chapter.some(own),
+        thread.libraryLessonId.in(lessonIds),
+        thread.goalId.in(goalIds),
+      ),
+      thread.userId.in(userIds),
+    );
 
   await forgetCopiedWords(tx, {
     goalIds,
     lessonIds,
     mistakeIds,
     organizationId,
-    questions: { OR: [{ thread: threads }, { goalId: { in: goalIds }, thread: { userId } }] },
+    questions: (question) =>
+      or(
+        question.thread.some(isTeamThread),
+        and(
+          question.goalId.in(goalIds),
+          question.thread.some((thread) => thread.userId.in(userIds)),
+        ),
+      ),
     userIds,
   });
 
-  await tx.lessonQuestionThread.deleteMany({ where: threads });
-  await tx.mistake.deleteMany({ where: { id: { in: mistakeIds } } });
-  await tx.lesson.deleteMany({ where: { id: { in: lessonIds } } });
-  await tx.skill.deleteMany({ where: { id: { in: mistakeIds }, ownerId: userId } });
+  await tx.orm.public.LessonQuestionThread.where(isTeamThread).deleteAndCount();
+  await tx.orm.public.Mistake.where((row) => row.id.in(mistakeIds)).deleteAndCount();
+  await tx.orm.public.Lesson.where((row) => row.id.in(lessonIds)).deleteAndCount();
+
+  await tx.orm.public.Skill.where((row) =>
+    and(row.id.in(mistakeIds), row.ownerId.in(userIds)),
+  ).deleteAndCount();
 }
 
 /**
@@ -123,13 +144,18 @@ async function forgetTeamWords(
 export async function endTeamStudy(tx: TransactionClient, leaving: Leaving): Promise<void> {
   const { organizationId, userIds } = leaving;
 
-  const goals = await tx.goal.findMany({
-    select: { id: true },
-    where: { organizationId, primaryCourse: TEAM_COURSE, userId: { in: [...userIds] } },
-  });
+  const goals = await tx.orm.public.Goal.where((row) =>
+    and(
+      row.organizationId.eq(organizationId),
+      row.primaryCourse.some(TEAM_COURSE),
+      row.userId.in([...userIds]),
+    ),
+  )
+    .select("id")
+    .all();
 
   const goalIds = goals.map((goal) => goal.id);
 
   await forgetTeamWords(tx, { ...leaving, goalIds });
-  await tx.goal.deleteMany({ where: { id: { in: goalIds } } });
+  await tx.orm.public.Goal.where((row) => row.id.in(goalIds)).deleteAndCount();
 }

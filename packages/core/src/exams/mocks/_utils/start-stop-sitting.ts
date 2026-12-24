@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import { type Goal, type StudySessionBlock, type TransactionClient, found } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { findActiveSubscriptionForUser } from "../../../auth/subscription";
 import { lockUsageForViewer } from "../../../entitlements/_utils/usage-lock";
@@ -35,10 +35,9 @@ export async function startStopSitting({
     return null;
   }
 
-  const existing = await tx.mockExam.findUnique({
-    include: { answers: { select: { answer: true } } },
-    where: { blockId: block.id },
-  });
+  const existing = await tx.orm.public.MockExam.where({ blockId: block.id })
+    .include("answers", (answers) => answers.select("answer"))
+    .first();
 
   if (existing && !hasStoredTimeRunOutAway({ mock: existing, now: now.getTime() })) {
     return existing.status === "active"
@@ -66,19 +65,18 @@ export async function startStopSitting({
   }
 
   if (existing) {
-    await tx.mockExam.update({ data: { blockId: null }, where: { id: existing.id } });
+    await found(tx.orm.public.MockExam.where({ id: existing.id }).updateAll({ blockId: null }));
 
-    await tx.studySessionBlock.update({
-      data: {
+    await found(
+      tx.orm.public.StudySessionBlock.where({ id: block.id }).updateAll({
         payload: {
           ...readBlockPayload(block),
           itemIds: [],
           timing: { activeAt: null, clock: null, elapsedMs: 0 },
         },
         startedAt: null,
-      },
-      where: { id: block.id },
-    });
+      }),
+    );
   }
 
   const result = await writeMockSitting({

@@ -1,6 +1,6 @@
-import { DbNull, type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, found, prisma, related, sql } from "@zoonk/db";
 import { LessonScreenSuggestion } from "@zoonk/db/enums";
-import { isJsonObject } from "@zoonk/utils/json";
+import { databaseSchema } from "@zoonk/db/schema";
 import { z } from "zod";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
@@ -11,7 +11,7 @@ import {
   type Resolution,
   refuse,
 } from "../_utils/resolved-change";
-import { QUESTION_READERS, questionPartProblem } from "./bank-item";
+import { questionPartProblem, questionReaders } from "./bank-item";
 import { defineFixHandler, fieldChangeSchema, idSchema } from "./fix-handler";
 import { RUNNING_MAP } from "./mind-map";
 
@@ -27,7 +27,7 @@ type Loaded = {
   unit: FixUnit;
 };
 
-/** Dates become text, as the change stores them and Prisma takes them back. */
+/** Dates become text, as the change stores them. */
 function toRow(row: object): Row {
   return rowSchema.parse(
     Object.fromEntries(
@@ -36,6 +36,19 @@ function toRow(row: object): Row {
         value instanceof Date ? value.toISOString() : value,
       ]),
     ),
+  );
+}
+
+/** The deleted row to write again, with the dates `toRow` made text. */
+function toSavedRow(model: string, row: Row): Record<string, unknown> {
+  const fields = databaseSchema.models.find(({ name }) => name === model)?.fields ?? [];
+  const dates = new Set(fields.flatMap(({ name, type }) => (type === "DateTime" ? [name] : [])));
+
+  return Object.fromEntries(
+    Object.entries(row).map(([column, value]) => [
+      column,
+      typeof value === "string" && dates.has(column) ? new Date(value) : value,
+    ]),
   );
 }
 
@@ -59,7 +72,7 @@ function removalHandlers<
   findWriter?: (db: TransactionClient, row: Row) => Promise<string | null>;
   load: (db: TransactionClient, id: string, scope: FixScope) => Promise<Loaded | null>;
   model: Model;
-  putBack: (tx: TransactionClient, row: Row) => Promise<unknown>;
+  putBack: (tx: TransactionClient, row: Record<string, unknown>) => Promise<unknown>;
   rules: string;
   /** The column people read. */
   shows: string;
@@ -134,7 +147,7 @@ function removalHandlers<
   return {
     putBack: defineFixHandler({
       apply: async (tx, { row }) => {
-        await spec.putBack(tx, row);
+        await spec.putBack(tx, toSavedRow(spec.model, row));
       },
       audience: "company",
       lockIds: () => [],
@@ -177,23 +190,20 @@ function removalHandlers<
   };
 }
 
-export const ON_SCREEN = {
-  select: {
-    lesson: { select: { ownerId: true, visibility: true } },
-    lessonId: true,
-    retiredAt: true,
-    staged: true,
-  },
-} as const;
+export const onScreen = prisma.orm.public.Step.fragment((step) =>
+  step
+    .select("lessonId", "retiredAt", "staged")
+    .include("lesson", (lesson) => lesson.select("ownerId", "visibility")),
+);
 
 type OnScreen = {
-  lesson: { ownerId: string | null; visibility: string };
+  lesson: { ownerId: string | null; visibility: string } | null;
   retiredAt: Date | null;
   staged: boolean;
 };
 
 export function screenPartProblem(step: OnScreen, scope: FixScope): string | undefined {
-  if (isPrivateTo(scope, step.lesson)) {
+  if (isPrivateTo(scope, related(step.lesson))) {
     return PRIVATE_CONTENT;
   }
 
@@ -211,22 +221,22 @@ const answerPlace = z.object({
 });
 
 export const buddyAnswerRemoval = removalHandlers({
-  drop: (tx, id) => tx.tutorSharedAnswer.delete({ where: { id } }),
+  drop: (tx, id) => found(tx.orm.public.TutorSharedAnswer.where({ id }).deleteAll()),
   findWriter: async (db, row) => {
-    const there = await db.tutorSharedAnswer.findFirst({ where: suggestionPlace.parse(row) });
+    const there = await db.orm.public.TutorSharedAnswer.where(suggestionPlace.parse(row)).first();
     return there?.model ?? null;
   },
   load: async (db, id, scope) => {
-    const found = await db.tutorSharedAnswer.findUnique({
-      include: { step: ON_SCREEN },
-      where: { id },
-    });
+    const saved = await db.orm.public.TutorSharedAnswer.where({ id })
+      .include("step", (step) => step.with(onScreen))
+      .first();
 
-    if (!found) {
+    if (!saved) {
       return null;
     }
 
-    const { step, ...row } = found;
+    const { step: shownOn, ...row } = saved;
+    const step = related(shownOn);
 
     return {
       problem: screenPartProblem(step, scope),
@@ -237,10 +247,10 @@ export const buddyAnswerRemoval = removalHandlers({
   model: "TutorSharedAnswer",
   putBack: async (tx, row) => {
     // Ours, written since for whoever asked next.
-    await tx.tutorSharedAnswer.deleteMany({ where: suggestionPlace.parse(row) });
+    await tx.orm.public.TutorSharedAnswer.where(suggestionPlace.parse(row)).deleteAndCount();
 
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The row is the one this change deleted.
-    return tx.tutorSharedAnswer.create({ data: row as never });
+    return tx.orm.public.TutorSharedAnswer.create(row as never);
   },
   rules:
     "The next person who taps that suggestion gets a new answer from Zoonk's AI, on the company's bill.",
@@ -248,22 +258,22 @@ export const buddyAnswerRemoval = removalHandlers({
 });
 
 export const explanationRemoval = removalHandlers({
-  drop: (tx, id) => tx.answerExplanation.delete({ where: { id } }),
+  drop: (tx, id) => found(tx.orm.public.AnswerExplanation.where({ id }).deleteAll()),
   findWriter: async (db, row) => {
-    const there = await db.answerExplanation.findFirst({ where: answerPlace.parse(row) });
+    const there = await db.orm.public.AnswerExplanation.where(answerPlace.parse(row)).first();
     return there?.model ?? null;
   },
   load: async (db, id, scope) => {
-    const found = await db.answerExplanation.findUnique({
-      include: { item: QUESTION_READERS, step: ON_SCREEN },
-      where: { id },
-    });
+    const saved = await db.orm.public.AnswerExplanation.where({ id })
+      .include("item", (item) => item.with(questionReaders))
+      .include("step", (step) => step.with(onScreen))
+      .first();
 
-    if (!found) {
+    if (!saved) {
       return null;
     }
 
-    const { item, step, ...row } = found;
+    const { item, step, ...row } = saved;
 
     return {
       problem:
@@ -276,10 +286,10 @@ export const explanationRemoval = removalHandlers({
   },
   model: "AnswerExplanation",
   putBack: async (tx, row) => {
-    await tx.answerExplanation.deleteMany({ where: answerPlace.parse(row) });
+    await tx.orm.public.AnswerExplanation.where(answerPlace.parse(row)).deleteAndCount();
 
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The row is the one this change deleted.
-    return tx.answerExplanation.create({ data: row as never });
+    return tx.orm.public.AnswerExplanation.create(row as never);
   },
   rules:
     "The next person who gives that answer and asks why gets a new one from Zoonk's AI, on the company's bill.",
@@ -287,15 +297,18 @@ export const explanationRemoval = removalHandlers({
 });
 
 export const drawingRemoval = removalHandlers({
-  drop: (tx, id) => tx.tutorFigure.delete({ where: { id } }),
+  drop: (tx, id) => found(tx.orm.public.TutorFigure.where({ id }).deleteAll()),
   load: async (db, id, scope) => {
-    const found = await db.tutorFigure.findUnique({ include: { step: ON_SCREEN }, where: { id } });
+    const saved = await db.orm.public.TutorFigure.where({ id })
+      .include("step", (step) => step.with(onScreen))
+      .first();
 
-    if (!found) {
+    if (!saved) {
       return null;
     }
 
-    const { step, ...row } = found;
+    const { step: shownOn, ...row } = saved;
+    const step = related(shownOn);
 
     return {
       problem: screenPartProblem(step, scope),
@@ -305,31 +318,28 @@ export const drawingRemoval = removalHandlers({
   },
   model: "TutorFigure",
   putBack: (tx, row) =>
-    tx.tutorFigure.create({
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The row is the one this change deleted.
-      data: { ...row, content: row.content ?? DbNull } as never,
-    }),
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The row is the one this change deleted.
+    tx.orm.public.TutorFigure.create(row as never),
   rules: "A drawing the buddy made for a screen because someone asked for one.",
   shows: "content",
 });
 
 export const chapterMapRemoval = removalHandlers({
-  drop: (tx, id) => tx.chapterMindMap.delete({ where: { id } }),
+  drop: (tx, id) => found(tx.orm.public.ChapterMindMap.where({ id }).deleteAll()),
   load: async (db, id, scope) => {
-    const found = await db.chapterMindMap.findUnique({
-      include: { chapter: { select: { ownerId: true, visibility: true } } },
-      where: { id },
-    });
+    const saved = await db.orm.public.ChapterMindMap.where({ id })
+      .include("chapter", (chapterRow) => chapterRow.select("ownerId", "visibility"))
+      .first();
 
-    if (!found) {
+    if (!saved) {
       return null;
     }
 
-    const { chapter, ...row } = found;
+    const { chapter, ...row } = saved;
 
     return {
       problem:
-        (isPrivateTo(scope, chapter) ? PRIVATE_CONTENT : undefined) ??
+        (isPrivateTo(scope, related(chapter)) ? PRIVATE_CONTENT : undefined) ??
         (row.status === "running" ? RUNNING_MAP : undefined),
       row: toRow(row),
       unit: { id: row.chapterId, kind: "chapter" },
@@ -337,10 +347,8 @@ export const chapterMapRemoval = removalHandlers({
   },
   model: "ChapterMindMap",
   putBack: (tx, row) =>
-    tx.chapterMindMap.create({
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The row is the one this change deleted.
-      data: { ...row, structure: isJsonObject(row.structure) ? row.structure : DbNull } as never,
-    }),
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The row is the one this change deleted.
+    tx.orm.public.ChapterMindMap.create(row as never),
   rules: "A chapter's map. Anyone who asks for it again gets a new one from Zoonk's AI.",
   shows: "structure",
 });

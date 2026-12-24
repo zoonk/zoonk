@@ -1,5 +1,5 @@
-import { prisma } from "@zoonk/db";
-import { describe, expect, it, vi } from "vitest";
+import { countRows, found, jsonAt, prisma } from "@zoonk/db";
+import { assert, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { settleConversation } from "../language/conversations/_utils/settle-conversation";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
@@ -15,8 +15,11 @@ function setClock() {
 }
 
 function subscribe(userId: string) {
-  return prisma.subscription.create({
-    data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
+  return prisma.orm.public.Subscription.create({
+    plan: "plus",
+    provider: "zoonk",
+    referenceId: userId,
+    status: "active",
   });
 }
 
@@ -36,7 +39,7 @@ async function studiedUnit({ plus, units = 2 }: { plus: boolean; units?: number 
 
   await Promise.all([
     settleItems({ ids: [first?.id ?? "", second?.id ?? ""] }),
-    prisma.userProgress.create({ data: { userId: user.id } }),
+    prisma.orm.public.UserProgress.create({ userId: user.id }),
   ]);
 
   return {
@@ -64,23 +67,22 @@ async function finishCall({
 }) {
   const reviewRunId = `wrun_${crypto.randomUUID()}`;
 
-  const row = await prisma.languageConversation.create({
-    data: {
-      chapterId,
-      goalId,
-      kind: blockId ? "checkpoint" : "practice",
-      language: "en",
-      level: "A2",
-      minutes: 1,
-      reviewRunId,
-      scenario: {},
-      startedAt: PATH_NOW,
-      studyBlockId: blockId,
-      targetLanguage: "es",
-      titleSnapshot: "At the café",
-      userId,
-    },
-    include: { chapter: { select: { id: true, title: true } } },
+  const row = await prisma.orm.public.LanguageConversation.include("chapter", (chapter) =>
+    chapter.select("id", "title"),
+  ).create({
+    chapterId,
+    goalId,
+    kind: blockId ? "checkpoint" : "practice",
+    language: "en",
+    level: "A2",
+    minutes: 1,
+    reviewRunId,
+    scenario: {},
+    startedAt: PATH_NOW,
+    studyBlockId: blockId,
+    targetLanguage: "es",
+    titleSnapshot: "At the café",
+    userId,
   });
 
   await settleConversation({
@@ -98,9 +100,9 @@ async function finishCall({
     userId,
   });
 
-  return prisma.learningEvent.findFirstOrThrow({
-    where: { contentIds: { equals: row.id, path: ["conversationId"] } },
-  });
+  return prisma.orm.public.LearningEvent.where((event, tools) =>
+    jsonAt(tools, event.contentIds, ["conversationId"]).eq(row.id),
+  ).firstOrThrow();
 }
 
 describe("what closes a language unit", () => {
@@ -144,7 +146,7 @@ describe("what closes a language unit", () => {
         goal: { kind: "language", targetLanguage: "es" },
       });
 
-      await prisma.userProgress.create({ data: { userId: user.id } });
+      await prisma.orm.public.UserProgress.create({ userId: user.id });
 
       if (plus) {
         await subscribe(user.id);
@@ -190,9 +192,11 @@ describe("what closes a language unit", () => {
     expect(started.status).not.toBe("started");
 
     await expect(
-      prisma.studySessionBlock.count({
-        where: { payload: { equals: closer.id, path: ["planItemId"] } },
-      }),
+      countRows(
+        prisma.orm.public.StudySessionBlock.where((row, tools) =>
+          jsonAt(tools, row.payload, ["planItemId"]).eq(closer.id),
+        ),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -202,9 +206,9 @@ describe("what closes a language unit", () => {
     const start = () => startStop({ goalId: goal.id, stopKey: callKey, timeZone: PATH_ZONE });
     const [first] = await Promise.all([start(), start()]);
 
-    const block = await prisma.studySessionBlock.findFirstOrThrow({
-      where: { session: { goalId: goal.id } },
-    });
+    const block = await prisma.orm.public.StudySessionBlock.where((row) =>
+      row.session.some((session) => session.goalId.eq(goal.id)),
+    ).firstOrThrow();
 
     expect(first).toMatchObject({
       opening: { blockId: block.id, kind: "checkpoint" },
@@ -220,10 +224,15 @@ describe("what closes a language unit", () => {
     });
 
     await expect(
-      prisma.studySessionBlock.count({ where: { session: { goalId: goal.id } } }),
+      countRows(
+        prisma.orm.public.StudySessionBlock.where((row) =>
+          row.session.some((session) => session.goalId.eq(goal.id)),
+        ),
+      ),
     ).resolves.toBe(1);
 
-    await prisma.subscription.delete({ where: { id: subscription?.id } });
+    assert(subscription);
+    await found(prisma.orm.public.Subscription.where({ id: subscription.id }).deleteAll());
 
     await expect(start()).resolves.toStrictEqual({ status: "plusRequired" });
   });
@@ -251,11 +260,12 @@ describe("what closes a language unit", () => {
       },
     });
 
-    await prisma.subscription.delete({ where: { id: subscription?.id } });
+    assert(subscription);
+    await found(prisma.orm.public.Subscription.where({ id: subscription.id }).deleteAll());
     await refreshGoalPath({ goalId: goal.id });
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: closer.id } }),
+      prisma.orm.public.PlanItem.where({ id: closer.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "done" });
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ block: { title: "At the station" } });
@@ -301,7 +311,9 @@ describe("what closes a language unit", () => {
     });
 
     await expect(
-      prisma.studySessionBlock.findFirstOrThrow({ where: { session: { goalId: goal.id } } }),
+      prisma.orm.public.StudySessionBlock.where((row) =>
+        row.session.some((session) => session.goalId.eq(goal.id)),
+      ).firstOrThrow(),
     ).resolves.toMatchObject({ status: "skipped" });
   });
 
@@ -312,11 +324,10 @@ describe("what closes a language unit", () => {
     await skippedStop({ goalId: goal.id, stopKey: callKey });
 
     await expect(
-      prisma.milestone.findMany({
-        orderBy: { key: "asc" },
-        select: { key: true },
-        where: { userId: user.id },
-      }),
+      prisma.orm.public.Milestone.where({ userId: user.id })
+        .orderBy((row) => row.key.asc())
+        .select("key")
+        .all(),
     ).resolves.toStrictEqual([{ key: "monocle" }, { key: "star" }]);
   });
 });

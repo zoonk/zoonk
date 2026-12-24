@@ -10,10 +10,12 @@ type OwnedStudySession =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
-export const STUDY_SESSION_INCLUDE = {
-  blocks: { orderBy: { position: "asc" } },
-  goal: true,
-} as const;
+/** A day with its blocks in order and its goal: `sessions.with(withBlocksAndGoal)`. */
+export const withBlocksAndGoal = prisma.orm.public.StudySession.fragment((sessions) =>
+  sessions
+    .include("blocks", (blocks) => blocks.orderBy((block) => block.position.asc()))
+    .include("goal"),
+);
 
 /** Internal: `userId` must come from a session or a learner's own write, never from a client. */
 async function findStudySessionFor({
@@ -26,10 +28,13 @@ async function findStudySessionFor({
   organizationId?: string;
 }): Promise<Exclude<OwnedStudySession, { status: "unauthorized" }>> {
   const row = isUuid(sessionId)
-    ? await prisma.studySession.findFirst({
-        include: STUDY_SESSION_INCLUDE,
-        where: { id: sessionId, userId, ...(organizationId && { goal: { organizationId } }) },
-      })
+    ? await prisma.orm.public.StudySession.where({ id: sessionId, userId })
+        .with(
+          (sessions) =>
+            organizationId && sessions.where((session) => session.goal.some({ organizationId })),
+        )
+        .with(withBlocksAndGoal)
+        .first()
     : null;
 
   return row ? { session: row, status: "ready", userId } : { status: "notFound" };

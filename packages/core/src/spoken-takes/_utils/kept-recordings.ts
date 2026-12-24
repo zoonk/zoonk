@@ -1,4 +1,4 @@
-import { type SpokenTakeWhereInput } from "@zoonk/db";
+import { type Filter, and } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import { RECORDING_OFFER_HOURS, SPOKEN_TAKE_RETENTION_DAYS } from "../spoken-take-contract";
 
@@ -18,11 +18,12 @@ export function getRetentionEnd(disputedAt: Date): Date {
 }
 
 /** Disputed takes still within retention. */
-export function unexpiredTakesWhere(now: Date = new Date()): SpokenTakeWhereInput {
-  return { disputedAt: { gte: getRetentionStart(now) } };
+export function unexpiredTakesWhere(now: Date = new Date()): Filter<"SpokenTake"> {
+  return (take) => take.disputedAt.gte(getRetentionStart(now));
 }
 
 /** A learner's recordings kept or being sent: what the cap counts. */
-export function keptRecordingsWhere(userId: string, now: Date = new Date()): SpokenTakeWhereInput {
-  return { ...unexpiredTakesWhere(now), sharedAt: { not: null }, userId };
+export function keptRecordingsWhere(userId: string, now: Date = new Date()): Filter<"SpokenTake"> {
+  return (take, tools) =>
+    and(unexpiredTakesWhere(now)(take, tools), take.sharedAt.isNotNull(), take.userId.eq(userId));
 }

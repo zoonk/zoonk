@@ -6,7 +6,7 @@ import { unchanged, writeLearnerChange } from "../_utils/write-learner-change";
 
 /** Internal workflow bridge: a rebuilt goal needs questions only while its learner still wants placement. */
 export async function requestGoalPlacement(goalId: string): Promise<boolean> {
-  const goal = await prisma.goal.findUnique({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).first();
 
   if (!goal) {
     return false;
@@ -15,7 +15,7 @@ export async function requestGoalPlacement(goalId: string): Promise<boolean> {
   return writeLearnerChange(
     { goalIds: [goalId], planInputs: true, userId: goal.userId },
     async (tx) => {
-      const current = await tx.goal.findUnique({ where: { id: goalId } });
+      const current = await tx.orm.public.Goal.where({ id: goalId }).first();
 
       if (
         !current ||
@@ -25,12 +25,11 @@ export async function requestGoalPlacement(goalId: string): Promise<boolean> {
         return unchanged(false);
       }
 
-      const changed = await tx.plan.updateMany({
-        data: { placementPreparedAt: null },
-        where: { goalId },
+      const changed = await tx.orm.public.Plan.where({ goalId }).updateAndCount({
+        placementPreparedAt: null,
       });
 
-      return changed.count > 0 ? true : unchanged(false);
+      return changed > 0 ? true : unchanged(false);
     },
   );
 }

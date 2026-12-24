@@ -76,9 +76,9 @@ export async function savePlanSnapshot({
   context: PlanContext;
   tx: TransactionClient;
 }): Promise<void> {
-  await tx.planChangeSnapshot.create({
-    data: { changeId, plan: toPlanSnapshot(context) },
-    select: { id: true },
+  await tx.orm.public.PlanChangeSnapshot.select("id").create({
+    changeId,
+    plan: toPlanSnapshot(context),
   });
 }
 

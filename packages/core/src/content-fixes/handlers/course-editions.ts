@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, countRows, executeSql, queryRows, sql } from "@zoonk/db";
 import { z } from "zod";
 import {
   getCourseEditionProblem,
@@ -43,9 +43,13 @@ async function resolve(
       return refuse("The courses no longer share a family.");
     }
 
-    await db.$queryRaw`SELECT id FROM course_families WHERE id = ${course.familyId}::uuid FOR NO KEY UPDATE`;
+    await queryRows(
+      sql`SELECT id FROM course_families WHERE id = ${course.familyId}::uuid FOR NO KEY UPDATE`,
+      {},
+      db,
+    );
 
-    const members = await db.course.count({ where: { familyId: course.familyId } });
+    const members = await countRows(db.orm.public.Course.where({ familyId: course.familyId }));
 
     if (detachIds.length === 2 && members !== 2) {
       return refuse("The family gained editions after the link was applied.");
@@ -85,14 +89,20 @@ function editionHandler(op: EditionOp) {
   return defineFixHandler({
     apply: async (tx, { detachIds, editionId, id, sourceFamilyId }) => {
       if (detachIds) {
-        await tx.$executeRaw`UPDATE plans p SET graph = p.graph - 'editionCandidate'
+        await executeSql(
+          sql`UPDATE plans p SET graph = p.graph - 'editionCandidate'
         FROM goals g, courses member
         WHERE p.goal_id = g.id AND p.graph ? 'editionCandidate'
           AND member.family_id = ${sourceFamilyId}::uuid
           AND ((g.source_course_id = ANY(${detachIds}::uuid[]) AND g.primary_course_id = member.id)
-            OR (g.primary_course_id = ANY(${detachIds}::uuid[]) AND g.source_course_id = member.id))`;
+            OR (g.primary_course_id = ANY(${detachIds}::uuid[]) AND g.source_course_id = member.id))`,
+          tx,
+        );
 
-        await tx.course.updateMany({ data: { familyId: null }, where: { id: { in: detachIds } } });
+        await tx.orm.public.Course.where((row) => row.id.in(detachIds)).updateAndCount({
+          familyId: null,
+        });
+
         return;
       }
 

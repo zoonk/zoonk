@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -51,18 +51,20 @@ async function setup(pendingMission = false) {
 }
 
 async function versions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+  const saved = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
   return { inputVersion: saved.inputVersion };
 }
 
 async function assertMission(day: Awaited<ReturnType<typeof setup>>) {
   await expect(
-    prisma.studySession.findUniqueOrThrow({ where: { id: day.session.id } }),
+    prisma.orm.public.StudySession.where({ id: day.session.id }).firstOrThrow(),
   ).resolves.toMatchObject({
     missions: { picks: [expect.objectContaining({ done: 1, kind: "practice", total: 1 })] },
   });
 
-  await expect(prisma.dailyProgress.count({ where: { userId: day.user.id } })).resolves.toBe(0);
+  await expect(
+    countRows(prisma.orm.public.DailyProgress.where({ userId: day.user.id })),
+  ).resolves.toBe(0);
 }
 
 describe("the mission owning transaction", () => {
@@ -77,7 +79,7 @@ describe("the mission owning transaction", () => {
     await expect(versions(day)).resolves.toStrictEqual(changed);
 
     await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: day.session.id } }),
+      prisma.orm.public.StudySession.where({ id: day.session.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       missions: {
         picks: [expect.objectContaining({ done: 1 }), expect.objectContaining({ total: 1 })],

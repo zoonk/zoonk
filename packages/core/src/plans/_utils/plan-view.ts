@@ -38,10 +38,9 @@ export function buildAreas({
 }
 
 export async function loadChapterTitles(chapterIds: string[]): Promise<Map<string, string>> {
-  const chapters = await prisma.chapter.findMany({
-    select: { id: true, title: true },
-    where: { id: { in: chapterIds } },
-  });
+  const chapters = await prisma.orm.public.Chapter.where((row) => row.id.in(chapterIds))
+    .select("id", "title")
+    .all();
 
   return new Map(chapters.map((chapter) => [chapter.id, chapter.title]));
 }

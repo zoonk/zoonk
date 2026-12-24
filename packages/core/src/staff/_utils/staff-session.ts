@@ -22,10 +22,9 @@ export async function getStaffSessionUser(): Promise<
     return { status: "forbidden" };
   }
 
-  const user = await prisma.user.findUnique({
-    select: { banned: true, id: true, role: true },
-    where: { id: session.user.id },
-  });
+  const user = await prisma.orm.public.User.where({ id: session.user.id })
+    .select("banned", "id", "role")
+    .first();
 
   if (!user) {
     return { status: "unauthorized" };

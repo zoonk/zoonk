@@ -1,5 +1,14 @@
 import "server-only";
-import { type LearningEventKind, type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import {
+  type LearningEventKind,
+  type StudySessionBlock,
+  type TransactionClient,
+  and,
+  executeSql,
+  queryRows,
+  sql,
+  toJson,
+} from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { CHECKPOINT_LEDGER_KINDS } from "../../../checkpoints/_utils/checkpoint-results";
@@ -60,11 +69,15 @@ async function findBlockContext(tx: TransactionClient, studyBlockId: string | nu
   }
 
   /** Queue changes take the block before a linked conversation and can replace its payload. */
-  await tx.$queryRaw`
+  await queryRows(
+    sql`
     SELECT id FROM study_session_blocks WHERE id = ${studyBlockId}::uuid FOR UPDATE
-  `;
+  `,
+    {},
+    tx,
+  );
 
-  return tx.studySessionBlock.findUnique({ where: { id: studyBlockId } });
+  return tx.orm.public.StudySessionBlock.where({ id: studyBlockId }).first();
 }
 
 /** The unit's closer this call ends: the stop it was started from, else the one waiting in its chapter. */
@@ -76,15 +89,17 @@ async function findUnitCloserId(
     return planItemId;
   }
 
-  const item = await tx.planItem.findFirst({
-    select: { id: true },
-    where: {
-      chapterId: row.chapterId,
-      kind: "checkpoint",
-      plan: { goal: { userId }, goalId: row.goalId },
-      status: { in: ["todo", "skipped"] },
-    },
-  });
+  const { chapterId, goalId } = row;
+
+  const item = await tx.orm.public.PlanItem.where({ chapterId, kind: "checkpoint" })
+    .where((closer) =>
+      and(
+        closer.plan.some((plan) => and(plan.goalId.eq(goalId), plan.goal.some({ userId }))),
+        closer.status.in(["todo", "skipped"]),
+      ),
+    )
+    .select("id")
+    .first();
 
   return item?.id ?? null;
 }
@@ -120,11 +135,14 @@ async function settleCallStop(
     wasTodo: item.wasTodo,
   });
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE learning_events
     SET content_ids = content_ids || jsonb_build_object('ending', ${JSON.stringify({ finishedBlock, stageWon } satisfies CallEnding)}::jsonb)
     WHERE id = ${eventId}::uuid
-  `;
+  `,
+    tx,
+  );
 }
 
 function readPlanItemId(payload: unknown): string | null {
@@ -198,18 +216,19 @@ export async function settleConversation(
           )
         : spokenSeconds;
 
-    const { count } = await tx.languageConversation.updateMany({
-      data: {
-        endedAt: lock.completedAt,
-        feedback: feedback?.feedback ?? undefined,
-        objectivesMet,
-        spoke: input.spoke,
-        spokenSeconds,
-        status: "completed",
-        unitEvidence: input.unitEvidence,
-        ...feedback?.provenance,
-      },
-      where: { id: row.id, reviewRunId: input.reviewRunId, status: "ready" },
+    const count = await tx.orm.public.LanguageConversation.where({
+      id: row.id,
+      reviewRunId: input.reviewRunId,
+      status: "ready",
+    }).updateAndCount({
+      endedAt: lock.completedAt,
+      feedback: feedback?.feedback ?? undefined,
+      objectivesMet,
+      spoke: input.spoke,
+      spokenSeconds,
+      status: "completed",
+      unitEvidence: input.unitEvidence,
+      ...feedback?.provenance,
     });
 
     if (count === 0) {
@@ -243,23 +262,23 @@ export async function settleConversation(
 
     const finished =
       block &&
-      (await tx.studySessionBlock.updateMany({
-        data: {
-          brainPower: credit.brainPower,
-          completedAt: lock.completedAt,
-          ...(payload && {
-            payload: {
-              ...payload,
-              milestoneReward: {
-                bossWon: checkpoint !== null && checkpoint.kind !== "weekly" && checkpoint.passed,
-                brainPower: credit.progress.brainPower,
-              },
-              timing: pausedBlockTiming({ block, now: lock.completedAt }),
+      (await tx.orm.public.StudySessionBlock.where({
+        id: block.id,
+        status: "active",
+      }).updateAndCount({
+        brainPower: credit.brainPower,
+        completedAt: lock.completedAt,
+        ...(payload && {
+          payload: toJson({
+            ...payload,
+            milestoneReward: {
+              bossWon: checkpoint !== null && checkpoint.kind !== "weekly" && checkpoint.passed,
+              brainPower: credit.progress.brainPower,
             },
+            timing: pausedBlockTiming({ block, now: lock.completedAt }),
           }),
-          status: "completed",
-        },
-        where: { id: block.id, status: "active" },
+        }),
+        status: "completed",
       }));
 
     await settleCallStop(tx, {
@@ -270,7 +289,7 @@ export async function settleConversation(
       userId,
     });
 
-    if (block && finished && finished.count > 0) {
+    if (block && finished && finished > 0) {
       const source = { id: row.id, kind: "conversation" };
       await oweBlockCompletion(tx, { block, source, timeZone, userId });
     }

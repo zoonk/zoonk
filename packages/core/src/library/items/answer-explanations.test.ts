@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -56,7 +56,10 @@ describe("shared answer explanations", () => {
     );
 
     expect(first!.id).toBe(second!.id);
-    await expect(prisma.answerExplanation.count({ where: { itemId: item.id } })).resolves.toBe(1);
+
+    await expect(
+      countRows(prisma.orm.public.AnswerExplanation.where({ itemId: item.id })),
+    ).resolves.toBe(1);
   });
 
   it("doesn't store an explanation written for a screen that changed while it was written", async () => {
@@ -75,10 +78,11 @@ describe("shared answer explanations", () => {
       lessonId: lesson.id,
     });
 
-    await prisma.step.update({
-      data: { content: { ...asked, keyPoints: ["Names the chloroplast or its membranes"] } },
-      where: { id: step.id },
-    });
+    await found(
+      prisma.orm.public.Step.where({ id: step.id }).updateAll({
+        content: { ...asked, keyPoints: ["Names the chloroplast or its membranes"] },
+      }),
+    );
 
     await expect(
       saveAnswerExplanation({
@@ -91,6 +95,8 @@ describe("shared answer explanations", () => {
       }),
     ).resolves.toBeNull();
 
-    await expect(prisma.answerExplanation.count({ where: { stepId: step.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.AnswerExplanation.where({ stepId: step.id })),
+    ).resolves.toBe(0);
   });
 });

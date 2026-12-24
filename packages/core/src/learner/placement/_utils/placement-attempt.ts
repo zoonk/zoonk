@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import "server-only";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, found } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { testEventContext, testStartRow, trackTestEvents } from "../../../analytics/test-events";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
@@ -25,19 +25,18 @@ export async function savePlacementAttempt({
   record: StoredPlacement;
   tx: TransactionClient;
 }) {
-  await tx.goal.update({
-    data: {
+  await found(
+    tx.orm.public.Goal.where({ id: goal.id }).updateAll({
       details: { ...(isJsonObject(goal.details) ? goal.details : {}), placementTest: record },
-    },
-    where: { id: goal.id },
-  });
+    }),
+  );
 }
 
 export async function openPlacementAttempt({ goalId, userId }: { goalId: string; userId: string }) {
   const opened = await writeLearnerChange(
     { goalIds: [goalId], planInputs: true, userId },
     async (tx) => {
-      const goal = await tx.goal.findUniqueOrThrow({ where: { id: goalId } });
+      const goal = await tx.orm.public.Goal.where({ id: goalId }).firstOrThrow();
       const record = readPlacementAttempt(goal);
 
       if (goal.kind !== "learn") {

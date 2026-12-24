@@ -1,16 +1,13 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, or, prisma } from "@zoonk/db";
 import { isWiderField } from "../goal-breadth";
 
-const membership = {
-  select: {
-    family: { select: { courses: { select: { id: true } } } },
-    format: true,
-    id: true,
-    productId: true,
-    targetLanguage: true,
-    visibility: true,
-  },
-} as const;
+const membership = prisma.orm.public.Course.fragment((courses) =>
+  courses
+    .select("format", "id", "productId", "targetLanguage", "visibility")
+    .include("family", (families) =>
+      families.select("id").include("courses", (editions) => editions.select("id")),
+    ),
+);
 
 /**
  * Each course opens the newest active goal that started from or follows any of its editions. An
@@ -21,24 +18,18 @@ export async function getCourseGoalIds(
   db: TransactionClient,
   { organizationId, userId }: { organizationId: string | null; userId: string },
 ) {
-  const goals = await db.goal.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: {
-      details: true,
-      id: true,
-      kind: true,
-      primaryCourse: membership,
-      productId: true,
-      sourceCourse: membership,
-    },
-    where: {
-      OR: [{ primaryCourseId: { not: null } }, { sourceCourseId: { not: null } }],
-      kind: { not: "explain" },
-      organizationId,
-      status: "active",
-      userId,
-    },
-  });
+  const goals = await db.orm.public.Goal.where({ organizationId, status: "active", userId })
+    .where((goal) =>
+      and(
+        or(goal.primaryCourseId.isNotNull(), goal.sourceCourseId.isNotNull()),
+        goal.kind.neq("explain"),
+      ),
+    )
+    .orderBy([(goal) => goal.createdAt.asc(), (goal) => goal.id.asc()])
+    .select("details", "id", "kind", "productId")
+    .include("primaryCourse", (courses) => courses.with(membership))
+    .include("sourceCourse", (courses) => courses.with(membership))
+    .all();
 
   const matches = goals.flatMap((goal) =>
     [goal.primaryCourse, goal.sourceCourse].flatMap((course) =>

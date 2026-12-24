@@ -1,5 +1,5 @@
 import "server-only";
-import { type ProfileQuestion } from "@zoonk/db";
+import { type ProfileQuestion, and, found } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -51,15 +51,15 @@ export async function skipProfileQuestions({
     changed: boolean;
     skipped: ProfileQuestion[];
   }>({ userId }, async (tx) => {
-    const goal = await tx.goal.findFirst({ where: { id: goalId, userId } });
+    const goal = await tx.orm.public.Goal.where({ id: goalId, userId }).first();
 
     if (!goal) {
       return unchanged({ changed: false, skipped: [], status: "notFound" as const });
     }
 
     const [answers, profile] = await Promise.all([
-      tx.profileAnswer.findMany({ select: { question: true, version: true }, where: { userId } }),
-      tx.userLearningProfile.findUnique({ select: { memoryEnabled: true }, where: { userId } }),
+      tx.orm.public.ProfileAnswer.where({ userId }).select("question", "version").all(),
+      tx.orm.public.UserLearningProfile.where({ userId }).select("memoryEnabled").first(),
     ]);
 
     const memoryEnabled = profile?.memoryEnabled ?? true;
@@ -79,15 +79,15 @@ export async function skipProfileQuestions({
         return unchanged({ changed: false, skipped: [], status: "saved" as const });
       }
 
-      await tx.profileAnswer.createMany({
-        data: missing.map((question) => ({
+      await tx.orm.public.ProfileAnswer.createAndCount(
+        missing.map((question) => ({
           answeredAt: new Date(),
           outcome: "declined",
           question,
           userId,
           version: PROFILE_QUESTION_VERSIONS[question],
         })),
-      });
+      );
 
       if (changesAudienceAnswers(missing)) {
         await oweAudienceJudgments({ tx, userId });
@@ -98,7 +98,10 @@ export async function skipProfileQuestions({
     }
 
     const goalIds = await findOnboardingGoalIds(goal, tx);
-    const goals = await tx.goal.findMany({ where: { id: { in: goalIds }, userId } });
+
+    const goals = await tx.orm.public.Goal.where((row) =>
+      and(row.id.in(goalIds), row.userId.eq(userId)),
+    ).all();
 
     const changed = await Promise.all(
       goals.map(async (item) => {
@@ -114,10 +117,11 @@ export async function skipProfileQuestions({
           return false;
         }
 
-        await tx.goal.update({
-          data: { details: { ...details, answered: next } },
-          where: { id: item.id },
-        });
+        await found(
+          tx.orm.public.Goal.where({ id: item.id }).updateAll({
+            details: { ...details, answered: next },
+          }),
+        );
 
         return true;
       }),

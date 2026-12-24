@@ -19,14 +19,16 @@ export async function withTestedOutSkills({
   }
 
   const [lessonRows, chapterRows] = await Promise.all([
-    prisma.lessonSkill.findMany({
-      select: { lessonId: true, skillId: true },
-      where: { lessonId: { in: testedOut.flatMap((item) => item.lessonId ?? []) } },
-    }),
-    prisma.chapterSkill.findMany({
-      select: { chapterId: true, skillId: true },
-      where: { chapterId: { in: testedOut.flatMap((item) => item.chapterId ?? []) } },
-    }),
+    prisma.orm.public.LessonSkill.where((row) =>
+      row.lessonId.in(testedOut.flatMap((item) => item.lessonId ?? [])),
+    )
+      .select("lessonId", "skillId")
+      .all(),
+    prisma.orm.public.ChapterSkill.where((row) =>
+      row.chapterId.in(testedOut.flatMap((item) => item.chapterId ?? [])),
+    )
+      .select("chapterId", "skillId")
+      .all(),
   ]);
 
   const own = new Set(items.flatMap((item) => (item.skillId ? [item.skillId] : [])));

@@ -20,8 +20,9 @@ export async function waitingGoal(...skills: Skill[]) {
     userId: user.id,
   });
 
-  const plan = await prisma.plan.create({
-    data: { goalId: goal.id, settings: { startDate: WAITING_START.toISOString().slice(0, 10) } },
+  const plan = await prisma.orm.public.Plan.create({
+    goalId: goal.id,
+    settings: { startDate: WAITING_START.toISOString().slice(0, 10) },
   });
 
   await createGoalPath({
@@ -87,10 +88,9 @@ export async function outlineSkill(
 }
 
 export async function plannedLessons(planId: string): Promise<string[]> {
-  const items = await prisma.planItem.findMany({
-    orderBy: { position: "asc" },
-    where: { kind: "lesson", planId },
-  });
+  const items = await prisma.orm.public.PlanItem.where({ kind: "lesson", planId })
+    .orderBy((row) => row.position.asc())
+    .all();
 
   return items.map((item) => item.lessonId ?? item.skillId ?? "");
 }

@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { and, newSource, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { findOwnSources } from "../../library/sources/own-sources";
 import { getBrandActor } from "../_utils/brand-actor";
@@ -28,10 +28,9 @@ async function readDescription({
 }: Description & { organizationId: string; userId: string }): Promise<string> {
   const own = await findOwnSources({ organizationId, origin: "upload", sourceIds, userId });
 
-  const files = await prisma.source.findMany({
-    select: { extractedText: true },
-    where: { id: { in: own.resolved } },
-  });
+  const files = await prisma.orm.public.Source.where((row) => row.id.in(own.resolved))
+    .select("extractedText")
+    .all();
 
   return [words.trim().slice(0, MAX_WORDS), ...files.map((file) => file.extractedText ?? "")]
     .filter(Boolean)
@@ -72,20 +71,21 @@ export async function describeBrandPage(description: Description): Promise<Descr
   const identityKey = sourceKey(organizationId);
   const now = new Date();
 
-  const result = await prisma.$transaction(async (tx): Promise<DescribePageResult> => {
+  const result = await prisma.transaction(async (tx): Promise<DescribePageResult> => {
     // Two presses start one page: only the first still finds it unreadable.
-    const { count } = await tx.brandSite.updateMany({
-      data: { runId: null, siteKind: null, state: "reading" },
-      where: {
-        claimedAt: { not: null },
-        organization: {
-          members: { some: { role: { in: ["admin", "owner"] }, userId: actor.userId } },
-        },
-        organizationId,
-        removedAt: null,
-        state: "unreadable",
-      },
-    });
+    const count = await tx.orm.public.BrandSite.where((row) =>
+      and(
+        row.claimedAt.isNotNull(),
+        row.organization.some((organization) =>
+          organization.members.some((member) =>
+            and(member.role.in(["admin", "owner"]), member.userId.eq(actor.userId)),
+          ),
+        ),
+        row.organizationId.eq(organizationId),
+        row.removedAt.isNull(),
+        row.state.eq("unreadable"),
+      ),
+    ).updateAndCount({ runId: null, siteKind: null, state: "reading" });
 
     if (count === 0) {
       return { status: "notFound" };
@@ -97,9 +97,8 @@ export async function describeBrandPage(description: Description): Promise<Descr
     });
 
     if (!canWrite) {
-      await tx.brandSite.updateMany({
-        data: { state: "unreadable" },
-        where: { organizationId, state: "reading" },
+      await tx.orm.public.BrandSite.where({ organizationId, state: "reading" }).updateAndCount({
+        state: "unreadable",
       });
 
       return { status: "limited" };
@@ -112,17 +111,17 @@ export async function describeBrandPage(description: Description): Promise<Descr
       readState: "read",
     } as const;
 
-    await tx.source.upsert({
-      create: {
+    await tx.orm.public.Source.upsert({
+      conflictOn: ["language", "identityKey"],
+      create: newSource({
         ...written,
         identityKey,
         kind: "official",
         language,
         title: site.name,
         url: `https://${site.website}/`,
-      },
+      }),
       update: written,
-      where: { languageIdentity: { identityKey, language } },
     });
 
     return { job: { language, organizationId }, status: "accepted" };

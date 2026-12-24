@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { listeningGoalFixture, listeningSetFixture } from "@zoonk/testing/fixtures/listening";
@@ -14,7 +14,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickItemInBlock } from "../_test-utils/shown-choice";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
@@ -57,11 +57,15 @@ async function passageFixture() {
     itemFixture({ content: choiceItemContent(), skillId }),
   ]);
 
+  assert(planItems[0]);
+
   await Promise.all([
-    prisma.planItem.update({
-      data: { completedAt: daysAgo(4), status: "done" },
-      where: { id: planItems[0]?.id },
-    }),
+    found(
+      prisma.orm.public.PlanItem.where({ id: planItems[0].id }).updateAll({
+        completedAt: daysAgo(4),
+        status: "done",
+      }),
+    ),
     dueSkillFixture({ due: daysAgo(-10), skillId, userId: user.id }),
   ]);
 
@@ -142,11 +146,11 @@ describe("question sets in practice", () => {
 
   it("asks a group longer than a set's practice when it's all there is to ask", async () => {
     const { alone, goal, setItems, skillId, user } = await passageFixture();
-    const set = await prisma.item.findUniqueOrThrow({ where: { id: setItems[0] } });
+    assert(setItems[0]);
+    const set = await prisma.orm.public.Item.where({ id: setItems[0] }).firstOrThrow();
 
-    await prisma.item.updateMany({
-      data: { retiredAt: SESSION_NOW },
-      where: { id: { in: alone } },
+    await prisma.orm.public.Item.where((row) => row.id.in(alone)).updateAndCount({
+      retiredAt: SESSION_NOW,
     });
 
     const longer = await Promise.all(
@@ -188,7 +192,7 @@ describe("question sets in practice", () => {
       itemIds: readBlockPayload(block).itemIds.filter((id) => !setItems.includes(id)),
     };
 
-    await prisma.studySessionBlock.update({ data: { payload }, where: { id: block.id } });
+    await found(prisma.orm.public.StudySessionBlock.where({ id: block.id }).updateAll({ payload }));
 
     expect(payload.drills[0]?.itemIds[0]).toBe(setItems[2]);
     expect(payload.itemIds).not.toContain(setItems[0]);

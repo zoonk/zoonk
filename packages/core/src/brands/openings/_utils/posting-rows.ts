@@ -1,6 +1,12 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { type BrandOpening, type Source, type TransactionClient } from "@zoonk/db";
+import {
+  type BrandOpening,
+  type Source,
+  type TransactionClient,
+  and,
+  likePattern,
+} from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { lockBrandProducts } from "../../../library/products/brand-lock";
 
@@ -35,25 +41,20 @@ export async function createOpening(
     url: string;
   },
 ) {
-  const taken = await tx.brandOpening.findMany({
-    select: { slug: true },
-    where: { organizationId },
-  });
+  const taken = await tx.orm.public.BrandOpening.where({ organizationId }).select("slug").all();
 
-  return tx.brandOpening.create({
-    data: {
-      applyUrl: url,
-      organizationId,
-      place,
-      postingUrl: url,
-      slug: pickAvailableSlug({
-        base: toSlug(title) || "job",
-        taken: taken.map((opening) => opening.slug),
-      }),
-      sourceHash: source.contentHash,
-      sourceId: source.id,
-      title,
-    },
+  return tx.orm.public.BrandOpening.create({
+    applyUrl: url,
+    organizationId,
+    place,
+    postingUrl: url,
+    slug: pickAvailableSlug({
+      base: toSlug(title) || "job",
+      taken: taken.map((opening) => opening.slug),
+    }),
+    sourceHash: source.contentHash,
+    sourceId: source.id,
+    title,
   });
 }
 
@@ -71,7 +72,7 @@ export async function writeUneditedOpening(
     id: string;
   },
 ): Promise<void> {
-  await tx.brandOpening.updateMany({ data, where: { editedAt: null, id } });
+  await tx.orm.public.BrandOpening.where({ editedAt: null, id }).updateAndCount(data);
 }
 
 /**
@@ -84,19 +85,19 @@ export async function withdrawPostings(
 ): Promise<number> {
   await lockBrandProducts(tx, organizationId);
 
-  await tx.source.updateMany({
-    data: { readState: null },
-    where: { identityKey: { startsWith: getPostingKeys(organizationId) }, url },
-  });
+  await tx.orm.public.Source.where((source) =>
+    and(
+      source.identityKey.like(likePattern.startsWith(getPostingKeys(organizationId))),
+      typeof url === "string" ? source.url.eq(url) : source.url.notIn(url.notIn),
+    ),
+  ).updateAndCount({ readState: null });
 
-  const { count } = await tx.brandOpening.updateMany({
-    data: { status: "closed" },
-    where: {
-      AND: [{ postingUrl: { not: null } }, { postingUrl: url }],
-      organizationId,
-      status: "open",
-    },
-  });
-
-  return count;
+  return tx.orm.public.BrandOpening.where({ organizationId, status: "open" })
+    .where((opening) =>
+      and(
+        opening.postingUrl.isNotNull(),
+        typeof url === "string" ? opening.postingUrl.eq(url) : opening.postingUrl.notIn(url.notIn),
+      ),
+    )
+    .updateAndCount({ status: "closed" });
 }

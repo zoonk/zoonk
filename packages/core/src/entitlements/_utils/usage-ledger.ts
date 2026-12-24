@@ -1,4 +1,4 @@
-import { type TransactionClient, type UsageKind, type UsageRecord } from "@zoonk/db";
+import { type TransactionClient, type UsageKind, type UsageRecord, and, or } from "@zoonk/db";
 import { type AllowanceLimit, type UsageDecision } from "../contract";
 import { FREE_LESSON_LIMIT, getEstimatedCostMicros } from "../limits";
 import { type EntitlementViewer } from "./entitlement-viewer";
@@ -46,16 +46,16 @@ export async function findClaimedTargets({
   const rows =
     claims.length === 0
       ? []
-      : await client.usageRecord.findMany({
-          select: { countedAt: true, createdAt: true, kind: true, targetId: true },
-          where: {
-            OR: [...byKind].map(([kind, ofKind]) => ({
-              kind,
-              targetId: { in: ofKind.map((claim) => claim.targetId) },
-            })),
-            userId,
-          },
-        });
+      : await client.orm.public.UsageRecord.where({ userId })
+          .where((row) =>
+            or(
+              ...[...byKind].map(([kind, ofKind]) =>
+                and(row.kind.eq(kind), row.targetId.in(ofKind.map((claim) => claim.targetId))),
+              ),
+            ),
+          )
+          .select("countedAt", "createdAt", "kind", "targetId")
+          .all();
 
   return {
     claimed: new Set(

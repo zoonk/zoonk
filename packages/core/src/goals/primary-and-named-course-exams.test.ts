@@ -46,28 +46,26 @@ async function primaryAndNamedCourse() {
         name: `Public exam ${index}`,
       });
 
-      await prisma.examSkillGraph.create({
-        data: {
-          examBlueprintId: blueprint.id,
-          generatedAt: NOW,
-          graph: {
-            skills: bands.map((band) => ({
-              area: shared.title,
-              courseIds: [shared.id],
-              lessons: 1,
-              name: band.skill.name,
-              round: 0,
-              skillId: band.skill.id,
-              topics: [band.skill.name],
-              weight: 1,
-            })),
-          },
-          language: blueprint.language,
-          model: "fixture",
-          primaryCourseId,
-          promptVersion: "fixture",
-          runId: "fixture",
+      await prisma.orm.public.ExamSkillGraph.create({
+        examBlueprintId: blueprint.id,
+        generatedAt: NOW,
+        graph: {
+          skills: bands.map((band) => ({
+            area: shared.title,
+            courseIds: [shared.id],
+            lessons: 1,
+            name: band.skill.name,
+            round: 0,
+            skillId: band.skill.id,
+            topics: [band.skill.name],
+            weight: 1,
+          })),
         },
+        language: blueprint.language,
+        model: "fixture",
+        primaryCourseId,
+        promptVersion: "fixture",
+        runId: "fixture",
       });
 
       return blueprint;

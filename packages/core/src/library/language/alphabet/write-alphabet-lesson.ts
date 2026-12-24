@@ -4,7 +4,7 @@ import {
   type PublishedAlphabetLesson,
   generateAlphabetLesson,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, found, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { isTTSSupportedLanguage, usesNonLatinScript } from "@zoonk/utils/languages";
@@ -69,20 +69,19 @@ export async function saveAlphabetVersion(
     steps: readonly (AlphabetStepToSave & { provenance: LibraryProvenance })[];
   },
 ): Promise<number> {
-  await tx.lesson.update({
-    data: {
+  await found(
+    tx.orm.public.Lesson.where({ id: lessonId }).updateAll({
       canDo: lesson.canDo,
       description: lesson.description,
       summary: { ideas: lesson.summary.map((text) => ({ text })) },
       title: lesson.title,
-    },
-    where: { id: lessonId },
-  });
+    }),
+  );
 
   const version = await startLessonVersion(tx, lessonId);
 
-  await tx.step.createMany({
-    data: steps.map((step, position) => ({
+  await tx.orm.public.Step.createAndCount(
+    steps.map((step, position) => ({
       ...toStepData({
         content: step.content,
         contractVersion: STEP_CONTRACT_VERSION,
@@ -94,7 +93,7 @@ export async function saveAlphabetVersion(
       position,
       version,
     })),
-  });
+  );
 
   return version;
 }
@@ -107,10 +106,9 @@ export async function discardUnsavedAlphabetClips({
   lessonId: string;
   urls: readonly string[];
 }): Promise<void> {
-  const cards = await prisma.step.findMany({
-    select: { content: true },
-    where: { kind: "alphabet", lessonId },
-  });
+  const cards = await prisma.orm.public.Step.where({ kind: "alphabet", lessonId })
+    .select("content")
+    .all();
 
   const saved = new Set(
     cards.map(({ content }) => (isJsonObject(content) ? content.audioUrl : null)),
@@ -150,17 +148,18 @@ export async function publishAlphabetLesson({
   });
 
   const { error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
-      if (!(await tx.lesson.findFirst({ select: { id: true }, where: claim }))) {
+    prisma.transaction(async (tx) => {
+      if (!(await tx.orm.public.Lesson.where(claim).select("id").first())) {
         throw new AlphabetClaimLostError();
       }
 
-      const claimed = await tx.lesson.updateMany({
-        data: { contentStatus: "completed", setAsideAt: null, ...toProvenanceData(provenance) },
-        where: claim,
+      const claimed = await tx.orm.public.Lesson.where(claim).updateAndCount({
+        contentStatus: "completed",
+        setAsideAt: null,
+        ...toProvenanceData(provenance),
       });
 
-      if (claimed.count === 0) {
+      if (claimed === 0) {
         throw new AlphabetClaimLostError();
       }
 

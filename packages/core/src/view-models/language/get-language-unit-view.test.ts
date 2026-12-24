@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -7,7 +7,7 @@ import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getLanguageUnitView } from "./get-language-unit-view";
@@ -67,13 +67,16 @@ describe("a language unit's page", () => {
     const { items, lessons, renting, skills, user } = await languageGoalFixture();
     mockSession(user.id);
 
+    assert(items[0]);
+
     await Promise.all([
       chapterLessonFixture({ chapterId: renting.id, lessonId: lessons[0]?.id ?? "" }),
-      prisma.planItem.updateMany({
-        data: { completedAt: new Date(), status: "done" },
-        where: { id: { in: [items[2]?.id ?? "", items[3]?.id ?? ""] } },
-      }),
-      prisma.planItem.update({ data: { skillId: skills[2]?.id }, where: { id: items[0]?.id } }),
+      prisma.orm.public.PlanItem.where((row) =>
+        row.id.in([items[2]?.id ?? "", items[3]?.id ?? ""]),
+      ).updateAndCount({ completedAt: new Date(), status: "done" }),
+      found(
+        prisma.orm.public.PlanItem.where({ id: items[0].id }).updateAll({ skillId: skills[2]?.id }),
+      ),
     ]);
 
     await expect(getLanguageUnitView({ chapterId: renting.id })).resolves.toMatchObject({
@@ -94,23 +97,30 @@ describe("a language unit's page", () => {
     const done = lessons[2];
     const next = lessons[3];
 
+    assert(done);
+    assert(next);
+    assert(items[2]);
+
     await Promise.all([
-      prisma.lesson.update({
-        data: {
+      found(
+        prisma.orm.public.Lesson.where({ id: done.id }).updateAll({
           contentStatus: "completed",
           estimatedMinutes: 6,
           summary: { ideas: [{ text: "Rent é o aluguel." }] },
-        },
-        where: { id: done?.id },
-      }),
-      prisma.lesson.update({
-        data: { estimatedMinutes: 4, summary: { ideas: [{ text: "Not read yet." }] } },
-        where: { id: next?.id },
-      }),
-      prisma.planItem.update({
-        data: { completedAt: new Date(), status: "done" },
-        where: { id: items[2]?.id },
-      }),
+        }),
+      ),
+      found(
+        prisma.orm.public.Lesson.where({ id: next.id }).updateAll({
+          estimatedMinutes: 4,
+          summary: { ideas: [{ text: "Not read yet." }] },
+        }),
+      ),
+      found(
+        prisma.orm.public.PlanItem.where({ id: items[2].id }).updateAll({
+          completedAt: new Date(),
+          status: "done",
+        }),
+      ),
     ]);
 
     const result = await getLanguageUnitView({ chapterId: renting.id });
@@ -165,12 +175,18 @@ describe("a language unit's page", () => {
     const other = await languageGoalFixture({ userId: user.id });
     mockSession(user.id);
 
+    assert(items[2]);
+
     await Promise.all([
-      prisma.goal.update({ data: { updatedAt: new Date() }, where: { id: other.goal.id } }),
-      prisma.planItem.update({
-        data: { completedAt: new Date(), status: "done" },
-        where: { id: items[2]?.id },
-      }),
+      found(
+        prisma.orm.public.Goal.where({ id: other.goal.id }).updateAll({ updatedAt: new Date() }),
+      ),
+      found(
+        prisma.orm.public.PlanItem.where({ id: items[2].id }).updateAll({
+          completedAt: new Date(),
+          status: "done",
+        }),
+      ),
       learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
     ]);
 

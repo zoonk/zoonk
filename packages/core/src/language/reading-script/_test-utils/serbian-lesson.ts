@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { prisma, toJson } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { sentenceFixture, wordFixture } from "@zoonk/testing/fixtures/words";
@@ -35,32 +35,28 @@ export async function serbianLessonFixture() {
   ]);
 
   await Promise.all([
-    prisma.lessonWord.create({
-      data: {
-        distractors: ["мир", "чај"],
-        lessonId: lesson.id,
-        position: 0,
-        translation: "love",
-        wordId: word.id,
-        ...provenance(),
-      },
+    prisma.orm.public.LessonWord.create({
+      distractors: ["мир", "чај"],
+      lessonId: lesson.id,
+      position: 0,
+      translation: "love",
+      wordId: word.id,
+      ...provenance(),
     }),
-    prisma.lessonSentence.create({
-      data: {
-        distractors: ["ноћ"],
-        explanation: "Добар дан greets in the afternoon.",
-        lessonId: lesson.id,
-        position: 0,
-        sentenceId: sentence.id,
-        translation: "Good afternoon, Ljubljana.",
-        translationDistractors: ["night"],
-        ...provenance(),
-      },
+    prisma.orm.public.LessonSentence.create({
+      distractors: ["ноћ"],
+      explanation: "Добар дан greets in the afternoon.",
+      lessonId: lesson.id,
+      position: 0,
+      sentenceId: sentence.id,
+      translation: "Good afternoon, Ljubljana.",
+      translationDistractors: ["night"],
+      ...provenance(),
     }),
   ]);
 
-  await prisma.step.createMany({
-    data: [
+  await prisma.orm.public.Step.createAndCount(
+    [
       {
         content: { text: "**Љубав** means love. Say it with a soft љ.", title: "Љубав" },
         kind: "explanation" as const,
@@ -80,18 +76,17 @@ export async function serbianLessonFixture() {
         kind: "fillBlank" as const,
       },
     ].map((step, position) => ({
-      content: {},
       ...step,
+      content: toJson(step.content ?? {}),
       lessonId: lesson.id,
       position,
       ...provenance(),
     })),
-  });
+  );
 
-  const steps = await prisma.step.findMany({
-    orderBy: { position: "asc" },
-    where: { lessonId: lesson.id },
-  });
+  const steps = await prisma.orm.public.Step.where({ lessonId: lesson.id })
+    .orderBy((row) => row.position.asc())
+    .all();
 
   return { lesson, steps };
 }

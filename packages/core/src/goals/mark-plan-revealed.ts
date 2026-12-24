@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../cache/tags";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
@@ -72,18 +72,19 @@ export async function markPlanRevealed(goalId: string): Promise<PlanRevealedResu
   }
 
   if (!revealed) {
-    const plan = await prisma.plan.findUnique({ select: { id: true }, where: { goalId } });
+    const plan = await prisma.orm.public.Plan.where({ goalId }).select("id").first();
 
     finished = await writeLearnerChange(
       { lockPlanIds: plan ? [plan.id] : [], userId: owned.userId },
       async (tx) => {
-        const goal = await tx.goal.findFirst({
-          include: {
-            brandProblem: { select: { title: true } },
-            plan: { select: { buildFailedAt: true, graph: true, id: true } },
-          },
-          where: { id: goalId, planRevealedAt: null, userId: owned.userId },
-        });
+        const goal = await tx.orm.public.Goal.where({
+          id: goalId,
+          planRevealedAt: null,
+          userId: owned.userId,
+        })
+          .include("brandProblem", (brandProblem) => brandProblem.select("title"))
+          .include("plan", (planRows) => planRows.select("buildFailedAt", "graph", "id"))
+          .first();
 
         const graph = parsePlanGraph(goal?.plan?.graph);
         const built = goal?.plan && !goal.plan.buildFailedAt && graph.skills.length > 0;
@@ -92,7 +93,9 @@ export async function markPlanRevealed(goalId: string): Promise<PlanRevealedResu
           return unchanged([]);
         }
 
-        await tx.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goalId } });
+        await found(
+          tx.orm.public.Goal.where({ id: goalId }).updateAll({ planRevealedAt: new Date() }),
+        );
 
         // Every onboarding answer is in by the reveal: what they say about the learner is remembered.
         if (saysSomethingNew({ goal, graph })) {

@@ -37,7 +37,10 @@ async function savePathGoalMetadata({
   planInputs: boolean;
 }) {
   return writeLearnerChange({ planInputs, userId: goal.userId }, async (tx) => {
-    const current = await tx.goal.findFirstOrThrow({ where: { id: goal.id, userId: goal.userId } });
+    const current = await tx.orm.public.Goal.where({
+      id: goal.id,
+      userId: goal.userId,
+    }).firstOrThrow();
 
     const today = getDateInTimeZone({
       date: new Date(),

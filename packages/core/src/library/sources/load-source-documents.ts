@@ -100,7 +100,7 @@ export async function loadUploadForVisibility({
   ownerId: string;
   sourceId: string;
 }) {
-  const source = await prisma.source.findFirst({ where: { id: sourceId, ownerId } });
+  const source = await prisma.orm.public.Source.where({ id: sourceId, ownerId }).first();
 
   return source && canCheckUploadVisibility(source)
     ? toSourceDocument({ preferText: false, source })
@@ -173,7 +173,7 @@ export async function loadSourceDocuments(
   { preferText = false }: { preferText?: boolean } = {},
 ): Promise<SourceDocument[]> {
   const sourceIds = await followSourceRedirects(sentIds);
-  const sources = await prisma.source.findMany({ where: { id: { in: sourceIds } } });
+  const sources = await prisma.orm.public.Source.where((row) => row.id.in(sourceIds)).all();
   const byId = new Map(sources.map((source) => [source.id, source]));
 
   const ordered = sourceIds

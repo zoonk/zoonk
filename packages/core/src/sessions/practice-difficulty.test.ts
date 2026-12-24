@@ -1,7 +1,7 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { type DifficultyBias } from "../plans/path/plan-state";
 import { blockPracticeFixture } from "./_test-utils/block-questions";
@@ -33,9 +33,13 @@ async function practiceDay(difficultyBias: DifficultyBias) {
     ),
   );
 
+  assert(planItems[0]);
+
   await Promise.all([
-    prisma.planItem.update({ data: { status: "done" }, where: { id: planItems[0]?.id } }),
-    prisma.plan.update({ data: { settings: { difficultyBias } }, where: { id: plan.id } }),
+    found(prisma.orm.public.PlanItem.where({ id: planItems[0].id }).updateAll({ status: "done" })),
+    found(
+      prisma.orm.public.Plan.where({ id: plan.id }).updateAll({ settings: { difficultyBias } }),
+    ),
     dueSkillFixture({ due: daysAgo(-10), skillId, userId: user.id }),
   ]);
 

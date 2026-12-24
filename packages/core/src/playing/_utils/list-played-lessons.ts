@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and } from "@zoonk/db";
 
 /**
  * Of an instrument's lessons, the ones with something the learner played, by ear or along. A lesson
@@ -9,13 +9,18 @@ export async function listPlayedLessons(
   db: TransactionClient,
   { lessonIds, userId }: { lessonIds: string[]; userId: string },
 ): Promise<Set<string>> {
-  const played = await db.lesson.findMany({
-    select: { id: true },
-    where: {
-      id: { in: lessonIds },
-      skills: { some: { skill: { attempts: { some: { userId } } } } },
-    },
-  });
+  const played = await db.orm.public.Lesson.where((row) =>
+    and(
+      row.id.in(lessonIds),
+      row.skills.some((skill) =>
+        skill.skill.some((skillRow) =>
+          skillRow.attempts.some((attempt) => attempt.userId.eq(userId)),
+        ),
+      ),
+    ),
+  )
+    .select("id")
+    .all();
 
   return new Set(played.map((lesson) => lesson.id));
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { type MistakePracticeRound, prisma } from "@zoonk/db";
+import { type MistakePracticeRound, found, prisma } from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { toCheckResult } from "../../lesson-player/_utils/check-results";
@@ -26,8 +26,10 @@ export async function practiceReturn(round: MistakePracticeRound | null) {
   const { userId } = round;
 
   const [attempt, mistake] = await Promise.all([
-    prisma.attempt.findFirst({ where: { id: place.answerId, userId } }),
-    prisma.mistake.findFirst({ where: { ...visibleMistakeWhere, id: place.mistakeId, userId } }),
+    prisma.orm.public.Attempt.where({ id: place.answerId, userId }).first(),
+    prisma.orm.public.Mistake.where(visibleMistakeWhere)
+      .where({ id: place.mistakeId, userId })
+      .first(),
   ]);
 
   if (!attempt || !mistake || attempt.stepId !== mistake.stepId) {
@@ -98,7 +100,7 @@ export async function retryNotebookPractice({
 
   const scope = practiceScopeKey(input.run);
   const where = { endedAt: null, id: roundId, scope, userId };
-  const round = await prisma.mistakePracticeRound.findFirst({ where });
+  const round = await prisma.orm.public.MistakePracticeRound.where(where).first();
   const prior = await practiceReturn(round);
 
   if (
@@ -131,7 +133,7 @@ export async function retryNotebookPractice({
   const result = toCheckResult({ savedMistake: false, verdict });
 
   return writeLearnerChange({ userId }, async (tx) => {
-    const current = await tx.mistakePracticeRound.findFirst({ where });
+    const current = await tx.orm.public.MistakePracticeRound.where(where).first();
     const place = current && roundPlace(current);
 
     if (
@@ -144,15 +146,14 @@ export async function retryNotebookPractice({
       return unchanged(null);
     }
 
-    await tx.mistakePracticeRound.update({
-      data: {
+    await found(
+      tx.orm.public.MistakePracticeRound.where({ id: roundId, userId }).updateAll({
         steps: [
           ...roundSteps(current).slice(0, -1),
           { ...place, retry: { answer: answer.answer, result } },
         ],
-      },
-      where: { userId_id: { id: roundId, userId } },
-    });
+      }),
+    );
 
     return { ...prior.submitted.feedback, lessonResult: result };
   });

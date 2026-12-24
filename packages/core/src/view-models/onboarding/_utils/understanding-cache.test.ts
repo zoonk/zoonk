@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { normalizeString } from "@zoonk/utils/string";
@@ -54,10 +54,10 @@ describe(findCachedUnderstanding, () => {
 
     await expect(readCached({ goal, userId: other.id })).resolves.toBeNull();
 
-    await prisma.user.delete({ where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).deleteAll());
 
     await expect(
-      prisma.goalUnderstanding.findUnique({ where: { id: row.id } }),
+      prisma.orm.public.GoalUnderstanding.where({ id: row.id }).first(),
     ).resolves.toBeNull();
   });
 
@@ -79,10 +79,11 @@ describe(findCachedUnderstanding, () => {
     const goal = `pass the enem ${randomUUID()}`;
     const row = await goalUnderstandingFixture({ goal, result: RESULT, userId: user.id });
 
-    await prisma.goalUnderstanding.update({
-      data: { promptVersion: "000000000000" },
-      where: { id: row.id },
-    });
+    await found(
+      prisma.orm.public.GoalUnderstanding.where({ id: row.id }).updateAll({
+        promptVersion: "000000000000",
+      }),
+    );
 
     await expect(readCached({ goal, userId: user.id })).resolves.toMatchObject({
       goals: [{ title: "Pass the ENEM" }],
@@ -94,10 +95,11 @@ describe(findCachedUnderstanding, () => {
     const goal = `pass the enem ${randomUUID()}`;
     const row = await goalUnderstandingFixture({ goal, result: RESULT, userId: user.id });
 
-    await prisma.goalUnderstanding.update({
-      data: { generatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) },
-      where: { id: row.id },
-    });
+    await found(
+      prisma.orm.public.GoalUnderstanding.where({ id: row.id }).updateAll({
+        generatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+      }),
+    );
 
     await expect(readCached({ goal, userId: user.id })).resolves.toBeNull();
   });

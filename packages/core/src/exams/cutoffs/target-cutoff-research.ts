@@ -24,10 +24,10 @@ export async function findTargetCutoffLookup({
   goalId: string;
   year: number;
 }): Promise<TargetCutoffLookup | null> {
-  const goal = await prisma.goal.findUnique({
-    select: { details: true, examBlueprint: true, kind: true },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .select("details", "kind")
+    .include("examBlueprint")
+    .first();
 
   const blueprint = goal?.examBlueprint;
 
@@ -41,10 +41,13 @@ export async function findTargetCutoffLookup({
     return null;
   }
 
-  const done = await prisma.targetCutoff.findUnique({
-    select: { id: true },
-    where: { blueprintTargetYear: { examBlueprintId: blueprint.id, targetKey: target.key, year } },
-  });
+  const done = await prisma.orm.public.TargetCutoff.where({
+    examBlueprintId: blueprint.id,
+    targetKey: target.key,
+    year,
+  })
+    .select("id")
+    .first();
 
   return done
     ? null
@@ -63,7 +66,7 @@ export async function recordTargetCutoff({
   lookup: TargetCutoffLookup;
   provenance: { model: string; promptVersion: string; runId: string };
 }): Promise<void> {
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     await lockSourceBlueprint(tx, lookup.examBlueprintId);
 
     if (finding.status === "found") {
@@ -75,23 +78,25 @@ export async function recordTargetCutoff({
       });
     }
 
-    await tx.targetCutoff.createMany({
-      data: {
-        edition: finding.edition,
-        examBlueprintId: lookup.examBlueprintId,
-        maxScore: finding.maxScore,
-        model: provenance.model,
-        promptVersion: provenance.promptVersion,
-        quota: finding.quota,
-        runId: provenance.runId,
-        score: finding.score,
-        sourceTitle: finding.source?.title ?? null,
-        sourceUrl: finding.source?.url ?? null,
-        status: finding.status,
-        targetKey: lookup.key,
-        year: lookup.year,
-      },
-      skipDuplicates: true,
-    });
+    await tx.orm.public.TargetCutoff.createAndCount(
+      [
+        {
+          edition: finding.edition,
+          examBlueprintId: lookup.examBlueprintId,
+          maxScore: finding.maxScore,
+          model: provenance.model,
+          promptVersion: provenance.promptVersion,
+          quota: finding.quota,
+          runId: provenance.runId,
+          score: finding.score,
+          sourceTitle: finding.source?.title ?? null,
+          sourceUrl: finding.source?.url ?? null,
+          status: finding.status,
+          targetKey: lookup.key,
+          year: lookup.year,
+        },
+      ],
+      { onConflict: "skip" },
+    );
   });
 }

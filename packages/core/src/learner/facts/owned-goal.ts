@@ -30,5 +30,7 @@ async function readGoal(userId: string, goalId: string, organizationId?: string)
     getUserProgressCacheTag(userId),
   );
 
-  return prisma.goal.findFirst({ where: { id: goalId, organizationId, userId } });
+  return prisma.orm.public.Goal.where({ id: goalId, userId })
+    .with((query) => organizationId !== undefined && query.where({ organizationId }))
+    .first();
 }

@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, jsonAt, prisma, related } from "@zoonk/db";
 import { loadSkillSurvivors } from "../learner/_utils/update-learner-skill";
 import {
   loadNoticeSubjects,
@@ -31,14 +31,15 @@ import { PlanConflictError, withPlanRetry } from "./plan-conflict";
 type NoticeRepair = NonNullable<Awaited<ReturnType<typeof prepareNoticeGraphRepair>>>;
 
 async function loadPlanAdditions(planId: string): Promise<Set<string>> {
-  const changes = await prisma.planChange.findMany({
-    select: { payload: true },
-    where: {
-      payload: { array_contains: [{ kind: "addSkills" }], path: ["operations"] },
-      planId,
-      status: "applied",
-    },
-  });
+  const changes = await prisma.orm.public.PlanChange.where((row, tools) =>
+    and(
+      jsonAt(tools, row.payload, ["operations"]).contains([{ kind: "addSkills" }]),
+      row.planId.eq(planId),
+      row.status.eq("applied"),
+    ),
+  )
+    .select("payload")
+    .all();
 
   const ids = changes.flatMap((change) =>
     parsePlanChangePayload(change.payload).operations.flatMap((operation) =>
@@ -162,17 +163,21 @@ async function checkNoticeGraph({
   legacy,
   notice,
 }: NoticeGraphInput) {
-  const saved = await prisma.plan.findFirst({
-    select: {
-      goal: { select: { language: true } },
-      graph: true,
-      id: true,
-      inputVersion: true,
-      settings: true,
-      version: true,
-    },
-    where: { goal: { examBlueprintId: blueprintId, kind: "exam", status: "active" }, goalId },
-  });
+  const saved = await prisma.orm.public.Plan.where((row) =>
+    and(
+      row.goal.some((entry) =>
+        and(
+          entry.examBlueprintId.eq(blueprintId),
+          entry.kind.eq("exam"),
+          entry.status.eq("active"),
+        ),
+      ),
+      row.goalId.eq(goalId),
+    ),
+  )
+    .select("graph", "id", "inputVersion", "settings", "version")
+    .include("goal", (goal) => goal.select("language"))
+    .first();
 
   const current = parsePlanGraph(saved?.graph);
 
@@ -180,7 +185,7 @@ async function checkNoticeGraph({
     return null;
   }
 
-  const { language } = saved.goal;
+  const { language } = related(saved.goal);
 
   const checkedNotice =
     notice ??

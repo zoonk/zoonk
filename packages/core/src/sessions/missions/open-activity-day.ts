@@ -18,38 +18,38 @@ export async function findSourceGoal({
   const { id, kind } = source;
 
   if (kind === "conversation") {
-    const call = await prisma.languageConversation.findFirst({
-      select: { goal: true },
-      where: { id, userId },
-    });
+    const call = await prisma.orm.public.LanguageConversation.where({ id, userId })
+      .select("id")
+      .include("goal")
+      .first();
 
     return call?.goal ?? null;
   }
 
   if (kind === "buddyQuestion") {
-    const question = await prisma.tutorQuestionActivity.findUnique({
-      select: { goalId: true },
-      where: { questionId: id, userId },
-    });
+    const question = await prisma.orm.public.TutorQuestionActivity.where({ questionId: id, userId })
+      .select("goalId")
+      .first();
 
     return findGoal({ goalId: question?.goalId, userId });
   }
 
   if (kind === "mistakePractice") {
-    const run = await prisma.learningEvent.findFirst({
-      select: { goalId: true },
-      where: { id, userId },
-    });
+    const run = await prisma.orm.public.LearningEvent.where({ id, userId })
+      .select("goalId")
+      .first();
 
     return findGoal({ goalId: run?.goalId, userId });
   }
 
   if (kind === "pronunciationRound") {
-    const round = await prisma.learningEvent.findFirst({
-      orderBy: { id: "desc" },
-      select: { goalId: true },
-      where: { lessonKind: "pronunciationReview", userId },
-    });
+    const round = await prisma.orm.public.LearningEvent.where({
+      lessonKind: "pronunciationReview",
+      userId,
+    })
+      .orderBy((row) => row.id.desc())
+      .select("goalId")
+      .first();
 
     return findGoal({ goalId: round?.goalId, userId });
   }
@@ -58,7 +58,7 @@ export async function findSourceGoal({
 }
 
 function findGoal({ goalId, userId }: { goalId: string | null | undefined; userId: string }) {
-  return goalId ? prisma.goal.findFirst({ where: { id: goalId, userId } }) : null;
+  return goalId ? prisma.orm.public.Goal.where({ id: goalId, userId }).first() : null;
 }
 
 /** An activity outside the path can be the goal's first of the day, before any stop saved its missions. */
@@ -81,7 +81,7 @@ export async function openActivityDay({
   }
 
   const day = { goalId: goal.id, localDate: getActivityDay({ finishedAt: now, goal }), userId };
-  const saved = await prisma.studySession.findUnique({ where: { userGoalDate: day } });
+  const saved = await prisma.orm.public.StudySession.where(day).first();
   const next = saved ? null : await loadGoalNext({ goal, now });
 
   if (!next) {
@@ -91,9 +91,8 @@ export async function openActivityDay({
   const missions = await loadMissionDocument({ goal, next, now });
 
   await writeLearnerChange({ userId }, async (tx) => {
-    const { count } = await tx.studySession.createMany({
-      data: [{ ...day, missions }],
-      skipDuplicates: true,
+    const count = await tx.orm.public.StudySession.createAndCount([{ ...day, missions }], {
+      onConflict: "skip",
     });
 
     return count > 0 ? null : unchanged(null);

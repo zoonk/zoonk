@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type TransactionClient, and, countRows, jsonAt, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -23,31 +23,31 @@ async function newMistakesWhere({
   language,
   organizationId,
   userId,
-}: LearnerLanguage & { db?: TransactionClient }) {
-  const latest = await db.mistakePattern.findFirst({
-    orderBy: { createdAt: "desc" },
-    select: { createdAt: true },
-    where: { language, userId },
-  });
+}: LearnerLanguage & { db?: TransactionClient }): Promise<Filter<"Mistake">> {
+  const latest = await db.orm.public.MistakePattern.where({ language, userId })
+    .orderBy((row) => row.createdAt.desc())
+    .select("createdAt")
+    .first();
 
   const since = new Date(
     Math.max(Date.now() - RECENT_DAYS * MS_PER_DAY, latest?.createdAt.getTime() ?? 0),
   );
 
-  return {
-    createdAt: { gt: since },
-    ...mistakesOf({ organizationId, userId }),
-    step: { lesson: { targetLanguage: language } },
-  };
+  return (mistake, tools) =>
+    and(
+      mistake.createdAt.gt(since),
+      mistakesOf({ organizationId, userId })(mistake, tools),
+      mistake.step.some((step) => step.lesson.some({ targetLanguage: language })),
+    );
 }
 
 /** Every third new mistake owes a look for a pattern, decided by the answer that makes it. */
 export async function isPatternCheckDue(
   input: LearnerLanguage & { db: TransactionClient },
 ): Promise<boolean> {
-  const count = await input.db.mistake.count({
-    where: { ...visibleMistakeWhere, ...(await newMistakesWhere(input)) },
-  });
+  const count = await countRows(
+    input.db.orm.public.Mistake.where(visibleMistakeWhere).where(await newMistakesWhere(input)),
+  );
 
   return count >= MISTAKES_PER_CHECK && count % MISTAKES_PER_CHECK === 0;
 }
@@ -56,13 +56,13 @@ async function loadNewMistakes(input: LearnerLanguage) {
   const where = await newMistakesWhere(input);
 
   const [count, mistakes] = await Promise.all([
-    prisma.mistake.count({ where: { ...visibleMistakeWhere, ...where } }),
-    prisma.mistake.findMany({
-      orderBy: { createdAt: "desc" },
-      select: { id: true, snapshot: true },
-      take: MAX_MISTAKES,
-      where: { ...visibleMistakeWhere, ...where },
-    }),
+    countRows(prisma.orm.public.Mistake.where(visibleMistakeWhere).where(where)),
+    prisma.orm.public.Mistake.where(visibleMistakeWhere)
+      .where(where)
+      .orderBy((mistake) => mistake.createdAt.desc())
+      .limit(MAX_MISTAKES)
+      .select("id", "snapshot")
+      .all(),
   ]);
 
   return { count, mistakes };
@@ -126,25 +126,24 @@ export async function checkMistakePattern({ language, userId }: LearnerLanguage)
   };
 
   await writeLearnerChange({ userId }, async (tx) => {
-    await tx.mistakePattern.create({ data: pattern });
+    await tx.orm.public.MistakePattern.create(pattern);
 
     if (pattern.kind !== "typos") {
-      await tx.attempt.updateMany({
-        data: { cause: "gap" },
-        where: {
-          isCorrect: false,
-          mistakes: {
-            some: {
-              ...visibleMistakeWhere,
-              id: { in: mistakeIds },
-              snapshot: { equals: "typedAnswer", path: ["format"] },
-              userId,
-            },
-          },
-          targetLanguage: language,
-          userId,
-        },
-      });
+      await tx.orm.public.Attempt.where((row, tools) =>
+        and(
+          row.isCorrect.eq(false),
+          row.mistakes.some((mistake) =>
+            and(
+              visibleMistakeWhere(mistake, tools),
+              mistake.id.in(mistakeIds),
+              jsonAt(tools, mistake.snapshot, ["format"]).eq("typedAnswer"),
+              mistake.userId.eq(userId),
+            ),
+          ),
+          row.targetLanguage.eq(language),
+          row.userId.eq(userId),
+        ),
+      ).updateAndCount({ cause: "gap" });
     }
   });
 

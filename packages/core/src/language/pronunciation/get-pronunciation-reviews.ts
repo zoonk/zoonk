@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, or, prisma, related } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
@@ -23,27 +23,30 @@ async function findSayableReviews({
   language,
   userId,
 }: {
-  dueAt: { gt: Date } | { lte: Date };
+  dueAt: { after: Date } | { until: Date };
   language: string;
   userId: string;
 }) {
-  const rows = await prisma.pronunciationReview.findMany({
-    orderBy: [{ dueAt: "asc" }, { id: "asc" }],
-    select: {
-      dueAt: true,
-      id: true,
-      sentence: { select: { audioUrl: true, romanization: true, sentence: true } },
-      userLanguage: true,
-      word: { select: { id: true, word: true } },
-    },
-    where: { dueAt, language, sentenceId: { not: null }, userId },
-  });
+  const rows = await prisma.orm.public.PronunciationReview.where({ language, userId })
+    .where((review) =>
+      and(
+        "after" in dueAt ? review.dueAt.gt(dueAt.after) : review.dueAt.lte(dueAt.until),
+        review.sentenceId.isNotNull(),
+      ),
+    )
+    .orderBy([(review) => review.dueAt.asc(), (review) => review.id.asc()])
+    .select("dueAt", "id", "userLanguage")
+    .include("sentence", (sentence) => sentence.select("audioUrl", "romanization", "sentence"))
+    .include("word", (word) => word.select("id", "word"))
+    .all();
 
   return rows.flatMap(({ sentence, ...row }) => {
-    const pieces =
-      sentence && toSentencePieces({ language, sentence: sentence.sentence, word: row.word.word });
+    const word = related(row.word);
 
-    return sentence && pieces ? [{ ...row, pieces, sentence }] : [];
+    const pieces =
+      sentence && toSentencePieces({ language, sentence: sentence.sentence, word: word.word });
+
+    return sentence && pieces ? [{ ...row, pieces, sentence, word }] : [];
   });
 }
 
@@ -59,7 +62,7 @@ export async function findDuePronunciationReviews({
   take?: number;
   userId: string;
 }) {
-  const due = await findSayableReviews({ dueAt: { lte: now }, language, userId });
+  const due = await findSayableReviews({ dueAt: { until: now }, language, userId });
   return due.slice(0, take);
 }
 
@@ -75,7 +78,7 @@ async function findNextPronunciationDay({
   timeZone: string;
   userId: string;
 }): Promise<PronunciationReviewsView["nextDay"]> {
-  const ahead = await findSayableReviews({ dueAt: { gt: now }, language, userId });
+  const ahead = await findSayableReviews({ dueAt: { after: now }, language, userId });
   const next = ahead[0]?.dueAt;
 
   if (!next) {
@@ -122,10 +125,17 @@ export async function getPronunciationReviews(
   });
 
   const [guides, nextDay] = await Promise.all([
-    prisma.wordPronunciation.findMany({
-      select: { pronunciation: true, tip: true, userLanguage: true, wordId: true },
-      where: { OR: rows.map((row) => ({ userLanguage: row.userLanguage, wordId: row.word.id })) },
-    }),
+    rows.length > 0
+      ? prisma.orm.public.WordPronunciation.where((guide) =>
+          or(
+            ...rows.map((row) =>
+              and(guide.userLanguage.eq(row.userLanguage), guide.wordId.eq(row.word.id)),
+            ),
+          ),
+        )
+          .select("pronunciation", "tip", "userLanguage", "wordId")
+          .all()
+      : [],
     rows.length > 0
       ? null
       : findNextPronunciationDay({

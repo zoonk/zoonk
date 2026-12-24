@@ -54,13 +54,15 @@ export async function scheduledMockSetup(
     userId: user.id,
   });
 
-  await prisma.item.updateMany({
-    data: { examBlueprintId: blueprint.id, mockOnly: true },
-    where: { skillId: { in: fixture.skills.map((skill) => skill.id) } },
-  });
+  await prisma.orm.public.Item.where((row) =>
+    row.skillId.in(fixture.skills.map((skill) => skill.id)),
+  ).updateAndCount({ examBlueprintId: blueprint.id, mockOnly: true });
 
-  await prisma.subscription.create({
-    data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+  await prisma.orm.public.Subscription.create({
+    plan: "plus",
+    provider: "zoonk",
+    referenceId: user.id,
+    status: "active",
   });
 
   // An older plan's mock block names a plan item that no longer exists.

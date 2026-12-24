@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, countRows, prisma } from "@zoonk/db";
 import { markLessonsAsked } from "./_utils/lessons-asked";
 
 /**
@@ -19,9 +19,8 @@ export async function askForLessons({
 }
 
 async function clearLessonsAsk({ askedAt, goalId }: { askedAt: number; goalId: string }) {
-  await prisma.plan.updateMany({
-    data: { lessonsAskedAt: null },
-    where: { goalId, lessonsAskedAt: new Date(askedAt) },
+  await prisma.orm.public.Plan.where({ goalId, lessonsAskedAt: new Date(askedAt) }).updateAndCount({
+    lessonsAskedAt: null,
   });
 }
 
@@ -34,9 +33,11 @@ export async function endLessonsAsk({
   goalId: string;
   startedCourseIds: readonly string[];
 }): Promise<void> {
-  const outstanding = await prisma.course.count({
-    where: { id: { in: [...startedCourseIds] }, outlineStatus: { notIn: ["completed", "failed"] } },
-  });
+  const outstanding = await countRows(
+    prisma.orm.public.Course.where((row) =>
+      and(row.id.in([...startedCourseIds]), row.outlineStatus.notIn(["completed", "failed"])),
+    ),
+  );
 
   if (outstanding === 0) {
     await clearLessonsAsk({ askedAt, goalId });

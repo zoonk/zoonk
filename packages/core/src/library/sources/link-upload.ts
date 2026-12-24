@@ -1,3 +1,4 @@
+import { and, found } from "@zoonk/db";
 import "server-only";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
@@ -35,58 +36,58 @@ export async function linkUpload({
   const result = await writeLearnerChange({ userId }, async (tx) => {
     const previous =
       usage &&
-      (await tx.learnerSource.findFirst({
-        where: {
-          ...givenTo(organizationId),
-          origin: "upload",
-          source: { contentHash: usage.contentHash },
-          userId,
-        },
-      }));
+      (await tx.orm.public.LearnerSource.where(givenTo(organizationId))
+        .where((row) =>
+          and(
+            row.origin.eq("upload"),
+            row.source.some((source) => source.contentHash.eq(usage.contentHash)),
+            row.userId.eq(userId),
+          ),
+        )
+        .first());
 
-    const uploads = await tx.sourceUpload.createMany({
-      data: { id: uploadId, sourceId, userId },
-      skipDuplicates: true,
-    });
+    const uploads = await tx.orm.public.SourceUpload.createAndCount(
+      [{ id: uploadId, sourceId, userId }],
+      { onConflict: "skip" },
+    );
 
-    const linked = await tx.learnerSource.createMany({
-      data: { origin: "upload", sourceId, userId },
-      skipDuplicates: true,
-    });
+    const linked = await tx.orm.public.LearnerSource.createAndCount(
+      [{ origin: "upload", sourceId, userId }],
+      { onConflict: "skip" },
+    );
 
     const given = organizationId
       ? await giveSources(tx, { organizationId, sourceIds: [sourceId], userId })
       : 0;
 
     const uploaded =
-      linked.count > 0
+      linked > 0
         ? linked
-        : await tx.learnerSource.updateMany({
-            data: { origin: "upload" },
-            where: { origin: { not: "upload" }, sourceId, userId },
-          });
+        : await tx.orm.public.LearnerSource.where({ sourceId, userId })
+            .where((link) => link.origin.neq("upload"))
+            .updateAndCount({ origin: "upload" });
 
     const attached = goalId
       ? await linkGoalSources(tx, { goalId, origin: "upload", sourceIds: [sourceId], userId })
       : 0;
 
     const reowed =
-      uploads.count > 0 && visualReading
-        ? await tx.source.updateMany({
-            data: { readState: "owed", ...visualReading.adopt },
-            where: {
-              id: sourceId,
-              ownerId: userId,
-              readState: visualReading.adopt ? null : "failed",
-            },
-          })
-        : { count: 0 };
+      uploads > 0 && visualReading
+        ? await tx.orm.public.Source.where({
+            id: sourceId,
+            ownerId: userId,
+            readState: visualReading.adopt ? null : "failed",
+          }).updateAndCount({ readState: "owed", ...visualReading.adopt })
+        : 0;
 
-    if (reowed.count > 0) {
-      await tx.goalSource.updateMany({
-        data: { answeredAt: null },
-        where: { answeredAt: { not: null }, goal: { userId }, sourceId },
-      });
+    if (reowed > 0) {
+      await tx.orm.public.GoalSource.where((row) =>
+        and(
+          row.answeredAt.isNotNull(),
+          row.goal.some((goal) => goal.userId.eq(userId)),
+          row.sourceId.eq(sourceId),
+        ),
+      ).updateAndCount({ answeredAt: null });
 
       await oweFollowUps({
         db: tx,
@@ -95,24 +96,28 @@ export async function linkUpload({
       });
     }
 
-    if (!usage && uploads.count + uploaded.count + given + attached === 0) {
+    if (!usage && uploads + uploaded + given + attached === 0) {
       return unchanged({ adopted: false, released: false });
     }
 
-    const released = reowed.count === 0 && (Boolean(previous) || uploaded.count + given === 0);
+    const released = reowed === 0 && (Boolean(previous) || uploaded + given === 0);
 
     if (usage) {
       if (released) {
         await releaseUploadInWrite({ recordId: usage.recordId, transaction: tx, userId });
       } else {
-        await tx.usageRecord.update({
-          data: { countedAt: new Date() },
-          where: { id: usage.recordId, kind: "upload", releasedAt: null, userId },
-        });
+        await found(
+          tx.orm.public.UsageRecord.where({
+            id: usage.recordId,
+            kind: "upload",
+            releasedAt: null,
+            userId,
+          }).updateAll({ countedAt: new Date() }),
+        );
       }
     }
 
-    return { adopted: reowed.count > 0, released };
+    return { adopted: reowed > 0, released };
   });
 
   if (usage && result.released) {

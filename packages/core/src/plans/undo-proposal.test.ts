@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { isJsonObject } from "@zoonk/utils/json";
@@ -59,11 +59,10 @@ function undo(goalId: string, changeId: string) {
 }
 
 function learnedPath(planId: string) {
-  return prisma.planItem.findMany({
-    orderBy: { position: "asc" },
-    select: { lessonId: true, skillId: true, status: true },
-    where: { kind: "lesson", planId },
-  });
+  return prisma.orm.public.PlanItem.where({ kind: "lesson", planId })
+    .orderBy((row) => row.position.asc())
+    .select("lessonId", "skillId", "status")
+    .all();
 }
 
 describe("undoing an applied content suggestion", () => {
@@ -81,24 +80,22 @@ describe("undoing an applied content suggestion", () => {
       throw new Error(proposal.status);
     }
 
-    const thread = await prisma.lessonQuestionThread.create({
-      data: {
-        goalId: goal.id,
-        kind: "plan",
-        questions: {
-          create: {
-            contextKind: "plan",
-            contextSnapshot: {},
-            goalId: goal.id,
-            planChangeId: proposal.changeId,
-            question: "Focus on math",
-            requestFingerprint: "test",
-            requestId: crypto.randomUUID(),
-            status: "completed",
-          },
-        },
-        userId: goal.userId,
-      },
+    const thread = await prisma.orm.public.LessonQuestionThread.create({
+      goalId: goal.id,
+      kind: "plan",
+      userId: goal.userId,
+    });
+
+    await prisma.orm.public.LessonQuestion.create({
+      contextKind: "plan",
+      contextSnapshot: {},
+      goalId: goal.id,
+      planChangeId: proposal.changeId,
+      question: "Focus on math",
+      requestFingerprint: "test",
+      requestId: crypto.randomUUID(),
+      status: "completed",
+      threadId: thread.id,
     });
 
     const before = await getGoalPath(goal.id);
@@ -188,8 +185,8 @@ describe("undoing an applied content suggestion", () => {
     });
 
     const [stored, { version }] = await Promise.all([
-      prisma.planChangeSnapshot.findUniqueOrThrow({ where: { changeId } }),
-      prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
+      prisma.orm.public.PlanChangeSnapshot.where({ changeId }).firstOrThrow(),
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
     ]);
 
     const snapshot = stored.plan;
@@ -205,8 +202,8 @@ describe("undoing an applied content suggestion", () => {
     }
 
     await Promise.all([
-      prisma.planChangeSnapshot.update({
-        data: {
+      found(
+        prisma.orm.public.PlanChangeSnapshot.where({ changeId }).updateAll({
           plan: {
             ...snapshot,
             inputsKey: "old-layout",
@@ -219,12 +216,11 @@ describe("undoing an applied content suggestion", () => {
               settings: { ...snapshot.state.settings, weekdayMinutes: [12, 12, 12, 12, 12, 0, 0] },
             },
           },
-        },
-        where: { changeId },
-      }),
-      prisma.plan.update({ data: { inputsKey: "old-layout" }, where: { id: plan.id } }),
-      prisma.planChange.update({
-        data: {
+        }),
+      ),
+      found(prisma.orm.public.Plan.where({ id: plan.id }).updateAll({ inputsKey: "old-layout" })),
+      found(
+        prisma.orm.public.PlanChange.where({ id: changeId }).updateAll({
           payload: {
             fromProposal: true,
             operations: [
@@ -234,24 +230,21 @@ describe("undoing an applied content suggestion", () => {
             source: "memory",
             versionAfter: version,
           },
-        },
-        where: { id: changeId },
-      }),
+        }),
+      ),
     ]);
 
-    const retired = await prisma.planChange.create({
-      data: {
-        kind: "edited",
-        payload: {
-          operations: [
-            { areas: ["Math"], kind: "focusAreas" },
-            { kind: "setTargetDate", targetDate: null },
-          ],
-        },
-        planId: plan.id,
-        reason: "",
-        status: "proposed",
+    const retired = await prisma.orm.public.PlanChange.create({
+      kind: "edited",
+      payload: {
+        operations: [
+          { areas: ["Math"], kind: "focusAreas" },
+          { kind: "setTargetDate", targetDate: null },
+        ],
       },
+      planId: plan.id,
+      reason: "",
+      status: "proposed",
     });
 
     const view = await getGoalPath(goal.id);
@@ -273,7 +266,7 @@ describe("undoing an applied content suggestion", () => {
     await expect(learnedPath(plan.id)).resolves.toStrictEqual(before);
 
     await expect(
-      prisma.planChange.findUnique({ where: { id: retired.id } }),
+      prisma.orm.public.PlanChange.where({ id: retired.id }).first(),
     ).resolves.toMatchObject({ status: "replaced" });
   });
 });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -17,13 +17,11 @@ async function owedAsk({
   paper?: string;
   userId: string;
 }) {
-  return prisma.followUp.create({
-    data: {
-      input: { examBlueprintId: null, goalId, later: false, ...(paper && { paper }) },
-      key: goalId,
-      kind: "prepareMockSupply",
-      userId,
-    },
+  return prisma.orm.public.FollowUp.create({
+    input: { examBlueprintId: null, goalId, later: false, ...(paper && { paper }) },
+    key: goalId,
+    kind: "prepareMockSupply",
+    userId,
   });
 }
 
@@ -47,7 +45,7 @@ describe(getMockPaperWriting, () => {
       status: "ready",
     });
 
-    await prisma.followUp.delete({ where: { id: ask.id } });
+    await found(prisma.orm.public.FollowUp.where({ id: ask.id }).deleteAll());
 
     await expect(getMockPaperWriting({ goalId: goal.id })).resolves.toMatchObject({
       owed: false,

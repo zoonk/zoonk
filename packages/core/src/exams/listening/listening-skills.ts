@@ -45,13 +45,6 @@ export function getListeningSkillIds({
   );
 }
 
-const LISTENING_GOAL_SELECT = {
-  examBlueprint: true,
-  kind: true,
-  language: true,
-  targetLanguage: true,
-} as const;
-
 export async function loadGoalListeningSkillIds({
   blueprint,
   goal,
@@ -86,8 +79,12 @@ export async function loadListeningSkillIds(
 ): Promise<Set<string>> {
   const [goal, plan] = await readDatabaseFacts(
     tx,
-    () => tx.goal.findUnique({ select: LISTENING_GOAL_SELECT, where: { id: goalId } }),
-    () => tx.plan.findUnique({ select: { graph: true }, where: { goalId } }),
+    () =>
+      tx.orm.public.Goal.where({ id: goalId })
+        .select("kind", "language", "targetLanguage")
+        .include("examBlueprint")
+        .first(),
+    () => tx.orm.public.Plan.where({ goalId }).select("graph").first(),
   );
 
   if (!goal) {
@@ -121,10 +118,9 @@ export async function loadListeningSkills({
     return [];
   }
 
-  const skills = await prisma.skill.findMany({
-    select: { description: true, id: true, name: true },
-    where: { id: { in: skillIds } },
-  });
+  const skills = await prisma.orm.public.Skill.where((row) => row.id.in(skillIds))
+    .select("description", "id", "name")
+    .all();
 
   const byId = new Map(skills.map((skill) => [skill.id, skill]));
 

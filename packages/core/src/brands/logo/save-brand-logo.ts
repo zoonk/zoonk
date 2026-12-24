@@ -1,5 +1,5 @@
 import "server-only";
-import { type OrganizationWhereInput, prisma } from "@zoonk/db";
+import { type Filter, and, or, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { uploadImage } from "../../images/upload-image";
@@ -11,37 +11,45 @@ import { readIconColor, readThemeColor } from "./logo-color";
 const DAYS_LOOKED_FOR = 7;
 
 /** Nobody chose its logo or took it off, so the one its own site shows is still wanted. */
-const OWED = {
-  OR: [{ brandSite: null }, { brandSite: { removedAt: null } }],
-  domain: { not: null },
-  kind: "brand",
-  logo: null,
-  logoOwedAt: { not: null },
-} satisfies OrganizationWhereInput;
+const owesLogo: Filter<"Organization"> = (row) =>
+  and(
+    or(
+      row.brandSite.none(),
+      row.brandSite.some((brandSite) => brandSite.removedAt.isNull()),
+    ),
+    row.domain.isNotNull(),
+    row.kind.eq("brand"),
+    row.logo.isNull(),
+    row.logoOwedAt.isNotNull(),
+  );
 
 /** Internal workflow bridge for the daily sweep. */
 export async function listOwedLogos(now = new Date()): Promise<string[]> {
-  const companies = await prisma.organization.findMany({
-    select: { id: true },
-    where: { ...OWED, logoOwedAt: { gt: new Date(now.getTime() - DAYS_LOOKED_FOR * MS_PER_DAY) } },
-  });
+  const companies = await prisma.orm.public.Organization.where(owesLogo)
+    .where((row) => row.logoOwedAt.gt(new Date(now.getTime() - DAYS_LOOKED_FOR * MS_PER_DAY)))
+    .select("id")
+    .all();
 
   return companies.map(({ id }) => id);
 }
 
 /** Research found its logo before it had a page to color. */
-const UNCOLORED = {
-  brandSite: { claimedAt: null, color: null, removedAt: null },
-  domain: { not: null },
-  kind: "brand",
-} satisfies OrganizationWhereInput;
+const lacksColor: Filter<"Organization"> = (row) =>
+  and(
+    row.brandSite.some((brandSite) =>
+      and(brandSite.claimedAt.isNull(), brandSite.color.isNull(), brandSite.removedAt.isNull()),
+    ),
+    row.domain.isNotNull(),
+    row.kind.eq("brand"),
+  );
 
 /** Internal workflow bridge: a company's first logo and color, from its own website. */
 export async function saveBrandLogo(organizationId: string): Promise<void> {
-  const company = await prisma.organization.findFirst({
-    select: { domain: true, logo: true, website: true },
-    where: { OR: [OWED, UNCOLORED], id: organizationId },
-  });
+  const company = await prisma.orm.public.Organization.where((row, tools) =>
+    and(or(owesLogo(row, tools), lacksColor(row, tools)), row.id.eq(organizationId)),
+  )
+    .select("domain", "logo", "website")
+    .first();
 
   if (!company) {
     return;
@@ -59,16 +67,15 @@ export async function saveBrandLogo(organizationId: string): Promise<void> {
     throw uploaded.error;
   }
 
-  await prisma.$transaction([
-    prisma.organization.updateMany({
-      data: uploaded ? { logo: uploaded.data, logoOwedAt: null } : {},
-      where: { ...OWED, id: organizationId },
-    }),
-    prisma.brandSite.updateMany({
-      data: { color: color ?? undefined },
-      where: { color: null, organizationId },
-    }),
-  ]);
+  await prisma.transaction(async (tx) => {
+    await tx.orm.public.Organization.where(owesLogo)
+      .where({ id: organizationId })
+      .updateAndCount(uploaded ? { logo: uploaded.data, logoOwedAt: null } : {});
+
+    await tx.orm.public.BrandSite.where({ color: null, organizationId }).updateAndCount({
+      color: color ?? undefined,
+    });
+  });
 
   revalidateCourseContent(sitePageTags(organizationId));
 }

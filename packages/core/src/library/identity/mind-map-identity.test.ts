@@ -23,16 +23,14 @@ async function chapterWithMap({
     visibility: ownerId ? "private" : "public",
   });
 
-  await prisma.chapterMindMap.create({
-    data: {
-      chapterId: chapter.id,
-      imageCheckedAt: checked ? new Date() : null,
-      imageUrl: "https://blob.test/mind-map.webp",
-      language: "en",
-      status: "completed",
-      structure,
-      thumbnailUrl: "https://blob.test/mind-map-thumb.webp",
-    },
+  await prisma.orm.public.ChapterMindMap.create({
+    chapterId: chapter.id,
+    imageCheckedAt: checked ? new Date() : null,
+    imageUrl: "https://blob.test/mind-map.webp",
+    language: "en",
+    status: "completed",
+    structure,
+    thumbnailUrl: "https://blob.test/mind-map-thumb.webp",
   });
 
   return chapter;
@@ -75,18 +73,16 @@ describe("mind map identity", () => {
     const owner = await userFixture();
     const title = `Tectonic plates ${randomUUID().slice(0, 8)}`;
 
-    const map = await prisma.mindMap.create({
-      data: {
-        identityKey: title.toLowerCase(),
-        imageCheckedAt: new Date(),
-        language: "en",
-        normalizedTitle: title.toLowerCase(),
-        ownerId: owner.id,
-        scope: "",
-        status: "completed",
-        title,
-        visibility: "private",
-      },
+    const map = await prisma.orm.public.MindMap.create({
+      identityKey: title.toLowerCase(),
+      imageCheckedAt: new Date(),
+      language: "en",
+      normalizedTitle: title.toLowerCase(),
+      ownerId: owner.id,
+      scope: "",
+      status: "completed",
+      title,
+      visibility: "private",
     });
 
     await expect(search(title).exact()).resolves.toBeNull();

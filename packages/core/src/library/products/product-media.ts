@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, or, prisma } from "@zoonk/db";
 import { optimizeImage } from "../../images/optimize-image";
 import { uploadImage } from "../../images/upload-image";
 import { fetchDocument } from "../sources/fetch-document";
@@ -38,10 +38,9 @@ export async function copyProductImage({
   imageUrl: string;
   productId: string;
 }): Promise<void> {
-  const product = await prisma.product.findUnique({
-    select: { imageUrl: true },
-    where: { id: productId },
-  });
+  const product = await prisma.orm.public.Product.where({ id: productId })
+    .select("imageUrl")
+    .first();
 
   if (!product || product.imageUrl) {
     return;
@@ -49,14 +48,18 @@ export async function copyProductImage({
 
   const copied = await copyImage({ fileName: `products/${productId}/image.webp`, url: imageUrl });
 
-  await prisma.product.updateMany({
-    data: { imageUrl: copied },
-    where: {
-      id: productId,
-      imageUrl: null,
-      organization: {
-        OR: [{ brandSite: null }, { brandSite: { claimedAt: null, removedAt: null } }],
-      },
-    },
-  });
+  await prisma.orm.public.Product.where((row) =>
+    and(
+      row.id.eq(productId),
+      row.imageUrl.isNull(),
+      row.organization.some((organization) =>
+        or(
+          organization.brandSite.none(),
+          organization.brandSite.some((brandSite) =>
+            and(brandSite.claimedAt.isNull(), brandSite.removedAt.isNull()),
+          ),
+        ),
+      ),
+    ),
+  ).updateAndCount({ imageUrl: copied });
 }

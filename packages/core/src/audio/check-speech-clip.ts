@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { deleteStoredFile } from "../files/delete-stored-file";
 import { readStoredFile } from "../files/read-stored-file";
@@ -35,10 +35,9 @@ export async function checkSpeechClipEnding({
   analytics: ClipAnalytics;
   assetId: string;
 }): Promise<SpeechClipEnding> {
-  const clip = await prisma.mediaAsset.findFirst({
-    select: { language: true, model: true, ownerId: true, prompt: true, url: true },
-    where: { id: assetId, kind: "audio" },
-  });
+  const clip = await prisma.orm.public.MediaAsset.where({ id: assetId, kind: "audio" })
+    .select("language", "model", "ownerId", "prompt", "url")
+    .first();
 
   if (!clip?.language || !clip.prompt) {
     return { status: "missing" };
@@ -67,9 +66,8 @@ export async function checkSpeechClipEnding({
     };
   }
 
-  await prisma.mediaAsset.updateMany({
-    data: { checkOwedAt: null },
-    where: { id: assetId, url: clip.url },
+  await prisma.orm.public.MediaAsset.where({ id: assetId, url: clip.url }).updateAndCount({
+    checkOwedAt: null,
   });
 
   return { status: "clean" };
@@ -89,21 +87,23 @@ export async function replaceSpeechClip({
   candidate: ClipCandidate;
   replacing: string;
 }): Promise<boolean> {
-  const { count } = await prisma.mediaAsset.updateMany({
-    data: {
-      checkOwedAt: null,
-      durationMs: candidate.durationMs,
-      url: candidate.url,
-      ...toProvenanceData(candidate.provenance),
-    },
-    where: { id: assetId, url: replacing },
+  const count = await prisma.orm.public.MediaAsset.where({
+    id: assetId,
+    url: replacing,
+  }).updateAndCount({
+    checkOwedAt: null,
+    durationMs: candidate.durationMs,
+    url: candidate.url,
+    ...toProvenanceData(candidate.provenance),
   });
 
   if (count > 0) {
     return true;
   }
 
-  const shown = await prisma.mediaAsset.count({ where: { id: assetId, url: candidate.url } });
+  const shown = await countRows(
+    prisma.orm.public.MediaAsset.where({ id: assetId, url: candidate.url }),
+  );
 
   if (shown > 0) {
     return true;
@@ -125,5 +125,8 @@ export async function keepSpeechClip({
   url: string;
 }): Promise<void> {
   logInfo("[audio] Clip kept after no new voicing said only its text", { assetId });
-  await prisma.mediaAsset.updateMany({ data: { checkOwedAt: null }, where: { id: assetId, url } });
+
+  await prisma.orm.public.MediaAsset.where({ id: assetId, url }).updateAndCount({
+    checkOwedAt: null,
+  });
 }

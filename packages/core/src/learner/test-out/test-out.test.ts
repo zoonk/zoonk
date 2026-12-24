@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, jsonAt, prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -59,7 +59,7 @@ describe("a chapter's test-out", () => {
     const { chapterId, goal, skills, user } = await chapterGoal();
     const unwritten = skills[1]?.id ?? "";
 
-    await prisma.item.deleteMany({ where: { skillId: unwritten } });
+    await prisma.orm.public.Item.where({ skillId: unwritten }).deleteAndCount();
 
     const start = () => startTestOut({ goalId: goal.id, scope: { chapterId } });
     const [started, retry] = await Promise.all([start(), start()]);
@@ -73,7 +73,7 @@ describe("a chapter's test-out", () => {
     });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", userId: user.id })),
     ).resolves.toBe(1);
 
     const testOutId = started.status === "write" ? started.testOutId : "";
@@ -91,10 +91,9 @@ describe("a chapter's test-out", () => {
       startTestOut({ goalId: goal.id, scope: { chapterId: elsewhere.id } }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    await prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { id: { in: planItems.slice(0, 4).map((item) => item.id) } },
-    });
+    await prisma.orm.public.PlanItem.where((row) =>
+      row.id.in(planItems.slice(0, 4).map((item) => item.id)),
+    ).updateAndCount({ status: "done" });
 
     await expect(startTestOut({ goalId: goal.id, scope: { chapterId } })).resolves.toStrictEqual({
       status: "nothingToSkip",
@@ -149,7 +148,7 @@ describe("a chapter's test-out", () => {
       testOut: { answered: 16, result: null, total: 16 },
     });
 
-    await expect(prisma.testOut.findUnique({ where: { id } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.TestOut.where({ id }).first()).resolves.toMatchObject({
       finishedAt: null,
     });
 
@@ -179,10 +178,11 @@ describe("a chapter's test-out", () => {
       },
     });
 
-    const statuses = await prisma.planItem.findMany({
-      orderBy: { position: "asc" },
-      where: { id: { in: planItems.slice(0, 4).map((item) => item.id) } },
-    });
+    const statuses = await prisma.orm.public.PlanItem.where((row) =>
+      row.id.in(planItems.slice(0, 4).map((item) => item.id)),
+    )
+      .orderBy((row) => row.position.asc())
+      .all();
 
     expect(statuses.map((item) => item.status)).toStrictEqual([
       "testedOut",
@@ -199,13 +199,13 @@ describe("a chapter's test-out", () => {
     });
 
     await expect(
-      prisma.followUp.findFirst({
-        where: { input: { equals: testOut.id, path: ["testOutId"] }, userId: user.id },
-      }),
+      prisma.orm.public.FollowUp.where((row, tools) =>
+        and(jsonAt(tools, row.input, ["testOutId"]).eq(testOut.id), row.userId.eq(user.id)),
+      ).first(),
     ).resolves.not.toBeNull();
 
     await expect(
-      prisma.learningEvent.findMany({ where: { lessonKind: "testOut", userId: user.id } }),
+      prisma.orm.public.LearningEvent.where({ lessonKind: "testOut", userId: user.id }).all(),
     ).resolves.toMatchObject([
       {
         contentIds: {
@@ -219,7 +219,7 @@ describe("a chapter's test-out", () => {
     ]);
 
     await expect(
-      prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } }),
+      prisma.orm.public.DailyProgress.where({ userId: user.id }).firstOrThrow(),
     ).resolves.toMatchObject({ correctAnswers: 4, incorrectAnswers: 9, lessonsCompleted: 1 });
 
     await flush();
@@ -236,10 +236,9 @@ describe("a chapter's test-out", () => {
   it("skips the chapter on a pass, reports the chapter it finishes, and undoes while the plan stands", async () => {
     const { answer, chapterId, chapters, goal, planItems } = await chapterGoal();
 
-    await prisma.lesson.updateMany({
-      data: { contentStatus: "completed" },
-      where: { chapters: { some: { chapterId } } },
-    });
+    await prisma.orm.public.Lesson.where((row) =>
+      row.chapters.some((entry) => entry.chapterId.eq(chapterId)),
+    ).updateAndCount({ contentStatus: "completed" });
 
     const { finished } = await takeTestOut({ answer, goalId: goal.id, scope: { chapterId } });
 
@@ -258,9 +257,13 @@ describe("a chapter's test-out", () => {
     });
 
     await expect(
-      prisma.planItem.count({
-        where: { kind: "lesson", planId: planItems[0]?.planId, status: "testedOut" },
-      }),
+      countRows(
+        prisma.orm.public.PlanItem.where({
+          kind: "lesson",
+          planId: planItems[0]!.planId,
+          status: "testedOut",
+        }),
+      ),
     ).resolves.toBe(4);
 
     const changeId = finished.status === "ready" ? finished.testOut.result?.changeId : null;
@@ -294,7 +297,9 @@ describe("a chapter's test-out", () => {
       },
     });
 
-    await expect(prisma.learningEvent.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.LearningEvent.where({ userId: user.id })),
+    ).resolves.toBe(0);
   });
 
   it("takes off a big chapter only the topics it asked about", async () => {
@@ -320,9 +325,9 @@ describe("a chapter's test-out", () => {
     expect(testOut.total).toBe(32);
     expect(finished).toMatchObject({ testOut: { result: { passed: true } } });
 
-    const stillToDo = await prisma.planItem.findMany({
-      where: { id: { in: planItems.slice(0, 10).map((item) => item.id) }, status: "todo" },
-    });
+    const stillToDo = await prisma.orm.public.PlanItem.where((row) =>
+      and(row.id.in(planItems.slice(0, 10).map((item) => item.id)), row.status.eq("todo")),
+    ).all();
 
     expect(new Set(stillToDo.map((item) => item.skillId))).toStrictEqual(
       new Set([skills[4]?.id, skills[9]?.id]),
@@ -358,11 +363,10 @@ async function levelGoal(level = "C1") {
   }
 
   const [goal] = await Promise.all([
-    prisma.goal.update({ data: { details: { level } }, where: { id: fixture.goal.id } }),
-    prisma.skill.updateMany({
-      data: { cefrLevel: "C2" },
-      where: { id: { in: [reading.id, listening.id, untested.id] } },
-    }),
+    found(prisma.orm.public.Goal.where({ id: fixture.goal.id }).updateAll({ details: { level } })),
+    prisma.orm.public.Skill.where((skill) =>
+      skill.id.in([reading.id, listening.id, untested.id]),
+    ).updateAndCount({ cefrLevel: "C2" }),
   ]);
 
   mockSession(fixture.user.id);
@@ -406,10 +410,11 @@ describe("a language level's test-out", () => {
       testOut: { result: { correct: 8, lessonsSkipped: 2, passed: true, total: 8 } },
     });
 
-    const statuses = await prisma.planItem.findMany({
-      orderBy: { position: "asc" },
-      where: { id: { in: items.slice(0, 3).map(({ id }) => id) } },
-    });
+    const statuses = await prisma.orm.public.PlanItem.where((row) =>
+      row.id.in(items.slice(0, 3).map(({ id }) => id)),
+    )
+      .orderBy((row) => row.position.asc())
+      .all();
 
     expect(statuses.map(({ status }) => status)).toStrictEqual(["testedOut", "testedOut", "todo"]);
 
@@ -453,18 +458,19 @@ describe("a language level's test-out", () => {
       status: "nothingToSkip",
     });
 
-    await prisma.goal.update({
-      data: {
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
         details: { level: "C1", levelTest: { attempt: { attemptId: crypto.randomUUID() } } },
-      },
-      where: { id: goal.id },
-    });
+      }),
+    );
 
     await expect(startTestOut({ goalId: goal.id, scope: { level: "C2" } })).resolves.toStrictEqual({
       status: "nothingToSkip",
     });
 
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.UsageRecord.where({ userId: user.id }))).resolves.toBe(
+      0,
+    );
   });
 
   it("claims AI help for a level's missing questions and recording", async () => {
@@ -476,7 +482,7 @@ describe("a language level's test-out", () => {
     });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", userId: user.id })),
     ).resolves.toBe(1);
   });
 
@@ -486,7 +492,7 @@ describe("a language level's test-out", () => {
     const set = await listeningSetFixture({ mediaAssetId: media.id });
 
     await Promise.all([
-      prisma.goal.update({ data: { details: { level: "C2" } }, where: { id: goal.id } }),
+      found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ details: { level: "C2" } })),
       writeTapQuestions({ skillId: reading.id }),
       writeTapQuestions({ setId: set.id, skillId: listening.id }),
     ]);

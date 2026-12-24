@@ -174,8 +174,8 @@ describe(searchCourses, () => {
     const uniqueId = randomUUID().slice(0, 8);
     const searchTerm = `paginationtest${uniqueId}`;
 
-    await prisma.course.createMany({
-      data: Array.from({ length: 5 }, (_, i) => ({
+    await prisma.orm.public.Course.createAndCount(
+      Array.from({ length: 5 }, (_, i) => ({
         description: `Pagination test course ${i}`,
         imageUrl: "https://example.com/image.jpg",
         isPublished: true,
@@ -185,7 +185,7 @@ describe(searchCourses, () => {
         slug: `pagination-test-${uniqueId}-${i}`,
         title: `${searchTerm} Course ${i}`,
       })),
-    });
+    );
 
     const firstPage = await searchCourses({ language: "en", limit: 2, query: searchTerm });
 
@@ -221,8 +221,8 @@ describe(searchCourses, () => {
     const uniqueId = randomUUID().slice(0, 8);
     const searchTerm = `largeoffset${uniqueId}`;
 
-    await prisma.course.createMany({
-      data: Array.from({ length: 140 }, (_, index) => ({
+    await prisma.orm.public.Course.createAndCount(
+      Array.from({ length: 140 }, (_, index) => ({
         description: `Large offset course ${index}`,
         isPublished: true,
         language: "en",
@@ -231,7 +231,7 @@ describe(searchCourses, () => {
         slug: `large-offset-${uniqueId}-${index}`,
         title: `${searchTerm} Course ${index}`,
       })),
-    });
+    );
 
     const pageAt100 = await searchCourses({
       language: "en",

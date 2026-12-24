@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG, siteTag } from "../../cache/tags";
@@ -11,25 +11,37 @@ import { getProductCourseWhere } from "./list-brands";
 const MAX_COURSES = 24;
 
 function findBrand({ brandSlug, language }: { brandSlug: string; language: string }) {
-  return prisma.organization.findFirst({
-    include: {
-      brandPages: { where: { language } },
-      brandProblems: {
-        orderBy: { starterPosition: "asc" },
-        select: { id: true, title: true },
-        where: { answerable: true, language, starterPosition: { not: null } },
-      },
-      brandSite: true,
-      courses: {
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        select: { id: true, slug: true, title: true },
-        take: MAX_COURSES,
-        where: getProductCourseWhere(language),
-      },
-      products: { orderBy: { id: "asc" }, select: { id: true, name: true } },
-    },
-    where: { kind: "brand", slug: { equals: brandSlug, not: AI_ORG_SLUG } },
-  });
+  return prisma.orm.public.Organization.where((row) =>
+    and(row.kind.eq("brand"), row.slug.eq(brandSlug), row.slug.neq(AI_ORG_SLUG)),
+  )
+    .include("brandPages", (brandPages) => brandPages.where({ language }))
+    .include("brandProblems", (brandProblems) =>
+      brandProblems
+        .where((brandProblem) =>
+          and(
+            brandProblem.answerable.eq(true),
+            brandProblem.language.eq(language),
+            brandProblem.starterPosition.isNotNull(),
+          ),
+        )
+        .orderBy((brandProblem) => brandProblem.starterPosition.asc())
+        .select("id", "title"),
+    )
+    .include("brandSite")
+    .include("courses", (coursesRows) =>
+      coursesRows
+        .where(getProductCourseWhere(language))
+        .orderBy([
+          (coursesRow) => coursesRow.createdAt.desc(),
+          (coursesRow) => coursesRow.id.desc(),
+        ])
+        .limit(MAX_COURSES)
+        .select("id", "slug", "title"),
+    )
+    .include("products", (productsRows) =>
+      productsRows.orderBy((productsRow) => productsRow.id.asc()).select("id", "name"),
+    )
+    .first();
 }
 
 /**

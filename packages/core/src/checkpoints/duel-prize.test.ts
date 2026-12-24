@@ -115,20 +115,18 @@ describe("a Trickster prize with open fights on two days", () => {
     const { item, newer, older, user } = await openedDuels();
     const first = await win(newer);
 
-    await expect(prisma.planItem.findUnique({ where: { id: item.id } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.PlanItem.where({ id: item.id }).first()).resolves.toMatchObject({
       status: "done",
     });
 
     vi.setSystemTime(new Date(TOMORROW_NOW.getTime() + 60_000));
     const second = await win(older);
 
-    await prisma.milestone.create({
-      data: {
-        earnedAt: new Date(),
-        key: `trapHunter:${crypto.randomUUID()}`,
-        kind: "badge",
-        userId: user.id,
-      },
+    await prisma.orm.public.Milestone.create({
+      earnedAt: new Date(),
+      key: `trapHunter:${crypto.randomUUID()}`,
+      kind: "badge",
+      userId: user.id,
     });
 
     await expect(getStudyBlockStory(newer)).resolves.toMatchObject({
@@ -138,11 +136,13 @@ describe("a Trickster prize with open fights on two days", () => {
       },
     });
 
-    const events = await prisma.learningEvent.findMany({
-      orderBy: { endedAt: "asc" },
-      select: { brainPower: true },
-      where: { kind: "checkpoint", userId: user.id },
-    });
+    const events = await prisma.orm.public.LearningEvent.where({
+      kind: "checkpoint",
+      userId: user.id,
+    })
+      .orderBy((row) => row.endedAt.asc())
+      .select("brainPower")
+      .all();
 
     expect(events).toHaveLength(2);
 

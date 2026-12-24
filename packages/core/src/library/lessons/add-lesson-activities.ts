@@ -4,7 +4,7 @@ import {
   type planLessonActivities,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
-import { prisma } from "@zoonk/db";
+import { prisma, toJson } from "@zoonk/db";
 import { type ScreenList } from "../../content-fixes/handlers/lesson-screens/schema";
 import {
   type LanguageDraftState,
@@ -185,13 +185,10 @@ export async function readLessonActivitiesSource(
     return readLessonActivitiesKey(lessonId, kind);
   }
 
-  const lesson = await prisma.lesson.findUnique({
-    select: {
-      steps: { select: { version: true }, take: 1, where: CURRENT_STEPS },
-      targetLanguage: true,
-    },
-    where: { id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId })
+    .select("targetLanguage")
+    .include("steps", (steps) => steps.where(CURRENT_STEPS).limit(1).select("version"))
+    .first();
 
   const base = lesson
     ? await readLessonRepairBase({ lessonId, version: lesson.steps[0]?.version ?? 1 })
@@ -218,10 +215,9 @@ async function start(
     return done({ costUsd: 0, key: null, lessonId, outcome: skipped(lessonId, path.skip) });
   }
 
-  const saved = await prisma.lessonActivityDraft.findUnique({
-    select: { draft: true },
-    where: { source: { base: path.key, lessonId } },
-  });
+  const saved = await prisma.orm.public.LessonActivityDraft.where({ base: path.key, lessonId })
+    .select("draft")
+    .first();
 
   const draft = saved?.draft;
 
@@ -320,10 +316,12 @@ export async function saveLessonActivitiesDraft(
     return skipped(lessonId, "It changed while it was drafted. Draft it again.");
   }
 
-  await prisma.lessonActivityDraft.upsert({
-    create: { base: key, draft: outcome, lessonId },
-    update: { draft: outcome },
-    where: { source: { base: key, lessonId } },
+  const draft = toJson(outcome);
+
+  await prisma.orm.public.LessonActivityDraft.upsert({
+    conflictOn: ["lessonId", "base"],
+    create: { base: key, draft, lessonId },
+    update: { draft },
   });
 
   return outcome;

@@ -83,8 +83,10 @@ describe(loadDataTableArtifact, () => {
       lessonDataTableFixture({ dataTableId: table.id, lessonId: lesson.id }),
     ]);
 
-    await prisma.stepSource.create({
-      data: { contentHash: sourceHash, sourceId, stepId: step.id },
+    await prisma.orm.public.StepSource.create({
+      contentHash: sourceHash,
+      sourceId,
+      stepId: step.id,
     });
 
     await expect(refreshWebSource(sourceId)).resolves.toMatchObject({
@@ -126,10 +128,9 @@ describe(loadDataTableArtifact, () => {
     assert(notice);
 
     await expect(
-      prisma.contentReviewFlag.findMany({
-        select: { itemId: true, lessonId: true },
-        where: { noticeId: notice.id },
-      }),
+      prisma.orm.public.ContentReviewFlag.where({ noticeId: notice.id })
+        .select("itemId", "lessonId")
+        .all(),
     ).resolves.toStrictEqual(
       expect.arrayContaining([
         { itemId: null, lessonId: lesson.id },

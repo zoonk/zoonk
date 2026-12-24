@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, found, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getAnytimeMockAccess } from "../exams/mocks/_utils/anytime-mock-access";
@@ -44,10 +44,7 @@ function sameArea(a: string, b: string): boolean {
 }
 
 async function listNextChapters({ area, goalId }: { area: string | null; goalId: string }) {
-  const plan = await prisma.plan.findUnique({
-    select: { graph: true, id: true },
-    where: { goalId },
-  });
+  const plan = await prisma.orm.public.Plan.where({ goalId }).select("graph", "id").first();
 
   if (!plan) {
     return [];
@@ -63,12 +60,19 @@ async function listNextChapters({ area, goalId }: { area: string | null; goalId:
       )
     : null;
 
-  const items = await prisma.planItem.findMany({
-    orderBy: { position: "asc" },
-    select: { chapter: { select: { id: true, title: true } }, skillId: true },
-    take: NEXT_LESSONS,
-    where: { chapterId: { not: null }, kind: "lesson", planId: plan.id, status: "todo" },
-  });
+  const items = await prisma.orm.public.PlanItem.where((row) =>
+    and(
+      row.chapterId.isNotNull(),
+      row.kind.eq("lesson"),
+      row.planId.eq(plan.id),
+      row.status.eq("todo"),
+    ),
+  )
+    .orderBy((row) => row.position.asc())
+    .limit(NEXT_LESSONS)
+    .select("skillId")
+    .include("chapter", (chapter) => chapter.select("id", "title"))
+    .all();
 
   const chapters = items.flatMap((item) =>
     item.chapter && (!areaSkillIds || (item.skillId && areaSkillIds.has(item.skillId)))
@@ -298,10 +302,13 @@ export async function offerTutorTool({
   }
 
   return writeLearnerChange<TutorToolResult>({ userId: learner.userId }, async (tx) => {
-    const answering = await tx.lessonQuestion.findFirst({
-      select: { toolOffer: true },
-      where: { generationRevision: revision, id: questionId, status: "running" },
-    });
+    const answering = await tx.orm.public.LessonQuestion.where({
+      generationRevision: revision,
+      id: questionId,
+      status: "running",
+    })
+      .select("toolOffer")
+      .first();
 
     if (!answering) {
       return unchanged({ status: "notFound" });
@@ -311,10 +318,9 @@ export async function offerTutorTool({
       return unchanged(result);
     }
 
-    await tx.lessonQuestion.update({
-      data: { toolOffer: result.offer },
-      where: { id: questionId },
-    });
+    await found(
+      tx.orm.public.LessonQuestion.where({ id: questionId }).updateAll({ toolOffer: result.offer }),
+    );
 
     return result;
   });

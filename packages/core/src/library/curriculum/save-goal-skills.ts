@@ -1,7 +1,7 @@
 import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, and, prisma } from "@zoonk/db";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { contentIdentityKey, getContentCountryScope } from "../content-country";
 import { isPrivateScope } from "../private-to";
@@ -31,18 +31,19 @@ async function findReusedIds({
     return new Set();
   }
 
-  const rows = await prisma.skill.findMany({
-    select: { id: true },
-    where: {
-      audience: scope.audience ?? null,
-      country: getContentCountryScope(scope),
-      id: { in: libraryIds },
-      language: scope.language,
-      mergedIntoId: null,
-      targetLanguage: scope.targetLanguage,
-      visibility: "public",
-    },
-  });
+  const rows = await prisma.orm.public.Skill.where((row) =>
+    and(
+      row.audience.eq(scope.audience ?? null),
+      row.country.eq(getContentCountryScope(scope)),
+      row.id.in(libraryIds),
+      row.language.eq(scope.language),
+      row.mergedIntoId.isNull(),
+      row.targetLanguage.eq(scope.targetLanguage),
+      row.visibility.eq("public"),
+    ),
+  )
+    .select("id")
+    .all();
 
   return new Set(rows.map((row) => row.id));
 }
@@ -131,10 +132,11 @@ export async function planGoalSkills({
 async function listNewLinks(
   listed: ReadonlyMap<string, readonly string[]>,
 ): Promise<Map<string, string[]>> {
-  const existing = await prisma.skillPrerequisite.findMany({
-    select: { prerequisiteId: true, skillId: true },
-    where: { skillId: { in: [...listed.keys()] } },
-  });
+  const existing = await prisma.orm.public.SkillPrerequisite.where((row) =>
+    row.skillId.in([...listed.keys()]),
+  )
+    .select("prerequisiteId", "skillId")
+    .all();
 
   const has = new Set(existing.map((edge) => `${edge.skillId}:${edge.prerequisiteId}`));
 
@@ -172,10 +174,9 @@ export async function linkGoalSkillPrerequisites({
 export async function readSkillLevels(
   skillIds: readonly string[],
 ): Promise<Record<string, CourseLevel>> {
-  const rows = await prisma.skill.findMany({
-    select: { id: true, level: true },
-    where: { id: { in: [...skillIds] } },
-  });
+  const rows = await prisma.orm.public.Skill.where((row) => row.id.in([...skillIds]))
+    .select("id", "level")
+    .all();
 
   return Object.fromEntries(rows.flatMap((row) => (row.level ? [[row.id, row.level]] : [])));
 }

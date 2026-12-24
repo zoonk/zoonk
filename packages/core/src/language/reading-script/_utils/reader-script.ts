@@ -12,10 +12,9 @@ export async function loadReadingScripts(
   userId: string,
   db: TransactionClient = prisma,
 ): Promise<ReadingScripts> {
-  const rows = await db.learnerLanguage.findMany({
-    select: { language: true, readingScript: true },
-    where: { userId },
-  });
+  const rows = await db.orm.public.LearnerLanguage.where({ userId })
+    .select("language", "readingScript")
+    .all();
 
   return Object.fromEntries(rows.map((row) => [row.language, row.readingScript]));
 }

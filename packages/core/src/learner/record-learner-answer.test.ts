@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import {
   attemptFixture,
   learnerSkillFixture,
@@ -65,7 +65,7 @@ describe(recordLearnerAnswer, () => {
     expect(recorded.attempt.answer).toMatchObject({ fixedMistakeIds: [mistake.id] });
 
     await expect(
-      prisma.attempt.findUniqueOrThrow({ where: { id: recorded.attempt.id } }),
+      prisma.orm.public.Attempt.where({ id: recorded.attempt.id }).firstOrThrow(),
     ).resolves.toMatchObject({ answer: { fixedMistakeIds: [mistake.id] } });
 
     const repeated = await recordLearnerAnswer(
@@ -105,8 +105,12 @@ describe(recordLearnerAnswer, () => {
     expect(recorded.attempt).toMatchObject({ cause: null, evidence: null });
     expect(recorded.learnerSkill).toBeNull();
     expect(recorded.mistake).toBeNull();
-    await expect(prisma.learnerSkill.count({ where: { userId: user.id } })).resolves.toBe(0);
-    await expect(prisma.mistake.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+    await expect(
+      countRows(prisma.orm.public.LearnerSkill.where({ userId: user.id })),
+    ).resolves.toBe(0);
+
+    await expect(countRows(prisma.orm.public.Mistake.where({ userId: user.id }))).resolves.toBe(0);
   });
 
   it("reviews a skill after a right diagnostic answer", async () => {
@@ -226,7 +230,7 @@ describe(recordLearnerAnswer, () => {
     );
 
     expect(second.mistake?.id).toBe(first.mistake?.id);
-    await expect(prisma.mistake.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.Mistake.where({ userId: user.id }))).resolves.toBe(1);
   });
 
   it("fixes a mistake answered right on a later day, not on the same day", async () => {
@@ -261,7 +265,7 @@ describe(recordLearnerAnswer, () => {
     expect(nextDay.fixedMistakeIds).toStrictEqual([mistake.id]);
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      prisma.orm.public.Mistake.where({ id: mistake.id }).firstOrThrow(),
     ).resolves.toMatchObject({ fixedAt: new Date("2026-09-02T15:00:00Z"), status: "fixed" });
   });
 

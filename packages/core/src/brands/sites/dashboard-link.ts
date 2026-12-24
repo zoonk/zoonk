@@ -15,10 +15,12 @@ export async function getDashboardHref(slug: string): Promise<string | null> {
     return null;
   }
 
-  const member = await prisma.member.findFirst({
-    select: { id: true },
-    where: { organizationId: learner.site.organizationId, userId: learner.user.id },
-  });
+  const member = await prisma.orm.public.Member.where({
+    organizationId: learner.site.organizationId,
+    userId: learner.user.id,
+  })
+    .select("id")
+    .first();
 
   if (!member) {
     return null;

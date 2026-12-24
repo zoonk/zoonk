@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { get } from "@vercel/blob";
 import { answerFromMaterial } from "@zoonk/ai/tasks/material/answer-from-material";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { engineModeFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -83,8 +83,11 @@ async function learnerOfBoth() {
 
   await Promise.all([
     learningProfileFixture({ activeGoalId: personal.id, homeCountry: "PT", userId }),
-    prisma.brandPerson.create({
-      data: { consentedAt: new Date(), currentGoalId: goal.id, organizationId, userId },
+    prisma.orm.public.BrandPerson.create({
+      consentedAt: new Date(),
+      currentGoalId: goal.id,
+      organizationId,
+      userId,
     }),
   ]);
 
@@ -107,10 +110,12 @@ async function payslipOf(userId: string) {
 
   await learnerSourceFixture({ sourceId: payslip.id, userId });
 
-  await prisma.userLearningProfile.update({
-    data: { startRevision: randomUUID(), startSourceIds: [payslip.id] },
-    where: { userId },
-  });
+  await found(
+    prisma.orm.public.UserLearningProfile.where({ userId }).updateAll({
+      startRevision: randomUUID(),
+      startSourceIds: [payslip.id],
+    }),
+  );
 
   return { ...payslip, pathname };
 }
@@ -254,12 +259,16 @@ describe("A company's site and what someone does outside it", () => {
 
     const startedAt = new Date(Date.now() - MS_PER_HOUR);
     const open = await lessonRunFixture({ lessonId, startedAt, userId });
-    const runs = { id: { in: [finished.id, open.id] } };
 
     await Promise.all([
-      prisma.learningEvent.updateMany({ data: { goalId: personal.id }, where: runs }),
-      prisma.savedLesson.create({
-        data: { goalId: personal.id, lessonId, title: "Saved", userId },
+      prisma.orm.public.LearningEvent.where((run) =>
+        run.id.in([finished.id, open.id]),
+      ).updateAndCount({ goalId: personal.id }),
+      prisma.orm.public.SavedLesson.create({
+        goalId: personal.id,
+        lessonId,
+        title: "Saved",
+        userId,
       }),
       attemptFixture({
         answeredAt: new Date(startedAt.getTime() + 1000),
@@ -307,10 +316,9 @@ describe("A company's site and what someone does outside it", () => {
       userId: user.id,
     });
 
-    await prisma.learningEvent.update({
-      data: { goalId: personal.id },
-      where: { id: finished.id },
-    });
+    await found(
+      prisma.orm.public.LearningEvent.where({ id: finished.id }).updateAll({ goalId: personal.id }),
+    );
 
     visit(user, organizationId);
 
@@ -398,7 +406,9 @@ describe("A company's site and what someone does outside it", () => {
 
     await saveLesson({ ...input, saved: false });
 
-    await expect(prisma.savedLesson.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.SavedLesson.where({ userId: user.id }))).resolves.toBe(
+      1,
+    );
 
     await saveLesson({ ...input, saved: true });
 
@@ -410,14 +420,21 @@ describe("A company's site and what someone does outside it", () => {
     const userId = user.id;
 
     await Promise.all([
-      prisma.learnerCondition.create({
-        data: { condition: "other", note: "Migraines on bright screens", userId },
+      prisma.orm.public.LearnerCondition.create({
+        condition: "other",
+        note: "Migraines on bright screens",
+        userId,
       }),
-      prisma.learnerSaying.create({
-        data: { source: "settings", text: "Explain it with cooking", userId },
+      prisma.orm.public.LearnerSaying.create({
+        source: "settings",
+        text: "Explain it with cooking",
+        userId,
       }),
-      prisma.learnerSaying.create({
-        data: { goalId: goal.id, source: "buddy", text: "Use shorter examples", userId },
+      prisma.orm.public.LearnerSaying.create({
+        goalId: goal.id,
+        source: "buddy",
+        text: "Use shorter examples",
+        userId,
       }),
       memoryFactFixture({ statement: "Works nights as a nurse", userId }),
     ]);
@@ -450,7 +467,7 @@ describe("A company's site and what someone does outside it", () => {
     const { lesson, steps } = await playableLessonFixture({ steps: ["check", "summary"] });
 
     await Promise.all([
-      prisma.goal.update({ data: { contentCountry: "BR" }, where: { id: personal.id } }),
+      found(prisma.orm.public.Goal.where({ id: personal.id }).updateAll({ contentCountry: "BR" })),
       planFixture({ goalId: goal.id, items: [{ kind: "lesson", lessonId: lesson.id }] }),
       attemptFixture({
         answeredAt: new Date(Date.now() - MS_PER_HOUR),
@@ -515,14 +532,17 @@ describe("A company's site and what someone does outside it", () => {
       goalFixture({ contentCountry: "BR", status: "paused", userId }),
       usageRecordsFixture({ count: 2, kind: "tutorMessage", userId }),
       userProgressFixture({ currentEnergy: 60, totalBrainPower: 90_000n, userId }),
-      prisma.milestone.create({ data: { key: "catEye", kind: "glasses", userId } }),
+      prisma.orm.public.Milestone.create({ key: "catEye", kind: "glasses", userId }),
     ]);
 
     await expect(getAllowance()).resolves.toStrictEqual(before.allowance);
 
     // Plus changes what they can open there, so only the summary keeps it to itself.
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "stripe", referenceId: userId, status: "active" },
+    await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "stripe",
+      referenceId: userId,
+      status: "active",
     });
 
     const after = await readAccount();
@@ -539,7 +559,7 @@ describe("A company's site and what someone does outside it", () => {
 
     const { lesson } = await playableLessonFixture({ steps: ["explanation", "summary"] });
     await userProgressFixture({ currentEnergy: 60, totalBrainPower: 249n, userId });
-    await prisma.milestone.create({ data: { key: "catEye", kind: "glasses", userId } });
+    await prisma.orm.public.Milestone.create({ key: "catEye", kind: "glasses", userId });
 
     visit(user, organizationId);
     const started = await startLibraryLesson({ input: { goalId: goal.id }, lessonId: lesson.id });

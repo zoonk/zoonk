@@ -19,24 +19,24 @@ import { mockSession } from "../_test-utils/mock-session";
 import { exportCurrentUserData } from "./export-current-user-data";
 
 async function buddyQuestionFixture({ goalId, userId }: { goalId: string; userId: string }) {
-  const thread = await prisma.lessonQuestionThread.create({
-    data: { goalId, kind: "plan", userId },
+  const thread = await prisma.orm.public.LessonQuestionThread.create({
+    goalId,
+    kind: "plan",
+    userId,
   });
 
-  return prisma.lessonQuestion.create({
-    data: {
-      answer: "Start with the subjects that weigh most.",
-      contextKind: "plan",
-      contextSnapshot: {},
-      model: "test/tutor-model",
-      promptVersion: "test-tutor-prompt",
-      question: "Where should I start?",
-      requestFingerprint: randomUUID(),
-      requestId: randomUUID(),
-      runId: "test-tutor-run",
-      status: "completed",
-      threadId: thread.id,
-    },
+  return prisma.orm.public.LessonQuestion.create({
+    answer: "Start with the subjects that weigh most.",
+    contextKind: "plan",
+    contextSnapshot: {},
+    model: "test/tutor-model",
+    promptVersion: "test-tutor-prompt",
+    question: "Where should I start?",
+    requestFingerprint: randomUUID(),
+    requestId: randomUUID(),
+    runId: "test-tutor-run",
+    status: "completed",
+    threadId: thread.id,
   });
 }
 
@@ -44,16 +44,14 @@ async function exampleLineFixture(userId: string) {
   const lesson = await libraryLessonFixture({ contentStatus: "completed" });
   const step = await libraryStepFixture({ lessonId: lesson.id });
 
-  return prisma.stepExampleLine.create({
-    data: {
-      contextKey: "facts-hash",
-      model: "test/example-model",
-      promptVersion: "test",
-      runId: randomUUID(),
-      stepId: step.id,
-      text: "At the pharmacy where you work, 25% off saves R$ 10.",
-      userId,
-    },
+  return prisma.orm.public.StepExampleLine.create({
+    contextKey: "facts-hash",
+    model: "test/example-model",
+    promptVersion: "test",
+    runId: randomUUID(),
+    stepId: step.id,
+    text: "At the pharmacy where you work, 25% off saves R$ 10.",
+    userId,
   });
 }
 
@@ -65,15 +63,13 @@ async function createLearnerWithData() {
   await Promise.all([
     buddyQuestionFixture({ goalId: goal.id, userId: user.id }),
     exampleLineFixture(user.id),
-    prisma.learnerCallScenario.create({
-      data: {
-        goalId: goal.id,
-        level: "A2",
-        runId: "test-draft",
-        scenarioId: randomUUID(),
-        situation: "Buy a train ticket",
-        userId: user.id,
-      },
+    prisma.orm.public.LearnerCallScenario.create({
+      goalId: goal.id,
+      level: "A2",
+      runId: "test-draft",
+      scenarioId: randomUUID(),
+      situation: "Buy a train ticket",
+      userId: user.id,
     }),
     studySessionFixture({ goalId: goal.id, userId: user.id }),
     usageRecordsFixture({ costMicros: 1200, count: 1, userId: user.id }),
@@ -165,8 +161,11 @@ describe(exportCurrentUserData, () => {
 
     const followedAt = new Date("2026-12-01T10:00:00.000Z");
 
-    await prisma.brandPerson.create({
-      data: { followAgreedAt: followedAt, followedAt, organizationId: company.id, userId: user.id },
+    await prisma.orm.public.BrandPerson.create({
+      followAgreedAt: followedAt,
+      followedAt,
+      organizationId: company.id,
+      userId: user.id,
     });
 
     mockSession(user.id);

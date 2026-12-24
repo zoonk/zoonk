@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -106,8 +106,11 @@ async function breakSetup() {
         }),
       ),
     ),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     }),
   ]);
 
@@ -189,7 +192,7 @@ describe("a mock with the notice's breaks, tools and penalty", () => {
       status: "running",
     });
 
-    const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { id } });
+    const sitting = await prisma.orm.public.MockExam.where({ id }).firstOrThrow();
     const conditions = sitting.conditions as { sections: { itemIds: string[] }[] };
 
     await expect(
@@ -226,19 +229,21 @@ describe("a mock with the notice's breaks, tools and penalty", () => {
     await finishAndSettle({ blockId: id, input: { timeZone: UTC } });
 
     await expect(
-      prisma.mockItemUse.count({
-        where: { mockExamId: id, section: 1, spentAt: { lte: SESSION_NOW } },
-      }),
+      countRows(
+        prisma.orm.public.MockItemUse.where((row) =>
+          and(row.mockExamId.eq(id), row.section.eq(1), row.spentAt.lte(SESSION_NOW)),
+        ),
+      ),
     ).resolves.toBe(6);
 
-    await expect(prisma.mockItemUse.count({ where: { mockExamId: id, section: 0 } })).resolves.toBe(
-      6,
-    );
+    await expect(
+      countRows(prisma.orm.public.MockItemUse.where({ mockExamId: id, section: 0 })),
+    ).resolves.toBe(6);
   });
 
   it("admits only questions from the paper the learner finished to practice", async () => {
     const { id, userId } = await breakSetup();
-    const mock = await prisma.mockExam.findUniqueOrThrow({ where: { id } });
+    const mock = await prisma.orm.public.MockExam.where({ id }).firstOrThrow();
     const conditions = mockConditionsSchema.parse(mock.conditions);
     const [opening, second] = conditions.sections;
     const first = opening?.itemIds[0];
@@ -248,7 +253,7 @@ describe("a mock with the notice's breaks, tools and penalty", () => {
       throw new Error("Expected two mock sections with questions");
     }
 
-    const chosenItem = await prisma.item.findUniqueOrThrow({ where: { id: chosen } });
+    const chosenItem = await prisma.orm.public.Item.where({ id: chosen }).firstOrThrow();
 
     const alternative = await itemFixture({
       content: choiceItemContent(),
@@ -257,8 +262,8 @@ describe("a mock with the notice's breaks, tools and penalty", () => {
       skillId: chosenItem.skillId,
     });
 
-    await prisma.mockExam.update({
-      data: {
+    await found(
+      prisma.orm.public.MockExam.where({ id }).updateAll({
         conditions: {
           ...conditions,
           sections: [
@@ -270,27 +275,28 @@ describe("a mock with the notice's breaks, tools and penalty", () => {
             },
           ],
         },
-      },
-      where: { id },
-    });
+      }),
+    );
 
-    await prisma.mockItemUse.create({
-      data: { itemId: alternative.id, mockExamId: id, section: 1, userId },
+    await prisma.orm.public.MockItemUse.create({
+      itemId: alternative.id,
+      mockExamId: id,
+      section: 1,
+      userId,
     });
 
     const practiceItems = () =>
-      prisma.item.findMany({
-        orderBy: { id: "asc" },
-        select: { id: true },
-        where: {
-          ...getItemAudienceFilter({
-            bank: LIBRARY_BANK,
-            examBlueprintId: mock.examBlueprintId,
-            userId,
-          }),
-          id: { in: [first, chosen, alternative.id] },
-        },
-      });
+      prisma.orm.public.Item.where(
+        getItemAudienceFilter({
+          bank: LIBRARY_BANK,
+          examBlueprintId: mock.examBlueprintId,
+          userId,
+        }),
+      )
+        .where((row) => row.id.in([first, chosen, alternative.id]))
+        .orderBy((row) => row.id.asc())
+        .select("id")
+        .all();
 
     await expect.soft(practiceItems()).resolves.toStrictEqual([]);
 
@@ -303,7 +309,7 @@ describe("a mock with the notice's breaks, tools and penalty", () => {
     );
 
     await expect(
-      prisma.mockItemUse.findFirst({ where: { itemId: alternative.id, userId } }),
+      prisma.orm.public.MockItemUse.where({ itemId: alternative.id, userId }).first(),
     ).resolves.toMatchObject({ spentAt: expect.any(Date) });
   });
 
@@ -321,7 +327,7 @@ describe("a mock with the notice's breaks, tools and penalty", () => {
 
   it("shows each question's own penalty, including zero, before the learner answers", async () => {
     const { id } = await breakSetup();
-    const mock = await prisma.mockExam.findUniqueOrThrow({ where: { id } });
+    const mock = await prisma.orm.public.MockExam.where({ id }).firstOrThrow();
     const conditions = mockConditionsSchema.parse(mock.conditions);
     const [first, second] = conditions.sections[0]?.itemIds ?? [];
 
@@ -329,8 +335,8 @@ describe("a mock with the notice's breaks, tools and penalty", () => {
       throw new Error("Expected two questions");
     }
 
-    await prisma.mockExam.update({
-      data: {
+    await found(
+      prisma.orm.public.MockExam.where({ id }).updateAll({
         conditions: {
           ...conditions,
           marking: {
@@ -343,9 +349,8 @@ describe("a mock with the notice's breaks, tools and penalty", () => {
             totalMinimum: null,
           },
         },
-      },
-      where: { id },
-    });
+      }),
+    );
 
     const { current } = await readMock(id);
 

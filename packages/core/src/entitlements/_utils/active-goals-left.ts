@@ -1,4 +1,4 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, countRows, prisma } from "@zoonk/db";
 import { type EntitlementTier } from "../contract";
 import { getActiveGoalLimit } from "../limits";
 
@@ -7,10 +7,12 @@ async function listSponsoredGoalIds(
   db: TransactionClient,
   { sponsorId, userId }: { sponsorId: string | null; userId: string },
 ): Promise<string[]> {
-  const rows = await db.usageRecord.findMany({
-    select: { targetId: true },
-    where: { kind: "goal", sponsorOrganizationId: sponsorId ?? { not: null }, userId },
-  });
+  const rows = await db.orm.public.UsageRecord.where({ kind: "goal", userId })
+    .where((row) =>
+      sponsorId ? row.sponsorOrganizationId.eq(sponsorId) : row.sponsorOrganizationId.isNotNull(),
+    )
+    .select("targetId")
+    .all();
 
   return rows.map(({ targetId }) => targetId);
 }
@@ -25,10 +27,9 @@ export async function isSponsoredGoal({
   goalId: string;
   userId: string;
 }): Promise<boolean> {
-  const start = await db.usageRecord.findUnique({
-    select: { sponsorOrganizationId: true },
-    where: { userUsageTarget: { kind: "goal", targetId: goalId, userId } },
-  });
+  const start = await db.orm.public.UsageRecord.where({ kind: "goal", targetId: goalId, userId })
+    .select("sponsorOrganizationId")
+    .first();
 
   return Boolean(start?.sponsorOrganizationId);
 }
@@ -46,17 +47,13 @@ export async function countActiveGoals({
 }): Promise<number> {
   const sponsored = await listSponsoredGoalIds(db, { sponsorId, userId });
 
-  return db.goal.count({
-    where: {
-      AND: [
-        { id: sponsorId ? { in: sponsored } : { notIn: sponsored } },
-        ...(exceptGoalId ? [{ id: { not: exceptGoalId } }] : []),
-      ],
-      kind: { not: "explain" },
-      status: "active",
-      userId,
-    },
-  });
+  return countRows(
+    db.orm.public.Goal.where({ status: "active", userId })
+      .where((row) =>
+        and(row.kind.neq("explain"), sponsorId ? row.id.in(sponsored) : row.id.notIn(sponsored)),
+      )
+      .with((goals) => exceptGoalId && goals.where((row) => row.id.neq(exceptGoalId))),
+  );
 }
 
 /** Null when the plan has no cap. */

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, prisma } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { trimPunctuation } from "@zoonk/utils/string";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -25,12 +25,13 @@ async function findOrCreateWords({
     (text) => isInStoredScript({ language: targetLanguage, text }) && !existing(text),
   );
 
-  const organization = await prisma.organization.findUnique({ where: { slug: AI_ORG_SLUG } });
+  const organization = await prisma.orm.public.Organization.where({ slug: AI_ORG_SLUG }).first();
 
   if (missing.length > 0 && organization) {
-    await prisma.word.createMany({
-      data: missing.map((word) => ({
+    await prisma.orm.public.Word.createAndCount(
+      missing.map((word) => ({
         organizationId: organization.id,
+        readingKey: "",
         romanization: toStoredRomanization({
           language: targetLanguage,
           romanization: null,
@@ -39,8 +40,8 @@ async function findOrCreateWords({
         targetLanguage,
         word,
       })),
-      skipDuplicates: true,
-    });
+      { onConflict: "skip" },
+    );
   }
 
   const rows =
@@ -75,11 +76,10 @@ function holdsWord({
  */
 function findMissedSentence({ language, text }: { language: string; text: string | null }) {
   return text
-    ? prisma.sentence.findFirst({
-        orderBy: [{ audioUrl: { nulls: "last", sort: "asc" } }, { id: "asc" }],
-        select: { id: true, sentence: true, targetLanguage: true },
-        where: { sentence: text, targetLanguage: language },
-      })
+    ? prisma.orm.public.Sentence.where({ sentence: text, targetLanguage: language })
+        .orderBy([(row) => row.audioUrl.asc({ nulls: "last" }), (row) => row.id.asc()])
+        .select("id", "sentence", "targetLanguage")
+        .first()
     : null;
 }
 
@@ -145,10 +145,11 @@ export async function schedulePronunciationReviews(
 ): Promise<string[]> {
   const schedule = schedulePronunciationMiss({ now, timeZone });
 
-  const existing = await tx.pronunciationReview.findMany({
-    include: { sentence: { select: { id: true, sentence: true, targetLanguage: true } } },
-    where: { userId, wordId: { in: rows.map((row) => row.id) } },
-  });
+  const existing = await tx.orm.public.PronunciationReview.where((row) =>
+    and(row.userId.eq(userId), row.wordId.in(rows.map(({ id }) => id))),
+  )
+    .include("sentence", (sentence) => sentence.select("id", "sentence", "targetLanguage"))
+    .all();
 
   const planned = rows.flatMap((row) => {
     const review = existing.find((item) => item.wordId === row.id);
@@ -168,7 +169,8 @@ export async function schedulePronunciationReviews(
 
   const reviews = await Promise.all(
     planned.map(({ nextSentenceId, row }) =>
-      tx.pronunciationReview.upsert({
+      tx.orm.public.PronunciationReview.upsert({
+        conflictOn: ["userId", "wordId"],
         create: {
           ...schedule,
           language: targetLanguage,
@@ -178,7 +180,6 @@ export async function schedulePronunciationReviews(
           wordId: row.id,
         },
         update: { ...schedule, sentenceId: nextSentenceId, userLanguage },
-        where: { userWord: { userId, wordId: row.id } },
       }),
     ),
   );

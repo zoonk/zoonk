@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, found, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import {
@@ -109,7 +109,7 @@ async function resolveBankSet(
     return refuse("A LanguageLevelTest fix sets only content, the whole bank as JSON.");
   }
 
-  const row = await db.languageLevelTest.findUnique({ select: { content: true }, where: { id } });
+  const row = await db.orm.public.LanguageLevelTest.where({ id }).select("content").first();
 
   if (!row) {
     return refuse(`No LanguageLevelTest with id ${id}.`);
@@ -169,10 +169,11 @@ function contentOf(fields: readonly FieldChange[]) {
 
 export const levelTestSet = defineFixHandler({
   apply: async (tx, stored) => {
-    await tx.languageLevelTest.update({
-      data: { content: contentOf(stored.fields) },
-      where: { id: stored.id },
-    });
+    await found(
+      tx.orm.public.LanguageLevelTest.where({ id: stored.id }).updateAll({
+        content: contentOf(stored.fields),
+      }),
+    );
   },
   model: "LanguageLevelTest",
   op: "set",

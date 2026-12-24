@@ -15,21 +15,21 @@ import { type ListeningContent, listeningContentSchema } from "./listening-conte
 export { storeListeningPart } from "./listening-audio-part";
 
 function findRecording(reuseKey: string) {
-  return prisma.mediaAsset.findUnique({ where: { reuseKey } });
+  return prisma.orm.public.MediaAsset.where({ reuseKey }).first();
 }
 
 async function attachRecording(set: ItemSet, mediaAssetId: string) {
-  await prisma.$transaction(async (tx) => {
-    const updated = await tx.itemSet.updateMany({
-      data: { mediaAssetId },
-      where: { id: set.id, mediaAssetId: null, updatedAt: set.updatedAt },
-    });
+  await prisma.transaction(async (tx) => {
+    const updated = await tx.orm.public.ItemSet.where({
+      id: set.id,
+      mediaAssetId: null,
+      updatedAt: set.updatedAt,
+    }).updateAndCount({ mediaAssetId });
 
-    if (!updated.count) {
-      const current = await tx.itemSet.findUnique({
-        select: { mediaAssetId: true },
-        where: { id: set.id },
-      });
+    if (!updated) {
+      const current = await tx.orm.public.ItemSet.where({ id: set.id })
+        .select("mediaAssetId")
+        .first();
 
       if (current?.mediaAssetId !== mediaAssetId) {
         throw new Error("Listening set changed before its recording was attached");
@@ -60,7 +60,7 @@ function splitScript(content: ListeningContent) {
 }
 
 async function loadRecording(setId: string) {
-  const set = await prisma.itemSet.findUnique({ where: { id: setId } });
+  const set = await prisma.orm.public.ItemSet.where({ id: setId }).first();
 
   if (!set || set.kind !== "audio") {
     return { status: "missing" } as const;
@@ -144,18 +144,16 @@ export async function publishListeningRecording({
 
   const { row } = await createOrFindByIdentity({
     create: () =>
-      prisma.mediaAsset.create({
-        data: {
-          durationMs: voiced.durationMs,
-          kind: "audio",
-          language: content.scriptLanguage,
-          mimeType: "audio/mpeg",
-          prompt: content.script.turns.map((turn) => turn.text).join("\n"),
-          reuseKey,
-          url: upload.data,
-          visibility: "public",
-          ...toProvenanceData(provenance),
-        },
+      prisma.orm.public.MediaAsset.create({
+        durationMs: voiced.durationMs,
+        kind: "audio",
+        language: content.scriptLanguage,
+        mimeType: "audio/mpeg",
+        prompt: content.script.turns.map((turn) => turn.text).join("\n"),
+        reuseKey,
+        url: upload.data,
+        visibility: "public",
+        ...toProvenanceData(provenance),
       }),
     findExisting: () => findRecording(reuseKey),
   });

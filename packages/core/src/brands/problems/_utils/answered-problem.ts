@@ -1,28 +1,37 @@
-export const OFFERED_PRODUCT = { product: { archivedAt: null } };
+import { type Filter, and, not, or } from "@zoonk/db";
+
+export const isOfferedProduct: Filter<"BrandProblemProduct"> = (offered) =>
+  offered.product.some({ archivedAt: null });
 
 /**
  * A problem the company still helps with: its lessons are up, and of the products that solve it at
  * least one is still offered.
  */
-export const ANSWERED_PROBLEM = {
-  NOT: { course: { archivedAt: { not: null } } },
-  OR: [{ products: { none: {} } }, { products: { some: OFFERED_PRODUCT } }],
-  answerable: true,
-};
+export const isAnsweredProblem: Filter<"BrandProblem"> = (problem) =>
+  and(
+    problem.answerable.eq(true),
+    not(problem.course.some((course) => course.archivedAt.isNotNull())),
+    or(problem.products.none(), problem.products.some(isOfferedProduct)),
+  );
 
 /** One new people can pick: a problem merged into another leaves its place to that one, once answered. */
-const LISTED_PROBLEM = {
-  AND: [ANSWERED_PROBLEM, { OR: [{ mergedIntoId: null }, { mergedInto: { answerable: false } }] }],
-};
+const isListedProblem: Filter<"BrandProblem"> = (problem, tools) =>
+  and(
+    isAnsweredProblem(problem, tools),
+    or(problem.mergedIntoId.isNull(), problem.mergedInto.some({ answerable: false })),
+  );
 
 /**
  * One the company put on its pages: written with the page, or added by its team. A visitor's stays in
  * the dashboard, since a page speaks for the company and nobody there approved those words.
  */
-const ON_PAGE = { OR: [{ starterPosition: { not: null } }, { publishedAt: { not: null } }] };
+const isOnPage: Filter<"BrandProblem"> = (problem) =>
+  or(problem.starterPosition.isNotNull(), problem.publishedAt.isNotNull());
 
 /** One anyone can see and pick. */
-export const PUBLIC_PROBLEM = { AND: [LISTED_PROBLEM, ON_PAGE] };
+export const isPublicProblem: Filter<"BrandProblem"> = (problem, tools) =>
+  and(isListedProblem(problem, tools), isOnPage(problem, tools));
 
 /** A course whose lessons may be named to anyone: it answers no problem that isn't on the pages. */
-export const PUBLIC_ANSWER = { brandProblems: { none: { NOT: ON_PAGE } } };
+export const isPublicAnswer: Filter<"Course"> = (course) =>
+  course.brandProblems.none((problem, tools) => not(isOnPage(problem, tools)));

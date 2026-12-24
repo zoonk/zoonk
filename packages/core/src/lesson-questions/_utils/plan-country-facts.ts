@@ -33,7 +33,7 @@ export function toContentCountryName({
 
 export async function loadCountryFacts(goal: Goal) {
   const [profile, blueprint] = await Promise.all([
-    prisma.userLearningProfile.findUnique({ where: { userId: goal.userId } }),
+    prisma.orm.public.UserLearningProfile.where({ userId: goal.userId }).first(),
     goal.examBlueprintId
       ? loadLearnerBlueprint({ examBlueprintId: goal.examBlueprintId, language: goal.language })
       : null,

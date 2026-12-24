@@ -218,7 +218,7 @@ describe(revisePathOnboardingDraft, () => {
       }),
     ).rejects.toSatisfy(isInputRangeError);
 
-    const stored = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
+    const stored = await prisma.orm.public.OnboardingDraft.where({ id: draft.id }).firstOrThrow();
 
     expect(stored.updatedAt).toStrictEqual(draft.updatedAt);
   });
@@ -245,7 +245,7 @@ describe(revisePathOnboardingDraft, () => {
 
     expect(refusals).toMatchObject([[earliest], [earliest]]);
 
-    const stored = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
+    const stored = await prisma.orm.public.OnboardingDraft.where({ id: draft.id }).firstOrThrow();
 
     expect(stored.updatedAt).toStrictEqual(draft.updatedAt);
 
@@ -331,7 +331,7 @@ describe(revisePathOnboardingDraft, () => {
 
     expect(result.status).toBe("invalid");
 
-    const stored = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
+    const stored = await prisma.orm.public.OnboardingDraft.where({ id: draft.id }).firstOrThrow();
 
     expect(stored.updatedAt).toStrictEqual(draft.updatedAt);
   });

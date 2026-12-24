@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
@@ -42,10 +42,12 @@ describe("Ticket imports", () => {
     );
 
     await expect(
-      prisma.brandProblem.findUnique({ where: { id: problem.id } }),
+      prisma.orm.public.BrandProblem.where({ id: problem.id }).first(),
     ).resolves.toMatchObject({ courseId: problem.courseId, starterPosition: 0, ticketCount: 2 });
 
-    await expect(prisma.brandProblem.count({ where: { organizationId } })).resolves.toBe(2);
+    await expect(countRows(prisma.orm.public.BrandProblem.where({ organizationId }))).resolves.toBe(
+      2,
+    );
   });
 
   it("takes the newest file's counts, never a customer's name, and a try that broke isn't the day's", async () => {
@@ -62,7 +64,10 @@ describe("Ticket imports", () => {
 
     const send = () => importBrandTickets({ csv, organizationId });
     const csv = "subject,requester\nInvoice for my shop is late,Maria Lopes\nExport,Ben";
-    await prisma.brandProblem.update({ data: { ticketCount: 40 }, where: { id: problem.id } });
+
+    await found(
+      prisma.orm.public.BrandProblem.where({ id: problem.id }).updateAll({ ticketCount: 40 }),
+    );
 
     group.mockRejectedValueOnce(new Error("Model unavailable")).mockResolvedValue({
       data: {
@@ -77,13 +82,12 @@ describe("Ticket imports", () => {
     await expect(send()).rejects.toThrow("Model unavailable");
     await expect(send()).resolves.toStrictEqual({ status: "limited" });
 
-    await prisma.verification.updateMany({
-      data: { expiresAt: new Date(0) },
-      where: {
-        expiresAt: { lt: new Date(Date.now() + MS_PER_HOUR) },
-        identifier: `brand-tickets:${organizationId}`,
-      },
-    });
+    await prisma.orm.public.Verification.where((row) =>
+      and(
+        row.expiresAt.lt(new Date(Date.now() + MS_PER_HOUR)),
+        row.identifier.eq(`brand-tickets:${organizationId}`),
+      ),
+    ).updateAndCount({ expiresAt: new Date(0) });
 
     await expect(send()).resolves.toMatchObject({
       grouped: [{ count: 1, title: "Export my invoices" }],
@@ -93,7 +97,7 @@ describe("Ticket imports", () => {
     await expect(send()).resolves.toStrictEqual({ status: "limited" });
 
     await expect(
-      prisma.brandProblem.findUnique({ where: { id: problem.id } }),
+      prisma.orm.public.BrandProblem.where({ id: problem.id }).first(),
     ).resolves.toMatchObject({ ticketCount: 0 });
   });
 });

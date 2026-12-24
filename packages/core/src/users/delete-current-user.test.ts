@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { appleAccountFixture } from "@zoonk/testing/fixtures/accounts";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -85,7 +85,7 @@ describe(deleteCurrentUser, () => {
     await deleteCurrentUser({});
 
     await expect(
-      prisma.accountDeletion.findMany({ where: { userId: currentUserId } }),
+      prisma.orm.public.AccountDeletion.where({ userId: currentUserId }).all(),
     ).resolves.toStrictEqual([
       {
         analyticsRemovedAt: null,
@@ -186,24 +186,22 @@ describe(deleteCurrentUser, () => {
       mocks.reauthorizeEmail.mockResolvedValue({ sessionToken: temporarySessionToken });
     }
 
-    await prisma.session.create({
-      data: {
-        expiresAt: new Date(Date.now() + 60_000),
-        token: temporarySessionToken,
-        userId: currentUserId,
-      },
+    await prisma.orm.public.Session.create({
+      expiresAt: new Date(Date.now() + 60_000),
+      token: temporarySessionToken,
+      userId: currentUserId,
     });
 
     mocks.deleteUser.mockRejectedValue(deletionError);
 
     await expect(deleteCurrentUser(input)).rejects.toBe(deletionError);
 
-    await expect(prisma.accountDeletion.count({ where: { userId: currentUserId } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      countRows(prisma.orm.public.AccountDeletion.where({ userId: currentUserId })),
+    ).resolves.toBe(0);
 
     await expect(
-      prisma.session.findUnique({ where: { token: temporarySessionToken } }),
+      prisma.orm.public.Session.where({ token: temporarySessionToken }).first(),
     ).resolves.toBeNull();
   });
 

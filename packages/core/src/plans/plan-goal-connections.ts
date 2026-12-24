@@ -4,7 +4,7 @@ import {
   type ConnectionSkill,
   writeGoalConnections,
 } from "@zoonk/ai/tasks/curriculum/goal-connections";
-import { prisma, sql } from "@zoonk/db";
+import { and, found, prisma, queryRows, related, sql } from "@zoonk/db";
 import { markPlansChanged } from "../learner/_utils/mark-learner-changed";
 import { type CurriculumAnalytics } from "../library/curriculum/curriculum-scope";
 import { revalidatePlanTags } from "./_utils/replan";
@@ -27,14 +27,17 @@ const OWES_CONNECTIONS = sql`
 
 /** Internal bridge for the daily sweep: goals whose plan still owes its sentences. */
 export async function listGoalsOwingConnections(): Promise<string[]> {
-  const goals = await prisma.$queryRaw<{ id: string }[]>`
+  const goals = await queryRows(
+    sql`
     SELECT goal.id
     FROM plans plan
     JOIN goals goal ON goal.id = plan.goal_id
     WHERE ${OWES_CONNECTIONS}
     ORDER BY plan.id DESC
     LIMIT ${OWED_PLANS_PER_SWEEP}
-  `;
+  `,
+    { id: "pg/text@1" },
+  );
 
   return goals.map((goal) => goal.id);
 }
@@ -96,15 +99,10 @@ function toConnectionSkills({
 
 /** Internal workflow bridge: the plan's skills to explain, or null when it no longer owes them. */
 export async function loadConnectionRequest(goalId: string): Promise<ConnectionRequest | null> {
-  const plan = await prisma.plan.findUnique({
-    select: {
-      connectionsCheckedAt: true,
-      goal: { select: { id: true, userId: true } },
-      graph: true,
-      id: true,
-    },
-    where: { goalId },
-  });
+  const plan = await prisma.orm.public.Plan.where({ goalId })
+    .select("connectionsCheckedAt", "graph", "id")
+    .include("goal", (goal) => goal.select("id", "userId"))
+    .first();
 
   if (!plan || plan.connectionsCheckedAt) {
     return null;
@@ -114,25 +112,29 @@ export async function loadConnectionRequest(goalId: string): Promise<ConnectionR
   const skillIds = skills.map((skill) => skill.skillId);
 
   const [rows, edges] = await Promise.all([
-    prisma.skill.findMany({
-      select: { description: true, id: true, name: true },
-      where: { id: { in: skillIds }, mergedIntoId: null, visibility: "public" },
-    }),
-    prisma.skillPrerequisite.findMany({
-      select: { prerequisiteId: true, skillId: true },
-      where: { prerequisiteId: { in: skillIds }, skillId: { in: skillIds } },
-    }),
+    prisma.orm.public.Skill.where((row) =>
+      and(row.id.in(skillIds), row.mergedIntoId.isNull(), row.visibility.eq("public")),
+    )
+      .select("description", "id", "name")
+      .all(),
+    prisma.orm.public.SkillPrerequisite.where((row) =>
+      and(row.prerequisiteId.in(skillIds), row.skillId.in(skillIds)),
+    )
+      .select("prerequisiteId", "skillId")
+      .all(),
   ]);
 
   const shared = new Map(rows.map((row) => [row.id, row]));
   const written = toConnectionSkills({ edges, rows: shared, skills });
   const owed = skills.some((skill) => !skill.goalConnection && shared.has(skill.skillId));
 
+  const goal = related(plan.goal);
+
   return {
-    goalId: plan.goal.id,
+    goalId: goal.id,
     planId: plan.id,
     skillIds,
-    userId: plan.goal.userId,
+    userId: goal.userId,
     ...(owed ? written : { idsByKey: {}, skills: [] }),
   };
 }
@@ -183,13 +185,12 @@ export async function savePlanConnections({
   connections: Readonly<Record<string, string>>;
   request: Pick<ConnectionRequest, "planId" | "skillIds" | "userId">;
 }): Promise<boolean> {
-  const saved = await prisma.$transaction(async (tx) => {
+  const saved = await prisma.transaction(async (tx) => {
     await markPlansChanged(tx, { planIds: [request.planId] });
 
-    const plan = await tx.plan.findUnique({
-      select: { connectionsCheckedAt: true, graph: true },
-      where: { id: request.planId },
-    });
+    const plan = await tx.orm.public.Plan.where({ id: request.planId })
+      .select("connectionsCheckedAt", "graph")
+      .first();
 
     if (!plan || plan.connectionsCheckedAt) {
       return false;
@@ -205,13 +206,12 @@ export async function savePlanConnections({
 
     const covered = skills.every((skill) => skill.goalConnection || read.has(skill.skillId));
 
-    await tx.plan.update({
-      data: {
+    await found(
+      tx.orm.public.Plan.where({ id: request.planId }).updateAll({
         ...(covered && { connectionsCheckedAt: new Date() }),
         graph: toStoredGraph({ ...graph, skills }),
-      },
-      where: { id: request.planId },
-    });
+      }),
+    );
 
     return true;
   });

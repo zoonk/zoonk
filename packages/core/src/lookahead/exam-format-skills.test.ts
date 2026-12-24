@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { discountMath, discountQuestion } from "../library/items/_test-utils/math-problems";
 import { pickExamFormatSkills } from "./exam-format-skills";
 
@@ -67,8 +67,8 @@ describe(pickExamFormatSkills, () => {
     const { blueprint, goal, skills } = await jeeGoal();
 
     await Promise.all([
-      prisma.examBlueprint.update({
-        data: {
+      found(
+        prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
           structure: {
             formats: [{ ...JEE_FORMATS[2], sections: ["Physics"] }],
             mock: null,
@@ -81,11 +81,10 @@ describe(pickExamFormatSkills, () => {
               weight: null,
             })),
           },
-        },
-        where: { id: blueprint.id },
-      }),
-      prisma.plan.update({
-        data: {
+        }),
+      ),
+      found(
+        prisma.orm.public.Plan.where({ goalId: goal.id }).updateAll({
           graph: {
             skills: skills.map((skill, index) => ({
               area: index < 4 ? "Chemistry" : "Physics",
@@ -96,9 +95,8 @@ describe(pickExamFormatSkills, () => {
               weight: 1,
             })),
           },
-        },
-        where: { goalId: goal.id },
-      }),
+        }),
+      ),
     ]);
 
     await expect(pickExamFormatSkills({ goalId: goal.id })).resolves.toStrictEqual([]);
@@ -108,8 +106,8 @@ describe(pickExamFormatSkills, () => {
     const { blueprint, goal, skills } = await jeeGoal();
 
     await Promise.all([
-      prisma.examBlueprint.update({
-        data: {
+      found(
+        prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
           structure: {
             formats: [
               { ...JEE_FORMATS[1], sections: ["Verbal"] },
@@ -125,11 +123,10 @@ describe(pickExamFormatSkills, () => {
               weight: null,
             })),
           },
-        },
-        where: { id: blueprint.id },
-      }),
-      prisma.plan.update({
-        data: {
+        }),
+      ),
+      found(
+        prisma.orm.public.Plan.where({ goalId: goal.id }).updateAll({
           graph: {
             skills: skills
               .slice(0, 4)
@@ -142,9 +139,8 @@ describe(pickExamFormatSkills, () => {
                 weight: 10 - index,
               })),
           },
-        },
-        where: { goalId: goal.id },
-      }),
+        }),
+      ),
     ]);
 
     const picks = await pickExamFormatSkills({ goalId: goal.id });
@@ -161,8 +157,8 @@ describe(pickExamFormatSkills, () => {
     const twoOf = { ...JEE_FORMATS[1], select: 2 };
 
     await Promise.all([
-      prisma.examBlueprint.update({
-        data: {
+      found(
+        prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
           structure: {
             formats: [
               { ...twoOf, options: 6, sections: ["Verbal"] },
@@ -178,11 +174,10 @@ describe(pickExamFormatSkills, () => {
               weight: null,
             })),
           },
-        },
-        where: { id: blueprint.id },
-      }),
-      prisma.plan.update({
-        data: {
+        }),
+      ),
+      found(
+        prisma.orm.public.Plan.where({ goalId: goal.id }).updateAll({
           graph: {
             skills: skills
               .slice(0, 2)
@@ -195,9 +190,8 @@ describe(pickExamFormatSkills, () => {
                 weight: 1,
               })),
           },
-        },
-        where: { goalId: goal.id },
-      }),
+        }),
+      ),
     ]);
 
     const picks = await pickExamFormatSkills({ goalId: goal.id });
@@ -243,9 +237,10 @@ describe(pickExamFormatSkills, () => {
   it("asks for numbers on skills known to take them first, then untried ones, never ones found to take none", async () => {
     const { blueprint, goal, skills } = await jeeGoal();
     const [first, second, third, fourth] = skills;
+    assert(second);
 
     await Promise.all([
-      prisma.skill.update({ data: { isQuantitative: false }, where: { id: second?.id } }),
+      found(prisma.orm.public.Skill.where({ id: second.id }).updateAll({ isQuantitative: false })),
       itemFixture({ content: MATH_CONTENT, format: "numeric", skillId: first?.id ?? "" }),
       itemFixture({
         content: { ...MATH_CONTENT, entry: INTEGER },

@@ -2,7 +2,7 @@ import {
   type MindMapStructure,
   mindMapStructureSchema,
 } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, found, related, sql } from "@zoonk/db";
 import { after as afterResponse } from "next/server";
 import { z } from "zod";
 import { startMindMapRedraw } from "../../follow-ups/follow-up-starter";
@@ -99,16 +99,15 @@ export const RUNNING_MAP =
   "Wait for the current mind-map run before fixing its text. If that run died, the map frees up when a learner asks for it again or its owed redraw is settled by the daily sweep.";
 
 async function loadMap(db: TransactionClient, id: string, scope: FixScope) {
-  const row = await db.chapterMindMap.findUnique({
-    include: { chapter: { select: { ownerId: true, visibility: true } } },
-    where: { id },
-  });
+  const row = await db.orm.public.ChapterMindMap.where({ id })
+    .include("chapter", (chapter) => chapter.select("ownerId", "visibility"))
+    .first();
 
   if (!row) {
     return { problem: `No ${MODEL} with id ${id}.` };
   }
 
-  if (isPrivateTo(scope, row.chapter)) {
+  if (isPrivateTo(scope, related(row.chapter))) {
     return { problem: PRIVATE_CONTENT };
   }
 
@@ -169,17 +168,16 @@ async function apply(tx: TransactionClient, stored: Stored, context: FixContext)
   // A new picture is our AI's work, which no company said yes to: people read the outline instead.
   const redraws = !restored && context.writer === "staff";
 
-  const row = await tx.chapterMindMap.update({
-    data: {
+  const row = await found(
+    tx.orm.public.ChapterMindMap.where({ id: stored.id }).updateAll({
       ...(restored ?? NO_PICTURE),
       redrawAttempts: 0,
       redrawOwedAt: redraws ? context.now : null,
       runId: null,
       status: "completed",
       structure: mindMapStructureSchema.parse(structure),
-    },
-    where: { id: stored.id },
-  });
+    }),
+  );
 
   if (redraws) {
     afterResponse(() => startMindMapRedraw({ chapterId: row.chapterId }));

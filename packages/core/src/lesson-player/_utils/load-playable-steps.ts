@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, likePattern, listOf, or, prisma, related } from "@zoonk/db";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "../../library/language/sentence-orders-constants";
@@ -76,15 +76,13 @@ async function loadTargetWords({
   }
 
   // Later rows win a tile's merged audio, so the oldest voiced spelling comes last.
-  return tx.word.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { audioUrl: true, id: true, romanization: true, word: true },
-    where: {
-      readingKey: "",
-      targetLanguage,
-      word: { in: [...new Set(texts)], mode: "insensitive" },
-    },
-  });
+  return tx.orm.public.Word.where({ readingKey: "", targetLanguage })
+    .where((word) =>
+      or(...[...new Set(texts)].map((text) => word.word.ilike(likePattern.equals(text)))),
+    )
+    .orderBy([(word) => word.createdAt.desc(), (word) => word.id.desc()])
+    .select("audioUrl", "id", "romanization", "word")
+    .all();
 }
 
 async function loadExerciseResources({
@@ -107,19 +105,19 @@ async function loadExerciseResources({
   const [lessonWords, lessonSentences] = await readDatabaseFacts(
     tx,
     () =>
-      tx.lessonWord.findMany({
-        include: {
-          word: { include: { pronunciations: { where: { userLanguage: lesson.language } } } },
-        },
-        orderBy: { position: "asc" },
-        where: { lessonId: lesson.id },
-      }),
+      tx.orm.public.LessonWord.where({ lessonId: lesson.id })
+        .orderBy((row) => row.position.asc())
+        .include("word", (word) =>
+          word.include("pronunciations", (pronunciations) =>
+            pronunciations.where({ userLanguage: lesson.language }),
+          ),
+        )
+        .all(),
     () =>
-      tx.lessonSentence.findMany({
-        include: { sentence: true },
-        orderBy: { position: "asc" },
-        where: { lessonId: lesson.id },
-      }),
+      tx.orm.public.LessonSentence.where({ lessonId: lesson.id })
+        .orderBy((row) => row.position.asc())
+        .include("sentence")
+        .all(),
   );
 
   const bankWords = forCompletion
@@ -128,7 +126,7 @@ async function loadExerciseResources({
         sentences: new Map(
           lessonSentences.map((link) => [
             link.sentenceId,
-            { distractors: link.distractors, sentence: link.sentence.sentence },
+            { distractors: listOf(link.distractors), sentence: link.sentence.sentence },
           ]),
         ),
         steps: rows,
@@ -138,11 +136,18 @@ async function loadExerciseResources({
     ? []
     : await loadTargetWords({
         targetLanguage,
-        texts: [...lessonWords.flatMap((link) => link.distractors), ...bankWords],
+        texts: [...lessonWords.flatMap((link) => listOf(link.distractors)), ...bankWords],
         tx,
       });
 
-  const words = lessonWords.map((link) => toWordData(link));
+  const words = lessonWords.map((link) =>
+    toWordData({
+      distractors: listOf(link.distractors),
+      pronunciation: link.pronunciation,
+      translation: link.translation,
+      word: related(link.word),
+    }),
+  );
 
   return {
     distractorWords: targetWords.filter(
@@ -150,17 +155,17 @@ async function loadExerciseResources({
     ),
     lessonSentences: lessonSentences.map((link) => ({
       audioUrl: link.sentence.audioUrl,
-      distractors: link.distractors,
+      distractors: listOf(link.distractors),
       explanation: link.explanation,
       id: link.sentence.id,
       ordersPending:
         link.ordersOwedAt !== null && lesson.sentenceOrdersAttempts < MAX_SENTENCE_ORDERS_ATTEMPTS,
-      otherSentenceOrders: link.otherSentenceOrders,
-      otherTranslationOrders: link.otherTranslationOrders,
+      otherSentenceOrders: listOf(link.otherSentenceOrders),
+      otherTranslationOrders: listOf(link.otherTranslationOrders),
       romanization: link.sentence.romanization,
       sentence: link.sentence.sentence,
       translation: link.translation,
-      translationDistractors: link.translationDistractors,
+      translationDistractors: listOf(link.translationDistractors),
     })),
     lessonWords: words,
     sentenceWords: words,
@@ -170,7 +175,7 @@ async function loadExerciseResources({
 
         const pronunciationTip =
           link.pronunciation === null
-            ? (link.word.pronunciations[0]?.tip ?? null)
+            ? (related(link.word).pronunciations[0]?.tip ?? null)
             : link.pronunciationTip;
 
         return note || pronunciationTip ? [[link.wordId, { note, pronunciationTip }]] : [];

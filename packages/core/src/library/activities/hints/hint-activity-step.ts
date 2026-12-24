@@ -5,7 +5,7 @@ import {
   activityHint,
 } from "@zoonk/ai/tasks/hints/activity-hint";
 import { hintLeaksSolution, solutionLines } from "@zoonk/ai/tasks/hints/hint-leaks";
-import { prisma } from "@zoonk/db";
+import { prisma, related } from "@zoonk/db";
 import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { type RefusedUsage } from "../../../entitlements/contract";
 import { runMetered } from "../../../entitlements/run-metered";
@@ -190,17 +190,11 @@ export async function hintActivityStep({
     return { status: "invalid" };
   }
 
-  const step = await prisma.step.findFirst({
-    select: {
-      content: true,
-      lesson: { select: { language: true } },
-      lessonId: true,
-      position: true,
-      skillId: true,
-      version: true,
-    },
-    where: { id: stepId, kind: "activity", ...stepsPlayableBy(userId) },
-  });
+  const step = await prisma.orm.public.Step.where(stepsPlayableBy(userId))
+    .where({ id: stepId, kind: "activity" })
+    .select("content", "lessonId", "position", "skillId", "version")
+    .include("lesson", (lesson) => lesson.select("language"))
+    .first();
 
   if (!step || !(await opensHere(toLearnerScope(session), { id: step.lessonId, kind: "lesson" }))) {
     return { status: "notFound" };
@@ -234,7 +228,7 @@ export async function hintActivityStep({
         analytics: { contentScope: "personal", distinctId: userId },
         commonMistakes: commonMistakes(content),
         explanation: content.check.kind === "interaction" ? content.check.explanation : "",
-        language: step.lesson.language,
+        language: related(step.lesson).language,
         previousHint: input.previousHint ?? null,
         prompt: content.prompt,
         reference: inputs.reference,

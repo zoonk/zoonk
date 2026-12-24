@@ -19,12 +19,12 @@ export async function clearStudyReminderPhone({
   token: string;
   userId: string;
 }): Promise<void> {
-  const cleared = await prisma.studyReminder.updateMany({
-    data: NO_PHONE,
-    where: { pushToken: token, userId },
-  });
+  const cleared = await prisma.orm.public.StudyReminder.where({
+    pushToken: token,
+    userId,
+  }).updateAndCount(NO_PHONE);
 
-  if (cleared.count > 0) {
+  if (cleared > 0) {
     revalidateCacheTags([getStudyReminderCacheTag(userId)]);
   }
 }

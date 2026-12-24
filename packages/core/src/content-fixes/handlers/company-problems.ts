@@ -1,4 +1,4 @@
-import { sql } from "@zoonk/db";
+import { found, queryRows, sql } from "@zoonk/db";
 import { z } from "zod";
 import { listMergeSteps } from "../../brands/problems/_utils/merged-problems";
 import { idSchema } from "./fix-handler";
@@ -10,7 +10,7 @@ export const problemSet = sharedRowHandler({
   audience: "company",
   fields: problemFields,
   load: async (db, id) => {
-    const row = await db.brandProblem.findUnique({ where: { id } });
+    const row = await db.orm.public.BrandProblem.where({ id }).first();
 
     return (
       row && {
@@ -31,16 +31,24 @@ export const problemSet = sharedRowHandler({
       return null;
     }
 
-    const { language, organizationId } = await db.brandProblem.findUniqueOrThrow({ where: { id } });
+    const { language, organizationId } = await db.orm.public.BrandProblem.where({
+      id,
+    }).firstOrThrow();
 
     // Two merges at once can each look fine and together make a circle, so a company's go one by one.
-    await db.$queryRaw`
+    await queryRows(
+      sql`
       SELECT id FROM organizations WHERE id = ${organizationId}::uuid FOR NO KEY UPDATE
-    `;
+    `,
+      {},
+      db,
+    );
 
-    const target = await db.brandProblem.findFirst({
-      where: { id: into, language, organizationId },
-    });
+    const target = await db.orm.public.BrandProblem.where({
+      id: into,
+      language,
+      organizationId,
+    }).first();
 
     if (!target) {
       return "mergedIntoId names a problem of the same company, in the same language.";
@@ -52,9 +60,11 @@ export const problemSet = sharedRowHandler({
   write: (tx, id, values, { now }) => {
     const { onPage, ...data } = z.object(problemFields).partial().parse(values);
 
-    return tx.brandProblem.update({
-      data: { ...data, ...(onPage !== undefined && { publishedAt: onPage ? now : null }) },
-      where: { id },
-    });
+    return found(
+      tx.orm.public.BrandProblem.where({ id }).updateAll({
+        ...data,
+        ...(onPage !== undefined && { publishedAt: onPage ? now : null }),
+      }),
+    );
   },
 });

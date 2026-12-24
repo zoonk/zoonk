@@ -22,7 +22,7 @@ export async function prepareCourseGoalPlan({
   goalId: string;
   platform?: AnalyticsPlatform | null;
 }): Promise<void> {
-  const goal = await prisma.goal.findUnique({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).first();
 
   const start = goal && isJsonObject(goal.details) ? readCourseStart(goal.details) : null;
 
@@ -31,8 +31,21 @@ export async function prepareCourseGoalPlan({
   }
 
   const [course, plan] = await Promise.all([
-    prisma.course.findUnique({ omit: { landingPage: true }, where: { id: goal.primaryCourseId } }),
-    prisma.plan.findUnique({ where: { goalId } }),
+    prisma.orm.public.Course.where({ id: goal.primaryCourseId })
+      .select(
+        "audience",
+        "format",
+        "id",
+        "instrument",
+        "language",
+        "model",
+        "outlineStatus",
+        "title",
+        "userId",
+        "visibility",
+      )
+      .first(),
+    prisma.orm.public.Plan.where({ goalId }).first(),
   ]);
 
   if (!course || parsePlanGraph(plan?.graph).skills.length > 0) {

@@ -31,10 +31,7 @@ export async function holdLessonWriting({
 
   const now = new Date();
 
-  const user = await prisma.user.findUnique({
-    select: { isAnonymous: true },
-    where: { id: userId },
-  });
+  const user = await prisma.orm.public.User.where({ id: userId }).select("isAnonymous").first();
 
   const sponsor =
     user && !user.isAnonymous
@@ -45,7 +42,7 @@ export async function holdLessonWriting({
     return null;
   }
 
-  const held = await prisma.$transaction((tx) =>
+  const held = await prisma.transaction((tx) =>
     placeHolds(tx, {
       asks: [{ id: lessonId, micros: LESSON_HOLD_MICROS, work: "lesson" }],
       goalId,

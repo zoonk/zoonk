@@ -1,5 +1,11 @@
 import "server-only";
-import { type MockExam, type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import {
+  type MockExam,
+  type StudySessionBlock,
+  type TransactionClient,
+  countRows,
+  found,
+} from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { claimGuestShare } from "../../entitlements/_utils/guest-spend-budget";
 import { ESSAY_GRADE_COST_MICROS } from "../../entitlements/limits";
@@ -30,7 +36,10 @@ export async function countWritingExtrasLeft({
   tx: TransactionClient;
   userId: string;
 }): Promise<number> {
-  const used = await tx.writingAdmission.count({ where: { extra: true, localDate, userId } });
+  const used = await countRows(
+    tx.orm.public.WritingAdmission.where({ extra: true, localDate, userId }),
+  );
+
   return Math.max(0, DAILY_EXTRA_WRITES - used);
 }
 
@@ -119,8 +128,12 @@ export async function admitWriting({
     return { status: "signUpRequired" };
   }
 
-  await tx.writingAdmission.create({
-    data: { extra, id: admissionId, itemIds, localDate, userId },
+  await tx.orm.public.WritingAdmission.create({
+    extra,
+    id: admissionId,
+    itemIds,
+    localDate,
+    userId,
   });
 
   await target.save(admissionId, itemIds);
@@ -146,14 +159,15 @@ function blockAdmission({
 
   return {
     checkRewrite: async (previousAttemptId: string, itemId: string | undefined) => {
-      const previous = await tx.attempt.findFirst({
-        where: {
-          id: previousAttemptId,
-          itemId: payload.itemIds[0],
-          studySessionId: block.sessionId,
-          userId,
-        },
-      });
+      const [firstItemId] = payload.itemIds;
+
+      const previous = await tx.orm.public.Attempt.where({
+        id: previousAttemptId,
+        studySessionId: block.sessionId,
+        userId,
+      })
+        .with((query) => firstItemId !== undefined && query.where({ itemId: firstItemId }))
+        .first();
 
       const answered = writtenAnswerSchema.safeParse(previous?.answer);
 
@@ -171,18 +185,17 @@ function blockAdmission({
 
       return (
         itemId !== undefined &&
-        (await tx.attempt.count({
-          where: { id: getWritingAttemptId({ admissionId, itemId }), userId },
-        })) > 0
+        (await countRows(
+          tx.orm.public.Attempt.where({ id: getWritingAttemptId({ admissionId, itemId }), userId }),
+        )) > 0
       );
     },
     save: (admissionId: string, itemIds: string[]) =>
-      tx.studySessionBlock.update({
-        data: {
+      found(
+        tx.orm.public.StudySessionBlock.where({ id: block.id }).updateAll({
           payload: { ...payload, itemIds, writing: { ...writing, admissionId, draft: null } },
-        },
-        where: { id: block.id },
-      }),
+        }),
+      ),
   };
 }
 
@@ -196,9 +209,10 @@ function mockAdmission({ mock, tx }: { mock: MockExam; tx: TransactionClient }) 
   return {
     currentId: getString(conditions, "writingAdmissionId"),
     save: (writingAdmissionId: string) =>
-      tx.mockExam.update({
-        data: { conditions: { ...conditions, writingAdmissionId } },
-        where: { id: mock.id },
-      }),
+      found(
+        tx.orm.public.MockExam.where({ id: mock.id }).updateAll({
+          conditions: { ...conditions, writingAdmissionId },
+        }),
+      ),
   };
 }

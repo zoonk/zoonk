@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, countRows, prisma } from "@zoonk/db";
 import { getRequestInstant } from "../learner/facts/request-instant";
 import { getStaffSessionUser } from "../staff/_utils/staff-session";
 import {
@@ -25,7 +25,10 @@ type AdminTakeResult<T> =
   | (T & { status: "ready" })
   | { status: "forbidden" | "notFound" | "unauthorized" };
 
-const LABEL_STATES = { labeled: { label: { not: null } }, unlabeled: { label: null } } as const;
+const LABEL_STATES: Record<"labeled" | "unlabeled", Filter<"SpokenTake">> = {
+  labeled: (take) => take.label.isNotNull(),
+  unlabeled: (take) => take.label.isNull(),
+};
 
 /**
  * Disputed takes with a kept recording for the signed-in staff session: unlabeled ones oldest
@@ -46,23 +49,23 @@ export async function listDisputedTakesForAdmin(
     page: 1,
   };
 
-  const where = {
-    ...listenableTakesWhere(await getRequestInstant()),
-    ...(labelState && LABEL_STATES[labelState]),
-    ...(language && { language }),
-  };
+  const matching = prisma.orm.public.SpokenTake.where(
+    listenableTakesWhere(await getRequestInstant()),
+  )
+    .with((rows) => labelState && rows.where(LABEL_STATES[labelState]))
+    .with((rows) => language && rows.where({ language }));
 
   const [takes, total] = await Promise.all([
-    prisma.spokenTake.findMany({
-      orderBy:
+    matching
+      .orderBy(
         labelState === "unlabeled"
-          ? [{ disputedAt: "asc" }, { id: "asc" }]
-          : [{ disputedAt: "desc" }, { id: "desc" }],
-      skip: (page - 1) * DISPUTED_TAKES_PAGE_SIZE,
-      take: DISPUTED_TAKES_PAGE_SIZE,
-      where,
-    }),
-    prisma.spokenTake.count({ where }),
+          ? [(take) => take.disputedAt.asc(), (take) => take.id.asc()]
+          : [(take) => take.disputedAt.desc(), (take) => take.id.desc()],
+      )
+      .offset((page - 1) * DISPUTED_TAKES_PAGE_SIZE)
+      .limit(DISPUTED_TAKES_PAGE_SIZE)
+      .all(),
+    countRows(matching),
   ]);
 
   return { status: "ready", takes: takes.map((take) => toDisputedTakeRow(take)), total };
@@ -150,10 +153,15 @@ export async function labelDisputedTakeForAdmin(
   }
 
   // The learner may delete their account, or retention may end, while staff decide.
-  const { count } = await prisma.spokenTake.updateMany({
-    data: { flaggedWords, label, labeledAt: now, labeledById: staff.userId, unscoredWords },
-    where: { ...listenableTakesWhere(now), id: take.id },
-  });
+  const count = await prisma.orm.public.SpokenTake.where(listenableTakesWhere(now))
+    .where({ id: take.id })
+    .updateAndCount({
+      flaggedWords,
+      label,
+      labeledAt: now,
+      labeledById: staff.userId,
+      unscoredWords,
+    });
 
   const labeled = count > 0 ? await findListenableTake(take.id, now) : null;
 

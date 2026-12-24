@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, and } from "@zoonk/db";
 
 type Candidate = Pick<Goal, "createdAt" | "id" | "kind" | "status" | "updatedAt">;
 
@@ -46,10 +46,12 @@ export async function fallbackGoalId(
   userId: string,
   organizationId?: string,
 ) {
-  const goals = await db.goal.findMany({
-    select: { createdAt: true, id: true, kind: true, status: true, updatedAt: true },
-    where: { kind: { not: "explain" }, organizationId, status: { not: "archived" }, userId },
-  });
+  const goals = await db.orm.public.Goal.where((row) =>
+    and(row.kind.neq("explain"), row.status.neq("archived"), row.userId.eq(userId)),
+  )
+    .with((query) => organizationId !== undefined && query.where({ organizationId }))
+    .select("createdAt", "id", "kind", "status", "updatedAt")
+    .all();
 
   return currentGoal({ goals })?.id ?? null;
 }

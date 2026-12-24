@@ -1,7 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
-import { type Course, type ExamBlueprint, type Skill, prisma } from "@zoonk/db";
+import {
+  type Course,
+  type ExamBlueprint,
+  type Filter,
+  type Skill,
+  and,
+  countRows,
+  found,
+  prisma,
+} from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -56,14 +65,12 @@ async function examGraphFixture({
   blueprint: ExamBlueprint;
   graph: PlanGraph;
 }) {
-  await prisma.examSkillGraph.create({
-    data: {
-      ...provenance,
-      examBlueprintId: blueprint.id,
-      graph,
-      language: blueprint.language,
-      runId: randomUUID(),
-    },
+  await prisma.orm.public.ExamSkillGraph.create({
+    ...provenance,
+    examBlueprintId: blueprint.id,
+    graph,
+    language: blueprint.language,
+    runId: randomUUID(),
   });
 }
 
@@ -225,10 +232,13 @@ describe("Library skills", () => {
       { language: "pt", level: "intermediate" },
     );
 
-    await prisma.skill.update({ data: { mergedIntoId: base?.id }, where: { id: merged?.id } });
+    await found(
+      prisma.orm.public.Skill.where({ id: merged!.id }).updateAll({ mergedIntoId: base!.id }),
+    );
 
-    await prisma.skillPrerequisite.create({
-      data: { prerequisiteId: base!.id, skillId: placed!.id },
+    await prisma.orm.public.SkillPrerequisite.create({
+      prerequisiteId: base!.id,
+      skillId: placed!.id,
     });
 
     await Promise.all([
@@ -309,12 +319,10 @@ describe(findExamLibrary, () => {
       ),
     ]);
 
-    await prisma.skillPrerequisite.createMany({
-      data: [
-        { prerequisiteId: arithmetic!.id, skillId: equations!.id },
-        { prerequisiteId: equations!.id, skillId: speeds!.id },
-      ],
-    });
+    await prisma.orm.public.SkillPrerequisite.createAndCount([
+      { prerequisiteId: arithmetic!.id, skillId: equations!.id },
+      { prerequisiteId: equations!.id, skillId: speeds!.id },
+    ]);
 
     await examGraphFixture({
       blueprint: otherBlueprint,
@@ -349,12 +357,13 @@ describe("reusing another exam's skills", () => {
       language: "pt",
     });
 
-    await prisma.skillPrerequisite.create({
-      data: { prerequisiteId: base!.id, skillId: placed!.id },
+    await prisma.orm.public.SkillPrerequisite.create({
+      prerequisiteId: base!.id,
+      skillId: placed!.id,
     });
 
-    const where = { name: { in: [base!.name, placed!.name] } };
-    const skillCount = await prisma.skill.count({ where });
+    const isReused: Filter<"Skill"> = (skill) => skill.name.in([base!.name, placed!.name]);
+    const skillCount = await countRows(prisma.orm.public.Skill.where(isReused));
 
     const skills = [
       graphSkill(base!, { key: "base", libraryId: base!.id }),
@@ -364,11 +373,11 @@ describe("reusing another exam's skills", () => {
     const idsByKey = await saveGoalSkills({ provenance, scope, skills });
 
     expect(idsByKey).toStrictEqual({ base: base!.id, placed: placed!.id });
-    await expect(prisma.skill.count({ where })).resolves.toBe(skillCount);
+    await expect(countRows(prisma.orm.public.Skill.where(isReused))).resolves.toBe(skillCount);
 
     await linkGoalSkillPrerequisites({ idsByKey, skills });
 
-    const links = await prisma.skillPrerequisite.findMany({ where: { skillId: placed!.id } });
+    const links = await prisma.orm.public.SkillPrerequisite.where({ skillId: placed!.id }).all();
 
     expect(links.map((link) => link.prerequisiteId)).toStrictEqual([base!.id]);
   });
@@ -409,10 +418,14 @@ describe("reusing another exam's skills", () => {
 
     const planned = await Promise.all(
       goals.map((goal) =>
-        prisma.planItem.findMany({
-          orderBy: { position: "asc" },
-          where: { lessonId: { not: null }, plan: { goalId: goal.id } },
-        }),
+        prisma.orm.public.PlanItem.where((row) =>
+          and(
+            row.lessonId.isNotNull(),
+            row.plan.some((plan) => plan.goalId.eq(goal.id)),
+          ),
+        )
+          .orderBy((row) => row.position.asc())
+          .all(),
       ),
     );
 

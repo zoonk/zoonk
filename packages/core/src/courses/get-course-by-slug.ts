@@ -9,13 +9,13 @@ async function getCachedCourse(params: { brandSlug: string; courseSlug: string }
   cacheLife("catalog");
   cacheTag(getCourseRouteCacheTag(params));
 
-  const course = await prisma.course.findFirst({
-    include: {
-      categories: true,
-      organization: { include: { brandSite: { select: { removedAt: true } } } },
-    },
-    where: { ...getCourseRouteWhere(params), visibility: "public" },
-  });
+  const course = await prisma.orm.public.Course.where(getCourseRouteWhere(params))
+    .where({ visibility: "public" })
+    .include("categories")
+    .include("organization", (organization) =>
+      organization.include("brandSite", (brandSite) => brandSite.select("removedAt")),
+    )
+    .first();
 
   if (course) {
     cacheTag(getCourseCacheTag(course.id));

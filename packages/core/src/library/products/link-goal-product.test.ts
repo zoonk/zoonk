@@ -31,9 +31,9 @@ describe(linkGoalToProduct, () => {
       Promise.all(goals.map((goal) => linkGoalToProduct({ goalId: goal.id, link }))),
     ).resolves.toStrictEqual([true, true]);
 
-    const linked = await prisma.goal.findMany({
-      where: { id: { in: goals.map((goal) => goal.id) } },
-    });
+    const linked = await prisma.orm.public.Goal.where((row) =>
+      row.id.in(goals.map((goal) => goal.id)),
+    ).all();
 
     expect(linked).toHaveLength(2);
 
@@ -60,7 +60,9 @@ describe(linkGoalToProduct, () => {
       linkGoalToProduct({ goalId: linked.id, link: null }),
     ]);
 
-    const goals = await prisma.goal.findMany({ where: { id: { in: [unlinked.id, linked.id] } } });
+    const goals = await prisma.orm.public.Goal.where((row) =>
+      row.id.in([unlinked.id, linked.id]),
+    ).all();
 
     expect(goals.every((goal) => goal.productCheckedAt instanceof Date)).toBe(true);
     expect(goals.find((goal) => goal.id === unlinked.id)?.productId).toBeNull();

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -83,8 +83,10 @@ describe("Company boundaries", () => {
     account.mockResolvedValue({ session: { id: randomUUID() }, user: first.owner });
     visit("www.zoonk.com");
 
-    const member = await prisma.member.create({
-      data: { organizationId: second.organization.id, role: "member", userId },
+    const member = await prisma.orm.public.Member.create({
+      organizationId: second.organization.id,
+      role: "member",
+      userId,
     });
 
     const choices = await getMyCompanies();
@@ -93,7 +95,7 @@ describe("Company boundaries", () => {
       [first, second].map(({ organization }) => `${organization.slug}.zoonk.app`).toSorted(),
     );
 
-    await prisma.member.delete({ where: { id: member.id } });
+    await found(prisma.orm.public.Member.where({ id: member.id }).deleteAll());
 
     await expect(getMyCompanies()).resolves.toMatchObject({
       companies: [{ id: first.organization.id }],
@@ -147,8 +149,8 @@ describe("Company boundaries", () => {
 
     await expect(getActiveGoalId()).resolves.toBe(second.id);
 
-    await prisma.$transaction(async (tx) => {
-      await tx.goal.update({ data: { status: "archived" }, where: { id: second.id } });
+    await prisma.transaction(async (tx) => {
+      await found(tx.orm.public.Goal.where({ id: second.id }).updateAll({ status: "archived" }));
       await moveActiveGoalAway({ goalId: second.id, status: "archived", tx, userId });
     });
 
@@ -192,7 +194,7 @@ describe("Company boundaries", () => {
     });
 
     await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId } }),
+      prisma.orm.public.UserLearningProfile.where({ userId }).firstOrThrow(),
     ).resolves.toMatchObject({ homeCountry: "BR", shareUsageData: false, soundsEnabled: false });
   });
 
@@ -202,8 +204,10 @@ describe("Company boundaries", () => {
     const organizationId = organization.id;
     const userId = owner.id;
 
-    await prisma.subscription.create({
-      data: { plan: "brand", referenceId: organizationId, status: "active" },
+    await prisma.orm.public.Subscription.create({
+      plan: "brand",
+      referenceId: organizationId,
+      status: "active",
     });
 
     account.mockResolvedValue({ session: { id: randomUUID() }, user: owner });
@@ -260,7 +264,7 @@ describe("Company boundaries", () => {
 
     account.mockResolvedValue({ session: { id: randomUUID() }, user: owner });
 
-    await prisma.member.deleteMany({ where: { organizationId, userId } });
+    await prisma.orm.public.Member.where({ organizationId, userId }).deleteAndCount();
 
     await expect(getMemberSession()).resolves.toBeNull();
   });
@@ -269,8 +273,11 @@ describe("Company boundaries", () => {
     const organizationId = randomUUID();
     const periodStart = new Date();
 
-    const subscription = await prisma.subscription.create({
-      data: { periodStart, plan: "brand", referenceId: organizationId, status: "past_due" },
+    const subscription = await prisma.orm.public.Subscription.create({
+      periodStart,
+      plan: "brand",
+      referenceId: organizationId,
+      status: "past_due",
     });
 
     const cutoff = periodStart.getTime() + MS_PER_WEEK;
@@ -290,21 +297,24 @@ describe("Company boundaries", () => {
     const organizationId = organization.id;
     account.mockResolvedValue({ session: { id: randomUUID() }, user });
 
-    await prisma.brandDomain.create({
-      data: { challenge: randomUUID(), hostname, organizationId },
+    await prisma.orm.public.BrandDomain.create({
+      challenge: randomUUID(),
+      hostname,
+      organizationId,
     });
 
     await expect(getSite(hostname)).resolves.toBeNull();
 
-    await prisma.brandDomain.update({
-      data: { verifiedAt: new Date() },
-      where: { organizationId },
-    });
+    await found(
+      prisma.orm.public.BrandDomain.where({ organizationId }).updateAll({ verifiedAt: new Date() }),
+    );
 
     await expect(getSite(hostname)).resolves.toBeNull();
 
-    const subscription = await prisma.subscription.create({
-      data: { plan: "brand", referenceId: organizationId, status: "active" },
+    const subscription = await prisma.orm.public.Subscription.create({
+      plan: "brand",
+      referenceId: organizationId,
+      status: "active",
     });
 
     visit(hostname);
@@ -317,14 +327,18 @@ describe("Company boundaries", () => {
     await expect(getMemberSession()).resolves.toBeNull();
     await expect(getLearnerSession()).resolves.toBeNull();
 
-    await prisma.subscription.update({
-      data: { status: "canceled" },
-      where: { id: subscription.id },
-    });
+    await found(
+      prisma.orm.public.Subscription.where({ id: subscription.id }).updateAll({
+        status: "canceled",
+      }),
+    );
 
     await expect(getSite(hostname)).resolves.toBeNull();
 
-    await prisma.brandSite.update({ data: { removedAt: new Date() }, where: { organizationId } });
+    await found(
+      prisma.orm.public.BrandSite.where({ organizationId }).updateAll({ removedAt: new Date() }),
+    );
+
     visit(`${organization.slug}.zoonk.app`);
 
     await expect(getLearnerSession()).resolves.toBeNull();

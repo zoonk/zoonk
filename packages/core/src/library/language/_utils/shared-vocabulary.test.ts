@@ -44,21 +44,19 @@ describe(saveSharedVocabulary, () => {
     expect([...shared.sentenceIdsByText.keys()]).toStrictEqual(["Колико је кирија?"]);
 
     await expect(
-      prisma.word.findMany({
-        orderBy: { word: "asc" },
-        select: { romanization: true, word: true },
-        where: { organizationId: organization.id, targetLanguage },
-      }),
+      prisma.orm.public.Word.where({ organizationId: organization.id, targetLanguage })
+        .orderBy((row) => row.word.asc())
+        .select("romanization", "word")
+        .all(),
     ).resolves.toStrictEqual([
       { romanization: "depozit", word: "депозит" },
       { romanization: "kirija", word: "кирија" },
     ]);
 
     await expect(
-      prisma.sentence.findMany({
-        select: { romanization: true },
-        where: { organizationId: organization.id, targetLanguage },
-      }),
+      prisma.orm.public.Sentence.where({ organizationId: organization.id, targetLanguage })
+        .select("romanization")
+        .all(),
     ).resolves.toStrictEqual([{ romanization: "Koliko je kirija?" }]);
   });
 });
@@ -77,10 +75,9 @@ describe(saveBankWords, () => {
     expect([...ids.keys()]).toStrictEqual(["стан"]);
 
     await expect(
-      prisma.word.findMany({
-        select: { romanization: true, word: true },
-        where: { organizationId: organization.id },
-      }),
+      prisma.orm.public.Word.where({ organizationId: organization.id })
+        .select("romanization", "word")
+        .all(),
     ).resolves.toStrictEqual([{ romanization: "stan", word: "стан" }]);
   });
 });

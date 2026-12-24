@@ -1,6 +1,6 @@
 import "server-only";
 import { STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, prisma, related } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { logInfo } from "@zoonk/utils/logger";
 import { readLanguageAim } from "../language/aims/language-aims";
@@ -35,7 +35,7 @@ function toSizes(graph: unknown): Sizes {
 
 /** Each language skill graph's lessons per situation, by the run that wrote it and its plans keep. */
 async function loadGraphSizes(): Promise<ReadonlyMap<string, Sizes>> {
-  const rows = await prisma.languageSkillGraph.findMany({ select: { graph: true, runId: true } });
+  const rows = await prisma.orm.public.LanguageSkillGraph.select("graph", "runId").all();
   return new Map(rows.map((row) => [row.runId, toSizes(row.graph)]));
 }
 
@@ -48,19 +48,19 @@ async function loadNamedSizes(graphId: string | undefined): Promise<Sizes | unde
     return undefined;
   }
 
-  const row = await prisma.languageSkillGraph.findUnique({
-    select: { graph: true },
-    where: { id: graphId },
-  });
+  const row = await prisma.orm.public.LanguageSkillGraph.where({ id: graphId })
+    .select("graph")
+    .first();
 
   return row ? toSizes(row.graph) : undefined;
 }
 
 async function loadBands(graph: PlanGraph): Promise<Map<string, CourseLevel | null>> {
-  const skills = await prisma.skill.findMany({
-    select: { id: true, level: true },
-    where: { id: { in: graph.skills.map((skill) => skill.skillId) } },
-  });
+  const skills = await prisma.orm.public.Skill.where((row) =>
+    row.id.in(graph.skills.map((skill) => skill.skillId)),
+  )
+    .select("id", "level")
+    .all();
 
   return new Map(skills.map((skill) => [skill.id, skill.level]));
 }
@@ -159,22 +159,17 @@ export async function repairLanguagePlanSizes({
     return { status: actor.status };
   }
 
+  const from = named ? undefined : after;
+
   const [plans, graphSizes, namedSizes] = await Promise.all([
-    prisma.plan.findMany({
-      orderBy: { id: "asc" },
-      select: {
-        goal: { select: { details: true } },
-        goalId: true,
-        graph: true,
-        id: true,
-        runId: true,
-      },
-      take: PAGE_SIZE,
-      where: {
-        goal: { kind: "language", status: "active" },
-        id: named?.id ?? (after ? { gt: after } : undefined),
-      },
-    }),
+    prisma.orm.public.Plan.where((row) => row.goal.some({ kind: "language", status: "active" }))
+      .with((page) => named && page.where({ id: named.id }))
+      .with((page) => from && page.where((row) => row.id.gt(from)))
+      .orderBy((row) => row.id.asc())
+      .limit(PAGE_SIZE)
+      .select("goalId", "graph", "id", "runId")
+      .include("goal", (goal) => goal.select("details"))
+      .all(),
     loadGraphSizes(),
     loadNamedSizes(named?.graphId),
   ]);
@@ -183,7 +178,8 @@ export async function repairLanguagePlanSizes({
 
   for (const plan of plans) {
     // Only an aim stretched a plan's sizes, but any language path may predate the situation cap.
-    const aimed = readLanguageAim(isJsonObject(plan.goal.details) ? plan.goal.details : {});
+    const { details } = related(plan.goal);
+    const aimed = readLanguageAim(isJsonObject(details) ? details : {});
 
     const sizes = graphSizes.get(plan.runId ?? "") ?? namedSizes;
 

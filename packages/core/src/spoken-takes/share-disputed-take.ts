@@ -1,6 +1,6 @@
 import "server-only";
 import { del, put } from "@vercel/blob";
-import { type SpokenTake, prisma } from "@zoonk/db";
+import { type SpokenTake, countRows, found, prisma } from "@zoonk/db";
 import { getPrivateBlobStore, isPrivateBlobStoreConfigured } from "@zoonk/utils/private-blob-store";
 import { getPrivateAudioFolder } from "@zoonk/utils/user-blobs";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -41,10 +41,10 @@ function claimRecordingPlace({
   userId: string;
 }): Promise<RecordingPlace> {
   return writeLearnerChange<RecordingPlace>({ userId }, async (tx) => {
-    const take = await tx.spokenTake.findFirst({
-      select: { recordingPath: true, sharedAt: true },
-      where: { ...unexpiredTakesWhere(), id: takeId, userId },
-    });
+    const take = await tx.orm.public.SpokenTake.where(unexpiredTakesWhere())
+      .where({ id: takeId, userId })
+      .select("recordingPath", "sharedAt")
+      .first();
 
     if (!take) {
       return unchanged({ status: "notFound" });
@@ -54,16 +54,18 @@ function claimRecordingPlace({
       return unchanged({ path: take.recordingPath ?? path, status: "claimed" });
     }
 
-    const kept = await tx.spokenTake.count({ where: keptRecordingsWhere(userId) });
+    const kept = await countRows(tx.orm.public.SpokenTake.where(keptRecordingsWhere(userId)));
 
     if (kept >= MAX_STORED_SPOKEN_TAKES) {
       return unchanged({ status: "notWanted" });
     }
 
-    await tx.spokenTake.update({
-      data: { recordingPath: path, sharedAt: new Date() },
-      where: { id: takeId },
-    });
+    await found(
+      tx.orm.public.SpokenTake.where({ id: takeId }).updateAll({
+        recordingPath: path,
+        sharedAt: new Date(),
+      }),
+    );
 
     return { path, status: "claimed" };
   });
@@ -85,10 +87,9 @@ async function attachRecording({
   url: string;
   userId: string;
 }): Promise<ShareDisputedTakeResult> {
-  const { count } = await prisma.spokenTake.updateMany({
-    data: { recordingUrl: url },
-    where: { ...unexpiredTakesWhere(), id: take.id, recordingUrl: null },
-  });
+  const count = await prisma.orm.public.SpokenTake.where(unexpiredTakesWhere())
+    .where({ id: take.id, recordingUrl: null })
+    .updateAndCount({ recordingUrl: url });
 
   if (count > 0) {
     after(() =>
@@ -106,10 +107,10 @@ async function attachRecording({
     return { status: "stored" };
   }
 
-  const attached = await prisma.spokenTake.findFirst({
-    select: { id: true },
-    where: { ...unexpiredTakesWhere(), id: take.id, recordingUrl: url },
-  });
+  const attached = await prisma.orm.public.SpokenTake.where(unexpiredTakesWhere())
+    .where({ id: take.id, recordingUrl: url })
+    .select("id")
+    .first();
 
   if (attached) {
     return { status: "stored" };
@@ -140,7 +141,9 @@ export async function shareDisputedTake({
   const { userId } = learner;
 
   const take = isUuid(takeId)
-    ? await prisma.spokenTake.findFirst({ where: { ...unexpiredTakesWhere(), id: takeId, userId } })
+    ? await prisma.orm.public.SpokenTake.where(unexpiredTakesWhere())
+        .where({ id: takeId, userId })
+        .first()
     : null;
 
   if (!take) {

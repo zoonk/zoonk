@@ -9,10 +9,13 @@ export async function readCurriculumRebuild(userId: string, goalId: string): Pro
 
   cacheTag(getGoalsCacheTag(userId), getLearnerModelCacheTag(userId));
 
-  const owed = await prisma.followUp.findUnique({
-    select: { failedAt: true },
-    where: { userKindKey: { key: goalId, kind: "rebuildGoalCurriculum", userId } },
-  });
+  const owed = await prisma.orm.public.FollowUp.where({
+    key: goalId,
+    kind: "rebuildGoalCurriculum",
+    userId,
+  })
+    .select("failedAt")
+    .first();
 
   return owed !== null && owed.failedAt === null;
 }

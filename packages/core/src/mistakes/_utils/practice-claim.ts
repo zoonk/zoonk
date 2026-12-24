@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import { type StudySessionBlock, type TransactionClient, and, jsonAt } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { askRuleQuestion } from "../../language/patterns/mistake-rules";
@@ -28,15 +28,16 @@ export async function hasPracticeCredit({
 }): Promise<boolean> {
   const localDate = getDateInTimeZone({ date: answeredAt, timeZone });
 
-  const counted = await transaction.attempt.findFirst({
-    select: { id: true },
-    where: {
-      answer: { equals: mistakeId, path: ["practiceMistakeId"] },
-      answeredAt: { gte: getStartOfLocalDay({ localDate, timeZone }) },
-      studySessionId: null,
-      userId,
-    },
-  });
+  const counted = await transaction.orm.public.Attempt.where((row, tools) =>
+    and(
+      jsonAt(tools, row.answer, ["practiceMistakeId"]).eq(mistakeId),
+      row.answeredAt.gte(getStartOfLocalDay({ localDate, timeZone })),
+      row.studySessionId.isNull(),
+      row.userId.eq(userId),
+    ),
+  )
+    .select("id")
+    .first();
 
   return counted === null;
 }
@@ -68,20 +69,25 @@ export function refuseClosedMistake({
   userId: string;
 }) {
   return async function refuse(transaction: TransactionClient): Promise<"closed" | null> {
-    if (run?.blockId) {
-      const block = await transaction.studySessionBlock.findFirst({
-        where: { id: run.blockId, session: { userId } },
-      });
+    const blockId = run?.blockId;
+
+    if (blockId) {
+      const block = await transaction.orm.public.StudySessionBlock.where((row) =>
+        and(
+          row.id.eq(blockId),
+          row.session.some((entry) => entry.userId.eq(userId)),
+        ),
+      ).first();
 
       if (!block || !canAnswerBlockMistake({ block, mistakeId })) {
         return "closed";
       }
     }
 
-    const open = await transaction.mistake.findFirst({
-      select: { id: true },
-      where: { ...openVisibleMistakeWhere, id: mistakeId, userId },
-    });
+    const open = await transaction.orm.public.Mistake.where(openVisibleMistakeWhere)
+      .where({ id: mistakeId, userId })
+      .select("id")
+      .first();
 
     return open || (await askRuleQuestion(transaction, { questionId: mistakeId, userId }))
       ? null

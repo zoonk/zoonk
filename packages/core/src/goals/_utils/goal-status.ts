@@ -56,10 +56,9 @@ export async function moveActiveGoalAway({
     return 0;
   }
 
-  const person = await tx.brandPerson.findFirst({
-    select: { organizationId: true },
-    where: { currentGoalId: goalId, userId },
-  });
+  const person = await tx.orm.public.BrandPerson.where({ currentGoalId: goalId, userId })
+    .select("organizationId")
+    .first();
 
   if (person) {
     const { organizationId } = person;
@@ -69,12 +68,13 @@ export async function moveActiveGoalAway({
       return 0;
     }
 
-    const result = await tx.brandPerson.updateMany({
-      data: { currentGoalId },
-      where: { currentGoalId: goalId, organizationId, userId },
-    });
+    const result = await tx.orm.public.BrandPerson.where({
+      currentGoalId: goalId,
+      organizationId,
+      userId,
+    }).updateAndCount({ currentGoalId });
 
-    return result.count;
+    return result;
   }
 
   const activeGoalId = await fallbackGoalId(tx, userId);
@@ -83,12 +83,12 @@ export async function moveActiveGoalAway({
     return 0;
   }
 
-  const moved = await tx.userLearningProfile.updateMany({
-    data: { activeGoalId },
-    where: { activeGoalId: goalId, userId },
-  });
+  const moved = await tx.orm.public.UserLearningProfile.where({
+    activeGoalId: goalId,
+    userId,
+  }).updateAndCount({ activeGoalId });
 
-  return moved.count;
+  return moved;
 }
 
 export function refuseOverLimit(error: unknown): { limit: AllowanceLimit; status: "limitReached" } {

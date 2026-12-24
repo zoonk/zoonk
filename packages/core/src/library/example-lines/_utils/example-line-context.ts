@@ -26,10 +26,12 @@ async function findEligibleFacts({
     return [];
   }
 
-  const facts = await client.memoryFact.findMany({
-    select: { id: true, sourceRef: true, statement: true },
-    where: { ...currentFactsWhere({ now: new Date(), userId }), sensitive: false },
-  });
+  const facts = await client.orm.public.MemoryFact.where(
+    currentFactsWhere({ now: new Date(), userId }),
+  )
+    .where({ sensitive: false })
+    .select("id", "sourceRef", "statement")
+    .all();
 
   return facts.flatMap(({ id, sourceRef, statement }) => {
     const source = memorySourceSchema.safeParse(sourceRef);
@@ -70,10 +72,9 @@ export async function loadExampleLineContext({
   client?: TransactionClient;
   userId: string;
 }): Promise<ExampleLineContext | null> {
-  const profile = await client.userLearningProfile.findUnique({
-    include: { activeGoal: { select: { status: true, title: true } } },
-    where: { userId },
-  });
+  const profile = await client.orm.public.UserLearningProfile.where({ userId })
+    .include("activeGoal", (activeGoal) => activeGoal.select("status", "title"))
+    .first();
 
   const active = profile?.activeGoal?.status === "active";
 

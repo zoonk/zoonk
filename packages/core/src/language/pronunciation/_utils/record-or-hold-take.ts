@@ -55,7 +55,7 @@ async function recordTake({
       pieces: take.pieces,
     };
 
-    await tx.modelGrade.upsert({
+    await tx.orm.public.ModelGrade.upsert({
       create: {
         id: recordingId,
         questionId: reviewId,
@@ -63,7 +63,6 @@ async function recordTake({
         userId,
       },
       update: { result: { grade: saved, status: "graded" } },
-      where: { id: recordingId },
     });
 
     return { events: answered?.events ?? [], grade: saved };
@@ -118,7 +117,7 @@ export async function recordOrHoldTake({
 
   const held = await holdSpokenTake({
     canHold: async (tx) => {
-      const saved = await tx.modelGrade.findUnique({ where: { id: recordingId } });
+      const saved = await tx.orm.public.ModelGrade.where({ id: recordingId }).first();
 
       if (isJsonObject(saved?.result) && saved.result.status === DISPUTED_REVIEW_GRADE.status) {
         return false;

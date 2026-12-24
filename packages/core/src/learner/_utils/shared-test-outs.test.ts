@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -106,7 +106,9 @@ async function setup() {
 
 function expectItems(items: readonly { id: string }[], stored: object) {
   return expect(
-    Promise.all(items.map((item) => prisma.planItem.findUniqueOrThrow({ where: { id: item.id } }))),
+    Promise.all(
+      items.map((item) => prisma.orm.public.PlanItem.where({ id: item.id }).firstOrThrow()),
+    ),
   ).resolves.toMatchObject(items.map(() => stored));
 }
 
@@ -126,21 +128,21 @@ describe("test-outs across goals", () => {
     });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: fixture.block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: fixture.block.id }).firstOrThrow(),
     ).resolves.toStrictEqual(fixture.block);
 
-    const beforeRetry = await prisma.plan.findMany({
-      orderBy: { id: "asc" },
-      where: { id: { in: [fixture.other.id, fixture.paused.id] } },
-    });
+    const beforeRetry = await prisma.orm.public.Plan.where((row) =>
+      row.id.in([fixture.other.id, fixture.paused.id]),
+    )
+      .orderBy((row) => row.id.asc())
+      .all();
 
     await fixture.testOut();
 
     await expect(
-      prisma.plan.findMany({
-        orderBy: { id: "asc" },
-        where: { id: { in: [fixture.other.id, fixture.paused.id] } },
-      }),
+      prisma.orm.public.Plan.where((row) => row.id.in([fixture.other.id, fixture.paused.id]))
+        .orderBy((row) => row.id.asc())
+        .all(),
     ).resolves.toStrictEqual(beforeRetry);
   });
 
@@ -158,39 +160,47 @@ describe("test-outs across goals", () => {
     }
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: fixture.other.id } }),
+      prisma.orm.public.Plan.where({ id: fixture.other.id }).firstOrThrow(),
     ).resolves.toMatchObject({ inputVersion: fixture.other.inputVersion + 1 });
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: fixture.shared.id } }),
+      prisma.orm.public.PlanItem.where({ id: fixture.shared.id }).firstOrThrow(),
     ).resolves.toMatchObject({ completedAt: NOW, status: "testedOut" });
 
     await expect(
-      prisma.followUp.count({ where: { kind: "settleSessionDay", userId: fixture.user.id } }),
+      countRows(
+        prisma.orm.public.FollowUp.where({ kind: "settleSessionDay", userId: fixture.user.id }),
+      ),
     ).resolves.toBe(0);
   });
 
   it("leaves an archived goal's lessons and saved day unchanged", async () => {
     const fixture = await setup();
-    await prisma.goal.update({ data: { status: "archived" }, where: { id: fixture.other.goalId } });
 
-    const before = await prisma.planItem.findMany({
-      orderBy: { id: "asc" },
-      where: { planId: fixture.other.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: fixture.other.goalId }).updateAll({ status: "archived" }),
+    );
+
+    const before = await prisma.orm.public.PlanItem.where({ planId: fixture.other.id })
+      .orderBy((row) => row.id.asc())
+      .all();
 
     await fixture.testOut();
 
     await expect(
-      prisma.planItem.findMany({ orderBy: { id: "asc" }, where: { planId: fixture.other.id } }),
+      prisma.orm.public.PlanItem.where({ planId: fixture.other.id })
+        .orderBy((row) => row.id.asc())
+        .all(),
     ).resolves.toStrictEqual(before);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: fixture.block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: fixture.block.id }).firstOrThrow(),
     ).resolves.toStrictEqual(fixture.block);
 
     await expect(
-      prisma.planChange.count({ where: { kind: "testedOut", planId: fixture.other.id } }),
+      countRows(
+        prisma.orm.public.PlanChange.where({ kind: "testedOut", planId: fixture.other.id }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -205,15 +215,17 @@ describe("test-outs across goals", () => {
     ).rejects.toThrow("Abort assessment");
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: fixture.shared.id } }),
+      prisma.orm.public.PlanItem.where({ id: fixture.shared.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "todo" });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: fixture.block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: fixture.block.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "active" });
 
     await expect(
-      prisma.followUp.count({ where: { kind: "settleSessionDay", userId: fixture.user.id } }),
+      countRows(
+        prisma.orm.public.FollowUp.where({ kind: "settleSessionDay", userId: fixture.user.id }),
+      ),
     ).resolves.toBe(0);
   });
 });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import {
   chapterLessonFixture,
   lessonSkillFixture,
@@ -82,16 +82,13 @@ function markAfterPlanWrite(planId: string) {
 
   return vi.spyOn(replan, "commitPath").mockImplementationOnce(async (input) => {
     const changeId = await commit(input);
-    await prisma.$transaction((tx) => markPlansChanged(tx, { planIds: [planId] }));
+    await prisma.transaction((tx) => markPlansChanged(tx, { planIds: [planId] }));
     return changeId;
   });
 }
 
 function readPlan(planId: string) {
-  return prisma.plan.findUniqueOrThrow({
-    select: { graph: true, settings: true },
-    where: { id: planId },
-  });
+  return prisma.orm.public.Plan.where({ id: planId }).select("graph", "settings").firstOrThrow();
 }
 
 describe("a plan write when another write lands right after it commits", () => {
@@ -128,7 +125,9 @@ describe("a plan write when another write lands right after it commits", () => {
     expect(result).toMatchObject({ change: { canUndo: true }, status: "applied" });
 
     await expect(
-      prisma.planChange.count({ where: { kind: "edited", planId: plan.id, status: "applied" } }),
+      countRows(
+        prisma.orm.public.PlanChange.where({ kind: "edited", planId: plan.id, status: "applied" }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -144,10 +143,13 @@ describe("a plan write when another write lands right after it commits", () => {
 
     expect(marked).toHaveBeenCalledOnce();
 
-    const applied = await prisma.planChange.findMany({
-      include: { snapshot: true },
-      where: { kind: "edited", planId: plan.id, status: "applied" },
-    });
+    const applied = await prisma.orm.public.PlanChange.where({
+      kind: "edited",
+      planId: plan.id,
+      status: "applied",
+    })
+      .include("snapshot")
+      .all();
 
     expect(applied).toHaveLength(1);
 

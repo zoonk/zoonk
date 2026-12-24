@@ -1,5 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { type TransactionClient, type UsageKind, type UsageRecord } from "@zoonk/db";
+import {
+  type TransactionClient,
+  type UsageKind,
+  type UsageRecord,
+  found,
+  queryRows,
+  sql,
+} from "@zoonk/db";
 import { findHold } from "../../brands/billing/holds";
 import { type UsageDecision } from "../contract";
 import { getEstimatedCostMicros } from "../limits";
@@ -31,12 +38,16 @@ async function findRefusedLessonReplay({
     return null;
   }
 
-  const [event] = await transaction.$queryRaw<{ startedAt: Date }[]>`
+  const [event] = await queryRows(
+    sql`
     SELECT started_at AS "startedAt" FROM learning_events
     WHERE user_id = ${userId}::uuid AND kind = 'lesson'
       AND content_ids @> jsonb_build_object('lessonId', ${lessonId}::text)
     ORDER BY started_at ASC LIMIT 1
-  `;
+  `,
+    { startedAt: "pg/timestamp-date@1" },
+    transaction,
+  );
 
   return event?.startedAt ?? null;
 }
@@ -102,10 +113,12 @@ async function reuseClaim({
     return { decision, recorded: false };
   }
 
-  await transaction.usageRecord.update({
-    data: { countedAt: replayedAt ?? now, sponsorOrganizationId: sponsor?.organizationId ?? null },
-    where: { id: existing.id },
-  });
+  await found(
+    transaction.orm.public.UsageRecord.where({ id: existing.id }).updateAll({
+      countedAt: replayedAt ?? now,
+      sponsorOrganizationId: sponsor?.organizationId ?? null,
+    }),
+  );
 
   return { decision: { status: "allowed" }, recordId: existing.id, recorded: true };
 }
@@ -206,9 +219,11 @@ export async function claimUsageInTransaction({
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<UsageClaim> {
-  const existing = await transaction.usageRecord.findUnique({
-    where: { userUsageTarget: { kind, targetId, userId: viewer.userId } },
-  });
+  const existing = await transaction.orm.public.UsageRecord.where({
+    kind,
+    targetId,
+    userId: viewer.userId,
+  }).first();
 
   const retry = retriesPaidMessage(existing, tutorRevision);
 
@@ -258,23 +273,21 @@ export async function claimUsageInTransaction({
     return { decision: { status: "signUpRequired" }, recorded: false };
   }
 
-  const record = await transaction.usageRecord.create({
-    data: {
-      costMicros,
-      countedAt: kind === "lessonStart" && !preparing ? now : null,
-      createdAt: now,
-      expiresAt,
-      generated,
-      guestSpendMicros: viewer.isGuest ? costMicros : 0,
-      kind,
-      releasedAt: retry ? now : null,
-      seconds: seconds ?? 0,
-      signings: expiresAt ? 1 : null,
-      sponsorOrganizationId: sponsor?.organizationId,
-      targetId: recordTarget,
-      tutorRevision,
-      userId: viewer.userId,
-    },
+  const record = await transaction.orm.public.UsageRecord.create({
+    costMicros,
+    countedAt: kind === "lessonStart" && !preparing ? now : null,
+    createdAt: now,
+    expiresAt,
+    generated,
+    guestSpendMicros: viewer.isGuest ? costMicros : 0,
+    kind,
+    releasedAt: retry ? now : null,
+    seconds: seconds ?? 0,
+    signings: expiresAt ? 1 : null,
+    sponsorOrganizationId: sponsor?.organizationId,
+    targetId: recordTarget,
+    tutorRevision,
+    userId: viewer.userId,
   });
 
   return { decision, recordId: record.id, recorded: true };

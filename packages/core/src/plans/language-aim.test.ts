@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -42,7 +42,7 @@ async function setup(details: Record<string, unknown>, settings: Record<string, 
 }
 
 async function plannedSkills(planId: string): Promise<Set<string | null>> {
-  const items = await prisma.planItem.findMany({ where: { planId } });
+  const items = await prisma.orm.public.PlanItem.where({ planId }).all();
   return new Set(items.flatMap((item) => (item.skillId ? [item.skillId] : [])));
 }
 
@@ -63,9 +63,9 @@ describe("a language goal's aim", () => {
 
     expect(result).toMatchObject({ change: { canUndo: true }, status: "applied" });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      details: { level: "none", targetScore: "B1" },
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ details: { level: "none", targetScore: "B1" } });
 
     const everyday = await plannedSkills(plan.id);
 
@@ -137,9 +137,9 @@ describe("a language goal's aim", () => {
       goalId: goal.id,
     });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      details: { targetScore: "A2" },
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ details: { targetScore: "A2" } });
 
     await expect(plannedSkills(plan.id)).resolves.not.toContain(skills.fluent);
   });
@@ -156,7 +156,7 @@ describe("a language goal's aim", () => {
     expect(planned).not.toContain(skills.trip);
     expect(planned).not.toContain(skills.everyday);
 
-    const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const saved = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
     const graph = saved.graph as { skills: { lessons: number; pastLevel?: true }[] };
 
     const pastLevel = graph.skills.map((skill) => skill.pastLevel ?? false);
@@ -178,7 +178,7 @@ describe("a language goal's aim", () => {
 
   it("refuses an aim for a goal that isn't a language", async () => {
     const { goal } = await setup({ level: "none", targetScore: "A2" }, NEW_PLAN);
-    await prisma.goal.update({ data: { kind: "learn" }, where: { id: goal.id } });
+    await found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ kind: "learn" }));
 
     await expect(
       changeGoalPath({ goalId: goal.id, input: { operations: [{ aim: "B1", kind: "setAim" }] } }),

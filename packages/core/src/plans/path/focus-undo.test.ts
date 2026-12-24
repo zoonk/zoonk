@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, found, prisma } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -23,11 +23,15 @@ import { parsePlanGraph, parsePlanSettings } from "./plan-state";
 const SCIENCES = "Ciências da Natureza e suas Tecnologias";
 
 function lessonOrder(goalId: string) {
-  return prisma.planItem.findMany({
-    orderBy: { position: "asc" },
-    select: { lessonId: true, skillId: true },
-    where: { kind: "lesson", plan: { goalId } },
-  });
+  return prisma.orm.public.PlanItem.where((row) =>
+    and(
+      row.kind.eq("lesson"),
+      row.plan.some((entry) => entry.goalId.eq(goalId)),
+    ),
+  )
+    .orderBy((row) => row.position.asc())
+    .select("lessonId", "skillId")
+    .all();
 }
 
 async function examPersona() {
@@ -39,11 +43,11 @@ async function examPersona() {
     persona: "exam",
   });
 
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
-  const source = await prisma.examBlueprint.findFirstOrThrow({
-    where: { id: goal.examBlueprintId ?? "" },
-  });
+  const source = await prisma.orm.public.ExamBlueprint.where({
+    id: goal.examBlueprintId ?? "",
+  }).firstOrThrow();
 
   const { edition, name, structure, topicFrequency } = toExamText(source);
 
@@ -55,7 +59,7 @@ async function examPersona() {
     topicFrequency,
   });
 
-  await prisma.goal.update({ data: { examBlueprintId: exam.id }, where: { id: goalId } });
+  await found(prisma.orm.public.Goal.where({ id: goalId }).updateAll({ examBlueprintId: exam.id }));
   mockSession(userId);
 
   return { exam, goalId, userId };
@@ -91,7 +95,7 @@ describe("focus Undo across lesson preparation", () => {
       const { exam, goalId, userId } = await examPersona();
       const before = await lessonOrder(goalId);
 
-      await prisma.$transaction((tx) =>
+      await prisma.transaction((tx) =>
         saveExamWords(tx, {
           exam: toExamText(exam),
           examBlueprintId: exam.id,
@@ -137,10 +141,9 @@ describe("focus Undo across lesson preparation", () => {
           decidePathChange({ changeId: edit.changeId, decision: { status: "undone" }, goalId }),
         ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
 
-        const restored = await prisma.plan.findUniqueOrThrow({
-          select: { settings: true },
-          where: { goalId },
-        });
+        const restored = await prisma.orm.public.Plan.where({ goalId })
+          .select("settings")
+          .firstOrThrow();
 
         expect(parsePlanSettings(restored.settings).focusAreas).toStrictEqual([SCIENCES]);
         await expect(lessonOrder(goalId)).resolves.toStrictEqual(before);
@@ -161,7 +164,7 @@ describe("focus Undo across lesson preparation", () => {
     const renamed = "Ciências da Natureza e Tecnologia";
     const { structure } = toExamText(exam);
 
-    const { graph } = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+    const { graph } = await prisma.orm.public.Plan.where({ goalId }).firstOrThrow();
 
     const studied = [...new Set(parsePlanGraph(graph).skills.flatMap(({ area }) => area ?? []))];
 
@@ -204,7 +207,7 @@ describe("focus Undo across lesson preparation", () => {
       decidePathChange({ changeId: edit.changeId, decision: { status: "undone" }, goalId }),
     ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
 
-    const restored = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+    const restored = await prisma.orm.public.Plan.where({ goalId }).firstOrThrow();
     const areas = parsePlanGraph(restored.graph).skills.map((skill) => skill.area);
 
     expect(parsePlanSettings(restored.settings).focusAreas).toStrictEqual([renamed]);

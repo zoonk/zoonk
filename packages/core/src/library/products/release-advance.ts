@@ -1,5 +1,14 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Filter,
+  type TransactionClient,
+  and,
+  not,
+  prisma,
+  queryRows,
+  related,
+  sql,
+} from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getCourseCacheTag } from "../../cache/tags";
 import { toProvenanceData } from "../_utils/library-rows";
@@ -42,17 +51,14 @@ function toReleaseNotes({
 }
 
 async function loadReleaseNotes(releaseId: string) {
-  const release = await prisma.productRelease.findUniqueOrThrow({
-    select: {
-      name: true,
-      product: { select: { name: true, releasesSource: true } },
-      source: true,
-      version: true,
-    },
-    where: { id: releaseId },
-  });
+  const release = await prisma.orm.public.ProductRelease.where({ id: releaseId })
+    .select("name", "version")
+    .include("product", (productRow) => productRow.select("name").include("releasesSource"))
+    .include("source")
+    .firstOrThrow();
 
-  const page = release.source ?? release.product.releasesSource;
+  const product = related(release.product);
+  const page = release.source ?? product.releasesSource;
 
   return {
     name: release.name,
@@ -63,17 +69,21 @@ async function loadReleaseNotes(releaseId: string) {
           text: toReleaseNotes({ ...release, text: page.extractedText }),
         }
       : null,
-    product: release.product.name,
+    product: product.name,
   };
 }
 
 /** Only lessons homed in the course: a general lesson it borrows is never rewritten for one product. */
 function loadCourseLessons(courseId: string) {
-  return prisma.lesson.findMany({
-    orderBy: { id: "asc" },
-    select: { canDo: true, description: true, id: true, summary: true, title: true },
-    where: { contentStatus: "completed", homeChapter: { homeCourseId: courseId } },
-  });
+  return prisma.orm.public.Lesson.where((row) =>
+    and(
+      row.contentStatus.eq("completed"),
+      row.homeChapter.some((homeChapter) => homeChapter.homeCourseId.eq(courseId)),
+    ),
+  )
+    .orderBy((row) => row.id.asc())
+    .select("canDo", "description", "id", "summary", "title")
+    .all();
 }
 
 /** The notes as found, with their page's hash, so every retry compares and records that version. */
@@ -103,13 +113,12 @@ export async function loadReleaseComparison({
   { status: "missing" | "uncomparable" } | { input: ReleaseComparisonInput; status: "ready" }
 > {
   const [course, to, from, lessons] = await Promise.all([
-    prisma.course.findUniqueOrThrow({
-      select: { language: true, uncomparableNotesHash: true, uncomparableReleaseId: true },
-      where: { id: courseId },
-    }),
+    prisma.orm.public.Course.where({ id: courseId })
+      .select("language", "uncomparableNotesHash", "uncomparableReleaseId")
+      .firstOrThrow(),
     loadReleaseNotes(toReleaseId),
     fromReleaseId
-      ? prisma.productRelease.findUnique({ select: { name: true }, where: { id: fromReleaseId } })
+      ? prisma.orm.public.ProductRelease.where({ id: fromReleaseId }).select("name").first()
       : null,
     loadCourseLessons(courseId),
   ]);
@@ -158,9 +167,9 @@ export async function recordUncomparableRelease({
   courseId: string;
   releaseId: string;
 }): Promise<void> {
-  await prisma.course.updateMany({
-    data: { uncomparableNotesHash: contentHash, uncomparableReleaseId: releaseId },
-    where: { id: courseId },
+  await prisma.orm.public.Course.where({ id: courseId }).updateAndCount({
+    uncomparableNotesHash: contentHash,
+    uncomparableReleaseId: releaseId,
   });
 }
 
@@ -180,40 +189,45 @@ async function dropOldPlans({
   keptLessonIds: string[] | null;
   tx: TransactionClient;
 }): Promise<string[]> {
-  const kept = keptLessonIds
-    ? { id: { in: keptLessonIds } }
-    : { contentStatus: "completed" as const };
-
-  const old = { NOT: kept, homeChapter: { homeCourseId: courseId } };
+  const isOld: Filter<"Lesson"> = (lesson) =>
+    and(
+      not(keptLessonIds ? lesson.id.in(keptLessonIds) : lesson.contentStatus.eq("completed")),
+      lesson.homeChapter.some({ homeCourseId: courseId }),
+    );
 
   // A writer then claims a lesson before the move, and loses its claim here, or after it, and plans again.
-  await tx.$queryRaw`
+  await queryRows(
+    sql`
     SELECT lesson.id FROM library_lessons AS lesson
     JOIN library_chapters AS chapter ON chapter.id = lesson.home_chapter_id
     WHERE chapter.home_course_id = ${courseId}::uuid
     ORDER BY lesson.id FOR NO KEY UPDATE OF lesson
-  `;
+  `,
+    {},
+    tx,
+  );
 
-  await tx.lesson.updateMany({
-    data: { contentStatus: "pending" },
-    where: { ...old, contentStatus: "running" },
-  });
+  await tx.orm.public.Lesson.where(isOld)
+    .where({ contentStatus: "running" })
+    .updateAndCount({ contentStatus: "pending" });
 
-  await tx.lesson.updateMany({ data: { specStatus: "pending" }, where: { ...old, NOT: kept } });
+  await tx.orm.public.Lesson.where(isOld).updateAndCount({ specStatus: "pending" });
 
-  const written = await tx.lesson.findMany({
-    select: { id: true },
-    where: { ...old, contentStatus: "completed" },
-  });
+  const written = await tx.orm.public.Lesson.where(isOld)
+    .where({ contentStatus: "completed" })
+    .select("id")
+    .all();
 
   return written.map((lesson) => lesson.id);
 }
 
 async function replayAdvance(comparison: ReleaseComparisonResult): Promise<string[] | null> {
-  const notice = await prisma.sourceChangeNotice.findFirst({
-    include: { reviewFlags: { select: { id: true } } },
-    where: { runId: comparison.provenance.runId, sourceId: comparison.page.sourceId },
-  });
+  const notice = await prisma.orm.public.SourceChangeNotice.where({
+    runId: comparison.provenance.runId,
+    sourceId: comparison.page.sourceId,
+  })
+    .include("reviewFlags", (reviewFlags) => reviewFlags.select("id"))
+    .first();
 
   return notice ? notice.reviewFlags.map((flag) => flag.id) : null;
 }
@@ -237,20 +251,20 @@ export async function advanceCourseRelease({
   fromReleaseId: string | null;
   toReleaseId: string;
 }): Promise<string[] | null> {
-  const { language } = await prisma.course.findUniqueOrThrow({
-    select: { language: true },
-    where: { id: courseId },
-  });
+  const { language } = await prisma.orm.public.Course.where({ id: courseId })
+    .select("language")
+    .firstOrThrow();
 
   const replay = comparison ? await replayAdvance(comparison) : null;
 
   const result =
     replay ??
-    (await prisma.$transaction(async (tx) => {
-      const { count } = await tx.course.updateMany({
-        data: { productReleaseId: toReleaseId },
-        where: { id: courseId, isPinned: false, productReleaseId: fromReleaseId },
-      });
+    (await prisma.transaction(async (tx) => {
+      const count = await tx.orm.public.Course.where({
+        id: courseId,
+        isPinned: false,
+        productReleaseId: fromReleaseId,
+      }).updateAndCount({ productReleaseId: toReleaseId });
 
       if (count === 0) {
         return null;
@@ -266,22 +280,19 @@ export async function advanceCourseRelease({
         return [];
       }
 
-      const notice = await tx.sourceChangeNotice.create({
-        data: {
-          ...toProvenanceData(comparison.provenance),
-          contentHash: comparison.page.contentHash,
-          fields: ["release"],
-          language,
-          message: comparison.whatsNew?.offer ?? comparison.release,
-          previousHash: comparison.page.contentHash,
-          sourceId: comparison.page.sourceId,
-        },
+      const notice = await tx.orm.public.SourceChangeNotice.create({
+        ...toProvenanceData(comparison.provenance),
+        contentHash: comparison.page.contentHash,
+        fields: ["release"],
+        language,
+        message: comparison.whatsNew?.offer ?? comparison.release,
+        previousHash: comparison.page.contentHash,
+        sourceId: comparison.page.sourceId,
       });
 
-      const flags = await tx.contentReviewFlag.createManyAndReturn({
-        data: rewrites.map((lessonId) => ({ lessonId, noticeId: notice.id })),
-        select: { id: true },
-      });
+      const flags = await tx.orm.public.ContentReviewFlag.select("id").createAll(
+        rewrites.map((lessonId) => ({ lessonId, noticeId: notice.id })),
+      );
 
       return flags.map((flag) => flag.id);
     }));

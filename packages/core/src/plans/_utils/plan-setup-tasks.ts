@@ -1,5 +1,12 @@
 import "server-only";
-import { type PlanSetupTask, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type PlanSetupTask,
+  type TransactionClient,
+  executeSql,
+  listOf,
+  prisma,
+  sql,
+} from "@zoonk/db";
 
 type SetupTask = { goalId: string; task: PlanSetupTask };
 
@@ -19,9 +26,12 @@ export async function endPlanSetupTask({
   goalId,
   task,
 }: SetupTask & { db?: TransactionClient }): Promise<boolean> {
-  const ended = await db.$executeRaw`
+  const ended = await executeSql(
+    sql`
     UPDATE plans SET setup_tasks = array_remove(setup_tasks, ${task}::"PlanSetupTask")
-    WHERE goal_id = ${goalId}::uuid AND ${task}::"PlanSetupTask" = ANY(setup_tasks)`;
+    WHERE goal_id = ${goalId}::uuid AND ${task}::"PlanSetupTask" = ANY(setup_tasks)`,
+    db,
+  );
 
   return ended > 0;
 }
@@ -35,6 +45,6 @@ export function endPlanSetupTaskWith(input: SetupTask): (tx: TransactionClient) 
 }
 
 export async function isPlanSetupTaskOwed({ goalId, task }: SetupTask): Promise<boolean> {
-  const plan = await prisma.plan.findUnique({ select: { setupTasks: true }, where: { goalId } });
-  return plan?.setupTasks.includes(task) ?? false;
+  const plan = await prisma.orm.public.Plan.where({ goalId }).select("setupTasks").first();
+  return listOf(plan?.setupTasks ?? null).includes(task);
 }

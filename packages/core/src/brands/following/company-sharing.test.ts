@@ -16,7 +16,7 @@ type Tie = { consentedAt?: Date; followAgreedAt?: Date; followedAt?: Date };
 async function companyFor(userId: string, tie: Tie) {
   const { organization } = await brandSiteFixture({ name: `Harbor Kayaks ${randomUUID()}` });
 
-  await prisma.brandPerson.create({ data: { ...tie, organizationId: organization.id, userId } });
+  await prisma.orm.public.BrandPerson.create({ ...tie, organizationId: organization.id, userId });
 
   return organization;
 }
@@ -33,20 +33,21 @@ async function siteLoginFixture({
   const clientId = `site-${randomUUID()}`;
 
   await Promise.all([
-    prisma.brandDomain.create({
-      data: { challenge: randomUUID(), hostname, organizationId, verifiedAt: new Date() },
+    prisma.orm.public.BrandDomain.create({
+      challenge: randomUUID(),
+      hostname,
+      organizationId,
+      verifiedAt: new Date(),
     }),
-    prisma.oauthClient.create({ data: { clientId, name: hostname, scopes: [SITE_SCOPE] } }),
+    prisma.orm.public.OauthClient.create({ clientId, name: hostname, scopes: [SITE_SCOPE] }),
   ]);
 
-  return prisma.oauthAccessToken.create({
-    data: {
-      clientId,
-      expiresAt: new Date(Date.now() + MS_PER_DAY),
-      scopes: [SITE_SCOPE],
-      token: randomUUID(),
-      userId,
-    },
+  return prisma.orm.public.OauthAccessToken.create({
+    clientId,
+    expiresAt: new Date(Date.now() + MS_PER_DAY),
+    scopes: [SITE_SCOPE],
+    token: randomUUID(),
+    userId,
   });
 }
 
@@ -79,7 +80,11 @@ describe("sharing with companies", () => {
       goalFixture({ organizationId: stopped.id, userId: user.id }),
       siteLoginFixture({ organizationId: stopped.id, userId: user.id }),
       siteLoginFixture({ organizationId: kept.id, userId: user.id }),
-      prisma.brandPerson.create({ data: { ...tie, organizationId: stopped.id, userId: other.id } }),
+      prisma.orm.public.BrandPerson.create({
+        ...tie,
+        organizationId: stopped.id,
+        userId: other.id,
+      }),
     ]);
 
     mockSession(user.id);
@@ -89,14 +94,10 @@ describe("sharing with companies", () => {
     await expect(listSharedCompanies()).resolves.toMatchObject({ companies: [{ id: kept.id }] });
 
     const [person, untouched, logins, plan] = await Promise.all([
-      prisma.brandPerson.findUnique({
-        where: { organizationUser: { organizationId: stopped.id, userId: user.id } },
-      }),
-      prisma.brandPerson.findUnique({
-        where: { organizationUser: { organizationId: stopped.id, userId: other.id } },
-      }),
-      prisma.oauthAccessToken.findMany({ where: { id: { in: [login.id, keptLogin.id] } } }),
-      prisma.goal.findUnique({ where: { id: goal.id } }),
+      prisma.orm.public.BrandPerson.where({ organizationId: stopped.id, userId: user.id }).first(),
+      prisma.orm.public.BrandPerson.where({ organizationId: stopped.id, userId: other.id }).first(),
+      prisma.orm.public.OauthAccessToken.where((row) => row.id.in([login.id, keptLogin.id])).all(),
+      prisma.orm.public.Goal.where({ id: goal.id }).first(),
     ]);
 
     expect(person).toMatchObject({ consentedAt: null, followAgreedAt: null, followedAt: null });

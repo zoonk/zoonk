@@ -43,10 +43,13 @@ export async function announceTestedOutItems({
       return null;
     }
 
-    const announced = await prisma.planChange.findMany({
-      select: { payload: true },
-      where: { kind: "testedOut", planId: context.plan.id, status: "applied" },
-    });
+    const announced = await prisma.orm.public.PlanChange.where({
+      kind: "testedOut",
+      planId: context.plan.id,
+      status: "applied",
+    })
+      .select("payload")
+      .all();
 
     const named = new Set(
       announced.flatMap((change) => parsePlanChangePayload(change.payload).planItemIds),

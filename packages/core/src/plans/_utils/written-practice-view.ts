@@ -1,4 +1,4 @@
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, jsonAt, or, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { toChosenStructure } from "../../exams/choices/exam-choices";
 import { unfinishedExtraWritingWhere } from "../../exams/essays/_utils/extra-writing-blocks";
@@ -64,14 +64,13 @@ async function loadWriteActions({
   const { id: goalId, userId } = goal;
 
   const [blocks, limit] = await Promise.all([
-    prisma.studySessionBlock.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: { id: true, payload: true },
-      where: {
-        ...unfinishedExtraWritingWhere({ goalId, userId }),
-        OR: tasks.map(({ key }) => ({ payload: { equals: key, path: ["writing", "taskKey"] } })),
-      },
-    }),
+    prisma.orm.public.StudySessionBlock.where(unfinishedExtraWritingWhere({ goalId, userId }))
+      .where((block, tools) =>
+        or(...tasks.map(({ key }) => jsonAt(tools, block.payload, ["writing", "taskKey"]).eq(key))),
+      )
+      .orderBy([(block) => block.createdAt.desc(), (block) => block.id.desc()])
+      .select("id", "payload")
+      .all(),
     getRequestInstant().then((date) =>
       readExtraWritingLimit(
         userId,

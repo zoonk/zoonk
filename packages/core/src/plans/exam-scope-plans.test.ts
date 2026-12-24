@@ -36,7 +36,7 @@ async function planAreas(examSubjects: string[]) {
 
   await createGoalPath({ goalId: goal.id, graph: library.graph });
 
-  const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+  const saved = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
   return parsePlanGraph(saved.graph).skills.map((skill) => skill.area);
 }
 

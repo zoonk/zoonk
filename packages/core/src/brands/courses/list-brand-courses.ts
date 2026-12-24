@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { queryRows, sql } from "@zoonk/db";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { LIST_PAGE_SIZE, countPages, getPageOffset, toListPage } from "../_utils/list-page";
@@ -34,7 +34,8 @@ export async function listBrandCourses({
 
   const page = toListPage(askedPage);
 
-  const rows = await prisma.$queryRaw<(ListedCourse & { total: number })[]>`
+  const rows = await queryRows(
+    sql`
     SELECT
       course.id,
       course.language,
@@ -65,7 +66,17 @@ export async function listBrandCourses({
     GROUP BY course.id
     ORDER BY people DESC, course.title, course.id
     LIMIT ${LIST_PAGE_SIZE} OFFSET ${getPageOffset(page)}
-  `;
+  `,
+    {
+      hasWaiting: "pg/bool@1",
+      id: "pg/text@1",
+      language: "pg/text@1",
+      people: "pg/int4@1",
+      teamOnly: "pg/bool@1",
+      title: "pg/text@1",
+      total: "pg/int4@1",
+    },
+  );
 
   return {
     courses: rows.map(({ hasWaiting, id, language, people, teamOnly, title }) => ({

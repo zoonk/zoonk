@@ -14,11 +14,12 @@ export async function findFirstOpening({
 
   const first =
     goalIds &&
-    (await prisma.learningEvent.findFirst({
-      orderBy: { startedAt: "asc" },
-      select: { startedAt: true },
-      where: lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
-    }));
+    (await prisma.orm.public.LearningEvent.where(
+      lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
+    )
+      .orderBy((row) => row.startedAt.asc())
+      .select("startedAt")
+      .first());
 
   return first?.startedAt;
 }
@@ -33,10 +34,10 @@ export async function sumBrainPower({
   localDate?: Date;
   userId: string;
 }): Promise<number> {
-  const earned = await prisma.learningEvent.aggregate({
-    _sum: { brainPower: true },
-    where: { goalId: { in: [...goalIds] }, localDate, userId },
-  });
+  const earned = await prisma.orm.public.LearningEvent.where({ userId })
+    .where((run) => run.goalId.in([...goalIds]))
+    .with((runs) => localDate && runs.where({ localDate }))
+    .aggregate((aggregate) => ({ brainPower: aggregate.sum("brainPower") }));
 
-  return earned._sum.brainPower ?? 0;
+  return earned.brainPower ?? 0;
 }

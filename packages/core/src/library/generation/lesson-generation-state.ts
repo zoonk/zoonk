@@ -1,5 +1,5 @@
 import "server-only";
-import { type Lesson, type TransactionClient, prisma } from "@zoonk/db";
+import { type Lesson, type TransactionClient, and, countRows, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { releaseUnplayedLessons } from "../../entitlements/_utils/release-unplayed-lessons";
@@ -42,16 +42,9 @@ export async function getLessonGenerationStates(
     return new Map();
   }
 
-  const lessons = await client.lesson.findMany({
-    select: {
-      contentRunId: true,
-      contentStatus: true,
-      heldBackDrafts: true,
-      id: true,
-      setAsideAt: true,
-    },
-    where: { id: { in: [...lessonIds] } },
-  });
+  const lessons = await client.orm.public.Lesson.where((row) => row.id.in([...lessonIds]))
+    .select("contentRunId", "contentStatus", "heldBackDrafts", "id", "setAsideAt")
+    .all();
 
   return new Map(lessons.map((lesson) => [lesson.id, toLessonGenerationState(lesson)]));
 }
@@ -82,24 +75,23 @@ export async function isLessonSavedByRun({
   lessonId: string;
   workflowRunId: string;
 }): Promise<boolean> {
-  const saved = await prisma.lesson.count({
-    where: {
-      contentRunId: workflowRunId,
-      contentStatus: { in: ["running", "completed"] },
-      id: lessonId,
-      steps: { some: CURRENT_STEPS },
-    },
-  });
+  const saved = await countRows(
+    prisma.orm.public.Lesson.where((row) =>
+      and(
+        row.contentRunId.eq(workflowRunId),
+        row.contentStatus.in(["running", "completed"]),
+        row.id.eq(lessonId),
+        row.steps.some(CURRENT_STEPS),
+      ),
+    ),
+  );
 
   return saved > 0;
 }
 
 /** The run that holds the lesson's plan claim, so a claim whose run has died can be released. */
 export async function readLessonSpecRunId(lessonId: string): Promise<string | null> {
-  const lesson = await prisma.lesson.findUnique({
-    select: { specRunId: true },
-    where: { id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId }).select("specRunId").first();
 
   return lesson?.specRunId ?? null;
 }
@@ -111,9 +103,13 @@ export async function isLessonSpecSavedByRun({
   lessonId: string;
   workflowRunId: string;
 }): Promise<boolean> {
-  const saved = await prisma.lesson.count({
-    where: { id: lessonId, specRunId: workflowRunId, specStatus: "completed" },
-  });
+  const saved = await countRows(
+    prisma.orm.public.Lesson.where({
+      id: lessonId,
+      specRunId: workflowRunId,
+      specStatus: "completed",
+    }),
+  );
 
   return saved > 0;
 }
@@ -126,20 +122,20 @@ export async function completeLessonContent({
   lessonId: string;
   workflowRunId: string;
 }): Promise<boolean> {
-  const { count } = await prisma.lesson.updateMany({
-    data: { contentStatus: "completed" },
-    where: { contentRunId: workflowRunId, contentStatus: "running", id: lessonId },
-  });
+  const count = await prisma.orm.public.Lesson.where({
+    contentRunId: workflowRunId,
+    contentStatus: "running",
+    id: lessonId,
+  }).updateAndCount({ contentStatus: "completed" });
 
   if (count > 0) {
     revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
     return true;
   }
 
-  const lesson = await prisma.lesson.findUnique({
-    select: { contentRunId: true, contentStatus: true },
-    where: { id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId })
+    .select("contentRunId", "contentStatus")
+    .first();
 
   return lesson?.contentStatus === "completed" && lesson.contentRunId === workflowRunId;
 }
@@ -153,24 +149,20 @@ export async function releaseStaleLessonClaims({
   setAside?: boolean;
   staleRunId: string;
 }): Promise<boolean> {
-  const { released, tags: usageTags } = await prisma.$transaction(async (tx) => {
+  const { released, tags: usageTags } = await prisma.transaction(async (tx) => {
     const [content, spec] = await Promise.all([
-      tx.lesson.updateMany({
-        data: { contentStatus: "failed", ...(setAside && { setAsideAt: new Date() }) },
-        where: {
-          contentRunId: staleRunId,
-          contentStatus: { in: ["pending", "running"] },
-          id: lessonId,
-        },
-      }),
-      tx.lesson.updateMany({
-        data: { specStatus: "failed" },
-        where: { id: lessonId, specRunId: staleRunId, specStatus: "running" },
-      }),
+      tx.orm.public.Lesson.where({ contentRunId: staleRunId, id: lessonId })
+        .where((lesson) => lesson.contentStatus.in(["pending", "running"]))
+        .updateAndCount({ contentStatus: "failed", ...(setAside && { setAsideAt: new Date() }) }),
+      tx.orm.public.Lesson.where({
+        id: lessonId,
+        specRunId: staleRunId,
+        specStatus: "running",
+      }).updateAndCount({ specStatus: "failed" }),
     ]);
 
-    const tags = content.count && setAside ? await releaseUnplayedLessons(tx, lessonId) : [];
-    return { released: content.count + spec.count > 0, tags };
+    const tags = content > 0 && setAside ? await releaseUnplayedLessons(tx, lessonId) : [];
+    return { released: content + spec > 0, tags };
   });
 
   if (released) {

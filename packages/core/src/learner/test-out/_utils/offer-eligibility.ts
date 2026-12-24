@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, jsonAt, or, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { CAPSULE_LEDGER_KIND } from "../../../milestones/award-milestones";
@@ -42,18 +42,20 @@ export async function loadBlockedTestOutChapters({
 
   const [plan, tests] = await Promise.all([
     loadTestOutPlan(goalId, known),
-    prisma.learningEvent.findMany({
-      orderBy: { endedAt: "desc" },
-      where: {
-        OR: chapterIds.map((chapterId) => ({
-          contentIds: { equals: chapterId, path: ["chapterId"] },
-        })),
-        endedAt: { gte: start, lte: now },
-        goalId,
-        lessonKind: "testOut",
-        userId,
-      },
-    }),
+    prisma.orm.public.LearningEvent.where({ goalId, lessonKind: "testOut", userId })
+      .where((event, tools) =>
+        and(
+          or(
+            ...chapterIds.map((chapterId) =>
+              jsonAt(tools, event.contentIds, ["chapterId"]).eq(chapterId),
+            ),
+          ),
+          event.endedAt.gte(start),
+          event.endedAt.lte(now),
+        ),
+      )
+      .orderBy((event) => event.endedAt.desc())
+      .all(),
   ]);
 
   const nothingToSkip = chapterIds.filter(
@@ -68,11 +70,16 @@ export async function loadBlockedTestOutChapters({
   }
 
   const [plannedLessons, chapterLessons] = await Promise.all([
-    prisma.planItem.findMany({
-      select: { chapterId: true, lessonId: true },
-      where: { chapterId: { in: [...chapterIds] }, lessonId: { not: null }, plan: { goalId } },
-    }),
-    prisma.chapterLesson.findMany({ where: { chapterId: { in: [...chapterIds] } } }),
+    prisma.orm.public.PlanItem.where((row) =>
+      and(
+        row.chapterId.in([...chapterIds]),
+        row.lessonId.isNotNull(),
+        row.plan.some((entry) => entry.goalId.eq(goalId)),
+      ),
+    )
+      .select("chapterId", "lessonId")
+      .all(),
+    prisma.orm.public.ChapterLesson.where((row) => row.chapterId.in([...chapterIds])).all(),
   ]);
 
   const lessons = [...plannedLessons, ...chapterLessons];
@@ -81,21 +88,21 @@ export async function loadBlockedTestOutChapters({
   const studied =
     lessonIds.length === 0
       ? []
-      : await prisma.learningEvent.findMany({
-          where: {
-            AND: [
-              {
-                OR: lessonIds.map((lessonId) => ({
-                  contentIds: { equals: lessonId, path: ["lessonId"] },
-                })),
-              },
-              { OR: [{ lessonKind: null }, { lessonKind: { not: CAPSULE_LEDGER_KIND } }] },
-            ],
-            endedAt: { gte: start, lte: now },
-            kind: { in: ["lesson", "review"] },
-            userId,
-          },
-        });
+      : await prisma.orm.public.LearningEvent.where({ userId })
+          .where((event, tools) =>
+            and(
+              or(
+                ...lessonIds.map((lessonId) =>
+                  jsonAt(tools, event.contentIds, ["lessonId"]).eq(lessonId),
+                ),
+              ),
+              or(event.lessonKind.isNull(), event.lessonKind.neq(CAPSULE_LEDGER_KIND)),
+              event.endedAt.gte(start),
+              event.endedAt.lte(now),
+              event.kind.in(["lesson", "review"]),
+            ),
+          )
+          .all();
 
   return new Set([
     ...nothingToSkip,

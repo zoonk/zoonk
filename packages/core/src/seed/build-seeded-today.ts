@@ -43,7 +43,7 @@ export async function buildSeededToday({
   today: SeededToday;
 }): Promise<void> {
   const { now } = today;
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
   const facts = await loadPathFacts({ goal, now });
   const blocks = facts ? await planToday({ facts, goal, now }) : [];
 
@@ -59,16 +59,22 @@ export async function buildSeededToday({
     missions: missions ?? {},
   });
 
-  const finished = await prisma.studySessionBlock.findMany({
-    where: { sessionId: today.sessionId, status: "completed" },
-  });
+  const finished = await prisma.orm.public.StudySessionBlock.where({
+    sessionId: today.sessionId,
+    status: "completed",
+  }).all();
 
   await Promise.all(
-    finished.map((block) =>
-      prisma.planItem.updateMany({
-        data: { completedAt: block.completedAt, status: "done" },
-        where: { id: readBlockPayload(block).planItemId ?? "", plan: { goalId }, status: "todo" },
-      }),
-    ),
+    finished.flatMap((block) => {
+      const { planItemId } = readBlockPayload(block);
+
+      return planItemId
+        ? [
+            prisma.orm.public.PlanItem.where({ id: planItemId, status: "todo" })
+              .where((item) => item.plan.some({ goalId }))
+              .updateAndCount({ completedAt: block.completedAt, status: "done" }),
+          ]
+        : [];
+    }),
   );
 }

@@ -18,10 +18,12 @@ async function verifyAudienceReplacement({
   tx: TransactionClient;
 }): Promise<void> {
   const [goal, lesson] = await Promise.all([
-    tx.goal.findUniqueOrThrow({ where: { id: goalId } }),
-    tx.lesson.findUnique({
-      where: { contentStatus: "completed", id: opening.lessonId, setAsideAt: null },
-    }),
+    tx.orm.public.Goal.where({ id: goalId }).firstOrThrow(),
+    tx.orm.public.Lesson.where({
+      contentStatus: "completed",
+      id: opening.lessonId,
+      setAsideAt: null,
+    }).first(),
   ]);
 
   if (!lesson) {
@@ -70,9 +72,11 @@ export async function verifyGoalRebuild({
     return;
   }
 
-  const owed = await tx.followUp.findUnique({
-    where: { id: followUp.id, key: goalId, kind: "rebuildGoalCurriculum" },
-  });
+  const owed = await tx.orm.public.FollowUp.where({
+    id: followUp.id,
+    key: goalId,
+    kind: "rebuildGoalCurriculum",
+  }).first();
 
   if (!owed || owed.revision !== followUp.revision || owed.failedAt) {
     throw new Error(

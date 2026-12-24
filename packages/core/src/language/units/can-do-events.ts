@@ -17,16 +17,15 @@ async function loadWonCallUnitIds({
   exceptId?: string;
   userId: string;
 }): Promise<Set<string>> {
-  const calls = await db.languageConversation.findMany({
-    select: { chapterId: true },
-    where: {
-      chapterId: { in: [...chapterIds] },
-      id: exceptId ? { not: exceptId } : undefined,
-      status: "completed",
-      unitEvidence: true,
-      userId,
-    },
-  });
+  const calls = await db.orm.public.LanguageConversation.where({
+    status: "completed",
+    unitEvidence: true,
+    userId,
+  })
+    .where((call) => call.chapterId.in([...chapterIds]))
+    .with((rows) => exceptId && rows.where((call) => call.id.neq(exceptId)))
+    .select("chapterId")
+    .all();
 
   return new Set(calls.flatMap((call) => (call.chapterId ? [call.chapterId] : [])));
 }
@@ -141,10 +140,9 @@ export async function trackCallCanDos({
     return;
   }
 
-  const goal = await prisma.goal.findFirst({
-    select: { id: true, primaryCourseId: true },
-    where: { id: goalId, kind: "language", userId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId, kind: "language", userId })
+    .select("id", "primaryCourseId")
+    .first();
 
   const unit = goal
     ? await findUnitReachedByCall({ chapterId, conversationId, goal, userId })

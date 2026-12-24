@@ -1,5 +1,6 @@
-import "server-only";
 import { type ProposeTeachingChange } from "@zoonk/ai/tasks/tutor/goal-tutor-cards";
+import "server-only";
+import { and, found } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLearningProfileCacheTag } from "../../cache/tags";
 import { getLearnerScope } from "../../learner/_utils/learner-scope";
@@ -50,21 +51,22 @@ export async function proposeTeachingChange({
   const { form } = teaching;
 
   const result = await writeLearnerChange<Proposal>({ userId }, async (tx) => {
-    const current = await tx.lessonQuestion.findFirst({
-      select: { teachingChange: { include: { figure: true } } },
-      where: {
-        generationRevision: revision,
-        goalId,
-        id: questionId,
-        status: "running",
-        thread: { userId },
-      },
-    });
+    const current = await tx.orm.public.LessonQuestion.where((row) =>
+      and(
+        row.generationRevision.eq(revision),
+        row.goalId.eq(goalId),
+        row.id.eq(questionId),
+        row.status.eq("running"),
+        row.thread.some((thread) => thread.userId.eq(userId)),
+      ),
+    )
+      .select("id")
+      .include("teachingChange", (teachingChange) => teachingChange.include("figure"))
+      .first();
 
-    const step = await tx.step.findFirst({
-      select: { kind: true },
-      where: { ...CURRENT_STEPS, id: stepId },
-    });
+    const step = await tx.orm.public.Step.where({ ...CURRENT_STEPS, id: stepId })
+      .select("kind")
+      .first();
 
     if (!current || !step) {
       return unchanged({ status: "notPossible" as const });
@@ -87,8 +89,12 @@ export async function proposeTeachingChange({
 
     const previewStepId = step.kind === "explanation" ? stepId : undefined;
 
-    const change = await tx.teachingChange.create({
-      data: { form, goalId, questionId, text, userId },
+    const change = await tx.orm.public.TeachingChange.create({
+      form,
+      goalId,
+      questionId,
+      text,
+      userId,
     });
 
     if (teaching.scope === "standing") {
@@ -101,16 +107,18 @@ export async function proposeTeachingChange({
       await claimFigures({ batches: [{ stepIds: [previewStepId] }], form, tx, userId });
     }
 
-    const saved = previewStepId
-      ? await tx.teachingChange.update({
-          data: { figure: { connect: { stepId_form: { form, stepId: previewStepId } } } },
-          include: { figure: true },
-          where: { id: change.id },
-        })
+    const drawn = previewStepId
+      ? await tx.orm.public.TutorFigure.where({ form, stepId: previewStepId }).firstOrThrow()
       : null;
 
+    if (drawn) {
+      await found(
+        tx.orm.public.TeachingChange.where({ id: change.id }).updateAll({ figureId: drawn.id }),
+      );
+    }
+
     const status = teaching.scope === "standing" ? "applied" : "proposed";
-    const figure = toTutorFigureView(saved?.figure ?? null);
+    const figure = toTutorFigureView(drawn);
 
     const card = {
       change: toTeachingChangeView({ change: { ...change, status }, figure }),

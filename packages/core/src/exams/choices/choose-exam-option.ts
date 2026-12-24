@@ -1,4 +1,4 @@
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, found, prisma } from "@zoonk/db";
 import "server-only";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
@@ -129,10 +129,11 @@ async function applyChoices({
     write: async (tx) => {
       await markPlanWrite(tx, context.plan);
 
-      await tx.plan.update({
-        data: { settings: applied.state.settings },
-        where: { id: context.plan.id },
-      });
+      await found(
+        tx.orm.public.Plan.where({ id: context.plan.id }).updateAll({
+          settings: applied.state.settings,
+        }),
+      );
     },
   });
 

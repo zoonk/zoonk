@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, executeSql, sql } from "@zoonk/db";
 import { awardCourseCertificates } from "../../certificates/_utils/award-course-certificate";
 import { awardLanguageLevelCertificates } from "../../certificates/_utils/award-language-certificates";
 import { loadExamWritingSkillIdsForLearner } from "../writing-skills";
@@ -37,7 +37,7 @@ async function insertTestedOutStandIns(
     testedOutAt,
   }: { goalId: string; skills: readonly LeftOutSkill[]; testedOutAt: Date },
 ): Promise<string[]> {
-  const plan = await tx.plan.findUnique({ select: { id: true }, where: { goalId } });
+  const plan = await tx.orm.public.Plan.where({ goalId }).select("id").first();
 
   if (!plan) {
     return [];
@@ -45,21 +45,20 @@ async function insertTestedOutStandIns(
 
   const skillIds = skills.map((skill) => skill.id);
 
-  const last = await tx.planItem.findFirst({
-    orderBy: { position: "desc" },
-    select: { position: true },
-    where: { planId: plan.id },
-  });
+  const last = await tx.orm.public.PlanItem.where({ planId: plan.id })
+    .orderBy((row) => row.position.desc())
+    .select("position")
+    .first();
 
-  const planned = await tx.planItem.findMany({
-    select: { skillId: true },
-    where: { planId: plan.id, skillId: { in: skillIds } },
-  });
+  const planned = await tx.orm.public.PlanItem.where((row) =>
+    and(row.planId.eq(plan.id), row.skillId.in(skillIds)),
+  )
+    .select("skillId")
+    .all();
 
-  const names = await tx.skill.findMany({
-    select: { id: true, name: true },
-    where: { id: { in: skillIds } },
-  });
+  const names = await tx.orm.public.Skill.where((row) => row.id.in(skillIds))
+    .select("id", "name")
+    .all();
 
   const plannedIds = new Set(planned.map((item) => item.skillId));
   const missing = skills.filter((skill) => !plannedIds.has(skill.id));
@@ -68,12 +67,12 @@ async function insertTestedOutStandIns(
     return [];
   }
 
-  await tx.$executeRaw`UPDATE plans SET version = version + 1 WHERE id = ${plan.id}::uuid`;
+  await executeSql(sql`UPDATE plans SET version = version + 1 WHERE id = ${plan.id}::uuid`, tx);
   const after = (last?.position ?? -1) + 1;
   const nameOf = new Map(names.map((skill) => [skill.id, skill.name]));
 
-  const created = await tx.planItem.createManyAndReturn({
-    data: missing.map((skill, index) => ({
+  const created = await tx.orm.public.PlanItem.select("id").createAll(
+    missing.map((skill, index) => ({
       completedAt: testedOutAt,
       kind: "lesson" as const,
       planId: plan.id,
@@ -82,8 +81,7 @@ async function insertTestedOutStandIns(
       status: "testedOut" as const,
       titleSnapshot: nameOf.get(skill.id) ?? "",
     })),
-    select: { id: true },
-  });
+  );
 
   return created.map((item) => item.id);
 }
@@ -103,7 +101,7 @@ export async function testOutKnownPlanItems(
   sharedItemIds: string[];
   standInIds: string[];
 }> {
-  const goal = await tx.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = await tx.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
   const written = await loadExamWritingSkillIdsForLearner({
     skillIds: [...input.knownSkillIds],
@@ -119,11 +117,11 @@ export async function testOutKnownPlanItems(
 
   const otherPlans =
     knownSkillIds.size > 0
-      ? await tx.plan.findMany({
-          where: {
-            goal: { id: { not: goalId }, status: { not: "archived" }, userId: goal.userId },
-          },
-        })
+      ? await tx.orm.public.Plan.where((row) =>
+          row.goal.some((entry) =>
+            and(entry.id.neq(goalId), entry.status.neq("archived"), entry.userId.eq(goal.userId)),
+          ),
+        ).all()
       : [];
 
   const others = await Promise.all(
@@ -136,11 +134,15 @@ export async function testOutKnownPlanItems(
 
   const updated =
     allIds.length > 0
-      ? await tx.planItem.updateManyAndReturn({
-          data: { completedAt: testedOutAt, status: "testedOut" },
-          select: { id: true, kind: true, planId: true },
-          where: { id: { in: allIds }, plan: { goal: { userId: goal.userId } }, status: "todo" },
-        })
+      ? await tx.orm.public.PlanItem.where((row) =>
+          and(
+            row.id.in(allIds),
+            row.plan.some((entry) => entry.goal.some((goalRow) => goalRow.userId.eq(goal.userId))),
+            row.status.eq("todo"),
+          ),
+        )
+          .select("id", "kind", "planId")
+          .updateAll({ completedAt: testedOutAt, status: "testedOut" })
       : [];
 
   const standInIds =

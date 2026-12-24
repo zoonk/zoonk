@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type MockExam, prisma } from "@zoonk/db";
+import { type MockExam, found, prisma, toJson } from "@zoonk/db";
 import { anotherLiveConversation } from "../../../language/conversations/_test-utils/live-call-fixture";
 import { examSpeakingScenarioSchema } from "../../../language/conversations/conversation-contract";
 import {
@@ -79,15 +79,13 @@ export function speakingSittingFixture({
   status?: MockExam["status"];
   userId: string;
 }) {
-  return prisma.mockExam.create({
-    data: {
-      conditions: sittingConditions({ itemIds, sectionId }),
-      finishedAt: status === "finished" ? new Date() : null,
-      sectionIndex: 1,
-      sectionStartedAt,
-      status,
-      userId,
-    },
+  return prisma.orm.public.MockExam.create({
+    conditions: toJson(sittingConditions({ itemIds, sectionId })),
+    finishedAt: status === "finished" ? new Date() : null,
+    sectionIndex: 1,
+    sectionStartedAt,
+    status,
+    userId,
   });
 }
 
@@ -106,8 +104,8 @@ export async function examTaskCallFixture({
   const call = await anotherLiveConversation({ kind: "examSpeaking", userId });
   const scenario = examSpeakingScenarioSchema.parse(call.scenario);
 
-  return prisma.languageConversation.update({
-    data: {
+  return found(
+    prisma.orm.public.LanguageConversation.where({ id: call.id }).updateAll({
       scenario: { ...scenario, examTask: { ...scenario.examTask, task } },
       sectionId,
       status,
@@ -117,7 +115,6 @@ export async function examTaskCallFixture({
         objectivesMet: ["Tarea 1"],
         spokenSeconds: 120,
       }),
-    },
-    where: { id: call.id },
-  });
+    }),
+  );
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, found, related } from "@zoonk/db";
 import { trackPlanEdited } from "../analytics/track-plan-edited";
 import { oweGoalLessons } from "../follow-ups/owe-goal-lessons";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
@@ -76,29 +76,28 @@ async function editLessons({
   const { goal, plan } = context;
   const visible = libraryRowsVisibleTo(goal.userId);
 
-  const chapter = await tx.chapter.findFirst({
-    select: {
-      lessons: {
-        orderBy: { position: "asc" },
-        select: { lesson: { select: { id: true, setAsideAt: true, title: true } } },
-        where: { lesson: visible },
-      },
-    },
-    where: {
-      ...visible,
-      id: chapterId,
-      ...(goal.kind === "language" && {
-        language: goal.language,
-        targetLanguage: goal.targetLanguage,
-      }),
-    },
-  });
+  const chapter = await tx.orm.public.Chapter.where({ id: chapterId })
+    .where(visible)
+    .with(
+      (query) =>
+        goal.kind === "language" &&
+        query.where({ language: goal.language, targetLanguage: goal.targetLanguage }),
+    )
+    .select("id")
+    .include("lessons", (entries) =>
+      entries
+        .where((entry) => entry.lesson.some(visible))
+        .orderBy((entry) => entry.position.asc())
+        .select("lessonId")
+        .include("lesson", (lessons) => lessons.select("id", "setAsideAt", "title")),
+    )
+    .first();
 
   if (!chapter) {
     return "notFound";
   }
 
-  const lessons = chapter.lessons.map((row) => row.lesson);
+  const lessons = chapter.lessons.map((row) => related(row.lesson));
 
   const { graph } = context.state;
 
@@ -149,15 +148,14 @@ async function editLessons({
     ],
   };
 
-  await tx.plan.update({
-    data: {
-      inputVersion: { increment: 1 },
+  await found(
+    tx.orm.public.Plan.where({ id: plan.id }).updateAll((current, { fns }) => ({
+      inputVersion: fns.add(current.inputVersion, 1),
       inputsKey: pathInputsKey({ goal, items, state: { ...context.state, settings } }),
       settings,
-      version: { increment: 1 },
-    },
-    where: { id: plan.id },
-  });
+      version: fns.add(current.version, 1),
+    })),
+  );
 
   await savePathItems({ context, items, tx });
   await oweGoalLessons({ db: tx, goalId: goal.id, userId: goal.userId });

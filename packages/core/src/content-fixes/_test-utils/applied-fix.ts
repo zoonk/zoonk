@@ -16,19 +16,17 @@ export function appliedFixFixture({
   unit?: ContentFixUnit;
   unitId: string;
 }) {
-  return prisma.contentFix.create({
-    data: {
-      batchId: randomUUID(),
-      changes,
-      decidedAt,
-      deciderId,
-      effects: [],
-      media: [],
-      proposerClientId: "test",
-      reason: "Test fix",
-      status: "applied",
-      unit,
-      unitId,
-    },
+  return prisma.orm.public.ContentFix.create({
+    batchId: randomUUID(),
+    changes,
+    decidedAt,
+    deciderId,
+    effects: [],
+    media: [],
+    proposerClientId: "test",
+    reason: "Test fix",
+    status: "applied",
+    unit,
+    unitId,
   });
 }

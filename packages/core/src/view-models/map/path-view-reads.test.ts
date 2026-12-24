@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, found, prisma } from "@zoonk/db";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
 import { session as sessionBoundary } from "../../_test-utils/test-boundaries";
@@ -20,7 +20,7 @@ describe("ordered goal views", () => {
     });
 
     sessionBoundary.getSession.mockResolvedValue({ user: { id: userId } });
-    const saved = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+    const saved = await prisma.orm.public.Plan.where({ goalId }).firstOrThrow();
 
     const reads = await countDatabaseStatements(() =>
       Promise.all([
@@ -42,7 +42,7 @@ describe("ordered goal views", () => {
       "ready",
     ]);
 
-    await expect(prisma.plan.findUnique({ where: { goalId } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.Plan.where({ goalId }).first()).resolves.toMatchObject({
       inputsKey: saved.inputsKey,
       version: saved.version,
     });
@@ -68,10 +68,11 @@ describe("ordered goal views", () => {
     const first = pick(chapters, 0).chapter;
     const next = pick(chapters, 1).chapter;
 
-    await prisma.planItem.update({
-      data: { status: "testedOut" },
-      where: { id: pick(items, 0).id },
-    });
+    await found(
+      prisma.orm.public.PlanItem.where({ id: pick(items, 0).id }).updateAll({
+        status: "testedOut",
+      }),
+    );
 
     const { result, writes } = await countDatabaseStatements(() =>
       getPathChapterView({ chapterId: first.id, goalId: goal.id }),
@@ -96,10 +97,13 @@ describe("ordered goal views", () => {
       pathChapterViewSchema.safeParse(result.status === "ready" && result.chapter).success,
     ).toBe(true);
 
-    await prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { chapterId: first.id, kind: "lesson", plan: { goalId: goal.id } },
-    });
+    await prisma.orm.public.PlanItem.where((row) =>
+      and(
+        row.chapterId.eq(first.id),
+        row.kind.eq("lesson"),
+        row.plan.some((plan) => plan.goalId.eq(goal.id)),
+      ),
+    ).updateAndCount({ status: "done" });
 
     await expect(
       getPathChapterView({ chapterId: next.id, goalId: goal.id }),

@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, executeSql, sql } from "@zoonk/db";
 import { lessonStepAnswerSchema } from "../../lesson-player/contract";
 import { type MistakeReplay, readMistakeReplay } from "../mistake-replay";
 import { type RecordedMistakeSnapshot } from "../mistake-snapshot";
@@ -37,7 +37,8 @@ export async function saveRefreshedMistakes(
 
   const now = new Date().toISOString();
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE mistakes AS entry
     SET fixed_at = CASE WHEN change.fixed THEN ${now}::timestamp ELSE entry.fixed_at END,
       snapshot = change.snapshot,
@@ -51,5 +52,7 @@ export async function saveRefreshedMistakes(
       ${mistakes.map((mistake) => mistake.movedToStepId)}::uuid[]
     ) AS change(id, fixed, snapshot, step_id)
     WHERE entry.id = change.id
-  `;
+  `,
+    tx,
+  );
 }

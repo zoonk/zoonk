@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma, queryRows, sql } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -16,7 +16,7 @@ import {
   unnoticedSourceChangeFixture,
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { holdLessonLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { claimLibraryGeneration } from "../claims/generation-claim";
 import { completeLessonContent } from "../generation/lesson-generation-state";
@@ -146,10 +146,11 @@ describe(listCoursesBehind, () => {
       mainCourse(),
     ]);
 
-    await prisma.course.update({
-      data: { productReleaseId: current.second.id },
-      where: { id: current.course.id },
-    });
+    await found(
+      prisma.orm.public.Course.where({ id: current.course.id }).updateAll({
+        productReleaseId: current.second.id,
+      }),
+    );
 
     await Promise.all([
       follow(byPrimary.course.id),
@@ -183,7 +184,7 @@ describe(loadCourseRelease, () => {
 
     const [lesson] = await homedLessons(course.id, 1);
     const notice = await sourceChangeNoticeFixture({ sourceId: page.id });
-    await prisma.contentReviewFlag.create({ data: { lessonId: lesson?.id, noticeId: notice.id } });
+    await prisma.orm.public.ContentReviewFlag.create({ lessonId: lesson?.id, noticeId: notice.id });
 
     await expect(loadCourseRelease({ courseId: course.id })).resolves.toStrictEqual({
       status: "rewriting",
@@ -257,21 +258,24 @@ describe(advanceCourseRelease, () => {
       comparison: comparison(page, { keptLessonIds: [kept?.id ?? ""] }),
     });
 
-    const flags = await prisma.contentReviewFlag.findMany({ where: { id: { in: advance ?? [] } } });
+    const flags = await prisma.orm.public.ContentReviewFlag.where((row) =>
+      row.id.in(advance ?? []),
+    ).all();
 
     expect(flags.map((flag) => flag.lessonId)).toStrictEqual([changed?.id]);
 
-    const lessons = await prisma.lesson.findMany({
-      select: { id: true, specStatus: true },
-      where: { id: { in: [changed?.id ?? "", kept?.id ?? ""] } },
-    });
+    const lessons = await prisma.orm.public.Lesson.where((row) =>
+      row.id.in([changed?.id ?? "", kept?.id ?? ""]),
+    )
+      .select("id", "specStatus")
+      .all();
 
     expect(
       Object.fromEntries(lessons.map((lesson) => [lesson.id, lesson.specStatus])),
     ).toStrictEqual({ [changed?.id ?? ""]: "pending", [kept?.id ?? ""]: "completed" });
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: course.id } }),
+      prisma.orm.public.Course.where({ id: course.id }).firstOrThrow(),
     ).resolves.toMatchObject({ productReleaseId: second.id });
   });
 
@@ -342,12 +346,14 @@ describe(advanceCourseRelease, () => {
       comparison: comparison(page, { keptLessonIds: compared.lessons.map(({ id }) => id) }),
     });
 
-    const flags = await prisma.contentReviewFlag.findMany({ where: { id: { in: advance ?? [] } } });
+    const flags = await prisma.orm.public.ContentReviewFlag.where((row) =>
+      row.id.in(advance ?? []),
+    ).all();
 
     expect(flags.map((flag) => flag.lessonId)).toStrictEqual([writing.id]);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: writing.id } }),
+      prisma.orm.public.Lesson.where({ id: writing.id }).firstOrThrow(),
     ).resolves.toMatchObject({ specStatus: "pending" });
   });
 
@@ -369,7 +375,9 @@ describe(advanceCourseRelease, () => {
       throw new Error("Expected two lessons");
     }
 
-    await prisma.lesson.update({ data: { contentStatus: "running" }, where: { id: busy.id } });
+    await found(
+      prisma.orm.public.Lesson.where({ id: busy.id }).updateAll({ contentStatus: "running" }),
+    );
 
     const holder = holdLessonLock(busy.id);
     const holderPid = await holder.pid;
@@ -429,10 +437,12 @@ describe(advanceCourseRelease, () => {
       throw new Error("Expected two lessons");
     }
 
-    await prisma.lesson.update({
-      data: { contentRunId: writerRunId, contentStatus: "running" },
-      where: { id: writing.id },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: writing.id }).updateAll({
+        contentRunId: writerRunId,
+        contentStatus: "running",
+      }),
+    );
 
     const source = await sourceFixture();
     await libraryStepFixture({ lessonId: flagged.id, sourceId: source.id });
@@ -451,7 +461,12 @@ describe(advanceCourseRelease, () => {
     const createNotice = notices.createSourceChangeNotice;
 
     vi.spyOn(notices, "createSourceChangeNotice").mockImplementationOnce(async (input) => {
-      const [backend] = await input.tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+      const [backend] = await queryRows(
+        sql`SELECT pg_backend_pid() AS pid`,
+        { pid: "pg/int4@1" },
+        input.tx,
+      );
+
       noticeHeld.resolve(backend?.pid ?? 0);
       await flagLessons.promise;
       return createNotice(input);
@@ -522,6 +537,7 @@ describe(advanceCourseRelease, () => {
   it("returns the committed move again on a retry, and nothing for a course that moved", async () => {
     const { course, first, page, second } = await mainCourse();
     const [changed] = await homedLessons(course.id, 1);
+    assert(changed);
     const state = { courseId: course.id, fromReleaseId: first.id, toReleaseId: second.id };
 
     const compared = comparison(page);
@@ -537,7 +553,7 @@ describe(advanceCourseRelease, () => {
     ).resolves.toBeNull();
 
     await expect(
-      prisma.contentReviewFlag.count({ where: { lessonId: changed?.id } }),
+      countRows(prisma.orm.public.ContentReviewFlag.where({ lessonId: changed.id })),
     ).resolves.toBe(1);
   });
 });
@@ -574,10 +590,11 @@ describe(loadReleaseComparison, () => {
     const newer = `Test Product 20 adds sync.\n${"Fixes and improvements.\n".repeat(4000)}`;
 
     await Promise.all([
-      prisma.source.update({
-        data: { extractedText: `${newer}${second.name} moves export to a panel.` },
-        where: { id: page.id },
-      }),
+      found(
+        prisma.orm.public.Source.where({ id: page.id }).updateAll({
+          extractedText: `${newer}${second.name} moves export to a panel.`,
+        }),
+      ),
       productReleaseFixture({ name: "Test Product 20", productId: product.id }),
     ]);
 
@@ -609,7 +626,9 @@ describe(loadReleaseComparison, () => {
       loadReleaseComparison({ ...toSecond, toReleaseId: third.id }),
     ).resolves.toMatchObject({ status: "ready" });
 
-    await prisma.source.update({ data: { contentHash: randomUUID() }, where: { id: page.id } });
+    await found(
+      prisma.orm.public.Source.where({ id: page.id }).updateAll({ contentHash: randomUUID() }),
+    );
 
     await expect(loadReleaseComparison(toSecond)).resolves.toMatchObject({ status: "ready" });
   });

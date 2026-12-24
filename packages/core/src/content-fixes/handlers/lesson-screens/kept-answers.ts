@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, executeSql, sql } from "@zoonk/db";
 import { COMPANY_WRITER } from "../../../library/courses/whole-course";
 import { type StoredScreens } from "./schema";
 
@@ -19,7 +19,8 @@ export async function copyKeptAnswers(tx: TransactionClient, change: StoredScree
     return;
   }
 
-  await tx.$executeRaw(sql`
+  await executeSql(
+    sql`
     WITH screen_copies AS (
       SELECT * FROM unnest(
         ${copies.map(({ from }) => from)}::uuid[],
@@ -50,5 +51,7 @@ export async function copyKeptAnswers(tx: TransactionClient, change: StoredScree
     FROM tutor_shared_answers
     JOIN screen_copies ON step_id = source_id
     WHERE is_same OR model = ${COMPANY_WRITER}
-  `);
+  `,
+    tx,
+  );
 }

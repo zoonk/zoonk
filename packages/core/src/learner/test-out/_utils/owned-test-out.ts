@@ -18,7 +18,7 @@ export function findOwnSitting({
   userId: string;
 }) {
   return isUuid(testOutId)
-    ? tx.testOut.findFirst({ where: { goalId, id: testOutId, userId } })
+    ? tx.orm.public.TestOut.where({ goalId, id: testOutId, userId }).first()
     : null;
 }
 

@@ -13,48 +13,48 @@ import {
   loadStudyExport,
   loadUsageExport,
 } from "./_utils/account-export-sections";
+import { byCreation } from "./_utils/by-creation";
 import { getSession } from "./get-session";
 
-const byCreation = [{ createdAt: "asc" as const }, { id: "asc" as const }];
-const byAnswer = [{ answeredAt: "asc" as const }, { id: "asc" as const }];
-
 function loadGoals(userId: string) {
-  return prisma.goal.findMany({
-    include: {
-      plan: {
-        include: { changes: { orderBy: byCreation }, items: { orderBy: { position: "asc" } } },
-      },
-    },
-    orderBy: byCreation,
-    where: { userId },
-  });
+  return prisma.orm.public.Goal.where({ userId })
+    .orderBy(byCreation)
+    .include("plan", (plan) =>
+      plan
+        .include("changes", (changes) => changes.orderBy(byCreation))
+        .include("items", (items) => items.orderBy((item) => item.position.asc())),
+    )
+    .all();
 }
 
 /** Brain Power is stored as a big integer, which JSON can't hold; a learner's total fits a number. */
 async function loadProgressTotals(userId: string) {
-  const totals = await prisma.userProgress.findUnique({ where: { userId } });
+  const totals = await prisma.orm.public.UserProgress.where({ userId }).first();
   return totals ? { ...totals, totalBrainPower: Number(totals.totalBrainPower) } : null;
 }
 
 function loadProgress(userId: string) {
   return Promise.all([
     loadProgressTotals(userId),
-    prisma.dailyProgress.findMany({ orderBy: { date: "asc" }, where: { userId } }),
-    prisma.learningEvent.findMany({
-      orderBy: [{ startedAt: "asc" }, { id: "asc" }],
-      where: { userId },
-    }),
+    prisma.orm.public.DailyProgress.where({ userId })
+      .orderBy((row) => row.date.asc())
+      .all(),
+    prisma.orm.public.LearningEvent.where({ userId })
+      .orderBy([(row) => row.startedAt.asc(), (row) => row.id.asc()])
+      .all(),
   ]);
 }
 
 function loadLearnerModel(userId: string) {
   return Promise.all([
-    prisma.learnerSkill.findMany({ orderBy: byCreation, where: { userId } }),
+    prisma.orm.public.LearnerSkill.where({ userId }).orderBy(byCreation).all(),
     // oxlint-disable-next-line zoonk/visible-mistakes -- The export holds everything kept about the learner, a mock's misses included.
-    prisma.mistake.findMany({ orderBy: byCreation, where: { userId } }),
-    prisma.mistakePracticeRound.findMany({ orderBy: byCreation, where: { userId } }),
-    prisma.milestone.findMany({ orderBy: { earnedAt: "asc" }, where: { userId } }),
-    prisma.certificate.findMany({ orderBy: byCreation, where: { userId } }),
+    prisma.orm.public.Mistake.where({ userId }).orderBy(byCreation).all(),
+    prisma.orm.public.MistakePracticeRound.where({ userId }).orderBy(byCreation).all(),
+    prisma.orm.public.Milestone.where({ userId })
+      .orderBy((row) => row.earnedAt.asc())
+      .all(),
+    prisma.orm.public.Certificate.where({ userId }).orderBy(byCreation).all(),
   ]);
 }
 
@@ -88,17 +88,9 @@ export async function exportCurrentUserData() {
     brands,
     sayings,
   ] = await Promise.all([
-    prisma.user.findUniqueOrThrow({
-      select: {
-        createdAt: true,
-        email: true,
-        emailVerified: true,
-        image: true,
-        name: true,
-        username: true,
-      },
-      where: { id: userId },
-    }),
+    prisma.orm.public.User.where({ id: userId })
+      .select("createdAt", "email", "emailVerified", "image", "name", "username")
+      .firstOrThrow(),
     findLearningProfileView({
       knownProfile: readLearningProfile(userId),
       readRecentCountries,
@@ -106,33 +98,39 @@ export async function exportCurrentUserData() {
     }),
     loadGoals(userId),
     loadProgress(userId),
-    prisma.attempt.findMany({ orderBy: byAnswer, where: { userId } }),
+    prisma.orm.public.Attempt.where({ userId })
+      .orderBy([(attempt) => attempt.answeredAt.asc(), (attempt) => attempt.id.asc()])
+      .all(),
     loadLearnerModel(userId),
     loadMemoryExport(userId),
-    prisma.feedback.findMany({ omit: { status: true }, orderBy: byCreation, where: { userId } }),
+    prisma.orm.public.Feedback.where({ userId }).orderBy(byCreation).all(),
     loadBuddyExport(userId),
     loadStudyExport(userId),
     loadLanguageExport(userId),
     loadStartExport(userId),
     loadUsageExport(userId),
-    prisma.profileAnswer.findMany({ orderBy: { question: "asc" }, where: { userId } }),
-    prisma.learnerCondition.findMany({ orderBy: { condition: "asc" }, where: { userId } }),
+    prisma.orm.public.ProfileAnswer.where({ userId })
+      .orderBy((row) => row.question.asc())
+      .all(),
+    prisma.orm.public.LearnerCondition.where({ userId })
+      .orderBy((row) => row.condition.asc())
+      .all(),
     readLearningProfile(userId),
-    prisma.brandPerson.findMany({
-      include: { organization: { select: { name: true, slug: true } } },
-      orderBy: { createdAt: "asc" },
-      where: { userId },
-    }),
-    prisma.learnerSaying.findMany({ orderBy: byCreation, where: { userId } }),
+    prisma.orm.public.BrandPerson.where({ userId })
+      .orderBy((row) => row.createdAt.asc())
+      .include("organization", (organization) => organization.select("name", "slug"))
+      .all(),
+    prisma.orm.public.LearnerSaying.where({ userId }).orderBy(byCreation).all(),
   ]);
 
   const { emailVerified, ...accountFields } = account;
 
   // An unverified address may be someone else's, so only the account's own switch shows.
-  const newsletter = await prisma.newsletterSubscriber.findFirst({
-    select: { locale: true, source: true, subscribedAt: true, unsubscribedAt: true },
-    where: emailVerified ? { email: normalizeEmailAddress(account.email) } : { userId },
-  });
+  const newsletter = await prisma.orm.public.NewsletterSubscriber.where(
+    emailVerified ? { email: normalizeEmailAddress(account.email) } : { userId },
+  )
+    .select("locale", "source", "subscribedAt", "unsubscribedAt")
+    .first();
 
   return {
     account: accountFields,
@@ -146,7 +144,7 @@ export async function exportCurrentUserData() {
       note,
     })),
     exportedAt: await getRequestInstant(),
-    feedback: { messages: feedbackMessages },
+    feedback: { messages: feedbackMessages.map(({ status: _status, ...message }) => message) },
     goals,
     language,
     learnerModel: { certificates, milestones, mistakePracticeRounds, mistakes, skills },

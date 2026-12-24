@@ -165,8 +165,8 @@ describe(listCourses, () => {
 
     const ids = Array.from({ length: 5 }, () => randomUUID()).toSorted();
 
-    await prisma.course.createMany({
-      data: ids.map((id, index) => ({
+    await prisma.orm.public.Course.createAndCount(
+      ids.map((id, index) => ({
         createdAt: new Date(index === 4 ? "2026-04-01T00:00:00Z" : "2026-04-02T00:00:00Z"),
         description: `Cursor course ${index}`,
         id,
@@ -178,7 +178,7 @@ describe(listCourses, () => {
         slug: `cursor-${randomUUID()}-${index}`,
         title: `Cursor Course ${index}`,
       })),
-    });
+    );
 
     const firstPage = await listCourses({ language, limit: 3 });
     const cursor = firstPage.at(-1);

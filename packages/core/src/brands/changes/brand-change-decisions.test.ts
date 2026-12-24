@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import {
   brandMemberFixture,
@@ -30,7 +30,7 @@ import {
 const TITLE = "Get paid this week";
 
 function titleOf(lessonId: string) {
-  return prisma.lesson.findUniqueOrThrow({ select: { title: true }, where: { id: lessonId } });
+  return prisma.orm.public.Lesson.where({ id: lessonId }).select("title").firstOrThrow();
 }
 
 function rename(world: CompanyWorld, title = TITLE) {
@@ -49,9 +49,8 @@ async function proposedByAi(world: CompanyWorld, input: object = rename(world)):
     throw new Error(`Expected a proposal, got ${JSON.stringify(result)}`);
   }
 
-  await prisma.contentFix.updateMany({
-    data: { proposerClientId: "claude" },
-    where: { batchId: result.batchId },
+  await prisma.orm.public.ContentFix.where({ batchId: result.batchId }).updateAndCount({
+    proposerClientId: "claude",
   });
 
   return result.batchId;
@@ -83,7 +82,7 @@ describe("approving what an AI proposed", () => {
     const { batchId, key, organizationId, world } = await waitingBatch();
     const signed = await signBrandChanges({ batchId, key, organizationId });
 
-    await prisma.contentFix.updateMany({ data: { effects: [{}] }, where: { batchId } });
+    await prisma.orm.public.ContentFix.where({ batchId }).updateAndCount({ effects: [{}] });
 
     await expect(approveBrandChanges(signed)).resolves.toStrictEqual({ status: "changed" });
     await expect(titleOf(world.lessonId)).resolves.not.toStrictEqual({ title: TITLE });
@@ -92,8 +91,10 @@ describe("approving what an AI proposed", () => {
   it("refuses a challenge made for another company, for a person in both", async () => {
     const [first, second] = [await waitingBatch(), await companyWorld()];
 
-    await prisma.member.create({
-      data: { organizationId: second.organizationId, role: "owner", userId: first.world.owner.id },
+    await prisma.orm.public.Member.create({
+      organizationId: second.organizationId,
+      role: "owner",
+      userId: first.world.owner.id,
     });
 
     const theirs = await proposedByAi({ ...second, owner: first.world.owner });
@@ -120,20 +121,20 @@ describe("approving what an AI proposed", () => {
     const signed = await signBrandChanges({ batchId, key, organizationId });
     const own = { organizationId, userId: world.owner.id };
 
-    await prisma.member.updateMany({ data: { role: "member" }, where: own });
+    await prisma.orm.public.Member.where(own).updateAndCount({ role: "member" });
 
     await expect(approveBrandChanges(signed)).resolves.toStrictEqual({ status: "forbidden" });
 
-    await prisma.contentFix.updateMany({
-      data: { deciderId: world.owner.id, status: "approved" },
-      where: { batchId },
+    await prisma.orm.public.ContentFix.where({ batchId }).updateAndCount({
+      deciderId: world.owner.id,
+      status: "approved",
     });
 
     await expect(resumeBrandChanges({ batchId, organizationId })).resolves.toStrictEqual({
       status: "forbidden",
     });
 
-    await prisma.member.deleteMany({ where: own });
+    await prisma.orm.public.Member.where(own).deleteAndCount();
 
     await expect(resumeBrandChanges({ batchId, organizationId })).resolves.toStrictEqual({
       status: "notFound",
@@ -224,7 +225,7 @@ describe("between companies", () => {
     const [{ batchId }, mine] = [await waitingBatch(), await companyWorld()];
     const { organizationId } = mine;
     await signInWithPasskey(mine.owner);
-    const fix = await prisma.contentFix.findFirstOrThrow({ where: { batchId } });
+    const fix = await prisma.orm.public.ContentFix.where({ batchId }).firstOrThrow();
 
     const answers = await Promise.all([
       getBrandChangeReview({ batchId }),
@@ -241,14 +242,14 @@ describe("between companies", () => {
     ).resolves.toStrictEqual({ status: "changed" });
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } }),
+      prisma.orm.public.ContentFix.where({ id: fix.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "proposed" });
   });
 
   it("keeps staff's approvals and a company's apart", async () => {
     const { batchId, world } = await waitingBatch();
-    await prisma.user.update({ data: { role: "admin" }, where: { id: world.owner.id } });
-    const fixes = await prisma.contentFix.findMany({ where: { batchId } });
+    await found(prisma.orm.public.User.where({ id: world.owner.id }).updateAll({ role: "admin" }));
+    const fixes = await prisma.orm.public.ContentFix.where({ batchId }).all();
 
     await expect(
       getContentFixApprovalOptions({ batchId, fixIds: fixes.map((fix) => fix.id) }),
@@ -289,7 +290,10 @@ describe(proposeBrandChanges, () => {
 
     expect(first).toMatchObject({ status: "proposed" });
     expect(second).toStrictEqual(first);
-    await expect(prisma.contentFix.count({ where: { organizationId } })).resolves.toBe(1);
+
+    await expect(countRows(prisma.orm.public.ContentFix.where({ organizationId }))).resolves.toBe(
+      1,
+    );
   });
 
   it("lets a member change content by hand but not approve, reject or change the team", async () => {
@@ -315,16 +319,17 @@ describe(proposeBrandChanges, () => {
     ).resolves.toMatchObject({ status: "published" });
 
     await expect(
-      prisma.contentFix.count({ where: { organizationId, proposerClientId: DASHBOARD_CLIENT } }),
+      countRows(
+        prisma.orm.public.ContentFix.where({ organizationId, proposerClientId: DASHBOARD_CLIENT }),
+      ),
     ).resolves.toBe(1);
   });
 
   it("needs a subscription, but never to read what happened", async () => {
     const { batchId, organizationId, world } = await waitingBatch();
 
-    await prisma.subscription.updateMany({
-      data: { status: "canceled" },
-      where: { referenceId: organizationId },
+    await prisma.orm.public.Subscription.where({ referenceId: organizationId }).updateAndCount({
+      status: "canceled",
     });
 
     await expect(

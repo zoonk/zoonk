@@ -22,21 +22,19 @@ async function finishedMocks({
 
   const mocks = await Promise.all(
     users.map((user) =>
-      prisma.mockExam.create({
-        data: {
-          conditions: {},
-          examBlueprintId: blueprintId,
-          finishedAt,
-          sectionStartedAt: finishedAt,
-          status: "finished",
-          userId: user.id,
-        },
+      prisma.orm.public.MockExam.create({
+        conditions: {},
+        examBlueprintId: blueprintId,
+        finishedAt,
+        sectionStartedAt: finishedAt,
+        status: "finished",
+        userId: user.id,
       }),
     ),
   );
 
-  await prisma.attempt.createMany({
-    data: mocks.flatMap((mock) =>
+  await prisma.orm.public.Attempt.createAndCount(
+    mocks.flatMap((mock) =>
       Array.from({ length: ANSWERS_PER_MOCK }, () => ({
         answer: { selectedIndex: 0 },
         answeredAt: finishedAt,
@@ -50,7 +48,7 @@ async function finishedMocks({
         weekday: finishedAt.getUTCDay(),
       })),
     ),
-  });
+  );
 }
 
 describe(loadMockPace, () => {
@@ -61,15 +59,15 @@ describe(loadMockPace, () => {
 
     const [learnerKey, mockKey] = [randomUUID(), randomUUID()];
 
-    await prisma.anonymousMockAnswer.createMany({
-      data: Array.from({ length: ANSWERS_PER_MOCK }, () => ({
+    await prisma.orm.public.AnonymousMockAnswer.createAndCount(
+      Array.from({ length: ANSWERS_PER_MOCK }, () => ({
         durationMs: 120 * MS_PER_SECOND,
         examBlueprintId: blueprint.id,
         finishedOn: new Date("2026-09-21T00:00:00Z"),
         learnerKey,
         mockKey,
       })),
-    });
+    );
 
     await expect(loadMockPace(blueprint.id)).resolves.toBeCloseTo(1.2, 5);
   });

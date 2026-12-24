@@ -78,7 +78,7 @@ async function previewMap(map: ExampleMindMap): Promise<ExampleMindMapSeed> {
 function insertMap({ map, now }: { map: ExampleMindMap; now: Date }) {
   const { key, language } = map;
 
-  return prisma.$transaction(async (transaction): Promise<ExampleMindMapSeed> => {
+  return prisma.transaction(async (transaction): Promise<ExampleMindMapSeed> => {
     const existing = await findExisting(map, transaction);
 
     if (existing) {
@@ -87,9 +87,8 @@ function insertMap({ map, now }: { map: ExampleMindMap; now: Date }) {
 
     const slug = await pickSlug({ title: map.structure.title, transaction });
 
-    const { count } = await transaction.mindMap.createMany({
-      data: toRow({ map, now, slug }),
-      skipDuplicates: true,
+    const count = await transaction.orm.public.MindMap.createAndCount([toRow({ map, now, slug })], {
+      onConflict: "skip",
     });
 
     if (count === 0) {

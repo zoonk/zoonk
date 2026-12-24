@@ -30,7 +30,7 @@ async function hiringCompany({ pays = false }: { pays?: boolean } = {}) {
 }
 
 async function readPays(organizationId: string) {
-  const site = await prisma.brandSite.findUniqueOrThrow({ where: { organizationId } });
+  const site = await prisma.orm.public.BrandSite.where({ organizationId }).firstOrThrow();
   return site.paysJobPrep;
 }
 

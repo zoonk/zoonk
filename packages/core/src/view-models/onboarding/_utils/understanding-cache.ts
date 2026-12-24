@@ -88,9 +88,11 @@ export async function findCachedUnderstanding({
   normalizedPrompt,
   userId,
 }: CacheKey & { now: Date }): Promise<GoalUnderstanding | null> {
-  const row = await prisma.goalUnderstanding.findUnique({
-    where: { userLanguagePrompt: { language, normalizedPrompt, userId } },
-  });
+  const row = await prisma.orm.public.GoalUnderstanding.where({
+    language,
+    normalizedPrompt,
+    userId,
+  }).first();
 
   // Relative dates ("this year", "in 6 months") resolve against the day: reuse lasts a day.
   if (!row || now.getTime() - row.generatedAt.getTime() > MS_PER_DAY) {
@@ -128,9 +130,9 @@ export async function saveUnderstanding({
 
   const data = { generatedAt: new Date(), model, promptVersion, result, runId };
 
-  await prisma.goalUnderstanding.upsert({
+  await prisma.orm.public.GoalUnderstanding.upsert({
+    conflictOn: ["userId", "language", "normalizedPrompt"],
     create: { ...data, language, normalizedPrompt, userId },
     update: data,
-    where: { userLanguagePrompt: { language, normalizedPrompt, userId } },
   });
 }

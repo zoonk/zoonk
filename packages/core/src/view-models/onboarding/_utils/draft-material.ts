@@ -1,15 +1,9 @@
 import "server-only";
-import { type OnboardingDraft, type TransactionClient, prisma } from "@zoonk/db";
+import { type OnboardingDraft, type TransactionClient, and, listOf, prisma } from "@zoonk/db";
 import { type MaterialSource } from "../../../library/sources/material-pages";
 import { findOwnSources } from "../../../library/sources/own-sources";
-import {
-  materialSourceFields,
-  toReadableMaterial,
-} from "../../../library/sources/readable-material";
-import {
-  getSourceReadStatus,
-  sourceReadStatusFields,
-} from "../../../library/sources/source-read-status";
+import { MATERIAL_SOURCE, toReadableMaterial } from "../../../library/sources/readable-material";
+import { SOURCE_READING, getSourceReadStatus } from "../../../library/sources/source-read-status";
 import { type DraftSource } from "../onboarding-contract";
 
 type DraftMaterialKey = Pick<OnboardingDraft, "organizationId" | "sourceIds" | "userId">;
@@ -25,7 +19,8 @@ function inOrder<TSource extends { id: string }>({
 }
 
 function findDraftUploads(draft: DraftMaterialKey, db: TransactionClient = prisma) {
-  const { organizationId, sourceIds, userId } = draft;
+  const { organizationId, userId } = draft;
+  const sourceIds = listOf(draft.sourceIds);
   return findOwnSources({ db, organizationId, origin: "upload", sourceIds, userId });
 }
 
@@ -34,7 +29,7 @@ export async function readDraftSources(
   draft: DraftMaterialKey,
   db: TransactionClient = prisma,
 ): Promise<{ materialMissing: boolean; sources: DraftSource[] }> {
-  if (draft.sourceIds.length === 0) {
+  if (listOf(draft.sourceIds).length === 0) {
     return { materialMissing: false, sources: [] };
   }
 
@@ -44,10 +39,9 @@ export async function readDraftSources(
     return { materialMissing: true, sources: [] };
   }
 
-  const found = await db.source.findMany({
-    select: { ...sourceReadStatusFields, id: true, title: true },
-    where: { id: { in: uploads.resolved } },
-  });
+  const found = await db.orm.public.Source.where((source) => source.id.in(uploads.resolved))
+    .select(...SOURCE_READING, "id", "title")
+    .all();
 
   return {
     materialMissing: uploads.unresolved.length > 0 || found.length !== uploads.resolved.length,
@@ -61,16 +55,17 @@ export async function readDraftSources(
 
 /** Internal: the run reading the draft holds its learner's authorization. */
 export async function loadDraftMaterial(draft: DraftMaterialKey): Promise<MaterialSource[]> {
-  if (draft.sourceIds.length === 0) {
+  if (listOf(draft.sourceIds).length === 0) {
     return [];
   }
 
   const { resolved } = await findDraftUploads(draft);
 
-  const sources = await prisma.source.findMany({
-    select: materialSourceFields,
-    where: { extractedText: { not: null }, id: { in: resolved } },
-  });
+  const sources = await prisma.orm.public.Source.where((source) =>
+    and(source.extractedText.isNotNull(), source.id.in(resolved)),
+  )
+    .select(...MATERIAL_SOURCE)
+    .all();
 
   return toReadableMaterial(inOrder({ ids: resolved, sources }));
 }

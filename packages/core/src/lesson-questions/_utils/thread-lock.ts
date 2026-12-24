@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, queryRows, sql } from "@zoonk/db";
 
 export async function lockLessonQuestionThread({
   threadId,
@@ -8,10 +8,14 @@ export async function lockLessonQuestionThread({
   threadId: string;
   transaction: TransactionClient;
 }) {
-  await transaction.$queryRaw`
+  await queryRows(
+    sql`
     SELECT "id"
     FROM "lesson_question_threads"
     WHERE "id" = ${threadId}::uuid
     FOR UPDATE
-  `;
+  `,
+    {},
+    transaction,
+  );
 }

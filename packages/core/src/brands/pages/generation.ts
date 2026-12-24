@@ -7,11 +7,12 @@ import {
   writeBrandExplorer,
 } from "@zoonk/ai/tasks/brands/write-brand-explorer";
 import { writeBrandPage } from "@zoonk/ai/tasks/brands/write-brand-page";
-import { type BrandSite as SiteRow, prisma } from "@zoonk/db";
+import { type BrandSite as SiteRow, and, found, listOf, newSource, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { lockBrandProducts } from "../../library/products/brand-lock";
+import { offersLanguage } from "../_utils/offers-language";
 import { sitePageTags } from "../sites/get-site";
 import { keepBrandPageClaims } from "./brand-page-claims";
 import { decideBrandPage } from "./brand-page-policy";
@@ -28,12 +29,12 @@ export const sourceKey = (id: string) => `brand-site:${id}`;
 export async function beginPage(run: PageRun) {
   const { organizationId, language, runId } = run;
 
-  const row = await prisma.brandSite.findUnique({
-    include: { organization: true },
-    where: { languages: { has: language }, organizationId, removedAt: null },
-  });
+  const row = await prisma.orm.public.BrandSite.where({ organizationId, removedAt: null })
+    .where(offersLanguage(language))
+    .include("organization")
+    .first();
 
-  const domain = row?.organization.domain;
+  const domain = row?.organization?.domain;
 
   if (!row || !domain) {
     return null;
@@ -42,16 +43,14 @@ export async function beginPage(run: PageRun) {
   if (row.state === "ready") {
     if (
       !row.claimedAt ||
-      (await prisma.brandPage.findUnique({
-        where: { organizationLanguage: { language, organizationId } },
-      }))
+      (await prisma.orm.public.BrandPage.where({ language, organizationId }).first())
     ) {
       return null;
     }
 
-    const source = await prisma.source.findFirst({
-      where: { identityKey: sourceKey(organizationId) },
-    });
+    const source = await prisma.orm.public.Source.where({
+      identityKey: sourceKey(organizationId),
+    }).first();
 
     if (!source?.extractedText || !source.url) {
       return null;
@@ -69,18 +68,20 @@ export async function beginPage(run: PageRun) {
     return null;
   }
 
-  const changed = await prisma.brandSite.updateMany({
-    data: { runId },
-    where: { organizationId, removedAt: null, runId: row.runId, state: "reading" },
-  });
+  const changed = await prisma.orm.public.BrandSite.where({
+    organizationId,
+    removedAt: null,
+    runId: row.runId,
+    state: "reading",
+  }).updateAndCount({ runId });
 
-  if (!changed.count) {
+  if (!changed) {
     return null;
   }
 
   // What the company's team told us stands in for a site we couldn't read.
   const described = row.claimedAt
-    ? await prisma.source.findFirst({ where: { identityKey: sourceKey(organizationId) } })
+    ? await prisma.orm.public.Source.where({ identityKey: sourceKey(organizationId) }).first()
     : null;
 
   if (described?.extractedText) {
@@ -109,10 +110,12 @@ export async function closePage({
   state,
   siteKind = null,
 }: PageRun & { state: SiteRow["state"]; siteKind?: string | null }) {
-  await prisma.brandSite.updateMany({
-    data: { siteKind, state },
-    where: { organizationId, removedAt: null, runId, state: "reading" },
-  });
+  await prisma.orm.public.BrandSite.where({
+    organizationId,
+    removedAt: null,
+    runId,
+    state: "reading",
+  }).updateAndCount({ siteKind, state });
 
   revalidateCourseContent(sitePageTags(organizationId));
 }
@@ -132,9 +135,12 @@ export async function assessPage(input: Reading) {
 
   const decision = decideBrandPage(kind);
 
-  const row = await prisma.brandSite.findUnique({
-    where: { organizationId, removedAt: null, runId, state: "reading" },
-  });
+  const row = await prisma.orm.public.BrandSite.where({
+    organizationId,
+    removedAt: null,
+    runId,
+    state: "reading",
+  }).first();
 
   if (!row) {
     return null;
@@ -151,10 +157,12 @@ export async function assessPage(input: Reading) {
   }
 
   // The page's wait shows the site as read from here.
-  await prisma.brandSite.updateMany({
-    data: { siteKind: kind },
-    where: { organizationId, removedAt: null, runId, state: "reading" },
-  });
+  await prisma.orm.public.BrandSite.where({
+    organizationId,
+    removedAt: null,
+    runId,
+    state: "reading",
+  }).updateAndCount({ siteKind: kind });
 
   revalidateCourseContent(sitePageTags(organizationId));
   return { kind, language: target };
@@ -185,60 +193,57 @@ export async function publishWords(input: Save) {
     return null;
   }
 
-  const saved = await prisma.$transaction(async (tx) => {
+  const saved = await prisma.transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
 
     const key = { language, organizationId };
-    const written = await tx.brandPage.findUnique({ where: { organizationLanguage: key } });
+    const written = await tx.orm.public.BrandPage.where(key).first();
 
     // The step can run again after its words committed, and its piece and logo still follow.
     if (written) {
       return written.runId === provenance.runId && !written.editedAt ? written.id : null;
     }
 
-    const row = await tx.brandSite.findUnique({
-      where: {
-        organizationId,
-        removedAt: null,
-        ...(translation
-          ? { languages: { has: language }, state: "ready" }
-          : { runId, state: "reading" }),
-      },
-    });
+    const row = await tx.orm.public.BrandSite.where({ organizationId, removedAt: null })
+      .where((place, tools) =>
+        translation
+          ? and(offersLanguage(language)(place, tools), place.state.eq("ready"))
+          : and(place.runId.eq(runId), place.state.eq("reading")),
+      )
+      .first();
 
     if (!row) {
       return null;
     }
 
-    const source = await tx.source.upsert({
-      create: {
+    const source = await tx.orm.public.Source.upsert({
+      conflictOn: ["language", "identityKey"],
+      create: newSource({
         contentHash: createHash("sha256").update(site.pages).digest("hex"),
         extractedText: site.pages,
         fetchedAt: new Date(),
         identityKey: sourceKey(organizationId),
         kind: "official",
-        language: translation ? (row.languages[0] ?? language) : language,
+        language: translation ? (listOf(row.languages)[0] ?? language) : language,
         readState: "read",
         title: page.name,
         url: site.url,
-      },
+      }),
       update: {},
-      where: {
-        languageIdentity: {
-          identityKey: sourceKey(organizationId),
-          language: translation ? (row.languages[0] ?? language) : language,
-        },
-      },
     });
 
     const productLines = await saveProducts(tx, input, source.id);
 
-    const stored = await tx.brandPage.create({
-      data: { ...key, ...provenance, example: page.example, productLines, question: page.question },
+    const stored = await tx.orm.public.BrandPage.create({
+      ...key,
+      ...provenance,
+      example: page.example,
+      productLines,
+      question: page.question,
     });
 
-    await tx.brandProblem.createMany({
-      data: page.problems.map((title, starterPosition) => ({
+    await tx.orm.public.BrandProblem.createAndCount(
+      page.problems.map((title, starterPosition) => ({
         ...key,
         ...provenance,
         answerable: true,
@@ -247,19 +252,24 @@ export async function publishWords(input: Save) {
         summary: title,
         title,
       })),
-      skipDuplicates: true,
-    });
+      { onConflict: "skip" },
+    );
 
     if (!translation) {
-      await tx.organization.update({
-        data: { name: page.name, website: site.url },
-        where: { id: organizationId },
-      });
+      await found(
+        tx.orm.public.Organization.where({ id: organizationId }).updateAll({
+          name: page.name,
+          website: site.url,
+        }),
+      );
 
-      await tx.brandSite.update({
-        data: { languages: [language], siteKind: input.kind, state: "ready" },
-        where: { organizationId },
-      });
+      await found(
+        tx.orm.public.BrandSite.where({ organizationId }).updateAll({
+          languages: [language],
+          siteKind: input.kind,
+          state: "ready",
+        }),
+      );
     }
 
     return stored.id;
@@ -300,15 +310,16 @@ export async function checkPiece({
     return;
   }
 
-  await prisma.brandPage.updateMany({
-    data: { explorer },
-    where: {
-      editedAt: null,
-      id: pageId,
-      organization: { brandSite: { removedAt: null } },
-      organizationId,
-    },
-  });
+  await prisma.orm.public.BrandPage.where((row) =>
+    and(
+      row.editedAt.isNull(),
+      row.id.eq(pageId),
+      row.organization.some((organization) =>
+        organization.brandSite.some((brandSite) => brandSite.removedAt.isNull()),
+      ),
+      row.organizationId.eq(organizationId),
+    ),
+  ).updateAndCount({ explorer });
 
   revalidateCourseContent(sitePageTags(organizationId));
 }

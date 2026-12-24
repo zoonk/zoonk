@@ -38,10 +38,9 @@ async function getConfigurationId(): Promise<string> {
 }
 
 async function findCustomer(organizationId: string): Promise<string | null> {
-  const company = await prisma.organization.findUniqueOrThrow({
-    select: { stripeCustomerId: true },
-    where: { id: organizationId },
-  });
+  const company = await prisma.orm.public.Organization.where({ id: organizationId })
+    .select("stripeCustomerId")
+    .firstOrThrow();
 
   return company.stripeCustomerId;
 }

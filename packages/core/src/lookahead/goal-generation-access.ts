@@ -1,5 +1,5 @@
 import "server-only";
-import { type GoalKind, prisma } from "@zoonk/db";
+import { type GoalKind, and, countRows, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { claimAssist } from "../entitlements/claim-usage";
 import { type RefusedUsage } from "../entitlements/contract";
@@ -43,7 +43,9 @@ export async function getGoalGenerationAccess({
     return ready();
   }
 
-  const built = await prisma.plan.count({ where: { generatedAt: { not: null }, goalId } });
+  const built = await countRows(
+    prisma.orm.public.Plan.where((row) => and(row.generatedAt.isNotNull(), row.goalId.eq(goalId))),
+  );
 
   if (built === 0) {
     return ready();

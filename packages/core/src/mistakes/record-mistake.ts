@@ -1,6 +1,6 @@
 import { randomUUIDv7 } from "node:crypto";
 import { type MistakeCauseInput } from "@zoonk/ai/tasks/mistakes/mistake-cause";
-import { type Mistake, type TransactionClient } from "@zoonk/db";
+import { type Mistake, type TransactionClient, and } from "@zoonk/db";
 import {
   type Notebook,
   byStatus,
@@ -103,15 +103,18 @@ async function getWritingPatternCause({
   userId: string;
   writingLanguage: string;
 }): Promise<Mistake["cause"]> {
-  const pattern = await transaction.mistakePattern.findFirst({
-    select: { id: true },
-    where: {
-      kind: { not: "typos" },
-      language: writingLanguage,
-      mistakeIds: { has: existing.id },
-      userId,
-    },
-  });
+  const pattern = await transaction.orm.public.MistakePattern.where({
+    language: writingLanguage,
+    userId,
+  })
+    .where((row, { fns }) =>
+      and(
+        row.kind.neq("typos"),
+        fns.raw`${existing.id} = ANY(${row.mistakeIds})`.returns("pg/bool@1"),
+      ),
+    )
+    .select("id")
+    .first();
 
   return pattern ? "gap" : null;
 }

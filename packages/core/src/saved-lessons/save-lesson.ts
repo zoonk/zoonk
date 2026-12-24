@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getSavedLessonsCacheTag } from "../cache/tags";
@@ -21,18 +21,17 @@ async function saveOnce({
   lesson: { id: string; title: string };
   userId: string;
 }) {
-  const { count } = await prisma.savedLesson.createMany({
-    data: [{ goalId: goal.id, lessonId: lesson.id, title: lesson.title, userId }],
-    skipDuplicates: true,
-  });
+  const count = await prisma.orm.public.SavedLesson.createAndCount(
+    [{ goalId: goal.id, lessonId: lesson.id, title: lesson.title, userId }],
+    { onConflict: "skip" },
+  );
 
   const goalIds = await findCountedGoals(prisma, goal);
 
   if (count === 0 && goalIds) {
-    await prisma.savedLesson.updateMany({
-      data: { goalId: goal.id },
-      where: { goalId: { notIn: goalIds }, lessonId: lesson.id, userId },
-    });
+    await prisma.orm.public.SavedLesson.where((row) =>
+      and(row.goalId.notIn(goalIds), row.lessonId.eq(lesson.id), row.userId.eq(userId)),
+    ).updateAndCount({ goalId: goal.id });
   }
 }
 
@@ -60,9 +59,9 @@ export async function saveLesson({
   if (!saved) {
     const goalIds = await findCountedGoals(prisma, owned.goal);
 
-    await prisma.savedLesson.deleteMany({
-      where: { goalId: goalIds && { in: goalIds }, lessonId, userId },
-    });
+    await prisma.orm.public.SavedLesson.where({ lessonId, userId })
+      .with((rows) => goalIds && rows.where((row) => row.goalId.in(goalIds)))
+      .deleteAndCount();
 
     revalidateCacheTags([getSavedLessonsCacheTag(userId)]);
 

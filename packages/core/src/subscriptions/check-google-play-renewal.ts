@@ -5,7 +5,7 @@ import {
 } from "./reconcile-google-play-subscription";
 
 function findGooglePlaySubscription(subscriptionId: string) {
-  return prisma.subscription.findFirst({ where: { id: subscriptionId, provider: "google" } });
+  return prisma.orm.public.Subscription.where({ id: subscriptionId, provider: "google" }).first();
 }
 
 /** When the API's renewal workflow should next check this row, or null once it needs no check. */

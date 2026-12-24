@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and } from "@zoonk/db";
 import { creditedGoals } from "../../sessions/_utils/plan-items";
 import { moveActiveGoalAway } from "./goal-status";
 
@@ -12,16 +12,16 @@ export async function finishExplanations(
     userId,
   }: { lessonId: string; runOrganizationId: string | null; userId: string },
 ): Promise<boolean> {
-  const finished = await tx.goal.updateManyAndReturn({
-    data: { status: "completed" },
-    select: { id: true },
-    where: {
-      ...creditedGoals({ runOrganizationId, userId }),
-      kind: "explain",
-      plan: { items: { some: { lessonId } } },
-      status: "active",
-    },
-  });
+  const finished = await tx.orm.public.Goal.where(creditedGoals({ runOrganizationId, userId }))
+    .where((row) =>
+      and(
+        row.kind.eq("explain"),
+        row.plan.some((entry) => entry.items.some((item) => item.lessonId.eq(lessonId))),
+        row.status.eq("active"),
+      ),
+    )
+    .select("id")
+    .updateAll({ status: "completed" });
 
   await Promise.all(
     finished.map((goal) =>

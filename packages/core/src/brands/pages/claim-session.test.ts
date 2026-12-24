@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -14,13 +14,11 @@ vi.mock("@zoonk/auth", () => ({ auth: { api: { getSession: account } } }));
 type User = Awaited<ReturnType<typeof userFixture>>;
 
 async function signIn(user: User, impersonatedBy: string | null = null) {
-  const session = await prisma.session.create({
-    data: {
-      expiresAt: new Date(Date.now() + MS_PER_DAY),
-      impersonatedBy,
-      token: crypto.randomUUID(),
-      userId: user.id,
-    },
+  const session = await prisma.orm.public.Session.create({
+    expiresAt: new Date(Date.now() + MS_PER_DAY),
+    impersonatedBy,
+    token: crypto.randomUUID(),
+    userId: user.id,
   });
 
   account.mockResolvedValue({ session, user });
@@ -46,8 +44,10 @@ describe("Who may claim a company's page", () => {
       userFixture(),
     ]);
 
-    await prisma.subscription.create({
-      data: { plan: "brand", referenceId: organization.id, status: "active" },
+    await prisma.orm.public.Subscription.create({
+      plan: "brand",
+      referenceId: organization.id,
+      status: "active",
     });
 
     await signIn(person);
@@ -70,8 +70,8 @@ describe("Who may claim a company's page", () => {
     ]);
 
     await Promise.all([
-      prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } }),
-      prisma.user.update({ data: { banned: true }, where: { id: banned.id } }),
+      found(prisma.orm.public.User.where({ id: guest.id }).updateAll({ isAnonymous: true })),
+      found(prisma.orm.public.User.where({ id: banned.id }).updateAll({ banned: true })),
     ]);
 
     await signIn(guest);
@@ -87,7 +87,7 @@ describe("Who may claim a company's page", () => {
     await expect(claimFrom("www.zoonk.com", organization)).resolves.toBe("refused");
 
     await signIn(person);
-    await prisma.session.deleteMany({ where: { userId: person.id } });
+    await prisma.orm.public.Session.where({ userId: person.id }).deleteAndCount();
 
     await expect(claimFrom("www.zoonk.com", organization)).resolves.toBe("refused");
   });

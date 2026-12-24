@@ -1,5 +1,5 @@
 import "server-only";
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, and, found, prisma, related } from "@zoonk/db";
 
 export type EarlyOutlineChapter = { chapterId: string; goalIds: string[]; position: number };
 
@@ -13,32 +13,42 @@ export async function findEarlyOutlineChapter({
   level: CourseLevel;
   nextPosition: number;
 }): Promise<EarlyOutlineChapter | null> {
-  const placement = await prisma.courseChapter.findFirst({
-    select: { chapter: { select: { outlineStatus: true } }, chapterId: true, position: true },
-    where: { courseId, level, position: { gte: nextPosition } },
-  });
+  const placement = await prisma.orm.public.CourseChapter.where((row) =>
+    and(row.courseId.eq(courseId), row.level.eq(level), row.position.gte(nextPosition)),
+  )
+    .select("chapterId", "position")
+    .include("chapter", (chapter) => chapter.select("outlineStatus"))
+    .first();
 
   if (!placement) {
     return null;
   }
 
-  if (placement.chapter.outlineStatus !== "completed") {
-    await prisma.courseChapter.delete({
-      where: { courseId_chapterId: { chapterId: placement.chapterId, courseId } },
-    });
+  if (related(placement.chapter).outlineStatus !== "completed") {
+    await found(
+      prisma.orm.public.CourseChapter.where({
+        chapterId: placement.chapterId,
+        courseId,
+      }).deleteAll(),
+    );
 
     return null;
   }
 
-  const goals = await prisma.goal.findMany({
-    select: { id: true },
-    where: {
-      plan: {
-        items: { some: { lesson: { chapters: { some: { chapterId: placement.chapterId } } } } },
-      },
-      status: "active",
-    },
-  });
+  const goals = await prisma.orm.public.Goal.where((row) =>
+    and(
+      row.plan.some((plan) =>
+        plan.items.some((item) =>
+          item.lesson.some((lesson) =>
+            lesson.chapters.some((chapter) => chapter.chapterId.eq(placement.chapterId)),
+          ),
+        ),
+      ),
+      row.status.eq("active"),
+    ),
+  )
+    .select("id")
+    .all();
 
   return {
     chapterId: placement.chapterId,
@@ -55,9 +65,9 @@ export async function relabelOutlineRun({
   model: string;
   runId: string;
 }): Promise<void> {
-  await prisma.$transaction([
-    prisma.chapter.updateMany({ data: { model }, where: { runId } }),
-    prisma.lesson.updateMany({ data: { model }, where: { runId } }),
-    prisma.skill.updateMany({ data: { model }, where: { runId } }),
-  ]);
+  await prisma.transaction(async (tx) => {
+    await tx.orm.public.Chapter.where({ runId }).updateAndCount({ model });
+    await tx.orm.public.Lesson.where({ runId }).updateAndCount({ model });
+    await tx.orm.public.Skill.where({ runId }).updateAndCount({ model });
+  });
 }

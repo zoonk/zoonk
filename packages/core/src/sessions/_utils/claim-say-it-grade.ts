@@ -1,3 +1,4 @@
+import { and } from "@zoonk/db";
 import "server-only";
 import { ANSWER_GRADE_CLAIM_TTL_MS } from "../../learner/_utils/answer-grade-rules";
 import { takeWorkClaim } from "../../learner/_utils/work-claim";
@@ -25,7 +26,7 @@ export async function claimSayItGrade(found: FoundSayIt) {
       userId,
     });
 
-    const block = await tx.studySessionBlock.findUnique({ where: { id: found.block.id } });
+    const block = await tx.orm.public.StudySessionBlock.where({ id: found.block.id }).first();
     const sayIt = block && readBlockPayload(block).sayIt;
 
     if (!block || !sayIt || block.status !== "active") {
@@ -34,14 +35,14 @@ export async function claimSayItGrade(found: FoundSayIt) {
 
     if (
       sayIt.attemptId ||
-      (await tx.attempt.findFirst({
-        where: {
-          fromLesson: false,
-          itemId: { in: sayIt.replacesItemIds },
-          studySessionId: found.session.id,
-          userId,
-        },
-      }))
+      (await tx.orm.public.Attempt.where((row) =>
+        and(
+          row.fromLesson.eq(false),
+          row.itemId.in(sayIt.replacesItemIds),
+          row.studySessionId.eq(found.session.id),
+          row.userId.eq(userId),
+        ),
+      ).first())
     ) {
       return unchanged({ status: "answered" as const });
     }

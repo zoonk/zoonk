@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, and, countRows, or, prisma } from "@zoonk/db";
 import { io } from "next/cache";
 import { findReadyPractice } from "../brands/problems/first-stop-practice";
 import { goalsOf } from "../learner/_utils/learner-scope";
@@ -41,29 +41,33 @@ type ObserveWriter = (input: {
 type Waiting = { lessonId: string; organizationId?: string; userId: string };
 
 async function findNextReadyLesson({ lessonId, organizationId, userId }: Waiting) {
-  const holdsLesson = { plan: { items: { some: { lessonId } } } };
+  const isAskedFor: Filter<"Goal"> = (goal, tools) => {
+    const holdsLesson = goal.plan.some((plan) => plan.items.some({ lessonId }));
 
-  const item = await prisma.planItem.findFirst({
-    orderBy: { position: "asc" },
-    select: { lesson: { select: { id: true, title: true } } },
-    where: {
-      lesson: { contentStatus: "completed", id: { not: lessonId } },
-      plan: {
-        goal: organizationId
-          ? {
-              ...goalsOf({ organizationId, userId }),
-              OR: [{ currentFor: { some: { organizationId, userId } } }, holdsLesson],
-            }
-          : {
-              OR: [
-                { activeProfile: { userId } },
-                { ...holdsLesson, organizationId: { not: null }, userId },
-              ],
-            },
-      },
-      status: "todo",
-    },
-  });
+    return organizationId
+      ? and(
+          goalsOf({ organizationId, userId })(goal, tools),
+          or(goal.currentFor.some({ organizationId, userId }), holdsLesson),
+        )
+      : or(
+          goal.activeProfile.some({ userId }),
+          and(holdsLesson, goal.organizationId.isNotNull(), goal.userId.eq(userId)),
+        );
+  };
+
+  const item = await prisma.orm.public.PlanItem.where({ status: "todo" })
+    .where((row) =>
+      and(
+        row.lesson.some((lesson) =>
+          and(lesson.contentStatus.eq("completed"), lesson.id.neq(lessonId)),
+        ),
+        row.plan.some((plan) => plan.goal.some(isAskedFor)),
+      ),
+    )
+    .orderBy((row) => row.position.asc())
+    .select("id")
+    .include("lesson", (lesson) => lesson.select("id", "title"))
+    .first();
 
   return item?.lesson
     ? { kind: "lesson" as const, lessonId: item.lesson.id, title: item.lesson.title }
@@ -77,15 +81,23 @@ async function findReadyAlternative(waiting: Waiting): Promise<ReadyAlternative 
   const [lesson, practice, dueSkills] = await Promise.all([
     findNextReadyLesson(waiting),
     findReadyPractice(waiting),
-    prisma.learnerSkill.count({
-      where: {
-        due: { lte: new Date() },
-        ...(organizationId && {
-          skill: { planItems: { some: { plan: { goal: goalsOf(waiting) } } } },
-        }),
-        userId,
-      },
-    }),
+    countRows(
+      prisma.orm.public.LearnerSkill.where((studied) =>
+        and(
+          studied.due.lte(new Date()),
+          ...(organizationId
+            ? [
+                studied.skill.some((skill) =>
+                  skill.planItems.some((planned) =>
+                    planned.plan.some((plan) => plan.goal.some(goalsOf(waiting))),
+                  ),
+                ),
+              ]
+            : []),
+          studied.userId.eq(userId),
+        ),
+      ),
+    ),
   ]);
 
   if (lesson) {

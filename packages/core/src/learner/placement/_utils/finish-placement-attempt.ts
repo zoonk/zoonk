@@ -71,7 +71,7 @@ type FinishInput = {
 async function savePart(input: FinishInput) {
   const { attemptId, goal, part, tx } = input;
   const goalId = goal.id;
-  const current = await tx.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const current = await tx.orm.public.Goal.where({ id: goalId }).firstOrThrow();
   const record = readPlacementAttempt(current);
 
   if (currentAttemptId(record) !== attemptId) {

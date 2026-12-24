@@ -8,8 +8,10 @@ describe("Buddy thread render reads", () => {
   it("reads a saved plan thread without writing", async () => {
     const { goal, user } = await signedInCourseGoal();
 
-    const thread = await prisma.lessonQuestionThread.create({
-      data: { goalId: goal.id, kind: "plan", userId: user.id },
+    const thread = await prisma.orm.public.LessonQuestionThread.create({
+      goalId: goal.id,
+      kind: "plan",
+      userId: user.id,
     });
 
     const counts = await countDatabaseStatements(() =>

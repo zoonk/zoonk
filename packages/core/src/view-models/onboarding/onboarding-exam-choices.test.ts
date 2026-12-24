@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -69,16 +69,15 @@ async function loadOnboarding(goalId: string) {
 }
 
 async function publicStructure(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({
-    include: { examBlueprint: true },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .include("examBlueprint")
+    .firstOrThrow();
 
   return goal.examBlueprint?.structure;
 }
 
 async function loadChoices(planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = await prisma.orm.public.Plan.where({ id: planId }).firstOrThrow();
   return parsePlanSettings(plan.settings).examChoices;
 }
 
@@ -86,10 +85,11 @@ describe("onboarding an exam with a choice", () => {
   it("replaces a subject the notice no longer names before showing which subjects to prepare", async () => {
     const { goal, plan } = await setup();
 
-    await prisma.plan.update({
-      data: { settings: { examSubjects: ["Física"] } },
-      where: { id: plan.id },
-    });
+    await found(
+      prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
+        settings: { examSubjects: ["Física"] },
+      }),
+    );
 
     const before = await loadOnboarding(goal.id);
 
@@ -156,9 +156,9 @@ describe("onboarding an exam with a choice", () => {
       { group: FOREIGN, subjects: [SPANISH] },
     ]);
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputVersion: plan.inputVersion + 1,
-    });
+    await expect(
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ inputVersion: plan.inputVersion + 1 });
 
     const onboarding = await loadOnboarding(goal.id);
 

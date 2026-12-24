@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, executeSql, found, queryRows, sql } from "@zoonk/db";
 import { lockLessonWriters } from "../../entitlements/_utils/lesson-writers";
 import { type UsageLedger } from "../../entitlements/_utils/usage-ledger";
 import { claimBundleInWrite } from "../../entitlements/bundle-claims";
@@ -27,35 +27,41 @@ export async function lockMindMapRows(
 ): Promise<Map<string, MindMapRow>> {
   const ids = [...chapterIds].toSorted();
 
-  await transaction.$executeRaw`
+  await executeSql(
+    sql`
     INSERT INTO chapter_mind_maps (chapter_id, language, status, created_at, updated_at)
     SELECT c.id, c.language, 'pending', ${now}::timestamp, ${now}::timestamp
     FROM library_chapters c
     WHERE c.id = ANY(${ids}::uuid[])
     ORDER BY c.id
-    ON CONFLICT (chapter_id) DO NOTHING`;
+    ON CONFLICT (chapter_id) DO NOTHING`,
+    transaction,
+  );
 
-  await transaction.$queryRaw`
+  await queryRows(
+    sql`
     SELECT id FROM chapter_mind_maps
     WHERE chapter_id = ANY(${ids}::uuid[])
     ORDER BY chapter_id
-    FOR UPDATE`;
+    FOR UPDATE`,
+    {},
+    transaction,
+  );
 
-  const rows = await transaction.chapterMindMap.findMany({
-    select: {
-      chapterId: true,
-      imageHeight: true,
-      imageUrl: true,
-      imageWidth: true,
-      redrawOwedAt: true,
-      runId: true,
-      status: true,
-      structure: true,
-      thumbnailUrl: true,
-      updatedAt: true,
-    },
-    where: { chapterId: { in: ids } },
-  });
+  const rows = await transaction.orm.public.ChapterMindMap.where((row) => row.chapterId.in(ids))
+    .select(
+      "chapterId",
+      "imageHeight",
+      "imageUrl",
+      "imageWidth",
+      "redrawOwedAt",
+      "runId",
+      "status",
+      "structure",
+      "thumbnailUrl",
+      "updatedAt",
+    )
+    .all();
 
   return new Map(rows.map(({ chapterId, ...row }) => [chapterId, row]));
 }
@@ -112,10 +118,13 @@ export async function admitChapterMap(
     return { admission: { decision: claim.decision, status: "refused" }, ledger: claim.ledger };
   }
 
-  await transaction.chapterMindMap.update({
-    data: { runId: null, status: "running", updatedAt: ledger.now },
-    where: { chapterId },
-  });
+  await found(
+    transaction.orm.public.ChapterMindMap.where({ chapterId }).updateAll({
+      runId: null,
+      status: "running",
+      updatedAt: ledger.now,
+    }),
+  );
 
   return { admission: { status: "claimed" }, ledger: claim.ledger };
 }

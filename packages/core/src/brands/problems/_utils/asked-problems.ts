@@ -1,4 +1,4 @@
-import { type Sql, prisma, sql } from "@zoonk/db";
+import { type Sql, queryRows, sql } from "@zoonk/db";
 import { problemRoots } from "./merged-problems";
 
 export type AskedProblem = {
@@ -12,6 +12,17 @@ export type AskedProblem = {
   tickets: number;
   title: string;
 };
+
+/** What each column of `askedProblems` holds, for the queries that read from it. */
+export const ASKED_COLUMNS = {
+  hasLesson: "pg/bool@1",
+  id: "pg/text@1",
+  isWriting: "pg/bool@1",
+  language: "pg/text@1",
+  people: "pg/int4@1",
+  tickets: "pg/int4@1",
+  title: "pg/text@1",
+} as const;
 
 /** A problem as the dashboard's lists show it: what it is and how often it came up. */
 export type ProblemSummary = Omit<AskedProblem, "hasLesson" | "isWriting">;
@@ -58,12 +69,15 @@ export function askedProblems(organizationId: string, since?: Date): Sql {
 
 /** The one most people have that no lesson answers, now or soon. */
 export async function findTopProblem(organizationId: string): Promise<AskedProblem | null> {
-  const [top] = await prisma.$queryRaw<AskedProblem[]>`
+  const [top] = await queryRows(
+    sql`
     SELECT * FROM (${askedProblems(organizationId)}) asked
     WHERE NOT "hasLesson" AND NOT "isWriting"
     ORDER BY people + tickets DESC, id
     LIMIT 1
-  `;
+  `,
+    ASKED_COLUMNS,
+  );
 
   return top ?? null;
 }

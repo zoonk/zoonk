@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { type VocabularyUnit, findLessonsShowing } from "./_utils/vocabulary-unit";
 
 /**
@@ -15,9 +15,8 @@ export async function updateLessonsShowing(unit: VocabularyUnit): Promise<void> 
     const now = new Date();
 
     // oxlint-disable-next-line no-await-in-loop -- A common word shows in thousands of lessons: one lesson per statement keeps row locks short and the pool free.
-    await prisma.lesson.updateMany({
-      data: { updatedAt: now },
-      where: { id, updatedAt: { lt: now } },
-    });
+    await prisma.orm.public.Lesson.where((row) =>
+      and(row.id.eq(id), row.updatedAt.lt(now)),
+    ).updateAndCount({ updatedAt: now });
   }
 }

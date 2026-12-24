@@ -88,25 +88,23 @@ function saveAsset({
     create: async () => {
       const file = await loadFile();
 
-      return prisma.mediaAsset.create({
-        data: {
-          alt: input.alt,
-          checkOwedAt,
-          kind: "image",
-          language: input.language,
-          mimeType: IMAGE_MIME_TYPE,
-          palette: input.palette,
-          prompt: input.prompt,
-          reuseKey: input.reuseKey,
-          scene: input.scene,
-          styleVersion: IMAGE_STYLE_VERSION,
-          ...file,
-          ...toPrivateColumns(input),
-          ...toProvenanceData(input.provenance),
-        },
+      return prisma.orm.public.MediaAsset.create({
+        alt: input.alt,
+        checkOwedAt,
+        kind: "image",
+        language: input.language,
+        mimeType: IMAGE_MIME_TYPE,
+        palette: input.palette,
+        prompt: input.prompt,
+        reuseKey: input.reuseKey,
+        scene: input.scene,
+        styleVersion: IMAGE_STYLE_VERSION,
+        ...file,
+        ...toPrivateColumns(input),
+        ...toProvenanceData(input.provenance),
       });
     },
-    findExisting: () => prisma.mediaAsset.findUnique({ where: { reuseKey: input.reuseKey } }),
+    findExisting: () => prisma.orm.public.MediaAsset.where({ reuseKey: input.reuseKey }).first(),
   });
 }
 

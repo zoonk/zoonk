@@ -1,9 +1,10 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, countRows, jsonAt, not, or, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { type StoredChange, contentFixChangesSchema } from "../../content-fixes/contract";
 import { markReadingPlansChanged } from "../../learner/_utils/mark-learner-changed";
+import { LESSON_COLUMNS } from "../../library/lessons/lesson-columns";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type ReleaseComparisonResult } from "../../library/products/release-comparison";
 
@@ -27,21 +28,26 @@ async function keepWrittenLessons({
   comparison,
   id,
 }: ReleaseMove): Promise<ReleaseComparisonResult> {
-  const written = await prisma.lesson.findMany({
-    orderBy: { id: "asc" },
-    select: { id: true },
-    where: { contentStatus: "completed", homeChapter: { homeCourseId: id } },
-  });
+  const written = await prisma.orm.public.Lesson.where((row) =>
+    and(
+      row.contentStatus.eq("completed"),
+      row.homeChapter.some((homeChapter) => homeChapter.homeCourseId.eq(id)),
+    ),
+  )
+    .orderBy((row) => row.id.asc())
+    .select("id")
+    .all();
 
   return { ...comparison, keptLessonIds: written.map((lesson) => lesson.id) };
 }
 
 /** Internal workflow bridge: what an approved batch asks to write, as the approver read it. */
 export async function loadApprovedRewrites(batchId: string): Promise<ApprovedRewrites | null> {
-  const fixes = await prisma.contentFix.findMany({
-    orderBy: { id: "asc" },
-    where: { batchId, organizationId: { not: null }, status: "applied" },
-  });
+  const fixes = await prisma.orm.public.ContentFix.where((row) =>
+    and(row.batchId.eq(batchId), row.organizationId.isNotNull(), row.status.eq("applied")),
+  )
+    .orderBy((row) => row.id.asc())
+    .all();
 
   if (fixes.length === 0) {
     return null;
@@ -78,10 +84,10 @@ function toRewriteRun(fixId: string): string {
 }
 
 async function readEarlier(tx: TransactionClient, lessonId: string): Promise<EarlierLesson | null> {
-  const steps = await tx.step.findMany({
-    select: { item: { select: { id: true, retiredAt: true } }, version: true },
-    where: { lessonId, ...CURRENT_STEPS },
-  });
+  const steps = await tx.orm.public.Step.where({ lessonId, ...CURRENT_STEPS })
+    .select("version")
+    .include("item", (item) => item.select("id", "retiredAt"))
+    .all();
 
   const [first] = steps;
 
@@ -98,20 +104,26 @@ async function changedSinceApproval(
   tx: TransactionClient,
   { fixId, lessonId }: { fixId: string; lessonId: string },
 ): Promise<boolean> {
-  const fix = await tx.contentFix.findUniqueOrThrow({ where: { id: fixId } });
-  const since = { gt: fix.decidedAt ?? fix.createdAt };
+  const fix = await tx.orm.public.ContentFix.where({ id: fixId }).firstOrThrow();
+  const since = fix.decidedAt ?? fix.createdAt;
 
   const [written, edited] = [
-    await tx.step.count({ where: { createdAt: since, lessonId, ...CURRENT_STEPS } }),
-    await tx.contentFix.count({
-      where: {
-        NOT: { changes: { array_contains: [{ op: "rewrite" }] } },
-        decidedAt: since,
-        status: "applied",
-        unit: "lesson",
-        unitId: lessonId,
-      },
-    }),
+    await countRows(
+      tx.orm.public.Step.where({ lessonId, ...CURRENT_STEPS }).where((step) =>
+        step.createdAt.gt(since),
+      ),
+    ),
+    await countRows(
+      tx.orm.public.ContentFix.where((row, tools) =>
+        and(
+          not(jsonAt(tools, row.changes).contains([{ op: "rewrite" }])),
+          row.decidedAt.gt(since),
+          row.status.eq("applied"),
+          row.unit.eq("lesson"),
+          row.unitId.eq(lessonId),
+        ),
+      ),
+    ),
   ];
 
   return written + edited > 0;
@@ -131,16 +143,23 @@ export async function openLessonRewrite({
 }): Promise<EarlierLesson | null> {
   const run = toRewriteRun(fixId);
 
-  const earlier = await prisma.$transaction(async (tx) => {
-    const lesson = await tx.lesson.findFirst({
-      omit: { spec: true, summary: true },
-      where: {
-        OR: [{ contentStatus: "completed" }, { contentRunId: run, contentStatus: "failed" }],
-        chapters: { some: { chapter: { courses: { some: { course: { archivedAt: null } } } } } },
-        id: lessonId,
-        setAsideAt: null,
-      },
-    });
+  const earlier = await prisma.transaction(async (tx) => {
+    const lesson = await tx.orm.public.Lesson.where({ id: lessonId, setAsideAt: null })
+      .where((row) =>
+        and(
+          or(
+            row.contentStatus.eq("completed"),
+            and(row.contentRunId.eq(run), row.contentStatus.eq("failed")),
+          ),
+          row.chapters.some((place) =>
+            place.chapter.some((chapter) =>
+              chapter.courses.some((shelf) => shelf.course.some({ archivedAt: null })),
+            ),
+          ),
+        ),
+      )
+      .select(...LESSON_COLUMNS)
+      .first();
 
     if (!lesson || (await changedSinceApproval(tx, { fixId, lessonId }))) {
       return null;
@@ -154,14 +173,11 @@ export async function openLessonRewrite({
       return null;
     }
 
-    const { count } = await tx.lesson.updateMany({
-      data: { contentRunId: run, contentStatus: "failed", specStatus: "pending" },
-      where: {
-        contentRunId: lesson.contentRunId,
-        contentStatus: lesson.contentStatus,
-        id: lessonId,
-      },
-    });
+    const count = await tx.orm.public.Lesson.where({
+      contentRunId: lesson.contentRunId,
+      contentStatus: lesson.contentStatus,
+      id: lessonId,
+    }).updateAndCount({ contentRunId: run, contentStatus: "failed", specStatus: "pending" });
 
     return count > 0 ? current : null;
   });
@@ -184,31 +200,31 @@ export async function restoreEarlierLesson({
   earlier: EarlierLesson;
   lessonId: string;
 }): Promise<boolean> {
-  const restored = await prisma.$transaction(async (tx) => {
+  const restored = await prisma.transaction(async (tx) => {
     await markReadingPlansChanged(tx, { lessonIds: [lessonId] });
 
-    const rewritten = await tx.step.count({
-      where: { lessonId, ...CURRENT_STEPS, version: { gt: version } },
-    });
+    const rewritten = await countRows(
+      tx.orm.public.Step.where({ lessonId, ...CURRENT_STEPS }).where((step) =>
+        step.version.gt(version),
+      ),
+    );
 
-    const { count } =
+    const count =
       rewritten > 0
-        ? { count: 0 }
-        : await tx.lesson.updateMany({
-            data: { contentStatus: "completed", heldBackDrafts: [], setAsideAt: null },
-            where: { contentStatus: { not: "running" }, id: lessonId },
-          });
+        ? 0
+        : await tx.orm.public.Lesson.where({ id: lessonId })
+            .where((lesson) => lesson.contentStatus.neq("running"))
+            .updateAndCount({ contentStatus: "completed", heldBackDrafts: [], setAsideAt: null });
 
     if (count === 0) {
       return false;
     }
 
-    await tx.step.updateMany({
-      data: { retiredAt: null },
-      where: { lessonId, staged: false, version },
+    await tx.orm.public.Step.where({ lessonId, staged: false, version }).updateAndCount({
+      retiredAt: null,
     });
 
-    await tx.item.updateMany({ data: { retiredAt: null }, where: { id: { in: itemIds } } });
+    await tx.orm.public.Item.where((row) => row.id.in(itemIds)).updateAndCount({ retiredAt: null });
     return true;
   });
 

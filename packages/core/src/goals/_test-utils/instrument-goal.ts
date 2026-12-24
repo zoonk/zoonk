@@ -39,18 +39,10 @@ export async function startInstrumentGoal({
 }
 
 export async function listPathLessons(goalId: string) {
-  return prisma.planItem.findMany({
-    orderBy: { position: "asc" },
-    select: {
-      chapterId: true,
-      facts: true,
-      id: true,
-      kind: true,
-      lessonId: true,
-      stage: true,
-      status: true,
-      titleSnapshot: true,
-    },
-    where: { plan: { goalId } },
-  });
+  return prisma.orm.public.PlanItem.where((row) =>
+    row.plan.some((entry) => entry.goalId.eq(goalId)),
+  )
+    .orderBy((row) => row.position.asc())
+    .select("chapterId", "facts", "id", "kind", "lessonId", "stage", "status", "titleSnapshot")
+    .all();
 }

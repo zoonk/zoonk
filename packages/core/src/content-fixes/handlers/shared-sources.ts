@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, and, countRows, found, listOf, related, sql } from "@zoonk/db";
 import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
 import { PRIVATE_CONTENT } from "../_utils/resolved-change";
@@ -12,10 +12,9 @@ const sourceFields = { publisher: text.nullable(), title: text, url: webUrlSchem
 export const sourceSet = sharedRowHandler({
   fields: sourceFields,
   load: async (db, id) => {
-    const row = await db.source.findUnique({
-      select: { ownerId: true, publisher: true, title: true, url: true, visibility: true },
-      where: { id },
-    });
+    const row = await db.orm.public.Source.where({ id })
+      .select("ownerId", "publisher", "title", "url", "visibility")
+      .first();
 
     return (
       row && {
@@ -30,30 +29,29 @@ export const sourceSet = sharedRowHandler({
     "Public sources with no owner. Citation metadata only; identity, fetched text and hashes stay.",
   table: sql`sources`,
   write: (tx, id, values) =>
-    tx.source.update({ data: z.object(sourceFields).partial().parse(values), where: { id } }),
+    found(
+      tx.orm.public.Source.where({ id }).updateAll(z.object(sourceFields).partial().parse(values)),
+    ),
 });
 
 export const sourceNoticeSet = sharedRowHandler({
   fields: { fields: z.array(text), message: text },
   load: async (db, id) => {
-    const row = await db.sourceChangeNotice.findUnique({
-      include: {
-        examBlueprint: { select: { ownerId: true, visibility: true } },
-        source: { select: { ownerId: true, visibility: true } },
-      },
-      where: { id },
-    });
+    const row = await db.orm.public.SourceChangeNotice.where({ id })
+      .include("examBlueprint", (examBlueprint) => examBlueprint.select("ownerId", "visibility"))
+      .include("source", (sourceRows) => sourceRows.select("ownerId", "visibility"))
+      .first();
 
     return (
       row && {
         problem:
-          row.source.ownerId ||
-          row.source.visibility !== "public" ||
+          related(row.source).ownerId ||
+          related(row.source).visibility !== "public" ||
           row.examBlueprint?.ownerId ||
           (row.examBlueprint && row.examBlueprint.visibility !== "public")
             ? PRIVATE_CONTENT
             : undefined,
-        row: { fields: row.fields, message: row.message },
+        row: { fields: listOf(row.fields), message: row.message },
         unit: { id: row.sourceId, kind: "source" },
       }
     );
@@ -63,31 +61,29 @@ export const sourceNoticeSet = sharedRowHandler({
     "Public source and public blueprint with no owners. Edits the displayed notice; existing plan-change snapshots keep their copy.",
   table: sql`source_change_notices`,
   write: (tx, id, values) =>
-    tx.sourceChangeNotice.update({
-      data: z
-        .object({ fields: z.array(text), message: text })
-        .partial()
-        .parse(values),
-      where: { id },
-    }),
+    found(
+      tx.orm.public.SourceChangeNotice.where({ id }).updateAll(
+        z
+          .object({ fields: z.array(text), message: text })
+          .partial()
+          .parse(values),
+      ),
+    ),
 });
 
 export const stepCitationSet = sharedRowHandler({
   fields: { sourcePage: sourcePageSchema },
   load: async (db, id) => {
-    const row = await db.step.findUnique({
-      include: {
-        lesson: { select: { ownerId: true, visibility: true } },
-        source: { select: { ownerId: true, visibility: true } },
-      },
-      where: { id },
-    });
+    const row = await db.orm.public.Step.where({ id })
+      .include("lesson", (lesson) => lesson.select("ownerId", "visibility"))
+      .include("source", (sourceRows) => sourceRows.select("ownerId", "visibility"))
+      .first();
 
     return (
       row && {
         problem:
-          (row.lesson.ownerId ||
-          row.lesson.visibility !== "public" ||
+          (related(row.lesson).ownerId ||
+          related(row.lesson).visibility !== "public" ||
           row.source?.ownerId ||
           (row.source && row.source.visibility !== "public")
             ? PRIVATE_CONTENT
@@ -106,10 +102,11 @@ export const stepCitationSet = sharedRowHandler({
     "setCitation: { sourcePage }. Current public lesson screens with public sources only; content and source identity stay.",
   table: sql`library_steps`,
   write: (tx, id, values) =>
-    tx.step.update({
-      data: { sourcePage: z.int().nullable().parse(values.sourcePage) },
-      where: { id },
-    }),
+    found(
+      tx.orm.public.Step.where({ id }).updateAll({
+        sourcePage: z.int().nullable().parse(values.sourcePage),
+      }),
+    ),
 });
 
 const lessonCitations = z.array(
@@ -123,30 +120,36 @@ async function publicCitations(db: TransactionClient, ids: string[]) {
     return "A source appears once.";
   }
 
-  const found = await db.source.count({
-    where: { id: { in: ids }, ownerId: null, visibility: "public" },
-  });
+  const known = await countRows(
+    db.orm.public.Source.where((row) =>
+      and(row.id.in(ids), row.ownerId.isNull(), row.visibility.eq("public")),
+    ),
+  );
 
-  return found === ids.length ? null : "Every cited source must exist and be public with no owner.";
+  return known === ids.length ? null : "Every cited source must exist and be public with no owner.";
 }
 
 export const lessonSourcesSet = sharedRowHandler({
   fields: { citations: lessonCitations },
   load: async (db, id) => {
-    const row = await db.lesson.findUnique({
-      include: {
-        sources: {
-          orderBy: { sourceId: "asc" },
-          select: { articles: true, searchTerms: true, sourceId: true },
-        },
-      },
-      where: { id },
-    });
+    const row = await db.orm.public.Lesson.where({ id })
+      .include("sources", (sources) =>
+        sources
+          .orderBy((source) => source.sourceId.asc())
+          .select("articles", "searchTerms", "sourceId"),
+      )
+      .first();
 
     return (
       row && {
         problem: row.ownerId || row.visibility !== "public" ? PRIVATE_CONTENT : undefined,
-        row: { citations: row.sources },
+        row: {
+          citations: row.sources.map((source) => ({
+            articles: listOf(source.articles),
+            searchTerms: listOf(source.searchTerms),
+            sourceId: source.sourceId,
+          })),
+        },
         unit: { id, kind: "lesson" },
       }
     );
@@ -162,26 +165,28 @@ export const lessonSourcesSet = sharedRowHandler({
     ),
   write: async (tx, id, values) => {
     const citations = lessonCitations.parse(values.citations);
-    await tx.lessonSource.deleteMany({ where: { lessonId: id } });
-    await tx.lessonSource.createMany({ data: citations.map((row) => ({ ...row, lessonId: id })) });
+    await tx.orm.public.LessonSource.where({ lessonId: id }).deleteAndCount();
+
+    await tx.orm.public.LessonSource.createAndCount(
+      citations.map((row) => ({ ...row, lessonId: id })),
+    );
   },
 });
 
 export const stepSourcesSet = sharedRowHandler({
   fields: { citations: stepCitations },
   load: async (db, id) => {
-    const row = await db.step.findUnique({
-      include: {
-        lesson: { select: { ownerId: true, visibility: true } },
-        sources: { orderBy: { sourceId: "asc" }, select: { contentHash: true, sourceId: true } },
-      },
-      where: { id },
-    });
+    const row = await db.orm.public.Step.where({ id })
+      .include("lesson", (lesson) => lesson.select("ownerId", "visibility"))
+      .include("sources", (sources) =>
+        sources.orderBy((source) => source.sourceId.asc()).select("contentHash", "sourceId"),
+      )
+      .first();
 
     return (
       row && {
         problem:
-          (row.lesson.ownerId || row.lesson.visibility !== "public"
+          (related(row.lesson).ownerId || related(row.lesson).visibility !== "public"
             ? PRIVATE_CONTENT
             : undefined) ||
           (row.retiredAt || row.staged ? "Only current screens can be fixed." : undefined),
@@ -201,7 +206,7 @@ export const stepSourcesSet = sharedRowHandler({
     ),
   write: async (tx, id, values) => {
     const citations = stepCitations.parse(values.citations);
-    await tx.stepSource.deleteMany({ where: { stepId: id } });
-    await tx.stepSource.createMany({ data: citations.map((row) => ({ ...row, stepId: id })) });
+    await tx.orm.public.StepSource.where({ stepId: id }).deleteAndCount();
+    await tx.orm.public.StepSource.createAndCount(citations.map((row) => ({ ...row, stepId: id })));
   },
 });

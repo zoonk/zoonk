@@ -7,12 +7,11 @@ import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows
 import { pickCurrentRelease } from "./current-release";
 
 function loadProduct(productId: string) {
-  return prisma.product.findUniqueOrThrow({
-    include: {
-      releases: { select: { id: true, name: true, releasedAt: true, releasedMonthOnly: true } },
-    },
-    where: { id: productId },
-  });
+  return prisma.orm.public.Product.where({ id: productId })
+    .include("releases", (releases) =>
+      releases.select("id", "name", "releasedAt", "releasedMonthOnly"),
+    )
+    .firstOrThrow();
 }
 
 type CourseProduct = Awaited<ReturnType<typeof loadProduct>>;
@@ -70,35 +69,39 @@ export async function findOrCreateProductCourse({
   const { organizationId } = product;
   const { key, releaseId, title } = toCourseKind({ now, pinnedReleaseId, product });
 
-  return prisma.$transaction(async (tx) => {
+  return prisma.transaction(async (tx) => {
     await lockCourseHome({ homeId: organizationId, transaction: tx });
 
-    const existing = await tx.course.findFirst({
-      orderBy: { createdAt: "asc" },
-      where: { ...key, audience, language, organizationId, productId, userId: null },
-    });
+    const existing = await tx.orm.public.Course.where({
+      ...key,
+      audience,
+      language,
+      organizationId,
+      productId,
+      userId: null,
+    })
+      .orderBy((row) => row.createdAt.asc())
+      .first();
 
     if (existing) {
       return { course: existing, created: false };
     }
 
-    const course = await tx.course.create({
-      data: {
-        ...toProvenanceData(provenance),
-        audience,
-        format: "core",
-        isPinned: key.isPinned,
-        isPublished: false,
-        language,
-        normalizedTitle: normalizeString(title),
-        organizationId,
-        outlineStatus: "pending",
-        productId,
-        productReleaseId: releaseId,
-        slug: await getAvailableCourseSlug(tx, { home: { organizationId }, language, title }),
-        title,
-        visibility: "public",
-      },
+    const course = await tx.orm.public.Course.create({
+      ...toProvenanceData(provenance),
+      audience,
+      format: "core",
+      isPinned: key.isPinned,
+      isPublished: false,
+      language,
+      normalizedTitle: normalizeString(title),
+      organizationId,
+      outlineStatus: "pending",
+      productId,
+      productReleaseId: releaseId,
+      slug: await getAvailableCourseSlug(tx, { home: { organizationId }, language, title }),
+      title,
+      visibility: "public",
     });
 
     return { course, created: true };

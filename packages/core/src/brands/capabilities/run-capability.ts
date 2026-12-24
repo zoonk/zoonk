@@ -26,7 +26,7 @@ async function findCompanyId(company: string): Promise<string> {
     return company;
   }
 
-  const found = await prisma.organization.findUnique({ where: { slug } });
+  const found = await prisma.orm.public.Organization.where({ slug }).first();
   return found?.id ?? NO_COMPANY;
 }
 

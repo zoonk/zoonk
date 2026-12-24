@@ -1,4 +1,4 @@
-import { type OnboardingDraft, type TransactionClient } from "@zoonk/db";
+import { type OnboardingDraft, type TransactionClient, listOf } from "@zoonk/db";
 import { type GoalClarification } from "../../../goals/goal-clarifications";
 import { type GoalUnderstandingInput } from "../onboarding-contract";
 import { readingKey } from "./understanding-cache";
@@ -35,7 +35,7 @@ export function toDraftData({
 function isSameMaterial(draft: SentMaterial, material: SentMaterial): boolean {
   return (
     draft.materialIntent === material.materialIntent &&
-    draft.sourceIds.join(",") === material.sourceIds.join(",")
+    listOf(draft.sourceIds).join(",") === listOf(material.sourceIds).join(",")
   );
 }
 
@@ -52,14 +52,12 @@ export async function findDraftBeingRead({
   userId: string;
   organizationId?: string;
 }): Promise<OnboardingDraft | null> {
-  const drafts = await tx.onboardingDraft.findMany({
-    where: {
-      language: input.language,
-      organizationId: organizationId ?? null,
-      status: "understanding",
-      userId,
-    },
-  });
+  const drafts = await tx.orm.public.OnboardingDraft.where({
+    language: input.language,
+    organizationId: organizationId ?? null,
+    status: "understanding",
+    userId,
+  }).all();
 
   const words = readingKey({ clarifications: input.clarifications, prompt: input.goal });
 

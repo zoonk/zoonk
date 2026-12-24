@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, prisma } from "@zoonk/db";
 import { type InstrumentId } from "../../library/instruments/play-contract";
 import { type PathItem } from "../../plans/path/path-item";
 import {
@@ -37,17 +37,18 @@ function pickEach(skills: readonly PlaySkill[]): PickedPart[] {
 async function loadDueSkillIds({ facts, goal: { userId } }: PlayDay): Promise<string[]> {
   const horizon = getReviewHorizon({ localDate: facts.today, timeZone: facts.timeZone });
 
-  const due = await prisma.learnerSkill.findMany({
-    orderBy: [{ due: "asc" }, { skillId: "asc" }],
-    select: { skillId: true },
-    where: {
-      due: { lt: horizon.until },
-      lastReviewedAt: { lt: horizon.todayStart },
-      reps: { gt: 0 },
-      skillId: { in: getPlanSkillIds(facts) },
-      userId,
-    },
-  });
+  const due = await prisma.orm.public.LearnerSkill.where((row) =>
+    and(
+      row.due.lt(horizon.until),
+      row.lastReviewedAt.lt(horizon.todayStart),
+      row.reps.gt(0),
+      row.skillId.in(getPlanSkillIds(facts)),
+      row.userId.eq(userId),
+    ),
+  )
+    .orderBy([(row) => row.due.asc(), (row) => row.skillId.asc()])
+    .select("skillId")
+    .all();
 
   return due.map(({ skillId }) => skillId);
 }

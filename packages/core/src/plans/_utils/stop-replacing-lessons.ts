@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, executeSql, sql } from "@zoonk/db";
 import { resolvePlanInputDependents } from "./plan-input-dependencies";
 
 /**
@@ -17,7 +17,8 @@ export async function stopReplacingLessons(
 
   const planIds = await resolvePlanInputDependents(tx, { skillIds });
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     WITH company_courses AS (
       SELECT id FROM courses
       WHERE id = ANY(${[...courseIds]}::uuid[]) AND organization_id IS NOT NULL
@@ -51,5 +52,7 @@ export async function stopReplacingLessons(
     UPDATE plans
     SET graph = jsonb_set(plans.graph, '{skills}', graphs.skills), input_version = input_version + 1
     FROM graphs WHERE plans.id = graphs.id
-  `;
+  `,
+    tx,
+  );
 }

@@ -1,4 +1,4 @@
-import { type TransactionClient, prisma, sql } from "@zoonk/db";
+import { type TransactionClient, executeSql, prisma, queryRows, sql } from "@zoonk/db";
 import { findBrandSubscription } from "../../brands/sites/subscription";
 import { claimSharedDay, readSharedDayLeft, refundSharedDay } from "./shared-guest-day";
 import { getUsagePeriodStarts } from "./usage-periods";
@@ -9,10 +9,7 @@ const CLAIMED_DAY_MICROS = 25_000_000;
 const UNCLAIMED_DAY_MICROS = 5_000_000;
 
 async function getDayBudget(db: TransactionClient, organizationId: string): Promise<number> {
-  const site = await db.brandSite.findUnique({
-    select: { claimedAt: true },
-    where: { organizationId },
-  });
+  const site = await db.orm.public.BrandSite.where({ organizationId }).select("claimedAt").first();
 
   return site?.claimedAt ? CLAIMED_DAY_MICROS : UNCLAIMED_DAY_MICROS;
 }
@@ -39,9 +36,10 @@ export async function readSiteGuestLeft({
   const [budget, isShared, today] = await Promise.all([
     getDayBudget(prisma, organizationId),
     sharesUnpaidDay(prisma, { now, organizationId }),
-    prisma.brandGuestSpendDay.findUnique({
-      where: { organizationDay: { day: getUsagePeriodStarts(now).day, organizationId } },
-    }),
+    prisma.orm.public.BrandGuestSpendDay.where({
+      day: getUsagePeriodStarts(now).day,
+      organizationId,
+    }).first(),
   ]);
 
   const left = Math.max(0, budget - (today?.spentMicros ?? 0));
@@ -61,14 +59,18 @@ export async function claimSiteGuestSpend({
   }
 
   // One statement, so two guests can't both take the last of the day.
-  const spent = await transaction.$queryRaw<unknown[]>(sql`
+  const spent = await queryRows(
+    sql`
     INSERT INTO brand_guest_spend_days (organization_id, day, spent_micros)
     VALUES (${organizationId}::uuid, ${getUsagePeriodStarts(now).day}::date, ${costMicros})
     ON CONFLICT (organization_id, day) DO UPDATE
       SET spent_micros = brand_guest_spend_days.spent_micros + EXCLUDED.spent_micros
       WHERE brand_guest_spend_days.spent_micros + EXCLUDED.spent_micros <= ${budget}
     RETURNING spent_micros
-  `);
+  `,
+    { spent_micros: "pg/int4@1" },
+    transaction,
+  );
 
   if (spent.length === 0) {
     return false;
@@ -99,9 +101,12 @@ async function refundPageDay({
   organizationId,
   transaction,
 }: SiteSpend): Promise<void> {
-  await transaction.$executeRaw(sql`
+  await executeSql(
+    sql`
     UPDATE brand_guest_spend_days
     SET spent_micros = GREATEST(0, spent_micros - ${costMicros})
     WHERE organization_id = ${organizationId}::uuid AND day = ${getUsagePeriodStarts(now).day}::date
-  `);
+  `,
+    transaction,
+  );
 }

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
@@ -36,7 +36,9 @@ describe(getToday, () => {
 
     expect(today.missions.length).toBeGreaterThan(0);
 
-    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.StudySession.where({ goalId: goal.id })),
+    ).resolves.toBe(0);
 
     await startedStop({ goalId: goal.id, stopKey: `lesson:${pick(lessons, 0).id}` });
 
@@ -63,7 +65,7 @@ describe(getToday, () => {
     freezeClock();
     vi.setSystemTime(PATH_NOW);
     const { goal } = await pathGoalFixture();
-    await prisma.onboardingMissions.create({ data: { done: ["goal"], userId: goal.userId } });
+    await prisma.orm.public.OnboardingMissions.create({ done: ["goal"], userId: goal.userId });
 
     const read = async () => {
       const result = await getToday({ goalId: goal.id });
@@ -76,10 +78,11 @@ describe(getToday, () => {
       onboardingMissions: { next: { mission: "firstSteps" } },
     });
 
-    await prisma.onboardingMissions.update({
-      data: { resolvedAt: PATH_NOW },
-      where: { userId: goal.userId },
-    });
+    await found(
+      prisma.orm.public.OnboardingMissions.where({ userId: goal.userId }).updateAll({
+        resolvedAt: PATH_NOW,
+      }),
+    );
 
     await expect(read()).resolves.toMatchObject({
       dailyMissionsTomorrow: true,
@@ -104,7 +107,7 @@ describe(getToday, () => {
       status: "notFound",
     });
 
-    await prisma.planItem.deleteMany({ where: { planId: plan.id } });
+    await prisma.orm.public.PlanItem.where({ planId: plan.id }).deleteAndCount();
 
     await expect(getToday({ goalId: goal.id })).resolves.toMatchObject({
       goal: { id: goal.id },

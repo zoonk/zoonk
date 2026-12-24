@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, found, sql } from "@zoonk/db";
 import { BrandDocumentAudience, BrandDocumentOrigin, BrandDocumentTopic } from "@zoonk/db/enums";
 import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
@@ -22,7 +22,7 @@ export const documentSet = sharedRowHandler({
   audience: "company",
   fields: documentFields,
   load: async (db, id) => {
-    const row = await db.brandDocument.findUnique({ where: { id } });
+    const row = await db.orm.public.BrandDocument.where({ id }).first();
 
     return (
       row && {
@@ -37,10 +37,11 @@ export const documentSet = sharedRowHandler({
     "A document's title and what it's about. Who can read it never changes, since lessons were written for those people: archive it and add it again.",
   table: sql`brand_documents`,
   write: (tx, id, values) =>
-    tx.brandDocument.update({
-      data: z.object(documentFields).partial().parse(values),
-      where: { id },
-    }),
+    found(
+      tx.orm.public.BrandDocument.where({ id }).updateAll(
+        z.object(documentFields).partial().parse(values),
+      ),
+    ),
 });
 
 function oweReading({
@@ -65,7 +66,7 @@ function oweReading({
 
 export const documentArchive = archiveHandlers({
   load: async (db, id) => {
-    const row = await db.brandDocument.findUnique({ where: { id } });
+    const row = await db.orm.public.BrandDocument.where({ id }).first();
     return row && { archived: row.archivedAt !== null, state: {} };
   },
   model: "BrandDocument",
@@ -74,10 +75,9 @@ export const documentArchive = archiveHandlers({
   table: sql`brand_documents`,
   unit: (id) => ({ id, kind: "brandDocument" }),
   write: async (tx, { archived, id }, { deciderId, now }) => {
-    const { url } = await tx.brandDocument.update({
-      data: { archivedAt: archived ? now : null },
-      where: { id },
-    });
+    const { url } = await found(
+      tx.orm.public.BrandDocument.where({ id }).updateAll({ archivedAt: archived ? now : null }),
+    );
 
     // An address may have changed while nobody read it. A file is as it was.
     if (!archived && url) {
@@ -111,9 +111,12 @@ export const documentCreate = createHandler({
       return { problem: "Nobody outside your network can open that address." };
     }
 
-    const same = await db.brandDocument.findFirst({
-      where: { archivedAt: null, audience: fields.audience, organizationId, url: address.url },
-    });
+    const same = await db.orm.public.BrandDocument.where({
+      archivedAt: null,
+      audience: fields.audience,
+      organizationId,
+      url: address.url,
+    }).first();
 
     return same
       ? { problem: `${same.title} already reads that address.` }
@@ -134,7 +137,7 @@ export const documentCreate = createHandler({
   undo: documentArchive.undoCreate,
   unit: (id) => ({ id, kind: "brandDocument" }),
   write: async (tx, { id, organizationId, row }, { deciderId }) => {
-    await tx.brandDocument.create({ data: { ...row, id, organizationId } });
+    await tx.orm.public.BrandDocument.create({ ...row, id, organizationId });
     await oweReading({ deciderId, documentId: id, tx });
   },
 });

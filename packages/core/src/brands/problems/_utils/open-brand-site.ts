@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, listOf, or, prisma } from "@zoonk/db";
 import { type LearnerSession } from "../../../users/get-session";
 
 export type OpenBrandSite = { languages: string[]; name: string; organizationId: string };
@@ -16,26 +16,30 @@ export async function findOpenBrandSite({
   brandSlug: string;
   session: LearnerSession;
 }): Promise<OpenBrandSite | null> {
-  const organization = await prisma.organization.findFirst({
-    select: { brandSite: { select: { languages: true } }, id: true, name: true },
-    where: {
-      brandSite: {
-        OR: [
-          { claimedAt: { not: null } },
-          ...(session.site ? [{ organizationId: session.site.organizationId }] : []),
-        ],
-        removedAt: null,
-        state: "ready",
-      },
-      slug: brandSlug,
-    },
-  });
+  const { site } = session;
 
-  const isElsewhere = session.site !== null && session.site.organizationId !== organization?.id;
+  const organization = await prisma.orm.public.Organization.where({ slug: brandSlug })
+    .where((company) =>
+      company.brandSite.some((page) =>
+        and(
+          or(
+            page.claimedAt.isNotNull(),
+            ...(site ? [page.organizationId.eq(site.organizationId)] : []),
+          ),
+          page.removedAt.isNull(),
+          page.state.eq("ready"),
+        ),
+      ),
+    )
+    .select("id", "name")
+    .include("brandSite", (page) => page.select("languages"))
+    .first();
+
+  const isElsewhere = site !== null && site.organizationId !== organization?.id;
 
   return organization?.brandSite && !isElsewhere
     ? {
-        languages: organization.brandSite.languages,
+        languages: listOf(organization.brandSite.languages),
         name: organization.name,
         organizationId: organization.id,
       }

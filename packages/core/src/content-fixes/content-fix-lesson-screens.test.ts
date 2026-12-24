@@ -1,7 +1,7 @@
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixtures/data-tables";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -55,11 +55,12 @@ function change(id: string, screens: object[], fields: object = {}) {
 }
 
 function current(lessonId: string) {
-  return prisma.step.findMany({
-    include: { answerExplanations: true, item: true, sharedTutorAnswers: true },
-    orderBy: { position: "asc" },
-    where: { lessonId, ...CURRENT_STEPS },
-  });
+  return prisma.orm.public.Step.where({ lessonId, ...CURRENT_STEPS })
+    .orderBy((row) => row.position.asc())
+    .include("answerExplanations")
+    .include("item")
+    .include("sharedTutorAnswers")
+    .all();
 }
 
 async function apply(changes: object[]) {
@@ -131,13 +132,13 @@ describe("publishing one reviewed lesson screen version", () => {
       { contentHash: exploreTable.sourceHash, sourceId: exploreTable.sourceId },
     ];
 
-    await expect(
-      prisma.step.findMany({
-        orderBy: { position: "asc" },
-        select: { sources: { select: { contentHash: true, sourceId: true } } },
-        where: { ...CURRENT_STEPS, lessonId: lesson.id },
-      }),
-    ).resolves.toStrictEqual(
+    const saved = await prisma.orm.public.Step.where({ ...CURRENT_STEPS, lessonId: lesson.id })
+      .orderBy((row) => row.position.asc())
+      .select("id")
+      .include("sources", (sources) => sources.select("contentHash", "sourceId"))
+      .all();
+
+    expect(saved.map(({ sources }) => ({ sources }))).toStrictEqual(
       [[], chartSource, exploreSource, chartSource].map((sources) => ({ sources })),
     );
   });
@@ -148,10 +149,11 @@ describe("publishing one reviewed lesson screen version", () => {
 
     vi.spyOn(vocabulary, "resolveVocabulary").mockImplementation(async (...args) => {
       await asAnotherRequest(() =>
-        prisma.word.update({
-          data: { audioUrl: "https://blob.test/rent.mp3" },
-          where: { id: word.id },
-        }),
+        found(
+          prisma.orm.public.Word.where({ id: word.id }).updateAll({
+            audioUrl: "https://blob.test/rent.mp3",
+          }),
+        ),
       );
 
       return read(...args);
@@ -234,9 +236,8 @@ describe("publishing one reviewed lesson screen version", () => {
 
     expect(next[2]?.content).toMatchObject({ basis: { position: 1, quote: question.basis.quote } });
 
-    await prisma.step.updateMany({
-      data: { retiredAt: new Date(0) },
-      where: { lessonId: lesson.id, version: 1 },
+    await prisma.orm.public.Step.where({ lessonId: lesson.id, version: 1 }).updateAndCount({
+      retiredAt: new Date(0),
     });
 
     await deleteRetiredSteps();
@@ -250,7 +251,9 @@ describe("publishing one reviewed lesson screen version", () => {
       fix: { status: "applied" },
     });
 
-    const calls = await prisma.aiCall.count({ where: { runId: { in: [fix.id, inverse.fix.id] } } });
+    const calls = await countRows(
+      prisma.orm.public.AiCall.where((row) => row.runId.in([fix.id, inverse.fix.id])),
+    );
 
     expect(calls).toBe(0);
     expect(voiceClipWithModel).not.toHaveBeenCalled();
@@ -283,16 +286,14 @@ describe("publishing one reviewed lesson screen version", () => {
 
     const explanation = await answerExplanationFixture({ stepId: check.id });
 
-    const tutor = await prisma.tutorSharedAnswer.create({
-      data: {
-        answer: "Think of a number line.",
-        model: "test",
-        promptVersion: "1",
-        question: "Can you make it simpler?",
-        runId: "test",
-        stepId: check.id,
-        suggestion: "simpler",
-      },
+    const tutor = await prisma.orm.public.TutorSharedAnswer.create({
+      answer: "Think of a number line.",
+      model: "test",
+      promptVersion: "1",
+      question: "Can you make it simpler?",
+      runId: "test",
+      stepId: check.id,
+      suggestion: "simpler",
     });
 
     const { key } = await signInApprover();
@@ -315,9 +316,11 @@ describe("publishing one reviewed lesson screen version", () => {
     const { lesson, reading, check } = await publishedLesson();
     const { fix, key } = await apply([change(lesson.id, [{ id: reading.id }, { id: check.id }])]);
 
-    const next = await prisma.step.findFirstOrThrow({
-      where: { kind: "check", lessonId: lesson.id, ...CURRENT_STEPS },
-    });
+    const next = await prisma.orm.public.Step.where({
+      kind: "check",
+      lessonId: lesson.id,
+      ...CURRENT_STEPS,
+    }).firstOrThrow();
 
     await answerExplanationFixture({ stepId: next.id });
 
@@ -420,10 +423,11 @@ describe("publishing one reviewed lesson screen version", () => {
     await signInProposer();
     const fix = await proposeFix({ changes: [change(lesson.id, [{ id: reading.id }])], reason });
 
-    await prisma.step.update({
-      data: { content: { ...intro, title: "Changed while waiting" } },
-      where: { id: reading.id },
-    });
+    await found(
+      prisma.orm.public.Step.where({ id: reading.id }).updateAll({
+        content: { ...intro, title: "Changed while waiting" },
+      }),
+    );
 
     const { key } = await signInApprover();
 
@@ -473,8 +477,8 @@ describe("publishing one reviewed lesson screen version", () => {
       });
 
       const row = wordChange
-        ? await prisma.lessonWord.findFirstOrThrow({ where: { lessonId: lesson.id } })
-        : await prisma.lessonSentence.findFirstOrThrow({ where: { lessonId: lesson.id } });
+        ? await prisma.orm.public.LessonWord.where({ lessonId: lesson.id }).firstOrThrow()
+        : await prisma.orm.public.LessonSentence.where({ lessonId: lesson.id }).firstOrThrow();
 
       expect(row.translation).toBe(translation);
     },
@@ -505,7 +509,7 @@ describe("publishing one reviewed lesson screen version", () => {
     });
 
     await expect(
-      prisma.lessonWord.findFirstOrThrow({ where: { lessonId: lesson.id } }),
+      prisma.orm.public.LessonWord.where({ lessonId: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ translation });
   });
 
@@ -523,12 +527,16 @@ describe("publishing one reviewed lesson screen version", () => {
     ];
 
     await Promise.all([
-      prisma.lesson.update({
-        data: { summary: { ideas }, targetLanguage: "vi" },
-        where: { id: lesson.id },
-      }),
-      prisma.word.update({ data: { targetLanguage: "vi" }, where: { id: word.id } }),
-      prisma.sentence.update({ data: { targetLanguage: "vi" }, where: { id: sentence.id } }),
+      found(
+        prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({
+          summary: { ideas },
+          targetLanguage: "vi",
+        }),
+      ),
+      found(prisma.orm.public.Word.where({ id: word.id }).updateAll({ targetLanguage: "vi" })),
+      found(
+        prisma.orm.public.Sentence.where({ id: sentence.id }).updateAll({ targetLanguage: "vi" }),
+      ),
     ]);
 
     const additions = [
@@ -543,17 +551,17 @@ describe("publishing one reviewed lesson screen version", () => {
       },
     ];
 
-    const original = await prisma.word.create({
-      data: {
-        audioUrl: "https://blob.test/original.mp3",
-        organizationId: word.organizationId,
-        targetLanguage: "vi",
-        word: "mà",
-      },
+    const original = await prisma.orm.public.Word.create({
+      audioUrl: "https://blob.test/original.mp3",
+      organizationId: word.organizationId,
+      targetLanguage: "vi",
+      word: "mà",
     });
 
-    const existing = await prisma.word.create({
-      data: { organizationId: word.organizationId, targetLanguage: "vi", word: "má" },
+    const existing = await prisma.orm.public.Word.create({
+      organizationId: word.organizationId,
+      targetLanguage: "vi",
+      word: "má",
     });
 
     const input = {
@@ -613,11 +621,10 @@ describe("publishing one reviewed lesson screen version", () => {
       fix: { status: "applied" },
     });
 
-    const words = await prisma.lessonWord.findMany({
-      include: { word: true },
-      orderBy: { position: "asc" },
-      where: { lessonId: lesson.id },
-    });
+    const words = await prisma.orm.public.LessonWord.where({ lessonId: lesson.id })
+      .orderBy((row) => row.position.asc())
+      .include("word")
+      .all();
 
     expect(words.map((row) => [row.word.word, row.translation])).toStrictEqual([
       ["ma", "ghost"],
@@ -656,7 +663,7 @@ describe("publishing one reviewed lesson screen version", () => {
     expect(words[2]?.word.audioUrl).not.toBe(original.audioUrl);
 
     await expect(
-      prisma.word.findUniqueOrThrow({ where: { id: original.id } }),
+      prisma.orm.public.Word.where({ id: original.id }).firstOrThrow(),
     ).resolves.toStrictEqual(original);
 
     const inverse = await revertInAdmin({
@@ -672,12 +679,16 @@ describe("publishing one reviewed lesson screen version", () => {
       fix: { status: "applied" },
     });
 
-    await expect(prisma.lessonWord.count({ where: { lessonId: lesson.id } })).resolves.toBe(1);
+    await expect(
+      countRows(prisma.orm.public.LessonWord.where({ lessonId: lesson.id })),
+    ).resolves.toBe(1);
 
     await expect(
-      prisma.word.count({
-        where: { audioUrl: { not: null }, id: { in: words.slice(1).map(({ wordId }) => wordId) } },
-      }),
+      countRows(
+        prisma.orm.public.Word.where((row) =>
+          and(row.audioUrl.isNotNull(), row.id.in(words.slice(1).map(({ wordId }) => wordId))),
+        ),
+      ),
     ).resolves.toBe(2);
 
     expect(vi.mocked(voiceClipWithModel).mock.calls.map(([request]) => request.text)).toStrictEqual(
@@ -690,13 +701,12 @@ describe("publishing one reviewed lesson screen version", () => {
     const ideas = [{ text: "One apple." }, { text: "Two apples." }, { text: "Three apples." }];
 
     await Promise.all([
-      prisma.lesson.update({ data: { summary: { ideas } }, where: { id: lesson.id } }),
-      prisma.step.update({
-        data: {
+      found(prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({ summary: { ideas } })),
+      found(
+        prisma.orm.public.Step.where({ id: reading.id }).updateAll({
           marks: { example: null, iconId: null, iconPending: false, ideaIndex: 2, underline: null },
-        },
-        where: { id: reading.id },
-      }),
+        }),
+      ),
     ]);
 
     await signInProposer();
@@ -741,7 +751,7 @@ describe("publishing one reviewed lesson screen version", () => {
     });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       summary: {
         ideas: [
@@ -763,21 +773,23 @@ describe("publishing one reviewed lesson screen version", () => {
     const { lesson, steps, word } = await languageLessonFixture();
     const [first, second] = await Promise.all([skillFixture(), skillFixture()]);
 
-    await prisma.word.create({
-      data: {
-        audioUrl: "https://audio.test/deposit.mp3",
-        organizationId: word.organizationId,
-        targetLanguage: word.targetLanguage,
-        word: "deposit",
-      },
+    await prisma.orm.public.Word.create({
+      audioUrl: "https://audio.test/deposit.mp3",
+      organizationId: word.organizationId,
+      targetLanguage: word.targetLanguage,
+      word: "deposit",
     });
 
-    await prisma.lessonSkill.create({
-      data: { createdAt: new Date("2026-01-02"), lessonId: lesson.id, skillId: second.id },
+    await prisma.orm.public.LessonSkill.create({
+      createdAt: new Date("2026-01-02"),
+      lessonId: lesson.id,
+      skillId: second.id,
     });
 
-    await prisma.lessonSkill.create({
-      data: { createdAt: new Date("2026-01-01"), lessonId: lesson.id, skillId: first.id },
+    await prisma.orm.public.LessonSkill.create({
+      createdAt: new Date("2026-01-01"),
+      lessonId: lesson.id,
+      skillId: first.id,
     });
 
     await apply([
@@ -819,7 +831,7 @@ describe("publishing one reviewed lesson screen version", () => {
       skillFixture(),
     ]);
 
-    await prisma.lessonSkill.create({ data: { lessonId: lesson.id, skillId: skill.id } });
+    await prisma.orm.public.LessonSkill.create({ lessonId: lesson.id, skillId: skill.id });
 
     const content = {
       cue: "Pergunte o valor.",
@@ -875,7 +887,7 @@ describe("publishing one reviewed lesson screen version", () => {
     });
 
     const skill = await skillFixture();
-    await prisma.lessonSkill.create({ data: { lessonId: lesson.id, skillId: skill.id } });
+    await prisma.orm.public.LessonSkill.create({ lessonId: lesson.id, skillId: skill.id });
 
     await expect(proposeContentFix(input, { check: true })).resolves.toMatchObject({
       fixes: [
@@ -897,7 +909,7 @@ describe("publishing one reviewed lesson screen version", () => {
   it("draws a numeric check in the lesson's skill and creates its practice item from the same calculation", async () => {
     const { lesson, reading } = await publishedLesson();
     const skill = await skillFixture();
-    await prisma.lessonSkill.create({ data: { lessonId: lesson.id, skillId: skill.id } });
+    await prisma.orm.public.LessonSkill.create({ lessonId: lesson.id, skillId: skill.id });
 
     const numeric = writtenTemperatureLesson().screens.find(
       (screen) => screen.kind === "mathCheck",
@@ -949,8 +961,11 @@ describe("publishing one reviewed lesson screen version", () => {
       throw new Error("missing translation");
     }
 
-    await prisma.step.deleteMany({ where: { kind: { not: "translation" }, lessonId: lesson.id } });
-    await prisma.lessonSentence.deleteMany({ where: { lessonId: lesson.id } });
+    await prisma.orm.public.Step.where((row) =>
+      and(row.kind.neq("translation"), row.lessonId.eq(lesson.id)),
+    ).deleteAndCount();
+
+    await prisma.orm.public.LessonSentence.where({ lessonId: lesson.id }).deleteAndCount();
     const user = await userFixture();
     mockSession(user.id);
     const start = await startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id });

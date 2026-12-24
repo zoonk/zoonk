@@ -44,18 +44,17 @@ export async function findWaitingExamTask({
   goal,
   task,
 }: ExamSpeakingSetup & { task: SpeakingTaskFormat }): Promise<{ id: string } | null> {
-  const waiting = await prisma.languageConversation.findMany({
-    orderBy: { createdAt: "asc" },
-    select: { id: true, scenario: true },
-    where: {
-      goalId: goal.id,
-      kind: "examSpeaking",
-      sectionId: null,
-      startedAt: null,
-      status: "ready",
-      userId: goal.userId,
-    },
-  });
+  const waiting = await prisma.orm.public.LanguageConversation.where({
+    goalId: goal.id,
+    kind: "examSpeaking",
+    sectionId: null,
+    startedAt: null,
+    status: "ready",
+    userId: goal.userId,
+  })
+    .orderBy((row) => row.createdAt.asc())
+    .select("id", "scenario")
+    .all();
 
   return waiting.find((row) => isCardFor({ format, scenario: row.scenario, task })) ?? null;
 }

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import {
@@ -103,6 +103,8 @@ describe(revokeCliLoginsForAdmin, () => {
       withApproval(key, (approval) => revokeCliLoginsForAdmin({ approval, userId: missingId })),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    await expect(prisma.oauthRefreshToken.count({ where: { userId: admin.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.OauthRefreshToken.where({ userId: admin.id })),
+    ).resolves.toBe(0);
   });
 });

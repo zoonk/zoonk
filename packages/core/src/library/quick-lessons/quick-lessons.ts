@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, prisma, related } from "@zoonk/db";
 import { type SupportedLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type ContentOwner, getContentOwner } from "../_utils/content-organization";
 import { LIBRARY_BANK, type QuestionBank, getQuestionOwner } from "../items/question-bank";
@@ -25,33 +25,26 @@ const QUICK_LESSON_TITLES: Readonly<Record<SupportedLocale, string>> = {
 type HomeCandidate = Parameters<typeof getContentOwner>[0] & { id: string; level: CourseLevel };
 
 async function loadSkills(skillIds: readonly string[]) {
-  return prisma.skill.findMany({
-    select: {
-      chapters: {
-        orderBy: { createdAt: "asc" },
-        select: {
-          chapter: {
-            select: {
-              id: true,
-              level: true,
-              organizationId: true,
-              ownerId: true,
-              visibility: true,
-            },
-          },
-        },
-      },
-      description: true,
-      id: true,
-      language: true,
-      level: true,
-      name: true,
-      ownerId: true,
-      targetLanguage: true,
-      visibility: true,
-    },
-    where: { id: { in: [...new Set(skillIds)] } },
-  });
+  return prisma.orm.public.Skill.where((skill) => skill.id.in([...new Set(skillIds)]))
+    .select(
+      "description",
+      "id",
+      "language",
+      "level",
+      "name",
+      "ownerId",
+      "targetLanguage",
+      "visibility",
+    )
+    .include("chapters", (tags) =>
+      tags
+        .orderBy((tag) => tag.createdAt.asc())
+        .select("chapterId")
+        .include("chapter", (chapter) =>
+          chapter.select("id", "level", "organizationId", "ownerId", "visibility"),
+        ),
+    )
+    .all();
 }
 
 type QuickLessonSkill = Awaited<ReturnType<typeof loadSkills>>[number];
@@ -100,7 +93,7 @@ async function ensureQuickLesson(
   const ownerId = getQuickLessonOwner(skill);
 
   const home = pickHomeChapter({
-    chapters: skill.chapters.map((entry) => entry.chapter),
+    chapters: skill.chapters.map((tag) => related(tag.chapter)),
     contentOwner,
     ownerId,
   });
@@ -167,10 +160,9 @@ export async function findQuickLessons({
   skillIds: readonly string[];
   standIns?: boolean;
 }): Promise<Map<string, QuickLessonRef>> {
-  const skills = await prisma.skill.findMany({
-    select: { id: true, language: true, name: true, ownerId: true, visibility: true },
-    where: { id: { in: [...new Set(skillIds)] } },
-  });
+  const skills = await prisma.orm.public.Skill.where((skill) => skill.id.in([...new Set(skillIds)]))
+    .select("id", "language", "name", "ownerId", "visibility")
+    .all();
 
   const keys = skills.map((skill) => ({
     identityKey: getQuickLessonIdentityKey({
@@ -181,17 +173,11 @@ export async function findQuickLessons({
     skill,
   }));
 
-  const lessons = await prisma.lesson.findMany({
-    select: {
-      estimatedMinutes: true,
-      id: true,
-      identityKey: true,
-      language: true,
-      setAsideAt: true,
-      title: true,
-    },
-    where: { identityKey: { in: keys.map((entry) => entry.identityKey) } },
-  });
+  const lessons = await prisma.orm.public.Lesson.where((lesson) =>
+    lesson.identityKey.in(keys.map((entry) => entry.identityKey)),
+  )
+    .select("estimatedMinutes", "id", "identityKey", "language", "setAsideAt", "title")
+    .all();
 
   return toRefMap(
     keys.map(({ identityKey, skill }) => {

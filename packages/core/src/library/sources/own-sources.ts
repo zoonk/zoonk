@@ -1,5 +1,15 @@
 import "server-only";
-import { type LearnerSourceOrigin, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Filter,
+  type LearnerSourceOrigin,
+  type TransactionClient,
+  and,
+  executeSql,
+  or,
+  prisma,
+  related,
+  sql,
+} from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 
 type OwnSources = {
@@ -10,10 +20,10 @@ type OwnSources = {
 };
 
 function toCurrentIds(
-  links: { source: { id: string; redirectedFrom: { fromId: string }[] } }[],
+  sources: { id: string; redirectedFrom: { fromId: string }[] }[],
 ): Map<string, string> {
   return new Map(
-    links.flatMap(({ source }) => [
+    sources.flatMap((source) => [
       [source.id, source.id] as const,
       ...source.redirectedFrom.map((redirect) => [redirect.fromId, source.id] as const),
     ]),
@@ -21,8 +31,11 @@ function toCurrentIds(
 }
 
 /** The learner's sources that exist where they're asking: a company's site has only what it was given. */
-export function givenTo(organizationId?: string | null) {
-  return organizationId ? { organizationIds: { has: organizationId } } : {};
+export function givenTo(organizationId?: string | null): Filter<"LearnerSource"> {
+  return (link, { fns }) =>
+    organizationId
+      ? fns.raw`${organizationId}::uuid = ANY(${link.organizationIds})`.returns("pg/bool@1")
+      : and();
 }
 
 /**
@@ -37,16 +50,13 @@ export async function giveSources(
     userId,
   }: { organizationId: string; sourceIds: readonly string[]; userId: string },
 ): Promise<number> {
-  const { count } = await tx.learnerSource.updateMany({
-    data: { organizationIds: { push: organizationId } },
-    where: {
-      NOT: { organizationIds: { has: organizationId } },
-      sourceId: { in: [...sourceIds] },
-      userId,
-    },
-  });
-
-  return count;
+  return executeSql(
+    sql`
+    UPDATE learner_sources SET organization_ids = organization_ids || ${organizationId}::uuid
+    WHERE NOT ${organizationId}::uuid = ANY(organization_ids)
+      AND source_id = ANY(${sourceIds}::uuid[]) AND user_id = ${userId}::uuid`,
+    tx,
+  );
 }
 
 /**
@@ -73,30 +83,34 @@ export async function findOwnSources({
   const links =
     ids.length === 0
       ? []
-      : await db.learnerSource.findMany({
-          select: {
-            source: {
-              select: {
-                id: true,
-                redirectedFrom: {
-                  select: { fromId: true },
-                  where: { fromId: { in: ids }, userId },
-                },
-              },
-            },
-          },
-          where: {
-            OR: [
-              { sourceId: { in: ids } },
-              { source: { redirectedFrom: { some: { fromId: { in: ids }, userId } } } },
-            ],
-            ...givenTo(organizationId),
-            origin,
-            userId,
-          },
-        });
+      : await db.orm.public.LearnerSource.where(givenTo(organizationId))
+          .where((link) =>
+            and(
+              or(
+                link.sourceId.in(ids),
+                link.source.some((source) =>
+                  source.redirectedFrom.some((redirect) =>
+                    and(redirect.fromId.in(ids), redirect.userId.eq(userId)),
+                  ),
+                ),
+              ),
+              link.userId.eq(userId),
+              ...(origin ? [link.origin.eq(origin)] : []),
+            ),
+          )
+          .select("id")
+          .include("source", (source) =>
+            source
+              .select("id")
+              .include("redirectedFrom", (redirectedFrom) =>
+                redirectedFrom
+                  .where((entry) => and(entry.fromId.in(ids), entry.userId.eq(userId)))
+                  .select("fromId"),
+              ),
+          )
+          .all();
 
-  const current = toCurrentIds(links);
+  const current = toCurrentIds(links.map((link) => related(link.source)));
 
   return {
     resolved: [...new Set(sent.flatMap((id) => current.get(id) ?? []))],
@@ -112,10 +126,9 @@ export async function followSourceRedirects(sourceIds: readonly string[]): Promi
   const redirects =
     sourceIds.length === 0
       ? []
-      : await prisma.sourceRedirect.findMany({
-          select: { fromId: true, toId: true },
-          where: { fromId: { in: [...sourceIds] } },
-        });
+      : await prisma.orm.public.SourceRedirect.where((row) => row.fromId.in([...sourceIds]))
+          .select("fromId", "toId")
+          .all();
 
   const moved = new Map(redirects.map((redirect) => [redirect.fromId, redirect.toId]));
 

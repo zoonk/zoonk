@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, jsonAt, prisma, queryRows, related, sql } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { inWaves } from "@zoonk/utils/waves";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
@@ -20,52 +20,56 @@ export async function moveOnWithoutLesson(
   lessonId: string,
   holdKey: string,
 ): Promise<string[]> {
-  const items = await tx.planItem.findMany({
-    select: { planId: true, status: true, titleSnapshot: true },
-    where: { lessonId, status: { in: ["todo", "skipped"] } },
-  });
+  const items = await tx.orm.public.PlanItem.where((row) =>
+    and(row.lessonId.eq(lessonId), row.status.in(["todo", "skipped"])),
+  )
+    .select("planId", "status", "titleSnapshot")
+    .all();
 
   const planIds = [...new Set(items.map((item) => item.planId))];
 
   /** Queue changes lock blocks before plan items; use the same order to avoid a cycle. */
-  const blocks = await tx.$queryRaw<{ id: string; sessionId: string }[]>`
+  const blocks = await queryRows(
+    sql`
     SELECT block.id, block.session_id AS "sessionId" FROM study_session_blocks AS block
     WHERE block.kind = 'learn' AND block.lesson_id = ${lessonId}::uuid AND block.status = 'active'
     ORDER BY block.id FOR UPDATE OF block
-  `;
+  `,
+    { id: "pg/text@1", sessionId: "pg/text@1" },
+    tx,
+  );
 
-  await tx.studySessionBlock.updateMany({
-    data: { status: "skipped" },
-    where: {
-      id: { in: blocks.map((block) => block.id) },
-      kind: "learn",
-      lessonId,
-      status: "active",
-    },
-  });
+  await tx.orm.public.StudySessionBlock.where((row) =>
+    and(
+      row.id.in(blocks.map((block) => block.id)),
+      row.kind.eq("learn"),
+      row.lessonId.eq(lessonId),
+      row.status.eq("active"),
+    ),
+  ).updateAndCount({ status: "skipped" });
 
-  await tx.planItem.deleteMany({ where: { lessonId, status: { in: ["todo", "skipped"] } } });
+  await tx.orm.public.PlanItem.where((row) =>
+    and(row.lessonId.eq(lessonId), row.status.in(["todo", "skipped"])),
+  ).deleteAndCount();
 
   const lost = items.filter((item) => item.status === "todo");
 
   await Promise.all(
     [...Map.groupBy(lost, (item) => item.planId)].map(([planId, removed]) =>
-      tx.planChange.create({
-        data: {
-          kind: "coverageChanged",
-          payload: toPlanChangePayload({
-            lessonHoldKey: holdKey,
-            pathEffect: {
-              lessonsAdded: 0,
-              lessonsRemoved: removed.length,
-              topics: [...new Set(removed.flatMap((item) => item.titleSnapshot ?? []))],
-            },
-            source: "system",
-          }),
-          planId,
-          reason: "",
-          status: "applied",
-        },
+      tx.orm.public.PlanChange.create({
+        kind: "coverageChanged",
+        payload: toPlanChangePayload({
+          lessonHoldKey: holdKey,
+          pathEffect: {
+            lessonsAdded: 0,
+            lessonsRemoved: removed.length,
+            topics: [...new Set(removed.flatMap((item) => item.titleSnapshot ?? []))],
+          },
+          source: "system",
+        }),
+        planId,
+        reason: "",
+        status: "applied",
       }),
     ),
   );
@@ -74,19 +78,20 @@ export async function moveOnWithoutLesson(
 }
 
 export async function readHeldPlanIds(tx: TransactionClient, holdKey: string): Promise<string[]> {
-  const losses = await tx.planChange.findMany({
-    select: { planId: true },
-    where: { kind: "coverageChanged", payload: { equals: holdKey, path: ["lessonHoldKey"] } },
-  });
+  const losses = await tx.orm.public.PlanChange.where((row, tools) =>
+    and(row.kind.eq("coverageChanged"), jsonAt(tools, row.payload, ["lessonHoldKey"]).eq(holdKey)),
+  )
+    .select("planId")
+    .all();
 
   return [...new Set(losses.map((loss) => loss.planId))];
 }
 
 export async function refreshPlansWithoutLesson(planIds: readonly string[]): Promise<string[]> {
-  const plans = await prisma.plan.findMany({
-    select: { goal: { select: { userId: true } }, goalId: true },
-    where: { id: { in: [...planIds] } },
-  });
+  const plans = await prisma.orm.public.Plan.where((row) => row.id.in([...planIds]))
+    .select("goalId")
+    .include("goal", (goal) => goal.select("userId"))
+    .all();
 
   // Every affected plan settles before a failure is thrown for the step to retry.
   const refreshed = await inWaves(plans, PLAN_REFRESHES_AT_ONCE, (plan) =>
@@ -99,7 +104,7 @@ export async function refreshPlansWithoutLesson(planIds: readonly string[]): Pro
     throw failure;
   }
 
-  return [...new Set(plans.map((plan) => plan.goal.userId))];
+  return [...new Set(plans.map((plan) => related(plan.goal).userId))];
 }
 
 export async function holdBackLessonDraft({
@@ -116,11 +121,10 @@ export async function holdBackLessonDraft({
   const holdKey = `${lessonId}:${workflowRunId}`;
 
   const { data: heldBack, error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
-      const lesson = await tx.lesson.findFirst({
-        select: { contentStatus: true, heldBackDrafts: true, ownerId: true, setAsideAt: true },
-        where: { contentRunId: workflowRunId, id: lessonId },
-      });
+    prisma.transaction(async (tx) => {
+      const lesson = await tx.orm.public.Lesson.where({ contentRunId: workflowRunId, id: lessonId })
+        .select("contentStatus", "heldBackDrafts", "ownerId", "setAsideAt")
+        .first();
 
       if (!lesson) {
         return null;
@@ -148,13 +152,14 @@ export async function holdBackLessonDraft({
 
       const planIds = setAside ? await moveOnWithoutLesson(tx, lessonId, holdKey) : [];
 
-      const { count } = await tx.lesson.updateMany({
-        data: {
-          contentStatus: setAside ? "failed" : "pending",
-          heldBackDrafts: drafts,
-          setAsideAt: setAside ? now : null,
-        },
-        where: { contentRunId: workflowRunId, contentStatus: "running", id: lessonId },
+      const count = await tx.orm.public.Lesson.where({
+        contentRunId: workflowRunId,
+        contentStatus: "running",
+        id: lessonId,
+      }).updateAndCount({
+        contentStatus: setAside ? "failed" : "pending",
+        heldBackDrafts: drafts,
+        setAsideAt: setAside ? now : null,
       });
 
       if (count === 0) {

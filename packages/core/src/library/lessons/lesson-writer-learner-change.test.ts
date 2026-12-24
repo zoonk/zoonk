@@ -1,4 +1,4 @@
-import { type Lesson, prisma } from "@zoonk/db";
+import { type Lesson, countRows, found, prisma, queryRows, sql } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
   heldBackDraftFixture,
@@ -118,7 +118,7 @@ function write({
 }
 
 async function inputVersion(planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = await prisma.orm.public.Plan.where({ id: planId }).firstOrThrow();
   return plan.inputVersion;
 }
 
@@ -126,19 +126,19 @@ async function unchanged(context: Awaited<ReturnType<typeof fixture>>) {
   await expect(inputVersion(context.plan.id)).resolves.toBe(0);
 
   await expect(
-    prisma.lesson.findUniqueOrThrow({ where: { id: context.lesson.id } }),
+    prisma.orm.public.Lesson.where({ id: context.lesson.id }).firstOrThrow(),
   ).resolves.toStrictEqual(context.lesson);
 
   await expect(
-    prisma.step.findMany({ where: { lessonId: context.lesson.id } }),
+    prisma.orm.public.Step.where({ lessonId: context.lesson.id }).all(),
   ).resolves.toStrictEqual([context.step]);
 
   await expect(
-    prisma.planItem.findUniqueOrThrow({ where: { id: context.item.id } }),
+    prisma.orm.public.PlanItem.where({ id: context.item.id }).firstOrThrow(),
   ).resolves.toStrictEqual(context.item);
 
   await expect(
-    prisma.studySessionBlock.findUniqueOrThrow({ where: { id: context.block.id } }),
+    prisma.orm.public.StudySessionBlock.where({ id: context.block.id }).firstOrThrow(),
   ).resolves.toStrictEqual(context.block);
 }
 
@@ -148,7 +148,7 @@ describe("lesson writer plan marks", () => {
     async (writer) => {
       const context = await fixture(writer);
       const [guest, outsider] = await Promise.all([userFixture(), userFixture()]);
-      await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+      await found(prisma.orm.public.User.where({ id: guest.id }).updateAll({ isAnonymous: true }));
 
       const [second, guestPlan, unrelated] = await Promise.all([
         dependentPlan({ skillId: context.skill.id, userId: context.user.id }),
@@ -167,20 +167,19 @@ describe("lesson writer plan marks", () => {
       ).resolves.toStrictEqual([marks, marks, marks, 0]);
 
       await expect(
-        prisma.planItem.findUnique({ where: { id: context.item.id } }),
+        prisma.orm.public.PlanItem.where({ id: context.item.id }).first(),
       ).resolves.toStrictEqual(writer === "holdback" ? null : context.item);
 
       await expect(
-        prisma.studySessionBlock.findUniqueOrThrow({ where: { id: context.block.id } }),
+        prisma.orm.public.StudySessionBlock.where({ id: context.block.id }).firstOrThrow(),
       ).resolves.toMatchObject({
         status: writer === "holdback" ? "skipped" : context.block.status,
       });
 
       await expect(
-        prisma.step.findFirstOrThrow({
-          orderBy: { version: "desc" },
-          where: { lessonId: context.lesson.id, retiredAt: null },
-        }),
+        prisma.orm.public.Step.where({ lessonId: context.lesson.id, retiredAt: null })
+          .orderBy((row) => row.version.desc())
+          .firstOrThrow(),
       ).resolves.toMatchObject({
         staged: writer === "version",
         version: writer === "holdback" ? 1 : 2,
@@ -213,20 +212,32 @@ describe("lesson writer plan marks", () => {
     const locked = Promise.withResolvers<number>();
     const resume = Promise.withResolvers<null>();
 
-    const first = prisma.$transaction(async (tx) => {
+    const first = prisma.transaction(async (tx) => {
       await markPlansChanged(tx, { planIds: [context.plan.id] });
-      await tx.$queryRaw`SELECT id FROM library_lessons WHERE id = ${context.lesson.id}::uuid FOR UPDATE`;
-      const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+
+      await queryRows(
+        sql`SELECT id FROM library_lessons WHERE id = ${context.lesson.id}::uuid FOR UPDATE`,
+        {},
+        tx,
+      );
+
+      const [backend] = await queryRows(
+        sql`SELECT pg_backend_pid() AS pid`,
+        { pid: "pg/int4@1" },
+        tx,
+      );
+
       locked.resolve(backend!.pid);
       await resume.promise;
 
       if (writer === "version") {
-        await tx.step.update({ data: { version: 2 }, where: { id: context.step.id } });
+        await found(tx.orm.public.Step.where({ id: context.step.id }).updateAll({ version: 2 }));
       } else {
-        await tx.lesson.update({
-          data: { contentRunId: crypto.randomUUID() },
-          where: { id: context.lesson.id },
-        });
+        await found(
+          tx.orm.public.Lesson.where({ id: context.lesson.id }).updateAll({
+            contentRunId: crypto.randomUUID(),
+          }),
+        );
       }
     });
 
@@ -250,17 +261,19 @@ describe("lesson writer plan marks", () => {
     await expect(attempt).resolves.toBeNull();
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: context.plan.id } }),
+      prisma.orm.public.Plan.where({ id: context.plan.id }).firstOrThrow(),
     ).resolves.toMatchObject({ inputVersion: context.plan.inputVersion + 1 });
 
-    await expect(prisma.step.count({ where: { lessonId: context.lesson.id } })).resolves.toBe(1);
+    await expect(
+      countRows(prisma.orm.public.Step.where({ lessonId: context.lesson.id })),
+    ).resolves.toBe(1);
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: context.item.id } }),
+      prisma.orm.public.PlanItem.where({ id: context.item.id }).firstOrThrow(),
     ).resolves.toStrictEqual(context.item);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: context.block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: context.block.id }).firstOrThrow(),
     ).resolves.toStrictEqual(context.block);
   });
 });

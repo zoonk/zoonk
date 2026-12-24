@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, type PlanItem, and, prisma, related } from "@zoonk/db";
 import { readExamPicks } from "../../../exams/choices/exam-choices";
 import { loadClaimEvents } from "../../../learner/_utils/load-skill-claims";
 import {
@@ -31,17 +31,17 @@ import { getPastBasicsSkillIds, withTestedOutSkills } from "./syllabus-known-ski
 import { loadNotice } from "./syllabus-notice";
 import { getSkillSubjects } from "./syllabus-subjects";
 
-const itemSelect = {
-  chapterId: true,
-  facts: true,
-  id: true,
-  kind: true,
-  lessonId: true,
-  lessons: true,
-  skillId: true,
-  status: true,
-  titleSnapshot: true,
-} as const;
+const ITEM_COLUMNS = [
+  "chapterId",
+  "facts",
+  "id",
+  "kind",
+  "lessonId",
+  "lessons",
+  "skillId",
+  "status",
+  "titleSnapshot",
+] as const satisfies readonly (keyof PlanItem)[];
 
 /** Copies only these fields: saved items carry more, and every reader of the cached input decodes all of it. */
 function toSyllabusItem(item: SyllabusItem & { facts?: unknown }): SyllabusItem {
@@ -109,21 +109,18 @@ async function readSyllabusPlan(
     return fromSavedPlan(goal, savedPlan, path);
   }
 
-  const plan = await prisma.plan.findUnique({
-    select: {
-      goal: { select: { primaryCourseId: true } },
-      graph: true,
-      items: {
-        orderBy: { position: "asc" },
-        select: itemSelect,
-        where: { kind: { in: [...LEARN_KINDS] }, status: { not: "skipped" } },
-      },
-      settings: true,
-    },
-    where: { goalId: goal.id },
-  });
+  const plan = await prisma.orm.public.Plan.where({ goalId: goal.id })
+    .select("graph", "settings")
+    .include("goal", (row) => row.select("primaryCourseId"))
+    .include("items", (items) =>
+      items
+        .where((item) => and(item.kind.in([...LEARN_KINDS]), item.status.neq("skipped")))
+        .orderBy((item) => item.position.asc())
+        .select(...ITEM_COLUMNS),
+    )
+    .first();
 
-  return plan && { ...plan, items: plan.items.map(toSyllabusItem) };
+  return plan && { ...plan, goal: related(plan.goal), items: plan.items.map(toSyllabusItem) };
 }
 
 export async function loadSyllabusMembership(goal: Pick<Goal, "id">) {
@@ -246,7 +243,7 @@ async function loadPlanSubjects(
 ): Promise<{ graph: PlanGraph; hasNotice: boolean; subjects: Map<string, string> }> {
   const [plan, notice] = await Promise.all([
     savedPlan === undefined
-      ? prisma.plan.findUnique({ select: { graph: true }, where: { goalId: goal.id } })
+      ? prisma.orm.public.Plan.where({ goalId: goal.id }).select("graph").first()
       : savedPlan,
     loadNotice(goal, blueprint, savedPlan ? readExamPicks(savedPlan.settings) : undefined),
   ]);

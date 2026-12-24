@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -19,7 +19,7 @@ export async function setupPlayableLesson({
 
   await Promise.all([
     lessonSkillFixture({ lessonId: created.lesson.id, skillId: skill.id }),
-    guest && prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } }),
+    guest && found(prisma.orm.public.User.where({ id: user.id }).updateAll({ isAnonymous: true })),
   ]);
 
   if (guest) {

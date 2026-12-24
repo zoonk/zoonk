@@ -159,7 +159,7 @@ export async function linkVocabularyMedia(
         runId: context.fixId,
       };
 
-      const where = { audioUrl: null, id: link.id, targetLanguage: link.language };
+      const unrecorded = { audioUrl: null, id: link.id, targetLanguage: link.language };
 
       const saveWord = async () => {
         const word = change.after.words.find(({ id }) => id === link.id);
@@ -169,35 +169,34 @@ export async function linkVocabularyMedia(
         }
 
         return link.create
-          ? tx.word.createMany({
-              data: {
-                ...data,
-                ...provenance,
-                id: word.id,
-                ...(link.readingKey
-                  ? {
-                      meaning: word.translation,
-                      readingKey: link.readingKey,
-                      readingLanguage: link.readingLanguage,
-                    }
-                  : {}),
-                organizationId: word.organizationId,
-                romanization: word.romanization,
-                targetLanguage: link.language,
-                word: word.word,
-              },
-              skipDuplicates: true,
-            })
-          : tx.word.updateMany({
-              data,
-              where: {
-                ...where,
-                organizationId: word.organizationId,
-                readingKey: link.readingKey ?? "",
-                romanization: word.romanization,
-                word: word.word,
-              },
-            });
+          ? tx.orm.public.Word.createAndCount(
+              [
+                {
+                  ...data,
+                  ...provenance,
+                  id: word.id,
+                  ...(link.readingKey
+                    ? {
+                        meaning: word.translation,
+                        readingKey: link.readingKey,
+                        readingLanguage: link.readingLanguage,
+                      }
+                    : {}),
+                  organizationId: word.organizationId,
+                  romanization: word.romanization,
+                  targetLanguage: link.language,
+                  word: word.word,
+                },
+              ],
+              { onConflict: "skip" },
+            )
+          : tx.orm.public.Word.where({
+              ...unrecorded,
+              organizationId: word.organizationId,
+              readingKey: link.readingKey ?? "",
+              romanization: word.romanization,
+              word: word.word,
+            }).updateAndCount(data);
       };
 
       const saveSentence = async () => {
@@ -208,30 +207,29 @@ export async function linkVocabularyMedia(
         }
 
         return link.create
-          ? tx.sentence.createMany({
-              data: {
-                ...data,
-                ...provenance,
-                id: sentence.id,
-                organizationId: sentence.organizationId,
-                romanization: sentence.romanization,
-                sentence: sentence.sentence,
-                targetLanguage: link.language,
-              },
-              skipDuplicates: true,
-            })
-          : tx.sentence.updateMany({
-              data,
-              where: {
-                ...where,
-                organizationId: sentence.organizationId,
-                romanization: sentence.romanization,
-                sentence: sentence.sentence,
-              },
-            });
+          ? tx.orm.public.Sentence.createAndCount(
+              [
+                {
+                  ...data,
+                  ...provenance,
+                  id: sentence.id,
+                  organizationId: sentence.organizationId,
+                  romanization: sentence.romanization,
+                  sentence: sentence.sentence,
+                  targetLanguage: link.language,
+                },
+              ],
+              { onConflict: "skip" },
+            )
+          : tx.orm.public.Sentence.where({
+              ...unrecorded,
+              organizationId: sentence.organizationId,
+              romanization: sentence.romanization,
+              sentence: sentence.sentence,
+            }).updateAndCount(data);
       };
 
-      const { count } = await (link.target === "word" ? saveWord() : saveSentence());
+      const count = await (link.target === "word" ? saveWord() : saveSentence());
 
       if (count !== 1) {
         throw new Error("The shared vocabulary changed during approval.");

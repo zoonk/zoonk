@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { prisma, related } from "@zoonk/db";
 import { getLessonCountry } from "../../content-country";
 import { stepsPlayableBy } from "../../lessons/lesson-versions";
 import { parseStepContent } from "../../steps/contract/step-contract";
@@ -22,10 +22,9 @@ export type OpenAnswerContext = {
 };
 
 async function getItemContext(itemId: string): Promise<OpenAnswerContext | null> {
-  const item = await prisma.item.findUnique({
-    include: { skill: { select: { country: true, targetLanguage: true, visibility: true } } },
-    where: { id: itemId },
-  });
+  const item = await prisma.orm.public.Item.where({ id: itemId })
+    .include("skill", (skillRow) => skillRow.select("country", "targetLanguage", "visibility"))
+    .first();
 
   if (!item) {
     return null;
@@ -37,13 +36,15 @@ async function getItemContext(itemId: string): Promise<OpenAnswerContext | null>
     return null;
   }
 
+  const skill = related(item.skill);
+
   return {
     ...parsed.content,
-    country: item.skill.country,
-    isPrivate: item.teamOnly || item.skill.visibility === "private",
+    country: skill.country,
+    isPrivate: item.teamOnly || skill.visibility === "private",
     language: item.language,
     storedContent: item.content,
-    targetLanguage: item.skill.targetLanguage,
+    targetLanguage: skill.targetLanguage,
   };
 }
 
@@ -54,38 +55,38 @@ async function getStepContext({
   stepId: string;
   userId: string;
 }): Promise<OpenAnswerContext | null> {
-  const step = await prisma.step.findFirst({
-    include: {
-      lesson: {
-        select: {
-          homeChapter: { select: { homeCourse: { select: { country: true } } } },
-          language: true,
-          targetLanguage: true,
-          visibility: true,
-        },
-      },
-      skill: { select: { country: true } },
-    },
-    where: { id: stepId, kind: "typedAnswer", ...stepsPlayableBy(userId) },
-  });
+  const step = await prisma.orm.public.Step.where(stepsPlayableBy(userId))
+    .where({ id: stepId, kind: "typedAnswer" })
+    .include("lesson", (lessonRow) =>
+      lessonRow
+        .select("language", "targetLanguage", "visibility")
+        .include("homeChapter", (homeChapter) =>
+          homeChapter
+            .select("id")
+            .include("homeCourse", (homeCourse) => homeCourse.select("country")),
+        ),
+    )
+    .include("skill", (skill) => skill.select("country"))
+    .first();
 
   if (!step) {
     return null;
   }
 
   const content = parseStepContent("typedAnswer", step.content);
+  const lesson = related(step.lesson);
 
   return {
     acceptedAnswers: content.acceptedAnswers ?? [],
     context: content.context ?? null,
-    country: getLessonCountry({ course: step.lesson.homeChapter?.homeCourse, skill: step.skill }),
-    isPrivate: step.lesson.visibility === "private",
+    country: getLessonCountry({ course: lesson.homeChapter?.homeCourse, skill: step.skill }),
+    isPrivate: lesson.visibility === "private",
     keyPoints: content.keyPoints,
-    language: step.lesson.language,
+    language: lesson.language,
     question: content.question,
     sampleAnswer: content.sampleAnswer,
     storedContent: step.content,
-    targetLanguage: step.lesson.targetLanguage,
+    targetLanguage: lesson.targetLanguage,
   };
 }
 

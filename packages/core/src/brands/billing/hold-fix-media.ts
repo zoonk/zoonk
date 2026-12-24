@@ -16,16 +16,9 @@ const SMALL_MEDIA_MICROS = 10_000;
 export async function holdFixMedia(
   fixId: string,
 ): Promise<{ holdId: string | null; status: "ready" } | { status: "waiting" }> {
-  const fix = await prisma.contentFix.findUnique({
-    select: {
-      media: true,
-      mediaOwedAt: true,
-      mediaUnconfirmed: true,
-      organizationId: true,
-      status: true,
-    },
-    where: { id: fixId },
-  });
+  const fix = await prisma.orm.public.ContentFix.where({ id: fixId })
+    .select("media", "mediaOwedAt", "mediaUnconfirmed", "organizationId", "status")
+    .first();
 
   if (fix?.mediaUnconfirmed) {
     return { status: "waiting" };

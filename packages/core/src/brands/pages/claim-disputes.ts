@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { type BrandClaimProof, type TransactionClient, prisma } from "@zoonk/db";
+import { type BrandClaimProof, type TransactionClient, listOf, prisma, related } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
@@ -23,22 +23,27 @@ export async function openClaimDispute({
   userId: string;
 }): Promise<void> {
   const open = { organizationId, settledAt: null, userId };
-  const { count } = await tx.brandClaimDispute.updateMany({ data: { proof }, where: open });
+  const count = await tx.orm.public.BrandClaimDispute.where(open).updateAndCount({ proof });
 
   if (count === 0) {
-    await tx.brandClaimDispute.create({ data: { organizationId, proof, userId } });
+    await tx.orm.public.BrandClaimDispute.create({ organizationId, proof, userId });
   }
 }
 
-const waiting = { organization: { brandSite: { removedAt: null } }, settledAt: null } as const;
+const waiting = prisma.orm.public.BrandClaimDispute.fragment((disputes) =>
+  disputes
+    .where({ settledAt: null })
+    .where((dispute) =>
+      dispute.organization.some((company) => company.brandSite.some({ removedAt: null })),
+    ),
+);
 
 /** Internal bridge for Admin's inbox, which checks staff itself. */
 export function countClaimDisputes() {
-  return prisma.brandClaimDispute.aggregate({
-    _count: { id: true },
-    _min: { createdAt: true },
-    where: waiting,
-  });
+  return prisma.orm.public.BrandClaimDispute.with(waiting).aggregate((disputes) => ({
+    count: disputes.count(),
+    oldest: disputes.min("createdAt"),
+  }));
 }
 
 /** Oldest first: who asks, who runs the page now, and what would change hands with it. */
@@ -49,35 +54,43 @@ export async function listClaimDisputes() {
     return staff;
   }
 
-  const person = { select: { email: true, id: true, name: true } };
+  const found = await prisma.orm.public.BrandClaimDispute.with(waiting)
+    .select("createdAt", "id", "proof")
+    .include("organization", (company) =>
+      company
+        .select("domain", "id", "logo", "name", "slug")
+        .include("brandPeople", (people) =>
+          people.where((person) => person.consentedAt.isNotNull()).count(),
+        )
+        .include("brandSite", (site) => site.select("claimProof", "claimedAt"))
+        .include("members", (members) =>
+          members
+            .orderBy((member) => member.createdAt.asc())
+            .select("role")
+            .include("user", (user) => user.select("email", "id", "name")),
+        ),
+    )
+    .include("user", (user) => user.select("email", "id", "name"))
+    .orderBy([(dispute) => dispute.createdAt.asc(), (dispute) => dispute.id.asc()])
+    .all();
 
-  const rows = await prisma.brandClaimDispute.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: {
-      createdAt: true,
-      id: true,
+  const rows = found.map(({ organization, user, ...dispute }) => {
+    const { members, ...company } = related(organization);
+
+    return {
+      ...dispute,
       organization: {
-        select: {
-          _count: { select: { brandPeople: { where: { consentedAt: { not: null } } } } },
-          brandSite: { select: { claimProof: true, claimedAt: true } },
-          domain: true,
-          id: true,
-          logo: true,
-          members: { orderBy: { createdAt: "asc" }, select: { role: true, user: person } },
-          name: true,
-          slug: true,
-        },
+        ...company,
+        members: members.map((member) => ({ role: member.role, user: related(member.user) })),
       },
-      proof: true,
-      user: person,
-    },
-    where: waiting,
+      user: related(user),
+    };
   });
 
   const subscribed = await findSubscribedBrands(rows.map((row) => row.organization.id));
 
   const disputes = rows.map(({ organization, ...dispute }) => {
-    const { _count, brandSite, ...company } = organization;
+    const { brandPeople, brandSite, ...company } = organization;
 
     return {
       ...dispute,
@@ -85,7 +98,7 @@ export async function listClaimDisputes() {
         ...company,
         claimProof: brandSite?.claimProof ?? null,
         claimedAt: brandSite?.claimedAt ?? null,
-        namedLearners: _count.brandPeople,
+        namedLearners: brandPeople,
         subscribed: subscribed.has(company.id),
         url: siteUrl({ path: "/", slug: company.slug }),
       },
@@ -122,14 +135,14 @@ export async function settleClaimDispute({
     return gate;
   }
 
-  const settled = await prisma.$transaction(async (tx) => {
-    const dispute = await tx.brandClaimDispute.findUnique({
-      include: {
-        organization: { include: { brandSite: { select: { languages: true } } } },
-        user: { select: { email: true } },
-      },
-      where: { ...waiting, id: disputeId },
-    });
+  const settled = await prisma.transaction(async (tx) => {
+    const dispute = await tx.orm.public.BrandClaimDispute.where({ id: disputeId })
+      .with(waiting)
+      .include("organization", (organization) =>
+        organization.include("brandSite", (brandSiteRow) => brandSiteRow.select("languages")),
+      )
+      .include("user", (user) => user.select("email"))
+      .first();
 
     if (!dispute) {
       return null;
@@ -138,10 +151,10 @@ export async function settleClaimDispute({
     const { organizationId, proof, userId } = dispute;
     await lockBrandProducts(tx, organizationId);
 
-    const { count } = await tx.brandClaimDispute.updateMany({
-      data: { outcome, settledAt: new Date(), settledById: gate.userId },
-      where: { id: disputeId, settledAt: null },
-    });
+    const count = await tx.orm.public.BrandClaimDispute.where({
+      id: disputeId,
+      settledAt: null,
+    }).updateAndCount({ outcome, settledAt: new Date(), settledById: gate.userId });
 
     if (count === 0) {
       return null;
@@ -165,19 +178,19 @@ export async function settleClaimDispute({
   }
 
   const { dispute, former } = settled;
-  const { domain, id, name, slug, brandSite } = dispute.organization;
+  const { domain, id, name, slug, brandSite } = related(dispute.organization);
 
   const message = {
     company: name,
     domain: domain ?? "",
-    language: brandSite?.languages[0] ?? "en",
+    language: listOf(brandSite?.languages ?? null)[0] ?? "en",
     url: siteUrl({ path: "/", slug }),
   };
 
   revalidateCourseContent(sitePageTags(id));
 
   await Promise.all([
-    tellAboutClaim({ ...message, news: outcome, to: [dispute.user.email] }),
+    tellAboutClaim({ ...message, news: outcome, to: [related(dispute.user).email] }),
     former && finishHandover({ former, news: message }),
   ]);
 

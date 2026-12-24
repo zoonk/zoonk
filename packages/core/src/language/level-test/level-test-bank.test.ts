@@ -12,7 +12,7 @@ import {
   writeLevelTestBankParts,
 } from "@zoonk/ai/tasks/language/level-test-bank-parts";
 import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
-import { prisma } from "@zoonk/db";
+import { countRows, executeSql, found, prisma, sql } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
@@ -166,7 +166,7 @@ async function learnerOfFreshPair() {
   const pair = freshPair();
   const setup = await languageGoalFixture();
 
-  await prisma.goal.update({ data: pair, where: { id: setup.goal.id } });
+  await found(prisma.orm.public.Goal.where({ id: setup.goal.id }).updateAll(pair));
   mockSession(setup.user.id);
 
   return { goalId: setup.goal.id, pair, userId: setup.user.id };
@@ -241,7 +241,7 @@ async function beginAudioOrThrow(pair: Pair) {
 }
 
 function findRow(pair: Pair) {
-  return prisma.languageLevelTest.findUniqueOrThrow({ where: { languagePair: pair } });
+  return prisma.orm.public.LanguageLevelTest.where(pair).firstOrThrow();
 }
 
 describe("the level test's question bank", () => {
@@ -263,7 +263,7 @@ describe("the level test's question bank", () => {
       },
     });
 
-    await expect(prisma.languageLevelTest.count({ where: pair })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.LanguageLevelTest.where(pair))).resolves.toBe(0);
 
     const writer = pendingWriter();
     const writing = writeLevelTestBank({ pair });
@@ -300,7 +300,7 @@ describe("the level test's question bank", () => {
       answerLanguageLevelTest({ goalId, input: { answerIndex: 0, questionId: "reading-A2-0" } }),
     ).resolves.toStrictEqual({ status: "notReady" });
 
-    await expect(prisma.languageLevelTest.count({ where: pair })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.LanguageLevelTest.where(pair))).resolves.toBe(0);
   });
 
   it("reads a run that went quiet or failed as nothing writing it, so the app starts one", async () => {
@@ -321,9 +321,8 @@ describe("the level test's question bank", () => {
       .poll(() => vi.mocked(generateLevelTestBankPart).mock.calls.length)
       .toBe(2 * BANK_CALLS);
 
-    await prisma.languageLevelTest.updateMany({
-      data: { generatedAt: new Date(Date.now() - 3_600_000) },
-      where: pair,
+    await prisma.orm.public.LanguageLevelTest.where(pair).updateAndCount({
+      generatedAt: new Date(Date.now() - 3_600_000),
     });
 
     await expect(getLanguageLevelTest(goalId)).resolves.toMatchObject({
@@ -343,8 +342,12 @@ describe("writing a pair's question bank ahead", () => {
     const { goalId, pair } = await learnerOfFreshPair();
     const legacy = uncheckedBank("Legacy");
 
-    await prisma.languageLevelTest.create({
-      data: { ...pair, content: legacy, model: "test", promptVersion: "test", runId: "legacy" },
+    await prisma.orm.public.LanguageLevelTest.create({
+      ...pair,
+      content: legacy,
+      model: "test",
+      promptVersion: "test",
+      runId: "legacy",
     });
 
     await expect(claimLevelTestBank(pair)).resolves.toStrictEqual({ status: "ready" });
@@ -419,9 +422,8 @@ describe("writing a pair's question bank ahead", () => {
       .poll(() => vi.mocked(generateLevelTestBankPart).mock.calls.length)
       .toBe(BANK_CALLS);
 
-    await prisma.languageLevelTest.updateMany({
-      data: { generatedAt: new Date(Date.now() - 3_600_000) },
-      where: pair,
+    await prisma.orm.public.LanguageLevelTest.where(pair).updateAndCount({
+      generatedAt: new Date(Date.now() - 3_600_000),
     });
 
     mockWriter("Current");
@@ -455,14 +457,12 @@ describe("placement listening audio", () => {
     await Promise.all(
       TEST_LEVELS.map((level) =>
         expect(
-          prisma.mediaAsset.findUnique({
-            where: {
-              reuseKey: getSpeechClipKey({
-                language: pair.targetLanguage,
-                text: `${passage} ${level}`,
-              }),
-            },
-          }),
+          prisma.orm.public.MediaAsset.where({
+            reuseKey: getSpeechClipKey({
+              language: pair.targetLanguage,
+              text: `${passage} ${level}`,
+            }),
+          }).first(),
         ).resolves.toMatchObject({ kind: "audio", ownerId: null, visibility: "public" }),
       ),
     );
@@ -513,9 +513,8 @@ describe("placement listening audio", () => {
     mockWriter(passage);
     await writeLevelTestBank({ pair });
 
-    await prisma.languageLevelTest.updateMany({
-      data: { generatedAt: new Date(Date.now() - 3_600_000) },
-      where: pair,
+    await prisma.orm.public.LanguageLevelTest.where(pair).updateAndCount({
+      generatedAt: new Date(Date.now() - 3_600_000),
     });
 
     await expect(answerReadingQuestions(goalId, 4)).resolves.toMatchObject({
@@ -546,7 +545,7 @@ describe("placement listening audio", () => {
 
     await expect(requestSpeechClip(request)).resolves.toMatchObject({ status: "invalid" });
 
-    await prisma.languageLevelTest.updateMany({ data: { audioFailures: 3 }, where: pair });
+    await prisma.orm.public.LanguageLevelTest.where(pair).updateAndCount({ audioFailures: 3 });
 
     await expect(answerReadingQuestions(goalId, 4)).resolves.toMatchObject({
       test: { next: { kind: "done" } },
@@ -570,14 +569,12 @@ describe("placement listening audio", () => {
       skill: "listening",
     };
 
-    await prisma.languageLevelTest.create({
-      data: {
-        ...pair,
-        content: { ...uncheckedBank(suffix), confirmations: [confirmation] },
-        model: "test",
-        promptVersion: "test",
-        runId: suffix,
-      },
+    await prisma.orm.public.LanguageLevelTest.create({
+      ...pair,
+      content: { ...uncheckedBank(suffix), confirmations: [confirmation] },
+      model: "test",
+      promptVersion: "test",
+      runId: suffix,
     });
 
     const { user } = await languageGoalFixture();
@@ -805,10 +802,12 @@ describe("placement listening audio", () => {
     await voiceBank(pair);
     const olderRun = await beginAudioOrThrow(pair);
 
-    await prisma.languageLevelTest.update({
-      data: { audioFailures: 0, audioOwedAt: new Date(olderRun.audioOwedAt.getTime() + 1) },
-      where: { languagePair: pair },
-    });
+    await found(
+      prisma.orm.public.LanguageLevelTest.where(pair).updateAll({
+        audioFailures: 0,
+        audioOwedAt: new Date(olderRun.audioOwedAt.getTime() + 1),
+      }),
+    );
 
     await settleLevelTestAudio({ owed: olderRun, pair });
 
@@ -824,8 +823,12 @@ describe("placement listening audio", () => {
       questions: written.questions.map((question, index) => ({ ...question, id: `q${index}` })),
     };
 
-    await prisma.languageLevelTest.create({
-      data: { ...pair, content, model: "test", promptVersion: "test", runId: "old-bank" },
+    await prisma.orm.public.LanguageLevelTest.create({
+      ...pair,
+      content,
+      model: "test",
+      promptVersion: "test",
+      runId: "old-bank",
     });
 
     await expect(prepareLanguageLevelTest(goalId)).resolves.toMatchObject({ status: "ready" });
@@ -906,8 +909,12 @@ describe("checking a bank's questions", () => {
     const { goalId, pair } = await learnerOfFreshPair();
     const content = uncheckedBank(crypto.randomUUID());
 
-    await prisma.languageLevelTest.create({
-      data: { ...pair, content, model: "test", promptVersion: "test", runId: "old-bank" },
+    await prisma.orm.public.LanguageLevelTest.create({
+      ...pair,
+      content,
+      model: "test",
+      promptVersion: "test",
+      runId: "old-bank",
     });
 
     const answered = await answerReadingQuestions(goalId);
@@ -942,7 +949,7 @@ describe("checking a bank's questions", () => {
     await expect(finishLanguageLevelTest(goalId)).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      prisma.learningEvent.findFirst({ where: { goalId, lessonKind: "levelTest" } }),
+      prisma.orm.public.LearningEvent.where({ goalId, lessonKind: "levelTest" }).first(),
     ).resolves.toMatchObject({ correctAnswers: 0, incorrectAnswers: 0, seconds: 30 });
   });
 
@@ -955,20 +962,24 @@ describe("checking a bank's questions", () => {
       const { goalId, pair } = await learnerOfFreshPair();
       const content = uncheckedBank(crypto.randomUUID());
 
-      await prisma.languageLevelTest.create({
-        data: { ...pair, content, model: "test", promptVersion: "test", runId: "old-bank" },
+      await prisma.orm.public.LanguageLevelTest.create({
+        ...pair,
+        content,
+        model: "test",
+        promptVersion: "test",
+        runId: "old-bank",
       });
 
       await answerReadingQuestions(goalId);
       const finished = await finishLanguageLevelTest(goalId);
 
       if (saved !== "its scores") {
-        await prisma.$executeRaw`
+        await executeSql(sql`
         UPDATE goals SET details = details #- '{levelTest,scores}' WHERE id = ${goalId}::uuid
-      `;
+      `);
       }
 
-      const placedGoal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+      const placedGoal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
       const firstId = content.questions.find((question) => question.passage.endsWith("A2"))?.id;
       const questions = await claimLevelTestBankCheck(pair);
 
@@ -980,9 +991,9 @@ describe("checking a bank's questions", () => {
 
       await expect(finishLanguageLevelTest(goalId)).resolves.toStrictEqual(finished);
 
-      await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject(
-        { details: placedGoal.details },
-      );
+      await expect(
+        prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow(),
+      ).resolves.toMatchObject({ details: placedGoal.details });
 
       await expect(getLanguageLevelTest(goalId)).resolves.toMatchObject({
         test: {
@@ -996,14 +1007,12 @@ describe("checking a bank's questions", () => {
   it("moves a learner on when the check removes the question on their screen", async () => {
     const { goalId, pair } = await learnerOfFreshPair();
 
-    await prisma.languageLevelTest.create({
-      data: {
-        ...pair,
-        content: uncheckedBank(crypto.randomUUID()),
-        model: "test",
-        promptVersion: "test",
-        runId: "old-bank",
-      },
+    await prisma.orm.public.LanguageLevelTest.create({
+      ...pair,
+      content: uncheckedBank(crypto.randomUUID()),
+      model: "test",
+      promptVersion: "test",
+      runId: "old-bank",
     });
 
     const shown = await getLanguageLevelTest(goalId);
@@ -1045,8 +1054,12 @@ describe("checking a bank's questions", () => {
     const pair = freshPair();
     const content = uncheckedBank(crypto.randomUUID());
 
-    await prisma.languageLevelTest.create({
-      data: { ...pair, content, model: "test", promptVersion: "test", runId: "old-bank" },
+    await prisma.orm.public.LanguageLevelTest.create({
+      ...pair,
+      content,
+      model: "test",
+      promptVersion: "test",
+      runId: "old-bank",
     });
 
     await expect(claimLevelTestBankCheck(pair)).resolves.toHaveLength(4 * TEST_LEVELS.length);

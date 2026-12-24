@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, and, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { readExamPicks } from "../exams/choices/exam-choices";
 import { listPracticeWritingTasks } from "../exams/essays/_utils/practice-writing-tasks";
@@ -31,27 +31,25 @@ export async function writeOwnQuestions({
   perArea: number;
   tx: TransactionClient;
 }): Promise<string[]> {
-  const plan = await tx.plan.findUniqueOrThrow({
-    select: { graph: true },
-    where: { goalId: goal.id },
-  });
+  const plan = await tx.orm.public.Plan.where({ goalId: goal.id }).select("graph").firstOrThrow();
 
   const areaOf = new Map(
     parsePlanGraph(plan.graph).skills.map(({ area, skillId }) => [skillId, area]),
   );
 
-  const templates = await tx.item.findMany({
-    orderBy: { id: "asc" },
-    where: {
-      examBlueprintId: goal.examBlueprintId,
-      format: "multipleChoice",
-      language: goal.language,
-      mockOnly: false,
-      retiredAt: null,
-      setId: null,
-      skillId: { in: [...areaOf.keys()] },
-    },
-  });
+  const templates = await tx.orm.public.Item.where((row) =>
+    and(
+      row.examBlueprintId.eq(goal.examBlueprintId),
+      row.format.eq("multipleChoice"),
+      row.language.eq(goal.language),
+      row.mockOnly.eq(false),
+      row.retiredAt.isNull(),
+      row.setId.isNull(),
+      row.skillId.in([...areaOf.keys()]),
+    ),
+  )
+    .orderBy((row) => row.id.asc())
+    .all();
 
   const byArea = Map.groupBy(templates, ({ skillId }) => areaOf.get(skillId) ?? null);
 
@@ -78,7 +76,7 @@ export async function writeOwnQuestions({
     ),
   );
 
-  await tx.item.createMany({ data: questions });
+  await tx.orm.public.Item.createAndCount(questions);
   return questions.map((question) => question.id);
 }
 
@@ -103,20 +101,16 @@ export async function draftOwnPrompts({
   const { structure } = readLearnerExamContent(blueprint);
 
   const [plan, template] = await Promise.all([
-    prisma.plan.findUniqueOrThrow({
-      select: { graph: true, settings: true },
-      where: { goalId: goal.id },
-    }),
-    prisma.item.findFirst({
-      orderBy: { id: "asc" },
-      where: {
-        examBlueprintId: goal.examBlueprintId,
-        format: "essay",
-        language: goal.language,
-        retiredAt: null,
-        setId: null,
-      },
-    }),
+    prisma.orm.public.Plan.where({ goalId: goal.id }).select("graph", "settings").firstOrThrow(),
+    prisma.orm.public.Item.where({
+      examBlueprintId: goal.examBlueprintId,
+      format: "essay",
+      language: goal.language,
+      retiredAt: null,
+      setId: null,
+    })
+      .orderBy((row) => row.id.asc())
+      .first(),
   ]);
 
   const essay = template && parseItemContent({ content: template.content, format: "essay" });
@@ -213,15 +207,16 @@ export async function sitOwnQuestions<Started>({
   tx: TransactionClient;
 }): Promise<Started> {
   const questions = await writeOwnQuestions({ goal, perArea, tx });
-  await tx.item.createMany({ data: prompts });
+  await tx.orm.public.Item.createAndCount(prompts);
   const started = await start();
 
-  await tx.item.deleteMany({ where: { id: { in: questions }, mockUses: { none: {} } } });
+  await tx.orm.public.Item.where((row) =>
+    and(row.id.in(questions), row.mockUses.none()),
+  ).deleteAndCount();
 
-  await tx.item.updateMany({
-    data: { retiredAt: new Date() },
-    where: { id: { in: [...questions, ...prompts.map((prompt) => prompt.id)] } },
-  });
+  await tx.orm.public.Item.where((row) =>
+    row.id.in([...questions, ...prompts.map((prompt) => prompt.id)]),
+  ).updateAndCount({ retiredAt: new Date() });
 
   return started;
 }
@@ -246,10 +241,10 @@ export async function answerSeededMock({
   }
 
   const asked = getAskedItemIds(mock.conditions).map((entry) => entry.itemId);
-  const items = await prisma.item.findMany({ where: { id: { in: asked } } });
+  const items = await prisma.orm.public.Item.where((row) => row.id.in(asked)).all();
 
-  await prisma.mockExamAnswer.createMany({
-    data: items.flatMap((row) => {
+  await prisma.orm.public.MockExamAnswer.createAndCount(
+    items.flatMap((row) => {
       const item = parseChoiceItem(row);
 
       if (item?.format !== "multipleChoice") {
@@ -271,5 +266,5 @@ export async function answerSeededMock({
         },
       ];
     }),
-  });
+  );
 }

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { levelTestQuestions, storeLevelTestBankFixture } from "@zoonk/testing/fixtures/level-tests";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
@@ -116,10 +116,11 @@ describe("the first lesson after language placement", () => {
 
       await Promise.all(
         library.skills.map((skill, i) =>
-          prisma.skill.update({
-            data: { cefrLevel: (["A1", "B1", "B2", "C1"] as const)[i] },
-            where: { id: skill.id },
-          }),
+          found(
+            prisma.orm.public.Skill.where({ id: skill.id }).updateAll({
+              cefrLevel: (["A1", "B1", "B2", "C1"] as const)[i],
+            }),
+          ),
         ),
       );
 
@@ -132,10 +133,9 @@ describe("the first lesson after language placement", () => {
       expect(end).toBe(expectedEnd);
 
       const readFirstLesson = () =>
-        prisma.planItem.findFirstOrThrow({
-          orderBy: { position: "asc" },
-          where: { kind: "lesson", planId: plan.id, status: "todo" },
-        });
+        prisma.orm.public.PlanItem.where({ kind: "lesson", planId: plan.id, status: "todo" })
+          .orderBy((row) => row.position.asc())
+          .firstOrThrow();
 
       // The finish lays the plan out again itself; nothing else refreshes it first.
       const placedByFinish = await readFirstLesson();
@@ -144,7 +144,7 @@ describe("the first lesson after language placement", () => {
       expect(path !== "deferLower" || placedByFinish.skillId === placedFirst).toBe(true);
 
       if (path === "practice") {
-        await prisma.$transaction((tx) =>
+        await prisma.transaction((tx) =>
           addSkillEvidence(tx, {
             evidence: { ceiling: 4, correct: 0, total: LEVEL_WINDOW_ANSWERS },
             language: pair.targetLanguage,
@@ -160,7 +160,7 @@ describe("the first lesson after language placement", () => {
           // Each window adds half a CEFR level. Two raise the measured A1 to A2, where B1 lessons start.
           for (let window = 0; window < 2; window += 1) {
             // oxlint-disable-next-line no-await-in-loop -- Each window works from the previous live score.
-            await prisma.$transaction((tx) =>
+            await prisma.transaction((tx) =>
               addSkillEvidence(tx, {
                 evidence: {
                   ceiling: 1.5,

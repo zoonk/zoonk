@@ -1,5 +1,11 @@
 import "server-only";
-import { type Goal, type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Goal,
+  type StudySessionBlock,
+  type TransactionClient,
+  found,
+  prisma,
+} from "@zoonk/db";
 import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
 import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { isCallCheckpoint, readBlockPayload } from "../../sessions/block-payload";
@@ -63,17 +69,16 @@ export async function fillCheckpointQuestions({
     return false;
   }
 
-  await tx.studySessionBlock.update({
-    data: {
+  await found(
+    tx.orm.public.StudySessionBlock.where({ id: block.id }).updateAll({
       estimatedMinutes: getCheckpointMinutes(itemIds.length),
       payload: {
         ...payload,
         checkpoint: { ...checkpoint, passMark: getPassMark(itemIds.length) },
         itemIds,
       },
-    },
-    where: { id: block.id },
-  });
+    }),
+  );
 
   return true;
 }

@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, listOf, related } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import {
   listTargetBankWords,
@@ -42,29 +42,28 @@ export async function findLessonsWithWordTiles(
   const lesson = { targetLanguage: word.targetLanguage };
 
   const [steps, sentenceLinks, wordLinks] = await Promise.all([
-    db.step.findMany({
-      select: { content: true, kind: true, lessonId: true, sentenceId: true },
-      where: { ...CURRENT_STEPS, kind: { in: ["fillBlank", "reading", "reply"] }, lesson },
-    }),
-    db.lessonSentence.findMany({
-      select: {
-        distractors: true,
-        lessonId: true,
-        sentence: { select: { sentence: true } },
-        sentenceId: true,
-      },
-      where: { lesson },
-    }),
-    db.lessonWord.findMany({
-      select: { distractors: true, lessonId: true },
-      where: { distractors: { isEmpty: false }, lesson },
-    }),
+    db.orm.public.Step.where(CURRENT_STEPS)
+      .where((row) => and(row.kind.in(["fillBlank", "reading", "reply"]), row.lesson.some(lesson)))
+      .select("content", "kind", "lessonId", "sentenceId")
+      .all(),
+    db.orm.public.LessonSentence.where((row) => row.lesson.some(lesson))
+      .select("distractors", "lessonId", "sentenceId")
+      .include("sentence", (sentence) => sentence.select("sentence"))
+      .all(),
+    db.orm.public.LessonWord.where((row, { fns }) =>
+      and(
+        row.lesson.some(lesson),
+        fns.raw`cardinality(${row.distractors}) > 0`.returns("pg/bool@1"),
+      ),
+    )
+      .select("distractors", "lessonId")
+      .all(),
   ]);
 
   const sentences = new Map(
     sentenceLinks.map((link) => [
       linkKey(link),
-      { distractors: link.distractors, sentence: link.sentence.sentence },
+      { distractors: listOf(link.distractors), sentence: related(link.sentence).sentence },
     ]),
   );
 
@@ -75,6 +74,6 @@ export async function findLessonsWithWordTiles(
 
   return [
     ...steps.filter((step) => listStepTiles({ sentences, step }).some((text) => isWord(text))),
-    ...wordLinks.filter((link) => link.distractors.some((text) => isWord(text))),
+    ...wordLinks.filter((link) => listOf(link.distractors).some((text) => isWord(text))),
   ];
 }

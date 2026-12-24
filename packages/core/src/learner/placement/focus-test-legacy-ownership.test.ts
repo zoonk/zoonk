@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { isJsonObject } from "@zoonk/utils/json";
@@ -16,7 +16,10 @@ async function legacyGoalFixture() {
     goal: { ...PLAN_SHOWN, timezone: "UTC" },
   });
 
-  await prisma.goal.update({ data: { details: PLAN_SHOWN.details }, where: { id: goal.id } });
+  await found(
+    prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ details: PLAN_SHOWN.details }),
+  );
+
   const areas = ["Direito"];
 
   const original = await planChangeFixture({
@@ -35,10 +38,11 @@ async function legacyGoalFixture() {
     userId: user.id,
   });
 
-  await prisma.plan.update({
-    data: { settings: { ...parsePlanSettings(plan.settings), focusAreas: areas } },
-    where: { id: plan.id },
-  });
+  await found(
+    prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
+      settings: { ...parsePlanSettings(plan.settings), focusAreas: areas },
+    }),
+  );
 
   return { areas, goal, plan };
 }
@@ -64,10 +68,10 @@ describe("a legacy Focus test's ownership", () => {
       }),
     ).resolves.toMatchObject({ status: "updated" });
 
-    const undone = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const undone = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
     await startSitting(goal.id);
-    const started = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-    const restored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const started = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
+    const restored = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
     expect(readFocusTestRecord(started)?.focus).toStrictEqual(areas);
     expect(parsePlanSettings(restored.settings).focusAreas).toStrictEqual(areas);
@@ -97,17 +101,18 @@ describe("a legacy Focus test's ownership", () => {
         throw new Error(`Expected an applied change, received ${edited?.status}`);
       }
 
-      const snapshot = await prisma.planChangeSnapshot.findUniqueOrThrow({
-        where: { changeId: edited.change.id },
-      });
+      const snapshot = await prisma.orm.public.PlanChangeSnapshot.where({
+        changeId: edited.change.id,
+      }).firstOrThrow();
 
       if (oldSnapshot && isJsonObject(snapshot.plan)) {
         const { testFocus: _testFocus, ...oldPlan } = snapshot.plan;
 
-        await prisma.planChangeSnapshot.update({
-          data: { plan: oldPlan },
-          where: { changeId: edited.change.id },
-        });
+        await found(
+          prisma.orm.public.PlanChangeSnapshot.where({ changeId: edited.change.id }).updateAll({
+            plan: oldPlan,
+          }),
+        );
       }
 
       const placement = await startSitting(goal.id);
@@ -127,7 +132,7 @@ describe("a legacy Focus test's ownership", () => {
         }
       }
 
-      const started = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+      const started = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
       expect(readFocusTestRecord(started)?.focus).toStrictEqual(editFocus ? null : areas);
 
@@ -139,8 +144,8 @@ describe("a legacy Focus test's ownership", () => {
         }),
       ).resolves.toMatchObject({ status: "updated" });
 
-      const undone = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-      const restored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+      const undone = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
+      const restored = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
       expect(readFocusTestRecord(undone)?.focus).toStrictEqual(areas);
       expect(parsePlanSettings(restored.settings).focusAreas).toStrictEqual(areas);

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { Sql, prisma, queryRows, sql } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
@@ -26,26 +26,30 @@ export async function teamCourse() {
   const [source, teammate] = await Promise.all([
     sourceFixture({ extractedText: SECRET, organizationId, visibility: "private" }),
     brandMemberFixture({ organizationId, role: "member" }),
-    prisma.subscription.create({
-      data: { plan: "brand", referenceId: organizationId, status: "active" },
+    prisma.orm.public.Subscription.create({
+      plan: "brand",
+      referenceId: organizationId,
+      status: "active",
     }),
   ]);
 
-  await prisma.brandDocument.create({
-    data: {
-      audience: "team",
-      organizationId,
-      origin: "upload",
-      sources: { create: { sourceId: source.id } },
-      state: "ready",
-      title: "Workshop playbook.pdf",
-      url: FILE,
-    },
+  const document = await prisma.orm.public.BrandDocument.create({
+    audience: "team",
+    organizationId,
+    origin: "upload",
+    state: "ready",
+    title: "Workshop playbook.pdf",
+    url: FILE,
+  });
+
+  await prisma.orm.public.BrandDocumentSource.create({
+    documentId: document.id,
+    sourceId: source.id,
   });
 
   const target = { id: crypto.randomUUID(), kind: "team" } as const;
 
-  await prisma.$transaction((tx) =>
+  await prisma.transaction((tx) =>
     createAnswerCourse({
       asked: {
         language: "en",
@@ -76,7 +80,7 @@ export async function studied({
   stepId,
   userId,
 }: Record<"chapterId" | "lessonId" | "stepId" | "userId", string>) {
-  const { id: goalId } = await prisma.goal.findFirstOrThrow({ where: { userId } });
+  const { id: goalId } = await prisma.orm.public.Goal.where({ userId }).firstOrThrow();
 
   const [session, elsewhere, taught] = await Promise.all([
     studySessionFixture({
@@ -96,13 +100,15 @@ export async function studied({
       userId,
     }),
     goalFixture({ userId }),
-    prisma.lessonSkill.findFirstOrThrow({ where: { lessonId } }),
+    prisma.orm.public.LessonSkill.where({ lessonId }).firstOrThrow(),
   ]);
 
   const block = { payload: { title: SECRET }, sessionId: session.id };
 
-  const missed = await prisma.mistake.create({
-    data: { snapshot: { question: SECRET }, stepId, userId },
+  const missed = await prisma.orm.public.Mistake.create({
+    snapshot: { question: SECRET },
+    stepId,
+    userId,
   });
 
   // They asked for a lesson about it, and missed a question there too.
@@ -118,22 +124,20 @@ export async function studied({
   const [ownStep, deeperStep, thread] = await Promise.all([
     libraryStepFixture({ lessonId: lesson.id }),
     libraryStepFixture({ lessonId: deeper.id }),
-    prisma.lessonQuestionThread.create({ data: { libraryLessonId: lessonId, userId } }),
+    prisma.orm.public.LessonQuestionThread.create({ libraryLessonId: lessonId, userId }),
     lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
     lessonSkillFixture({ lessonId: deeper.id, skillId: taught.skillId }),
   ]);
 
-  const question = await prisma.lessonQuestion.create({
-    data: {
-      answer: SECRET,
-      contextKind: "lesson",
-      contextSnapshot: { screen: SECRET },
-      goalId,
-      question: SECRET,
-      requestFingerprint: "test",
-      requestId: crypto.randomUUID(),
-      threadId: thread.id,
-    },
+  const question = await prisma.orm.public.LessonQuestion.create({
+    answer: SECRET,
+    contextKind: "lesson",
+    contextSnapshot: { screen: SECRET },
+    goalId,
+    question: SECRET,
+    requestFingerprint: "test",
+    requestId: crypto.randomUUID(),
+    threadId: thread.id,
   });
 
   // Questions are the team's by their skill too, and by the skill made for a mistake.
@@ -145,52 +149,55 @@ export async function studied({
   const line = { model: "test", promptVersion: "test", runId: "test", text: SECRET, userId };
 
   await Promise.all([
-    prisma.mistake.createMany({
-      data: [ownStep, deeperStep].map((step) => ({
+    prisma.orm.public.Mistake.createAndCount(
+      [ownStep, deeperStep].map((step) => ({
         snapshot: { question: SECRET },
         stepId: step.id,
         userId,
       })),
+    ),
+    prisma.orm.public.MistakePracticeRound.create({
+      id: crypto.randomUUID(),
+      localDate: new Date(),
+      mistakeIds: [missed.id],
+      scope: "all",
+      steps: [{ retry: SECRET }],
+      userId,
     }),
-    prisma.mistakePracticeRound.create({
-      data: {
-        id: crypto.randomUUID(),
-        localDate: new Date(),
-        mistakeIds: [missed.id],
-        scope: "all",
-        steps: [{ retry: SECRET }],
-        userId,
-      },
-    }),
-    prisma.modelGrade.createMany({
-      data: [stepId, ...items.map((item) => item.id)].map((questionId) => ({
+    prisma.orm.public.ModelGrade.createAndCount(
+      [stepId, ...items.map((item) => item.id)].map((questionId) => ({
         questionId,
         result: { feedback: SECRET },
         userId,
       })),
-    }),
+    ),
     // "Go deeper" in a plan of their own can take a lesson that was written from the team's.
-    prisma.planChange.create({
-      data: {
+    prisma.transaction(async (tx) => {
+      const change = await tx.orm.public.PlanChange.create({
         kind: "deepen",
         payload: { lessons: [{ id: deeper.id, title: SECRET }] },
         planId: plan.id,
         reason: "Asked for more",
-        snapshot: { create: { plan: { items: [{ lessonId: deeper.id, title: SECRET }] } } },
-      },
+      });
+
+      await tx.orm.public.PlanChangeSnapshot.create({
+        changeId: change.id,
+        plan: { items: [{ lessonId: deeper.id, title: SECRET }] },
+      });
     }),
-    prisma.savedLesson.createMany({
-      data: [lessonId, lesson.id].map((id) => ({ ...saved, lessonId: id })),
-    }),
-    prisma.savedMindMap.createMany({
-      data: [
-        { ...saved, kind: "chapter", targetId: chapterId },
-        { ...saved, kind: "lesson", targetId: lessonId },
-      ],
-    }),
-    prisma.stepExampleLine.create({ data: { ...line, contextKey: "test", stepId } }),
-    prisma.learnerSaying.create({
-      data: { source: "buddy", sourceRef: question.id, text: SECRET, userId },
+    prisma.orm.public.SavedLesson.createAndCount(
+      [lessonId, lesson.id].map((id) => ({ ...saved, lessonId: id })),
+    ),
+    prisma.orm.public.SavedMindMap.createAndCount([
+      { ...saved, kind: "chapter", targetId: chapterId },
+      { ...saved, kind: "lesson", targetId: lessonId },
+    ]),
+    prisma.orm.public.StepExampleLine.create({ ...line, contextKey: "test", stepId }),
+    prisma.orm.public.LearnerSaying.create({
+      source: "buddy",
+      sourceRef: question.id,
+      text: SECRET,
+      userId,
     }),
     memoryFactFixture({ sourceRef: { id: question.id, kind: "chat" }, statement: SECRET, userId }),
     planItemFixture({ lessonId: deeper.id, planId: plan.id, titleSnapshot: SECRET }),
@@ -204,6 +211,9 @@ export async function studied({
   ]);
 }
 
+/** SQL text this file wrote, with no value in it. */
+const raw = (text: string) => new Sql([text], []);
+
 /** What belongs to a person through another row of theirs, by how it's found. */
 const HELD_THROUGH = {
   lesson_questions: "JOIN lesson_question_threads p ON p.id = t.thread_id",
@@ -216,46 +226,45 @@ const HELD_THROUGH = {
 };
 
 /** Every table that holds rows of a person's, and how theirs are found in it. */
-async function findOwnTables(): Promise<{ from: string; table: string }[]> {
-  const owned = await prisma.$queryRaw<{ column: string; table: string }[]>`
+async function findOwnTables(userId: string): Promise<{ from: Sql; table: string }[]> {
+  const owned = await queryRows(
+    sql`
     SELECT columns.column_name AS column, columns.table_name AS table
     FROM information_schema.columns columns
     JOIN information_schema.tables tables USING (table_schema, table_name)
     WHERE columns.table_schema = 'public' AND tables.table_type = 'BASE TABLE'
       AND columns.column_name IN ('user_id', 'owner_id')
-  `;
+  `,
+    { column: "pg/text@1", table: "pg/text@1" },
+  );
 
   return [
     ...owned.map(({ column, table }) => ({
-      from: `"${table}" t WHERE t.${column}::text = $1`,
+      from: sql`${raw(`"${table}" t WHERE t.${column}::text`)} = ${userId}::text`,
       table,
     })),
     ...Object.entries(HELD_THROUGH).map(([table, join]) => ({
-      from: `${table} t ${join} WHERE p.user_id::text = $1`,
+      from: sql`${raw(`${table} t ${join} WHERE p.user_id::text`)} = ${userId}::text`,
       table,
     })),
   ];
 }
 
-async function findNames(reads: readonly string[], words: { userId: string; words: string }) {
-  const kept = await prisma.$queryRawUnsafe<{ name: string }[]>(
-    `SELECT DISTINCT name FROM (${reads.join(" UNION ALL ")}) kept`,
-    words.userId,
-    words.words,
-  );
-
+async function findNames(reads: readonly Sql[]) {
+  const all = reads.reduce((joined, read) => sql`${joined} UNION ALL ${read}`);
+  const kept = await queryRows(sql`SELECT DISTINCT name FROM (${all}) kept`, { name: "pg/text@1" });
   return kept.map(({ name }) => name).toSorted();
 }
 
 /** Every table with a row of this person's that still says `words`, whatever wrote it. */
 export async function findWordsKept(kept: { userId: string; words: string }) {
-  const tables = await findOwnTables();
+  const tables = await findOwnTables(kept.userId);
 
   return findNames(
     tables.map(
-      ({ from, table }) => `SELECT '${table}' AS name FROM ${from} AND strpos(t::text, $2) > 0`,
+      ({ from, table }) =>
+        sql`SELECT ${table}::text AS name FROM ${from} AND strpos(t::text, ${kept.words}::text) > 0`,
     ),
-    kept,
   );
 }
 
@@ -266,11 +275,14 @@ export async function findWordsKept(kept: { userId: string; words: string }) {
  */
 export async function splitJsonColumns(kept: { userId: string; words: string }) {
   const [tables, columns] = await Promise.all([
-    findOwnTables(),
-    prisma.$queryRaw<{ column: string; table: string }[]>`
+    findOwnTables(kept.userId),
+    queryRows(
+      sql`
       SELECT column_name AS column, table_name AS table FROM information_schema.columns
       WHERE table_schema = 'public' AND data_type IN ('json', 'jsonb')
     `,
+      { column: "pg/text@1", table: "pg/text@1" },
+    ),
   ]);
 
   const own = tables.flatMap(({ from, table }) =>
@@ -282,9 +294,8 @@ export async function splitJsonColumns(kept: { userId: string; words: string }) 
   const filled = await findNames(
     own.map(
       ({ column, from, name }) =>
-        `SELECT '${name}' AS name FROM ${from} AND strpos(t.${column}::text, $2) > 0`,
+        sql`SELECT ${name}::text AS name FROM ${from} AND strpos(t.${raw(column)}::text, ${kept.words}::text) > 0`,
     ),
-    kept,
   );
 
   const names = [...new Set(own.map(({ name }) => name))].toSorted();

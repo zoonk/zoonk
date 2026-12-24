@@ -41,13 +41,12 @@ export async function findReusableGoalOpening({
     return null;
   }
 
-  const goal = await prisma.goal.findUnique({
-    select: {
-      openingSkill: true,
-      primaryCourse: { select: { country: true, format: true, id: true, title: true } },
-    },
-    where: { id: inputs.goal.id },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: inputs.goal.id })
+    .select("openingSkill")
+    .include("primaryCourse", (primaryCourse) =>
+      primaryCourse.select("country", "format", "id", "title"),
+    )
+    .first();
 
   const source = goal?.primaryCourse;
   const opening = goalOpeningSkillSchema.safeParse(goal?.openingSkill);
@@ -105,10 +104,9 @@ export function withGoalOpeningBand({
 }
 
 async function readLanguageOpening(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({
-    select: { details: true, kind: true, targetLanguage: true, userId: true },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .select("details", "kind", "targetLanguage", "userId")
+    .firstOrThrow();
 
   if (!goal.targetLanguage) {
     throw new Error("A language goal's opening needs the language it teaches.");

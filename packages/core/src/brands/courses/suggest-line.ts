@@ -53,10 +53,13 @@ export async function suggestLine({
 
   const { lessonId, ...line } = parsed.data;
 
-  const lesson = await prisma.lesson.findFirst({
-    select: { language: true, title: true },
-    where: { id: lessonId, organizationId: editor.organizationId, ownerId: null },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({
+    id: lessonId,
+    organizationId: editor.organizationId,
+    ownerId: null,
+  })
+    .select("language", "title")
+    .first();
 
   if (!lesson) {
     return { status: "notFound" };

@@ -28,7 +28,7 @@ describe("language-only reason answers", () => {
         input: { question: "reason", reason: "travel" },
       });
 
-      const result = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+      const result = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
       expect(result.details).toStrictEqual(goal.details);
       expect(saved.status).toBe("invalid");

@@ -1,7 +1,8 @@
 import "server-only";
 import { type BrandScope } from "@zoonk/auth/brand-access-contract";
-import { prisma } from "@zoonk/db";
+import { and, prisma, related } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
+import { isUuid } from "@zoonk/utils/uuid";
 import { headers } from "next/headers";
 import { readBearerToken } from "../../auth/bearer-token";
 import { getMemberSession, getSession } from "../../users/get-session";
@@ -87,7 +88,7 @@ async function getToolCaller(
     return { needs: scope, status: "forbidden" };
   }
 
-  const user = await prisma.user.findUnique({ where: { id: tool.userId } });
+  const user = await prisma.orm.public.User.where({ id: tool.userId }).first();
 
   return isActive(user)
     ? { clientId: tool.clientId, organizationId: company, userId: tool.userId }
@@ -105,10 +106,10 @@ async function getPersonCaller(organizationId?: string): Promise<BrandRefusal | 
 
   const session =
     request &&
-    (await prisma.session.findUnique({
-      select: { expiresAt: true, impersonatedBy: true, user: true, userId: true },
-      where: { id: request.sessionId },
-    }));
+    (await prisma.orm.public.Session.where({ id: request.sessionId })
+      .select("expiresAt", "impersonatedBy", "userId")
+      .include("user")
+      .first());
 
   return session &&
     session.userId === request.userId &&
@@ -126,21 +127,32 @@ async function toActor(caller: BrandRefusal | Caller, role: BrandRole): Promise<
     return caller;
   }
 
-  const member = await prisma.member.findFirst({
-    select: {
-      organization: { select: { brandSite: { select: { toolsSeeTeam: true } }, slug: true } },
-      organizationId: true,
-      role: true,
-    },
-    where: {
-      organization: {
-        brandSite: { claimedAt: { not: null }, removedAt: null },
-        slug: { not: AI_ORG_SLUG },
-      },
-      organizationId: caller.organizationId,
-      userId: caller.userId,
-    },
-  });
+  // An untyped caller could send a filter instead of an id, which PostgreSQL refuses with an error.
+  if (!isUuid(caller.organizationId)) {
+    return { status: "notFound" };
+  }
+
+  const member = await prisma.orm.public.Member.where((row) =>
+    and(
+      row.organization.some((organizationRow) =>
+        and(
+          organizationRow.brandSite.some((brandSiteRow) =>
+            and(brandSiteRow.claimedAt.isNotNull(), brandSiteRow.removedAt.isNull()),
+          ),
+          organizationRow.slug.neq(AI_ORG_SLUG),
+        ),
+      ),
+      row.organizationId.eq(caller.organizationId),
+      row.userId.eq(caller.userId),
+    ),
+  )
+    .select("organizationId", "role")
+    .include("organization", (organizationRow) =>
+      organizationRow
+        .select("slug")
+        .include("brandSite", (brandSiteRow) => brandSiteRow.select("toolsSeeTeam")),
+    )
+    .first();
 
   const held = member && readBrandRole(member.role);
 
@@ -153,7 +165,7 @@ async function toActor(caller: BrandRefusal | Caller, role: BrandRole): Promise<
   }
 
   const { organization, organizationId } = member;
-  const { brandSite, slug } = organization;
+  const { brandSite, slug } = related(organization);
   const seesTeam = caller.clientId === DASHBOARD_CLIENT || brandSite?.toolsSeeTeam === true;
 
   // The company that matched, never what was sent: an untyped caller could send a filter instead of an id.

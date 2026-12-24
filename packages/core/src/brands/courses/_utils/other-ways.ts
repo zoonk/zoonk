@@ -1,10 +1,10 @@
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { SECOND_TAKE_KEY_WHERE } from "../../../library/second-takes/second-take-identity";
 import { type BrandActor } from "../../_utils/brand-actor";
 import { contentSeenBy } from "../../_utils/team-only";
 
 /** The company's lessons that teach the same skills another way, to someone who missed them. */
-export function findOtherWays({
+export async function findOtherWays({
   actor,
   lessonId,
   skillIds,
@@ -13,17 +13,21 @@ export function findOtherWays({
   lessonId: string;
   skillIds: string[];
 }): Promise<{ id: string; title: string }[]> {
-  return prisma.lesson.findMany({
-    orderBy: { id: "asc" },
-    select: { id: true, title: true },
-    where: {
-      AND: [SECOND_TAKE_KEY_WHERE, contentSeenBy(actor)],
-      contentStatus: "completed",
-      id: { not: lessonId },
-      organizationId: actor.organizationId,
-      ownerId: null,
-      setAsideAt: null,
-      skills: { some: { skillId: { in: skillIds } } },
-    },
-  });
+  return prisma.orm.public.Lesson.where({
+    contentStatus: "completed",
+    organizationId: actor.organizationId,
+    ownerId: null,
+    setAsideAt: null,
+    ...contentSeenBy(actor),
+  })
+    .where(SECOND_TAKE_KEY_WHERE)
+    .where((lesson) =>
+      and(
+        lesson.id.neq(lessonId),
+        lesson.skills.some((taught) => taught.skillId.in(skillIds)),
+      ),
+    )
+    .orderBy((row) => row.id.asc())
+    .select("id", "title")
+    .all();
 }

@@ -53,16 +53,14 @@ async function setup({ options = true }: { options?: boolean } = {}) {
       };
 
   if (!options) {
-    await prisma.examSkillGraph.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        generatedAt: NOW,
-        graph: library.graph,
-        language: blueprint.language,
-        model: "test",
-        promptVersion: "test",
-        runId: crypto.randomUUID(),
-      },
+    await prisma.orm.public.ExamSkillGraph.create({
+      examBlueprintId: blueprint.id,
+      generatedAt: NOW,
+      graph: library.graph,
+      language: blueprint.language,
+      model: "test",
+      promptVersion: "test",
+      runId: crypto.randomUUID(),
     });
   }
 
@@ -80,17 +78,16 @@ async function loadPlannedAreas({
   areaOf: ReadonlyMap<string, string | null>;
   planId: string;
 }): Promise<string[]> {
-  const items = await prisma.planItem.findMany({
-    select: { skillId: true },
-    where: { kind: "lesson", planId, status: "todo" },
-  });
+  const items = await prisma.orm.public.PlanItem.where({ kind: "lesson", planId, status: "todo" })
+    .select("skillId")
+    .all();
 
   const areas = new Set(items.map((item) => areaOf.get(item.skillId ?? "")));
   return AREAS.filter((area) => areas.has(area));
 }
 
 async function loadGraphAreas(planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = await prisma.orm.public.Plan.where({ id: planId }).firstOrThrow();
   const graph = parsePlanGraph(plan.graph);
 
   return {
@@ -238,8 +235,11 @@ describe("plans of an exam with choices of subject", () => {
           }),
         ),
       ),
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+      prisma.orm.public.Subscription.create({
+        plan: "plus",
+        provider: "zoonk",
+        referenceId: user.id,
+        status: "active",
       }),
     ]);
 
@@ -255,10 +255,11 @@ describe("plans of an exam with choices of subject", () => {
     const mock = await getMock(started.id);
     const asked = mock.status === "ready" ? (mock.mock.current?.questions ?? []) : [];
 
-    const items = await prisma.item.findMany({
-      select: { skillId: true },
-      where: { id: { in: asked.map((question) => question.itemId) } },
-    });
+    const items = await prisma.orm.public.Item.where((row) =>
+      row.id.in(asked.map((question) => question.itemId)),
+    )
+      .select("skillId")
+      .all();
 
     const counts = Object.fromEntries(
       AREAS.map((area) => [

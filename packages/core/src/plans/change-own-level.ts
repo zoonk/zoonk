@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, found } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../cache/tags";
@@ -60,17 +60,16 @@ async function writeLevel({
   level: OwnLevel;
   tx: TransactionClient;
 }) {
-  const goal = await tx.goal.findUniqueOrThrow({ where: { id: context.goal.id } });
+  const goal = await tx.orm.public.Goal.where({ id: context.goal.id }).firstOrThrow();
   const details = isJsonObject(goal.details) ? goal.details : {};
 
   if (details.level === level) {
     return unchanged(goal);
   }
 
-  const saved = await tx.goal.update({
-    data: { details: { ...details, level } },
-    where: { id: goal.id },
-  });
+  const saved = await found(
+    tx.orm.public.Goal.where({ id: goal.id }).updateAll({ details: { ...details, level } }),
+  );
 
   // The level decides what's written ahead, such as where lessons likely start.
   await oweGoalLessons({ db: tx, goalId: goal.id, userId: goal.userId });
@@ -181,23 +180,21 @@ async function chooseAudience({
         return current.audienceChoice === audience ? unchanged(null) : null;
       }
 
-      const change = await tx.planChange.create({
-        data: {
-          kind: "edited",
-          payload: toPlanChangePayload({
-            operations,
-            pathEffect: {
-              audience: { after: audience, before: getBuiltAudience(current) },
-              lessonsAdded: 0,
-              lessonsRemoved: 0,
-              topics: [],
-            },
-            source: OWN_LEVEL_SOURCE,
-          }),
-          planId: plan.id,
-          reason: OWN_AUDIENCE_NOTE,
-          status: "applied",
-        },
+      const change = await tx.orm.public.PlanChange.create({
+        kind: "edited",
+        payload: toPlanChangePayload({
+          operations,
+          pathEffect: {
+            audience: { after: audience, before: getBuiltAudience(current) },
+            lessonsAdded: 0,
+            lessonsRemoved: 0,
+            topics: [],
+          },
+          source: OWN_LEVEL_SOURCE,
+        }),
+        planId: plan.id,
+        reason: OWN_AUDIENCE_NOTE,
+        status: "applied",
       });
 
       await settleOnboardingMissions(tx, { userId: goal.userId });

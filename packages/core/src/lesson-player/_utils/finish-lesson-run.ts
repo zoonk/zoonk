@@ -115,7 +115,7 @@ export async function finishLessonRun({
     const lock = await getCompletionEnergyContext({ timeZone, transaction: tx, userId });
     const { completedAt } = lock;
 
-    const currentRun = await tx.learningEvent.findUniqueOrThrow({ where: { id: run.id } });
+    const currentRun = await tx.orm.public.LearningEvent.where({ id: run.id }).firstOrThrow();
 
     if (currentRun.endedAt) {
       return unchanged(null);

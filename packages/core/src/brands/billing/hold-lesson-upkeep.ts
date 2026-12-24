@@ -16,10 +16,9 @@ export async function holdLessonUpkeep({
   lessonId: string;
   runId: string;
 }): Promise<{ holdId: string | null; status: "ready" } | { status: "waiting" }> {
-  const lesson = await prisma.lesson.findUnique({
-    select: { organizationId: true },
-    where: { id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId })
+    .select("organizationId")
+    .first();
 
   if (!lesson?.organizationId) {
     return { holdId: null, status: "ready" };

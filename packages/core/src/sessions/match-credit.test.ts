@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -7,7 +7,7 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getAnswerAttemptId } from "../learner/_utils/answer-once";
 import { isUnaidedRecall, rateAnswer } from "../learner/answer-rating";
@@ -40,7 +40,7 @@ function corrected(right: string[]) {
 }
 
 async function expectCorrection(id: string) {
-  const attempt = await prisma.attempt.findUniqueOrThrow({ where: { id } });
+  const attempt = await prisma.orm.public.Attempt.where({ id }).firstOrThrow();
 
   expect(attempt).toMatchObject({ isCorrect: true, score: 0.8 });
   expect(rateAnswer(attempt)).toBe("hard");
@@ -108,7 +108,7 @@ describe("corrected matches", () => {
       status: "ready",
     });
 
-    const attempt = await prisma.attempt.findFirstOrThrow({ where: { itemId, userId } });
+    const attempt = await prisma.orm.public.Attempt.where({ itemId, userId }).firstOrThrow();
 
     expect(attempt.evidence).toBe("guided");
 
@@ -130,7 +130,7 @@ describe("corrected matches", () => {
 
     expect(result).toMatchObject({ feedback: { isCorrect: false, savedToNotebook: true } });
 
-    const mistake = await prisma.mistake.findFirstOrThrow({ where: { itemId, userId } });
+    const mistake = await prisma.orm.public.Mistake.where({ itemId, userId }).firstOrThrow();
 
     expect(mistake.snapshot).toMatchObject({
       explanation: "il martedì → Tuesday · il giovedì → Thursday",
@@ -138,10 +138,12 @@ describe("corrected matches", () => {
 
     const yesterday = new Date(Date.now() - 86_400_000);
 
-    await prisma.mistake.update({
-      data: { createdAt: yesterday, missedAt: yesterday },
-      where: { id: mistake.id },
-    });
+    await found(
+      prisma.orm.public.Mistake.where({ id: mistake.id }).updateAll({
+        createdAt: yesterday,
+        missedAt: yesterday,
+      }),
+    );
 
     const practice = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
     const entry = practice.status === "ready" ? practice.practice[0] : null;
@@ -170,7 +172,7 @@ describe("corrected matches", () => {
     await expectCorrection(getAnswerAttemptId({ key: attemptId, questionId: mistake.id, userId }));
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      prisma.orm.public.Mistake.where({ id: mistake.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "fixed" });
   });
 
@@ -180,10 +182,14 @@ describe("corrected matches", () => {
       playableLessonFixture({ steps: ["check"] }),
     ]);
 
-    const step = await prisma.step.update({
-      data: { content: { pairs, question }, kind: "matchColumns" },
-      where: { id: steps[0]?.id },
-    });
+    assert(steps[0]);
+
+    const step = await found(
+      prisma.orm.public.Step.where({ id: steps[0].id }).updateAll({
+        content: { pairs, question },
+        kind: "matchColumns",
+      }),
+    );
 
     const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
     mockSession(user.id);

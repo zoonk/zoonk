@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, or, prisma } from "@zoonk/db";
 import { contentFixChangesSchema } from "../../../content-fixes/contract";
 import { DASHBOARD_CLIENT } from "../../_utils/brand-actor";
 import { toNamedPerson } from "../../_utils/person-name";
@@ -37,23 +37,22 @@ function findApplied({
   organizationId: string;
   skillIds: string[];
 }) {
-  return prisma.contentFix.findMany({
-    include: {
-      proposer: { select: { email: true, image: true, name: true } },
-      revertedBy: { select: { id: true }, where: { status: "applied" } },
-    },
-    orderBy: { id: "desc" },
-    take: HISTORY_READ,
-    where: {
-      OR: [
-        { unit: "lesson", unitId: lessonId },
-        { unit: "item", unitId: { in: itemIds } },
-        { unit: "skill", unitId: { in: skillIds } },
-      ],
-      organizationId,
-      status: "applied",
-    },
-  });
+  return prisma.orm.public.ContentFix.where((row) =>
+    and(
+      or(
+        and(row.unit.eq("lesson"), row.unitId.eq(lessonId)),
+        and(row.unit.eq("item"), row.unitId.in(itemIds)),
+        and(row.unit.eq("skill"), row.unitId.in(skillIds)),
+      ),
+      row.organizationId.eq(organizationId),
+      row.status.eq("applied"),
+    ),
+  )
+    .orderBy((row) => row.id.desc())
+    .limit(HISTORY_READ)
+    .include("proposer", (proposer) => proposer.select("email", "image", "name"))
+    .include("revertedBy", (revertedBy) => revertedBy.where({ status: "applied" }).select("id"))
+    .all();
 }
 
 type Applied = Awaited<ReturnType<typeof readApplied>>[number];

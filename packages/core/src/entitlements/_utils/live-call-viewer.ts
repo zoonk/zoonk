@@ -14,7 +14,7 @@ export async function refreshLiveCallViewer({
   transaction: TransactionClient;
   userId: string;
 }): Promise<EntitlementViewer | null> {
-  const user = await transaction.user.findUnique({ where: { id: userId } });
+  const user = await transaction.orm.public.User.where({ id: userId }).first();
 
   if (!user) {
     return null;

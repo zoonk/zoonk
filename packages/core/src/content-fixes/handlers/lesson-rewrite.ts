@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, and, sql } from "@zoonk/db";
 import { z } from "zod";
 import { type FixScope } from "../_utils/fix-scope";
 import { oweRewrites } from "../_utils/owe-rewrites";
@@ -32,10 +32,16 @@ type Stored = z.infer<typeof storedSchema>;
 
 /** The company's last change to the lesson, unless it was written again since. */
 async function findCompanyEdit(db: TransactionClient, id: string): Promise<string | null> {
-  const last = await db.contentFix.findFirst({
-    orderBy: { decidedAt: "desc" },
-    where: { organizationId: { not: null }, status: "applied", unit: "lesson", unitId: id },
-  });
+  const last = await db.orm.public.ContentFix.where((row) =>
+    and(
+      row.organizationId.isNotNull(),
+      row.status.eq("applied"),
+      row.unit.eq("lesson"),
+      row.unitId.eq(id),
+    ),
+  )
+    .orderBy((row) => row.decidedAt.desc())
+    .first();
 
   const ops = z.array(z.object({ op: z.string() })).parse(last?.changes ?? []);
   return last && ops.every(({ op }) => op !== "rewrite") ? last.id : null;
@@ -48,17 +54,21 @@ export async function resolveLessonRewrite(
 ): Promise<Resolution<Stored>> {
   const lesson =
     scope.kind === "company"
-      ? await db.lesson.findFirst({
-          where: {
-            chapters: {
-              some: { chapter: { courses: { some: { course: { archivedAt: null } } } } },
-            },
-            contentStatus: "completed",
-            id: rewrite.id,
-            organizationId: scope.organizationId,
-            setAsideAt: null,
-          },
-        })
+      ? await db.orm.public.Lesson.where((row) =>
+          and(
+            row.chapters.some((chapter) =>
+              chapter.chapter.some((chapterRow) =>
+                chapterRow.courses.some((course) =>
+                  course.course.some((courseRow) => courseRow.archivedAt.isNull()),
+                ),
+              ),
+            ),
+            row.contentStatus.eq("completed"),
+            row.id.eq(rewrite.id),
+            row.organizationId.eq(scope.organizationId),
+            row.setAsideAt.isNull(),
+          ),
+        ).first()
       : null;
 
   if (!lesson) {

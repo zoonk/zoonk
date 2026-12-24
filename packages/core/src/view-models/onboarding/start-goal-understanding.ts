@@ -1,5 +1,5 @@
 import "server-only";
-import { type OnboardingDraft, prisma } from "@zoonk/db";
+import { type OnboardingDraft, listOf, prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getOnboardingDraftsCacheTag } from "../../cache/tags";
 import {
@@ -26,11 +26,11 @@ import {
   completeDraft,
   findOwnedDraft,
   loadDraftView,
-  parseStoredUnderstanding,
   toDraftView,
 } from "./_utils/onboarding-draft";
 import { toPathDraftView } from "./_utils/path-draft-view";
 import { invalidateReleasedSetup, releaseInWrite } from "./_utils/release-setup";
+import { parseStoredUnderstanding } from "./_utils/stored-understanding";
 import { findCompletableUnderstanding, readingKey } from "./_utils/understanding-cache";
 import { type GoalUnderstandingInput, type OnboardingDraftView } from "./onboarding-contract";
 
@@ -94,7 +94,7 @@ async function readInput({
     goal: draft.prompt,
     language: input.language,
     materialIntent: draft.materialIntent ?? undefined,
-    sourceIds: draft.sourceIds,
+    sourceIds: listOf(draft.sourceIds),
     timeZone: input.timeZone ?? draft.timeZone,
   };
 }
@@ -121,15 +121,14 @@ async function findAnsweredDraft({
     return null;
   }
 
-  const drafts = await prisma.onboardingDraft.findMany({
-    orderBy: { createdAt: "desc" },
-    where: {
-      language: input.language,
-      organizationId: organizationId ?? null,
-      prompt: input.goal,
-      userId,
-    },
-  });
+  const drafts = await prisma.orm.public.OnboardingDraft.where({
+    language: input.language,
+    organizationId: organizationId ?? null,
+    prompt: input.goal,
+    userId,
+  })
+    .orderBy((row) => row.createdAt.desc())
+    .all();
 
   const answer = answering.answer.trim();
 
@@ -170,17 +169,16 @@ async function startReading({
     { planInputs: Boolean(input.replacing), userId },
     async (tx) => {
       if (input.answering && input.answeredAt) {
-        const released = await tx.onboardingDraft.deleteMany({
-          where: {
-            goals: { none: { status: { not: "archived" } } },
-            id: input.answering.draftId,
-            status: "understood",
-            updatedAt: input.answeredAt,
-            userId,
-          },
-        });
+        const released = await tx.orm.public.OnboardingDraft.where({
+          id: input.answering.draftId,
+          status: "understood",
+          updatedAt: input.answeredAt,
+          userId,
+        })
+          .where((draft) => draft.goals.none((goal) => goal.status.neq("archived")))
+          .deleteAndCount();
 
-        if (!released.count) {
+        if (!released) {
           return unchanged({ status: "conflict" });
         }
       }
@@ -207,9 +205,9 @@ async function startReading({
         return unchanged(usage);
       }
 
-      const draft = await tx.onboardingDraft.create({
-        data: toDraftData({ input, material, organizationId, userId }),
-      });
+      const draft = await tx.orm.public.OnboardingDraft.create(
+        toDraftData({ input, material, organizationId, userId }),
+      );
 
       return { draft, status: usage ? "claimed" : "cached" };
     },
@@ -282,7 +280,7 @@ export async function startGoalUnderstanding(
 
   // The words alone don't say what a reading with material found, so it's never reused.
   const cached =
-    material.sourceIds.length > 0
+    uploads.resolved.length > 0
       ? null
       : await findCompletableUnderstanding({
           language: input.language,

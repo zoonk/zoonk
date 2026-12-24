@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, newSource, or, prisma } from "@zoonk/db";
 import { type BrandDocumentProblem } from "@zoonk/db/enums";
 import { scopeCompanyKey } from "@zoonk/utils/identity-key";
 import { withPageReadings } from "../../library/sources/_utils/page-readings";
@@ -85,22 +85,24 @@ async function takeFile({
   pathname,
   title,
 }: { documentId: string } & Pick<DocumentFile, "pathname" | "title">): Promise<void> {
-  const { url: previous } = await prisma.brandDocument.findUniqueOrThrow({
-    select: { url: true },
-    where: { id: documentId },
-  });
+  const { url: previous } = await prisma.orm.public.BrandDocument.where({ id: documentId })
+    .select("url")
+    .firstOrThrow();
 
   if (previous === pathname) {
     return;
   }
 
-  await prisma.$transaction([
-    prisma.brandDocument.update({ data: { title, url: pathname }, where: { id: documentId } }),
-    prisma.brandDocument.updateMany({
-      data: NO_REPLACEMENT,
-      where: { id: documentId, replacementUrl: pathname },
-    }),
-  ]);
+  await prisma.transaction(async (tx) => {
+    await found(
+      tx.orm.public.BrandDocument.where({ id: documentId }).updateAll({ title, url: pathname }),
+    );
+
+    await tx.orm.public.BrandDocument.where({
+      id: documentId,
+      replacementUrl: pathname,
+    }).updateAndCount(NO_REPLACEMENT);
+  });
 
   if (previous) {
     await deleteUploadedBlob(previous);
@@ -122,9 +124,10 @@ export async function saveDocumentFile({
   readings: UploadPage[];
 }): Promise<boolean> {
   // A document its team lost or took elsewhere meanwhile isn't this company's to write.
-  const { audience } = await prisma.brandDocument.findUniqueOrThrow({
-    where: { id: documentId, organizationId },
-  });
+  const { audience } = await prisma.orm.public.BrandDocument.where({
+    id: documentId,
+    organizationId,
+  }).firstOrThrow();
 
   const extractedText = withPageReadings({ pages: readings, text });
 
@@ -147,10 +150,9 @@ export async function saveDocumentFile({
     title,
   };
 
-  const stored = await prisma.source.findFirst({
-    select: { id: true },
-    where: { identityKey, organizationId },
-  });
+  const stored = await prisma.orm.public.Source.where({ identityKey, organizationId })
+    .select("id")
+    .first();
 
   if (stored) {
     await saveChangedPage({ content, sourceId: stored.id });
@@ -158,16 +160,21 @@ export async function saveDocumentFile({
     return true;
   }
 
-  await prisma.source.create({
-    data: {
-      ...content,
-      brandDocuments: { create: { documentId } },
-      identityKey,
-      kind: "upload",
-      language: await getMainLanguage(organizationId),
-      organizationId,
-      visibility: teamOnly ? "private" : "public",
-    },
+  const language = await getMainLanguage(organizationId);
+
+  await prisma.transaction(async (tx) => {
+    const { id: sourceId } = await tx.orm.public.Source.select("id").create(
+      newSource({
+        ...content,
+        identityKey,
+        kind: "upload",
+        language,
+        organizationId,
+        visibility: teamOnly ? "private" : "public",
+      }),
+    );
+
+    await tx.orm.public.BrandDocumentSource.create({ documentId, sourceId });
   });
 
   await takeFile({ documentId, pathname, title });
@@ -182,9 +189,11 @@ export async function discardUnreadFile({
   documentId: string;
   pathname: string;
 }): Promise<void> {
-  const kept = await prisma.brandDocument.count({
-    where: { OR: [{ replacementUrl: pathname }, { url: pathname }], id: documentId },
-  });
+  const kept = await countRows(
+    prisma.orm.public.BrandDocument.where((row) =>
+      and(or(row.replacementUrl.eq(pathname), row.url.eq(pathname)), row.id.eq(documentId)),
+    ),
+  );
 
   if (kept === 0) {
     await deleteUploadedBlob(pathname);

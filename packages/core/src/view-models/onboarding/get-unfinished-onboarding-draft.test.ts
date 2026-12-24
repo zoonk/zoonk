@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { brandFixture } from "@zoonk/testing/fixtures/products";
@@ -51,7 +51,7 @@ describe(getUnfinishedOnboardingDraft, () => {
   it("offers back a goal card typed after every goal", async () => {
     const user = await signedInGuest();
     const goal = await goalFixture({ userId: user.id });
-    await prisma.goal.update({ data: { createdAt: past() }, where: { id: goal.id } });
+    await found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ createdAt: past() }));
 
     const draft = await onboardingDraftFixture({ prompt: "learn Spanish", userId: user.id });
 
@@ -96,11 +96,13 @@ describe(getUnfinishedOnboardingDraft, () => {
     await expect(getUnfinishedOnboardingDraft()).resolves.toBeNull();
 
     const account = await signedInGuest();
-    const toAccount = { data: { userId: account.id }, where: { userId: user.id } };
-    await prisma.goal.updateMany(toAccount);
-    await prisma.onboardingDraft.updateMany(toAccount);
+    const moved = { userId: account.id };
+    await prisma.orm.public.Goal.where({ userId: user.id }).updateAndCount(moved);
+    await prisma.orm.public.OnboardingDraft.where({ userId: user.id }).updateAndCount(moved);
 
-    await expect(prisma.onboardingDraft.count({ where: { id: draft.id } })).resolves.toBe(1);
+    await expect(
+      countRows(prisma.orm.public.OnboardingDraft.where({ id: draft.id })),
+    ).resolves.toBe(1);
 
     await expect(getUnfinishedOnboardingDraft()).resolves.toBeNull();
   });
@@ -117,7 +119,11 @@ describe(getUnfinishedOnboardingDraft, () => {
   it("offers the card the learner just typed, even after an earlier read", async () => {
     const user = await signedInGuest();
     const older = await onboardingDraftFixture({ prompt: "learn Spanish", userId: user.id });
-    await prisma.onboardingDraft.update({ data: { createdAt: past() }, where: { id: older.id } });
+
+    await found(
+      prisma.orm.public.OnboardingDraft.where({ id: older.id }).updateAll({ createdAt: past() }),
+    );
+
     const read = readLikeNextDev();
 
     await expect(read()).resolves.toMatchObject({ draftId: older.id });

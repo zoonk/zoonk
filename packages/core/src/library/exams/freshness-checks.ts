@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type TransactionClient, and, executeSql, or, prisma, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { owesSourceNotice } from "../sources/unnoticed-changes";
 import { type FreshnessTarget } from "./check-freshness";
@@ -33,19 +33,21 @@ export async function scheduleFreshnessChecks({
 
   await Promise.all([
     examIds.length > 0
-      ? db.examBlueprint.updateMany({
-          data: { nextCheckAt: now },
-          where: { id: { in: examIds }, nextCheckAt: null },
-        })
+      ? db.orm.public.ExamBlueprint.where((row) =>
+          and(row.id.in(examIds), row.nextCheckAt.isNull()),
+        ).updateAndCount({ nextCheckAt: now })
       : null,
     sourceIds.length > 0
-      ? db.$executeRaw`
+      ? executeSql(
+          sql`
           UPDATE sources SET next_check_at = ${now}, updated_at = CURRENT_TIMESTAMP
           WHERE id IN (
             SELECT id FROM sources
             WHERE id = ANY(${sourceIds}::uuid[]) AND next_check_at IS NULL AND replaced_by_id IS NULL
             ORDER BY id FOR NO KEY UPDATE
-          )`
+          )`,
+          db,
+        )
       : null,
   ]);
 }
@@ -64,11 +66,12 @@ export async function stopFreshnessChecks({
   }
 
   await (target.kind === "exam"
-    ? prisma.examBlueprint.updateMany({
-        data: { nextCheckAt: null },
-        where: { id: target.examBlueprintId },
+    ? prisma.orm.public.ExamBlueprint.where({ id: target.examBlueprintId }).updateAndCount({
+        nextCheckAt: null,
       })
-    : prisma.source.updateMany({ data: { nextCheckAt: null }, where: { id: target.sourceId } }));
+    : prisma.orm.public.Source.where({ id: target.sourceId }).updateAndCount({
+        nextCheckAt: null,
+      }));
 
   return access;
 }
@@ -78,27 +81,28 @@ export async function listDueFreshnessTargets({ now = new Date() }: { now?: Date
   FreshnessTarget[]
 > {
   const nextSweep = new Date(now.getTime() + SWEEP_INTERVAL_MS);
-  const due = { nextCheckAt: { lt: nextSweep } };
 
-  const owesNotice = {
-    ...owesSourceNotice,
-    nextCheckAt: { not: null },
-    unnoticedChangedAt: { lt: nextSweep },
-  };
+  const isDue: Filter<"Source"> = (source, tools) =>
+    or(
+      source.nextCheckAt.lt(nextSweep),
+      and(
+        owesSourceNotice(source, tools),
+        source.nextCheckAt.isNotNull(),
+        source.unnoticedChangedAt.lt(nextSweep),
+      ),
+    );
 
   const [exams, sources] = await Promise.all([
-    prisma.examBlueprint.findMany({
-      orderBy: { nextCheckAt: "desc" },
-      select: { id: true },
-      take: MAX_DUE_TARGETS,
-      where: due,
-    }),
-    prisma.source.findMany({
-      orderBy: { nextCheckAt: "desc" },
-      select: { id: true },
-      take: MAX_DUE_TARGETS,
-      where: { OR: [due, owesNotice] },
-    }),
+    prisma.orm.public.ExamBlueprint.where((exam) => exam.nextCheckAt.lt(nextSweep))
+      .orderBy((row) => row.nextCheckAt.desc())
+      .limit(MAX_DUE_TARGETS)
+      .select("id")
+      .all(),
+    prisma.orm.public.Source.where(isDue)
+      .orderBy((row) => row.nextCheckAt.desc())
+      .limit(MAX_DUE_TARGETS)
+      .select("id")
+      .all(),
   ]);
 
   return [

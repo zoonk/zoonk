@@ -1,4 +1,4 @@
-import { prisma, sql } from "@zoonk/db";
+import { queryRows, sql } from "@zoonk/db";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { lessonEventsSeenBySql } from "../../_utils/team-only";
@@ -38,7 +38,8 @@ export async function countWeeklyFinishers({
   seesTeam = true,
   ...clock
 }: Counting & { seesTeam?: boolean }): Promise<LearningWeek[]> {
-  const rows = await prisma.$queryRaw<{ people: number; weeksAgo: number }[]>`
+  const rows = await queryRows(
+    sql`
     SELECT
       greatest(0, ${getDayBefore(clock, 0)}::date - event.local_date) / ${DAYS_PER_WEEK}::int AS "weeksAgo",
       count(DISTINCT event.user_id)::int AS people
@@ -47,7 +48,9 @@ export async function countWeeklyFinishers({
       AND event.ended_at IS NOT NULL
       ${lessonEventsSeenBySql({ seesTeam })}
     GROUP BY 1
-  `;
+  `,
+    { people: "pg/int4@1", weeksAgo: "pg/int4@1" },
+  );
 
   const byAge = new Map(rows.map(({ people, weeksAgo }) => [weeksAgo, people]));
 
@@ -63,10 +66,13 @@ export async function countWeeklyFinishers({
 
 /** Everyone who studied with the company in the last seven days, finished or not. */
 export async function countRecentLearners(counting: Counting): Promise<number> {
-  const [row] = await prisma.$queryRaw<{ people: number }[]>`
+  const [row] = await queryRows(
+    sql`
     SELECT count(DISTINCT event.user_id)::int AS people
     ${companyEvents({ ...counting, weeks: 1 })}
-  `;
+  `,
+    { people: "pg/int4@1" },
+  );
 
   return row?.people ?? 0;
 }

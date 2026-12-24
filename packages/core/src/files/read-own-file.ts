@@ -1,7 +1,6 @@
 import "server-only";
 import { get } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
-import { escapeLike } from "@zoonk/db/utils";
+import { type Filter, and, likePattern, or, prisma, related } from "@zoonk/db";
 import { mediaResponse } from "@zoonk/utils/media-response";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { isOwnPrivateFile, isPrivateAudioPath } from "@zoonk/utils/user-blobs";
@@ -24,37 +23,50 @@ const OWN_FILE_CACHE_CONTROL = "private, no-cache";
 
 type FileRequest = LearnerScope & { pathname: string };
 
+type PrivateRow = Pick<
+  Parameters<Filter<"MediaAsset">>[0],
+  "organization" | "organizationId" | "ownerId"
+>;
+
 /** Theirs, or their company's team's while they're on it. A company's site opens only its own. */
 function privateRowsOf({ organizationId, userId }: LearnerScope) {
-  return {
-    OR: [{ ownerId: userId }, { organizationId, ownerId: null, ...teamRowsVisibleTo(userId) }],
-  };
+  return (row: PrivateRow) =>
+    or(
+      row.ownerId.eq(userId),
+      and(
+        ...(organizationId === undefined ? [] : [row.organizationId.eq(organizationId)]),
+        row.ownerId.isNull(),
+        teamRowsVisibleTo(userId)(row),
+      ),
+    );
 }
+
+const endsWithFile = (pathname: string) => likePattern.endsWith(`/${pathname}`);
 
 /**
  * A picture or a speech clip of the learner's. Guest signup moves ownership without moving files
  * out of the guest's folder.
  */
 async function ownsMediaAsset({ pathname, ...learner }: FileRequest) {
-  const picture = await prisma.mediaAsset.findFirst({
-    select: { id: true },
-    where: { ...privateRowsOf(learner), url: { endsWith: `/${escapeLike(pathname)}` } },
-  });
+  const picture = await prisma.orm.public.MediaAsset.where(privateRowsOf(learner))
+    .where((row) => row.url.like(endsWithFile(pathname)))
+    .select("id")
+    .first();
 
   return picture !== null;
 }
 
 /** On a company's site, only a picture of a lesson or a question that opens there. */
 async function isPictureHere({ pathname, ...learner }: FileRequest & { organizationId: string }) {
-  const picture = await prisma.mediaAsset.findFirst({
-    select: {
-      items: { select: { organizationId: true } },
-      organizationId: true,
-      stepOptions: { select: { step: { select: { lessonId: true } } } },
-      steps: { select: { lessonId: true } },
-    },
-    where: { ...privateRowsOf(learner), url: { endsWith: `/${escapeLike(pathname)}` } },
-  });
+  const picture = await prisma.orm.public.MediaAsset.where(privateRowsOf(learner))
+    .where((row) => row.url.like(endsWithFile(pathname)))
+    .select("organizationId")
+    .include("items", (items) => items.select("organizationId"))
+    .include("stepOptions", (options) =>
+      options.select("stepId").include("step", (step) => step.select("lessonId")),
+    )
+    .include("steps", (steps) => steps.select("lessonId"))
+    .first();
 
   if (!picture) {
     return false;
@@ -64,7 +76,7 @@ async function isPictureHere({ pathname, ...learner }: FileRequest & { organizat
     return true;
   }
 
-  const shown = [...picture.steps, ...picture.stepOptions.map(({ step }) => step)];
+  const shown = [...picture.steps, ...picture.stepOptions.map(({ step }) => related(step))];
 
   // Its team just added it, and the lesson that will show it isn't published yet.
   if (shown.length === 0 && picture.organizationId === learner.organizationId) {
@@ -82,32 +94,39 @@ async function isPictureHere({ pathname, ...learner }: FileRequest & { organizat
 
 /** A file they gave this company's page. */
 async function isUploadHere({ organizationId, pathname, userId }: FileRequest) {
-  const upload = await prisma.source.findFirst({
-    select: { id: true },
-    where: {
-      blobUrl: { endsWith: `/${escapeLike(pathname)}` },
-      learnerSources: { some: { ...givenTo(organizationId), userId } },
-      ownerId: userId,
-    },
-  });
+  const upload = await prisma.orm.public.Source.where((source, tools) =>
+    and(
+      source.blobUrl.like(endsWithFile(pathname)),
+      source.learnerSources.some((learnerSource) =>
+        and(givenTo(organizationId)(learnerSource, tools), learnerSource.userId.eq(userId)),
+      ),
+      source.ownerId.eq(userId),
+    ),
+  )
+    .select("id")
+    .first();
 
   return upload !== null;
 }
 
 /** A chapter's or a standalone map's picture, still in the guest folder it was drawn in. */
 async function ownsMovedMindMap({ pathname, ...learner }: FileRequest) {
-  const url = { endsWith: `/${escapeLike(pathname)}` };
-  const picture = [{ imageUrl: url }, { thumbnailUrl: url }];
+  const url = endsWithFile(pathname);
 
   const [chapterMap, map] = await Promise.all([
-    prisma.chapterMindMap.findFirst({
-      select: { id: true },
-      where: { OR: picture, chapter: privateRowsOf(learner) },
-    }),
-    prisma.mindMap.findFirst({
-      select: { id: true },
-      where: { OR: picture, ownerId: learner.userId },
-    }),
+    prisma.orm.public.ChapterMindMap.where((row) =>
+      and(
+        or(row.imageUrl.like(url), row.thumbnailUrl.like(url)),
+        row.chapter.some(privateRowsOf(learner)),
+      ),
+    )
+      .select("id")
+      .first(),
+    prisma.orm.public.MindMap.where((row) =>
+      and(or(row.imageUrl.like(url), row.thumbnailUrl.like(url)), row.ownerId.eq(learner.userId)),
+    )
+      .select("id")
+      .first(),
   ]);
 
   return chapterMap !== null || map !== null;
@@ -115,14 +134,12 @@ async function ownsMovedMindMap({ pathname, ...learner }: FileRequest) {
 
 /** A sent recording opens only while its disputed take is kept. */
 async function ownsKeptRecording({ pathname, userId }: { pathname: string; userId: string }) {
-  const take = await prisma.spokenTake.findFirst({
-    select: { id: true },
-    where: {
-      ...unexpiredTakesWhere(),
-      recordingUrl: { endsWith: `/${escapeLike(pathname)}` },
-      userId,
-    },
-  });
+  const take = await prisma.orm.public.SpokenTake.where(unexpiredTakesWhere())
+    .where((spokenTake) =>
+      and(spokenTake.recordingUrl.like(endsWithFile(pathname)), spokenTake.userId.eq(userId)),
+    )
+    .select("id")
+    .first();
 
   return take !== null;
 }

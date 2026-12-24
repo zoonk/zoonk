@@ -11,34 +11,33 @@ export async function setActiveGoal(
   if (organizationId) {
     const organizationUser = { organizationId, userId };
 
-    const current = await tx.brandPerson.findUnique({
-      select: { currentGoalId: true },
-      where: { organizationUser },
-    });
+    const current = await tx.orm.public.BrandPerson.where(organizationUser)
+      .select("currentGoalId")
+      .first();
 
     if (current?.currentGoalId === activeGoalId) {
       return false;
     }
 
-    await tx.brandPerson.upsert({
+    await tx.orm.public.BrandPerson.upsert({
+      conflictOn: ["organizationId", "userId"],
       create: { ...organizationUser, currentGoalId: activeGoalId },
       update: { currentGoalId: activeGoalId },
-      where: { organizationUser },
     });
 
     return true;
   }
 
-  const current = await tx.userLearningProfile.findUnique({ where: { userId } });
+  const current = await tx.orm.public.UserLearningProfile.where({ userId }).first();
 
   if (current?.activeGoalId === activeGoalId) {
     return false;
   }
 
-  await tx.userLearningProfile.upsert({
+  await tx.orm.public.UserLearningProfile.upsert({
+    conflictOn: ["userId"],
     create: { activeGoalId, userId },
     update: { activeGoalId },
-    where: { userId },
   });
 
   return true;

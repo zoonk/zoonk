@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, likePattern, prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -36,10 +36,11 @@ describe("a company's card and invoices", () => {
     const url = `https://billing.stripe.test/${organizationId}`;
     stripe.createSession.mockResolvedValue({ url });
 
-    await prisma.organization.update({
-      data: { stripeCustomerId: `cus_${organizationId}` },
-      where: { id: organizationId },
-    });
+    await found(
+      prisma.orm.public.Organization.where({ id: organizationId }).updateAll({
+        stripeCustomerId: `cus_${organizationId}`,
+      }),
+    );
 
     const key = await signInWithPasskey(owner);
     const requestId = await openBrandAction({ action, organizationId });
@@ -59,9 +60,11 @@ describe("a company's card and invoices", () => {
 
     expect(stripe.createSession).toHaveBeenCalledOnce();
 
-    await expect(prisma.verification.count({ where: { value: { contains: url } } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      countRows(
+        prisma.orm.public.Verification.where((row) => row.value.like(likePattern.contains(url))),
+      ),
+    ).resolves.toBe(0);
   });
 
   it("have nothing to open before a company ever subscribed", async () => {

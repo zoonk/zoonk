@@ -25,17 +25,16 @@ export async function writeProfileToolSuggestions(task: ToolsTask): Promise<stri
     userId,
   } = task;
 
-  if (!(await prisma.followUp.findUnique({ where: currentAsk(task) }))) {
+  if (!(await prisma.orm.public.FollowUp.where(currentAsk(task)).first())) {
     return null;
   }
 
   const [state, goals] = await Promise.all([
     loadProfileQuestionState({ userId }),
-    prisma.goal.findMany({
-      orderBy: { createdAt: "desc" },
-      select: { title: true },
-      where: { status: "active", userId },
-    }),
+    prisma.orm.public.Goal.where({ status: "active", userId })
+      .orderBy((row) => row.createdAt.desc())
+      .select("title")
+      .all(),
   ]);
 
   if (state.profile?.memoryEnabled === false) {
@@ -84,18 +83,18 @@ export async function finishProfileToolSuggestions({
   const where = currentAsk(task);
 
   if (result.status === "failed") {
-    await prisma.followUp.updateMany({ data: { failedAt: new Date() }, where });
+    await prisma.orm.public.FollowUp.where(where).updateAndCount({ failedAt: new Date() });
     return;
   }
 
   const changed = await writeLearnerChange({ userId }, async (tx) => {
-    const { count } = await tx.followUp.deleteMany({ where });
+    const count = await tx.orm.public.FollowUp.where(where).deleteAndCount();
 
     if (count === 0) {
       return unchanged(false);
     }
 
-    const profile = await tx.userLearningProfile.findUnique({ where: { userId } });
+    const profile = await tx.orm.public.UserLearningProfile.where({ userId }).first();
 
     if (!result.tools || profile?.memoryEnabled === false) {
       return false;
@@ -103,10 +102,10 @@ export async function finishProfileToolSuggestions({
 
     const data = { suggestedTools: result.tools };
 
-    await tx.userLearningProfile.upsert({
+    await tx.orm.public.UserLearningProfile.upsert({
+      conflictOn: ["userId"],
       create: { ...data, userId },
       update: data,
-      where: { userId },
     });
 
     return true;

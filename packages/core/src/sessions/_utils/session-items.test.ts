@@ -1,3 +1,4 @@
+import { toJson } from "@zoonk/db";
 import { formatMathAnswer } from "@zoonk/utils/math-answer";
 import { describe, expect, it } from "vitest";
 import { discountMath, discountQuestion } from "../../library/items/_test-utils/math-problems";
@@ -135,7 +136,7 @@ describe("multiple-choice options in a block", () => {
   ])("keeps the written order for $kind", ({ content }) => {
     const item = parseSessionItem({
       ...choiceItem,
-      content: { ...choiceItem.content, ...content },
+      content: toJson({ ...choiceItem.content, ...content }),
     });
 
     if (!item) {

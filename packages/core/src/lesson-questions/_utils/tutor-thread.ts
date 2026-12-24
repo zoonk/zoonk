@@ -33,9 +33,9 @@ export async function findTutorThread({
   userId: string;
 }) {
   if (subject.kind === "plan") {
-    const thread = await prisma.lessonQuestionThread.findUnique({
-      where: { id: subject.conversationId },
-    });
+    const thread = await prisma.orm.public.LessonQuestionThread.where({
+      id: subject.conversationId,
+    }).first();
 
     if (
       thread &&
@@ -46,10 +46,11 @@ export async function findTutorThread({
 
     if (
       !thread &&
-      (await prisma.tutorQuestionActivity.findFirst({
-        select: { questionId: true },
-        where: { conversationId: subject.conversationId },
-      }))
+      (await prisma.orm.public.TutorQuestionActivity.where({
+        conversationId: subject.conversationId,
+      })
+        .select("questionId")
+        .first())
     ) {
       return NOT_FOUND;
     }
@@ -57,9 +58,9 @@ export async function findTutorThread({
     return { status: "ready" as const, thread };
   }
 
-  const thread = await prisma.lessonQuestionThread.findFirst({
-    where: { ...getSubjectThreadColumn(subject), userId },
-  });
+  const thread = await prisma.orm.public.LessonQuestionThread.where(getSubjectThreadColumn(subject))
+    .where({ userId })
+    .first();
 
   return { status: "ready" as const, thread };
 }

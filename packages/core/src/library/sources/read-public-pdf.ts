@@ -1,5 +1,5 @@
 import "server-only";
-import { type Source, type TransactionClient, prisma } from "@zoonk/db";
+import { type Source, type TransactionClient, executeSql, prisma, sql } from "@zoonk/db";
 import { type PageReading, withPageReadings } from "./_utils/page-readings";
 import { type FetchedDocument } from "./fetch-document";
 import { type ParsedDocument, getMaxTextLength, hashPreviousReading } from "./parse-document";
@@ -32,16 +32,15 @@ export async function readPublicText({
     return { extractedText, readState: null };
   }
 
-  const stored = await prisma.source.findFirst({
-    select: { extractedText: true, readState: true },
-    where: {
-      contentHash,
-      mimeType: PDF_CONTENT_TYPE,
-      organizationId: null,
-      readState: readScan ? "read" : { in: ["read", "failed"] },
-      visibility: "public",
-    },
-  });
+  const stored = await prisma.orm.public.Source.where({
+    contentHash,
+    mimeType: PDF_CONTENT_TYPE,
+    organizationId: null,
+    visibility: "public",
+  })
+    .where((source) => source.readState.in(readScan ? ["read"] : ["read", "failed"]))
+    .select("extractedText", "readState")
+    .first();
 
   if (stored) {
     return stored;
@@ -114,21 +113,30 @@ export async function keepExamReading({
   sourceId: string;
   tx: TransactionClient;
 }) {
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE exam_blueprints
     SET edition = jsonb_set(edition, '{sourceHash}', to_jsonb(${contentHash}::text))
     WHERE source_id = ${sourceId}::uuid AND edition->>'sourceHash' = ${previousHash}
-  `;
+  `,
+    tx,
+  );
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE exam_blueprints
     SET edition = jsonb_set(edition, '{setAside,sourceHash}', to_jsonb(${contentHash}::text))
     WHERE source_id = ${sourceId}::uuid AND edition #>> '{setAside,sourceHash}' = ${previousHash}
-  `;
+  `,
+    tx,
+  );
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE exam_blueprints
     SET edition = jsonb_set(edition, ARRAY['annexHashes', ${sourceId}::text], to_jsonb(${contentHash}::text))
     WHERE edition #>> ARRAY['annexHashes', ${sourceId}::text] = ${previousHash}
-  `;
+  `,
+    tx,
+  );
 }

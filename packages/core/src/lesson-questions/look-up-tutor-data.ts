@@ -21,10 +21,9 @@ import { type LinkScope } from "./_utils/plan-day-context";
 type Lookup = { area: string | null; goal: Goal; query: string | null };
 
 async function loadLinkScope(questionId: string): Promise<LinkScope> {
-  const question = await prisma.lessonQuestion.findUnique({
-    select: { contextSnapshot: true },
-    where: { id: questionId },
-  });
+  const question = await prisma.orm.public.LessonQuestion.where({ id: questionId })
+    .select("contextSnapshot")
+    .first();
 
   const snapshot = question ? parseLessonQuestionContextSnapshot(question.contextSnapshot) : null;
 

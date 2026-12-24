@@ -11,7 +11,12 @@ import {
   toGraphEntries,
   unique,
 } from "./goal-plan-projection";
-import { type GoalPlanSource, type PlanItemRow, loadSavedGoalPlanSource } from "./goal-plan-source";
+import {
+  type GoalPlanSource,
+  type PlanItemRow,
+  loadSavedGoalPlanSource,
+  loadSavedGoalPlanSources,
+} from "./goal-plan-source";
 import { type LibrarySource, readItemSkillRows, readSurvivorOf } from "./plan-library-rows";
 
 function loadItemSkills(
@@ -215,8 +220,8 @@ export async function loadPlannedSkillIds(
 ): Promise<string[]> {
   const from: LibrarySource = sharedLibrary ? "shared" : prisma;
 
-  const saved = await Promise.all(goalIds.map((goalId) => loadSavedGoalPlanSource(goalId)));
-  const plans = saved.flatMap((source) => (source ? [toLearnPlan(source)] : []));
+  const saved = await loadSavedGoalPlanSources(goalIds);
+  const plans = saved.map((source) => toLearnPlan(source));
 
   if (plans.length === 0) {
     return [];

@@ -1,5 +1,14 @@
 import "server-only";
-import { type BrandDocument, type Source, prisma } from "@zoonk/db";
+import {
+  type BrandDocument,
+  type Source,
+  and,
+  found,
+  newSource,
+  prisma,
+  queryRows,
+  sql,
+} from "@zoonk/db";
 import { buildSourceIdentityKey, scopeCompanyKey } from "@zoonk/utils/identity-key";
 import { SOURCE_READ_VERSION, type SourceStructure } from "../../library/sources/source-contract";
 import { appendTextChange, summarizeTextChange } from "../../library/sources/text-change";
@@ -47,17 +56,22 @@ export async function saveChangedPage({
   };
   sourceId: string;
 }): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM sources WHERE id = ${sourceId}::uuid FOR NO KEY UPDATE`;
-    const stored = await tx.source.findUniqueOrThrow({ where: { id: sourceId } });
+  await prisma.transaction(async (tx) => {
+    await queryRows(
+      sql`SELECT id FROM sources WHERE id = ${sourceId}::uuid FOR NO KEY UPDATE`,
+      {},
+      tx,
+    );
+
+    const stored = await tx.orm.public.Source.where({ id: sourceId }).firstOrThrow();
 
     const change = summarizeTextChange({
       current: content.extractedText,
       previous: stored.extractedText,
     });
 
-    await tx.source.update({
-      data: {
+    await found(
+      tx.orm.public.Source.where({ id: sourceId }).updateAll((source, { fns }) => ({
         ...content,
         ...(change && {
           noticeFailures: 0,
@@ -66,11 +80,10 @@ export async function saveChangedPage({
             ? appendTextChange({ earlier: stored.unnoticedChanges, later: change })
             : change,
           unnoticedFromHash: stored.unnoticedFromHash ?? stored.contentHash,
-          unnoticedRevision: { increment: 1 },
+          unnoticedRevision: fns.add(source.unnoticedRevision, 1),
         }),
-      },
-      where: { id: sourceId },
-    });
+      })),
+    );
   });
 }
 
@@ -88,10 +101,12 @@ async function savePage({
   const content = toContent(page);
 
   if (stored && stored.contentHash === page.contentHash) {
-    await prisma.source.update({
-      data: { fetchedAt: content.fetchedAt, title: page.title },
-      where: { id: stored.id },
-    });
+    await found(
+      prisma.orm.public.Source.where({ id: stored.id }).updateAll({
+        fetchedAt: content.fetchedAt,
+        title: page.title,
+      }),
+    );
 
     return stored.id;
   }
@@ -104,8 +119,9 @@ async function savePage({
   const { organizationId } = document;
   const identityKey = getPageKey({ document, page });
 
-  const created = await prisma.source.upsert({
-    create: {
+  const created = await prisma.orm.public.Source.select("id").upsert({
+    conflictOn: ["language", "identityKey"],
+    create: newSource({
       ...content,
       identityKey,
       kind: "official",
@@ -113,10 +129,8 @@ async function savePage({
       organizationId,
       structure: { images: 0, pages: null, topic: "product" },
       visibility: document.audience === "team" ? "private" : "public",
-    },
-    select: { id: true },
+    }),
     update: {},
-    where: { languageIdentity: { identityKey, language } },
   });
 
   return created.id;
@@ -130,15 +144,16 @@ export async function saveDocumentPages({
   documentId: string;
   pages: readonly DocumentPage[];
 }): Promise<string[]> {
-  const document = await prisma.brandDocument.findUniqueOrThrow({ where: { id: documentId } });
+  const document = await prisma.orm.public.BrandDocument.where({ id: documentId }).firstOrThrow();
   const { organizationId } = document;
   const language = await getMainLanguage(organizationId);
   const keyed = new Map(pages.map((page) => [getPageKey({ document, page }), page]));
 
-  const stored = await prisma.source.findMany({
-    select: { contentHash: true, id: true, identityKey: true },
-    where: { identityKey: { in: [...keyed.keys()] }, organizationId },
-  });
+  const stored = await prisma.orm.public.Source.where((row) =>
+    and(row.identityKey.in([...keyed.keys()]), row.organizationId.eq(organizationId)),
+  )
+    .select("contentHash", "id", "identityKey")
+    .all();
 
   const byKey = new Map(stored.map((source) => [source.identityKey, source]));
 
@@ -146,10 +161,10 @@ export async function saveDocumentPages({
     [...keyed].map(([key, page]) => savePage({ document, language, page, stored: byKey.get(key) })),
   );
 
-  await prisma.brandDocumentSource.createMany({
-    data: sourceIds.map((sourceId) => ({ documentId, sourceId })),
-    skipDuplicates: true,
-  });
+  await prisma.orm.public.BrandDocumentSource.createAndCount(
+    sourceIds.map((sourceId) => ({ documentId, sourceId })),
+    { onConflict: "skip" },
+  );
 
   return sourceIds;
 }

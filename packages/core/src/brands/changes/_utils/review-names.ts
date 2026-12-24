@@ -1,5 +1,5 @@
 import "server-only";
-import { type ContentFixUnit, prisma } from "@zoonk/db";
+import { type ContentFixUnit, type Filter, and, or, prisma, related } from "@zoonk/db";
 import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type StoredChange } from "../../../content-fixes/contract";
@@ -31,6 +31,8 @@ function readQuestionText(content: unknown): string | null {
   return typeof asked === "string" ? asked : (readScreenTexts(content)[0] ?? null);
 }
 
+type NamedId = Parameters<Filter<"Course">>[0]["id"];
+
 /** Every name and picture the changes refer to, read among the company's own rows only. */
 export async function loadReviewNames({
   changes,
@@ -50,9 +52,11 @@ export async function loadReviewNames({
     ]),
   ];
 
-  const where = { id: { in: ids } };
-  const own = { ...where, organizationId };
-  const ownLesson = { lesson: { organizationId, ownerId: null, ...contentSeenBy(viewer) } };
+  const isNamed = (row: { id: NamedId }) => row.id.in(ids);
+  const own = { organizationId };
+
+  const ownLesson: Filter<"LessonSkill"> = (taught) =>
+    taught.lesson.some({ organizationId, ownerId: null, ...contentSeenBy(viewer) });
 
   const [
     courses,
@@ -68,71 +72,66 @@ export async function loadReviewNames({
     sources,
     skills,
   ] = await Promise.all([
-    prisma.course.findMany({ select: { id: true, title: true }, where: own }),
-    prisma.chapter.findMany({ select: { id: true, title: true }, where: own }),
-    prisma.lesson.findMany({ select: { id: true, title: true }, where: own }),
-    prisma.product.findMany({ select: { id: true, name: true }, where: own }),
-    prisma.brandDocument.findMany({ select: { id: true, title: true }, where: own }),
-    prisma.brandOpening.findMany({ select: { id: true, title: true }, where: own }),
-    prisma.brandProblem.findMany({ select: { id: true, summary: true, title: true }, where: own }),
-    prisma.step.findMany({
-      select: {
-        answerExplanations: { select: { id: true }, where },
-        content: true,
-        id: true,
-        mediaAssetId: true,
-        position: true,
-        sharedTutorAnswers: { select: { id: true }, where },
-        tutorFigures: { select: { id: true }, where },
-      },
-      where: {
-        OR: [
-          where,
-          { answerExplanations: { some: where } },
-          { sharedTutorAnswers: { some: where } },
-          { tutorFigures: { some: where } },
-        ],
-        lesson: { organizationId },
-      },
-    }),
-    prisma.mediaAsset.findMany({ select: { alt: true, id: true, url: true }, where }),
-    prisma.item.findMany({
-      select: {
-        answerExplanations: { select: { id: true }, where },
-        content: true,
-        id: true,
-        skill: {
-          select: {
-            lessons: {
-              orderBy: { lessonId: "asc" },
-              select: { lesson: { select: { title: true } } },
-              take: 1,
-              where: ownLesson,
-            },
-          },
-        },
-      },
-      where: { OR: [where, { answerExplanations: { some: where } }], organizationId },
-    }),
-    prisma.source.findMany({
-      select: { id: true, title: true },
-      where: { ...where, ownerId: null },
-    }),
-    prisma.lessonSkill.findMany({
-      orderBy: { lessonId: "asc" },
-      select: { lesson: { select: { title: true } }, skillId: true },
-      where: { ...ownLesson, skillId: { in: ids } },
-    }),
+    prisma.orm.public.Course.where(own).where(isNamed).select("id", "title").all(),
+    prisma.orm.public.Chapter.where(own).where(isNamed).select("id", "title").all(),
+    prisma.orm.public.Lesson.where(own).where(isNamed).select("id", "title").all(),
+    prisma.orm.public.Product.where(own).where(isNamed).select("id", "name").all(),
+    prisma.orm.public.BrandDocument.where(own).where(isNamed).select("id", "title").all(),
+    prisma.orm.public.BrandOpening.where(own).where(isNamed).select("id", "title").all(),
+    prisma.orm.public.BrandProblem.where(own).where(isNamed).select("id", "summary", "title").all(),
+    prisma.orm.public.Step.where((row) =>
+      and(
+        or(
+          isNamed(row),
+          row.answerExplanations.some(isNamed),
+          row.sharedTutorAnswers.some(isNamed),
+          row.tutorFigures.some(isNamed),
+        ),
+        row.lesson.some((lesson) => lesson.organizationId.eq(organizationId)),
+      ),
+    )
+      .select("content", "id", "mediaAssetId", "position")
+      .include("answerExplanations", (answerExplanations) =>
+        answerExplanations.where(isNamed).select("id"),
+      )
+      .include("sharedTutorAnswers", (sharedTutorAnswers) =>
+        sharedTutorAnswers.where(isNamed).select("id"),
+      )
+      .include("tutorFigures", (tutorFigures) => tutorFigures.where(isNamed).select("id"))
+      .all(),
+    prisma.orm.public.MediaAsset.where(isNamed).select("alt", "id", "url").all(),
+    prisma.orm.public.Item.where(own)
+      .where((item) => or(isNamed(item), item.answerExplanations.some(isNamed)))
+      .select("content", "id")
+      .include("answerExplanations", (rows) => rows.where(isNamed).select("id"))
+      .include("skill", (skill) =>
+        skill.select("id").include("lessons", (teaching) =>
+          teaching
+            .where(ownLesson)
+            .orderBy((taught) => taught.lessonId.asc())
+            .limit(1)
+            .select("lessonId")
+            .include("lesson", (lesson) => lesson.select("title")),
+        ),
+      )
+      .all(),
+    prisma.orm.public.Source.where(isNamed).where({ ownerId: null }).select("id", "title").all(),
+    prisma.orm.public.LessonSkill.where((lessonSkill, tools) =>
+      and(ownLesson(lessonSkill, tools), lessonSkill.skillId.in(ids)),
+    )
+      .orderBy((lessonSkill) => lessonSkill.lessonId.asc())
+      .select("skillId")
+      .include("lesson", (lesson) => lesson.select("title"))
+      .all(),
   ]);
 
   const stepPictures = steps.flatMap((step) => step.mediaAssetId ?? []);
 
   const shown =
     stepPictures.length > 0
-      ? await prisma.mediaAsset.findMany({
-          select: { alt: true, id: true, url: true },
-          where: { id: { in: stepPictures } },
-        })
+      ? await prisma.orm.public.MediaAsset.where((mediaAsset) => mediaAsset.id.in(stepPictures))
+          .select("alt", "id", "url")
+          .all()
       : [];
 
   const beside = steps.flatMap((step) => {
@@ -153,7 +152,9 @@ export async function loadReviewNames({
   return {
     beside: new Map([...beside, ...asked]),
     lessons: new Map(
-      items.flatMap(({ id, skill }) => skill.lessons.map(({ lesson }) => [id, lesson.title])),
+      items.flatMap(({ id, skill }) =>
+        related(skill).lessons.map(({ lesson }) => [id, related(lesson).title] as const),
+      ),
     ),
     pictures: new Map([...pictures, ...shown].map(({ alt, id, url }) => [id, { alt, url }])),
     questions: new Map(items.map(({ content, id }) => [id, content])),
@@ -165,7 +166,7 @@ export async function loadReviewNames({
     ),
     titles: new Map([
       // What a lesson teaches is told under that lesson.
-      ...skills.map((row): [string, string] => [row.skillId, row.lesson.title]),
+      ...skills.map((row): [string, string] => [row.skillId, related(row.lesson).title]),
       ...[
         ...courses,
         ...chapters,

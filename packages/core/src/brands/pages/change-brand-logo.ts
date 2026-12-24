@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { uploadImage } from "../../images/upload-image";
@@ -50,10 +50,12 @@ export async function changeBrandLogo({
     throw uploaded.error;
   }
 
-  await prisma.organization.update({
-    data: { logo: uploaded?.data ?? null, logoOwedAt: null },
-    where: { id },
-  });
+  await found(
+    prisma.orm.public.Organization.where({ id }).updateAll({
+      logo: uploaded?.data ?? null,
+      logoOwedAt: null,
+    }),
+  );
 
   revalidateCourseContent(sitePageTags(id));
 

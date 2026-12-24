@@ -1,13 +1,19 @@
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, and, or } from "@zoonk/db";
 import { type FixScope } from "../../_utils/fix-scope";
 import { type ScreenSnapshot, type StoredScreens } from "./schema";
 
+type MaterialRow = Pick<
+  Parameters<Filter<"MediaAsset" | "Source">>[0],
+  "organizationId" | "visibility"
+>;
+
 /** What a lesson may show: public material, and a company's private material in its team's lessons. */
 function readableByItsLearners({ scope, teamOnly }: { scope: FixScope; teamOnly: boolean }) {
-  return scope.kind === "company" && teamOnly
-    ? { OR: [{ visibility: "public" as const }, { organizationId: scope.organizationId }] }
-    : { visibility: "public" as const };
+  return (row: MaterialRow) =>
+    scope.kind === "company" && teamOnly
+      ? or(row.visibility.eq("public"), row.organizationId.eq(scope.organizationId))
+      : row.visibility.eq("public");
 }
 
 export async function checkScreenReferences(
@@ -45,25 +51,29 @@ export async function checkScreenReferences(
 
   const [media, sources, items, words, sentences] = await Promise.all([
     mediaIds.length > 0
-      ? db.mediaAsset.findMany({
-          select: { checkOwedAt: true, id: true },
-          where: { id: { in: mediaIds }, kind: "image", ownerId: null, ...readable },
-        })
+      ? db.orm.public.MediaAsset.where((row) =>
+          and(row.id.in(mediaIds), row.kind.eq("image"), row.ownerId.isNull(), readable(row)),
+        )
+          .select("checkOwedAt", "id")
+          .all()
       : [],
     sourceIds.length > 0
-      ? db.source.findMany({
-          select: { id: true },
-          where: { id: { in: sourceIds }, ownerId: null, ...readable },
-        })
+      ? db.orm.public.Source.where((row) =>
+          and(row.id.in(sourceIds), row.ownerId.isNull(), readable(row)),
+        )
+          .select("id")
+          .all()
       : [],
     itemIds.length > 0
-      ? db.item.findMany({ select: { id: true }, where: { id: { in: itemIds } } })
+      ? db.orm.public.Item.where((row) => row.id.in(itemIds))
+          .select("id")
+          .all()
       : [],
     after.words.length > 0
-      ? db.word.findMany({ where: { id: { in: after.words.map(({ id }) => id) } } })
+      ? db.orm.public.Word.where((row) => row.id.in(after.words.map(({ id }) => id))).all()
       : [],
     after.sentences.length > 0
-      ? db.sentence.findMany({ where: { id: { in: after.sentences.map(({ id }) => id) } } })
+      ? db.orm.public.Sentence.where((row) => row.id.in(after.sentences.map(({ id }) => id))).all()
       : [],
   ]);
 

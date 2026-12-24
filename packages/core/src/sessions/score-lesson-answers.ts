@@ -1,7 +1,7 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, or, prisma } from "@zoonk/db";
 import { loadSessionAnswers } from "./_utils/session-answers";
-import { STUDY_SESSION_INCLUDE } from "./_utils/study-session-access";
+import { withBlocksAndGoal } from "./_utils/study-session-access";
 import { type AnswerRecord, classifyAnswers, isSameQuestion } from "./answer-material";
 import { scoreAnswers } from "./brain-power";
 
@@ -19,10 +19,9 @@ export async function loadStudySessionAnswers({
     return [];
   }
 
-  const session = await prisma.studySession.findFirst({
-    include: STUDY_SESSION_INCLUDE,
-    where: { id: studySessionId, userId },
-  });
+  const session = await prisma.orm.public.StudySession.where({ id: studySessionId, userId })
+    .with(withBlocksAndGoal)
+    .first();
 
   return session
     ? loadSessionAnswers({ blocks: session.blocks, sessionId: session.id, userId })
@@ -98,14 +97,15 @@ export async function scoreLessonAnswers({
   const stepIds = firstAnswers.flatMap((answer) => (answer.stepId ? [answer.stepId] : []));
   const itemIds = firstAnswers.flatMap((answer) => (answer.itemId ? [answer.itemId] : []));
 
-  const history = await prisma.attempt.findMany({
-    select: { answeredAt: true, id: true, isCorrect: true, itemId: true, stepId: true },
-    where: {
-      OR: [{ stepId: { in: stepIds } }, { itemId: { in: itemIds } }],
-      isCorrect: true,
-      userId,
-    },
-  });
+  const history = await prisma.orm.public.Attempt.where((row) =>
+    and(
+      or(row.stepId.in(stepIds), row.itemId.in(itemIds)),
+      row.isCorrect.eq(true),
+      row.userId.eq(userId),
+    ),
+  )
+    .select("answeredAt", "id", "isCorrect", "itemId", "stepId")
+    .all();
 
   const classified = classifyAnswers({ answers: firstAnswers, dueItemIds: new Set(), history });
   const bySitting = splitBySitting({ answers: classified, sittings });

@@ -1,6 +1,6 @@
 import "server-only";
 import { UnusableOutputError } from "@zoonk/ai/unusable-output";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, executeSql, prisma, queryRows, sql } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { lockSourceBlueprint } from "../../../plans/_utils/plan-source-publication";
@@ -16,10 +16,12 @@ export async function loadExamWords(
   { examBlueprintId, language }: { examBlueprintId: string; language: string },
   db: TransactionClient = prisma,
 ): Promise<ExamWords> {
-  const row = await db.examBlueprintWords.findUnique({
-    select: { words: true },
-    where: { blueprintLanguage: { examBlueprintId, language: getBaseLanguage(language) } },
-  });
+  const row = await db.orm.public.ExamBlueprintWords.where({
+    examBlueprintId,
+    language: getBaseLanguage(language),
+  })
+    .select("words")
+    .first();
 
   return toExamWords(row?.words);
 }
@@ -36,10 +38,9 @@ export async function saveExamWords(
     throw new Error("Unsupported exam wording language");
   }
 
-  const snapshot = await tx.examBlueprintWords.findUnique({
-    select: { wordedAt: true, words: true },
-    where: { blueprintLanguage: { examBlueprintId, language: code } },
-  });
+  const snapshot = await tx.orm.public.ExamBlueprintWords.where({ examBlueprintId, language: code })
+    .select("wordedAt", "words")
+    .first();
 
   const prior = toExamWords(snapshot?.words);
   const published = await readPublishedExamText(tx, examBlueprintId);
@@ -57,15 +58,18 @@ export async function saveExamWords(
     await lockSourceBlueprint(tx, examBlueprintId);
   }
 
-  await tx.examBlueprintWords.createMany({
-    data: [{ examBlueprintId, language: code }],
-    skipDuplicates: true,
+  await tx.orm.public.ExamBlueprintWords.createAndCount([{ examBlueprintId, language: code }], {
+    onConflict: "skip",
   });
 
-  const [locked] = await tx.$queryRaw<{ words: unknown; worded_at: Date | null }[]>`
+  const [locked] = await queryRows(
+    sql`
       SELECT words, worded_at FROM exam_blueprint_words
       WHERE exam_blueprint_id = ${examBlueprintId}::uuid AND language = ${code}
-      FOR UPDATE`;
+      FOR UPDATE`,
+    { worded_at: { codecId: "pg/timestamp-date@1", nullable: true }, words: "pg/jsonb@1" },
+    tx,
+  );
 
   const before = toExamWords(locked?.words);
   const merged = { ...words, ...before };
@@ -88,10 +92,13 @@ export async function saveExamWords(
     );
   }
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
       UPDATE exam_blueprint_words
       SET words = ${JSON.stringify(words)}::jsonb || words, updated_at = CURRENT_TIMESTAMP
-      WHERE exam_blueprint_id = ${examBlueprintId}::uuid AND language = ${code}`;
+      WHERE exam_blueprint_id = ${examBlueprintId}::uuid AND language = ${code}`,
+    tx,
+  );
 
   await renameExamNames(tx, {
     after: merged,

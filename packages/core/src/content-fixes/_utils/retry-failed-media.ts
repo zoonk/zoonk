@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma, sql } from "@zoonk/db";
+import { found, prisma, queryRows, sql } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { readContentFixMedia } from "../media-schema";
 import { type FixScope, ofScope } from "./fix-scope";
@@ -25,10 +25,14 @@ export async function retryFailedMedia({
 }): Promise<{ status: "notFound" } | Retried> {
   const { organizationId } = ofScope(scope);
 
-  return prisma.$transaction(async (tx) => {
-    const [fix] = await tx.$queryRaw<{ media: unknown }[]>(sql`
+  return prisma.transaction(async (tx) => {
+    const [fix] = await queryRows(
+      sql`
       SELECT media FROM content_fixes WHERE id = ${fixId}::uuid AND status = 'proposed'
-        AND organization_id IS NOT DISTINCT FROM ${organizationId}::uuid FOR UPDATE`);
+        AND organization_id IS NOT DISTINCT FROM ${organizationId}::uuid FOR UPDATE`,
+      { media: "pg/jsonb@1" },
+      tx,
+    );
 
     if (!fix) {
       return { status: "notFound" } as const;
@@ -41,15 +45,14 @@ export async function retryFailedMedia({
       return { retried: 0, status: "retried" } as const;
     }
 
-    await tx.contentFix.update({
-      data: {
+    await found(
+      tx.orm.public.ContentFix.where({ id: fixId }).updateAll({
         media: media.map((entry) =>
           entry.result === "failed" ? { need: entry.need, result: null } : entry,
         ),
         mediaOwedAt: new Date(),
-      },
-      where: { id: fixId },
-    });
+      }),
+    );
 
     await oweFollowUps({
       db: tx,

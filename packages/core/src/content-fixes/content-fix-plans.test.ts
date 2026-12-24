@@ -73,7 +73,7 @@ function withTemplate(index: number, activityTemplate: string) {
 }
 
 function readLesson(id: string) {
-  return prisma.lesson.findUniqueOrThrow({ where: { id } });
+  return prisma.orm.public.Lesson.where({ id }).firstOrThrow();
 }
 
 describe("Lesson setPlan", () => {
@@ -123,9 +123,9 @@ describe("Lesson setPlan", () => {
 
     await expect(readLesson(lesson.id)).resolves.toMatchObject({ spec: lesson.spec });
 
-    await expect(prisma.step.findMany({ where: { lessonId: lesson.id } })).resolves.toStrictEqual([
-      step,
-    ]);
+    await expect(
+      prisma.orm.public.Step.where({ lessonId: lesson.id }).all(),
+    ).resolves.toStrictEqual([step]);
   });
 
   it("accepts a correction when an existing plan issue remains", async () => {

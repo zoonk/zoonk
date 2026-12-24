@@ -23,29 +23,15 @@ type Analytics = Parameters<typeof planLessonActivities>[0]["analytics"];
 type Plan = Extract<LessonActivitiesDraftState, { stage: "write" }>["plan"];
 
 export async function findLesson(lessonId: string) {
-  return prisma.lesson.findUnique({
-    select: {
-      contentStatus: true,
-      ownerId: true,
-      steps: {
-        orderBy: { position: "asc" },
-        select: {
-          content: true,
-          id: true,
-          kind: true,
-          marks: true,
-          model: true,
-          skillId: true,
-          version: true,
-        },
-        where: CURRENT_STEPS,
-      },
-      summary: true,
-      targetLanguage: true,
-      visibility: true,
-    },
-    where: { id: lessonId },
-  });
+  return prisma.orm.public.Lesson.where({ id: lessonId })
+    .select("contentStatus", "ownerId", "summary", "targetLanguage", "visibility")
+    .include("steps", (steps) =>
+      steps
+        .where(CURRENT_STEPS)
+        .orderBy((entry) => entry.position.asc())
+        .select("content", "id", "kind", "marks", "model", "skillId", "version"),
+    )
+    .first();
 }
 
 const QUESTION_KINDS: ReadonlySet<StepKind> = new Set(["check", "typedAnswer"]);

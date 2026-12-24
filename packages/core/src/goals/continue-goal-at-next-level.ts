@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type CourseLevel, type Goal, prisma } from "@zoonk/db";
+import { type CourseLevel, type Goal, and, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "../cache/tags";
@@ -72,10 +72,9 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
   const { completed, id, status } = await writeLearnerChange<NextGoal>(
     { planInputs: true, userId },
     async (tx) => {
-      const started = await tx.goal.findUnique({
-        select: { id: true, status: true },
-        where: { replacesGoalId: goal.id },
-      });
+      const started = await tx.orm.public.Goal.where({ replacesGoalId: goal.id })
+        .select("id", "status")
+        .first();
 
       if (started) {
         const opened =
@@ -90,19 +89,17 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
         return opened ? result : unchanged(result);
       }
 
-      const { count } = await tx.goal.updateMany({
-        data: { status: "completed" },
-        where: { id: goal.id, status: { not: "completed" } },
-      });
+      const count = await tx.orm.public.Goal.where((row) =>
+        and(row.id.eq(goal.id), row.status.neq("completed")),
+      ).updateAndCount({ status: "completed" });
 
       const details = isJsonObject(goal.details) ? goal.details : {};
       const savedStart = readCourseStart(details);
       const start = savedStart ?? (goal.sourceCourseId ? { chapterId: null } : null);
 
-      const course = await tx.course.findUniqueOrThrow({
-        select: { audience: true, country: true, title: true },
-        where: { id: courseId },
-      });
+      const course = await tx.orm.public.Course.where({ id: courseId })
+        .select("audience", "country", "title")
+        .firstOrThrow();
 
       // A bounded goal's next level is the same ask one band deeper, so it keeps the ask's name.
       const breadth = start ? undefined : readBreadth(details.breadth);
@@ -156,7 +153,7 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
   revalidateCacheTags([getGoalsCacheTag(userId), getLearningProfileCacheTag(userId)]);
 
   const [next, activeGoalId] = await Promise.all([
-    prisma.goal.findUniqueOrThrow({ where: { id } }),
+    prisma.orm.public.Goal.where({ id }).firstOrThrow(),
     findActiveGoalId(userId, undefined, prisma, goal.organizationId),
   ]);
 

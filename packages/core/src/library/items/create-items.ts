@@ -1,5 +1,5 @@
 import { type GeneratedItem, type ItemFormat } from "@zoonk/ai/tasks/items/item-schemas";
-import { type Item, type TransactionClient, prisma } from "@zoonk/db";
+import { type Item, type TransactionClient, jsonAt, prisma } from "@zoonk/db";
 import { type ContentOwner, LIBRARY_OWNER } from "../_utils/content-organization";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
@@ -71,19 +71,22 @@ async function storeBatch({
 }): Promise<Item[]> {
   const { answerFormat, contentOwner, format, provenance, skillId, source, ...shared } = rows;
 
-  return prisma.$transaction(async (transaction) => {
-    const existing = await transaction.item.findMany({
-      orderBy: { id: "asc" },
-      where: {
-        format,
-        mediaAssetId: pictured ? { not: null } : null,
-        runId: provenance.runId,
-        skillId,
-        ...(format === "multipleChoice"
-          ? { content: { equals: answerFormat.select ?? 1, path: ["select"] } }
-          : {}),
-      },
-    });
+  return prisma.transaction(async (transaction) => {
+    const existing = await transaction.orm.public.Item.where({
+      format,
+      runId: provenance.runId,
+      skillId,
+    })
+      .where((item) => (pictured ? item.mediaAssetId.isNotNull() : item.mediaAssetId.isNull()))
+      .with(
+        (items) =>
+          format === "multipleChoice" &&
+          items.where((item, tools) =>
+            jsonAt(tools, item.content, ["select"]).eq(answerFormat.select ?? 1),
+          ),
+      )
+      .orderBy((item) => item.id.asc())
+      .all();
 
     if (existing.length > 0 || entries.length === 0) {
       return existing;
@@ -101,8 +104,8 @@ async function storeBatch({
       })),
     });
 
-    const created = await transaction.item.createManyAndReturn({
-      data: entries.map(({ item, mediaAssetId }, index) => ({
+    const created = await transaction.orm.public.Item.createAll(
+      entries.map(({ item, mediaAssetId }, index) => ({
         ...toStoredItem(item, { ...answerFormat, citesSource: shared.sourceCitation !== null }),
         ...shared,
         ...contentOwner,
@@ -112,7 +115,7 @@ async function storeBatch({
         sourceId: sources[index]?.sourceId ?? null,
         ...toProvenanceData(provenance),
       })),
-    });
+    );
 
     await reconcileItemSources(
       transaction,

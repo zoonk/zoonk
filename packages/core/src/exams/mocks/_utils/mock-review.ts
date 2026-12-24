@@ -73,10 +73,9 @@ function toEntry({
 }
 
 async function loadTopicNames(skillIds: string[]): Promise<Map<string, string>> {
-  const skills = await prisma.skill.findMany({
-    select: { id: true, name: true },
-    where: { id: { in: [...new Set(skillIds)] } },
-  });
+  const skills = await prisma.orm.public.Skill.where((row) => row.id.in([...new Set(skillIds)]))
+    .select("id", "name")
+    .all();
 
   return new Map(skills.map((skill) => [skill.id, skill.name]));
 }
@@ -146,13 +145,10 @@ export async function loadMockReview({
   // A mock's mistakes show once it settles; until then the notebook has none of them.
   const mistakes =
     mock.status === "finished"
-      ? await prisma.mistake.findMany({
-          select: { cause: true },
-          where: {
-            ...visibleMistakeWhere,
-            ...(await mockMistakeWhere({ mockId: mockExamId, userId })),
-          },
-        })
+      ? await prisma.orm.public.Mistake.where(visibleMistakeWhere)
+          .where(await mockMistakeWhere({ mockId: mockExamId, userId }))
+          .select("cause")
+          .all()
       : [];
 
   const causes = [...new Set(mistakes.map((mistake) => mistake.cause))];

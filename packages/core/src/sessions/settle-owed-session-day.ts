@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
+import { type StudySessionBlock, type TransactionClient, found, prisma, related } from "@zoonk/db";
 import { type FollowUp } from "../follow-ups/follow-up-contract";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { getActivityDay } from "../learner/_utils/activity-day";
@@ -16,23 +16,21 @@ async function keepFinishedDay(
   tx: TransactionClient,
   { blockId, timeZone }: { blockId: string; timeZone: string },
 ): Promise<void> {
-  const block = await tx.studySessionBlock.findUnique({
-    select: {
-      completedAt: true,
-      session: { select: { goal: { select: { timezone: true } } } },
-      status: true,
-    },
-    where: { id: blockId },
-  });
+  const block = await tx.orm.public.StudySessionBlock.where({ id: blockId })
+    .select("completedAt", "status")
+    .include("session", (session) =>
+      session.select("id").include("goal", (goal) => goal.select("timezone")),
+    )
+    .first();
 
   if (block?.status === "completed" && block.completedAt) {
     const finishedOn = getActivityDay({
       finishedAt: block.completedAt,
-      goal: block.session.goal,
+      goal: related(block.session).goal,
       timeZone,
     });
 
-    await tx.studySessionBlock.update({ data: { finishedOn }, where: { id: blockId } });
+    await found(tx.orm.public.StudySessionBlock.where({ id: blockId }).updateAll({ finishedOn }));
   }
 }
 
@@ -78,12 +76,10 @@ async function awardSavedBlockMilestones({
 export async function settleOwedSessionDay(owed: OwedDay & { userId: string }): Promise<void> {
   const { blockId, sessionId, userId } = owed;
 
-  const session = await prisma.studySession.findFirst({
-    select: {
-      blocks: { select: { id: true, payload: true, status: true }, where: { id: blockId } },
-    },
-    where: { id: sessionId, userId },
-  });
+  const session = await prisma.orm.public.StudySession.where({ id: sessionId, userId })
+    .select("id")
+    .include("blocks", (blocks) => blocks.where({ id: blockId }).select("id", "payload", "status"))
+    .first();
 
   const block = session?.blocks[0];
 

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, found, listOf, prisma, queryRows, sql } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
@@ -58,7 +58,7 @@ describe("onboarding writes", () => {
             return failUnderstandingDraft(draft.id);
           case "complete":
             return completeUnderstandingDraft({
-              draft: { ...draft, clarifications: [] },
+              draft: { ...draft, clarifications: [], sourceIds: listOf(draft.sourceIds) },
               exams: [],
               understanding: { route: "unsafe" },
             });
@@ -74,7 +74,11 @@ describe("onboarding writes", () => {
 
       const holder = holdLearnerLock({
         beforeCommit: (tx) =>
-          tx.$queryRaw`SELECT id FROM onboarding_drafts WHERE id = ${draft.id}::uuid FOR UPDATE`,
+          queryRows(
+            sql`SELECT id FROM onboarding_drafts WHERE id = ${draft.id}::uuid FOR UPDATE`,
+            {},
+            tx,
+          ),
         userId: user.id,
       });
 
@@ -103,7 +107,9 @@ describe("onboarding writes", () => {
     try {
       await waitForBlockedStatement(pid, LEARNER_LOCK);
 
-      await expect(prisma.onboardingDraft.count({ where: { userId: user.id } })).resolves.toBe(0);
+      await expect(
+        countRows(prisma.orm.public.OnboardingDraft.where({ userId: user.id })),
+      ).resolves.toBe(0);
     } finally {
       holder.release();
       await Promise.all([holder.done, start]);
@@ -137,7 +143,7 @@ describe("onboarding writes", () => {
     await expect(edits).resolves.toMatchObject([{ status: "revised" }, { status: "revised" }]);
 
     await expect(
-      prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } }),
+      prisma.orm.public.OnboardingDraft.where({ id: draft.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       understanding: { goals: [{ draft: { displayName: "Physics", title: "Physics at work" } }] },
     });
@@ -154,10 +160,12 @@ describe("onboarding writes", () => {
 
     const holder = holdLearnerLock({
       beforeCommit: (tx) =>
-        tx.onboardingDraft.update({
-          data: { status: "understood", understanding: { status: "unsafe" } },
-          where: { id: draft.id },
-        }),
+        found(
+          tx.orm.public.OnboardingDraft.where({ id: draft.id }).updateAll({
+            status: "understood",
+            understanding: { status: "unsafe" },
+          }),
+        ),
       userId: user.id,
     });
 

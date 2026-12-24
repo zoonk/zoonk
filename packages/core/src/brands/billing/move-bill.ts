@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, found } from "@zoonk/db";
 import { COMPANY_PLAN } from "./_utils/company-plan";
 import { lockBill } from "./_utils/lock-bill";
 
@@ -14,41 +14,42 @@ export async function moveBill(
 ): Promise<boolean> {
   await lockBill(tx, from);
 
-  const { stripeCustomerId } = await tx.organization.findUniqueOrThrow({
-    select: { stripeCustomerId: true },
-    where: { id: from },
-  });
+  const { stripeCustomerId } = await tx.orm.public.Organization.where({ id: from })
+    .select("stripeCustomerId")
+    .firstOrThrow();
 
-  const move = { data: { organizationId: to }, where: { organizationId: from } };
+  await found(tx.orm.public.Organization.where({ id: from }).updateAll({ stripeCustomerId: null }));
+  await found(tx.orm.public.Organization.where({ id: to }).updateAll({ stripeCustomerId }));
 
-  await tx.organization.update({ data: { stripeCustomerId: null }, where: { id: from } });
-  await tx.organization.update({ data: { stripeCustomerId }, where: { id: to } });
-  await tx.brandHold.updateMany(move);
-  await tx.brandCharge.updateMany(move);
-  await tx.brandPeriod.updateMany(move);
+  const { BrandCharge, BrandHold, BrandPeriod } = tx.orm.public;
+  await BrandHold.where({ organizationId: from }).updateAndCount({ organizationId: to });
+  await BrandCharge.where({ organizationId: from }).updateAndCount({ organizationId: to });
+  await BrandPeriod.where({ organizationId: from }).updateAndCount({ organizationId: to });
 
   // Closed, so work still running for the last team is on nobody's bill.
   const now = new Date();
 
-  await tx.brandPeriod.updateMany({
-    data: { closedAt: now, reservedMicros: 0 },
-    where: { closedAt: null, organizationId: to },
+  await tx.orm.public.BrandPeriod.where({ closedAt: null, organizationId: to }).updateAndCount({
+    closedAt: now,
+    reservedMicros: 0n,
   });
 
-  await tx.brandHold.updateMany({
-    data: { settledAt: now },
-    where: { organizationId: to, settledAt: null },
+  await tx.orm.public.BrandHold.where({ organizationId: to, settledAt: null }).updateAndCount({
+    settledAt: now,
   });
 
-  await tx.brandSite.update({
-    data: { monthlyLimitMicros: null, paysJobPrep: false },
-    where: { organizationId: from },
-  });
+  await found(
+    tx.orm.public.BrandSite.where({ organizationId: from }).updateAll({
+      monthlyLimitMicros: null,
+      paysJobPrep: false,
+    }),
+  );
 
-  const plans = await tx.subscription.updateManyAndReturn({
-    data: { referenceId: to },
-    where: { plan: COMPANY_PLAN.name, provider: "stripe", referenceId: from },
-  });
+  const plans = await tx.orm.public.Subscription.where({
+    plan: COMPANY_PLAN.name,
+    provider: "stripe",
+    referenceId: from,
+  }).updateAll({ referenceId: to });
 
   return plans.some((plan) => plan.endedAt === null);
 }

@@ -1,4 +1,4 @@
-import { prisma, sql } from "@zoonk/db";
+import { Sql, countRows, executeSql, prisma, queryRows, sql } from "@zoonk/db";
 import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
 import { waitForBlockedStatement } from "../../_test-utils/learner-lock";
@@ -7,6 +7,11 @@ import { addSkillsPrerequisites } from "./create-skill";
 import { mergeSkillForAdmin } from "./merge-skill";
 
 const GATE_NAMESPACE = 1_553_971;
+
+/** Triggers take no parameters, so their whole text is written here. */
+async function runStatement(text: string): Promise<void> {
+  await executeSql(new Sql([text], []));
+}
 
 // Leave these row-scoped triggers to run-database cleanup: dropping them here can block unrelated tests on an exclusive table lock.
 describe("concurrent merges joined by a prerequisite", () => {
@@ -36,10 +41,10 @@ describe("concurrent merges joined by a prerequisite", () => {
       const key = crypto.randomUUID();
       const trigger = `merge_gate_${key.replaceAll("-", "")}`;
 
-      await prisma.$executeRawUnsafe(`CREATE FUNCTION ${trigger}() RETURNS trigger LANGUAGE plpgsql AS $$
+      await runStatement(`CREATE FUNCTION ${trigger}() RETURNS trigger LANGUAGE plpgsql AS $$
       BEGIN PERFORM pg_advisory_xact_lock(${GATE_NAMESPACE}, hashtext('${key}')); RETURN NEW; END; $$`);
 
-      await prisma.$executeRawUnsafe(`CREATE TRIGGER ${trigger} BEFORE INSERT ON skill_prerequisites
+      await runStatement(`CREATE TRIGGER ${trigger} BEFORE INSERT ON skill_prerequisites
       FOR EACH ROW WHEN ((NEW.skill_id = '${firstSurvivor.id}' AND NEW.prerequisite_id = '${second.id}')
         OR (NEW.skill_id = '${first.id}' AND NEW.prerequisite_id = '${secondSurvivor.id}'))
       EXECUTE FUNCTION ${trigger}()`);
@@ -47,12 +52,19 @@ describe("concurrent merges joined by a prerequisite", () => {
       const held = Promise.withResolvers<number>();
       const resume = Promise.withResolvers<null>();
 
-      const gate = prisma.$transaction(async (tx) => {
-        await tx.$queryRaw(
+      const gate = prisma.transaction(async (tx) => {
+        await queryRows(
           sql`SELECT pg_advisory_xact_lock(${GATE_NAMESPACE}::int, hashtext(${key}))::text`,
+          {},
+          tx,
         );
 
-        const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+        const [backend] = await queryRows(
+          sql`SELECT pg_backend_pid() AS pid`,
+          { pid: "pg/int4@1" },
+          tx,
+        );
+
         held.resolve(backend!.pid);
         await resume.promise;
       });
@@ -91,15 +103,15 @@ describe("concurrent merges joined by a prerequisite", () => {
       }
 
       await expect(
-        prisma.skillPrerequisite.findMany({ where: { skillId: firstSurvivor.id } }),
+        prisma.orm.public.SkillPrerequisite.where({ skillId: firstSurvivor.id }).all(),
       ).resolves.toMatchObject([{ prerequisiteId: secondSurvivor.id }]);
 
       await expect(
-        prisma.skill.findUniqueOrThrow({ where: { id: first.id } }),
+        prisma.orm.public.Skill.where({ id: first.id }).firstOrThrow(),
       ).resolves.toMatchObject({ mergedIntoId: firstSurvivor.id });
 
       await expect(
-        prisma.skill.findUniqueOrThrow({ where: { id: second.id } }),
+        prisma.orm.public.Skill.where({ id: second.id }).firstOrThrow(),
       ).resolves.toMatchObject({ mergedIntoId: secondSurvivor.id });
     },
   );
@@ -111,20 +123,18 @@ describe("concurrent prerequisite writes with new endpoints", () => {
     async () => {
       const [a, b, x, y] = await Promise.all(Array.from({ length: 4 }, () => skillFixture()));
 
-      await prisma.skillPrerequisite.createMany({
-        data: [
-          { prerequisiteId: x!.id, skillId: a!.id },
-          { prerequisiteId: y!.id, skillId: b!.id },
-        ],
-      });
+      await prisma.orm.public.SkillPrerequisite.createAndCount([
+        { prerequisiteId: x!.id, skillId: a!.id },
+        { prerequisiteId: y!.id, skillId: b!.id },
+      ]);
 
       const key = crypto.randomUUID();
       const trigger = `prerequisite_gate_${key.replaceAll("-", "")}`;
 
-      await prisma.$executeRawUnsafe(`CREATE FUNCTION ${trigger}() RETURNS trigger LANGUAGE plpgsql AS $$
+      await runStatement(`CREATE FUNCTION ${trigger}() RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN PERFORM pg_advisory_xact_lock_shared(${GATE_NAMESPACE}, hashtext('${key}')); RETURN NEW; END; $$`);
 
-      await prisma.$executeRawUnsafe(`CREATE TRIGGER ${trigger} BEFORE INSERT ON skill_prerequisites
+      await runStatement(`CREATE TRIGGER ${trigger} BEFORE INSERT ON skill_prerequisites
         FOR EACH ROW WHEN ((NEW.skill_id = '${a!.id}' AND NEW.prerequisite_id = '${b!.id}')
           OR (NEW.skill_id = '${b!.id}' AND NEW.prerequisite_id = '${x!.id}'))
         EXECUTE FUNCTION ${trigger}()`);
@@ -132,12 +142,19 @@ describe("concurrent prerequisite writes with new endpoints", () => {
       const held = Promise.withResolvers<number>();
       const resume = Promise.withResolvers<null>();
 
-      const gate = prisma.$transaction(async (tx) => {
-        await tx.$queryRaw(
+      const gate = prisma.transaction(async (tx) => {
+        await queryRows(
           sql`SELECT pg_advisory_xact_lock(${GATE_NAMESPACE}::int, hashtext(${key}))::text`,
+          {},
+          tx,
         );
 
-        const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+        const [backend] = await queryRows(
+          sql`SELECT pg_backend_pid() AS pid`,
+          { pid: "pg/int4@1" },
+          tx,
+        );
+
         held.resolve(backend!.pid);
         await resume.promise;
       });
@@ -167,9 +184,9 @@ describe("concurrent prerequisite writes with new endpoints", () => {
         throw failure.reason;
       }
 
-      const edges = await prisma.skillPrerequisite.findMany({
-        where: { skillId: { in: [a!.id, b!.id] } },
-      });
+      const edges = await prisma.orm.public.SkillPrerequisite.where((row) =>
+        row.skillId.in([a!.id, b!.id]),
+      ).all();
 
       expect(
         edges.map(({ skillId, prerequisiteId }) => `${skillId}:${prerequisiteId}`).toSorted(),
@@ -197,7 +214,7 @@ describe("parallel curriculum prerequisites", () => {
     );
 
     await expect(
-      prisma.skillPrerequisite.count({ where: { skillId: { in: [...among] } } }),
+      countRows(prisma.orm.public.SkillPrerequisite.where((row) => row.skillId.in([...among]))),
     ).resolves.toBe(3);
   });
 });

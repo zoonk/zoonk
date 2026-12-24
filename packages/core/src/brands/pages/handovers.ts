@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { type Filter, and, listOf, prisma, related } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { COURSE_LIST_CACHE_TAG } from "../../cache/tags";
@@ -20,15 +20,14 @@ function keptSince(): Date {
 }
 
 /** Only a page's last handover can be undone, while someone who owned it still has an account. */
-function undoable() {
-  return {
-    createdAt: { gt: keptSince() },
-    organization: { brandSite: { removedAt: null } },
-    people: { some: { role: "owner" } },
-    sweptAt: null,
-    undoneAt: null,
-  };
-}
+const undoable: Filter<"BrandHandover"> = (handover) =>
+  and(
+    handover.createdAt.gt(keptSince()),
+    handover.organization.some((company) => company.brandSite.some({ removedAt: null })),
+    handover.people.some({ role: "owner" }),
+    handover.sweptAt.isNull(),
+    handover.undoneAt.isNull(),
+  );
 
 /** The settled disputes staff can still undo, newest first. */
 export async function listUndoableDisputes() {
@@ -38,45 +37,48 @@ export async function listUndoableDisputes() {
     return staff;
   }
 
-  const handovers = await prisma.brandHandover.findMany({
-    distinct: ["organizationId"],
-    include: {
-      organization: {
-        select: {
-          domain: true,
-          logo: true,
-          members: { select: { user: { select: { email: true } } }, where: { role: "owner" } },
-          name: true,
-          slug: true,
-        },
-      },
-      people: { include: { user: { select: { email: true } } } },
-    },
-    orderBy: { createdAt: "desc" },
-    where: { createdAt: { gt: keptSince() } },
-  });
+  const handovers = await prisma.orm.public.BrandHandover.where((handover) =>
+    handover.createdAt.gt(keptSince()),
+  )
+    .include("organization", (company) =>
+      company.select("domain", "logo", "name", "slug").include("members", (members) =>
+        members
+          .where({ role: "owner" })
+          .select("id")
+          .include("user", (user) => user.select("email")),
+      ),
+    )
+    .include("people", (people) => people.include("user", (user) => user.select("email")))
+    .orderBy((handover) => handover.createdAt.desc())
+    .distinct("organizationId")
+    .all();
 
-  const open = await prisma.brandHandover.findMany({
-    select: { hiddenId: true },
-    where: { ...undoable(), hiddenId: { in: handovers.map(({ hiddenId }) => hiddenId) } },
-  });
+  const open = await prisma.orm.public.BrandHandover.where(undoable)
+    .where((row) => row.hiddenId.in(handovers.map(({ hiddenId }) => hiddenId)))
+    .select("hiddenId")
+    .all();
 
   const ids = new Set(open.map(({ hiddenId }) => hiddenId));
 
   return {
-    disputes: handovers.flatMap(({ createdAt, disputeId, hiddenId, organization, people }) =>
-      disputeId && ids.has(hiddenId)
-        ? [
-            {
-              company: organization,
-              givenAt: createdAt,
-              id: disputeId,
-              owners: people.filter(({ role }) => role === "owner").map(({ user }) => user.email),
-              runsItNow: organization.members[0]?.user.email ?? null,
-            },
-          ]
-        : [],
-    ),
+    disputes: handovers.flatMap(({ createdAt, disputeId, hiddenId, organization, people }) => {
+      if (!disputeId || !ids.has(hiddenId)) {
+        return [];
+      }
+
+      const { members, ...company } = related(organization);
+      const owners = people.filter(({ role }) => role === "owner");
+
+      return [
+        {
+          company,
+          givenAt: createdAt,
+          id: disputeId,
+          owners: owners.map(({ user }) => related(user).email),
+          runsItNow: members[0]?.user?.email ?? null,
+        },
+      ];
+    }),
     status: "ready" as const,
   };
 }
@@ -106,7 +108,7 @@ export async function undoHandover({
     return gate;
   }
 
-  const found = await prisma.brandHandover.findUnique({ where: { disputeId } });
+  const found = await prisma.orm.public.BrandHandover.where({ disputeId }).first();
 
   if (!found) {
     return { status: "notFound" as const };
@@ -114,19 +116,18 @@ export async function undoHandover({
 
   const { claimProof, hiddenId, organizationId } = found;
 
-  const undone = await prisma.$transaction(async (tx) => {
+  const undone = await prisma.transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
 
-    const last = await tx.brandHandover.findFirst({
-      orderBy: { createdAt: "desc" },
-      select: { hiddenId: true },
-      where: { organizationId },
-    });
+    const last = await tx.orm.public.BrandHandover.where({ organizationId })
+      .orderBy((row) => row.createdAt.desc())
+      .select("hiddenId")
+      .first();
 
-    const kept = await tx.brandHandover.findUnique({
-      include: { people: true },
-      where: { ...undoable(), hiddenId },
-    });
+    const kept = await tx.orm.public.BrandHandover.where(undoable)
+      .where({ hiddenId })
+      .include("people")
+      .first();
 
     if (!kept || last?.hiddenId !== hiddenId) {
       return null;
@@ -148,15 +149,15 @@ export async function undoHandover({
 
   const { former, tags } = undone;
 
-  const company = await prisma.organization.findUniqueOrThrow({
-    include: { brandSite: true, members: { include: { user: true } } },
-    where: { id: organizationId },
-  });
+  const company = await prisma.orm.public.Organization.where({ id: organizationId })
+    .include("brandSite")
+    .include("members", (members) => members.include("user"))
+    .firstOrThrow();
 
   const news = {
     company: company.name,
     domain: company.domain ?? "",
-    language: company.brandSite?.languages[0] ?? "en",
+    language: listOf(company.brandSite?.languages ?? null)[0] ?? "en",
     url: siteUrl({ path: "/", slug: company.slug }),
   };
 
@@ -167,7 +168,7 @@ export async function undoHandover({
     tellAboutClaim({
       ...news,
       news: "returned",
-      to: company.members.map(({ user }) => user.email),
+      to: company.members.map(({ user }) => related(user).email),
     }),
   ]);
 
@@ -176,13 +177,13 @@ export async function undoHandover({
 
 /** For the daily sweep: what nobody asked back within 30 days is deleted for good. */
 export async function sweepHandovers(): Promise<number> {
-  const due = await prisma.brandHandover.findMany({
-    where: { createdAt: { lte: keptSince() }, sweptAt: null },
-  });
+  const due = await prisma.orm.public.BrandHandover.where((row) =>
+    and(row.createdAt.lte(keptSince()), row.sweptAt.isNull()),
+  ).all();
 
   await Promise.all(
     due.map(async ({ hiddenId, organizationId }) => {
-      const { files, tags } = await prisma.$transaction(async (tx) => {
+      const { files, tags } = await prisma.transaction(async (tx) => {
         await lockBrandProducts(tx, organizationId);
         return deleteHidden(tx, hiddenId);
       }, HANDOVER_TIMEOUT);

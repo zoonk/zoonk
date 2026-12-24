@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -28,7 +28,7 @@ async function teamFixture() {
 }
 
 function roleOf(memberId: string) {
-  return prisma.member.findUnique({ select: { role: true }, where: { id: memberId } });
+  return prisma.orm.public.Member.where({ id: memberId }).select("role").first();
 }
 
 describe(approveBrandAction, () => {
@@ -79,7 +79,11 @@ describe(approveBrandAction, () => {
     });
 
     const stranger = await signInWithPasskey(await userFixture());
-    await prisma.user.update({ data: { name: "Someone" }, where: { id: teammate.user.id } });
+
+    await found(
+      prisma.orm.public.User.where({ id: teammate.user.id }).updateAll({ name: "Someone" }),
+    );
+
     await signInAs(owner);
 
     await expect(approveBrandAction(signed)).resolves.toStrictEqual({ status: "changed" });
@@ -104,14 +108,13 @@ describe(approveBrandAction, () => {
 
     await signInAs(owner);
 
-    await prisma.member.updateMany({
-      data: { role: "admin" },
-      where: { organizationId, userId: owner.id },
+    await prisma.orm.public.Member.where({ organizationId, userId: owner.id }).updateAndCount({
+      role: "admin",
     });
 
     await expect(approveBrandAction(signed)).resolves.toStrictEqual({ status: "forbidden" });
 
-    await prisma.member.deleteMany({ where: { organizationId, userId: owner.id } });
+    await prisma.orm.public.Member.where({ organizationId, userId: owner.id }).deleteAndCount();
 
     await expect(approveBrandAction(signed)).resolves.toStrictEqual({ status: "notFound" });
     await expect(roleOf(teammate.member.id)).resolves.toStrictEqual({ role: "member" });
@@ -173,9 +176,9 @@ describe(approveBrandAction, () => {
     expect(answers).toContainEqual(expect.objectContaining({ status: "done" }));
     expect(answers).toContainEqual(expect.objectContaining({ status: "refused" }));
 
-    await expect(prisma.member.count({ where: { organizationId, role: "owner" } })).resolves.toBe(
-      1,
-    );
+    await expect(
+      countRows(prisma.orm.public.Member.where({ organizationId, role: "owner" })),
+    ).resolves.toBe(1);
   });
 
   it("drops the invitations an owner sent when they stop being one", async () => {
@@ -183,12 +186,10 @@ describe(approveBrandAction, () => {
     const other = await brandMemberFixture({ organizationId, role: "owner" });
     const invitation = { expiresAt: new Date("2099-01-01"), organizationId, role: "owner" };
 
-    await prisma.invitation.createMany({
-      data: [
-        { ...invitation, email: "friend@example.test", inviterId: other.user.id },
-        { ...invitation, email: "colleague@example.test", inviterId: owner.id },
-      ],
-    });
+    await prisma.orm.public.Invitation.createAndCount([
+      { ...invitation, email: "friend@example.test", inviterId: other.user.id },
+      { ...invitation, email: "colleague@example.test", inviterId: owner.id },
+    ]);
 
     const requestId = await openBrandAction({ action: makeAdmin(other.member.id), organizationId });
 
@@ -197,7 +198,7 @@ describe(approveBrandAction, () => {
     ).resolves.toMatchObject({ status: "done" });
 
     await expect(
-      prisma.invitation.findMany({ select: { email: true }, where: { organizationId } }),
+      prisma.orm.public.Invitation.where({ organizationId }).select("email").all(),
     ).resolves.toStrictEqual([{ email: "colleague@example.test" }]);
   });
 
@@ -218,7 +219,7 @@ describe(approveBrandAction, () => {
     ).resolves.toMatchObject({ status: "done" });
 
     await expect(
-      prisma.invitation.count({ where: { email, organizationId, status: "pending" } }),
+      countRows(prisma.orm.public.Invitation.where({ email, organizationId, status: "pending" })),
     ).resolves.toBe(1);
   });
 });

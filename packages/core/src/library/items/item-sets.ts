@@ -1,9 +1,13 @@
 import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
 import {
+  type Filter,
   type ItemSet,
   type ItemSetKind,
   type MediaAsset,
   type TransactionClient,
+  and,
+  not,
+  or,
   prisma,
 } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -13,7 +17,7 @@ import {
   getItemAudienceFilter,
   getPickFilter,
   getPublicItemFilter,
-  getPublicMaterialFilters,
+  hasPublicMaterial,
 } from "./item-field";
 import { parseItemSetContent } from "./item-set-content";
 import { type ItemSetView } from "./item-set-view";
@@ -35,31 +39,30 @@ type PracticeSelection = {
 };
 
 function getPracticeScope(
-  target: { skillId: { in: string[] } },
+  target: Filter<"Item">,
   review: PracticeSelection["recordingReview"],
   userId: string | null,
-) {
+): Filter<"Item"> {
   if (!review || !userId) {
     return target;
   }
 
-  return {
-    OR: [
-      target,
-      {
-        skill: {
-          learnerSkills: {
-            some: {
-              OR: [{ lastReviewedAt: null }, { lastReviewedAt: { lt: review.todayStart } }],
-              reps: { gt: 0 },
-              userId,
-            },
-          },
-        },
-        skillId: { in: [...review.skillIds] },
-      },
-    ],
-  };
+  return (item, tools) =>
+    or(
+      target(item, tools),
+      and(
+        item.skill.some((skill) =>
+          skill.learnerSkills.some((studied) =>
+            and(
+              or(studied.lastReviewedAt.isNull(), studied.lastReviewedAt.lt(review.todayStart)),
+              studied.reps.gt(0),
+              studied.userId.eq(userId),
+            ),
+          ),
+        ),
+        item.skillId.in([...review.skillIds]),
+      ),
+    );
 }
 
 export async function listItemSetsForSkills({
@@ -82,58 +85,68 @@ export async function listItemSetsForSkills({
     return [];
   }
 
-  const onSkill = { skillId: { in: [...skillIds] } };
-
+  const onSkill: Filter<"Item"> = (item) => item.skillId.in([...skillIds]);
   const scope = getPracticeScope(onSkill, practice?.recordingReview, userId);
 
-  const sets = await tx.itemSet.findMany({
-    include: {
-      _count: { select: { items: true } },
-      items: {
-        orderBy: { setPosition: "asc" },
-        select: { id: true, skillId: true },
-        where: {
-          AND: [
-            ...(practice ? [scope] : []),
-            getItemAudienceFilter({ bank, examBlueprintId, inSets: true, userId }),
-            ...(userId ? [] : [getPublicItemFilter()]),
-          ],
-        },
-      },
-    },
-    orderBy: { id: "asc" },
-    where: {
-      AND: [
-        { items: { some: onSkill } },
-        ...(practice
-          ? [{ items: { none: { ...scope, NOT: getPickFilter(practice.picks) } } }]
-          : []),
-        ...(userId ? [] : getPublicMaterialFilters()),
-      ],
-      NOT: { kind: "audio", mediaAssetId: null },
-      OR: [{ examBlueprintId: null }, ...(examBlueprintId ? [{ examBlueprintId }] : [])],
-      kind: practice?.recordingReview ? "audio" : undefined,
-    },
-  });
+  const isAsked: Filter<"Item"> = (item, tools) =>
+    and(
+      getItemAudienceFilter({ bank, examBlueprintId, inSets: true, userId })(item, tools),
+      ...(practice ? [scope(item, tools)] : []),
+      ...(userId ? [] : [getPublicItemFilter()(item, tools)]),
+    );
 
-  const eligible = sets.filter(
-    (set) =>
-      set.items.length > 0 &&
-      (!practice || set.kind !== "audio" || set.items.length === set._count.items),
-  );
+  const rows = await tx.orm.public.ItemSet.where((set) =>
+    and(
+      set.items.some(onSkill),
+      ...(practice
+        ? [
+            set.items.none((item, tools) =>
+              and(scope(item, tools), not(getPickFilter(practice.picks)(item, tools))),
+            ),
+          ]
+        : []),
+      ...(userId ? [] : [hasPublicMaterial(set)]),
+      ...(practice?.recordingReview ? [set.kind.eq("audio")] : []),
+      not(and(set.kind.eq("audio"), set.mediaAssetId.isNull())),
+      or(
+        set.examBlueprintId.isNull(),
+        ...(examBlueprintId ? [set.examBlueprintId.eq(examBlueprintId)] : []),
+      ),
+    ),
+  )
+    .orderBy((set) => set.id.asc())
+    .select("examBlueprintId", "id", "kind")
+    .include("items", (items) =>
+      items.combine({
+        asked: items
+          .where(isAsked)
+          .orderBy((item) => item.setPosition.asc())
+          .select("id", "skillId"),
+        total: items.count(),
+      }),
+    )
+    .all();
+
+  const eligible = rows
+    .filter(
+      ({ items, kind }) =>
+        items.asked.length > 0 &&
+        (!practice || kind !== "audio" || items.asked.length === items.total),
+    )
+    .map((set) => ({ ...set, items: set.items.asked }));
 
   const itemIds = eligible.flatMap((set) => set.items.map((item) => item.id));
 
   const answers =
     userId && itemIds.length > 0
-      ? await tx.attempt.groupBy({
-          _max: { answeredAt: true },
-          by: ["itemId"],
-          where: { itemId: { in: itemIds }, userId },
-        })
+      ? await tx.orm.public.Attempt.where((attempt) =>
+          and(attempt.itemId.in(itemIds), attempt.userId.eq(userId)),
+        )
+          .groupBy("itemId")
+          .aggregate((attempts) => ({ lastAnsweredAt: attempts.max("answeredAt") }))
       : [];
 
-  const lastAnswers = new Map(answers.map((answer) => [answer.itemId, answer._max.answeredAt]));
+  const lastAnswers = new Map(answers.map((answer) => [answer.itemId, answer.lastAnsweredAt]));
 
   return eligible
     .map((set) => {
@@ -152,17 +165,9 @@ export async function listItemSetsForSkills({
     .toSorted((a, b) => Number(a.lastAnsweredAt ?? 0) - Number(b.lastAnsweredAt ?? 0));
 }
 
-export const ITEM_SET_INCLUDE = {
-  set: {
-    include: {
-      _count: { select: { items: true } },
-      mediaAsset: { select: { durationMs: true, url: true } },
-    },
-  },
-} as const;
-
-type SetRow = ItemSet & {
-  _count: { items: number };
+type SetRow = Pick<ItemSet, "content" | "id" | "kind"> & {
+  /** How many questions it has. */
+  items: number;
   mediaAsset: Pick<MediaAsset, "durationMs" | "url"> | null;
 };
 
@@ -208,7 +213,7 @@ export function toItemSetView({
   try {
     return {
       ...toStimulus({ reveal, set }),
-      count: set._count.items,
+      count: set.items,
       id: set.id,
       kind: set.kind,
       position: item.setPosition ?? 0,

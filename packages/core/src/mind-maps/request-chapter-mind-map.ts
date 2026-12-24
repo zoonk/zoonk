@@ -45,10 +45,7 @@ export type ChapterMindMapRequest =
 
 /** The chapter's lessons the run writes or joins first: every one not written and not set aside. */
 async function findLessonsToWrite(chapterId: string): Promise<string[]> {
-  const rows = await prisma.chapterLesson.findMany({
-    select: { lessonId: true },
-    where: { chapterId },
-  });
+  const rows = await prisma.orm.public.ChapterLesson.where({ chapterId }).select("lessonId").all();
 
   const states = await getLessonGenerationStates(rows.map((row) => row.lessonId));
 

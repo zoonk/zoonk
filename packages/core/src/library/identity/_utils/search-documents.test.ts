@@ -1,4 +1,4 @@
-import { type Sql, prisma, sql } from "@zoonk/db";
+import { type Sql, executeSql, prisma, queryRows, sql } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import {
   CHAPTER_DOCUMENT,
@@ -25,10 +25,10 @@ async function explainTermSearch({
       sql`SELECT ${document.alias}.id FROM ${toIndexedMatchesSql({ document, query })} WHERE ${filters}`,
   });
 
-  const [, plan] = await prisma.$transaction([
-    prisma.$executeRaw`SET LOCAL enable_seqscan = off`,
-    prisma.$queryRaw<{ "QUERY PLAN": string }[]>`EXPLAIN ${matches}`,
-  ]);
+  const plan = await prisma.transaction(async (tx) => {
+    await executeSql(sql`SET LOCAL enable_seqscan = off`, tx);
+    return queryRows(sql`EXPLAIN ${matches}`, { "QUERY PLAN": "pg/text@1" }, tx);
+  });
 
   return plan.map((row) => row["QUERY PLAN"]).join("\n");
 }

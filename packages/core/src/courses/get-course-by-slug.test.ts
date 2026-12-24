@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import * as database from "@zoonk/db";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -258,10 +258,11 @@ describe("the complete course route cache", () => {
 
     expect(first?.id).toBe(course.id);
 
-    await prisma.course.update({
-      data: { categories: { create: { category: "languages" } }, title: "Updated elsewhere" },
-      where: { id: course.id },
-    });
+    await prisma.orm.public.CourseCategory.create({ category: "languages", courseId: course.id });
+
+    await found(
+      prisma.orm.public.Course.where({ id: course.id }).updateAll({ title: "Updated elsewhere" }),
+    );
 
     platform.nextRequest();
 
@@ -280,10 +281,11 @@ describe("the complete course route cache", () => {
     expect(edited?.title).toBe("Updated elsewhere");
     expect(edited?.categories.map((item) => item.category)).toStrictEqual(["languages"]);
 
-    await prisma.course.update({
-      data: { slug: `${course.slug}-renamed` },
-      where: { id: course.id },
-    });
+    await found(
+      prisma.orm.public.Course.where({ id: course.id }).updateAll({
+        slug: `${course.slug}-renamed`,
+      }),
+    );
 
     revalidateCourseContent([getCourseRouteCacheTag(params)]);
 
@@ -319,10 +321,9 @@ describe("the complete course route cache", () => {
 
     await expect(platform.getCourse(params)).resolves.toMatchObject({ id: course.id });
 
-    await prisma.course.update({
-      data: { title: "Changed in this app" },
-      where: { id: course.id },
-    });
+    await found(
+      prisma.orm.public.Course.where({ id: course.id }).updateAll({ title: "Changed in this app" }),
+    );
 
     revalidateCourseContent([getCourseCacheTag(course.id)]);
 

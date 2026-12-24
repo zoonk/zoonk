@@ -1,7 +1,7 @@
 import { transcribeWithAzureSpeech } from "@zoonk/ai/tasks/language/azure-speech-transcript";
 import { explainSpokenAnswer } from "@zoonk/ai/tasks/language/explain-spoken-answer";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -60,7 +60,7 @@ async function spokenScreen({ sentenceText, skillId }: { sentenceText: string; s
     throw new Error("The language lesson fixture has no speaking screen");
   }
 
-  await prisma.step.update({ data: { skillId }, where: { id: step.id } });
+  await found(prisma.orm.public.Step.where({ id: step.id }).updateAll({ skillId }));
   return { sentence, stepId: step.id };
 }
 
@@ -140,7 +140,7 @@ async function practiceWithSayIt() {
 }
 
 function countAssist(userId: string) {
-  return prisma.usageRecord.count({ where: { kind: "assist", userId } });
+  return countRows(prisma.orm.public.UsageRecord.where({ kind: "assist", userId }));
 }
 
 describe("answering a say-it", () => {
@@ -287,13 +287,13 @@ describe("answering a say-it", () => {
 
     const [assist, attempts, credit, saved] = await Promise.all([
       countAssist(user.id),
-      prisma.attempt.findMany({
-        where: { stepId: screen.stepId, studySessionId: session.id, userId: user.id },
-      }),
-      prisma.learnerSkill.findUnique({
-        where: { userSkill: { skillId: skill.id, userId: user.id } },
-      }),
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      prisma.orm.public.Attempt.where({
+        stepId: screen.stepId,
+        studySessionId: session.id,
+        userId: user.id,
+      }).all(),
+      prisma.orm.public.LearnerSkill.where({ skillId: skill.id, userId: user.id }).first(),
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
     ]);
 
     expect(assist).toBe(1);
@@ -452,7 +452,9 @@ describe("answering a say-it", () => {
     await expect(countAssist(user.id)).resolves.toBe(1);
 
     await expect(
-      prisma.attempt.count({ where: { stepId: screen.stepId, studySessionId: session.id } }),
+      countRows(
+        prisma.orm.public.Attempt.where({ stepId: screen.stepId, studySessionId: session.id }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -508,10 +510,10 @@ describe("answering a say-it", () => {
     expect(result).toMatchObject({ grade: { isCorrect: false }, status: "graded" });
 
     const reviews = () =>
-      prisma.pronunciationReview.findMany({
-        select: { word: { select: { word: true } } },
-        where: { userId: user.id },
-      });
+      prisma.orm.public.PronunciationReview.where({ userId: user.id })
+        .select("id")
+        .include("word", (word) => word.select("word"))
+        .all();
 
     await expect(reviews()).resolves.toMatchObject([
       { word: { word: expect.stringMatching(/^rent/u) } },
@@ -555,13 +557,18 @@ describe("answering a say-it", () => {
 
     await expect(gradeSpokenAnswer(input)).resolves.toStrictEqual({ status: "notFound" });
 
-    await prisma.studySessionBlock.update({ data: { status: "skipped" }, where: { id: block.id } });
+    await found(
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).updateAll({ status: "skipped" }),
+    );
 
     await expect(gradeSpokenAnswer({ ...input, stepId: screen.stepId })).resolves.toStrictEqual({
       status: "notFound",
     });
 
-    await prisma.studySessionBlock.update({ data: { status: "active" }, where: { id: block.id } });
+    await found(
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).updateAll({ status: "active" }),
+    );
+
     mockSession(foreign.id);
 
     await expect(gradeSpokenAnswer({ ...input, stepId: screen.stepId })).resolves.toStrictEqual({
@@ -612,7 +619,7 @@ describe("answering a say-it", () => {
 
     const [assist, mistakes] = await Promise.all([
       countAssist(user.id),
-      prisma.mistake.count({ where: { stepId: screen.stepId, userId: user.id } }),
+      countRows(prisma.orm.public.Mistake.where({ stepId: screen.stepId, userId: user.id })),
     ]);
 
     expect(assist).toBe(0);

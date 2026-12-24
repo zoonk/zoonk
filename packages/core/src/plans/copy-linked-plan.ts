@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma, related } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { toExamOutline } from "../library/curriculum/exam-curriculum-outline";
 import { prunePlanNoticeGraph } from "../library/curriculum/prune-plan-notice-graph";
@@ -39,13 +39,7 @@ export async function loadWordedLinkedPlan(planId: string, userId: string) {
     return null;
   }
 
-  // A rebuild can publish a new graph and audience while the link is being opened.
-  const read = () =>
-    prisma.$transaction((db) => loadLinkedPlan({ db, planId }), {
-      isolationLevel: "RepeatableRead",
-    });
-
-  const source = await read();
+  const source = await loadLinkedPlan({ planId });
   const exam = source?.goal.examBlueprint;
 
   if (!source || source.goal.userId === userId || exam?.visibility !== "public") {
@@ -53,7 +47,7 @@ export async function loadWordedLinkedPlan(planId: string, userId: string) {
   }
 
   await ensureGoalExamWords({ examBlueprintId: exam.id, language: source.goal.language });
-  return read();
+  return loadLinkedPlan({ planId });
 }
 
 /**
@@ -62,16 +56,24 @@ export async function loadWordedLinkedPlan(planId: string, userId: string) {
  * run to write a plan.
  */
 export async function copyLinkedPlan(goalId: string): Promise<void> {
-  const plan = await prisma.plan.findFirst({
-    select: { goal: { select: { language: true, sourcePlanId: true, userId: true } } },
-    where: { goal: { sourcePlanId: { not: null } }, goalId, inputsKey: null },
-  });
+  const plan = await prisma.orm.public.Plan.where((row) =>
+    and(
+      row.goal.some((entry) => entry.sourcePlanId.isNotNull()),
+      row.goalId.eq(goalId),
+      row.inputsKey.isNull(),
+    ),
+  )
+    .select("id")
+    .include("goal", (goal) => goal.select("language", "sourcePlanId", "userId"))
+    .first();
 
-  const source = plan?.goal.sourcePlanId
-    ? await loadWordedLinkedPlan(plan.goal.sourcePlanId, plan.goal.userId)
+  const goal = plan && related(plan.goal);
+
+  const source = goal?.sourcePlanId
+    ? await loadWordedLinkedPlan(goal.sourcePlanId, goal.userId)
     : null;
 
-  if (source && source.goal.language === plan?.goal.language) {
+  if (source && source.goal.language === goal?.language) {
     await createGoalPath({
       fromPlanLink: { audience: source.goal.audience },
       goalId,

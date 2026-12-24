@@ -1,5 +1,5 @@
 import "server-only";
-import { type BrandBillNoticeKind, prisma } from "@zoonk/db";
+import { type BrandBillNoticeKind, and, listOf, prisma, related } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
@@ -27,26 +27,33 @@ export type OwedBillNotice = {
 export async function claimBillNotices(
   organizationId: string,
 ): Promise<(OwedBillNotice & { periodId: string })[]> {
-  const claimed = await prisma.brandBillNotice.updateManyAndReturn({
-    data: { sentAt: new Date() },
-    where: { period: { closedAt: null, organizationId }, sentAt: null },
-  });
+  const claimed = await prisma.orm.public.BrandBillNotice.where((row) =>
+    and(
+      row.period.some((period) =>
+        and(period.closedAt.isNull(), period.organizationId.eq(organizationId)),
+      ),
+      row.sentAt.isNull(),
+    ),
+  ).updateAll({ sentAt: new Date() });
 
   if (claimed.length === 0) {
     return [];
   }
 
   const [company, periods] = await Promise.all([
-    prisma.organization.findUniqueOrThrow({
-      select: {
-        brandSite: { select: { languages: true, monthlyLimitMicros: true } },
-        members: { select: { user: { select: { email: true } } }, where: { role: "owner" } },
-        name: true,
-        slug: true,
-      },
-      where: { id: organizationId },
-    }),
-    prisma.brandPeriod.findMany({ where: { id: { in: claimed.map((row) => row.periodId) } } }),
+    prisma.orm.public.Organization.where({ id: organizationId })
+      .select("name", "slug")
+      .include("brandSite", (brandSite) => brandSite.select("languages", "monthlyLimitMicros"))
+      .include("members", (members) =>
+        members
+          .where({ role: "owner" })
+          .select("id")
+          .include("user", (userRows) => userRows.select("email")),
+      )
+      .firstOrThrow(),
+    prisma.orm.public.BrandPeriod.where((row) =>
+      row.id.in(claimed.map((brandPeriod) => brandPeriod.periodId)),
+    ).all(),
   ]);
 
   const limit = company.brandSite?.monthlyLimitMicros ?? null;
@@ -61,8 +68,8 @@ export async function claimBillNotices(
             company: company.name,
             kind,
             limitCents: limit === null ? null : toCents(limit),
-            locale: company.brandSite?.languages[0] ?? DEFAULT_LOCALE,
-            owners: company.members.map(({ user }) => user.email),
+            locale: listOf(company.brandSite?.languages ?? null)[0] ?? DEFAULT_LOCALE,
+            owners: company.members.map(({ user }) => related(user).email),
             periodId,
             sponsorEndsAt: new Date(
               period.startsAt.getTime() + PAYMENT_GRACE_DAYS * MS_PER_DAY,
@@ -78,5 +85,7 @@ export async function returnBillNotice({
   kind,
   periodId,
 }: Pick<OwedBillNotice, "kind"> & { periodId: string }): Promise<void> {
-  await prisma.brandBillNotice.updateMany({ data: { sentAt: null }, where: { kind, periodId } });
+  await prisma.orm.public.BrandBillNotice.where({ kind, periodId }).updateAndCount({
+    sentAt: null,
+  });
 }

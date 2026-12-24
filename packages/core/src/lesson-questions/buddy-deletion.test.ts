@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -15,10 +15,11 @@ import { deleteBuddyConversation } from "./delete-buddy-conversation";
 import { getLessonQuestionThread } from "./get-lesson-question-thread";
 
 function expire(id: string) {
-  return prisma.lessonQuestion.update({
-    data: { updatedAt: new Date(Date.now() - ABANDONED_ANSWER_MS - 1) },
-    where: { id },
-  });
+  return found(
+    prisma.orm.public.LessonQuestion.where({ id }).updateAll({
+      updatedAt: new Date(Date.now() - ABANDONED_ANSWER_MS - 1),
+    }),
+  );
 }
 
 describe("deleting a Buddy conversation", () => {
@@ -107,40 +108,38 @@ describe("deleting a Buddy conversation", () => {
     const id = result.question.id;
 
     const [feedback, memory, applied] = await Promise.all([
-      prisma.feedback.create({
-        data: {
-          context: { contentId: id, contentKind: "lessonQuestion" },
-          message: "Helpful",
-          userId,
-        },
+      prisma.orm.public.Feedback.create({
+        context: { contentId: id, contentKind: "lessonQuestion" },
+        message: "Helpful",
+        userId,
       }),
-      prisma.memoryFact.create({
-        data: {
-          category: "preferences",
-          origin: "said",
-          sourceRef: { id, kind: "chat" },
-          statement: "Likes examples",
-          userId,
-        },
+      prisma.orm.public.MemoryFact.create({
+        category: "preferences",
+        origin: "said",
+        sourceRef: { id, kind: "chat" },
+        statement: "Likes examples",
+        userId,
       }),
-      prisma.planChange.create({
-        data: { kind: "edited", planId: plan.id, reason: "Study rhythm", status: "applied" },
+      prisma.orm.public.PlanChange.create({
+        kind: "edited",
+        planId: plan.id,
+        reason: "Study rhythm",
+        status: "applied",
       }),
     ]);
 
     const usage = { kind: "tutorMessage", targetId: id, userId } as const;
 
-    await expect(prisma.usageRecord.count({ where: usage })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.UsageRecord.where(usage))).resolves.toBe(1);
 
-    await prisma.lessonQuestion.update({
-      data: {
+    await found(
+      prisma.orm.public.LessonQuestion.where({ id }).updateAll({
         answer: "Practice",
         planChangeId: applied.id,
         status: "completed",
         toolOffer: { kind: "goal" },
-      },
-      where: { id },
-    });
+      }),
+    );
 
     const deleted = await Promise.all([
       deleteBuddyConversation(target),
@@ -148,20 +147,20 @@ describe("deleting a Buddy conversation", () => {
     ]);
 
     expect(deleted).toStrictEqual([{ status: "deleted" }, { status: "deleted" }]);
-    await expect(prisma.lessonQuestion.findUnique({ where: { id } })).resolves.toBeNull();
+    await expect(prisma.orm.public.LessonQuestion.where({ id }).first()).resolves.toBeNull();
     await expect(loadBuddyExport(userId)).resolves.toMatchObject({ conversations: [] });
-    await expect(prisma.usageRecord.count({ where: usage })).resolves.toBe(1);
-
-    await expect(prisma.feedback.findUnique({ where: { id: feedback.id } })).resolves.toStrictEqual(
-      feedback,
-    );
-
-    await expect(prisma.memoryFact.findUnique({ where: { id: memory.id } })).resolves.toStrictEqual(
-      memory,
-    );
+    await expect(countRows(prisma.orm.public.UsageRecord.where(usage))).resolves.toBe(1);
 
     await expect(
-      prisma.planChange.findUnique({ where: { id: applied.id } }),
+      prisma.orm.public.Feedback.where({ id: feedback.id }).first(),
+    ).resolves.toStrictEqual(feedback);
+
+    await expect(
+      prisma.orm.public.MemoryFact.where({ id: memory.id }).first(),
+    ).resolves.toStrictEqual(memory);
+
+    await expect(
+      prisma.orm.public.PlanChange.where({ id: applied.id }).first(),
     ).resolves.toStrictEqual(applied);
 
     await expect(day()).resolves.toMatchObject({ questions: 1 });
@@ -178,21 +177,21 @@ describe("deleting a Buddy conversation", () => {
     const [goal, other] = await Promise.all([goalFixture({ userId }), goalFixture({ userId })]);
     mockSession(userId);
 
-    const thread = await prisma.lessonQuestionThread.create({
-      data: { goalId: goal.id, kind: "plan", userId },
+    const thread = await prisma.orm.public.LessonQuestionThread.create({
+      goalId: goal.id,
+      kind: "plan",
+      userId,
     });
 
-    const question = await prisma.lessonQuestion.create({
-      data: {
-        contextKind: "plan",
-        contextSnapshot: {},
-        goalId: goal.id,
-        question: "How?",
-        requestFingerprint: "example",
-        requestId: randomUUID(),
-        status: "running",
-        threadId: thread.id,
-      },
+    const question = await prisma.orm.public.LessonQuestion.create({
+      contextKind: "plan",
+      contextSnapshot: {},
+      goalId: goal.id,
+      question: "How?",
+      requestFingerprint: "example",
+      requestId: randomUUID(),
+      status: "running",
+      threadId: thread.id,
     });
 
     const target = { conversationId: thread.id, goalId: goal.id };
@@ -201,7 +200,7 @@ describe("deleting a Buddy conversation", () => {
       status: "notFound",
     });
 
-    const lesson = await prisma.lessonQuestionThread.create({ data: { kind: "lesson", userId } });
+    const lesson = await prisma.orm.public.LessonQuestionThread.create({ kind: "lesson", userId });
 
     await expect(
       deleteBuddyConversation({ ...target, conversationId: lesson.id }),

@@ -97,17 +97,15 @@ export async function estimateNumbersFixture({
     })),
   };
 
-  await prisma.examSkillGraph.create({
-    data: {
-      examBlueprintId: blueprint.id,
-      generatedAt: NUMBERS_NOW,
-      graph,
-      language: blueprint.language,
-      model: "fixture",
-      primaryCourseId: course.id,
-      promptVersion: "fixture",
-      runId: "fixture",
-    },
+  await prisma.orm.public.ExamSkillGraph.create({
+    examBlueprintId: blueprint.id,
+    generatedAt: NUMBERS_NOW,
+    graph,
+    language: blueprint.language,
+    model: "fixture",
+    primaryCourseId: course.id,
+    promptVersion: "fixture",
+    runId: "fixture",
   });
 
   return { blueprint, chapters, course, graph, skills };

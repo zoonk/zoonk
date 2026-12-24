@@ -1,6 +1,6 @@
 import "server-only";
 import { issueSignedToken, presignUrl } from "@vercel/blob";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, prisma, queryRows, sql } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
@@ -91,16 +91,23 @@ async function lockWaitingFile(
   tx: TransactionClient,
   { documentId, organizationId }: { documentId: string; organizationId: string },
 ): Promise<string | null> {
-  await tx.$queryRaw`
+  await queryRows(
+    sql`
     SELECT id FROM brand_documents
     WHERE id = ${documentId}::uuid AND organization_id = ${organizationId}::uuid
     FOR UPDATE
-  `;
+  `,
+    {},
+    tx,
+  );
 
-  const document = await tx.brandDocument.findFirst({
-    select: { replacementUrl: true },
-    where: { id: documentId, organizationId, runId: null },
-  });
+  const document = await tx.orm.public.BrandDocument.where({
+    id: documentId,
+    organizationId,
+    runId: null,
+  })
+    .select("replacementUrl")
+    .first();
 
   return document?.replacementUrl ?? null;
 }
@@ -139,23 +146,25 @@ export async function addDocumentFile({
     return { status: "invalid" };
   }
 
-  const { documentId, passedOver } = await prisma.$transaction(async (tx) => {
+  const { documentId, passedOver } = await prisma.transaction(async (tx) => {
     const waiting = replaced
       ? await lockWaitingFile(tx, { documentId: replaced, organizationId })
       : null;
 
     if (replaced) {
-      const { count } = await tx.brandDocument.updateMany({
+      const count = await tx.orm.public.BrandDocument.where({
+        archivedAt: null,
+        id: replaced,
+        organizationId,
+        origin: "upload",
+      }).updateAndCount({
+        ...NOTHING_UNREAD,
+        problem: null,
+        replacementTitle: fileName,
+        replacementUrl: pathname,
         // A reading still going on is of an older file, so it no longer holds the document.
-        data: {
-          ...NOTHING_UNREAD,
-          problem: null,
-          replacementTitle: fileName,
-          replacementUrl: pathname,
-          runId: null,
-          state: "owed",
-        },
-        where: { archivedAt: null, id: replaced, organizationId, origin: "upload" },
+        runId: null,
+        state: "owed",
       });
 
       if (count === 0) {
@@ -165,14 +174,12 @@ export async function addDocumentFile({
 
     const created = replaced
       ? { id: replaced }
-      : await tx.brandDocument.create({
-          data: {
-            ...DOCUMENT_USES[use],
-            organizationId,
-            origin: "upload",
-            title: fileName,
-            url: pathname,
-          },
+      : await tx.orm.public.BrandDocument.create({
+          ...DOCUMENT_USES[use],
+          organizationId,
+          origin: "upload",
+          title: fileName,
+          url: pathname,
         });
 
     await oweFollowUps({
@@ -225,9 +232,12 @@ export async function addDocumentAddress({
 
   const { audience, topic } = DOCUMENT_USES[parsed.data.use];
 
-  const same = await prisma.brandDocument.findFirst({
-    where: { archivedAt: null, audience, organizationId: actor.organizationId, url: address.url },
-  });
+  const same = await prisma.orm.public.BrandDocument.where({
+    archivedAt: null,
+    audience,
+    organizationId: actor.organizationId,
+    url: address.url,
+  }).first();
 
   if (same) {
     return { status: "alreadyAdded", title: same.title };
@@ -246,10 +256,12 @@ export async function addDocumentAddress({
     return { status: "invalid" };
   }
 
-  const fix = await prisma.contentFix.findFirst({
-    select: { unitId: true },
-    where: { batchId: published.batchId, status: "applied" },
-  });
+  const fix = await prisma.orm.public.ContentFix.where({
+    batchId: published.batchId,
+    status: "applied",
+  })
+    .select("unitId")
+    .first();
 
   return fix ? { documentId: fix.unitId, status: "added" } : { status: "invalid" };
 }

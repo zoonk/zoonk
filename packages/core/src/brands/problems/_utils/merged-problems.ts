@@ -1,5 +1,5 @@
-import { type Sql, type TransactionClient, prisma, sql } from "@zoonk/db";
-import { ANSWERED_PROBLEM } from "./answered-problem";
+import { type Sql, type TransactionClient, and, prisma, queryRows, sql } from "@zoonk/db";
+import { isAnsweredProblem } from "./answered-problem";
 
 /** Each of a company's problems with the one it counts under: itself, or the end of its merges. */
 export function problemRoots(organizationId: string): Sql {
@@ -20,7 +20,8 @@ export async function listMergeSteps(
   problemId: string,
   db: TransactionClient = prisma,
 ): Promise<string[]> {
-  const steps = await db.$queryRaw<{ id: string }[]>`
+  const steps = await queryRows(
+    sql`
     WITH RECURSIVE step AS (
       SELECT id, merged_into_id, 0 AS depth FROM brand_problems WHERE id = ${problemId}::uuid
       UNION
@@ -28,7 +29,10 @@ export async function listMergeSteps(
       JOIN step ON problem.id = step.merged_into_id
     )
     SELECT id::text AS id FROM step ORDER BY depth
-  `;
+  `,
+    { id: "pg/text@1" },
+    db,
+  );
 
   return steps.map((step) => step.id);
 }
@@ -44,10 +48,11 @@ export async function findAnsweringProblemId(problemId: string): Promise<string>
     return problemId;
   }
 
-  const answered = await prisma.brandProblem.findMany({
-    select: { id: true },
-    where: { ...ANSWERED_PROBLEM, id: { in: steps } },
-  });
+  const answered = await prisma.orm.public.BrandProblem.where((row, tools) =>
+    and(isAnsweredProblem(row, tools), row.id.in(steps)),
+  )
+    .select("id")
+    .all();
 
   const ids = new Set(answered.map((problem) => problem.id));
   return steps.findLast((id) => ids.has(id)) ?? problemId;

@@ -41,7 +41,7 @@ describe(startStudyBlock, () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      prisma.studySessionBlock.findUnique({ where: { id: active.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: active.id }).first(),
     ).resolves.toMatchObject({ sessionId: session.id, status: "active" });
   });
 });

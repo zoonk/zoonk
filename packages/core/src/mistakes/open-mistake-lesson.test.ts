@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -24,7 +24,10 @@ describe("Opening a notebook lesson", () => {
 
     expect(first.status).toBe("ready");
     expect(second).toStrictEqual(first);
-    await expect(prisma.lessonSkill.count({ where: { skillId: skill.id } })).resolves.toBe(1);
+
+    await expect(
+      countRows(prisma.orm.public.LessonSkill.where({ skillId: skill.id })),
+    ).resolves.toBe(1);
   });
 
   it("finds a lesson containing the bank question even without a lesson skill tag", async () => {
@@ -68,7 +71,7 @@ describe("Opening a notebook lesson", () => {
       userId: user.id,
     });
 
-    await prisma.step.delete({ where: { id: step.id } });
+    await found(prisma.orm.public.Step.where({ id: step.id }).deleteAll());
     mockSession(user.id);
 
     await expect(openMistakeLesson(mistake.id)).resolves.toStrictEqual({
@@ -109,7 +112,7 @@ describe("Opening a notebook lesson", () => {
       throw new Error("Expected a lesson");
     }
 
-    const row = await prisma.lesson.findUniqueOrThrow({ where: { id: result.lesson.id } });
+    const row = await prisma.orm.public.Lesson.where({ id: result.lesson.id }).firstOrThrow();
 
     expect(row).toMatchObject({ language: "es", ownerId: owner.id, visibility: "private" });
     expect(row.description).toContain(snapshot.explanation);

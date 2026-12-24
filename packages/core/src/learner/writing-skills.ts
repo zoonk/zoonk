@@ -1,6 +1,17 @@
-import { type ExamBlueprint, type TransactionClient, prisma, sql } from "@zoonk/db";
+import {
+  type ExamBlueprint,
+  type Sql,
+  type TransactionClient,
+  and,
+  executeSql,
+  prisma,
+  queryRows,
+  related,
+  sql,
+} from "@zoonk/db";
 import "server-only";
 import { normalizeString } from "@zoonk/utils/string";
+import { z } from "zod";
 import { type ExamStructure } from "../library/exams/blueprint-contract";
 import {
   readLearnerExamStructure,
@@ -81,19 +92,36 @@ type WritingFact = {
   skillIds: string[] | null;
 };
 
+async function queryWritingFacts(query: Sql, tx: TransactionClient): Promise<WritingFact[]> {
+  const rows = await queryRows(
+    query,
+    {
+      examBlueprintId: { codecId: "pg/text@1", nullable: true },
+      planId: { codecId: "pg/text@1", nullable: true },
+      skillIds: { codecId: "pg/jsonb@1", nullable: true },
+    },
+    tx,
+  );
+
+  return rows.map((row) => ({
+    ...row,
+    skillIds: z.array(z.string()).safeParse(row.skillIds).data ?? null,
+  }));
+}
+
 async function readLegacySkills(planIds: string[], tx: TransactionClient) {
   if (planIds.length === 0) {
     return new Map<string, Set<string>>();
   }
 
-  const plans = await tx.plan.findMany({
-    select: { goal: { select: { examBlueprint: true, language: true } }, graph: true, id: true },
-    where: { id: { in: planIds } },
-  });
+  const plans = await tx.orm.public.Plan.where((row) => row.id.in(planIds))
+    .select("graph", "id")
+    .include("goal", (goal) => goal.select("language").include("examBlueprint"))
+    .all();
 
   const entries = await Promise.all(
     plans.map(async ({ goal, graph, id }) => {
-      const { examBlueprint } = await toLearnerExamGoal(goal, tx);
+      const { examBlueprint } = await toLearnerExamGoal(related(goal), tx);
 
       return [
         id,
@@ -125,13 +153,16 @@ async function resolveWritingSkills(facts: WritingFact[], tx: TransactionClient)
 }
 
 export async function loadGoalWritingFact(goalId: string, tx: TransactionClient = prisma) {
-  const rows = await tx.$queryRaw<WritingFact[]>(sql`
+  const rows = await queryWritingFacts(
+    sql`
     SELECT g.exam_blueprint_id AS "examBlueprintId", p.id AS "planId",
            p.settings -> 'writtenSkillIds' AS "skillIds"
     FROM goals g
     LEFT JOIN plans p ON p.goal_id = g.id
     WHERE g.id = ${goalId}::uuid AND g.kind = 'exam' AND g.exam_blueprint_id IS NOT NULL
-  `);
+  `,
+    tx,
+  );
 
   return {
     examBlueprintId: rows[0]?.examBlueprintId ?? null,
@@ -157,14 +188,17 @@ export async function loadExamWritingSkillIdsForLearner({
     return new Set();
   }
 
-  const rows = await tx.$queryRaw<WritingFact[]>(sql`
+  const rows = await queryWritingFacts(
+    sql`
     SELECT g.exam_blueprint_id AS "examBlueprintId", p.id AS "planId",
            p.settings -> 'writtenSkillIds' AS "skillIds"
     FROM goals g
     JOIN plans p ON p.goal_id = g.id
     WHERE g.user_id = ${userId}::uuid AND g.kind = 'exam' AND g.exam_blueprint_id IS NOT NULL
       AND g.status <> 'archived'
-  `);
+  `,
+    tx,
+  );
 
   const written = await resolveWritingSkills(rows, tx);
   return new Set(skillIds.filter((id) => written.has(id)));
@@ -178,12 +212,14 @@ export async function refreshBlueprintWritingSkills({
   blueprint: ExamBlueprint;
   tx: TransactionClient;
 }) {
-  const plans = await tx.plan.findMany({
-    select: { goal: { select: { language: true } }, graph: true, id: true, settings: true },
-    where: { goal: { examBlueprintId: blueprint.id, kind: "exam" } },
-  });
+  const plans = await tx.orm.public.Plan.where((row) =>
+    row.goal.some((entry) => and(entry.examBlueprintId.eq(blueprint.id), entry.kind.eq("exam"))),
+  )
+    .select("graph", "id", "settings")
+    .include("goal", (goal) => goal.select("language"))
+    .all();
 
-  const languages = [...new Set(plans.map(({ goal }) => goal.language))];
+  const languages = [...new Set(plans.map(({ goal }) => related(goal).language))];
 
   const structures = new Map(
     await Promise.all(
@@ -198,7 +234,7 @@ export async function refreshBlueprintWritingSkills({
   );
 
   const changed = plans.flatMap(({ goal, graph, id, settings }) => {
-    const structure = structures.get(goal.language) ?? null;
+    const structure = structures.get(related(goal).language) ?? null;
     const saved = parsePlanSettings(settings).writtenSkillIds;
     const next = [...getWritingSkillIds({ graph: parsePlanGraph(graph), structure })];
 
@@ -210,11 +246,14 @@ export async function refreshBlueprintWritingSkills({
   });
 
   if (changed.length > 0) {
-    await tx.$executeRaw`
+    await executeSql(
+      sql`
       UPDATE plans p
       SET settings = jsonb_set(p.settings, '{writtenSkillIds}', next.skill_ids)
       FROM jsonb_to_recordset(${JSON.stringify(changed)}::jsonb) AS next(id uuid, skill_ids jsonb)
       WHERE p.id = next.id
-    `;
+    `,
+      tx,
+    );
   }
 }

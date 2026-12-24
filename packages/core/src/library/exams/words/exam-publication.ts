@@ -1,12 +1,12 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, related } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type ExamText, type ExamWord } from "./exam-text";
 import { fillOfficialWords, listExamWords, missingExamWords, toExamWords } from "./exam-words";
 import { toExamText } from "./learner-exam";
 
 export async function readPublishedExamText(db: TransactionClient, examBlueprintId: string) {
-  const blueprint = await db.examBlueprint.findUniqueOrThrow({ where: { id: examBlueprintId } });
+  const blueprint = await db.orm.public.ExamBlueprint.where({ id: examBlueprintId }).firstOrThrow();
   return toExamText(blueprint);
 }
 
@@ -17,10 +17,9 @@ export async function dateSourceWords(db: TransactionClient, exam: ExamText): Pr
 
   const sources =
     ids.length > 0
-      ? await db.source.findMany({
-          select: { title: true },
-          where: { id: { in: ids }, visibility: "public" },
-        })
+      ? await db.orm.public.Source.where((row) => and(row.id.in(ids), row.visibility.eq("public")))
+          .select("title")
+          .all()
       : [];
 
   return sources.flatMap(({ title }) => (title ? [{ kind: "cutoffCaption", text: title }] : []));
@@ -43,10 +42,13 @@ export async function requireExamWording(
   examBlueprintId: string,
   update: { deferred?: readonly string[]; published?: boolean; captions?: readonly ExamWord[] },
 ) {
-  const registered = await tx.examBlueprintWords.findMany({
-    select: { examBlueprint: { select: { language: true } }, language: true, words: true },
-    where: { examBlueprintId, registered: true },
-  });
+  const registered = await tx.orm.public.ExamBlueprintWords.where({
+    examBlueprintId,
+    registered: true,
+  })
+    .select("language", "words")
+    .include("examBlueprint", (examBlueprint) => examBlueprint.select("language"))
+    .all();
 
   if (registered.length === 0) {
     return;
@@ -70,7 +72,7 @@ export async function requireExamWording(
       const stored = toExamWords(words);
 
       const known = fillOfficialWords({
-        blueprintLanguage: examBlueprint.language,
+        blueprintLanguage: related(examBlueprint).language,
         language,
         list,
         stored,
@@ -88,23 +90,21 @@ export async function requireExamWording(
   }
 
   if (update.published) {
-    await tx.examBlueprintWords.updateMany({
-      data: { wordingDue: false },
-      where: {
-        examBlueprintId,
-        language: { notIn: languages },
-        registered: true,
-        wordedAt: { not: null },
-        wordingDue: true,
-      },
-    });
+    await tx.orm.public.ExamBlueprintWords.where((row) =>
+      and(
+        row.examBlueprintId.eq(examBlueprintId),
+        row.language.notIn(languages),
+        row.registered.eq(true),
+        row.wordedAt.isNotNull(),
+        row.wordingDue.eq(true),
+      ),
+    ).updateAndCount({ wordingDue: false });
   }
 
   if (languages.length > 0) {
-    await tx.examBlueprintWords.updateMany({
-      data: { wordingDue: true },
-      where: { examBlueprintId, language: { in: languages } },
-    });
+    await tx.orm.public.ExamBlueprintWords.where((row) =>
+      and(row.examBlueprintId.eq(examBlueprintId), row.language.in(languages)),
+    ).updateAndCount({ wordingDue: true });
   }
 }
 

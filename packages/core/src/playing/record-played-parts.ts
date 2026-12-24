@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and } from "@zoonk/db";
 import { insertLearnerAttempts } from "../learner/_utils/create-learner-attempt";
 import { applyAnswerToLearnerSkill } from "../learner/_utils/update-learner-skill";
 import { instrumentIdentityKey } from "../library/instruments/contract";
@@ -40,11 +40,12 @@ export async function recordPlayedParts(
     instrumentIdentityKey({ instrument, key: partSkillKey(part.key) }),
   );
 
-  const skills = await tx.skill.findMany({
-    orderBy: { id: "asc" },
-    select: { id: true, identityKey: true },
-    where: { identityKey: { in: [...bySkill.keys()] }, language },
-  });
+  const skills = await tx.orm.public.Skill.where((row) =>
+    and(row.identityKey.in([...bySkill.keys()]), row.language.eq(language)),
+  )
+    .orderBy((row) => row.id.asc())
+    .select("id", "identityKey")
+    .all();
 
   await insertLearnerAttempts(
     skills.flatMap((skill) =>

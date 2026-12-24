@@ -60,7 +60,7 @@ describe(recordTopicFrequency, () => {
       ],
     });
 
-    const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+    const stored = await prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).firstOrThrow();
 
     expect(
       listTopicLevels({
@@ -79,7 +79,7 @@ describe(recordTopicFrequency, () => {
 
     await recordTopicFrequency({ examBlueprintId: blueprint.id, subjects: [] });
 
-    const again = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+    const again = await prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).firstOrThrow();
 
     expect(
       examStructureSchema

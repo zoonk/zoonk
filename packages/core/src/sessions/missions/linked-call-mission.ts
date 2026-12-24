@@ -72,15 +72,18 @@ export async function findSourceLink(
 ): Promise<SourceLink> {
   const call =
     source?.kind === "conversation"
-      ? await tx.languageConversation.findFirst({
-          select: { endedAt: true, studyBlockId: true },
-          where: { id: source.id, status: "completed", userId },
+      ? await tx.orm.public.LanguageConversation.where({
+          id: source.id,
+          status: "completed",
+          userId,
         })
+          .select("endedAt", "studyBlockId")
+          .first()
       : null;
 
   const mock =
     source?.kind === "mockExam"
-      ? await tx.mockExam.findFirst({ select: { blockId: true }, where: { id: source.id, userId } })
+      ? await tx.orm.public.MockExam.where({ id: source.id, userId }).select("blockId").first()
       : null;
 
   return { call, mockBlockId: mock?.blockId ?? null };

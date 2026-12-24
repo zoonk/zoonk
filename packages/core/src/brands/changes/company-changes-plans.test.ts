@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -15,7 +15,7 @@ async function midCourse(world: CompanyWorld, from: "model" | "outline") {
   const user = await userFixture();
 
   const [course, chapters, goal] = await Promise.all([
-    prisma.course.findUniqueOrThrow({ where: { id: world.courseId } }),
+    prisma.orm.public.Course.where({ id: world.courseId }).firstOrThrow(),
     loadCourseOutline({ courseId: world.courseId, userId: user.id }),
     goalFixture({ kind: "learn", primaryCourseId: world.courseId, userId: user.id }),
   ]);
@@ -30,10 +30,12 @@ async function midCourse(world: CompanyWorld, from: "model" | "outline") {
         : { skills: skills.map(({ outlined: _outlined, ...skill }) => skill) },
   });
 
-  await prisma.planItem.updateMany({
-    data: { completedAt: new Date(), status: "done" },
-    where: { lessonId: world.lessonId, plan: { goalId: goal.id } },
-  });
+  await prisma.orm.public.PlanItem.where((row) =>
+    and(
+      row.lessonId.eq(world.lessonId),
+      row.plan.some((plan) => plan.goalId.eq(goal.id)),
+    ),
+  ).updateAndCount({ completedAt: new Date(), status: "done" });
 
   return goal.id;
 }
@@ -41,10 +43,11 @@ async function midCourse(world: CompanyWorld, from: "model" | "outline") {
 const TO_WRITE = "a lesson to write";
 
 async function readPlan(goalId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({
-    include: { items: { orderBy: { position: "asc" }, where: { kind: "lesson" } } },
-    where: { goalId },
-  });
+  const plan = await prisma.orm.public.Plan.where({ goalId })
+    .include("items", (items) =>
+      items.where({ kind: "lesson" }).orderBy((item) => item.position.asc()),
+    )
+    .firstOrThrow();
 
   return plan.items.map((item) => item.lessonId ?? TO_WRITE);
 }

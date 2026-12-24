@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, likePattern } from "@zoonk/db";
 import "server-only";
 import { isAutomatedTestRequest } from "@zoonk/utils/automated-test";
 import { safeAsync } from "@zoonk/utils/error";
@@ -35,24 +35,31 @@ export async function findAutomatedTestPlanId(
     return undefined;
   }
 
-  const plan = await tx.plan.findFirst({
-    orderBy: { createdAt: "desc" },
-    select: { id: true },
-    where: {
-      goal: {
-        kind: draft.kind,
-        language: draft.language,
-        // A card's goals share its words, so their title, exam or language tells them apart.
-        ...(draft.kind === "exam" && { examBlueprintId: draft.examBlueprintId ?? null }),
-        ...(draft.kind === "language" && { targetLanguage: draft.targetLanguage }),
-        prompt: { equals: draft.prompt.trim(), mode: "insensitive" },
-        status: { not: "archived" },
-        title: { equals: draft.title.trim(), mode: "insensitive" },
-        user: { analyticsDisabled: true },
-      },
-      items: { some: {} },
-    },
-  });
+  const plan = await tx.orm.public.Plan.where((row) =>
+    and(
+      row.items.some(),
+      row.goal.some((goal) =>
+        and(
+          goal.kind.eq(draft.kind),
+          goal.language.eq(draft.language),
+          // A card's goals share its words, so their title, exam or language tells them apart.
+          ...(draft.kind === "exam"
+            ? [goal.examBlueprintId.eq(draft.examBlueprintId ?? null)]
+            : []),
+          ...(draft.kind === "language" && draft.targetLanguage
+            ? [goal.targetLanguage.eq(draft.targetLanguage)]
+            : []),
+          goal.prompt.ilike(likePattern.equals(draft.prompt.trim())),
+          goal.status.neq("archived"),
+          goal.title.ilike(likePattern.equals(draft.title.trim())),
+          goal.user.some({ analyticsDisabled: true }),
+        ),
+      ),
+    ),
+  )
+    .orderBy((row) => row.createdAt.desc())
+    .select("id")
+    .first();
 
   return plan?.id;
 }

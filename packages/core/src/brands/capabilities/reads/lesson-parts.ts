@@ -1,5 +1,5 @@
 import "server-only";
-import { type AnswerExplanation, type Step, prisma } from "@zoonk/db";
+import { type AnswerExplanation, type Step, and, prisma, related } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
@@ -57,12 +57,15 @@ export const screenPartsFields = {
     .meta({ description: "The citation people see, which setScreens changes" }),
 };
 
-export const SCREEN_PARTS_INCLUDE = {
-  answerExplanations: { orderBy: { id: "asc" } },
-  sharedTutorAnswers: { orderBy: { id: "asc" } },
-  source: { select: { id: true, title: true, url: true } },
-  tutorFigures: { orderBy: { id: "asc" }, where: { status: "ready" } },
-} as const;
+export const withScreenParts = prisma.orm.public.Step.fragment((step) =>
+  step
+    .include("answerExplanations", (rows) => rows.orderBy((row) => row.id.asc()))
+    .include("sharedTutorAnswers", (rows) => rows.orderBy((row) => row.id.asc()))
+    .include("source", (source) => source.select("id", "title", "url"))
+    .include("tutorFigures", (rows) =>
+      rows.where({ status: "ready" }).orderBy((row) => row.id.asc()),
+    ),
+);
 
 type ScreenRow = Pick<Step, "marks" | "sourcePage"> & {
   answerExplanations: AnswerExplanation[];
@@ -131,39 +134,40 @@ export const lessonPracticeFields = {
     .meta({ description: "What it teaches, as review and progress name it (Skill)" }),
 };
 
-function findTopics(lessonId: string) {
-  return prisma.lessonSkill.findMany({
-    orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
-    select: { skill: { select: { description: true, id: true, name: true } } },
-    where: { lessonId },
-  });
+async function findTopics(lessonId: string) {
+  const taught = await prisma.orm.public.LessonSkill.where({ lessonId })
+    .orderBy([(row) => row.createdAt.asc(), (row) => row.skillId.asc()])
+    .select("skillId")
+    .include("skill", (skill) => skill.select("description", "id", "name"))
+    .all();
+
+  return taught.map(({ skill }) => related(skill));
 }
 
 async function readQuestions(
   { organizationId, seesTeam }: BrandActor,
   { page, skillIds }: { page: number; skillIds: string[] },
 ) {
-  const found = await prisma.item.findMany({
-    ...readPage(page),
-    include: {
-      _count: { select: { steps: { where: CURRENT_STEPS } } },
-      answerExplanations: { orderBy: { id: "asc" } },
-    },
-    orderBy: { id: "asc" },
-    where: {
-      organizationId,
-      retiredAt: null,
-      skill: { ownerId: null },
-      skillId: { in: skillIds },
-      ...(!seesTeam && { teamOnly: false }),
-    },
-  });
+  const { skip, take } = readPage(page);
+
+  const found = await prisma.orm.public.Item.where({
+    organizationId,
+    retiredAt: null,
+    ...(!seesTeam && { teamOnly: false }),
+  })
+    .where((item) => and(item.skill.some({ ownerId: null }), item.skillId.in(skillIds)))
+    .include("answerExplanations", (rows) => rows.orderBy((row) => row.id.asc()))
+    .include("steps", (steps) => steps.where(CURRENT_STEPS).count())
+    .orderBy((item) => item.id.asc())
+    .offset(skip)
+    .limit(take)
+    .all();
 
   const { nextPage, rows } = toPage(found, page);
 
   return {
     nextPage,
-    questions: rows.map(({ _count, answerExplanations, content, format, id }) => {
+    questions: rows.map(({ answerExplanations, content, format, id, steps }) => {
       const { hiddenExplanations, own } = splitExplanations(answerExplanations);
 
       return {
@@ -172,7 +176,7 @@ async function readQuestions(
         format,
         hiddenExplanations,
         id,
-        onScreen: _count.steps > 0,
+        onScreen: steps > 0,
       };
     }),
   };
@@ -181,19 +185,14 @@ async function readQuestions(
 /** What a lesson brings beyond its screens: its questions, its topics and its other versions. */
 export async function readLessonPractice(actor: BrandActor, lessonId: string) {
   const topics = await findTopics(lessonId);
-  const skillIds = topics.map(({ skill }) => skill.id);
+  const skillIds = topics.map(({ id }) => id);
 
   const [{ nextPage, questions }, otherWays] = await Promise.all([
     readQuestions(actor, { page: 1, skillIds }),
     findOtherWays({ actor, lessonId, skillIds }),
   ]);
 
-  return {
-    nextQuestionsPage: nextPage,
-    otherWays,
-    questions,
-    topics: topics.map(({ skill }) => skill),
-  };
+  return { nextQuestionsPage: nextPage, otherWays, questions, topics };
 }
 
 export const listLessonQuestions = defineCapability({
@@ -207,22 +206,17 @@ export const listLessonQuestions = defineCapability({
   path: "/lessons/{lessonId}/questions",
   role: "member",
   run: async (actor, { lessonId, page }) => {
-    const lesson = await prisma.lesson.findFirst({
-      select: { id: true },
-      where: {
-        id: lessonId,
-        organizationId: actor.organizationId,
-        ownerId: null,
-        ...contentSeenBy(actor),
-      },
-    });
+    const lesson = await prisma.orm.public.Lesson.where(contentSeenBy(actor))
+      .where({ id: lessonId, organizationId: actor.organizationId, ownerId: null })
+      .select("id")
+      .first();
 
     if (!lesson) {
       return NOT_FOUND;
     }
 
     const topics = await findTopics(lessonId);
-    const skillIds = topics.map(({ skill }) => skill.id);
+    const skillIds = topics.map(({ id }) => id);
     return { data: await readQuestions(actor, { page, skillIds }), status: "ok" };
   },
   summary: "One lesson's practice questions",

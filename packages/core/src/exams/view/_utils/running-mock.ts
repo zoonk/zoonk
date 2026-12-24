@@ -8,11 +8,10 @@ import { mockConditionsSchema } from "../../mocks/mock-contract";
 import { type ExamRunningMock } from "../exam-view-contract";
 
 function findActiveMocks({ goalId, userId }: { goalId: string; userId: string }) {
-  return prisma.mockExam.findMany({
-    include: { answers: { select: { answer: true } } },
-    orderBy: { startedAt: "desc" },
-    where: { goalId, status: "active", userId },
-  });
+  return prisma.orm.public.MockExam.where({ goalId, status: "active", userId })
+    .orderBy((row) => row.startedAt.desc())
+    .include("answers", (answers) => answers.select("answer"))
+    .all();
 }
 
 type ActiveMock = Awaited<ReturnType<typeof findActiveMocks>>[number];

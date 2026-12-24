@@ -2,7 +2,7 @@ import {
   LESSON_QUESTION_MODEL,
   streamLessonQuestionAnswer,
 } from "@zoonk/ai/tasks/lessons/lesson-question";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -69,7 +69,7 @@ async function startClaimedAnswer() {
 }
 
 function readQuestion(id: string) {
-  return prisma.lessonQuestion.findUniqueOrThrow({ where: { id } });
+  return prisma.orm.public.LessonQuestion.where({ id }).firstOrThrow();
 }
 
 describe("the tutor's answer", () => {
@@ -137,7 +137,9 @@ describe("the tutor's answer", () => {
     });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "tutorMessage", targetId: questionId } }),
+      countRows(
+        prisma.orm.public.UsageRecord.where({ kind: "tutorMessage", targetId: questionId }),
+      ),
     ).resolves.toBe(0);
 
     expect(reports).toStrictEqual([]);
@@ -169,9 +171,13 @@ describe("the tutor's answer", () => {
       await expect(finishTutorAnswer({ confirmation: null, run })).rejects.toMatchObject({ name });
 
       await expect(
-        prisma.usageRecord.count({
-          where: { kind: "tutorMessage", releasedAt: null, targetId: questionId },
-        }),
+        countRows(
+          prisma.orm.public.UsageRecord.where({
+            kind: "tutorMessage",
+            releasedAt: null,
+            targetId: questionId,
+          }),
+        ),
       ).resolves.toBe(used);
     },
   );
@@ -202,7 +208,9 @@ describe("the tutor's answer", () => {
     });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "tutorMessage", targetId: questionId } }),
+      countRows(
+        prisma.orm.public.UsageRecord.where({ kind: "tutorMessage", targetId: questionId }),
+      ),
     ).resolves.toBe(1);
   });
 

@@ -1,5 +1,5 @@
 import { writeGoalConnections } from "@zoonk/ai/tasks/curriculum/goal-connections";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
@@ -44,7 +44,7 @@ async function plannedGoal({
 }
 
 async function readConnections(planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = await prisma.orm.public.Plan.where({ id: planId }).firstOrThrow();
 
   return {
     checkedAt: plan.connectionsCheckedAt,
@@ -77,12 +77,15 @@ describe(listGoalsOwingConnections, () => {
       userId: learner.id,
     });
 
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.user.id } });
+    await found(
+      prisma.orm.public.User.where({ id: guest.user.id }).updateAll({ isAnonymous: true }),
+    );
 
-    await prisma.plan.update({
-      data: { connectionsCheckedAt: NOW },
-      where: { id: checked.plan.id },
-    });
+    await found(
+      prisma.orm.public.Plan.where({ id: checked.plan.id }).updateAll({
+        connectionsCheckedAt: NOW,
+      }),
+    );
 
     const listed = await listGoalsOwingConnections();
 
@@ -122,10 +125,12 @@ describe(loadConnectionRequest, () => {
     const { goal, library } = await plannedGoal();
     const [, own] = library.skills;
 
-    await prisma.skill.update({
-      data: { description: "SENTINEL learner words", visibility: "private" },
-      where: { id: own?.id },
-    });
+    await found(
+      prisma.orm.public.Skill.where({ id: own!.id }).updateAll({
+        description: "SENTINEL learner words",
+        visibility: "private",
+      }),
+    );
 
     const loaded = await request(goal.id);
 
@@ -141,7 +146,9 @@ describe(loadConnectionRequest, () => {
       request: await request(goal.id),
     });
 
-    await prisma.plan.update({ data: { connectionsCheckedAt: null }, where: { id: plan.id } });
+    await found(
+      prisma.orm.public.Plan.where({ id: plan.id }).updateAll({ connectionsCheckedAt: null }),
+    );
 
     await expect(request(goal.id)).resolves.toMatchObject({ idsByKey: {}, skills: [] });
   });
@@ -149,7 +156,9 @@ describe(loadConnectionRequest, () => {
   it("is null once the plan is marked", async () => {
     const { goal, plan } = await plannedGoal();
 
-    await prisma.plan.update({ data: { connectionsCheckedAt: NOW }, where: { id: plan.id } });
+    await found(
+      prisma.orm.public.Plan.where({ id: plan.id }).updateAll({ connectionsCheckedAt: NOW }),
+    );
 
     await expect(loadConnectionRequest(goal.id)).resolves.toBeNull();
   });
@@ -194,7 +203,7 @@ describe(savePlanConnections, () => {
   it("saves each sentence on its skill and marks the plan, leaving its version alone", async () => {
     const { goal, library, plan } = await plannedGoal();
     const loaded = await request(goal.id);
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const before = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
     await expect(
       savePlanConnections({
@@ -208,10 +217,9 @@ describe(savePlanConnections, () => {
       connections: [undefined, "Second settles the middle step.", undefined],
     });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputsKey: before.inputsKey,
-      version: before.version,
-    });
+    await expect(
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ inputsKey: before.inputsKey, version: before.version });
 
     await expect(listGoalsOwingConnections()).resolves.not.toContain(goal.id);
   });
@@ -234,7 +242,9 @@ describe(savePlanConnections, () => {
       request: loaded,
     });
 
-    await prisma.plan.update({ data: { connectionsCheckedAt: null }, where: { id: plan.id } });
+    await found(
+      prisma.orm.public.Plan.where({ id: plan.id }).updateAll({ connectionsCheckedAt: null }),
+    );
 
     await savePlanConnections({
       connections: {
@@ -284,17 +294,15 @@ describe(undoPathChange, () => {
 
     const before = await loadContext();
 
-    const change = await prisma.planChange.create({
-      data: {
-        kind: "edited",
-        payload: {},
-        planId: plan.id,
-        reason: "Test change",
-        status: "applied",
-      },
+    const change = await prisma.orm.public.PlanChange.create({
+      kind: "edited",
+      payload: {},
+      planId: plan.id,
+      reason: "Test change",
+      status: "applied",
     });
 
-    await prisma.$transaction((tx) =>
+    await prisma.transaction((tx) =>
       savePlanSnapshot({ changeId: change.id, context: before, tx }),
     );
 

@@ -39,22 +39,19 @@ type FactSearch = {
   scope: FactScope;
 };
 
-function scopeWhere({ candidateIds, categories, includeSensitive, now, userId }: FactScope) {
-  return {
-    ...currentFactsWhere({ now, userId }),
-    category: { in: categories },
-    ...(candidateIds ? { id: { in: [...candidateIds] } } : {}),
-    ...(includeSensitive ? {} : { sensitive: false }),
-  };
-}
-
 function findRecentFacts({ limit, scope }: { limit: number; scope: FactScope }) {
-  return prisma.memoryFact.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { category: true, id: true, statement: true },
-    take: limit,
-    where: scopeWhere(scope),
-  });
+  const { candidateIds, categories, includeSensitive, now, userId } = scope;
+
+  return prisma.orm.public.MemoryFact.where(currentFactsWhere({ now, userId }))
+    .where((fact) => fact.category.in(categories))
+    .with(
+      (query) => candidateIds !== undefined && query.where((fact) => fact.id.in([...candidateIds])),
+    )
+    .with((query) => !includeSensitive && query.where({ sensitive: false }))
+    .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+    .limit(limit)
+    .select("category", "id", "statement")
+    .all();
 }
 
 async function lookUpMemory({

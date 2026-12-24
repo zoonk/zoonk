@@ -63,9 +63,9 @@ async function getCourseHome(ownerId: string | null) {
     return { homeId: ownerId, organizationId: null };
   }
 
-  const organization = await prisma.organization.findUniqueOrThrow({
-    where: { slug: AI_ORG_SLUG },
-  });
+  const organization = await prisma.orm.public.Organization.where({
+    slug: AI_ORG_SLUG,
+  }).firstOrThrow();
 
   return { homeId: organization.id, organizationId: organization.id };
 }
@@ -83,7 +83,7 @@ async function createCourse({
 }): Promise<{ course: Course; created: boolean }> {
   const { homeId, organizationId } = await getCourseHome(scope.ownerId);
 
-  return prisma.$transaction(async (tx) => {
+  return prisma.transaction(async (tx) => {
     await lockCourseHome({ homeId, transaction: tx });
 
     const existing = await findCourseByTitle({ ...scope, title }, tx);
@@ -92,27 +92,25 @@ async function createCourse({
       return { course: existing, created: false };
     }
 
-    const course = await tx.course.create({
-      data: {
-        ...toProvenanceData(provenance),
-        audience: scope.audience ?? null,
-        country: getContentCountryScope(scope),
-        format,
-        isPublished: false,
+    const course = await tx.orm.public.Course.create({
+      ...toProvenanceData(provenance),
+      audience: scope.audience ?? null,
+      country: getContentCountryScope(scope),
+      format,
+      isPublished: false,
+      language: scope.language,
+      normalizedTitle: normalizeString(title),
+      organizationId,
+      outlineStatus: "pending",
+      slug: await getAvailableCourseSlug(tx, {
+        home: scope.ownerId ? { userId: homeId } : { organizationId: homeId },
         language: scope.language,
-        normalizedTitle: normalizeString(title),
-        organizationId,
-        outlineStatus: "pending",
-        slug: await getAvailableCourseSlug(tx, {
-          home: scope.ownerId ? { userId: homeId } : { organizationId: homeId },
-          language: scope.language,
-          title,
-        }),
-        targetLanguage: scope.targetLanguage,
         title,
-        userId: scope.ownerId,
-        visibility: scope.ownerId ? "private" : "public",
-      },
+      }),
+      targetLanguage: scope.targetLanguage,
+      title,
+      userId: scope.ownerId,
+      visibility: scope.ownerId ? "private" : "public",
     });
 
     return { course, created: true };
@@ -142,7 +140,7 @@ export async function findOrCreateGoalCourse({
   });
 
   if (resolution.kind === "existing") {
-    const course = await prisma.course.findUniqueOrThrow({ where: { id: resolution.id } });
+    const course = await prisma.orm.public.Course.where({ id: resolution.id }).firstOrThrow();
     return { course, created: false };
   }
 

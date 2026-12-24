@@ -21,18 +21,16 @@ export function lessonRunFixture({
     Date.UTC(startedAt.getUTCFullYear(), startedAt.getUTCMonth(), startedAt.getUTCDate()),
   );
 
-  return prisma.learningEvent.create({
-    data: {
-      contentIds: { lessonId, ...(studySessionId && { studySessionId }) },
-      endedAt,
-      hour: startedAt.getUTCHours(),
-      kind,
-      lessonKind,
-      localDate,
-      startedAt,
-      titleSnapshot: "Test lesson",
-      userId,
-      weekday: localDate.getUTCDay(),
-    },
+  return prisma.orm.public.LearningEvent.create({
+    contentIds: { lessonId, ...(studySessionId && { studySessionId }) },
+    endedAt,
+    hour: startedAt.getUTCHours(),
+    kind,
+    lessonKind,
+    localDate,
+    startedAt,
+    titleSnapshot: "Test lesson",
+    userId,
+    weekday: localDate.getUTCDay(),
   });
 }

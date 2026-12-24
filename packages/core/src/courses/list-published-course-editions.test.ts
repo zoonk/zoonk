@@ -10,7 +10,7 @@ describe(listPublishedCourseEditions, () => {
   it("lists every published edition in the course's family, itself included, and expires with any course in it", async () => {
     const [org, family] = await Promise.all([
       organizationFixture({ kind: "brand" }),
-      prisma.courseFamily.create({ data: {} }),
+      prisma.orm.public.CourseFamily.create({}),
     ]);
 
     const courses = await Promise.all([

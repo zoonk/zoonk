@@ -42,12 +42,11 @@ export async function placeInstrumentLevel(
     return {};
   }
 
-  const chapters = await prisma.courseChapter.findMany({
-    orderBy: [{ level: "asc" }, { position: "asc" }],
-    select: { chapterId: true },
-    take: countKnownChapters(getOwnLevel({ goal: context.goal })),
-    where: { courseId: outline.courseId },
-  });
+  const chapters = await prisma.orm.public.CourseChapter.where({ courseId: outline.courseId })
+    .orderBy([(row) => row.level.asc(), (row) => row.position.asc()])
+    .limit(countKnownChapters(getOwnLevel({ goal: context.goal })))
+    .select("chapterId")
+    .all();
 
   const known = new Set(chapters.map((chapter) => chapter.chapterId));
   const now = new Date();

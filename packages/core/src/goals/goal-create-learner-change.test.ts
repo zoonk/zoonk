@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -30,7 +30,7 @@ async function setup() {
 }
 
 async function versions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+  const saved = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
   return { inputVersion: saved.inputVersion };
 }
 
@@ -55,17 +55,17 @@ describe("new goal plan marks", () => {
     const created = await createOne();
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: created.id } }),
+      prisma.orm.public.Goal.where({ id: created.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "active", userId: day.user.id });
 
     await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: day.user.id } }),
+      prisma.orm.public.UserLearningProfile.where({ userId: day.user.id }).firstOrThrow(),
     ).resolves.toMatchObject({ activeGoalId: created.id });
 
     await expect(versions(day)).resolves.toStrictEqual(before);
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { goalId: created.id } }),
+      prisma.orm.public.Plan.where({ goalId: created.id }).firstOrThrow(),
     ).resolves.toMatchObject({ inputVersion: 0 });
   });
 
@@ -98,20 +98,20 @@ describe("new goal plan marks", () => {
     expect(created.isActive).toBe(false);
 
     await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: day.user.id } }),
+      prisma.orm.public.UserLearningProfile.where({ userId: day.user.id }).firstOrThrow(),
     ).resolves.toMatchObject({ activeGoalId: day.goal.id });
 
     await expect(versions(day)).resolves.toStrictEqual(before);
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { goalId: created.id } }),
+      prisma.orm.public.Plan.where({ goalId: created.id }).firstOrThrow(),
     ).resolves.toMatchObject({ inputVersion: 0 });
   });
 
   it("refuses a new goal's out-of-range date before writing anything", async () => {
     const day = await setup();
     const before = await versions(day);
-    const goals = await prisma.goal.findMany({ where: { userId: day.user.id } });
+    const goals = await prisma.orm.public.Goal.where({ userId: day.user.id }).all();
 
     await expect(
       createPathGoals({
@@ -122,22 +122,29 @@ describe("new goal plan marks", () => {
 
     await expect(versions(day)).resolves.toStrictEqual(before);
 
-    await expect(prisma.goal.findMany({ where: { userId: day.user.id } })).resolves.toStrictEqual(
-      goals,
-    );
+    await expect(
+      prisma.orm.public.Goal.where({ userId: day.user.id }).all(),
+    ).resolves.toStrictEqual(goals);
 
-    await expect(prisma.usageRecord.count({ where: { userId: day.user.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.UsageRecord.where({ userId: day.user.id })),
+    ).resolves.toBe(0);
 
-    await expect(prisma.plan.count({ where: { goal: { userId: day.user.id } } })).resolves.toBe(1);
+    await expect(
+      countRows(
+        prisma.orm.public.Plan.where((row) =>
+          row.goal.some((entry) => entry.userId.eq(day.user.id)),
+        ),
+      ),
+    ).resolves.toBe(1);
   });
 
   it("a real creation constraint failure rolls back the pause, the plan mark and the claim", async () => {
     const day = await setup();
 
-    const active = await prisma.goal.update({
-      data: { status: "active" },
-      where: { id: day.goal.id },
-    });
+    const active = await found(
+      prisma.orm.public.Goal.where({ id: day.goal.id }).updateAll({ status: "active" }),
+    );
 
     const before = await versions(day);
 
@@ -151,13 +158,16 @@ describe("new goal plan marks", () => {
         userId: day.user.id,
         viewer: { isGuest: false, tier: "free", userId: day.user.id },
       }),
-    ).rejects.toMatchObject({ code: "P2002" });
+    ).rejects.toSatisfy(isPrismaUniqueConstraintError);
 
     await expect(versions(day)).resolves.toStrictEqual(before);
-    await expect(prisma.usageRecord.count({ where: { userId: day.user.id } })).resolves.toBe(0);
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: day.goal.id } }),
+      countRows(prisma.orm.public.UsageRecord.where({ userId: day.user.id })),
+    ).resolves.toBe(0);
+
+    await expect(
+      prisma.orm.public.Goal.where({ id: day.goal.id }).firstOrThrow(),
     ).resolves.toStrictEqual(active);
   });
 });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -27,7 +27,7 @@ describe("instrument waitlist", () => {
       ).resolves.toStrictEqual({ status: "signInRequired" });
 
       await expect(
-        prisma.instrumentWaitlistEntry.count({ where: { userId: guest.id } }),
+        countRows(prisma.orm.public.InstrumentWaitlistEntry.where({ userId: guest.id })),
       ).resolves.toBe(0);
     });
 
@@ -52,7 +52,7 @@ describe("instrument waitlist", () => {
       });
 
       await expect(
-        prisma.instrumentWaitlistEntry.count({ where: { userId: user.id } }),
+        countRows(prisma.orm.public.InstrumentWaitlistEntry.where({ userId: user.id })),
       ).resolves.toBe(1);
     });
   });

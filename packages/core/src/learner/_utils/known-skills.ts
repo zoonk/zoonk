@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, prisma } from "@zoonk/db";
 import { announceSharedTestOuts } from "../../plans/announce-shared-test-outs";
 import { announceTestedOutItems } from "../../plans/announce-tested-out-items";
 import { unlessPlanConflict } from "../../plans/plan-conflict";
@@ -43,17 +43,16 @@ export async function markSkillsKnown({
       return 0;
     }
 
-    const created = await tx.learnerSkill.createMany({
-      data: objective.map((skillId) => ({ ...memory, skillId, userId })),
-      skipDuplicates: true,
-    });
+    const created = await tx.orm.public.LearnerSkill.createAndCount(
+      objective.map((skillId) => ({ ...memory, skillId, userId })),
+      { onConflict: "skip" },
+    );
 
-    const updated = await tx.learnerSkill.updateMany({
-      data: memory,
-      where: { reps: 0, skillId: { in: objective }, userId },
-    });
+    const updated = await tx.orm.public.LearnerSkill.where((row) =>
+      and(row.reps.eq(0), row.skillId.in(objective), row.userId.eq(userId)),
+    ).updateAndCount(memory);
 
-    return created.count + updated.count;
+    return created + updated;
   };
 
   if (transaction) {
@@ -99,7 +98,7 @@ export async function markPlanItemsTestedOut({
 }> {
   const empty = { changeId: null, lessonsSkipped: 0, planItemIds: [], planVersion: null };
 
-  const goal = await prisma.goal.findUnique({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).first();
 
   if (!goal) {
     return empty;
@@ -186,19 +185,20 @@ export async function forgetAssumedSkills({
     return;
   }
 
-  const answered = await tx.attempt.groupBy({
-    by: ["skillId"],
-    where: { skillId: { in: [...skillIds] }, userId },
-  });
+  const answered = await tx.orm.public.Attempt.where({ userId })
+    .where((attempt) => attempt.skillId.in([...skillIds]))
+    .select("skillId")
+    .distinct("skillId")
+    .all();
 
   const answeredIds = new Set(answered.map((attempt) => attempt.skillId));
 
-  const retainedPlans = await tx.plan.findMany({
-    where: {
-      goal: { status: { not: "archived" }, userId },
-      items: { some: { status: "testedOut" } },
-    },
-  });
+  const retainedPlans = await tx.orm.public.Plan.where((row) =>
+    and(
+      row.goal.some((entry) => and(entry.status.neq("archived"), entry.userId.eq(userId))),
+      row.items.some((entry) => entry.status.eq("testedOut")),
+    ),
+  ).all();
 
   const retained = await Promise.all(
     retainedPlans.map((plan) => loadGoalPlan(plan.goalId, undefined, { tx })),
@@ -210,15 +210,12 @@ export async function forgetAssumedSkills({
     ),
   );
 
-  await tx.learnerSkill.updateMany({
-    data: NEW_SKILL_MEMORY,
-    where: {
-      skillId: {
-        in: skillIds.filter(
-          (skillId) => !answeredIds.has(skillId) && !retainedSkillIds.has(skillId),
-        ),
-      },
-      userId,
-    },
-  });
+  await tx.orm.public.LearnerSkill.where((row) =>
+    and(
+      row.skillId.in(
+        skillIds.filter((skillId) => !answeredIds.has(skillId) && !retainedSkillIds.has(skillId)),
+      ),
+      row.userId.eq(userId),
+    ),
+  ).updateAndCount(NEW_SKILL_MEMORY);
 }

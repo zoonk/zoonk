@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { answerFromMaterial } from "@zoonk/ai/tasks/material/answer-from-material";
-import { prisma } from "@zoonk/db";
+import { and, countRows, prisma } from "@zoonk/db";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -74,7 +74,10 @@ describe(answerMaterialQuestion, () => {
     ).resolves.toStrictEqual({ status: "materialReading" });
 
     expect(answerFromMaterial).not.toHaveBeenCalled();
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+    await expect(countRows(prisma.orm.public.UsageRecord.where({ userId: user.id }))).resolves.toBe(
+      0,
+    );
   });
 
   it("answers from the learner's own material with the slides it came from", async () => {
@@ -101,7 +104,7 @@ describe(answerMaterialQuestion, () => {
     );
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "tutorMessage", userId: user.id } }),
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "tutorMessage", userId: user.id })),
     ).resolves.toBe(1);
   });
 
@@ -126,14 +129,16 @@ describe(answerMaterialQuestion, () => {
     expect(answerFromMaterial).toHaveBeenCalledTimes(3);
 
     await expect(
-      prisma.usageRecord.count({
-        where: {
-          costMicros: { gt: 0 },
-          kind: "tutorMessage",
-          releasedAt: { not: null },
-          userId: user.id,
-        },
-      }),
+      countRows(
+        prisma.orm.public.UsageRecord.where((row) =>
+          and(
+            row.costMicros.gt(0),
+            row.kind.eq("tutorMessage"),
+            row.releasedAt.isNotNull(),
+            row.userId.eq(user.id),
+          ),
+        ),
+      ),
     ).resolves.toBe(2);
   });
 

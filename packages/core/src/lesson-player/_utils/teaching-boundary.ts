@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, or } from "@zoonk/db";
 import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
 import { type BlockPayload, readBlockPayload } from "../../sessions/block-payload";
 import { type lockRunBlock } from "./lesson-study-block";
@@ -52,17 +52,17 @@ export async function markTeachingBoundary({
   const survivor = await loadSkillSurvivors(skillIds, tx);
   const skills = [...new Set(skillIds.map((skillId) => survivor(skillId)))];
 
-  await tx.learnerSkill.createMany({
-    data: skills.map((skillId) => ({ helpedAt: completedAt, skillId, userId })),
-    skipDuplicates: true,
-  });
+  await tx.orm.public.LearnerSkill.createAndCount(
+    skills.map((skillId) => ({ helpedAt: completedAt, skillId, userId })),
+    { onConflict: "skip" },
+  );
 
-  await tx.learnerSkill.updateMany({
-    data: { helpedAt: completedAt },
-    where: {
-      OR: [{ helpedAt: null }, ...(refresh ? [{ helpedAt: { lt: completedAt } }] : [])],
-      skillId: { in: skills },
-      userId,
-    },
-  });
+  await tx.orm.public.LearnerSkill.where({ userId })
+    .where((skill) =>
+      and(
+        skill.skillId.in(skills),
+        or(skill.helpedAt.isNull(), ...(refresh ? [skill.helpedAt.lt(completedAt)] : [])),
+      ),
+    )
+    .updateAndCount({ helpedAt: completedAt });
 }

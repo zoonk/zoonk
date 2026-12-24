@@ -13,10 +13,13 @@ export async function getSpeakingLevel({
   targetLanguage: string;
   userId: string;
 }): Promise<CefrLevel> {
-  const row = await prisma.languageSkillLevel.findUnique({
-    select: { score: true },
-    where: { userLanguageSkill: { language: targetLanguage, skill: "speaking", userId } },
-  });
+  const row = await prisma.orm.public.LanguageSkillLevel.where({
+    language: targetLanguage,
+    skill: "speaking",
+    userId,
+  })
+    .select("score")
+    .first();
 
   return toSpeakingLevel({ goal, score: row?.score ?? null });
 }

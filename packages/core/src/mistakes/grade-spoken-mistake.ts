@@ -57,9 +57,10 @@ export async function gradeSpokenMistake({
 
   const { userId } = learner;
 
-  const mistake = await prisma.mistake.findFirst({
-    where: { ...visibleMistakeWhere, ...mistakesOf(learner), id: fields.mistakeId },
-  });
+  const mistake = await prisma.orm.public.Mistake.where(visibleMistakeWhere)
+    .where(mistakesOf(learner))
+    .where({ id: fields.mistakeId })
+    .first();
 
   if (!mistake) {
     return { status: "notFound" };

@@ -6,7 +6,7 @@ import { getCertificatesCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { getSession } from "../users/get-session";
 import { loadCertificatePlan, writeFinishedUnits } from "./_utils/award-course-certificate";
-import { CERTIFICATE_FACTS_INCLUDE, toOwnedCertificateFacts } from "./_utils/certificate-facts";
+import { toOwnedCertificateFacts, withCertificateFacts } from "./_utils/certificate-facts";
 import { type OwnedCertificateFacts } from "./certificate-contract";
 
 export type ClaimCourseCertificateResult =
@@ -34,10 +34,7 @@ export async function claimCourseCertificate(
 
   const userId = session.user.id;
 
-  const owned = await prisma.goal.findFirst({
-    select: { id: true },
-    where: { id: goalId, userId },
-  });
+  const owned = await prisma.orm.public.Goal.where({ id: goalId, userId }).select("id").first();
 
   if (!owned) {
     return { status: "notFound" };
@@ -56,10 +53,10 @@ export async function claimCourseCertificate(
     revalidateCacheTags([getCertificatesCacheTag(userId)]);
   }
 
-  const rows = await prisma.certificate.findMany({
-    include: CERTIFICATE_FACTS_INCLUDE,
-    where: { key: { in: claimed.keys }, kind: "course", userId },
-  });
+  const rows = await prisma.orm.public.Certificate.where({ kind: "course", userId })
+    .where((row) => row.key.in(claimed.keys))
+    .with(withCertificateFacts)
+    .all();
 
   if (rows.length === 0) {
     return { status: "notFinished" };

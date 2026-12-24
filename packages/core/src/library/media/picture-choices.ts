@@ -1,6 +1,6 @@
 import "server-only";
 import { letters, readPictureChoices } from "@zoonk/ai/tasks/images/image-choice";
-import { prisma } from "@zoonk/db";
+import { and, found, prisma, queryRows, sql } from "@zoonk/db";
 import { seededShuffle } from "@zoonk/utils/seeded-random";
 import sharp from "sharp";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
@@ -20,10 +20,10 @@ export async function checkPictureChoices({
   stepId: string;
   links: Link[];
 }) {
-  const step = await prisma.step.findUnique({
-    select: { content: true, kind: true, optionPictures: true, pictureRemovedAt: true },
-    where: { id: stepId },
-  });
+  const step = await prisma.orm.public.Step.where({ id: stepId })
+    .select("content", "kind", "pictureRemovedAt")
+    .include("optionPictures")
+    .first();
 
   if (!step || step.kind !== "check" || step.pictureRemovedAt) {
     return null;
@@ -41,10 +41,11 @@ export async function checkPictureChoices({
     [...step.optionPictures, ...links].map((link) => [link.optionId, link.mediaAssetId]),
   );
 
-  const assets = await prisma.mediaAsset.findMany({
-    select: { id: true, url: true },
-    where: { checkOwedAt: null, id: { in: [...byId.values()] }, kind: "image" },
-  });
+  const assets = await prisma.orm.public.MediaAsset.where((row) =>
+    and(row.checkOwedAt.isNull(), row.id.in([...byId.values()]), row.kind.eq("image")),
+  )
+    .select("id", "url")
+    .all();
 
   const shuffled = seededShuffle(options, stepId);
 
@@ -89,13 +90,16 @@ export async function releasePictureChoices({
   stepId: string;
   review: Awaited<ReturnType<typeof checkPictureChoices>>;
 }) {
-  const step = await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM library_steps WHERE id = ${stepId}::uuid FOR UPDATE`;
+  const step = await prisma.transaction(async (tx) => {
+    await queryRows(
+      sql`SELECT id FROM library_steps WHERE id = ${stepId}::uuid FOR UPDATE`,
+      {},
+      tx,
+    );
 
-    const current = await tx.step.findUnique({
-      select: { content: true, kind: true, lessonId: true, pictureRemovedAt: true },
-      where: { id: stepId },
-    });
+    const current = await tx.orm.public.Step.where({ id: stepId })
+      .select("content", "kind", "lessonId", "pictureRemovedAt")
+      .first();
 
     if (!current || current.kind !== "check" || current.pictureRemovedAt) {
       return null;
@@ -105,9 +109,11 @@ export async function releasePictureChoices({
 
     const assets =
       review &&
-      (await tx.$queryRaw<
-        { id: string; url: string }[]
-      >`SELECT id,url FROM media_assets WHERE id = ANY(${pictures.map((picture) => picture.mediaAssetId)}::uuid[]) AND check_owed_at IS NULL FOR SHARE`);
+      (await queryRows(
+        sql`SELECT id,url FROM media_assets WHERE id = ANY(${pictures.map((picture) => picture.mediaAssetId)}::uuid[]) AND check_owed_at IS NULL FOR SHARE`,
+        { id: "pg/text@1", url: "pg/text@1" },
+        tx,
+      ));
 
     const passed = Boolean(
       assets &&
@@ -117,14 +123,16 @@ export async function releasePictureChoices({
       ),
     );
 
-    await tx.stepOptionPicture.deleteMany({ where: { stepId } });
+    await tx.orm.public.StepOptionPicture.where({ stepId }).deleteAndCount();
 
     if (passed) {
-      await tx.stepOptionPicture.createMany({
-        data: pictures.map(({ mediaAssetId, optionId }) => ({ mediaAssetId, optionId, stepId })),
-      });
+      await tx.orm.public.StepOptionPicture.createAndCount(
+        pictures.map(({ mediaAssetId, optionId }) => ({ mediaAssetId, optionId, stepId })),
+      );
     } else {
-      await tx.step.update({ data: { pictureRemovedAt: new Date() }, where: { id: stepId } });
+      await found(
+        tx.orm.public.Step.where({ id: stepId }).updateAll({ pictureRemovedAt: new Date() }),
+      );
     }
 
     return { lessonId: current.lessonId, passed };

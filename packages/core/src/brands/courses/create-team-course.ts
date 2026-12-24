@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, found, prisma } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { normalizeString } from "@zoonk/utils/string";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -33,18 +33,16 @@ export async function createTeamCourse({
   title: string;
   userId: string;
 }): Promise<string> {
-  return prisma.$transaction(async (tx) => {
+  return prisma.transaction(async (tx) => {
     await lockCourseHome({ homeId: organizationId, transaction: tx });
 
-    const existing = await tx.course.findFirst({
-      where: {
-        ...TEAM_COURSE,
-        archivedAt: null,
-        language,
-        normalizedTitle: normalizeString(title),
-        organizationId,
-      },
-    });
+    const existing = await tx.orm.public.Course.where({
+      ...TEAM_COURSE,
+      archivedAt: null,
+      language,
+      normalizedTitle: normalizeString(title),
+      organizationId,
+    }).first();
 
     if (existing) {
       return existing.id;
@@ -79,10 +77,13 @@ export async function oweTeamCourse({
   organizationId: string;
   userId: string;
 }): Promise<string | null> {
-  return prisma.$transaction(async (tx) => {
-    const course = await tx.course.findFirst({
-      where: { ...TEAM_COURSE, archivedAt: null, id: courseId, organizationId },
-    });
+  return prisma.transaction(async (tx) => {
+    const course = await tx.orm.public.Course.where({
+      ...TEAM_COURSE,
+      archivedAt: null,
+      id: courseId,
+      organizationId,
+    }).first();
 
     if (!course) {
       return null;
@@ -90,7 +91,10 @@ export async function oweTeamCourse({
 
     if (course.outlineStatus === "failed") {
       await oweWriting(tx, { courseId, userId });
-      await tx.course.update({ data: { outlineStatus: "pending" }, where: { id: courseId } });
+
+      await found(
+        tx.orm.public.Course.where({ id: courseId }).updateAll({ outlineStatus: "pending" }),
+      );
     }
 
     return courseId;

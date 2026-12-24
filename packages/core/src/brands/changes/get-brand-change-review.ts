@@ -1,7 +1,14 @@
 import "server-only";
 import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
-import { type ContentFix, type ContentFixStatus, type ContentFixUnit, prisma } from "@zoonk/db";
+import {
+  type ContentFix,
+  type ContentFixStatus,
+  type ContentFixUnit,
+  and,
+  countRows,
+  prisma,
+} from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { brandTeamTag } from "../../cache/tags";
@@ -162,14 +169,13 @@ export async function getBrandChangeReview({
   "use cache: private";
 
   const fixes = isUuid(batchId)
-    ? await prisma.contentFix.findMany({
-        include: {
-          proposer: { select: { email: true, image: true, name: true } },
-          revertedBy: { select: { id: true }, where: { status: "applied" } },
-        },
-        orderBy: { id: "asc" },
-        where: { batchId, organizationId: { not: null } },
-      })
+    ? await prisma.orm.public.ContentFix.where((row) =>
+        and(row.batchId.eq(batchId), row.organizationId.isNotNull()),
+      )
+        .orderBy((row) => row.id.asc())
+        .include("proposer", (proposer) => proposer.select("email", "image", "name"))
+        .include("revertedBy", (revertedBy) => revertedBy.where({ status: "applied" }).select("id"))
+        .all()
     : [];
 
   const [first] = fixes;
@@ -209,17 +215,16 @@ export async function getBrandChangeReview({
       units: fixes,
       viewer: actor,
     }),
-    prisma.organization.findUniqueOrThrow({
-      select: { brandSite: { select: { color: true } }, logo: true, name: true },
-      where: { id: organizationId },
-    }),
-    prisma.passkey.count({ where: { userId: actor.userId } }),
+    prisma.orm.public.Organization.where({ id: organizationId })
+      .select("logo", "name")
+      .include("brandSite", (brandSite) => brandSite.select("color"))
+      .firstOrThrow(),
+    countRows(prisma.orm.public.Passkey.where({ userId: actor.userId })),
     first.proposerClientId === DASHBOARD_CLIENT
       ? null
-      : prisma.oauthClient.findUnique({
-          select: { name: true },
-          where: { clientId: first.proposerClientId },
-        }),
+      : prisma.orm.public.OauthClient.where({ clientId: first.proposerClientId })
+          .select("name")
+          .first(),
   ]);
 
   const rewrites = parsed

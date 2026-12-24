@@ -22,7 +22,7 @@ export async function loadMissing(
   { examBlueprintId, incoming, language }: ExamLanguage,
   db: TransactionClient,
 ) {
-  const blueprint = await db.examBlueprint.findUnique({ where: { id: examBlueprintId } });
+  const blueprint = await db.orm.public.ExamBlueprint.where({ id: examBlueprintId }).first();
 
   if (!blueprint) {
     return null;
@@ -40,27 +40,24 @@ export async function loadMissing(
 
   const [sources, notices, cutoffs, weights, row] = await Promise.all([
     dateSourceWords(db, official),
-    db.sourceChangeNotice.findMany({ select: { message: true }, where: { examBlueprintId } }),
-    db.targetCutoff.findMany({
-      select: { edition: true, quota: true, sourceTitle: true },
-      where: { examBlueprintId, status: "found" },
-    }),
-    db.examCourseWeights.findMany({
-      select: { edition: true, sourceTitle: true },
-      where: { examBlueprintId, status: "found" },
-    }),
-    db.examBlueprintWords.findUnique({
-      select: {
-        registered: true,
-        wordedAt: true,
-        wordingDue: true,
-        wordingFailedAt: true,
-        wordingInput: true,
-        wordingOwner: true,
-        words: true,
-      },
-      where: { blueprintLanguage: { examBlueprintId, language } },
-    }),
+    db.orm.public.SourceChangeNotice.where({ examBlueprintId }).select("message").all(),
+    db.orm.public.TargetCutoff.where({ examBlueprintId, status: "found" })
+      .select("edition", "quota", "sourceTitle")
+      .all(),
+    db.orm.public.ExamCourseWeights.where({ examBlueprintId, status: "found" })
+      .select("edition", "sourceTitle")
+      .all(),
+    db.orm.public.ExamBlueprintWords.where({ examBlueprintId, language })
+      .select(
+        "registered",
+        "wordedAt",
+        "wordingDue",
+        "wordingFailedAt",
+        "wordingInput",
+        "wordingOwner",
+        "words",
+      )
+      .first(),
   ]);
 
   const exam: ExamText = {

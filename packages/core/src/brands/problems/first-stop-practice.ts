@@ -4,7 +4,7 @@ import {
   writeFirstStopPractice,
 } from "@zoonk/ai/tasks/brands/write-first-stop-practice";
 import { type QuickExplanation } from "@zoonk/ai/tasks/explain/quick-explanation";
-import { prisma } from "@zoonk/db";
+import { and, jsonAt, prisma } from "@zoonk/db";
 import { hasFinishedLesson } from "../../lesson-player/_utils/lesson-runs";
 import { type LibraryProvenance } from "../../library/_utils/library-rows";
 import { PRACTICE_KEY_END } from "../../library/_utils/made-here";
@@ -100,28 +100,40 @@ export async function findReadyPractice({
   organizationId?: string;
   userId: string;
 }): Promise<{ lessonId: string; title: string } | null> {
-  const stops = await prisma.planItem.findMany({
-    select: { lesson: { select: { identityKey: true } } },
-    where: {
-      facts: { equals: true, path: ["firstStop"] },
-      plan: {
-        goal: { organizationId: organizationId ?? { not: null }, userId },
-        items: { some: { lessonId } },
-      },
-    },
-  });
+  const stops = await prisma.orm.public.PlanItem.where((row, tools) =>
+    and(
+      jsonAt(tools, row.facts, ["firstStop"]).eq(true),
+      row.plan.some((plan) =>
+        and(
+          plan.goal.some((goal) =>
+            and(
+              organizationId === undefined
+                ? goal.organizationId.isNotNull()
+                : goal.organizationId.eq(organizationId),
+              goal.userId.eq(userId),
+            ),
+          ),
+          plan.items.some((item) => item.lessonId.eq(lessonId)),
+        ),
+      ),
+    ),
+  )
+    .select("id")
+    .include("lesson", (lesson) => lesson.select("identityKey"))
+    .all();
 
-  const practice = await prisma.lesson.findFirst({
-    orderBy: { createdAt: "desc" },
-    select: { id: true, title: true },
-    where: {
-      contentStatus: "completed",
-      identityKey: {
-        in: stops.flatMap(({ lesson }) => (lesson ? getPracticeKey(lesson.identityKey) : [])),
-      },
-      ownerId: userId,
-    },
-  });
+  const practice = await prisma.orm.public.Lesson.where((row) =>
+    and(
+      row.contentStatus.eq("completed"),
+      row.identityKey.in(
+        stops.flatMap(({ lesson }) => (lesson ? getPracticeKey(lesson.identityKey) : [])),
+      ),
+      row.ownerId.eq(userId),
+    ),
+  )
+    .orderBy((row) => row.createdAt.desc())
+    .select("id", "title")
+    .first();
 
   return practice && !(await hasFinishedLesson({ lessonId: practice.id, userId }))
     ? { lessonId: practice.id, title: practice.title }

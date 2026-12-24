@@ -1,6 +1,6 @@
 import "server-only";
 import { type LibraryIdentityCandidate } from "@zoonk/ai/tasks/identity/library-identity-subject";
-import { type Course, type TransactionClient, prisma, sql } from "@zoonk/db";
+import { type Course, type TransactionClient, and, prisma, sql } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
@@ -18,20 +18,21 @@ export async function findCourseByTitle(
   request: CourseTitleRequest,
   client: TransactionClient = prisma,
 ): Promise<Course | null> {
-  return client.course.findFirst({
-    orderBy: { createdAt: "asc" },
-    where: {
-      ...(request.ownerId
-        ? { userId: request.ownerId, visibility: "private" }
-        : { organization: { slug: AI_ORG_SLUG }, visibility: "public" }),
-      audience: request.audience ?? null,
-      country: getContentCountryScope(request),
-      instrument: null,
-      language: request.language,
-      normalizedTitle: normalizeString(request.title),
-      targetLanguage: request.targetLanguage,
-    },
-  });
+  return client.orm.public.Course.where({
+    audience: request.audience ?? null,
+    country: getContentCountryScope(request),
+    instrument: null,
+    language: request.language,
+    normalizedTitle: normalizeString(request.title),
+    targetLanguage: request.targetLanguage,
+  })
+    .where((course) =>
+      request.ownerId
+        ? and(course.userId.eq(request.ownerId), course.visibility.eq("private"))
+        : and(course.organization.some({ slug: AI_ORG_SLUG }), course.visibility.eq("public")),
+    )
+    .orderBy((row) => row.createdAt.asc())
+    .first();
 }
 
 async function findExactCourse(request: CourseIdentityRequest): Promise<string | null> {
@@ -46,7 +47,7 @@ async function findCourseCandidateIds({
   request: CourseIdentityRequest;
   search: TextSearch;
 }): Promise<string[]> {
-  const organization = await prisma.organization.findUnique({ where: { slug: AI_ORG_SLUG } });
+  const organization = await prisma.orm.public.Organization.where({ slug: AI_ORG_SLUG }).first();
 
   if (!organization) {
     return [];
@@ -68,7 +69,7 @@ async function findCourseCandidateIds({
 export async function loadCourseCandidates(
   ids: readonly string[],
 ): Promise<LibraryIdentityCandidate[]> {
-  const courses = await prisma.course.findMany({ where: { id: { in: [...ids] } } });
+  const courses = await prisma.orm.public.Course.where((row) => row.id.in([...ids])).all();
 
   return courses.map((course) => ({
     id: course.id,

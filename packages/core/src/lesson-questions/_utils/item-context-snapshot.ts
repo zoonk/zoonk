@@ -1,9 +1,10 @@
 import "server-only";
 import { type ItemScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
-import { type Attempt, prisma } from "@zoonk/db";
+import { type Attempt, and, jsonAt, or, prisma, related } from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
-import { ITEM_SET_INCLUDE, toItemSetView } from "../../library/items/item-sets";
+import { withItemSet } from "../../library/items/item-relations";
+import { toItemSetView } from "../../library/items/item-sets";
 import { itemsReadableBy } from "../../library/items/question-bank";
 import { mistakesOf, visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import {
@@ -34,12 +35,16 @@ async function findQuestionBlock({
   itemId: string;
   learner: LearnerScope;
 }) {
-  const block = await prisma.studySessionBlock.findFirst({
-    where: {
-      id: blockId,
-      session: { ...(organizationId && { goal: { organizationId } }), userId },
-    },
-  });
+  const block = await prisma.orm.public.StudySessionBlock.where({ id: blockId })
+    .where((row) =>
+      row.session.some((session) =>
+        and(
+          session.userId.eq(userId),
+          ...(organizationId ? [session.goal.some({ organizationId })] : []),
+        ),
+      ),
+    )
+    .first();
 
   if (!block) {
     return null;
@@ -72,14 +77,15 @@ function findLatestAnswer({
   sessionId: string | null;
   userId: string;
 }) {
-  return prisma.attempt.findFirst({
-    orderBy: { answeredAt: "desc" },
-    where: {
-      userId,
-      ...(mistakeId ? { answer: { equals: mistakeId, path: ["practiceMistakeId"] } } : { itemId }),
-      ...(sessionId ? { studySessionId: sessionId } : {}),
-    },
-  });
+  return prisma.orm.public.Attempt.where({ userId })
+    .where((attempt, tools) =>
+      mistakeId
+        ? jsonAt(tools, attempt.answer, ["practiceMistakeId"]).eq(mistakeId)
+        : attempt.itemId.eq(itemId),
+    )
+    .with((attempts) => sessionId && attempts.where({ studySessionId: sessionId }))
+    .orderBy((attempt) => attempt.answeredAt.desc())
+    .first();
 }
 
 function describeAnswer({
@@ -119,17 +125,20 @@ async function buildMistakeItemContext({
   context,
   itemId,
   learner,
+  mistakeId,
 }: {
   context: LessonQuestionItemContext;
   itemId: string;
   learner: LearnerScope;
+  mistakeId: string;
 }): Promise<ItemScopeContext | null> {
   const { userId } = learner;
 
-  const mistake = await prisma.mistake.findFirst({
-    include: { skill: { select: { name: true } } },
-    where: { ...visibleMistakeWhere, ...mistakesOf(learner), id: context.mistakeId },
-  });
+  const mistake = await prisma.orm.public.Mistake.where({ id: mistakeId })
+    .where(visibleMistakeWhere)
+    .where(mistakesOf(learner))
+    .include("skill", (skill) => skill.select("name"))
+    .first();
 
   const replay = mistake ? await loadMistakeReplay({ mistake, userId }) : null;
 
@@ -173,28 +182,35 @@ export async function buildItemContextSnapshot({
   const { organizationId, userId } = learner;
 
   if (context.mistakeId) {
-    return buildMistakeItemContext({ context, itemId, learner });
+    return buildMistakeItemContext({ context, itemId, learner, mistakeId: context.mistakeId });
   }
 
   const [row, block] = await Promise.all([
-    prisma.item.findFirst({
-      include: { ...ITEM_SET_INCLUDE, skill: { select: { name: true } } },
-      where: {
-        AND: [itemsReadableBy(userId), organizationId ? { organizationId } : {}],
-        id: itemId,
-        skill: libraryRowsVisibleTo(userId),
-        ...(context.blockId
-          ? {}
-          : {
-              OR: [
-                { attempts: { some: { userId } } },
-                // A handed-in paper's answers become attempts a moment later, once it settles.
-                { mockUses: { some: { mockExam: { status: "handedIn" }, userId } } },
-                { skill: { mistakes: { some: { ...visibleMistakeWhere, userId } } } },
-              ],
-            }),
-      },
-    }),
+    prisma.orm.public.Item.where({ id: itemId })
+      .where(itemsReadableBy(userId))
+      .where((question) => question.skill.some(libraryRowsVisibleTo(userId)))
+      .with((items) => organizationId && items.where({ organizationId }))
+      .with(
+        (items) =>
+          !context.blockId &&
+          items.where((question, tools) =>
+            or(
+              question.attempts.some({ userId }),
+              // A handed-in paper's answers become attempts a moment later, once it settles.
+              question.mockUses.some((use) =>
+                and(use.userId.eq(userId), use.mockExam.some({ status: "handedIn" })),
+              ),
+              question.skill.some((skill) =>
+                skill.mistakes.some((mistake) =>
+                  and(visibleMistakeWhere(mistake, tools), mistake.userId.eq(userId)),
+                ),
+              ),
+            ),
+          ),
+      )
+      .with(withItemSet)
+      .include("skill", (skill) => skill.select("name"))
+      .first(),
     context.blockId ? findQuestionBlock({ blockId: context.blockId, itemId, learner }) : null,
   ]);
 
@@ -217,7 +233,7 @@ export async function buildItemContextSnapshot({
     question: describeQuestion(toSessionQuestion({ blockId, item, ...order })),
     scope: { kind: "item" },
     set: toItemSetView({ item: row })?.text ?? null,
-    skill: row.skill.name,
+    skill: related(row.skill).name,
     version: 1,
   };
 }

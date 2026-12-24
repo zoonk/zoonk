@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type Plan, type TransactionClient } from "@zoonk/db";
+import { type Goal, type Plan, type TransactionClient, found } from "@zoonk/db";
 import { type FollowUp } from "../../../follow-ups/follow-up-contract";
 import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { readCourseProbes } from "./course-placement-bank";
@@ -23,7 +23,7 @@ export async function getPlacementPreparation({
     return [];
   }
 
-  await tx.plan.update({ data: { placementPreparedAt: null }, where: { id: plan.id } });
+  await found(tx.orm.public.Plan.where({ id: plan.id }).updateAll({ placementPreparedAt: null }));
 
   const topics = goal.kind === "learn" ? await readCourseProbes(goal, tx) : null;
 

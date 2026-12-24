@@ -38,25 +38,23 @@ async function askedCompany({ subscribes = true }: { subscribes?: boolean } = {}
   const session = { createdAt: new Date(), expiresAt: new Date("2099-01-01"), id: randomUUID() };
 
   await Promise.all([
-    prisma.brandDomain.create({
-      data: {
-        challenge: randomUUID(),
-        hostname: ownDomain,
-        organizationId,
-        verifiedAt: new Date(),
-      },
+    prisma.orm.public.BrandDomain.create({
+      challenge: randomUUID(),
+      hostname: ownDomain,
+      organizationId,
+      verifiedAt: new Date(),
     }),
-    prisma.brandOpening.create({
-      data: {
-        applyUrl: "https://halden.example/apply",
-        organizationId,
-        slug: "mechanic",
-        title: "Mechanic",
-      },
+    prisma.orm.public.BrandOpening.create({
+      applyUrl: "https://halden.example/apply",
+      organizationId,
+      slug: "mechanic",
+      title: "Mechanic",
     }),
     subscribes &&
-      prisma.subscription.create({
-        data: { plan: "brand", referenceId: organizationId, status: "active" },
+      prisma.orm.public.Subscription.create({
+        plan: "brand",
+        referenceId: organizationId,
+        status: "active",
       }),
   ]);
 
@@ -80,8 +78,8 @@ async function askedCompany({ subscribes = true }: { subscribes?: boolean } = {}
     brandSlug,
     ownDomain,
     readConsent: () =>
-      prisma.brandPerson
-        .findUnique({ where: { organizationUser: { organizationId, userId: user.id } } })
+      prisma.orm.public.BrandPerson.where({ organizationId, userId: user.id })
+        .first()
         .then((person) => person?.consentedAt ?? null),
     starts: {
       job: (agreed?: boolean) =>

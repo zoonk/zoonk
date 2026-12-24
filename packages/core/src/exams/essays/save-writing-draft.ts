@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
@@ -27,20 +27,20 @@ export async function saveWritingDraft({
 
   const userId = actor.user.id;
 
-  return prisma.$transaction(async (tx) => {
+  const organizationId = actor.site?.organizationId;
+
+  return prisma.transaction(async (tx) => {
     await markLearnerChanged(tx, { userId });
     await lockUsageForViewer({ transaction: tx, userId });
 
-    const block = await tx.studySessionBlock.findFirst({
-      where: {
-        id: blockId,
-        kind: "produce",
-        session: {
-          userId,
-          ...(actor.site && { goal: { organizationId: actor.site.organizationId } }),
-        },
-      },
-    });
+    const block = await tx.orm.public.StudySessionBlock.where({ id: blockId, kind: "produce" })
+      .where((row) => row.session.some({ userId }))
+      .with(
+        (query) =>
+          organizationId &&
+          query.where((row) => row.session.some((day) => day.goal.some({ organizationId }))),
+      )
+      .first();
 
     if (!block || block.status === "skipped") {
       return { status: "notFound" as const };
@@ -54,10 +54,12 @@ export async function saveWritingDraft({
       return { status: "notFound" as const };
     }
 
-    const submitted = await tx.attempt.findFirst({
-      select: { id: true },
-      where: { id: getWritingAttemptId({ admissionId: input.admissionId, itemId }), userId },
-    });
+    const submitted = await tx.orm.public.Attempt.where({
+      id: getWritingAttemptId({ admissionId: input.admissionId, itemId }),
+      userId,
+    })
+      .select("id")
+      .first();
 
     if (submitted) {
       return { status: "alreadySubmitted" as const };
@@ -75,10 +77,11 @@ export async function saveWritingDraft({
 
     const draft = { revision: current.revision + 1, text: input.text };
 
-    await tx.studySessionBlock.update({
-      data: { payload: { ...payload, writing: { ...writing, draft } } },
-      where: { id: blockId },
-    });
+    await found(
+      tx.orm.public.StudySessionBlock.where({ id: blockId }).updateAll({
+        payload: { ...payload, writing: { ...writing, draft } },
+      }),
+    );
 
     return { draft: { ...draft, admissionId: input.admissionId }, status: "ready" as const };
   });

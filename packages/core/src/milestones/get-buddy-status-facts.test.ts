@@ -101,7 +101,7 @@ describe("Buddy request facts", () => {
       });
 
       await expect(
-        prisma.studySession.findUniqueOrThrow({ where: { id: saved.id } }),
+        prisma.orm.public.StudySession.where({ id: saved.id }).firstOrThrow(),
       ).resolves.toMatchObject({ goalId: selected.id, localDate: TODAY, missions: NO_MISSIONS });
     },
   );

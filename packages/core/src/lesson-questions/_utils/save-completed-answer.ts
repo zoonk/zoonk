@@ -32,29 +32,23 @@ export function saveCompletedAnswer({
   };
 
   return writeLearnerChange({ userId: learner.userId }, async (transaction) => {
-    const updated = await transaction.lessonQuestion.updateMany({
-      data: {
+    const updated = await transaction.orm.public.LessonQuestion.where(questionsOf(learner))
+      .where({ generationRevision: revision, id: questionId, status: "running" })
+      .updateAndCount({
         ...provenance,
         answer: completion.answer,
         finishReason: completion.finishReason,
         provider: completion.provider,
         status: "completed",
-      },
-      where: {
-        generationRevision: revision,
-        id: questionId,
-        status: "running",
-        ...questionsOf(learner),
-      },
-    });
+      });
 
-    if (updated.count === 0) {
+    if (updated === 0) {
       return unchanged({ count: 0 });
     }
 
-    const question = await transaction.lessonQuestion.findUniqueOrThrow({
-      where: { id: questionId },
-    });
+    const question = await transaction.orm.public.LessonQuestion.where({
+      id: questionId,
+    }).firstOrThrow();
 
     const key = shareAnswer && getSharedAnswerKey({ hasPriorTurns: false, question });
 
@@ -69,6 +63,6 @@ export function saveCompletedAnswer({
       });
     }
 
-    return { count: updated.count };
+    return { count: updated };
   });
 }

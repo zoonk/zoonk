@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { publishLessonVersion } from "../_test-utils/publish-lesson-version";
 import { setupPlayableLesson } from "./_test-utils/playable-lesson-setup";
@@ -56,10 +56,12 @@ describe("screens the app can't show", () => {
     });
 
     await expect(
-      prisma.attempt.count({ where: { stepId: unplayable.id, userId: setup.user.id } }),
+      countRows(prisma.orm.public.Attempt.where({ stepId: unplayable.id, userId: setup.user.id })),
     ).resolves.toBe(0);
 
-    await expect(prisma.mistake.count({ where: { userId: setup.user.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.Mistake.where({ userId: setup.user.id })),
+    ).resolves.toBe(0);
   });
 
   it("finishes the cached version the app opened after the lesson was rewritten", async () => {

@@ -1,3 +1,4 @@
+import { toJson } from "@zoonk/db";
 import { numberedCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { keepPictures, toProvenance } from "./published-versions";
@@ -19,6 +20,7 @@ describe(keepPictures, () => {
     const previous = [
       {
         ...screen(numberedCheckContent),
+        content: toJson(numberedCheckContent),
         ...provenance,
         mediaAssetId: "asset",
         sourceId: null,
@@ -46,7 +48,12 @@ describe(keepPictures, () => {
 });
 
 describe(toProvenance, () => {
-  const step = { ...screen(numberedCheckContent), ...provenance, mediaAssetId: null };
+  const step = {
+    ...screen(numberedCheckContent),
+    content: toJson(numberedCheckContent),
+    ...provenance,
+    mediaAssetId: null,
+  };
 
   it("keeps a screen cited before versions were recorded as a read of unknown version", () => {
     expect(toProvenance({ ...step, sourceId: "law", sources: [] }).sources).toStrictEqual([

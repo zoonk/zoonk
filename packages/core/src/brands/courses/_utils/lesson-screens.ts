@@ -5,6 +5,7 @@ import {
   type StepKind,
   type TutorSharedAnswer,
   prisma,
+  related,
 } from "@zoonk/db";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { OWN_FILES_WEB_PATH, toOwnFileUrl } from "@zoonk/utils/user-blobs";
@@ -18,8 +19,8 @@ import { type LessonIcon } from "../../../library/icons/lesson-icon-contract";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { readSavedStepMarks } from "../../../library/marks/step-marks";
 import {
+  CITED_SOURCE,
   type SourceCitation,
-  citedSourceSelect,
   toSourceCitation,
 } from "../../../library/sources/source-citation";
 import { type SavedAnswer } from "../saved-answer";
@@ -91,19 +92,20 @@ function readVisual(content: unknown): LessonVisual | null {
 
 /** A lesson's screens now, with what people read and get back on each. */
 export function findEditedSteps(lessonId: string) {
-  return prisma.step.findMany({
-    include: {
-      answerExplanations: { orderBy: { id: "asc" } },
-      item: { select: { format: true } },
-      mediaAsset: { select: { id: true, url: true } },
-      optionPictures: { include: { mediaAsset: { select: { url: true } } } },
-      sharedTutorAnswers: { orderBy: { id: "asc" } },
-      source: { select: citedSourceSelect },
-      tutorFigures: { orderBy: { id: "asc" }, where: { status: "ready" } },
-    },
-    orderBy: { position: "asc" },
-    where: { lessonId, ...CURRENT_STEPS },
-  });
+  return prisma.orm.public.Step.where({ lessonId, ...CURRENT_STEPS })
+    .include("answerExplanations", (rows) => rows.orderBy((row) => row.id.asc()))
+    .include("item", (item) => item.select("format"))
+    .include("mediaAsset", (picture) => picture.select("id", "url"))
+    .include("optionPictures", (pictures) =>
+      pictures.include("mediaAsset", (picture) => picture.select("url")),
+    )
+    .include("sharedTutorAnswers", (rows) => rows.orderBy((row) => row.id.asc()))
+    .include("source", (source) => source.select(...CITED_SOURCE))
+    .include("tutorFigures", (rows) =>
+      rows.where({ status: "ready" }).orderBy((row) => row.id.asc()),
+    )
+    .orderBy((step) => step.position.asc())
+    .all();
 }
 
 type EditedStep = Awaited<ReturnType<typeof findEditedSteps>>[number];
@@ -124,7 +126,10 @@ function toScreen(step: EditedStep, icons: ReadonlyMap<string, LessonIcon>): Les
     key: toOriginId(step),
     kind,
     optionPictures: Object.fromEntries(
-      step.optionPictures.map((picture) => [picture.optionId, toWebFile(picture.mediaAsset.url)]),
+      step.optionPictures.map((picture) => [
+        picture.optionId,
+        toWebFile(related(picture.mediaAsset).url),
+      ]),
     ),
     picture: mediaAsset && {
       alt: getScreenPicture(step)?.alt ?? "",

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -12,10 +12,13 @@ describe(saveLanguageLesson, () => {
     const { lesson, sentence } = await languageLessonFixture();
     const workflowRunId = randomUUID();
 
-    await prisma.lesson.update({
-      data: { contentRunId: workflowRunId, contentStatus: "running", sentenceOrdersAttempts: 8 },
-      where: { id: lesson.id },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({
+        contentRunId: workflowRunId,
+        contentStatus: "running",
+        sentenceOrdersAttempts: 8,
+      }),
+    );
 
     const content = languageLessonDraft();
 
@@ -38,19 +41,21 @@ describe(saveLanguageLesson, () => {
     await expect(saveLanguageLesson(input)).resolves.toBe(true);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ sentenceOrdersAttempts: 0 });
 
     await expect(
-      prisma.lessonSentence.findMany({ where: { lessonId: lesson.id } }),
+      prisma.orm.public.LessonSentence.where({ lessonId: lesson.id }).all(),
     ).resolves.toMatchObject([{ ordersOwedAt: expect.any(Date), sentenceId: sentence.id }]);
 
-    await prisma.lesson.update({ data: { sentenceOrdersAttempts: 3 }, where: { id: lesson.id } });
+    await found(
+      prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({ sentenceOrdersAttempts: 3 }),
+    );
 
     await expect(saveLanguageLesson(input)).resolves.toBe(false);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ sentenceOrdersAttempts: 3 });
   });
 

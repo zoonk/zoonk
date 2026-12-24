@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, countRows, found } from "@zoonk/db";
 import { z } from "zod";
 import { type FixScope } from "../_utils/fix-scope";
 import { toOriginId } from "../_utils/origin-id";
@@ -42,7 +42,9 @@ async function replacementProblem(
   db: TransactionClient,
   replacementId: string | undefined,
 ): Promise<string | null> {
-  const taken = replacementId ? await db.item.count({ where: { id: replacementId } }) : 0;
+  const taken = replacementId
+    ? await countRows(db.orm.public.Item.where({ id: replacementId }))
+    : 0;
 
   return taken > 0 ? `Item ${replacementId ?? ""} already replaced this question.` : null;
 }
@@ -124,15 +126,10 @@ async function resolveItemRestore(
   { answers, id, retires }: { answers: Answers; id: string; retires: string },
   scope: FixScope,
 ): Promise<Resolution<RestoreStored>> {
-  const items = await db.item.findMany({
-    select: {
-      id: true,
-      retiredAt: true,
-      skill: { select: { ownerId: true, visibility: true } },
-      teamOnly: true,
-    },
-    where: { id: { in: [id, retires] } },
-  });
+  const items = await db.orm.public.Item.where((row) => row.id.in([id, retires]))
+    .select("id", "retiredAt", "teamOnly")
+    .include("skill", (skill) => skill.select("ownerId", "visibility"))
+    .all();
 
   const original = items.find((item) => item.id === id);
   const replacement = items.find((item) => item.id === retires);
@@ -194,33 +191,31 @@ function itemTargets(ids: readonly string[]): FixTarget[] {
 export const itemReplace = defineFixHandler({
   apply: async (tx, stored, context) => {
     const { fixId, now } = context;
-    const original = await tx.item.findUniqueOrThrow({ where: { id: stored.id } });
+    const original = await tx.orm.public.Item.where({ id: stored.id }).firstOrThrow();
 
-    await tx.item.create({
-      data: {
-        content: contentOf(stored.fields),
-        difficulty: original.difficulty,
-        examBlueprintId: original.examBlueprintId,
-        field: original.field,
-        format: original.format,
-        generatedAt: now,
-        id: stored.replacementId,
-        language: original.language,
-        mediaAssetId: original.mediaAssetId,
-        model: "content-fix",
-        organizationId: original.organizationId,
-        originId: toOriginId(original),
-        promptVersion: "content-fix",
-        runId: fixId,
-        skillId: original.skillId,
-        sourceCitation: original.sourceCitation,
-        sourceHash: original.sourceHash,
-        sourceId: original.sourceId,
-        teamOnly: original.teamOnly,
-      },
+    await tx.orm.public.Item.create({
+      content: contentOf(stored.fields),
+      difficulty: original.difficulty,
+      examBlueprintId: original.examBlueprintId,
+      field: original.field,
+      format: original.format,
+      generatedAt: now,
+      id: stored.replacementId,
+      language: original.language,
+      mediaAssetId: original.mediaAssetId,
+      model: "content-fix",
+      organizationId: original.organizationId,
+      originId: toOriginId(original),
+      promptVersion: "content-fix",
+      runId: fixId,
+      skillId: original.skillId,
+      sourceCitation: original.sourceCitation,
+      sourceHash: original.sourceHash,
+      sourceId: original.sourceId,
+      teamOnly: original.teamOnly,
     });
 
-    await tx.item.update({ data: { retiredAt: now }, where: { id: stored.id } });
+    await found(tx.orm.public.Item.where({ id: stored.id }).updateAll({ retiredAt: now }));
 
     await moveCompanyAnswers(tx, {
       answers: stored.answers,
@@ -269,9 +264,11 @@ export const itemReplace = defineFixHandler({
 
 export const itemRestore = defineFixHandler({
   apply: async (tx, { answers, id, retires }, context) => {
-    await tx.item.update({ data: { retiredAt: null }, where: { id } });
+    await found(tx.orm.public.Item.where({ id }).updateAll({ retiredAt: null }));
 
-    const from = await tx.item.update({ data: { retiredAt: context.now }, where: { id: retires } });
+    const from = await found(
+      tx.orm.public.Item.where({ id: retires }).updateAll({ retiredAt: context.now }),
+    );
 
     await moveCompanyAnswers(tx, { answers, context, from, to: id });
   },

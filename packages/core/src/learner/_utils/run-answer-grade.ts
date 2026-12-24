@@ -29,7 +29,7 @@ export async function runAnswerGrade<Refusal = never>({
     { claimedAt: Date; status: "claimed" },
     { status: "saved"; result: JsonObject } | { status: "taken" }
   >({ userId }, async (tx) => {
-    const saved = await tx.modelGrade.findUnique({ where: { id: attemptId } });
+    const saved = await tx.orm.public.ModelGrade.where({ id: attemptId }).first();
 
     if (saved && isJsonObject(saved.result) && acceptsSaved(saved.result)) {
       return unchanged({ result: saved.result, status: "saved" as const });
@@ -70,7 +70,7 @@ export async function runAnswerGrade<Refusal = never>({
       return unchanged({ status: "retryable" as const });
     }
 
-    const admitted = await tx.modelGrade.findUnique({ where: { id: attemptId } });
+    const admitted = await tx.orm.public.ModelGrade.where({ id: attemptId }).first();
 
     if (admitted && isJsonObject(admitted.result) && acceptsSaved(admitted.result)) {
       return { replayed: false, result: admitted.result, status: "ready" as const };
@@ -80,10 +80,9 @@ export async function runAnswerGrade<Refusal = never>({
       return { replayed: false, result, status: "ready" as const };
     }
 
-    await tx.modelGrade.upsert({
+    await tx.orm.public.ModelGrade.upsert({
       create: { id: attemptId, questionId, result, userId },
       update: { result },
-      where: { id: attemptId },
     });
 
     return { replayed: false, result, status: "ready" as const };

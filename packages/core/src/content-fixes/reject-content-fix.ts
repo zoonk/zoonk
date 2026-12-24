@@ -1,4 +1,5 @@
 import "server-only";
+import { type Filter } from "@zoonk/db";
 import { getStaffSessionUser } from "../staff/_utils/staff-session";
 import { closeProposed } from "./_utils/close-proposed";
 import { logContentFix } from "./_utils/content-fix-view";
@@ -23,7 +24,8 @@ async function rejectProposed({
   deciderId: string;
   target: Target;
 }): Promise<Refused | Rejected> {
-  const where = "fixId" in target ? { id: target.fixId } : { batchId: target.batchId };
+  const where: Filter<"ContentFix"> = (row) =>
+    "fixId" in target ? row.id.eq(target.fixId) : row.batchId.eq(target.batchId);
 
   const rejected = await closeProposed({
     scope: STAFF_SCOPE,

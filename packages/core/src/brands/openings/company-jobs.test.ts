@@ -24,8 +24,10 @@ async function applicantFixture({
   await Promise.all([
     goalFixture({ brandOpeningId, organizationId, userId: user.id }),
     goalFixture({ brandOpeningId, organizationId, userId: user.id }),
-    prisma.brandPerson.create({
-      data: { consentedAt: consented ? new Date() : null, organizationId, userId: user.id },
+    prisma.orm.public.BrandPerson.create({
+      consentedAt: consented ? new Date() : null,
+      organizationId,
+      userId: user.id,
     }),
   ]);
 
@@ -35,21 +37,19 @@ async function applicantFixture({
 async function hiringWorld(world: World) {
   const { organizationId } = world;
 
-  const { id: openingId } = await prisma.brandOpening.findFirstOrThrow({
-    where: { organizationId },
-  });
+  const { id: openingId } = await prisma.orm.public.BrandOpening.where({
+    organizationId,
+  }).firstOrThrow();
 
   const [agreed] = await Promise.all([
     applicantFixture({ consented: true, openingId, organizationId }),
     applicantFixture({ consented: false, openingId, organizationId }),
-    prisma.brandOpening.create({
-      data: {
-        applyUrl: "https://jobs.example/buyer",
-        organizationId,
-        slug: "a-buyer",
-        status: "closed",
-        title: "A buyer",
-      },
+    prisma.orm.public.BrandOpening.create({
+      applyUrl: "https://jobs.example/buyer",
+      organizationId,
+      slug: "a-buyer",
+      status: "closed",
+      title: "A buyer",
     }),
   ]);
 
@@ -74,7 +74,7 @@ describe("A company's own jobs", () => {
       preparing: 1,
     });
 
-    await prisma.subscription.deleteMany({ where: { referenceId: organizationId } });
+    await prisma.orm.public.Subscription.where({ referenceId: organizationId }).deleteAndCount();
 
     await expect(getCompanyJob({ jobId: openingId, organizationId })).resolves.toMatchObject({
       people: [],

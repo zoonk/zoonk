@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, found, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
@@ -33,14 +33,21 @@ export async function readPlacementTarget(
 ) {
   const row =
     target === "plan"
-      ? await db.plan.findFirst({
-          select: { graph: true },
-          where: { goal: { OR: inLanguage(language), examBlueprintId, userId }, id },
-        })
-      : await db.examSkillGraph.findFirst({
-          select: { graph: true },
-          where: { examBlueprintId, id, language },
-        });
+      ? await db.orm.public.Plan.where({ id })
+          .where((plan) =>
+            plan.goal.some((goal) =>
+              and(
+                goal.examBlueprintId.eq(examBlueprintId),
+                goal.userId.eq(userId),
+                inLanguage(language)(goal),
+              ),
+            ),
+          )
+          .select("graph")
+          .first()
+      : await db.orm.public.ExamSkillGraph.where({ examBlueprintId, id, language })
+          .select("graph")
+          .first();
 
   if (!isJsonObject(row?.graph)) {
     return null;
@@ -64,10 +71,11 @@ async function placeRemainingSkills(
     return [];
   }
 
-  const stored = await prisma.skill.findMany({
-    select: { description: true, id: true },
-    where: { id: { in: skills.map((skill) => skill.key) } },
-  });
+  const stored = await prisma.orm.public.Skill.where((skillRow) =>
+    skillRow.id.in(skills.map((skill) => skill.key)),
+  )
+    .select("description", "id")
+    .all();
 
   const descriptions = new Map(stored.map((skill) => [skill.id, skill.description]));
 
@@ -123,7 +131,7 @@ export async function placeStoredExamSkills(target: Target, userId: string) {
     target.language,
   );
 
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     if (target.target === "plan") {
       await lockExamPlans(tx, { examBlueprintId: target.examBlueprintId, planId: target.id });
     } else {
@@ -147,41 +155,42 @@ export async function placeStoredExamSkills(target: Target, userId: string) {
       placements,
     });
 
-    const change = {
-      data: { graph: z.record(z.string(), z.json()).parse(updated) },
-      where: { id: target.id },
-    };
+    const placed = z.record(z.string(), z.json()).parse(updated);
 
     if (target.target === "plan") {
-      const kept = new Set(storedSkills(change.data.graph).map((skill) => skill.key));
+      const kept = new Set(storedSkills(placed).map((skill) => skill.key));
       const removed = skills.flatMap((skill) => (kept.has(skill.key) ? [] : [skill.key]));
 
       if (removed.length > 0) {
-        await tx.planItem.deleteMany({
-          where: { planId: target.id, skillId: { in: removed }, status: "todo" },
-        });
+        await tx.orm.public.PlanItem.where((planItem) =>
+          and(
+            planItem.planId.eq(target.id),
+            planItem.skillId.in(removed),
+            planItem.status.eq("todo"),
+          ),
+        ).deleteAndCount();
       }
 
-      const { settings } = await tx.plan.findUniqueOrThrow({
-        select: { settings: true },
-        where: { id: target.id },
-      });
+      const { settings } = await tx.orm.public.Plan.where({ id: target.id })
+        .select("settings")
+        .firstOrThrow();
 
       const areas = listSettledAreaNames({ after: updated, before: graph });
       const renamed = renameSettingNames(settings, areas);
       await renameLessonSubjects(tx, target.id, areas);
 
       // A new version retires the Undo of the change before, whose snapshot keeps the old groups.
-      await tx.plan.update({
-        ...change,
-        data: {
-          ...change.data,
+      await found(
+        tx.orm.public.Plan.where({ id: target.id }).updateAll((plan, { fns }) => ({
+          graph: placed,
           settings: z.record(z.string(), z.json()).parse(renamed),
-          version: { increment: 1 },
-        },
-      });
+          version: fns.add(plan.version, 1),
+        })),
+      );
     } else {
-      await tx.examSkillGraph.update(change);
+      await found(
+        tx.orm.public.ExamSkillGraph.where({ id: target.id }).updateAll({ graph: placed }),
+      );
     }
   });
 

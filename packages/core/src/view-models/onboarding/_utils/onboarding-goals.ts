@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, and, jsonAt, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 
 export function readDetail(details: unknown, key: string): string | null {
@@ -14,7 +14,7 @@ export function readDetail(details: unknown, key: string): string | null {
  */
 export async function findOnboardingGoalIds(
   goal: Pick<Goal, "details" | "id" | "userId">,
-  client: Pick<TransactionClient, "goal"> = prisma,
+  client: Pick<TransactionClient, "orm"> = prisma,
 ): Promise<string[]> {
   const onboardingId = readDetail(goal.details, "onboardingId");
 
@@ -22,11 +22,12 @@ export async function findOnboardingGoalIds(
     return [goal.id];
   }
 
-  const goals = await client.goal.findMany({
-    orderBy: { createdAt: "asc" },
-    select: { id: true, replacesGoalId: true, status: true },
-    where: { details: { equals: onboardingId, path: ["onboardingId"] }, userId: goal.userId },
-  });
+  const goals = await client.orm.public.Goal.where((row, tools) =>
+    and(jsonAt(tools, row.details, ["onboardingId"]).eq(onboardingId), row.userId.eq(goal.userId)),
+  )
+    .orderBy((row) => row.createdAt.asc())
+    .select("id", "replacesGoalId", "status")
+    .all();
 
   const places = new Map(goals.map((item, index) => [item.id, index]));
 

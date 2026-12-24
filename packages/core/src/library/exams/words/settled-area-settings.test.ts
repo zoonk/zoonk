@@ -53,7 +53,7 @@ describe("a plan whose subjects take the exam's own names", () => {
 
     await addExamWords({ exam: EGE, examBlueprintId, language: "en", words: EGE_WORDS });
 
-    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.Plan.where({ id: plan.id }).first()).resolves.toMatchObject({
       graph: { skills: [{ area: "Algebra" }, { area: "Geometry" }] },
       settings: {
         focusAreas: ["Geometry"],
@@ -94,7 +94,7 @@ describe("a plan whose subjects take the exam's own names", () => {
       userId,
     );
 
-    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.Plan.where({ id: plan.id }).first()).resolves.toMatchObject({
       graph: { skills: [{ area: "Algebra" }, { area: "Geometry" }] },
       settings: {
         focusAreas: ["Geometry"],
@@ -105,7 +105,7 @@ describe("a plan whose subjects take the exam's own names", () => {
     });
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.PlanItem.where({ id: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ facts: { subject: { area: "Geometry", extra: false } } });
   });
 });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -37,16 +37,17 @@ describe("the onboarding view's plan readiness", () => {
   it("keeps a failed rebuild behind Try again rather than revealing its old graph", async () => {
     const { goal, library } = await setup();
     await createSetUpGoalPlan({ goalId: goal.id, graph: library.graph });
-    await prisma.plan.update({ data: { buildFailedAt: new Date() }, where: { goalId: goal.id } });
 
-    await prisma.followUp.create({
-      data: {
-        failedAt: new Date(),
-        input: { goalId: goal.id },
-        key: goal.id,
-        kind: "rebuildGoalCurriculum",
-        userId: goal.userId,
-      },
+    await found(
+      prisma.orm.public.Plan.where({ goalId: goal.id }).updateAll({ buildFailedAt: new Date() }),
+    );
+
+    await prisma.orm.public.FollowUp.create({
+      failedAt: new Date(),
+      input: { goalId: goal.id },
+      key: goal.id,
+      kind: "rebuildGoalCurriculum",
+      userId: goal.userId,
     });
 
     await expect(readReadiness(goal.id)).resolves.toStrictEqual(BUILDING);

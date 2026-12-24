@@ -1,4 +1,4 @@
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, found, prisma, toJson } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -95,7 +95,9 @@ async function builtGoal({
     Promise.all([skillFixture(), skillFixture()]),
   ]);
 
-  await prisma.goal.update({ data: { primaryCourseId: course.id }, where: { id: inputs.goal.id } });
+  await found(
+    prisma.orm.public.Goal.where({ id: inputs.goal.id }).updateAll({ primaryCourseId: course.id }),
+  );
 
   const graph = {
     skills: skills.map((skill) => ({
@@ -147,7 +149,7 @@ describe(findReusableCurriculum, () => {
     const blueprint = await examBlueprintFixture({ language: "pt" });
     const built = await builtGoal({ blueprintId: blueprint.id });
 
-    await prisma.user.delete({ where: { id: built.inputs.goal.userId } });
+    await found(prisma.orm.public.User.where({ id: built.inputs.goal.userId }).deleteAll());
 
     const inputs = await newGoal({ blueprintId: blueprint.id });
 
@@ -198,12 +200,10 @@ describe(findReusableCurriculum, () => {
       builtGoal({ blueprintId: blueprint.id }),
     ]);
 
-    await prisma.examBlueprintWords.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        language: "en",
-        words: { [blueprint.name]: "Immunology Exam" },
-      },
+    await prisma.orm.public.ExamBlueprintWords.create({
+      examBlueprintId: blueprint.id,
+      language: "en",
+      words: { [blueprint.name]: "Immunology Exam" },
     });
 
     const [inPrivate, english] = await Promise.all([
@@ -227,12 +227,10 @@ describe(findReusableCurriculum, () => {
       MissingExamWordsError,
     );
 
-    await prisma.examBlueprintWords.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        language: "en",
-        words: { "Prova de Imunologia": "Immunology Exam" },
-      },
+    await prisma.orm.public.ExamBlueprintWords.create({
+      examBlueprintId: blueprint.id,
+      language: "en",
+      words: { "Prova de Imunologia": "Immunology Exam" },
     });
 
     const built = await builtGoal({ blueprintId: blueprint.id, language: "en" });
@@ -240,11 +238,10 @@ describe(findReusableCurriculum, () => {
     const [later, native, rows] = await Promise.all([
       newGoal({ blueprintId: blueprint.id, language: "en" }),
       newGoal({ blueprintId: blueprint.id }),
-      prisma.examSkillGraph.findMany({
-        orderBy: { language: "asc" },
-        select: { language: true },
-        where: { examBlueprintId: blueprint.id },
-      }),
+      prisma.orm.public.ExamSkillGraph.where({ examBlueprintId: blueprint.id })
+        .orderBy((row) => row.language.asc())
+        .select("language")
+        .all(),
     ]);
 
     expect(rows).toStrictEqual([{ language: "en" }, { language: "pt" }]);
@@ -321,17 +318,15 @@ async function storedExamGraph() {
     ],
   };
 
-  await prisma.examSkillGraph.create({
-    data: {
-      examBlueprintId: blueprint.id,
-      generatedAt: new Date(),
-      graph,
-      language: blueprint.language,
-      model: "openai/gpt-6-sol",
-      primaryCourseId: examCourse.id,
-      promptVersion: "v1",
-      runId: crypto.randomUUID(),
-    },
+  await prisma.orm.public.ExamSkillGraph.create({
+    examBlueprintId: blueprint.id,
+    generatedAt: new Date(),
+    graph: toJson(graph),
+    language: blueprint.language,
+    model: "openai/gpt-6-sol",
+    primaryCourseId: examCourse.id,
+    promptVersion: "v1",
+    runId: crypto.randomUUID(),
   });
 
   return { blueprint, english, examCourse, functions, graph, reading };
@@ -424,7 +419,7 @@ describe("reusing an exam's graph for a learner who started its course", () => {
 
     await createGoalPath({ goalId: inputs.goal.id, graph: toGoalPlanGraph(reused) });
 
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: inputs.goal.id } });
+    const plan = await prisma.orm.public.Plan.where({ goalId: inputs.goal.id }).firstOrThrow();
 
     const outlinedBySkill = new Map(
       parsePlanGraph(plan.graph).skills.map((skill) => [skill.skillId, skill.outlined]),
@@ -462,17 +457,15 @@ describe("reusing an exam's graph for a learner who started its course", () => {
       skills: [examSkill(declared, []), examSkill(noticed, ["Funções"]), examSkill(unknown)],
     };
 
-    await prisma.examSkillGraph.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph,
-        language: blueprint.language,
-        model: "openai/gpt-6-sol",
-        primaryCourseId: course.id,
-        promptVersion: "v1",
-        runId: crypto.randomUUID(),
-      },
+    await prisma.orm.public.ExamSkillGraph.create({
+      examBlueprintId: blueprint.id,
+      generatedAt: new Date(),
+      graph: toJson(graph),
+      language: blueprint.language,
+      model: "openai/gpt-6-sol",
+      primaryCourseId: course.id,
+      promptVersion: "v1",
+      runId: crypto.randomUUID(),
     });
 
     await Promise.all(
@@ -508,7 +501,7 @@ describe("reusing an exam's graph for a learner who started its course", () => {
 
     await createGoalPath({ goalId: inputs.goal.id, graph: toGoalPlanGraph(reused) });
 
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: inputs.goal.id } });
+    const plan = await prisma.orm.public.Plan.where({ goalId: inputs.goal.id }).firstOrThrow();
     const planned = parsePlanGraph(plan.graph);
     const bySkill = new Map(planned.skills.map((skill) => [skill.skillId, skill]));
 
@@ -580,7 +573,7 @@ describe("reusing an exam's graph for a learner who started its course", () => {
     });
 
     await expect(
-      prisma.examSkillGraph.findFirst({ where: { examBlueprintId: blueprint.id } }),
+      prisma.orm.public.ExamSkillGraph.where({ examBlueprintId: blueprint.id }).first(),
     ).resolves.toBeNull();
   });
 });
@@ -639,17 +632,15 @@ async function examOfTwoCourses() {
   };
 
   await Promise.all([
-    prisma.examSkillGraph.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph,
-        language: blueprint.language,
-        model: "openai/gpt-6-sol",
-        primaryCourseId: wholeCourse.id,
-        promptVersion: "v1",
-        runId: crypto.randomUUID(),
-      },
+    prisma.orm.public.ExamSkillGraph.create({
+      examBlueprintId: blueprint.id,
+      generatedAt: new Date(),
+      graph: toJson(graph),
+      language: blueprint.language,
+      model: "openai/gpt-6-sol",
+      primaryCourseId: wholeCourse.id,
+      promptVersion: "v1",
+      runId: crypto.randomUUID(),
     }),
     itemFixture({ examBlueprintId: blueprint.id, language: "pt", skillId: subject.id }),
     placedChapter({
@@ -752,17 +743,15 @@ describe("the part of an exam's graph a started course plans", () => {
     };
 
     await Promise.all([
-      prisma.examSkillGraph.create({
-        data: {
-          examBlueprintId: blueprint.id,
-          generatedAt: new Date(),
-          graph,
-          language: blueprint.language,
-          model: "openai/gpt-6-sol",
-          primaryCourseId: languages.id,
-          promptVersion: "v1",
-          runId: crypto.randomUUID(),
-        },
+      prisma.orm.public.ExamSkillGraph.create({
+        examBlueprintId: blueprint.id,
+        generatedAt: new Date(),
+        graph: toJson(graph),
+        language: blueprint.language,
+        model: "openai/gpt-6-sol",
+        primaryCourseId: languages.id,
+        promptVersion: "v1",
+        runId: crypto.randomUUID(),
       }),
       itemFixture({ examBlueprintId: blueprint.id, language: "pt", skillId: reading.id }),
       placedChapter({ area: "Linguagens", courseId: enem.id, position: 0, skills: [reading] }),
@@ -809,19 +798,17 @@ describe("the part of an exam's graph a started course plans", () => {
       skillFixture(),
     ]);
 
-    await prisma.examSkillGraph.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph: {
-          skills: [examGraphSkill(reading, { area: "Linguagens", courseIds: [languages.id] })],
-        },
-        language: blueprint.language,
-        model: "openai/gpt-6-sol",
-        primaryCourseId: hub.id,
-        promptVersion: "v1",
-        runId: crypto.randomUUID(),
-      },
+    await prisma.orm.public.ExamSkillGraph.create({
+      examBlueprintId: blueprint.id,
+      generatedAt: new Date(),
+      graph: toJson({
+        skills: [examGraphSkill(reading, { area: "Linguagens", courseIds: [languages.id] })],
+      }),
+      language: blueprint.language,
+      model: "openai/gpt-6-sol",
+      primaryCourseId: hub.id,
+      promptVersion: "v1",
+      runId: crypto.randomUUID(),
     });
 
     const started = await courseStart({ blueprintId: blueprint.id, course: hub });
@@ -873,7 +860,7 @@ describe(saveExamSkillGraph, () => {
       const built = await builtGoal({ blueprintId: blueprint.id, format });
 
       await expect(
-        prisma.examSkillGraph.findFirstOrThrow({ where: { examBlueprintId: blueprint.id } }),
+        prisma.orm.public.ExamSkillGraph.where({ examBlueprintId: blueprint.id }).firstOrThrow(),
       ).resolves.toMatchObject({ primaryCourseId: kept ? built.course.id : null });
     },
   );
@@ -886,9 +873,9 @@ describe("saving an exam's graph again", () => {
     const built = await builtGoal({ blueprintId: blueprint.id, runId });
 
     const readSkillIds = async () => {
-      const { graph } = await prisma.examSkillGraph.findFirstOrThrow({
-        where: { examBlueprintId: blueprint.id },
-      });
+      const { graph } = await prisma.orm.public.ExamSkillGraph.where({
+        examBlueprintId: blueprint.id,
+      }).firstOrThrow();
 
       return parsePlanGraph(graph).skills.map((skill) => skill.skillId);
     };
@@ -981,7 +968,9 @@ async function claimedGraph(
     Promise.all(levels.map((level) => skillFixture({ level }))),
   ]);
 
-  await prisma.goal.update({ data: { primaryCourseId: course.id }, where: { id: inputs.goal.id } });
+  await found(
+    prisma.orm.public.Goal.where({ id: inputs.goal.id }).updateAll({ primaryCourseId: course.id }),
+  );
 
   const graph = {
     skills: skills.map((skill) => ({

@@ -1,6 +1,6 @@
 import { writeBrandCulture } from "@zoonk/ai/tasks/brands/write-brand-culture";
 import { writeOpeningPath } from "@zoonk/ai/tasks/brands/write-opening-path";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, likePattern, prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -30,29 +30,26 @@ async function document({
 }) {
   const source = await sourceFixture({ extractedText: text, visibility: "public" });
 
-  await prisma.brandDocument.create({
-    data: {
-      audience,
-      organizationId,
-      origin: "upload",
-      sources: { create: { sourceId: source.id } },
-      title: "How we work",
-      topic: "culture",
-    },
+  const added = await prisma.orm.public.BrandDocument.create({
+    audience,
+    organizationId,
+    origin: "upload",
+    title: "How we work",
+    topic: "culture",
   });
+
+  await prisma.orm.public.BrandDocumentSource.create({ documentId: added.id, sourceId: source.id });
 }
 
 async function job({ organizationId, slug }: { organizationId: string; slug: string }) {
   const source = await sourceFixture({ extractedText: POSTING, visibility: "public" });
 
-  return prisma.brandOpening.create({
-    data: {
-      applyUrl: "https://halden.example/apply",
-      organizationId,
-      slug,
-      sourceId: source.id,
-      title: "Support Mechanic",
-    },
+  return prisma.orm.public.BrandOpening.create({
+    applyUrl: "https://halden.example/apply",
+    organizationId,
+    slug,
+    sourceId: source.id,
+    title: "Support Mechanic",
   });
 }
 
@@ -65,8 +62,11 @@ async function hiringCompany({ pays = true }: { pays?: boolean } = {}) {
     job({ organizationId, slug: "mechanic" }),
     document({ organizationId, text: CULTURE }),
     document({ audience: "team", organizationId, text: TEAM_ONLY }),
-    prisma.subscription.create({
-      data: { plan: "brand", provider: "stripe", referenceId: organizationId, status: "active" },
+    prisma.orm.public.Subscription.create({
+      plan: "brand",
+      provider: "stripe",
+      referenceId: organizationId,
+      status: "active",
     }),
   ]);
 
@@ -77,8 +77,10 @@ async function hiringCompany({ pays = true }: { pays?: boolean } = {}) {
 async function applicant(organizationId: string) {
   const user = await userFixture();
 
-  await prisma.brandPerson.create({
-    data: { consentedAt: new Date(), organizationId, userId: user.id },
+  await prisma.orm.public.BrandPerson.create({
+    consentedAt: new Date(),
+    organizationId,
+    userId: user.id,
   });
 
   return user;
@@ -113,14 +115,19 @@ async function nameLessons(goalId: string) {
 }
 
 function findCompleted(organizationId: string) {
-  return prisma.chapter.findFirst({
-    where: { identityKey: { contains: `culture:${organizationId}` }, outlineStatus: "completed" },
-  });
+  return prisma.orm.public.Chapter.where((row) =>
+    and(
+      row.identityKey.like(likePattern.contains(`culture:${organizationId}`)),
+      row.outlineStatus.eq("completed"),
+    ),
+  ).first();
 }
 
 function listLessonTitles(chapterId: string) {
-  return prisma.chapterLesson
-    .findMany({ include: { lesson: true }, orderBy: { position: "asc" }, where: { chapterId } })
+  return prisma.orm.public.ChapterLesson.where({ chapterId })
+    .orderBy((row) => row.position.asc())
+    .include("lesson")
+    .all()
     .then((rows) => rows.map((row) => row.lesson.title));
 }
 
@@ -138,10 +145,7 @@ async function readWhereItStarts(company: Awaited<ReturnType<typeof hiringCompan
   const { chapterId } = await nameLessons(goalIdOf(await prepare(company)));
   const path = vi.mocked(writeOpeningPath).mock.lastCall?.[0].applicantsKnow;
 
-  const placed = await prisma.chapterLesson.findMany({
-    include: { lesson: true },
-    where: { chapterId },
-  });
+  const placed = await prisma.orm.public.ChapterLesson.where({ chapterId }).include("lesson").all();
 
   const lessons = await Promise.all(
     placed.map(async ({ lesson }) => {
@@ -181,7 +185,7 @@ describe(startOpeningPlan, () => {
     mockVisitor({ user: second });
     const two = goalIdOf(await prepare(company));
 
-    const goals = await prisma.goal.findMany({ where: { id: { in: [one, two] } } });
+    const goals = await prisma.orm.public.Goal.where((row) => row.id.in([one, two])).all();
 
     expect(new Set(goals.map((goal) => goal.primaryCourseId))).toStrictEqual(
       new Set([course.courseId]),
@@ -224,10 +228,11 @@ describe(startOpeningPlan, () => {
     const target = { id: company.organizationId, kind: "culture", language: "en" } as const;
     const culture = await answerInSteps(target);
 
-    await prisma.course.update({
-      data: { archivedAt: new Date() },
-      where: { id: culture.courseId },
-    });
+    await found(
+      prisma.orm.public.Course.where({ id: culture.courseId }).updateAll({
+        archivedAt: new Date(),
+      }),
+    );
 
     const mechanic = await nameLessons(goalIdOf(await prepare(company)));
 
@@ -244,16 +249,19 @@ describe(startOpeningPlan, () => {
     const goalId = goalIdOf(await prepare(company));
     const mechanic = await nameLessons(goalId);
 
-    const theirs = await prisma.course.findFirstOrThrow({
-      where: { organizationId: other.organizationId },
-    });
+    const theirs = await prisma.orm.public.Course.where({
+      organizationId: other.organizationId,
+    }).firstOrThrow();
 
     await expect(findAnsweringCompany(mechanic.courseId)).resolves.toMatchObject({
       organizationId: company.organizationId,
     });
 
     const before = await findAnsweringCompany(theirs.id);
-    await prisma.goal.update({ data: { primaryCourseId: theirs.id }, where: { id: goalId } });
+
+    await found(
+      prisma.orm.public.Goal.where({ id: goalId }).updateAll({ primaryCourseId: theirs.id }),
+    );
 
     await expect(findAnsweringCompany(theirs.id)).resolves.toStrictEqual(before);
   });
@@ -273,7 +281,7 @@ describe(startOpeningPlan, () => {
 
     // What a posting asks for changes nothing about who pays or what's public.
     await expect(
-      prisma.brandSite.findUnique({ where: { organizationId: company.organizationId } }),
+      prisma.orm.public.BrandSite.where({ organizationId: company.organizationId }).first(),
     ).resolves.toMatchObject({ paysJobPrep: true });
   });
 
@@ -281,10 +289,9 @@ describe(startOpeningPlan, () => {
     const applicantsKnow = "They repair bikes every day.";
     const [senior, junior] = await Promise.all([hiringCompany(), hiringCompany()]);
 
-    await prisma.brandOpening.update({
-      data: { applicantsKnow },
-      where: { id: senior.opening.id },
-    });
+    await found(
+      prisma.orm.public.BrandOpening.where({ id: senior.opening.id }).updateAll({ applicantsKnow }),
+    );
 
     await expect(readWhereItStarts(senior)).resolves.toStrictEqual({
       culture: [undefined, undefined],
@@ -316,7 +323,7 @@ describe(startOpeningPlan, () => {
     mockVisitor({ user: { id: stranger.id, isAnonymous: true } });
 
     await expect(prepare(paid)).resolves.toStrictEqual({ status: "signUpRequired" });
-    await expect(prisma.goal.count({ where: { userId: stranger.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Goal.where({ userId: stranger.id }))).resolves.toBe(0);
   });
 
   it("lifts the goal limit for a company that pays, from zoonk.com too, and bills no other", async () => {
@@ -326,9 +333,11 @@ describe(startOpeningPlan, () => {
 
     const now = Date.now();
 
-    await prisma.subscription.updateMany({
-      data: { periodEnd: new Date(now + MS_PER_WEEK), periodStart: new Date(now - MS_PER_DAY) },
-      where: { referenceId: { in: [paying.organizationId, leaving.organizationId] } },
+    await prisma.orm.public.Subscription.where((row) =>
+      row.referenceId.in([paying.organizationId, leaving.organizationId]),
+    ).updateAndCount({
+      periodEnd: new Date(now + MS_PER_WEEK),
+      periodStart: new Date(now - MS_PER_DAY),
     });
 
     const busy = await applicant(paying.organizationId);
@@ -339,8 +348,11 @@ describe(startOpeningPlan, () => {
 
     const subscriber = await applicant(leaving.organizationId);
 
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "stripe", referenceId: subscriber.id, status: "active" },
+    await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "stripe",
+      referenceId: subscriber.id,
+      status: "active",
     });
 
     mockVisitor({ organizationId: leaving.organizationId, user: subscriber });
@@ -348,11 +360,11 @@ describe(startOpeningPlan, () => {
     await expect(prepare(leaving)).resolves.toMatchObject({ status: "created" });
 
     await expect(
-      prisma.brandHold.count({ where: { organizationId: leaving.organizationId } }),
+      countRows(prisma.orm.public.BrandHold.where({ organizationId: leaving.organizationId })),
     ).resolves.toBe(0);
 
     await expect(
-      prisma.brandHold.count({ where: { organizationId: paying.organizationId } }),
+      countRows(prisma.orm.public.BrandHold.where({ organizationId: paying.organizationId })),
     ).resolves.toBeGreaterThan(0);
 
     vi.unstubAllEnvs();
@@ -365,20 +377,23 @@ describe(startOpeningPlan, () => {
     const goalId = goalIdOf(await prepare(company));
     const course = await nameLessons(goalId);
 
-    await prisma.brandOpening.update({
-      data: { sourceHash: "changed", title: "Lead Mechanic" },
-      where: { id: company.opening.id },
-    });
+    await found(
+      prisma.orm.public.BrandOpening.where({ id: company.opening.id }).updateAll({
+        sourceHash: "changed",
+        title: "Lead Mechanic",
+      }),
+    );
 
     await expect(prepare(company)).resolves.toMatchObject({
       goal: { id: goalId },
       status: "existing",
     });
 
-    await prisma.brandOpening.update({
-      data: { status: "closed" },
-      where: { id: company.opening.id },
-    });
+    await found(
+      prisma.orm.public.BrandOpening.where({ id: company.opening.id }).updateAll({
+        status: "closed",
+      }),
+    );
 
     mockVisitor({ user: await applicant(company.organizationId) });
 

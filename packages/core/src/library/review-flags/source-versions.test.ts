@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
-import { type Source, prisma } from "@zoonk/db";
+import { type Source, found, prisma, queryRows, sql } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -60,15 +60,16 @@ function lawText(days: string) {
 async function changeSource(source: Pick<Source, "id" | "language">, text: string) {
   const contentHash = `hash-${randomUUID()}`;
 
-  const { contentHash: previousHash } = await prisma.source.findUniqueOrThrow({
-    select: { contentHash: true },
-    where: { id: source.id },
-  });
+  const { contentHash: previousHash } = await prisma.orm.public.Source.where({ id: source.id })
+    .select("contentHash")
+    .firstOrThrow();
 
-  await prisma.source.update({
-    data: { contentHash, extractedText: text },
-    where: { id: source.id },
-  });
+  await found(
+    prisma.orm.public.Source.where({ id: source.id }).updateAll({
+      contentHash,
+      extractedText: text,
+    }),
+  );
 
   const owed = await unnoticedSourceChangeFixture({ previousHash, sourceId: source.id });
 
@@ -143,7 +144,7 @@ async function sharedLessonWithSource() {
 }
 
 function listOpenFlags(target: { itemId: string } | { lessonId: string }) {
-  return prisma.contentReviewFlag.findMany({ where: { ...target, status: "open" } });
+  return prisma.orm.public.ContentReviewFlag.where({ ...target, status: "open" }).all();
 }
 
 async function lawGoal() {
@@ -259,10 +260,12 @@ describe("content written while its source changes", () => {
 
     const rewriteRunId = randomUUID();
 
-    await prisma.lesson.update({
-      data: { contentRunId: null, contentStatus: "failed" },
-      where: { id: lesson.id },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({
+        contentRunId: null,
+        contentStatus: "failed",
+      }),
+    );
 
     await claimLibraryGeneration({
       id: lesson.id,
@@ -289,7 +292,7 @@ describe("content written while its source changes", () => {
 
     await expect(write()).resolves.toBe(1);
 
-    const item = await prisma.item.findFirstOrThrow({ where: { sourceId: law.id } });
+    const item = await prisma.orm.public.Item.where({ sourceId: law.id }).firstOrThrow();
 
     await expect(listOpenFlags({ itemId: item.id })).resolves.toHaveLength(1);
   });
@@ -299,9 +302,12 @@ describe("content written while its source changes", () => {
     const { write } = await writeDrill({ days: "trinta", goalId: goal.id });
     await write();
 
-    const item = await prisma.item.findFirstOrThrow({ where: { sourceId: law.id } });
+    const item = await prisma.orm.public.Item.where({ sourceId: law.id }).firstOrThrow();
     const first = await changeSource(law, lawText("quinze"));
-    const flag = await prisma.contentReviewFlag.findFirstOrThrow({ where: { noticeId: first.id } });
+
+    const flag = await prisma.orm.public.ContentReviewFlag.where({
+      noticeId: first.id,
+    }).firstOrThrow();
 
     const {
       drillGroups: [group],
@@ -412,16 +418,27 @@ describe("content written while its source changes", () => {
     const held = Promise.withResolvers<number>();
     const released = Promise.withResolvers<null>();
 
-    const noticing = prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM sources WHERE id = ${guidance.id}::uuid FOR NO KEY UPDATE`;
-      const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+    const noticing = prisma.transaction(async (tx) => {
+      await queryRows(
+        sql`SELECT id FROM sources WHERE id = ${guidance.id}::uuid FOR NO KEY UPDATE`,
+        {},
+        tx,
+      );
+
+      const [backend] = await queryRows(
+        sql`SELECT pg_backend_pid() AS pid`,
+        { pid: "pg/int4@1" },
+        tx,
+      );
+
       held.resolve(backend?.pid ?? 0);
       await released.promise;
 
-      const { contentHash } = await tx.source.update({
-        data: { contentHash: `hash-${randomUUID()}` },
-        where: { id: guidance.id },
-      });
+      const { contentHash } = await found(
+        tx.orm.public.Source.where({ id: guidance.id }).updateAll({
+          contentHash: `hash-${randomUUID()}`,
+        }),
+      );
 
       return createSourceChangeNotice({
         data: {

@@ -38,10 +38,9 @@ export async function findUnitScenario(
 }
 
 export async function findSavedScenario(chapterLevelRegion: ScenarioKey) {
-  const saved = await prisma.conversationScenario.findUnique({
-    select: { content: true, id: true },
-    where: { chapterLevelRegion },
-  });
+  const saved = await prisma.orm.public.ConversationScenario.where(chapterLevelRegion)
+    .select("content", "id")
+    .first();
 
   const parsed = withoutGoals.safeParse(saved?.content);
   return { previewId: saved?.id ?? null, scenario: parsed.data ?? null };

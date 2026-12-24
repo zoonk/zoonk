@@ -1,4 +1,5 @@
 import "server-only";
+import { type Filter, and } from "@zoonk/db";
 import { type LearnerSession, getLearnerSession } from "../../users/get-session";
 
 /**
@@ -18,6 +19,9 @@ export async function getLearnerScope(): Promise<LearnerScope | null> {
 }
 
 /** The goals that exist for the learner where they're asking. */
-export function goalsOf({ organizationId, userId }: LearnerScope) {
-  return { organizationId, userId };
+export function goalsOf({ organizationId, userId }: LearnerScope): Filter<"Goal"> {
+  return (goal) =>
+    organizationId === undefined
+      ? goal.userId.eq(userId)
+      : and(goal.organizationId.eq(organizationId), goal.userId.eq(userId));
 }

@@ -150,8 +150,10 @@ describe(listCurrentUserCompletedLessons, () => {
         lessonId: lesson.id,
         userId: user.id,
       }),
-      prisma.learnerLanguage.create({
-        data: { language: "sr", readingScript: "Latn", userId: user.id },
+      prisma.orm.public.LearnerLanguage.create({
+        language: "sr",
+        readingScript: "Latn",
+        userId: user.id,
       }),
     ]);
 

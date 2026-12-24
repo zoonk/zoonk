@@ -21,22 +21,22 @@ export async function ensureTutorThread({
     kind: subject.kind,
   };
 
-  const { count } = await transaction.lessonQuestionThread.createMany({
-    data: [data],
-    skipDuplicates: true,
+  const count = await transaction.orm.public.LessonQuestionThread.createAndCount([data], {
+    onConflict: "skip",
   });
 
   // A delayed send must not recreate a conversation the learner deleted.
   if (count && subject.kind === "plan") {
-    const retired = await transaction.tutorQuestionActivity.findFirst({
-      select: { questionId: true },
-      where: { conversationId: subject.conversationId },
-    });
+    const retired = await transaction.orm.public.TutorQuestionActivity.where({
+      conversationId: subject.conversationId,
+    })
+      .select("questionId")
+      .first();
 
     if (retired) {
       return null;
     }
   }
 
-  return transaction.lessonQuestionThread.findFirst({ where });
+  return transaction.orm.public.LessonQuestionThread.where(where).first();
 }

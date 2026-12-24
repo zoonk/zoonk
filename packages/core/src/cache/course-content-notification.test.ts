@@ -1,5 +1,5 @@
 import { getVercelOidcToken } from "@vercel/oidc";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -112,7 +112,7 @@ describe("course cache notifications", () => {
     const titles: string[] = [];
 
     const fetch = vi.fn().mockImplementation(async () => {
-      const stored = await prisma.course.findUniqueOrThrow({ where: { id: course.id } });
+      const stored = await prisma.orm.public.Course.where({ id: course.id }).firstOrThrow();
       titles.push(stored.title);
       return new Response(null, { status: 200 });
     });
@@ -227,7 +227,10 @@ describe("course cache notifications", () => {
 
     await notifyCourseContent(written.tags);
 
-    await expect(prisma.courseChapter.count({ where: { courseId: course.id } })).resolves.toBe(1);
+    await expect(
+      countRows(prisma.orm.public.CourseChapter.where({ courseId: course.id })),
+    ).resolves.toBe(1);
+
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 

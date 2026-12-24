@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, and, prisma } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { loadSkillSurvivorMap } from "../../learner/_utils/update-learner-skill";
 import { type PlanGraph, parsePlanGraph } from "../../plans/path/plan-state";
@@ -14,10 +14,14 @@ function listGraphSkills(graph: PlanGraph) {
 
 async function readCompanyCourseRows(courseIds: string[], client: TransactionClient = prisma) {
   return courseIds.length > 0
-    ? client.course.findMany({
-        select: { id: true, organizationId: true, visibility: true },
-        where: { id: { in: courseIds }, organization: { slug: { not: AI_ORG_SLUG } } },
-      })
+    ? client.orm.public.Course.where((row) =>
+        and(
+          row.id.in(courseIds),
+          row.organization.some((organization) => organization.slug.neq(AI_ORG_SLUG)),
+        ),
+      )
+        .select("id", "organizationId", "visibility")
+        .all()
     : [];
 }
 
@@ -125,7 +129,7 @@ export async function loadQuestionBank({
 
   const plan = graph
     ? null
-    : await tx.plan.findUnique({ select: { graph: true }, where: { goalId: goal.id } });
+    : await tx.orm.public.Plan.where({ goalId: goal.id }).select("graph").first();
 
   return readQuestionBank({
     graph: graph ?? parsePlanGraph(plan?.graph),

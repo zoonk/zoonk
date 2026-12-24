@@ -1,3 +1,4 @@
+import { and } from "@zoonk/db";
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
@@ -56,13 +57,14 @@ export async function meterExampleLines<T>({
     // Let a learner overtake preparation. Only the last empty attempt can return their shared assist.
     const active =
       !recorded &&
-      (await transaction.workClaim.findFirst({
-        select: { key: true },
-        where: {
-          createdAt: { gt: new Date(Date.now() - CLAIM_MS) },
-          key: { in: [background, learner, rewrite] },
-        },
-      }));
+      (await transaction.orm.public.WorkClaim.where((row) =>
+        and(
+          row.createdAt.gt(new Date(Date.now() - CLAIM_MS)),
+          row.key.in([background, learner, rewrite]),
+        ),
+      )
+        .select("key")
+        .first());
 
     if (active && !interactive) {
       return unchanged({ retryAfterSeconds: 1, status: "slowDown" });
@@ -92,23 +94,28 @@ export async function meterExampleLines<T>({
     }
 
     if (error && usageId) {
-      const other = await tx.workClaim.findUnique({
-        where: { key: interactive ? background : learner },
-      });
+      const other = await tx.orm.public.WorkClaim.where({
+        key: interactive ? background : learner,
+      }).first();
 
       if (other) {
         return true;
       }
 
-      await tx.usageRecord.updateMany({
-        data: { releasedAt: new Date(), targetId: usageId },
-        where: { countedAt: null, id: usageId, kind: "assist", targetId, userId },
-      });
+      await tx.orm.public.UsageRecord.where({
+        countedAt: null,
+        id: usageId,
+        kind: "assist",
+        targetId,
+        userId,
+      }).updateAndCount({ releasedAt: new Date(), targetId: usageId });
     } else if (!picking && !error) {
-      await tx.usageRecord.updateMany({
-        data: { countedAt: new Date() },
-        where: { countedAt: null, kind: "assist", targetId, userId },
-      });
+      await tx.orm.public.UsageRecord.where({
+        countedAt: null,
+        kind: "assist",
+        targetId,
+        userId,
+      }).updateAndCount({ countedAt: new Date() });
     }
 
     return true;

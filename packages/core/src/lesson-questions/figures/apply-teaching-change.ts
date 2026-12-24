@@ -1,5 +1,5 @@
 import "server-only";
-import { type TeachingChange, type TransactionClient } from "@zoonk/db";
+import { type TeachingChange, type TransactionClient, and, found, or } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { hasSayingRoom, writeSaying } from "../../profile/sayings/_utils/saying-writes";
@@ -16,30 +16,33 @@ export async function applyTeachingChange({
   previewStepId?: string;
   tx: TransactionClient;
 }) {
-  const step = await tx.step.findFirst({
-    select: { lessonId: true },
-    where: {
-      ...CURRENT_STEPS,
-      id: stepId,
-      lesson: { ...libraryRowsVisibleTo(userId), contentStatus: "completed" },
-    },
-  });
+  const step = await tx.orm.public.Step.where({ ...CURRENT_STEPS, id: stepId })
+    .where((row) =>
+      row.lesson.some((lesson) =>
+        and(libraryRowsVisibleTo(userId)(lesson), lesson.contentStatus.eq("completed")),
+      ),
+    )
+    .select("lessonId")
+    .first();
 
   if (!step) {
     return "notPossible";
   }
 
-  const existing = await tx.learnerSaying.findFirst({
-    select: { id: true },
-    where: {
-      OR: [{ text }, ...(sayingId ? [{ id: sayingId }] : [])],
-      goalId,
-      removedAt: null,
-      source: "buddy",
-      teachingChanges: { some: { status: "applied" } },
-      userId,
-    },
-  });
+  const existing = await tx.orm.public.LearnerSaying.where({
+    goalId,
+    removedAt: null,
+    source: "buddy",
+    userId,
+  })
+    .where((row) =>
+      and(
+        or(row.text.eq(text), ...(sayingId ? [row.id.eq(sayingId)] : [])),
+        row.teachingChanges.some({ status: "applied" }),
+      ),
+    )
+    .select("id")
+    .first();
 
   if (!existing && !(await hasSayingRoom(tx, userId))) {
     return "full";
@@ -48,16 +51,20 @@ export async function applyTeachingChange({
   const saying =
     existing ??
     (sayingId
-      ? await tx.learnerSaying.update({
-          data: { removedAt: null },
-          where: { id: sayingId, userId },
-        })
+      ? await found(
+          tx.orm.public.LearnerSaying.where({ id: sayingId, userId }).updateAll({
+            removedAt: null,
+          }),
+        )
       : await writeSaying(tx, { goalId, source: "buddy", sourceRef: questionId, text, userId }));
 
-  await tx.teachingChange.update({
-    data: { decidedAt: new Date(), sayingId: saying.id, status: "applied" },
-    where: { id: changeId },
-  });
+  await found(
+    tx.orm.public.TeachingChange.where({ id: changeId }).updateAll({
+      decidedAt: new Date(),
+      sayingId: saying.id,
+      status: "applied",
+    }),
+  );
 
   const drawings = await oweLessonFigures({
     goalId,

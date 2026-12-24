@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { beforeNextStatement } from "@zoonk/testing/before-next-statement";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import * as nextCache from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,8 +25,11 @@ describe(getActiveSubscription, () => {
   it("returns the current learner's active subscription", async () => {
     const user = await authenticateFixtureUser();
 
-    const subscription = await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    const subscription = await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     });
 
     await expect(getActiveSubscription()).resolves.toMatchObject({
@@ -41,11 +45,17 @@ describe(getActiveSubscription, () => {
     const user = await authenticateFixtureUser();
 
     await Promise.all([
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "canceled" },
+      prisma.orm.public.Subscription.create({
+        plan: "plus",
+        provider: "zoonk",
+        referenceId: user.id,
+        status: "canceled",
       }),
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "trialing" },
+      prisma.orm.public.Subscription.create({
+        plan: "plus",
+        provider: "zoonk",
+        referenceId: user.id,
+        status: "trialing",
       }),
     ]);
 
@@ -60,16 +70,14 @@ describe(getActiveSubscription, () => {
   it("does not grant access after an Apple entitlement period expires", async () => {
     const user = await authenticateFixtureUser();
 
-    await prisma.subscription.create({
-      data: {
-        periodEnd: new Date(Date.now() - 60_000),
-        plan: "plus",
-        provider: "apple",
-        providerSubscriptionId: `expired-apple-${user.id}`,
-        referenceId: user.id,
-        status: "active",
-        userId: user.id,
-      },
+    await prisma.orm.public.Subscription.create({
+      periodEnd: new Date(Date.now() - 60_000),
+      plan: "plus",
+      provider: "apple",
+      providerSubscriptionId: `expired-apple-${user.id}`,
+      referenceId: user.id,
+      status: "active",
+      userId: user.id,
     });
 
     await expect(getActiveSubscription()).resolves.toBeNull();
@@ -80,16 +88,14 @@ describe(getActiveSubscription, () => {
     const user = await authenticateFixtureUser();
     const beforeRequest = new Date("2026-10-13T12:00:00Z");
 
-    await prisma.subscription.create({
-      data: {
-        periodEnd: new Date("2026-10-13T12:01:00Z"),
-        plan: "plus",
-        provider: "apple",
-        providerSubscriptionId: `request-apple-${user.id}`,
-        referenceId: user.id,
-        status: "active",
-        userId: user.id,
-      },
+    await prisma.orm.public.Subscription.create({
+      periodEnd: new Date("2026-10-13T12:01:00Z"),
+      plan: "plus",
+      provider: "apple",
+      providerSubscriptionId: `request-apple-${user.id}`,
+      referenceId: user.id,
+      status: "active",
+      userId: user.id,
     });
 
     const entered = Promise.withResolvers<null>();
@@ -122,8 +128,11 @@ describe(getActiveSubscription, () => {
     const [user, otherUser] = await Promise.all([userFixture(), userFixture()]);
     vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
 
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: otherUser.id, status: "active" },
+    await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: otherUser.id,
+      status: "active",
     });
 
     await expect(getActiveSubscription()).resolves.toBeNull();
@@ -133,9 +142,9 @@ describe(getActiveSubscription, () => {
   it("propagates subscription lookup failures", async () => {
     await authenticateFixtureUser();
 
-    vi.spyOn(prisma.subscription, "findFirst").mockRejectedValueOnce(
-      new Error("Subscription lookup failed"),
-    );
+    beforeNextStatement(/^SELECT .*"subscriptions"/su, () => {
+      throw new Error("Subscription lookup failed");
+    });
 
     await expect(getActiveSubscription()).rejects.toThrow("Subscription lookup failed");
   });

@@ -58,9 +58,8 @@ async function acceptChange({
     await writePlanMetadata({
       context,
       write: (tx) =>
-        tx.planChange.updateMany({
-          data: { payload: toPlanChangePayload({ ...payload, pathEffect: edit.computed.effect }) },
-          where: { id: change.id, status: "proposed" },
+        tx.orm.public.PlanChange.where({ id: change.id, status: "proposed" }).updateAndCount({
+          payload: toPlanChangePayload({ ...payload, pathEffect: edit.computed.effect }),
         }),
     });
 
@@ -81,17 +80,17 @@ async function acceptChange({
     computed: prepared.computed,
     context,
     extraWrites: async (tx) => {
-      const { count } = await tx.planChange.updateMany({
-        data: {
-          payload: toPlanChangePayload({
-            ...payload,
-            fromProposal: true,
-            pathEffect: prepared.computed.effect,
-            versionAfter: context.plan.version + 1,
-          }),
-          status: "applied",
-        },
-        where: { id: change.id, status: "proposed" },
+      const count = await tx.orm.public.PlanChange.where({
+        id: change.id,
+        status: "proposed",
+      }).updateAndCount({
+        payload: toPlanChangePayload({
+          ...payload,
+          fromProposal: true,
+          pathEffect: prepared.computed.effect,
+          versionAfter: context.plan.version + 1,
+        }),
+        status: "applied",
       });
 
       if (count === 0) {
@@ -179,10 +178,10 @@ async function answerPathChange({
     return acceptChange({ change, context, quote: decision.quote });
   }
 
-  const { count } = await prisma.planChange.updateMany({
-    data: { status: "declined" },
-    where: { id: change.id, status: "proposed" },
-  });
+  const count = await prisma.orm.public.PlanChange.where({
+    id: change.id,
+    status: "proposed",
+  }).updateAndCount({ status: "declined" });
 
   return count === 0 ? { status: "gone" as const } : null;
 }
@@ -206,9 +205,10 @@ async function decideOwnedChange({ changeId, decision, goalId, trackAnalytics = 
 
       const { context } = owned;
 
-      const change = await prisma.planChange.findFirst({
-        where: { id: changeId, planId: context.plan.id },
-      });
+      const change = await prisma.orm.public.PlanChange.where({
+        id: changeId,
+        planId: context.plan.id,
+      }).first();
 
       if (!change) {
         return { status: "notFound" as const };

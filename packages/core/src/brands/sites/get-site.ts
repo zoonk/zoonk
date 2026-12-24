@@ -1,13 +1,14 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { brandExplorerSchema } from "@zoonk/ai/tasks/brands/write-brand-explorer";
-import { prisma } from "@zoonk/db";
+import { and, listOf, prisma } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { BRAND_LIST_CACHE_TAG, brandTeamTag, siteTag } from "../../cache/tags";
+import { offersLanguage } from "../_utils/offers-language";
 import { buildExplorerActivity } from "../pages/explorer-activity";
 import { checkBrandPreview } from "../pages/preview";
-import { PUBLIC_PROBLEM } from "../problems/_utils/answered-problem";
+import { isPublicProblem } from "../problems/_utils/answered-problem";
 import { siteAddress } from "./host";
 import { PREVIEW_COOKIE, PREVIEW_HEADER, requestSiteHost } from "./request";
 import { findBrandSubscription } from "./subscription";
@@ -28,31 +29,28 @@ async function lookup(hostname: string) {
     return null;
   }
 
-  const row = await prisma.organization.findFirst({
-    select: {
-      brandDomain: { select: { hostname: true, id: true, verifiedAt: true } },
-      brandSite: {
-        select: {
-          claimedAt: true,
-          color: true,
-          languages: true,
-          removedAt: true,
-          siteKind: true,
-          state: true,
-        },
-      },
-      domain: true,
-      id: true,
-      logo: true,
-      name: true,
-      slug: true,
-    },
-    where: address.slug
-      ? { slug: address.slug }
-      : { brandDomain: { hostname, verifiedAt: { not: null } } },
-  });
+  const { slug } = address;
 
-  return row;
+  const row = await prisma.orm.public.Organization.where((company) =>
+    slug
+      ? company.slug.eq(slug)
+      : company.brandDomain.some((domain) =>
+          and(domain.hostname.eq(hostname), domain.verifiedAt.isNotNull()),
+        ),
+  )
+    .select("domain", "id", "logo", "name", "slug")
+    .include("brandDomain", (domain) => domain.select("hostname", "id", "verifiedAt"))
+    .include("brandSite", (site) =>
+      site.select("claimedAt", "color", "languages", "removedAt", "siteKind", "state"),
+    )
+    .first();
+
+  return (
+    row && {
+      ...row,
+      brandSite: row.brandSite && { ...row.brandSite, languages: listOf(row.brandSite.languages) },
+    }
+  );
 }
 
 type SiteRow = NonNullable<Awaited<ReturnType<typeof lookup>>>;
@@ -173,15 +171,20 @@ export async function getSitePage({
   cacheLife("catalog");
   cacheTag(siteTag(organizationId));
 
-  const page = await prisma.brandPage.findUnique({
-    select: { createdAt: true, example: true, explorer: true, productLines: true, question: true },
-    where: {
-      organization: {
-        brandSite: { languages: { has: language }, removedAt: null, state: "ready" },
-      },
-      organizationLanguage: { language, organizationId },
-    },
-  });
+  const page = await prisma.orm.public.BrandPage.where({ language, organizationId })
+    .where((row) =>
+      row.organization.some((company) =>
+        company.brandSite.some((site, tools) =>
+          and(
+            offersLanguage(language)(site, tools),
+            site.removedAt.isNull(),
+            site.state.eq("ready"),
+          ),
+        ),
+      ),
+    )
+    .select("createdAt", "example", "explorer", "productLines", "question")
+    .first();
 
   if (!page) {
     return null;
@@ -191,12 +194,15 @@ export async function getSitePage({
   const written = brandExplorerSchema.safeParse(explorer);
   const piece = written.success ? buildExplorerActivity(written.data) : null;
 
-  const starters = await prisma.brandProblem.findMany({
-    orderBy: [{ starterPosition: { nulls: "last", sort: "asc" } }, { publishedAt: "desc" }],
-    select: { id: true, title: true },
-    take: MAX_STARTERS,
-    where: { ...PUBLIC_PROBLEM, language, organizationId },
-  });
+  const starters = await prisma.orm.public.BrandProblem.where({ language, organizationId })
+    .where(isPublicProblem)
+    .orderBy([
+      (brandProblem) => brandProblem.starterPosition.asc({ nulls: "last" }),
+      (brandProblem) => brandProblem.publishedAt.desc(),
+    ])
+    .limit(MAX_STARTERS)
+    .select("id", "title")
+    .all();
 
   return {
     ...words,

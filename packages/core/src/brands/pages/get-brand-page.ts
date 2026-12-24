@@ -44,15 +44,15 @@ export async function getBrandPage({
 
   cacheTag(siteTag(reader.organizationId));
 
-  const { brandPages, brandSite, logo, name } = await prisma.organization.findUniqueOrThrow({
-    select: {
-      brandPages: { select: { example: true, explorer: true, language: true, question: true } },
-      brandSite: { select: { color: true, languages: true } },
-      logo: true,
-      name: true,
-    },
-    where: { id: reader.organizationId },
-  });
+  const { brandPages, brandSite, logo, name } = await prisma.orm.public.Organization.where({
+    id: reader.organizationId,
+  })
+    .select("logo", "name")
+    .include("brandPages", (brandPagesRow) =>
+      brandPagesRow.select("example", "explorer", "language", "question"),
+    )
+    .include("brandSite", (brandSiteRow) => brandSiteRow.select("color", "languages"))
+    .firstOrThrow();
 
   const pages = (brandSite?.languages ?? []).flatMap(
     (offered) => brandPages.find((page) => page.language === offered) ?? [],

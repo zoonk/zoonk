@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type SpokenTakeWhereInput, prisma } from "@zoonk/db";
+import { type Filter, type Goal, prisma } from "@zoonk/db";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../cache/tags";
@@ -102,7 +102,7 @@ function getPracticeId({
 type PracticeSettlement = LearnerScope & {
   heldScope?: "named" | "none";
   input: MistakePracticeFinishInput;
-  sweep?: { answeredAt: Date; held: SpokenTakeWhereInput };
+  sweep?: { answeredAt: Date; held: Filter<"SpokenTake"> };
 };
 
 async function loadCompletionScope({ heldScope, input, sweep, ...learner }: PracticeSettlement) {
@@ -127,7 +127,7 @@ async function loadCompletionScope({ heldScope, input, sweep, ...learner }: Prac
   const { round, answerIds } = membership;
 
   const held = await resolveHeldAnswers({
-    held: sweep?.held ?? { createdAt: { gte: since } },
+    held: sweep?.held ?? ((take) => take.createdAt.gte(since)),
     heldScope,
     input: { ...input, answerIds },
     sweep: Boolean(sweep),

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, related } from "@zoonk/db";
 import { isSameNameWord, toNameWords } from "@zoonk/utils/name-words";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { type PlanGraph } from "../path/plan-state";
@@ -101,25 +101,25 @@ export async function resolveMixedLessons({
     return lessons;
   }
 
-  const rows = await db.chapterLesson.findMany({
-    select: {
-      chapter: { select: { courses: { select: { courseId: true } }, title: true } },
-      chapterId: true,
-      lesson: {
-        select: {
-          skills: {
-            select: { skill: { select: { name: true } }, skillId: true },
-            where: { skill: libraryRowsVisibleTo(userId) },
-          },
-        },
-      },
-      lessonId: true,
-    },
-    where: {
-      chapterId: { in: [...new Set(mixed.flatMap((lesson) => lesson.chapterId ?? []))] },
-      lessonId: { in: mixed.map((lesson) => lesson.lessonId) },
-    },
-  });
+  const rows = await db.orm.public.ChapterLesson.where((row) =>
+    and(
+      row.chapterId.in([...new Set(mixed.flatMap((lesson) => lesson.chapterId ?? []))]),
+      row.lessonId.in(mixed.map((lesson) => lesson.lessonId)),
+    ),
+  )
+    .select("chapterId", "lessonId")
+    .include("chapter", (chapterRows) =>
+      chapterRows.select("title").include("courses", (courses) => courses.select("courseId")),
+    )
+    .include("lesson", (lessonRows) =>
+      lessonRows.select("id").include("skills", (skills) =>
+        skills
+          .where((row) => row.skill.some(libraryRowsVisibleTo(userId)))
+          .select("skillId")
+          .include("skill", (skill) => skill.select("name")),
+      ),
+    )
+    .all();
 
   const topics = graph.skills
     .filter((skill) => skill.area && !skill.extra && !skill.outcome)
@@ -134,11 +134,16 @@ export async function resolveMixedLessons({
       return lesson;
     }
 
+    const chapter = related(row.chapter);
+
     const skillId = findLessonTopic({
-      chapterTitle: row.chapter.title,
-      courseIds: row.chapter.courses.map((course) => course.courseId),
+      chapterTitle: chapter.title,
+      courseIds: chapter.courses.map((course) => course.courseId),
       lesson,
-      links: row.lesson.skills,
+      links: related(row.lesson).skills.map((tag) => ({
+        skill: related(tag.skill),
+        skillId: tag.skillId,
+      })),
       skillCourses,
       topics,
     });

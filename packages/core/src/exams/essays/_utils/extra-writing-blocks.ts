@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type Filter, and, jsonAt } from "@zoonk/db";
 
 export function unfinishedExtraWritingWhere({
   goalId,
@@ -7,14 +7,12 @@ export function unfinishedExtraWritingWhere({
 }: {
   goalId: string;
   userId: string;
-}) {
-  return {
-    // Inside AND, so a caller's own payload filter adds to it instead of replacing it.
-    AND: [{ payload: { equals: true, path: ["extra"] } }],
-    kind: "produce",
-    session: { goalId, userId },
-    status: "active",
-  } satisfies NonNullable<
-    Parameters<TransactionClient["studySessionBlock"]["findMany"]>[0]
-  >["where"];
+}): Filter<"StudySessionBlock"> {
+  return (block, tools) =>
+    and(
+      jsonAt(tools, block.payload, ["extra"]).eq(true),
+      block.kind.eq("produce"),
+      block.session.some({ goalId, userId }),
+      block.status.eq("active"),
+    );
 }

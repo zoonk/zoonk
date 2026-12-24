@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type WorkFieldResult, classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -31,7 +31,7 @@ async function goalWith(details: Record<string, unknown>) {
 }
 
 async function readDetails(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
   return goal.details as Record<string, unknown>;
 }
 
@@ -69,17 +69,18 @@ describe(resolveGoalField, () => {
     const plan = await planFixture({ goalId: goal.id });
     mockField("retail");
     await resolveGoalField({ goalId: goal.id });
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const before = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
     const details = await readDetails(goal.id);
 
-    await prisma.goal.update({
-      data: { details: { ...details, role: "Retail manager" } },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        details: { ...details, role: "Retail manager" },
+      }),
+    );
 
     mockField("retail");
     await resolveGoalField({ goalId: goal.id });
-    const after = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const after = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
     expect(after.inputVersion).toBe(before.inputVersion);
     expect(after.inputVersion).toBe(plan.inputVersion + 1);
@@ -92,10 +93,11 @@ describe(resolveGoalField, () => {
 
     const details = await readDetails(goal.id);
 
-    await prisma.goal.update({
-      data: { details: { ...details, role: "Paralegal" } },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        details: { ...details, role: "Paralegal" },
+      }),
+    );
 
     mockField("law");
 

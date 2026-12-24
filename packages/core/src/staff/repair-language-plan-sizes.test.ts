@@ -1,5 +1,5 @@
 import { STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
@@ -43,7 +43,7 @@ async function repairAll(apply: boolean) {
 }
 
 async function savedGraph(planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = await prisma.orm.public.Plan.where({ id: planId }).firstOrThrow();
   return parsePlanGraph(plan.graph);
 }
 
@@ -71,31 +71,31 @@ async function stretchedPlan() {
 
   const runId = crypto.randomUUID();
 
-  const kept = await prisma.languageSkillGraph.create({
-    data: {
-      generatedAt: new Date(),
-      graph: library.graph,
-      model: "test",
-      promptKey: crypto.randomUUID(),
-      promptVersion: "test",
-      runId,
-    },
+  const kept = await prisma.orm.public.LanguageSkillGraph.create({
+    generatedAt: new Date(),
+    graph: library.graph,
+    model: "test",
+    promptKey: crypto.randomUUID(),
+    promptVersion: "test",
+    runId,
   });
 
   await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   const saved = await savedGraph(plan.id);
 
-  await prisma.plan.update({
-    data: {
+  await found(
+    prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
       graph: {
         ...saved,
-        skills: saved.skills.map((skill, index) => ({ ...skill, lessons: [646, 779][index] })),
+        skills: saved.skills.map((skill, index) => ({
+          ...skill,
+          lessons: index === 0 ? 646 : 779,
+        })),
       },
       runId,
-    },
-    where: { id: plan.id },
-  });
+    }),
+  );
 
   await refreshGoalPath({ goalId: goal.id });
 
@@ -103,7 +103,7 @@ async function stretchedPlan() {
 }
 
 async function plannedLessons(planId: string) {
-  const items = await prisma.planItem.findMany({ where: { kind: "lesson", planId } });
+  const items = await prisma.orm.public.PlanItem.where({ kind: "lesson", planId }).all();
   return items.reduce((sum, item) => sum + (item.lessons ?? 1), 0);
 }
 
@@ -151,12 +151,11 @@ describe(repairLanguagePlanSizes, () => {
 
     const saved = await savedGraph(plan.id);
 
-    await prisma.plan.update({
-      data: {
+    await found(
+      prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
         graph: { ...saved, skills: saved.skills.map((skill) => ({ ...skill, lessons: 10 })) },
-      },
-      where: { id: plan.id },
-    });
+      }),
+    );
 
     await expect(plannedLessons(plan.id)).resolves.toBe(14);
 
@@ -172,10 +171,11 @@ describe(repairLanguagePlanSizes, () => {
   it("sizes a plan whose skill graph another goal's run replaced from the graph staff name", async () => {
     const { graphId, plan } = await stretchedPlan();
 
-    await prisma.languageSkillGraph.update({
-      data: { runId: crypto.randomUUID() },
-      where: { id: graphId },
-    });
+    await found(
+      prisma.orm.public.LanguageSkillGraph.where({ id: graphId }).updateAll({
+        runId: crypto.randomUUID(),
+      }),
+    );
 
     await signInStaff([STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE]);
 
@@ -183,15 +183,13 @@ describe(repairLanguagePlanSizes, () => {
 
     expect(preview.unverified).toContain(plan.id);
 
-    const unrelated = await prisma.languageSkillGraph.create({
-      data: {
-        generatedAt: new Date(),
-        graph: { skills: [] },
-        model: "test",
-        promptKey: crypto.randomUUID(),
-        promptVersion: "test",
-        runId: crypto.randomUUID(),
-      },
+    const unrelated = await prisma.orm.public.LanguageSkillGraph.create({
+      generatedAt: new Date(),
+      graph: { skills: [] },
+      model: "test",
+      promptKey: crypto.randomUUID(),
+      promptVersion: "test",
+      runId: crypto.randomUUID(),
     });
 
     const mismatched = await repairLanguagePlanSizes({

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
@@ -56,7 +56,7 @@ function finish({ block, session }: Awaited<ReturnType<typeof setup>>) {
 }
 
 async function readVersions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+  const saved = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
   return { inputVersion: saved.inputVersion };
 }
 
@@ -74,13 +74,17 @@ describe("settling a finished stop", () => {
     await expect(readVersions(fixture)).resolves.toStrictEqual(versions);
 
     await expect(
-      prisma.followUp.count({
-        where: { key: block.id, kind: "settleSessionDay", userId: user.id },
-      }),
+      countRows(
+        prisma.orm.public.FollowUp.where({
+          key: block.id,
+          kind: "settleSessionDay",
+          userId: user.id,
+        }),
+      ),
     ).resolves.toBe(1);
 
     await expect(
-      prisma.studySessionBlock.findUnique({ where: { id: block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).first(),
     ).resolves.toMatchObject({
       finishedOn: expect.any(Date),
       sessionId: session.id,

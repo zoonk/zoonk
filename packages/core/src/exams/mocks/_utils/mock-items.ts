@@ -17,12 +17,12 @@ import {
   parseTypedItem,
   toTypedQuestionView,
 } from "../../../learner/_utils/typed-items";
-import { ITEM_IMAGE_INCLUDE } from "../../../library/items/item-image";
+import { withItemImage, withItemSet } from "../../../library/items/item-relations";
 import { type ItemSetView } from "../../../library/items/item-set-view";
-import { ITEM_SET_INCLUDE, toItemSetView } from "../../../library/items/item-sets";
+import { toItemSetView } from "../../../library/items/item-sets";
 import {
+  CITED_SOURCE,
   type ItemCitation,
-  citedSourceSelect,
   toItemCitation,
 } from "../../../library/sources/source-citation";
 import { type IrtItem, toIrtItem } from "../../scoring/irt";
@@ -72,10 +72,11 @@ export async function loadMockItems(
   itemIds: readonly string[],
   { reveal = false }: { reveal?: boolean } = {},
 ): Promise<Map<string, MockItem>> {
-  const rows = await prisma.item.findMany({
-    include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE, source: { select: citedSourceSelect } },
-    where: { id: { in: [...itemIds] } },
-  });
+  const rows = await prisma.orm.public.Item.where((item) => item.id.in([...itemIds]))
+    .with(withItemImage)
+    .with(withItemSet)
+    .include("source", (sources) => sources.select(...CITED_SOURCE))
+    .all();
 
   return new Map(
     rows.flatMap((row) => {

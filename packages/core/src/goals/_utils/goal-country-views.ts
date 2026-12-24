@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type UserLearningProfile, prisma } from "@zoonk/db";
+import { type Goal, type UserLearningProfile, and, prisma } from "@zoonk/db";
 import { getLanguageCountry } from "@zoonk/utils/countries";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getAnsweredQuestions } from "../../view-models/onboarding/onboarding-steps";
@@ -128,10 +128,13 @@ function toRebuildState(owed: OwedRebuild | undefined): GoalRebuild {
 export async function loadGoalRebuild(
   goal: Pick<Goal, "id" | "userId">,
 ): Promise<Exclude<GoalRebuild, "none"> | null> {
-  const owed = await prisma.followUp.findFirst({
-    select: { failedAt: true, input: true },
-    where: { key: goal.id, kind: "rebuildGoalCurriculum", userId: goal.userId },
-  });
+  const owed = await prisma.orm.public.FollowUp.where({
+    key: goal.id,
+    kind: "rebuildGoalCurriculum",
+    userId: goal.userId,
+  })
+    .select("failedAt", "input")
+    .first();
 
   const state = toRebuildState(owed ?? undefined);
   return state === "none" ? null : state;
@@ -159,16 +162,20 @@ export async function loadGoalCountryViews({
   const ids = goals.map(({ id }) => id);
 
   const [savedProfile, recent, rebuilds, audienceGoals] = await Promise.all([
-    profile === undefined ? prisma.userLearningProfile.findUnique({ where: { userId } }) : profile,
+    profile === undefined
+      ? prisma.orm.public.UserLearningProfile.where({ userId }).first()
+      : profile,
     readRecentCountries(userId, organizationId ?? undefined),
-    prisma.followUp.findMany({
-      select: { failedAt: true, input: true, key: true },
-      where: { key: { in: ids }, kind: "rebuildGoalCurriculum", userId },
-    }),
-    prisma.goal.findMany({
-      select: { id: true },
-      where: { ...AUDIENCE_GOALS, id: { in: ids }, userId },
-    }),
+    prisma.orm.public.FollowUp.where((row) =>
+      and(row.key.in(ids), row.kind.eq("rebuildGoalCurriculum"), row.userId.eq(userId)),
+    )
+      .select("failedAt", "input", "key")
+      .all(),
+    prisma.orm.public.Goal.where((row, tools) =>
+      and(AUDIENCE_GOALS(row, tools), row.id.in(ids), row.userId.eq(userId)),
+    )
+      .select("id")
+      .all(),
   ]);
 
   const eligibleIds = new Set(audienceGoals.map(({ id }) => id));

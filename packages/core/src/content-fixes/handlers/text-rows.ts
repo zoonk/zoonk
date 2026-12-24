@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, found, listOf, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
@@ -143,10 +143,9 @@ function toValue({ after, field }: { after: Json; field: string }): Json {
 
 async function loadTextRow(db: TransactionClient, { id, model }: { id: string; model: TextModel }) {
   if (model === "Course") {
-    const course = await db.course.findUnique({
-      select: { description: true, landingPage: true, title: true, userId: true, visibility: true },
-      where: { id },
-    });
+    const course = await db.orm.public.Course.where({ id })
+      .select("description", "landingPage", "title", "userId", "visibility")
+      .first();
 
     return (
       course && { owned: { ownerId: course.userId, visibility: course.visibility }, row: course }
@@ -154,28 +153,25 @@ async function loadTextRow(db: TransactionClient, { id, model }: { id: string; m
   }
 
   if (model === "Chapter") {
-    const chapter = await db.chapter.findUnique({
-      select: { description: true, objectives: true, ownerId: true, title: true, visibility: true },
-      where: { id },
-    });
+    const chapter = await db.orm.public.Chapter.where({ id })
+      .select("description", "objectives", "ownerId", "title", "visibility")
+      .first();
 
-    return chapter && { owned: chapter, row: chapter };
+    return (
+      chapter && { owned: chapter, row: { ...chapter, objectives: listOf(chapter.objectives) } }
+    );
   }
 
-  const lesson = await db.lesson.findUnique({
-    select: {
-      canDo: true,
-      description: true,
-      ownerId: true,
-      relatedQuestions: true,
-      summary: true,
-      title: true,
-      visibility: true,
-    },
-    where: { id },
-  });
+  const lesson = await db.orm.public.Lesson.where({ id })
+    .select("canDo", "description", "ownerId", "relatedQuestions", "summary", "title", "visibility")
+    .first();
 
-  return lesson && { owned: lesson, row: lesson };
+  return (
+    lesson && {
+      owned: lesson,
+      row: { ...lesson, relatedQuestions: listOf(lesson.relatedQuestions) },
+    }
+  );
 }
 
 function toEffects({
@@ -231,7 +227,7 @@ async function resolveTextRow<Model extends TextModel>(
 
   const problem = Object.entries(set)
     .map(([field, after]) => fieldProblem({ after, before: row[field], field, model }))
-    .find((found) => found !== null);
+    .find((refusal) => refusal !== null);
 
   if (problem) {
     return refuse(problem);
@@ -273,21 +269,27 @@ async function applyText(
   const where = { id };
 
   if (model === "Course") {
-    await tx.course.update({
-      data: { ...textData(fields), ...clearedDescription(fields), ...extraData(fields) },
-      where,
-    });
+    await found(
+      tx.orm.public.Course.where(where).updateAll({
+        ...textData(fields),
+        ...clearedDescription(fields),
+        ...extraData(fields),
+      }),
+    );
 
     return;
   }
 
   if (model === "Chapter") {
-    await tx.chapter.update({ data: { ...textData(fields), ...extraData(fields) }, where });
+    await found(
+      tx.orm.public.Chapter.where(where).updateAll({ ...textData(fields), ...extraData(fields) }),
+    );
+
     return;
   }
 
   const data = textData(fields);
-  await tx.lesson.update({ data: { ...data, ...extraData(fields) }, where });
+  await found(tx.orm.public.Lesson.where(where).updateAll({ ...data, ...extraData(fields) }));
 
   if (data.title) {
     await retitleLessonPlanItems(tx, { lessonId: id, title: data.title });

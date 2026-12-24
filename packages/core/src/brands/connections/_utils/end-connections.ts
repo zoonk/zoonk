@@ -18,8 +18,8 @@ export async function endConnections(
     ...(clientId && { clientId }),
   };
 
-  await tx.oauthAccessToken.deleteMany({ where });
-  const { count } = await tx.oauthRefreshToken.deleteMany({ where });
-  const consents = await tx.oauthConsent.deleteMany({ where });
-  return count + consents.count;
+  await tx.orm.public.OauthAccessToken.where(where).deleteAndCount();
+  const count = await tx.orm.public.OauthRefreshToken.where(where).deleteAndCount();
+  const consents = await tx.orm.public.OauthConsent.where(where).deleteAndCount();
+  return count + consents;
 }

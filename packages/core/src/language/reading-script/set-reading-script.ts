@@ -25,10 +25,10 @@ async function saveReadingScript(
 ): Promise<void> {
   const language = getBaseLanguage(sentLanguage);
 
-  await tx.learnerLanguage.upsert({
+  await tx.orm.public.LearnerLanguage.upsert({
+    conflictOn: ["userId", "language"],
     create: { language, readingScript, userId },
     update: { readingScript },
-    where: { userId_language: { language, userId } },
   });
 }
 
@@ -69,10 +69,9 @@ export async function setReadingScript({
   const { userId } = learner;
 
   const changed = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
-    const saved = await tx.learnerLanguage.findUnique({
-      select: { readingScript: true },
-      where: { userId_language: { language, userId } },
-    });
+    const saved = await tx.orm.public.LearnerLanguage.where({ language, userId })
+      .select("readingScript")
+      .first();
 
     // A first explicit choice is saved even when it's the default, so a guest's choice merged in
     // later never replaces it.

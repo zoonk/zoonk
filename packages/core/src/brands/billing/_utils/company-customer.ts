@@ -1,7 +1,7 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, found } from "@zoonk/db";
 
 /**
  * The company's own Stripe customer, apart from its owner's. `customerType` keeps Better Auth, which
@@ -12,10 +12,10 @@ export async function ensureCompanyCustomer(
   tx: TransactionClient,
   { email, organizationId }: { email: string; organizationId: string },
 ): Promise<string> {
-  const organization = await tx.organization.findUniqueOrThrow({
-    select: { brandSite: { select: { claimedAt: true } }, name: true, stripeCustomerId: true },
-    where: { id: organizationId },
-  });
+  const organization = await tx.orm.public.Organization.where({ id: organizationId })
+    .select("name", "stripeCustomerId")
+    .include("brandSite", (brandSite) => brandSite.select("claimedAt"))
+    .firstOrThrow();
 
   if (organization.stripeCustomerId) {
     return organization.stripeCustomerId;
@@ -33,10 +33,11 @@ export async function ensureCompanyCustomer(
     { idempotencyKey: `company-customer-${organizationId}-${claimedAt}` },
   );
 
-  await tx.organization.update({
-    data: { stripeCustomerId: customer.id },
-    where: { id: organizationId },
-  });
+  await found(
+    tx.orm.public.Organization.where({ id: organizationId }).updateAll({
+      stripeCustomerId: customer.id,
+    }),
+  );
 
   return customer.id;
 }

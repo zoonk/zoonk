@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { prisma } from "@zoonk/db";
+import { listOf, prisma } from "@zoonk/db";
 import { toJson } from "../../content-fixes/_utils/resolved-change";
 import { checkScreenContentChange } from "../../content-fixes/screen-content-rules";
 import { getBrandEditor } from "../_utils/brand-actor";
@@ -222,10 +222,9 @@ async function findSamePress({
   organizationId: string;
   requestKey: string;
 }) {
-  return prisma.contentFix.findUnique({
-    select: { batchId: true, requestKept: true },
-    where: { organizationRequest: { organizationId, requestKey } },
-  });
+  return prisma.orm.public.ContentFix.where({ organizationId, requestKey })
+    .select("batchId", "requestKept")
+    .first();
 }
 
 function withKept(answer: PublishAnswer, kept: string[]): PublishAnswer {
@@ -282,7 +281,7 @@ export async function publishLesson({
       organizationId: asked,
     });
 
-    return withKept(toPublishAnswer(answer), earlier.requestKept);
+    return withKept(toPublishAnswer(answer), listOf(earlier.requestKept));
   }
 
   const fixes = parts.flatMap((part) => part.fixes);

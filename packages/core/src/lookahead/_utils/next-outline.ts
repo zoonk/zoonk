@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, jsonAt, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { getCourseOutlineOwner } from "../../library/curriculum/course-outline-state";
@@ -12,16 +12,17 @@ async function isQueued(goal: OutlineGoal, lessonsAskedAt: number | null) {
     return false;
   }
 
-  const owed = await prisma.followUp.findFirst({
-    select: { id: true },
-    where: {
-      failedAt: null,
-      input: { equals: lessonsAskedAt, path: ["lessonsAskedAt"] },
-      key: goal.id,
-      kind: "prepareGoalLessons",
-      userId: goal.userId,
-    },
-  });
+  const owed = await prisma.orm.public.FollowUp.where((row, tools) =>
+    and(
+      row.failedAt.isNull(),
+      jsonAt(tools, row.input, ["lessonsAskedAt"]).eq(lessonsAskedAt),
+      row.key.eq(goal.id),
+      row.kind.eq("prepareGoalLessons"),
+      row.userId.eq(goal.userId),
+    ),
+  )
+    .select("id")
+    .first();
 
   return owed !== null;
 }

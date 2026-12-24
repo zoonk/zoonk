@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import {
   type ContributionCalendarDateRange,
   getContributionCalendarDateKey,
@@ -35,10 +35,10 @@ type LearningActivityRow = Awaited<ReturnType<typeof listLearningActivityRows>>[
 type LearningActivityDateQuery = ContributionCalendarDateRange & { userId: string };
 
 function listLearningActivityRows({ endDate, startDate, userId }: LearningActivityDateQuery) {
-  return prisma.dailyProgress.findMany({
-    orderBy: { date: "asc" },
-    where: { ...LEARNING_DAY_WHERE, date: { gte: startDate, lte: endDate }, userId },
-  });
+  return prisma.orm.public.DailyProgress.where(LEARNING_DAY_WHERE)
+    .where((row) => and(row.date.gte(startDate), row.date.lte(endDate), row.userId.eq(userId)))
+    .orderBy((row) => row.date.asc())
+    .all();
 }
 
 function buildLearningActivityDay({

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, prisma, queryRows, sql } from "@zoonk/db";
 
 /**
  * Pictures, marks, citations and map tags can finish while a repair is running. Only hash what a
@@ -9,7 +9,8 @@ export async function readLessonRepairBase(
   { lessonId, version }: { lessonId: string; version: number },
   db: TransactionClient = prisma,
 ): Promise<string | null> {
-  const [row] = await db.$queryRaw<{ fingerprint: string }[]>`
+  const [row] = await queryRows(
+    sql`
     SELECT md5(jsonb_build_array(
       lesson.spec,
       lesson.title,
@@ -39,7 +40,10 @@ export async function readLessonRepairBase(
       AND step.retired_at IS NULL
       AND NOT step.staged
     GROUP BY lesson.id
-  `;
+  `,
+    { fingerprint: "pg/text@1" },
+    db,
+  );
 
   return row?.fingerprint ?? null;
 }

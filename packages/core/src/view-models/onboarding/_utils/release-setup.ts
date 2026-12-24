@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, found, jsonAt, toJson } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { after } from "next/server";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
@@ -21,22 +21,22 @@ export async function releaseInWrite(
   { draftId, goalIds }: { draftId: string; goalIds: string[] },
   operation: "release" | "rewrite",
 ): Promise<UsageDecision | { status: "conflict" } | { status: "replayed" }> {
-  const draft = await tx.onboardingDraft.findFirst({
-    where: { id: draftId, organizationId, userId },
-  });
+  const drafts = tx.orm.public.OnboardingDraft.where({ id: draftId, userId }).with(
+    (rows) => organizationId && rows.where({ organizationId }),
+  );
+
+  const draft = await drafts.first();
 
   if (!draft || !isJsonObject(draft.understanding)) {
     return { status: "conflict" };
   }
 
-  const goals = await tx.goal.findMany({
-    where: {
-      details: { equals: draftId, path: ["onboardingId"] },
-      organizationId,
-      status: { not: "archived" },
-      userId,
-    },
-  });
+  const goals = await tx.orm.public.Goal.where({ userId })
+    .where((goal, tools) =>
+      and(jsonAt(tools, goal.details, ["onboardingId"]).eq(draftId), goal.status.neq("archived")),
+    )
+    .with((rows) => organizationId && rows.where({ organizationId }))
+    .all();
 
   // A lost response can be replayed only for the whole set released from this version of the card.
   const releasedGoalIds = goalIds.toSorted();
@@ -88,10 +88,9 @@ export async function releaseInWrite(
     ),
   );
 
-  await tx.onboardingDraft.update({
-    data: { understanding: { ...draft.understanding, releasedGoalIds } },
-    where: { id: draftId, organizationId, userId },
-  });
+  await found(
+    drafts.updateAll({ understanding: toJson({ ...draft.understanding, releasedGoalIds }) }),
+  );
 
   return decision;
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { getRequestPlatform } from "../../analytics/request-platform";
 import { type AnalyticsPlatform } from "../../analytics/shared-properties";
 import { trackTestEvents } from "../../analytics/test-events";
@@ -60,21 +60,25 @@ export async function startTestOut({
   const { goal, userId } = owned;
   const where = { ...scopeWhere(scope), finishedAt: null, goalId, userId };
 
-  const open = await prisma.testOut.findFirst({ orderBy: { createdAt: "desc" }, where });
+  const open = await prisma.orm.public.TestOut.where(where)
+    .orderBy((row) => row.createdAt.desc())
+    .first();
 
   if (open && readQuestionRefs(open).length > 0) {
     return { status: "ready", testOutId: open.id };
   }
 
   const opened = await writeLearnerChange<OpenedSitting>({ userId }, async (tx) => {
-    const current = await tx.testOut.findFirst({ orderBy: { createdAt: "desc" }, where });
+    const current = await tx.orm.public.TestOut.where(where)
+      .orderBy((row) => row.createdAt.desc())
+      .first();
 
     if (current && readQuestionRefs(current).length > 0) {
       return unchanged({ status: "ready" as const, testOutId: current.id });
     }
 
     if (!current && "level" in scope) {
-      const latest = await tx.goal.findUnique({ where: { id: goalId, userId } });
+      const latest = await tx.orm.public.Goal.where({ id: goalId, userId }).first();
 
       if (latest?.kind !== "language" || !latest.targetLanguage) {
         return unchanged({ status: "notFound" as const });
@@ -104,7 +108,7 @@ export async function startTestOut({
 
     const sitting =
       current ??
-      (await tx.testOut.create({ data: { ...data, ...scopeWhere(scope), goalId, userId } }));
+      (await tx.orm.public.TestOut.create({ ...data, ...scopeWhere(scope), goalId, userId }));
 
     if (picked.write) {
       const viewer = await getEntitlementViewerFor(userId, tx);
@@ -142,7 +146,7 @@ export async function startTestOut({
     }
 
     if (current) {
-      await tx.testOut.update({ data, where: { id: current.id } });
+      await found(tx.orm.public.TestOut.where({ id: current.id }).updateAll(data));
     }
 
     return { questions: picked.questions.length, status: "ready" as const, testOutId: sitting.id };

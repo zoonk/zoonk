@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, found } from "@zoonk/db";
 import { owePlanStartLessons } from "../follow-ups/owe-goal-lessons";
 import { listChangeTopics } from "./_utils/living-plan-change";
 import { toPlanChangePayload } from "./_utils/plan-change-payload";
@@ -30,11 +30,15 @@ export async function recordTestOutChange(input: Input): Promise<void> {
     return;
   }
 
-  const goals = await tx.goal.findMany({
-    where: starts?.length
-      ? { id: goalId, userId }
-      : { plan: { items: { some: { id: { in: [...itemIds] }, status: "testedOut" } } }, userId },
-  });
+  const goals = await tx.orm.public.Goal.where({ userId })
+    .where((goal) =>
+      starts?.length
+        ? goal.id.eq(goalId)
+        : goal.plan.some((plan) =>
+            plan.items.some((item) => and(item.id.in([...itemIds]), item.status.eq("testedOut"))),
+          ),
+    )
+    .all();
 
   const skipped = new Set(itemIds);
 
@@ -66,38 +70,37 @@ export async function recordTestOutChange(input: Input): Promise<void> {
         skillIds: new Set(starts ?? items.flatMap(({ skillId }) => skillId ?? [])),
       });
 
-      await tx.plan.update({
-        data: { version: versionAfter },
-        select: { id: true },
-        where: { id: context.plan.id },
-      });
+      await found(
+        tx.orm.public.Plan.where({ id: context.plan.id })
+          .select("id")
+          .updateAll({ version: versionAfter }),
+      );
 
-      await tx.planChangeSnapshot.deleteMany({ where: { change: { planId: context.plan.id } } });
+      await tx.orm.public.PlanChangeSnapshot.where((row) =>
+        row.change.some((entry) => entry.planId.eq(context.plan.id)),
+      ).deleteAndCount();
 
-      const change = await tx.planChange.create({
-        data: {
-          createdAt: now,
-          kind: "testedOut",
-          payload: toPlanChangePayload({
-            lessonsSkipped,
-            pathEffect: {
-              lessonsAdded: 0,
-              lessonsRemoved: 0,
-              topics: [...new Set(topicsLeftOut.flatMap(({ topics }) => topics))],
-            },
-            planItemIds: items.map(({ id }) => id),
-            testReceipt: receipt,
-            ...(input.lineSkillIds && { lineSkillIds: [...input.lineSkillIds] }),
-            ...(starts && { startedPastSkillIds: [...starts] }),
-            versionAfter,
-          }),
-          planId: context.plan.id,
-          reason: starts
-            ? "Your placement test found your starting lesson."
-            : "Placement or a test-out skipped lessons the learner already knows.",
-          status: "applied",
-        },
-        select: { id: true },
+      const change = await tx.orm.public.PlanChange.select("id").create({
+        createdAt: now,
+        kind: "testedOut",
+        payload: toPlanChangePayload({
+          lessonsSkipped,
+          pathEffect: {
+            lessonsAdded: 0,
+            lessonsRemoved: 0,
+            topics: [...new Set(topicsLeftOut.flatMap(({ topics }) => topics))],
+          },
+          planItemIds: items.map(({ id }) => id),
+          testReceipt: receipt,
+          ...(input.lineSkillIds && { lineSkillIds: [...input.lineSkillIds] }),
+          ...(starts && { startedPastSkillIds: [...starts] }),
+          versionAfter,
+        }),
+        planId: context.plan.id,
+        reason: starts
+          ? "Your placement test found your starting lesson."
+          : "Placement or a test-out skipped lessons the learner already knows.",
+        status: "applied",
       });
 
       await savePlanSnapshot({ changeId: change.id, context, tx });

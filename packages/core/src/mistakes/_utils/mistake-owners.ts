@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma, related } from "@zoonk/db";
 import {
   type ContentOwner,
   LIBRARY_OWNER,
@@ -24,20 +24,20 @@ export async function loadMistakeOwners({
     return new Map();
   }
 
-  const mistakes = await prisma.mistake.findMany({
-    select: {
-      id: true,
-      item: { select: { organizationId: true, teamOnly: true } },
-      step: {
-        select: { lesson: { select: { organizationId: true, ownerId: true, visibility: true } } },
-      },
-    },
-    where: { ...visibleMistakeWhere, id: { in: [...mistakeIds] }, userId },
-  });
+  const mistakes = await prisma.orm.public.Mistake.where(visibleMistakeWhere)
+    .where((row) => and(row.id.in([...mistakeIds]), row.userId.eq(userId)))
+    .select("id")
+    .include("item", (item) => item.select("organizationId", "teamOnly"))
+    .include("step", (step) =>
+      step
+        .select("id")
+        .include("lesson", (lesson) => lesson.select("organizationId", "ownerId", "visibility")),
+    )
+    .all();
 
   const owners = mistakes.map(({ id, item, step }): [string, ContentOwner] => [
     id,
-    item ?? (step ? getContentOwner(step.lesson) : LIBRARY_OWNER),
+    item ?? (step ? getContentOwner(related(step.lesson)) : LIBRARY_OWNER),
   ]);
 
   const teamIds = owners.flatMap(([, { organizationId, teamOnly }]) =>
@@ -46,10 +46,11 @@ export async function loadMistakeOwners({
 
   const teams =
     teamIds.length > 0
-      ? await prisma.member.findMany({
-          select: { organizationId: true },
-          where: { organizationId: { in: teamIds }, userId },
-        })
+      ? await prisma.orm.public.Member.where((row) =>
+          and(row.organizationId.in(teamIds), row.userId.eq(userId)),
+        )
+          .select("organizationId")
+          .all()
       : [];
 
   const memberOf = new Set(teams.map((team) => team.organizationId));

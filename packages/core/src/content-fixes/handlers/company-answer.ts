@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, found } from "@zoonk/db";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 
 type NewCourse = {
@@ -16,10 +16,9 @@ export async function answerProblem(
   db: TransactionClient,
   { language, problemId }: { language: string; problemId: string },
 ): Promise<string | null> {
-  const problem = await db.brandProblem.findUniqueOrThrow({
-    include: { course: true },
-    where: { id: problemId },
-  });
+  const problem = await db.orm.public.BrandProblem.where({ id: problemId })
+    .include("course")
+    .firstOrThrow();
 
   if (problem.language !== language) {
     return `That problem is in ${problem.language}. Write the course in it, or leave problemId out.`;
@@ -43,40 +42,39 @@ export async function offerCourse(
   const key = getProblemIdentityKey(title);
   const identity = { identityKey: key, language, organizationId };
 
-  const same = await tx.brandProblem.findUnique({
-    where: problemId ? { id: problemId } : { organizationLanguageIdentity: identity },
-  });
+  const same = await tx.orm.public.BrandProblem.where(
+    problemId ? { id: problemId } : identity,
+  ).first();
 
   // Nobody at the company read what a visitor brought, so it goes public in the course's words.
   const isVisitors = same && same.publishedAt === null && same.starterPosition === null;
 
   const problem =
     same && !same.courseId
-      ? await tx.brandProblem.update({
-          data: { ...answers, ...(isVisitors && { summary: description, title }) },
-          where: { id: same.id },
-        })
-      : await tx.brandProblem.create({
-          data: {
-            ...identity,
+      ? await found(
+          tx.orm.public.BrandProblem.where({ id: same.id }).updateAll({
             ...answers,
-            identityKey: same ? `${key} ${courseId}` : key,
-            summary: description,
-            title,
-          },
+            ...(isVisitors && { summary: description, title }),
+          }),
+        )
+      : await tx.orm.public.BrandProblem.create({
+          ...identity,
+          ...answers,
+          identityKey: same ? `${key} ${courseId}` : key,
+          summary: description,
+          title,
         });
 
   if (isVisitors) {
-    await tx.brandProblemProduct.updateMany({
-      data: { line: description },
-      where: { problemId: problem.id },
+    await tx.orm.public.BrandProblemProduct.where({ problemId: problem.id }).updateAndCount({
+      line: description,
     });
   }
 
   if (productId) {
-    await tx.brandProblemProduct.createMany({
-      data: [{ line: description, position: 0, problemId: problem.id, productId }],
-      skipDuplicates: true,
-    });
+    await tx.orm.public.BrandProblemProduct.createAndCount(
+      [{ line: description, position: 0, problemId: problem.id, productId }],
+      { onConflict: "skip" },
+    );
   }
 }

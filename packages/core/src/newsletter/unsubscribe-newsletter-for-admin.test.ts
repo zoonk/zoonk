@@ -13,7 +13,7 @@ describe(unsubscribeNewsletterForAdmin, () => {
     const email = `asked-out-${crypto.randomUUID()}@example.com`;
 
     await subscribeEmailToNewsletter({ email, locale: "en", source: "blog" });
-    const row = await prisma.newsletterSubscriber.findUniqueOrThrow({ where: { email } });
+    const row = await prisma.orm.public.NewsletterSubscriber.where({ email }).firstOrThrow();
 
     mockAdminSession(admin.id);
     const key = await passkeyFixture(admin.id);
@@ -27,7 +27,7 @@ describe(unsubscribeNewsletterForAdmin, () => {
     await subscribeEmailToNewsletter({ email, locale: "en", source: "blog" });
 
     await expect(
-      prisma.newsletterSubscriber.findUniqueOrThrow({ where: { email } }),
+      prisma.orm.public.NewsletterSubscriber.where({ email }).firstOrThrow(),
     ).resolves.toMatchObject({ unsubscribedAt: expect.any(Date) });
   });
 
@@ -36,7 +36,7 @@ describe(unsubscribeNewsletterForAdmin, () => {
     const email = `kept-${crypto.randomUUID()}@example.com`;
 
     await subscribeEmailToNewsletter({ email, locale: "en", source: "blog" });
-    const row = await prisma.newsletterSubscriber.findUniqueOrThrow({ where: { email } });
+    const row = await prisma.orm.public.NewsletterSubscriber.where({ email }).firstOrThrow();
 
     mockAdminSession(admin.id);
     await passkeyFixture(admin.id);
@@ -46,7 +46,7 @@ describe(unsubscribeNewsletterForAdmin, () => {
     });
 
     await expect(
-      prisma.newsletterSubscriber.findUniqueOrThrow({ where: { email } }),
+      prisma.orm.public.NewsletterSubscriber.where({ email }).firstOrThrow(),
     ).resolves.toMatchObject({ unsubscribedAt: null });
   });
 });

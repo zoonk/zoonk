@@ -1,6 +1,6 @@
 import "server-only";
 import { authorizeSite } from "@zoonk/auth/site-login";
-import { prisma } from "@zoonk/db";
+import { and, or, prisma } from "@zoonk/db";
 import { headers } from "next/headers";
 import { getSession } from "../../users/get-session";
 import { saveConsent } from "./_utils/save-consent";
@@ -21,11 +21,12 @@ export async function getSiteConsent(hostname: string) {
   const { organizationId } = site;
 
   const [user, person] = await Promise.all([
-    prisma.user.findFirst({
-      select: { email: true, id: true, image: true, name: true, username: true },
-      where: { OR: [{ banned: false }, { banned: null }], id: userId },
-    }),
-    prisma.brandPerson.findUnique({ where: { organizationUser: { organizationId, userId } } }),
+    prisma.orm.public.User.where((row) =>
+      and(or(row.banned.eq(false), row.banned.isNull()), row.id.eq(userId)),
+    )
+      .select("email", "id", "image", "name", "username")
+      .first(),
+    prisma.orm.public.BrandPerson.where({ organizationId, userId }).first(),
   ]);
 
   if (!user) {

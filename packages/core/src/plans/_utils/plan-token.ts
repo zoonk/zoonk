@@ -14,12 +14,11 @@ export async function loadPlanAtToken(
     goalChanges?: Partial<Pick<Goal, "details" | "status" | "timezone" | "title">>;
   } = {},
 ): Promise<PlanContext | null> {
-  const token = await prisma.plan.findUnique({
-    select: { inputVersion: true, version: true },
-    where: { goalId },
-  });
+  const token = await prisma.orm.public.Plan.where({ goalId })
+    .select("inputVersion", "version")
+    .first();
 
-  const goal = token ? await prisma.goal.findUnique({ where: { id: goalId } }) : null;
+  const goal = token ? await prisma.orm.public.Goal.where({ id: goalId }).first() : null;
   const { goalChanges, ...readOptions } = options;
 
   const changes = Object.fromEntries(

@@ -46,10 +46,9 @@ async function prepare({
 }
 
 function readSite(organizationId: string) {
-  return prisma.brandSite.findUniqueOrThrow({
-    select: { languages: true, monthlyLimitMicros: true, paysJobPrep: true },
-    where: { organizationId },
-  });
+  return prisma.orm.public.BrandSite.where({ organizationId })
+    .select("languages", "monthlyLimitMicros", "paysJobPrep")
+    .firstOrThrow();
 }
 
 describe("what a company's own AI prepares for its person to sign", () => {
@@ -116,7 +115,7 @@ describe("what a company's own AI prepares for its person to sign", () => {
     expect(answers.map(({ status }) => status)).toStrictEqual(["done", "done", "done"]);
 
     await expect(readSite(organizationId)).resolves.toStrictEqual({
-      languages: [...before.languages, "es"],
+      languages: [...(before.languages ?? []), "es"],
       monthlyLimitMicros: 75_000_000n,
       paysJobPrep: true,
     });

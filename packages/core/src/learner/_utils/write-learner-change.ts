@@ -24,7 +24,7 @@ export async function writeLearnerChange<T, Kept = T>(
   const kept: { outcome?: { result: Kept } } = {};
 
   const { data, error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
+    prisma.transaction(async (tx) => {
       await markLearnerChanged(tx, marker);
       const written = await write(tx);
 

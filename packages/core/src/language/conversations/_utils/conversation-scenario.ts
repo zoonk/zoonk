@@ -59,10 +59,10 @@ export async function writeUnitScenario({
   const content = checkedScenario(data);
   const saved = { content, ...toProvenanceData(provenance) };
 
-  await prisma.conversationScenario.upsert({
+  await prisma.orm.public.ConversationScenario.upsert({
+    conflictOn: ["chapterId", "level", "targetRegion"],
     create: { ...saved, chapterId: unit.id, level, targetRegion },
     update: saved,
-    where: { chapterLevelRegion: { chapterId: unit.id, level, targetRegion } },
   });
 }
 

@@ -1,14 +1,14 @@
 import { createHash, randomUUID } from "node:crypto";
 import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/memory-relevance";
 import { generateExampleLines } from "@zoonk/ai/tasks/variants/example-lines";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../_test-utils/guest-out-of-help";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getStepExampleLine, requestStepExampleLine } from "./get-step-example-line";
@@ -90,7 +90,13 @@ describe(getStepExampleLine, () => {
     await expect(request()).rejects.toThrow("offline");
 
     const used = () =>
-      prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId: learner.id } });
+      countRows(
+        prisma.orm.public.UsageRecord.where({
+          kind: "assist",
+          releasedAt: null,
+          userId: learner.id,
+        }),
+      );
 
     await expect(used()).resolves.toBe(0);
 
@@ -139,7 +145,7 @@ describe(getStepExampleLine, () => {
     );
 
     await expect(
-      prisma.memoryFact.findUniqueOrThrow({ where: { id: note.id } }),
+      prisma.orm.public.MemoryFact.where({ id: note.id }).firstOrThrow(),
     ).resolves.toMatchObject({ lastUsedAt: null });
   });
 
@@ -175,7 +181,11 @@ describe(getStepExampleLine, () => {
 
     vi.mocked(generateExampleLines).mockImplementationOnce(async () => {
       await expect(
-        prisma.memoryFact.count({ where: { lastUsedAt: { not: null }, userId: learner.id } }),
+        countRows(
+          prisma.orm.public.MemoryFact.where((row) =>
+            and(row.lastUsedAt.isNotNull(), row.userId.eq(learner.id)),
+          ),
+        ),
       ).resolves.toBe(0);
 
       return lineResult(["A personal line."]);
@@ -201,16 +211,20 @@ describe(getStepExampleLine, () => {
       expect.objectContaining({ facts: [ordinary.statement] }),
     );
 
-    const marked = await prisma.memoryFact.findMany({
-      where: { lastUsedAt: { not: null }, userId: learner.id },
-    });
+    const marked = await prisma.orm.public.MemoryFact.where((row) =>
+      and(row.lastUsedAt.isNotNull(), row.userId.eq(learner.id)),
+    ).all();
 
     expect(marked.map((fact) => fact.id)).toStrictEqual([ordinary.id]);
 
-    await prisma.memoryFact.update({
-      data: { statement: "Changed unselected fact" },
-      where: { id: others.at(0)?.id },
-    });
+    const [unselected] = others;
+    assert(unselected);
+
+    await found(
+      prisma.orm.public.MemoryFact.where({ id: unselected.id }).updateAll({
+        statement: "Changed unselected fact",
+      }),
+    );
 
     await expect(getStepExampleLine({ stepId: step.id })).resolves.toMatchObject({
       canRequest: true,
@@ -227,16 +241,14 @@ describe(getStepExampleLine, () => {
       .update(JSON.stringify({ goal: null, plainWords: false, statements: [fact.statement] }))
       .digest("hex");
 
-    await prisma.stepExampleLine.create({
-      data: {
-        contextKey: savedBeforeKey,
-        model: "test",
-        promptVersion: "test",
-        runId: randomUUID(),
-        stepId: step.id,
-        text: "A line from before.",
-        userId: learner.id,
-      },
+    await prisma.orm.public.StepExampleLine.create({
+      contextKey: savedBeforeKey,
+      model: "test",
+      promptVersion: "test",
+      runId: randomUUID(),
+      stepId: step.id,
+      text: "A line from before.",
+      userId: learner.id,
     });
 
     await expect(getStepExampleLine({ stepId: step.id })).resolves.toMatchObject({
@@ -279,16 +291,19 @@ describe(getStepExampleLine, () => {
 
       try {
         await expect(
-          prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } }),
+          prisma.orm.public.MemoryFact.where({ id: fact.id }).firstOrThrow(),
         ).resolves.toMatchObject({ lastUsedAt: null });
 
         if (change === "delete") {
-          await prisma.memoryFact.update({ data: { status: "deleted" }, where: { id: fact.id } });
+          await found(
+            prisma.orm.public.MemoryFact.where({ id: fact.id }).updateAll({ status: "deleted" }),
+          );
         } else if (change === "reword") {
-          await prisma.memoryFact.update({
-            data: { statement: "Works as a teacher" },
-            where: { id: fact.id },
-          });
+          await found(
+            prisma.orm.public.MemoryFact.where({ id: fact.id }).updateAll({
+              statement: "Works as a teacher",
+            }),
+          );
         } else {
           await learningProfileFixture({ memoryEnabled: false, userId: learner.id });
         }
@@ -302,12 +317,12 @@ describe(getStepExampleLine, () => {
         status: "ready",
       });
 
-      await expect(prisma.stepExampleLine.count({ where: { userId: learner.id } })).resolves.toBe(
-        0,
-      );
+      await expect(
+        countRows(prisma.orm.public.StepExampleLine.where({ userId: learner.id })),
+      ).resolves.toBe(0);
 
       await expect(
-        prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } }),
+        prisma.orm.public.MemoryFact.where({ id: fact.id }).firstOrThrow(),
       ).resolves.toMatchObject({ lastUsedAt: null });
     },
   );
@@ -319,10 +334,13 @@ describe(getStepExampleLine, () => {
     mockLines(["A valid line.", "Invalid\0text"]);
 
     await expect(requestStepExampleLine({ stepId: discount.id })).rejects.toThrow();
-    await expect(prisma.stepExampleLine.count({ where: { userId: learner.id } })).resolves.toBe(0);
 
     await expect(
-      prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } }),
+      countRows(prisma.orm.public.StepExampleLine.where({ userId: learner.id })),
+    ).resolves.toBe(0);
+
+    await expect(
+      prisma.orm.public.MemoryFact.where({ id: fact.id }).firstOrThrow(),
     ).resolves.toMatchObject({ lastUsedAt: null });
   });
 
@@ -338,10 +356,13 @@ describe(getStepExampleLine, () => {
     });
 
     expect(generateExampleLines).not.toHaveBeenCalled();
-    await expect(prisma.stepExampleLine.count({ where: { userId: learner.id } })).resolves.toBe(0);
 
     await expect(
-      prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } }),
+      countRows(prisma.orm.public.StepExampleLine.where({ userId: learner.id })),
+    ).resolves.toBe(0);
+
+    await expect(
+      prisma.orm.public.MemoryFact.where({ id: fact.id }).firstOrThrow(),
     ).resolves.toMatchObject({ lastUsedAt: null });
   });
 
@@ -480,7 +501,7 @@ describe(getStepExampleLine, () => {
       "Works at a pharmacy",
     ]);
 
-    const fact = await prisma.memoryFact.findUniqueOrThrow({ where: { id: used.id } });
+    const fact = await prisma.orm.public.MemoryFact.where({ id: used.id }).firstOrThrow();
 
     expect(fact.lastUsedAt).toBeInstanceOf(Date);
   });
@@ -578,9 +599,11 @@ describe(getStepExampleLine, () => {
     );
 
     await expect(
-      prisma.stepExampleLine.count({
-        where: { stepId: { in: [discount.id, interest.id] }, userId: learner.id },
-      }),
+      countRows(
+        prisma.orm.public.StepExampleLine.where((row) =>
+          and(row.stepId.in([discount.id, interest.id]), row.userId.eq(learner.id)),
+        ),
+      ),
     ).resolves.toBe(2);
   });
 

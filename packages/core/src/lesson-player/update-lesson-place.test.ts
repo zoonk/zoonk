@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -55,7 +55,7 @@ describe(updateLessonPlace, () => {
       checkLessonStep({ input: { answer, durationMs: 5000, runId, timeZone: "UTC" }, stepId }),
     ).resolves.toMatchObject({ result: { isCorrect: false }, status: "checked" });
 
-    await prisma.step.updateMany({ data: { retiredAt: new Date() }, where: { lessonId } });
+    await prisma.orm.public.Step.where({ lessonId }).updateAndCount({ retiredAt: new Date() });
 
     await expect(
       updateLessonPlace({ input: { place: { ...exercise, draft: draft(2) }, runId }, lessonId }),
@@ -204,15 +204,16 @@ describe(updateLessonPlace, () => {
 
     await expect(resend()).resolves.toStrictEqual({ status: "updated" });
 
-    await prisma.step.updateMany({ data: { retiredAt: new Date() }, where: { lessonId } });
+    await prisma.orm.public.Step.where({ lessonId }).updateAndCount({ retiredAt: new Date() });
 
     await expect(resend()).resolves.toStrictEqual({ status: "ignored" });
     await expect(hasStartedLesson({ lessonId })).resolves.toBe(false);
 
-    await prisma.learningEvent.update({
-      data: { startedAt: new Date(Date.now() - MS_PER_WEEK - MS_PER_DAY) },
-      where: { id: runId },
-    });
+    await found(
+      prisma.orm.public.LearningEvent.where({ id: runId }).updateAll({
+        startedAt: new Date(Date.now() - MS_PER_WEEK - MS_PER_DAY),
+      }),
+    );
 
     await expect(resend()).resolves.toStrictEqual({ status: "notFound" });
   });
@@ -240,6 +241,6 @@ describe(updateLessonPlace, () => {
 
     await expect(save()).resolves.toStrictEqual({ status: "notFound" });
     await expect(getLessonVisit({ lessonId })).resolves.not.toHaveProperty("place");
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(0);
   });
 });

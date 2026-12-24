@@ -4,6 +4,7 @@ import {
   type Goal,
   type MasteryState,
   type Milestone,
+  and,
   prisma,
 } from "@zoonk/db";
 import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_WEEK, parseLocalDate } from "@zoonk/utils/date";
@@ -70,15 +71,23 @@ function getReason(state: MasteryState): TurnaroundReason {
 async function loadTurnaround({ userId, weekStart }: { userId: string; weekStart: Date }) {
   const weekDates = { gte: weekStart, lt: new Date(weekStart.getTime() + MS_PER_WEEK) };
 
-  const answers = await prisma.attempt.findMany({
-    select: { answeredAt: true, isCorrect: true, localDate: true, skillId: true },
-    where: {
-      answeredAt: getLocalDateInstants({ from: weekDates.gte, until: weekDates.lt }),
-      localDate: weekDates,
-      skillId: { not: null },
-      userId,
-    },
+  const { gte: from, lt: until } = getLocalDateInstants({
+    from: weekDates.gte,
+    until: weekDates.lt,
   });
+
+  const answers = await prisma.orm.public.Attempt.where({ userId })
+    .where((row) =>
+      and(
+        row.answeredAt.gte(from),
+        row.localDate.gte(weekDates.gte),
+        row.localDate.lt(weekDates.lt),
+        row.skillId.isNotNull(),
+      ),
+    )
+    .with((query) => until && query.where((row) => row.answeredAt.lt(until)))
+    .select("answeredAt", "isCorrect", "localDate", "skillId")
+    .all();
 
   const turnaround = findBiggestTurnaround({
     answers: answers.flatMap((answer) =>
@@ -92,11 +101,10 @@ async function loadTurnaround({ userId, weekStart }: { userId: string; weekStart
   }
 
   const [skill, memory] = await Promise.all([
-    prisma.skill.findUnique({ select: { name: true }, where: { id: turnaround.skillId } }),
-    prisma.learnerSkill.findUnique({
-      select: { state: true },
-      where: { userSkill: { skillId: turnaround.skillId, userId } },
-    }),
+    prisma.orm.public.Skill.where({ id: turnaround.skillId }).select("name").first(),
+    prisma.orm.public.LearnerSkill.where({ skillId: turnaround.skillId, userId })
+      .select("state")
+      .first(),
   ]);
 
   const state = memory?.state ?? "learning";
@@ -137,12 +145,13 @@ async function loadWeeks({
 }) {
   const lastWeekStart = new Date(weekStart.getTime() - MS_PER_WEEK);
 
-  const days = await prisma.dailyProgress.findMany({
-    where: {
-      date: { gte: lastWeekStart, lt: new Date(weekStart.getTime() + MS_PER_WEEK) },
-      userId,
-    },
-  });
+  const days = await prisma.orm.public.DailyProgress.where((row) =>
+    and(
+      row.date.gte(lastWeekStart),
+      row.date.lt(new Date(weekStart.getTime() + MS_PER_WEEK)),
+      row.userId.eq(userId),
+    ),
+  ).all();
 
   const week = summarizeWeek({ days, weekStart });
   const lastWeek = summarizeWeek({ days, weekStart: lastWeekStart });
@@ -160,7 +169,7 @@ async function loadNextFocus(goal: Goal | null): Promise<{ title: string } | nul
   const next = items?.find((item) => item.status === "todo" && LEARN_KINDS.has(item.kind));
 
   const lesson = next?.lessonId
-    ? await prisma.lesson.findUnique({ select: { title: true }, where: { id: next.lessonId } })
+    ? await prisma.orm.public.Lesson.where({ id: next.lessonId }).select("title").first()
     : null;
 
   return next ? { title: lesson?.title ?? next.title } : null;
@@ -181,10 +190,10 @@ async function getDefaultWeekStart({
     return currentWeekStart;
   }
 
-  const studiedBefore = await prisma.dailyProgress.findFirst({
-    select: { id: true },
-    where: { ...LEARNING_DAY_WHERE, date: { lt: currentWeekStart }, userId },
-  });
+  const studiedBefore = await prisma.orm.public.DailyProgress.where(LEARNING_DAY_WHERE)
+    .where((row) => and(row.date.lt(currentWeekStart), row.userId.eq(userId)))
+    .select("id")
+    .first();
 
   return studiedBefore ? new Date(currentWeekStart.getTime() - MS_PER_WEEK) : currentWeekStart;
 }
@@ -223,10 +232,16 @@ export async function getWeeklyRecap(input: WeeklyRecapInput): Promise<WeeklyRec
     await Promise.all([
       loadWeeks({ today, userId, weekStart }),
       loadTurnaround({ userId, weekStart }),
-      prisma.milestone.findMany({
-        orderBy: { earnedAt: "asc" },
-        where: { earnedAt: { gte: from, lt: to }, kind: "badge", userId },
-      }),
+      prisma.orm.public.Milestone.where((row) =>
+        and(
+          row.earnedAt.gte(from),
+          row.earnedAt.lt(to),
+          row.kind.eq("badge"),
+          row.userId.eq(userId),
+        ),
+      )
+        .orderBy((row) => row.earnedAt.asc())
+        .all(),
       countChallengeWinsBefore(userId, to),
       loadBuddyDiet({ from, to, userId }),
       goal ? loadStagesCompleted({ from, goalId: goal.id, to }) : [],

@@ -1,11 +1,19 @@
 import "server-only";
-import { type LessonQuestion, type TransactionClient, type TutorSharedAnswer } from "@zoonk/db";
+import {
+  type Filter,
+  type LessonQuestion,
+  type TransactionClient,
+  type TutorSharedAnswer,
+  and,
+  found,
+  or,
+} from "@zoonk/db";
 import { refundUsageInTransaction } from "../../entitlements/_utils/refund-usage-in-transaction";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { abandonedAnswerWhere, isAnswerAbandoned } from "../answer-status";
 import { getPriorTurns, hasBlockingQuestion } from "./answer-turns";
 import { parseLessonQuestionContextSnapshot } from "./context-snapshot-schema";
-import { lessonQuestionResourceOmit, lessonQuestionResourceQuery } from "./question-resource";
+import { withQuestionResource } from "./question-resource";
 import { questionsOf } from "./questions-of";
 import { getSharedAnswerKey } from "./shared-answers";
 import { lockLessonQuestionThread } from "./thread-lock";
@@ -62,7 +70,7 @@ async function readAnswerInputs({
       : getSharedAnswerKey({ hasPriorTurns: priorTurns.length > 0, question });
 
   const shared = sharedKey
-    ? await transaction.tutorSharedAnswer.findUnique({ where: { stepSuggestion: sharedKey } })
+    ? await transaction.orm.public.TutorSharedAnswer.where(sharedKey).first()
     : null;
 
   return { audience, contextSnapshot, priorTurns, shared, sharedKey, tutor };
@@ -73,7 +81,6 @@ function getSharedAnswerData(shared: TutorSharedAnswer) {
     answer: shared.answer,
     finishReason: null,
     generatedAt: shared.generatedAt,
-    generationRevision: { increment: 1 },
     model: shared.model,
     promptVersion: shared.promptVersion,
     provider: null,
@@ -105,13 +112,18 @@ export async function completeFromSharedAnswer({
   const { shared } = await readAnswerInputs({ learner, question, transaction });
 
   return shared
-    ? transaction.lessonQuestion.update({
-        ...lessonQuestionResourceQuery,
-        data: getSharedAnswerData(shared),
-        where: { id: question.id },
-      })
+    ? found(
+        transaction.orm.public.LessonQuestion.with(withQuestionResource)
+          .where({ id: question.id })
+          .updateAll((row, { fns }) => ({
+            ...getSharedAnswerData(shared),
+            generationRevision: fns.add(row.generationRevision, 1),
+          })),
+      )
     : null;
 }
+
+type ClaimedQuestion = Pick<LessonQuestion, "generationRevision" | "id">;
 
 function getClaimWhere({
   now,
@@ -120,40 +132,45 @@ function getClaimWhere({
 }: {
   now: Date;
   learner: LearnerScope;
-  question: { generationRevision: number; id: string };
-}) {
-  return {
-    OR: [{ status: { in: ["pending" as const, "failed" as const] } }, abandonedAnswerWhere(now)],
-    generationRevision: question.generationRevision,
-    id: question.id,
-    ...questionsOf(learner),
-  };
+  question: ClaimedQuestion;
+}): Filter<"LessonQuestion"> {
+  return (row, tools) =>
+    and(
+      row.id.eq(question.id),
+      row.generationRevision.eq(question.generationRevision),
+      or(row.status.in(["pending", "failed"]), abandonedAnswerWhere(now)(row, tools)),
+      questionsOf(learner)(row, tools),
+    );
 }
 
 /** A question charged when it was asked gets its message back, since no answer is written for it. */
 async function completeWithSharedAnswer({
+  question,
   shared,
   transaction,
   userId,
   where,
 }: {
+  question: ClaimedQuestion;
   shared: TutorSharedAnswer;
   transaction: TransactionClient;
   userId: string;
-  where: ReturnType<typeof getClaimWhere>;
+  where: Filter<"LessonQuestion">;
 }) {
-  const completed = await transaction.lessonQuestion.updateMany({
-    data: getSharedAnswerData(shared),
-    where,
-  });
+  const completed = await transaction.orm.public.LessonQuestion.where(where).updateAndCount(
+    (row, { fns }) => ({
+      ...getSharedAnswerData(shared),
+      generationRevision: fns.add(row.generationRevision, 1),
+    }),
+  );
 
-  if (completed.count === 0) {
+  if (completed === 0) {
     return { status: "conflict" as const };
   }
 
-  const { id: targetId } = where;
+  const { id: targetId } = question;
 
-  if (where.generationRevision === 0) {
+  if (question.generationRevision === 0) {
     await refundUsageInTransaction({ kind: "tutorMessage", targetId, transaction, userId });
   }
 
@@ -173,10 +190,10 @@ export async function claimAnswerInTransaction({
 }) {
   const { userId } = learner;
 
-  const questionOwner = await transaction.lessonQuestion.findFirst({
-    omit: lessonQuestionResourceOmit,
-    where: { id: input.questionId, ...questionsOf(learner) },
-  });
+  const questionOwner = await transaction.orm.public.LessonQuestion.where({ id: input.questionId })
+    .where(questionsOf(learner))
+    .select("id", "threadId")
+    .first();
 
   if (!questionOwner) {
     return { status: "notFound" as const };
@@ -184,9 +201,9 @@ export async function claimAnswerInTransaction({
 
   await lockLessonQuestionThread({ threadId: questionOwner.threadId, transaction });
 
-  const question = await transaction.lessonQuestion.findUniqueOrThrow({
-    where: { id: questionOwner.id },
-  });
+  const question = await transaction.orm.public.LessonQuestion.where({
+    id: questionOwner.id,
+  }).firstOrThrow();
 
   if (!isQuestionClaimable({ now, question })) {
     return { status: "conflict" as const };
@@ -203,28 +220,27 @@ export async function claimAnswerInTransaction({
   const claimWhere = getClaimWhere({ learner, now, question });
 
   if (shared) {
-    return completeWithSharedAnswer({ shared, transaction, userId, where: claimWhere });
+    return completeWithSharedAnswer({ question, shared, transaction, userId, where: claimWhere });
   }
 
   const shareAnswer = sharedKey !== null;
 
-  const claimed = await transaction.lessonQuestion.updateMany({
-    data: {
+  const claimed = await transaction.orm.public.LessonQuestion.where(claimWhere).updateAndCount(
+    (current, { fns }) => ({
       answer: null,
       finishReason: null,
       generatedAt: null,
-      generationRevision: { increment: 1 },
+      generationRevision: fns.add(current.generationRevision, 1),
       model: null,
       promptVersion: null,
       provider: null,
       requestedModel: getTutorModel({ contextSnapshot, shareAnswer }),
       runId: null,
       status: "running",
-    },
-    where: claimWhere,
-  });
+    }),
+  );
 
-  if (claimed.count === 0) {
+  if (claimed === 0) {
     return { status: "conflict" as const };
   }
 

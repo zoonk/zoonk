@@ -1,6 +1,6 @@
 import "server-only";
 import { prepareUserBlobDeletion } from "@zoonk/auth/user-blobs";
-import { prisma } from "@zoonk/db";
+import { type Filter, and, or, prisma, queryRows, sql } from "@zoonk/db";
 import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
 import { lockLearnerPlans } from "@zoonk/db/learner-writes";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -11,14 +11,15 @@ const GUEST_BATCH_SIZE = 500;
 const SWEEP_TIMEOUT_MS = 120_000;
 
 /** Better Auth refreshes active sessions, so their last update identifies returning guests. */
-function getInactiveGuestWhere(now: Date) {
+function getInactiveGuestWhere(now: Date): Filter<"User"> {
   const cutoff = new Date(now.getTime() - GUEST_INACTIVE_DAYS * MS_PER_DAY);
 
-  return {
-    createdAt: { lt: cutoff },
-    isAnonymous: true,
-    sessions: { none: { updatedAt: { gte: cutoff } } },
-  };
+  return (user) =>
+    and(
+      user.createdAt.lt(cutoff),
+      user.isAnonymous.eq(true),
+      user.sessions.none((session) => session.updatedAt.gte(cutoff)),
+    );
 }
 
 /**
@@ -26,18 +27,21 @@ function getInactiveGuestWhere(now: Date) {
  * or a disputed take whose recording they agreed to send.
  */
 async function prepareGuestFileDeletion(guestIds: string[]) {
-  const owners = await prisma.user.findMany({
-    select: { id: true },
-    where: {
-      OR: [
-        { ownedMediaAssets: { some: {} } },
-        { ownedChapters: { some: { mindMap: { imageUrl: { not: null } } } } },
-        { sourceUploads: { some: {} } },
-        { spokenTakes: { some: { sharedAt: { not: null } } } },
-      ],
-      id: { in: guestIds },
-    },
-  });
+  const owners = await prisma.orm.public.User.where((row) =>
+    and(
+      or(
+        row.ownedMediaAssets.some(),
+        row.ownedChapters.some((ownedChapter) =>
+          ownedChapter.mindMap.some((mindMap) => mindMap.imageUrl.isNotNull()),
+        ),
+        row.sourceUploads.some(),
+        row.spokenTakes.some((spokenTake) => spokenTake.sharedAt.isNotNull()),
+      ),
+      row.id.in(guestIds),
+    ),
+  )
+    .select("id")
+    .all();
 
   return prepareUserBlobDeletion(owners.map(({ id }) => id));
 }
@@ -46,12 +50,11 @@ async function prepareGuestFileDeletion(guestIds: string[]) {
 export async function deleteInactiveGuests(): Promise<{ deleted: number }> {
   const where = getInactiveGuestWhere(new Date());
 
-  const guests = await prisma.user.findMany({
-    orderBy: { createdAt: "asc" },
-    select: { id: true },
-    take: GUEST_BATCH_SIZE,
-    where,
-  });
+  const guests = await prisma.orm.public.User.where(where)
+    .orderBy((row) => row.createdAt.asc())
+    .limit(GUEST_BATCH_SIZE)
+    .select("id")
+    .all();
 
   const guestIds = guests.map((guest) => guest.id);
 
@@ -61,29 +64,36 @@ export async function deleteInactiveGuests(): Promise<{ deleted: number }> {
 
   const deleteFiles = await prepareGuestFileDeletion(guestIds);
 
-  const count = await prisma.$transaction(
+  const count = await prisma.transaction(
     async (transaction) => {
       await lockLearnerPlans(transaction, { userIds: guestIds });
 
       // Guest linking takes this same lock before it transfers ownership.
-      const locked = await transaction.$queryRaw<{ id: string }[]>`
+      const locked = await queryRows(
+        sql`
         SELECT id FROM users WHERE id = ANY(${guestIds}::uuid[]) AND is_anonymous
         ORDER BY id FOR UPDATE
-      `;
+      `,
+        { id: "pg/text@1" },
+        transaction,
+      );
 
-      const inactive = await transaction.user.findMany({
-        select: { id: true },
-        where: { ...where, id: { in: locked.map(({ id }) => id) } },
-      });
+      const inactive = await transaction.orm.public.User.where(where)
+        .where((row) => row.id.in(locked.map(({ id }) => id)))
+        .select("id")
+        .all();
 
       const userIds = inactive.map((guest) => guest.id);
 
       await deleteFiles?.(transaction, userIds);
 
       await anonymizeLearnerRecords({ emails: [], transaction, userIds });
-      const deleted = await transaction.user.deleteMany({ where: { id: { in: userIds } } });
 
-      return deleted.count;
+      const deleted = await transaction.orm.public.User.where((row) =>
+        row.id.in(userIds),
+      ).deleteAndCount();
+
+      return deleted;
     },
     { timeout: SWEEP_TIMEOUT_MS },
   );

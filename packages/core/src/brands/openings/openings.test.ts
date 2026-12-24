@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { Response as PageResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
@@ -38,13 +38,15 @@ async function hiringCompany() {
   const domain = `halden-${randomUUID()}.com`;
   const jobsUrl = `https://${domain}/careers`;
   const { organization } = await brandSiteFixture({ site: { jobsUrl } });
-  await prisma.organization.update({ data: { domain }, where: { id: organization.id } });
+  await found(prisma.orm.public.Organization.where({ id: organization.id }).updateAll({ domain }));
 
   return { jobsUrl, mechanic: `${jobsUrl}/mechanic`, organizationId: organization.id };
 }
 
 function readOpenings(organizationId: string) {
-  return prisma.brandOpening.findMany({ orderBy: { slug: "asc" }, where: { organizationId } });
+  return prisma.orm.public.BrandOpening.where({ organizationId })
+    .orderBy((row) => row.slug.asc())
+    .all();
 }
 
 describe("Openings from a company's jobs page", () => {
@@ -106,12 +108,12 @@ describe("Openings from a company's jobs page", () => {
   it("closes nothing when the page shows no jobs, and never one added by hand", async () => {
     const { jobsUrl, mechanic, organizationId } = await hiringCompany();
 
-    await prisma.brandOpening.createMany({
-      data: [
+    await prisma.orm.public.BrandOpening.createAndCount(
+      [
         { applyUrl: mechanic, postingUrl: mechanic, slug: "listed", title: "Listed" },
         { applyUrl: "https://apply.example", slug: "by-hand", title: "By hand" },
       ].map((opening) => ({ ...opening, organizationId })),
-    });
+    );
 
     serve({ [jobsUrl]: "<p>We'll be back soon.</p>" });
 
@@ -136,18 +138,18 @@ describe("Openings from a company's jobs page", () => {
     serve({ [mechanic]: job() });
     await readPosting({ organizationId, url: mechanic });
 
-    await prisma.brandOpening.updateMany({
-      data: { editedAt: new Date(), status: "closed", title: "Bike whisperer" },
-      where: { organizationId },
+    await prisma.orm.public.BrandOpening.where({ organizationId }).updateAndCount({
+      editedAt: new Date(),
+      status: "closed",
+      title: "Bike whisperer",
     });
 
     serve({ [mechanic]: job({ text: "New words.", title: "Mechanic II" }) });
     await readPosting({ organizationId, url: mechanic });
 
-    const [opening] = await prisma.brandOpening.findMany({
-      include: { source: true },
-      where: { organizationId },
-    });
+    const [opening] = await prisma.orm.public.BrandOpening.where({ organizationId })
+      .include("source")
+      .all();
 
     expect(opening).toMatchObject({
       source: { extractedText: "New words." },
@@ -162,8 +164,10 @@ describe("Openings from a company's jobs page", () => {
 
     await Promise.all([
       signInAs(user),
-      prisma.subscription.create({
-        data: { plan: "brand", referenceId: organizationId, status: "active" },
+      prisma.orm.public.Subscription.create({
+        plan: "brand",
+        referenceId: organizationId,
+        status: "active",
       }),
     ]);
 
@@ -178,15 +182,15 @@ describe("Openings from a company's jobs page", () => {
     });
 
     await expect(
-      prisma.followUp.findMany({ where: { kind: "readJobsPage", userId } }),
+      prisma.orm.public.FollowUp.where({ kind: "readJobsPage", userId }).all(),
     ).resolves.toMatchObject([{ input: { organizationId } }]);
 
-    await prisma.brandOpening.createMany({
-      data: [
+    await prisma.orm.public.BrandOpening.createAndCount(
+      [
         { applyUrl: mechanic, postingUrl: mechanic, slug: "listed", title: "Listed" },
         { applyUrl: "https://apply.example", slug: "by-hand", title: "By hand" },
       ].map((opening) => ({ ...opening, organizationId })),
-    });
+    );
 
     await saveJobsPage({ organizationId, url: null });
 
@@ -206,13 +210,11 @@ describe("Openings from a company's jobs page", () => {
 
     await expect(readOpenings(paying.organizationId)).resolves.toStrictEqual([]);
 
-    await prisma.subscription.create({
-      data: {
-        plan: "brand",
-        provider: "stripe",
-        referenceId: paying.organizationId,
-        status: "active",
-      },
+    await prisma.orm.public.Subscription.create({
+      plan: "brand",
+      provider: "stripe",
+      referenceId: paying.organizationId,
+      status: "active",
     });
 
     const due = await listDueJobsPages();
@@ -227,13 +229,13 @@ describe("Openings from a company's jobs page", () => {
       brandSiteFixture({ site: { claimedAt: null } }),
     ]);
 
-    await prisma.brandOpening.createMany({
-      data: [
+    await prisma.orm.public.BrandOpening.createAndCount(
+      [
         { asks: { en: ["Clear writing"] }, organizationId: open.organization.id, slug: "a" },
         { organizationId: open.organization.id, slug: "b", status: "closed" as const },
         { organizationId: hidden.organization.id, slug: "c" },
       ].map((opening) => ({ ...opening, applyUrl: "https://apply.example", title: "Mechanic" })),
-    });
+    );
 
     const brandSlug = open.organization.slug;
 

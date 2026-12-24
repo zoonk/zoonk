@@ -20,20 +20,21 @@ export async function settleLiveCall({
     return false;
   }
 
-  const { count } = await transaction.liveCallConnection.updateMany({
-    data: { costMicros, endReason, endedAt: now, state: "ended" },
-    where: { id: connection.id, state: connection.state },
-  });
+  const count = await transaction.orm.public.LiveCallConnection.where({
+    id: connection.id,
+    state: connection.state,
+  }).updateAndCount({ costMicros, endReason, endedAt: now, state: "ended" });
 
   if (count === 0) {
     return false;
   }
 
   if (connection.userId) {
-    await transaction.usageRecord.updateMany({
-      data: { costMicros, seconds: learnerSeconds },
-      where: { kind: "conversation", targetId: connection.id, userId: connection.userId },
-    });
+    await transaction.orm.public.UsageRecord.where({
+      kind: "conversation",
+      targetId: connection.id,
+      userId: connection.userId,
+    }).updateAndCount({ costMicros, seconds: learnerSeconds });
   }
 
   return true;

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, queryRows, sql } from "@zoonk/db";
 import { markLockedPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { lockPlans } from "../../../learner/_utils/mark-learner-changed";
 import { resolvePlanInputDependents } from "../../../plans/_utils/plan-input-dependencies";
@@ -9,10 +9,15 @@ type Merge = { duplicateId: string; survivorId: string };
 async function loadPlanIds(tx: TransactionClient, { duplicateId, survivorId }: Merge) {
   const [dependent, mastering] = await Promise.all([
     resolvePlanInputDependents(tx, { skillIds: [duplicateId, survivorId] }),
-    tx.plan.findMany({
-      select: { id: true },
-      where: { goal: { user: { learnerSkills: { some: { skillId: duplicateId } } } } },
-    }),
+    tx.orm.public.Plan.where((row) =>
+      row.goal.some((goal) =>
+        goal.user.some((user) =>
+          user.learnerSkills.some((learnerSkill) => learnerSkill.skillId.eq(duplicateId)),
+        ),
+      ),
+    )
+      .select("id")
+      .all(),
   ]);
 
   return [...new Set([...dependent, ...mastering.map(({ id }) => id)])];
@@ -27,13 +32,17 @@ export async function lockSkillMerge(tx: TransactionClient, merge: Merge): Promi
 
   const ids = [merge.duplicateId, merge.survivorId];
 
-  await tx.$queryRaw`
+  await queryRows(
+    sql`
     SELECT id FROM skills
     WHERE id = ANY(${ids}::uuid[]) OR merged_into_id = ANY(${ids}::uuid[])
       OR id IN (SELECT prerequisite_id FROM skill_prerequisites WHERE skill_id = ANY(${ids}::uuid[]))
       OR id IN (SELECT skill_id FROM skill_prerequisites WHERE prerequisite_id = ANY(${ids}::uuid[]))
     ORDER BY id FOR UPDATE
-  `;
+  `,
+    {},
+    tx,
+  );
 
   // Read again: another merge could have brought more plans while this one waited.
   await markLockedPlanInputsChanged(tx, { planIds: await loadPlanIds(tx, merge) });

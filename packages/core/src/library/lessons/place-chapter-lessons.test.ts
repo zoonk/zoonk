@@ -31,7 +31,7 @@ describe(placeChapterLessons, () => {
     ).rejects.toThrow("Private content");
 
     await expect(
-      prisma.chapterLesson.findMany({ where: { chapterId: chapter.id } }),
+      prisma.orm.public.ChapterLesson.where({ chapterId: chapter.id }).all(),
     ).resolves.toMatchObject([{ lessonId: shared.id, position: 0 }]);
   });
 

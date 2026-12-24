@@ -1,7 +1,7 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, or, prisma } from "@zoonk/db";
 import { parseItemContent } from "../items/item-content";
-import { CURRENT_STEPS } from "../lessons/lesson-versions";
+import { isCurrentStep } from "../lessons/lesson-versions";
 import { safeParseStepContent } from "../steps/contract/step-contract";
 
 const MAX_WRONG_ANSWERS = 12;
@@ -58,27 +58,21 @@ export async function loadSecondTakeWrongAnswers({
   lessonId: string;
   skillId: string;
 }) {
-  const questions = await prisma.step.findMany({
-    orderBy: [{ position: "asc" }, { id: "asc" }],
-    select: {
-      content: true,
-      item: { select: { content: true, format: true, skillId: true } },
-      kind: true,
-    },
-    where: {
-      ...CURRENT_STEPS,
-      AND: [
-        { OR: [{ skillId }, { skillId: null }] },
-        {
-          OR: [
-            { kind: { in: ["check", "multipleChoice"] } },
-            { item: { format: "multipleChoice", skillId } },
-          ],
-        },
-      ],
-      lessonId,
-    },
-  });
+  const questions = await prisma.orm.public.Step.where((row, tools) =>
+    and(
+      isCurrentStep(row, tools),
+      or(row.skillId.eq(skillId), row.skillId.isNull()),
+      or(
+        row.kind.in(["check", "multipleChoice"]),
+        row.item.some((item) => and(item.format.eq("multipleChoice"), item.skillId.eq(skillId))),
+      ),
+      row.lessonId.eq(lessonId),
+    ),
+  )
+    .orderBy([(row) => row.position.asc(), (row) => row.id.asc()])
+    .select("content", "kind")
+    .include("item", (item) => item.select("content", "format", "skillId"))
+    .all();
 
   const wrong = questions.flatMap((question) => getWrongAnswers(question, skillId));
 

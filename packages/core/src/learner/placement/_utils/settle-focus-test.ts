@@ -14,10 +14,7 @@ import { saveTestSummary } from "./test-sitting";
  * the learner touches it. Workflow bridge: the goal comes from the run that built its plan.
  */
 export async function startFocusTestSummary(goalId: string): Promise<void> {
-  const goal = await prisma.goal.findUnique({
-    select: { kind: true, userId: true },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).select("kind", "userId").first();
 
   if (goal?.kind !== "exam") {
     return;

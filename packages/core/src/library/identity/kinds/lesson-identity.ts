@@ -3,7 +3,7 @@ import {
   type LibraryIdentityCandidate,
   type LibraryIdentitySubject,
 } from "@zoonk/ai/tasks/identity/library-identity-subject";
-import { type Sql, prisma, sql } from "@zoonk/db";
+import { type Sql, and, or, prisma, queryRows, related, sql } from "@zoonk/db";
 import {
   buildLessonIdentityKey,
   scopeCompanyKey,
@@ -18,7 +18,7 @@ import { getContentCountryScope } from "../../content-country";
 import { INSTRUMENT_IDENTITY_PREFIX } from "../../instruments/contract";
 import { QUICK_LESSON_KEY_SQL_PATTERN } from "../../quick-lessons/quick-lesson-identity";
 import { SECOND_TAKE_IDENTITY_PATTERN } from "../../second-takes/second-take-identity";
-import { listChaptersCourses } from "../_utils/candidate-courses";
+import { listChaptersCourses, withCourseTitles } from "../_utils/candidate-courses";
 import { isInRequestScope, toSharedRowsSql } from "../_utils/exact-match-scope";
 import { type IdentityKindSearch, type LessonIdentityRequest } from "../_utils/identity-requests";
 import { LESSON_DOCUMENT, SKILL_DOCUMENT } from "../_utils/search-documents";
@@ -46,28 +46,25 @@ async function findExactLesson({
   request: LessonIdentityRequest;
 }): Promise<string | null> {
   const audience = request.audience ?? null;
-  const home = { homeChapter: { homeCourse: { audience } } };
 
-  const lesson = await prisma.lesson.findUnique({
-    select: { id: true, organizationId: true, ownerId: true, visibility: true },
-    where: {
-      languageIdentity: { identityKey, language: request.language },
-      ...(audience
-        ? {
-            OR: [
-              home,
-              {
-                AND: [
-                  { OR: [{ homeChapter: null }, { homeChapter: { homeCourse: null } }] },
-                  { skills: { some: { skill: { audience } } } },
-                ],
-              },
-            ],
-          }
-        : { OR: [home, { homeChapter: null }, { homeChapter: { homeCourse: null } }] }),
-      skills: { every: { skill: { audience } } },
-    },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ identityKey, language: request.language })
+    .where((row) => {
+      const homeFits = row.homeChapter.some((chapter) => chapter.homeCourse.some({ audience }));
+
+      const isHomeless = or(
+        row.homeChapter.none(),
+        row.homeChapter.some((chapter) => chapter.homeCourse.none()),
+      );
+
+      const isTagged = row.skills.some((tag) => tag.skill.some({ audience }));
+
+      return and(
+        or(homeFits, audience ? and(isHomeless, isTagged) : isHomeless),
+        row.skills.every((tag) => tag.skill.some({ audience })),
+      );
+    })
+    .select("id", "organizationId", "ownerId", "visibility")
+    .first();
 
   return lesson &&
     isInRequestScope({
@@ -207,7 +204,8 @@ async function findRankedLessonIds({
   const { matches, rank } = toVectorSearchSql({ search, vector: sql`document` });
 
   // Materialized so each lesson's document is computed once, for both the match and the rank.
-  const rows = await prisma.$queryRaw<{ id: string }[]>`
+  const rows = await queryRows(
+    sql`
     WITH pool AS (
       SELECT id FROM (${holding}) holding
       UNION
@@ -223,7 +221,9 @@ async function findRankedLessonIds({
     SELECT id FROM documents
     WHERE ${matches}
     ORDER BY ${rank} DESC, id
-    LIMIT ${MAX_IDENTITY_CANDIDATES}`;
+    LIMIT ${MAX_IDENTITY_CANDIDATES}`,
+    { id: "pg/text@1" },
+  );
 
   return rows.map((row) => row.id);
 }
@@ -231,27 +231,18 @@ async function findRankedLessonIds({
 export async function loadLessonCandidates(
   ids: readonly string[],
 ): Promise<LibraryIdentityCandidate[]> {
-  const lessons = await prisma.lesson.findMany({
-    include: {
-      chapters: {
-        orderBy: { createdAt: "asc" },
-        select: {
-          chapter: {
-            select: {
-              courses: {
-                orderBy: { createdAt: "asc" },
-                select: { course: { select: { title: true } } },
-              },
-              homeCourse: { select: { title: true } },
-            },
-          },
-        },
-      },
-      skills: { include: { skill: { select: { name: true } } } },
-    },
-    omit: { spec: true, summary: true },
-    where: { id: { in: [...ids] } },
-  });
+  const lessons = await prisma.orm.public.Lesson.where((lesson) => lesson.id.in([...ids]))
+    .select("description", "id", "level", "targetLanguage", "title")
+    .include("chapters", (placements) =>
+      placements
+        .orderBy((placement) => placement.createdAt.asc())
+        .select("chapterId")
+        .include("chapter", (chapter) => chapter.with(withCourseTitles())),
+    )
+    .include("skills", (tags) =>
+      tags.select("skillId").include("skill", (skill) => skill.select("name")),
+    )
+    .all();
 
   return lessons.map((lesson) => ({
     id: lesson.id,
@@ -259,7 +250,7 @@ export async function loadLessonCandidates(
       courses: listChaptersCourses(lesson),
       description: lesson.description,
       level: lesson.level,
-      skills: lesson.skills.map((item) => item.skill.name),
+      skills: lesson.skills.map((tag) => related(tag.skill).name),
       targetLanguage: lesson.targetLanguage,
       title: lesson.title,
     },

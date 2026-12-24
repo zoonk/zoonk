@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { found, listOf, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { type MistakePracticeInput } from "../contract";
@@ -29,12 +29,14 @@ export async function startPracticeRound({
   const id = run.roundId;
   const scope = practiceScopeKey(run);
 
-  const existing = await prisma.mistakePracticeRound.findUnique({
-    where: { userId_id: { id, userId } },
-  });
+  const existing = await prisma.orm.public.MistakePracticeRound.where({ id, userId }).first();
 
   if (existing) {
-    if (existing.scope !== scope || existing.endedAt || !existing.mistakeIds.includes(mistakeId)) {
+    if (
+      existing.scope !== scope ||
+      existing.endedAt ||
+      !listOf(existing.mistakeIds).includes(mistakeId)
+    ) {
       return false;
     }
 
@@ -60,9 +62,11 @@ export async function startPracticeRound({
   const localDate = getDateInTimeZone({ date: new Date(), timeZone });
 
   return writeLearnerChange({ userId }, async (tx) => {
-    const current = await tx.mistakePracticeRound.findFirst({
-      where: { endedAt: null, scope, userId },
-    });
+    const current = await tx.orm.public.MistakePracticeRound.where({
+      endedAt: null,
+      scope,
+      userId,
+    }).first();
 
     // A block's run is one run on any day; a notebook run is the day's.
     const sameRun = Boolean(
@@ -70,14 +74,15 @@ export async function startPracticeRound({
     );
 
     if (current?.id === id) {
-      if (!lessonId || current.seenLessonIds.includes(lessonId)) {
+      if (!lessonId || listOf(current.seenLessonIds).includes(lessonId)) {
         return unchanged(true);
       }
 
-      await tx.mistakePracticeRound.update({
-        data: { seenLessonIds: { push: lessonId } },
-        where: { userId_id: { id, userId } },
-      });
+      await found(
+        tx.orm.public.MistakePracticeRound.where({ id, userId }).updateAll({
+          seenLessonIds: [...listOf(current.seenLessonIds), lessonId],
+        }),
+      );
 
       return true;
     }
@@ -89,31 +94,34 @@ export async function startPracticeRound({
     if (current) {
       if (
         sameRun &&
-        current.mistakeIds.some((member) =>
+        listOf(current.mistakeIds).some((member) =>
           batch.practice.some((candidate) => candidate.mistakeId === member),
         )
       ) {
         return unchanged(false);
       }
 
-      await tx.mistakePracticeRound.update({
-        data: { endedAt: new Date() },
-        where: { userId_id: { id: current.id, userId } },
-      });
+      await found(
+        tx.orm.public.MistakePracticeRound.where({ id: current.id, userId }).updateAll({
+          endedAt: new Date(),
+        }),
+      );
     }
 
-    const created = await tx.mistakePracticeRound.createMany({
-      data: {
-        id,
-        localDate,
-        mistakeIds: batch.practice.map(({ mistakeId: member }) => member),
-        scope,
-        seenLessonIds: lessonId ? [lessonId] : [],
-        userId,
-      },
-      skipDuplicates: true,
-    });
+    const created = await tx.orm.public.MistakePracticeRound.createAndCount(
+      [
+        {
+          id,
+          localDate,
+          mistakeIds: batch.practice.map(({ mistakeId: member }) => member),
+          scope,
+          seenLessonIds: lessonId ? [lessonId] : [],
+          userId,
+        },
+      ],
+      { onConflict: "skip" },
+    );
 
-    return created.count === 1 || unchanged(false);
+    return created === 1 || unchanged(false);
   });
 }

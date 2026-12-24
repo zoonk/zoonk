@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
@@ -12,6 +12,7 @@ import {
   getSourceValidUntil,
 } from "../sources/freshness-schedule";
 import { type ReadScan } from "../sources/read-public-pdf";
+import { SOURCE_COLUMNS } from "../sources/source-columns";
 import { sourceStructureSchema } from "../sources/source-contract";
 import { type SourceToLookUp } from "../sources/source-lookup-identity";
 import { toLookupToRepeat } from "../sources/source-lookups";
@@ -112,8 +113,8 @@ function getSourceStopReason({
  */
 async function isBuiltOn(sourceId: string): Promise<boolean> {
   const [lesson, item] = await Promise.all([
-    prisma.lessonSource.findFirst({ select: { lessonId: true }, where: { sourceId } }),
-    prisma.item.findFirst({ select: { id: true }, where: { retiredAt: null, sourceId } }),
+    prisma.orm.public.LessonSource.where({ sourceId }).select("lessonId").first(),
+    prisma.orm.public.Item.where({ retiredAt: null, sourceId }).select("id").first(),
   ]);
 
   return Boolean(lesson ?? item);
@@ -130,10 +131,12 @@ async function findEditionCheck({
     return null;
   }
 
-  const oldest = await prisma.sourceLookup.findFirst({
-    orderBy: { checkedAt: "asc" },
-    where: { kind: "guideline", sourceId: source.id },
-  });
+  const oldest = await prisma.orm.public.SourceLookup.where({
+    kind: "guideline",
+    sourceId: source.id,
+  })
+    .orderBy((row) => row.checkedAt.asc())
+    .first();
 
   const isStale =
     oldest && getSourceValidUntil({ fetchedAt: oldest.checkedAt, topic: "guideline" }) <= now;
@@ -165,7 +168,9 @@ async function searchNextNotice({
   const waiting = await countNextEditionGoals({ after: examDate, examBlueprintId });
   const nextCheckAt = waiting > 0 ? addDays(now, NEXT_NOTICE_SEARCH_DAYS) : null;
 
-  await prisma.examBlueprint.update({ data: { nextCheckAt }, where: { id: examBlueprintId } });
+  await found(
+    prisma.orm.public.ExamBlueprint.where({ id: examBlueprintId }).updateAll({ nextCheckAt }),
+  );
 
   if (!nextCheckAt) {
     return { reason: "examPassed", status: "stopped" };
@@ -192,10 +197,9 @@ async function checkExam({
   examBlueprintId: string;
   now: Date;
 }): Promise<FreshnessCheck> {
-  const blueprint = await prisma.examBlueprint.findUnique({
-    include: { source: { select: { contentHash: true, id: true, url: true } } },
-    where: { id: examBlueprintId },
-  });
+  const blueprint = await prisma.orm.public.ExamBlueprint.where({ id: examBlueprintId })
+    .include("source", (source) => source.select("contentHash", "id", "url"))
+    .first();
 
   if (!blueprint) {
     return { reason: "missing", status: "stopped" };
@@ -220,7 +224,10 @@ async function checkExam({
   const reason = getExamStopReason({ learners, stop: schedule.stop, url: blueprint.source?.url });
 
   if (reason || !blueprint.source || !schedule.nextCheckAt) {
-    await prisma.examBlueprint.update({ data: { nextCheckAt: null }, where: { id: blueprint.id } });
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({ nextCheckAt: null }),
+    );
+
     return { reason: reason ?? "noUrl", status: "stopped" };
   }
 
@@ -233,10 +240,9 @@ async function checkExam({
     scheduled: schedule.nextCheckAt,
   });
 
-  const updated = await prisma.examBlueprint.update({
-    data: { nextCheckAt },
-    where: { id: blueprint.id },
-  });
+  const updated = await found(
+    prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({ nextCheckAt }),
+  );
 
   const { edition } = readBlueprintContent(updated);
   const isBehind = sourceHash !== edition.sourceHash && sourceHash !== edition.setAside?.sourceHash;
@@ -264,18 +270,15 @@ async function checkSource({
   sourceId: string;
 }): Promise<FreshnessCheck> {
   const [source, learners, builtOn, products] = await Promise.all([
-    prisma.source.findUnique({ omit: { extractedText: true }, where: { id: sourceId } }),
+    prisma.orm.public.Source.where({ id: sourceId })
+      .select(...SOURCE_COLUMNS)
+      .first(),
     countActiveSourceGoals(sourceId),
     isBuiltOn(sourceId),
-    prisma.product.findMany({
-      select: {
-        id: true,
-        releasesHash: true,
-        releasesSourceId: true,
-        unreadableReleasesHash: true,
-      },
-      where: { archivedAt: null, ...checksProductPage(sourceId) },
-    }),
+    prisma.orm.public.Product.where(checksProductPage(sourceId))
+      .where({ archivedAt: null })
+      .select("id", "releasesHash", "releasesSourceId", "unreadableReleasesHash")
+      .all(),
   ]);
 
   if (!source) {
@@ -289,7 +292,7 @@ async function checkSource({
   });
 
   if (reason) {
-    await prisma.source.update({ data: { nextCheckAt: null }, where: { id: source.id } });
+    await found(prisma.orm.public.Source.where({ id: source.id }).updateAll({ nextCheckAt: null }));
     return { reason, status: "stopped" };
   }
 
@@ -304,7 +307,7 @@ async function checkSource({
     }),
   });
 
-  await prisma.source.update({ data: { nextCheckAt }, where: { id: source.id } });
+  await found(prisma.orm.public.Source.where({ id: source.id }).updateAll({ nextCheckAt }));
 
   // A releases page is read for its releases, never turned into a notice for learners. A product
   // whose checked page this is, its releases page or its docs, is read again too while its newest

@@ -26,10 +26,10 @@ export async function updateMemorySettings(
       return unchanged(false);
     }
 
-    await tx.userLearningProfile.upsert({
+    await tx.orm.public.UserLearningProfile.upsert({
+      conflictOn: ["userId"],
       create: { memoryEnabled: input.enabled, userId },
       update: { memoryEnabled: input.enabled },
-      where: { userId },
     });
 
     if (!input.enabled) {

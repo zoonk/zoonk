@@ -9,7 +9,7 @@ import { trackCallCanDos } from "./can-do-events";
 type Setup = Awaited<ReturnType<typeof languageGoalFixture>>;
 
 async function finishLesson({ lessonId, userId }: { lessonId: string; userId: string }) {
-  const { languageGoals } = await prisma.$transaction((tx) =>
+  const { languageGoals } = await prisma.transaction((tx) =>
     completeLessonPlanItems(tx, { lessonId, now: new Date(), runOrganizationId: null, userId }),
   );
 
@@ -17,21 +17,19 @@ async function finishLesson({ lessonId, userId }: { lessonId: string; userId: st
 }
 
 function renting({ renting: unit, user }: Setup, { won }: { won: boolean }) {
-  return prisma.languageConversation.create({
-    data: {
-      chapterId: unit.id,
-      endedAt: new Date(),
-      kind: "checkpoint",
-      language: "pt",
-      level: "A2",
-      minutes: 1,
-      scenario: RENTING_SCENARIO,
-      status: "completed",
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      unitEvidence: won,
-      userId: user.id,
-    },
+  return prisma.orm.public.LanguageConversation.create({
+    chapterId: unit.id,
+    endedAt: new Date(),
+    kind: "checkpoint",
+    language: "pt",
+    level: "A2",
+    minutes: 1,
+    scenario: RENTING_SCENARIO,
+    status: "completed",
+    targetLanguage: "en",
+    titleSnapshot: RENTING_SCENARIO.title,
+    unitEvidence: won,
+    userId: user.id,
   });
 }
 

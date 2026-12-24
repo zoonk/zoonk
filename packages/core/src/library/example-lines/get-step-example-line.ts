@@ -82,9 +82,7 @@ async function resolveStepExampleLine({
     return { canRequest: false, line: null, status: "ready" };
   }
 
-  const cached = await prisma.stepExampleLine.findUnique({
-    where: { userStep: { stepId, userId } },
-  });
+  const cached = await prisma.orm.public.StepExampleLine.where({ stepId, userId }).first();
 
   if (cached?.contextKey === context.key) {
     return { canRequest: false, line: cached.text, status: "ready" };

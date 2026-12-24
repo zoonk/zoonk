@@ -38,7 +38,7 @@ function toCurrentUser(user: User): CurrentUser {
 }
 
 async function findCurrentUser(userId: string): Promise<CurrentUser | null> {
-  const user = await prisma.user.findUnique({ where: { id: userId } });
+  const user = await prisma.orm.public.User.where({ id: userId }).first();
   return user ? toCurrentUser(user) : null;
 }
 

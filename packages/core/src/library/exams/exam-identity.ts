@@ -37,23 +37,13 @@ export function findExamBlueprintByKey({
   identityKey: string;
   language: string;
 }): Promise<ExamBlueprint | null> {
-  return prisma.examBlueprint.findUnique({
-    where: { languageIdentity: { identityKey, language } },
-  });
+  return prisma.orm.public.ExamBlueprint.where({ identityKey, language }).first();
 }
 
 export async function getSharedExamIdentity(examBlueprintId: string): Promise<ExamIdentity | null> {
-  const blueprint = await prisma.examBlueprint.findUnique({
-    select: {
-      board: true,
-      country: true,
-      language: true,
-      name: true,
-      role: true,
-      visibility: true,
-    },
-    where: { id: examBlueprintId },
-  });
+  const blueprint = await prisma.orm.public.ExamBlueprint.where({ id: examBlueprintId })
+    .select("board", "country", "language", "name", "role", "visibility")
+    .first();
 
   if (!blueprint || blueprint.visibility !== "public") {
     return null;
@@ -75,10 +65,9 @@ export async function getSharedExamNotice(
 ): Promise<{ identity: ExamIdentity; sourceIds: string[] } | null> {
   const [identity, blueprint] = await Promise.all([
     getSharedExamIdentity(examBlueprintId),
-    prisma.examBlueprint.findUnique({
-      select: { edition: true, sourceId: true },
-      where: { id: examBlueprintId },
-    }),
+    prisma.orm.public.ExamBlueprint.where({ id: examBlueprintId })
+      .select("edition", "sourceId")
+      .first(),
   ]);
 
   if (!identity || !blueprint?.sourceId) {

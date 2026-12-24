@@ -1,5 +1,5 @@
 import "server-only";
-import { type Source, type TransactionClient } from "@zoonk/db";
+import { type Filter, type Source, type TransactionClient, and, queryRows, sql } from "@zoonk/db";
 import {
   SOURCE_READ_VERSION,
   type SourceTopic,
@@ -10,10 +10,8 @@ import { appendTextChange, summarizeTextChange } from "./text-change";
 
 const NOTICE_FAILURES = 3;
 
-export const owesSourceNotice = {
-  noticeFailures: { lt: NOTICE_FAILURES },
-  unnoticedChangedAt: { not: null },
-} as const;
+export const owesSourceNotice: Filter<"Source"> = (source) =>
+  and(source.noticeFailures.lt(NOTICE_FAILURES), source.unnoticedChangedAt.isNotNull());
 
 type OwedColumns = Pick<
   Source,
@@ -61,23 +59,26 @@ export async function oweSourceChangeNotice({
   }
 
   // Saves of one page at once take turns, so each diffs against the text the one before it saved.
-  await tx.$queryRaw`SELECT id FROM sources WHERE id = ${sourceId}::uuid FOR NO KEY UPDATE`;
+  await queryRows(
+    sql`SELECT id FROM sources WHERE id = ${sourceId}::uuid FOR NO KEY UPDATE`,
+    {},
+    tx,
+  );
 
   // Taken once the save holds the row: content written before it read the text this save replaces.
   const changedAt = new Date();
 
-  const stored = await tx.source.findUniqueOrThrow({
-    select: {
-      contentHash: true,
-      extractedText: true,
-      readVersion: true,
-      structure: true,
-      unnoticedChanges: true,
-      unnoticedFromHash: true,
-      unnoticedRevision: true,
-    },
-    where: { id: sourceId },
-  });
+  const stored = await tx.orm.public.Source.where({ id: sourceId })
+    .select(
+      "contentHash",
+      "extractedText",
+      "readVersion",
+      "structure",
+      "unnoticedChanges",
+      "unnoticedFromHash",
+      "unnoticedRevision",
+    )
+    .firstOrThrow();
 
   const isRereading =
     stored.readVersion < SOURCE_READ_VERSION && previousReadingHash === stored.contentHash;

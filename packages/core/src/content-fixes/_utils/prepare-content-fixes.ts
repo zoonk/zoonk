@@ -24,7 +24,7 @@ async function prepareContentFix(
   scope: FixScope,
 ): Promise<Prepared> {
   const { data: resolved, error } = await safeAsync(() =>
-    prisma.$transaction((tx) => resolveContentFix(tx, resolvers, scope), {
+    prisma.transaction((tx) => resolveContentFix(tx, resolvers, scope), {
       isolationLevel: "RepeatableRead",
     }),
   );

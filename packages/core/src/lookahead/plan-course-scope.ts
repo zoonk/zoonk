@@ -5,15 +5,15 @@ import { toGoalCandidateExams } from "../library/exams/candidate-exams";
 import { type LearnerExamBlueprint } from "../library/exams/words/learner-exam";
 import { toCourseReaders } from "../library/private-to";
 
-export const PLAN_COURSE_SCOPE_SELECT = {
-  audience: true,
-  id: true,
-  language: true,
-  organizationId: true,
-  targetLanguage: true,
-  userId: true,
-  visibility: true,
-} as const;
+export const PLAN_COURSE_SCOPE = [
+  "audience",
+  "id",
+  "language",
+  "organizationId",
+  "targetLanguage",
+  "userId",
+  "visibility",
+] as const;
 
 type NeedCourse = Pick<
   Course,

@@ -28,9 +28,11 @@ export async function resolveReleaseMove(
 ): Promise<Resolution<z.infer<typeof releaseMoveSchema>>> {
   const course =
     scope.kind === "company"
-      ? await db.course.findUnique({
-          where: { archivedAt: null, id: move.id, organizationId: scope.organizationId },
-        })
+      ? await db.orm.public.Course.where({
+          archivedAt: null,
+          id: move.id,
+          organizationId: scope.organizationId,
+        }).first()
       : null;
 
   return course?.productReleaseId === move.fromReleaseId

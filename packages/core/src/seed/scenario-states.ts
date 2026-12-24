@@ -1,4 +1,4 @@
-import { type UsageKind, prisma } from "@zoonk/db";
+import { type UsageKind, found, prisma } from "@zoonk/db";
 import { SEED_LANGUAGES, type SeedLanguage } from "@zoonk/db/prisma/seed/_utils/localize";
 import { writeAnaPhasedExam } from "@zoonk/db/prisma/seed/learners/personas/ana-phased-exam";
 import { buildPedroNarrowGoal } from "@zoonk/db/prisma/seed/learners/personas/pedro-narrow";
@@ -44,22 +44,19 @@ async function spendAllowance({ kind, userId }: { kind: UsageKind; userId: strin
   const count = rule.day ?? rule.rolling30Days ?? 0;
   const now = new Date();
 
-  await prisma.usageRecord.createMany({
-    data: Array.from({ length: count }, () => ({
+  await prisma.orm.public.UsageRecord.createAndCount(
+    Array.from({ length: count }, () => ({
       countedAt: now,
       kind,
       targetId: crypto.randomUUID(),
       userId,
     })),
-  });
+  );
 }
 
 /** Onboarding owes the level check again, and the plan's reveal after it; nothing comes before it. */
 async function owePlacement(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({
-    select: { details: true },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).select("details").firstOrThrow();
 
   const details = isJsonObject(goal.details) ? goal.details : {};
 
@@ -67,10 +64,12 @@ async function owePlacement(goalId: string) {
     (question) => question !== "placement",
   );
 
-  await prisma.goal.update({
-    data: { details: { ...details, answered }, planRevealedAt: null },
-    where: { id: goalId },
-  });
+  await found(
+    prisma.orm.public.Goal.where({ id: goalId }).updateAll({
+      details: { ...details, answered },
+      planRevealedAt: null,
+    }),
+  );
 }
 
 /**
@@ -78,17 +77,19 @@ async function owePlacement(goalId: string) {
  * as the writer a narrow goal's plan owes would leave it.
  */
 async function makeGoalNarrow(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({
-    select: { details: true, language: true, plan: { select: { graph: true, id: true } } },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .select("details", "language")
+    .include("plan", (planRow) => planRow.select("graph", "id"))
+    .firstOrThrow();
 
-  if (!goal.plan || !isSeedLanguage(goal.language)) {
+  const { plan } = goal;
+
+  if (!plan || !isSeedLanguage(goal.language)) {
     throw new Error("--state narrow-goal needs a persona with a study plan. Try Pedro.");
   }
 
   const narrow = buildPedroNarrowGoal(goal.language);
-  const graph = parsePlanGraph(goal.plan.graph);
+  const graph = parsePlanGraph(plan.graph);
 
   const skills = graph.skills.map((skill) => {
     const goalConnection = narrow.connections[skill.skillId];
@@ -101,30 +102,35 @@ async function makeGoalNarrow(goalId: string) {
 
   const details = isJsonObject(goal.details) ? goal.details : {};
 
-  await prisma.$transaction([
-    prisma.goal.update({
-      data: {
+  await prisma.transaction(async (tx) => {
+    await found(
+      tx.orm.public.Goal.where({ id: goalId }).updateAll({
         details: { ...details, ...narrow.details },
         displayName: narrow.title,
         prompt: narrow.prompt,
         title: narrow.title,
-      },
-      where: { id: goalId },
-    }),
-    prisma.plan.update({
-      data: { connectionsCheckedAt: new Date(), graph: toStoredGraph({ ...graph, skills }) },
-      where: { id: goal.plan.id },
-    }),
-  ]);
+      }),
+    );
+
+    await found(
+      tx.orm.public.Plan.where({ id: plan.id }).updateAll({
+        connectionsCheckedAt: new Date(),
+        graph: toStoredGraph({ ...graph, skills }),
+      }),
+    );
+  });
 }
 
 /** The copy's newest finished call with a learner turn. */
 export async function findSeededCallResult(goalId: string): Promise<string> {
-  const call = await prisma.languageConversation.findFirst({
-    orderBy: { endedAt: "desc" },
-    select: { id: true },
-    where: { goalId, spoke: true, status: "completed" },
-  });
+  const call = await prisma.orm.public.LanguageConversation.where({
+    goalId,
+    spoke: true,
+    status: "completed",
+  })
+    .orderBy((row) => row.endedAt.desc())
+    .select("id")
+    .first();
 
   if (!call) {
     throw new Error("--state call-result needs a persona with a finished call. Try Marcos.");
@@ -151,7 +157,7 @@ export async function writeScenarioState({
 }): Promise<void> {
   if (state === "reveal") {
     // Onboarding owes the plan's reveal until the learner presses its action.
-    await prisma.goal.update({ data: { planRevealedAt: null }, where: { id: goalId } });
+    await found(prisma.orm.public.Goal.where({ id: goalId }).updateAll({ planRevealedAt: null }));
     return;
   }
 
@@ -171,10 +177,11 @@ export async function writeScenarioState({
   }
 
   if (state === "notice-unconfirmed") {
-    await prisma.goal.update({
-      data: { researchUploadReason: "unverified" },
-      where: { id: goalId },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goalId }).updateAll({
+        researchUploadReason: "unverified",
+      }),
+    );
 
     return;
   }

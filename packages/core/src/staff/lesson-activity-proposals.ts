@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, or, prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { inWaves } from "@zoonk/utils/waves";
 import { z } from "zod";
@@ -95,22 +95,24 @@ export function readLessonActivitiesProposal(input: unknown) {
         return { message: "No ended drafting job with that id.", rows: 0, status: "notFound" };
       }
 
-      const items = await prisma.staffJobItem.findMany({
-        orderBy: { position: "asc" },
-        select: { source: true, targetId: true },
-        skip: (page - 1) * MAX_BATCH_FIXES,
-        take: MAX_BATCH_FIXES,
-        where: { jobId, source: { not: null }, status: "drafted" },
-      });
+      const items = await prisma.orm.public.StaffJobItem.where((row) =>
+        and(row.jobId.eq(jobId), row.source.isNotNull(), row.status.eq("drafted")),
+      )
+        .orderBy((row) => row.position.asc())
+        .offset((page - 1) * MAX_BATCH_FIXES)
+        .limit(MAX_BATCH_FIXES)
+        .select("source", "targetId")
+        .all();
 
-      const drafts = await prisma.lessonActivityDraft.findMany({
-        select: { base: true, draft: true, lessonId: true },
-        where: {
-          OR: items.flatMap(({ source, targetId }) =>
-            source ? [{ base: source, lessonId: targetId }] : [],
+      const drafts = await prisma.orm.public.LessonActivityDraft.where((row) =>
+        or(
+          ...items.flatMap(({ source, targetId }) =>
+            source ? [and(row.base.eq(source), row.lessonId.eq(targetId))] : [],
           ),
-        },
-      });
+        ),
+      )
+        .select("base", "draft", "lessonId")
+        .all();
 
       const byLesson = new Map(drafts.map((draft) => [draft.lessonId, draft.draft]));
 

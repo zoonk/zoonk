@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAllowance } from "../../entitlements/get-allowance";
@@ -71,10 +71,11 @@ async function loadMap({
   const content = readLearnerExamContent(blueprint);
   const areas = await loadSkillAreas(goalId, plan ?? undefined);
 
-  const learnerSkills = await prisma.learnerSkill.findMany({
-    select: { skillId: true, state: true },
-    where: { skillId: { in: [...areas.keys()] }, userId },
-  });
+  const learnerSkills = await prisma.orm.public.LearnerSkill.where((row) =>
+    and(row.skillId.in([...areas.keys()]), row.userId.eq(userId)),
+  )
+    .select("skillId", "state")
+    .all();
 
   const states = new Map(learnerSkills.map((row) => [row.skillId, row.state]));
 
@@ -233,7 +234,7 @@ export async function getExamView({
       structure,
       userId,
     }),
-    prisma.examResult.findUnique({ where: { goalId } }),
+    prisma.orm.public.ExamResult.where({ goalId }).first(),
     loadRunningMocks({ goalId, userId }),
     loadTargetCutoff({
       blueprint,

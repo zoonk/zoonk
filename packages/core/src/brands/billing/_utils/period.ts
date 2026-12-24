@@ -16,10 +16,10 @@ export async function openPeriod(
 
   const { periodEnd: endsAt, periodStart: startsAt } = subscription;
 
-  const period = await tx.brandPeriod.upsert({
+  const period = await tx.orm.public.BrandPeriod.upsert({
+    conflictOn: ["subscriptionId", "startsAt"],
     create: { endsAt, organizationId, startsAt, subscriptionId: subscription.id },
     update: {},
-    where: { subscriptionStart: { startsAt, subscriptionId: subscription.id } },
   });
 
   return period.closedAt ? null : period;
@@ -41,10 +41,9 @@ export async function readLimit(
   tx: TransactionClient,
   organizationId: string,
 ): Promise<bigint | null> {
-  const site = await tx.brandSite.findUnique({
-    select: { monthlyLimitMicros: true },
-    where: { organizationId },
-  });
+  const site = await tx.orm.public.BrandSite.where({ organizationId })
+    .select("monthlyLimitMicros")
+    .first();
 
   return site?.monthlyLimitMicros ?? null;
 }

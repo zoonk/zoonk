@@ -1,3 +1,4 @@
+import { toJson } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { NEW_FOCUS_TEST_RECORD } from "./focus-test-state";
 import { readTodayFocusTest } from "./focus-test-summary";
@@ -14,7 +15,7 @@ const SUMMARY = {
 
 function examGoal(focusTest: object | null) {
   return {
-    details: { answered: ["target", "level"], ...(focusTest && { focusTest }) },
+    details: toJson({ answered: ["target", "level"], ...(focusTest && { focusTest }) }),
     kind: "exam" as const,
   };
 }

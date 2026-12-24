@@ -1,5 +1,5 @@
 import "server-only";
-import { type LearnerSourceOrigin, type TransactionClient } from "@zoonk/db";
+import { type LearnerSourceOrigin, type TransactionClient, executeSql, sql } from "@zoonk/db";
 import { settleOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 
 /**
@@ -20,7 +20,8 @@ export async function linkGoalSources(
     return 0;
   }
 
-  const linked = await tx.$executeRaw`
+  const linked = await executeSql(
+    sql`
     INSERT INTO goal_sources (goal_id, source_id, origin)
     SELECT goals.id, learner_sources.source_id, ${origin}::"LearnerSourceOrigin"
     FROM learner_sources
@@ -29,7 +30,9 @@ export async function linkGoalSources(
       AND learner_sources.source_id = ANY(${[...sourceIds]}::uuid[])
     ON CONFLICT (goal_id, source_id) DO UPDATE SET origin = EXCLUDED.origin
     WHERE EXCLUDED.origin = 'upload' AND goal_sources.origin <> 'upload'
-  `;
+  `,
+    tx,
+  );
 
   if (linked > 0 && origin === "upload") {
     await settleOnboardingMissions(tx, { userId });

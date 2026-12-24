@@ -1,7 +1,17 @@
 import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { generateLanguageSentenceOrders } from "@zoonk/ai/tasks/language/language-sentence-orders";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type TransactionClient,
+  and,
+  executeSql,
+  found,
+  listOf,
+  prisma,
+  queryRows,
+  related,
+  sql,
+} from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
@@ -23,6 +33,8 @@ export type OwedSentenceOrdersStatus = "changed" | "skipped" | "written";
 
 type OwedSentence = ArrangeBankSentence & { sentenceId: string };
 
+type StoredOrders = Parameters<typeof listOf<string>>[0];
+
 type SentenceOrderLanguages = { learnerLanguage: string; targetLanguage: string };
 
 export type SentenceOrderCandidates = {
@@ -41,19 +53,18 @@ class SentencesChangedError extends Error {
 }
 
 async function readSentences(client: TransactionClient, lessonId: string): Promise<OwedSentence[]> {
-  const rows = await client.lessonSentence.findMany({
-    orderBy: { position: "asc" },
-    select: {
-      distractors: true,
-      sentence: { select: { sentence: true } },
-      sentenceId: true,
-      translation: true,
-      translationDistractors: true,
-    },
-    where: { lessonId },
-  });
+  const rows = await client.orm.public.LessonSentence.where({ lessonId })
+    .orderBy((row) => row.position.asc())
+    .select("distractors", "sentenceId", "translation", "translationDistractors")
+    .include("sentence", (sentence) => sentence.select("sentence"))
+    .all();
 
-  return rows.map((row) => ({ ...row, sentence: row.sentence.sentence }));
+  return rows.map((row) => ({
+    ...row,
+    distractors: listOf(row.distractors),
+    sentence: related(row.sentence).sentence,
+    translationDistractors: listOf(row.translationDistractors),
+  }));
 }
 
 function toSentencesKey(sentences: readonly OwedSentence[]): string {
@@ -73,7 +84,7 @@ function toSentencesKey(sentences: readonly OwedSentence[]): string {
  * nothing a learner sees has yet.
  */
 async function claimAttempt(lessonId: string): Promise<boolean> {
-  const claimed = await prisma.$executeRaw`
+  const claimed = await executeSql(sql`
     UPDATE library_lessons
     SET sentence_orders_attempts = sentence_orders_attempts + 1
     WHERE id = ${lessonId}::uuid
@@ -83,17 +94,14 @@ async function claimAttempt(lessonId: string): Promise<boolean> {
         WHERE lesson_id = library_lessons.id AND orders_owed_at IS NOT NULL
       )
       AND sentence_orders_attempts < ${MAX_SENTENCE_ORDERS_ATTEMPTS}
-  `;
+  `);
 
   return claimed > 0;
 }
 
 async function readOwedLesson(lessonId: string) {
   const [lesson, sentences] = await Promise.all([
-    prisma.lesson.findUnique({
-      select: { language: true, targetLanguage: true },
-      where: { id: lessonId },
-    }),
+    prisma.orm.public.Lesson.where({ id: lessonId }).select("language", "targetLanguage").first(),
     readSentences(prisma, lessonId),
   ]);
 
@@ -114,17 +122,17 @@ function mergeAnswers({
 }: {
   languages: SentenceOrderLanguages;
   orders: SentenceOrders | undefined;
-  saved: { otherSentenceOrders: string[]; otherTranslationOrders: string[] } | undefined;
+  saved: Record<"otherSentenceOrders" | "otherTranslationOrders", StoredOrders> | undefined;
   sentence: OwedSentence;
 }) {
   const merged = keepSentenceOrders({
     languages,
     sentence: {
       ...sentence,
-      otherOrders: [...(orders?.otherOrders ?? []), ...(saved?.otherSentenceOrders ?? [])],
+      otherOrders: [...(orders?.otherOrders ?? []), ...listOf(saved?.otherSentenceOrders ?? null)],
       otherTranslationOrders: [
         ...(orders?.otherTranslationOrders ?? []),
-        ...(saved?.otherTranslationOrders ?? []),
+        ...listOf(saved?.otherTranslationOrders ?? null),
       ],
     },
   });
@@ -147,25 +155,23 @@ async function writeOrders({
   sentences: readonly OwedSentence[];
 }): Promise<boolean> {
   const { error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
-      await tx.lesson.updateMany({ data: { updatedAt: new Date() }, where: { id: lessonId } });
+    prisma.transaction(async (tx) => {
+      await tx.orm.public.Lesson.where({ id: lessonId }).updateAndCount({ updatedAt: new Date() });
 
-      const cleared = await tx.lessonSentence.updateMany({
-        data: { ordersOwedAt: null },
-        where: { lessonId, ordersOwedAt: { not: null } },
-      });
+      const cleared = await tx.orm.public.LessonSentence.where((row) =>
+        and(row.lessonId.eq(lessonId), row.ordersOwedAt.isNotNull()),
+      ).updateAndCount({ ordersOwedAt: null });
 
       if (
-        cleared.count === 0 ||
+        cleared === 0 ||
         toSentencesKey(await readSentences(tx, lessonId)) !== toSentencesKey(sentences)
       ) {
         throw new SentencesChangedError();
       }
 
-      const saved = await tx.lessonSentence.findMany({
-        select: { otherSentenceOrders: true, otherTranslationOrders: true, sentenceId: true },
-        where: { lessonId },
-      });
+      const saved = await tx.orm.public.LessonSentence.where({ lessonId })
+        .select("otherSentenceOrders", "otherTranslationOrders", "sentenceId")
+        .all();
 
       const written = sentences.map((sentence, index) => ({
         ...sentence,
@@ -179,13 +185,14 @@ async function writeOrders({
 
       await Promise.all(
         written.map((item) =>
-          tx.lessonSentence.update({
-            data: {
-              otherSentenceOrders: item.otherSentenceOrders,
-              otherTranslationOrders: item.otherTranslationOrders,
-            },
-            where: { lessonId_sentenceId: { lessonId, sentenceId: item.sentenceId } },
-          }),
+          found(
+            tx.orm.public.LessonSentence.where({ lessonId, sentenceId: item.sentenceId }).updateAll(
+              {
+                otherSentenceOrders: item.otherSentenceOrders,
+                otherTranslationOrders: item.otherTranslationOrders,
+              },
+            ),
+          ),
         ),
       );
 
@@ -284,7 +291,8 @@ export async function writeCheckedSentenceOrders({
 
 /** Internal bridge for the daily sweep. */
 export async function listOwedSentenceOrders(): Promise<string[]> {
-  const lessons = await prisma.$queryRaw<{ id: string }[]>`
+  const lessons = await queryRows(
+    sql`
     SELECT lesson.id
     FROM library_lessons lesson
     JOIN lesson_sentences sentence ON sentence.lesson_id = lesson.id
@@ -299,7 +307,9 @@ export async function listOwedSentenceOrders(): Promise<string[]> {
         AND activity.content_ids @> jsonb_build_object('lessonId', lesson.id::text)
     ) DESC NULLS LAST, MIN(sentence.orders_owed_at) ASC, lesson.id ASC
     LIMIT ${OWED_LESSONS_PER_SWEEP}
-  `;
+  `,
+    { id: "pg/text@1" },
+  );
 
   return lessons.map((lesson) => lesson.id);
 }

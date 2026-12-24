@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { readMockAnswer } from "../../exams/mocks/_utils/mock-answers";
 import { listShortParts } from "../../exams/mocks/mock-adapt-rules";
@@ -20,11 +20,12 @@ async function findLatestFinishedMock({
   goalId: string;
   since: Date;
 }): Promise<{ id: string } | null> {
-  return db.mockExam.findFirst({
-    orderBy: [{ finishedAt: "desc" }, { id: "desc" }],
-    select: { id: true },
-    where: { finishedAt: { gte: since }, goalId, status: "finished" },
-  });
+  return db.orm.public.MockExam.where((row) =>
+    and(row.finishedAt.gte(since), row.goalId.eq(goalId), row.status.eq("finished")),
+  )
+    .orderBy([(row) => row.finishedAt.desc(), (row) => row.id.desc()])
+    .select("id")
+    .first();
 }
 
 /** The oldest finish whose misses still count. */
@@ -50,14 +51,11 @@ export function findMockToFollow({
  * minimum is a `shortPart` miss.
  */
 async function loadMockMisses(mockId: string): Promise<Map<string, MockMiss>> {
-  const mock = await prisma.mockExam.findUnique({
-    select: {
-      answers: { select: { answer: true, itemId: true } },
-      attempts: { select: { isCorrect: true, itemId: true, skillId: true } },
-      result: true,
-    },
-    where: { id: mockId },
-  });
+  const mock = await prisma.orm.public.MockExam.where({ id: mockId })
+    .select("result")
+    .include("answers", (answers) => answers.select("answer", "itemId"))
+    .include("attempts", (attempts) => attempts.select("isCorrect", "itemId", "skillId"))
+    .first();
 
   if (!mock) {
     return new Map();

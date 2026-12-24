@@ -1,4 +1,4 @@
-import { type Skill, prisma } from "@zoonk/db";
+import { type Skill, and, found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -35,8 +35,8 @@ function setGraphAreas({
   planId: string;
   skills: { area: string; round?: number; skill: Skill }[];
 }) {
-  return prisma.plan.update({
-    data: {
+  return found(
+    prisma.orm.public.Plan.where({ id: planId }).updateAll({
       graph: {
         skills: skills.map(({ area, round = 0, skill }) => ({
           area,
@@ -47,9 +47,8 @@ function setGraphAreas({
           weight: null,
         })),
       },
-    },
-    where: { id: planId },
-  });
+    }),
+  );
 }
 
 const LISTENING_GOAL = { kind: "exam", language: "pt", targetLanguage: "en" } as const;
@@ -76,10 +75,9 @@ async function listeningLearnerFixture(fightsDone = true) {
         skill,
       })),
     }),
-    prisma.planItem.updateMany({
-      data: { completedAt: daysAgo(4), status: "done" },
-      where: { id: { in: fixture.planItems.slice(0, 2).map((item) => item.id) } },
-    }),
+    prisma.orm.public.PlanItem.where((row) =>
+      row.id.in(fixture.planItems.slice(0, 2).map((item) => item.id)),
+    ).updateAndCount({ completedAt: daysAgo(4), status: "done" }),
   ]);
 
   const heardId = heard?.id ?? "";
@@ -146,11 +144,16 @@ async function listeningStageFixture() {
   const { plan, planItems, skills } = fixture;
 
   await Promise.all([
-    prisma.planItem.update({ data: { status: "todo" }, where: { id: planItems[1]?.id } }),
+    found(prisma.orm.public.PlanItem.where({ id: planItems[1]!.id }).updateAll({ status: "todo" })),
     ...planItems
       .slice(1)
       .map((item, index) =>
-        prisma.planItem.update({ data: { position: 5 + index, stage: 2 }, where: { id: item.id } }),
+        found(
+          prisma.orm.public.PlanItem.where({ id: item.id }).updateAll({
+            position: 5 + index,
+            stage: 2,
+          }),
+        ),
       ),
     setGraphAreas({
       planId: plan.id,
@@ -168,7 +171,7 @@ async function listeningStageFixture() {
 }
 
 async function readReview(goalId: string, readClaims?: () => Promise<string[]>) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
   const facts = await loadPathFacts({ goal, now: new Date() });
 
   if (!facts) {
@@ -186,9 +189,12 @@ async function readReview(goalId: string, readClaims?: () => Promise<string[]>) 
 }
 
 async function startBoss(goalId: string) {
-  const boss = await prisma.planItem.findFirstOrThrow({
-    where: { kind: "boss", plan: { goalId } },
-  });
+  const boss = await prisma.orm.public.PlanItem.where((row) =>
+    and(
+      row.kind.eq("boss"),
+      row.plan.some((entry) => entry.goalId.eq(goalId)),
+    ),
+  ).firstOrThrow();
 
   const opened = await startChallenge({ input: { afterWriting: true }, planItemId: boss.id });
 
@@ -196,9 +202,9 @@ async function startBoss(goalId: string) {
     return null;
   }
 
-  const row = await prisma.studySessionBlock.findUniqueOrThrow({
-    where: { id: opened.destination.blockId },
-  });
+  const row = await prisma.orm.public.StudySessionBlock.where({
+    id: opened.destination.blockId,
+  }).firstOrThrow();
 
   const payload = readBlockPayload(row);
   return { itemIds: getBlockItemIds(payload), payload };
@@ -246,13 +252,16 @@ describe("an exam's listening skills outside practice", () => {
       recordingFixture(heardId),
       dueSkillFixture({ skillId: heardId, userId: user.id }),
       dueSkillFixture({ skillId: readIds[0] ?? "", userId: user.id }),
-      prisma.plan.update({
-        data: { settings: { skippedAreas: ["Reading"] } },
-        where: { id: plan.id },
-      }),
+      found(
+        prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
+          settings: { skippedAreas: ["Reading"] },
+        }),
+      ),
     ]);
 
-    await prisma.item.update({ data: { skillId: readIds[0] }, where: { id: mixed[0]?.id } });
+    await found(
+      prisma.orm.public.Item.where({ id: mixed[0]!.id }).updateAll({ skillId: readIds[0] }),
+    );
 
     await expect(readReview(goal.id)).resolves.toStrictEqual([]);
 
@@ -272,9 +281,9 @@ describe("an exam's listening skills outside practice", () => {
       throw new Error(`Expected practice, got ${practice.status}`);
     }
 
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: practice.block.id },
-    });
+    const block = await prisma.orm.public.StudySessionBlock.where({
+      id: practice.block.id,
+    }).firstOrThrow();
 
     expect(readBlockPayload(block)).toMatchObject({ itemIds: expected, skillIds: [heardId] });
   });
@@ -295,7 +304,9 @@ describe("an exam's listening skills outside practice", () => {
         }),
       ]);
 
-      await prisma.item.update({ data: { skillId: otherId }, where: { id: recording[0]?.id } });
+      await found(
+        prisma.orm.public.Item.where({ id: recording[0]!.id }).updateAll({ skillId: otherId }),
+      );
 
       await expect(readReview(goal.id, readClaims)).resolves.toStrictEqual([]);
 
@@ -419,10 +430,12 @@ describe("an exam's listening skills outside practice", () => {
       ...planItems
         .slice(2)
         .map((item, index) =>
-          prisma.planItem.update({
-            data: { position: 5 + index, stage: 2 },
-            where: { id: item.id },
-          }),
+          found(
+            prisma.orm.public.PlanItem.where({ id: item.id }).updateAll({
+              position: 5 + index,
+              stage: 2,
+            }),
+          ),
         ),
       setGraphAreas({
         planId: plan.id,
@@ -576,10 +589,12 @@ describe("an exam's listening skills in text tests", () => {
     });
 
     await Promise.all([
-      prisma.goal.update({
-        data: { ...LISTENING_GOAL, examBlueprintId: blueprint.id },
-        where: { id: goal.id },
-      }),
+      found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+          ...LISTENING_GOAL,
+          examBlueprintId: blueprint.id,
+        }),
+      ),
       setGraphAreas({
         planId: plan.id,
         skills: skills.map((skill, index) => ({

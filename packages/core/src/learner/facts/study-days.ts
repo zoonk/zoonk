@@ -9,10 +9,11 @@ export async function readStudyDayCount(userId: string, goalId: string): Promise
 
   cacheTag(getLearnerModelCacheTag(userId));
 
-  const days = await prisma.learningEvent.groupBy({
-    by: ["localDate"],
-    where: { endedAt: { not: null }, goalId, userId },
-  });
+  const days = await prisma.orm.public.LearningEvent.where({ goalId, userId })
+    .where((event) => event.endedAt.isNotNull())
+    .select("localDate")
+    .distinct("localDate")
+    .all();
 
   return days.length;
 }

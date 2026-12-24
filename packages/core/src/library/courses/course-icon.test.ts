@@ -1,6 +1,6 @@
 import { put } from "@vercel/blob";
 import { generateCourseIcon } from "@zoonk/ai/tasks/courses/course-icon";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
@@ -49,7 +49,7 @@ describe(drawCourseIcon, () => {
 
     await expect(createCourseIcon({ courseId: course.id })).resolves.toBe(ICON_URL);
 
-    const stored = await prisma.course.findUniqueOrThrow({ where: { id: course.id } });
+    const stored = await prisma.orm.public.Course.where({ id: course.id }).firstOrThrow();
 
     expect(stored).toMatchObject({
       iconGeneratedAt: new Date("2026-09-27T12:00:00.000Z"),
@@ -73,7 +73,7 @@ describe(drawCourseIcon, () => {
     const course = await courseFixture();
     vi.mocked(generateCourseIcon).mockResolvedValue(drawnIcon(await drawTestImage()));
     const icon = await drawCourseIcon({ courseId: course.id });
-    await prisma.course.delete({ where: { id: course.id } });
+    await found(prisma.orm.public.Course.where({ id: course.id }).deleteAll());
 
     await expect(saveCourseIcon({ courseId: course.id, icon })).resolves.toBeNull();
     expect(put).not.toHaveBeenCalled();
@@ -96,7 +96,7 @@ describe(drawCourseIcon, () => {
 
     await expect(createCourseIcon({ courseId: course.id })).resolves.toBeNull();
 
-    const stored = await prisma.course.findUniqueOrThrow({ where: { id: course.id } });
+    const stored = await prisma.orm.public.Course.where({ id: course.id }).firstOrThrow();
 
     expect(stored).toMatchObject({ iconRunId: null, imageUrl: null });
     expect(put).not.toHaveBeenCalled();

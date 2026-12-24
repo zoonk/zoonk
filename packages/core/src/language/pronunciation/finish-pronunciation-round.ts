@@ -1,5 +1,5 @@
 import "server-only";
-import { type Attempt, type LearningEvent, type TransactionClient } from "@zoonk/db";
+import { type Attempt, type LearningEvent, type TransactionClient, and, jsonAt } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { getString } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -51,10 +51,14 @@ async function settleRoundTakes({
   tx: TransactionClient;
   userId: string;
 }) {
-  const takes = await tx.spokenTake.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { disputedAt: null, roundId, surface: "review", userId },
-  });
+  const takes = await tx.orm.public.SpokenTake.where({
+    disputedAt: null,
+    roundId,
+    surface: "review",
+    userId,
+  })
+    .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()])
+    .all();
 
   return takes.reduce<Promise<AnswerEvents | null>>(
     (previous, take) =>
@@ -148,11 +152,12 @@ async function runFinishPronunciationRound({
 
       const events = await settleRoundTakes({ roundId, tx, userId });
 
-      const takes = await tx.attempt.findMany({
-        orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
-        select: { answer: true, answeredAt: true, durationMs: true, isCorrect: true },
-        where: { answer: { equals: roundId, path: ["roundId"] }, userId },
-      });
+      const takes = await tx.orm.public.Attempt.where((row, tools) =>
+        and(jsonAt(tools, row.answer, ["roundId"]).eq(roundId), row.userId.eq(userId)),
+      )
+        .orderBy([(row) => row.answeredAt.asc(), (row) => row.id.asc()])
+        .select("answer", "answeredAt", "durationMs", "isCorrect")
+        .all();
 
       const answers = finalTakes(takes);
 

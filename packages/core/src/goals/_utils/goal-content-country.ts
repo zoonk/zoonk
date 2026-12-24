@@ -147,7 +147,7 @@ export async function readStoredUnderstanding({
   const onboardingId = getOnboardingId(draft);
 
   const stored = onboardingId
-    ? await tx.onboardingDraft.findFirst({ where: { id: onboardingId, userId } })
+    ? await tx.orm.public.OnboardingDraft.where({ id: onboardingId, userId }).first()
     : null;
 
   return readStoredGoal({ card, draft, understanding: stored?.understanding });
@@ -186,7 +186,7 @@ export async function resolveNewGoalCountry({
 
   const [understood, profile] = await Promise.all([
     readStoredUnderstanding({ card, draft, tx, userId }),
-    organizationId ? null : tx.userLearningProfile.findUnique({ where: { userId } }),
+    organizationId ? null : tx.orm.public.UserLearningProfile.where({ userId }).first(),
   ]);
 
   const { countryDependent, saved } = readUnderstoodCountry(understood);

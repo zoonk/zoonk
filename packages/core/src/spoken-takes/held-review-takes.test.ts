@@ -1,6 +1,6 @@
 import { assessPronunciation } from "@zoonk/ai/tasks/language/assess-pronunciation";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { assert, describe, expect, it, vi } from "vitest";
@@ -41,8 +41,8 @@ describe("held pronunciation review takes", () => {
   it("saves the zone when the learner speaks and leaves a later trip alone when the take counts", async () => {
     const { goal, review, user } = await learnerWithReview();
     const where = { id: goal.id };
-    const saved = () => prisma.goal.findUniqueOrThrow({ select: { timezone: true }, where });
-    await prisma.goal.update({ data: { timezone: "UTC" }, where });
+    const saved = () => prisma.orm.public.Goal.where(where).select("timezone").firstOrThrow();
+    await found(prisma.orm.public.Goal.where(where).updateAll({ timezone: "UTC" }));
 
     const take = await sayReview({
       goalId: goal.id,
@@ -53,10 +53,12 @@ describe("held pronunciation review takes", () => {
 
     await expect(saved()).resolves.toMatchObject({ timezone: TIME_ZONE });
 
-    await prisma.goal.update({ data: { timezone: "Europe/London" }, where });
-    const held = { userId: user.id, where: { id: take.attemptId } };
+    await found(prisma.orm.public.Goal.where(where).updateAll({ timezone: "Europe/London" }));
 
-    await expect(countHeldTakes(held)).resolves.toBe(1);
+    await expect(
+      countHeldTakes({ userId: user.id, where: (row) => row.id.eq(take.attemptId) }),
+    ).resolves.toBe(1);
+
     await expect(saved()).resolves.toMatchObject({ timezone: "Europe/London" });
   });
 
@@ -81,9 +83,9 @@ describe("held pronunciation review takes", () => {
     const where = { userId: user.id };
 
     const [attempts, day, events] = await Promise.all([
-      prisma.attempt.count({ where }),
-      prisma.dailyProgress.findFirstOrThrow({ where }),
-      prisma.learningEvent.findMany({ where }),
+      countRows(prisma.orm.public.Attempt.where(where)),
+      prisma.orm.public.DailyProgress.where(where).firstOrThrow(),
+      prisma.orm.public.LearningEvent.where(where).all(),
     ]);
 
     expect(attempts).toBe(2);
@@ -117,10 +119,9 @@ describe("held pronunciation review takes", () => {
     await sayReview({ ...base, heard: word.word });
 
     const schedule = () =>
-      prisma.pronunciationReview.findUniqueOrThrow({
-        select: { dueAt: true, lastReviewedAt: true, stage: true },
-        where: { id: review.id },
-      });
+      prisma.orm.public.PronunciationReview.where({ id: review.id })
+        .select("dueAt", "lastReviewedAt", "stage")
+        .firstOrThrow();
 
     const afterRight = await schedule();
 
@@ -171,14 +172,17 @@ describe("held pronunciation review takes", () => {
       status: "disputed",
     });
 
-    await prisma.spokenTake.update({
-      data: { disputedAt: new Date(Date.now() - (SPOKEN_TAKE_RETENTION_DAYS + 1) * MS_PER_DAY) },
-      where: { id: first.attemptId },
-    });
+    await found(
+      prisma.orm.public.SpokenTake.where({ id: first.attemptId }).updateAll({
+        disputedAt: new Date(Date.now() - (SPOKEN_TAKE_RETENTION_DAYS + 1) * MS_PER_DAY),
+      }),
+    );
 
     await deleteExpiredSpokenTakes();
 
-    await expect(prisma.spokenTake.count({ where: { id: first.attemptId } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.SpokenTake.where({ id: first.attemptId })),
+    ).resolves.toBe(0);
 
     const replay = await submitReview(take);
 
@@ -187,11 +191,14 @@ describe("held pronunciation review takes", () => {
       roundId: take.roundId,
     });
 
-    await expect(prisma.attempt.count({ where: { id: first.attemptId } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Attempt.where({ id: first.attemptId }))).resolves.toBe(
+      0,
+    );
+
     expect(finished).toStrictEqual({ status: "invalid" });
     expect(replay).toStrictEqual({ status: "notFound" });
 
-    const saved = await prisma.modelGrade.findUnique({ where: { id: first.attemptId } });
+    const saved = await prisma.orm.public.ModelGrade.where({ id: first.attemptId }).first();
 
     expect(saved?.result).toStrictEqual({ status: "disputed" });
   });
@@ -219,9 +226,9 @@ describe("held pronunciation review takes", () => {
     const retry = await submitReview(first);
 
     await expect(finish()).resolves.toStrictEqual(finished);
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(1);
 
-    await expect(prisma.spokenTake.count({ where: { roundId } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.SpokenTake.where({ roundId }))).resolves.toBe(0);
 
     expect(retry).toStrictEqual({ grade: right, status: "graded" });
     expect(mock.calls).toHaveLength(callsBeforeLateAnswer);
@@ -260,8 +267,11 @@ describe("held pronunciation review takes", () => {
 
       expect(finished).toMatchObject({ result: { correct: 1, total: 1 }, status: "ready" });
 
-      await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
-      await expect(prisma.spokenTake.count({ where: { roundId } })).resolves.toBe(0);
+      await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(
+        1,
+      );
+
+      await expect(countRows(prisma.orm.public.SpokenTake.where({ roundId }))).resolves.toBe(0);
     },
   );
 });

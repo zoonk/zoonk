@@ -58,10 +58,12 @@ export async function hasSiteConsent({
     return true;
   }
 
-  const person = await prisma.brandPerson.findUnique({
-    select: { consentedAt: true },
-    where: { organizationUser: { organizationId: site.organizationId, userId: user.id } },
-  });
+  const person = await prisma.orm.public.BrandPerson.where({
+    organizationId: site.organizationId,
+    userId: user.id,
+  })
+    .select("consentedAt")
+    .first();
 
   return Boolean(person?.consentedAt);
 }

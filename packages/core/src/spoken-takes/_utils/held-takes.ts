@@ -1,6 +1,12 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { type SpokenTakeSurface, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Filter,
+  type SpokenTakeSurface,
+  type TransactionClient,
+  and,
+  prisma,
+} from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { type JsonObject } from "@zoonk/utils/json";
 import { normalizeContentType } from "@zoonk/utils/upload";
@@ -84,13 +90,12 @@ export type HeldTake = {
  * again after it counted.
  */
 export async function holdSpokenTake(take: HeldTake): Promise<"counted" | "held" | "unavailable"> {
-  const count = await prisma.$transaction(async (tx) => {
+  const count = await prisma.transaction(async (tx) => {
     await lockLearner(tx, { userId: take.userId });
 
-    const counted = await tx.attempt.findFirst({
-      select: { id: true },
-      where: { id: take.id, userId: take.userId },
-    });
+    const counted = await tx.orm.public.Attempt.where({ id: take.id, userId: take.userId })
+      .select("id")
+      .first();
 
     if (counted) {
       return "counted" as const;
@@ -137,28 +142,30 @@ export async function holdSpokenTake(take: HeldTake): Promise<"counted" | "held"
 async function insertHeldTake(tx: TransactionClient, take: HeldTake): Promise<number> {
   const serialized = JSON.stringify(take.context);
 
-  const { count } = await tx.spokenTake.createMany({
-    data: {
-      audioSha256: take.recording.audioSha256,
-      context: storedContextSchema.parse(JSON.parse(serialized)),
-      createdAt: take.saidAt,
-      focusWord: take.focusWord ?? null,
-      id: take.id,
-      language: take.language,
-      lessonId: take.lessonId ?? null,
-      mediaType: take.recording.mediaType,
-      practiceBlockId: take.practiceBlockId ?? null,
-      questionId: take.questionId,
-      roundId: take.roundId ?? null,
-      surface: take.surface,
-      targetText: take.targetText,
-      transcript: take.transcript,
-      userId: take.userId,
-      userLanguage: take.userLanguage,
-      words: take.words.map((word) => ({ ...word })),
-    },
-    skipDuplicates: true,
-  });
+  const count = await tx.orm.public.SpokenTake.createAndCount(
+    [
+      {
+        audioSha256: take.recording.audioSha256,
+        context: storedContextSchema.parse(JSON.parse(serialized)),
+        createdAt: take.saidAt,
+        focusWord: take.focusWord ?? null,
+        id: take.id,
+        language: take.language,
+        lessonId: take.lessonId ?? null,
+        mediaType: take.recording.mediaType,
+        practiceBlockId: take.practiceBlockId ?? null,
+        questionId: take.questionId,
+        roundId: take.roundId ?? null,
+        surface: take.surface,
+        targetText: take.targetText,
+        transcript: take.transcript,
+        userId: take.userId,
+        userLanguage: take.userLanguage,
+        words: take.words.map((word) => ({ ...word })),
+      },
+    ],
+    { onConflict: "skip" },
+  );
 
   return count;
 }
@@ -169,17 +176,27 @@ export async function claimHeldTake(
   takeId: string,
   { keepForSettlement = false, userId }: { keepForSettlement?: boolean; userId?: string } = {},
 ): Promise<boolean> {
-  const where = { disputedAt: null, id: takeId, userId };
+  const held = tx.orm.public.SpokenTake.where(heldTakeWhere(takeId, userId));
 
   if (keepForSettlement) {
-    return Boolean(await tx.spokenTake.findFirst({ select: { id: true }, where }));
+    return Boolean(await held.select("id").first());
   }
 
-  const { count } = await tx.spokenTake.deleteMany({ where });
+  const count = await held.deleteAndCount();
   return count > 0;
+}
+
+/** Without a learner, whoever holds it: a caller that already owns the take. */
+function heldTakeWhere(takeId: string, userId: string | undefined): Filter<"SpokenTake"> {
+  return (take) =>
+    and(
+      take.disputedAt.isNull(),
+      take.id.eq(takeId),
+      ...(userId === undefined ? [] : [take.userId.eq(userId)]),
+    );
 }
 
 /** A held take that can't count, such as one whose screen another answer already closed. */
 export async function dropHeldTake(takeId: string, userId?: string): Promise<void> {
-  await prisma.spokenTake.deleteMany({ where: { disputedAt: null, id: takeId, userId } });
+  await prisma.orm.public.SpokenTake.where(heldTakeWhere(takeId, userId)).deleteAndCount();
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma, sql } from "@zoonk/db";
+import { queryRows, sql } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { headers } from "next/headers";
@@ -33,7 +33,8 @@ export async function listOwedBrandPages(now = new Date()) {
   const lostBefore = new Date(now.getTime() - LOST_AFTER);
   const turnedOnAfter = new Date(now.getTime() - LANGUAGE_TRIES);
 
-  const owed = await prisma.$queryRaw<{ language: string; organizationId: string }[]>(sql`
+  const owed = await queryRows(
+    sql`
     SELECT site.organization_id AS "organizationId", enabled.language
     FROM brand_sites site
     CROSS JOIN LATERAL unnest(site.languages) WITH ORDINALITY AS enabled(language, place)
@@ -51,7 +52,9 @@ export async function listOwedBrandPages(now = new Date()) {
           )
         )
       )
-  `);
+  `,
+    { language: "pg/text@1", organizationId: "pg/text@1" },
+  );
 
   return owed.filter((job): job is { language: SupportedLocale; organizationId: string } =>
     isValidLocale(job.language),

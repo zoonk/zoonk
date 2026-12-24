@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type Source, prisma } from "@zoonk/db";
+import { type Source, prisma, related } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type RefusedUsage } from "../../entitlements/contract";
@@ -17,6 +17,7 @@ import { getUploadClaimId, isOwnUploadPathname } from "./create-upload-token";
 import { type GuestMaterialBound, findGuestMaterialBound } from "./guest-material-bounds";
 import { type AdoptedUpload, linkUpload } from "./link-upload";
 import { type UploadContent, type UploadRead, prepareUpload } from "./read-upload";
+import { SOURCE_COLUMNS } from "./source-columns";
 import { withSourceReadStatus } from "./source-read-status";
 import { deleteUploadedBlob, keepUploadedBlob, stagePdf } from "./upload-blob";
 
@@ -48,7 +49,7 @@ async function getOwnGoalId({ goalId, userId }: { goalId?: string | null; userId
     return null;
   }
 
-  const goal = await prisma.goal.findFirst({ select: { id: true }, where: { id: goalId, userId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId, userId }).select("id").first();
 
   return goal?.id ?? null;
 }
@@ -113,10 +114,9 @@ async function storeUpload({
 
   const current =
     source.readState === "failed" || adopt
-      ? await prisma.source.findUniqueOrThrow({
-          omit: { extractedText: true },
-          where: { id: source.id },
-        })
+      ? await prisma.orm.public.Source.where({ id: source.id })
+          .select(...SOURCE_COLUMNS)
+          .firstOrThrow()
       : source;
 
   await (adopted && adopt
@@ -145,10 +145,10 @@ async function answerSentUpload({
 }): Promise<StoredUpload | null> {
   const { userId } = learner;
 
-  const upload = await prisma.sourceUpload.findFirst({
-    include: { source: { omit: { extractedText: true } } },
-    where: { id: uploadId, userId },
-  });
+  const upload = await prisma.orm.public.SourceUpload.where({ id: uploadId, userId })
+    .select("sourceId")
+    .include("source", (source) => source.select(...SOURCE_COLUMNS))
+    .first();
 
   if (!upload) {
     return null;
@@ -157,7 +157,11 @@ async function answerSentUpload({
   const goalId = await getOwnGoalId({ goalId: input.goalId, userId });
   await linkUpload({ goalId, learner, sourceId: upload.sourceId, uploadId });
 
-  return { checkVisibility: false, source: withSourceReadStatus(upload.source), status: "ready" };
+  return {
+    checkVisibility: false,
+    source: withSourceReadStatus(related(upload.source)),
+    status: "ready",
+  };
 }
 
 async function registerOwnUpload({

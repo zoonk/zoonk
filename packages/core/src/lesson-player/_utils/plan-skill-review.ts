@@ -22,24 +22,15 @@ export async function loadLessonAttempts({
 
   const boards = new Set(steps.filter((step) => step.isMatch).map((step) => step.id));
 
-  const attempts = await prisma.attempt.findMany({
-    orderBy: { answeredAt: "asc" },
-    select: {
-      answeredAt: true,
-      id: true,
-      isCorrect: true,
-      itemId: true,
-      score: true,
-      skillId: true,
-      stepId: true,
-    },
-    where: {
-      ...NOT_MISTAKE_PRACTICE,
-      answeredAt: { gte: sittings[0]?.startedAt },
-      stepId: { in: answerable },
-      userId,
-    },
-  });
+  const since = sittings[0]?.startedAt;
+
+  const attempts = await prisma.orm.public.Attempt.where({ userId })
+    .where(NOT_MISTAKE_PRACTICE)
+    .where((attempt) => attempt.stepId.in(answerable))
+    .with((rows) => since && rows.where((attempt) => attempt.answeredAt.gte(since)))
+    .orderBy((attempt) => attempt.answeredAt.asc())
+    .select("answeredAt", "id", "isCorrect", "itemId", "score", "skillId", "stepId")
+    .all();
 
   return attempts.map((attempt) => ({
     ...attempt,

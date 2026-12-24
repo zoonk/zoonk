@@ -47,7 +47,7 @@ describe("the practice a learner chooses", () => {
     await playLesson({ lessonId: third.lesson.id, steps: third.steps });
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: practice.id } }),
+      prisma.orm.public.PlanItem.where({ id: practice.id }).firstOrThrow(),
     ).resolves.toMatchObject({ status: "skipped" });
 
     const after = await readNext(goal.id);

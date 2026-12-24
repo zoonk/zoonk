@@ -59,7 +59,7 @@ async function readBrainPower({ date, goal }: { date: Date; goal: Lookup["goal"]
 
   const [progress, day] = await Promise.all([
     getUserProgress({ userId }),
-    prisma.dailyProgress.findUnique({ where: { userDate: { date, userId } } }),
+    prisma.orm.public.DailyProgress.where({ date, userId }).first(),
   ]);
 
   return { today: day?.brainPowerEarned ?? 0, total: Number(progress?.totalBrainPower ?? 0) };

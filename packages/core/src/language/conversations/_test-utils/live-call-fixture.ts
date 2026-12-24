@@ -17,13 +17,16 @@ export async function liveCallFixture({
   const conversation = await anotherLiveConversation({ kind, minutes, userId: user.id });
 
   if (plus) {
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     });
   }
 
   onTestFinished(async () => {
-    await prisma.liveCallConnection.deleteMany({ where: { userId: user.id } });
+    await prisma.orm.public.LiveCallConnection.where({ userId: user.id }).deleteAndCount();
   });
 
   return { conversation, user };
@@ -38,36 +41,34 @@ export function anotherLiveConversation({
   minutes?: number;
   userId: string;
 }) {
-  return prisma.languageConversation.create({
-    data: {
-      kind,
-      language: "pt",
-      level: kind === "examSpeaking" ? "B2" : "A2",
-      minutes,
-      scenario:
-        kind === "examSpeaking"
-          ? {
-              ...RENTING_SCENARIO,
-              examTask: {
-                card: {
-                  instructions: ["Compare las propuestas."],
-                  photos: [],
-                  prompts: ["Alquilar una habitación", "Compartir un piso"],
-                  summary: "Compare the renting proposals.",
-                  table: null,
-                  text: null,
-                },
-                exam: "dele",
-                level: "B2",
-                task: "t1",
+  return prisma.orm.public.LanguageConversation.create({
+    kind,
+    language: "pt",
+    level: kind === "examSpeaking" ? "B2" : "A2",
+    minutes,
+    scenario:
+      kind === "examSpeaking"
+        ? {
+            ...RENTING_SCENARIO,
+            examTask: {
+              card: {
+                instructions: ["Compare las propuestas."],
+                photos: [],
+                prompts: ["Alquilar una habitación", "Compartir un piso"],
+                summary: "Compare the renting proposals.",
+                table: null,
+                text: null,
               },
-              objectives: EXAM_TASK_PARTS,
-            }
-          : RENTING_SCENARIO,
-      targetLanguage: kind === "examSpeaking" ? "es" : "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId,
-    },
+              exam: "dele",
+              level: "B2",
+              task: "t1",
+            },
+            objectives: EXAM_TASK_PARTS,
+          }
+        : RENTING_SCENARIO,
+    targetLanguage: kind === "examSpeaking" ? "es" : "en",
+    titleSnapshot: RENTING_SCENARIO.title,
+    userId,
   });
 }
 
@@ -76,17 +77,15 @@ export function liveCallHistoryFixture({
   userId,
   ...attrs
 }: Partial<LiveCallConnection> & Pick<LiveCallConnection, "conversationId" | "userId">) {
-  return prisma.liveCallConnection.create({
-    data: {
-      conversationId,
-      costMicros: 0,
-      createdAt: new Date(),
-      deadlineAt: new Date(),
-      endedAt: new Date(),
-      heldSeconds: 0,
-      state: "ended",
-      userId,
-      ...attrs,
-    },
+  return prisma.orm.public.LiveCallConnection.create({
+    conversationId,
+    costMicros: 0,
+    createdAt: new Date(),
+    deadlineAt: new Date(),
+    endedAt: new Date(),
+    heldSeconds: 0,
+    state: "ended",
+    userId,
+    ...attrs,
   });
 }

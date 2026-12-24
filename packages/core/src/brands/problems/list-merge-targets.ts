@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { prisma, queryRows, sql } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
@@ -26,22 +26,27 @@ export async function listMergeTargets({
   }
 
   const problem = isUuid(problemId)
-    ? await prisma.brandProblem.findFirst({
-        select: { language: true },
-        where: { id: problemId, organizationId: reader.organizationId },
+    ? await prisma.orm.public.BrandProblem.where({
+        id: problemId,
+        organizationId: reader.organizationId,
       })
+        .select("language")
+        .first()
     : null;
 
   if (!problem) {
     return { status: "notFound" };
   }
 
-  const targets = await prisma.$queryRaw<MergeTarget[]>`
+  const targets = await queryRows(
+    sql`
     SELECT id, people, tickets, title FROM (${askedProblems(reader.organizationId)}) asked
     WHERE language = ${problem.language} AND id <> ${problemId}::uuid
     ORDER BY people + tickets DESC, id
     LIMIT ${TARGETS}
-  `;
+  `,
+    { id: "pg/text@1", people: "pg/int4@1", tickets: "pg/int4@1", title: "pg/text@1" },
+  );
 
   return { status: "ready", targets };
 }

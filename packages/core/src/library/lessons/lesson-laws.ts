@@ -1,5 +1,13 @@
 import "server-only";
-import { type Lesson, type SourceGetPayload, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Lesson,
+  type Source,
+  type TransactionClient,
+  executeSql,
+  prisma,
+  related,
+  sql,
+} from "@zoonk/db";
 import { SOURCED_PLAN_KEY } from "../curriculum/save-lesson-specs";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { toPrivateTo } from "../private-to";
@@ -27,18 +35,31 @@ export type LessonLawsInput = Pick<Lesson, "ownerId" | "visibility"> & { prompt:
 export type FoundLessonSource = { articles: string[]; searchTerms: string[]; sourceId: string };
 
 async function findLessonToCheck(lessonId: string) {
-  return prisma.lesson.findUnique({
-    include: {
-      _count: { select: { sources: true } },
-      homeChapter: { include: { homeCourse: { select: { productId: true, title: true } } } },
-      skills: {
-        include: { skill: { select: { name: true } } },
-        orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
-      },
-    },
-    omit: { heldBackDrafts: true, spec: true, stagedSummary: true, summary: true },
-    where: { id: lessonId },
-  });
+  return prisma.orm.public.Lesson.where({ id: lessonId })
+    .select(
+      "canDo",
+      "description",
+      "identityKey",
+      "language",
+      "organizationId",
+      "ownerId",
+      "targetLanguage",
+      "title",
+      "visibility",
+    )
+    .include("homeChapter", (chapter) =>
+      chapter
+        .select("title")
+        .include("homeCourse", (course) => course.select("productId", "title")),
+    )
+    .include("skills", (tags) =>
+      tags
+        .orderBy([(tag) => tag.createdAt.asc(), (tag) => tag.skillId.asc()])
+        .select("skillId")
+        .include("skill", (skill) => skill.select("name")),
+    )
+    .include("sources", (sources) => sources.count())
+    .first();
 }
 
 type LessonToCheck = NonNullable<Awaited<ReturnType<typeof findLessonToCheck>>>;
@@ -60,7 +81,7 @@ function skipsLawResearch(lesson: LessonToCheck): boolean {
 export async function loadLessonLawsInput(lessonId: string): Promise<LessonLawsInput | null> {
   const lesson = await findLessonToCheck(lessonId);
 
-  if (!lesson || lesson._count.sources > 0 || skipsLawResearch(lesson)) {
+  if (!lesson || lesson.sources > 0 || skipsLawResearch(lesson)) {
     return null;
   }
 
@@ -68,7 +89,10 @@ export async function loadLessonLawsInput(lessonId: string): Promise<LessonLawsI
     return null;
   }
 
-  const prompt = toLessonPromptContext(lesson);
+  const prompt = toLessonPromptContext({
+    ...lesson,
+    skills: lesson.skills.map(({ skill }) => ({ skill: related(skill) })),
+  });
 
   return {
     ownerId: lesson.ownerId,
@@ -85,17 +109,17 @@ function toLessonQuery(
     .join(" ");
 }
 
-const LINKED_SOURCE_SELECT = {
-  contentHash: true,
-  extractedText: true,
-  id: true,
-  mimeType: true,
-  replacedById: true,
-  structure: true,
-  title: true,
-} as const;
+const LINKED_SOURCE_COLUMNS = [
+  "contentHash",
+  "extractedText",
+  "id",
+  "mimeType",
+  "replacedById",
+  "structure",
+  "title",
+] as const;
 
-export type LinkedSourceRow = SourceGetPayload<{ select: typeof LINKED_SOURCE_SELECT }>;
+export type LinkedSourceRow = Pick<Source, (typeof LINKED_SOURCE_COLUMNS)[number]>;
 
 function isGuidelineSource(source: Pick<LinkedSourceRow, "structure">): boolean {
   return sourceStructureSchema.safeParse(source.structure).data?.topic === "guideline";
@@ -116,19 +140,18 @@ export async function findCurrentSources(
   sourceIds: readonly string[],
   db: TransactionClient = prisma,
 ): Promise<Map<string, LinkedSourceRow>> {
-  const sources = await db.source.findMany({
-    select: LINKED_SOURCE_SELECT,
-    where: { id: { in: [...sourceIds] } },
-  });
+  const sources = await db.orm.public.Source.where((source) => source.id.in([...sourceIds]))
+    .select(...LINKED_SOURCE_COLUMNS)
+    .all();
 
   const successorIds = sources.flatMap((source) => source.replacedById ?? []);
 
   const successors =
     successorIds.length > 0
-      ? await db.source.findMany({
-          select: LINKED_SOURCE_SELECT,
-          where: { id: { in: successorIds }, replacedById: null },
-        })
+      ? await db.orm.public.Source.where({ replacedById: null })
+          .where((source) => source.id.in(successorIds))
+          .select(...LINKED_SOURCE_COLUMNS)
+          .all()
       : [];
 
   return new Map(
@@ -157,7 +180,7 @@ export async function linkLessonSources({
   prompt: LessonLawsPrompt;
   sources: readonly FoundLessonSource[];
 }): Promise<void> {
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     const sourceIds = sources.map((found) => found.sourceId);
     await lockReadEditions(tx, sourceIds, { forWrite: true });
     const current = await findCurrentSources(sourceIds, tx);
@@ -180,15 +203,15 @@ export async function linkLessonSources({
 
     const articles = selectLawArticles({ laws, query: toLessonQuery(prompt) });
 
-    await tx.lessonSource.createMany({
-      data: texts.map(({ found, source }, index) => ({
+    await tx.orm.public.LessonSource.createAndCount(
+      texts.map(({ found, source }, index) => ({
         articles: laws[index]?.isGuideline ? [] : (articles[index] ?? []),
         lessonId,
         searchTerms: found.searchTerms,
         sourceId: source.id,
       })),
-      skipDuplicates: true,
-    });
+      { onConflict: "skip" },
+    );
 
     await scheduleFreshnessChecks({
       db: tx,
@@ -204,14 +227,14 @@ export async function linkLessonSources({
  * found, without provision numbers when not. True when it will be.
  */
 export async function replanUnsourcedLesson(lessonId: string): Promise<boolean> {
-  const updated = await prisma.$executeRaw`
+  const updated = await executeSql(sql`
     UPDATE library_lessons AS lesson
     SET spec_status = 'pending', spec_run_id = NULL, updated_at = CURRENT_TIMESTAMP
     WHERE lesson.id = ${lessonId}::uuid
       AND lesson.spec_status = 'completed'
       AND jsonb_typeof(lesson.spec) = 'object'
       AND NOT (lesson.spec ? ${SOURCED_PLAN_KEY})
-      AND NOT EXISTS (SELECT 1 FROM library_steps AS step WHERE step.lesson_id = lesson.id)`;
+      AND NOT EXISTS (SELECT 1 FROM library_steps AS step WHERE step.lesson_id = lesson.id)`);
 
   return updated > 0;
 }

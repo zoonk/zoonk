@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type User, prisma } from "@zoonk/db";
+import { type User, countRows, found, prisma } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
@@ -32,7 +32,7 @@ async function setup() {
   }
 
   const { organizationId } = page.job;
-  await prisma.brandSite.update({ data: { state: "ready" }, where: { organizationId } });
+  await found(prisma.orm.public.BrandSite.where({ organizationId }).updateAll({ state: "ready" }));
   const { previewKey, slug } = page;
 
   /** The next requests come from the company's site, as whoever `token` signs in. */
@@ -90,16 +90,17 @@ function lastCode() {
 
 /** The session the last sign-in to `email` started. */
 function newestSession(email: string) {
-  return prisma.session.findFirstOrThrow({
-    orderBy: { createdAt: "desc" },
-    where: { user: { email } },
-  });
+  return prisma.orm.public.Session.where((row) => row.user.some((user) => user.email.eq(email)))
+    .orderBy((row) => row.createdAt.desc())
+    .firstOrThrow();
 }
 
 /** A session no claim code opened, such as one from Google or from last week. */
 function sessionFixture(user: Pick<User, "id">) {
-  return prisma.session.create({
-    data: { expiresAt: new Date(Date.now() + MS_PER_DAY), token: randomUUID(), userId: user.id },
+  return prisma.orm.public.Session.create({
+    expiresAt: new Date(Date.now() + MS_PER_DAY),
+    token: randomUUID(),
+    userId: user.id,
   });
 }
 
@@ -108,10 +109,7 @@ function wrong(code: string) {
 }
 
 function ownersOf(organizationId: string) {
-  return prisma.member.findMany({
-    select: { role: true, userId: true },
-    where: { organizationId },
-  });
+  return prisma.orm.public.Member.where({ organizationId }).select("role", "userId").all();
 }
 
 describe("Claiming a page with no account", () => {
@@ -127,7 +125,7 @@ describe("Claiming a page with no account", () => {
     expect(lastEmail()).toMatchObject({ to: email });
     expect(lastEmail()?.htmlBody).toContain("It also logs you in to Zoonk.");
     await expect(getClaimCodeEmail(id)).resolves.toBe(email);
-    await expect(prisma.user.count({ where: { email } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.User.where({ email }))).resolves.toBe(0);
 
     await expect(enterClaimCode({ code, id })).resolves.toBe("signedIn");
 
@@ -136,9 +134,9 @@ describe("Claiming a page with no account", () => {
 
     await expect(getProvenEmail(organizationId)).resolves.toBe(email);
 
-    await expect(prisma.brandSite.findUnique({ where: { organizationId } })).resolves.toMatchObject(
-      { claimedAt: null },
-    );
+    await expect(
+      prisma.orm.public.BrandSite.where({ organizationId }).first(),
+    ).resolves.toMatchObject({ claimedAt: null });
 
     await expect(finish()).resolves.toStrictEqual({ slug: name, status: "claimed" });
 
@@ -202,10 +200,13 @@ describe("Claiming a page with no account", () => {
     await expect(enterClaimCode(typo)).resolves.toBe("expired");
 
     const late = await ask();
-    await prisma.verification.update({ data: { expiresAt: LONG_AGO }, where: { id: late.id } });
+
+    await found(
+      prisma.orm.public.Verification.where({ id: late.id }).updateAll({ expiresAt: LONG_AGO }),
+    );
 
     await expect(enterClaimCode(late)).resolves.toBe("expired");
-    await expect(prisma.user.count({ where: { email: late.email } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.User.where({ email: late.email }))).resolves.toBe(0);
 
     const good = await ask();
     const both = await Promise.all([enterClaimCode(good), enterClaimCode(good)]);
@@ -214,10 +215,9 @@ describe("Claiming a page with no account", () => {
 
     const session = await newestSession(good.email);
 
-    await prisma.verification.updateMany({
-      data: { expiresAt: LONG_AGO },
-      where: { identifier: `brand-claim-proven:${session.id}:${organizationId}` },
-    });
+    await prisma.orm.public.Verification.where({
+      identifier: `brand-claim-proven:${session.id}:${organizationId}`,
+    }).updateAndCount({ expiresAt: LONG_AGO });
 
     onSite(session.token);
 
@@ -310,11 +310,11 @@ describe("Claiming a page with no account", () => {
     // Ten minutes later there's room again, up to the day's twenty.
     const past = new Date(Date.now() + MS_PER_DAY - 11 * MS_PER_MINUTE);
     const identifier = `brand-claim-mail:visitor:${organizationId}`;
-    await prisma.verification.updateMany({ data: { expiresAt: past }, where: { identifier } });
+    await prisma.orm.public.Verification.where({ identifier }).updateAndCount({ expiresAt: past });
 
-    await prisma.verification.createMany({
-      data: Array.from({ length: 15 }, () => ({ expiresAt: past, identifier, value: "" })),
-    });
+    await prisma.orm.public.Verification.createAndCount(
+      Array.from({ length: 15 }, () => ({ expiresAt: past, identifier, value: "" })),
+    );
 
     await expect(press(`ben@${domain}`)).resolves.toStrictEqual({ status: "mailLimited" });
 
@@ -341,9 +341,9 @@ describe("Claiming a page with no account", () => {
 
     await expect(press(`claire@${domain}`)).resolves.toMatchObject({ status: "sent" });
 
-    await prisma.verification.deleteMany({
-      where: { identifier: `brand-claim-mail:visitor:${organizationId}` },
-    });
+    await prisma.orm.public.Verification.where({
+      identifier: `brand-claim-mail:visitor:${organizationId}`,
+    }).deleteAndCount();
 
     for (const name of ["b1", "b2", "b3", "b4"]) {
       // oxlint-disable-next-line no-await-in-loop -- The same account uses up its share.
@@ -365,7 +365,7 @@ describe("Claiming a page with no account", () => {
     onZoonk(token);
 
     await expect(enterClaimCode({ code, id })).resolves.toBe("signedIn");
-    await expect(prisma.user.count({ where: { email } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.User.where({ email }))).resolves.toBe(0);
 
     onSite(token);
 
@@ -376,20 +376,25 @@ describe("Claiming a page with no account", () => {
   it("gives a banned account nothing, and nobody a page that went to someone else meanwhile", async () => {
     const [closed, taken] = await Promise.all([setup(), setup()]);
     const banned = await userFixture({ email: `claire@${closed.domain}` });
-    await prisma.user.update({ data: { banned: true }, where: { id: banned.id } });
+    await found(prisma.orm.public.User.where({ id: banned.id }).updateAll({ banned: true }));
     const theirs = await closed.ask(banned.email);
 
     await expect(enterClaimCode(theirs)).rejects.toThrow();
-    await expect(prisma.session.count({ where: { userId: banned.id } })).resolves.toBe(0);
+
+    await expect(countRows(prisma.orm.public.Session.where({ userId: banned.id }))).resolves.toBe(
+      0,
+    );
 
     const late = await taken.ask();
     await enterClaimCode(late);
     const { token } = await newestSession(late.email);
 
-    await prisma.brandSite.update({
-      data: { claimProof: "dns", claimedAt: new Date() },
-      where: { organizationId: taken.organizationId },
-    });
+    await found(
+      prisma.orm.public.BrandSite.where({ organizationId: taken.organizationId }).updateAll({
+        claimProof: "dns",
+        claimedAt: new Date(),
+      }),
+    );
 
     taken.onSite(token);
 

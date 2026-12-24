@@ -97,6 +97,6 @@ export async function saveExamTask({
   const card = { ...toExamTaskConversation({ ...setup, written }), id: conversationId };
 
   await writeLearnerChange({ userId: input.userId }, (tx) =>
-    tx.languageConversation.createMany({ data: [card], skipDuplicates: true }),
+    tx.orm.public.LanguageConversation.createAndCount([card], { onConflict: "skip" }),
   );
 }

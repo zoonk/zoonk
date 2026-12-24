@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -34,7 +34,10 @@ describe("usage claims under the learner's lock", () => {
     await usageRecordsFixture({ count: 3, kind: "mindMap", userId: user.id });
 
     await expect(makeMindMap()).resolves.toMatchObject({ status: "limitReached" });
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(4);
+
+    await expect(countRows(prisma.orm.public.UsageRecord.where({ userId: user.id }))).resolves.toBe(
+      4,
+    );
   });
 
   it("marks before the usage lock, so it waits behind a writer that marked first", async () => {

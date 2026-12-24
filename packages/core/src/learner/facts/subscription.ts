@@ -1,5 +1,5 @@
 import "server-only";
-import { getActiveSubscriptionQuery } from "@zoonk/auth/active-subscription";
+import { activeSubscriptions } from "@zoonk/auth/active-subscription";
 import { prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getUserSubscriptionCacheTag } from "../../cache/tags";
@@ -13,5 +13,5 @@ export async function readActiveSubscription(userId: string) {
 
   const now = await getRequestInstant();
 
-  return prisma.subscription.findFirst(getActiveSubscriptionQuery({ now, userId }));
+  return activeSubscriptions(prisma, { now, userId }).first();
 }

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, found, prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
@@ -31,8 +31,11 @@ import { listBrandPeople } from "./list-brand-people";
 type Company = Awaited<ReturnType<typeof brandSiteFixture>>;
 
 async function subscribe(organizationId: string) {
-  await prisma.subscription.create({
-    data: { periodStart: new Date(), plan: "brand", referenceId: organizationId, status: "active" },
+  await prisma.orm.public.Subscription.create({
+    periodStart: new Date(),
+    plan: "brand",
+    referenceId: organizationId,
+    status: "active",
   });
 }
 
@@ -64,19 +67,19 @@ async function askerFixture({
 
   const [goal] = await Promise.all([
     goalFixture({ brandProblemId, organizationId, title: "Get paid", userId: user.id }),
-    prisma.onboardingDraft.create({
-      data: {
-        brandProblemId,
-        language: "en",
-        organizationId,
-        prompt: words,
-        status: "understood",
-        timeZone: "UTC",
-        userId: user.id,
-      },
+    prisma.orm.public.OnboardingDraft.create({
+      brandProblemId,
+      language: "en",
+      organizationId,
+      prompt: words,
+      status: "understood",
+      timeZone: "UTC",
+      userId: user.id,
     }),
-    prisma.brandPerson.create({
-      data: { consentedAt: agreed ? new Date() : null, organizationId, userId: user.id },
+    prisma.orm.public.BrandPerson.create({
+      consentedAt: agreed ? new Date() : null,
+      organizationId,
+      userId: user.id,
     }),
   ]);
 
@@ -101,25 +104,22 @@ function finish({
 }
 
 function unansweredProblem(organizationId: string, title: string) {
-  return prisma.brandProblem.create({
-    data: {
-      answerable: false,
-      identityKey: randomUUID(),
-      language: "en",
-      organizationId,
-      summary: title,
-      ticketCount: 1,
-      title,
-    },
+  return prisma.orm.public.BrandProblem.create({
+    answerable: false,
+    identityKey: randomUUID(),
+    language: "en",
+    organizationId,
+    summary: title,
+    ticketCount: 1,
+    title,
   });
 }
 
 /** Everyone in the company's file, as its owner downloads it once a passkey approved it. */
 async function readFile(organizationId: string) {
-  const owner = await prisma.member.findFirstOrThrow({
-    include: { user: true },
-    where: { organizationId, role: "owner" },
-  });
+  const owner = await prisma.orm.public.Member.where({ organizationId, role: "owner" })
+    .include("user")
+    .firstOrThrow();
 
   const key = await signInWithPasskey(owner.user);
 
@@ -236,7 +236,7 @@ describe("what a company reads about its learners", () => {
     expect(agreed).toMatchObject({ person: { wants: "Nobody pays me" }, status: "ready" });
     expect(silent).toStrictEqual({ status: "notFound" });
 
-    await prisma.subscription.deleteMany({ where: { referenceId: organizationId } });
+    await prisma.orm.public.Subscription.where({ referenceId: organizationId }).deleteAndCount();
 
     const unpaid = JSON.stringify(await read());
 
@@ -253,14 +253,18 @@ describe("what a company reads about its learners", () => {
 
     await Promise.all([
       finish({ goal, lessonId: company.answer.lessons[0]?.lesson.id }),
-      prisma.user.update({
-        data: { image: "https://pictures.example/ana.png", username: "ana_rides" },
-        where: { id: user.id },
-      }),
-      prisma.brandPerson.update({
-        data: { followAgreedAt: new Date(), followedAt: new Date() },
-        where: { organizationUser: { organizationId, userId: user.id } },
-      }),
+      found(
+        prisma.orm.public.User.where({ id: user.id }).updateAll({
+          image: "https://pictures.example/ana.png",
+          username: "ana_rides",
+        }),
+      ),
+      found(
+        prisma.orm.public.BrandPerson.where({ organizationId, userId: user.id }).updateAll({
+          followAgreedAt: new Date(),
+          followedAt: new Date(),
+        }),
+      ),
     ]);
 
     await signInAs(company.owner);
@@ -293,10 +297,12 @@ describe("what a company reads about its learners", () => {
     expect(secrets.filter((secret) => read.includes(secret))).toStrictEqual([]);
 
     // Unfollowing takes the name back.
-    await prisma.brandPerson.update({
-      data: { followAgreedAt: null, followedAt: null },
-      where: { organizationUser: { organizationId, userId: user.id } },
-    });
+    await found(
+      prisma.orm.public.BrandPerson.where({ organizationId, userId: user.id }).updateAll({
+        followAgreedAt: null,
+        followedAt: null,
+      }),
+    );
 
     await expect(getBrandPerson({ organizationId, personId: user.id })).resolves.toStrictEqual({
       status: "notFound",
@@ -308,17 +314,18 @@ describe("what a company reads about its learners", () => {
     const organizationId = company.organization.id;
     const { goal, user } = await askerFixture({ company, words: "Look at my invoice" });
 
-    const request = await prisma.onboardingDraft.findFirstOrThrow({ where: { userId: user.id } });
+    const request = await prisma.orm.public.OnboardingDraft.where({
+      userId: user.id,
+    }).firstOrThrow();
 
-    await prisma.goal.update({
-      data: {
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
         brandProblemId: null,
         displayName: "Collect the 940 from Rosa Lima",
         onboardingDraftId: request.id,
         title: "Collect the 940 from Rosa Lima",
-      },
-      where: { id: goal.id },
-    });
+      }),
+    );
 
     await signInAs(company.owner);
 
@@ -502,7 +509,7 @@ describe("what a company reads about its learners", () => {
     const organizationId = company.organization.id;
     const problemId = company.problem.id;
     const { user } = await askerFixture({ company, words: "Nobody pays me" });
-    await prisma.user.update({ data: { name: "" }, where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).updateAll({ name: "" }));
     await signInAs(company.owner);
 
     await expect(listBrandPeople({ organizationId })).resolves.toMatchObject({

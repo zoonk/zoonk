@@ -48,14 +48,13 @@ export async function loadCurrentLanguageLevel(
     return null;
   }
 
-  const rows = await db.languageSkillLevel.findMany({
-    select: { raisedAt: true, score: true, skill: true, startScore: true },
-    where: {
-      language: goal.targetLanguage,
-      skill: { in: [...TAP_ASSESSED_SKILLS] },
-      userId: goal.userId,
-    },
-  });
+  const rows = await db.orm.public.LanguageSkillLevel.where({
+    language: goal.targetLanguage,
+    userId: goal.userId,
+  })
+    .where((level) => level.skill.in([...TAP_ASSESSED_SKILLS]))
+    .select("raisedAt", "score", "skill", "startScore")
+    .all();
 
   const details = isJsonObject(goal.details) ? goal.details : {};
 

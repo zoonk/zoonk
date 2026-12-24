@@ -97,8 +97,8 @@ describe("shared exams follow saved lessons", () => {
       ).resolves.toMatchObject({ status: "completed" });
 
       const [firstItem, otherItem] = await Promise.all([
-        prisma.planItem.findUniqueOrThrow({ where: { id: firstPlan.items[0]!.id } }),
-        prisma.planItem.findUniqueOrThrow({ where: { id: secondPlan.items[0]!.id } }),
+        prisma.orm.public.PlanItem.where({ id: firstPlan.items[0]!.id }).firstOrThrow(),
+        prisma.orm.public.PlanItem.where({ id: secondPlan.items[0]!.id }).firstOrThrow(),
       ]);
 
       expect(firstItem.status).toBe("done");
@@ -193,8 +193,8 @@ describe("shared exams follow saved lessons", () => {
       ).resolves.toMatchObject({ status: "completed" });
 
       const [firstItem, otherItem] = await Promise.all([
-        prisma.planItem.findUniqueOrThrow({ where: { id: firstPlan.items[0]!.id } }),
-        prisma.planItem.findUniqueOrThrow({ where: { id: secondPlan.items[0]!.id } }),
+        prisma.orm.public.PlanItem.where({ id: firstPlan.items[0]!.id }).firstOrThrow(),
+        prisma.orm.public.PlanItem.where({ id: secondPlan.items[0]!.id }).firstOrThrow(),
       ]);
 
       expect(firstItem.status).toBe("done");

@@ -11,7 +11,9 @@ export async function readLifetimeDailyProgress(userId: string) {
   "use cache: private";
   cacheTag(getUserProgressCacheTag(userId));
 
-  return prisma.dailyProgress.findMany({ orderBy: { date: "asc" }, where: { userId } });
+  return prisma.orm.public.DailyProgress.where({ userId })
+    .orderBy((row) => row.date.asc())
+    .all();
 }
 
 /** Both learner-local date bounds are inclusive. */

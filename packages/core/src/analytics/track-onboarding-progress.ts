@@ -18,7 +18,7 @@ export function trackOnboardingProgress({
 }): void {
   after(async () => {
     await safeAsync(async () => {
-      const goal = await prisma.goal.findUnique({ where: { id: goalId } });
+      const goal = await prisma.orm.public.Goal.where({ id: goalId }).first();
 
       if (!goal) {
         return;

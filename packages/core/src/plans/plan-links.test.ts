@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
@@ -106,10 +106,13 @@ describe("plan links", () => {
 
     await expect(getPathLink(plan.id)).resolves.toMatchObject({ outline });
 
-    await prisma.goal.update({
-      data: { examBlueprintId: exam.id, kind: "exam", primaryCourseId: course.id },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        examBlueprintId: exam.id,
+        kind: "exam",
+        primaryCourseId: course.id,
+      }),
+    );
 
     await expect(getPathLink(plan.id)).resolves.toMatchObject({
       outline: { ...outline, subject: { title: exam.name } },
@@ -149,17 +152,16 @@ describe("plan links", () => {
 
     const goalId = result.status === "created" ? result.goal.id : "";
 
-    const copy = await prisma.plan.findUniqueOrThrow({
-      include: { items: true },
-      where: { goalId },
-    });
+    const copy = await prisma.orm.public.Plan.where({ goalId: goalId! })
+      .include("items")
+      .firstOrThrow();
 
     expect(copy.graph).toMatchObject({ skills: library.graph.skills });
     expect(JSON.stringify(copy.graph)).not.toContain("Acme");
     expect(copy.items.map((item) => item.skillId)).not.toContain(secret.id);
     expect(copy.items.filter((item) => item.kind === "lesson")).toHaveLength(3);
 
-    const own = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const own = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
     expect(own).toMatchObject({
       audience: null,
@@ -214,12 +216,11 @@ describe("plan links", () => {
 
     expect(again).toMatchObject([same, same]);
 
-    await expect(prisma.goal.count({ where: { userId: visitor.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.Goal.where({ userId: visitor.id }))).resolves.toBe(1);
 
-    const copy = await prisma.plan.findUniqueOrThrow({
-      include: { items: true },
-      where: { goalId },
-    });
+    const copy = await prisma.orm.public.Plan.where({ goalId: goalId! })
+      .include("items")
+      .firstOrThrow();
 
     expect(copy.graph).toMatchObject({ skills: library.graph.skills });
     expect(copy.items.filter((item) => item.kind === "lesson")).toHaveLength(3);
@@ -269,10 +270,9 @@ describe("plan links", () => {
 
     const goalId = result.status === "created" ? result.goal.id : "";
 
-    const copy = await prisma.goal.findUniqueOrThrow({
-      include: { plan: { include: { items: true } } },
-      where: { id: goalId },
-    });
+    const copy = await prisma.orm.public.Goal.where({ id: goalId })
+      .include("plan", (planRows) => planRows.include("items"))
+      .firstOrThrow();
 
     expect(copy).toMatchObject({
       audience: "practitioner",
@@ -328,10 +328,13 @@ describe("plan links", () => {
       visibility: "private",
     });
 
-    await prisma.goal.update({
-      data: { examBlueprintId: exam.id, kind: "exam", primaryCourseId: null },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        examBlueprintId: exam.id,
+        kind: "exam",
+        primaryCourseId: null,
+      }),
+    );
 
     const visitor = await userFixture();
     mockSession(visitor.id);
@@ -369,7 +372,7 @@ describe("plan links", () => {
       status: "unauthorized",
     });
 
-    await prisma.goal.update({ data: { primaryCourseId: null }, where: { id: goal.id } });
+    await found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ primaryCourseId: null }));
     const visitor = await userFixture();
     mockSession(visitor.id);
 

@@ -30,10 +30,11 @@ export async function loadMockWriteSkills({
     listening.has(skill.skillId) ? [] : [{ area: getSkillArea(skill), id: skill.skillId }],
   );
 
-  const rows = await prisma.skill.findMany({
-    select: { id: true, isQuantitative: true },
-    where: { id: { in: asked.map((skill) => skill.id) } },
-  });
+  const rows = await prisma.orm.public.Skill.where((row) =>
+    row.id.in(asked.map((skill) => skill.id)),
+  )
+    .select("id", "isQuantitative")
+    .all();
 
   return asked.map((skill) => ({
     ...skill,

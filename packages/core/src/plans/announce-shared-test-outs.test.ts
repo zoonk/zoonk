@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -81,15 +81,16 @@ describe("shared test-out notices", () => {
     await expect(retry()).resolves.toMatchObject({ changeId: null, planItemIds: [] });
 
     const notices = () =>
-      prisma.planChange.findMany({ where: { kind: "testedOut", planId: other.plan.id } });
+      prisma.orm.public.PlanChange.where({ kind: "testedOut", planId: other.plan.id }).all();
 
     const announced = await notices();
 
     expect(announced).toHaveLength(1);
 
-    const skipped = await prisma.planItem.findMany({
-      where: { planId: other.plan.id, status: "testedOut" },
-    });
+    const skipped = await prisma.orm.public.PlanItem.where({
+      planId: other.plan.id,
+      status: "testedOut",
+    }).all();
 
     expect(announced[0]?.payload).toMatchObject({
       planItemIds: expect.arrayContaining(skipped.map((item) => item.id)),
@@ -102,10 +103,9 @@ describe("shared test-out notices", () => {
     const shown = [pending, active, replay, reinforcement];
 
     const blocks = () =>
-      prisma.studySessionBlock.findMany({
-        orderBy: { position: "asc" },
-        where: { sessionId: day.id },
-      });
+      prisma.orm.public.StudySessionBlock.where({ sessionId: day.id })
+        .orderBy((row) => row.position.asc())
+        .all();
 
     await expect(blocks()).resolves.toStrictEqual(shown);
 
@@ -122,7 +122,7 @@ describe("shared test-out notices", () => {
     await expect(blocks()).resolves.toStrictEqual(shown);
 
     await expect(
-      prisma.planItem.count({ where: { planId: other.plan.id, status: "testedOut" } }),
+      countRows(prisma.orm.public.PlanItem.where({ planId: other.plan.id, status: "testedOut" })),
     ).resolves.toBe(0);
   });
 
@@ -160,7 +160,7 @@ describe("shared test-out notices", () => {
     }
 
     await expect(
-      prisma.planChange.count({ where: { kind: "testedOut", planId: source.plan.id } }),
+      countRows(prisma.orm.public.PlanChange.where({ kind: "testedOut", planId: source.plan.id })),
     ).resolves.toBe(1);
   });
 
@@ -192,16 +192,19 @@ describe("shared test-out notices", () => {
       testOutKnownPlanItems(tx, input),
     );
 
-    await prisma.goal.update({ data: { status: "archived" }, where: { id: other.goal.id } });
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: other.plan.id } });
+    await found(
+      prisma.orm.public.Goal.where({ id: other.goal.id }).updateAll({ status: "archived" }),
+    );
+
+    const before = await prisma.orm.public.Plan.where({ id: other.plan.id }).firstOrThrow();
     await markPlanItemsTestedOut({ ...input, items: [] });
 
     await expect(
-      prisma.planChange.count({ where: { kind: "testedOut", planId: other.plan.id } }),
+      countRows(prisma.orm.public.PlanChange.where({ kind: "testedOut", planId: other.plan.id })),
     ).resolves.toBe(0);
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: other.plan.id } }),
+      prisma.orm.public.Plan.where({ id: other.plan.id }).firstOrThrow(),
     ).resolves.toStrictEqual(before);
   });
 });

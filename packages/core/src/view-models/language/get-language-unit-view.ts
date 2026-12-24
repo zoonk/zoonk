@@ -1,5 +1,5 @@
 import "server-only";
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, listOf, prisma, related } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
@@ -40,29 +40,34 @@ async function findVisibleUnit({ chapterId, userId }: { chapterId: string; userI
     return null;
   }
 
-  return prisma.chapter.findFirst({
-    include: {
-      lessons: {
-        include: {
-          lesson: {
-            select: {
-              contentStatus: true,
-              estimatedMinutes: true,
-              id: true,
-              identityKey: true,
-              setAsideAt: true,
-              summary: true,
-              targetLanguage: true,
-              title: true,
-            },
-          },
-        },
-        orderBy: { position: "asc" },
-        where: { lesson: libraryRowsVisibleTo(userId) },
-      },
-    },
-    where: { ...libraryRowsVisibleTo(userId), id: chapterId },
-  });
+  const chapter = await prisma.orm.public.Chapter.where({ id: chapterId })
+    .where(libraryRowsVisibleTo(userId))
+    .include("lessons", (placements) =>
+      placements
+        .where((row) => row.lesson.some(libraryRowsVisibleTo(userId)))
+        .orderBy((row) => row.position.asc())
+        .select("position")
+        .include("lesson", (lesson) =>
+          lesson.select(
+            "contentStatus",
+            "estimatedMinutes",
+            "id",
+            "identityKey",
+            "setAsideAt",
+            "summary",
+            "targetLanguage",
+            "title",
+          ),
+        ),
+    )
+    .first();
+
+  return (
+    chapter && {
+      ...chapter,
+      lessons: chapter.lessons.map((row) => ({ lesson: related(row.lesson) })),
+    }
+  );
 }
 
 /** What the learner's lessons in the unit teach: each lesson's plan skills, or its item's skill. */
@@ -284,7 +289,7 @@ export async function getLanguageUnitView({
         description: chapter.description,
         levelRange: formatUnitLevels({ band: chapter.level, skills: unitSkills }),
         nextChapterId: unitIndex === -1 ? null : (chapterIds[unitIndex + 1] ?? null),
-        objectives: chapter.objectives,
+        objectives: listOf(chapter.objectives),
         position: unitIndex === -1 ? null : unitIndex + 1,
         title: chapter.title,
       },

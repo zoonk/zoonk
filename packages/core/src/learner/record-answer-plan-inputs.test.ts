@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { isPrismaForeignKeyError, prisma } from "@zoonk/db";
+import { countRows, isPrismaForeignKeyError, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -39,11 +39,13 @@ async function setup() {
 }
 
 async function versions(userIds: string[]) {
-  const plans = await prisma.plan.findMany({
-    orderBy: { id: "asc" },
-    select: { goal: { select: { userId: true } }, id: true, inputVersion: true },
-    where: { goal: { userId: { in: userIds } } },
-  });
+  const plans = await prisma.orm.public.Plan.where((row) =>
+    row.goal.some((entry) => entry.userId.in(userIds)),
+  )
+    .orderBy((row) => row.id.asc())
+    .select("id", "inputVersion")
+    .include("goal", (goal) => goal.select("userId"))
+    .all();
 
   return { plans };
 }
@@ -62,7 +64,7 @@ describe("answer input freshness", () => {
     for (const plan of after.plans) {
       const old = before.plans.find((row) => row.id === plan.id)!;
 
-      expect(plan.inputVersion).toBe(old.inputVersion + (plan.goal.userId === user.id ? 1 : 0));
+      expect(plan.inputVersion).toBe(old.inputVersion + (plan.goal!.userId === user.id ? 1 : 0));
     }
   });
 
@@ -78,13 +80,11 @@ describe("answer input freshness", () => {
     for (const plan of after.plans) {
       const old = before.plans.find((row) => row.id === plan.id)!;
 
-      expect(plan.inputVersion).toBe(old.inputVersion + (plan.goal.userId === user.id ? 3 : 0));
+      expect(plan.inputVersion).toBe(old.inputVersion + (plan.goal!.userId === user.id ? 3 : 0));
     }
 
     await expect(
-      prisma.learnerSkill.findUniqueOrThrow({
-        where: { userSkill: { skillId: skill.id, userId: user.id } },
-      }),
+      prisma.orm.public.LearnerSkill.where({ skillId: skill.id, userId: user.id }).firstOrThrow(),
     ).resolves.toMatchObject({ reps: 3 });
   });
 
@@ -97,8 +97,11 @@ describe("answer input freshness", () => {
     );
 
     await expect(versions([user.id, other.id])).resolves.toStrictEqual(before);
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0);
-    await expect(prisma.learnerSkill.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(0);
+
+    await expect(
+      countRows(prisma.orm.public.LearnerSkill.where({ userId: user.id })),
+    ).resolves.toBe(0);
   });
 
   it("serializes answers with racing lesson starts without deadlock", async () => {
@@ -130,10 +133,13 @@ describe("answer input freshness", () => {
     for (const plan of after.plans) {
       const old = before.plans.find((row) => row.id === plan.id)!;
 
-      expect(plan.inputVersion).toBe(old.inputVersion + (plan.goal.userId === user.id ? 6 : 0));
+      expect(plan.inputVersion).toBe(old.inputVersion + (plan.goal!.userId === user.id ? 6 : 0));
     }
 
-    await expect(prisma.learningEvent.count({ where: { userId: user.id } })).resolves.toBe(3);
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(3);
+    await expect(
+      countRows(prisma.orm.public.LearningEvent.where({ userId: user.id })),
+    ).resolves.toBe(3);
+
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(3);
   });
 });

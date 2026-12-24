@@ -1,20 +1,26 @@
 import "server-only";
-import { type Product, type ProductRelease, prisma } from "@zoonk/db";
+import { type Filter, type Product, type ProductRelease, and, prisma, related } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { whatsNewKey } from "./whats-new-key";
-
-const NEWS_SELECT = {
-  id: true,
-  name: true,
-  product: { select: { id: true, imageUrl: true, name: true, organizationId: true, slug: true } },
-  releasedAt: true,
-  releasedMonthOnly: true,
-} as const;
 
 export type ReleaseNews = Pick<ProductRelease, "id" | "name" | "releasedMonthOnly"> & {
   product: Pick<Product, "id" | "imageUrl" | "name" | "organizationId" | "slug">;
   releasedAt: Date;
 };
+
+type NewsScope = { id: string } | { organizationId: string | { in: string[] } };
+
+function isOf(product: Parameters<Filter<"Product">>[0], scope: NewsScope) {
+  if ("id" in scope) {
+    return product.id.eq(scope.id);
+  }
+
+  const { organizationId } = scope;
+
+  return typeof organizationId === "string"
+    ? product.organizationId.eq(organizationId)
+    : product.organizationId.in(organizationId.in);
+}
 
 /** Releases already out, the newest first. One still ahead, or that no page dates, isn't news yet. */
 export async function listReleaseNews({
@@ -26,18 +32,31 @@ export async function listReleaseNews({
   /** Only each product's newest. */
   newestOfEach?: boolean;
   now: Date;
-  product: { id: string } | { organizationId: string | { in: string[] } };
+  product: NewsScope;
   take?: number;
 }): Promise<ReleaseNews[]> {
-  const rows = await prisma.productRelease.findMany({
-    distinct: newestOfEach ? ["productId"] : undefined,
-    orderBy: [{ releasedAt: "desc" }, { id: "desc" }],
-    select: NEWS_SELECT,
-    take,
-    where: { product: { ...product, archivedAt: null }, releasedAt: { lte: now, not: null } },
-  });
+  const rows = await prisma.orm.public.ProductRelease.where((release) =>
+    and(
+      release.product.some((row) => and(isOf(row, product), row.archivedAt.isNull())),
+      release.releasedAt.lte(now),
+    ),
+  )
+    .orderBy([(release) => release.releasedAt.desc(), (release) => release.id.desc()])
+    .with((releases) => !newestOfEach && take !== undefined && releases.limit(take))
+    .select("id", "name", "releasedAt", "releasedMonthOnly")
+    .include("product", (row) => row.select("id", "imageUrl", "name", "organizationId", "slug"))
+    .all();
 
-  return rows.flatMap(({ releasedAt, ...row }) => (releasedAt ? [{ ...row, releasedAt }] : []));
+  const news = rows.flatMap(({ product: released, releasedAt, ...row }) =>
+    releasedAt ? [{ ...row, product: related(released), releasedAt }] : [],
+  );
+
+  if (!newestOfEach) {
+    return news;
+  }
+
+  const newest = new Map(news.toReversed().map((release) => [release.product.id, release]));
+  return news.filter((release) => newest.get(release.product.id) === release).slice(0, take);
 }
 
 /** A release by a name that stands alone: "Trail rack 2", and "Trail rack 2.1" for one named "2.1". */
@@ -64,26 +83,30 @@ export async function findReleaseLessons({
   const chapters =
     keys.size === 0
       ? []
-      : await prisma.chapter.findMany({
-          select: {
-            homeCourse: { select: { id: true, slug: true } },
-            identityKey: true,
-            title: true,
-          },
-          where: {
-            homeCourse: {
-              archivedAt: null,
-              isPublished: true,
-              language,
-              userId: null,
-              visibility: "public",
-            },
-            identityKey: { in: [...keys.keys()] },
-            lessons: { some: { lesson: { setAsideAt: null, visibility: "public" } } },
-            outlineStatus: "completed",
-            visibility: "public",
-          },
-        });
+      : await prisma.orm.public.Chapter.where((row) =>
+          and(
+            row.homeCourse.some((homeCourse) =>
+              and(
+                homeCourse.archivedAt.isNull(),
+                homeCourse.isPublished.eq(true),
+                homeCourse.language.eq(language),
+                homeCourse.userId.isNull(),
+                homeCourse.visibility.eq("public"),
+              ),
+            ),
+            row.identityKey.in([...keys.keys()]),
+            row.lessons.some((lesson) =>
+              lesson.lesson.some((lessonRow) =>
+                and(lessonRow.setAsideAt.isNull(), lessonRow.visibility.eq("public")),
+              ),
+            ),
+            row.outlineStatus.eq("completed"),
+            row.visibility.eq("public"),
+          ),
+        )
+          .select("identityKey", "title")
+          .include("homeCourse", (homeCourse) => homeCourse.select("id", "slug"))
+          .all();
 
   return new Map(
     chapters.flatMap(({ homeCourse, identityKey, title }): [string, ReleaseLesson][] => {

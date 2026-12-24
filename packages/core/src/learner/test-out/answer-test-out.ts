@@ -1,7 +1,7 @@
 import "server-only";
 import { type AnalyticsEvent } from "../../analytics/events";
 import { gradedTestAnswer, testEventContext, trackTestEvents } from "../../analytics/test-events";
-import { ITEM_IMAGE_INCLUDE } from "../../library/items/item-image";
+import { withItemImage } from "../../library/items/item-relations";
 import { getAnswerTimeZone } from "../_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../_utils/write-learner-change";
 import { gradePlacementAnswer, parsePlacementItem } from "../placement/_utils/placement-items";
@@ -67,7 +67,7 @@ export async function answerTestOut({
 
     const row =
       next?.id === input.itemId
-        ? await tx.item.findUnique({ include: ITEM_IMAGE_INCLUDE, where: { id: next.id } })
+        ? await tx.orm.public.Item.where({ id: next.id }).with(withItemImage).first()
         : null;
 
     const item = row ? parsePlacementItem(row) : null;

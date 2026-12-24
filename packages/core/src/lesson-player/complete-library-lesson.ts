@@ -1,5 +1,5 @@
 import "server-only";
-import { type LearningEvent, prisma } from "@zoonk/db";
+import { type LearningEvent, executeSql, prisma, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
@@ -52,10 +52,9 @@ async function readFinishedRun({
   run: LearningEvent;
   userId: string;
 }): Promise<RunCompletion> {
-  const progress = await prisma.userProgress.findUnique({
-    select: { totalBrainPower: true },
-    where: { userId },
-  });
+  const progress = await prisma.orm.public.UserProgress.where({ userId })
+    .select("totalBrainPower")
+    .first();
 
   return {
     brainPower: run.brainPower,
@@ -87,12 +86,12 @@ async function toSiteCompletion(
 }
 
 async function dismissOffer({ runId, userId }: { runId: string; userId: string }): Promise<void> {
-  await prisma.$executeRaw`
+  await executeSql(sql`
       UPDATE learning_events
       SET content_ids = content_ids - 'placementOffer'
       WHERE id = ${runId}::uuid AND user_id = ${userId}::uuid
         AND content_ids ? 'placementOffer'
-    `;
+    `);
 }
 
 function readOffer(run: LearningEvent) {
@@ -117,10 +116,10 @@ async function prepareCompletion({
   userId: string;
 }) {
   if (run.endedAt) {
-    const lesson = await prisma.lesson.findFirst({
-      select: { targetLanguage: true },
-      where: { id: lessonId, ...libraryRowsVisibleTo(userId) },
-    });
+    const lesson = await prisma.orm.public.Lesson.where(libraryRowsVisibleTo(userId))
+      .where({ id: lessonId })
+      .select("targetLanguage")
+      .first();
 
     if (!lesson) {
       return { status: "notFound" as const };
@@ -324,7 +323,7 @@ export async function completeLibraryLesson({
 
   announceFinishedRun({ finished, lessonId, run, userId });
 
-  const closedRun = await prisma.learningEvent.findUniqueOrThrow({ where: { id: run.id } });
+  const closedRun = await prisma.orm.public.LearningEvent.where({ id: run.id }).firstOrThrow();
 
   return {
     completion: await settle(

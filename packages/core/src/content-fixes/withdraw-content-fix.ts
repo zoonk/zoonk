@@ -1,6 +1,6 @@
 import "server-only";
 import { STAFF_PROPOSE_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { type ContentFixStatus, prisma } from "@zoonk/db";
+import { type ContentFixStatus, type Filter, and, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { getStaffActor } from "../staff/get-staff-actor";
 import { StaffInputError, parseStaffInput } from "../staff/input";
@@ -11,7 +11,7 @@ import { getContentFixBatchReviewUrl } from "./batches";
 import { contentFixWithdrawalSchema } from "./contract";
 import { contentFixStatusLabels } from "./status-labels";
 
-type Target = { batchId?: string; fixId?: string };
+type Target = { batchId: string; fixId?: undefined } | { batchId?: undefined; fixId: string };
 
 type Withdrawal =
   | { message: string; status: "invalid" | "notFound" | "notProposer" | "nothingToWithdraw" }
@@ -66,23 +66,21 @@ function nothingWaits({
  * withdrawn succeeds without changing anything.
  */
 async function withdraw({ target, userId }: { target: Target; userId: string }) {
-  const where = {
-    ...ofScope(STAFF_SCOPE),
-    ...(target.fixId ? { id: target.fixId } : { batchId: target.batchId }),
-  };
+  const where: Filter<"ContentFix"> = (row) =>
+    target.fixId === undefined ? row.batchId.eq(target.batchId) : row.id.eq(target.fixId);
 
   const withdrawn = await closeProposed({
     scope: STAFF_SCOPE,
     status: "withdrawn",
     userId,
-    where: { AND: [where, { proposerId: userId }] },
+    where: (row, tools) => and(where(row, tools), row.proposerId.eq(userId)),
   });
 
-  const fixes = await prisma.contentFix.findMany({
-    orderBy: { id: "asc" },
-    select: { batchId: true, id: true, proposerId: true, status: true },
-    where,
-  });
+  const fixes = await prisma.orm.public.ContentFix.where(ofScope(STAFF_SCOPE))
+    .where(where)
+    .orderBy((row) => row.id.asc())
+    .select("batchId", "id", "proposerId", "status")
+    .all();
 
   const [first] = fixes;
 
@@ -128,7 +126,18 @@ async function readTarget(input: unknown): Promise<Target | { message: string }>
     throw error;
   }
 
-  return data;
+  const { batchId, fixId } = data;
+
+  if (fixId !== undefined) {
+    return { fixId };
+  }
+
+  // The schema takes exactly one target; without this check, naming none would match every fix.
+  if (batchId === undefined) {
+    throw new Error("A withdrawal names neither a fix nor a batch");
+  }
+
+  return { batchId };
 }
 
 /**

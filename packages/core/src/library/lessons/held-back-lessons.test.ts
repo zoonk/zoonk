@@ -129,7 +129,7 @@ async function redraft({ lessonId, workflowRunId }: { lessonId: string; workflow
 }
 
 function readLesson(lessonId: string) {
-  return prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } });
+  return prisma.orm.public.Lesson.where({ id: lessonId }).firstOrThrow();
 }
 
 describe("held-back lessons", () => {
@@ -187,11 +187,11 @@ describe("held-back lessons", () => {
     expect(setAside.heldBackDrafts).toHaveLength(3);
 
     const [item, otherItem, block, nextBlock, pastBlock] = await Promise.all([
-      prisma.planItem.findUnique({ where: { id: planned.item.id } }),
-      prisma.planItem.findUniqueOrThrow({ where: { id: planned.otherItem.id } }),
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: planned.block.id } }),
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: planned.nextBlock.id } }),
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: planned.pastBlock.id } }),
+      prisma.orm.public.PlanItem.where({ id: planned.item.id }).first(),
+      prisma.orm.public.PlanItem.where({ id: planned.otherItem.id }).firstOrThrow(),
+      prisma.orm.public.StudySessionBlock.where({ id: planned.block.id }).firstOrThrow(),
+      prisma.orm.public.StudySessionBlock.where({ id: planned.nextBlock.id }).firstOrThrow(),
+      prisma.orm.public.StudySessionBlock.where({ id: planned.pastBlock.id }).firstOrThrow(),
     ]);
 
     expect([item, otherItem.status]).toStrictEqual([null, "todo"]);

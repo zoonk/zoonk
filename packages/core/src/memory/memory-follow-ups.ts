@@ -39,10 +39,12 @@ export async function proposeCallMemory({
   turns: ConversationTurn[];
   userId: string;
 }): Promise<ProposedMemoryUpdate | null> {
-  const conversation = await prisma.languageConversation.findFirst({
-    include: { goal: { select: { timezone: true } } },
-    where: { id: conversationId, userId },
-  });
+  const conversation = await prisma.orm.public.LanguageConversation.where({
+    id: conversationId,
+    userId,
+  })
+    .include("goal", (goal) => goal.select("timezone"))
+    .first();
 
   if (!conversation || !CALLS_THAT_TEACH_MEMORY.has(conversation.kind)) {
     return null;

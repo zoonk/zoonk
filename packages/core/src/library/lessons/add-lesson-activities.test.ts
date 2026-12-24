@@ -7,12 +7,12 @@ import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { writeLessonActivities } from "@zoonk/ai/tasks/lesson-writer/lesson-activities";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixtures/data-tables";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
 import {
   approve,
@@ -180,10 +180,13 @@ async function publishLesson() {
 
   await completeLessonContent({ lessonId: lesson.id, workflowRunId });
 
-  const steps = await prisma.step.findMany({
-    orderBy: { position: "asc" },
-    where: { lessonId: lesson.id, retiredAt: null, staged: false },
-  });
+  const steps = await prisma.orm.public.Step.where({
+    lessonId: lesson.id,
+    retiredAt: null,
+    staged: false,
+  })
+    .orderBy((row) => row.position.asc())
+    .all();
 
   return { lesson, skill, steps };
 }
@@ -299,16 +302,21 @@ describe(advanceLessonActivitiesDraft, () => {
       fix: { status: "applied" },
     });
 
-    await expect(
-      prisma.step.findFirstOrThrow({
-        select: { sources: { select: { contentHash: true, sourceId: true } } },
-        where: { ...CURRENT_STEPS, kind: "activity", lessonId: lesson.id, position: PRACTICE },
-      }),
-    ).resolves.toStrictEqual({ sources: [{ contentHash: sourceHash, sourceId }] });
+    const { sources } = await prisma.orm.public.Step.where({
+      ...CURRENT_STEPS,
+      kind: "activity",
+      lessonId: lesson.id,
+      position: PRACTICE,
+    })
+      .select("id")
+      .include("sources", (reads) => reads.select("contentHash", "sourceId"))
+      .firstOrThrow();
 
-    const notice = await prisma.$transaction(async (tx) => {
+    expect(sources).toStrictEqual([{ contentHash: sourceHash, sourceId }]);
+
+    const notice = await prisma.transaction(async (tx) => {
       const contentHash = "updated-table-hash";
-      await tx.source.update({ data: { contentHash }, where: { id: sourceId } });
+      await found(tx.orm.public.Source.where({ id: sourceId }).updateAll({ contentHash }));
 
       return createSourceChangeNotice({
         data: {
@@ -329,7 +337,9 @@ describe(advanceLessonActivitiesDraft, () => {
     });
 
     await expect(
-      prisma.contentReviewFlag.count({ where: { lessonId: lesson.id, noticeId: notice.id } }),
+      countRows(
+        prisma.orm.public.ContentReviewFlag.where({ lessonId: lesson.id, noticeId: notice.id }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -370,9 +380,10 @@ describe(advanceLessonActivitiesDraft, () => {
     });
 
     await expect(
-      prisma.lessonQualityDecision.findMany({
-        where: { lessonId: lesson.id, phase: "practiceLoss" },
-      }),
+      prisma.orm.public.LessonQualityDecision.where({
+        lessonId: lesson.id,
+        phase: "practiceLoss",
+      }).all(),
     ).resolves.toMatchObject([
       {
         blocking: [
@@ -406,6 +417,9 @@ describe(advanceLessonActivitiesDraft, () => {
     mockWrite(runner());
     mockReview();
 
+    const [changed] = steps;
+    assert(changed);
+
     let state: LessonActivitiesDraftState = { costUsd: 0, lessonId: lesson.id, stage: "start" };
 
     while (state.stage !== "done") {
@@ -414,10 +428,11 @@ describe(advanceLessonActivitiesDraft, () => {
 
       if (state.stage === "review") {
         // oxlint-disable-next-line no-await-in-loop -- The lesson changes mid-draft, once.
-        await prisma.step.update({
-          data: { content: { text: "Changed while it was drafted." } },
-          where: { id: steps[0]?.id },
-        });
+        await found(
+          prisma.orm.public.Step.where({ id: changed.id }).updateAll({
+            content: { text: "Changed while it was drafted." },
+          }),
+        );
       }
     }
 
@@ -429,7 +444,7 @@ describe(advanceLessonActivitiesDraft, () => {
     });
 
     await expect(
-      prisma.lessonActivityDraft.count({ where: { lessonId: lesson.id } }),
+      countRows(prisma.orm.public.LessonActivityDraft.where({ lessonId: lesson.id })),
     ).resolves.toBe(0);
   });
 });

@@ -1,4 +1,4 @@
-import { type Step, type TransactionClient } from "@zoonk/db";
+import { type Step, type TransactionClient, listOf } from "@zoonk/db";
 import { loadLessonDataTables } from "../../../library/data-tables/load-data-tables";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { type ScreenSnapshot, snapshotSchema } from "./schema";
@@ -25,30 +25,30 @@ export async function readLessonScreens(db: TransactionClient, id: string) {
 }
 
 async function findLessonScreens(db: TransactionClient, id: string) {
-  return db.lesson.findUnique({
-    select: {
-      language: true,
-      sentences: { include: { sentence: true }, orderBy: { position: "asc" } },
-      skills: { orderBy: [{ createdAt: "asc" }, { skillId: "asc" }], select: { skillId: true } },
-      steps: {
-        include: {
-          item: {
-            select: { content: true, format: true, id: true, retiredAt: true, skillId: true },
-          },
-          optionPictures: { orderBy: { optionId: "asc" } },
-          sources: { orderBy: { sourceId: "asc" } },
-        },
-        orderBy: { position: "asc" },
-        where: CURRENT_STEPS,
-      },
-      summary: true,
-      targetLanguage: true,
-      title: true,
-      visibility: true,
-      words: { include: { word: true }, orderBy: { position: "asc" } },
-    },
-    where: { id },
-  });
+  return db.orm.public.Lesson.where({ id })
+    .select("language", "summary", "targetLanguage", "title", "visibility")
+    .include("sentences", (sentences) =>
+      sentences.orderBy((sentence) => sentence.position.asc()).include("sentence"),
+    )
+    .include("skills", (skills) =>
+      skills
+        .orderBy([(skill) => skill.createdAt.asc(), (skill) => skill.skillId.asc()])
+        .select("skillId"),
+    )
+    .include("steps", (steps) =>
+      steps
+        .where(CURRENT_STEPS)
+        .orderBy((step) => step.position.asc())
+        .include("item", (itemRows) =>
+          itemRows.select("content", "format", "id", "retiredAt", "skillId"),
+        )
+        .include("optionPictures", (optionPictures) =>
+          optionPictures.orderBy((optionPicture) => optionPicture.optionId.asc()),
+        )
+        .include("sources", (sources) => sources.orderBy((source) => source.sourceId.asc())),
+    )
+    .include("words", (words) => words.orderBy((word) => word.position.asc()).include("word"))
+    .first();
 }
 
 function toScreenLesson(lesson: NonNullable<Awaited<ReturnType<typeof findLessonScreens>>>) {
@@ -62,11 +62,19 @@ function toScreenLesson(lesson: NonNullable<Awaited<ReturnType<typeof findLesson
     sentences: lesson.sentences.map((link) => ({
       ...link,
       ...link.sentence,
+      distractors: listOf(link.distractors),
       ordersOwedAt: link.ordersOwedAt?.toISOString() ?? null,
+      otherSentenceOrders: listOf(link.otherSentenceOrders),
+      otherTranslationOrders: listOf(link.otherTranslationOrders),
+      translationDistractors: listOf(link.translationDistractors),
     })),
     summary: lesson.summary,
     version: lesson.steps[0]?.version ?? 0,
-    words: lesson.words.map((link) => ({ ...link, ...link.word })),
+    words: lesson.words.map((link) => ({
+      ...link,
+      ...link.word,
+      distractors: listOf(link.distractors),
+    })),
   });
 
   return {
@@ -96,5 +104,5 @@ export function toNewScreenLesson(
 
 export type ScreenLesson = Omit<
   NonNullable<Awaited<ReturnType<typeof readLessonScreens>>>,
-  "teamOnly"
->;
+  "language" | "targetLanguage" | "teamOnly"
+> & { language: string; targetLanguage: string | null };

@@ -238,12 +238,11 @@ export async function loadProductSites({
     return null;
   }
 
-  const pageIds = await listProductPageIds({ id: product.id });
+  const pageIds = await listProductPageIds((row) => row.id.eq(product.id));
 
-  const sources = await prisma.source.findMany({
-    select: { url: true },
-    where: { id: { in: pageIds } },
-  });
+  const sources = await prisma.orm.public.Source.where((row) => row.id.in(pageIds))
+    .select("url")
+    .all();
 
   return {
     brand: { domain: brand.domain, evidence: null, url: brand.website },

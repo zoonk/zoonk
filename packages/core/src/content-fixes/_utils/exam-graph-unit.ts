@@ -44,10 +44,9 @@ export async function oweExamGraphPlanRepair(
     graphId,
   }: { changes: readonly StoredChange[]; context: FixContext; graphId: string },
 ): Promise<void> {
-  const { examBlueprintId } = await tx.examSkillGraph.findUniqueOrThrow({
-    select: { examBlueprintId: true },
-    where: { id: graphId },
-  });
+  const { examBlueprintId } = await tx.orm.public.ExamSkillGraph.where({ id: graphId })
+    .select("examBlueprintId")
+    .firstOrThrow();
 
   await oweFollowUps({
     db: tx,

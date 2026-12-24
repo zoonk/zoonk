@@ -5,7 +5,7 @@ import {
   generateLanguageLessonActivities,
 } from "@zoonk/ai/tasks/language/language-lesson";
 import { checkLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson-check";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -124,7 +124,9 @@ function screenWith(steps: readonly { content: unknown }[], text: string): numbe
 }
 
 function stepsOf(lessonId: string) {
-  return prisma.step.findMany({ orderBy: { position: "asc" }, where: { lessonId } });
+  return prisma.orm.public.Step.where({ lessonId })
+    .orderBy((row) => row.position.asc())
+    .all();
 }
 
 async function expectProposable(result: Awaited<ReturnType<typeof draftLessonActivities>>) {
@@ -169,9 +171,9 @@ describe(checkLanguageDraft, () => {
 
     await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(asJson);
 
-    const saved = await prisma.lessonActivityDraft.findFirstOrThrow({
-      where: { lessonId: lesson.id },
-    });
+    const saved = await prisma.orm.public.LessonActivityDraft.where({
+      lessonId: lesson.id,
+    }).firstOrThrow();
 
     await expect(readLessonActivitiesSource(lesson.id)).resolves.toBe(saved.base);
     expect(result.setPlan).toBeUndefined();
@@ -252,9 +254,8 @@ describe(checkLanguageDraft, () => {
     mockCheck([]);
     await draftLessonActivities({ lessonId: lesson.id });
 
-    await prisma.lessonWord.updateMany({
-      data: { translation: "o aluguel mensal" },
-      where: { lessonId: lesson.id, position: 0 },
+    await prisma.orm.public.LessonWord.where({ lessonId: lesson.id, position: 0 }).updateAndCount({
+      translation: "o aluguel mensal",
     });
 
     mockActivities({ conversation: null, patternTable: null });
@@ -462,14 +463,16 @@ describe(checkLanguageDraft, () => {
       patternTable: languagePatternTable(),
     });
 
-    const { id } = await prisma.step.findFirstOrThrow({
-      where: { kind: "activity", lessonId: lesson.id },
-    });
+    const { id } = await prisma.orm.public.Step.where({
+      kind: "activity",
+      lessonId: lesson.id,
+    }).firstOrThrow();
 
-    await prisma.step.update({
-      data: { content: { template: "dialogueSimulator" } },
-      where: { id },
-    });
+    await found(
+      prisma.orm.public.Step.where({ id }).updateAll({
+        content: { template: "dialogueSimulator" },
+      }),
+    );
 
     mockActivities({ conversation: languageConversation(), patternTable: null });
     mockCheck([]);
@@ -526,10 +529,9 @@ describe(checkLanguageDraft, () => {
 
       const result = await draftLessonActivities({ lessonId: lesson.id });
 
-      const sentences = await prisma.lessonSentence.findMany({
-        orderBy: { position: "asc" },
-        where: { lessonId: lesson.id },
-      });
+      const sentences = await prisma.orm.public.LessonSentence.where({ lessonId: lesson.id })
+        .orderBy((row) => row.position.asc())
+        .all();
 
       expect(result).toMatchObject({
         added: [{ template: "patternTable" }],

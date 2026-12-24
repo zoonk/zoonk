@@ -22,10 +22,12 @@ export async function getTutorNeeds({
   learner: LearnerScope;
 }): Promise<{ addressForm: AddressForm | null; needs: LearnerNeeds; personal: boolean }> {
   const [profile, conditions, latestSayings] = await Promise.all([
-    client.userLearningProfile.findUnique({ where: { userId } }),
+    client.orm.public.UserLearningProfile.where({ userId }).first(),
     organizationId
       ? []
-      : client.learnerCondition.findMany({ orderBy: { condition: "asc" }, where: { userId } }),
+      : client.orm.public.LearnerCondition.where({ userId })
+          .orderBy((row) => row.condition.asc())
+          .all(),
     readLessonPreferences({ client, goalId, organizationId, userId }),
   ]);
 

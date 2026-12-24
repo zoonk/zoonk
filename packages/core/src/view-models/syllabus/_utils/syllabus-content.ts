@@ -28,10 +28,9 @@ export async function loadAreaCourses(
   const courses =
     from === "shared"
       ? await getCourseCardRows(toIdKey(courseIds))
-      : await from.course.findMany({
-          select: { id: true, imageUrl: true, title: true },
-          where: { id: { in: courseIds } },
-        });
+      : await from.orm.public.Course.where((row) => row.id.in(courseIds))
+          .select("id", "imageUrl", "title")
+          .all();
 
   const byId = new Map(courses.map((course) => [course.id, course]));
 
@@ -70,11 +69,10 @@ async function loadLessonSkills({
   }
 
   return lessonIds.length > 0
-    ? from.lessonSkill.findMany({
-        orderBy: { createdAt: "asc" },
-        select: { lessonId: true, skillId: true },
-        where: { lessonId: { in: [...lessonIds] } },
-      })
+    ? from.orm.public.LessonSkill.where((row) => row.lessonId.in([...lessonIds]))
+        .orderBy((row) => row.createdAt.asc())
+        .select("lessonId", "skillId")
+        .all()
     : [];
 }
 
@@ -88,11 +86,10 @@ async function loadContentSkills(items: readonly SyllabusItem[], from: LibrarySo
   const [lessonRows, chapterRows] = await Promise.all([
     loadLessonSkills({ from, lessonIds, planLessonIds }),
     chapterIds.length > 0
-      ? prisma.chapterSkill.findMany({
-          orderBy: { createdAt: "asc" },
-          select: { chapterId: true, skillId: true },
-          where: { chapterId: { in: chapterIds } },
-        })
+      ? prisma.orm.public.ChapterSkill.where((row) => row.chapterId.in(chapterIds))
+          .orderBy((row) => row.createdAt.asc())
+          .select("chapterId", "skillId")
+          .all()
       : [],
   ]);
 

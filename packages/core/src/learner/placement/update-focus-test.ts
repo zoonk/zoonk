@@ -79,10 +79,9 @@ export async function updateFocusTest({
     getUserProgressCacheTag(userId),
   ]);
 
-  const saved = await prisma.goal.findUniqueOrThrow({
-    select: { createdAt: true, details: true, kind: true, targetDate: true },
-    where: { id: goalId },
-  });
+  const saved = await prisma.orm.public.Goal.where({ id: goalId })
+    .select("createdAt", "details", "kind", "targetDate")
+    .firstOrThrow();
 
   const focusTest = readFocusTestSummary({ goal: saved });
 

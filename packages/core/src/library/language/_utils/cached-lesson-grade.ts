@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, jsonAt, or, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getAnswerAttemptId } from "../../../learner/_utils/answer-once";
 import { type SpokenAnswerGrade, spokenAnswerGradeSchema } from "../spoken-answer-contract";
@@ -20,18 +20,19 @@ export async function getLessonRecordingId({
     userId,
   });
 
-  const savedGrades = await prisma.modelGrade.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { id: true },
-    where: {
-      OR: [
-        { id: derivedId },
-        { result: { equals: lessonRecordingKey, path: ["lessonRecordingKey"] } },
-      ],
-      questionId: stepId,
-      userId,
-    },
-  });
+  const savedGrades = await prisma.orm.public.ModelGrade.where((row, tools) =>
+    and(
+      or(
+        row.id.eq(derivedId),
+        jsonAt(tools, row.result, ["lessonRecordingKey"]).eq(lessonRecordingKey),
+      ),
+      row.questionId.eq(stepId),
+      row.userId.eq(userId),
+    ),
+  )
+    .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()])
+    .select("id")
+    .all();
 
   return savedGrades.find(({ id }) => id === derivedId)?.id ?? savedGrades[0]?.id ?? derivedId;
 }
@@ -52,10 +53,14 @@ export async function readCurrentLessonGrade({
     return saved;
   }
 
-  const take = await prisma.spokenTake.findFirst({
-    select: { id: true },
-    where: { disputedAt: null, id: saved.disputeId, surface: "lesson", userId },
-  });
+  const take = await prisma.orm.public.SpokenTake.where({
+    disputedAt: null,
+    id: saved.disputeId,
+    surface: "lesson",
+    userId,
+  })
+    .select("id")
+    .first();
 
   return { ...saved, disputeId: take?.id ?? null };
 }

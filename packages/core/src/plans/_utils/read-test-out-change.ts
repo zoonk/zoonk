@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, jsonAt, prisma } from "@zoonk/db";
 
 export function readTestOutChange({
   db = prisma,
@@ -10,13 +10,14 @@ export function readTestOutChange({
   goalId: string;
   receipt: string;
 }) {
-  return db.planChange.findFirst({
-    select: { id: true, payload: true },
-    where: {
-      kind: "testedOut",
-      payload: { equals: receipt, path: ["testReceipt"] },
-      plan: { goalId },
-      status: "applied",
-    },
-  });
+  return db.orm.public.PlanChange.where((row, tools) =>
+    and(
+      row.kind.eq("testedOut"),
+      jsonAt(tools, row.payload, ["testReceipt"]).eq(receipt),
+      row.plan.some((plan) => plan.goalId.eq(goalId)),
+      row.status.eq("applied"),
+    ),
+  )
+    .select("id", "payload")
+    .first();
 }

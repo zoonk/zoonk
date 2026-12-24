@@ -52,9 +52,7 @@ async function saveSituation({
     await lockUsageForViewer({ transaction, userId });
     const key = { goalId, scenarioId, userId };
 
-    const existing = await transaction.learnerCallScenario.findUnique({
-      where: { learnerGoalScenario: key },
-    });
+    const existing = await transaction.orm.public.LearnerCallScenario.where(key).first();
 
     if (existing) {
       return unchanged(existing.situation === situation ? null : { status: "notFound" as const });
@@ -67,8 +65,11 @@ async function saveSituation({
       return unchanged({ limit, status: "limitReached" as const });
     }
 
-    const draft = await transaction.learnerCallScenario.create({
-      data: { ...key, level, situation, targetRegion: goal.targetRegion },
+    const draft = await transaction.orm.public.LearnerCallScenario.create({
+      ...key,
+      level,
+      situation,
+      targetRegion: goal.targetRegion,
     });
 
     const { decision } = await claimUsageInTransaction({

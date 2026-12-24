@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
@@ -16,8 +16,10 @@ describe("a company's courses as its team edits them", () => {
 
     // The lessons stay the company's when it stops paying, those for its team alone included.
     await Promise.all([
-      prisma.subscription.deleteMany({ where: { referenceId: world.organizationId } }),
-      prisma.course.update({ data: { visibility: "private" }, where: { id: world.courseId } }),
+      prisma.orm.public.Subscription.where({ referenceId: world.organizationId }).deleteAndCount(),
+      found(
+        prisma.orm.public.Course.where({ id: world.courseId }).updateAll({ visibility: "private" }),
+      ),
     ]);
 
     await signInAs(world.owner);
@@ -35,7 +37,9 @@ describe("a company's courses as its team edits them", () => {
     expect(lines.some((line) => line.role === "answer" && !line.isRight)).toBe(true);
     expect(lines.some((line) => line.role === "text")).toBe(true);
 
-    await prisma.course.update({ data: { userId: world.owner.id }, where: { id: world.courseId } });
+    await found(
+      prisma.orm.public.Course.where({ id: world.courseId }).updateAll({ userId: world.owner.id }),
+    );
 
     await expect(exportCourse(own)).resolves.toStrictEqual({ status: "notFound" });
 

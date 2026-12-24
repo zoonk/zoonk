@@ -37,9 +37,9 @@ describe(setMissingAudioForAdmin, () => {
       ),
     ).resolves.toStrictEqual({ status: "saved" });
 
-    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
-      audioUrl: `https://blob.example/audio/admin/word/${word.id}.mp3`,
-    });
+    await expect(
+      prisma.orm.public.Word.where({ id: word.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ audioUrl: `https://blob.example/audio/admin/word/${word.id}.mp3` });
   });
 
   it("refuses a signature for one recording on another", async () => {
@@ -63,8 +63,8 @@ describe(setMissingAudioForAdmin, () => {
       }),
     ).resolves.toStrictEqual({ status: "approvalRefused" });
 
-    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
-      audioUrl: null,
-    });
+    await expect(
+      prisma.orm.public.Word.where({ id: word.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ audioUrl: null });
   });
 });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { listeningGoalFixture } from "@zoonk/testing/fixtures/listening";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
@@ -61,10 +61,11 @@ describe("placement on an exam whose listening is practiced only with recordings
     const { goal, listeningSkills, reading } = await setup();
     const listening = new Set(listeningSkills.map((skill) => skill.id));
 
-    await prisma.plan.update({
-      data: { placementPreparedAt: new Date() },
-      where: { goalId: goal.id },
-    });
+    await found(
+      prisma.orm.public.Plan.where({ goalId: goal.id }).updateAll({
+        placementPreparedAt: new Date(),
+      }),
+    );
 
     const { asked, status } = await answerEveryQuestion({ goalId: goal.id });
 
@@ -84,7 +85,7 @@ describe("placement on an exam whose listening is practiced only with recordings
     const listening = new Set(listeningSkills.map((skill) => skill.id));
 
     await Promise.all([
-      prisma.goal.update({ data: { examBlueprintId: null }, where: { id: goal.id } }),
+      found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ examBlueprintId: null })),
       ...[reading, ...listeningSkills].map((skill) =>
         itemFixture({ content: choiceItemContent(), skillId: skill.id }),
       ),
@@ -97,12 +98,15 @@ describe("placement on an exam whose listening is practiced only with recordings
       status: "preparing",
     });
 
-    await prisma.goal.update({ data: { examBlueprintId: blueprint.id }, where: { id: goal.id } });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ examBlueprintId: blueprint.id }),
+    );
 
-    await prisma.plan.update({
-      data: { placementPreparedAt: new Date() },
-      where: { goalId: goal.id },
-    });
+    await found(
+      prisma.orm.public.Plan.where({ goalId: goal.id }).updateAll({
+        placementPreparedAt: new Date(),
+      }),
+    );
 
     const { asked } = await answerEveryQuestion({ goalId: goal.id });
 

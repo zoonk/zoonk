@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, and, countRows, found, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
@@ -69,9 +69,11 @@ async function resolveItemSet(
     return checked;
   }
 
-  const explanations = await db.answerExplanation.count({
-    where: { itemId: id, model: { not: COMPANY_WRITER } },
-  });
+  const explanations = await countRows(
+    db.orm.public.AnswerExplanation.where((row) =>
+      and(row.itemId.eq(id), row.model.neq(COMPANY_WRITER)),
+    ),
+  );
 
   const effects: ContentFixEffect[] =
     explanations > 0 ? [{ count: explanations, itemId: id, kind: "itemExplanationsDeleted" }] : [];
@@ -91,11 +93,13 @@ async function resolveItemSet(
 
 export const itemSet = defineFixHandler({
   apply: async (tx, stored) => {
-    await tx.item.update({ data: { content: contentOf(stored.fields) }, where: { id: stored.id } });
+    await found(
+      tx.orm.public.Item.where({ id: stored.id }).updateAll({ content: contentOf(stored.fields) }),
+    );
 
-    await tx.answerExplanation.deleteMany({
-      where: { itemId: stored.id, model: { not: COMPANY_WRITER } },
-    });
+    await tx.orm.public.AnswerExplanation.where((row) =>
+      and(row.itemId.eq(stored.id), row.model.neq(COMPANY_WRITER)),
+    ).deleteAndCount();
   },
   audience: "everyone",
   model: "Item",

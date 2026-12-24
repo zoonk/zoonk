@@ -3,15 +3,10 @@ import { prisma } from "@zoonk/db";
 
 /** Names are read only to exclude them from outgoing web searches. */
 export async function loadLearnerNames(userId: string): Promise<string[]> {
-  const user = await prisma.user.findUnique({
-    select: {
-      email: true,
-      learningProfile: { select: { buddyName: true } },
-      name: true,
-      username: true,
-    },
-    where: { id: userId },
-  });
+  const user = await prisma.orm.public.User.where({ id: userId })
+    .select("email", "name", "username")
+    .include("learningProfile", (learningProfile) => learningProfile.select("buddyName"))
+    .first();
 
   if (!user) {
     return [];

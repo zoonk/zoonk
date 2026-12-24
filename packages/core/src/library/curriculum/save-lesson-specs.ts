@@ -1,6 +1,15 @@
 import "server-only";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
-import { type CourseLevel, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type CourseLevel,
+  type Filter,
+  type TransactionClient,
+  and,
+  countRows,
+  executeSql,
+  prisma,
+  sql,
+} from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { normalizeString } from "@zoonk/utils/string";
 import { getAnswerRoom } from "../../brands/problems/answer-chapter";
@@ -8,7 +17,6 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { retitleLessonPlanItems } from "../../plans/_utils/retitle-lesson-plan-items";
 import {
-  COURSE_ORGANIZATION_SELECT,
   type ContentOwner,
   getContentOwner,
   getCourseContentOwner,
@@ -100,11 +108,10 @@ async function placeAfter({
   splitIds: readonly string[];
   tx: TransactionClient;
 }): Promise<void> {
-  const placements = await tx.chapterLesson.findMany({
-    orderBy: { position: "asc" },
-    select: { lessonId: true },
-    where: { chapterId },
-  });
+  const placements = await tx.orm.public.ChapterLesson.where({ chapterId })
+    .orderBy((row) => row.position.asc())
+    .select("lessonId")
+    .all();
 
   const current = placements
     .map((placement) => placement.lessonId)
@@ -113,17 +120,19 @@ async function placeAfter({
   const index = current.indexOf(lessonId);
   const order = [...current.slice(0, index + 1), ...splitIds, ...current.slice(index + 1)];
 
-  await tx.chapterLesson.updateMany({
-    data: { position: { increment: POSITION_OFFSET } },
-    where: { chapterId },
-  });
+  await tx.orm.public.ChapterLesson.where({ chapterId }).updateAndCount((entry, { fns }) => ({
+    position: fns.add(entry.position, POSITION_OFFSET),
+  }));
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     INSERT INTO chapter_lessons (chapter_id, lesson_id, position)
     SELECT ${chapterId}::uuid, ordered.lesson_id, (ordered.position - 1)::int
     FROM unnest(${order}::uuid[]) WITH ORDINALITY AS ordered(lesson_id, position)
     ON CONFLICT (chapter_id, lesson_id) DO UPDATE SET position = EXCLUDED.position
-  `;
+  `,
+    tx,
+  );
 }
 
 /** A lesson split from another reads the laws it was planned from; a reused lesson keeps its own. */
@@ -135,15 +144,14 @@ async function copyLessonSources(
     return;
   }
 
-  const links = await tx.lessonSource.findMany({
-    select: { articles: true, searchTerms: true, sourceId: true },
-    where: { lessonId },
-  });
+  const links = await tx.orm.public.LessonSource.where({ lessonId })
+    .select("articles", "searchTerms", "sourceId")
+    .all();
 
-  await tx.lessonSource.createMany({
-    data: splitIds.flatMap((splitId) => links.map((link) => ({ ...link, lessonId: splitId }))),
-    skipDuplicates: true,
-  });
+  await tx.orm.public.LessonSource.createAndCount(
+    splitIds.flatMap((splitId) => links.map((link) => ({ ...link, lessonId: splitId }))),
+    { onConflict: "skip" },
+  );
 }
 
 /** Internal workflow bridge: the caller must hold the lesson's spec claim. */
@@ -161,24 +169,19 @@ export async function planLessonSplits({
 }) {
   const [first, ...asked] = specs;
 
-  const lesson = await prisma.lesson.findUnique({
-    select: {
-      homeChapter: {
-        select: {
-          _count: { select: { lessons: true } },
-          homeCourse: {
-            select: { ...COURSE_ORGANIZATION_SELECT, id: true, title: true, visibility: true },
-          },
-          identityKey: true,
-        },
-      },
-      level: true,
-      organizationId: true,
-      ownerId: true,
-      visibility: true,
-    },
-    where: { id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId })
+    .select("level", "organizationId", "ownerId", "visibility")
+    .include("homeChapter", (chapter) =>
+      chapter
+        .select("identityKey")
+        .include("lessons", (placements) => placements.count())
+        .include("homeCourse", (homeCourse) =>
+          homeCourse
+            .select("id", "organizationId", "title", "visibility")
+            .include("organization", (organization) => organization.select("slug")),
+        ),
+    )
+    .first();
 
   if (!first || !lesson) {
     return null;
@@ -188,7 +191,7 @@ export async function planLessonSplits({
   const course = homeChapter?.homeCourse;
 
   const room =
-    homeChapter && getAnswerRoom({ chapter: homeChapter, lessonCount: homeChapter._count.lessons });
+    homeChapter && getAnswerRoom({ chapter: homeChapter, lessonCount: homeChapter.lessons });
 
   const splits = asked.slice(0, room ?? undefined);
 
@@ -243,36 +246,37 @@ export async function storeLessonSpecs({
   const claim = { id: lessonId, specRunId: workflowRunId, specStatus: "running" as const };
 
   const { error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
-      if ((await tx.lesson.count({ where: claim })) === 0) {
+    prisma.transaction(async (tx) => {
+      if ((await countRows(tx.orm.public.Lesson.where(claim))) === 0) {
         throw new SpecClaimLostError();
       }
 
-      const created = {
-        id: { in: placedIds },
-        specRunId: workflowRunId,
-        specStatus: "pending" as const,
-      };
+      const isCreatedSplit: Filter<"Lesson"> = (lesson) =>
+        and(
+          lesson.id.in(placedIds),
+          lesson.specRunId.eq(workflowRunId),
+          lesson.specStatus.eq("pending"),
+        );
 
       const createdSplits =
         placedIds.length > 0
-          ? await tx.lesson.findMany({ select: { id: true }, where: created })
+          ? await tx.orm.public.Lesson.where(isCreatedSplit).select("id").all()
           : [];
 
       await copyLessonSources(tx, { lessonId, splitIds: createdSplits.map((split) => split.id) });
-      await tx.lesson.updateMany({ data: { specStatus: "completed" }, where: created });
+      await tx.orm.public.Lesson.where(isCreatedSplit).updateAndCount({ specStatus: "completed" });
 
       if (splitChapterId) {
         await lockChapterLessons(tx, splitChapterId);
         await placeAfter({ chapterId: splitChapterId, lessonId, splitIds: placedIds, tx });
       }
 
-      const updated = await tx.lesson.updateMany({
-        data: { ...toLessonData(first), specStatus: "completed" },
-        where: claim,
+      const updated = await tx.orm.public.Lesson.where(claim).updateAndCount({
+        ...toLessonData(first),
+        specStatus: "completed",
       });
 
-      if (updated.count === 0) {
+      if (updated === 0) {
         throw new SpecClaimLostError();
       }
 

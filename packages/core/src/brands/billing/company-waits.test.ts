@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { productFixture, productReleaseFixture } from "@zoonk/testing/fixtures/products";
 import { sourceChangeNoticeFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -46,8 +46,9 @@ async function flaggedLesson(organizationId: string | null) {
   const [lesson, source] = await Promise.all([companyLesson({ organizationId }), sourceFixture()]);
   const notice = await sourceChangeNoticeFixture({ sourceId: source.id });
 
-  const flag = await prisma.contentReviewFlag.create({
-    data: { lessonId: lesson.id, noticeId: notice.id },
+  const flag = await prisma.orm.public.ContentReviewFlag.create({
+    lessonId: lesson.id,
+    noticeId: notice.id,
   });
 
   return { flagId: flag.id, lesson };
@@ -62,39 +63,35 @@ function changeWithPicture({ organizationId, owner }: Company) {
     request: "A bike with its saddle at hip height",
   };
 
-  return prisma.contentFix.create({
-    data: {
-      batchId: randomUUID(),
-      changes: [],
-      effects: {},
-      media: [{ need, result: null }],
-      mediaOwedAt: new Date(),
-      organizationId,
-      proposerClientId: "dashboard",
-      proposerId: owner.id,
-      reason: "",
-      unit: "lesson",
-      unitId: randomUUID(),
-    },
+  return prisma.orm.public.ContentFix.create({
+    batchId: randomUUID(),
+    changes: [],
+    effects: {},
+    media: [{ need, result: null }],
+    mediaOwedAt: new Date(),
+    organizationId,
+    proposerClientId: "dashboard",
+    proposerId: owner.id,
+    reason: "",
+    unit: "lesson",
+    unitId: randomUUID(),
   });
 }
 
 function approvedRewrite({ organizationId, owner }: Company, lessonId: string) {
-  return prisma.contentFix.create({
-    data: {
-      batchId: randomUUID(),
-      changes: [{ id: lessonId, op: "rewrite" }],
-      decidedAt: new Date(),
-      deciderId: owner.id,
-      effects: {},
-      media: [],
-      organizationId,
-      proposerClientId: "dashboard",
-      reason: "",
-      status: "applied",
-      unit: "lesson",
-      unitId: lessonId,
-    },
+  return prisma.orm.public.ContentFix.create({
+    batchId: randomUUID(),
+    changes: [{ id: lessonId, op: "rewrite" }],
+    decidedAt: new Date(),
+    deciderId: owner.id,
+    effects: {},
+    media: [],
+    organizationId,
+    proposerClientId: "dashboard",
+    reason: "",
+    status: "applied",
+    unit: "lesson",
+    unitId: lessonId,
   });
 }
 
@@ -186,10 +183,12 @@ describe("a company's own work at a full limit", () => {
     const lesson = await companyLesson({ organizationId: company.organizationId });
     const fix = await approvedRewrite(company, lesson.id);
 
-    await prisma.subscription.update({
-      data: { endedAt: new Date(), status: "canceled" },
-      where: { id: company.subscription.id },
-    });
+    await found(
+      prisma.orm.public.Subscription.where({ id: company.subscription.id }).updateAll({
+        endedAt: new Date(),
+        status: "canceled",
+      }),
+    );
 
     await expect(
       holdApprovedRewrite({ fixId: fix.id, lessonId: lesson.id }),
@@ -204,16 +203,19 @@ describe("a company's own work at a full limit", () => {
     const [product] = await Promise.all([
       productFixture({ organizationId }),
       companyLearner({ lessonIds, organizationId }).then(({ goal }) =>
-        prisma.goal.update({ data: { primaryCourseId: answer.course.id }, where: { id: goal.id } }),
+        found(
+          prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+            primaryCourseId: answer.course.id,
+          }),
+        ),
       ),
     ]);
 
     await productReleaseFixture({ productId: product.id, releasedAt: new Date("2026-01-10") });
 
-    await prisma.course.update({
-      data: { productId: product.id },
-      where: { id: answer.course.id },
-    });
+    await found(
+      prisma.orm.public.Course.where({ id: answer.course.id }).updateAll({ productId: product.id }),
+    );
 
     const courses = { courseIds: [answer.course.id] };
 
@@ -281,24 +283,23 @@ describe("a company's own work at a full limit", () => {
     const company = await payingCompany({ limit: FULL + 1 });
     const { organizationId, owner, subscription } = company;
 
-    await prisma.brandPeriod.create({
-      data: {
-        endsAt: new Date(),
-        organizationId,
-        settledMicros: MICROS_PER_DOLLAR,
-        startsAt: subscription.periodStart ?? new Date(),
-        subscriptionId: subscription.id,
-      },
+    await prisma.orm.public.BrandPeriod.create({
+      endsAt: new Date(),
+      organizationId,
+      settledMicros: BigInt(MICROS_PER_DOLLAR),
+      startsAt: subscription.periodStart ?? new Date(),
+      subscriptionId: subscription.id,
     });
 
     const fix = await changeWithPicture(company);
 
     await expect(holdFixMedia(fix.id)).resolves.toStrictEqual({ status: "waiting" });
 
-    await prisma.subscription.update({
-      data: { periodStart: new Date() },
-      where: { id: subscription.id },
-    });
+    await found(
+      prisma.orm.public.Subscription.where({ id: subscription.id }).updateAll({
+        periodStart: new Date(),
+      }),
+    );
 
     await tidyBill(organizationId);
 

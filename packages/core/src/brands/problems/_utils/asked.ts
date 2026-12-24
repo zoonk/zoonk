@@ -1,8 +1,9 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type TransactionClient, and, prisma } from "@zoonk/db";
 import { type LibraryProvenance } from "../../../library/_utils/library-rows";
+import { offersLanguage } from "../../_utils/offers-language";
 import { type AnswerTarget } from "../brand-request-contract";
-import { ANSWERED_PROBLEM, OFFERED_PRODUCT } from "./answered-problem";
+import { isAnsweredProblem, isOfferedProduct } from "./answered-problem";
 import { readBrandUnderstanding } from "./read-understanding";
 
 export type Asked = {
@@ -18,18 +19,32 @@ export type Asked = {
 };
 
 /** What the company published about how it works, with something in it to read. */
-const CULTURE_DOCUMENT = {
-  archivedAt: null,
-  audience: "public",
-  sources: { some: { source: { extractedText: { not: null }, visibility: "public" } } },
-  topic: "culture",
-} as const;
+const isCultureDocument: Filter<"BrandDocument"> = (document) =>
+  and(
+    document.archivedAt.isNull(),
+    document.audience.eq("public"),
+    document.sources.some((read) =>
+      read.source.some((source) =>
+        and(source.extractedText.isNotNull(), source.visibility.eq("public")),
+      ),
+    ),
+    document.topic.eq("culture"),
+  );
 
 async function readProblem(id: string, db: TransactionClient): Promise<Asked | null> {
-  const problem = await db.brandProblem.findFirst({
-    include: { products: { orderBy: { position: "asc" }, where: OFFERED_PRODUCT } },
-    where: { ...ANSWERED_PROBLEM, id, organization: { brandSite: { removedAt: null } } },
-  });
+  const problem = await db.orm.public.BrandProblem.where((row, tools) =>
+    and(
+      isAnsweredProblem(row, tools),
+      row.id.eq(id),
+      row.organization.some((organization) =>
+        organization.brandSite.some((brandSite) => brandSite.removedAt.isNull()),
+      ),
+    ),
+  )
+    .include("products", (products) =>
+      products.where(isOfferedProduct).orderBy((product) => product.position.asc()),
+    )
+    .first();
 
   if (!problem) {
     return null;
@@ -53,9 +68,14 @@ async function readProblem(id: string, db: TransactionClient): Promise<Asked | n
 
 /** A need only this person has: its course is private and theirs. */
 async function readPersonalRequest(id: string, db: TransactionClient): Promise<Asked | null> {
-  const draft = await db.onboardingDraft.findFirst({
-    where: { id, organization: { brandSite: { removedAt: null } } },
-  });
+  const draft = await db.orm.public.OnboardingDraft.where((row) =>
+    and(
+      row.id.eq(id),
+      row.organization.some((organization) =>
+        organization.brandSite.some((brandSite) => brandSite.removedAt.isNull()),
+      ),
+    ),
+  ).first();
 
   const understood = readBrandUnderstanding(draft?.understanding);
 
@@ -77,17 +97,24 @@ function toNeed(title: string) {
 }
 
 /** A company whose page is up, and only in a language it offers. */
-function publicCompany(language: string) {
-  return { brandSite: { claimedAt: { not: null }, languages: { has: language }, removedAt: null } };
+function publicCompany(language: string): Filter<"Organization"> {
+  return (company) =>
+    company.brandSite.some((site, tools) =>
+      and(
+        site.claimedAt.isNotNull(),
+        site.removedAt.isNull(),
+        offersLanguage(language)(site, tools),
+      ),
+    );
 }
 
 async function readOpening(
   { id, language }: { id: string; language: string },
   db: TransactionClient,
 ): Promise<Asked | null> {
-  const opening = await db.brandOpening.findFirst({
-    where: { id, organization: publicCompany(language) },
-  });
+  const opening = await db.orm.public.BrandOpening.where((row) =>
+    and(row.id.eq(id), row.organization.some(publicCompany(language))),
+  ).first();
 
   return (
     opening && {
@@ -107,9 +134,9 @@ async function readCulture(
   { id, language }: { id: string; language: string },
   db: TransactionClient,
 ): Promise<Asked | null> {
-  const company = await db.organization.findFirst({
-    where: { ...publicCompany(language), brandDocuments: { some: CULTURE_DOCUMENT }, id },
-  });
+  const company = await db.orm.public.Organization.where(publicCompany(language))
+    .where((row) => and(row.brandDocuments.some(isCultureDocument), row.id.eq(id)))
+    .first();
 
   return (
     company && {
@@ -126,15 +153,17 @@ async function readCulture(
 
 /** Its name is what the team asked for, kept on the course so no list of what customers ask has it. */
 async function readTeamCourse(id: string, db: TransactionClient): Promise<Asked | null> {
-  const course = await db.course.findFirst({
-    where: {
-      archivedAt: null,
-      id,
-      organization: { brandSite: { removedAt: null } },
-      userId: null,
-      visibility: "private",
-    },
-  });
+  const course = await db.orm.public.Course.where((row) =>
+    and(
+      row.archivedAt.isNull(),
+      row.id.eq(id),
+      row.organization.some((organization) =>
+        organization.brandSite.some((brandSite) => brandSite.removedAt.isNull()),
+      ),
+      row.userId.isNull(),
+      row.visibility.eq("private"),
+    ),
+  ).first();
 
   return course?.organizationId
     ? {

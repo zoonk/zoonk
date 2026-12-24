@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import {
   courseChapterFixture,
   libraryChapterFixture,
@@ -39,10 +39,14 @@ async function setup(isPinned = false) {
     throw new Error("Missing releases");
   }
 
-  await prisma.course.update({
-    data: { isPinned, isPublished: true, productId: product.id, productReleaseId: first.id },
-    where: { id: course.id },
-  });
+  await found(
+    prisma.orm.public.Course.where({ id: course.id }).updateAll({
+      isPinned,
+      isPublished: true,
+      productId: product.id,
+      productReleaseId: first.id,
+    }),
+  );
 
   const chapter = await libraryChapterFixture({
     homeCourseId: course.id,
@@ -124,8 +128,12 @@ describe("a product course the learner already started", () => {
   it("lets a learner add the previewed lessons and undo after reopening the chapter on another client", async () => {
     const { chapter, courseId, goalId, lesson, plan, second } = await setup();
     const target = { chapterId: chapter.id, goalId };
-    await prisma.course.update({ data: { productReleaseId: second.id }, where: { id: courseId } });
-    await prisma.planItem.updateMany({ data: { status: "done" }, where: { planId: plan.id } });
+
+    await found(
+      prisma.orm.public.Course.where({ id: courseId }).updateAll({ productReleaseId: second.id }),
+    );
+
+    await prisma.orm.public.PlanItem.where({ planId: plan.id }).updateAndCount({ status: "done" });
 
     await expect(getGoalPath(goalId)).resolves.toMatchObject({
       plan: { productCourses: [{ chapters: [{ chapterId: chapter.id }] }], state: "finished" },
@@ -140,7 +148,8 @@ describe("a product course the learner already started", () => {
       chapter: { chapter: { position: 4 }, lessonChange: change, testOut: { available: false } },
     });
 
-    const saved = () => prisma.planItem.count({ where: { lessonId: lesson.id, planId: plan.id } });
+    const saved = () =>
+      countRows(prisma.orm.public.PlanItem.where({ lessonId: lesson.id, planId: plan.id }));
 
     await expect(saved()).resolves.toBe(0);
 
@@ -173,8 +182,12 @@ describe("a product course the learner already started", () => {
     const { chapter, courseId, goalId, lesson, second } = await setup();
 
     await Promise.all([
-      prisma.course.update({ data: { productReleaseId: second.id }, where: { id: courseId } }),
-      prisma.lesson.update({ data: { setAsideAt: new Date() }, where: { id: lesson.id } }),
+      found(
+        prisma.orm.public.Course.where({ id: courseId }).updateAll({ productReleaseId: second.id }),
+      ),
+      found(
+        prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({ setAsideAt: new Date() }),
+      ),
     ]);
 
     await expect(getGoalPath(goalId)).resolves.toMatchObject({
@@ -189,13 +202,17 @@ describe("a product course the learner already started", () => {
   it("rejects a previously previewed chapter when its course is no longer followed", async () => {
     const { chapter, courseId, goalId, second } = await setup();
     const target = { chapterId: chapter.id, goalId };
-    await prisma.course.update({ data: { productReleaseId: second.id }, where: { id: courseId } });
+
+    await found(
+      prisma.orm.public.Course.where({ id: courseId }).updateAll({ productReleaseId: second.id }),
+    );
+
     const preview = await getPathChapterView(target);
     const change = preview.status === "ready" ? preview.chapter.lessonChange : null;
 
     expect(change?.kind).toBe("add");
 
-    await prisma.goal.update({ data: { primaryCourseId: null }, where: { id: goalId } });
+    await found(prisma.orm.public.Goal.where({ id: goalId }).updateAll({ primaryCourseId: null }));
 
     await expect(getChapterView(target)).resolves.toMatchObject({ status: "notFound" });
 
@@ -214,10 +231,12 @@ describe("a product course the learner already started", () => {
     });
 
     await Promise.all([
-      prisma.goal.update({ data: { primaryCourseId: null }, where: { id: goalId } }),
-      prisma.course.update({ data: { productReleaseId: third.id }, where: { id: courseId } }),
-      prisma.plan.update({
-        data: {
+      found(prisma.orm.public.Goal.where({ id: goalId }).updateAll({ primaryCourseId: null })),
+      found(
+        prisma.orm.public.Course.where({ id: courseId }).updateAll({ productReleaseId: third.id }),
+      ),
+      found(
+        prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
           graph: {
             skills: skills.map((skill, index) => ({
               area: index === 0 ? "Foundations" : "Charts",
@@ -228,9 +247,8 @@ describe("a product course the learner already started", () => {
               skillId: skill.id,
             })),
           },
-        },
-        where: { id: plan.id },
-      }),
+        }),
+      ),
     ]);
 
     await expect(getGoalPath(goalId)).resolves.toMatchObject({

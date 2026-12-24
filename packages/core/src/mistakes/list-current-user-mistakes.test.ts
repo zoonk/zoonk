@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import {
   attemptFixture,
   mistakeFixture,
@@ -85,8 +85,10 @@ describe(listCurrentUserMistakes, () => {
     const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
 
     const [sitting, item] = await Promise.all([
-      prisma.mockExam.create({
-        data: { conditions: {}, sectionStartedAt: new Date(), userId: user.id },
+      prisma.orm.public.MockExam.create({
+        conditions: {},
+        sectionStartedAt: new Date(),
+        userId: user.id,
       }),
       itemFixture({ mockOnly: true, skillId: skill.id }),
     ]);
@@ -110,10 +112,12 @@ describe(listCurrentUserMistakes, () => {
       mistakes: [],
     });
 
-    await prisma.mockExam.update({
-      data: { finishedAt: new Date(), status: "finished" },
-      where: { id: sitting.id },
-    });
+    await found(
+      prisma.orm.public.MockExam.where({ id: sitting.id }).updateAll({
+        finishedAt: new Date(),
+        status: "finished",
+      }),
+    );
 
     await expect(listCurrentUserMistakes(query())).resolves.toMatchObject({
       counts: { open: 1 },
@@ -157,25 +161,28 @@ describe(listCurrentUserMistakes, () => {
     const finer = await skillFixture();
 
     const setRemovedAreas = (skippedAreas: string[]) =>
-      prisma.plan.update({ data: { settings: { skippedAreas } }, where: { id: plan.id } });
+      found(
+        prisma.orm.public.Plan.where({ id: plan.id }).updateAll({ settings: { skippedAreas } }),
+      );
 
     await Promise.all([
       lessonSkillFixture({ lessonId: planItems[0]?.lessonId ?? "", skillId: finer.id }),
-      prisma.planItem.update({ data: { status: "done" }, where: { id: planItems[0]?.id } }),
-      prisma.plan.update({
-        data: {
+      found(
+        prisma.orm.public.PlanItem.where({ id: planItems[0]!.id }).updateAll({ status: "done" }),
+      ),
+      found(
+        prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
           graph: {
             skills: [removed, kept].map((skill, round) => ({
               area: round === 0 ? "Removed" : "Kept",
               lessons: 1,
-              name: skill?.name,
+              name: skill!.name,
               round,
-              skillId: skill?.id,
+              skillId: skill!.id,
             })),
           },
-        },
-        where: { id: plan.id },
-      }),
+        }),
+      ),
     ]);
 
     await setRemovedAreas(["Removed"]);
@@ -229,9 +236,9 @@ describe(listCurrentUserMistakes, () => {
         lessonSkillFixture({ lessonId: item.lessonId ?? "", skillId: shared.id }),
       ),
       lessonSkillFixture({ lessonId: planItems[0]?.lessonId ?? "", skillId: onlyRemoved.id }),
-      prisma.planItem.updateMany({ data: { skillId: null }, where: { planId: plan.id } }),
-      prisma.plan.update({
-        data: {
+      prisma.orm.public.PlanItem.where({ planId: plan.id }).updateAndCount({ skillId: null }),
+      found(
+        prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
           graph: {
             skills: skills.map((skill, round) => ({
               area: round === 0 ? "Removed" : "Kept",
@@ -242,9 +249,8 @@ describe(listCurrentUserMistakes, () => {
             })),
           },
           settings: { skippedAreas: ["Removed"] },
-        },
-        where: { id: plan.id },
-      }),
+        }),
+      ),
     ]);
 
     mockSession(user.id);
@@ -270,7 +276,10 @@ describe(listCurrentUserMistakes, () => {
       learnerGoalFixture({ itemsPerSkill: 0, rounds: [1], userId: user.id }),
     ]);
 
-    await prisma.goal.update({ data: { status: "archived" }, where: { id: archived.goal.id } });
+    await found(
+      prisma.orm.public.Goal.where({ id: archived.goal.id }).updateAll({ status: "archived" }),
+    );
+
     mockSession(user.id);
 
     const [inFirst, inSecond, outsidePlans, inArchived, outsideFixed] = await Promise.all([

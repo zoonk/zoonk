@@ -1,5 +1,5 @@
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -35,7 +35,7 @@ async function readShownMissions(goalId: string) {
 }
 
 async function readSavedMissions(goalId: string) {
-  const days = await prisma.studySession.findMany({ where: { goalId } });
+  const days = await prisma.orm.public.StudySession.where({ goalId }).all();
   return days.map((day) => readMissionDocument(day.missions)?.picks.map((pick) => pick.kind));
 }
 
@@ -161,14 +161,18 @@ describe("an activity done from Today before the learner starts the day", () => 
     const newer = await languageGoalFixture({ userId: user.id });
 
     await Promise.all([
-      prisma.goal.update({
-        data: { timezone: "Pacific/Kiritimati", updatedAt: new Date(SESSION_NOW.getTime() - 1000) },
-        where: { id: round.goal.id },
-      }),
-      prisma.goal.update({
-        data: { timezone: TIME_ZONE, updatedAt: SESSION_NOW },
-        where: { id: newer.goal.id },
-      }),
+      found(
+        prisma.orm.public.Goal.where({ id: round.goal.id }).updateAll({
+          timezone: "Pacific/Kiritimati",
+          updatedAt: new Date(SESSION_NOW.getTime() - 1000),
+        }),
+      ),
+      found(
+        prisma.orm.public.Goal.where({ id: newer.goal.id }).updateAll({
+          timezone: TIME_ZONE,
+          updatedAt: SESSION_NOW,
+        }),
+      ),
       learningProfileFixture({ activeGoalId: round.goal.id, userId: user.id }),
       dailyProgressFixtureMany(
         Array.from({ length: 14 }, (_, index) => ({
@@ -200,7 +204,7 @@ describe("an activity done from Today before the learner starts the day", () => 
     });
 
     await expect(
-      prisma.studySession.findMany({ where: { goalId: round.goal.id } }),
+      prisma.orm.public.StudySession.where({ goalId: round.goal.id }).all(),
     ).resolves.toMatchObject([{ localDate: SESSION_TODAY }]);
 
     await expect(
@@ -229,7 +233,9 @@ describe("an activity done from Today before the learner starts the day", () => 
     ).resolves.toMatchObject([{ status: "graded" }, { status: "graded" }]);
 
     await expect(
-      prisma.studySession.count({ where: { userId: { in: [user.id, other.user.id] } } }),
+      countRows(
+        prisma.orm.public.StudySession.where((row) => row.userId.in([user.id, other.user.id])),
+      ),
     ).resolves.toBe(0);
   });
 });

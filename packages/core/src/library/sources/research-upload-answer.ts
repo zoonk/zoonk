@@ -6,13 +6,16 @@ import { researchUploadAnswerSchema } from "../../follow-ups/follow-up-contract"
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { type ResearchUploadAnswerKey } from "./goal-upload-request";
 import { followSourceRedirects } from "./own-sources";
-import { getSourceReadStatus, sourceReadStatusFields } from "./source-read-status";
+import { SOURCE_READING, getSourceReadStatus } from "./source-read-status";
 
 export async function getOwedResearchUploadAnswer({ answerId, userId }: ResearchUploadAnswerKey) {
-  const row = await prisma.followUp.findUnique({
-    select: { id: true, input: true, revision: true },
-    where: { userKindKey: { key: answerId, kind: "answerResearchUpload", userId } },
-  });
+  const row = await prisma.orm.public.FollowUp.where({
+    key: answerId,
+    kind: "answerResearchUpload",
+    userId,
+  })
+    .select("id", "input", "revision")
+    .first();
 
   if (!row) {
     return null;
@@ -35,10 +38,9 @@ export async function getReadableResearchUploadIds({
     followSourceRedirects(claimedSourceIds),
   ]);
 
-  const sources = await prisma.source.findMany({
-    select: { ...sourceReadStatusFields, id: true },
-    where: { id: { in: ids } },
-  });
+  const sources = await prisma.orm.public.Source.where((source) => source.id.in(ids))
+    .select(...SOURCE_READING, "id")
+    .all();
 
   const readable = new Set(
     sources.filter((source) => getSourceReadStatus(source) === "readable").map(({ id }) => id),
@@ -55,16 +57,17 @@ export async function reopenResearchUploadAnswer({
   userId,
 }: OwedResearchUploadAnswer): Promise<void> {
   const reopened = await writeLearnerChange({ userId }, async (tx) => {
-    const ended = await tx.followUp.deleteMany({ where: { id, revision } });
+    const ended = await tx.orm.public.FollowUp.where({ id, revision }).deleteAndCount();
 
-    if (ended.count === 0) {
+    if (ended === 0) {
       return unchanged(false);
     }
 
-    const { count } = await tx.goal.updateMany({
-      data: { researchUploadReason: reason },
-      where: { id: goalId, researchUploadReason: null, userId },
-    });
+    const count = await tx.orm.public.Goal.where({
+      id: goalId,
+      researchUploadReason: null,
+      userId,
+    }).updateAndCount({ researchUploadReason: reason });
 
     return count > 0;
   });

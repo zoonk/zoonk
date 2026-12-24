@@ -25,7 +25,7 @@ type Voicing = SafeReturn<MediaAsset> | RefusedUsage | { status: "unauthorized" 
 const voicing = new Map<string, Promise<Voicing>>();
 
 export function findSpeechClip(reuseKey: string): Promise<MediaAsset | null> {
-  return prisma.mediaAsset.findUnique({ where: { reuseKey } });
+  return prisma.orm.public.MediaAsset.where({ reuseKey }).first();
 }
 
 export function toSpeechClip(asset: MediaAsset): SpeechClip {
@@ -79,21 +79,19 @@ export async function storeSpeechClip({
 }): Promise<MediaAsset> {
   const { row } = await createOrFindByIdentity({
     create: () =>
-      prisma.$transaction(async (tx) => {
-        const clip = await tx.mediaAsset.create({
-          data: {
-            checkOwedAt: owedTo ? new Date() : null,
-            durationMs: candidate.durationMs,
-            kind: "audio",
-            language,
-            mimeType: AUDIO_MIME_TYPE,
-            ownerId,
-            prompt: text,
-            reuseKey,
-            url: candidate.url,
-            visibility: ownerId ? "private" : "public",
-            ...toProvenanceData(candidate.provenance),
-          },
+      prisma.transaction(async (tx) => {
+        const clip = await tx.orm.public.MediaAsset.create({
+          checkOwedAt: owedTo ? new Date() : null,
+          durationMs: candidate.durationMs,
+          kind: "audio",
+          language,
+          mimeType: AUDIO_MIME_TYPE,
+          ownerId,
+          prompt: text,
+          reuseKey,
+          url: candidate.url,
+          visibility: ownerId ? "private" : "public",
+          ...toProvenanceData(candidate.provenance),
         });
 
         if (owedTo) {

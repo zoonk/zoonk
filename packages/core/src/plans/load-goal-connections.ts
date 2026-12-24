@@ -36,12 +36,11 @@ export async function findLessonConnection({
   }
 
   const [plan, skills] = await Promise.all([
-    prisma.plan.findUnique({ select: { graph: true }, where: { goalId: goal.id } }),
-    prisma.lessonSkill.findMany({
-      orderBy: { createdAt: "asc" },
-      select: { skillId: true },
-      where: { lessonId },
-    }),
+    prisma.orm.public.Plan.where({ goalId: goal.id }).select("graph").first(),
+    prisma.orm.public.LessonSkill.where({ lessonId })
+      .orderBy((row) => row.createdAt.asc())
+      .select("skillId")
+      .all(),
   ]);
 
   return findGoalConnection({

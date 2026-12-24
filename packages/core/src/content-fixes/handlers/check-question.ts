@@ -1,4 +1,12 @@
-import { type ItemFormat, type Step, type StepKind, type TransactionClient } from "@zoonk/db";
+import {
+  type ItemFormat,
+  type Step,
+  type StepKind,
+  type TransactionClient,
+  found,
+  prisma,
+  related,
+} from "@zoonk/db";
 import { getContentOwner } from "../../library/_utils/content-organization";
 import { saveQuestionItem } from "../../library/lessons/_utils/screen-question-item";
 import { retireUnaskedQuestions } from "../../library/lessons/lesson-versions";
@@ -7,7 +15,7 @@ import { toCheckQuestion } from "../../library/steps/_utils/check-question";
 export type ScreenRow = {
   item: { format: ItemFormat; id: string } | null;
   kind: StepKind;
-  lesson: { targetLanguage: string | null };
+  lesson: { targetLanguage: string | null } | null;
   lessonId: string;
   retiredAt: Date | null;
   sentenceId: string | null;
@@ -15,16 +23,12 @@ export type ScreenRow = {
   wordId: string | null;
 };
 
-export const screenSelect = {
-  item: { select: { format: true, id: true } },
-  kind: true,
-  lesson: { select: { targetLanguage: true } },
-  lessonId: true,
-  retiredAt: true,
-  sentenceId: true,
-  staged: true,
-  wordId: true,
-} as const;
+export const screenRow = prisma.orm.public.Step.fragment((step) =>
+  step
+    .select("content", "kind", "lessonId", "retiredAt", "sentenceId", "staged", "wordId")
+    .include("item", (item) => item.select("format", "id"))
+    .include("lesson", (lesson) => lesson.select("targetLanguage")),
+);
 
 export function bankedCheckRef(step: ScreenRow): { checkItemId?: string } {
   return step.kind === "check" && step.item?.format === "multipleChoice"
@@ -37,22 +41,20 @@ export async function syncStepCheckQuestion(tx: TransactionClient, step: Step) {
     return;
   }
 
-  const previous = await tx.item.findUniqueOrThrow({
-    include: { skill: { select: { ownerId: true } } },
-    where: { id: step.itemId },
-  });
+  const previous = await tx.orm.public.Item.where({ id: step.itemId })
+    .include("skill", (skill) => skill.select("ownerId"))
+    .firstOrThrow();
 
   if (previous.format !== "multipleChoice") {
     return;
   }
 
-  const lesson = await tx.lesson.findUniqueOrThrow({
-    select: { language: true, organizationId: true, ownerId: true, visibility: true },
-    where: { id: step.lessonId },
-  });
+  const lesson = await tx.orm.public.Lesson.where({ id: step.lessonId })
+    .select("language", "organizationId", "ownerId", "visibility")
+    .firstOrThrow();
 
   const question =
-    !previous.retiredAt && !step.mediaAssetId && lesson.ownerId === previous.skill.ownerId
+    !previous.retiredAt && !step.mediaAssetId && lesson.ownerId === related(previous.skill).ownerId
       ? toCheckQuestion(step.content)
       : null;
 
@@ -64,7 +66,7 @@ export async function syncStepCheckQuestion(tx: TransactionClient, step: Step) {
   });
 
   if (itemId !== previous.id) {
-    await tx.step.update({ data: { itemId }, where: { id: step.id } });
+    await found(tx.orm.public.Step.where({ id: step.id }).updateAll({ itemId }));
     await retireUnaskedQuestions(tx, { itemIds: [previous.id] });
   }
 }

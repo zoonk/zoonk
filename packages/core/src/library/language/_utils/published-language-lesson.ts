@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { listOf, prisma, related } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../lessons/lesson-versions";
 import { ALPHABET_IDENTITY_PREFIX } from "../alphabet/alphabet-identity";
 import { listStoredLanguageReviewScreens } from "./language-review-screens";
@@ -26,55 +26,57 @@ export function findLanguageLessonSkip(lesson: StoredLanguageLesson | null): str
 }
 
 export async function findPublishedLanguageLesson(lessonId: string) {
-  return prisma.lesson.findUnique({
-    select: {
-      contentStatus: true,
-      identityKey: true,
-      ownerId: true,
-      sentences: {
-        orderBy: [{ position: "asc" }, { sentenceId: "asc" }],
-        select: {
-          distractors: true,
-          explanation: true,
-          sentence: { select: { romanization: true, sentence: true } },
-          sentenceId: true,
-          translation: true,
-          translationDistractors: true,
-        },
-      },
-      steps: {
-        orderBy: { position: "asc" },
-        select: {
-          content: true,
-          id: true,
-          kind: true,
-          marks: true,
-          mediaAssetId: true,
-          model: true,
-          sentenceId: true,
-          skillId: true,
-          sourceId: true,
-          sourcePage: true,
-          version: true,
-          wordId: true,
-        },
-        where: CURRENT_STEPS,
-      },
-      targetLanguage: true,
-      visibility: true,
-      words: {
-        orderBy: [{ position: "asc" }, { wordId: "asc" }],
-        select: {
-          distractors: true,
-          note: true,
-          translation: true,
-          word: { select: { romanization: true, word: true } },
-          wordId: true,
-        },
-      },
-    },
-    where: { id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId })
+    .select("contentStatus", "identityKey", "ownerId", "targetLanguage", "visibility")
+    .include("sentences", (links) =>
+      links
+        .orderBy([(link) => link.position.asc(), (link) => link.sentenceId.asc()])
+        .select("distractors", "explanation", "sentenceId", "translation", "translationDistractors")
+        .include("sentence", (sentence) => sentence.select("romanization", "sentence")),
+    )
+    .include("steps", (steps) =>
+      steps
+        .where(CURRENT_STEPS)
+        .orderBy((step) => step.position.asc())
+        .select(
+          "content",
+          "id",
+          "kind",
+          "marks",
+          "mediaAssetId",
+          "model",
+          "sentenceId",
+          "skillId",
+          "sourceId",
+          "sourcePage",
+          "version",
+          "wordId",
+        ),
+    )
+    .include("words", (links) =>
+      links
+        .orderBy([(link) => link.position.asc(), (link) => link.wordId.asc()])
+        .select("distractors", "note", "translation", "wordId")
+        .include("word", (word) => word.select("romanization", "word")),
+    )
+    .first();
+
+  return (
+    lesson && {
+      ...lesson,
+      sentences: lesson.sentences.map((link) => ({
+        ...link,
+        distractors: listOf(link.distractors),
+        sentence: related(link.sentence),
+        translationDistractors: listOf(link.translationDistractors),
+      })),
+      words: lesson.words.map((link) => ({
+        ...link,
+        distractors: listOf(link.distractors),
+        word: related(link.word),
+      })),
+    }
+  );
 }
 
 export function taughtSentences(lesson: StoredLanguageLesson) {

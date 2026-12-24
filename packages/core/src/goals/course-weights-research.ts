@@ -1,6 +1,6 @@
 import { type CourseWeightsFinding } from "@zoonk/ai/tasks/research/find-course-weights";
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { executeSql, prisma, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
@@ -56,10 +56,10 @@ export async function findCourseWeightsLookup({
   goalId: string;
   year: number;
 }): Promise<CourseWeightsLookup | null> {
-  const goal = await prisma.goal.findUnique({
-    select: { details: true, examBlueprint: true, kind: true },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .select("details", "kind")
+    .include("examBlueprint")
+    .first();
 
   const blueprint = goal?.examBlueprint;
   const details = isJsonObject(goal?.details) ? goal.details : {};
@@ -104,10 +104,10 @@ async function copyToGoal({
     subjects: unknown;
   };
 }): Promise<void> {
-  const goal = await prisma.goal.findUnique({
-    select: { examBlueprint: true, language: true, userId: true },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .select("language", "userId")
+    .include("examBlueprint")
+    .first();
 
   if (!goal?.examBlueprint || goal.examBlueprint.id !== lookup.examBlueprintId) {
     return;
@@ -138,7 +138,7 @@ async function copyToGoal({
   const marker = { goalIds: [goalId], planInputs: true, userId: goal.userId };
 
   const saved = await writeLearnerChange(marker, async (tx) => {
-    const current = await tx.goal.findUnique({ where: { id: goalId } });
+    const current = await tx.orm.public.Goal.where({ id: goalId }).first();
     const details = isJsonObject(current?.details) ? current.details : {};
 
     if (
@@ -150,13 +150,16 @@ async function copyToGoal({
       return unchanged(false);
     }
 
-    const updated = await tx.$executeRaw`
+    const updated = await executeSql(
+      sql`
       UPDATE goals
       SET details = jsonb_set(details, '{courseWeights}', ${JSON.stringify(courseWeights)}::jsonb),
         updated_at = ${new Date()}
       WHERE id = ${goalId}::uuid
         AND details->'courseWeights' IS DISTINCT FROM ${JSON.stringify(courseWeights)}::jsonb
-    `;
+    `,
+      tx,
+    );
 
     if (updated === 0) {
       return unchanged(false);
@@ -186,15 +189,11 @@ export async function copyStoredCourseWeights({
   goalId: string;
   lookup: CourseWeightsLookup;
 }): Promise<boolean> {
-  const stored = await prisma.examCourseWeights.findUnique({
-    where: {
-      blueprintTargetYear: {
-        examBlueprintId: lookup.examBlueprintId,
-        targetKey: lookup.key,
-        year: lookup.year,
-      },
-    },
-  });
+  const stored = await prisma.orm.public.ExamCourseWeights.where({
+    examBlueprintId: lookup.examBlueprintId,
+    targetKey: lookup.key,
+    year: lookup.year,
+  }).first();
 
   if (!stored) {
     return false;
@@ -228,7 +227,7 @@ export async function recordCourseWeights({
 
   const found = finding.status === "found" && subjects.length === lookup.subjects.length;
 
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     await lockSourceBlueprint(tx, lookup.examBlueprintId);
 
     if (found) {
@@ -240,22 +239,24 @@ export async function recordCourseWeights({
       });
     }
 
-    await tx.examCourseWeights.createMany({
-      data: {
-        edition: found ? finding.edition : null,
-        examBlueprintId: lookup.examBlueprintId,
-        model: provenance.model,
-        promptVersion: provenance.promptVersion,
-        runId: provenance.runId,
-        sourceTitle: found ? finding.source.title : null,
-        sourceUrl: found ? finding.source.url : null,
-        status: found ? "found" : "unknown",
-        subjects: found ? subjects : [],
-        targetKey: lookup.key,
-        year: lookup.year,
-      },
-      skipDuplicates: true,
-    });
+    await tx.orm.public.ExamCourseWeights.createAndCount(
+      [
+        {
+          edition: found ? finding.edition : null,
+          examBlueprintId: lookup.examBlueprintId,
+          model: provenance.model,
+          promptVersion: provenance.promptVersion,
+          runId: provenance.runId,
+          sourceTitle: found ? finding.source.title : null,
+          sourceUrl: found ? finding.source.url : null,
+          status: found ? "found" : "unknown",
+          subjects: found ? subjects : [],
+          targetKey: lookup.key,
+          year: lookup.year,
+        },
+      ],
+      { onConflict: "skip" },
+    );
   });
 
   await copyStoredCourseWeights({ goalId, lookup });

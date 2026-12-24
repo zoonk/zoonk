@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -195,7 +195,7 @@ describe("what an approver reads", () => {
 
   it("tells an approver which lesson a question practices, and which question an answer explains", async () => {
     const { bankItem, lessonId, organizationId, owner } = await companyWorld();
-    const { title } = await prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } });
+    const { title } = await prisma.orm.public.Lesson.where({ id: lessonId }).firstOrThrow();
     await signInAs(owner);
 
     const options = ["Yes", "No"].map((text, index) => ({
@@ -376,7 +376,7 @@ describe(proposeBrandChanges, () => {
     expect(result).toMatchObject({ status: "invalid" });
 
     await expect(
-      prisma.contentFix.count({ where: { organizationId: world.organizationId } }),
+      countRows(prisma.orm.public.ContentFix.where({ organizationId: world.organizationId })),
     ).resolves.toBe(0);
   });
 

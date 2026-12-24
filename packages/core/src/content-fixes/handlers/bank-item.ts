@@ -1,15 +1,13 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, prisma, related } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
 import { PRIVATE_CONTENT, refuse } from "../_utils/resolved-change";
 
-export const QUESTION_READERS = {
-  select: {
-    retiredAt: true,
-    skill: { select: { ownerId: true, visibility: true } },
-    teamOnly: true,
-  },
-} as const;
+export const questionReaders = prisma.orm.public.Item.fragment((item) =>
+  item
+    .select("language", "retiredAt", "teamOnly")
+    .include("skill", (skill) => skill.select("ownerId", "visibility")),
+);
 
 /** Why what's written beside a practice question can't change. */
 export function questionPartProblem(
@@ -26,9 +24,9 @@ export function questionPartProblem(
 /** A team's question is its company's to change, never staff's or another learner's. */
 export function isPrivateQuestion(
   scope: FixScope,
-  item: { skill: { ownerId: string | null; visibility: string }; teamOnly: boolean },
+  item: { skill: { ownerId: string | null; visibility: string } | null; teamOnly: boolean },
 ): boolean {
-  return isPrivateTo(scope, item.skill) || (scope.kind === "staff" && item.teamOnly);
+  return isPrivateTo(scope, related(item.skill)) || (scope.kind === "staff" && item.teamOnly);
 }
 
 /**
@@ -43,13 +41,10 @@ export async function loadBankItem(
     scope,
   }: { allowAskedCheck?: boolean; id: string; scope: FixScope },
 ) {
-  const item = await db.item.findUnique({
-    include: {
-      _count: { select: { steps: { where: CURRENT_STEPS } } },
-      skill: { select: { ownerId: true, visibility: true } },
-    },
-    where: { id },
-  });
+  const item = await db.orm.public.Item.where({ id })
+    .include("skill", (skill) => skill.select("ownerId", "visibility"))
+    .include("steps", (steps) => steps.where(CURRENT_STEPS).count())
+    .first();
 
   if (!item) {
     return refuse(`No Item with id ${id}.`);
@@ -69,13 +64,13 @@ export async function loadBankItem(
     );
   }
 
-  if (item.format === "multipleChoice" && item._count.steps > 0) {
+  if (item.format === "multipleChoice" && item.steps > 0) {
     return allowAskedCheck
       ? { item, ok: true as const }
       : refuse("A lesson screen supplies this question. Fix the lesson screen.");
   }
 
-  return item._count.steps > 0
+  return item.steps > 0
     ? refuse(
         "A current lesson screen asks this question, so it stays asked: fix it in place with Item set in the same fix as that screen's Step set.",
       )

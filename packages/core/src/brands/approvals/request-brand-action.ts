@@ -48,18 +48,16 @@ export async function storeBrandAction(
   const isTool = actor.clientId !== DASHBOARD_CLIENT;
   const expiresAt = new Date(Date.now() + (isTool ? TOOL_REQUEST_MS : REQUEST_MS));
 
-  await prisma.verification.create({
-    data: {
-      expiresAt,
-      identifier: requestIdentifier(requestId),
-      value: JSON.stringify({
-        action: { input: bound.input, kind: action.kind },
-        ...(isTool && { clientId: actor.clientId }),
-        organizationId: actor.organizationId,
-        status: "waiting",
-        userId: actor.userId,
-      }),
-    },
+  await prisma.orm.public.Verification.create({
+    expiresAt,
+    identifier: requestIdentifier(requestId),
+    value: JSON.stringify({
+      action: { input: bound.input, kind: action.kind },
+      ...(isTool && { clientId: actor.clientId }),
+      organizationId: actor.organizationId,
+      status: "waiting",
+      userId: actor.userId,
+    }),
   });
 
   return {

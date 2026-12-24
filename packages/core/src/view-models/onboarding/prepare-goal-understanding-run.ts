@@ -1,5 +1,5 @@
 import "server-only";
-import { type OnboardingDraft } from "@zoonk/db";
+import { type OnboardingDraft, found, listOf } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getOnboardingDraftsCacheTag } from "../../cache/tags";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
@@ -47,7 +47,7 @@ export async function prepareGoalUnderstandingRun({
   }
 
   const cached =
-    draft.sourceIds.length > 0
+    listOf(draft.sourceIds).length > 0
       ? null
       : await findCompletableUnderstanding({
           language: draft.language,
@@ -69,7 +69,7 @@ export async function prepareGoalUnderstandingRun({
   }
 
   const admitted = await writeLearnerChange<Admission>({ userId: viewer.userId }, async (tx) => {
-    const current = await tx.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
+    const current = await tx.orm.public.OnboardingDraft.where({ id: draft.id }).firstOrThrow();
 
     // A draft whose run never started was paid for by its start; a run that already ran is paid again.
     const needsRun =
@@ -87,10 +87,12 @@ export async function prepareGoalUnderstandingRun({
     }
 
     // Clearing the run means a second retry of the same run, at once, finds nothing left to pay for.
-    const ready = await tx.onboardingDraft.update({
-      data: { runId: null, status: "understanding" },
-      where: { id: draft.id },
-    });
+    const ready = await found(
+      tx.orm.public.OnboardingDraft.where({ id: draft.id }).updateAll({
+        runId: null,
+        status: "understanding",
+      }),
+    );
 
     return { claimed: usage !== null, draft: ready, written: true };
   });

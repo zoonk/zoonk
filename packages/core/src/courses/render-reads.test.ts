@@ -24,7 +24,7 @@ describe("public catalog render reads", () => {
     "lesson home",
   ] as const)("reads %s without writing", async (name) => {
     const language = randomUUID().slice(0, 10);
-    const family = await prisma.courseFamily.create({ data: {} });
+    const family = await prisma.orm.public.CourseFamily.create({});
 
     const { chapters, course, organization, lessons } = await catalogCourseFixture({
       familyId: family.id,

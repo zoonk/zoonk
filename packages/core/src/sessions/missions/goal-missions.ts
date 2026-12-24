@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, and, prisma } from "@zoonk/db";
 import { type findActiveSubscription } from "../../auth/subscription";
 import {
   type UsageTotals,
@@ -54,10 +54,9 @@ async function isOnboardingDay({ goal, now }: Pick<GoalMissionInput, "goal" | "n
     return false;
   }
 
-  const onboarding = await prisma.onboardingMissions.findUnique({
-    select: { resolvedAt: true },
-    where: { userId: goal.userId },
-  });
+  const onboarding = await prisma.orm.public.OnboardingMissions.where({ userId: goal.userId })
+    .select("resolvedAt")
+    .first();
 
   if (!onboarding) {
     return false;
@@ -82,10 +81,9 @@ export async function endedOnboardingToday({
     return false;
   }
 
-  const onboarding = await prisma.onboardingMissions.findUnique({
-    select: { resolvedAt: true },
-    where: { userId: goal.userId },
-  });
+  const onboarding = await prisma.orm.public.OnboardingMissions.where({ userId: goal.userId })
+    .select("resolvedAt")
+    .first();
 
   return Boolean(
     onboarding?.resolvedAt &&
@@ -151,10 +149,7 @@ async function loadOutsideCandidates({
 
 /** A learner who took practice out of their plan isn't sent to practise by a mission either. */
 async function hasPracticeOff({ goal, now }: Pick<GoalMissionInput, "goal" | "now">) {
-  const plan = await prisma.plan.findUnique({
-    select: { settings: true },
-    where: { goalId: goal.id },
-  });
+  const plan = await prisma.orm.public.Plan.where({ goalId: goal.id }).select("settings").first();
 
   return (
     plan !== null &&
@@ -212,16 +207,17 @@ export async function loadMissionDocument({
     input.next,
     listed,
     listed.then((read) => loadOutsideCandidates({ ...input, items: read })),
-    prisma.studySession.findMany({
-      orderBy: { localDate: "desc" },
-      select: { missions: true },
-      take: RECENT_SESSIONS,
-      where: {
-        goalId: goal.id,
-        localDate: { lt: getActivityDay({ finishedAt: now, goal }) },
-        userId: goal.userId,
-      },
-    }),
+    prisma.orm.public.StudySession.where((row) =>
+      and(
+        row.goalId.eq(goal.id),
+        row.localDate.lt(getActivityDay({ finishedAt: now, goal })),
+        row.userId.eq(goal.userId),
+      ),
+    )
+      .orderBy((row) => row.localDate.desc())
+      .limit(RECENT_SESSIONS)
+      .select("missions")
+      .all(),
   ]);
 
   if (!next || next.status === "finished") {
@@ -254,10 +250,13 @@ export async function loadGoalMissionPicks(input: GoalMissionInput): Promise<Day
   const localDate = getActivityDay({ finishedAt: now, goal });
 
   const readDocument = async () => {
-    const record = await prisma.studySession.findUnique({
-      select: { missions: true },
-      where: { userGoalDate: { goalId: goal.id, localDate, userId: goal.userId } },
-    });
+    const record = await prisma.orm.public.StudySession.where({
+      goalId: goal.id,
+      localDate,
+      userId: goal.userId,
+    })
+      .select("missions")
+      .first();
 
     return readMissionDocument(record?.missions) ?? loadMissionDocument(input);
   };

@@ -1,4 +1,5 @@
 import "server-only";
+import { found, related } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getLearningProfileCacheTag } from "../cache/tags";
@@ -36,37 +37,39 @@ export async function decideTeachingChange({
   const { userId } = learner;
 
   const result = await writeLearnerChange<Outcome>({ userId }, async (tx) => {
-    const found = await tx.teachingChange.findFirst({
-      include: { figure: true, question: { select: { libraryStepId: true } } },
-      where: { goal: goalsOf(learner), id: changeId, question: { thread: { userId } }, userId },
-    });
+    const saved = await tx.orm.public.TeachingChange.where({ id: changeId, userId })
+      .where((row) => row.goal.some(goalsOf(learner)))
+      .where((row) => row.question.some((question) => question.thread.some({ userId })))
+      .include("figure")
+      .include("question", (question) => question.select("libraryStepId"))
+      .first();
 
-    const figure = toTutorFigureView(found?.figure ?? null);
+    const figure = toTutorFigureView(saved?.figure ?? null);
 
-    if (!found) {
+    if (!saved) {
       return unchanged({ status: "notFound" as const });
     }
 
-    const change = toTeachingChangeView({ change: found, figure });
+    const change = toTeachingChangeView({ change: saved, figure });
 
     if (change.status === decision.status) {
       return unchanged({ change, figure, status: "updated" as const });
     }
 
-    const { sayingId } = found;
+    const { sayingId } = saved;
 
     if (decision.status === "applied") {
       if (figure?.status === "drawing") {
         return unchanged({ status: "drawing" as const });
       }
 
-      const stepId = found.question.libraryStepId;
+      const stepId = related(saved.question).libraryStepId;
 
       if (!stepId || !change.canApply) {
         return unchanged({ status: "conflict" as const });
       }
 
-      const status = await applyTeachingChange({ change: found, stepId, tx });
+      const status = await applyTeachingChange({ change: saved, stepId, tx });
 
       if (status !== "applied") {
         return unchanged({ status: "conflict" as const });
@@ -76,16 +79,22 @@ export async function decideTeachingChange({
         return unchanged({ status: "conflict" as const });
       }
 
-      const another = await tx.teachingChange.findFirst({
-        select: { id: true },
-        where: { id: { not: changeId }, sayingId, status: "applied", userId },
-      });
+      const another = await tx.orm.public.TeachingChange.where({
+        sayingId,
+        status: "applied",
+        userId,
+      })
+        .where((row) => row.id.neq(changeId))
+        .select("id")
+        .first();
 
       if (another) {
-        await tx.teachingChange.update({
-          data: { decidedAt: new Date(), status: "undone" },
-          where: { id: changeId },
-        });
+        await found(
+          tx.orm.public.TeachingChange.where({ id: changeId }).updateAll({
+            decidedAt: new Date(),
+            status: "undone",
+          }),
+        );
       } else {
         await changeSaying(tx, { id: sayingId, text: null, userId });
       }

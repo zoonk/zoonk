@@ -1,6 +1,16 @@
 import "server-only";
 import { understandBrandNeed } from "@zoonk/ai/tasks/brands/understand-brand-need";
-import { type OnboardingDraft, type TransactionClient, prisma, sql } from "@zoonk/db";
+import {
+  type OnboardingDraft,
+  type TransactionClient,
+  and,
+  listOf,
+  or,
+  prisma,
+  queryRows,
+  related,
+  sql,
+} from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getOnboardingDraftsCacheTag } from "../../cache/tags";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
@@ -9,7 +19,8 @@ import { type ProblemIdentityRequest } from "../../library/identity/_utils/ident
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { listCompanyProducts } from "../products/list-company-products";
 import { pickProducts } from "../products/pick-products";
-import { OFFERED_PRODUCT } from "./_utils/answered-problem";
+import { isOfferedProduct } from "./_utils/answered-problem";
+import { type ProblemScope, findRecognized, listKnownProblems } from "./_utils/known-problems";
 import { findAnsweringProblemId } from "./_utils/merged-problems";
 import { hasPersonalDetails } from "./_utils/personal-details";
 import { loadRequestFiles } from "./_utils/request-files";
@@ -23,8 +34,8 @@ const PROBLEM_LOCK_NAMESPACE = 51_886;
 
 export type RequestDraft = Pick<
   OnboardingDraft,
-  "brandHoldId" | "id" | "language" | "sourceIds" | "status" | "userId"
->;
+  "brandHoldId" | "id" | "language" | "status" | "userId"
+> & { sourceIds: string[] };
 
 /** Internal workflow bridge: the request must have been admitted by its own person's start. */
 export async function recordRequestRun({
@@ -34,74 +45,38 @@ export async function recordRequestRun({
   draftId: string;
   runId: string;
 }): Promise<RequestDraft | null> {
-  await prisma.onboardingDraft.updateMany({
-    data: { runId },
-    where: { id: draftId, organizationId: { not: null } },
-  });
+  await prisma.orm.public.OnboardingDraft.where((row) =>
+    and(row.id.eq(draftId), row.organizationId.isNotNull()),
+  ).updateAndCount({ runId });
 
-  return prisma.onboardingDraft.findFirst({
-    select: {
-      brandHoldId: true,
-      id: true,
-      language: true,
-      sourceIds: true,
-      status: true,
-      userId: true,
-    },
-    where: { id: draftId, organizationId: { not: null } },
-  });
+  const draft = await prisma.orm.public.OnboardingDraft.where((row) =>
+    and(row.id.eq(draftId), row.organizationId.isNotNull()),
+  )
+    .select("brandHoldId", "id", "language", "sourceIds", "status", "userId")
+    .first();
+
+  return draft && { ...draft, sourceIds: listOf(draft.sourceIds) };
 }
 
 /** A long file says what it's about at its start, and more of it would match every product. */
 const MAX_MATCHED_CHARACTERS = 2000;
-
-/** What fits a prompt, the needs most people have first; the search finds any other. */
-const MAX_KNOWN_PROBLEMS = 150;
-
-/**
- * The needs people brought, in the words everyone reads, for a reading to recognize one more of. The
- * page's own suggestions stay out: they're wider than one need, and a reading that saw them sent
- * "put my static site online" to lessons on building a portfolio. The search and its judge reach them.
- */
-function listKnownProblems({ language, organizationId }: ProblemScope) {
-  return prisma.brandProblem.findMany({
-    orderBy: [{ onboardingDrafts: { _count: "desc" } }, { id: "asc" }],
-    select: { _count: { select: { products: true } }, answerable: true, id: true, title: true },
-    take: MAX_KNOWN_PROBLEMS,
-    where: { language, organizationId, starterPosition: null },
-  });
-}
-
-type KnownProblem = Awaited<ReturnType<typeof listKnownProblems>>[number];
-
-/**
- * The problem the reading recognized. A refused request has none, and one that's personal joins only
- * a problem that lacks nothing, since what this reading says about it can't be shared.
- */
-function findRecognized({
-  isPersonal,
-  outcome,
-  problem,
-}: {
-  isPersonal: boolean;
-  outcome: RequestReading["need"]["outcome"];
-  problem: KnownProblem | undefined;
-}): string | null {
-  const asks = outcome === "helps" || outcome === "beyond";
-  const isWhole = Boolean(problem?.answerable && problem._count.products > 0);
-
-  return problem && asks && (!isPersonal || isWhole) ? problem.id : null;
-}
 
 /**
  * Reads the person's words and file once. What others will read of it is only the need in general
  * words: one that still carries a detail of theirs is kept as theirs alone.
  */
 export async function readRequest(draftId: string): Promise<RequestReading | null> {
-  const draft = await prisma.onboardingDraft.findFirst({
-    include: { organization: { select: { name: true } }, user: { select: { name: true } } },
-    where: { id: draftId, organization: { brandSite: { removedAt: null } } },
-  });
+  const draft = await prisma.orm.public.OnboardingDraft.where((row) =>
+    and(
+      row.id.eq(draftId),
+      row.organization.some((organization) =>
+        organization.brandSite.some((brandSite) => brandSite.removedAt.isNull()),
+      ),
+    ),
+  )
+    .include("organization", (organization) => organization.select("name"))
+    .include("user", (user) => user.select("name"))
+    .first();
 
   if (!draft?.organizationId || !draft.organization) {
     return null;
@@ -153,7 +128,7 @@ export async function readRequest(draftId: string): Promise<RequestReading | nul
       companyText,
       ...offered.map(({ description, line, name }) => `${name} ${line ?? description}`),
     ].join("\n"),
-    names: [draft.user.name],
+    names: [related(draft.user).name],
     personText: [
       prompt,
       files?.whole ?? "",
@@ -179,17 +154,14 @@ export async function readRequest(draftId: string): Promise<RequestReading | nul
   };
 }
 
-type ProblemScope = { language: string; organizationId: string };
-
 async function findLatestProblemId(
   { language, organizationId }: ProblemScope,
   db: TransactionClient = prisma,
 ): Promise<string | null> {
-  const latest = await db.brandProblem.findFirst({
-    orderBy: { id: "desc" },
-    select: { id: true },
-    where: { language, organizationId },
-  });
+  const latest = await db.orm.public.BrandProblem.where({ language, organizationId })
+    .orderBy((row) => row.id.desc())
+    .select("id")
+    .first();
 
   return latest?.id ?? null;
 }
@@ -217,31 +189,34 @@ export async function saveProblem({
 }): Promise<SavedProblem> {
   const { language, organizationId, summary, title } = request;
 
-  return prisma.$transaction(async (tx) => {
+  return prisma.transaction(async (tx) => {
     const lockKey = `${organizationId}:${language}`;
 
-    await tx.$queryRaw(
+    await queryRows(
       sql`SELECT pg_advisory_xact_lock(${PROBLEM_LOCK_NAMESPACE}::int, hashtext(${lockKey}))::text`,
+      {},
+      tx,
     );
 
     if ((await findLatestProblemId({ language, organizationId }, tx)) !== latestId) {
       return { status: "searchAgain" };
     }
 
-    const problem = await tx.brandProblem.create({
-      data: {
-        ...toProvenanceData(reading.provenance),
-        answerable: reading.need.outcome === "helps",
-        identityKey: getProblemIdentityKey(title),
-        language,
-        organizationId,
-        products: { create: toProblemProducts(reading) },
-        summary,
-        title,
-      },
+    const { id: problemId } = await tx.orm.public.BrandProblem.select("id").create({
+      ...toProvenanceData(reading.provenance),
+      answerable: reading.need.outcome === "helps",
+      identityKey: getProblemIdentityKey(title),
+      language,
+      organizationId,
+      summary,
+      title,
     });
 
-    return { problemId: problem.id, status: "saved" };
+    await tx.orm.public.BrandProblemProduct.createAndCount(
+      toProblemProducts(reading).map((product) => ({ ...product, problemId })),
+    );
+
+    return { problemId, status: "saved" };
   });
 }
 
@@ -266,17 +241,16 @@ export async function linkHelpingProducts({
 
   const problemId = await findAnsweringProblemId(matchedId);
 
-  await prisma.$transaction(async (tx) => {
-    const { count } = await tx.brandProblem.updateMany({
-      data: { answerable: true },
-      where: { OR: [{ answerable: false }, { products: { none: {} } }], id: problemId },
-    });
+  await prisma.transaction(async (tx) => {
+    const count = await tx.orm.public.BrandProblem.where((row) =>
+      and(or(row.answerable.eq(false), row.products.none()), row.id.eq(problemId)),
+    ).updateAndCount({ answerable: true });
 
     if (count > 0) {
-      await tx.brandProblemProduct.createMany({
-        data: toProblemProducts(reading).map((product) => ({ ...product, problemId })),
-        skipDuplicates: true,
-      });
+      await tx.orm.public.BrandProblemProduct.createAndCount(
+        toProblemProducts(reading).map((product) => ({ ...product, problemId })),
+        { onConflict: "skip" },
+      );
     }
   });
 }
@@ -309,14 +283,15 @@ async function toUnderstanding({
   const problem =
     problemId === null || outcome === "unclear" || outcome === "unsafe"
       ? null
-      : await prisma.brandProblem.findUniqueOrThrow({
-          include: {
-            _count: { select: { products: true } },
-            course: { select: { archivedAt: true } },
-            products: { orderBy: { position: "asc" }, where: OFFERED_PRODUCT },
-          },
-          where: { id: problemId },
-        });
+      : await prisma.orm.public.BrandProblem.where({ id: problemId })
+          .include("course", (course) => course.select("archivedAt"))
+          .include("products", (products) =>
+            products.combine({
+              offered: products.where(isOfferedProduct).orderBy((row) => row.position.asc()),
+              total: products.count(),
+            }),
+          )
+          .firstOrThrow();
 
   if (!problem) {
     return toOwnUnderstanding(reading);
@@ -325,14 +300,14 @@ async function toUnderstanding({
   const { summary, title } = reading.need;
   const shown = { fileLine: reading.fileLine, need: { summary, title } };
 
-  const isOffered = problem._count.products === 0 || problem.products.length > 0;
+  const isOffered = problem.products.total === 0 || problem.products.offered.length > 0;
   const isAnswered = problem.answerable && isOffered && !problem.course?.archivedAt;
 
   return isAnswered
     ? {
         ...shown,
         isPersonal: false,
-        products: problem.products.map(({ line, productId }) => ({ line, productId })),
+        products: problem.products.offered.map(({ line, productId }) => ({ line, productId })),
         status: "helps",
       }
     : { ...shown, status: "beyond" };
@@ -358,10 +333,9 @@ export async function completeRequest({
   const { userId } = owner;
 
   await writeLearnerChange({ userId }, async (tx) => {
-    const { count } = await tx.onboardingDraft.updateMany({
-      data: { brandProblemId: problemId, status: "understood", understanding },
-      where: { id: draftId, status: { not: "understood" }, userId },
-    });
+    const count = await tx.orm.public.OnboardingDraft.where((row) =>
+      and(row.id.eq(draftId), row.status.neq("understood"), row.userId.eq(userId)),
+    ).updateAndCount({ brandProblemId: problemId, status: "understood", understanding });
 
     return count === 0 ? unchanged(null) : null;
   });
@@ -371,10 +345,10 @@ export async function completeRequest({
 }
 
 export async function failRequest(draftId: string): Promise<void> {
-  await prisma.onboardingDraft.updateMany({
-    data: { status: "failed" },
-    where: { id: draftId, status: "understanding" },
-  });
+  await prisma.orm.public.OnboardingDraft.where({
+    id: draftId,
+    status: "understanding",
+  }).updateAndCount({ status: "failed" });
 
   const owner = await readRequestOwner(draftId);
 

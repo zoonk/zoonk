@@ -1,4 +1,4 @@
-import { type Item, prisma } from "@zoonk/db";
+import { type Item, and, countRows, jsonAt, or, prisma } from "@zoonk/db";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { toOriginId } from "../../../content-fixes/_utils/origin-id";
 import { toJson } from "../../../content-fixes/_utils/resolved-change";
@@ -18,19 +18,22 @@ type SentQuestion = SentDraft["questions"][number];
 async function readAdded(organizationId: string, keys: readonly string[]) {
   const fixes =
     keys.length > 0
-      ? await prisma.contentFix.findMany({
-          orderBy: { id: "asc" },
-          select: { changes: true },
-          where: {
-            OR: keys.flatMap((key) => [
-              { unitId: key },
-              { changes: { array_contains: [{ op: "create", row: { originId: key } }] } },
-            ]),
-            organizationId,
-            status: "applied",
-            unit: "item",
-          },
+      ? await prisma.orm.public.ContentFix.where({
+          organizationId,
+          status: "applied",
+          unit: "item",
         })
+          .where((fix, tools) =>
+            or(
+              fix.unitId.in(keys),
+              ...keys.map((key) =>
+                jsonAt(tools, fix.changes).contains([{ op: "create", row: { originId: key } }]),
+              ),
+            ),
+          )
+          .orderBy((fix) => fix.id.asc())
+          .select("changes")
+          .all()
       : [];
 
   return new Map(
@@ -69,16 +72,19 @@ export async function readPracticed({
 
   const items =
     named.length > 0
-      ? await prisma.item.findMany({
-          include: {
-            answerExplanations: { orderBy: { id: "asc" }, where: { model: COMPANY_WRITER } },
-          },
-          where: {
-            ...practicedWith({ organizationId, skillIds }),
-            OR: [{ id: { in: named }, originId: null }, { originId: { in: named } }],
-            retiredAt: null,
-          },
-        })
+      ? await prisma.orm.public.Item.where(practicedWith({ organizationId, skillIds }))
+          .where((row) =>
+            and(
+              or(and(row.id.in(named), row.originId.isNull()), row.originId.in(named)),
+              row.retiredAt.isNull(),
+            ),
+          )
+          .include("answerExplanations", (answerExplanations) =>
+            answerExplanations
+              .where({ model: COMPANY_WRITER })
+              .orderBy((answerExplanation) => answerExplanation.id.asc()),
+          )
+          .all()
       : [];
 
   const asked = new Map(items.map((item) => [toOriginId(item), item]));
@@ -95,7 +101,7 @@ export async function readPracticed({
 type Practice = Awaited<ReturnType<typeof readPracticed>>;
 
 async function isTaken(id: string): Promise<boolean> {
-  return (await prisma.item.count({ where: { id } })) > 0;
+  return (await countRows(prisma.orm.public.Item.where({ id }))) > 0;
 }
 
 async function toNewQuestion({

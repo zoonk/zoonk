@@ -1,10 +1,12 @@
 import "server-only";
 import {
   type Attempt,
-  type AttemptWhereInput,
+  type Filter,
   type LearningEvent,
   type StudySessionBlock,
   type TransactionClient,
+  and,
+  jsonAt,
   prisma,
 } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
@@ -25,21 +27,20 @@ const MAX_SECONDS_PER_ANSWER = 180;
 
 const ANSWER_ID_SEPARATOR = ",";
 
-function findAnswers(tx: TransactionClient, where: AttemptWhereInput) {
-  return tx.attempt.findMany({
-    orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
-    select: {
-      answer: true,
-      answeredAt: true,
-      durationMs: true,
-      evidence: true,
-      id: true,
-      isCorrect: true,
-      itemId: true,
-      skillId: true,
-    },
-    where,
-  });
+function findAnswers(tx: TransactionClient, where: Filter<"Attempt">) {
+  return tx.orm.public.Attempt.where(where)
+    .orderBy([(row) => row.answeredAt.asc(), (row) => row.id.asc()])
+    .select(
+      "answer",
+      "answeredAt",
+      "durationMs",
+      "evidence",
+      "id",
+      "isCorrect",
+      "itemId",
+      "skillId",
+    )
+    .all();
 }
 
 export type PracticeAnswer = Awaited<ReturnType<typeof findAnswers>>[number];
@@ -56,13 +57,15 @@ export async function loadPracticeAnswers({
 }): Promise<PracticeAnswer[] | null> {
   const ids = [...new Set(answerIds)];
 
-  const answers = await findAnswers(prisma, {
-    answer: { not: "", path: ["practiceMistakeId"] },
-    answeredAt: { gte: since },
-    id: { in: ids },
-    studySessionId: null,
-    userId,
-  });
+  const answers = await findAnswers(prisma, (attempt, tools) =>
+    and(
+      jsonAt(tools, attempt.answer, ["practiceMistakeId"]).neq(""),
+      attempt.answeredAt.gte(since),
+      attempt.id.in(ids),
+      attempt.studySessionId.isNull(),
+      attempt.userId.eq(userId),
+    ),
+  );
 
   if (answers.length !== ids.length) {
     return null;
@@ -77,11 +80,13 @@ export function loadRecordedBlockPractice(
   block: StudySessionBlock,
   userId: string,
 ) {
-  return findAnswers(tx, {
-    answer: { equals: block.id, path: ["practiceBlockId"] },
-    studySessionId: null,
-    userId,
-  });
+  return findAnswers(tx, (attempt, tools) =>
+    and(
+      jsonAt(tools, attempt.answer, ["practiceBlockId"]).eq(block.id),
+      attempt.studySessionId.isNull(),
+      attempt.userId.eq(userId),
+    ),
+  );
 }
 
 function readRunAnswerIds(event: Pick<LearningEvent, "contentIds">): string[] {
@@ -102,7 +107,7 @@ export function getPracticeGlasses(answers: readonly PracticeAnswer[]): string[]
 }
 
 export function readFixedMistakeIds(answer: Attempt["answer"]): string[] {
-  if (typeof answer !== "object" || answer === null || Array.isArray(answer)) {
+  if (!isJsonObject(answer)) {
     return [];
   }
 
@@ -122,20 +127,25 @@ export function loadCountedRuns(
   tx: TransactionClient,
   { since, userId }: { since: Date; userId: string },
 ) {
-  return tx.learningEvent.findMany({
-    orderBy: { id: "asc" },
-    select: {
-      brainPower: true,
-      contentIds: true,
-      correctAnswers: true,
-      endedAt: true,
-      id: true,
-      incorrectAnswers: true,
-      localDate: true,
-      seconds: true,
-    },
-    where: { endedAt: { gte: since }, lessonKind: MISTAKE_PRACTICE_LEDGER_KIND, userId },
-  });
+  return tx.orm.public.LearningEvent.where((row) =>
+    and(
+      row.endedAt.gte(since),
+      row.lessonKind.eq(MISTAKE_PRACTICE_LEDGER_KIND),
+      row.userId.eq(userId),
+    ),
+  )
+    .orderBy((row) => row.id.asc())
+    .select(
+      "brainPower",
+      "contentIds",
+      "correctAnswers",
+      "endedAt",
+      "id",
+      "incorrectAnswers",
+      "localDate",
+      "seconds",
+    )
+    .all();
 }
 
 type CountedRun = Awaited<ReturnType<typeof loadCountedRuns>>[number];
@@ -158,7 +168,9 @@ export async function matchRun(
 
   const runAnswers = members.isSubsetOf(ids)
     ? credited.filter(({ id }) => members.has(id))
-    : await findAnswers(tx, { id: { in: [...members] }, userId });
+    : await findAnswers(tx, (attempt) =>
+        and(attempt.id.in([...members]), attempt.userId.eq(userId)),
+      );
 
   return { fresh, run: run ?? null, runAnswers };
 }

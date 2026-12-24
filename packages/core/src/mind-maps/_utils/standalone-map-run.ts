@@ -6,7 +6,11 @@ import { resolveDrawing } from "./drawing-run";
 export async function requestIsActive({ id, runId }: Pick<LearnerMindMap, "id" | "runId">) {
   if (
     !runId &&
-    (await prisma.followUp.findFirst({ where: { failedAt: null, key: id, kind: "makeMindMap" } }))
+    (await prisma.orm.public.FollowUp.where({
+      failedAt: null,
+      key: id,
+      kind: "makeMindMap",
+    }).first())
   ) {
     return true;
   }
@@ -15,10 +19,13 @@ export async function requestIsActive({ id, runId }: Pick<LearnerMindMap, "id" |
 }
 
 async function waitingForDrawing(mindMapId: string) {
-  const maker = await prisma.learnerMindMap.findFirst({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    where: { mindMapId, origin: "made", status: "linked" },
-  });
+  const maker = await prisma.orm.public.LearnerMindMap.where({
+    mindMapId,
+    origin: "made",
+    status: "linked",
+  })
+    .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+    .first();
 
   return maker && requestIsActive(maker);
 }
@@ -43,15 +50,15 @@ export async function resolveStandaloneMap(map: MindMap, releaseEnded = false): 
     id,
     kind: "standalone",
     releaseEnded,
-    reload: () => prisma.mindMap.findUnique({ where: { id } }),
+    reload: () => prisma.orm.public.MindMap.where({ id }).first(),
     row: map,
   });
 }
 
 export async function releaseEndedDrawing(
-  where: { id: string } | { languageIdentity: { identityKey: string; language: string } },
+  where: { id: string } | { identityKey: string; language: string },
 ) {
-  const map = await prisma.mindMap.findUnique({ where: { ...where, status: "running" } });
+  const map = await prisma.orm.public.MindMap.where(where).where({ status: "running" }).first();
 
   if (map) {
     await resolveStandaloneMap(map, true);

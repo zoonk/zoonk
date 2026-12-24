@@ -35,11 +35,10 @@ describe(placeChaptersAfter, () => {
       ],
     });
 
-    const placements = await prisma.courseChapter.findMany({
-      orderBy: { position: "asc" },
-      select: { chapterId: true },
-      where: { courseId: course.id },
-    });
+    const placements = await prisma.orm.public.CourseChapter.where({ courseId: course.id })
+      .orderBy((row) => row.position.asc())
+      .select("chapterId")
+      .all();
 
     expect(placements.map((placement) => placement.chapterId)).toStrictEqual(
       [greetings, sounds, lodging, problems, checkout].map((chapter) => chapter?.id),

@@ -1,5 +1,5 @@
 import "server-only";
-import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
+import { type ExamBlueprint, type Goal, jsonAt, prisma, queryRows, sql } from "@zoonk/db";
 import { examReportsSql } from "@zoonk/db/anonymous-records";
 import { isJsonObject } from "@zoonk/utils/json";
 import {
@@ -83,13 +83,22 @@ async function loadReports({
 
   const scales = scale === "percent" ? ["percent", "points"] : [scale];
 
-  const rows = await prisma.$queryRaw<ReportRow[]>`
+  const rows = await queryRows(
+    sql`
     SELECT score, scale, max_score AS "maxScore", estimate_low AS "estimateLow",
       estimate_high AS "estimateHigh"
     FROM ${examReportsSql(examBlueprintId)} r
     WHERE scale = ANY(${scales}::text[])
     ORDER BY reported_at DESC
-    LIMIT ${CALIBRATION_REPORTS}`;
+    LIMIT ${CALIBRATION_REPORTS}`,
+    {
+      estimateHigh: "pg/float8@1",
+      estimateLow: "pg/float8@1",
+      maxScore: { codecId: "pg/float8@1", nullable: true },
+      scale: "pg/text@1",
+      score: "pg/float8@1",
+    },
+  );
 
   return rows.flatMap((row) => toReportedResult(row));
 }
@@ -100,27 +109,31 @@ async function loadExamScale(
 ): Promise<ExamScale | null> {
   const blueprint =
     knownBlueprint === undefined && goal.examBlueprintId
-      ? await prisma.examBlueprint.findUnique({
-          select: { identityKey: true, name: true },
-          where: { id: goal.examBlueprintId },
-        })
+      ? await prisma.orm.public.ExamBlueprint.where({ id: goal.examBlueprintId })
+          .select("identityKey", "name")
+          .first()
       : (knownBlueprint ?? null);
 
   return getExamScale({ blueprint, goal });
 }
 
 function loadRecentMocks(goalId: string, completeObjective: boolean) {
-  return prisma.mockExam.findMany({
-    orderBy: { finishedAt: "desc" },
-    select: { conditions: true, finishedAt: true, result: true },
-    take: RECENT_MOCKS,
-    where: {
-      goalId,
-      result: { gt: 0, path: ["total"] },
-      status: HANDED_IN,
-      ...(completeObjective && { conditions: { equals: true, path: ["fullLength"] } }),
-    },
-  });
+  return prisma.orm.public.MockExam.where(HANDED_IN)
+    .where({ goalId })
+    .where((mock, { fns }) =>
+      fns.raw`jsonb_typeof(${mock.result} #> '{total}') = 'number' AND (${mock.result} #> '{total}') > '0'::jsonb`.returns(
+        "pg/bool@1",
+      ),
+    )
+    .with(
+      (query) =>
+        completeObjective &&
+        query.where((mock, tools) => jsonAt(tools, mock.conditions, ["fullLength"]).eq(true)),
+    )
+    .orderBy((mock) => mock.finishedAt.desc())
+    .limit(RECENT_MOCKS)
+    .select("conditions", "finishedAt", "result")
+    .all();
 }
 
 type RecentMock = Awaited<ReturnType<typeof loadRecentMocks>>[number];

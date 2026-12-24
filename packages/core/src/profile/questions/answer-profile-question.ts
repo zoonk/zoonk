@@ -1,5 +1,6 @@
-import "server-only";
 import { isDeepStrictEqual } from "node:util";
+import "server-only";
+import { listOf } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
@@ -101,7 +102,7 @@ export async function answerProfileQuestion({
                 locale,
                 picks: existing.answer.picks,
                 question: "tools",
-                suggestedTools: state.profile?.suggestedTools,
+                suggestedTools: listOf(state.profile?.suggestedTools ?? null),
               }),
             })
           : submitted;

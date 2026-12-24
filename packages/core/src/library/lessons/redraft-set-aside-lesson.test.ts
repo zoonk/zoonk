@@ -29,10 +29,9 @@ function setAsideLesson(attrs: Parameters<typeof libraryLessonFixture>[0] = {}) 
 }
 
 function readLesson(lessonId: string) {
-  return prisma.lesson.findUniqueOrThrow({
-    select: { contentRunId: true, contentStatus: true, heldBackDrafts: true, setAsideAt: true },
-    where: { id: lessonId },
-  });
+  return prisma.orm.public.Lesson.where({ id: lessonId })
+    .select("contentRunId", "contentStatus", "heldBackDrafts", "setAsideAt")
+    .firstOrThrow();
 }
 
 describe(approveSetAsideRedraft, () => {
@@ -115,18 +114,18 @@ describe(releaseSetAsideLesson, () => {
       setAsideAt: null,
     });
 
-    const marked = await prisma.plan.findUniqueOrThrow({ where: { id: dependent.id } });
+    const marked = await prisma.orm.public.Plan.where({ id: dependent.id }).firstOrThrow();
 
     expect(marked.inputVersion).toBe(dependent.inputVersion + 1);
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: unrelated.id } }),
+      prisma.orm.public.Plan.where({ id: unrelated.id }).firstOrThrow(),
     ).resolves.toMatchObject({ inputVersion: unrelated.inputVersion });
 
     await releaseSetAsideLesson(lesson.id);
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: dependent.id } }),
+      prisma.orm.public.Plan.where({ id: dependent.id }).firstOrThrow(),
     ).resolves.toMatchObject({ inputVersion: marked.inputVersion });
   });
 });

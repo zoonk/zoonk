@@ -31,10 +31,11 @@ export async function revokeCliLoginsForAdmin({
 
   const where = { clientId: CLI_CLIENT_ID, userId };
 
-  const [accessTokens, refreshTokens] = await prisma.$transaction([
-    prisma.oauthAccessToken.deleteMany({ where }),
-    prisma.oauthRefreshToken.deleteMany({ where }),
-  ]);
+  const revoked = await prisma.transaction(async (tx) => {
+    const accessTokens = await tx.orm.public.OauthAccessToken.where(where).deleteAndCount();
+    const refreshTokens = await tx.orm.public.OauthRefreshToken.where(where).deleteAndCount();
+    return accessTokens + refreshTokens;
+  });
 
-  return { status: accessTokens.count + refreshTokens.count > 0 ? "ready" : "notFound" };
+  return { status: revoked > 0 ? "ready" : "notFound" };
 }

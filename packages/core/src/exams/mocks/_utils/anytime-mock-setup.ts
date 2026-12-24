@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, and, jsonAt, prisma } from "@zoonk/db";
 import { readDatabaseFacts } from "../../../_utils/read-database-facts";
 import { loadGoalSkillIds } from "../../../learner/_utils/goal-skill-graph";
 import { type SavedPlan } from "../../../learner/facts/saved-plan";
@@ -169,17 +169,18 @@ export async function findRunningAnytimeMock({
   now?: Date | Promise<Date>;
   userId: string;
 }) {
-  const active = await client.mockExam.findMany({
-    include: { answers: { select: { answer: true } } },
-    orderBy: { startedAt: "desc" },
-    where: {
-      blockId: null,
-      conditions: { equals: "practice", path: ["purpose"] },
-      goalId,
-      status: "active",
-      userId,
-    },
-  });
+  const active = await client.orm.public.MockExam.where((row, tools) =>
+    and(
+      row.blockId.isNull(),
+      jsonAt(tools, row.conditions, ["purpose"]).eq("practice"),
+      row.goalId.eq(goalId),
+      row.status.eq("active"),
+      row.userId.eq(userId),
+    ),
+  )
+    .orderBy((row) => row.startedAt.desc())
+    .include("answers", (answers) => answers.select("answer"))
+    .all();
 
   const instant = requestInstant === undefined ? undefined : await requestInstant;
   const now = instant?.getTime() ?? Date.now();
@@ -192,7 +193,7 @@ export async function loadMockSkillIds(
 ): Promise<string[]> {
   const [plan, lessonSkillIds] = await readDatabaseFacts(
     client,
-    () => client.plan.findUnique({ select: { graph: true }, where: { goalId } }),
+    () => client.orm.public.Plan.where({ goalId }).select("graph").first(),
     () => loadGoalSkillIds(goalId, client),
   );
 

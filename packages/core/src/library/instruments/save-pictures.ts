@@ -19,21 +19,22 @@ export async function savePictures(
     return new Map();
   }
 
-  await tx.mediaAsset.createMany({
-    data: pictures.map((picture) => ({
+  await tx.orm.public.MediaAsset.createAndCount(
+    pictures.map((picture) => ({
       ...picture,
       ...toProvenanceData(provenance),
       kind: "image" as const,
       mimeType: "image/webp",
       reuseKey: reuseKeyOf(picture),
     })),
-    skipDuplicates: true,
-  });
+    { onConflict: "skip" },
+  );
 
-  const rows = await tx.mediaAsset.findMany({
-    select: { id: true, url: true },
-    where: { reuseKey: { in: pictures.map((picture) => reuseKeyOf(picture)) } },
-  });
+  const rows = await tx.orm.public.MediaAsset.where((row) =>
+    row.reuseKey.in(pictures.map((picture) => reuseKeyOf(picture))),
+  )
+    .select("id", "url")
+    .all();
 
   return new Map(rows.map((row) => [row.url, row.id]));
 }

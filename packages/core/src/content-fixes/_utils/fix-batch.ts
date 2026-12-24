@@ -72,7 +72,9 @@ async function feedbackProblems(proposals: readonly ProposedFix[]): Promise<stri
 
   const found =
     ids.length > 0
-      ? await prisma.feedback.findMany({ select: { id: true }, where: { id: { in: ids } } })
+      ? await prisma.orm.public.Feedback.where((row) => row.id.in(ids))
+          .select("id")
+          .all()
       : [];
 
   const known = new Set(found.map((feedback) => feedback.id));
@@ -152,15 +154,15 @@ export async function storeBatch<Refused = never>({
   const batchId = randomUUID();
   const now = new Date();
 
-  return prisma.$transaction(async (tx) => {
+  return prisma.transaction(async (tx) => {
     const refused = await admit?.(tx);
 
     if (refused) {
       return refused;
     }
 
-    const created = await tx.contentFix.createManyAndReturn({
-      data: batch.map(({ fix, proposal }, index) => {
+    const created = await tx.orm.public.ContentFix.createAll(
+      batch.map(({ fix, proposal }, index) => {
         const media = toMedia(fix, scope.kind === "company");
         const isOwed = media.some(({ result }) => result === null);
 
@@ -183,7 +185,7 @@ export async function storeBatch<Refused = never>({
           unitId: fix.unit.id,
         };
       }),
-    });
+    );
 
     if (proposer.userId) {
       await oweFollowUps({
@@ -204,26 +206,17 @@ export async function storeBatch<Refused = never>({
 type RevertTarget = { batchId?: string; fixId?: string };
 
 async function findApplied(input: RevertTarget, scope: FixScope) {
-  const found = await prisma.contentFix.findMany({
-    orderBy: { id: "asc" },
-    select: {
-      batchId: true,
-      changes: true,
-      decidedAt: true,
-      id: true,
-      media: true,
-      revertedBy: {
-        select: { id: true },
-        take: 1,
-        where: { status: { in: ["proposed", "approved", "applied"] } },
-      },
-      status: true,
-    },
-    where: {
-      ...ofScope(scope),
-      ...(input.fixId ? { id: input.fixId } : { batchId: input.batchId ?? "" }),
-    },
-  });
+  const found = await prisma.orm.public.ContentFix.where(ofScope(scope))
+    .where(input.fixId ? { id: input.fixId } : { batchId: input.batchId ?? "" })
+    .orderBy((row) => row.id.asc())
+    .select("batchId", "changes", "decidedAt", "id", "media", "status")
+    .include("revertedBy", (revertedBy) =>
+      revertedBy
+        .where((fix) => fix.status.in(["proposed", "approved", "applied"]))
+        .limit(1)
+        .select("id"),
+    )
+    .all();
 
   const fixes = scope.kind === "company" ? await withoutTeamOnly(found, scope) : found;
   const name = input.fixId ? `fix ${input.fixId}` : `batch ${input.batchId ?? ""}`;

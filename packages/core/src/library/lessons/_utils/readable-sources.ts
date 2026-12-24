@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and } from "@zoonk/db";
 import { getContentOwner } from "../../_utils/content-organization";
 
 /** A lesson that read private material is only for whoever may read that material. */
@@ -11,19 +11,19 @@ export async function assertLessonSourcesReadable(
     return;
   }
 
-  const privateSources = await tx.source.findMany({
-    select: { organizationId: true, ownerId: true },
-    where: { id: { in: [...new Set(sourceIds)] }, visibility: "private" },
-  });
+  const privateSources = await tx.orm.public.Source.where((row) =>
+    and(row.id.in([...new Set(sourceIds)]), row.visibility.eq("private")),
+  )
+    .select("organizationId", "ownerId")
+    .all();
 
   if (privateSources.length === 0) {
     return;
   }
 
-  const lesson = await tx.lesson.findUniqueOrThrow({
-    select: { organizationId: true, ownerId: true, visibility: true },
-    where: { id: lessonId },
-  });
+  const lesson = await tx.orm.public.Lesson.where({ id: lessonId })
+    .select("organizationId", "ownerId", "visibility")
+    .firstOrThrow();
 
   const { organizationId, teamOnly } = getContentOwner(lesson);
 

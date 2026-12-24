@@ -17,16 +17,16 @@ export async function linkGoalToProduct({
   goalId: string;
   link: GoalProductLink | null;
 }): Promise<boolean> {
-  const goal = await prisma.goal.findUnique({ select: { userId: true }, where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).select("userId").first();
 
   if (!goal) {
     return false;
   }
 
   return writeLearnerChange({ goalIds: [goalId], userId: goal.userId }, async (tx) => {
-    const { count } = await tx.goal.updateMany({
-      data: { productCheckedAt: new Date(), ...link },
-      where: { id: goalId },
+    const count = await tx.orm.public.Goal.where({ id: goalId }).updateAndCount({
+      productCheckedAt: new Date(),
+      ...link,
     });
 
     return count > 0 ? true : unchanged(false);

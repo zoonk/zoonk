@@ -1,6 +1,6 @@
 import "server-only";
 import { type ExamDaysFinding } from "@zoonk/ai/tasks/research/find-exam-days";
-import { prisma } from "@zoonk/db";
+import { executeSql, found, prisma, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
@@ -37,11 +37,14 @@ export const WEEKLY_INTERVAL_DAYS = 1;
 
 /** Learners booking their own day get nothing from the organizer's timetable. */
 async function hasOrganizerDayGoals(examBlueprintId: string): Promise<boolean> {
-  const goals = await prisma.goal.findMany({
-    select: { details: true },
-    take: GOALS_CHECKED,
-    where: { examBlueprintId, kind: "exam", status: "active" },
-  });
+  const goals = await prisma.orm.public.Goal.where({
+    examBlueprintId,
+    kind: "exam",
+    status: "active",
+  })
+    .limit(GOALS_CHECKED)
+    .select("details")
+    .all();
 
   return goals.some(
     (goal) =>
@@ -61,7 +64,7 @@ async function claimExamDaysLookup({
   const interval = weekly ? WEEKLY_INTERVAL_DAYS : RESEARCH_INTERVAL_DAYS;
   const claimedBefore = new Date(now.getTime() - interval * MS_PER_DAY);
 
-  const claimed = await prisma.$executeRaw`
+  const claimed = await executeSql(sql`
     UPDATE exam_blueprints
     SET edition = jsonb_set(
       COALESCE(edition, '{}'::jsonb),
@@ -76,7 +79,7 @@ async function claimExamDaysLookup({
         edition->'expectedFrom'->>'claimedAt' IS NULL
         OR (edition->'expectedFrom'->>'claimedAt')::timestamptz <= ${claimedBefore}
       )
-  `;
+  `);
 
   return claimed === 1;
 }
@@ -115,7 +118,7 @@ export async function findExamDaysLookup({
   examBlueprintId: string;
   weekly?: boolean;
 }): Promise<ExamDaysLookup | null> {
-  const blueprint = await prisma.examBlueprint.findUnique({ where: { id: examBlueprintId } });
+  const blueprint = await prisma.orm.public.ExamBlueprint.where({ id: examBlueprintId }).first();
 
   if (!blueprint) {
     return null;
@@ -188,11 +191,11 @@ function applyFinding({
 }): { change: ExamDaysChange; edition: ExamEdition } {
   const basis = edition.expectedFrom?.dates ?? [];
 
-  const found = toFound({ sourceId, stated });
+  const foundDays = toFound({ sourceId, stated });
 
   const checked = {
     ...edition,
-    expectedFrom: { ...edition.expectedFrom, checkedAt, dates: basis, found },
+    expectedFrom: { ...edition.expectedFrom, checkedAt, dates: basis, found: foundDays },
   };
 
   const examDays = edition.dates.filter((date) => date.kind === "exam");
@@ -264,22 +267,20 @@ async function readOfficialText({
   sourceId: string;
 }): Promise<{ contentHash: string; text: string | null } | null> {
   const [source, blueprint] = await Promise.all([
-    prisma.source.findUnique({
-      select: { contentHash: true, extractedText: true, url: true },
-      where: { id: sourceId },
-    }),
-    prisma.examBlueprint.findUnique({
-      select: { edition: true, source: { select: { url: true } } },
-      where: { id: examBlueprintId },
-    }),
+    prisma.orm.public.Source.where({ id: sourceId })
+      .select("contentHash", "extractedText", "url")
+      .first(),
+    prisma.orm.public.ExamBlueprint.where({ id: examBlueprintId })
+      .select("edition")
+      .include("source", (sourceRow) => sourceRow.select("url"))
+      .first(),
   ]);
 
   const edition = examEditionSchema.safeParse(blueprint?.edition).data;
 
-  const read = await prisma.source.findMany({
-    select: { url: true },
-    where: { id: { in: edition?.sourceIds ?? [] } },
-  });
+  const read = await prisma.orm.public.Source.where((row) => row.id.in(edition?.sourceIds ?? []))
+    .select("url")
+    .all();
 
   const knownUrls = [
     edition?.noticeUrl ?? null,
@@ -316,9 +317,9 @@ export async function recordExamDays({
 
   const text = official?.text ?? null;
 
-  const change = await prisma.$transaction(async (tx) => {
+  const change = await prisma.transaction(async (tx) => {
     await lockSourceBlueprint(tx, examBlueprintId);
-    const blueprint = await tx.examBlueprint.findUnique({ where: { id: examBlueprintId } });
+    const blueprint = await tx.orm.public.ExamBlueprint.where({ id: examBlueprintId }).first();
 
     if (!blueprint) {
       return null;
@@ -339,13 +340,12 @@ export async function recordExamDays({
       stated,
     });
 
-    await tx.examBlueprint.update({
-      data: {
+    await found(
+      tx.orm.public.ExamBlueprint.where({ id: examBlueprintId }).updateAll({
         edition: applied.edition,
         ...(applied.change === "days" ? toDateColumns({ edition: applied.edition }) : {}),
-      },
-      where: { id: examBlueprintId },
-    });
+      }),
+    );
 
     if (applied.change) {
       await requireExamWording(tx, examBlueprintId, { deferred, published: true });

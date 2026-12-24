@@ -1,7 +1,7 @@
 import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { generateLevelTestConfirmations } from "@zoonk/ai/tasks/language/level-test-confirmations";
-import { type LanguageLevelTest, prisma } from "@zoonk/db";
+import { found, prisma, queryRows, sql, toJson } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type FollowUp } from "../../follow-ups/follow-up-contract";
 import { cleanLevelTestQuestions } from "./_utils/clean-level-test-questions";
@@ -22,16 +22,15 @@ export async function readLevelTestCheckShortage({
   userId,
 }: Replenishment & { userId: string }) {
   const [goal, row] = await Promise.all([
-    prisma.goal.findFirst({
-      select: { details: true },
-      where: {
-        id: goalId,
-        kind: "language",
-        language: pair.language,
-        targetLanguage: pair.targetLanguage,
-        userId,
-      },
-    }),
+    prisma.orm.public.Goal.where({
+      id: goalId,
+      kind: "language",
+      language: pair.language,
+      targetLanguage: pair.targetLanguage,
+      userId,
+    })
+      .select("details")
+      .first(),
     findBankRow(pair),
   ]);
 
@@ -87,11 +86,15 @@ export function appendLevelTestChecks({
   confirmations: Omit<LevelTestConfirmation, "id">[];
   batchId: string;
 }): Promise<string[]> {
-  return prisma.$transaction(async (tx) => {
-    const [row] = await tx.$queryRaw<Pick<LanguageLevelTest, "content">[]>`
+  return prisma.transaction(async (tx) => {
+    const [row] = await queryRows(
+      sql`
       SELECT content FROM language_level_tests
       WHERE language = ${pair.language} AND target_language = ${pair.targetLanguage}
-      FOR UPDATE`;
+      FOR UPDATE`,
+      { content: "pg/jsonb@1" },
+      tx,
+    );
 
     const saved = readBank(row ?? null)?.confirmations;
 
@@ -124,14 +127,13 @@ export function appendLevelTestChecks({
       throw new Error("The level check writer did not return two new questions in each skill.");
     }
 
-    await tx.languageLevelTest.update({
-      data: {
+    await found(
+      tx.orm.public.LanguageLevelTest.where(pair).updateAll({
         audioFailures: 0,
         audioOwedAt: new Date(),
-        content: { ...row.content, confirmations: [...saved, ...fresh], voicing: true },
-      },
-      where: { languagePair: pair },
-    });
+        content: toJson({ ...row.content, confirmations: [...saved, ...fresh], voicing: true }),
+      }),
+    );
 
     return fresh.filter(({ skill }) => skill === "listening").map(({ passage }) => passage);
   });

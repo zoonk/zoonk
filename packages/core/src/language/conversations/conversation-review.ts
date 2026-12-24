@@ -1,3 +1,4 @@
+import { listOf } from "@zoonk/db";
 import "server-only";
 import { type CefrLevel, isCefrLevel } from "@zoonk/utils/cefr";
 import { z } from "zod";
@@ -116,10 +117,11 @@ async function keepReview({
   await writeLearnerChange({ userId }, async (transaction) => {
     await lockUsageForViewer({ transaction, userId });
 
-    const { count } = await transaction.languageConversation.updateMany({
-      data: { feedback, ...provenance },
-      where: { id: conversationId, reviewRunId: runId, status: "ready" },
-    });
+    const count = await transaction.orm.public.LanguageConversation.where({
+      id: conversationId,
+      reviewRunId: runId,
+      status: "ready",
+    }).updateAndCount({ feedback, ...provenance });
 
     return count === 0 ? unchanged(null) : null;
   });
@@ -223,7 +225,7 @@ export async function settleConversationReview({
   const feedback = review?.feedback ?? null;
 
   const objectivesMet = getFinishedParts({
-    objectivesMet: owned.row.objectivesMet,
+    objectivesMet: listOf(owned.row.objectivesMet),
     scenario,
     turns,
   });

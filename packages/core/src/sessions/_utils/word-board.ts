@@ -1,4 +1,4 @@
-import { type Attempt, type TransactionClient } from "@zoonk/db";
+import { type Attempt, type TransactionClient, queryRows, sql } from "@zoonk/db";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { type WordBoard } from "../block-payload";
 import { type QuestionAnswer } from "../contract";
@@ -64,10 +64,14 @@ export async function scheduleMeanings({
   const missed = new Set(misses.map(({ left }) => left));
 
   // A vocabulary merge moves the schedule under the word lock. Never recreate a retired id.
-  const active = await tx.$queryRaw<{ id: string }[]>`
+  const active = await queryRows(
+    sql`
     SELECT id FROM words WHERE id = ANY(${board.pairs.map((pair) => pair.wordId)}::uuid[])
     ORDER BY id FOR KEY SHARE
-  `;
+  `,
+    { id: "pg/text@1" },
+    tx,
+  );
 
   await Promise.all(
     board.pairs.map(async (pair, index) => {
@@ -95,11 +99,13 @@ export async function scheduleMeanings({
 
       // Two goals can freeze the same due word. Only the first answer moves that schedule.
       return pair.reviewedAt
-        ? tx.wordMeaningReview.updateMany({
-            data,
-            where: { ...identity, lastReviewedAt: new Date(pair.reviewedAt) },
-          })
-        : tx.wordMeaningReview.createMany({ data: { ...identity, ...data }, skipDuplicates: true });
+        ? tx.orm.public.WordMeaningReview.where({
+            ...identity,
+            lastReviewedAt: new Date(pair.reviewedAt),
+          }).updateAndCount(data)
+        : tx.orm.public.WordMeaningReview.createAndCount([{ ...identity, ...data }], {
+            onConflict: "skip",
+          });
     }),
   );
 }

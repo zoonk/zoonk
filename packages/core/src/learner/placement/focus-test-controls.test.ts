@@ -20,13 +20,13 @@ describe(updateFocusTest, () => {
       status: "ready",
     });
 
-    const first = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const first = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
     await dismiss();
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      details: first.details,
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ details: first.details });
   });
 
   it("has no controls for a goal that isn't an exam, or for another learner's", async () => {

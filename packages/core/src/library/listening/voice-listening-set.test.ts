@@ -4,7 +4,7 @@ import {
   joinListeningParts,
   voiceListeningPart,
 } from "@zoonk/ai/tasks/audio/voice-listening-script";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { blobStoreFixture } from "@zoonk/testing/fixtures/blobs";
 import { listeningContent, listeningSetFixture } from "@zoonk/testing/fixtures/listening";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -120,10 +120,9 @@ describe("listening recording preparation", () => {
     await expect(publishListeningRecording(publication)).rejects.toThrow("Upload unavailable");
     await expect(publishListeningRecording(publication)).resolves.toBe(true);
 
-    const published = await prisma.itemSet.findUniqueOrThrow({
-      include: { mediaAsset: true },
-      where: { id: set.id },
-    });
+    const published = await prisma.orm.public.ItemSet.where({ id: set.id })
+      .include("mediaAsset")
+      .firstOrThrow();
 
     expect(published.mediaAsset).toMatchObject({
       durationMs: 48_000,
@@ -139,7 +138,7 @@ describe("listening recording preparation", () => {
     await expect(prepareListeningRecording(twin.id)).resolves.toStrictEqual({ status: "ready" });
 
     await expect(
-      prisma.itemSet.findUniqueOrThrow({ where: { id: twin.id } }),
+      prisma.orm.public.ItemSet.where({ id: twin.id }).firstOrThrow(),
     ).resolves.toMatchObject({ mediaAssetId: published.mediaAssetId });
 
     await expect(publishListeningRecording(publication)).resolves.toBe(true);
@@ -156,10 +155,12 @@ describe("listening recording preparation", () => {
     );
 
     vi.mocked(joinListeningParts).mockImplementationOnce(async () => {
-      await prisma.itemSet.update({
-        data: { content: listeningContent(), updatedAt: new Date(set.updatedAt.getTime() + 1) },
-        where: { id: set.id },
-      });
+      await found(
+        prisma.orm.public.ItemSet.where({ id: set.id }).updateAll({
+          content: listeningContent(),
+          updatedAt: new Date(set.updatedAt.getTime() + 1),
+        }),
+      );
 
       return { audio: new Uint8Array([4, 5]), durationMs: 48_000, format: "mp3" };
     });
@@ -170,7 +171,7 @@ describe("listening recording preparation", () => {
     await expect(publishListeningRecording(publication)).resolves.toBe(false);
 
     await expect(
-      prisma.itemSet.findUniqueOrThrow({ where: { id: set.id } }),
+      prisma.orm.public.ItemSet.where({ id: set.id }).firstOrThrow(),
     ).resolves.toMatchObject({ mediaAssetId: null });
   });
 

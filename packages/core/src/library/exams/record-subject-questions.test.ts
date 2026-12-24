@@ -61,7 +61,7 @@ describe(recordSubjectQuestions, () => {
       subjects: ["Direito Civil", "Direito Penal", "Ética Profissional"],
     });
 
-    const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+    const stored = await prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).firstOrThrow();
 
     expect(examStructureSchema.parse(stored.structure).pastQuestions).toMatchObject({
       edition: "45º Exame",
@@ -87,7 +87,7 @@ describe(recordSubjectQuestions, () => {
       subjects: ["Direito Civil", "Direito Penal", "Ética Profissional"],
     });
 
-    const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+    const stored = await prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).firstOrThrow();
 
     expect(examStructureSchema.parse(stored.structure).pastQuestions).toMatchObject({
       source: { url: "https://example.com/oab" },

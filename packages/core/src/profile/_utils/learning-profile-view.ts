@@ -59,7 +59,7 @@ export async function findLearningProfileView({
 }): Promise<LearningProfileView> {
   const [profile, availableGlasses, recent] = await Promise.all([
     knownProfile === undefined
-      ? prisma.userLearningProfile.findUnique({ where: { userId } })
+      ? prisma.orm.public.UserLearningProfile.where({ userId }).first()
       : knownProfile,
     listAvailableGlasses(userId),
     readRecentCountries(userId, site?.organizationId),

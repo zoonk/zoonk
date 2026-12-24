@@ -45,7 +45,7 @@ describe(trackOnboardingProgress, () => {
 
   it("respects the learner's usage-data choice", async () => {
     const user = await userFixture();
-    await prisma.userLearningProfile.create({ data: { shareUsageData: false, userId: user.id } });
+    await prisma.orm.public.UserLearningProfile.create({ shareUsageData: false, userId: user.id });
     const goal = await goalFixture({ userId: user.id });
     const flush = runDeferredWork();
     trackOnboardingProgress({ at: 1234, goalId: goal.id, stage: "goal_created" });

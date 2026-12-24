@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, or, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getExamCalendar, toStageDates } from "../../exams/_utils/exam-calendar";
 import { getExamStage } from "../../exams/final-stretch/final-stretch-rules";
@@ -60,11 +60,12 @@ export async function findGoalsWithNext({
   userId: string;
 }): Promise<GoalWithNext[]> {
   const [goals, activeGoalId] = await Promise.all([
-    prisma.goal.findMany({
-      include: { plan: { select: { id: true } } },
-      orderBy: { createdAt: "asc" },
-      where: { OR: [{ kind: "exam" }, { plan: { isNot: null } }], status: "active", userId },
-    }),
+    prisma.orm.public.Goal.where((row) =>
+      and(or(row.kind.eq("exam"), row.plan.some()), row.status.eq("active"), row.userId.eq(userId)),
+    )
+      .orderBy((row) => row.createdAt.asc())
+      .include("plan", (plan) => plan.select("id"))
+      .all(),
     findActiveGoalId(userId),
   ]);
 
@@ -103,21 +104,21 @@ export async function getStudyReminderHold({
   const since = new Date(now.getTime() - RECENT_STUDY_MS);
 
   const [studied, answer, block] = await Promise.all([
-    prisma.dailyProgress.findFirst({
-      select: { id: true },
-      where: { ...LEARNING_DAY_WHERE, date: { gte: localDate }, userId },
-    }),
-    prisma.attempt.findFirst({
-      select: { id: true },
-      where: { answeredAt: { gte: since }, userId },
-    }),
-    prisma.studySessionBlock.findFirst({
-      select: { id: true },
-      where: {
-        OR: [{ startedAt: { gte: since } }, { completedAt: { gte: since } }],
-        session: { userId },
-      },
-    }),
+    prisma.orm.public.DailyProgress.where(LEARNING_DAY_WHERE)
+      .where((row) => and(row.date.gte(localDate), row.userId.eq(userId)))
+      .select("id")
+      .first(),
+    prisma.orm.public.Attempt.where((row) => and(row.answeredAt.gte(since), row.userId.eq(userId)))
+      .select("id")
+      .first(),
+    prisma.orm.public.StudySessionBlock.where((row) =>
+      and(
+        or(row.startedAt.gte(since), row.completedAt.gte(since)),
+        row.session.some((session) => session.userId.eq(userId)),
+      ),
+    )
+      .select("id")
+      .first(),
   ]);
 
   if (studied) {

@@ -1,4 +1,4 @@
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
@@ -34,10 +34,13 @@ async function setup(goalAttrs: GoalAttrs = {}) {
 
   await createGoalPath({ goalId: created.id, graph: library.graph });
 
-  const goal = await prisma.goal.update({
-    data: { planRevealedAt: NOW, subjectIsDiscipline: true, ...goalAttrs },
-    where: { id: created.id },
-  });
+  const goal = await found(
+    prisma.orm.public.Goal.where({ id: created.id }).updateAll({
+      planRevealedAt: NOW,
+      subjectIsDiscipline: true,
+      ...goalAttrs,
+    }),
+  );
 
   mockSession(user.id);
 
@@ -80,11 +83,9 @@ describe("audience changes", () => {
   it("names the mission the choice finished, as any change to their plan does", async () => {
     const { goal } = await setup();
 
-    await prisma.onboardingMissions.create({
-      data: {
-        done: ["askBuddy", "explain", "mindMap", "saveLesson", "upload"],
-        userId: goal.userId,
-      },
+    await prisma.orm.public.OnboardingMissions.create({
+      done: ["askBuddy", "explain", "mindMap", "saveLesson", "upload"],
+      userId: goal.userId,
     });
 
     await expect(
@@ -98,7 +99,7 @@ describe("audience changes", () => {
     { details: { courseStart: { chapterId: null } }, kind: "learn" },
   ] as const)("hides and refuses an audience change for an unsupported goal (%j)", async (data) => {
     const { goal, user } = await setup();
-    await prisma.goal.update({ data, where: { id: goal.id } });
+    await found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll(data));
 
     await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({
       goals: [{ audience: null }],
@@ -108,9 +109,9 @@ describe("audience changes", () => {
       changeOwnLevel({ goalId: goal.id, input: { audience: "practitioner", timeZone: TIME_ZONE } }),
     ).resolves.toMatchObject({ status: "notFound" });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      audienceChoice: null,
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ audienceChoice: null });
 
     await expect(listOwed(user.id)).resolves.not.toContainEqual(
       expect.objectContaining({ kind: "rebuildGoalCurriculum" }),
@@ -165,7 +166,7 @@ describe("audience changes", () => {
 
     expect(chosen).toMatchObject({ ownLevel: { audienceChange: null }, status: "ready" });
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
     expect(saved.audienceChoice).toBe("general");
 

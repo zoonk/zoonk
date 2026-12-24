@@ -60,10 +60,7 @@ export async function beginSittingCompletion({
   const { id: goalId, userId } = goal;
 
   return writeLearnerChange<string | null>({ userId }, async (tx) => {
-    const current = await tx.goal.findUniqueOrThrow({
-      select: { details: true },
-      where: { id: goalId },
-    });
+    const current = await tx.orm.public.Goal.where({ id: goalId }).select("details").firstOrThrow();
 
     const sitting = readFocusTestRecord(current)?.sitting;
 
@@ -126,10 +123,10 @@ export async function closeTestSitting({
       return unchanged(null);
     }
 
-    const answers = await tx.attempt.findMany({
-      select: { answer: true, durationMs: true, isCorrect: true },
-      where: { focusTestId: before.sitting.id, ...SITTING_ANSWER_FILTER, userId },
-    });
+    const answers = await tx.orm.public.Attempt.where(SITTING_ANSWER_FILTER)
+      .where({ focusTestId: before.sitting.id, userId })
+      .select("answer", "durationMs", "isCorrect")
+      .all();
 
     if (goal.planRevealedAt && answers.length > 0) {
       await settleAnsweredActivity(tx, {

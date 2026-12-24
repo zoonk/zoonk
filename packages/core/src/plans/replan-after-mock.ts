@@ -22,7 +22,7 @@ async function findMockToCatchUp({
   }
 
   const [plan, latest] = await Promise.all([
-    db.plan.findUnique({ select: { settings: true }, where: { goalId: goal.id } }),
+    db.orm.public.Plan.where({ goalId: goal.id }).select("settings").first(),
     findMockToFollow({ db, goalId: goal.id, now }),
   ]);
 
@@ -41,10 +41,9 @@ export async function catchUpMockReplan({
   timeZone: string;
   userId: string;
 }): Promise<void> {
-  const goal = await prisma.goal.findFirst({
-    select: { id: true, kind: true },
-    where: { id: goalId, userId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId, userId })
+    .select("id", "kind")
+    .first();
 
   const latest = goal && (await findMockToCatchUp({ goal, now }));
 

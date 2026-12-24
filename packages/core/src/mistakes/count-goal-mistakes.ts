@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getLearnerModelCacheTag } from "../cache/tags";
 import { readPracticeMistakes } from "../learner/facts/practice-mistakes";
@@ -33,15 +33,15 @@ export async function countGoalMistakes(input: {
     return scope;
   }
 
+  const { skillIds } = scope;
+
   const [fixed, open] = await Promise.all([
-    prisma.mistake.count({
-      where: {
-        ...visibleMistakeWhere,
-        status: "fixed",
-        ...mistakesOf(scope.goal),
-        ...(scope.skillIds ? { skillId: { in: scope.skillIds } } : {}),
-      },
-    }),
+    countRows(
+      prisma.orm.public.Mistake.where(visibleMistakeWhere)
+        .where(mistakesOf(scope.goal))
+        .where({ status: "fixed" })
+        .with((query) => skillIds && query.where((mistake) => mistake.skillId.in(skillIds))),
+    ),
     readPracticeMistakes(scope.userId, input.goalId),
   ]);
 

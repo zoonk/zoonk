@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { or, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { canViewLibraryRow } from "../library/_utils/library-visibility";
 import { safeParseStepContent } from "../library/steps/contract/step-contract";
@@ -21,24 +21,19 @@ export async function getLessonPictures({
 
   const [session, lesson] = await Promise.all([
     getLearnerSession(),
-    prisma.lesson.findUnique({
-      select: {
-        id: true,
-        organizationId: true,
-        ownerId: true,
-        steps: {
-          include: { mediaAsset: true, optionPictures: { include: { mediaAsset: true } } },
-          orderBy: { position: "asc" },
-          where: {
-            OR: [{ mediaAssetId: { not: null } }, { optionPictures: { some: {} } }],
-            staged: false,
-            ...(stepIds ? { id: { in: [...stepIds] } } : {}),
-          },
-        },
-        visibility: true,
-      },
-      where: { id: lessonId },
-    }),
+    prisma.orm.public.Lesson.where({ id: lessonId })
+      .select("id", "organizationId", "ownerId", "visibility")
+      .include("steps", (steps) =>
+        steps
+          .where({ staged: false })
+          .where((step) => or(step.mediaAssetId.isNotNull(), step.optionPictures.some()))
+          .with((rows) => stepIds && rows.where((step) => step.id.in([...stepIds])))
+          .orderBy((step) => step.position.asc())
+          .select("content", "id", "kind")
+          .include("mediaAsset")
+          .include("optionPictures", (pictures) => pictures.include("mediaAsset")),
+      )
+      .first(),
   ]);
 
   if (!session || !lesson || !(await canViewLibraryRow(lesson, "lesson"))) {

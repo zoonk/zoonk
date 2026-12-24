@@ -42,8 +42,9 @@ async function proposeRefused(change: unknown) {
 }
 
 function categoriesOf(courseId: string) {
-  return prisma.courseCategory
-    .findMany({ orderBy: { category: "asc" }, where: { courseId } })
+  return prisma.orm.public.CourseCategory.where({ courseId })
+    .orderBy((row) => row.category.asc())
+    .all()
     .then((rows) => rows.map((row) => row.category));
 }
 
@@ -116,7 +117,7 @@ describe("product fixes", () => {
     expect(decision).toMatchObject({ fix: { status: "applied" } });
 
     await expect(
-      prisma.product.findUniqueOrThrow({ where: { id: product.id } }),
+      prisma.orm.public.Product.where({ id: product.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       description: "A React framework for websites.",
       name: "Next.js",
@@ -164,7 +165,7 @@ describe("product release fixes", () => {
     expect(decision).toMatchObject({ fix: { status: "applied" } });
 
     await expect(
-      prisma.productRelease.findUniqueOrThrow({ where: { id: release.id } }),
+      prisma.orm.public.ProductRelease.where({ id: release.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       releasedAt: new Date("2025-10-21"),
       releasedMonthOnly: false,
@@ -174,7 +175,7 @@ describe("product release fixes", () => {
     await expect(revertAndApprove(fix.id)).resolves.toMatchObject({ fix: { status: "applied" } });
 
     await expect(
-      prisma.productRelease.findUniqueOrThrow({ where: { id: release.id } }),
+      prisma.orm.public.ProductRelease.where({ id: release.id }).firstOrThrow(),
     ).resolves.toMatchObject({
       releasedAt: new Date("2026-10-01"),
       releasedMonthOnly: true,
@@ -201,7 +202,7 @@ describe("brand fixes", () => {
     expect(decision).toMatchObject({ fix: { status: "applied" } });
 
     await expect(
-      prisma.organization.findUniqueOrThrow({ where: { id: brand.id } }),
+      prisma.orm.public.Organization.where({ id: brand.id }).firstOrThrow(),
     ).resolves.toMatchObject({ description: "Makes tools for the web.", name: "Vercel" });
   });
 
@@ -212,8 +213,10 @@ describe("brand fixes", () => {
       userFixture(),
     ]);
 
-    await prisma.member.create({
-      data: { organizationId: member.id, role: "member", userId: user.id },
+    await prisma.orm.public.Member.create({
+      organizationId: member.id,
+      role: "member",
+      userId: user.id,
     });
 
     await expect(

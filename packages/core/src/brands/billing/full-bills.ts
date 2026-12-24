@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { findSubscribedBrands } from "../sites/subscription";
 import { readAiPrice } from "./_utils/ai-price";
 import { NEW_LESSON_MICROS } from "./_utils/bill-amounts";
@@ -17,16 +17,17 @@ export async function findFullCompanies(organizationIds: readonly string[]): Pro
   }
 
   const [limited, subscribed, periods] = await Promise.all([
-    prisma.brandSite.findMany({
-      select: { monthlyLimitMicros: true, organizationId: true },
-      where: { monthlyLimitMicros: { not: null }, organizationId: { in: [...organizationIds] } },
-    }),
+    prisma.orm.public.BrandSite.where((row) =>
+      and(row.monthlyLimitMicros.isNotNull(), row.organizationId.in([...organizationIds])),
+    )
+      .select("monthlyLimitMicros", "organizationId")
+      .all(),
     findSubscribedBrands(organizationIds),
-    prisma.brandPeriod.findMany({
-      distinct: ["organizationId"],
-      orderBy: [{ organizationId: "asc" }, { startsAt: "desc" }],
-      where: { closedAt: null, organizationId: { in: [...organizationIds] } },
-    }),
+    prisma.orm.public.BrandPeriod.where({ closedAt: null })
+      .where((period) => period.organizationId.in(organizationIds))
+      .orderBy([(period) => period.organizationId.asc(), (period) => period.startsAt.desc()])
+      .distinctOn("organizationId")
+      .all(),
   ]);
 
   const running = new Map(periods.map((period) => [period.organizationId, period]));

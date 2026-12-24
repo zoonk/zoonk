@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, found } from "@zoonk/db";
 import { applyCourseStart } from "../../learner/placement/_utils/course-start-items";
 import { loadCourseStarts } from "../_utils/course-starts";
 import { parsePlanChangePayload, toPlanChangePayload } from "../_utils/plan-change-payload";
@@ -61,10 +61,9 @@ async function applyNewLessons({
   skillIds: string[];
   tx: TransactionClient;
 }) {
-  const change = await tx.planChange.findUniqueOrThrow({
-    select: { payload: true },
-    where: { id: changeId },
-  });
+  const change = await tx.orm.public.PlanChange.where({ id: changeId })
+    .select("payload")
+    .firstOrThrow();
 
   const payload = parsePlanChangePayload(change.payload);
 
@@ -89,17 +88,16 @@ async function applyNewLessons({
   const planItemIds = [...payload.planItemIds, ...applied.testedOutPlanItemIds];
   const lessonsSkipped = (payload.lessonsSkipped ?? 0) + applied.partLessonsSkipped;
 
-  await tx.planChange.update({
-    data: {
+  await found(
+    tx.orm.public.PlanChange.where({ id: changeId }).updateAll({
       payload: toPlanChangePayload({
         ...payload,
         lessonsSkipped,
         planItemIds,
         ...(canUndo && { versionAfter }),
       }),
-    },
-    where: { id: changeId },
-  });
+    }),
+  );
 
   if (canUndo) {
     const updated = await loadPlanContext({
@@ -109,7 +107,7 @@ async function applyNewLessons({
     });
 
     if (updated) {
-      await tx.planChangeSnapshot.deleteMany({ where: { changeId } });
+      await tx.orm.public.PlanChangeSnapshot.where({ changeId }).deleteAndCount();
       await savePlanSnapshot({ changeId, context: updated, tx });
     }
   }

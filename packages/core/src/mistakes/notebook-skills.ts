@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, prisma } from "@zoonk/db";
 import { isListedGoal } from "../goals/_utils/current-goal";
 import {
   type GoalPlan,
@@ -38,29 +38,31 @@ export async function loadNotebookSkillIds({
     return own;
   }
 
-  const outside = await prisma.mistake.groupBy({
-    by: ["skillId"],
-    where: { ...visibleMistakeWhere, skillId: { notIn: listPlannedSkillIds(plan) }, userId },
-  });
+  const outside = await prisma.orm.public.Mistake.where(visibleMistakeWhere)
+    .where({ userId })
+    .where((mistake) => mistake.skillId.notIn(listPlannedSkillIds(plan)))
+    .select("skillId")
+    .distinct("skillId")
+    .all();
 
   if (outside.length === 0) {
     return own;
   }
 
-  const goals = await prisma.goal.findMany({
-    select: { id: true, kind: true, status: true },
-    where: { id: { not: goalId }, userId },
-  });
+  const goals = await prisma.orm.public.Goal.where((row) =>
+    and(row.id.neq(goalId), row.userId.eq(userId)),
+  )
+    .select("id", "kind", "status")
+    .all();
 
   const others = goals.filter((other) => isListedGoal(other)).map((other) => other.id);
 
   // A subject taken out of a plan leaves its path, and its mistakes stay hidden until it's back.
   const [planned, graphs] = await Promise.all([
     loadPlannedSkillIds(others, { sharedLibrary }),
-    prisma.plan.findMany({
-      select: { graph: true },
-      where: { goalId: { in: [goalId, ...others] } },
-    }),
+    prisma.orm.public.Plan.where((row) => row.goalId.in([goalId, ...others]))
+      .select("graph")
+      .all(),
   ]);
 
   const elsewhere = new Set([

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { get } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { and, countRows, prisma, queryRows, sql } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -72,8 +72,11 @@ describe("source writes", () => {
     async (attached) => {
       const { goal, plan, user } = await setup();
 
-      await prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+      await prisma.orm.public.Subscription.create({
+        plan: "plus",
+        provider: "zoonk",
+        referenceId: user.id,
+        status: "active",
       });
 
       const source = await sourceFixture({ extractedText: "Physics notes on motion" });
@@ -96,7 +99,7 @@ describe("source writes", () => {
       const physics = created.goals[0].id;
 
       await expect(
-        prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
+        prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
       ).resolves.toMatchObject({ inputVersion: plan.inputVersion });
 
       const material = [{ id: link.sourceId, text: "Physics notes on motion" }];
@@ -120,7 +123,11 @@ describe("source writes", () => {
 
     const holder = holdLearnerLock({
       beforeCommit: (tx) =>
-        tx.$queryRaw`SELECT id FROM goals WHERE id = ${goal.id}::uuid FOR UPDATE`,
+        queryRows(
+          sql`SELECT id FROM goals WHERE id = ${goal.id}::uuid FOR UPDATE`,
+          { id: "pg/text@1" },
+          tx,
+        ),
       userId: user.id,
     });
 
@@ -138,7 +145,11 @@ describe("source writes", () => {
     }
 
     await expect(
-      prisma.goalSource.count({ where: { answeredAt: { not: null }, goalId: goal.id } }),
+      countRows(
+        prisma.orm.public.GoalSource.where((row) =>
+          and(row.answeredAt.isNotNull(), row.goalId.eq(goal.id)),
+        ),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -166,8 +177,13 @@ describe("source writes", () => {
         resume.resolve(null);
         await waitForBlockedStatement(pid, LEARNER_LOCK);
 
-        await expect(prisma.source.count({ where: { ownerId: user.id } })).resolves.toBe(0);
-        await expect(prisma.learnerSource.count({ where: { userId: user.id } })).resolves.toBe(0);
+        await expect(countRows(prisma.orm.public.Source.where({ ownerId: user.id }))).resolves.toBe(
+          0,
+        );
+
+        await expect(
+          countRows(prisma.orm.public.LearnerSource.where({ userId: user.id })),
+        ).resolves.toBe(0);
       } finally {
         resume.resolve(null);
         holder.release();
@@ -185,7 +201,11 @@ describe("source writes", () => {
 
       const holder = holdLearnerLock({
         beforeCommit: (tx) =>
-          tx.$queryRaw`SELECT id FROM goals WHERE id = ${goal.id}::uuid FOR UPDATE`,
+          queryRows(
+            sql`SELECT id FROM goals WHERE id = ${goal.id}::uuid FOR UPDATE`,
+            { id: "pg/text@1" },
+            tx,
+          ),
         userId: user.id,
       });
 

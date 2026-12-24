@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
-import { type LearnerSkill, type TransactionClient } from "@zoonk/db";
+import { type LearnerSkill, type TransactionClient, and, executeSql, sql } from "@zoonk/db";
 import { type SkillReview } from "../answer-events";
 import { type GradedAnswer } from "../answer-rating";
 import { NEW_SKILL_MEMORY, reviewSkillMemory } from "../fsrs-scheduler";
@@ -28,9 +28,9 @@ export async function loadSkillMemories({
 }): Promise<SkillMemories> {
   const rows =
     skillIds.length > 0
-      ? await transaction.learnerSkill.findMany({
-          where: { skillId: { in: [...new Set(skillIds)] }, userId },
-        })
+      ? await transaction.orm.public.LearnerSkill.where((row) =>
+          and(row.skillId.in([...new Set(skillIds)]), row.userId.eq(userId)),
+        ).all()
       : [];
 
   return {
@@ -86,7 +86,8 @@ async function updateSkills(rows: LearnerSkill[], memories: SkillMemories, tx: T
     return;
   }
 
-  const updated = await tx.$executeRaw`
+  const updated = await executeSql(
+    sql`
     UPDATE learner_skills AS skill
     SET difficulty = memory.difficulty,
       due = memory.due,
@@ -111,7 +112,9 @@ async function updateSkills(rows: LearnerSkill[], memories: SkillMemories, tx: T
     ) AS memory(id, read_reps, difficulty, due, lapses, last_reviewed_at, recall_days, reps,
       stability, state)
     WHERE skill.id = memory.id AND skill.reps = memory.read_reps
-  `;
+  `,
+    tx,
+  );
 
   // Answers lock the learner first, so another write can't have moved these rows since they were read.
   if (updated !== rows.length) {
@@ -128,7 +131,7 @@ export async function writeSkillMemories(
   const created = rows.filter((row) => !memories.readReps.has(row.skillId));
 
   if (created.length > 0) {
-    await transaction.learnerSkill.createMany({ data: created });
+    await transaction.orm.public.LearnerSkill.createAndCount(created);
   }
 
   await updateSkills(

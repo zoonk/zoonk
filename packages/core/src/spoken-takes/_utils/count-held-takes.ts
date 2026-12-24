@@ -1,5 +1,5 @@
 import "server-only";
-import { type SpokenTake, type SpokenTakeWhereInput, prisma } from "@zoonk/db";
+import { type Filter, type SpokenTake, and, prisma } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { reportFailure } from "@zoonk/utils/logger";
 import { type ZodType } from "zod";
@@ -66,9 +66,9 @@ async function countLessonTake({ platform, take }: Counting) {
 }
 
 async function dropUncountableReplay({ id, userId }: Pick<SpokenTake, "id" | "userId">) {
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     await lockLearner(tx, { userId });
-    const counted = await tx.attempt.findFirst({ select: { id: true }, where: { id, userId } });
+    const counted = await tx.orm.public.Attempt.where({ id, userId }).select("id").first();
 
     if (!counted) {
       await claimHeldTake(tx, id, { userId });
@@ -80,9 +80,9 @@ async function countReplayTake({ keepReplayForSettlement, platform, take }: Coun
   const answer = readAnswer(take, spokenPracticeAnswerSchema);
 
   const mistake = answer
-    ? await prisma.mistake.findFirst({
-        where: { ...visibleMistakeWhere, id: take.questionId, userId: take.userId },
-      })
+    ? await prisma.orm.public.Mistake.where(visibleMistakeWhere)
+        .where({ id: take.questionId, userId: take.userId })
+        .first()
     : null;
 
   if (!answer || !mistake) {
@@ -148,12 +148,12 @@ export async function countHeldTakes({
   keepReplayForSettlement?: boolean;
   platform?: AnalyticsPlatform | null;
   userId: string;
-  where: SpokenTakeWhereInput;
+  where: Filter<"SpokenTake">;
 }): Promise<number> {
-  const takes = await prisma.spokenTake.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { ...where, disputedAt: null, userId },
-  });
+  const takes = await prisma.orm.public.SpokenTake.where(where)
+    .where({ disputedAt: null, userId })
+    .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()])
+    .all();
 
   await takes.reduce(
     (previous, take) =>
@@ -182,7 +182,8 @@ export async function countLessonTakesMovedPast({
   if (!replayed) {
     await countHeldTakes({
       userId,
-      where: { createdAt: { lt: receivedAt }, lessonId, surface: "lesson" },
+      where: (take) =>
+        and(take.createdAt.lt(receivedAt), take.lessonId.eq(lessonId), take.surface.eq("lesson")),
     });
   }
 }

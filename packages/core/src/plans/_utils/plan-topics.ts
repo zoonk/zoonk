@@ -42,16 +42,9 @@ function findAnchorSkillIds({ context, count }: { context: PlanContext; count: n
 
 async function loadTopicScope(goal: PlanContext["goal"]): Promise<CurriculumScope> {
   const course = goal.primaryCourseId
-    ? await prisma.course.findUnique({
-        select: {
-          language: true,
-          organizationId: true,
-          targetLanguage: true,
-          userId: true,
-          visibility: true,
-        },
-        where: { id: goal.primaryCourseId },
-      })
+    ? await prisma.orm.public.Course.where({ id: goal.primaryCourseId })
+        .select("language", "organizationId", "targetLanguage", "userId", "visibility")
+        .first()
     : null;
 
   return {
@@ -101,10 +94,11 @@ async function nameTopics({
 }
 
 async function loadAnchorLevels(skillIds: readonly (string | null)[]) {
-  const skills = await prisma.skill.findMany({
-    select: { id: true, level: true },
-    where: { id: { in: skillIds.flatMap((skillId) => skillId ?? []) } },
-  });
+  const skills = await prisma.orm.public.Skill.where((row) =>
+    row.id.in(skillIds.flatMap((skillId) => skillId ?? [])),
+  )
+    .select("id", "level")
+    .all();
 
   const levels = new Map(skills.map((skill) => [skill.id, skill.level]));
 

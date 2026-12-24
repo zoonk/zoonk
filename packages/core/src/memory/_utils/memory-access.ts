@@ -5,10 +5,9 @@ export async function isMemoryEnabled(
   userId: string,
   client: TransactionClient = prisma,
 ): Promise<boolean> {
-  const profile = await client.userLearningProfile.findUnique({
-    select: { memoryEnabled: true },
-    where: { userId },
-  });
+  const profile = await client.orm.public.UserLearningProfile.where({ userId })
+    .select("memoryEnabled")
+    .first();
 
   return profile?.memoryEnabled ?? true;
 }

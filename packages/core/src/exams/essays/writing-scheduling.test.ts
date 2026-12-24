@@ -1,5 +1,5 @@
 import { writeWritingPrompt } from "@zoonk/ai/tasks/items/write-writing-prompt";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -90,10 +90,11 @@ describe("writing with an empty prompt bank", () => {
 
       const linked = initial
         ? goal
-        : await prisma.goal.update({
-            data: { examBlueprintId: blueprint.id },
-            where: { id: goal.id },
-          });
+        : await found(
+            prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+              examBlueprintId: blueprint.id,
+            }),
+          );
 
       const request = { count: 1, taskKey: "short" };
 
@@ -161,14 +162,14 @@ describe("writing with an empty prompt bank", () => {
       });
 
       await expect(write()).rejects.toThrow("Writer temporarily unavailable");
-      await expect(prisma.item.findUnique({ where: { id: itemId } })).resolves.toBeNull();
+      await expect(prisma.orm.public.Item.where({ id: itemId }).first()).resolves.toBeNull();
 
       await write();
       await write();
 
       expect(writer).toHaveBeenCalledTimes(2);
 
-      await expect(prisma.item.findUnique({ where: { id: itemId } })).resolves.toMatchObject({
+      await expect(prisma.orm.public.Item.where({ id: itemId }).first()).resolves.toMatchObject({
         content: { writing: { lines: 20, points: 70, taskKey: "short" } },
       });
 

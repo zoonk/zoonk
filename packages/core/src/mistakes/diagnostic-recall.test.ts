@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { choiceItemContent } from "@zoonk/testing/fixtures/skills";
@@ -20,11 +20,11 @@ async function picturedMistake({ itemId, userId }: { itemId: string; userId: str
     image: { alt: "The original diagram", prompt: "The original diagram" },
   };
 
-  const row = await prisma.item.update({
-    data: { content, mediaAssetId: asset.id },
-    include: { mediaAsset: true },
-    where: { id: itemId },
-  });
+  const row = await found(
+    prisma.orm.public.Item.where({ id: itemId })
+      .include("mediaAsset")
+      .updateAll({ content, mediaAssetId: asset.id }),
+  );
 
   const item = parseChoiceItem(row);
 
@@ -46,11 +46,11 @@ async function picturedMistake({ itemId, userId }: { itemId: string; userId: str
 }
 
 async function expectFixed({ id, userId }: { id: string; userId: string }) {
-  await expect(prisma.mistake.findUnique({ where: { id } })).resolves.toMatchObject({
+  await expect(prisma.orm.public.Mistake.where({ id }).first()).resolves.toMatchObject({
     status: "fixed",
   });
 
-  await expect(prisma.mistake.count({ where: { userId } })).resolves.toBe(1);
+  await expect(countRows(prisma.orm.public.Mistake.where({ userId }))).resolves.toBe(1);
 }
 
 describe("diagnostic recall of notebook originals", () => {

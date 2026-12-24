@@ -1,5 +1,5 @@
 import "server-only";
-import { type Milestone, type TransactionClient } from "@zoonk/db";
+import { type Milestone, type TransactionClient, found, toJson } from "@zoonk/db";
 import { type CheckpointOutcome } from "../../checkpoints/_utils/checkpoint-outcome";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { trackAwardedMilestones } from "../../milestones/award-milestones";
@@ -158,10 +158,10 @@ async function settleLockedQuestionBlock(
   const { checkpoint, correct, own, payload, scored } = prepared;
   const lock = await getCompletionEnergyContext({ finishedAt, timeZone, transaction: tx, userId });
 
-  const { count } = await tx.studySessionBlock.updateMany({
-    data: { completedAt: lock.completedAt, status: "completed" },
-    where: { id: block.id, status: "active" },
-  });
+  const count = await tx.orm.public.StudySessionBlock.where({
+    id: block.id,
+    status: "active",
+  }).updateAndCount({ completedAt: lock.completedAt, status: "completed" });
 
   if (count === 0) {
     return { status: "blockFinished" };
@@ -210,10 +210,11 @@ async function settleLockedQuestionBlock(
   const { progress } = credit;
 
   // Saved before the finished block and stage are read, whose totals sum their stops' rewards.
-  await tx.studySessionBlock.update({
-    data: { brainPower: credit.brainPower },
-    where: { id: block.id },
-  });
+  await found(
+    tx.orm.public.StudySessionBlock.where({ id: block.id }).updateAll({
+      brainPower: credit.brainPower,
+    }),
+  );
 
   const finish = await settleQuestionStop(tx, {
     duel,
@@ -247,10 +248,11 @@ async function settleLockedQuestionBlock(
     timing,
   };
 
-  await tx.studySessionBlock.update({
-    data: { payload: completedPayload },
-    where: { id: block.id },
-  });
+  await found(
+    tx.orm.public.StudySessionBlock.where({ id: block.id }).updateAll({
+      payload: toJson(completedPayload),
+    }),
+  );
 
   return {
     settlement: {
@@ -280,10 +282,9 @@ export async function settleQuestionBlockIn(
 
   await lockSessionAnswerBlock({ blockId: block.id, sessionId: session.id, tx, userId });
 
-  const blocks = await tx.studySessionBlock.findMany({
-    orderBy: { position: "asc" },
-    where: { sessionId: session.id },
-  });
+  const blocks = await tx.orm.public.StudySessionBlock.where({ sessionId: session.id })
+    .orderBy((row) => row.position.asc())
+    .all();
 
   const current = blocks.find((candidate) => candidate.id === block.id);
 

@@ -5,21 +5,16 @@ import { cacheLife, cacheTag } from "next/cache";
 import { getCourseCacheTag } from "../cache/tags";
 
 export async function findPublishedCourseEditions(familyId: string) {
-  return prisma.course.findMany({
-    orderBy: { language: "asc" },
-    select: {
-      audience: true,
-      country: true,
-      format: true,
-      id: true,
-      language: true,
-      organization: { select: { slug: true } },
-      slug: true,
-      targetLanguage: true,
-      title: true,
-    },
-    where: { familyId, isPublished: true, userId: null, visibility: "public" },
-  });
+  return prisma.orm.public.Course.where({
+    familyId,
+    isPublished: true,
+    userId: null,
+    visibility: "public",
+  })
+    .orderBy((row) => row.language.asc())
+    .select("audience", "country", "format", "id", "language", "slug", "targetLanguage", "title")
+    .include("organization", (organization) => organization.select("slug"))
+    .all();
 }
 
 async function getCachedCourseEditions(courseId: string) {
@@ -27,17 +22,14 @@ async function getCachedCourseEditions(courseId: string) {
   cacheLife("catalog");
   cacheTag(getCourseCacheTag(courseId));
 
-  const course = await prisma.course.findUnique({
-    select: { familyId: true },
-    where: { id: courseId },
-  });
+  const course = await prisma.orm.public.Course.where({ id: courseId }).select("familyId").first();
 
   if (!course?.familyId) {
     return [];
   }
 
   const [members, editions] = await Promise.all([
-    prisma.course.findMany({ select: { id: true }, where: { familyId: course.familyId } }),
+    prisma.orm.public.Course.where({ familyId: course.familyId }).select("id").all(),
     findPublishedCourseEditions(course.familyId),
   ]);
 

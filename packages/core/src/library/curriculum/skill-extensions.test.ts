@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,
@@ -62,7 +62,7 @@ async function addChapter({
 
   await Promise.all([
     courseChapterFixture({ chapterId: chapter.id, courseId, level: "beginner", position }),
-    prisma.chapterSkill.create({ data: { chapterId: chapter.id, skillId } }),
+    prisma.orm.public.ChapterSkill.create({ chapterId: chapter.id, skillId }),
     ...created.map((lesson, index) =>
       chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: index }),
     ),
@@ -177,7 +177,9 @@ async function learnSetup(skills: { lessons: number; outlined: number }[]) {
 }
 
 function planItems(planId: string) {
-  return prisma.planItem.findMany({ orderBy: { position: "asc" }, where: { planId } });
+  return prisma.orm.public.PlanItem.where({ planId })
+    .orderBy((row) => row.position.asc())
+    .all();
 }
 
 describe("skill extensions", () => {
@@ -289,8 +291,9 @@ describe("skill extensions", () => {
       title: "Abertura da entrevista",
     });
 
-    await prisma.chapterSkill.create({
-      data: { chapterId: chapter.id, skillId: skills[1]?.id ?? "" },
+    await prisma.orm.public.ChapterSkill.create({
+      chapterId: chapter.id,
+      skillId: skills[1]?.id ?? "",
     });
 
     const { goal, plan } = await unplannedGoalFixture({
@@ -352,7 +355,9 @@ describe("skill extensions", () => {
   it("asks for the next chapter while another outline is writing the course", async () => {
     const { chapter, course, goal, skill } = await setup();
 
-    await prisma.course.update({ data: { outlineStatus: "running" }, where: { id: course.id } });
+    await found(
+      prisma.orm.public.Course.where({ id: course.id }).updateAll({ outlineStatus: "running" }),
+    );
 
     const requests = await listSkillExtensions({ goalId: goal.id, skillIds: [skill.id] });
 
@@ -473,9 +478,8 @@ describe("skill extensions", () => {
       title: "Entrevistas com perguntas situacionais",
     });
 
-    await prisma.lesson.updateMany({
-      data: { setAsideAt: new Date() },
-      where: { homeChapterId: later.id },
+    await prisma.orm.public.Lesson.where({ homeChapterId: later.id }).updateAndCount({
+      setAsideAt: new Date(),
     });
 
     await expect(

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, found } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineBrandAction } from "../approvals/define-brand-action";
@@ -44,7 +44,7 @@ export const changeMemberRole = defineBrandAction({
         return member;
       }
 
-      await tx.member.update({ data: { role }, where: { id: memberId } });
+      await found(tx.orm.public.Member.where({ id: memberId }).updateAll({ role }));
 
       if (member.role === "owner") {
         await withdrawInvitationsFrom({ organizationId, tx, userId: member.userId });

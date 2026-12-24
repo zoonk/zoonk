@@ -15,7 +15,7 @@ async function learner() {
     goalFixture({ status: "archived", userId: user.id }),
   ]);
 
-  await prisma.userLearningProfile.create({ data: { activeGoalId: active.id, userId: user.id } });
+  await prisma.orm.public.UserLearningProfile.create({ activeGoalId: active.id, userId: user.id });
   mockSession(user.id);
 
   return { active, archived, user };
@@ -25,13 +25,13 @@ describe("a learner's sayings", () => {
   it("admits only one last sentence when saves race", async () => {
     const { user } = await learner();
 
-    await prisma.learnerSaying.createMany({
-      data: Array.from({ length: 29 }, (_, index) => ({
+    await prisma.orm.public.LearnerSaying.createAndCount(
+      Array.from({ length: 29 }, (_, index) => ({
         source: "settings" as const,
         text: String(index),
         userId: user.id,
       })),
-    });
+    );
 
     await Promise.all([addSaying({ text: "One" }), addSaying({ text: "Two" })]);
 

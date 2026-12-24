@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { and, found, or, prisma } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -43,10 +43,9 @@ export async function saveJobsPage({
   const id = actor.organizationId;
   const jobsUrl = url === null ? null : toSourceUrl(url);
 
-  const { domain } = await prisma.organization.findUniqueOrThrow({
-    select: { domain: true },
-    where: { id },
-  });
+  const { domain } = await prisma.orm.public.Organization.where({ id })
+    .select("domain")
+    .firstOrThrow();
 
   const isTheirs =
     jobsUrl === null
@@ -57,15 +56,18 @@ export async function saveJobsPage({
     return { status: "invalid" as const };
   }
 
-  await prisma.$transaction(async (tx) => {
+  await prisma.transaction(async (tx) => {
     if (jobsUrl === null) {
       await withdrawPostings(tx, { organizationId: id, url: { notIn: [] } });
     }
 
-    await tx.brandSite.update({
-      data: { jobsHash: null, jobsReadAt: null, jobsUrl },
-      where: { organizationId: id },
-    });
+    await found(
+      tx.orm.public.BrandSite.where({ organizationId: id }).updateAll({
+        jobsHash: null,
+        jobsReadAt: null,
+        jobsUrl,
+      }),
+    );
 
     await oweFollowUps({
       db: tx,
@@ -83,15 +85,16 @@ export async function saveJobsPage({
 export async function listDueJobsPages(): Promise<string[]> {
   const due = new Date(Date.now() - MS_PER_DAY);
 
-  const sites = await prisma.brandSite.findMany({
-    select: { organizationId: true },
-    where: {
-      OR: [{ jobsReadAt: null }, { jobsReadAt: { lte: due } }],
-      claimedAt: { not: null },
-      jobsUrl: { not: null },
-      removedAt: null,
-    },
-  });
+  const sites = await prisma.orm.public.BrandSite.where((row) =>
+    and(
+      or(row.jobsReadAt.isNull(), row.jobsReadAt.lte(due)),
+      row.claimedAt.isNotNull(),
+      row.jobsUrl.isNotNull(),
+      row.removedAt.isNull(),
+    ),
+  )
+    .select("organizationId")
+    .all();
 
   return [...(await findSubscribedBrands(sites.map((site) => site.organizationId)))];
 }
@@ -139,12 +142,13 @@ async function listPostings({ domain, jobsUrl }: { domain: string; jobsUrl: stri
 export async function readJobsPage(
   organizationId: string,
 ): Promise<{ due: string[]; listed: string[] | null }> {
-  const site = await prisma.brandSite.findFirst({
-    include: { organization: { select: { domain: true } } },
-    where: { claimedAt: { not: null }, organizationId, removedAt: null },
-  });
+  const site = await prisma.orm.public.BrandSite.where((row) =>
+    and(row.claimedAt.isNotNull(), row.organizationId.eq(organizationId), row.removedAt.isNull()),
+  )
+    .include("organization", (organization) => organization.select("domain"))
+    .first();
 
-  const domain = site?.organization.domain;
+  const domain = site?.organization?.domain;
 
   if (!site?.jobsUrl || !domain) {
     return { due: [], listed: null };
@@ -155,19 +159,22 @@ export async function readJobsPage(
   const jobsReadAt = new Date();
 
   if (listed.length === 0) {
-    await prisma.brandSite.update({ data: { jobsReadAt }, where: { organizationId } });
+    await found(prisma.orm.public.BrandSite.where({ organizationId }).updateAll({ jobsReadAt }));
     return { due: [], listed: null };
   }
 
-  const fresh = await prisma.source.findMany({
-    select: { url: true },
-    where: {
-      fetchedAt: { gt: new Date(jobsReadAt.getTime() - MS_PER_WEEK) },
-      identityKey: { in: listed.map((url) => getPostingKey({ organizationId, url })) },
-    },
-  });
+  const fresh = await prisma.orm.public.Source.where((row) =>
+    and(
+      row.fetchedAt.gt(new Date(jobsReadAt.getTime() - MS_PER_WEEK)),
+      row.identityKey.in(listed.map((url) => getPostingKey({ organizationId, url }))),
+    ),
+  )
+    .select("url")
+    .all();
 
-  await prisma.brandSite.update({ data: { jobsHash, jobsReadAt }, where: { organizationId } });
+  await found(
+    prisma.orm.public.BrandSite.where({ organizationId }).updateAll({ jobsHash, jobsReadAt }),
+  );
 
   const known = new Set(jobsHash === site.jobsHash ? fresh.map((row) => row.url) : []);
   return { due: listed.filter((url) => !known.has(url)), listed };
@@ -185,7 +192,7 @@ export async function closeMissingOpenings({
     return 0;
   }
 
-  const count = await prisma.$transaction((tx) =>
+  const count = await prisma.transaction((tx) =>
     withdrawPostings(tx, { organizationId, url: { notIn: [...listed] } }),
   );
 

@@ -16,13 +16,13 @@ export async function loadBlockTitle({
   facts,
 }: {
   block: PathBlock<PathItem>;
-  client: Pick<TransactionClient, "chapter">;
+  client: Pick<TransactionClient, "orm">;
   facts: Pick<PathFacts, "graph">;
 }): Promise<string | null> {
   const first = findShownLesson(block);
 
   const chapter = first?.chapterId
-    ? await client.chapter.findUnique({ select: { title: true }, where: { id: first.chapterId } })
+    ? await client.orm.public.Chapter.where({ id: first.chapterId }).select("title").first()
     : null;
 
   const topic = facts.graph.skills.find((skill) => skill.skillId === first?.skillId);

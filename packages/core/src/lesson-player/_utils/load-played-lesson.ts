@@ -1,4 +1,4 @@
-import { type LearningEvent, prisma } from "@zoonk/db";
+import { type LearningEvent, and, prisma } from "@zoonk/db";
 import { findCompletionLesson, findSittingVersion } from "./lesson-rows";
 import { loadProgressRuns } from "./lesson-runs";
 import { practiceAnswers } from "./practice-answers";
@@ -52,16 +52,17 @@ export async function loadPlayedLesson({
   // An excused first answer leaves no attempt to identify the version the learner opened.
   const retired =
     version === null &&
-    (await prisma.step.findFirst({
-      orderBy: { retiredAt: "asc" },
-      select: { version: true },
-      where: {
-        createdAt: { lte: run.startedAt },
-        lessonId,
-        retiredAt: { gte: run.startedAt },
-        staged: false,
-      },
-    }));
+    (await prisma.orm.public.Step.where((row) =>
+      and(
+        row.createdAt.lte(run.startedAt),
+        row.lessonId.eq(lessonId),
+        row.retiredAt.gte(run.startedAt),
+        row.staged.eq(false),
+      ),
+    )
+      .orderBy((row) => row.retiredAt.asc())
+      .select("version")
+      .first());
 
   const lesson = await findCompletionLesson({
     lessonId,

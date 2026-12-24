@@ -1,6 +1,14 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type Goal, type GoalKind, type ResearchUploadReason, prisma } from "@zoonk/db";
+import {
+  type Goal,
+  type GoalKind,
+  type ResearchUploadReason,
+  and,
+  found,
+  prisma,
+  related,
+} from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../cache/tags";
 import { type ExamDocument, getExamDocument } from "../../exams/exam-document";
@@ -13,7 +21,7 @@ import { trackFinishedMissions } from "../../onboarding-missions/settle-onboardi
 import { getLearnerSession } from "../../users/get-session";
 import { type ResearchAccess, getResearchAccess } from "../exams/research-access";
 import { linkGoalSources } from "./link-goal-sources";
-import { getSourceReadStatus, sourceReadStatusFields } from "./source-read-status";
+import { SOURCE_READING, getSourceReadStatus } from "./source-read-status";
 
 export type GoalUploadRequest = {
   examDocument: ExamDocument;
@@ -25,15 +33,21 @@ export type GoalUploadRequest = {
 };
 
 async function findLatestUnreadableUpload(goalId: string) {
-  const latest = await prisma.goalSource.findFirst({
-    orderBy: [{ answeredAt: "desc" }, { source: { hasReadableText: "desc" } }, { sourceId: "asc" }],
-    select: { source: { select: { ...sourceReadStatusFields, title: true } } },
-    where: { answeredAt: { not: null }, goalId, origin: "upload" },
-  });
+  const uploads = await prisma.orm.public.GoalSource.where({ goalId, origin: "upload" })
+    .where((link) => link.answeredAt.isNotNull())
+    .orderBy([(link) => link.answeredAt.desc(), (link) => link.sourceId.asc()])
+    .select("answeredAt")
+    .include("source", (source) => source.select(...SOURCE_READING, "title"))
+    .all();
 
-  return latest && getSourceReadStatus(latest.source) === "unreadable"
-    ? { title: latest.source.title }
-    : null;
+  // Files sent together were answered at one moment, and one that can be read speaks for them all.
+  const latest = uploads
+    .filter((link) => link.answeredAt?.getTime() === uploads[0]?.answeredAt?.getTime())
+    .map((link) => related(link.source));
+
+  const source = latest.find((upload) => upload.hasReadableText) ?? latest[0];
+
+  return source && getSourceReadStatus(source) === "unreadable" ? { title: source.title } : null;
 }
 
 export async function toGoalUploadRequest(goal: Goal): Promise<GoalUploadRequest | null> {
@@ -72,10 +86,9 @@ export async function dismissGoalUploadRequest({
   }
 
   await writeLearnerChange({ userId: owned.userId }, async (tx) => {
-    const { count } = await tx.goal.updateMany({
-      data: { researchUploadReason: null },
-      where: { id: goalId, researchUploadReason: { not: null }, userId: owned.userId },
-    });
+    const count = await tx.orm.public.Goal.where((goal) =>
+      and(goal.id.eq(goalId), goal.researchUploadReason.isNotNull(), goal.userId.eq(owned.userId)),
+    ).updateAndCount({ researchUploadReason: null });
 
     return count === 0 ? unchanged(null) : null;
   });
@@ -98,10 +111,9 @@ async function linkRequestedUploads({
     Extract<ResearchUploadAccess, { status: "ready" }>,
     ResearchUploadRefusal
   >({ userId }, async (transaction) => {
-    const goal = await transaction.goal.findFirst({
-      select: { researchUploadReason: true },
-      where: { id: goalId, userId },
-    });
+    const goal = await transaction.orm.public.Goal.where({ id: goalId, userId })
+      .select("researchUploadReason")
+      .first();
 
     if (!goal?.researchUploadReason) {
       return unchanged({ status: "noUploadRequest" } as const);
@@ -114,16 +126,21 @@ async function linkRequestedUploads({
       userId,
     });
 
-    const claimed = await transaction.goalSource.updateManyAndReturn({
-      data: { answeredAt: new Date() },
-      select: { sourceId: true },
-      where: { answeredAt: null, goalId, sourceId: { in: access.sourceIds } },
-    });
+    const claimed = await transaction.orm.public.GoalSource.where((goalSource) =>
+      and(
+        goalSource.answeredAt.isNull(),
+        goalSource.goalId.eq(goalId),
+        goalSource.sourceId.in(access.sourceIds),
+      ),
+    )
+      .select("sourceId")
+      .updateAll({ answeredAt: new Date() });
 
-    const sources = await transaction.source.findMany({
-      select: { ...sourceReadStatusFields, id: true },
-      where: { id: { in: access.sourceIds } },
-    });
+    const sources = await transaction.orm.public.Source.where((source) =>
+      source.id.in(access.sourceIds),
+    )
+      .select(...SOURCE_READING, "id")
+      .all();
 
     const statuses = new Map(sources.map((source) => [source.id, getSourceReadStatus(source)]));
     const claimedSourceIds = claimed.map(({ sourceId }) => sourceId);
@@ -139,7 +156,9 @@ async function linkRequestedUploads({
       return unchanged({ status: "alreadyAnswered" } as const);
     }
 
-    await transaction.goal.update({ data: { researchUploadReason: null }, where: { id: goalId } });
+    await found(
+      transaction.orm.public.Goal.where({ id: goalId }).updateAll({ researchUploadReason: null }),
+    );
 
     if (![...statuses.values()].includes("reading")) {
       return {
@@ -232,7 +251,7 @@ export async function recordGoalResearchRun({
   goalId: string;
   runId: string;
 }): Promise<void> {
-  await prisma.goal.updateMany({ data: { researchRunId: runId }, where: { id: goalId } });
+  await prisma.orm.public.Goal.where({ id: goalId }).updateAndCount({ researchRunId: runId });
 }
 
 /** Internal workflow bridge: the public boundary must already have authorized the goal. */
@@ -243,23 +262,23 @@ export async function recordGoalResearchOutcome({
   goalId: string;
   uploadReason: ResearchUploadReason | null;
 }): Promise<void> {
-  const goal = await prisma.goal.findUnique({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).first();
 
   if (!goal) {
     return;
   }
 
   await writeLearnerChange({ userId: goal.userId }, async (tx) => {
-    const current = await tx.goal.findFirst({ where: { id: goalId, userId: goal.userId } });
+    const current = await tx.orm.public.Goal.where({ id: goalId, userId: goal.userId }).first();
 
     if (!current || current.researchUploadReason === uploadReason) {
       return unchanged(null);
     }
 
-    const { count } = await tx.goal.updateMany({
-      data: { researchUploadReason: uploadReason },
-      where: { id: goalId, userId: goal.userId },
-    });
+    const count = await tx.orm.public.Goal.where({
+      id: goalId,
+      userId: goal.userId,
+    }).updateAndCount({ researchUploadReason: uploadReason });
 
     return count === 0 ? unchanged(null) : null;
   });

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -39,13 +39,10 @@ function toInput(world: CompanyWorld, { picture }: { picture: boolean }) {
 async function payingWorld() {
   const world = await companyWorld();
 
-  await prisma.subscription.updateMany({
-    data: {
-      periodEnd: new Date(Date.now() + 10_000_000),
-      periodStart: new Date(Date.now() - 10_000),
-      plan: "company",
-    },
-    where: { referenceId: world.organizationId },
+  await prisma.orm.public.Subscription.where({ referenceId: world.organizationId }).updateAndCount({
+    periodEnd: new Date(Date.now() + 10_000_000),
+    periodStart: new Date(Date.now() - 10_000),
+    plan: "company",
   });
 
   return world;
@@ -63,7 +60,7 @@ async function proposeByTool(world: CompanyWorld, { picture = true }: { picture?
     throw new Error(`Expected a proposal, got ${JSON.stringify(result)}`);
   }
 
-  const [fix] = await prisma.contentFix.findMany({ where: { batchId: result.batchId } });
+  const [fix] = await prisma.orm.public.ContentFix.where({ batchId: result.batchId }).all();
 
   if (!fix) {
     throw new Error("Expected a fix");
@@ -74,11 +71,13 @@ async function proposeByTool(world: CompanyWorld, { picture = true }: { picture?
 }
 
 function countOwed(fixId: string) {
-  return prisma.followUp.count({ where: { key: fixId, kind: "prepareContentFixMedia" } });
+  return countRows(
+    prisma.orm.public.FollowUp.where({ key: fixId, kind: "prepareContentFixMedia" }),
+  );
 }
 
 function readHolds(organizationId: string) {
-  return prisma.brandHold.count({ where: { organizationId } });
+  return countRows(prisma.orm.public.BrandHold.where({ organizationId }));
 }
 
 describe("a picture an AI tool asks for", () => {
@@ -214,9 +213,9 @@ describe("a picture an AI tool asks for", () => {
 
     expect(own.status).toBe("preparing");
 
-    const fix = await prisma.contentFix.findFirstOrThrow({
-      where: { batchId: "batchId" in own ? own.batchId : "" },
-    });
+    const fix = await prisma.orm.public.ContentFix.where({
+      batchId: "batchId" in own ? own.batchId : "",
+    }).firstOrThrow();
 
     await expect(countOwed(fix.id)).resolves.toBe(1);
     await expect(holdFixMedia(fix.id)).resolves.toMatchObject({ status: "ready" });

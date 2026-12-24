@@ -1,5 +1,5 @@
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
-import { type AnswerExplanation, type TransactionClient, prisma, sql } from "@zoonk/db";
+import { type AnswerExplanation, type TransactionClient, prisma, queryRows, sql } from "@zoonk/db";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 
 export type AnswerExplanationTarget = { itemId: string } | { stepId: string };
@@ -20,8 +20,8 @@ function getUniqueWhere({
   target: AnswerExplanationTarget;
 }) {
   return "itemId" in target
-    ? { itemAnswer: { itemId: target.itemId, language, normalizedAnswer } }
-    : { stepAnswer: { language, normalizedAnswer, stepId: target.stepId } };
+    ? { itemId: target.itemId, language, normalizedAnswer }
+    : { language, normalizedAnswer, stepId: target.stepId };
 }
 
 export async function findAnswerExplanation({
@@ -39,9 +39,9 @@ export async function findAnswerExplanation({
     return null;
   }
 
-  return prisma.answerExplanation.findUnique({
-    where: getUniqueWhere({ language, normalizedAnswer, target }),
-  });
+  return prisma.orm.public.AnswerExplanation.where(
+    getUniqueWhere({ language, normalizedAnswer, target }),
+  ).first();
 }
 
 /**
@@ -59,10 +59,12 @@ async function holdsContent({
 }): Promise<boolean> {
   const content = JSON.stringify(targetContent);
 
-  const rows = await tx.$queryRaw<unknown[]>(
+  const rows = await queryRows(
     "itemId" in target
       ? sql`SELECT id FROM items WHERE id = ${target.itemId}::uuid AND content = ${content}::jsonb FOR SHARE`
       : sql`SELECT id FROM library_steps WHERE id = ${target.stepId}::uuid AND content = ${content}::jsonb FOR SHARE`,
+    { id: "pg/text@1" },
+    tx,
   );
 
   return rows.length > 0;
@@ -93,20 +95,18 @@ export async function saveAnswerExplanation({
     throw new Error("A blank answer has no explanation to store.");
   }
 
-  return prisma.$transaction(async (tx) => {
+  return prisma.transaction(async (tx) => {
     if (!(await holdsContent({ target, targetContent, tx }))) {
       return null;
     }
 
-    await tx.answerExplanation.createMany({
-      data: [
-        { ...target, explanation, language, normalizedAnswer, ...toProvenanceData(provenance) },
-      ],
-      skipDuplicates: true,
-    });
+    await tx.orm.public.AnswerExplanation.createAndCount(
+      [{ ...target, explanation, language, normalizedAnswer, ...toProvenanceData(provenance) }],
+      { onConflict: "skip" },
+    );
 
-    return tx.answerExplanation.findUniqueOrThrow({
-      where: getUniqueWhere({ language, normalizedAnswer, target }),
-    });
+    return tx.orm.public.AnswerExplanation.where(
+      getUniqueWhere({ language, normalizedAnswer, target }),
+    ).firstOrThrow();
   });
 }

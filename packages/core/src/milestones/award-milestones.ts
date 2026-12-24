@@ -1,5 +1,15 @@
 import "server-only";
-import { type Milestone, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Filter,
+  type Milestone,
+  type TransactionClient,
+  and,
+  countRows,
+  or,
+  prisma,
+  queryRows,
+  sql,
+} from "@zoonk/db";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import {
@@ -40,15 +50,16 @@ export function trackAwardedMilestones(userId: string, milestones: readonly Mile
 type StageCounts = Pick<MilestoneCounts, "finalStages" | "stages">;
 
 async function countFightsWon(userId: string, db: TransactionClient): Promise<StageCounts> {
-  const fights = await db.learningEvent.findMany({
-    select: { correctAnswers: true, incorrectAnswers: true, lessonKind: true },
-    where: {
-      endedAt: { not: null },
-      kind: "checkpoint",
-      lessonKind: { in: FIGHT_LEDGER_KINDS },
-      userId,
-    },
-  });
+  const fights = await db.orm.public.LearningEvent.where((row) =>
+    and(
+      row.endedAt.isNotNull(),
+      row.kind.eq("checkpoint"),
+      row.lessonKind.in(FIGHT_LEDGER_KINDS),
+      row.userId.eq(userId),
+    ),
+  )
+    .select("correctAnswers", "incorrectAnswers", "lessonKind")
+    .all();
 
   const won = fights.filter((fight) =>
     hasPassedCheckpoint({
@@ -66,7 +77,8 @@ async function countFightsWon(userId: string, db: TransactionClient): Promise<St
 
 /** A language's path has no fights, so the stages the learner completed by studying stand for them. */
 async function countLanguageStages(userId: string, db: TransactionClient): Promise<StageCounts> {
-  const [row] = await db.$queryRaw<StageCounts[]>`
+  const [row] = await queryRows(
+    sql`
     WITH stages AS (
       SELECT bool_and(item.status <> 'todo')
           AND bool_or(item.kind = 'lesson' AND item.status = 'done') AS complete,
@@ -80,7 +92,10 @@ async function countLanguageStages(userId: string, db: TransactionClient): Promi
     SELECT count(*) FILTER (WHERE complete AND final)::int AS "finalStages",
       count(*) FILTER (WHERE complete)::int AS stages
     FROM stages
-  `;
+  `,
+    { finalStages: "pg/int4@1", stages: "pg/int4@1" },
+    db,
+  );
 
   return row ?? { finalStages: 0, stages: 0 };
 }
@@ -92,14 +107,18 @@ export async function loadMilestoneCounts(
   const [fights, language, capsulesOpened, daysStudied] = await Promise.all([
     countFightsWon(userId, db),
     countLanguageStages(userId, db),
-    db.learningEvent.count({
-      take: GLASSES_TARGETS.capsulesOpened,
-      where: { kind: "review", lessonKind: CAPSULE_LEDGER_KIND, userId },
-    }),
-    db.dailyProgress.count({
-      take: GLASSES_TARGETS.daysStudied,
-      where: { ...LEARNING_DAY_WHERE, userId },
-    }),
+    countRows(
+      db.orm.public.LearningEvent.where({
+        kind: "review",
+        lessonKind: CAPSULE_LEDGER_KIND,
+        userId,
+      }).limit(GLASSES_TARGETS.capsulesOpened),
+    ),
+    countRows(
+      db.orm.public.DailyProgress.where(LEARNING_DAY_WHERE)
+        .where({ userId })
+        .limit(GLASSES_TARGETS.daysStudied),
+    ),
   ]);
 
   return {
@@ -145,6 +164,11 @@ function toMilestoneRows(awards: readonly MilestoneAward[], userId: string) {
   }));
 }
 
+function isOneOf(awards: readonly MilestoneAward[]): Filter<"Milestone"> {
+  return (milestone) =>
+    or(...awards.map(({ key, kind }) => and(milestone.key.eq(key), milestone.kind.eq(kind))));
+}
+
 /** The same awards inside a learner write that already holds the learner, so they commit with it. */
 export async function awardMilestonesIn(
   tx: TransactionClient,
@@ -156,9 +180,8 @@ export async function awardMilestonesIn(
     return [];
   }
 
-  return tx.milestone.createManyAndReturn({
-    data: toMilestoneRows(awards, request.userId),
-    skipDuplicates: true,
+  return tx.orm.public.Milestone.createAll(toMilestoneRows(awards, request.userId), {
+    onConflict: "skip",
   });
 }
 
@@ -170,8 +193,7 @@ export async function awardMilestones(request: MilestoneRequest): Promise<Milest
     return [];
   }
 
-  const byAward = awards.map((award) => ({ key: award.key, kind: award.kind }));
-  const existing = await prisma.milestone.findMany({ where: { OR: byAward, userId } });
+  const existing = await prisma.orm.public.Milestone.where({ userId }).where(isOneOf(awards)).all();
 
   const missing = awards.filter(
     (award) => !existing.some((row) => row.kind === award.kind && row.key === award.key),
@@ -181,12 +203,11 @@ export async function awardMilestones(request: MilestoneRequest): Promise<Milest
     return [];
   }
 
-  const inserted = await prisma.$transaction(async (tx) => {
+  const inserted = await prisma.transaction(async (tx) => {
     await markLearnerChanged(tx, { userId });
 
-    const rows = await tx.milestone.createManyAndReturn({
-      data: toMilestoneRows(missing, userId),
-      skipDuplicates: true,
+    const rows = await tx.orm.public.Milestone.createAll(toMilestoneRows(missing, userId), {
+      onConflict: "skip",
     });
 
     return rows;
@@ -194,8 +215,8 @@ export async function awardMilestones(request: MilestoneRequest): Promise<Milest
 
   trackAwardedMilestones(userId, inserted);
 
-  return prisma.milestone.findMany({
-    orderBy: { earnedAt: "asc" },
-    where: { OR: missing.map((award) => ({ key: award.key, kind: award.kind })), userId },
-  });
+  return prisma.orm.public.Milestone.where({ userId })
+    .where(isOneOf(missing))
+    .orderBy((row) => row.earnedAt.asc())
+    .all();
 }

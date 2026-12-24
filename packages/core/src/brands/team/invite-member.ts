@@ -1,6 +1,6 @@
 import "server-only";
 import { sendTeamInvitation } from "@zoonk/auth/team-invitation-email";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, prisma, related } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { z } from "zod";
@@ -19,10 +19,14 @@ async function isMember({
   email: string;
   organizationId: string;
 }) {
-  const member = await db.member.findFirst({
-    select: { id: true },
-    where: { organizationId, user: { email } },
-  });
+  const member = await db.orm.public.Member.where((row) =>
+    and(
+      row.organizationId.eq(organizationId),
+      row.user.some((user) => user.email.eq(email)),
+    ),
+  )
+    .select("id")
+    .first();
 
   return member !== null;
 }
@@ -48,21 +52,23 @@ export const inviteMember = defineBrandAction({
         return { problem: "alreadyMember", status: "refused" } as const;
       }
 
-      await tx.invitation.deleteMany({ where: { email, organizationId, status: "pending" } });
+      await tx.orm.public.Invitation.where({
+        email,
+        organizationId,
+        status: "pending",
+      }).deleteAndCount();
 
-      const invitation = await tx.invitation.create({
-        data: {
+      const invitation = await tx.orm.public.Invitation.include("organization", (organizationRow) =>
+        organizationRow.select("name"),
+      )
+        .include("user", (userRow) => userRow.select("email", "name"))
+        .create({
           email,
           expiresAt: new Date(Date.now() + MS_PER_WEEK),
           inviterId: userId,
           organizationId,
           role,
-        },
-        include: {
-          organization: { select: { name: true } },
-          user: { select: { email: true, name: true } },
-        },
-      });
+        });
 
       return { invitation, status: "invited" } as const;
     });
@@ -74,9 +80,9 @@ export const inviteMember = defineBrandAction({
     const { id, organization, user } = invited.invitation;
 
     await sendTeamInvitation({
-      company: organization.name,
+      company: related(organization).name,
       email,
-      inviter: getPersonName(user),
+      inviter: getPersonName(related(user)),
       url: new URL(`/join/${id}`, MAIN_URL).toString(),
     });
 

@@ -3,7 +3,7 @@ import {
   type MindMapStructure,
   mindMapStructureSchema,
 } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
-import { type CourseLevel, type GenerationStatus, prisma } from "@zoonk/db";
+import { type CourseLevel, type GenerationStatus, prisma, related } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
@@ -78,67 +78,72 @@ export async function getBrandCourse({
   }
 
   const course = isUuid(courseId)
-    ? await prisma.course.findFirst({
-        include: {
-          brandProblems: { select: { id: true }, take: 1 },
-          courseChapters: {
-            include: {
-              chapter: {
-                include: {
-                  lessons: {
-                    include: {
-                      lesson: {
-                        select: { contentStatus: true, description: true, id: true, title: true },
-                      },
-                    },
-                    orderBy: { position: "asc" },
-                  },
-                  mindMap: { select: { id: true, imageUrl: true, status: true, structure: true } },
-                },
-              },
-            },
-            orderBy: [{ level: "asc" }, { position: "asc" }],
-          },
-        },
-        where: {
-          archivedAt: null,
-          id: courseId,
-          organizationId: reader.organizationId,
-          userId: null,
-        },
+    ? await prisma.orm.public.Course.where({
+        archivedAt: null,
+        id: courseId,
+        organizationId: reader.organizationId,
+        userId: null,
       })
+        .include("brandProblems", (brandProblems) => brandProblems.limit(1).select("id"))
+        .include("courseChapters", (courseChapters) =>
+          courseChapters
+            .orderBy([
+              (courseChapter) => courseChapter.level.asc(),
+              (courseChapter) => courseChapter.position.asc(),
+            ])
+            .include("chapter", (chapterRows) =>
+              chapterRows
+                .include("lessons", (lessonsRows) =>
+                  lessonsRows
+                    .orderBy((lessonsRow) => lessonsRow.position.asc())
+                    .include("lesson", (lessonRows) =>
+                      lessonRows.select("contentStatus", "description", "id", "title"),
+                    ),
+                )
+                .include("mindMap", (mindMap) =>
+                  mindMap.select("id", "imageUrl", "status", "structure"),
+                ),
+            ),
+        )
+        .first()
     : null;
 
   if (!course) {
     return { status: "notFound" };
   }
 
-  const lessonIds = course.courseChapters.flatMap(({ chapter }) =>
-    chapter.lessons.map(({ lesson }) => lesson.id),
-  );
-
-  const proposed = await prisma.contentFix.findMany({
-    distinct: ["unitId"],
-    select: { unitId: true },
-    where: { organizationId: reader.organizationId, status: "proposed", unitId: { in: lessonIds } },
+  const chapters = course.courseChapters.map(({ area, chapter, level }) => {
+    const { lessons, ...placed } = related(chapter);
+    return { ...placed, area, lessons: lessons.map(({ lesson }) => related(lesson)), level };
   });
+
+  const lessonIds = chapters.flatMap(({ lessons }) => lessons.map(({ id }) => id));
+
+  const proposed = await prisma.orm.public.ContentFix.where({
+    organizationId: reader.organizationId,
+    status: "proposed",
+  })
+    .where((fix) => fix.unitId.in(lessonIds))
+    .select("unitId")
+    .distinct("unitId")
+    .all();
 
   const waiting = new Set(proposed.map((fix) => fix.unitId));
 
   return {
     course: {
-      chapters: course.courseChapters.map(({ area, chapter, level }) => ({
-        area,
+      chapters: chapters.map((chapter) => ({
+        area: chapter.area,
         description: chapter.description,
         id: chapter.id,
-        lessons: chapter.lessons.map(({ lesson }) => ({
+        lessons: chapter.lessons.map((lesson) => ({
           description: lesson.description,
           hasWaiting: waiting.has(lesson.id),
           id: lesson.id,
           isWritten: lesson.contentStatus === "completed",
           title: lesson.title,
         })),
-        level,
+        level: chapter.level,
         map: toMap(chapter.mindMap),
         title: chapter.title,
       })),

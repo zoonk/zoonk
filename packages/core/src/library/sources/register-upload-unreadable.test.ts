@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { get, setTtl } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import sharp from "sharp";
 import { Response as PageResponse, fetch } from "undici";
@@ -54,7 +54,7 @@ async function signedIn() {
 
 async function expectNoSource(userId: string) {
   const [sources, usage] = await Promise.all([
-    prisma.source.count({ where: { ownerId: userId } }),
+    countRows(prisma.orm.public.Source.where({ ownerId: userId })),
     getAllowance(),
   ]);
 
@@ -148,7 +148,7 @@ describe("uploads that can't be read", () => {
     await expectNoSource(user.id);
 
     await expect(
-      prisma.followUp.count({ where: { kind: "readUpload", userId: user.id } }),
+      countRows(prisma.orm.public.FollowUp.where({ kind: "readUpload", userId: user.id })),
     ).resolves.toBe(0);
   });
 

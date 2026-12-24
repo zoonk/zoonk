@@ -20,10 +20,11 @@ async function loadCitedCheck({
     return () => true;
   }
 
-  const sources = await prisma.source.findMany({
-    select: { extractedText: true },
-    where: { id: { in: read.edition.sourceIds ?? [] } },
-  });
+  const sources = await prisma.orm.public.Source.where((row) =>
+    row.id.in(read.edition.sourceIds ?? []),
+  )
+    .select("extractedText")
+    .all();
 
   const texts = sources.flatMap((source) => (source.extractedText ? [source.extractedText] : []));
 

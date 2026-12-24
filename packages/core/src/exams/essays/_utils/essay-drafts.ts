@@ -1,5 +1,5 @@
 import "server-only";
-import { type Attempt, prisma } from "@zoonk/db";
+import { type Attempt, and, prisma } from "@zoonk/db";
 import { type z } from "zod";
 import { type EssayDraft } from "../essay-contract";
 import { type SavedWritingResult, writtenAnswerSchema } from "../writing-contract";
@@ -40,11 +40,17 @@ export async function findPreviousGrade({
     return null;
   }
 
-  const previous = await prisma.attempt.findFirst({
-    orderBy: { answeredAt: "desc" },
-    select: { answer: true },
-    where: { answeredAt: { lt: answeredAt }, itemId, studySessionId, userId },
-  });
+  const previous = await prisma.orm.public.Attempt.where((row) =>
+    and(
+      row.answeredAt.lt(answeredAt),
+      row.itemId.eq(itemId),
+      row.studySessionId.eq(studySessionId),
+      row.userId.eq(userId),
+    ),
+  )
+    .orderBy((row) => row.answeredAt.desc())
+    .select("answer")
+    .first();
 
   return writtenAnswerSchema.safeParse(previous?.answer).data?.grade ?? null;
 }
@@ -71,11 +77,14 @@ export async function loadEssayDrafts({
   sessionId: string;
   userId: string;
 }): Promise<EssayDraft[]> {
-  const attempts = await prisma.attempt.findMany({
-    orderBy: { answeredAt: "desc" },
-    select: { answer: true, answeredAt: true, id: true },
-    where: { itemId, studySessionId: sessionId, userId },
-  });
+  const attempts = await prisma.orm.public.Attempt.where({
+    itemId,
+    studySessionId: sessionId,
+    userId,
+  })
+    .orderBy((row) => row.answeredAt.desc())
+    .select("answer", "answeredAt", "id")
+    .all();
 
   const answers = attempts.map((attempt) => writtenAnswerSchema.safeParse(attempt.answer).data);
 

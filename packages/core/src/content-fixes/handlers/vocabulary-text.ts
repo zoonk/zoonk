@@ -77,16 +77,18 @@ async function findSameText(
     text,
   }: { id: string; model: VocabularyModel; row: VocabularyRow; text: string },
 ): Promise<string | null> {
-  const where = {
-    id: { not: id },
-    organizationId: row.organizationId,
-    targetLanguage: row.targetLanguage,
-  };
+  const where = { organizationId: row.organizationId, targetLanguage: row.targetLanguage };
 
   const found =
     model === "Word"
-      ? await db.word.findFirst({ select: { id: true }, where: { ...where, word: text } })
-      : await db.sentence.findFirst({ select: { id: true }, where: { ...where, sentence: text } });
+      ? await db.orm.public.Word.where({ ...where, word: text })
+          .where((other) => other.id.neq(id))
+          .select("id")
+          .first()
+      : await db.orm.public.Sentence.where({ ...where, sentence: text })
+          .where((other) => other.id.neq(id))
+          .select("id")
+          .first();
 
   return found?.id ?? null;
 }

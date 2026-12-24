@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -37,10 +37,9 @@ describe("finished challenge score recovery", () => {
       userId: user.id,
     });
 
-    await prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { id: { in: planItems.map((item) => item.id) } },
-    });
+    await prisma.orm.public.PlanItem.where((row) =>
+      row.id.in(planItems.map((item) => item.id)),
+    ).updateAndCount({ status: "done" });
 
     const boss = await checkpointItemFixture({ kind: "boss", planId: plan.id, position: 2 });
     const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
@@ -77,7 +76,7 @@ describe("finished challenge score recovery", () => {
     }
 
     const missed = answered.detail.questions.slice(0, 2);
-    await prisma.item.delete({ where: { id: missed[0]?.itemId } });
+    await found(prisma.orm.public.Item.where({ id: missed[0]!.itemId }).deleteAll());
 
     const expectedAnswers = missed.map((question) => ({
       isCorrect: false,
@@ -157,7 +156,9 @@ describe("finished challenge score recovery", () => {
         status: "ready",
       });
 
-      await prisma.item.deleteMany({ where: { id: { in: items.map((item) => item.id) } } });
+      await prisma.orm.public.Item.where((row) =>
+        row.id.in(items.map((item) => item.id)),
+      ).deleteAndCount();
 
       await expect(getStudyBlock(ref)).resolves.toMatchObject({ detail: { questions: [] } });
 

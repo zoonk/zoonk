@@ -3,7 +3,9 @@ import {
   type CourseFormat,
   type GenerationStatus,
   type TransactionClient,
+  and,
   prisma,
+  related,
 } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { MASTERY_LEVELS } from "../../library/courses/course-levels";
@@ -17,47 +19,53 @@ export async function loadCourseOutline(
 ): Promise<CourseOutlineChapter[]> {
   const visible = libraryRowsVisibleTo(userId);
 
-  const placements = await db.courseChapter.findMany({
-    include: {
-      chapter: {
-        select: {
-          goalSkills: {
-            orderBy: { createdAt: "asc" },
-            select: { skill: { select: { id: true, name: true } } },
-            where: { skill: visible },
-          },
-          lessons: {
-            orderBy: { position: "asc" },
-            select: {
-              lesson: {
-                select: {
-                  id: true,
-                  skills: {
-                    orderBy: { createdAt: "asc" },
-                    select: { skill: { select: { id: true, name: true } } },
-                    where: { skill: visible },
-                  },
-                },
-              },
-            },
-            where: { lesson: { ...visible, setAsideAt: null } },
-          },
-        },
-      },
-    },
-    orderBy: [{ level: "asc" }, { position: "asc" }],
-    where: { chapter: visible, courseId },
-  });
+  const placements = await db.orm.public.CourseChapter.where({ courseId })
+    .where((row) => row.chapter.some(visible))
+    .orderBy([(row) => row.level.asc(), (row) => row.position.asc()])
+    .include("chapter", (chapters) =>
+      chapters
+        .select("id")
+        .include("goalSkills", (tags) =>
+          tags
+            .where((tag) => tag.skill.some(visible))
+            .orderBy((tag) => tag.createdAt.asc())
+            .select("skillId")
+            .include("skill", (skills) => skills.select("id", "name")),
+        )
+        .include("lessons", (entries) =>
+          entries
+            .where((entry) =>
+              entry.lesson.some((lesson) => and(visible(lesson), lesson.setAsideAt.isNull())),
+            )
+            .orderBy((entry) => entry.position.asc())
+            .select("lessonId")
+            .include("lesson", (lessons) =>
+              lessons.select("id").include("skills", (tags) =>
+                tags
+                  .where((tag) => tag.skill.some(visible))
+                  .orderBy((tag) => tag.createdAt.asc())
+                  .select("skillId")
+                  .include("skill", (skills) => skills.select("id", "name")),
+              ),
+            ),
+        ),
+    )
+    .all();
 
-  return placements.map((placement) => ({
-    area: placement.area,
-    chapterId: placement.chapterId,
-    lessonIds: placement.chapter.lessons.map((entry) => entry.lesson.id),
-    lessons: placement.chapter.lessons.map((entry) => entry.lesson.skills.map((row) => row.skill)),
-    level: placement.level,
-    position: placement.position,
-    tags: placement.chapter.goalSkills.map((row) => row.skill),
-  }));
+  return placements.map((placement) => {
+    const chapter = related(placement.chapter);
+    const lessons = chapter.lessons.map((entry) => related(entry.lesson));
+
+    return {
+      area: placement.area,
+      chapterId: placement.chapterId,
+      lessonIds: lessons.map((lesson) => lesson.id),
+      lessons: lessons.map((lesson) => lesson.skills.map((tag) => related(tag.skill))),
+      level: placement.level,
+      position: placement.position,
+      tags: chapter.goalSkills.map((tag) => related(tag.skill)),
+    };
+  });
 }
 
 function isSettledOutline({

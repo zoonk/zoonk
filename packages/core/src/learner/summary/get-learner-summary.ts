@@ -188,10 +188,9 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
   );
 
   const [user, now, profile, goals, selection] = await Promise.all([
-    prisma.user.findUnique({
-      select: { analyticsDisabled: true, image: true, name: true, username: true },
-      where: { id: userId },
-    }),
+    prisma.orm.public.User.where({ id: userId })
+      .select("analyticsDisabled", "image", "name", "username")
+      .first(),
     getRequestInstant(),
     readLearningProfile(userId),
     readLearnerGoals(session),

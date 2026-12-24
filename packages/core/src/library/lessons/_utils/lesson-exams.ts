@@ -1,5 +1,5 @@
 import "server-only";
-import { type ExamBlueprint, prisma } from "@zoonk/db";
+import { type ExamBlueprint, type Filter, and, prisma } from "@zoonk/db";
 import { type CandidateExam, toCandidateExam } from "../../exams/candidate-exams";
 import { asksShortAnswers, readGoalExamFormats } from "../../exams/short-answers";
 import { MissingExamWordsError } from "../../exams/words/exam-words";
@@ -32,13 +32,20 @@ async function wordedLessonExams(blueprints: ExamBlueprint[], language: string) 
 export async function loadLessonExams(
   input: LessonGoalsOf & { language: string },
 ): Promise<CandidateExam[]> {
-  const blueprints = await prisma.examBlueprint.findMany({
-    orderBy: { updatedAt: "desc" },
-    where: {
-      goals: { some: { kind: "exam", language: input.language, ...lessonGoalsFilter(input) } },
-      ownerId: null,
-    },
-  });
+  const blueprints = await prisma.orm.public.ExamBlueprint.where((row, tools) =>
+    and(
+      row.goals.some((goal) =>
+        and(
+          goal.kind.eq("exam"),
+          goal.language.eq(input.language),
+          lessonGoalsFilter(input)(goal, tools),
+        ),
+      ),
+      row.ownerId.isNull(),
+    ),
+  )
+    .orderBy((row) => row.updatedAt.desc())
+    .all();
 
   const localized = await wordedLessonExams(blueprints, input.language);
 
@@ -49,14 +56,15 @@ export async function loadLessonExams(
 export async function loadLessonShortAnswers(
   input: LessonGoalsOf & { language: string },
 ): Promise<boolean> {
-  const goals = { ...lessonGoalsFilter(input), language: input.language };
+  const goals: Filter<"Goal"> = (goal, tools) =>
+    and(goal.language.eq(input.language), lessonGoalsFilter(input)(goal, tools));
 
   const [blueprints, noticeGoals] = await Promise.all([
-    prisma.examBlueprint.findMany({ where: { goals: { some: goals } } }),
-    prisma.goal.findMany({
-      select: { details: true, kind: true },
-      where: { ...goals, examBlueprintId: null, kind: "exam" },
-    }),
+    prisma.orm.public.ExamBlueprint.where((row) => row.goals.some(goals)).all(),
+    prisma.orm.public.Goal.where(goals)
+      .where({ examBlueprintId: null, kind: "exam" })
+      .select("details", "kind")
+      .all(),
   ]);
 
   const localized = await wordedLessonExams(blueprints, input.language);

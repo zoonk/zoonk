@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, found, or, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { cacheTag } from "next/cache";
@@ -31,9 +31,12 @@ async function canConnect({
 }) {
   const [subscription, existing] = await Promise.all([
     findBrandSubscription({ db, organizationId }),
-    db.brandDomain.findFirst({
-      where: { OR: [{ organizationId }, { hostname, provedAt: { not: null } }] },
-    }),
+    db.orm.public.BrandDomain.where((row) =>
+      or(
+        row.organizationId.eq(organizationId),
+        and(row.hostname.eq(hostname), row.provedAt.isNotNull()),
+      ),
+    ).first(),
   ]);
 
   return subscription && !existing;
@@ -54,12 +57,10 @@ export const connectDomain = defineBrandAction({
         return gone;
       }
 
-      await tx.brandDomain.create({
-        data: {
-          challenge: randomBytes(TOKEN_BYTES).toString("base64url"),
-          hostname,
-          organizationId,
-        },
+      await tx.orm.public.BrandDomain.create({
+        challenge: randomBytes(TOKEN_BYTES).toString("base64url"),
+        hostname,
+        organizationId,
       });
 
       return { status: "done" };
@@ -69,9 +70,11 @@ export const connectDomain = defineBrandAction({
 export const disconnectDomain = defineBrandAction({
   input: z.strictObject({ id: uuidSchema() }),
   async read({ organizationId }, { id }) {
-    const row = await prisma.brandDomain.findUnique({
-      where: { id, organizationId, removeOwedAt: null },
-    });
+    const row = await prisma.orm.public.BrandDomain.where({
+      id,
+      organizationId,
+      removeOwedAt: null,
+    }).first();
 
     return row ? { details: { hostname: row.hostname }, status: "ready" } : gone;
   },
@@ -79,18 +82,22 @@ export const disconnectDomain = defineBrandAction({
   role: "owner",
   async run({ organizationId }, { id }) {
     const row = await withTeamLocked(organizationId, async (tx) => {
-      const current = await tx.brandDomain.findUnique({
-        where: { id, organizationId, removeOwedAt: null },
-      });
+      const current = await tx.orm.public.BrandDomain.where({
+        id,
+        organizationId,
+        removeOwedAt: null,
+      }).first();
 
       if (!current) {
         return null;
       }
 
-      return tx.brandDomain.update({
-        data: { removeOwedAt: new Date(), verifiedAt: null },
-        where: { id },
-      });
+      return found(
+        tx.orm.public.BrandDomain.where({ id }).updateAll({
+          removeOwedAt: new Date(),
+          verifiedAt: null,
+        }),
+      );
     });
 
     if (!row) {
@@ -116,9 +123,9 @@ export async function getBrandDomain(organizationId?: string) {
 
   cacheTag(brandTeamTag(actor.organizationId));
 
-  const row = await prisma.brandDomain.findUnique({
-    where: { organizationId: actor.organizationId },
-  });
+  const row = await prisma.orm.public.BrandDomain.where({
+    organizationId: actor.organizationId,
+  }).first();
 
   if (!row) {
     return { status: "empty" as const };
@@ -156,9 +163,9 @@ export async function checkBrandDomain(organizationId?: string) {
     return actor;
   }
 
-  const domain = await prisma.brandDomain.findUnique({
-    where: { organizationId: actor.organizationId },
-  });
+  const domain = await prisma.orm.public.BrandDomain.where({
+    organizationId: actor.organizationId,
+  }).first();
 
   return { status: domain ? await refreshDomain(domain.id) : "empty" };
 }

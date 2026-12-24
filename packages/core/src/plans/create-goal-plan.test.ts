@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import {
@@ -84,7 +84,9 @@ describe(createGoalPath, () => {
 
     await Promise.all(
       (["beginner", "intermediate"] as const).map((level, index) =>
-        prisma.skill.update({ data: { level }, where: { id: library.skills[index]?.id } }),
+        found(
+          prisma.orm.public.Skill.where({ id: library.skills[index]!.id }).updateAll({ level }),
+        ),
       ),
     );
 
@@ -93,7 +95,7 @@ describe(createGoalPath, () => {
 
     await createGoalPath({ goalId: goal.id, graph: library.graph });
 
-    const items = await prisma.planItem.findMany({ where: { kind: "lesson", planId: plan.id } });
+    const items = await prisma.orm.public.PlanItem.where({ kind: "lesson", planId: plan.id }).all();
 
     expect(items.map((item) => item.status)).toStrictEqual(["todo", "todo", "todo"]);
   });
@@ -106,10 +108,9 @@ describe(createGoalPath, () => {
       status: "created",
     });
 
-    const items = await prisma.planItem.findMany({
-      orderBy: { position: "asc" },
-      where: { planId: plan.id },
-    });
+    const items = await prisma.orm.public.PlanItem.where({ planId: plan.id })
+      .orderBy((row) => row.position.asc())
+      .all();
 
     expect(items.map((item) => [item.kind, item.lessonId !== null, item.skillId])).toStrictEqual([
       ["lesson", true, library.skills[0]?.id],
@@ -120,7 +121,7 @@ describe(createGoalPath, () => {
       ["boss", false, null],
     ]);
 
-    const stored = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const stored = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
     expect(stored.graph).toMatchObject({ skills: library.graph.skills });
     expect(stored.inputsKey).toMatch(/^stages:/u);
@@ -147,7 +148,10 @@ describe(createGoalPath, () => {
       chapterLessonFixture({ chapterId: planChapter.id, lessonId: own.id, position: 1 }),
       lessonSkillFixture({ lessonId: shared.id, skillId: described.id }),
       lessonSkillFixture({ lessonId: own.id, skillId: correlations.id }),
-      prisma.chapterSkill.create({ data: { chapterId: planChapter.id, skillId: correlations.id } }),
+      prisma.orm.public.ChapterSkill.create({
+        chapterId: planChapter.id,
+        skillId: correlations.id,
+      }),
     ]);
 
     await createGoalPath({
@@ -164,10 +168,9 @@ describe(createGoalPath, () => {
       },
     });
 
-    const items = await prisma.planItem.findMany({
-      orderBy: { position: "asc" },
-      where: { kind: "lesson", planId: plan.id },
-    });
+    const items = await prisma.orm.public.PlanItem.where({ kind: "lesson", planId: plan.id })
+      .orderBy((row) => row.position.asc())
+      .all();
 
     expect(items.map((item) => [item.lessonId, item.chapterId])).toStrictEqual([
       [shared.id, planChapter.id],
@@ -221,7 +224,7 @@ describe(createGoalPath, () => {
       },
     });
 
-    const items = await prisma.planItem.findMany({ where: { kind: "lesson", planId: plan.id } });
+    const items = await prisma.orm.public.PlanItem.where({ kind: "lesson", planId: plan.id }).all();
 
     expect(items.map((item) => item.lessonId)).toStrictEqual([taught[1]?.id]);
   });
@@ -275,10 +278,9 @@ describe(createGoalPath, () => {
       },
     });
 
-    const items = await prisma.planItem.findMany({
-      orderBy: { position: "asc" },
-      where: { kind: "lesson", planId: plan.id },
-    });
+    const items = await prisma.orm.public.PlanItem.where({ kind: "lesson", planId: plan.id })
+      .orderBy((row) => row.position.asc())
+      .all();
 
     expect(items.map((item) => [item.lessonId, item.skillId])).toStrictEqual([
       [lessons[0]?.id, skills[0]?.id],
@@ -303,10 +305,9 @@ describe(createGoalPath, () => {
       graph: { ...library.graph, skills: [unknown, ...library.graph.skills] },
     });
 
-    const skillIds = await prisma.planItem.findMany({
-      select: { skillId: true },
-      where: { planId: plan.id },
-    });
+    const skillIds = await prisma.orm.public.PlanItem.where({ planId: plan.id })
+      .select("skillId")
+      .all();
 
     expect(skillIds.map((item) => item.skillId)).not.toContain(unknown.skillId);
   });
@@ -316,22 +317,22 @@ describe(createGoalPath, () => {
 
     await createGoalPath({ goalId: goal.id, graph: library.graph });
 
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-    const items = await prisma.planItem.findMany({ where: { planId: plan.id } });
+    const before = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
+    const items = await prisma.orm.public.PlanItem.where({ planId: plan.id }).all();
 
     await expect(createGoalPath({ goalId: goal.id, graph: library.graph })).resolves.toStrictEqual({
       setupTasks: expect.any(Array),
       status: "unchanged",
     });
 
-    const after = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const after = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
     expect(after.version).toBe(before.version);
     expect(after.updatedAt).toStrictEqual(before.updatedAt);
 
-    await expect(prisma.planItem.findMany({ where: { planId: plan.id } })).resolves.toStrictEqual(
-      items,
-    );
+    await expect(
+      prisma.orm.public.PlanItem.where({ planId: plan.id }).all(),
+    ).resolves.toStrictEqual(items);
 
     const [first, ...rest] = library.graph.skills;
     const reordered = { ...library.graph, skills: [...rest, ...(first ? [first] : [])] };
@@ -341,7 +342,7 @@ describe(createGoalPath, () => {
       status: "created",
     });
 
-    const changed = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const changed = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
 
     expect(changed.version).toBe(before.version + 1);
   });
@@ -358,10 +359,11 @@ describe(createGoalPath, () => {
     await learningEventFixture({ contentIds: { lessonId: finished.id }, endedAt, userId: user.id });
     await createGoalPath({ goalId: goal.id, graph: library.graph });
 
-    const items = await prisma.planItem.findMany({
-      select: { completedAt: true, lessonId: true, status: true },
-      where: { kind: "lesson", lessonId: { not: null }, planId: plan.id },
-    });
+    const items = await prisma.orm.public.PlanItem.where((row) =>
+      and(row.kind.eq("lesson"), row.lessonId.isNotNull(), row.planId.eq(plan.id)),
+    )
+      .select("completedAt", "lessonId", "status")
+      .all();
 
     expect(items).toHaveLength(library.lessons.length);
 
@@ -395,11 +397,10 @@ describe(createGoalPath, () => {
     await createGoalPath({ goalId: goal.id, graph: library.graph });
 
     const [asked, owed] = await Promise.all([
-      prisma.plan.findUniqueOrThrow({ select: { lessonsAskedAt: true }, where: { id: plan.id } }),
-      prisma.followUp.findMany({
-        select: { input: true },
-        where: { kind: "prepareGoalLessons", userId: user.id },
-      }),
+      prisma.orm.public.Plan.where({ id: plan.id }).select("lessonsAskedAt").firstOrThrow(),
+      prisma.orm.public.FollowUp.where({ kind: "prepareGoalLessons", userId: user.id })
+        .select("input")
+        .all(),
     ]);
 
     expect(owed).toStrictEqual([
@@ -458,11 +459,10 @@ describe(createGoalPath, () => {
       },
     });
 
-    const items = await prisma.planItem.findMany({
-      orderBy: { position: "asc" },
-      select: { lessonId: true, status: true },
-      where: { kind: "lesson", planId: plan.id },
-    });
+    const items = await prisma.orm.public.PlanItem.where({ kind: "lesson", planId: plan.id })
+      .orderBy((row) => row.position.asc())
+      .select("lessonId", "status")
+      .all();
 
     expect(items.find((item) => item.lessonId === finished?.id)?.status).toBe("done");
 

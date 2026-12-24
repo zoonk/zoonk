@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { and, countRows, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -52,10 +52,9 @@ describe("content written by several runs at once", () => {
       ),
     );
 
-    const placed = await prisma.chapterLesson.findMany({
-      orderBy: { position: "asc" },
-      where: { chapterId: chapter.id },
-    });
+    const placed = await prisma.orm.public.ChapterLesson.where({ chapterId: chapter.id })
+      .orderBy((row) => row.position.asc())
+      .all();
 
     expect(placed.map(({ lessonId }) => lessonId)).toStrictEqual(pairs.flat());
   });
@@ -80,9 +79,9 @@ describe("content written by several runs at once", () => {
       ),
     );
 
-    const { structure } = await prisma.examBlueprint.findUniqueOrThrow({
-      where: { id: blueprint.id },
-    });
+    const { structure } = await prisma.orm.public.ExamBlueprint.where({
+      id: blueprint.id,
+    }).firstOrThrow();
 
     expect(
       examStructureSchema
@@ -119,10 +118,12 @@ describe("content written by several runs at once", () => {
       ]),
     );
 
-    await expect(prisma.chapterSkill.count({ where: { chapterId: chapter.id } })).resolves.toBe(40);
+    await expect(
+      countRows(prisma.orm.public.ChapterSkill.where({ chapterId: chapter.id })),
+    ).resolves.toBe(40);
 
     await expect(
-      prisma.skillPrerequisite.count({ where: { skillId: { in: [...taught] } } }),
+      countRows(prisma.orm.public.SkillPrerequisite.where((row) => row.skillId.in([...taught]))),
     ).resolves.toBe(300);
   });
 
@@ -138,12 +139,14 @@ describe("content written by several runs at once", () => {
     await Promise.all(
       Array.from({ length: 3 }).flatMap(() => [
         retireRewrittenItems({ itemIds: itemIds.toReversed(), preparedAt: new Date() }),
-        prisma.$transaction((tx) => retireUnaskedQuestions(tx, { itemIds })),
+        prisma.transaction((tx) => retireUnaskedQuestions(tx, { itemIds })),
       ]),
     );
 
     await expect(
-      prisma.item.count({ where: { id: { in: itemIds }, retiredAt: null } }),
+      countRows(
+        prisma.orm.public.Item.where((row) => and(row.id.in(itemIds), row.retiredAt.isNull())),
+      ),
     ).resolves.toBe(0);
   });
 });

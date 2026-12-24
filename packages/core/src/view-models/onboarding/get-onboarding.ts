@@ -1,4 +1,4 @@
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, countRows, prisma } from "@zoonk/db";
 import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type SupportedLocale } from "@zoonk/utils/locale";
@@ -146,10 +146,9 @@ async function readGoalInstrument({
     return null;
   }
 
-  const course = await prisma.course.findUnique({
-    select: { instrument: true },
-    where: { id: primaryCourseId },
-  });
+  const course = await prisma.orm.public.Course.where({ id: primaryCourseId })
+    .select("instrument")
+    .first();
 
   return findInstrumentChoice({ id: course?.instrument ?? null, language });
 }
@@ -209,15 +208,14 @@ export async function readPathOnboarding({
     readGoalInstrument(goal),
   ]);
 
+  const { organizationId } = goal;
+
   const [earlierGoals, [view]] = await Promise.all([
-    prisma.goal.count({
-      where: {
-        id: { notIn: goalIds },
-        kind: { not: "explain" },
-        organizationId: goal.organizationId ?? undefined,
-        userId,
-      },
-    }),
+    countRows(
+      prisma.orm.public.Goal.where({ userId })
+        .where((row) => and(row.id.notIn(goalIds), row.kind.neq("explain")))
+        .with((rows) => organizationId && rows.where({ organizationId })),
+    ),
     loadGoalViews({
       activeGoalId,
       goals: [goal],

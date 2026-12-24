@@ -25,9 +25,10 @@ export async function leaveInstrumentWaitlist(
 
   const userId = session.user.id;
 
-  const { count } = await prisma.instrumentWaitlistEntry.deleteMany({
-    where: { id: entryId, userId },
-  });
+  const count = await prisma.orm.public.InstrumentWaitlistEntry.where({
+    id: entryId,
+    userId,
+  }).deleteAndCount();
 
   if (count === 0) {
     return { status: "notFound" };

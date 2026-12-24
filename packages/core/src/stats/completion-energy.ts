@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, queryRows, sql } from "@zoonk/db";
 import { getActivityDay } from "../learner/_utils/activity-day";
 import { projectPersistedEnergy } from "../progress/energy";
 
@@ -22,25 +22,33 @@ export async function getCompletionEnergyContext({
   currentEnergy: number;
   lastActiveAt: Date | null;
 }> {
-  await transaction.$queryRaw`
+  await queryRows(
+    sql`
     SELECT "id"
     FROM "users"
     WHERE "id" = ${userId}::uuid
     FOR KEY SHARE
-  `;
+  `,
+    {},
+    transaction,
+  );
 
-  await transaction.userProgress.createMany({ data: [{ userId }], skipDuplicates: true });
+  await transaction.orm.public.UserProgress.createAndCount([{ userId }], { onConflict: "skip" });
 
-  await transaction.$queryRaw`
+  await queryRows(
+    sql`
     SELECT "id"
     FROM "user_progress"
     WHERE "user_id" = ${userId}::uuid
     FOR UPDATE
-  `;
+  `,
+    {},
+    transaction,
+  );
 
   const completedAt = finishedAt ?? new Date();
   const completionDate = getActivityDay({ finishedAt: completedAt, goal: null, timeZone });
-  const progress = await transaction.userProgress.findUniqueOrThrow({ where: { userId } });
+  const progress = await transaction.orm.public.UserProgress.where({ userId }).firstOrThrow();
 
   const projection = projectPersistedEnergy({
     persistedEnergy: progress,

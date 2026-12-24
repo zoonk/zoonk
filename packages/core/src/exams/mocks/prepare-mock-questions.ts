@@ -1,5 +1,5 @@
-import { getActiveSubscriptionFilter } from "@zoonk/auth/active-subscription";
-import { DbNull, type Goal, prisma } from "@zoonk/db";
+import { isActiveSubscription } from "@zoonk/auth/active-subscription";
+import { type Goal, and, jsonAt, prisma } from "@zoonk/db";
 import { findActiveSubscriptionForUser } from "../../auth/subscription";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../../cache/tags";
@@ -39,20 +39,21 @@ export type MockQuestionWrites = {
 };
 
 export async function listDueMockGoals() {
-  const paid = await prisma.subscription.groupBy({
-    by: ["referenceId"],
-    where: getActiveSubscriptionFilter(new Date()),
-  });
+  const paid = await prisma.orm.public.Subscription.where(isActiveSubscription(new Date()))
+    .select("referenceId")
+    .distinct("referenceId")
+    .all();
 
-  const due = await prisma.goal.findMany({
-    select: { examBlueprintId: true, id: true },
-    where: {
-      kind: "exam",
-      plan: { isNot: null },
-      status: "active",
-      userId: { in: paid.map(({ referenceId }) => referenceId) },
-    },
-  });
+  const due = await prisma.orm.public.Goal.where((row) =>
+    and(
+      row.kind.eq("exam"),
+      row.plan.some(),
+      row.status.eq("active"),
+      row.userId.in(paid.map(({ referenceId }) => referenceId)),
+    ),
+  )
+    .select("examBlueprintId", "id")
+    .all();
 
   const exams = new Map(due.map((goal) => [goal.examBlueprintId ?? goal.id, goal]));
 
@@ -74,25 +75,25 @@ export async function listExamSupplyGoals({
     return [goalId];
   }
 
-  const peers = await prisma.goal.findMany({
-    select: { id: true },
-    where: {
-      examBlueprintId,
-      id: { not: goalId },
-      kind: "exam",
-      plan: { isNot: null },
-      status: "active",
-    },
-  });
+  const peers = await prisma.orm.public.Goal.where((row) =>
+    and(
+      row.examBlueprintId.eq(examBlueprintId),
+      row.id.neq(goalId),
+      row.kind.eq("exam"),
+      row.plan.some(),
+      row.status.eq("active"),
+    ),
+  )
+    .select("id")
+    .all();
 
   return [goalId, ...peers.map((peer) => peer.id)];
 }
 
 export async function checkMockSupply(goalId: string, { priority }: { priority?: string } = {}) {
-  const goal = await prisma.goal.findUnique({
-    select: { requestedMock: true, userId: true },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .select("requestedMock", "userId")
+    .first();
 
   const result = await listMockPrepWrites({ goalId, priority });
 
@@ -105,10 +106,13 @@ export async function checkMockSupply(goalId: string, { priority }: { priority?:
 
     if (JSON.stringify(saved.papers) !== JSON.stringify(papers)) {
       await writeLearnerChange({ userId: goal.userId }, (tx) =>
-        tx.goal.updateMany({
-          data: { requestedMock: storedMockRequest({ ...saved, papers }) },
-          where: { id: goalId, requestedMock: { equals: goal.requestedMock ?? DbNull } },
-        }),
+        tx.orm.public.Goal.where({ id: goalId })
+          .where((row, tools) =>
+            goal.requestedMock === null
+              ? row.requestedMock.isNull()
+              : jsonAt(tools, row.requestedMock).eq(goal.requestedMock),
+          )
+          .updateAndCount({ requestedMock: storedMockRequest({ ...saved, papers }) }),
       );
     }
 
@@ -196,10 +200,9 @@ export async function listMockPrepWrites({
   priority?: string;
   only?: string;
 }): Promise<{ papers: MockQuestionWrites[]; urgentShort: boolean }> {
-  const goal = await prisma.goal.findUnique({
-    include: { plan: { select: { graph: true } } },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .include("plan", (plan) => plan.select("graph"))
+    .first();
 
   if (
     goal?.kind !== "exam" ||

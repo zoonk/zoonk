@@ -18,10 +18,9 @@ export async function getHowYouLearn(): Promise<HowYouLearnView | null> {
   const userId = session.user.id;
   cacheTag(getLearningProfileCacheTag(userId));
 
-  const sayings = await prisma.learnerSaying.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { removedAt: null, userId },
-  });
+  const sayings = await prisma.orm.public.LearnerSaying.where({ removedAt: null, userId })
+    .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()])
+    .all();
 
   return { sayings: sayings.map((saying) => toSayingView(saying)) };
 }

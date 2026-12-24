@@ -12,12 +12,12 @@ const MAX_MOCKS = 5;
 
 /** Estimated ranges appear only when the exam's scoring supports them. */
 export async function lookUpMocks(goal: Goal): Promise<GoalTutorLookUpResult> {
-  const rows = await prisma.mockExam.findMany({
+  const rows = await prisma.orm.public.MockExam.where({ goalId: goal.id, userId: goal.userId })
+    .where(HANDED_IN)
     // Preserve the mock numbers learners saw on their result screens.
-    orderBy: { createdAt: "asc" },
-    select: { conditions: true, finishedAt: true, result: true },
-    where: { goalId: goal.id, status: HANDED_IN, userId: goal.userId },
-  });
+    .orderBy((mock) => mock.createdAt.asc())
+    .select("conditions", "finishedAt", "result")
+    .all();
 
   const finished = rows.flatMap((row, index) => {
     const result = readStoredMockResult(row.result);

@@ -51,14 +51,10 @@ async function loadLessonFacts({
     return new Map();
   }
 
-  const lessons = await prisma.lesson.findMany({
-    select: {
-      canDo: true,
-      id: true,
-      skills: { orderBy: { createdAt: "asc" }, select: { skillId: true } },
-    },
-    where: { id: { in: lessonIds } },
-  });
+  const lessons = await prisma.orm.public.Lesson.where((row) => row.id.in(lessonIds))
+    .select("canDo", "id")
+    .include("skills", (rows) => rows.orderBy((row) => row.createdAt.asc()).select("skillId"))
+    .all();
 
   const connections = goal.kind === "learn" && graph ? readGoalConnections(graph) : NO_CONNECTIONS;
 

@@ -25,37 +25,25 @@ function getQuestionText(item: GeneratedItem): string {
 }
 
 export async function loadItemImageScope(skillId: string): Promise<ItemImageScope> {
-  const skill = await prisma.skill.findUniqueOrThrow({
-    select: {
-      chapters: {
-        orderBy: { createdAt: "asc" },
-        select: {
-          chapter: {
-            select: {
-              homeCourse: {
-                select: {
-                  categories: {
-                    orderBy: { createdAt: "asc" },
-                    select: { category: true },
-                    take: 1,
-                  },
-                  title: true,
-                },
-              },
-              title: true,
-            },
-          },
-        },
-        take: 1,
-      },
-      name: true,
-      organizationId: true,
-      ownerId: true,
-      targetLanguage: true,
-      visibility: true,
-    },
-    where: { id: skillId },
-  });
+  const skill = await prisma.orm.public.Skill.where({ id: skillId })
+    .select("name", "organizationId", "ownerId", "targetLanguage", "visibility")
+    .include("chapters", (tags) =>
+      tags
+        .orderBy((tag) => tag.createdAt.asc())
+        .limit(1)
+        .select("chapterId")
+        .include("chapter", (chapter) =>
+          chapter.select("title").include("homeCourse", (course) =>
+            course.select("title").include("categories", (categories) =>
+              categories
+                .orderBy((row) => row.createdAt.asc())
+                .limit(1)
+                .select("category"),
+            ),
+          ),
+        ),
+    )
+    .firstOrThrow();
 
   const chapter = skill.chapters[0]?.chapter;
   const course = chapter?.homeCourse;

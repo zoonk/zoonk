@@ -1,6 +1,6 @@
 import "server-only";
 import { get } from "@vercel/blob";
-import { type SpokenTake, prisma } from "@zoonk/db";
+import { type Filter, type SpokenTake, and, listOf, prisma } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { getPrivateBlobStore, isPrivateBlobStoreConfigured } from "@zoonk/utils/private-blob-store";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -24,16 +24,16 @@ const gradedWordsSchema = z.array(
  * What staff can open at `now`: a disputed take with a kept recording, still within retention. A
  * page's read passes the request's instant (`getRequestInstant`), never a clock read in a render.
  */
-export function listenableTakesWhere(now: Date) {
-  return { ...unexpiredTakesWhere(now), recordingUrl: { not: null } };
+export function listenableTakesWhere(now: Date): Filter<"SpokenTake"> {
+  return (take, tools) => and(unexpiredTakesWhere(now)(take, tools), take.recordingUrl.isNotNull());
 }
 
 export function findListenableTake(takeId: string, now: Date) {
   return isUuid(takeId)
-    ? prisma.spokenTake.findFirst({
-        include: { labeledBy: { select: { id: true, name: true } } },
-        where: { ...listenableTakesWhere(now), id: takeId },
-      })
+    ? prisma.orm.public.SpokenTake.where(listenableTakesWhere(now))
+        .where({ id: takeId })
+        .include("labeledBy", (labeledBy) => labeledBy.select("id", "name"))
+        .first()
     : null;
 }
 
@@ -80,11 +80,11 @@ export function toDisputedTakeDetail(
     labeled:
       take.label && take.labeledAt
         ? {
-            flaggedWords: take.flaggedWords,
+            flaggedWords: listOf(take.flaggedWords),
             label: take.label,
             labeledAt: take.labeledAt,
             labeledBy: take.labeledBy,
-            unscoredWords: take.unscoredWords,
+            unscoredWords: listOf(take.unscoredWords),
           }
         : null,
     sentenceWords: words.map((word) => word.text),

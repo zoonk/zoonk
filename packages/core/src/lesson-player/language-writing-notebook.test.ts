@@ -1,6 +1,6 @@
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
@@ -47,10 +47,11 @@ async function writeAnswer({
   });
 
   await Promise.all([
-    prisma.lesson.update({
-      data: { targetLanguage: language ? "en" : null },
-      where: { id: lesson.id },
-    }),
+    found(
+      prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({
+        targetLanguage: language ? "en" : null,
+      }),
+    ),
     learnerSkillFixture({ skillId: skill.id, state, userId: user.id }),
   ]);
 

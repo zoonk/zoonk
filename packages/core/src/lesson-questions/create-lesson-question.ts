@@ -1,5 +1,5 @@
 import { type LessonQuestionContextSnapshot } from "@zoonk/ai/tasks/lessons/lesson-question-context";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import "server-only";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
@@ -27,10 +27,9 @@ import { ensureTutorThread } from "./_utils/ensure-tutor-thread";
 import { mistakeQuestionWhere } from "./_utils/mistake-scope";
 import {
   type LessonQuestionResourceSource,
-  lessonQuestionResourceOmit,
-  lessonQuestionResourceQuery,
   markItemTurnAnswered,
   toLessonQuestionResource,
+  withQuestionResource,
 } from "./_utils/question-resource";
 import { questionsOf } from "./_utils/questions-of";
 import { getLessonQuestionRequestFingerprint } from "./_utils/request-fingerprint";
@@ -120,14 +119,13 @@ function findExistingLessonQuestion({
   requestId: string;
   subject: TutorSubject;
 }) {
-  return prisma.lessonQuestion.findFirst({
-    ...lessonQuestionResourceQuery,
-    where: {
-      ...questionsOf(learner),
-      requestId,
-      thread: { ...getSubjectThreadColumn(subject), userId: learner.userId },
-    },
-  });
+  return prisma.orm.public.LessonQuestion.where({ requestId })
+    .where(questionsOf(learner))
+    .where((question) =>
+      question.thread.some({ ...getSubjectThreadColumn(subject), userId: learner.userId }),
+    )
+    .with(withQuestionResource)
+    .first();
 }
 
 async function persistLessonQuestion({
@@ -164,10 +162,12 @@ async function persistLessonQuestion({
 
     await lockLessonQuestionThread({ threadId: thread.id, transaction });
 
-    const existingQuestion = await transaction.lessonQuestion.findUnique({
-      ...lessonQuestionResourceQuery,
-      where: { threadLessonQuestionRequest: { requestId: input.requestId, threadId: thread.id } },
-    });
+    const existingQuestion = await transaction.orm.public.LessonQuestion.where({
+      requestId: input.requestId,
+      threadId: thread.id,
+    })
+      .with(withQuestionResource)
+      .first();
 
     if (existingQuestion) {
       if (viewer.organizationId && existingQuestion.goalId !== goalId) {
@@ -181,15 +181,14 @@ async function persistLessonQuestion({
 
     const askedAt = new Date();
 
-    const unfinishedQuestion = await transaction.lessonQuestion.findFirst({
-      omit: lessonQuestionResourceOmit,
-      where: {
-        ...mistakeQuestionWhere(mistakeId),
-        ...blockingQuestionWhere({ now: askedAt }),
-        libraryStepId: stepId,
-        threadId: thread.id,
-      },
-    });
+    const unfinishedQuestion = await transaction.orm.public.LessonQuestion.where({
+      libraryStepId: stepId,
+      threadId: thread.id,
+    })
+      .where(mistakeQuestionWhere(mistakeId))
+      .where(blockingQuestionWhere({ now: askedAt }))
+      .select("id")
+      .first();
 
     if (unfinishedQuestion) {
       return unchanged({ status: "conflict" });
@@ -201,26 +200,24 @@ async function persistLessonQuestion({
     };
 
     const [created] = await Promise.all([
-      transaction.lessonQuestion.create({
-        data: {
-          contextKind: input.context.kind,
-          contextSnapshot: questionSnapshot,
-          ...(subject.kind === "plan" && { createdAt: askedAt }),
-          goalId,
-          libraryStepId: stepId,
-          question: asked.question,
-          requestFingerprint,
-          requestId: input.requestId,
-          stepNumber,
-          suggestion: asked.suggestion,
-          threadId: thread.id,
-        },
-        omit: lessonQuestionResourceOmit,
+      transaction.orm.public.LessonQuestion.create({
+        contextKind: input.context.kind,
+        contextSnapshot: questionSnapshot,
+        ...(subject.kind === "plan" && { createdAt: askedAt }),
+        goalId,
+        libraryStepId: stepId,
+        question: asked.question,
+        requestFingerprint,
+        requestId: input.requestId,
+        stepNumber,
+        suggestion: asked.suggestion,
+        threadId: thread.id,
       }),
-      transaction.lessonQuestionThread.update({
-        data: { updatedAt: askedAt },
-        where: { id: thread.id },
-      }),
+      found(
+        transaction.orm.public.LessonQuestionThread.where({ id: thread.id }).updateAll({
+          updatedAt: askedAt,
+        }),
+      ),
     ]);
 
     const admission = await admitQuestion({

@@ -1,3 +1,4 @@
+import { type Filter, likePattern, or } from "@zoonk/db";
 import { scopeCompanyKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { type ContentOwner, LIBRARY_OWNER } from "../_utils/content-organization";
 
@@ -26,9 +27,11 @@ export function isQuickLessonIdentityKey(identityKey: string): boolean {
   return QUICK_IDENTITY_PATTERN.test(identityKey);
 }
 
-export const QUICK_LESSON_KEY_WHERE = {
-  OR: [{ identityKey: { startsWith: QUICK_KEY } }, { identityKey: { contains: `:${QUICK_KEY}` } }],
-};
+export const QUICK_LESSON_KEY_WHERE: Filter<"Lesson"> = (lesson) =>
+  or(
+    lesson.identityKey.like(likePattern.startsWith(QUICK_KEY)),
+    lesson.identityKey.like(likePattern.contains(`:${QUICK_KEY}`)),
+  );
 
 export const QUICK_LESSON_KEY_SQL_PATTERN = `(^|:)${QUICK_KEY}`;
 

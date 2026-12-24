@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudySessionBlock, prisma } from "@zoonk/db";
+import { type StudySessionBlock, and, jsonAt, or, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString } from "@zoonk/utils/json";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
@@ -41,10 +41,7 @@ async function getAcceptedLessonIds(block: StudySessionBlock): Promise<string[]>
     return [];
   }
 
-  const rows = await prisma.chapterLesson.findMany({
-    select: { lessonId: true },
-    where: { chapterId },
-  });
+  const rows = await prisma.orm.public.ChapterLesson.where({ chapterId }).select("lessonId").all();
 
   return rows.map((row) => row.lessonId);
 }
@@ -69,40 +66,31 @@ export async function findLessonFinish({
 
   const since = block.startedAt ?? getStartOfLocalDay({ localDate: session.localDate, timeZone });
 
-  const query = {
-    orderBy: { endedAt: "desc" as const },
-    where: {
-      AND: [
-        {
-          OR: lessonIds.map((lessonId) => ({
-            contentIds: { equals: lessonId, path: ["lessonId"] },
-          })),
-        },
-        NOT_A_CAPSULE,
-      ],
-      endedAt: { gte: since },
-      kind: { in: ["lesson", "review"] },
-      userId,
-    },
-  } satisfies Parameters<typeof prisma.learningEvent.findFirst>[0];
+  const finishes = prisma.orm.public.LearningEvent.where({ userId })
+    .where(NOT_A_CAPSULE)
+    .where((event, tools) =>
+      and(
+        event.endedAt.gte(since),
+        event.kind.in(["lesson", "review"]),
+        or(
+          ...lessonIds.map((lessonId) =>
+            jsonAt(tools, event.contentIds, ["lessonId"]).eq(lessonId),
+          ),
+        ),
+      ),
+    )
+    .orderBy((event) => event.endedAt.desc());
 
-  const bound = await prisma.learningEvent.findFirst({
-    ...query,
-    where: {
-      ...query.where,
-      AND: [
-        ...query.where.AND,
-        { contentIds: { equals: block.id, path: ["studySessionBlockId"] } },
-      ],
-    },
-  });
+  const bound = await finishes
+    .where((event, tools) => jsonAt(tools, event.contentIds, ["studySessionBlockId"]).eq(block.id))
+    .first();
 
   // A bound completion must not be reassigned to a different replay of the same lesson.
   if (bound || readBlockPayload(block).returning === "asked") {
     return bound;
   }
 
-  const legacy = await prisma.learningEvent.findMany(query);
+  const legacy = await finishes.all();
 
   return (
     legacy.find((event) => getString(event.contentIds, "studySessionBlockId") === null) ?? null
@@ -131,19 +119,19 @@ async function markLessonBlockDone({
   userId: string;
 }): Promise<boolean> {
   const { data: result, error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
+    prisma.transaction(async (tx) => {
       await markLearnerChanged(tx, { planInputs: true, userId });
 
       const now = new Date();
 
-      const { count } = await tx.studySessionBlock.updateMany({
-        data: {
-          brainPower,
-          completedAt: now,
-          lessonId: block.lessonId ?? lessonId,
-          status: "completed",
-        },
-        where: { id: block.id, status: "active" },
+      const count = await tx.orm.public.StudySessionBlock.where({
+        id: block.id,
+        status: "active",
+      }).updateAndCount({
+        brainPower,
+        completedAt: now,
+        lessonId: block.lessonId ?? lessonId,
+        status: "completed",
       });
 
       if (count === 0) {
@@ -201,7 +189,7 @@ export async function loadLessonResult(owned: {
   }
 
   const lessonId = owned.block.lessonId ?? readFinishedLessonId(finish.contentIds);
-  const progress = await prisma.userProgress.findUnique({ where: { userId: owned.userId } });
+  const progress = await prisma.orm.public.UserProgress.where({ userId: owned.userId }).first();
 
   const { goalId } = owned.session;
 
@@ -225,10 +213,9 @@ export async function loadLessonResult(owned: {
   // A concurrent finisher may have written the chapter while we tried to close an active block.
   const event =
     owned.block.status === "active"
-      ? await prisma.learningEvent.findUniqueOrThrow({
-          select: { contentIds: true },
-          where: { id: finish.id },
-        })
+      ? await prisma.orm.public.LearningEvent.where({ id: finish.id })
+          .select("contentIds")
+          .firstOrThrow()
       : finish;
 
   return {

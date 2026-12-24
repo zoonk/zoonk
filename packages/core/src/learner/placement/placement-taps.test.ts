@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -80,10 +80,13 @@ describe("placement tap questions", () => {
     const user = await userFixture();
     const { goal } = await learnerGoalFixture({ itemsPerSkill: 0, rounds: [2], userId: user.id });
 
-    await prisma.goal.update({
-      data: { details: { level: "C1", levelTest: {} }, kind: "language", targetLanguage: "en" },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        details: { level: "C1", levelTest: {} },
+        kind: "language",
+        targetLanguage: "en",
+      }),
+    );
 
     mockSession(user.id);
 

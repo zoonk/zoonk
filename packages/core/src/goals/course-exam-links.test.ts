@@ -26,14 +26,13 @@ describe("explicit course exam links", () => {
 
     const subject = await courseFixture({ isPublished: true, visibility: "public" });
 
-    await prisma.examSkillGraph.updateMany({
-      data: {
-        graph: {
-          ...fixture.graph,
-          skills: fixture.graph.skills.map((skill) => ({ ...skill, courseIds: [subject.id] })),
-        },
+    await prisma.orm.public.ExamSkillGraph.where({
+      examBlueprintId: fixture.blueprint.id,
+    }).updateAndCount({
+      graph: {
+        ...fixture.graph,
+        skills: fixture.graph.skills.map((skill) => ({ ...skill, courseIds: [subject.id] })),
       },
-      where: { examBlueprintId: fixture.blueprint.id },
     });
 
     const exam = await loadCourseExam(fixture.course.id);
@@ -53,17 +52,16 @@ describe("explicit course exam links", () => {
       courseId: subject.id,
     });
 
-    await prisma.examSkillGraph.updateMany({
-      data: {
-        graph: {
-          ...fixture.graph,
-          skills: fixture.graph.skills.map((skill, index) => ({
-            ...skill,
-            courseIds: [index === 0 ? subject.id : fixture.course.id],
-          })),
-        },
+    await prisma.orm.public.ExamSkillGraph.where({
+      examBlueprintId: fixture.blueprint.id,
+    }).updateAndCount({
+      graph: {
+        ...fixture.graph,
+        skills: fixture.graph.skills.map((skill, index) => ({
+          ...skill,
+          courseIds: [index === 0 ? subject.id : fixture.course.id],
+        })),
       },
-      where: { examBlueprintId: fixture.blueprint.id },
     });
 
     await expect(loadCourseExam(subject.id)).resolves.toBeNull();

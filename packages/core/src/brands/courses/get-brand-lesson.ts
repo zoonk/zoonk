@@ -1,5 +1,5 @@
 import "server-only";
-import { type GenerationStatus, type ItemFormat, prisma } from "@zoonk/db";
+import { type GenerationStatus, type ItemFormat, and, prisma, related } from "@zoonk/db";
 import { type JsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { toOriginId } from "../../content-fixes/_utils/origin-id";
@@ -86,19 +86,30 @@ export async function getBrandLesson({
   }
 
   const lesson = isUuid(lessonId)
-    ? await prisma.lesson.findFirst({
-        include: {
-          chapters: { select: { chapter: { select: { _count: { select: { lessons: true } } } } } },
-          homeChapter: {
-            select: { homeCourse: { select: { archivedAt: true, id: true, title: true } } },
-          },
-          skills: {
-            orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
-            select: { skill: { select: { id: true, name: true } } },
-          },
-        },
-        where: { id: lessonId, organizationId: reader.organizationId, ownerId: null },
+    ? await prisma.orm.public.Lesson.where({
+        id: lessonId,
+        organizationId: reader.organizationId,
+        ownerId: null,
       })
+        .include("chapters", (places) =>
+          places
+            .select("chapterId")
+            .include("chapter", (chapter) =>
+              chapter.select("id").include("lessons", (lessons) => lessons.count()),
+            ),
+        )
+        .include("homeChapter", (chapter) =>
+          chapter
+            .select("id")
+            .include("homeCourse", (course) => course.select("archivedAt", "id", "title")),
+        )
+        .include("skills", (taught) =>
+          taught
+            .orderBy([(row) => row.createdAt.asc(), (row) => row.skillId.asc()])
+            .select("skillId")
+            .include("skill", (skill) => skill.select("id", "name")),
+        )
+        .first()
     : null;
 
   if (!lesson) {
@@ -106,24 +117,25 @@ export async function getBrandLesson({
   }
 
   const { organizationId: ownerId } = reader;
-  const skills = lesson.skills.map(({ skill }) => skill);
+  const skills = lesson.skills.map(({ skill }) => related(skill));
   const skillIds = skills.map(({ id }) => id);
 
   const practiced = practicedWith({ organizationId: ownerId, skillIds });
 
   const [items, retired, otherWays, steps, topics] = await Promise.all([
-    prisma.item.findMany({
-      include: {
-        answerExplanations: { orderBy: { id: "asc" } },
-        mediaAsset: { select: { url: true } },
-      },
-      orderBy: [{ generatedAt: "asc" }, { id: "asc" }],
-      where: { ...practiced, retiredAt: null },
-    }),
-    prisma.item.findMany({
-      select: { id: true },
-      where: { ...practiced, retiredAt: { not: null } },
-    }),
+    prisma.orm.public.Item.where(practiced)
+      .where({ retiredAt: null })
+      .orderBy([(item) => item.generatedAt.asc(), (item) => item.id.asc()])
+      .include("answerExplanations", (answerExplanationsRows) =>
+        answerExplanationsRows.orderBy((answerExplanationsRow) => answerExplanationsRow.id.asc()),
+      )
+      .include("mediaAsset", (mediaAssetRows) => mediaAssetRows.select("url"))
+      .all(),
+    prisma.orm.public.Item.where((item, tools) =>
+      and(practiced(item, tools), item.retiredAt.isNotNull()),
+    )
+      .select("id")
+      .all(),
     findOtherWays({ actor: reader, lessonId, skillIds }),
     findEditedSteps(lessonId),
     Promise.all(
@@ -152,7 +164,7 @@ export async function getBrandLesson({
       history,
       id: lesson.id,
       ideas: readIdeas(lesson.summary),
-      isOnlyOne: lesson.chapters.some(({ chapter }) => chapter._count.lessons === 1),
+      isOnlyOne: lesson.chapters.some(({ chapter }) => related(chapter).lessons === 1),
       language: lesson.language,
       otherWays,
       questions: items.map(({ answerExplanations, content, format, id, mediaAsset, originId }) => ({

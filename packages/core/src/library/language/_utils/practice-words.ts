@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, likePattern, or, prisma } from "@zoonk/db";
 import { sentenceKey } from "../../activities/templates/_utils/language";
 import { type SpokenWordResult } from "../spoken-answer-match";
 
@@ -26,30 +26,24 @@ export async function findPracticeWords({
   const rows =
     keys.length === 0
       ? []
-      : await prisma.word.findMany({
-          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-          select: {
-            audioUrl: true,
-            id: true,
-            lessonWords: {
-              select: { pronunciation: true, pronunciationTip: true },
-              where: { lessonId: lessonId ?? { in: [] } },
-            },
-            pronunciations: {
-              select: { pronunciation: true, tip: true },
-              where: { userLanguage: learnerLanguage ?? "" },
-            },
-            word: true,
-          },
-          where: {
-            OR: [
-              { readingKey: "" },
-              ...(lessonId ? [{ lessonWords: { some: { lessonId } } }] : []),
-            ],
-            targetLanguage,
-            word: { in: keys, mode: "insensitive" },
-          },
-        });
+      : await prisma.orm.public.Word.where({ targetLanguage })
+          .where((row) =>
+            and(
+              or(row.readingKey.eq(""), ...(lessonId ? [row.lessonWords.some({ lessonId })] : [])),
+              or(...keys.map((text) => row.word.ilike(likePattern.equals(text)))),
+            ),
+          )
+          .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()])
+          .select("audioUrl", "id", "word")
+          .include("lessonWords", (links) =>
+            links
+              .where((link) => link.lessonId.in(lessonId ? [lessonId] : []))
+              .select("pronunciation", "pronunciationTip"),
+          )
+          .include("pronunciations", (guides) =>
+            guides.where({ userLanguage: learnerLanguage ?? "" }).select("pronunciation", "tip"),
+          )
+          .all();
 
   const byWord = new Map<string, (typeof rows)[number]>();
 

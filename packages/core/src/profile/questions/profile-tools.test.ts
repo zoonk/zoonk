@@ -88,7 +88,7 @@ describe("profile tools", () => {
     ).resolves.toMatchObject({ changed: true, status: "saved" });
 
     await expect(
-      prisma.memoryFact.findMany({ where: { status: "active", userId } }),
+      prisma.orm.public.MemoryFact.where({ status: "active", userId }).all(),
     ).resolves.toMatchObject([
       {
         profileAnswer: { favorites: ["LibreLink"], picks: ["SAP"] },
@@ -118,7 +118,7 @@ describe("profile tools", () => {
     });
 
     await expect(
-      prisma.memoryFact.findMany({ where: { status: "active", userId } }),
+      prisma.orm.public.MemoryFact.where({ status: "active", userId }).all(),
     ).resolves.toMatchObject([
       {
         profileAnswer: { favorites: ["Other Tool"], picks: ["LibreLink", "SAP", "Tasy", "excel"] },
@@ -142,7 +142,7 @@ describe("profile tools", () => {
         status: "saved",
       });
 
-      const fact = await prisma.memoryFact.findFirstOrThrow({ where: { userId } });
+      const fact = await prisma.orm.public.MemoryFact.where({ userId }).firstOrThrow();
 
       expect(fact).toMatchObject({ sensitive, statement });
 
@@ -197,7 +197,7 @@ describe("profile tools", () => {
 
     expect(statement.length).toBeGreaterThan(300);
 
-    await expect(prisma.memoryFact.findFirst({ where: { userId } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.MemoryFact.where({ userId }).first()).resolves.toMatchObject({
       sensitive: true,
       statement,
     });

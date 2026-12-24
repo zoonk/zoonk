@@ -20,7 +20,7 @@ describe(recordReusePolicy, () => {
       true,
     );
 
-    const stored = await prisma.source.findUniqueOrThrow({ where: { id: source.id } });
+    const stored = await prisma.orm.public.Source.where({ id: source.id }).firstOrThrow();
 
     expect(stored.reusePolicy).toStrictEqual({ ...READ_POLICY, termsUrl: source.url });
   });
@@ -39,7 +39,7 @@ describe(recordReusePolicy, () => {
       false,
     );
 
-    const stored = await prisma.source.findUniqueOrThrow({ where: { id: source.id } });
+    const stored = await prisma.orm.public.Source.where({ id: source.id }).firstOrThrow();
 
     expect(stored.reusePolicy).toStrictEqual(checked);
   });

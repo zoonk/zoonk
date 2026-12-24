@@ -37,9 +37,10 @@ describe(loadAnswerPerItem, () => {
       );
 
       const reads = await countDatabaseRows(() =>
-        loadAnswerPerItem<{ isCorrect: boolean; itemId: string }>({
+        loadAnswerPerItem({
           columns: sql`is_correct AS "isCorrect", item_id AS "itemId"`,
           order,
+          reads: { isCorrect: "pg/bool@1", itemId: "pg/text@1" },
           userId: user.id,
           where: sql`item_id = ANY(${items.map((item) => item.id)}::uuid[])`,
         }),

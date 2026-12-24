@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
@@ -66,14 +66,16 @@ async function examGoalFixture({
     goal: { examBlueprintId: blueprint.id, kind: "exam" },
   });
 
-  await prisma.item.updateMany({
-    data: { examBlueprintId: blueprint.id, mockOnly: plus },
-    where: { skillId: { in: fixture.skills.map((skill) => skill.id) } },
-  });
+  await prisma.orm.public.Item.where((row) =>
+    row.skillId.in(fixture.skills.map((skill) => skill.id)),
+  ).updateAndCount({ examBlueprintId: blueprint.id, mockOnly: plus });
 
   if (plus) {
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: fixture.user.id, status: "active" },
+    await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: fixture.user.id,
+      status: "active",
     });
   }
 
@@ -119,7 +121,7 @@ describe("a long task between two blocks", () => {
     });
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: nextLessonKey });
-    await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.MockExam.where({ goalId: goal.id }))).resolves.toBe(0);
   });
 
   it("waits for the block at hand to end, however many lessons were studied in it", async () => {
@@ -148,15 +150,17 @@ describe("a long task between two blocks", () => {
     ]);
 
     await expect(readNext(goal.id)).resolves.toStrictEqual(read);
-    await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.MockExam.where({ goalId: goal.id }))).resolves.toBe(0);
 
     await expect(
-      prisma.followUp.count({ where: { kind: "prepareMockSupply", userId: goal.userId } }),
+      countRows(
+        prisma.orm.public.FollowUp.where({ kind: "prepareMockSupply", userId: goal.userId }),
+      ),
     ).resolves.toBe(0);
 
-    await expect(prisma.writingAdmission.count({ where: { userId: goal.userId } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      countRows(prisma.orm.public.WritingAdmission.where({ userId: goal.userId })),
+    ).resolves.toBe(0);
   });
 
   it("moves an open written paper past one block, even after a retry and a start from the old screen", async () => {
@@ -190,7 +194,9 @@ describe("a long task between two blocks", () => {
       { kind: "mock", minutes: 210, paper: { day: 1 }, title: "Written test" },
     ]);
 
-    await expect(prisma.mockExam.count({ where: { goalId, status: "active" } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.MockExam.where({ goalId, status: "active" })),
+    ).resolves.toBe(0);
   });
 
   it.each([{}, { day: null }])(
@@ -212,16 +218,17 @@ describe("a long task between two blocks", () => {
     const { goal } = await examGoalFixture({ plus: true });
     const timeZone = "Pacific/Kiritimati";
 
-    await prisma.goal.update({
-      data: { targetDate: new Date("2026-10-05T00:00:00Z") },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        targetDate: new Date("2026-10-05T00:00:00Z"),
+      }),
+    );
 
     const home = await readNext(goal.id);
 
     expect(home.block.stops).toMatchObject([{ paper: { canDefer: true } }]);
 
-    await prisma.goal.update({ data: { timezone: timeZone }, where: { id: goal.id } });
+    await found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ timezone: timeZone }));
 
     const shown = await getGoalNext({ goalId: goal.id, timeZone });
     const current = expectStudy(shown.status === "ready" ? shown.next : undefined);
@@ -242,7 +249,7 @@ describe("a long task between two blocks", () => {
     const [started] = await Promise.all([startStop(request), deferMock({ ...request, day: null })]);
 
     const next = await readNext(goalId);
-    const count = await prisma.mockExam.count({ where: { goalId } });
+    const count = await countRows(prisma.orm.public.MockExam.where({ goalId }));
     const [stop] = next.block.stops;
 
     expect([
@@ -262,7 +269,7 @@ describe("a long task between two blocks", () => {
     setClock();
     const { goal } = await examGoalFixture({ plus: true });
     const { opening, stop } = await startedStop({ goalId: goal.id, stopKey: MOCK_KEY });
-    const mock = await prisma.mockExam.findFirstOrThrow({ where: { goalId: goal.id } });
+    const mock = await prisma.orm.public.MockExam.where({ goalId: goal.id }).firstOrThrow();
 
     expect(opening).toMatchObject({ blockId: mock.blockId, kind: "mock" });
     expect(stop).toMatchObject({ fullPaper: true, kind: "mock", status: "active" });
@@ -271,9 +278,9 @@ describe("a long task between two blocks", () => {
 
     expect(resumed.opening).toMatchObject({ blockId: mock.blockId });
 
-    await expect(prisma.mockExam.findMany({ where: { goalId: goal.id } })).resolves.toMatchObject([
-      { id: mock.id, startedAt: mock.startedAt },
-    ]);
+    await expect(
+      prisma.orm.public.MockExam.where({ goalId: goal.id }).all(),
+    ).resolves.toMatchObject([{ id: mock.id, startedAt: mock.startedAt }]);
 
     expect(mock.conditions).toMatchObject({
       fullLength: true,
@@ -291,15 +298,16 @@ describe("a long task between two blocks", () => {
       finishAndSettle({ blockId, input: { timeZone: PATH_ZONE } }),
     ).resolves.toMatchObject({ status: "finished" });
 
-    const owed = await prisma.followUp.findFirstOrThrow({
-      where: { kind: "catchUpMockReplan", userId: goal.userId },
-    });
+    const owed = await prisma.orm.public.FollowUp.where({
+      kind: "catchUpMockReplan",
+      userId: goal.userId,
+    }).firstOrThrow();
 
     await catchUpMockReplan({ goalId: goal.id, timeZone: PATH_ZONE, userId: owed.userId });
 
     const [mock, plan] = await Promise.all([
-      prisma.mockExam.findFirstOrThrow({ where: { goalId: goal.id } }),
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      prisma.orm.public.MockExam.where({ goalId: goal.id }).firstOrThrow(),
+      prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow(),
     ]);
 
     expect(mock.status).toBe("finished");
@@ -311,7 +319,7 @@ describe("a long task between two blocks", () => {
     });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } }),
+      prisma.orm.public.StudySessionBlock.where({ id: blockId }).firstOrThrow(),
     ).resolves.toMatchObject({
       finishedOn: PATH_TODAY,
       payload: { longTask: { kind: "mock", lessons: FIRST_MOCK } },
@@ -330,9 +338,9 @@ describe("a long task between two blocks", () => {
 
     const { opening, stop } = await startedStop({ goalId: goal.id, stopKey: TEST_KEY });
 
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: opening.kind === "session" ? (opening.blockId ?? "") : "" },
-    });
+    const block = await prisma.orm.public.StudySessionBlock.where({
+      id: opening.kind === "session" ? (opening.blockId ?? "") : "",
+    }).firstOrThrow();
 
     const payload = readBlockPayload(block);
 
@@ -350,12 +358,12 @@ describe("a long task between two blocks", () => {
     const next = await readNext(goal.id);
     const { opening, stop } = await startedStop({ goalId: goal.id, stopKey: TEST_KEY });
 
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: opening.kind === "session" ? (opening.blockId ?? "") : "" },
-    });
+    const block = await prisma.orm.public.StudySessionBlock.where({
+      id: opening.kind === "session" ? (opening.blockId ?? "") : "",
+    }).firstOrThrow();
 
     const payload = readBlockPayload(block);
-    const items = await prisma.item.findMany({ where: { id: { in: payload.itemIds } } });
+    const items = await prisma.orm.public.Item.where((row) => row.id.in(payload.itemIds)).all();
     const skillOf = new Map(items.map((item) => [item.id, item.skillId]));
     const firstRound = payload.itemIds.slice(0, skills.length).map((id) => skillOf.get(id));
 
@@ -369,7 +377,10 @@ describe("a long task between two blocks", () => {
     const { goal, skills } = await examGoalFixture({ plus: false });
     const start = { goalId: goal.id, stopKey: TEST_KEY, timeZone: PATH_ZONE };
 
-    await prisma.item.deleteMany({ where: { skillId: { in: skills.map(({ id }) => id) } } });
+    await prisma.orm.public.Item.where((row) =>
+      row.skillId.in(skills.map(({ id }) => id)),
+    ).deleteAndCount();
+
     await startStop(start);
 
     await expect(startStop({ ...start, afterWriting: true })).resolves.toStrictEqual({

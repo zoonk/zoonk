@@ -38,7 +38,7 @@ export async function listFollowedBrands({
   cacheTag(getFollowedBrandsCacheTag(userId));
 
   const [people, brands, now] = await Promise.all([
-    prisma.brandPerson.findMany({ where: { userId } }),
+    prisma.orm.public.BrandPerson.where({ userId }).all(),
     listPublicBrands({ language }),
     getRequestInstant(),
   ]);

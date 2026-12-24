@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
@@ -77,15 +77,15 @@ async function setup(
 }
 
 function markCeremoniesShown(userId: string) {
-  return prisma.milestone.updateMany({ data: { shownAt: new Date() }, where: { userId } });
+  return prisma.orm.public.Milestone.where({ userId }).updateAndCount({ shownAt: new Date() });
 }
 
 async function readPaid({ block, user }: Awaited<ReturnType<typeof setup>>) {
   const [progress, saved, events, milestones] = await Promise.all([
-    prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
-    prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-    prisma.learningEvent.count({ where: { userId: user.id } }),
-    prisma.milestone.count({ where: { userId: user.id } }),
+    prisma.orm.public.UserProgress.where({ userId: user.id }).firstOrThrow(),
+    prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow(),
+    countRows(prisma.orm.public.LearningEvent.where({ userId: user.id })),
+    countRows(prisma.orm.public.Milestone.where({ userId: user.id })),
   ]);
 
   return {
@@ -167,7 +167,10 @@ describe("finishing a block that already finished", () => {
 
     expect(first.completion.story).toStrictEqual(second.completion.story);
 
-    const saved = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: day.block.id } });
+    const saved = await prisma.orm.public.StudySessionBlock.where({
+      id: day.block.id,
+    }).firstOrThrow();
+
     const story = first.completion.story;
 
     expect(saved.payload).toMatchObject({ story });
@@ -177,7 +180,7 @@ describe("finishing a block that already finished", () => {
     ).resolves.toStrictEqual({ status: "ready", story });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: day.block.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: day.block.id }).firstOrThrow(),
     ).resolves.toStrictEqual(saved);
 
     const paid = await readPaid(day);
@@ -211,10 +214,10 @@ describe("finishing a block that already finished", () => {
       status: "active",
     });
 
-    await prisma.userProgress.upsert({
+    await prisma.orm.public.UserProgress.upsert({
+      conflictOn: ["userId"],
       create: { totalBrainPower: 2499n, userId: user.id },
       update: { totalBrainPower: 2499n },
-      where: { userId: user.id },
     });
 
     mockSession(user.id);
@@ -312,10 +315,10 @@ describe("finishing a block that already finished", () => {
 
     const progress = { currentEnergy: 79.9, lastActiveAt: new Date(), totalBrainPower: 2499n };
 
-    await prisma.userProgress.upsert({
+    await prisma.orm.public.UserProgress.upsert({
+      conflictOn: ["userId"],
       create: { ...progress, userId: day.user.id },
       update: progress,
-      where: { userId: day.user.id },
     });
 
     vi.mocked(revalidateTag).mockClear();
@@ -363,8 +366,8 @@ describe(settleOwedSessionDay, () => {
       total: 1,
     });
 
-    await prisma.studySessionBlock.update({
-      data: {
+    await found(
+      prisma.orm.public.StudySessionBlock.where({ id: block.id }).updateAll({
         payload: toBlockPayload({
           storyFacts: {
             brainPower: { after: 2499, before: 2498 },
@@ -372,15 +375,14 @@ describe(settleOwedSessionDay, () => {
             opening,
           },
         }),
-      },
-      where: { id: block.id },
-    });
+      }),
+    );
 
     const owed = { blockId: block.id, sessionId: session.id, timeZone: "UTC", userId: user.id };
     await settleOwedSessionDay(owed);
     await settleOwedSessionDay(owed);
 
-    const saved = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+    const saved = await prisma.orm.public.StudySessionBlock.where({ id: block.id }).firstOrThrow();
 
     expect(readBlockPayload(saved).story).toMatchObject({
       beats: [opening],

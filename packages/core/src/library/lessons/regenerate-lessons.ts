@@ -40,12 +40,11 @@ export async function pullLessonsForRegeneration({
     return gate;
   }
 
-  const lessons = await prisma.lesson.findMany({
-    orderBy: { updatedAt: "asc" },
-    select: { id: true },
-    take: MAX_LESSONS_PER_REGENERATION,
-    where: getLessonRegenerationWhere(filter),
-  });
+  const lessons = await prisma.orm.public.Lesson.where(getLessonRegenerationWhere(filter))
+    .orderBy((row) => row.updatedAt.asc())
+    .limit(MAX_LESSONS_PER_REGENERATION)
+    .select("id")
+    .all();
 
   const pulled = await Promise.all(
     lessons.map(async (lesson) => ((await pullLessonForFix(lesson.id)) ? [lesson.id] : [])),

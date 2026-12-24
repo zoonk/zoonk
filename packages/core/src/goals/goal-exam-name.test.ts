@@ -58,7 +58,7 @@ describe("an exam goal's name", () => {
     await expect(examIdentity(fromCard ?? "")).resolves.toBe("ENEM");
     await expect(examIdentity(sent ?? "")).resolves.toBeNull();
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: sent ?? "" } });
+    const saved = await prisma.orm.public.Goal.where({ id: sent ?? "" }).firstOrThrow();
 
     expect(JSON.stringify(saved.details)).not.toContain("Lucas");
   });

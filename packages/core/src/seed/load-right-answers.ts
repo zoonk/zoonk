@@ -38,7 +38,7 @@ export async function loadRightAnswers({
   today: SeededToday;
 }) {
   const itemIds = blocks.flatMap((block) => getBlockItemIds(block.payload));
-  const items = await prisma.item.findMany({ where: { id: { in: itemIds } } });
+  const items = await prisma.orm.public.Item.where((row) => row.id.in(itemIds)).all();
   const byId = new Map(items.map((item) => [item.id, item]));
 
   return new Map(

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -85,10 +85,12 @@ describe(getPathGoalPreparation, () => {
     expect(sections[1]?.preparation).toBe(0);
     expect(value).toBeCloseTo((sections[0]?.preparation ?? 0) / 2);
 
-    await prisma.goal.update({
-      data: { examBlueprintId: null, kind: "language" },
-      where: { id: goal.id },
-    });
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+        examBlueprintId: null,
+        kind: "language",
+      }),
+    );
 
     const language = await getPathGoalPreparation(goal.id);
 

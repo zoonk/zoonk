@@ -1,4 +1,4 @@
-import { type LanguageSkill, type TransactionClient } from "@zoonk/db";
+import { type LanguageSkill, type TransactionClient, found } from "@zoonk/db";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import "server-only";
 import { testEventContext, trackTestEvents } from "../../analytics/test-events";
@@ -128,8 +128,8 @@ async function recordLevelTestResult({
     userId,
   });
 
-  await transaction.goal.update({
-    data: {
+  await found(
+    transaction.orm.public.Goal.where({ id: goalId }).updateAll({
       details: withLevelTestPlanning(
         {
           ...details,
@@ -141,9 +141,8 @@ async function recordLevelTestResult({
         },
         planning,
       ),
-    },
-    where: { id: goalId },
-  });
+    }),
+  );
 
   await saveLevelTestSkillLevels(transaction, {
     language: current.targetLanguage,
@@ -209,7 +208,7 @@ async function finishOwnLevelTest(
   const timeZone = getAnswerTimeZone({ goal });
 
   const finished = await writeLearnerChange({ planInputs: true, userId }, async (transaction) => {
-    const current = await transaction.goal.findUniqueOrThrow({ where: { id: goalId, userId } });
+    const current = await transaction.orm.public.Goal.where({ id: goalId, userId }).firstOrThrow();
     const progress = readLevelTestProgress(current, attemptId);
 
     if (!progress) {

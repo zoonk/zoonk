@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, found, related } from "@zoonk/db";
 import { type AnytimeMockSetup } from "../../exams/mocks/_utils/anytime-mock-setup";
 import { oweMockPaper } from "../../exams/mocks/_utils/mock-supply-request";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -9,8 +9,8 @@ import {
   startBlockInTransaction,
 } from "../../sessions/_utils/start-block-transaction";
 import {
-  STUDY_SESSION_INCLUDE,
   type StudySessionRow,
+  withBlocksAndGoal,
 } from "../../sessions/_utils/study-session-access";
 import { isCallCheckpoint, readBlockPayload } from "../../sessions/block-payload";
 import { type MissionDocument } from "../../sessions/missions/catalog";
@@ -96,16 +96,15 @@ async function resumeBlock(
   tx: TransactionClient,
   { blockId, facts, start }: { blockId: string; facts: PathFacts; start: StopStart },
 ): Promise<StopStartOutcome> {
-  const block = await tx.studySessionBlock.findUnique({
-    include: { session: { include: STUDY_SESSION_INCLUDE } },
-    where: { id: blockId },
-  });
+  const block = await tx.orm.public.StudySessionBlock.where({ id: blockId })
+    .include("session", (session) => session.with(withBlocksAndGoal))
+    .first();
 
   if (!block || block.status !== "active") {
     return { status: "changed" };
   }
 
-  const { session: record } = block;
+  const record = related(block.session);
 
   const { checkpoint, timing } = readBlockPayload(block);
   const opensCall = isCallCheckpoint({ checkpoint, goalKind: start.goal.kind });
@@ -195,14 +194,14 @@ export async function startStageMistakes(
 ): Promise<StopStartOutcome> {
   const { goal, mistakes: inputs, stage } = start;
   const facts = await loadStartFacts(tx, start);
-  const found = facts && (await findStageMistakes({ client: tx, facts, goal, stage }));
+  const offer = facts && (await findStageMistakes({ client: tx, facts, goal, stage }));
 
-  if (!facts || !found || !inputs) {
+  if (!facts || !offer || !inputs) {
     return { status: "changed" };
   }
 
-  if (found.active) {
-    return resumeBlock(tx, { blockId: found.active.id, facts, start });
+  if (offer.active) {
+    return resumeBlock(tx, { blockId: offer.active.id, facts, start });
   }
 
   const eligible = await loadEligibleMistakes({ client: tx, facts, goal, inputs });
@@ -247,7 +246,7 @@ export async function startDailyReview(
     return { status: "changed" };
   }
 
-  await tx.studySession.update({ data: { reviewClaimedAt: now }, where: { id: day.id } });
+  await found(tx.orm.public.StudySession.where({ id: day.id }).updateAll({ reviewClaimedAt: now }));
 
   const record = await appendBlock(tx, { block: plan.block, record: day });
   const blockId = record.blocks.at(-1)?.id ?? "";
@@ -285,17 +284,16 @@ export async function startDatedMock(
   const { blockId, record } = await createBlock(tx, { facts, plan, start });
   const afterLessons = countStudied(facts.items);
 
-  await tx.plan.update({
-    data: {
-      inputVersion: { increment: 1 },
+  await found(
+    tx.orm.public.Plan.where({ id: facts.planId }).updateAll((current, { fns }) => ({
+      inputVersion: fns.add(current.inputVersion, 1),
       settings: withTurn({
         change: (saved) => ({ ...saved, afterLessons, blockId }),
         settings: facts.settings,
         turnId: turn.id,
       }),
-    },
-    where: { id: facts.planId },
-  });
+    })),
+  );
 
   const next = facts.turns.find((other) => other.id !== turn.id && other.status !== "over");
 

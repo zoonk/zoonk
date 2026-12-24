@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type Milestone, type TransactionClient } from "@zoonk/db";
+import { type Goal, type Milestone, type TransactionClient, found } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
@@ -41,23 +41,22 @@ type SkipOutcome =
   | { status: "changed" };
 
 async function skipBlock(tx: TransactionClient, { blockId, now }: { blockId: string; now: Date }) {
-  const block = await tx.studySessionBlock.findUnique({ where: { id: blockId } });
+  const block = await tx.orm.public.StudySessionBlock.where({ id: blockId }).first();
 
   if (!block || block.status !== "active") {
     return;
   }
 
-  await tx.studySessionBlock.update({
-    data: {
+  await found(
+    tx.orm.public.StudySessionBlock.where({ id: blockId }).updateAll({
       payload: {
         ...readBlockPayload(block),
         skippedAt: now.toISOString(),
         timing: pausedBlockTiming({ block, now }),
       },
       status: "skipped",
-    },
-    where: { id: blockId },
-  });
+    }),
+  );
 }
 
 /**
@@ -75,15 +74,13 @@ async function recordSkip(
   const day = await ensureDayRecord(tx, { goal, missions, today: facts.today });
   const position = Math.max(-1, ...day.blocks.map((block) => block.position)) + 1;
 
-  await tx.studySessionBlock.create({
-    data: {
-      ...claim,
-      kind,
-      payload: toBlockPayload({ ...payload, skippedAt: now.toISOString() }),
-      position,
-      sessionId: day.id,
-      status: "skipped",
-    },
+  await tx.orm.public.StudySessionBlock.create({
+    ...claim,
+    kind,
+    payload: toBlockPayload({ ...payload, skippedAt: now.toISOString() }),
+    position,
+    sessionId: day.id,
+    status: "skipped",
   });
 }
 
@@ -101,17 +98,16 @@ async function skipTurn(
   }
 
   // A started one stays, over once its block is skipped, so its day can't be dated again.
-  await tx.plan.update({
-    data: {
-      inputVersion: { increment: 1 },
+  await found(
+    tx.orm.public.Plan.where({ id: facts.planId }).updateAll((current, { fns }) => ({
+      inputVersion: fns.add(current.inputVersion, 1),
       settings: withTurn({
         change: (saved) => (saved.blockId ? saved : null),
         settings: facts.settings,
         turnId: turn.id,
       }),
-    },
-    where: { id: facts.planId },
-  });
+    })),
+  );
 
   return { status: "skipped" };
 }
@@ -128,10 +124,11 @@ async function skipReview(
     return { status: "changed" };
   }
 
-  await tx.studySession.update({
-    data: { reviewClaimedAt: day.reviewClaimedAt ?? now },
-    where: { id: day.id },
-  });
+  await found(
+    tx.orm.public.StudySession.where({ id: day.id }).updateAll({
+      reviewClaimedAt: day.reviewClaimedAt ?? now,
+    }),
+  );
 
   if (block) {
     await skipBlock(tx, { blockId: block.id, now });
@@ -182,7 +179,7 @@ async function skipPathStop(
     await skipBlock(tx, { blockId: active.id, now });
   }
 
-  await tx.planItem.update({ data: { status: "skipped" }, where: { id: item.id } });
+  await found(tx.orm.public.PlanItem.where({ id: item.id }).updateAll({ status: "skipped" }));
 
   const facts = await settleFinishedStop(tx, {
     itemId: item.id,
@@ -194,7 +191,7 @@ async function skipPathStop(
   const empty = item.kind === "lesson" ? listEmptyClosers({ facts: before, target }) : [];
 
   if (empty.length > 0) {
-    await tx.planItem.deleteMany({ where: { id: { in: empty } } });
+    await tx.orm.public.PlanItem.where((row) => row.id.in(empty)).deleteAndCount();
   }
 
   const after = await loadPathFacts({ client: tx, goal, now, timeZone: input.timeZone });

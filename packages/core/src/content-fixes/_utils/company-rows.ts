@@ -1,4 +1,4 @@
-import { type Sql, type TransactionClient, sql } from "@zoonk/db";
+import { type Sql, type TransactionClient, queryRows, sql } from "@zoonk/db";
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
@@ -33,7 +33,8 @@ async function findCompanyIds(
       AND (${seesTeam} OR l.visibility = 'public'))`;
 
   // An explanation our AI wrote holds what someone typed, so the company reaches only its own.
-  const rows = await db.$queryRaw<{ id: string }[]>(sql`
+  const rows = await queryRows(
+    sql`
     WITH asked AS (SELECT unnest(${ids}::uuid[]) AS id)
     SELECT asked.id::text AS id FROM asked WHERE
       asked.id = ${organizationId}::uuid
@@ -71,7 +72,10 @@ async function findCompanyIds(
       OR EXISTS (SELECT 1 FROM lesson_skills link WHERE link.skill_id = asked.id AND ${isSeenLesson(sql`link.lesson_id`)})
       OR EXISTS (SELECT 1 FROM lesson_words link WHERE link.word_id = asked.id AND ${isSeenLesson(sql`link.lesson_id`)})
       OR EXISTS (SELECT 1 FROM lesson_sentences link WHERE link.sentence_id = asked.id AND ${isSeenLesson(sql`link.lesson_id`)})
-  `);
+  `,
+    { id: "pg/text@1" },
+    db,
+  );
 
   return new Set(rows.map((row) => row.id));
 }

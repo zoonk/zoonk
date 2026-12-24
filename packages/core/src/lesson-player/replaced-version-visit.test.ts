@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, found, prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -157,11 +157,10 @@ describe("a lesson replaced by its background fix while the learner plays it", (
       const other = await userFixture();
       mockSession(other.id);
 
-      const fixed = await prisma.step.findMany({
-        orderBy: { position: "asc" },
-        select: { id: true },
-        where: { lessonId, version: 2 },
-      });
+      const fixed = await prisma.orm.public.Step.where({ lessonId, version: 2 })
+        .orderBy((row) => row.position.asc())
+        .select("id")
+        .all();
 
       await expect(playedStepIds(lessonId)).resolves.toStrictEqual(fixed.map((step) => step.id));
 
@@ -179,10 +178,11 @@ describe("a lesson replaced by its background fix while the learner plays it", (
     const { lesson, steps } = await setupPlayableLesson({ steps: ["explanation", "check"] });
     const lessonId = lesson.id;
 
-    await prisma.lesson.update({
-      data: { summary: { ideas: [{ text: "The first map." }], shape: "hub" } },
-      where: { id: lessonId },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: lessonId }).updateAll({
+        summary: { ideas: [{ text: "The first map." }], shape: "hub" },
+      }),
+    );
 
     const run = await startRun(lessonId);
     const place = lessonPlace(stepOfKind(steps, "explanation").id);
@@ -194,9 +194,11 @@ describe("a lesson replaced by its background fix while the learner plays it", (
       lesson: { steps: steps.map((step) => ({ id: step.id })), summary: null },
     });
 
-    const fixedCheck = await prisma.step.findFirstOrThrow({
-      where: { kind: "check", lessonId, version: 2 },
-    });
+    const fixedCheck = await prisma.orm.public.Step.where({
+      kind: "check",
+      lessonId,
+      version: 2,
+    }).firstOrThrow();
 
     await expect(
       updateLessonPlace({
@@ -216,13 +218,15 @@ describe("a lesson replaced by its background fix while the learner plays it", (
 
     await updateLessonPlace({ input: { place, runId: run.runId }, lessonId });
     await republish({ language: lesson.language, lessonId, steps });
-    await prisma.step.deleteMany({ where: { lessonId, retiredAt: { not: null } } });
 
-    const fixed = await prisma.step.findMany({
-      orderBy: { position: "asc" },
-      select: { id: true },
-      where: { lessonId },
-    });
+    await prisma.orm.public.Step.where((row) =>
+      and(row.lessonId.eq(lessonId), row.retiredAt.isNotNull()),
+    ).deleteAndCount();
+
+    const fixed = await prisma.orm.public.Step.where({ lessonId })
+      .orderBy((row) => row.position.asc())
+      .select("id")
+      .all();
 
     await expect(playedStepIds(lessonId)).resolves.toStrictEqual(fixed.map((step) => step.id));
     await expect(getLessonVisit({ lessonId })).resolves.not.toHaveProperty("place");

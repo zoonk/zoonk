@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma, queryRows, sql } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -22,7 +22,7 @@ async function setup() {
 }
 
 async function versions(fixture: Awaited<ReturnType<typeof setup>>) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: fixture.plan.id } });
+  const plan = await prisma.orm.public.Plan.where({ id: fixture.plan.id }).firstOrThrow();
   return { inputVersion: plan.inputVersion, version: plan.version };
 }
 
@@ -60,9 +60,10 @@ describe("known skill writes", () => {
     const before = await versions(fixture);
     await markKnown(fixture);
 
-    const saved = await prisma.learnerSkill.findUniqueOrThrow({
-      where: { userSkill: { skillId: fixture.skill.id, userId: fixture.user.id } },
-    });
+    const saved = await prisma.orm.public.LearnerSkill.where({
+      skillId: fixture.skill.id,
+      userId: fixture.user.id,
+    }).firstOrThrow();
 
     expect(saved.reps).toBe(1);
 
@@ -82,7 +83,7 @@ describe("known skill writes", () => {
     await expect(versions(fixture)).resolves.toStrictEqual(changed);
 
     await expect(
-      prisma.learnerSkill.findUniqueOrThrow({ where: { id: saved.id } }),
+      prisma.orm.public.LearnerSkill.where({ id: saved.id }).firstOrThrow(),
     ).resolves.toStrictEqual(saved);
   });
 
@@ -110,7 +111,7 @@ describe("known skill writes", () => {
     });
 
     await expect(
-      prisma.learnerSkill.findUniqueOrThrow({ where: { id: memory.id } }),
+      prisma.orm.public.LearnerSkill.where({ id: memory.id }).firstOrThrow(),
     ).resolves.toStrictEqual(memory);
   });
 
@@ -126,7 +127,11 @@ describe("known skill writes", () => {
 
     const holder = holdLearnerLock({
       beforeCommit: (tx) =>
-        tx.$queryRaw`SELECT id FROM learner_skills WHERE id = ${memory.id}::uuid FOR UPDATE`,
+        queryRows(
+          sql`SELECT id FROM learner_skills WHERE id = ${memory.id}::uuid FOR UPDATE`,
+          {},
+          tx,
+        ),
       userId: fixture.user.id,
     });
 
@@ -156,7 +161,7 @@ describe("tested-out plan item writes", () => {
     await testOut({ fixture, items });
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: item.id } }),
+      prisma.orm.public.PlanItem.where({ id: item.id }).firstOrThrow(),
     ).resolves.toMatchObject({ completedAt: KNOWN_AT, status: "testedOut" });
 
     const changed = { ...before, inputVersion: before.inputVersion + 1 };
@@ -176,7 +181,7 @@ describe("tested-out plan item writes", () => {
 
     const holder = holdLearnerLock({
       beforeCommit: (tx) =>
-        tx.$queryRaw`SELECT id FROM plan_items WHERE id = ${item.id}::uuid FOR UPDATE`,
+        queryRows(sql`SELECT id FROM plan_items WHERE id = ${item.id}::uuid FOR UPDATE`, {}, tx),
       userId: fixture.user.id,
     });
 
@@ -206,7 +211,7 @@ describe("tested-out stand-in writes", () => {
     expect(result.planItemIds).toHaveLength(1);
 
     await expect(
-      prisma.planItem.findMany({ where: { planId: fixture.plan.id } }),
+      prisma.orm.public.PlanItem.where({ planId: fixture.plan.id }).all(),
     ).resolves.toMatchObject([
       { completedAt: KNOWN_AT, skillId: fixture.skill.id, status: "testedOut" },
     ]);
@@ -220,7 +225,7 @@ describe("tested-out stand-in writes", () => {
 
   it("does not mark a missing plan", async () => {
     const fixture = await setup();
-    await prisma.plan.delete({ where: { id: fixture.plan.id } });
+    await found(prisma.orm.public.Plan.where({ id: fixture.plan.id }).deleteAll());
 
     await expect(testOut({ fixture, standIn: true })).resolves.toMatchObject({ planItemIds: [] });
   });
@@ -240,7 +245,7 @@ describe("tested-out stand-in writes", () => {
       await waitForBlockedStatement(pid, LEARNER_LOCK);
 
       await expect(
-        prisma.plan.findUniqueOrThrow({ where: { id: fixture.plan.id } }),
+        prisma.orm.public.Plan.where({ id: fixture.plan.id }).firstOrThrow(),
       ).resolves.toMatchObject({ version: before.version });
     } finally {
       holder.release();
@@ -253,7 +258,9 @@ describe("tested-out stand-in writes", () => {
     });
 
     await expect(
-      prisma.planItem.count({ where: { planId: fixture.plan.id, skillId: fixture.skill.id } }),
+      countRows(
+        prisma.orm.public.PlanItem.where({ planId: fixture.plan.id, skillId: fixture.skill.id }),
+      ),
     ).resolves.toBe(1);
   });
 });

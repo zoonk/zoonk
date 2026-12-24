@@ -1,7 +1,7 @@
 import "server-only";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, countRows, found, listOf, prisma } from "@zoonk/db";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { loadMissingSteps } from "./_utils/missing-steps";
 import {
@@ -60,15 +60,17 @@ export function readTrackedMissions(): OnboardingMissionKey[] | null {
 
 /** Internal. Locks the learner's row; callers hold the learner lock first. */
 export async function lockOnboardingMissions(
-  tx: Pick<TransactionClient, "$queryRaw">,
+  tx: TransactionClient,
   userId: string,
 ): Promise<LockedRecord | null> {
-  const [row] = await tx.$queryRaw<LockedRecord[]>`
-    SELECT done, skipped, resolved_at AS "resolvedAt" FROM onboarding_missions
-    WHERE user_id = ${userId}::uuid FOR UPDATE
-  `;
+  const row = await tx.orm.public.OnboardingMissions.where({ userId })
+    .select("done", "resolvedAt", "skipped")
+    .forUpdate()
+    .first();
 
-  return row ?? null;
+  return (
+    row && { done: listOf(row.done), resolvedAt: row.resolvedAt, skipped: listOf(row.skipped) }
+  );
 }
 
 /** Internal. Writes the record's change and stamps the end once every mission is done or skipped. */
@@ -89,10 +91,13 @@ export async function saveOnboardingMissions(
     !isDeepStrictEqual(record.skipped, before.skipped);
 
   if (changed) {
-    await tx.onboardingMissions.update({
-      data: { done, ...(resolved && { resolvedAt: new Date() }), skipped: [...record.skipped] },
-      where: { userId },
-    });
+    await found(
+      tx.orm.public.OnboardingMissions.where({ userId }).updateAll({
+        done,
+        ...(resolved && { resolvedAt: new Date() }),
+        skipped: [...record.skipped],
+      }),
+    );
   }
 
   const tracked = finishedInWrite.getStore();
@@ -131,12 +136,14 @@ export async function enrollOnboardingMissions(
   tx: TransactionClient,
   { goalIds, userId }: { goalIds: readonly string[]; userId: string },
 ): Promise<OnboardingSettlement> {
-  const earlierGoals = await tx.goal.count({
-    where: { id: { notIn: [...goalIds] }, kind: { not: "explain" }, userId },
-  });
+  const earlierGoals = await countRows(
+    tx.orm.public.Goal.where((row) =>
+      and(row.id.notIn([...goalIds]), row.kind.neq("explain"), row.userId.eq(userId)),
+    ),
+  );
 
   if (earlierGoals === 0) {
-    await tx.onboardingMissions.createMany({ data: [{ userId }], skipDuplicates: true });
+    await tx.orm.public.OnboardingMissions.createAndCount([{ userId }], { onConflict: "skip" });
   }
 
   return settleOnboardingMissions(tx, { userId });
@@ -151,10 +158,9 @@ export async function settleLearnerOnboardingMissions({
 }: {
   userId: string;
 }): Promise<OnboardingSettlement> {
-  const enrolled = await prisma.onboardingMissions.findUnique({
-    select: { resolvedAt: true },
-    where: { userId },
-  });
+  const enrolled = await prisma.orm.public.OnboardingMissions.where({ userId })
+    .select("resolvedAt")
+    .first();
 
   if (!enrolled || enrolled.resolvedAt) {
     return NOTHING_FINISHED;

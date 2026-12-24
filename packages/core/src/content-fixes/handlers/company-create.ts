@@ -1,4 +1,4 @@
-import { type Sql, type TransactionClient } from "@zoonk/db";
+import { type Sql, type TransactionClient, queryRows, sql } from "@zoonk/db";
 import { z } from "zod";
 import { type FixScope, isForTeam } from "../_utils/fix-scope";
 import {
@@ -67,7 +67,11 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
   ) => Promise<unknown>;
 }) {
   async function isTaken(db: TransactionClient, id: string): Promise<boolean> {
-    const rows = await db.$queryRaw<unknown[]>`SELECT id FROM ${spec.table} WHERE id = ${id}::uuid`;
+    const rows = await queryRows(
+      sql`SELECT id FROM ${spec.table} WHERE id = ${id}::uuid`,
+      { id: "pg/text@1" },
+      db,
+    );
 
     return rows.length > 0;
   }

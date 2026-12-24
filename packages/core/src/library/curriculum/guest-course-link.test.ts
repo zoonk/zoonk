@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, executeSql, prisma, queryRows, sql } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -51,13 +51,15 @@ async function holdCourseHome(homeId: string) {
   const release = Promise.withResolvers<null>();
   const ready = Promise.withResolvers<number>();
 
-  const held = prisma.$transaction(
+  const held = prisma.transaction(
     async (transaction) => {
       await lockCourseHome({ homeId, transaction });
 
-      const [session] = await transaction.$queryRaw<
-        { pid: number }[]
-      >`SELECT pg_backend_pid() AS pid`;
+      const [session] = await queryRows(
+        sql`SELECT pg_backend_pid() AS pid`,
+        { pid: "pg/int4@1" },
+        transaction,
+      );
 
       ready.resolve(session?.pid ?? 0);
       await release.promise;
@@ -72,10 +74,13 @@ async function holdCourseHome(homeId: string) {
 async function waitForBlocked({ count = 1, pid }: { count?: number; pid: number }) {
   return vi.waitFor(
     async () => {
-      const waiting = await prisma.$queryRaw<{ pid: number }[]>`
+      const waiting = await queryRows(
+        sql`
         SELECT pid FROM pg_stat_activity
         WHERE datname = current_database() AND ${pid} = ANY(pg_blocking_pids(pid))
-      `;
+      `,
+        { pid: "pg/int4@1" },
+      );
 
       const [first] = waiting;
 
@@ -105,11 +110,12 @@ describe("guest linking during private curriculum persistence", () => {
   it("preserves a private course committed while linking waits for the destination home", async () => {
     const { account, guest } = await createLinkOwners();
 
-    const existingCourse = await prisma.course.create({
-      data: { ...PRIVATE_COURSE, userId: guest.guestId },
+    const existingCourse = await prisma.orm.public.Course.create({
+      ...PRIVATE_COURSE,
+      userId: guest.guestId,
     });
 
-    const goal = await prisma.goal.create({ data: goalData(guest.guestId) });
+    const goal = await prisma.orm.public.Goal.create(goalData(guest.guestId));
     const { held, pid, release } = await holdCourseHome(account.userId);
 
     const linking = Promise.allSettled([
@@ -132,20 +138,19 @@ describe("guest linking during private curriculum persistence", () => {
 
     expect(linked).toMatchObject([{ status: "fulfilled" }]);
 
-    await expect(prisma.user.findUnique({ where: { id: guest.guestId } })).resolves.toBeNull();
+    await expect(prisma.orm.public.User.where({ id: guest.guestId }).first()).resolves.toBeNull();
 
-    await expect(prisma.course.findUnique({ where: { id: course.id } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.Course.where({ id: course.id }).first()).resolves.toMatchObject({
       userId: account.userId,
     });
 
     await expect(
-      prisma.course.findUnique({ where: { id: existingCourse.id } }),
+      prisma.orm.public.Course.where({ id: existingCourse.id }).first(),
     ).resolves.toMatchObject({ userId: account.userId });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      primaryCourseId: course.id,
-      userId: account.userId,
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ primaryCourseId: course.id, userId: account.userId });
   });
 
   it("includes a course committed by an in-flight writer before linking acquires the guest row", async () => {
@@ -153,21 +158,25 @@ describe("guest linking during private curriculum persistence", () => {
     const release = Promise.withResolvers<null>();
     const ready = Promise.withResolvers<number>();
 
-    const writing = prisma.$transaction(
+    const writing = prisma.transaction(
       async (transaction) => {
         await lockCourseHome({ homeId: guest.guestId, transaction });
 
-        const course = await transaction.course.create({
-          data: { ...PRIVATE_COURSE, userId: guest.guestId },
+        const course = await transaction.orm.public.Course.create({
+          ...PRIVATE_COURSE,
+          userId: guest.guestId,
         });
 
-        const goal = await transaction.goal.create({
-          data: { ...goalData(guest.guestId), primaryCourseId: course.id },
+        const goal = await transaction.orm.public.Goal.create({
+          ...goalData(guest.guestId),
+          primaryCourseId: course.id,
         });
 
-        const [session] = await transaction.$queryRaw<
-          { pid: number }[]
-        >`SELECT pg_backend_pid() AS pid`;
+        const [session] = await queryRows(
+          sql`SELECT pg_backend_pid() AS pid`,
+          { pid: "pg/int4@1" },
+          transaction,
+        );
 
         ready.resolve(session?.pid ?? 0);
         await release.promise;
@@ -193,11 +202,11 @@ describe("guest linking during private curriculum persistence", () => {
     expect(linked).toMatchObject([{ status: "fulfilled" }]);
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: saved.course.id } }),
+      prisma.orm.public.Course.where({ id: saved.course.id }).firstOrThrow(),
     ).resolves.toMatchObject({ userId: account.userId });
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: saved.goal.id } }),
+      prisma.orm.public.Goal.where({ id: saved.goal.id }).firstOrThrow(),
     ).resolves.toMatchObject({ primaryCourseId: saved.course.id, userId: account.userId });
   });
 
@@ -207,15 +216,21 @@ describe("guest linking during private curriculum persistence", () => {
     const ready = Promise.withResolvers<number>();
     const identityKey = scopeIdentityKey({ key: randomUUID(), ownerId: guest.guestId });
 
-    const held = prisma.$transaction(
+    const held = prisma.transaction(
       async (transaction) => {
-        await transaction.$queryRaw`
+        await queryRows(
+          sql`
           SELECT id FROM user_progress WHERE user_id = ${account.userId}::uuid FOR UPDATE
-        `;
+        `,
+          {},
+          transaction,
+        );
 
-        const [session] = await transaction.$queryRaw<
-          { pid: number }[]
-        >`SELECT pg_backend_pid() AS pid`;
+        const [session] = await queryRows(
+          sql`SELECT pg_backend_pid() AS pid`,
+          { pid: "pg/int4@1" },
+          transaction,
+        );
 
         ready.resolve(session?.pid ?? 0);
         await release.promise;
@@ -264,20 +279,21 @@ describe("guest linking during private curriculum persistence", () => {
     expect(linked).toMatchObject([{ status: "fulfilled" }]);
 
     expect(written).toMatchObject([
-      { reason: { code: "P2003" }, status: "rejected" },
-      { reason: { code: "P2003" }, status: "rejected" },
+      { reason: { sqlState: "23503" }, status: "rejected" },
+      { reason: { sqlState: "23503" }, status: "rejected" },
     ]);
 
-    await expect(prisma.user.findUnique({ where: { id: guest.guestId } })).resolves.toBeNull();
-    await expect(prisma.chapter.count({ where: { identityKey } })).resolves.toBe(0);
-    await expect(createPrivateCourse(guest.guestId)).rejects.toMatchObject({ code: "P2003" });
+    await expect(prisma.orm.public.User.where({ id: guest.guestId }).first()).resolves.toBeNull();
+    await expect(countRows(prisma.orm.public.Chapter.where({ identityKey }))).resolves.toBe(0);
+    await expect(createPrivateCourse(guest.guestId)).rejects.toMatchObject({ sqlState: "23503" });
   });
 
   it("allows simultaneous and repeated links of one guest without deleting an account", async () => {
     const { account, guest } = await createLinkOwners();
 
-    const course = await prisma.course.create({
-      data: { ...PRIVATE_COURSE, userId: guest.guestId },
+    const course = await prisma.orm.public.Course.create({
+      ...PRIVATE_COURSE,
+      userId: guest.guestId,
     });
 
     const links = await Promise.allSettled([
@@ -290,10 +306,13 @@ describe("guest linking during private curriculum persistence", () => {
     await linkGuestAccount({ account: { id: account.userId }, guestUserId: guest.guestId });
     await linkGuestAccount({ account: { id: account.userId }, guestUserId: account.userId });
 
-    await expect(prisma.user.findUnique({ where: { id: account.userId } })).resolves.not.toBeNull();
-    await expect(prisma.user.findUnique({ where: { id: guest.guestId } })).resolves.toBeNull();
+    await expect(
+      prisma.orm.public.User.where({ id: account.userId }).first(),
+    ).resolves.not.toBeNull();
 
-    await expect(prisma.course.findUnique({ where: { id: course.id } })).resolves.toMatchObject({
+    await expect(prisma.orm.public.User.where({ id: guest.guestId }).first()).resolves.toBeNull();
+
+    await expect(prisma.orm.public.Course.where({ id: course.id }).first()).resolves.toMatchObject({
       userId: account.userId,
     });
   });
@@ -303,39 +322,43 @@ describe("guest linking during private curriculum persistence", () => {
     const ready = Promise.withResolvers<number>();
     const write = Promise.withResolvers<null>();
 
-    const writing = prisma.$transaction(
+    const writing = prisma.transaction(
       async (transaction) => {
-        await transaction.$executeRaw`SET LOCAL deadlock_timeout = '5s'`;
+        await executeSql(sql`SET LOCAL deadlock_timeout = '5s'`, transaction);
 
         /** Deliberately invert the settlement lock order to exercise the linker's retry. */
-        await transaction.$queryRaw`
+        await queryRows(
+          sql`
           SELECT id FROM user_progress WHERE user_id = ${guest.guestId}::uuid FOR UPDATE
-        `;
+        `,
+          {},
+          transaction,
+        );
 
-        const progress = await transaction.userProgress.findUniqueOrThrow({
-          where: { userId: guest.guestId },
-        });
+        const progress = await transaction.orm.public.UserProgress.where({
+          userId: guest.guestId,
+        }).firstOrThrow();
 
         const completionDate = getDateInTimeZone({ date: new Date(), timeZone: "UTC" });
 
-        const [session] = await transaction.$queryRaw<
-          { pid: number }[]
-        >`SELECT pg_backend_pid() AS pid`;
+        const [session] = await queryRows(
+          sql`SELECT pg_backend_pid() AS pid`,
+          { pid: "pg/int4@1" },
+          transaction,
+        );
 
         ready.resolve(session?.pid ?? 0);
         await write.promise;
 
-        await transaction.dailyProgress.create({
-          data: {
-            brainPowerEarned: 7,
-            correctAnswers: 1,
-            date: completionDate,
-            dayOfWeek: completionDate.getUTCDay(),
-            energyAtEnd: progress.currentEnergy + 1,
-            lessonsCompleted: 1,
-            timeSpentSeconds: 21,
-            userId: guest.guestId,
-          },
+        await transaction.orm.public.DailyProgress.create({
+          brainPowerEarned: 7,
+          correctAnswers: 1,
+          date: completionDate,
+          dayOfWeek: completionDate.getUTCDay(),
+          energyAtEnd: progress.currentEnergy + 1,
+          lessonsCompleted: 1,
+          timeSpentSeconds: 21,
+          userId: guest.guestId,
         });
 
         return completionDate;
@@ -360,14 +383,16 @@ describe("guest linking during private curriculum persistence", () => {
 
     expect(results).toMatchObject([[{ status: "fulfilled" }], [{ status: "fulfilled" }]]);
 
-    await expect(prisma.user.findUnique({ where: { id: guest.guestId } })).resolves.toBeNull();
+    await expect(prisma.orm.public.User.where({ id: guest.guestId }).first()).resolves.toBeNull();
 
     await expect(
-      prisma.dailyProgress.findMany({ where: { userId: account.userId } }),
+      prisma.orm.public.DailyProgress.where({ userId: account.userId }).all(),
     ).resolves.toMatchObject([
       { brainPowerEarned: 7, correctAnswers: 1, lessonsCompleted: 1, timeSpentSeconds: 21 },
     ]);
 
-    await expect(prisma.dailyProgress.count({ where: { userId: guest.guestId } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.DailyProgress.where({ userId: guest.guestId })),
+    ).resolves.toBe(0);
   });
 });

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { prisma, related } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
@@ -10,11 +10,11 @@ import { NOT_FOUND } from "../_utils/not-found";
 import { nextPageSchema, pageSchema, readPage, toPage } from "../_utils/pages";
 import { defineCapability } from "../define-capability";
 import {
-  SCREEN_PARTS_INCLUDE,
   lessonPracticeFields,
   readLessonPractice,
   screenPartsFields,
   toScreenParts,
+  withScreenParts,
 } from "./lesson-parts";
 
 const audienceSchema = z
@@ -86,14 +86,16 @@ export const listCourses = defineCapability({
   run: async (actor, { archived, page }) => {
     const { organizationId } = actor;
 
-    const found = await prisma.course.findMany({
-      include: {
-        _count: { select: { courseChapters: true, goals: { where: { organizationId } } } },
-      },
-      orderBy: { id: "desc" },
-      where: { ...companyCourses(actor), archivedAt: archived ? { not: null } : null },
-      ...readPage(page),
-    });
+    const { skip, take } = readPage(page);
+
+    const found = await prisma.orm.public.Course.where(companyCourses(actor))
+      .where((course) => (archived ? course.archivedAt.isNotNull() : course.archivedAt.isNull()))
+      .include("courseChapters", (chapters) => chapters.count())
+      .include("goals", (goals) => goals.where({ organizationId }).count())
+      .orderBy((course) => course.id.desc())
+      .offset(skip)
+      .limit(take)
+      .all();
 
     const { nextPage, rows } = toPage(found, page);
 
@@ -101,8 +103,8 @@ export const listCourses = defineCapability({
       data: {
         courses: rows.map((course) => ({
           ...toCourse(course),
-          chapters: course._count.courseChapters,
-          started: course.visibility === "private" ? null : course._count.goals,
+          chapters: course.courseChapters,
+          started: course.visibility === "private" ? null : course.goals,
         })),
         nextPage,
       },
@@ -145,43 +147,42 @@ export const getCourse = defineCapability({
   run: async (actor, { courseId }) => {
     const { organizationId } = actor;
 
-    const course = await prisma.course.findFirst({
-      include: {
-        courseChapters: {
-          include: {
-            chapter: {
-              include: {
-                lessons: {
-                  include: { lesson: true },
-                  orderBy: { position: "asc" },
-                  where: { lesson: contentSeenBy(actor) },
-                },
-              },
-            },
-          },
-          orderBy: [{ level: "asc" }, { position: "asc" }],
-          where: { chapter: { organizationId, ownerId: null, ...contentSeenBy(actor) } },
-        },
-      },
-      where: { ...companyCourses(actor), id: courseId },
-    });
+    const course = await prisma.orm.public.Course.where({ ...companyCourses(actor), id: courseId })
+      .include("courseChapters", (places) =>
+        places
+          .where((place) =>
+            place.chapter.some({ organizationId, ownerId: null, ...contentSeenBy(actor) }),
+          )
+          .orderBy([(place) => place.level.asc(), (place) => place.position.asc()])
+          .include("chapter", (chapter) =>
+            chapter.include("lessons", (taught) =>
+              taught
+                .where((place) => place.lesson.some(contentSeenBy(actor)))
+                .orderBy((place) => place.position.asc())
+                .include("lesson"),
+            ),
+          ),
+      )
+      .first();
 
     return course
       ? {
           data: {
             ...toCourse(course),
-            chapters: course.courseChapters.map(({ chapter }) => ({
-              description: chapter.description,
-              id: chapter.id,
-              lessons: chapter.lessons.map(({ lesson }) => ({
-                canDo: lesson.canDo,
-                description: lesson.description,
-                id: lesson.id,
-                title: lesson.title,
-                written: lesson.contentStatus === "completed",
+            chapters: course.courseChapters
+              .map((place) => related(place.chapter))
+              .map((chapter) => ({
+                description: chapter.description,
+                id: chapter.id,
+                lessons: chapter.lessons.map(({ lesson }) => ({
+                  canDo: lesson.canDo,
+                  description: lesson.description,
+                  id: lesson.id,
+                  title: lesson.title,
+                  written: lesson.contentStatus === "completed",
+                })),
+                title: chapter.title,
               })),
-              title: chapter.title,
-            })),
           },
           status: "ok",
         }
@@ -237,21 +238,19 @@ export const getLesson = defineCapability({
   path: "/lessons/{lessonId}",
   role: "member",
   run: async (actor, { lessonId }) => {
-    const lesson = await prisma.lesson.findFirst({
-      include: {
-        steps: {
-          include: SCREEN_PARTS_INCLUDE,
-          orderBy: { position: "asc" },
-          where: CURRENT_STEPS,
-        },
-      },
-      where: {
-        id: lessonId,
-        organizationId: actor.organizationId,
-        ownerId: null,
-        ...contentSeenBy(actor),
-      },
-    });
+    const lesson = await prisma.orm.public.Lesson.where({
+      id: lessonId,
+      organizationId: actor.organizationId,
+      ownerId: null,
+      ...contentSeenBy(actor),
+    })
+      .include("steps", (steps) =>
+        steps
+          .where(CURRENT_STEPS)
+          .with(withScreenParts)
+          .orderBy((step) => step.position.asc()),
+      )
+      .first();
 
     return lesson
       ? {

@@ -1,5 +1,5 @@
 import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/memory-relevance";
-import { type MemoryCategory, prisma } from "@zoonk/db";
+import { type MemoryCategory, and, prisma } from "@zoonk/db";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -57,10 +57,11 @@ describe(getMemoryForTask, () => {
 
     expect(selectRelevantMemoryFacts).not.toHaveBeenCalled();
 
-    const used = await prisma.memoryFact.findMany({
-      select: { id: true, lastUsedAt: true, updatedAt: true },
-      where: { lastUsedAt: { not: null }, userId: user.id },
-    });
+    const used = await prisma.orm.public.MemoryFact.where((row) =>
+      and(row.lastUsedAt.isNotNull(), row.userId.eq(user.id)),
+    )
+      .select("id", "lastUsedAt", "updatedAt")
+      .all();
 
     expect(new Set(used.map((fact) => fact.id))).toStrictEqual(
       new Set([facts[0]?.id, facts[1]?.id]),

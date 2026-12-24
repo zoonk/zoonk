@@ -1,6 +1,6 @@
 import "server-only";
 import { type GoalTutorLookUpResult } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, prisma } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { listFinishedLessonIds } from "../../../catalog/_utils/finished-lessons";
 import { readLessonMapSentences } from "../../../library/lessons/lesson-map";
@@ -23,15 +23,17 @@ export async function lookUpLesson({
   }
 
   const [items, finished] = await Promise.all([
-    prisma.planItem.findMany({
-      orderBy: { position: "asc" },
-      select: {
-        lesson: { select: { canDo: true, description: true, summary: true, title: true } },
-        lessonId: true,
-        status: true,
-      },
-      where: { kind: "lesson", lessonId: { not: null }, plan: { goalId: goal.id } },
-    }),
+    prisma.orm.public.PlanItem.where((row) =>
+      and(
+        row.kind.eq("lesson"),
+        row.lessonId.isNotNull(),
+        row.plan.some((plan) => plan.goalId.eq(goal.id)),
+      ),
+    )
+      .orderBy((row) => row.position.asc())
+      .select("lessonId", "status")
+      .include("lesson", (lesson) => lesson.select("canDo", "description", "summary", "title"))
+      .all(),
     listFinishedLessonIds(goal),
   ]);
 

@@ -139,7 +139,7 @@ function decisionOf(fixId: string, result: ContentFixDecision) {
 }
 
 async function batchOfFix(fixId: string): Promise<string> {
-  const fix = await prisma.contentFix.findUniqueOrThrow({ where: { id: fixId } });
+  const fix = await prisma.orm.public.ContentFix.where({ id: fixId }).firstOrThrow();
   return fix.batchId;
 }
 

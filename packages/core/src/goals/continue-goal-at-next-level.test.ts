@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
@@ -22,7 +22,7 @@ async function setup(options: Omit<Parameters<typeof courseGoalFixture>[0], "use
 
   await Promise.all([
     learningProfileFixture({ activeGoalId: fixture.goal.id, userId: user.id }),
-    prisma.plan.update({ data: SAVED_PATH, where: { id: fixture.plan.id } }),
+    found(prisma.orm.public.Plan.where({ id: fixture.plan.id }).updateAll(SAVED_PATH)),
   ]);
 
   mockSession(user.id);
@@ -62,10 +62,11 @@ describe(continueGoalAtNextLevel, () => {
       statuses: [...FINISHED],
     });
 
-    await prisma.plan.update({
-      data: { settings: { weekdayMinutes: [0, 20, 20, 20, 20, 20, 0] } },
-      where: { id: plan.id },
-    });
+    await found(
+      prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
+        settings: { weekdayMinutes: [0, 20, 20, 20, 20, 20, 0] },
+      }),
+    );
 
     const flush = runDeferredWork();
 
@@ -98,31 +99,32 @@ describe(continueGoalAtNextLevel, () => {
     });
 
     const [finished, profile] = await Promise.all([
-      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: user.id } }),
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+      prisma.orm.public.UserLearningProfile.where({ userId: user.id }).firstOrThrow(),
     ]);
 
     expect(finished.status).toBe("completed");
     expect(profile.activeGoalId).toBe(next?.id);
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ include: { plan: true }, where: { id: next?.id } }),
+      prisma.orm.public.Goal.where({ id: next!.id }).include("plan").firstOrThrow(),
     ).resolves.toMatchObject({
       plan: { settings: expect.not.objectContaining({ weekdayMinutes: expect.anything() }) },
       replacesGoalId: goal.id,
     });
 
-    await prisma.userLearningProfile.update({
-      data: { activeGoalId: goal.id },
-      where: { userId: user.id },
-    });
+    await found(
+      prisma.orm.public.UserLearningProfile.where({ userId: user.id }).updateAll({
+        activeGoalId: goal.id,
+      }),
+    );
 
     await expect(continueGoalAtNextLevel(goal.id)).resolves.toMatchObject({
       goal: { id: next?.id, isActive: true },
       status: "existing",
     });
 
-    await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(2);
+    await expect(countRows(prisma.orm.public.Goal.where({ userId: user.id }))).resolves.toBe(2);
   });
 
   it.each(["practitioner", null] as const)(
@@ -130,10 +132,13 @@ describe(continueGoalAtNextLevel, () => {
     async (audienceChoice) => {
       const { goal } = await setup({ statuses: [...FINISHED] });
 
-      await prisma.goal.update({
-        data: { audience: "practitioner", audienceChoice, subjectIsDiscipline: true },
-        where: { id: goal.id },
-      });
+      await found(
+        prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
+          audience: "practitioner",
+          audienceChoice,
+          subjectIsDiscipline: true,
+        }),
+      );
 
       const result = await continueGoalAtNextLevel(goal.id);
 
@@ -144,7 +149,7 @@ describe(continueGoalAtNextLevel, () => {
       await expect(startGoalAudienceBuild(result.goal.id)).resolves.toBe("practitioner");
 
       await expect(
-        prisma.goal.findUniqueOrThrow({ where: { id: result.goal.id } }),
+        prisma.orm.public.Goal.where({ id: result.goal.id }).firstOrThrow(),
       ).resolves.toMatchObject({
         audience: "practitioner",
         audienceChoice,
@@ -162,22 +167,21 @@ describe(continueGoalAtNextLevel, () => {
     const turns = [{ answer: "Event horizons", choices: [], question: "Which part?" }];
     const card = await onboardingDraftFixture({ clarifications: turns, userId: user.id });
 
-    await prisma.goal.update({
-      data: {
+    await found(
+      prisma.orm.public.Goal.where({ id: goal.id }).updateAll({
         displayName: "Black holes",
         onboardingDraftId: card.id,
         onboardingPlace: 0,
         title: "Understand black holes",
-      },
-      where: { id: goal.id },
-    });
+      }),
+    );
 
     const result = await continueGoalAtNextLevel(goal.id);
     const next = result.status === "created" ? result.goal : null;
 
     expect(next).toMatchObject({ displayName: "Black holes", title: "Understand black holes" });
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: next?.id } });
+    const saved = await prisma.orm.public.Goal.where({ id: next!.id }).firstOrThrow();
 
     expect(saved).toMatchObject({ details: { breadth: "bounded", courseLevel: "beginner" } });
     await expect(findGoalClarifications(saved)).resolves.toStrictEqual(turns);
@@ -188,14 +192,14 @@ describe(continueGoalAtNextLevel, () => {
     const first = await continueGoalAtNextLevel(goal.id);
     const next = first.status === "created" ? first.goal : null;
 
-    await prisma.goal.update({ data: { details: {} }, where: { id: next?.id } });
+    await found(prisma.orm.public.Goal.where({ id: next!.id }).updateAll({ details: {} }));
 
     await expect(continueGoalAtNextLevel(goal.id)).resolves.toMatchObject({
       goal: { id: next?.id },
       status: "existing",
     });
 
-    await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(2);
+    await expect(countRows(prisma.orm.public.Goal.where({ userId: user.id }))).resolves.toBe(2);
   });
 
   it("creates one next goal when the same goal is continued twice at once", async () => {
@@ -213,23 +217,25 @@ describe(continueGoalAtNextLevel, () => {
 
     expect(new Set(results.map((result) => "goal" in result && result.goal.id)).size).toBe(1);
 
-    await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(2);
+    await expect(countRows(prisma.orm.public.Goal.where({ userId: user.id }))).resolves.toBe(2);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      status: "completed",
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ status: "completed" });
   });
 
   it("has no next level at the top of the course, nor for goals that aren't about learning", async () => {
     const { beginner, course, goal } = await setup({ statuses: [...FINISHED] });
 
-    await prisma.courseChapter.delete({
-      where: { courseId_chapterId: { chapterId: beginner.id, courseId: course.id } },
-    });
+    await found(
+      prisma.orm.public.CourseChapter.where({
+        chapterId: beginner.id,
+        courseId: course.id,
+      }).deleteAll(),
+    );
 
-    await prisma.courseChapter.updateMany({
-      data: { level: "advanced" },
-      where: { courseId: course.id },
+    await prisma.orm.public.CourseChapter.where({ courseId: course.id }).updateAndCount({
+      level: "advanced",
     });
 
     await expect(continueGoalAtNextLevel(goal.id)).resolves.toStrictEqual({
@@ -237,13 +243,13 @@ describe(continueGoalAtNextLevel, () => {
     });
 
     const exam = await setup({ statuses: [...FINISHED] });
-    await prisma.goal.update({ data: { kind: "exam" }, where: { id: exam.goal.id } });
+    await found(prisma.orm.public.Goal.where({ id: exam.goal.id }).updateAll({ kind: "exam" }));
 
     await expect(continueGoalAtNextLevel(exam.goal.id)).resolves.toStrictEqual({
       status: "noNextLevel",
     });
 
-    const unchanged = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const unchanged = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
     expect(unchanged.status).toBe("active");
   });
@@ -263,20 +269,26 @@ describe(continueGoalAtNextLevel, () => {
         start === "unlinked" ? await courseFixture({ isPublished: true, language: "pt" }) : null;
 
       await Promise.all([
-        prisma.course.update({ data: { isPublished: true }, where: { id: fixture.course.id } }),
-        prisma.plan.update({ data: SAVED_PATH, where: { id: fixture.plan.id } }),
+        found(
+          prisma.orm.public.Course.where({ id: fixture.course.id }).updateAll({
+            isPublished: true,
+          }),
+        ),
+        found(prisma.orm.public.Plan.where({ id: fixture.plan.id }).updateAll(SAVED_PATH)),
       ]);
 
       if (source) {
         const second = await courseFixture({ isPublished: true });
 
-        await prisma.goal.update({
-          data: { details: {}, sourceCourseId: source.id },
-          where: { id: fixture.goal.id },
-        });
+        await found(
+          prisma.orm.public.Goal.where({ id: fixture.goal.id }).updateAll({
+            details: {},
+            sourceCourseId: source.id,
+          }),
+        );
 
-        await prisma.plan.update({
-          data: {
+        await found(
+          prisma.orm.public.Plan.where({ id: fixture.plan.id }).updateAll({
             graph: {
               skills: fixture.skills.map((skill, index) => ({
                 courseIds: [index === 0 ? second.id : fixture.course.id],
@@ -286,9 +298,8 @@ describe(continueGoalAtNextLevel, () => {
                 skillId: skill.id,
               })),
             },
-          },
-          where: { id: fixture.plan.id },
-        });
+          }),
+        );
       }
 
       await learningProfileFixture({
@@ -301,7 +312,7 @@ describe(continueGoalAtNextLevel, () => {
 
       const result = await continueGoalAtNextLevel(fixture.goal.id);
       const next = result.status === "created" ? result.goal : null;
-      const row = await prisma.goal.findUniqueOrThrow({ where: { id: next?.id ?? "" } });
+      const row = await prisma.orm.public.Goal.where({ id: next?.id ?? "" }).firstOrThrow();
       const inputs = await loadGoalCurriculumInputs(row.id);
 
       expect({

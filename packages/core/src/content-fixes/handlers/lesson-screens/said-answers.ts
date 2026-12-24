@@ -24,14 +24,14 @@ export async function readAnswerRows(
   db: TransactionClient,
   screenIds: readonly string[],
 ): Promise<AnswerRow[]> {
-  const where = { stepId: { in: [...screenIds] } };
-
   const [explanations, buddy] = await Promise.all([
-    db.answerExplanation.findMany({
-      orderBy: { id: "asc" },
-      where: { ...where, model: COMPANY_WRITER },
-    }),
-    db.tutorSharedAnswer.findMany({ orderBy: { id: "asc" }, where }),
+    db.orm.public.AnswerExplanation.where((row) => row.stepId.in(screenIds))
+      .where({ model: COMPANY_WRITER })
+      .orderBy((row) => row.id.asc())
+      .all(),
+    db.orm.public.TutorSharedAnswer.where((row) => row.stepId.in(screenIds))
+      .orderBy((row) => row.id.asc())
+      .all(),
   ]);
 
   return [
@@ -127,11 +127,15 @@ export async function writeSaidAnswers(
     said.map(async ({ after, asked, screenId: stepId }) => {
       if (asked.kind === "buddy") {
         const { suggestion } = asked;
-        await tx.tutorSharedAnswer.deleteMany({ where: { stepId, suggestion } });
+        await tx.orm.public.TutorSharedAnswer.where({ stepId, suggestion }).deleteAndCount();
 
         if (after !== null) {
-          await tx.tutorSharedAnswer.create({
-            data: { ...provenance, answer: after, question: suggestion, stepId, suggestion },
+          await tx.orm.public.TutorSharedAnswer.create({
+            ...provenance,
+            answer: after,
+            question: suggestion,
+            stepId,
+            suggestion,
           });
         }
 
@@ -139,11 +143,15 @@ export async function writeSaidAnswers(
       }
 
       const normalizedAnswer = normalizeTypedAnswer(asked.words);
-      await tx.answerExplanation.deleteMany({ where: { normalizedAnswer, stepId } });
+      await tx.orm.public.AnswerExplanation.where({ normalizedAnswer, stepId }).deleteAndCount();
 
       if (after !== null) {
-        await tx.answerExplanation.create({
-          data: { ...provenance, explanation: after, language, normalizedAnswer, stepId },
+        await tx.orm.public.AnswerExplanation.create({
+          ...provenance,
+          explanation: after,
+          language,
+          normalizedAnswer,
+          stepId,
         });
       }
     }),

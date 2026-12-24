@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, countRows, found, listOf, sql } from "@zoonk/db";
 import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
 import { toNameKey } from "../../library/products/product-keys";
@@ -19,7 +19,7 @@ function toDate(value: string | null | undefined): Date | null | undefined {
 }
 
 async function productCourseIds(db: TransactionClient, productId: string): Promise<string[]> {
-  const courses = await db.course.findMany({ select: { id: true }, where: { productId } });
+  const courses = await db.orm.public.Course.where({ productId }).select("id").all();
   return courses.map((course) => course.id);
 }
 
@@ -60,7 +60,7 @@ async function renamed(tx: TransactionClient, { id, name }: { id: string; name?:
     return {};
   }
 
-  const product = await tx.product.findUniqueOrThrow({ where: { id } });
+  const product = await tx.orm.public.Product.where({ id }).firstOrThrow();
   const normalizedName = toNameKey(name);
 
   return normalizedName === product.normalizedName
@@ -68,7 +68,7 @@ async function renamed(tx: TransactionClient, { id, name }: { id: string; name?:
     : {
         aliases: [
           ...new Set([
-            ...product.aliases.filter((alias) => alias !== normalizedName),
+            ...listOf(product.aliases).filter((alias) => alias !== normalizedName),
             product.normalizedName,
           ]),
         ],
@@ -88,18 +88,17 @@ export const productSet = sharedRowHandler({
   fields: productFields,
   load: async (db, id) => {
     const [row, courseIds] = await Promise.all([
-      db.product.findUnique({
-        select: {
-          archivedAt: true,
-          customersKnow: true,
-          description: true,
-          name: true,
-          normalizedName: true,
-          organizationId: true,
-          website: true,
-        },
-        where: { id },
-      }),
+      db.orm.public.Product.where({ id })
+        .select(
+          "archivedAt",
+          "customersKnow",
+          "description",
+          "name",
+          "normalizedName",
+          "organizationId",
+          "website",
+        )
+        .first(),
       productCourseIds(db, id),
     ]);
 
@@ -129,10 +128,12 @@ export const productSet = sharedRowHandler({
   write: async (tx, id, values) => {
     const data = z.object(productFields).partial().parse(values);
 
-    await tx.product.update({
-      data: { ...data, ...(await renamed(tx, { id, ...data })) },
-      where: { id },
-    });
+    await found(
+      tx.orm.public.Product.where({ id }).updateAll({
+        ...data,
+        ...(await renamed(tx, { id, ...data })),
+      }),
+    );
   },
 });
 
@@ -157,7 +158,7 @@ function releaseDateProblem(next: Record<string, Json>): string | null {
 export const productReleaseSet = sharedRowHandler({
   fields: releaseFields,
   load: async (db, id) => {
-    const row = await db.productRelease.findUnique({ where: { id } });
+    const row = await db.orm.public.ProductRelease.where({ id }).first();
 
     return (
       row && {
@@ -182,14 +183,13 @@ export const productReleaseSet = sharedRowHandler({
   write: (tx, id, values) => {
     const data = z.object(releaseFields).partial().parse(values);
 
-    return tx.productRelease.update({
-      data: {
+    return found(
+      tx.orm.public.ProductRelease.where({ id }).updateAll({
         ...data,
         releasedAt: toDate(data.releasedAt),
         supportEndsAt: toDate(data.supportEndsAt),
-      },
-      where: { id },
-    });
+      }),
+    );
   },
 });
 
@@ -216,19 +216,12 @@ export const organizationSet = sharedRowHandler({
   fields: brandFields,
   load: async (db, id, scope) => {
     const [row, members, courses] = await Promise.all([
-      db.organization.findUnique({
-        select: {
-          brandSite: { select: { id: true } },
-          description: true,
-          domain: true,
-          kind: true,
-          name: true,
-          website: true,
-        },
-        where: { id },
-      }),
-      db.member.count({ where: { organizationId: id } }),
-      db.course.findMany({ select: { id: true }, where: { organizationId: id } }),
+      db.orm.public.Organization.where({ id })
+        .select("description", "domain", "kind", "name", "website")
+        .include("brandSite", (brandSite) => brandSite.select("id"))
+        .first(),
+      countRows(db.orm.public.Member.where({ organizationId: id })),
+      db.orm.public.Course.where({ organizationId: id }).select("id").all(),
     ]);
 
     return (
@@ -252,5 +245,9 @@ export const organizationSet = sharedRowHandler({
         })
       : null,
   write: (tx, id, values) =>
-    tx.organization.update({ data: z.object(brandFields).partial().parse(values), where: { id } }),
+    found(
+      tx.orm.public.Organization.where({ id }).updateAll(
+        z.object(brandFields).partial().parse(values),
+      ),
+    ),
 });

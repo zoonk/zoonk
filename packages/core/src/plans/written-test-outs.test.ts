@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -89,10 +89,9 @@ async function setup() {
 }
 
 function lessonsOf({ planId, skillId }: { planId: string; skillId: string }) {
-  return prisma.planItem.findMany({
-    select: { completedAt: true, status: true },
-    where: { kind: "lesson", planId, skillId },
-  });
+  return prisma.orm.public.PlanItem.where({ kind: "lesson", planId, skillId })
+    .select("completedAt", "status")
+    .all();
 }
 
 describe("a skill that joins an exam's written part", () => {
@@ -123,24 +122,24 @@ describe("a skill that joins an exam's written part", () => {
     expect(after).toStrictEqual(after.map(() => ({ completedAt: null, status: "todo" })));
 
     await expect(
-      prisma.learnerSkill.findUniqueOrThrow({
-        where: { userSkill: { skillId: languageId, userId: user.id } },
-      }),
+      prisma.orm.public.LearnerSkill.where({ skillId: languageId, userId: user.id }).firstOrThrow(),
     ).resolves.toMatchObject({ reps: 7, state: "solid" });
   });
 
   it("brings back lessons a notice change moved into it, after every lesson was finished", async () => {
     const { blueprint, goal, languageId, plan } = await setup();
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: PLACED_AT, status: "done" },
-      where: { kind: "lesson", planId: plan.id, status: "todo" },
-    });
+    await prisma.orm.public.PlanItem.where({
+      kind: "lesson",
+      planId: plan.id,
+      status: "todo",
+    }).updateAndCount({ completedAt: PLACED_AT, status: "done" });
 
-    await prisma.examBlueprint.update({
-      data: { structure: toStructure(["Discursiva", "Português"]) },
-      where: { id: blueprint.id },
-    });
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
+        structure: toStructure(["Discursiva", "Português"]),
+      }),
+    );
 
     vi.setSystemTime(new Date("2020-09-30T12:00:00Z"));
     await refreshGoalPath({ goalId: goal.id });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -45,7 +45,7 @@ describe("screen option collections", () => {
       fix: { status: "applied" },
     });
 
-    const row = await prisma.step.findUniqueOrThrow({ where: { id: check.id } });
+    const row = await prisma.orm.public.Step.where({ id: check.id }).firstOrThrow();
 
     expect(row.content).toMatchObject({
       options: [question.options[0], { id: expect.any(String), text: "6" }],
@@ -80,7 +80,7 @@ describe("screen option collections", () => {
       findRowsFixedSince({ rows: [{ id: check.id, model: "Step" }], startedAt: new Date() }),
     ).resolves.toHaveLength(1);
 
-    const updatedLesson = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
+    const updatedLesson = await prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow();
 
     expect(updatedLesson.updatedAt.getTime()).toBeGreaterThanOrEqual(lesson.updatedAt.getTime());
 
@@ -113,7 +113,7 @@ describe("screen option collections", () => {
       fix: { status: "applied" },
     });
 
-    const restored = await prisma.step.findUniqueOrThrow({ where: { id: check.id } });
+    const restored = await prisma.orm.public.Step.where({ id: check.id }).firstOrThrow();
 
     expect(restored.content).toStrictEqual(question);
   });
@@ -170,11 +170,13 @@ describe("option pictures", () => {
       })),
     };
 
-    await prisma.step.update({ data: { content }, where: { id: check.id } });
+    await found(prisma.orm.public.Step.where({ id: check.id }).updateAll({ content }));
     const asset = await mediaAssetFixture();
 
-    await prisma.stepOptionPicture.create({
-      data: { mediaAssetId: asset.id, optionId: "c", stepId: check.id },
+    await prisma.orm.public.StepOptionPicture.create({
+      mediaAssetId: asset.id,
+      optionId: "c",
+      stepId: check.id,
     });
 
     await signInProposer();
@@ -213,7 +215,9 @@ describe("option pictures", () => {
       fix: { status: "applied" },
     });
 
-    await expect(prisma.stepOptionPicture.count({ where: { stepId: check.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.StepOptionPicture.where({ stepId: check.id })),
+    ).resolves.toBe(0);
 
     await signInProposer();
     const inverse = await revertFix({ fixId: fix.id, reason: "Restore pictured distractor." });
@@ -229,7 +233,7 @@ describe("option pictures", () => {
     });
 
     await expect(
-      prisma.stepOptionPicture.findMany({ where: { stepId: check.id } }),
+      prisma.orm.public.StepOptionPicture.where({ stepId: check.id }).all(),
     ).resolves.toMatchObject([{ mediaAssetId: asset.id, optionId: "c" }]);
   });
 });

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
@@ -35,8 +35,9 @@ async function explainGoal() {
     userId: user.id,
   });
 
-  await prisma.plan.create({
-    data: { goalId: goal.id, settings: { startDate: new Date().toISOString().slice(0, 10) } },
+  await prisma.orm.public.Plan.create({
+    goalId: goal.id,
+    settings: { startDate: new Date().toISOString().slice(0, 10) },
   });
 
   return { goal, user };
@@ -73,10 +74,9 @@ describe(saveExplanationLesson, () => {
     expect(saved.status).toBe("saved");
     expect(again).toStrictEqual({ lessonId: saved.lessonId, status: "reused" });
 
-    const lesson = await prisma.lesson.findUniqueOrThrow({
-      include: { steps: { orderBy: { position: "asc" } } },
-      where: { id: saved.lessonId },
-    });
+    const lesson = await prisma.orm.public.Lesson.where({ id: saved.lessonId })
+      .include("steps", (steps) => steps.orderBy((entry) => entry.position.asc()))
+      .firstOrThrow();
 
     expect(lesson).toMatchObject({
       contentStatus: "completed",
@@ -109,7 +109,7 @@ describe(saveExplanationLesson, () => {
     const saved = await saveMarketExplanation({ ownerId: user.id, skillId: skill.id });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: saved.lessonId } }),
+      prisma.orm.public.Lesson.where({ id: saved.lessonId }).firstOrThrow(),
     ).resolves.toMatchObject({ ownerId: user.id, visibility: "private" });
 
     await expect(
@@ -151,7 +151,7 @@ describe(linkExplanationToGoal, () => {
     });
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: otherPlan.id } }),
+      prisma.orm.public.Plan.where({ id: otherPlan.id }).firstOrThrow(),
     ).resolves.toMatchObject({ inputVersion: otherPlan.inputVersion + 1 });
 
     await linkExplanationToGoal({
@@ -220,7 +220,7 @@ describe(linkGoFurtherCourse, () => {
       explanation: { goFurther: { course: null }, lesson: { id: saved.lessonId }, status: "ready" },
     });
 
-    const readPlan = () => prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const readPlan = () => prisma.orm.public.Plan.where({ goalId: goal.id }).firstOrThrow();
     const planBefore = await readPlan();
 
     await linkGoFurtherCourse({ courseId: first.id, goalId: goal.id, lessonId: saved.lessonId });
@@ -260,7 +260,7 @@ describe(findExplanationGoFurther, () => {
     });
 
     await linkGoFurtherCourse({ courseId: course.id, goalId: goal.id, lessonId: saved.lessonId });
-    await prisma.user.delete({ where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).deleteAll());
 
     await expect(findExplanationGoFurther(saved.lessonId)).resolves.toStrictEqual({
       courseId: course.id,
@@ -276,10 +276,11 @@ describe(findExplanationGoFurther, () => {
       saveMarketExplanation({ ownerId: null, skillId: skill.id }),
     ]);
 
-    await prisma.lesson.update({
-      data: { goFurtherCourseId: course.id },
-      where: { id: saved.lessonId },
-    });
+    await found(
+      prisma.orm.public.Lesson.where({ id: saved.lessonId }).updateAll({
+        goFurtherCourseId: course.id,
+      }),
+    );
 
     await expect(findExplanationGoFurther(saved.lessonId)).resolves.toMatchObject({
       courseId: null,

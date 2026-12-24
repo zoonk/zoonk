@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, or, prisma, related } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { safeParseStepContent } from "../../../library/steps/contract/step-contract";
 import { mistakesOf, openVisibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
@@ -30,11 +30,11 @@ function getMistakeSkill(format: string | undefined): LanguageMistakeSkill {
 export async function loadGrammarTips(
   lessonIds: string[],
 ): Promise<LanguageUnitView["grammarTips"]> {
-  const steps = await prisma.step.findMany({
-    orderBy: [{ lessonId: "asc" }, { position: "asc" }],
-    select: { content: true, lessonId: true },
-    where: { kind: "explanation", lessonId: { in: lessonIds }, ...CURRENT_STEPS },
-  });
+  const steps = await prisma.orm.public.Step.where({ ...CURRENT_STEPS, kind: "explanation" })
+    .where((step) => step.lessonId.in(lessonIds))
+    .orderBy([(step) => step.lessonId.asc(), (step) => step.position.asc()])
+    .select("content", "lessonId")
+    .all();
 
   return steps
     .toSorted((a, b) => lessonIds.indexOf(a.lessonId) - lessonIds.indexOf(b.lessonId))
@@ -55,13 +55,12 @@ export async function loadGrammarTips(
 }
 
 export async function loadUnitWords(lessonIds: string[]): Promise<LanguageUnitView["words"]> {
-  const links = await prisma.lessonWord.findMany({
-    include: { word: { select: { word: true } } },
-    orderBy: [{ lessonId: "asc" }, { position: "asc" }],
-    where: { lessonId: { in: lessonIds } },
-  });
+  const links = await prisma.orm.public.LessonWord.where((row) => row.lessonId.in(lessonIds))
+    .orderBy([(row) => row.lessonId.asc(), (row) => row.position.asc()])
+    .include("word", (word) => word.select("word"))
+    .all();
 
-  const words = [...new Map(links.map((link) => [link.wordId, link.word.word])).values()];
+  const words = [...new Map(links.map((link) => [link.wordId, related(link.word).word])).values()];
   return { count: words.length, sample: words.slice(0, WORD_SAMPLE_SIZE) };
 }
 
@@ -74,28 +73,24 @@ export async function loadUnitMistakes({
   goal: { organizationId?: string | null; userId: string };
   lessonIds: string[];
 }): Promise<LanguageUnitView["mistakes"]> {
-  const skills = await prisma.lessonSkill.findMany({
-    distinct: ["skillId"],
-    select: { skillId: true },
-    where: { lessonId: { in: lessonIds } },
-  });
+  const skills = await prisma.orm.public.LessonSkill.where((row) => row.lessonId.in(lessonIds))
+    .select("skillId")
+    .distinct("skillId")
+    .all();
 
-  const mistakes = await prisma.mistake.findMany({
-    orderBy: { createdAt: "desc" },
-    select: { id: true, snapshot: true },
-    where: {
-      AND: [
-        openVisibleMistakeWhere,
-        {
-          OR: [
-            { step: { lessonId: { in: lessonIds } } },
-            { skillId: { in: skills.map((skill) => skill.skillId) } },
-          ],
-        },
-        mistakesOf(goal),
-      ],
-    },
-  });
+  const mistakes = await prisma.orm.public.Mistake.where((row, tools) =>
+    and(
+      openVisibleMistakeWhere(row, tools),
+      or(
+        row.step.some((step) => step.lessonId.in(lessonIds)),
+        row.skillId.in(skills.map((skill) => skill.skillId)),
+      ),
+      mistakesOf(goal)(row, tools),
+    ),
+  )
+    .orderBy((row) => row.createdAt.desc())
+    .select("id", "snapshot")
+    .all();
 
   return mistakes.map((mistake) => {
     const snapshot = readMistakeSnapshot(mistake.snapshot);

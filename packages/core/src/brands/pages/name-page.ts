@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { found, prisma, related } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { siteHostTag, sitePageTags } from "../sites/get-site";
@@ -28,20 +28,21 @@ export async function nameBrandPage({
     return gate;
   }
 
-  const result = await prisma.$transaction(async (tx) => {
+  const result = await prisma.transaction(async (tx) => {
     await lockNames(tx);
 
-    const site = await tx.brandSite.findUnique({
-      include: { organization: { select: { domain: true, slug: true } } },
-      where: { organizationId, removedAt: null },
-    });
+    const site = await tx.orm.public.BrandSite.where({ organizationId, removedAt: null })
+      .include("organization", (organization) => organization.select("domain", "slug"))
+      .first();
 
     if (!site) {
       return { status: "notFound" } as const;
     }
 
+    const company = related(site.organization);
+
     const name = await checkName({
-      domain: site.organization.domain,
+      domain: company.domain,
       organizationId,
       proven: true,
       slug,
@@ -53,8 +54,8 @@ export async function nameBrandPage({
     }
 
     const moved = await makeWay({ organizationId, slug, tx });
-    await tx.organization.update({ data: { slug }, where: { id: organizationId } });
-    return { before: site.organization.slug, moved, status: "named" } as const;
+    await found(tx.orm.public.Organization.where({ id: organizationId }).updateAll({ slug }));
+    return { before: company.slug, moved, status: "named" } as const;
   });
 
   if (result.status !== "named") {

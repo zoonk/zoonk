@@ -1,5 +1,5 @@
 import "server-only";
-import { type CourseGetPayload, getListedCourseWhere, prisma } from "@zoonk/db";
+import { and, getListedCourseWhere, prisma } from "@zoonk/db";
 import { clampQueryItems } from "@zoonk/db/utils";
 import { type CourseCategory } from "@zoonk/utils/categories";
 import { cacheLife, cacheTag } from "next/cache";
@@ -17,26 +17,51 @@ type ListCoursesInput = {
 
 type ListCoursesPageInput = Omit<ListCoursesInput, "cursor"> & { offset?: number };
 
-const COURSE_CARD_SELECT = {
-  audience: true,
-  categories: {
-    orderBy: { createdAt: "asc" },
-    select: { category: true, createdAt: true },
-    take: 1,
-  },
-  description: true,
-  id: true,
-  imageUrl: true,
-  instrument: true,
-  landingPage: true,
-  language: true,
-  organization: { select: { id: true, logo: true, name: true, slug: true } },
-  slug: true,
-  targetLanguage: true,
-  title: true,
-} as const;
+type CoursePosition = { createdAt: Date; id: string };
 
-type CourseListRow = CourseGetPayload<{ select: typeof COURSE_CARD_SELECT }>;
+function findCourseCards({
+  after,
+  category,
+  language,
+  offset,
+  take,
+}: {
+  after?: CoursePosition;
+  category?: CourseCategory;
+  language: string;
+  offset?: number;
+  take: number;
+}) {
+  return prisma.orm.public.Course.where(getListedCourseWhere())
+    .where({ language })
+    .with((courses) => category && courses.where((course) => course.categories.some({ category })))
+    .orderBy([(course) => course.createdAt.desc(), (course) => course.id.desc()])
+    .with((courses) => after && courses.cursor(after))
+    .with((courses) => offset !== undefined && courses.offset(Math.max(Math.trunc(offset), 0)))
+    .limit(take)
+    .select(
+      "audience",
+      "description",
+      "id",
+      "imageUrl",
+      "instrument",
+      "landingPage",
+      "language",
+      "slug",
+      "targetLanguage",
+      "title",
+    )
+    .include("categories", (categories) =>
+      categories
+        .orderBy((row) => row.createdAt.asc())
+        .limit(1)
+        .select("category", "createdAt"),
+    )
+    .include("organization", (organization) => organization.select("id", "logo", "name", "slug"))
+    .all();
+}
+
+type CourseListRow = Awaited<ReturnType<typeof findCourseCards>>[number];
 
 type PublishedBrandCourse = Omit<CourseListRow, "organization"> & {
   organization: NonNullable<CourseListRow["organization"]>;
@@ -66,10 +91,13 @@ async function findAudienceTwins({
   const sharing =
     titles.length === 0
       ? []
-      : await prisma.course.findMany({
-          select: { audience: true, title: true },
-          where: getListedCourseWhere({ language, title: { in: titles } }),
-        });
+      : await prisma.orm.public.Course.where(
+          getListedCourseWhere((course) =>
+            and(course.language.eq(language), course.title.in(titles)),
+          ),
+        )
+          .select("audience", "title")
+          .all();
 
   const listed = new Set(sharing.map((course) => getTwinKey(course)));
 
@@ -87,31 +115,8 @@ async function findAudienceTwins({
   );
 }
 
-async function findCourses({
-  category,
-  cursor,
-  language,
-  offset,
-  take,
-}: {
-  category?: CourseCategory;
-  cursor?: string;
-  language: string;
-  offset?: number;
-  take: number;
-}) {
-  const courses = await prisma.course.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    ...(cursor && { cursor: { id: cursor }, skip: 1 }),
-    ...(offset !== undefined && { skip: Math.max(Math.trunc(offset), 0) }),
-    select: COURSE_CARD_SELECT,
-    take,
-    where: getListedCourseWhere({
-      language,
-      ...(category && { categories: { some: { category } } }),
-    }),
-  });
-
+async function findCourses({ language, ...page }: Parameters<typeof findCourseCards>[0]) {
+  const courses = await findCourseCards({ language, ...page });
   const twins = await findAudienceTwins({ courses, language });
 
   return courses
@@ -128,13 +133,19 @@ export async function listCourses(params: ListCoursesInput) {
   cacheLife("catalog");
   cacheTag(COURSE_LIST_CACHE_TAG);
 
-  const limit = clampQueryItems(params.limit ?? LIST_COURSES_LIMIT);
+  const after = params.cursor
+    ? await prisma.orm.public.Course.where({ id: params.cursor }).select("createdAt", "id").first()
+    : undefined;
+
+  if (after === null) {
+    return [];
+  }
 
   return findCourses({
+    after,
     category: params.category,
-    cursor: params.cursor,
     language: params.language,
-    take: limit,
+    take: clampQueryItems(params.limit ?? LIST_COURSES_LIMIT),
   });
 }
 

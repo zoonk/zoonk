@@ -1,5 +1,5 @@
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -78,10 +78,12 @@ async function recordNumeric({
   });
 
   if (recorded.mistake) {
-    await prisma.mistake.update({
-      data: { createdAt: YESTERDAY, missedAt: YESTERDAY },
-      where: { id: recorded.mistake.id },
-    });
+    await found(
+      prisma.orm.public.Mistake.where({ id: recorded.mistake.id }).updateAll({
+        createdAt: YESTERDAY,
+        missedAt: YESTERDAY,
+      }),
+    );
   }
 
   return recorded;
@@ -113,7 +115,7 @@ describe("exact bank question practice", () => {
 
     expect(first.mistake?.id).not.toBe(second.mistake?.id);
 
-    await prisma.item.delete({ where: { id: setup.item.id } });
+    await found(prisma.orm.public.Item.where({ id: setup.item.id }).deleteAll());
     const practice = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
 
     expect(practice.status).toBe("ready");
@@ -139,7 +141,13 @@ describe("exact bank question practice", () => {
     await answerMistakePractice({ input, mistakeId: first.mistake.id });
 
     await expect(
-      prisma.milestone.count({ where: { key: "flipUp", kind: "glasses", userId: setup.user.id } }),
+      countRows(
+        prisma.orm.public.Milestone.where({
+          key: "flipUp",
+          kind: "glasses",
+          userId: setup.user.id,
+        }),
+      ),
     ).resolves.toBe(1);
 
     expect(result).toMatchObject({
@@ -154,7 +162,7 @@ describe("exact bank question practice", () => {
     });
 
     await expect(
-      prisma.mistake.findUnique({ where: { id: second.mistake.id } }),
+      prisma.orm.public.Mistake.where({ id: second.mistake.id }).first(),
     ).resolves.toMatchObject({ status: "open" });
   });
 
@@ -166,10 +174,11 @@ describe("exact bank question practice", () => {
       throw new Error("The original must be saved");
     }
 
-    await prisma.mistake.update({
-      data: { snapshot: readMistakeSnapshot(first.mistake.snapshot) },
-      where: { id: first.mistake.id },
-    });
+    await found(
+      prisma.orm.public.Mistake.where({ id: first.mistake.id }).updateAll({
+        snapshot: readMistakeSnapshot(first.mistake.snapshot),
+      }),
+    );
 
     const different = await recordNumeric({ ...setup, correct: true, discount: 10, price: 200 });
 
@@ -288,10 +297,12 @@ describe("other original bank formats", () => {
         throw new Error("The wrong answer must save a mistake");
       }
 
-      await prisma.mistake.update({
-        data: { createdAt: YESTERDAY, missedAt: YESTERDAY },
-        where: { id: recorded.mistake.id },
-      });
+      await found(
+        prisma.orm.public.Mistake.where({ id: recorded.mistake.id }).updateAll({
+          createdAt: YESTERDAY,
+          missedAt: YESTERDAY,
+        }),
+      );
 
       mockSession(user.id);
       const practice = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
@@ -361,10 +372,12 @@ describe("other original bank formats", () => {
       throw new Error("The wrong answer must save a mistake");
     }
 
-    await prisma.mistake.update({
-      data: { createdAt: YESTERDAY, missedAt: YESTERDAY },
-      where: { id: recorded.mistake.id },
-    });
+    await found(
+      prisma.orm.public.Mistake.where({ id: recorded.mistake.id }).updateAll({
+        createdAt: YESTERDAY,
+        missedAt: YESTERDAY,
+      }),
+    );
 
     mockSession(user.id);
     const entered = Promise.withResolvers<null>();
@@ -428,7 +441,7 @@ describe("other original bank formats", () => {
     expect(gradeTypedAnswer).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.modelGrade.count({ where: { questionId: item.id, userId: user.id } }),
+      countRows(prisma.orm.public.ModelGrade.where({ questionId: item.id, userId: user.id })),
     ).resolves.toBe(1);
   });
 });

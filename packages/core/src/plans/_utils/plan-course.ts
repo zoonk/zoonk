@@ -1,5 +1,5 @@
 import "server-only";
-import { CourseLevel, type Goal, type PlanItem, prisma } from "@zoonk/db";
+import { CourseLevel, type Goal, type PlanItem, and, or, prisma } from "@zoonk/db";
 import { endsInCourse } from "../../goals/course-start-details";
 import { isWiderField } from "../../goals/goal-breadth";
 import { isWholeCourse } from "../../library/courses/whole-course";
@@ -23,10 +23,9 @@ async function loadPlanChapterIds(
 
   const lessons =
     lessonIds.length > 0
-      ? await prisma.lesson.findMany({
-          select: { homeChapterId: true },
-          where: { id: { in: lessonIds } },
-        })
+      ? await prisma.orm.public.Lesson.where((row) => row.id.in(lessonIds))
+          .select("homeChapterId")
+          .all()
       : [];
 
   return new Set([
@@ -42,29 +41,32 @@ export async function loadPlanCourse({
   goal: Pick<Goal, "details" | "kind" | "primaryCourseId" | "productId" | "userId">;
   items: readonly CourseItem[];
 }) {
-  if (!goal.primaryCourseId) {
+  const { primaryCourseId } = goal;
+
+  if (!primaryCourseId) {
     return { course: null, field: null };
   }
 
   const [course, chapterIds] = await Promise.all([
-    prisma.course.findFirst({
-      select: {
-        courseChapters: { select: { chapterId: true, level: true } },
-        format: true,
-        id: true,
-        instrument: true,
-        isPublished: true,
-        model: true,
-        organization: { select: { slug: true } },
-        productId: true,
-        slug: true,
-        targetLanguage: true,
-        title: true,
-        userId: true,
-        visibility: true,
-      },
-      where: { OR: [{ visibility: "public" }, { userId: goal.userId }], id: goal.primaryCourseId },
-    }),
+    prisma.orm.public.Course.where((row) =>
+      and(or(row.visibility.eq("public"), row.userId.eq(goal.userId)), row.id.eq(primaryCourseId)),
+    )
+      .select(
+        "format",
+        "id",
+        "instrument",
+        "isPublished",
+        "model",
+        "productId",
+        "slug",
+        "targetLanguage",
+        "title",
+        "userId",
+        "visibility",
+      )
+      .include("courseChapters", (courseChapters) => courseChapters.select("chapterId", "level"))
+      .include("organization", (organization) => organization.select("slug"))
+      .first(),
     loadPlanChapterIds(items),
   ]);
 

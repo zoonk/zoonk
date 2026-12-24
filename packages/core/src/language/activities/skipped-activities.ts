@@ -5,7 +5,7 @@ import { findLearnerLanguageGoal } from "../_utils/language-goal";
 import { type LanguageActivityType } from "./language-activities";
 
 async function readSkippedActivities(goalId: string): Promise<LanguageActivityType[] | null> {
-  const plan = await prisma.plan.findUnique({ select: { settings: true }, where: { goalId } });
+  const plan = await prisma.orm.public.Plan.where({ goalId }).select("settings").first();
   return plan ? parsePlanSettings(plan.settings).skippedActivities : null;
 }
 

@@ -81,10 +81,9 @@ export async function loadSkillCourseLevels(
 
   const stored =
     unplaced.length > 0
-      ? await db.skill.findMany({
-          select: { id: true, level: true },
-          where: { id: { in: unplaced } },
-        })
+      ? await db.orm.public.Skill.where((row) => row.id.in(unplaced))
+          .select("id", "level")
+          .all()
       : [];
 
   return new Map<string, readonly CourseLevel[]>([

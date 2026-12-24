@@ -1,6 +1,14 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type BrandClaimProof, type BrandDomain, type TransactionClient } from "@zoonk/db";
+import {
+  type BrandClaimProof,
+  type BrandDomain,
+  type TransactionClient,
+  executeSql,
+  found,
+  related,
+  sql,
+} from "@zoonk/db";
 import { moveBill } from "../billing/move-bill";
 import { endConnections } from "../connections/_utils/end-connections";
 import { oweDomain } from "../domains/lifecycle";
@@ -37,24 +45,26 @@ async function hideTeam(
   { claimProof, disputeId, organizationId }: Handover,
   people: Person[],
 ): Promise<string> {
-  const { name } = await tx.organization.findUniqueOrThrow({
-    select: { name: true },
-    where: { id: organizationId },
+  const { name } = await tx.orm.public.Organization.where({ id: organizationId })
+    .select("name")
+    .firstOrThrow();
+
+  const { id } = await tx.orm.public.Organization.create({
+    kind: "hidden",
+    name,
+    slug: `hidden-${randomUUID()}`,
   });
 
-  const { id } = await tx.organization.create({
-    data: { kind: "hidden", name, slug: `hidden-${randomUUID()}` },
+  const handover = await tx.orm.public.BrandHandover.select("id").create({
+    claimProof,
+    disputeId,
+    hiddenId: id,
+    organizationId,
   });
 
-  await tx.brandHandover.create({
-    data: {
-      claimProof,
-      disputeId,
-      hiddenId: id,
-      organizationId,
-      people: { create: people.map(({ role, userId }) => ({ role, userId })) },
-    },
-  });
+  await tx.orm.public.BrandHandoverPerson.createAndCount(
+    people.map(({ role, userId }) => ({ handoverId: handover.id, role, userId })),
+  );
 
   return id;
 }
@@ -69,28 +79,28 @@ async function hideTeam(
 async function endTeam(tx: TransactionClient, handover: Handover): Promise<FormerTeam> {
   const { organizationId } = handover;
 
-  const team = await tx.member.findMany({
-    select: { role: true, user: { select: { email: true } }, userId: true },
-    where: { organizationId },
-  });
+  const team = await tx.orm.public.Member.where({ organizationId })
+    .select("role", "userId")
+    .include("user", (user) => user.select("email"))
+    .all();
 
   const hiddenId = await hideTeam(tx, handover, team);
   const move = { from: organizationId, to: hiddenId };
 
   // Ended for good: they set these up again if the page comes back.
-  await tx.invitation.deleteMany({ where: { organizationId } });
-  await tx.member.deleteMany({ where: { organizationId } });
+  await tx.orm.public.Invitation.where({ organizationId }).deleteAndCount();
+  await tx.orm.public.Member.where({ organizationId }).deleteAndCount();
   await endConnections(tx, { organizationId });
-  await tx.brandProblem.updateMany({ data: { publishedAt: null }, where: { organizationId } });
+  await tx.orm.public.BrandProblem.where({ organizationId }).updateAndCount({ publishedAt: null });
   const domain = await oweDomain(tx, organizationId);
   const planEnded = await moveBill(tx, move);
-  await tx.brandSite.update({ data: { toolsSeeTeam: false }, where: { organizationId } });
+  await found(tx.orm.public.BrandSite.where({ organizationId }).updateAll({ toolsSeeTeam: false }));
 
   // Kept for `returnToTeam`.
   await putAgreementsAway(tx, { hiddenId, organizationId });
   const tags = await moveTeamContent(tx, { ...move, hides: true });
 
-  return { domain, emails: team.map(({ user }) => user.email), hiddenId, planEnded, tags };
+  return { domain, emails: team.map(({ user }) => related(user).email), hiddenId, planEnded, tags };
 }
 
 type Kept = { hiddenId: string; organizationId: string };
@@ -100,7 +110,8 @@ async function putAgreementsAway(
   tx: TransactionClient,
   { hiddenId, organizationId }: Kept,
 ): Promise<void> {
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     INSERT INTO brand_handover_agreements
       (handover_id, user_id, consented_at, followed_at, follow_agreed_at, news_seen_at)
     SELECT handover.id, person.user_id, person.consented_at, person.followed_at,
@@ -108,11 +119,15 @@ async function putAgreementsAway(
     FROM brand_people person JOIN brand_handovers handover ON handover.hidden_id = ${hiddenId}::uuid
     WHERE person.organization_id = ${organizationId}::uuid
       AND COALESCE(person.consented_at, person.followed_at, person.follow_agreed_at) IS NOT NULL
-  `;
+  `,
+    tx,
+  );
 
-  await tx.brandPerson.updateMany({
-    data: { consentedAt: null, followAgreedAt: null, followedAt: null, newsSeenAt: null },
-    where: { organizationId },
+  await tx.orm.public.BrandPerson.where({ organizationId }).updateAndCount({
+    consentedAt: null,
+    followAgreedAt: null,
+    followedAt: null,
+    newsSeenAt: null,
   });
 }
 
@@ -120,7 +135,8 @@ async function bringAgreementsBack(
   tx: TransactionClient,
   { hiddenId, organizationId }: Kept,
 ): Promise<void> {
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     INSERT INTO brand_people
       (organization_id, user_id, consented_at, followed_at, follow_agreed_at, news_seen_at)
     SELECT ${organizationId}::uuid, kept.user_id, kept.consented_at, kept.followed_at,
@@ -133,9 +149,13 @@ async function bringAgreementsBack(
       follow_agreed_at = EXCLUDED.follow_agreed_at,
       news_seen_at = EXCLUDED.news_seen_at,
       updated_at = now()
-  `;
+  `,
+    tx,
+  );
 
-  await tx.brandHandoverAgreement.deleteMany({ where: { handover: { hiddenId } } });
+  await tx.orm.public.BrandHandoverAgreement.where((row) =>
+    row.handover.some((handover) => handover.hiddenId.eq(hiddenId)),
+  ).deleteAndCount();
 }
 
 /** After `giveBrandPage` gave the page back to the team `hiddenId` was made for. */
@@ -143,7 +163,7 @@ export async function returnToTeam(
   tx: TransactionClient,
   { hiddenId, organizationId }: Kept,
 ): Promise<string[]> {
-  await tx.brandHandover.update({ data: { undoneAt: new Date() }, where: { hiddenId } });
+  await found(tx.orm.public.BrandHandover.where({ hiddenId }).updateAll({ undoneAt: new Date() }));
   await bringAgreementsBack(tx, { hiddenId, organizationId });
   return moveTeamContent(tx, { from: hiddenId, hides: false, to: organizationId });
 }
@@ -151,9 +171,16 @@ export async function returnToTeam(
 /** Deletes for good what a hidden company still keeps. Its bills stay. */
 export async function deleteHidden(tx: TransactionClient, hiddenId: string) {
   const deleted = await deleteTeamContent(tx, hiddenId);
-  await tx.brandHandoverPerson.deleteMany({ where: { handover: { hiddenId } } });
-  await tx.brandHandoverAgreement.deleteMany({ where: { handover: { hiddenId } } });
-  await tx.brandHandover.update({ data: { sweptAt: new Date() }, where: { hiddenId } });
+
+  await tx.orm.public.BrandHandoverPerson.where((row) =>
+    row.handover.some((handover) => handover.hiddenId.eq(hiddenId)),
+  ).deleteAndCount();
+
+  await tx.orm.public.BrandHandoverAgreement.where((row) =>
+    row.handover.some((handover) => handover.hiddenId.eq(hiddenId)),
+  ).deleteAndCount();
+
+  await found(tx.orm.public.BrandHandover.where({ hiddenId }).updateAll({ sweptAt: new Date() }));
   return deleted;
 }
 
@@ -177,21 +204,22 @@ export async function giveBrandPage(
 ): Promise<FormerTeam | null> {
   await lockTeam(tx, organizationId);
 
-  const { claimProof, claimedAt } = await tx.brandSite.findUniqueOrThrow({
-    select: { claimProof: true, claimedAt: true },
-    where: { organizationId },
-  });
+  const { claimProof, claimedAt } = await tx.orm.public.BrandSite.where({ organizationId })
+    .select("claimProof", "claimedAt")
+    .firstOrThrow();
 
   const former = claimedAt ? await endTeam(tx, { claimProof, disputeId, organizationId }) : null;
 
-  await tx.member.createMany({
-    data: people.map(({ role, userId }) => ({ organizationId, role, userId })),
-  });
+  await tx.orm.public.Member.createAndCount(
+    people.map(({ role, userId }) => ({ organizationId, role, userId })),
+  );
 
-  await tx.brandSite.update({
-    data: { claimProof: proof, claimedAt: new Date() },
-    where: { organizationId },
-  });
+  await found(
+    tx.orm.public.BrandSite.where({ organizationId }).updateAll({
+      claimProof: proof,
+      claimedAt: new Date(),
+    }),
+  );
 
   return former;
 }

@@ -71,7 +71,7 @@ export async function loadOnboardingInput({
   goalId: string;
   userId: string;
 }): Promise<{ input: string; language: string; timeZone: string | null } | null> {
-  const goal = await prisma.goal.findFirst({ where: { id: goalId, userId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId, userId }).first();
 
   if (!goal) {
     return null;

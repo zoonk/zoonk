@@ -33,8 +33,8 @@ async function screenIn(audience: ContentAudience | null) {
     throw new Error("Expected the lesson's two screens");
   }
 
-  await prisma.tutorSharedAnswer.createMany({
-    data: [step, nextStep].map((screen) => ({
+  await prisma.orm.public.TutorSharedAnswer.createAndCount(
+    [step, nextStep].map((screen) => ({
       answer: SHARED_ANSWER,
       model: "openai/gpt-6-luna",
       promptVersion: "earlier-tutor-prompt",
@@ -43,7 +43,7 @@ async function screenIn(audience: ContentAudience | null) {
       stepId: screen.id,
       suggestion: "deeper",
     })),
-  });
+  );
 
   return { course, lesson, nextStep, step };
 }
@@ -149,7 +149,7 @@ describe("who the tutor writes for on a screen", () => {
 
     expect(warm).toMatchObject({ answer: SHARED_ANSWER, status: "completed" });
 
-    await prisma.tutorSharedAnswer.deleteMany({ where: { stepId: screen.step.id } });
+    await prisma.orm.public.TutorSharedAnswer.where({ stepId: screen.step.id }).deleteAndCount();
 
     const fresh = await tapDeeper({ screen, userId: other.user.id });
 
@@ -194,7 +194,9 @@ describe("who the tutor writes for on a screen", () => {
 
       await answer({ questionId: asked.id, revision: claim.revision });
 
-      const shared = await prisma.tutorSharedAnswer.findMany({ where: { stepId: screen.step.id } });
+      const shared = await prisma.orm.public.TutorSharedAnswer.where({
+        stepId: screen.step.id,
+      }).all();
 
       expect(shared.map((row) => row.answer)).toStrictEqual([SHARED_ANSWER]);
     },

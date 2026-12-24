@@ -1,11 +1,11 @@
 import "server-only";
-import { type Goal } from "@zoonk/db";
+import { type Goal, and, or } from "@zoonk/db";
 import { toAllowance } from "../../entitlements/_utils/allowance-view";
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
 import { findOpenSponsor } from "../../entitlements/_utils/find-sponsor";
 import { loadUsageTotals } from "../../entitlements/_utils/usage-counts";
 import { type Allowance, getReachedCap } from "../../entitlements/contract";
-import { ownExplanationItems } from "../../lesson-player/_utils/lesson-rows";
+import { isOwnExplanationItem } from "../../lesson-player/_utils/lesson-rows";
 import { type HeldStart } from "../../sessions/next-hold-contract";
 import { type GoalNext } from "../goal-next-contract";
 import { type StopClient } from "./path-facts";
@@ -81,13 +81,14 @@ export async function loadLessonHolds({
       : null;
 
   const paid = sponsor
-    ? await client.lesson.findMany({
-        select: { id: true },
-        where: {
-          OR: [{ organizationId: sponsor.organizationId }, { ownerId: userId }],
-          id: { in: [...lessonIds] },
-        },
-      })
+    ? await client.orm.public.Lesson.where((row) =>
+        and(
+          or(row.organizationId.eq(sponsor.organizationId), row.ownerId.eq(userId)),
+          row.id.in([...lessonIds]),
+        ),
+      )
+        .select("id")
+        .all()
     : [];
 
   const paidIds = new Set(paid.map(({ id }) => id));
@@ -100,14 +101,24 @@ export async function loadLessonHolds({
   }
 
   const [claimed, explained] = await Promise.all([
-    client.usageRecord.findMany({
-      select: { targetId: true },
-      where: { countedAt: { not: null }, kind: "lessonStart", targetId: { in: ownIds }, userId },
-    }),
-    client.lesson.findMany({
-      select: { id: true },
-      where: { id: { in: ownIds }, planItems: { some: ownExplanationItems(userId).where } },
-    }),
+    client.orm.public.UsageRecord.where((row) =>
+      and(
+        row.countedAt.isNotNull(),
+        row.kind.eq("lessonStart"),
+        row.targetId.in(ownIds),
+        row.userId.eq(userId),
+      ),
+    )
+      .select("targetId")
+      .all(),
+    client.orm.public.Lesson.where((lesson, tools) =>
+      and(
+        lesson.id.in(ownIds),
+        lesson.planItems.some((item) => isOwnExplanationItem(userId)(item, tools)),
+      ),
+    )
+      .select("id")
+      .all(),
   ]);
 
   const admitted = new Set([

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import "server-only";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
@@ -13,21 +13,33 @@ export async function readOtherExamGoals(userId: string, goalId: string): Promis
 
   cacheTag(getGoalsCacheTag(userId), getLearnerModelCacheTag(userId));
 
-  const goals = await prisma.goal.findMany({
-    include: {
-      examBlueprint: { select: { id: true, language: true, name: true, role: true } },
-      plan: {
-        select: {
-          items: {
-            select: { lessonId: true },
-            where: { kind: "lesson", lesson: { planItems: { some: { plan: { goalId } } } } },
-          },
-        },
-      },
-    },
-    orderBy: { createdAt: "asc" },
-    where: { id: { not: goalId }, kind: "exam", status: { in: ["active", "paused"] }, userId },
-  });
+  const goals = await prisma.orm.public.Goal.where((row) =>
+    and(
+      row.id.neq(goalId),
+      row.kind.eq("exam"),
+      row.status.in(["active", "paused"]),
+      row.userId.eq(userId),
+    ),
+  )
+    .orderBy((row) => row.createdAt.asc())
+    .include("examBlueprint", (rows) => rows.select("id", "language", "name", "role"))
+    .include("plan", (rows) =>
+      rows.select("id").include("items", (items) =>
+        items
+          .where((row) =>
+            and(
+              row.kind.eq("lesson"),
+              row.lesson.some((entry) =>
+                entry.planItems.some((planItem) =>
+                  planItem.plan.some((planRow) => planRow.goalId.eq(goalId)),
+                ),
+              ),
+            ),
+          )
+          .select("lessonId"),
+      ),
+    )
+    .all();
 
   return Promise.all(
     goals

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import {
   type LessonMap,
@@ -16,10 +16,11 @@ export async function loadLessonIcons(ids: readonly string[]): Promise<Map<strin
   const rows =
     ids.length === 0
       ? []
-      : await prisma.lessonIcon.findMany({
-          select: { id: true, smallUrl: true, url: true },
-          where: { id: { in: [...new Set(ids)] }, status: "completed" },
-        });
+      : await prisma.orm.public.LessonIcon.where((row) =>
+          and(row.id.in([...new Set(ids)]), row.status.eq("completed")),
+        )
+          .select("id", "smallUrl", "url")
+          .all();
 
   return new Map(
     rows.flatMap((icon) =>

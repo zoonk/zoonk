@@ -23,12 +23,10 @@ type User = { email: string; id: string; name: string };
 
 /** Signs `user` in on zoonk.com with a real session row, which every company read checks. */
 export async function signInAs(user: User): Promise<void> {
-  const session = await prisma.session.create({
-    data: {
-      expiresAt: new Date(Date.now() + MS_PER_DAY),
-      token: crypto.randomUUID(),
-      userId: user.id,
-    },
+  const session = await prisma.orm.public.Session.create({
+    expiresAt: new Date(Date.now() + MS_PER_DAY),
+    token: crypto.randomUUID(),
+    userId: user.id,
   });
 
   mockAccountSession({ sessionId: session.id, user });
@@ -42,7 +40,7 @@ export async function brandMemberFixture({
   role: BrandRole;
 }) {
   const user = await userFixture();
-  const member = await prisma.member.create({ data: { organizationId, role, userId: user.id } });
+  const member = await prisma.orm.public.Member.create({ organizationId, role, userId: user.id });
   return { member, user };
 }
 

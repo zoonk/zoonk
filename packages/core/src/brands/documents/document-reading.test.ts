@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { type BrandDocumentAudience } from "@zoonk/db/enums";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -18,8 +18,12 @@ async function documentOf({
   const { organization } = await brandSiteFixture();
   await subscribe(organization.id);
 
-  return prisma.brandDocument.create({
-    data: { audience, organizationId: organization.id, origin: "site", title: "Help", url },
+  return prisma.orm.public.BrandDocument.create({
+    audience,
+    organizationId: organization.id,
+    origin: "site",
+    title: "Help",
+    url,
   });
 }
 
@@ -40,10 +44,9 @@ async function read(documentId: string) {
   const outcome = await readDocumentAddress({ document, documentId });
   await finishDocumentReading({ documentId, outcome, runId });
 
-  return prisma.brandDocument.findUniqueOrThrow({
-    include: { sources: { include: { source: true } } },
-    where: { id: documentId },
-  });
+  return prisma.orm.public.BrandDocument.where({ id: documentId })
+    .include("sources", (sources) => sources.include("source"))
+    .firstOrThrow();
 }
 
 function pagesOf(document: Awaited<ReturnType<typeof read>>) {
@@ -249,13 +252,14 @@ describe("whose pages they are", () => {
     const { organization } = await brandSiteFixture();
     const url = "https://halden.example/help";
     const data = { organizationId: organization.id, origin: "site" as const, title: "Help", url };
-    const unpaid = await prisma.brandDocument.create({ data });
+    const unpaid = await prisma.orm.public.BrandDocument.create(data);
     const archived = await documentOf({ url });
 
-    await prisma.brandDocument.update({
-      data: { archivedAt: new Date() },
-      where: { id: archived.id },
-    });
+    await found(
+      prisma.orm.public.BrandDocument.where({ id: archived.id }).updateAll({
+        archivedAt: new Date(),
+      }),
+    );
 
     await expect(read(unpaid.id)).resolves.toBeNull();
     await expect(read(archived.id)).resolves.toBeNull();
@@ -268,8 +272,11 @@ describe(listDueDocuments, () => {
     site.publish({ "/help/a": helpPage({ text: "Stays.", title: "Stays" }) });
     const { id, organizationId } = await documentOf({ url: `${site.origin}/help` });
 
-    const file = await prisma.brandDocument.create({
-      data: { organizationId, origin: "upload", state: "ready", title: "handbook.pdf" },
+    const file = await prisma.orm.public.BrandDocument.create({
+      organizationId,
+      origin: "upload",
+      state: "ready",
+      title: "handbook.pdf",
     });
 
     await read(id);
@@ -290,20 +297,22 @@ describe(listDueDocuments, () => {
       documentOf({ url: "https://halden.example/help" }),
     ]);
 
-    await prisma.brandDocument.createMany({
-      data: Array.from({ length: 200 }, (_, index) => ({
+    await prisma.orm.public.BrandDocument.createAndCount(
+      Array.from({ length: 200 }, (_, index) => ({
         nextReadAt: new Date(0),
         organizationId: organization.id,
         origin: "site" as const,
         state: "ready" as const,
         title: `Help ${index}`,
       })),
-    });
+    );
 
-    await prisma.brandDocument.update({
-      data: { nextReadAt: new Date(1), state: "ready" },
-      where: { id: paying.id },
-    });
+    await found(
+      prisma.orm.public.BrandDocument.where({ id: paying.id }).updateAll({
+        nextReadAt: new Date(1),
+        state: "ready",
+      }),
+    );
 
     await expect(listDueDocuments()).resolves.toContain(paying.id);
   });
@@ -316,12 +325,14 @@ describe(listDueDocuments, () => {
     const file = { organizationId, origin: "upload" as const, title: "handbook.pdf" };
 
     const [waiting, unread] = await Promise.all([
-      prisma.brandDocument.create({ data: file }),
-      prisma.brandDocument.create({ data: file }),
-      prisma.brandDocument.update({
-        data: { nextReadAt: new Date(1), state: "ready" },
-        where: { id: overdue },
-      }),
+      prisma.orm.public.BrandDocument.create(file),
+      prisma.orm.public.BrandDocument.create(file),
+      found(
+        prisma.orm.public.BrandDocument.where({ id: overdue }).updateAll({
+          nextReadAt: new Date(1),
+          state: "ready",
+        }),
+      ),
     ]);
 
     const runId = randomUUID();

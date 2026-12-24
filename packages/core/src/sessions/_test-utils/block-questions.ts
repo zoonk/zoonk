@@ -8,7 +8,7 @@ import { buildDailyReview, toReviewPayload } from "../../stops/_utils/daily-revi
 import { loadPathFacts } from "../../stops/_utils/path-facts";
 
 async function questionFacts(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
   const now = new Date();
   const facts = await loadPathFacts({ goal, now });
 

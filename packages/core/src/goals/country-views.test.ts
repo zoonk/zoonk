@@ -36,9 +36,8 @@ describe("country views", () => {
       ],
     });
 
-    await prisma.followUp.updateMany({
-      data: { failedAt: new Date() },
-      where: { key: goal.id, userId: user.id },
+    await prisma.orm.public.FollowUp.where({ key: goal.id, userId: user.id }).updateAndCount({
+      failedAt: new Date(),
     });
 
     await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({

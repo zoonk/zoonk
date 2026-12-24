@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { type CallWait } from "@zoonk/ai/provider-options";
-import { prisma } from "@zoonk/db";
+import { and, jsonAt, prisma } from "@zoonk/db";
 import { readExamPicks } from "../../exams/choices/exam-choices";
 import { listPracticeWritingTasks } from "../../exams/essays/_utils/practice-writing-tasks";
 import {
@@ -41,22 +41,23 @@ export async function readWritingPool({
 }) {
   const chosenSubjects = toChosenSubjects(scope.choices);
 
-  const items = await prisma.item.findMany({
-    orderBy: { createdAt: "desc" },
-    select: { content: true },
-    take: USED_PROMPTS,
-    where: {
-      AND: [
-        { content: { equals: taskKey, path: ["writing", "taskKey"] } },
+  const items = await prisma.orm.public.Item.where({
+    examBlueprintId: blueprintId,
+    format: "essay",
+    language,
+  })
+    .where((item, tools) =>
+      and(
+        jsonAt(tools, item.content, ["writing", "taskKey"]).eq(taskKey),
         ...(chosenSubjects.length > 0
-          ? [{ content: { equals: chosenSubjects, path: ["writing", "chosenSubjects"] } }]
+          ? [jsonAt(tools, item.content, ["writing", "chosenSubjects"]).eq(chosenSubjects)]
           : []),
-      ],
-      examBlueprintId: blueprintId,
-      format: "essay",
-      language,
-    },
-  });
+      ),
+    )
+    .orderBy((item) => item.createdAt.desc())
+    .limit(USED_PROMPTS)
+    .select("content")
+    .all();
 
   const used = items.flatMap(({ content }) => {
     const prompt = readWriting(content);
@@ -89,14 +90,11 @@ export async function loadWritingSupply(input: WritingSupplyInput, expectedPoolT
 
   const { goalId, userId } = input;
 
-  const goal = await prisma.goal.findFirst({
-    select: {
-      examBlueprint: true,
-      language: true,
-      plan: { select: { graph: true, settings: true } },
-    },
-    where: { id: goalId, kind: "exam", userId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId, kind: "exam", userId })
+    .select("language")
+    .include("examBlueprint")
+    .include("plan", (plan) => plan.select("graph", "settings"))
+    .first();
 
   const official = goal?.examBlueprint;
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { type StudyReminder, prisma } from "@zoonk/db";
+import { type StudyReminder, found, prisma, queryRows, related, sql } from "@zoonk/db";
 import { type PushPlatform } from "@zoonk/db/enums";
 import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
@@ -23,17 +23,17 @@ type Destination =
 export type ReminderClaim = { endsAt: Date; localDate: Date };
 
 /** What the claim decided from: a change to any of them while it decided leaves the day for the next sweep. */
-const DECIDED_FROM = {
-  emailOn: true,
-  enabledAt: true,
-  processedOn: true,
-  pushOn: true,
-  pushSessionId: true,
-  pushToken: true,
-  time: true,
-} as const;
+const DECIDED_FROM = [
+  "emailOn",
+  "enabledAt",
+  "processedOn",
+  "pushOn",
+  "pushSessionId",
+  "pushToken",
+  "time",
+] as const;
 
-type DecidedFrom = Pick<StudyReminder, keyof typeof DECIDED_FROM>;
+type DecidedFrom = Pick<StudyReminder, (typeof DECIDED_FROM)[number]>;
 
 function isSameDecision(read: DecidedFrom, locked: DecidedFrom | null): boolean {
   return (
@@ -71,16 +71,18 @@ function getLocalClock({ now, zone }: { now: Date; zone: string | null }): strin
  * scan accepts every zone the claim does; a zone that appears mid-sweep reads as UTC until the next.
  */
 export async function listDueStudyReminders(now: Date): Promise<string[]> {
-  const goals = await prisma.goal.findMany({
-    distinct: ["timezone"],
-    select: { timezone: true },
-    where: { user: { studyReminder: { isNot: null } } },
-  });
+  const goals = await prisma.orm.public.Goal.where((goal) =>
+    goal.user.some((user) => user.studyReminder.some()),
+  )
+    .select("timezone")
+    .distinct("timezone")
+    .all();
 
   const zones = goals.map((goal) => goal.timezone);
   const clocks = zones.map((zone) => getLocalClock({ now, zone }));
 
-  const rows = await prisma.$queryRaw<{ userId: string }[]>`
+  const rows = await queryRows(
+    sql`
     SELECT reminder.user_id AS "userId"
     FROM study_reminders AS reminder
     LEFT JOIN user_learning_profiles AS profile ON profile.user_id = reminder.user_id
@@ -108,7 +110,9 @@ export async function listDueStudyReminders(now: Date): Promise<string[]> {
       AND (reminder.processed_on IS NULL OR reminder.processed_on < clock.local_now::date)
       AND clock.local_now >= clock.local_now::date + reminder.time::time
       AND clock.local_now < clock.local_now::date + reminder.time::time + interval '60 minutes'
-  `;
+  `,
+    { userId: "pg/text@1" },
+  );
 
   return rows.map((row) => row.userId);
 }
@@ -155,10 +159,9 @@ export async function claimStudyReminder({
   now: Date;
   userId: string;
 }): Promise<ClaimOutcome> {
-  const reminder = await prisma.studyReminder.findUnique({
-    include: { pushSession: { select: { expiresAt: true } } },
-    where: { userId },
-  });
+  const reminder = await prisma.orm.public.StudyReminder.where({ userId })
+    .include("pushSession", (pushSession) => pushSession.select("expiresAt"))
+    .first();
 
   if (
     !reminder ||
@@ -187,13 +190,17 @@ export async function claimStudyReminder({
   }
 
   return writeLearnerChange<ClaimOutcome>({ userId }, async (tx) => {
-    const locked = await tx.studyReminder.findUnique({ select: DECIDED_FROM, where: { userId } });
+    const locked = await tx.orm.public.StudyReminder.where({ userId })
+      .select(...DECIDED_FROM)
+      .first();
 
     if (!isSameDecision(reminder, locked)) {
       return unchanged({ status: "notDue" as const });
     }
 
-    await tx.studyReminder.update({ data: { processedOn: window.localDate }, where: { userId } });
+    await found(
+      tx.orm.public.StudyReminder.where({ userId }).updateAll({ processedOn: window.localDate }),
+    );
 
     return outcome === "claimed"
       ? { endsAt: window.endsAt, localDate: window.localDate, status: outcome }
@@ -210,25 +217,23 @@ async function findDestination({
   now: Date;
   userId: string;
 }): Promise<{ destination: Destination; locale: string } | null> {
-  const reminder = await prisma.studyReminder.findUnique({
-    include: {
-      pushSession: { select: { expiresAt: true } },
-      user: { select: { email: true, isAnonymous: true } },
-    },
-    where: { userId },
-  });
+  const reminder = await prisma.orm.public.StudyReminder.where({ userId })
+    .include("pushSession", (pushSession) => pushSession.select("expiresAt"))
+    .include("user", (userRow) => userRow.select("email", "isAnonymous"))
+    .first();
 
   if (!reminder) {
     return null;
   }
 
   const { locale } = reminder;
+  const user = related(reminder.user);
 
   if (channel === "email") {
-    return reminder.emailOn && !reminder.user.isAnonymous
+    return reminder.emailOn && !user.isAnonymous
       ? {
           destination: {
-            address: reminder.user.email,
+            address: user.email,
             channel,
             unsubscribeToken: signStudyReminderUnsubscribeToken(userId),
           },
@@ -264,7 +269,7 @@ export async function readStudyReminderDelivery({
     return null;
   }
 
-  const [found, goals, hold] = await Promise.all([
+  const [recipient, goals, hold] = await Promise.all([
     findDestination({ channel, now, userId }),
     findGoalsWithNext({ now, userId }),
     getStudyReminderHold({ localDate: claim.localDate, now, userId }),
@@ -272,14 +277,14 @@ export async function readStudyReminderDelivery({
 
   const [first, ...rest] = goals;
 
-  if (!found || !first || hold) {
+  if (!recipient || !first || hold) {
     return null;
   }
 
   return {
-    ...found.destination,
+    ...recipient.destination,
     expiresAt: claim.endsAt,
-    locale: found.locale,
+    locale: recipient.locale,
     message: pickReminderMessage({ goals: [first, ...rest], localDate: claim.localDate }),
   };
 }

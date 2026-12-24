@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
@@ -58,7 +58,9 @@ async function finishLesson(openingOf?: string) {
   const { lesson } = await playableLessonFixture({ steps: ["explanation", "summary"] });
 
   if (openingOf) {
-    await prisma.goal.update({ data: { openingLessonId: lesson.id }, where: { id: openingOf } });
+    await found(
+      prisma.orm.public.Goal.where({ id: openingOf }).updateAll({ openingLessonId: lesson.id }),
+    );
   }
 
   const started = await startLibraryLesson({ input: { timeZone: TIME_ZONE }, lessonId: lesson.id });
@@ -253,11 +255,10 @@ describe("the week's rings in a story", () => {
     expect(getWeek(await practice.finish())).toMatchObject({ today: "2026-12-10" });
 
     await expect(
-      prisma.dailyProgress.findMany({
-        orderBy: { date: "asc" },
-        select: { date: true, lessonsCompleted: true },
-        where: { userId: user.id },
-      }),
+      prisma.orm.public.DailyProgress.where({ userId: user.id })
+        .orderBy((row) => row.date.asc())
+        .select("date", "lessonsCompleted")
+        .all(),
     ).resolves.toStrictEqual([
       { date: WEDNESDAY, lessonsCompleted: 1 },
       { date: new Date("2026-12-10T00:00:00Z"), lessonsCompleted: 1 },

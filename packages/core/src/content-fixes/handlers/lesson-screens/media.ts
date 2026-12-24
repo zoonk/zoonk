@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, jsonAt } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import { type FixScope } from "../../_utils/fix-scope";
@@ -62,17 +62,22 @@ async function prepareAlphabetClip(
   const existing =
     typeof audioUrl === "string" &&
     typeof audioText === "string" &&
-    (await db.step.findFirst({
-      select: { id: true },
-      where: {
-        AND: [
-          { content: { equals: audioUrl, path: ["audioUrl"] } },
-          { content: { equals: audioText, path: ["audioText"] } },
-        ],
-        kind: "alphabet",
-        lesson: { ownerId: null, targetLanguage: lesson.targetLanguage, visibility: "public" },
-      },
-    }));
+    (await db.orm.public.Step.where((row, tools) =>
+      and(
+        jsonAt(tools, row.content, ["audioUrl"]).eq(audioUrl),
+        jsonAt(tools, row.content, ["audioText"]).eq(audioText),
+        row.kind.eq("alphabet"),
+        row.lesson.some((lessonRow) =>
+          and(
+            lessonRow.ownerId.isNull(),
+            lessonRow.targetLanguage.eq(lesson.targetLanguage),
+            lessonRow.visibility.eq("public"),
+          ),
+        ),
+      ),
+    )
+      .select("id")
+      .first());
 
   if (!existing) {
     problems.push(

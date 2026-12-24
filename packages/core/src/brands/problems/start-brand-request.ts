@@ -1,5 +1,5 @@
 import "server-only";
-import { type OnboardingDraft, type TransactionClient, prisma } from "@zoonk/db";
+import { type OnboardingDraft, type TransactionClient, and, found, prisma } from "@zoonk/db";
 import { getLocaleFromRequest } from "@zoonk/utils/locale-request";
 import { headers } from "next/headers";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -15,7 +15,7 @@ import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { findOwnSources, giveSources } from "../../library/sources/own-sources";
 import { type LearnerSession, getLearnerSession } from "../../users/get-session";
 import { settleHoldInWrite } from "../billing/holds";
-import { ANSWERED_PROBLEM, OFFERED_PRODUCT } from "./_utils/answered-problem";
+import { isAnsweredProblem, isOfferedProduct } from "./_utils/answered-problem";
 import { claimRequest } from "./_utils/claim-request";
 import { findAnsweringProblemId } from "./_utils/merged-problems";
 import { type OpenBrandSite, findOpenBrandSite, pickSiteLanguage } from "./_utils/open-brand-site";
@@ -62,15 +62,20 @@ async function dropReplaced(
 ): Promise<void> {
   const replaced =
     replacing &&
-    (await tx.onboardingDraft.findFirst({
-      where: { goals: { none: {} }, id: replacing, organizationId, userId },
-    }));
+    (await tx.orm.public.OnboardingDraft.where((row) =>
+      and(
+        row.goals.none(),
+        row.id.eq(replacing),
+        row.organizationId.eq(organizationId),
+        row.userId.eq(userId),
+      ),
+    ).first());
 
   if (!replaced) {
     return;
   }
 
-  await tx.onboardingDraft.delete({ where: { id: replaced.id } });
+  await found(tx.orm.public.OnboardingDraft.where({ id: replaced.id }).deleteAll());
 
   if (replaced.brandHoldId) {
     await settleHoldInWrite(tx, replaced.brandHoldId);
@@ -84,13 +89,13 @@ function findSuggestedProblem({
   data: RequestData;
   problemId: string;
 }) {
-  return prisma.brandProblem.findFirst({
-    include: {
-      course: { select: { model: true } },
-      products: { orderBy: { position: "asc" }, where: OFFERED_PRODUCT },
-    },
-    where: { ...ANSWERED_PROBLEM, id: problemId, language, organizationId },
-  });
+  return prisma.orm.public.BrandProblem.where({ id: problemId, language, organizationId })
+    .where(isAnsweredProblem)
+    .include("course", (courseRows) => courseRows.select("model"))
+    .include("products", (productsRows) =>
+      productsRows.where(isOfferedProduct).orderBy((productsRow) => productsRow.position.asc()),
+    )
+    .first();
 }
 
 type SuggestedProblem = NonNullable<Awaited<ReturnType<typeof findSuggestedProblem>>>;
@@ -123,15 +128,13 @@ async function startFromProblem({
   return writeLearnerChange({ userId }, async (tx) => {
     await dropReplaced(tx, { organizationId, replacing, userId });
 
-    return tx.onboardingDraft.create({
-      data: {
-        ...data,
-        brandProblemId: problem.id,
-        prompt: problem.title,
-        sourceIds: [],
-        status: "understood",
-        understanding,
-      },
+    return tx.orm.public.OnboardingDraft.create({
+      ...data,
+      brandProblemId: problem.id,
+      prompt: problem.title,
+      sourceIds: [],
+      status: "understood",
+      understanding,
     });
   });
 }
@@ -152,17 +155,16 @@ async function startReading({
   const { language, organizationId, prompt, sourceIds, userId } = data;
 
   return writeLearnerChange<Started>({ userId }, async (tx) => {
-    const reading = await tx.onboardingDraft.findFirst({
-      orderBy: { createdAt: "desc" },
-      where: {
-        language,
-        organizationId,
-        prompt,
-        sourceIds: { equals: sourceIds },
-        status: "understanding",
-        userId,
-      },
-    });
+    const reading = await tx.orm.public.OnboardingDraft.where({
+      language,
+      organizationId,
+      prompt,
+      sourceIds,
+      status: "understanding",
+      userId,
+    })
+      .orderBy((draft) => draft.createdAt.desc())
+      .first();
 
     if (reading) {
       return unchanged({ draft: reading });
@@ -178,7 +180,10 @@ async function startReading({
     await giveSources(tx, { organizationId, sourceIds, userId });
 
     return {
-      draft: await tx.onboardingDraft.create({ data: { ...data, brandHoldId: usage.brandHoldId } }),
+      draft: await tx.orm.public.OnboardingDraft.create({
+        ...data,
+        brandHoldId: usage.brandHoldId,
+      }),
     };
   });
 }

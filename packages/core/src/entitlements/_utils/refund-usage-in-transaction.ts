@@ -12,15 +12,13 @@ export async function refundUsageInTransaction({
   transaction: TransactionClient;
   userId: string;
 }): Promise<void> {
-  const record = await transaction.usageRecord.findUnique({
-    where: { userUsageTarget: { kind, targetId, userId } },
-  });
+  const record = await transaction.orm.public.UsageRecord.where({ kind, targetId, userId }).first();
 
   if (!record) {
     return;
   }
 
-  const { count } = await transaction.usageRecord.deleteMany({ where: { id: record.id } });
+  const count = await transaction.orm.public.UsageRecord.where({ id: record.id }).deleteAndCount();
 
   if (count > 0 && record.guestSpendMicros) {
     await refundGuestSpend({

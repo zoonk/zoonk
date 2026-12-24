@@ -96,8 +96,11 @@ async function paperSetup() {
     },
   });
 
-  await prisma.subscription.create({
-    data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+  await prisma.orm.public.Subscription.create({
+    plan: "plus",
+    provider: "zoonk",
+    referenceId: user.id,
+    status: "active",
   });
 
   const written = new Set(

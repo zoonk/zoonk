@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -67,10 +67,12 @@ describe("lesson render reads", () => {
 
     const [goal] = await Promise.all([
       goalFixture({ kind: "language", language: "pt", targetLanguage: "en", userId: user.id }),
-      prisma.lesson.update({
-        data: { language: "pt", targetLanguage: "en" },
-        where: { id: lesson.id },
-      }),
+      found(
+        prisma.orm.public.Lesson.where({ id: lesson.id }).updateAll({
+          language: "pt",
+          targetLanguage: "en",
+        }),
+      ),
     ]);
 
     await Promise.all([

@@ -22,16 +22,9 @@ import { type OwnedChallenge } from "./owned-challenge";
 /** Resume with the call's original level, even if the learner's level changed. */
 async function findOpenedCall(blockId: string | null): Promise<ChallengeCall | null> {
   const opened = blockId
-    ? await prisma.languageConversation.findUnique({
-        select: {
-          level: true,
-          minutes: true,
-          scenario: true,
-          targetLanguage: true,
-          titleSnapshot: true,
-        },
-        where: { studyBlockId: blockId },
-      })
+    ? await prisma.orm.public.LanguageConversation.where({ studyBlockId: blockId })
+        .select("level", "minutes", "scenario", "targetLanguage", "titleSnapshot")
+        .first()
     : null;
 
   if (!opened || !isCefrLevel(opened.level)) {

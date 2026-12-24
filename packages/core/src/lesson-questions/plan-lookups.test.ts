@@ -29,10 +29,9 @@ async function plannedLearner({
 
   await createSetUpGoalPlan({ goalId: goal.id, graph: library.graph });
 
-  const plan = await prisma.plan.findUniqueOrThrow({
-    include: { items: { orderBy: { position: "asc" } } },
-    where: { goalId: goal.id },
-  });
+  const plan = await prisma.orm.public.Plan.where({ goalId: goal.id })
+    .include("items", (rows) => rows.orderBy((row) => row.position.asc()))
+    .firstOrThrow();
 
   const open = active ? { goal } : await unplannedGoalFixture({ userId: user.id });
 

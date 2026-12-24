@@ -1,22 +1,20 @@
 import "server-only";
 import { type CallReuse } from "@zoonk/ai/provider-options";
-import { prisma } from "@zoonk/db";
+import { type Filter, prisma } from "@zoonk/db";
 import { getContentReuse } from "../curriculum/curriculum-scope";
 import { lessonGoalsFilter } from "../sources/goal-material";
 
-type GoalFilter = ReturnType<typeof lessonGoalsFilter>;
-
-async function hasSeveralLearners(goals: GoalFilter): Promise<boolean> {
-  const first = await prisma.goal.findFirst({ select: { userId: true }, where: goals });
+async function hasSeveralLearners(goals: Filter<"Goal">): Promise<boolean> {
+  const first = await prisma.orm.public.Goal.where(goals).select("userId").first();
 
   if (!first) {
     return false;
   }
 
-  const other = await prisma.goal.findFirst({
-    select: { id: true },
-    where: { ...goals, userId: { not: first.userId } },
-  });
+  const other = await prisma.orm.public.Goal.where(goals)
+    .where((goal) => goal.userId.neq(first.userId))
+    .select("id")
+    .first();
 
   return other !== null;
 }
@@ -28,15 +26,10 @@ export async function loadLessonReuse({
   forExam?: boolean;
   lessonId: string;
 }): Promise<CallReuse> {
-  const lesson = await prisma.lesson.findUnique({
-    select: {
-      homeChapter: { select: { homeCourseId: true } },
-      homeChapterId: true,
-      ownerId: true,
-      targetLanguage: true,
-    },
-    where: { id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId })
+    .select("homeChapterId", "ownerId", "targetLanguage")
+    .include("homeChapter", (homeChapter) => homeChapter.select("homeCourseId"))
+    .first();
 
   if (!lesson) {
     return "library";
@@ -59,7 +52,7 @@ export async function loadLessonReuse({
   });
 
   const [examGoal, several] = await Promise.all([
-    prisma.goal.findFirst({ select: { id: true }, where: { ...goals, kind: "exam" } }),
+    prisma.orm.public.Goal.where(goals).where({ kind: "exam" }).select("id").first(),
     hasSeveralLearners(goals),
   ]);
 

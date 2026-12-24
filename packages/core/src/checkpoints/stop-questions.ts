@@ -61,11 +61,10 @@ export async function loadFightSkillIds({
 }): Promise<string[]> {
   const rows =
     lessonIds.length > 0
-      ? await prisma.lessonSkill.findMany({
-          orderBy: { createdAt: "asc" },
-          select: { lessonId: true, skillId: true },
-          where: { lessonId: { in: [...lessonIds] } },
-        })
+      ? await prisma.orm.public.LessonSkill.where((row) => row.lessonId.in([...lessonIds]))
+          .orderBy((row) => row.createdAt.asc())
+          .select("lessonId", "skillId")
+          .all()
       : [];
 
   const skipped = getSkippedSkillIds({ graph, settings });
@@ -85,15 +84,17 @@ export async function loadFightSkillIds({
   });
 
   const [missed, seen] = await Promise.all([
-    prisma.mistake.findMany({
-      distinct: ["skillId"],
-      select: { skillId: true },
-      where: { ...openVisibleMistakeWhere, ...mistakesOf(goal), skillId: { in: skillIds } },
-    }),
-    prisma.attempt.groupBy({
-      by: ["skillId"],
-      where: { skillId: { in: skillIds }, userId: goal.userId },
-    }),
+    prisma.orm.public.Mistake.where(openVisibleMistakeWhere)
+      .where(mistakesOf(goal))
+      .where((mistake) => mistake.skillId.in(skillIds))
+      .select("skillId")
+      .distinct("skillId")
+      .all(),
+    prisma.orm.public.Attempt.where({ userId: goal.userId })
+      .where((attempt) => attempt.skillId.in(skillIds))
+      .select("skillId")
+      .distinct("skillId")
+      .all(),
   ]);
 
   const chapters = Map.groupBy(

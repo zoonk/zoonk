@@ -1,4 +1,4 @@
-import { type Lesson, prisma } from "@zoonk/db";
+import { type Lesson, and, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signBrandChanges, signInAs, signInWithPasskey } from "../../_test-utils/brand-member";
@@ -13,7 +13,7 @@ import { claimLibraryGeneration } from "../../library/claims/generation-claim";
 import { completeLessonContent } from "../../library/generation/lesson-generation-state";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { LESSON_GUIDE } from "../capabilities/_utils/lesson-guide";
-import { PUBLIC_PROBLEM } from "../problems/_utils/answered-problem";
+import { isPublicProblem } from "../problems/_utils/answered-problem";
 import { startBrandPlan } from "../problems/start-brand-plan";
 import { startBrandRequest } from "../problems/start-brand-request";
 import { saveConsent } from "../sites/_utils/save-consent";
@@ -88,10 +88,16 @@ async function approve({ organizationId, owner }: Company, batchId: string) {
 }
 
 async function findLessons({ organizationId }: Company): Promise<Lesson[]> {
-  return prisma.lesson.findMany({
-    orderBy: { title: "asc" },
-    where: { homeChapter: { homeCourse: { title: "Your first ride" } }, organizationId },
-  });
+  return prisma.orm.public.Lesson.where((row) =>
+    and(
+      row.homeChapter.some((homeChapter) =>
+        homeChapter.homeCourse.some((homeCourse) => homeCourse.title.eq("Your first ride")),
+      ),
+      row.organizationId.eq(organizationId),
+    ),
+  )
+    .orderBy((row) => row.title.asc())
+    .all();
 }
 
 async function findLesson(company: Company): Promise<Lesson> {
@@ -114,7 +120,7 @@ async function unwrittenLesson(company: Company) {
 async function addLesson(company: Company, { homeChapterId }: Lesson) {
   const create = { ...OUTLINE, chapterId: homeChapterId, title: "Check the brakes" };
   await approve(company, await suggest(company, { create, model: "Lesson" }));
-  return prisma.lesson.findFirstOrThrow({ where: { homeChapterId, title: create.title } });
+  return prisma.orm.public.Lesson.where({ homeChapterId, title: create.title }).firstOrThrow();
 }
 
 function write(lessonId: string, version = 0) {
@@ -127,20 +133,19 @@ function claim(lessonId: string) {
 }
 
 function readScreens(lessonId: string) {
-  return prisma.step.findMany({
-    include: { item: true },
-    orderBy: { position: "asc" },
-    where: { lessonId, ...CURRENT_STEPS },
-  });
+  return prisma.orm.public.Step.where({ lessonId, ...CURRENT_STEPS })
+    .orderBy((row) => row.position.asc())
+    .include("item")
+    .all();
 }
 
 /** Someone picks it on the company's page, by what it helps with. */
 async function customerOf({ organization, organizationId }: Company, words: string) {
   const [user, problem] = await Promise.all([
     userFixture(),
-    prisma.brandProblem.findFirstOrThrow({
-      where: { ...PUBLIC_PROBLEM, organizationId, title: words },
-    }),
+    prisma.orm.public.BrandProblem.where({ organizationId, title: words })
+      .where(isPublicProblem)
+      .firstOrThrow(),
   ]);
 
   // Its notice comes before anything else there.
@@ -192,8 +197,10 @@ async function payingBrand(): Promise<Company> {
   const site = await payingCompany();
   const owner = await userFixture();
 
-  await prisma.member.create({
-    data: { organizationId: site.organizationId, role: "owner", userId: owner.id },
+  await prisma.orm.public.Member.create({
+    organizationId: site.organizationId,
+    role: "owner",
+    userId: owner.id,
   });
 
   return { ...site, owner };
@@ -255,14 +262,14 @@ describe("lessons a company's own AI writes", () => {
     });
 
     const [holds, charges, owed] = await Promise.all([
-      prisma.brandHold.findMany({ where: { organizationId: theirs.organizationId } }),
+      prisma.orm.public.BrandHold.where({ organizationId: theirs.organizationId }).all(),
       listCharges(theirs.organizationId),
-      prisma.followUp.findMany({
-        where: {
-          kind: { in: ["makeChapterMindMap", "writeLesson", "writeSecondTake"] },
-          userId: { in: [theirs.owner.id, user.id] },
-        },
-      }),
+      prisma.orm.public.FollowUp.where((row) =>
+        and(
+          row.kind.in(["makeChapterMindMap", "writeLesson", "writeSecondTake"]),
+          row.userId.in([theirs.owner.id, user.id]),
+        ),
+      ).all(),
     ]);
 
     // Making a plan sets a little aside too. Neither is for writing.
@@ -365,10 +372,11 @@ describe("lessons a company's own AI writes", () => {
     await approve(theirs, await suggest(theirs, { id: lesson.id, model: "Lesson", setScreens }));
 
     await expect(
-      prisma.tutorSharedAnswer.findMany({
-        select: { answer: true },
-        where: { step: { ...CURRENT_STEPS, lessonId: lesson.id } },
-      }),
+      prisma.orm.public.TutorSharedAnswer.where((row) =>
+        row.step.some({ ...CURRENT_STEPS, lessonId: lesson.id }),
+      )
+        .select("answer")
+        .all(),
     ).resolves.toStrictEqual([{ answer }]);
   });
 

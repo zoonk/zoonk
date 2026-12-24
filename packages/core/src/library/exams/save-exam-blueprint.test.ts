@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { decideExamIdentity } from "@zoonk/ai/tasks/research/exam-identity-decision";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../../_test-utils/merged-upload";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { listExamChoiceViews } from "../../exams/choices/exam-choice-views";
@@ -283,18 +283,16 @@ describe(saveExamBlueprint, () => {
         settings: { examChoices: [{ group: "Foreign language", subjects: ["English"] }] },
       });
 
-      await prisma.examBlueprintWords.create({
-        data: {
-          examBlueprintId: blueprint.id,
-          language: "en",
-          registered: deferred,
-          wordedAt: new Date(),
-          words: {
-            ...(deferred ? {} : { Idioma: "Language", "Língua Inglesa": "English paper" }),
-            Espanhol: "Spanish",
-            Inglês: "English",
-            "Língua estrangeira": "Foreign language",
-          },
+      await prisma.orm.public.ExamBlueprintWords.create({
+        examBlueprintId: blueprint.id,
+        language: "en",
+        registered: deferred,
+        wordedAt: new Date(),
+        words: {
+          ...(deferred ? {} : { Idioma: "Language", "Língua Inglesa": "English paper" }),
+          Espanhol: "Spanish",
+          Inglês: "English",
+          "Língua estrangeira": "Foreign language",
         },
       });
 
@@ -308,12 +306,12 @@ describe(saveExamBlueprint, () => {
       });
 
       await expect(
-        prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
+        prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
       ).resolves.toMatchObject({
         settings: { examChoices: [{ group: "Idioma", subjects: ["Língua Inglesa"] }] },
       });
 
-      const saved = await prisma.plan.findUniqueOrThrow({ where: { id: translated.id } });
+      const saved = await prisma.orm.public.Plan.where({ id: translated.id }).firstOrThrow();
 
       const structure = readLearnerExamStructure(
         await loadLearnerBlueprint({ examBlueprintId: blueprint.id, language: "en" }),
@@ -375,10 +373,9 @@ describe(saveExamBlueprint, () => {
       ),
     );
 
-    const stored = await prisma.source.findMany({
-      select: { id: true, validUntil: true },
-      where: { id: { in: [notice.id, upload.id] } },
-    });
+    const stored = await prisma.orm.public.Source.where((row) => row.id.in([notice.id, upload.id]))
+      .select("id", "validUntil")
+      .all();
 
     expect(new Map(stored.map((source) => [source.id, source.validUntil]))).toStrictEqual(
       new Map([
@@ -442,9 +439,9 @@ describe(saveExamBlueprint, () => {
     expect(updated.blueprint.runId).toBe("run-3");
     expect(updated.blueprint.structure).toMatchObject({ rules: first.structure.rules });
 
-    const notices = await prisma.sourceChangeNotice.findMany({
-      where: { examBlueprintId: created.blueprint.id },
-    });
+    const notices = await prisma.orm.public.SourceChangeNotice.where({
+      examBlueprintId: created.blueprint.id,
+    }).all();
 
     expect(notices).toMatchObject([
       {
@@ -458,10 +455,17 @@ describe(saveExamBlueprint, () => {
       },
     ]);
 
+    const [notice] = notices;
+    assert(notice);
+
     await expect(
-      prisma.contentReviewFlag.count({
-        where: { lessonId: citing.id, noticeId: notices[0]?.id, status: "open" },
-      }),
+      countRows(
+        prisma.orm.public.ContentReviewFlag.where({
+          lessonId: citing.id,
+          noticeId: notice.id,
+          status: "open",
+        }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -490,7 +494,9 @@ describe(saveExamBlueprint, () => {
     expect(saved.blueprint.edition).toMatchObject({ sourceHash: "new-hash" });
 
     await expect(
-      prisma.sourceChangeNotice.count({ where: { examBlueprintId: created.blueprint.id } }),
+      countRows(
+        prisma.orm.public.SourceChangeNotice.where({ examBlueprintId: created.blueprint.id }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -888,7 +894,7 @@ describe(saveExamBlueprint, () => {
     ]);
 
     await expect(
-      prisma.sourceChangeNotice.findUniqueOrThrow({ where: { id: updated.noticeId ?? "" } }),
+      prisma.orm.public.SourceChangeNotice.where({ id: updated.noticeId ?? "" }).firstOrThrow(),
     ).resolves.toMatchObject({ sourceId: shared.id });
   });
 
@@ -909,14 +915,14 @@ describe(saveExamBlueprint, () => {
     expect(shared.blueprint).toMatchObject({ ownerId: null, visibility: "public" });
 
     await goalFixture({ examBlueprintId: shared.blueprint.id, kind: "exam", userId: owner.id });
-    await prisma.user.delete({ where: { id: owner.id } });
+    await found(prisma.orm.public.User.where({ id: owner.id }).deleteAll());
 
     await expect(
-      prisma.examBlueprint.findUnique({ where: { id: own.blueprint.id } }),
+      prisma.orm.public.ExamBlueprint.where({ id: own.blueprint.id }).first(),
     ).resolves.toBeNull();
 
     await expect(
-      prisma.examBlueprint.findUnique({ where: { id: shared.blueprint.id } }),
+      prisma.orm.public.ExamBlueprint.where({ id: shared.blueprint.id }).first(),
     ).resolves.not.toBeNull();
   });
 });
@@ -952,10 +958,11 @@ describe(findNoticeReading, () => {
       findNoticeReading({ identity: examIdentity, sourceId: next.id }),
     ).resolves.toStrictEqual({ confirmed: null, problems: [], read: false });
 
-    await prisma.source.update({
-      data: { contentHash: `corrected-${randomUUID()}` },
-      where: { id: source.id },
-    });
+    await found(
+      prisma.orm.public.Source.where({ id: source.id }).updateAll({
+        contentHash: `corrected-${randomUUID()}`,
+      }),
+    );
 
     await expect(
       findNoticeReading({ identity: examIdentity, sourceId: source.id }),
@@ -1050,13 +1057,13 @@ describe(findSameExam, () => {
 
     vi.mocked(decideExamIdentity).mockResolvedValue({ id: blueprint.id, probability: 0.9 });
 
-    const found = await findSameExam({
+    const match = await findSameExam({
       contentCountry: null,
       request: { board: null, country: null, language: "pt", name, ownerId: null, role: null },
       searchTerms: [],
     });
 
-    expect(found?.id).toBe(blueprint.id);
+    expect(match?.id).toBe(blueprint.id);
 
     expect(decideExamIdentity).toHaveBeenLastCalledWith(
       expect.objectContaining({ request: expect.objectContaining({ country: null }) }),
@@ -1098,8 +1105,8 @@ describe(findSameExam, () => {
   it("offers the learner's own country's exam however many other countries' exams share its name", async () => {
     const name = `Matura ${randomUUID().slice(0, 8)}`;
 
-    await prisma.examBlueprint.createMany({
-      data: ["CZ", "SK", "AT", "SI", "HR", "BA"].map((country) => ({
+    await prisma.orm.public.ExamBlueprint.createAndCount(
+      ["CZ", "SK", "AT", "SI", "HR", "BA"].map((country) => ({
         ...PROVENANCE,
         country,
         identityKey: `test-exam-${randomUUID()}`,
@@ -1107,7 +1114,7 @@ describe(findSameExam, () => {
         name,
         structure: { formats: [], subjects: [] },
       })),
-    });
+    );
 
     const theirs = await examBlueprintFixture({
       country: "PL",
@@ -1131,21 +1138,21 @@ describe(findSameExam, () => {
 
     vi.mocked(decideExamIdentity).mockClear();
 
-    const found = await findSameExam({
+    const match = await findSameExam({
       contentCountry: null,
       request: { board: null, country: "BR", language: "pt", name, ownerId: null, role: null },
       searchTerms: [],
     });
 
-    expect(found?.id).toBe(blueprint.id);
+    expect(match?.id).toBe(blueprint.id);
     expect(decideExamIdentity).not.toHaveBeenCalled();
   });
 
   it("ranks a blueprint matching a specific term first when a broad term matches too many to rank", async () => {
     const [broad, specific] = [uniqueWord(), uniqueWord()];
 
-    await prisma.examBlueprint.createMany({
-      data: Array.from({ length: MAX_MATCHES_PER_TERM + 1 }, () => ({
+    await prisma.orm.public.ExamBlueprint.createAndCount(
+      Array.from({ length: MAX_MATCHES_PER_TERM + 1 }, () => ({
         ...PROVENANCE,
         country: "BR",
         identityKey: `test-exam-${randomUUID()}`,
@@ -1153,7 +1160,7 @@ describe(findSameExam, () => {
         name: `Concurso ${broad}`,
         structure: { formats: [], subjects: [] },
       })),
-    });
+    );
 
     const target = await examBlueprintFixture({
       language: "pt",

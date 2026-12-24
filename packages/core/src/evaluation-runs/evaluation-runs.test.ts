@@ -1,5 +1,5 @@
 import { type EvaluationRunRecord } from "@zoonk/ai/evaluate/evaluation-run-sink";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { evaluationRunFixture } from "@zoonk/testing/fixtures/evaluation-runs";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -32,7 +32,7 @@ async function recordThroughSink(record: EvaluationRunRecord) {
 }
 
 function findByHash(inputHash: string) {
-  return prisma.evaluationRun.findFirstOrThrow({ where: { inputHash } });
+  return prisma.orm.public.EvaluationRun.where({ inputHash }).firstOrThrow();
 }
 
 describe(recordEvaluationRun, () => {
@@ -55,9 +55,11 @@ describe(recordEvaluationRun, () => {
       userId: user.id,
     });
 
-    await prisma.user.delete({ where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).deleteAll());
 
-    await expect(prisma.evaluationRun.findUnique({ where: { id: stored.id } })).resolves.toBeNull();
+    await expect(
+      prisma.orm.public.EvaluationRun.where({ id: stored.id }).first(),
+    ).resolves.toBeNull();
   });
 
   it("keeps a decision about shared Library content when the learner who started it is deleted", async () => {
@@ -73,7 +75,7 @@ describe(recordEvaluationRun, () => {
     });
 
     await recordThroughSink(record);
-    await prisma.user.delete({ where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).deleteAll());
 
     await expect(findByHash(record.inputHash)).resolves.toMatchObject({
       contentScope: "shared",
@@ -112,8 +114,10 @@ describe(purgeEvaluationRuns, () => {
     expect(purged).toBeGreaterThanOrEqual(1);
 
     await Promise.all([
-      expect(prisma.evaluationRun.findUnique({ where: { id: old.id } })).resolves.toBeNull(),
-      expect(prisma.evaluationRun.findUnique({ where: { id: recent.id } })).resolves.not.toBeNull(),
+      expect(prisma.orm.public.EvaluationRun.where({ id: old.id }).first()).resolves.toBeNull(),
+      expect(
+        prisma.orm.public.EvaluationRun.where({ id: recent.id }).first(),
+      ).resolves.not.toBeNull(),
     ]);
   });
 });

@@ -1,4 +1,12 @@
-import { type Attempt, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Attempt,
+  type TransactionClient,
+  and,
+  found,
+  prisma,
+  queryRows,
+  sql,
+} from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import {
   countsOwnAnswersOnly,
@@ -46,15 +54,23 @@ export async function lockSessionAnswerBlock({
   tx: TransactionClient;
   userId: string;
 }): Promise<void> {
-  await tx.$queryRaw`
+  await queryRows(
+    sql`
   SELECT id FROM study_session_blocks
   WHERE id = ${blockId}::uuid AND session_id = ${sessionId}::uuid FOR UPDATE
-`;
+`,
+    {},
+    tx,
+  );
 
-  await tx.$queryRaw`
+  await queryRows(
+    sql`
   SELECT id FROM study_sessions
   WHERE id = ${sessionId}::uuid AND user_id = ${userId}::uuid FOR NO KEY UPDATE
-`;
+`,
+    {},
+    tx,
+  );
 }
 
 function isBlockQuestion(payload: BlockPayload, input: SessionAttemptInput): boolean {
@@ -74,25 +90,37 @@ async function findSessionAttempt(
   { input, payload }: { input: SessionAttemptInput; payload: BlockPayload },
 ) {
   if (input.itemId) {
-    return tx.attempt.findFirst({
-      orderBy: [{ answeredAt: "desc" }, { id: "desc" }],
-      where: {
-        fromLesson: false,
-        ...getSessionAttemptTarget(payload, input.itemId),
-        studySessionId: input.studySessionId,
-        userId: input.userId,
-      },
-    });
+    return tx.orm.public.Attempt.where(getSessionAttemptTarget(payload, input.itemId))
+      .where({ fromLesson: false, studySessionId: input.studySessionId, userId: input.userId })
+      .orderBy([(row) => row.answeredAt.desc(), (row) => row.id.desc()])
+      .first();
   }
 
   const attemptId = payload.sayIt?.attemptId;
 
   return attemptId
-    ? tx.attempt.findFirst({ where: { id: attemptId, userId: input.userId } })
+    ? tx.orm.public.Attempt.where({ id: attemptId, userId: input.userId }).first()
     : null;
 }
 
 type SessionAttemptInput = LearnerAnswer & { studySessionId: string };
+
+/** Whether the learner answered one of these questions in the day's record. */
+async function hasAnsweredAny(
+  tx: TransactionClient,
+  { input, itemIds }: { input: SessionAttemptInput; itemIds: readonly string[] },
+): Promise<boolean> {
+  const answer = await tx.orm.public.Attempt.where({
+    fromLesson: false,
+    studySessionId: input.studySessionId,
+    userId: input.userId,
+  })
+    .where((attempt) => attempt.itemId.in([...itemIds]))
+    .select("id")
+    .first();
+
+  return answer !== null;
+}
 
 /** Atomically accepts one verdict per session question, serializing duplicate tabs; run models and effects outside its locks. */
 export async function recordSessionAttempt({
@@ -106,7 +134,7 @@ export async function recordSessionAttempt({
   withAnswer?: (tx: TransactionClient, attempt: Attempt) => Promise<void>;
 }): Promise<SessionAttemptResult> {
   const { data: result, error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
+    prisma.transaction(async (tx) => {
       await markLearnerChanged(tx, { planInputs: true, userId: input.userId });
 
       await lockSessionAnswerBlock({
@@ -116,9 +144,13 @@ export async function recordSessionAttempt({
         userId: input.userId,
       });
 
-      const block = await tx.studySessionBlock.findFirst({
-        where: { id: blockId, session: { userId: input.userId }, sessionId: input.studySessionId },
-      });
+      const block = await tx.orm.public.StudySessionBlock.where((row) =>
+        and(
+          row.id.eq(blockId),
+          row.session.some((session) => session.userId.eq(input.userId)),
+          row.sessionId.eq(input.studySessionId),
+        ),
+      ).first();
 
       if (!block) {
         throw new SessionAnswerUnchangedError({ status: "notFound" });
@@ -134,14 +166,7 @@ export async function recordSessionAttempt({
         payload.sayIt &&
         (input.itemId
           ? payload.sayIt.attemptId && payload.sayIt.replacesItemIds.includes(input.itemId)
-          : await tx.attempt.findFirst({
-              where: {
-                fromLesson: false,
-                itemId: { in: payload.sayIt.replacesItemIds },
-                studySessionId: input.studySessionId,
-                userId: input.userId,
-              },
-            }))
+          : await hasAnsweredAny(tx, { input, itemIds: payload.sayIt.replacesItemIds }))
       ) {
         throw new SessionAnswerUnchangedError({ status: "alreadyAnswered" });
       }
@@ -153,9 +178,9 @@ export async function recordSessionAttempt({
       }
 
       if (existing) {
-        const mistake = await tx.mistake.findFirst({
-          where: { ...visibleMistakeWhere, attemptId: existing.id, userId: input.userId },
-        });
+        const mistake = await tx.orm.public.Mistake.where(visibleMistakeWhere)
+          .where({ attemptId: existing.id, userId: input.userId })
+          .first();
 
         const recorded: RecordedLearnerAnswer = {
           attempt: existing,
@@ -180,8 +205,8 @@ export async function recordSessionAttempt({
       await withAnswer?.(tx, recorded.attempt);
 
       if ((block.kind === "checkpoint" || countsOwnAnswersOnly(payload)) && input.itemId) {
-        await tx.studySessionBlock.update({
-          data: {
+        await found(
+          tx.orm.public.StudySessionBlock.where({ id: blockId }).updateAll({
             payload: {
               ...payload,
               checkpointAnswers: [
@@ -189,18 +214,16 @@ export async function recordSessionAttempt({
                 { attemptId: recorded.attempt.id, itemId: input.itemId },
               ],
             },
-          },
-          where: { id: blockId },
-        });
+          }),
+        );
       }
 
       if (!input.itemId && payload.sayIt) {
-        await tx.studySessionBlock.update({
-          data: {
+        await found(
+          tx.orm.public.StudySessionBlock.where({ id: blockId }).updateAll({
             payload: { ...payload, sayIt: { ...payload.sayIt, attemptId: recorded.attempt.id } },
-          },
-          where: { id: blockId },
-        });
+          }),
+        );
       }
 
       return { created: true, events, recorded, status: "ready" as const };

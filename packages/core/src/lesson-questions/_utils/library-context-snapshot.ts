@@ -3,7 +3,7 @@ import {
   type LessonQuestionStepContext,
   type LessonScopeContext,
 } from "@zoonk/ai/tasks/lessons/lesson-question-context";
-import { prisma } from "@zoonk/db";
+import { and, jsonAt, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { findOpenedVersion, findPlayableLessonRow } from "../../lesson-player/_utils/lesson-rows";
@@ -136,10 +136,14 @@ async function buildMistakeContext({
   lesson: QuestionLessonContext;
 }) {
   const { userId } = learner;
+  const { mistakeId } = context;
 
-  const mistake = await prisma.mistake.findFirst({
-    where: { ...visibleMistakeWhere, ...mistakesOf(learner), id: context.mistakeId },
-  });
+  const mistake = mistakeId
+    ? await prisma.orm.public.Mistake.where({ id: mistakeId })
+        .where(visibleMistakeWhere)
+        .where(mistakesOf(learner))
+        .first()
+    : null;
 
   const replay = mistake ? await loadMistakeReplay({ mistake, userId }) : null;
 
@@ -154,11 +158,15 @@ async function buildMistakeContext({
 
   const practiced =
     context.kind === "answer" || needsPrivateCheck(replay.lesson.step)
-      ? await prisma.attempt.findFirst({
-          orderBy: { answeredAt: "desc" },
-          select: { answer: true, isCorrect: true },
-          where: { answer: { equals: mistake.id, path: ["practiceMistakeId"] }, userId },
-        })
+      ? await prisma.orm.public.Attempt.where((row, tools) =>
+          and(
+            jsonAt(tools, row.answer, ["practiceMistakeId"]).eq(mistake.id),
+            row.userId.eq(userId),
+          ),
+        )
+          .orderBy((row) => row.answeredAt.desc())
+          .select("answer", "isCorrect")
+          .first()
       : null;
 
   const seed = getAnsweredShowing({ answer: practiced?.answer, mistake });

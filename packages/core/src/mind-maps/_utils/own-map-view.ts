@@ -1,10 +1,8 @@
 import "server-only";
-import { type LearnerMindMap, type MindMap, prisma } from "@zoonk/db";
+import { type LearnerMindMap, type MindMap, and, listOf, prisma } from "@zoonk/db";
 import { type OwnMindMapView } from "../own-map-contract";
 import { toMindMapImage, toMindMapOutline } from "./mind-map-view";
 import { requestIsActive, resolveStandaloneMap } from "./standalone-map-run";
-
-export const ownMapInclude = { mindMap: true } as const;
 
 export type OwnMapRow = LearnerMindMap & { mindMap: MindMap | null };
 
@@ -46,16 +44,17 @@ async function getOwnStatus(row: OwnMapRow): Promise<OwnMindMapView["status"]> {
 
 async function loadNearMatches(rows: readonly OwnMapRow[]) {
   const ids = [
-    ...new Set(rows.flatMap((row) => (row.status === "notDrawn" ? row.nearMapIds : []))),
+    ...new Set(rows.flatMap((row) => (row.status === "notDrawn" ? listOf(row.nearMapIds) : []))),
   ];
 
   const maps =
     ids.length === 0
       ? []
-      : await prisma.mindMap.findMany({
-          select: { id: true, imageCheckedAt: true, slug: true, thumbnailUrl: true, title: true },
-          where: { id: { in: ids }, slug: { not: null }, visibility: "public" },
-        });
+      : await prisma.orm.public.MindMap.where((row) =>
+          and(row.id.in(ids), row.slug.isNotNull(), row.visibility.eq("public")),
+        )
+          .select("id", "imageCheckedAt", "slug", "thumbnailUrl", "title")
+          .all();
 
   return new Map(maps.map((map) => [map.id, map]));
 }
@@ -82,7 +81,7 @@ export async function toOwnMindMapViews({
         image: map ? toCheckedImage(map) : null,
         nearMatches:
           row.status === "notDrawn"
-            ? row.nearMapIds.flatMap((id) => {
+            ? listOf(row.nearMapIds).flatMap((id) => {
                 const found = near.get(id);
 
                 return found?.slug

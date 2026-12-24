@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, queryRows, sql } from "@zoonk/db";
 
 export type PlanInputRoots = { lessonIds?: readonly string[]; skillIds?: readonly string[] };
 
@@ -8,7 +8,8 @@ export async function resolvePlanInputDependents(
   tx: TransactionClient,
   { lessonIds = [], skillIds = [] }: PlanInputRoots,
 ): Promise<string[]> {
-  const plans = await tx.$queryRaw<{ id: string }[]>`
+  const plans = await queryRows(
+    sql`
     WITH source_chapters(id) AS (
       SELECT chapter_id FROM chapter_lessons WHERE lesson_id = ANY(${[...lessonIds]}::uuid[])
     ), merged_skills AS (
@@ -27,7 +28,10 @@ export async function resolvePlanInputDependents(
     UNION
     SELECT plan_id FROM plan_items WHERE lesson_id = ANY(${[...lessonIds]}::uuid[])
     ORDER BY id
-  `;
+  `,
+    { id: "pg/text@1" },
+    tx,
+  );
 
   return plans.map(({ id }) => id);
 }

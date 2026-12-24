@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, jsonAt, prisma } from "@zoonk/db";
 import { io } from "next/cache";
 import { type WeekBeat, findWeekBeat } from "../../../sessions/_utils/week-beat";
 import { type MissionMomentView } from "../../../sessions/completion-contract";
@@ -22,11 +22,12 @@ export async function loadMockMissionMoment({
 
   const calls =
     sectionIds.length > 0
-      ? await prisma.languageConversation.findMany({
-          orderBy: { endedAt: "asc" },
-          select: { id: true },
-          where: { sectionId: { in: sectionIds }, status: "completed", userId: mock.userId },
-        })
+      ? await prisma.orm.public.LanguageConversation.where((row) =>
+          and(row.sectionId.in(sectionIds), row.status.eq("completed"), row.userId.eq(mock.userId)),
+        )
+          .orderBy((row) => row.endedAt.asc())
+          .select("id")
+          .all()
       : [];
 
   const sources = [
@@ -58,14 +59,15 @@ export async function loadMockWeek(mock: MockSitting | null): Promise<WeekBeat |
 
   const finish = blockId
     ? null
-    : await prisma.learningEvent.findFirst({
-        select: { id: true },
-        where: {
-          contentIds: { equals: mock.id, path: ["mockExamId"] },
-          kind: "mock",
-          userId: mock.userId,
-        },
-      });
+    : await prisma.orm.public.LearningEvent.where((row, tools) =>
+        and(
+          jsonAt(tools, row.contentIds, ["mockExamId"]).eq(mock.id),
+          row.kind.eq("mock"),
+          row.userId.eq(mock.userId),
+        ),
+      )
+        .select("id")
+        .first();
 
   const activityId = blockId ?? finish?.id;
 

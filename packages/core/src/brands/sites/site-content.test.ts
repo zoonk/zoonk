@@ -1,21 +1,19 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { getSiteProduct, listSiteNews, listSiteProducts, searchSite } from "./site-content";
 
 async function releaseFixture(productId: string, { name, days }: { days: number; name: string }) {
-  return prisma.productRelease.create({
-    data: {
-      model: "test",
-      name,
-      normalizedName: name.toLowerCase(),
-      productId,
-      promptVersion: "test",
-      releasedAt: new Date(Date.now() + days * MS_PER_DAY),
-      runId: "test",
-      slug: name.toLowerCase().replaceAll(" ", "-"),
-    },
+  return prisma.orm.public.ProductRelease.create({
+    model: "test",
+    name,
+    normalizedName: name.toLowerCase(),
+    productId,
+    promptVersion: "test",
+    releasedAt: new Date(Date.now() + days * MS_PER_DAY),
+    runId: "test",
+    slug: name.toLowerCase().replaceAll(" ", "-"),
   });
 }
 
@@ -46,7 +44,9 @@ describe("what a company's site shows", () => {
 
     await releaseFixture(product.id, { days: -2, name: "Spring" });
 
-    await prisma.product.update({ data: { archivedAt: new Date() }, where: { id: product.id } });
+    await found(
+      prisma.orm.public.Product.where({ id: product.id }).updateAll({ archivedAt: new Date() }),
+    );
 
     await expect(listSiteProducts({ language: "en", organizationId })).resolves.toStrictEqual([]);
     await expect(listSiteNews({ organizationId })).resolves.toStrictEqual([]);
@@ -61,8 +61,8 @@ describe("what a company's site shows", () => {
     const organizationId = organization.id;
     const place = { language: "en", organizationId };
 
-    const added = await prisma.product.createManyAndReturn({
-      data: Array.from({ length: 120 }, (_, index) => ({
+    const added = await prisma.orm.public.Product.createAll(
+      Array.from({ length: 120 }, (_, index) => ({
         createdAt: new Date(Date.now() + index),
         description: "One of many.",
         model: "test",
@@ -74,14 +74,15 @@ describe("what a company's site shows", () => {
         slug: `item-${index}`,
         website: "https://example.com",
       })),
-    });
+    );
 
     const newest = added.at(-1);
 
-    await prisma.brandPage.update({
-      data: { productLines: [{ line: "Out this week.", productId: newest?.id }] },
-      where: { id: page.id },
-    });
+    await found(
+      prisma.orm.public.BrandPage.where({ id: page.id }).updateAll({
+        productLines: [{ line: "Out this week.", productId: newest?.id ?? "" }],
+      }),
+    );
 
     const listed = await listSiteProducts(place);
 
@@ -113,9 +114,9 @@ describe("what a company's site shows", () => {
 
     const lessons = await search(lesson?.lesson.title ?? "");
 
-    expect(lessons.lessons.map((found) => found.id)).toContain(lesson?.lesson.id);
+    expect(lessons.lessons.map((match) => match.id)).toContain(lesson?.lesson.id);
 
-    expect(lessons.lessons.map((found) => found.id)).not.toContain(
+    expect(lessons.lessons.map((match) => match.id)).not.toContain(
       other.answer.lessons[0]?.lesson.id,
     );
 

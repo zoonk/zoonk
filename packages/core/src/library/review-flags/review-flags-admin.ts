@@ -23,15 +23,15 @@ export async function dismissReviewFlagForAdmin(flagId: string): Promise<AdminFl
     return { status: "notFound" };
   }
 
-  const flag = await prisma.contentReviewFlag.findUnique({ where: { id: flagId } });
+  const flag = await prisma.orm.public.ContentReviewFlag.where({ id: flagId }).first();
 
   if (!flag) {
     return { status: "notFound" };
   }
 
-  await prisma.contentReviewFlag.updateMany({
-    data: { resolvedAt: new Date(), status: "dismissed" },
-    where: { id: flagId, status: "open" },
+  await prisma.orm.public.ContentReviewFlag.where({ id: flagId, status: "open" }).updateAndCount({
+    resolvedAt: new Date(),
+    status: "dismissed",
   });
 
   return { status: "ready" };
@@ -52,7 +52,7 @@ export async function approveReviewFlagRewrite({
   }
 
   const flag = isUuid(flagId)
-    ? await prisma.contentReviewFlag.findFirst({ where: { id: flagId, status: "open" } })
+    ? await prisma.orm.public.ContentReviewFlag.where({ id: flagId, status: "open" }).first()
     : null;
 
   return flag ? { flagId: flag.id, status: "ready" } : { status: "notFound" };

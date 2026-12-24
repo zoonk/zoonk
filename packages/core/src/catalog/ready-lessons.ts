@@ -1,6 +1,5 @@
 import "server-only";
-import { type Course, getOpenCourseWhere, prisma } from "@zoonk/db";
-import { escapeLike } from "@zoonk/db/utils";
+import { type Course, and, getOpenCourseWhere, likePattern, or, prisma } from "@zoonk/db";
 import { getLanguageFlagCode } from "@zoonk/utils/language-flags";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { normalizeString } from "@zoonk/utils/string";
@@ -49,10 +48,11 @@ async function toReadyLessons(courses: readonly PageCourse[]): Promise<ReadyLess
 
   const lessonIds = starts.flatMap(({ start }) => start?.lesson.id ?? []);
 
-  const startable = await prisma.lesson.findMany({
-    select: { id: true },
-    where: { AND: [startableLessonWhere(null), { id: { in: lessonIds } }] },
-  });
+  const startable = await prisma.orm.public.Lesson.where((row, tools) =>
+    and(startableLessonWhere(null)(row, tools), row.id.in(lessonIds)),
+  )
+    .select("id")
+    .all();
 
   const written = new Set(startable.map(({ id }) => id));
 
@@ -92,25 +92,27 @@ async function loadReadyPage({
 
   const after = cursor ? readReadyCursor(cursor) : null;
 
-  const courses = await prisma.course.findMany({
-    orderBy: [{ normalizedTitle: "asc" }, { id: "asc" }],
-    select: { format: true, id: true, normalizedTitle: true, targetLanguage: true, title: true },
-    take: PAGE_SIZE + 1,
-    where: getOpenCourseWhere({
-      audience: null,
-      country: null,
-      id: { notIn: [...leftOut] },
-      language,
-      visibility: "public",
-      ...(query && { normalizedTitle: { contains: escapeLike(query) } }),
-      ...(after && {
-        OR: [
-          { normalizedTitle: { gt: after.title } },
-          { id: { gt: after.id }, normalizedTitle: after.title },
-        ],
-      }),
-    }),
-  });
+  const courses = await prisma.orm.public.Course.where(getOpenCourseWhere())
+    .where({ audience: null, country: null, language, visibility: "public" })
+    .where((course) => course.id.notIn([...leftOut]))
+    .with(
+      (entry) =>
+        query && entry.where((course) => course.normalizedTitle.like(likePattern.contains(query))),
+    )
+    .with(
+      (entry) =>
+        after &&
+        entry.where((course) =>
+          or(
+            course.normalizedTitle.gt(after.title),
+            and(course.id.gt(after.id), course.normalizedTitle.eq(after.title)),
+          ),
+        ),
+    )
+    .orderBy([(row) => row.normalizedTitle.asc(), (row) => row.id.asc()])
+    .limit(PAGE_SIZE + 1)
+    .select("format", "id", "normalizedTitle", "targetLanguage", "title")
+    .all();
 
   const page = courses.slice(0, PAGE_SIZE);
   const last = page.at(-1);

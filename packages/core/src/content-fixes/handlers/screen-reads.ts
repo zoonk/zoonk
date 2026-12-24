@@ -8,15 +8,10 @@ export async function redrawScreenReads(
   tx: TransactionClient,
   { content, stepId }: { content: Json; stepId: string },
 ) {
-  const step = await tx.step.findUniqueOrThrow({
-    select: {
-      content: true,
-      lessonId: true,
-      sourceId: true,
-      sources: { select: { contentHash: true, sourceId: true } },
-    },
-    where: { id: stepId },
-  });
+  const step = await tx.orm.public.Step.where({ id: stepId })
+    .select("content", "lessonId", "sourceId")
+    .include("sources", (sources) => sources.select("contentHash", "sourceId"))
+    .firstOrThrow();
 
   const reads = redrawTableReads({
     after: content,
@@ -26,7 +21,7 @@ export async function redrawScreenReads(
     tables: await loadLessonDataTables(step.lessonId, tx),
   });
 
-  await tx.stepSource.deleteMany({ where: { stepId } });
-  await tx.stepSource.createMany({ data: reads.map((read) => ({ ...read, stepId })) });
+  await tx.orm.public.StepSource.where({ stepId }).deleteAndCount();
+  await tx.orm.public.StepSource.createAndCount(reads.map((read) => ({ ...read, stepId })));
   await reconcileLessonReviewFlags(tx, step.lessonId);
 }

@@ -4,7 +4,7 @@ import {
   type CourseDetailsParams,
   generateCourseDetails,
 } from "@zoonk/ai/tasks/courses/course-details";
-import { prisma } from "@zoonk/db";
+import { found, prisma, related } from "@zoonk/db";
 import { type CourseCategory } from "@zoonk/utils/categories";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag } from "../../cache/tags";
@@ -15,17 +15,15 @@ type DetailsAnalytics = CourseDetailsParams["analytics"];
 const MAX_PROMPT_CHAPTERS = 30;
 
 function findCourse(courseId: string) {
-  return prisma.course.findUnique({
-    include: {
-      categories: { select: { category: true } },
-      courseChapters: {
-        include: { chapter: { select: { description: true, title: true } } },
-        orderBy: [{ level: "asc" }, { position: "asc" }],
-        take: MAX_PROMPT_CHAPTERS,
-      },
-    },
-    where: { id: courseId },
-  });
+  return prisma.orm.public.Course.where({ id: courseId })
+    .include("categories", (categories) => categories.select("category"))
+    .include("courseChapters", (courseChapters) =>
+      courseChapters
+        .orderBy([(entry) => entry.level.asc(), (entry) => entry.position.asc()])
+        .limit(MAX_PROMPT_CHAPTERS)
+        .include("chapter", (chapter) => chapter.select("description", "title")),
+    )
+    .first();
 }
 
 type DetailsCourse = NonNullable<Awaited<ReturnType<typeof findCourse>>>;
@@ -89,20 +87,20 @@ async function saveMissingDetails({
   const details = generated?.data ?? null;
   const categories = missing.categories ? getCategories({ course, details }) : [];
 
-  await prisma.$transaction([
-    prisma.course.update({
-      data: {
+  await prisma.transaction(async (tx) => {
+    await found(
+      tx.orm.public.Course.where({ id: course.id }).updateAll({
         ...(missing.description && details && { description: details.description }),
         ...(missing.landingPage && details && { landingPage: details.landingPage }),
         ...(missing.landingPage && generated && toDetailsProvenanceData(generated.provenance)),
-      },
-      where: { id: course.id },
-    }),
-    prisma.courseCategory.createMany({
-      data: categories.map((category) => ({ category, courseId: course.id })),
-      skipDuplicates: true,
-    }),
-  ]);
+      }),
+    );
+
+    await tx.orm.public.CourseCategory.createAndCount(
+      categories.map((category) => ({ category, courseId: course.id })),
+      { onConflict: "skip" },
+    );
+  });
 
   revalidateCourseContent([getCourseCacheTag(course.id), COURSE_LIST_CACHE_TAG]);
 }
@@ -130,10 +128,9 @@ export async function writeCourseDetails({
   const generated = needsModel({ course, missing })
     ? await generateCourseDetails({
         analytics,
-        chapters: course.courseChapters.map((placement) => ({
-          description: placement.chapter.description,
-          level: placement.level,
-          title: placement.chapter.title,
+        chapters: course.courseChapters.map(({ chapter, level }) => ({
+          ...related(chapter),
+          level,
         })),
         country: course.country,
         courseTitle: course.title,

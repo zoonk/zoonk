@@ -1,9 +1,9 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { LIBRARY_BANK } from "../library/items/question-bank";
 import { blockPracticeFixture } from "./_test-utils/block-questions";
@@ -42,11 +42,15 @@ describe("today's practice", () => {
       Array.from({ length: 5 }, () => itemFixture({ skillId })),
     );
 
+    assert(planItems[0]);
+
     await Promise.all([
-      prisma.planItem.update({
-        data: { completedAt: daysAgo(4), status: "done" },
-        where: { id: planItems[0]?.id },
-      }),
+      found(
+        prisma.orm.public.PlanItem.where({ id: planItems[0].id }).updateAll({
+          completedAt: daysAgo(4),
+          status: "done",
+        }),
+      ),
       dueSkillFixture({ due: daysAgo(-10), skillId, userId: user.id }),
       attemptFixture({
         answeredAt: new Date(SESSION_NOW.getTime() - 2 * MS_PER_HOUR),

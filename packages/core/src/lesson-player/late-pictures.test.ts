@@ -1,9 +1,9 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { numberedCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { setupPlayableLesson } from "./_test-utils/playable-lesson-setup";
 import { checkLessonStep } from "./check-lesson-step";
@@ -24,10 +24,14 @@ async function runWithNumberedQuestion({ writtenAgo }: { writtenAgo: number }) {
 
   const [first, numbered] = setup.steps;
 
-  await prisma.step.update({
-    data: { generatedAt: minutesFromNow(-writtenAgo), updatedAt: minutesFromNow(-writtenAgo) },
-    where: { id: numbered?.id },
-  });
+  assert(numbered);
+
+  await found(
+    prisma.orm.public.Step.where({ id: numbered.id }).updateAll({
+      generatedAt: minutesFromNow(-writtenAgo),
+      updatedAt: minutesFromNow(-writtenAgo),
+    }),
+  );
 
   const started = await startLibraryLesson({
     input: { timeZone: TIME_ZONE },
@@ -49,14 +53,15 @@ async function runWithNumberedQuestion({ writtenAgo }: { writtenAgo: number }) {
   async function drawPicture(minutes: number) {
     const asset = await mediaAssetFixture({ height: 1024, width: 1024 });
 
-    await prisma.step.update({
-      data: {
+    assert(numbered);
+
+    await found(
+      prisma.orm.public.Step.where({ id: numbered.id }).updateAll({
         mediaAssetId: asset.id,
         pictureAvailableAt: minutesFromNow(minutes),
         updatedAt: minutesFromNow(minutes),
-      },
-      where: { id: numbered?.id },
-    });
+      }),
+    );
   }
 
   const complete = () =>
@@ -101,12 +106,13 @@ describe("a question whose numbered picture was missing during the run", () => {
 
     await drawPicture(-1);
     vi.setSystemTime(minutesFromNow(2));
-    await prisma.step.update({ data: { sourcePage: 2 }, where: { id: numbered?.id } });
+    assert(numbered);
+    await found(prisma.orm.public.Step.where({ id: numbered.id }).updateAll({ sourcePage: 2 }));
 
     await expect(complete()).resolves.toStrictEqual({ status: "invalid" });
 
     await expect(
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),
+      prisma.orm.public.LearningEvent.where({ id: runId }).firstOrThrow(),
     ).resolves.toMatchObject({ endedAt: null });
   });
 
@@ -115,10 +121,14 @@ describe("a question whose numbered picture was missing during the run", () => {
     await drawPicture(-1);
     vi.setSystemTime(minutesFromNow(2));
 
-    await prisma.step.update({
-      data: { pictureAvailableAt: null, sourcePage: 2 },
-      where: { id: numbered?.id },
-    });
+    assert(numbered);
+
+    await found(
+      prisma.orm.public.Step.where({ id: numbered.id }).updateAll({
+        pictureAvailableAt: null,
+        sourcePage: 2,
+      }),
+    );
 
     await expect(complete()).resolves.toStrictEqual({ status: "invalid" });
   });
@@ -131,13 +141,12 @@ describe("a question whose numbered picture was missing during the run", () => {
     await drawPicture(2);
     vi.setSystemTime(minutesFromNow(3));
 
-    await prisma.step.updateMany({
-      data: { retiredAt: new Date() },
-      where: { lessonId: setup.lesson.id },
+    await prisma.orm.public.Step.where({ lessonId: setup.lesson.id }).updateAndCount({
+      retiredAt: new Date(),
     });
 
-    await prisma.step.createMany({
-      data: setup.steps.map((step) => ({
+    await prisma.orm.public.Step.createAndCount(
+      setup.steps.map((step) => ({
         ...step,
         content: step.content ?? {},
         id: crypto.randomUUID(),
@@ -147,7 +156,7 @@ describe("a question whose numbered picture was missing during the run", () => {
         stagedItem: undefined,
         version: 2,
       })),
-    });
+    );
 
     await expect(
       startLibraryLesson({ input: { timeZone: TIME_ZONE }, lessonId: setup.lesson.id }),
@@ -220,7 +229,9 @@ describe("a question whose numbered picture was missing during the run", () => {
       startLibraryLesson({ input: { runId, timeZone: TIME_ZONE }, lessonId: setup.lesson.id }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    await expect(prisma.learningEvent.count({ where: { userId: other.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.LearningEvent.where({ userId: other.id })),
+    ).resolves.toBe(0);
   });
 
   it("never refreshes a finished run as a new sitting", async () => {
@@ -237,7 +248,9 @@ describe("a question whose numbered picture was missing during the run", () => {
       startLibraryLesson({ input: { runId, timeZone: TIME_ZONE }, lessonId: setup.lesson.id }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    await expect(prisma.learningEvent.count({ where: { userId: setup.user.id } })).resolves.toBe(1);
+    await expect(
+      countRows(prisma.orm.public.LearningEvent.where({ userId: setup.user.id })),
+    ).resolves.toBe(1);
   });
 
   it("refreshes the retained run when background review takes its lesson out of play", async () => {
@@ -249,10 +262,13 @@ describe("a question whose numbered picture was missing during the run", () => {
     vi.setSystemTime(minutesFromNow(31));
 
     await Promise.all([
-      prisma.lesson.update({ data: { contentStatus: "failed" }, where: { id: setup.lesson.id } }),
-      prisma.step.updateMany({
-        data: { retiredAt: new Date() },
-        where: { lessonId: setup.lesson.id },
+      found(
+        prisma.orm.public.Lesson.where({ id: setup.lesson.id }).updateAll({
+          contentStatus: "failed",
+        }),
+      ),
+      prisma.orm.public.Step.where({ lessonId: setup.lesson.id }).updateAndCount({
+        retiredAt: new Date(),
       }),
     ]);
 

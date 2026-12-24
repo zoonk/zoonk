@@ -23,12 +23,11 @@ export async function beginGoalCurriculum({
   const curriculumQuestions = getGraphQuestions({ inputs, scope });
 
   await writeLearnerChange({ userId: inputs.goal.userId }, async (tx) => {
-    const saved = await tx.goal.updateMany({
-      data: { curriculumQuestions },
-      where: { NOT: { curriculumQuestions: { equals: curriculumQuestions } }, id: inputs.goal.id },
-    });
+    const saved = await tx.orm.public.Goal.where({ id: inputs.goal.id })
+      .where((goal) => goal.curriculumQuestions.neq(curriculumQuestions))
+      .updateAndCount({ curriculumQuestions });
 
-    return saved.count > 0 ? null : unchanged(null);
+    return saved > 0 ? null : unchanged(null);
   });
 
   // An earlier edit is in this read; a later edit sees the recorded questions and owes a rebuild.
@@ -38,10 +37,10 @@ export async function beginGoalCurriculum({
 export async function readGoalGraphState(
   goalId: string,
 ): Promise<"building" | "missing" | "saved"> {
-  const goal = await prisma.goal.findUnique({
-    select: { kind: true, plan: { select: { graph: true } } },
-    where: { id: goalId },
-  });
+  const goal = await prisma.orm.public.Goal.where({ id: goalId })
+    .select("kind")
+    .include("plan", (plan) => plan.select("graph"))
+    .first();
 
   if (!goal || goal.kind === "explain") {
     return "missing";

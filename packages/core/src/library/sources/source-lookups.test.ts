@@ -1,5 +1,5 @@
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -91,9 +91,8 @@ describe(readSourceLookup, () => {
 
     await expect(readSourceLookup(law)).resolves.toStrictEqual({ sourceId: source.id });
 
-    await prisma.sourceLookup.updateMany({
-      data: { checkedAt: new Date(Date.now() - 31 * MS_PER_DAY) },
-      where: { sourceId: source.id },
+    await prisma.orm.public.SourceLookup.where({ sourceId: source.id }).updateAndCount({
+      checkedAt: new Date(Date.now() - 31 * MS_PER_DAY),
     });
 
     await expect(readSourceLookup(law)).resolves.toBeNull();
@@ -161,7 +160,9 @@ describe(findStoredSource, () => {
       }),
     ]);
 
-    await prisma.source.update({ data: { replacedById: current.id }, where: { id: replaced.id } });
+    await found(
+      prisma.orm.public.Source.where({ id: replaced.id }).updateAll({ replacedById: current.id }),
+    );
 
     mockDecision(cut.id);
 

@@ -244,10 +244,11 @@ describe("identity between companies and the library", () => {
       ),
     );
 
-    const chapters = await prisma.chapter.findMany({
-      include: { homeLessons: { include: { skills: true } } },
-      where: { id: { in: saved.map(({ chapterId }) => chapterId) } },
-    });
+    const chapters = await prisma.orm.public.Chapter.where((row) =>
+      row.id.in(saved.map(({ chapterId }) => chapterId)),
+    )
+      .include("homeLessons", (homeLessons) => homeLessons.include("skills"))
+      .all();
 
     const owners = courses.map((course) => course.contentOwner.organizationId);
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, type MemoryFact } from "@zoonk/db";
+import { type MemoryFact, found } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
@@ -62,9 +62,11 @@ export async function updateMemoryFact({
   const viewer = input.statement === undefined ? null : await getEntitlementViewer();
 
   const saved = await writeLearnerChange({ userId }, async (tx) => {
-    const existing = await tx.memoryFact.findFirst({
-      where: { id: factId, status: "active", userId },
-    });
+    const existing = await tx.orm.public.MemoryFact.where({
+      id: factId,
+      status: "active",
+      userId,
+    }).first();
 
     if (!existing) {
       return unchanged(null);
@@ -81,16 +83,15 @@ export async function updateMemoryFact({
 
     const checked = check?.status === "allowed";
 
-    const updated = await tx.memoryFact.update({
-      data: {
+    const updated = await found(
+      tx.orm.public.MemoryFact.where({ id: factId }).updateAll({
         category: input.category,
         confidence: LEARNER_CONFIDENCE,
         origin: "said",
         statement: input.statement,
-        ...(reworded ? { profileAnswer: DbNull, sensitive: true } : {}),
-      },
-      where: { id: factId },
-    });
+        ...(reworded ? { profileAnswer: null, sensitive: true } : {}),
+      }),
+    );
 
     if (reworded) {
       await forgetExampleLines({ client: tx, userId });

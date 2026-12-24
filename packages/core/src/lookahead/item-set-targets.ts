@@ -6,7 +6,7 @@ import {
 } from "../learner/placement/placement-quick-format";
 import { readLearnerExamContent } from "../library/exams/words/learner-exam";
 import { readItemSetTitle } from "../library/items/item-set-content";
-import { ITEM_WRITING_SKILL_SELECT } from "../library/items/item-writing-skill";
+import { ITEM_WRITING_SKILL } from "../library/items/item-writing-skill";
 import { listPastQuestionExamples } from "../library/items/past-question-examples";
 import { LIBRARY_BANK } from "../library/items/question-bank";
 import { loadUsedSituations } from "../library/items/used-situations";
@@ -50,14 +50,13 @@ export async function pickItemSetTargets({
   );
 
   const [rows, sets] = await Promise.all([
-    prisma.skill.findMany({
-      select: ITEM_WRITING_SKILL_SELECT,
-      where: { id: { in: firstSkills.map((skill) => skill.skillId) } },
-    }),
-    prisma.itemSet.findMany({
-      select: { content: true, items: { select: { skillId: true } }, mockOnly: true },
-      where: { examBlueprintId: blueprint.id },
-    }),
+    prisma.orm.public.Skill.where((row) => row.id.in(firstSkills.map((skill) => skill.skillId)))
+      .select(...ITEM_WRITING_SKILL)
+      .all(),
+    prisma.orm.public.ItemSet.where({ examBlueprintId: blueprint.id })
+      .select("content", "mockOnly")
+      .include("items", (items) => items.select("skillId"))
+      .all(),
   ]);
 
   const covered = new Set(

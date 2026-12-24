@@ -46,12 +46,12 @@ describe(listDueFreshnessTargets, () => {
       expect(targets).not.toContainEqual({ kind: "source", sourceId: unscheduledSource.id });
     } finally {
       await Promise.all([
-        prisma.examBlueprint.deleteMany({
-          where: { id: { in: [overdueExam.id, laterTodayExam.id, tomorrowExam.id] } },
-        }),
-        prisma.source.deleteMany({
-          where: { id: { in: [overdueSource.id, unscheduledSource.id] } },
-        }),
+        prisma.orm.public.ExamBlueprint.where((row) =>
+          row.id.in([overdueExam.id, laterTodayExam.id, tomorrowExam.id]),
+        ).deleteAndCount(),
+        prisma.orm.public.Source.where((row) =>
+          row.id.in([overdueSource.id, unscheduledSource.id]),
+        ).deleteAndCount(),
       ]);
     }
   });
@@ -80,7 +80,7 @@ describe(listDueFreshnessTargets, () => {
       expect(targets).not.toContainEqual({ kind: "source", sourceId: stopped.id });
       expect(targets).not.toContainEqual({ kind: "source", sourceId: exhausted.id });
     } finally {
-      await prisma.source.deleteMany({ where: { id: { in: ids } } });
+      await prisma.orm.public.Source.where((row) => row.id.in(ids)).deleteAndCount();
     }
   });
 });
@@ -106,8 +106,8 @@ describe(scheduleFreshnessChecks, () => {
     });
 
     const [storedExam, storedSources] = await Promise.all([
-      prisma.examBlueprint.findUniqueOrThrow({ where: { id: exam.id } }),
-      prisma.source.findMany({ where: { id: { in: [source.id, scheduledSource.id] } } }),
+      prisma.orm.public.ExamBlueprint.where({ id: exam.id }).firstOrThrow(),
+      prisma.orm.public.Source.where((row) => row.id.in([source.id, scheduledSource.id])).all(),
     ]);
 
     expect(storedExam.nextCheckAt).toStrictEqual(now);
@@ -138,7 +138,7 @@ describe(stopFreshnessChecks, () => {
     });
 
     await expect(
-      prisma.examBlueprint.findUniqueOrThrow({ where: { id: exam.id } }),
+      prisma.orm.public.ExamBlueprint.where({ id: exam.id }).firstOrThrow(),
     ).resolves.toMatchObject({ nextCheckAt });
 
     mockAdminSession(admin.id);
@@ -149,7 +149,7 @@ describe(stopFreshnessChecks, () => {
     });
 
     await expect(
-      prisma.examBlueprint.findUniqueOrThrow({ where: { id: exam.id } }),
+      prisma.orm.public.ExamBlueprint.where({ id: exam.id }).firstOrThrow(),
     ).resolves.toMatchObject({ nextCheckAt });
 
     await expect(
@@ -161,8 +161,8 @@ describe(stopFreshnessChecks, () => {
     ).resolves.toStrictEqual([{ status: "ready" }, { status: "ready" }]);
 
     const [storedExam, storedSource] = await Promise.all([
-      prisma.examBlueprint.findUniqueOrThrow({ where: { id: exam.id } }),
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      prisma.orm.public.ExamBlueprint.where({ id: exam.id }).firstOrThrow(),
+      prisma.orm.public.Source.where({ id: source.id }).firstOrThrow(),
     ]);
 
     expect(storedExam.nextCheckAt).toBeNull();

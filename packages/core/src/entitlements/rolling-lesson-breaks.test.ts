@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -172,7 +172,7 @@ describe("admission against the database", () => {
       ),
     );
 
-    const runs = await prisma.learningEvent.count({ where: { userId: user.id } });
+    const runs = await countRows(prisma.orm.public.LearningEvent.where({ userId: user.id }));
     const allowance = await getAllowance();
     const item = allowance?.items.find((entry) => entry.kind === "lessonStart");
 
@@ -203,9 +203,11 @@ describe("admission against the database", () => {
     });
 
     await expect(
-      prisma.usageRecord.findUnique({
-        where: { userUsageTarget: { kind: "lessonStart", targetId, userId: user.id } },
-      }),
+      prisma.orm.public.UsageRecord.where({
+        kind: "lessonStart",
+        targetId,
+        userId: user.id,
+      }).first(),
     ).resolves.toMatchObject({
       countedAt: NOW,
       createdAt: new Date(NOW.getTime() - 40 * MS_PER_DAY),
@@ -217,7 +219,9 @@ describe("admission against the database", () => {
 
     await expect(lessonAllowance()).resolves.toMatchObject({ usedLast30Days: 1 });
 
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.UsageRecord.where({ userId: user.id }))).resolves.toBe(
+      1,
+    );
   });
 
   it("serializes a start and automatic preparation of the same lesson into one counted row", async () => {
@@ -244,7 +248,9 @@ describe("admission against the database", () => {
       Array.from({ length: 3 }, () => ({ status: "allowed" })),
     );
 
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.UsageRecord.where({ userId: user.id }))).resolves.toBe(
+      1,
+    );
 
     await expect(lessonAllowance()).resolves.toMatchObject({ remaining: 19, usedLast30Days: 1 });
   });

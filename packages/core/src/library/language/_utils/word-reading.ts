@@ -32,13 +32,13 @@ export function readingKey({
   return `ipa:${sounds}`;
 }
 
-export const readingSelect = {
-  meaning: true,
-  pronunciations: { select: { pronunciation: true, userLanguage: true } },
-  readingKey: true,
-  readingLanguage: true,
-  romanization: true,
-} as const;
+/** What `wordReading` needs of a word, beside its `pronunciations`. */
+export const READING_COLUMNS = [
+  "meaning",
+  "readingKey",
+  "readingLanguage",
+  "romanization",
+] as const;
 
 export function wordReading(row: {
   meaning: string | null;

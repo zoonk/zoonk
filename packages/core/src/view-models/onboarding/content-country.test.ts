@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
@@ -79,15 +79,17 @@ describe("content country question", () => {
     ).resolves.toMatchObject({ status: "saved" });
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: current.id } }),
+      prisma.orm.public.Goal.where({ id: current.id }).firstOrThrow(),
     ).resolves.toMatchObject({ contentCountry: "PT" });
 
     await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: user.id } }),
+      prisma.orm.public.UserLearningProfile.where({ userId: user.id }).firstOrThrow(),
     ).resolves.toMatchObject({ homeCountry: "DE" });
 
     await expect(
-      prisma.followUp.count({ where: { key: current.id, kind: "rebuildGoalCurriculum" } }),
+      countRows(
+        prisma.orm.public.FollowUp.where({ key: current.id, kind: "rebuildGoalCurriculum" }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -107,7 +109,7 @@ describe("content country question", () => {
     ).resolves.toMatchObject({ status: "saved" });
 
     await expect(
-      prisma.followUp.findMany({ where: { key: current.id, kind: "rebuildGoalCurriculum" } }),
+      prisma.orm.public.FollowUp.where({ key: current.id, kind: "rebuildGoalCurriculum" }).all(),
     ).resolves.toMatchObject([{ input: { goalId: current.id }, revision: 0 }]);
   });
 
@@ -130,10 +132,9 @@ describe("content country question", () => {
     await answer(learn, "PT");
 
     await expect(
-      prisma.followUp.findMany({
-        select: { input: true, revision: true },
-        where: { kind: "researchGoal", userId: user.id },
-      }),
+      prisma.orm.public.FollowUp.where({ kind: "researchGoal", userId: user.id })
+        .select("input", "revision")
+        .all(),
     ).resolves.toStrictEqual([{ input: { goalId: exam.id }, revision: 1 }]);
   });
 
@@ -151,14 +152,16 @@ describe("content country question", () => {
       saveAnswerInputs({ goal: exam, input: { country, question: "contentCountry" } });
 
     const research = () =>
-      prisma.followUp.findMany({
-        select: { revision: true },
-        where: { key: exam.id, kind: "researchGoal" },
-      });
+      prisma.orm.public.FollowUp.where({ key: exam.id, kind: "researchGoal" })
+        .select("revision")
+        .all();
 
     await answer("CA");
     const canadian = await examBlueprintFixture({ country: "CA" });
-    await prisma.goal.update({ data: { examBlueprintId: canadian.id }, where: { id: exam.id } });
+
+    await found(
+      prisma.orm.public.Goal.where({ id: exam.id }).updateAll({ examBlueprintId: canadian.id }),
+    );
 
     await answer("CA");
 
@@ -167,10 +170,9 @@ describe("content country question", () => {
     await answer("AU");
     await answer("AU");
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: exam.id } })).resolves.toMatchObject({
-      contentCountry: "AU",
-      examBlueprintId: null,
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: exam.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ contentCountry: "AU", examBlueprintId: null });
 
     await expect(research()).resolves.toStrictEqual([{ revision: 1 }]);
   });
@@ -190,13 +192,12 @@ describe("content country question", () => {
 
     await saveAnswerInputs({ goal: exam, input: { country: "AU", question: "contentCountry" } });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: exam.id } })).resolves.toMatchObject({
-      contentCountry: "AU",
-      examBlueprintId: international.id,
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: exam.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ contentCountry: "AU", examBlueprintId: international.id });
 
     await expect(
-      prisma.followUp.count({ where: { key: exam.id, kind: "researchGoal" } }),
+      countRows(prisma.orm.public.FollowUp.where({ key: exam.id, kind: "researchGoal" })),
     ).resolves.toBe(0);
   });
 
@@ -219,25 +220,27 @@ describe("content country question", () => {
     await answer("PT");
 
     await expect(
-      prisma.followUp.count({ where: { key: current.id, kind: "rebuildGoalCurriculum" } }),
+      countRows(
+        prisma.orm.public.FollowUp.where({ key: current.id, kind: "rebuildGoalCurriculum" }),
+      ),
     ).resolves.toBe(0);
 
     await answer("DE");
     await answer("DE");
 
     await expect(
-      prisma.followUp.findMany({ where: { key: current.id, kind: "rebuildGoalCurriculum" } }),
+      prisma.orm.public.FollowUp.where({ key: current.id, kind: "rebuildGoalCurriculum" }).all(),
     ).resolves.toMatchObject([{ input: { goalId: current.id }, revision: 0 }]);
 
     mockSession(user.id);
     await updatePathGoal({ goalId: current.id, input: { contentCountry: "ES" } });
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: current.id } }),
+      prisma.orm.public.Goal.where({ id: current.id }).firstOrThrow(),
     ).resolves.toMatchObject({ contentCountry: "ES", planRevealedAt: null });
 
     await expect(
-      prisma.followUp.findMany({ where: { key: current.id, kind: "rebuildGoalCurriculum" } }),
+      prisma.orm.public.FollowUp.where({ key: current.id, kind: "rebuildGoalCurriculum" }).all(),
     ).resolves.toMatchObject([{ input: { goalId: current.id }, revision: 1 }]);
   });
 
@@ -271,7 +274,7 @@ describe("content country question", () => {
       };
 
       await expect(
-        prisma.$transaction((tx) => resolveNewGoalCountry({ draft, tx, userId: user.id })),
+        prisma.transaction((tx) => resolveNewGoalCountry({ draft, tx, userId: user.id })),
       ).resolves.toMatchObject({ contentCountry: "PT", countryDependent: true, source });
     },
   );
@@ -298,22 +301,21 @@ describe("content country question", () => {
     };
 
     const resolve = () =>
-      prisma.$transaction((tx) => resolveNewGoalCountry({ draft, tx, userId: user.id }));
+      prisma.transaction((tx) => resolveNewGoalCountry({ draft, tx, userId: user.id }));
 
     await expect(resolve()).resolves.toMatchObject({
       contentCountry: "DE",
       countryDependent: true,
     });
 
-    await prisma.onboardingDraft.update({
-      data: {
+    await found(
+      prisma.orm.public.OnboardingDraft.where({ id: card.id }).updateAll({
         understanding: {
           goals: [{ countryDependent: true, draft: { kind: "learn", title } }],
           status: "goals",
         },
-      },
-      where: { id: card.id },
-    });
+      }),
+    );
 
     await expect(resolve()).resolves.toMatchObject({
       contentCountry: "PT",
@@ -321,10 +323,11 @@ describe("content country question", () => {
       source: "home",
     });
 
-    await prisma.userLearningProfile.update({
-      data: { homeCountry: null },
-      where: { userId: user.id },
-    });
+    await found(
+      prisma.orm.public.UserLearningProfile.where({ userId: user.id }).updateAll({
+        homeCountry: null,
+      }),
+    );
 
     await expect(resolve()).resolves.toMatchObject({
       contentCountry: null,
@@ -354,7 +357,7 @@ describe("content country question", () => {
     };
 
     const resolve = (input: GoalDraft) =>
-      prisma.$transaction((tx) => resolveNewGoalCountry({ draft: input, tx, userId: user.id }));
+      prisma.transaction((tx) => resolveNewGoalCountry({ draft: input, tx, userId: user.id }));
 
     await expect(resolve(draft)).resolves.toStrictEqual({
       contentCountry: null,
@@ -368,8 +371,8 @@ describe("content country question", () => {
       source: "picked",
     });
 
-    await prisma.onboardingDraft.update({
-      data: {
+    await found(
+      prisma.orm.public.OnboardingDraft.where({ id: card.id }).updateAll({
         understanding: {
           goals: [
             {
@@ -380,9 +383,8 @@ describe("content country question", () => {
           ],
           status: "goals",
         },
-      },
-      where: { id: card.id },
-    });
+      }),
+    );
 
     await expect(resolve(draft)).resolves.toStrictEqual({
       contentCountry: "CA",

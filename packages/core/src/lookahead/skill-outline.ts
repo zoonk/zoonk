@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, or, prisma, related } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getRequestPlatform } from "../analytics/request-platform";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
@@ -26,25 +26,25 @@ import { type SkillOutline } from "./skill-outline-contract";
 type OwnedSkillOutline<TResult> = TResult | { status: "notFound" } | { status: "unauthorized" };
 
 async function findSkillCourse({ goalId, skillId }: { goalId: string; skillId: string }) {
-  const plan = await prisma.plan.findUnique({
-    select: { goal: { select: { primaryCourseId: true } }, graph: true },
-    where: { goalId },
-  });
+  const plan = await prisma.orm.public.Plan.where({ goalId })
+    .select("graph")
+    .include("goal", (goal) => goal.select("primaryCourseId"))
+    .first();
 
   const courseId = plan
-    ? readSkillCourses({ graph: plan.graph, primaryCourseId: plan.goal.primaryCourseId }).get(
-        skillId,
-      )
+    ? readSkillCourses({
+        graph: plan.graph,
+        primaryCourseId: related(plan.goal).primaryCourseId,
+      }).get(skillId)
     : undefined;
 
   if (!courseId) {
     return null;
   }
 
-  return prisma.course.findUnique({
-    select: { id: true, organizationId: true, userId: true, visibility: true },
-    where: { id: courseId },
-  });
+  return prisma.orm.public.Course.where({ id: courseId })
+    .select("id", "organizationId", "userId", "visibility")
+    .first();
 }
 
 type SkillCourse = NonNullable<Awaited<ReturnType<typeof findSkillCourse>>>;
@@ -56,22 +56,26 @@ async function listSkillChapters({
   course: SkillCourse;
   skillId: string;
 }): Promise<SkillOutline["chapters"]> {
-  const chapters = await prisma.chapter.findMany({
-    select: {
-      courses: { select: { level: true, position: true }, where: { courseId: course.id } },
-      id: true,
-      title: true,
-    },
-    where: {
-      ...libraryRowsFor(toCourseReaders(course)),
-      OR: [
-        { goalSkills: { some: { skillId } } },
-        { lessons: { some: { lesson: { skills: { some: { skillId } } } } } },
-      ],
-      courses: { some: { courseId: course.id } },
-      lessons: { some: {} },
-    },
-  });
+  const chapters = await prisma.orm.public.Chapter.where(libraryRowsFor(toCourseReaders(course)))
+    .where((row) =>
+      and(
+        or(
+          row.goalSkills.some((goalSkill) => goalSkill.skillId.eq(skillId)),
+          row.lessons.some((lesson) =>
+            lesson.lesson.some((lessonRow) =>
+              lessonRow.skills.some((skill) => skill.skillId.eq(skillId)),
+            ),
+          ),
+        ),
+        row.courses.some((courseRow) => courseRow.courseId.eq(course.id)),
+        row.lessons.some(),
+      ),
+    )
+    .select("id", "title")
+    .include("courses", (courses) =>
+      courses.where({ courseId: course.id }).select("level", "position"),
+    )
+    .all();
 
   const compare = (first: (typeof chapters)[number], second: (typeof chapters)[number]) => {
     const [a] = first.courses;
@@ -209,10 +213,9 @@ export async function requestSkillOutline({
     return { status: "writing" };
   }
 
-  const user = await prisma.user.findUnique({
-    select: { isAnonymous: true },
-    where: { id: owned.userId },
-  });
+  const user = await prisma.orm.public.User.where({ id: owned.userId })
+    .select("isAnonymous")
+    .first();
 
   return {
     analytics: {

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, countRows, or, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { followedCourseIds } from "../library/products/learner-releases";
@@ -23,37 +23,36 @@ async function hasOutlineChanged({
   goal,
   watch,
 }: {
-  after: { gt: Date };
+  after: Date;
   goal: Pick<Goal, "id" | "primaryCourseId" | "userId">;
   watch: PlanWatch;
 }): Promise<boolean> {
-  const plan = await prisma.plan.findUnique({
-    select: {
-      graph: true,
-      items: watch === "today" && {
-        orderBy: { position: "asc" },
-        select: { lessonId: true, skillId: true },
-        take: 1,
-        where: { kind: { in: [...LEARN_KINDS] }, status: "todo" },
-      },
-      lessonsAskedAt: true,
-    },
-    where: { goalId: goal.id },
-  });
+  const plan = await prisma.orm.public.Plan.where({ goalId: goal.id })
+    .select("graph", "lessonsAskedAt")
+    .include("items", (items) =>
+      items
+        .where((item) => and(item.kind.in([...LEARN_KINDS]), item.status.eq("todo")))
+        .orderBy((item) => item.position.asc())
+        .limit(1)
+        .select("lessonId", "skillId"),
+    )
+    .first();
 
   const courseIds = followedCourseIds({ goal, graph: parsePlanGraph(plan?.graph ?? null) });
 
   if (
     courseIds.length > 0 &&
-    (await prisma.course.count({ where: { id: { in: courseIds }, updatedAt: after } }))
+    (await countRows(
+      prisma.orm.public.Course.where((row) => and(row.id.in(courseIds), row.updatedAt.gt(after))),
+    ))
   ) {
     return true;
   }
 
   // Today polls while the next topic is being outlined. A cancelled run may leave every row untouched.
-  const next = plan?.items?.[0];
+  const next = plan?.items[0];
 
-  if (!plan || next?.lessonId !== null) {
+  if (watch !== "today" || !plan || next?.lessonId !== null) {
     return false;
   }
 
@@ -80,37 +79,49 @@ export async function getPlanChangedSince({
     return owned;
   }
 
-  const after = { gt: new Date(since - CLOCK_MARGIN_MS) };
+  const after = new Date(since - CLOCK_MARGIN_MS);
 
-  if (owned.goal.updatedAt > after.gt) {
+  if (owned.goal.updatedAt > after) {
     return { changed: true, status: "ready" };
   }
 
-  const changedLesson = { lesson: { updatedAt: after } };
-
   const [plans, outlineChanged, sessions] = await Promise.all([
-    prisma.plan.count({
-      where: {
-        OR: [
-          { updatedAt: after },
-          { items: { some: { OR: [{ updatedAt: after }, changedLesson] } } },
-        ],
-        goalId,
-      },
-    }),
+    countRows(
+      prisma.orm.public.Plan.where((plan) =>
+        and(
+          or(
+            plan.updatedAt.gt(after),
+            plan.items.some((item) =>
+              or(
+                item.updatedAt.gt(after),
+                item.lesson.some((lesson) => lesson.updatedAt.gt(after)),
+              ),
+            ),
+          ),
+          plan.goalId.eq(goalId),
+        ),
+      ),
+    ),
     hasOutlineChanged({ after, goal: owned.goal, watch }),
     watch === "today"
-      ? prisma.studySession.count({
-          where: {
-            OR: [
-              { updatedAt: after },
-              { blocks: { some: { OR: [{ updatedAt: after }, changedLesson] } } },
-            ],
-            goalId,
-            localDate: { gte: new Date(since - SESSION_DAYS * MS_PER_DAY) },
-            userId: owned.userId,
-          },
-        })
+      ? countRows(
+          prisma.orm.public.StudySession.where((session) =>
+            and(
+              or(
+                session.updatedAt.gt(after),
+                session.blocks.some((block) =>
+                  or(
+                    block.updatedAt.gt(after),
+                    block.lesson.some((lesson) => lesson.updatedAt.gt(after)),
+                  ),
+                ),
+              ),
+              session.goalId.eq(goalId),
+              session.localDate.gte(new Date(since - SESSION_DAYS * MS_PER_DAY)),
+              session.userId.eq(owned.userId),
+            ),
+          ),
+        )
       : 0,
   ]);
 

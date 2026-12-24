@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { AutoRenewStatus, NotificationTypeV2, Status, Type } from "@apple/app-store-server-library";
-import { prisma } from "@zoonk/db";
+import { and, found, prisma } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -254,17 +254,25 @@ async function addWebPlus(userId: string) {
     return read();
   });
 
-  await prisma.user.update({ data: { stripeCustomerId: "cus_plus" }, where: { id: userId } });
+  await found(
+    prisma.orm.public.User.where({ id: userId }).updateAll({ stripeCustomerId: "cus_plus" }),
+  );
 
-  return prisma.subscription.create({
-    data: { plan: "plus", referenceId: userId, status: "incomplete", stripeCustomerId: "cus_plus" },
+  return prisma.orm.public.Subscription.create({
+    plan: "plus",
+    referenceId: userId,
+    status: "incomplete",
+    stripeCustomerId: "cus_plus",
   });
 }
 
 function findOwedSettlements(userId: string) {
-  return prisma.followUp.findMany({
-    where: { kind: { in: ["endWebPlusBesideStore", "askToCancelSecondStorePlus"] }, userId },
-  });
+  return prisma.orm.public.FollowUp.where((row) =>
+    and(
+      row.kind.in(["endWebPlusBesideStore", "askToCancelSecondStorePlus"]),
+      row.userId.eq(userId),
+    ),
+  ).all();
 }
 
 /** The App Store's notification of a new monthly subscription, which Apple has already charged. */
@@ -353,16 +361,14 @@ describe("an App Store purchase beside other Plus", () => {
     const originalTransactionId = randomUUID();
     const signedDate = new Date();
 
-    await prisma.subscription.create({
-      data: {
-        periodEnd: new Date(Date.now() + 30 * 86_400_000),
-        plan: "plus",
-        provider: "google",
-        providerSubscriptionId: randomUUID(),
-        referenceId: user.id,
-        status: "active",
-        userId: user.id,
-      },
+    await prisma.orm.public.Subscription.create({
+      periodEnd: new Date(Date.now() + 30 * 86_400_000),
+      plan: "plus",
+      provider: "google",
+      providerSubscriptionId: randomUUID(),
+      referenceId: user.id,
+      status: "active",
+      userId: user.id,
     });
 
     const subscribed = appStoreSubscribed({ originalTransactionId, signedDate, userId: user.id });

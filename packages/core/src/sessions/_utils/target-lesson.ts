@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and } from "@zoonk/db";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
@@ -19,17 +19,20 @@ export async function findTargetLesson({
   record: StudySessionRow;
   tx: TransactionClient;
 }): Promise<StopBlockData | null> {
-  const item = await tx.planItem.findFirst({
-    include: { lesson: { include: { skills: { select: { skillId: true } } } } },
-    orderBy: { position: "asc" },
-    where: {
-      id: { in: planItemIds },
-      kind: { in: [...LEARN_KINDS] },
-      lesson: startableLessonWhere(record.userId),
-      plan: { goalId: record.goalId ?? "" },
-      status: "todo",
-    },
-  });
+  const item = await tx.orm.public.PlanItem.where((row) =>
+    and(
+      row.id.in(planItemIds),
+      row.kind.in([...LEARN_KINDS]),
+      row.lesson.some(startableLessonWhere(record.userId)),
+      row.plan.some((plan) => plan.goalId.eq(record.goalId ?? "")),
+      row.status.eq("todo"),
+    ),
+  )
+    .orderBy((row) => row.position.asc())
+    .include("lesson", (lessonRow) =>
+      lessonRow.include("skills", (skills) => skills.select("skillId")),
+    )
+    .first();
 
   const lesson = item?.lesson;
 

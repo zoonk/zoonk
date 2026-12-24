@@ -69,8 +69,8 @@ describe("onboarding a goal for some of an exam's subjects", () => {
       ENGLISH_JA,
     ]);
 
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
-    const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const plan = await prisma.orm.public.Plan.where({ goalId }).firstOrThrow();
+    const goal = await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow();
 
     expect(parsePlanSettings(plan.settings).examSubjects).toStrictEqual(["英語", "数学"]);
     expect(goal.details).not.toHaveProperty("examSubjects");

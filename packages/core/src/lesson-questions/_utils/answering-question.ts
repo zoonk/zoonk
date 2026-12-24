@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, prisma, related } from "@zoonk/db";
 import { type LearnerScope, goalsOf } from "../../learner/_utils/learner-scope";
 import { questionsOf } from "./questions-of";
 import { findThreadSubject } from "./tutor-subject";
@@ -14,29 +14,19 @@ export async function findAnsweringQuestion({
   questionId: string;
   revision: number;
 }) {
-  const question = await prisma.lessonQuestion.findFirst({
-    select: {
-      contextSnapshot: true,
-      goalId: true,
-      libraryStepId: true,
-      question: true,
-      thread: true,
-    },
-    where: {
-      generationRevision: revision,
-      id: questionId,
-      status: "running",
-      ...questionsOf(learner),
-    },
-  });
+  const question = await prisma.orm.public.LessonQuestion.where(questionsOf(learner))
+    .where({ generationRevision: revision, id: questionId, status: "running" })
+    .select("contextSnapshot", "goalId", "libraryStepId", "question")
+    .include("thread")
+    .first();
 
   if (!question?.goalId) {
     return null;
   }
 
   const [access, goal] = await Promise.all([
-    findThreadSubject({ learner, thread: question.thread }),
-    prisma.goal.findFirst({ where: { id: question.goalId, ...goalsOf(learner) } }),
+    findThreadSubject({ learner, thread: related(question.thread) }),
+    prisma.orm.public.Goal.where(goalsOf(learner)).where({ id: question.goalId }).first(),
   ]);
 
   return access.status === "ready" && goal ? { goal, question, subject: access.subject } : null;

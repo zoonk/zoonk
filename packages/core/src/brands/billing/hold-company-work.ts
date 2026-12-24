@@ -35,7 +35,7 @@ export async function holdCompanyWork({
     return { status: "unpaid" };
   }
 
-  const placed = await prisma.$transaction((tx) =>
+  const placed = await prisma.transaction((tx) =>
     placeHolds(tx, {
       asks: [{ id, micros: Math.ceil(costMicros * price), work: "system" }],
       lessonId,

@@ -52,9 +52,9 @@ export function testCallCompletionInput<T extends object>(conversationId: string
 
 /** Fake clock advances must not leave this file's open connections in later budget decisions. */
 export async function cleanupTestCalls() {
-  await prisma.liveCallConnection.deleteMany({
-    where: { conversationId: { in: [...ownedConversationIds] } },
-  });
+  await prisma.orm.public.LiveCallConnection.where((row) =>
+    row.conversationId.in([...ownedConversationIds]),
+  ).deleteAndCount();
 
   ownedConversationIds.clear();
   originatingConnectionIds.clear();

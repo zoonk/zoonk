@@ -1,10 +1,10 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { found as foundRow, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { deleteStoredFile } from "../files/delete-stored-file";
 import { getSession } from "../users/get-session";
 import { updateMindMapListing } from "./_utils/map-listing";
-import { ownMapInclude, toOwnMindMapView } from "./_utils/own-map-view";
+import { toOwnMindMapView } from "./_utils/own-map-view";
 import { createShareCode } from "./_utils/share-code";
 import { type MindMapShare, type OwnMindMapView } from "./own-map-contract";
 
@@ -18,10 +18,9 @@ async function findOwnRow(id: string) {
   }
 
   const row = isUuid(id)
-    ? await prisma.learnerMindMap.findFirst({
-        include: { mindMap: { select: { id: true, ownerId: true, slug: true, visibility: true } } },
-        where: { id, userId: session.user.id },
-      })
+    ? await prisma.orm.public.LearnerMindMap.where({ id, userId: session.user.id })
+        .include("mindMap", (mindMap) => mindMap.select("id", "ownerId", "slug", "visibility"))
+        .first()
     : null;
 
   return row
@@ -45,20 +44,24 @@ export async function deleteOwnMindMap(id: string): Promise<Missing | { status: 
   const map = row.mindMap;
 
   if (!map || map.visibility === "public" || map.ownerId !== userId) {
-    await prisma.learnerMindMap.deleteMany({
-      where: map ? { mindMapId: map.id, userId } : { id: row.id, userId },
-    });
+    await prisma.orm.public.LearnerMindMap.where(
+      map ? { mindMapId: map.id, userId } : { id: row.id, userId },
+    ).deleteAndCount();
 
     return { status: "ready" };
   }
 
-  const deleted = await prisma.$transaction(async (transaction) => {
-    await transaction.learnerMindMap.deleteMany({ where: { mindMapId: map.id, userId } });
+  const deleted = await prisma.transaction(async (transaction) => {
+    await transaction.orm.public.LearnerMindMap.where({
+      mindMapId: map.id,
+      userId,
+    }).deleteAndCount();
 
-    return transaction.mindMap.delete({
-      select: { imageUrl: true, thumbnailUrl: true },
-      where: { id: map.id },
-    });
+    return foundRow(
+      transaction.orm.public.MindMap.where({ id: map.id })
+        .select("imageUrl", "thumbnailUrl")
+        .deleteAll(),
+    );
   });
 
   await Promise.all(
@@ -93,15 +96,13 @@ export async function shareOwnMindMap(
     return { status: "notFound" };
   }
 
-  await prisma.mindMap.updateMany({
-    data: { shareCode: createShareCode() },
-    where: { id: map.id, shareCode: null },
+  await prisma.orm.public.MindMap.where({ id: map.id, shareCode: null }).updateAndCount({
+    shareCode: createShareCode(),
   });
 
-  const shared = await prisma.mindMap.findUniqueOrThrow({
-    select: { shareCode: true },
-    where: { id: map.id },
-  });
+  const shared = await prisma.orm.public.MindMap.where({ id: map.id })
+    .select("shareCode")
+    .firstOrThrow();
 
   return { shareCode: shared.shareCode, slug: null, status: "ready" };
 }
@@ -117,7 +118,7 @@ export async function stopSharingOwnMindMap(id: string): Promise<Missing | { sta
   const map = found.row.mindMap;
 
   if (map?.visibility === "private" && map.ownerId === found.userId) {
-    await prisma.mindMap.update({ data: { shareCode: null }, where: { id: map.id } });
+    await foundRow(prisma.orm.public.MindMap.where({ id: map.id }).updateAll({ shareCode: null }));
   }
 
   return { status: "ready" };
@@ -133,10 +134,9 @@ export async function savePublicMindMap(slug: string): Promise<SavedPublicMindMa
     return { status: "unauthorized" };
   }
 
-  const map = await prisma.mindMap.findUnique({
-    select: { id: true, language: true, title: true },
-    where: { slug, visibility: "public" },
-  });
+  const map = await prisma.orm.public.MindMap.where({ slug, visibility: "public" })
+    .select("id", "language", "title")
+    .first();
 
   if (!map) {
     return { status: "notFound" };
@@ -146,24 +146,25 @@ export async function savePublicMindMap(slug: string): Promise<SavedPublicMindMa
   const clientKey = `saved:${map.id}`;
 
   // Skips the row a save sent at the same moment already wrote, so both answer with one map.
-  await prisma.learnerMindMap.createMany({
-    data: {
-      clientKey,
-      inputHash: clientKey,
-      language: map.language,
-      mindMapId: map.id,
-      origin: "saved",
-      status: "linked",
-      title: map.title,
-      userId,
-    },
-    skipDuplicates: true,
-  });
+  await prisma.orm.public.LearnerMindMap.createAndCount(
+    [
+      {
+        clientKey,
+        inputHash: clientKey,
+        language: map.language,
+        mindMapId: map.id,
+        origin: "saved",
+        status: "linked",
+        title: map.title,
+        userId,
+      },
+    ],
+    { onConflict: "skip" },
+  );
 
-  const row = await prisma.learnerMindMap.findUniqueOrThrow({
-    include: ownMapInclude,
-    where: { userClientKey: { clientKey, userId } },
-  });
+  const row = await prisma.orm.public.LearnerMindMap.where({ clientKey, userId })
+    .include("mindMap")
+    .firstOrThrow();
 
   await updateMindMapListing(map.id);
 

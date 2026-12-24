@@ -367,14 +367,12 @@ describe(getBuddyStatus, () => {
       status: "ready",
     });
 
-    await prisma.dailyProgress.create({
-      data: {
-        date: new Date(new Date().toISOString().slice(0, 10)),
-        dayOfWeek: 0,
-        lessonsCompleted: 1,
-        timeSpentSeconds: 300,
-        userId: user.id,
-      },
+    await prisma.orm.public.DailyProgress.create({
+      date: new Date(new Date().toISOString().slice(0, 10)),
+      dayOfWeek: 0,
+      lessonsCompleted: 1,
+      timeSpentSeconds: 300,
+      userId: user.id,
     });
 
     const awake = await getBuddyStatus({ timeZone: "UTC" });

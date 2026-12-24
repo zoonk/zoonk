@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { createGoalPath } from "../create-goal-plan";
 import { claimNoticeLanding, endNoticeWait, getNoticeWaitEnd } from "../notice-wait";
 import { type PlanGraph } from "../path/plan-state";
@@ -10,7 +10,9 @@ export async function noticeWaitFixture({
   goalId: string;
   now?: Date;
 }): Promise<void> {
-  await prisma.plan.update({ data: { noticeWaitUntil: getNoticeWaitEnd(now) }, where: { goalId } });
+  await found(
+    prisma.orm.public.Plan.where({ goalId }).updateAll({ noticeWaitUntil: getNoticeWaitEnd(now) }),
+  );
 }
 
 export async function followNoticeReading({ goalId, graph }: { goalId: string; graph: PlanGraph }) {

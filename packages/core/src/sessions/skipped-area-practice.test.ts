@@ -1,6 +1,6 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { restorePathLessons } from "../learner/_utils/restore-path-lessons";
 import { SESSION_NOW, dueSkillFixture, sessionGoalFixture } from "./_test-utils/session-goal";
@@ -16,47 +16,44 @@ async function speakingTakenOut() {
 
   const [reading, speaking] = skills;
 
+  assert(planItems[0]);
+  assert(planItems[1]);
+  assert(reading);
+  assert(speaking);
+
   await Promise.all([
-    prisma.plan.update({
-      data: {
+    found(
+      prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
         graph: {
           skills: [
-            {
-              area: "Reading",
-              lessons: 3,
-              name: "Read",
-              round: 0,
-              skillId: reading?.id,
-              weight: 1,
-            },
+            { area: "Reading", lessons: 3, name: "Read", round: 0, skillId: reading.id, weight: 1 },
             {
               area: "Speaking",
               lessons: 3,
               name: "Speak",
               round: 0,
-              skillId: speaking?.id,
+              skillId: speaking.id,
               weight: 1,
             },
           ],
         },
         settings: { skippedAreas: ["Speaking"] },
-      },
-      where: { id: plan.id },
-    }),
-    prisma.planItem.update({
-      data: { skillId: reading?.id ?? null },
-      where: { id: planItems[0]?.id },
-    }),
-    prisma.planItem.update({
-      data: {
+      }),
+    ),
+    found(
+      prisma.orm.public.PlanItem.where({ id: planItems[0].id }).updateAll({
+        skillId: reading?.id ?? null,
+      }),
+    ),
+    found(
+      prisma.orm.public.PlanItem.where({ id: planItems[1].id }).updateAll({
         completedAt: SESSION_NOW,
         lessonId: null,
         lessons: 3,
         skillId: speaking?.id ?? null,
         status: "testedOut",
-      },
-      where: { id: planItems[1]?.id },
-    }),
+      }),
+    ),
     ...skills.map((skill) => dueSkillFixture({ skillId: skill.id, userId: user.id })),
   ]);
 
@@ -80,9 +77,11 @@ describe("a subject the learner took out of their plan", () => {
 
     await restorePathLessons({ goalId: goal.id, now: SESSION_NOW, skillIds: [speaking?.id ?? ""] });
 
+    assert(speakingItem);
+
     const [item, changes] = await Promise.all([
-      prisma.planItem.findUniqueOrThrow({ where: { id: speakingItem?.id } }),
-      prisma.planChange.findMany({ where: { kind: "relearn", planId: plan.id } }),
+      prisma.orm.public.PlanItem.where({ id: speakingItem.id }).firstOrThrow(),
+      prisma.orm.public.PlanChange.where({ kind: "relearn", planId: plan.id }).all(),
     ]);
 
     expect(item.status).toBe("testedOut");

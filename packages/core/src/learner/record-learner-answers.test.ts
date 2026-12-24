@@ -99,10 +99,12 @@ function paper({ items }: Shared, userId: string): LearnerAnswer[] {
 
 async function readOutcome({ items, skills }: Shared, userId: string) {
   const [attempts, memories, mistakes, owed] = await Promise.all([
-    prisma.attempt.findMany({ orderBy: { answeredAt: "asc" }, where: { userId } }),
-    prisma.learnerSkill.findMany({ where: { userId } }),
-    prisma.mistake.findMany({ where: { userId } }),
-    prisma.followUp.findMany({ select: { kind: true }, where: { userId } }),
+    prisma.orm.public.Attempt.where({ userId })
+      .orderBy((row) => row.answeredAt.asc())
+      .all(),
+    prisma.orm.public.LearnerSkill.where({ userId }).all(),
+    prisma.orm.public.Mistake.where({ userId }).all(),
+    prisma.orm.public.FollowUp.where({ userId }).select("kind").all(),
   ]);
 
   const itemOf = (id: string | null) => items.findIndex((item) => item.id === id);

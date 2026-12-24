@@ -6,15 +6,14 @@ import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { getSourceValidUntil } from "../sources/freshness-schedule";
 import { type PreparedDataTable } from "./confirm-data-table";
 import { toDataTableKey } from "./data-table-request";
-import { toConfirmedDataTable } from "./load-data-tables";
+import { DATA_TABLE_COLUMNS, toConfirmedDataTable } from "./load-data-tables";
 
 export async function readDataTableLookup(
   request: DataTableSearchRequest,
 ): Promise<{ fresh: boolean; table: ConfirmedDataTable | null }> {
-  const lookup = await prisma.dataTable.findUnique({
-    omit: { cells: true },
-    where: { requestKey: toDataTableKey(request) },
-  });
+  const lookup = await prisma.orm.public.DataTable.where({ requestKey: toDataTableKey(request) })
+    .select(...DATA_TABLE_COLUMNS)
+    .first();
 
   if (!lookup) {
     return { fresh: false, table: null };
@@ -42,8 +41,9 @@ export async function recordDataTableLookup({
   const { geography, language, measure, period, population, publication, publisher } = request;
   const result = confirmed ? { ...confirmed.table, cells: confirmed.cells } : {};
 
-  await prisma.$transaction(async (tx) => {
-    await tx.dataTable.upsert({
+  await prisma.transaction(async (tx) => {
+    await tx.orm.public.DataTable.upsert({
+      conflictOn: ["requestKey"],
       create: {
         checkedAt,
         geography,
@@ -57,7 +57,6 @@ export async function recordDataTableLookup({
         ...result,
       },
       update: { checkedAt, ...result },
-      where: { requestKey },
     });
 
     if (confirmed) {

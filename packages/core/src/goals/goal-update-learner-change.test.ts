@@ -16,12 +16,12 @@ async function setup() {
 }
 
 async function versions(fixture: Awaited<ReturnType<typeof setup>>) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: fixture.plan.id } });
+  const plan = await prisma.orm.public.Plan.where({ id: fixture.plan.id }).firstOrThrow();
   return { inputVersion: plan.inputVersion };
 }
 
 async function activeGoal(userId: string) {
-  const profile = await prisma.userLearningProfile.findUniqueOrThrow({ where: { userId } });
+  const profile = await prisma.orm.public.UserLearningProfile.where({ userId }).firstOrThrow();
   return profile.activeGoalId;
 }
 

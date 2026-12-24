@@ -66,7 +66,7 @@ export async function toSummaryGoals({
 
   const blueprints =
     blueprintIds.length > 0
-      ? await prisma.examBlueprint.findMany({ where: { id: { in: blueprintIds } } })
+      ? await prisma.orm.public.ExamBlueprint.where((row) => row.id.in(blueprintIds)).all()
       : [];
 
   const byId = new Map(blueprints.map((blueprint) => [blueprint.id, blueprint]));

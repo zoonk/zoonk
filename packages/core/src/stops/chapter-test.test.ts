@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, found, prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { pickInPlacement } from "../_test-utils/shown-choice";
@@ -104,12 +104,14 @@ describe("a chapter test with its lessons on Today", () => {
   it("asks for the next lessons when a pass leaves nothing outlined", async () => {
     const { goalId, lessons, pass, userId } = await chapterTest();
     const ids = lessons.slice(4).map(({ id }) => id);
-    await prisma.lessonSkill.deleteMany({ where: { lessonId: { in: ids } } });
+    await prisma.orm.public.LessonSkill.where((row) => row.lessonId.in(ids)).deleteAndCount();
 
-    await prisma.planItem.updateMany({
-      data: { lessonId: null },
-      where: { lessonId: { in: ids }, plan: { goalId } },
-    });
+    await prisma.orm.public.PlanItem.where((row) =>
+      and(
+        row.lessonId.in(ids),
+        row.plan.some((plan) => plan.goalId.eq(goalId)),
+      ),
+    ).updateAndCount({ lessonId: null });
 
     await pass();
 
@@ -141,21 +143,22 @@ describe("a chapter test with its lessons on Today", () => {
     const { goalId, lessons, pass } = await chapterTest();
     const lessonId = pick(lessons, 4).id;
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: new Date(), status: "done" },
-      where: { lessonId: { in: lessons.slice(4).map(({ id }) => id) }, plan: { goalId } },
-    });
+    await prisma.orm.public.PlanItem.where((row) =>
+      and(
+        row.lessonId.in(lessons.slice(4).map(({ id }) => id)),
+        row.plan.some((plan) => plan.goalId.eq(goalId)),
+      ),
+    ).updateAndCount({ completedAt: new Date(), status: "done" });
 
-    await prisma.plan.update({
-      data: {
+    await found(
+      prisma.orm.public.Plan.where({ goalId }).updateAll({
         settings: {
           lessonRedos: [
             { from: "2026-09-30", id: "again", lessonId, minutes: 4, status: "pending" },
           ],
         },
-      },
-      where: { goalId },
-    });
+      }),
+    );
 
     const stopKey = "redo:again";
 

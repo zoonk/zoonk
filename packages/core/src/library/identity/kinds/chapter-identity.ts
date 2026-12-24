@@ -1,10 +1,10 @@
 import "server-only";
 import { type LibraryIdentityCandidate } from "@zoonk/ai/tasks/identity/library-identity-subject";
-import { prisma, sql } from "@zoonk/db";
+import { listOf, or, prisma, sql } from "@zoonk/db";
 import { buildChapterIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { CHAPTER_IN_USE_SQL } from "../../_utils/content-organization";
 import { INSTRUMENT_IDENTITY_PREFIX } from "../../instruments/contract";
-import { listChapterCourses } from "../_utils/candidate-courses";
+import { listChapterCourses, withCourseTitles } from "../_utils/candidate-courses";
 import { isInRequestScope, toSharedRowsSql } from "../_utils/exact-match-scope";
 import { type ChapterIdentityRequest, type IdentityKindSearch } from "../_utils/identity-requests";
 import { CHAPTER_DOCUMENT } from "../_utils/search-documents";
@@ -17,15 +17,13 @@ async function findExactChapter({
   identityKey: string;
   request: ChapterIdentityRequest;
 }): Promise<string | null> {
-  const chapter = await prisma.chapter.findUnique({
-    select: { id: true, organizationId: true, ownerId: true, visibility: true },
-    where: {
-      languageIdentity: { identityKey, language: request.language },
-      ...(request.audience
-        ? { homeCourse: { audience: request.audience } }
-        : { OR: [{ homeCourse: null }, { homeCourse: { audience: null } }] }),
-    },
-  });
+  const chapter = await prisma.orm.public.Chapter.where({ identityKey, language: request.language })
+    .where((row) => {
+      const homeFits = row.homeCourse.some({ audience: request.audience ?? null });
+      return request.audience ? homeFits : or(row.homeCourse.none(), homeFits);
+    })
+    .select("id", "organizationId", "ownerId", "visibility")
+    .first();
 
   return chapter &&
     isInRequestScope({
@@ -80,13 +78,9 @@ async function findChapterCandidateIds({
 export async function loadChapterCandidates(
   ids: readonly string[],
 ): Promise<LibraryIdentityCandidate[]> {
-  const chapters = await prisma.chapter.findMany({
-    include: {
-      courses: { orderBy: { createdAt: "asc" }, select: { course: { select: { title: true } } } },
-      homeCourse: { select: { title: true } },
-    },
-    where: { id: { in: [...ids] } },
-  });
+  const chapters = await prisma.orm.public.Chapter.where((chapter) => chapter.id.in([...ids]))
+    .with(withCourseTitles())
+    .all();
 
   return chapters.map((chapter) => ({
     id: chapter.id,
@@ -94,7 +88,7 @@ export async function loadChapterCandidates(
       courses: listChapterCourses(chapter),
       description: chapter.description,
       level: chapter.level,
-      objectives: chapter.objectives,
+      objectives: listOf(chapter.objectives),
       targetLanguage: chapter.targetLanguage,
       title: chapter.title,
     },

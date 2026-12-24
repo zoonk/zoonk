@@ -1,10 +1,14 @@
 import "server-only";
 import {
-  AnyNull,
   type Attempt,
+  type Filter,
   type LearningEvent,
   type TransactionClient,
+  and,
+  jsonAt,
+  or,
   prisma,
+  queryRows,
   sql,
 } from "@zoonk/db";
 import { getString } from "@zoonk/utils/json";
@@ -12,12 +16,11 @@ import { LESSON_PROGRESS_WINDOW_MS, stepsOfVersion } from "../../library/lessons
 import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 
-export const LESSON_RUN_KINDS = ["lesson", "review"] as const satisfies LearningEvent["kind"][];
+const LESSON_RUN_KINDS = ["lesson", "review"] as const satisfies LearningEvent["kind"][];
 
 /** Capsule reviews name their lesson but don't complete a lesson run. */
-export const NOT_A_CAPSULE = {
-  OR: [{ lessonKind: null }, { lessonKind: { not: CAPSULE_LEDGER_KIND } }],
-};
+export const NOT_A_CAPSULE: Filter<"LearningEvent"> = (run) =>
+  or(run.lessonKind.isNull(), run.lessonKind.neq(CAPSULE_LEDGER_KIND));
 
 /** A run keeps its lesson as a plain id, so the ledger row outlives the content. */
 function getRunLessonId(run: Pick<LearningEvent, "contentIds">): string | null {
@@ -42,9 +45,9 @@ export async function findLessonRun({
   userId: string;
   client?: TransactionClient;
 }): Promise<LearningEvent | null> {
-  const run = await client.learningEvent.findFirst({
-    where: { id: runId, kind: { in: [...LESSON_RUN_KINDS] }, userId },
-  });
+  const run = await client.orm.public.LearningEvent.where((row) =>
+    and(row.id.eq(runId), row.kind.in([...LESSON_RUN_KINDS]), row.userId.eq(userId)),
+  ).first();
 
   if (!run || getRunLessonId(run) !== lessonId) {
     return null;
@@ -56,10 +59,9 @@ export async function findLessonRun({
 
   const goal =
     run.goalId &&
-    (await client.goal.findFirst({
-      select: { id: true },
-      where: { id: run.goalId, organizationId, userId },
-    }));
+    (await client.orm.public.Goal.where({ id: run.goalId, organizationId, userId })
+      .select("id")
+      .first());
 
   return goal ? run : null;
 }
@@ -69,17 +71,14 @@ export async function findLessonRun({
  * Undefined everywhere else, where every run does.
  */
 export async function findCountedGoals(
-  client: Pick<TransactionClient, "goal">,
+  client: Pick<TransactionClient, "orm">,
   { organizationId, userId }: RunsOf,
 ): Promise<string[] | undefined> {
   if (!organizationId) {
     return undefined;
   }
 
-  const goals = await client.goal.findMany({
-    select: { id: true },
-    where: { organizationId, userId },
-  });
+  const goals = await client.orm.public.Goal.where({ organizationId, userId }).select("id").all();
 
   return goals.map((goal) => goal.id);
 }
@@ -89,11 +88,15 @@ export type RunsOf = { organizationId?: string | null; userId: string };
 
 /** Locks against completion; returns false once finished so late grades cannot record an answer. */
 export async function lockOpenRun(transaction: TransactionClient, runId: string): Promise<boolean> {
-  const open = await transaction.$queryRaw<{ id: string }[]>`
+  const open = await queryRows(
+    sql`
     SELECT "id" FROM "learning_events"
     WHERE "id" = ${runId}::uuid AND "ended_at" IS NULL
     FOR SHARE
-  `;
+  `,
+    { id: "pg/text@1" },
+    transaction,
+  );
 
   return open.length > 0;
 }
@@ -108,16 +111,13 @@ export async function hasAnswerSince(
     userId,
   }: { attemptId?: string; since: Date; stepId: string; userId: string },
 ): Promise<boolean> {
-  const later = await transaction.attempt.findFirst({
-    select: { id: true },
-    where: {
-      ...NOT_MISTAKE_PRACTICE,
-      answeredAt: { gt: since },
-      stepId,
-      userId,
-      ...(attemptId && { id: { not: attemptId } }),
-    },
-  });
+  const later = await transaction.orm.public.Attempt.where(NOT_MISTAKE_PRACTICE)
+    .where((attempt) =>
+      and(attempt.answeredAt.gt(since), attempt.stepId.eq(stepId), attempt.userId.eq(userId)),
+    )
+    .with((attempts) => attemptId && attempts.where((attempt) => attempt.id.neq(attemptId)))
+    .select("id")
+    .first();
 
   return later !== null;
 }
@@ -129,14 +129,13 @@ export async function hasFinishedLesson({
 }: RunsOf & { lessonId: string }): Promise<boolean> {
   const goalIds = await findCountedGoals(prisma, learner);
 
-  const run = await prisma.learningEvent.findFirst({
-    select: { id: true },
-    where: {
-      ...lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
-      ...NOT_A_CAPSULE,
-      endedAt: { not: null },
-    },
-  });
+  const run = await prisma.orm.public.LearningEvent.where(
+    lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
+  )
+    .where(NOT_A_CAPSULE)
+    .where((row) => row.endedAt.isNotNull())
+    .select("id")
+    .first();
 
   return run !== null;
 }
@@ -155,7 +154,8 @@ export async function listFinishedLessonIds({
   const goalIds = await findCountedGoals(client, { organizationId, userId });
   const counted = goalIds ? sql`AND run.goal_id = ANY(${goalIds}::uuid[])` : sql``;
 
-  const rows = await client.$queryRaw<{ lessonId: string }[]>`
+  const rows = await queryRows(
+    sql`
     SELECT lesson.id AS "lessonId" FROM unnest(${[...lessonIds]}::text[]) AS lesson(id)
     WHERE EXISTS (
       SELECT 1 FROM learning_events run
@@ -166,7 +166,10 @@ export async function listFinishedLessonIds({
         ${counted}
         AND (run.lesson_kind IS NULL OR run.lesson_kind <> ${CAPSULE_LEDGER_KIND})
     )
-  `;
+  `,
+    { lessonId: "pg/text@1" },
+    client,
+  );
 
   return new Set(rows.map((row) => row.lessonId));
 }
@@ -175,11 +178,13 @@ export async function listFinishedLessonIds({
 export async function findOpenLessonRun({ lessonId, ...learner }: RunsOf & { lessonId: string }) {
   const goalIds = await findCountedGoals(prisma, learner);
 
-  return prisma.learningEvent.findFirst({
-    orderBy: { startedAt: "desc" },
-    select: { startedAt: true },
-    where: { ...lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }), endedAt: null },
-  });
+  return prisma.orm.public.LearningEvent.where(
+    lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
+  )
+    .where({ endedAt: null })
+    .orderBy((row) => row.startedAt.desc())
+    .select("startedAt")
+    .first();
 }
 
 type ProgressRun = Pick<LearningEvent, "contentIds" | "id" | "place" | "startedAt">;
@@ -192,13 +197,14 @@ export function lessonRunsWhere({
   goalIds?: readonly string[];
   lessonId: string;
   userId: string;
-}) {
-  return {
-    ...(goalIds && { goalId: { in: [...goalIds] } }),
-    contentIds: { equals: lessonId, path: ["lessonId"] },
-    kind: { in: [...LESSON_RUN_KINDS] },
-    userId,
-  };
+}): Filter<"LearningEvent"> {
+  return (run, tools) =>
+    and(
+      ...(goalIds ? [run.goalId.in([...goalIds])] : []),
+      jsonAt(tools, run.contentIds, ["lessonId"]).eq(lessonId),
+      run.kind.in([...LESSON_RUN_KINDS]),
+      run.userId.eq(userId),
+    );
 }
 
 /** When the learner last finished the lesson, or null if they never have. */
@@ -210,15 +216,15 @@ export async function findLastLessonFinish({
 }: RunsOf & { before?: Date; client?: TransactionClient; lessonId: string }): Promise<Date | null> {
   const goalIds = await findCountedGoals(client, learner);
 
-  const finished = await client.learningEvent.findFirst({
-    orderBy: { endedAt: "desc" },
-    select: { endedAt: true },
-    where: {
-      ...lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
-      ...NOT_A_CAPSULE,
-      endedAt: { not: null, ...(before && { lte: before }) },
-    },
-  });
+  const finished = await client.orm.public.LearningEvent.where(
+    lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
+  )
+    .where(NOT_A_CAPSULE)
+    .where((run) => run.endedAt.isNotNull())
+    .with((runs) => before && runs.where((run) => run.endedAt.lte(before)))
+    .orderBy((run) => run.endedAt.desc())
+    .select("endedAt")
+    .first();
 
   return finished?.endedAt ?? null;
 }
@@ -240,17 +246,20 @@ export async function loadVisitRuns({
   const goalIds = await findCountedGoals(prisma, learner);
   const after = progressStart(finishedAt, until);
 
-  const runs = await prisma.learningEvent.findMany({
-    orderBy: { startedAt: "asc" },
-    select: { contentIds: true, goalId: true, id: true, place: true, startedAt: true },
-    where: {
-      ...lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
-      AND: [NOT_A_CAPSULE],
-      OR: [{ startedAt: { gte: after } }, { contentIds: { not: AnyNull, path: ["guestId"] } }],
-      endedAt: null,
-      startedAt: { lte: until },
-    },
-  });
+  const runs = await prisma.orm.public.LearningEvent.where(
+    lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
+  )
+    .where(NOT_A_CAPSULE)
+    .where((row, tools) =>
+      and(
+        or(row.startedAt.gte(after), jsonAt(tools, row.contentIds, ["guestId"]).isNotNull()),
+        row.endedAt.isNull(),
+        row.startedAt.lte(until),
+      ),
+    )
+    .orderBy((row) => row.startedAt.asc())
+    .select("contentIds", "goalId", "id", "place", "startedAt")
+    .all();
 
   const guestRuns = runs.flatMap(({ contentIds, id }) => {
     const guestId = getString(contentIds, "guestId");
@@ -274,16 +283,14 @@ export async function loadProgressRuns({
 
   const after = progressStart(finished, until);
 
-  return client.learningEvent.findMany({
-    orderBy: { startedAt: "asc" },
-    select: { contentIds: true, id: true, place: true, startedAt: true },
-    where: {
-      ...lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
-      ...NOT_A_CAPSULE,
-      endedAt: null,
-      startedAt: { gte: after, lte: until },
-    },
-  });
+  return client.orm.public.LearningEvent.where(
+    lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
+  )
+    .where(NOT_A_CAPSULE)
+    .where((row) => and(row.endedAt.isNull(), row.startedAt.gte(after), row.startedAt.lte(until)))
+    .orderBy((row) => row.startedAt.asc())
+    .select("contentIds", "id", "place", "startedAt")
+    .all();
 }
 
 /** Where the lesson's progress starts: its oldest unfinished sitting this week, else until. */
@@ -310,23 +317,19 @@ export async function loadProgressAnswers({
   userId: string;
   version: number | null;
 }): Promise<(ProgressAttempt & Pick<Attempt, "id">)[]> {
-  const rows = await prisma.attempt.findMany({
-    orderBy: { answeredAt: "asc" },
-    select: {
-      answer: true,
-      answeredAt: true,
-      id: true,
-      isCorrect: true,
-      score: true,
-      stepId: true,
-    },
-    where: {
-      ...NOT_MISTAKE_PRACTICE,
-      answeredAt: { gte: since },
-      step: { lessonId, ...stepsOfVersion(version) },
-      userId,
-    },
-  });
+  const rows = await prisma.orm.public.Attempt.where(NOT_MISTAKE_PRACTICE)
+    .where((attempt, tools) =>
+      and(
+        attempt.answeredAt.gte(since),
+        attempt.step.some((step) =>
+          and(step.lessonId.eq(lessonId), stepsOfVersion(version)(step, tools)),
+        ),
+        attempt.userId.eq(userId),
+      ),
+    )
+    .orderBy((attempt) => attempt.answeredAt.asc())
+    .select("answer", "answeredAt", "id", "isCorrect", "score", "stepId")
+    .all();
 
   return rows.flatMap(({ stepId, ...row }) => (stepId ? [{ ...row, stepId }] : []));
 }
@@ -344,15 +347,13 @@ export async function hasFinishedLessonBefore(
 ): Promise<boolean> {
   const goalIds = await findCountedGoals(tx, learner);
 
-  const earlier = await tx.learningEvent.findFirst({
-    select: { id: true },
-    where: {
-      ...lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
-      ...NOT_A_CAPSULE,
-      endedAt: { not: null },
-      id: { not: runId },
-    },
-  });
+  const earlier = await tx.orm.public.LearningEvent.where(
+    lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
+  )
+    .where(NOT_A_CAPSULE)
+    .where((row) => and(row.endedAt.isNotNull(), row.id.neq(runId)))
+    .select("id")
+    .first();
 
   return earlier !== null;
 }

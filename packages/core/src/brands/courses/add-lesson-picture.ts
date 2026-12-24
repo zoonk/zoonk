@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { countRows, or, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { scopeCompanyKey } from "@zoonk/utils/identity-key";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -94,19 +94,24 @@ export async function addLessonPicture({
 
   const { lessonId, pathname } = parsed.data;
 
-  const lesson = await prisma.lesson.findFirst({
-    select: { visibility: true },
-    where: { id: lessonId, organizationId, ownerId: null },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({
+    id: lessonId,
+    organizationId,
+    ownerId: null,
+  })
+    .select("visibility")
+    .first();
 
   if (!lesson) {
     return { status: "notFound" };
   }
 
   // Theirs could be a document's file, which stays: only one nobody registered is a picture's.
-  const isDocument = await prisma.brandDocument.count({
-    where: { OR: [{ replacementUrl: pathname }, { url: pathname }] },
-  });
+  const isDocument = await countRows(
+    prisma.orm.public.BrandDocument.where((row) =>
+      or(row.replacementUrl.eq(pathname), row.url.eq(pathname)),
+    ),
+  );
 
   const blob = isDocument === 0 ? await readUploadedBlob(pathname) : null;
 
@@ -129,18 +134,16 @@ export async function addLessonPicture({
   const teamId = teamOnly ? organizationId : null;
   const file = await uploadImageFile({ image: read, readers: { ownerId: null, teamId } });
 
-  const { id } = await prisma.mediaAsset.create({
-    data: {
-      ...file,
-      kind: "image",
-      mimeType: "image/webp",
-      model: COMPANY_WRITER,
-      organizationId,
-      promptVersion: "upload",
-      reuseKey: scopeCompanyKey({ key: `image:upload:${pathname}`, organizationId, teamOnly }),
-      runId: "upload",
-      visibility: teamOnly ? "private" : "public",
-    },
+  const { id } = await prisma.orm.public.MediaAsset.create({
+    ...file,
+    kind: "image",
+    mimeType: "image/webp",
+    model: COMPANY_WRITER,
+    organizationId,
+    promptVersion: "upload",
+    reuseKey: scopeCompanyKey({ key: `image:upload:${pathname}`, organizationId, teamOnly }),
+    runId: "upload",
+    visibility: teamOnly ? "private" : "public",
   });
 
   return {

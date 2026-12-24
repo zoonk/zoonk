@@ -1,5 +1,5 @@
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
-import { prisma } from "@zoonk/db";
+import { and, found, prisma } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
@@ -7,7 +7,7 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { examStructure } from "../library/exams/_test-utils/exam-formats";
 import { thirdsMath, thirdsQuestion } from "../library/items/_test-utils/math-problems";
@@ -139,15 +139,22 @@ async function todayPractice({
 
   const skillId = fixture.skills[0]?.id ?? "";
 
+  assert(fixture.planItems[0]);
+
   const [created] = await Promise.all([
     Promise.all(
       items.map((item) => itemFixture({ content: item.content, format: item.format, skillId })),
     ),
-    prisma.planItem.update({ data: { status: "done" }, where: { id: fixture.planItems[0]?.id } }),
-    prisma.goal.update({
-      data: { details: { level: "none", purpose: "deep" } },
-      where: { id: fixture.goal.id },
-    }),
+    found(
+      prisma.orm.public.PlanItem.where({ id: fixture.planItems[0].id }).updateAll({
+        status: "done",
+      }),
+    ),
+    found(
+      prisma.orm.public.Goal.where({ id: fixture.goal.id }).updateAll({
+        details: { level: "none", purpose: "deep" },
+      }),
+    ),
     dueSkillFixture({ due: daysAgo(-10), skillId, userId: user.id }),
   ]);
 
@@ -245,9 +252,9 @@ describe("exam answer formats in practice", () => {
       oneMissed.status === "ready" ? oneMissed.feedback.explanation : null,
     );
 
-    const attempts = await prisma.attempt.findMany({
-      where: { itemId: { in: itemIds }, userId: user.id },
-    });
+    const attempts = await prisma.orm.public.Attempt.where((row) =>
+      and(row.itemId.in(itemIds), row.userId.eq(user.id)),
+    ).all();
 
     expect(attempts.map((attempt) => attempt.answer)).toStrictEqual(
       expect.arrayContaining([{ selectedIndexes: oneRight }]),
@@ -338,8 +345,10 @@ describe("exam answer formats in practice", () => {
 
     expect(gradeTypedAnswer).not.toHaveBeenCalled();
 
+    assert(itemIds[0]);
+
     await expect(
-      prisma.mistake.findFirstOrThrow({ where: { itemId: itemIds[0], userId: user.id } }),
+      prisma.orm.public.Mistake.where({ itemId: itemIds[0], userId: user.id }).firstOrThrow(),
     ).resolves.toMatchObject({ cause: "gap" });
   });
 

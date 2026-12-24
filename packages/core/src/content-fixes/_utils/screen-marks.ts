@@ -1,6 +1,6 @@
 import "server-only";
 import { isExampleQuote, isUnderlineQuote } from "@zoonk/ai/tasks/lesson-marks/mark-quotes";
-import { type StepKind, type TransactionClient } from "@zoonk/db";
+import { type StepKind, type TransactionClient, related } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import {
   type SavedStepMarks,
@@ -119,22 +119,16 @@ export async function stepMarksNeed(
   db: TransactionClient,
   { after, before, id }: { after: Json; before: Json; id: string },
 ): Promise<ContentFixMediaNeed[]> {
-  const step = await db.step.findUniqueOrThrow({
-    select: {
-      kind: true,
-      lesson: {
-        select: {
-          language: true,
-          steps: { select: { marks: true }, where: CURRENT_STEPS },
-          targetLanguage: true,
-          title: true,
-        },
-      },
-      marks: true,
-    },
-    where: { id },
-  });
+  const step = await db.orm.public.Step.where({ id })
+    .select("kind", "marks")
+    .include("lesson", (lessonRow) =>
+      lessonRow
+        .select("language", "targetLanguage", "title")
+        .include("steps", (steps) => steps.where(CURRENT_STEPS).select("marks")),
+    )
+    .firstOrThrow();
 
+  const lesson = related(step.lesson);
   const target = toMarksNeedScreen({ content: after, kind: step.kind });
   const rewritten = toMarksNeedScreen({ content: before, kind: step.kind })?.text !== target?.text;
   const kept = target && fittingQuotes(step.marks, target.text);
@@ -143,8 +137,8 @@ export async function stepMarksNeed(
     !target ||
     !kept ||
     !rewritten ||
-    step.lesson.targetLanguage ||
-    !isTaggedLesson(step.lesson.steps) ||
+    lesson.targetLanguage ||
+    !isTaggedLesson(lesson.steps) ||
     !lacksQuotes({ kept, kind: target.kind })
   ) {
     return [];
@@ -155,8 +149,8 @@ export async function stepMarksNeed(
       kept: [kept],
       key: stepMarksKey(id),
       kind: "marks",
-      language: step.lesson.language,
-      lessonTitle: step.lesson.title,
+      language: lesson.language,
+      lessonTitle: lesson.title,
       screens: [target],
     },
   ];
@@ -177,10 +171,7 @@ export async function remarkedStep(
     return null;
   }
 
-  const step = await tx.step.findUniqueOrThrow({
-    select: { kind: true, marks: true },
-    where: { id },
-  });
+  const step = await tx.orm.public.Step.where({ id }).select("kind", "marks").firstOrThrow();
 
   const text = toMarksNeedScreen({ content, kind: step.kind })?.text;
 

@@ -7,10 +7,9 @@ import { toMemoryFactView } from "./memory-fact-view";
 export async function loadMemoryExport(userId: string): Promise<MemoryExport> {
   const [profile, facts, now] = await Promise.all([
     readLearningProfile(userId),
-    prisma.memoryFact.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      where: { userId },
-    }),
+    prisma.orm.public.MemoryFact.where({ userId })
+      .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()])
+      .all(),
     getRequestInstant(),
   ]);
 

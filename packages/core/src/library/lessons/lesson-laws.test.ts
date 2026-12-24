@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -98,9 +98,10 @@ describe(linkLessonSources, () => {
       sources: [{ articles: ["4"], searchTerms: ["conflito de interesses"], sourceId: law.id }],
     });
 
-    const link = await prisma.lessonSource.findUniqueOrThrow({
-      where: { lessonId_sourceId: { lessonId: lesson.id, sourceId: law.id } },
-    });
+    const link = await prisma.orm.public.LessonSource.where({
+      lessonId: lesson.id,
+      sourceId: law.id,
+    }).firstOrThrow();
 
     expect(link.articles).toContain("Art. 4º");
 
@@ -138,9 +139,10 @@ describe(linkLessonSources, () => {
       sources: [{ articles: [], searchTerms: ["conflito de interesses"], sourceId: law.id }],
     });
 
-    const link = await prisma.lessonSource.findUniqueOrThrow({
-      where: { lessonId_sourceId: { lessonId: lesson.id, sourceId: law.id } },
-    });
+    const link = await prisma.orm.public.LessonSource.where({
+      lessonId: lesson.id,
+      sourceId: law.id,
+    }).firstOrThrow();
 
     expect(link.articles).toStrictEqual(expect.arrayContaining(["Art. 3º", "Art. 4º", "Art. 5º"]));
   });
@@ -176,9 +178,10 @@ describe(linkLessonSources, () => {
       ],
     });
 
-    const link = await prisma.lessonSource.findUniqueOrThrow({
-      where: { lessonId_sourceId: { lessonId: lesson.id, sourceId: guideline.id } },
-    });
+    const link = await prisma.orm.public.LessonSource.where({
+      lessonId: lesson.id,
+      sourceId: guideline.id,
+    }).firstOrThrow();
 
     expect(link.searchTerms).toStrictEqual(["recurrent pregnancy loss definition"]);
 
@@ -226,8 +229,8 @@ describe(linkLessonSources, () => {
       ],
     });
 
-    await prisma.source.update({
-      data: {
+    await found(
+      prisma.orm.public.Source.where({ id: guideline.id }).updateAll({
         extractedText: [
           ...history,
           filler("scope"),
@@ -235,9 +238,8 @@ describe(linkLessonSources, () => {
           `Definition. Recurrent pregnancy loss is two or more pregnancy losses confirmed by hCG. ${filler("terms")}`,
           ...treatment,
         ].join("\n\n"),
-      },
-      where: { id: guideline.id },
-    });
+      }),
+    );
 
     const { sources } = await loadLessonDocuments({
       chapterId: null,
@@ -261,8 +263,8 @@ describe(linkLessonSources, () => {
     const replacing = Promise.withResolvers<null>();
     const replaced = Promise.withResolvers<null>();
 
-    const uncommittedReplacement = prisma.$transaction(async (tx) => {
-      await tx.source.update({ data: { replacedById: next.id }, where: { id: old.id } });
+    const uncommittedReplacement = prisma.transaction(async (tx) => {
+      await found(tx.orm.public.Source.where({ id: old.id }).updateAll({ replacedById: next.id }));
       replaced.resolve(null);
       await replacing.promise;
     });
@@ -281,7 +283,7 @@ describe(linkLessonSources, () => {
     replacing.resolve(null);
     await Promise.all([uncommittedReplacement, linking]);
 
-    const links = await prisma.lessonSource.findMany({ where: { lessonId: lesson.id } });
+    const links = await prisma.orm.public.LessonSource.where({ lessonId: lesson.id }).all();
 
     expect(links.map((link) => link.sourceId)).toStrictEqual([next.id]);
   });
@@ -309,7 +311,9 @@ describe(linkLessonSources, () => {
       }),
     ).rejects.toThrow("database unavailable");
 
-    await expect(prisma.lessonSource.count({ where: { lessonId: lesson.id } })).resolves.toBe(0);
+    await expect(
+      countRows(prisma.orm.public.LessonSource.where({ lessonId: lesson.id })),
+    ).resolves.toBe(0);
   });
 });
 
@@ -355,7 +359,11 @@ describe(loadLessonLawsInput, () => {
         sourceId: upload.id,
         userId: owner.id,
       }),
-      prisma.lessonSource.create({ data: { articles: [], lessonId: linked.id, sourceId: law.id } }),
+      prisma.orm.public.LessonSource.create({
+        articles: [],
+        lessonId: linked.id,
+        sourceId: law.id,
+      }),
     ]);
 
     const inputs = await Promise.all(
@@ -366,10 +374,13 @@ describe(loadLessonLawsInput, () => {
 
     expect(inputs).toStrictEqual([null, null, null, null]);
 
-    await prisma.source.update({
-      data: { extractedText: "\f[illegible]\f", mimeType: "application/pdf", readState: "read" },
-      where: { id: upload.id },
-    });
+    await found(
+      prisma.orm.public.Source.where({ id: upload.id }).updateAll({
+        extractedText: "\f[illegible]\f",
+        mimeType: "application/pdf",
+        readState: "read",
+      }),
+    );
 
     await expect(loadLessonLawsInput(materialLesson.id)).resolves.not.toBeNull();
   });
@@ -386,7 +397,7 @@ describe(replanUnsourcedLesson, () => {
     await expect(replanUnsourcedLesson(lesson.id)).resolves.toBe(true);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      prisma.orm.public.Lesson.where({ id: lesson.id }).firstOrThrow(),
     ).resolves.toMatchObject({ specRunId: null, specStatus: "pending" });
 
     await expect(replanUnsourcedLesson(lesson.id)).resolves.toBe(false);

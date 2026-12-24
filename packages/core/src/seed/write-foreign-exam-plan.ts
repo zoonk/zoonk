@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma, toJson } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { EGE_PHYSICS, EGE_PHYSICS_SHARED_PAPER } from "./ege-physics-exam";
 
@@ -56,8 +56,8 @@ export async function writeForeignExamPlan({
   userId: string;
 }): Promise<void> {
   const [goal, plan] = await Promise.all([
-    prisma.goal.findUniqueOrThrow({ select: { language: true }, where: { id: goalId } }),
-    prisma.plan.findFirstOrThrow({ select: { graph: true, id: true }, where: { goalId } }),
+    prisma.orm.public.Goal.where({ id: goalId }).select("language").firstOrThrow(),
+    prisma.orm.public.Plan.where({ goalId }).select("graph", "id").firstOrThrow(),
   ]);
 
   const graph = isJsonObject(plan.graph) ? plan.graph : {};
@@ -69,32 +69,29 @@ export async function writeForeignExamPlan({
     );
   }
 
-  const exam = await prisma.examBlueprint.create({
-    data: {
-      ...EGE_PHYSICS,
-      country: "RU",
-      identityKey: `persona-ege-physics-${goalId}`,
-      model: "zoonk/hand-written",
-      ownerId: userId,
-      promptVersion: "seed-v2",
-      runId: "seed-v2",
-      structure: { ...EGE_PHYSICS.structure, ...EGE_PHYSICS_SHARED_PAPER },
-    },
+  const exam = await prisma.orm.public.ExamBlueprint.create({
+    ...EGE_PHYSICS,
+    country: "RU",
+    identityKey: `persona-ege-physics-${goalId}`,
+    model: "zoonk/hand-written",
+    ownerId: userId,
+    promptVersion: "seed-v2",
+    runId: "seed-v2",
+    structure: toJson({ ...EGE_PHYSICS.structure, ...EGE_PHYSICS_SHARED_PAPER }),
   });
 
   const title = "Pass the ЕГЭ physics paper";
 
-  await prisma.goal.update({
-    data: {
+  await found(
+    prisma.orm.public.Goal.where({ id: goalId }).updateAll({
       displayName: title,
       examBlueprintId: exam.id,
       kind: "exam",
       prompt: "I want to pass the ЕГЭ physics paper",
       targetDate: EXAM_DATE,
       title,
-    },
-    where: { id: goalId },
-  });
+    }),
+  );
 
   const placed = skills.map((skill) => {
     if (!isJsonObject(skill) || typeof skill.name !== "string") {
@@ -105,11 +102,12 @@ export async function writeForeignExamPlan({
     return { ...skill, area, ...(area === WRITTEN_AREA && { outcome: true }) };
   });
 
-  await prisma.plan.update({
-    data: { graph: { ...graph, skills: placed } },
-    where: { id: plan.id },
-  });
+  await found(
+    prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
+      graph: { ...graph, skills: placed },
+    }),
+  );
 
   // The release that adds exam words registers every existing learner's language this way.
-  await prisma.examBlueprintWords.create({ data: { examBlueprintId: exam.id, language: "en" } });
+  await prisma.orm.public.ExamBlueprintWords.create({ examBlueprintId: exam.id, language: "en" });
 }

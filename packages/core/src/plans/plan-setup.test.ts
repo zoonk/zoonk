@@ -1,5 +1,5 @@
 import { selectRelevantMemoryFacts } from "@zoonk/ai/tasks/memory/memory-relevance";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -72,7 +72,7 @@ async function placedGoal() {
 
   await Promise.all(
     (["beginner", "intermediate"] as const).map((level, index) =>
-      prisma.skill.update({ data: { level }, where: { id: library.skills[index]?.id } }),
+      found(prisma.orm.public.Skill.where({ id: library.skills[index]!.id }).updateAll({ level })),
     ),
   );
 
@@ -137,7 +137,7 @@ async function examInAnotherMonth() {
 }
 
 async function readSetupTasks(planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = await prisma.orm.public.Plan.where({ id: planId }).firstOrThrow();
   return plan.setupTasks;
 }
 
@@ -166,7 +166,11 @@ describe(runPlanSetupTask, () => {
     });
 
     await expect(readSetupTasks(plan.id)).resolves.toStrictEqual(["placement"]);
-    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
+
+    await expect(countRows(prisma.orm.public.PlanChange.where({ planId: plan.id }))).resolves.toBe(
+      0,
+    );
+
     expect(selectRelevantMemoryFacts).not.toHaveBeenCalled();
   });
 
@@ -184,8 +188,8 @@ describe(runPlanSetupTask, () => {
     await runPlanSetupTask({ goalId: goal.id, task: "placement" });
 
     const [testedOut, announced] = await Promise.all([
-      prisma.planItem.findMany({ where: { planId: plan.id, status: "testedOut" } }),
-      prisma.planChange.findMany({ where: { kind: "testedOut", planId: plan.id } }),
+      prisma.orm.public.PlanItem.where({ planId: plan.id, status: "testedOut" }).all(),
+      prisma.orm.public.PlanChange.where({ kind: "testedOut", planId: plan.id }).all(),
     ]);
 
     expect(testedOut.map((item) => item.skillId)).toStrictEqual([
@@ -209,9 +213,9 @@ describe(runPlanSetupTask, () => {
       setupTasks: ["placement", "notice"],
     });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      targetDate: new Date("2020-12-01T00:00:00Z"),
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ targetDate: new Date("2020-12-01T00:00:00Z") });
 
     vi.mocked(loadNoticeDay).mockRejectedValueOnce(dropped());
 
@@ -222,7 +226,7 @@ describe(runPlanSetupTask, () => {
     await runPlanSetupTask({ goalId: goal.id, task: "notice" });
     await runPlanSetupTask({ goalId: goal.id, task: "notice" });
 
-    const changes = await prisma.planChange.findMany({ where: { planId: plan.id } });
+    const changes = await prisma.orm.public.PlanChange.where({ planId: plan.id }).all();
 
     expect(changes).toMatchObject([
       {

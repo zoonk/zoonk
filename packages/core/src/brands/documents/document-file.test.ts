@@ -16,8 +16,11 @@ function fixture(name: string) {
 async function fileDocument(audience: BrandDocumentAudience) {
   const { organization } = await brandSiteFixture();
 
-  return prisma.brandDocument.create({
-    data: { audience, organizationId: organization.id, origin: "upload", title: "handbook.pdf" },
+  return prisma.orm.public.BrandDocument.create({
+    audience,
+    organizationId: organization.id,
+    origin: "upload",
+    title: "handbook.pdf",
   });
 }
 
@@ -47,9 +50,9 @@ async function send({
 
   const saved = await saveDocumentFile({ documentId: document.id, file: opened.file, readings });
 
-  const pages = await prisma.source.findMany({
-    where: { brandDocuments: { some: { documentId: document.id } } },
-  });
+  const pages = await prisma.orm.public.Source.where((row) =>
+    row.brandDocuments.some((brandDocument) => brandDocument.documentId.eq(document.id)),
+  ).all();
 
   return { pages, saved, scan: opened.file.scan };
 }

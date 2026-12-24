@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { prisma, related } from "@zoonk/db";
 import { type GoalNext } from "../goal-next-contract";
 import { loadGoalNext } from "./goal-agenda";
 
@@ -14,12 +14,12 @@ export async function loadBlockGoalNext({
   blockId: string;
   timeZone: string;
 }): Promise<{ goalId: string | null; next: GoalNext | null }> {
-  const block = await prisma.studySessionBlock.findUnique({
-    select: { session: { select: { goal: true } } },
-    where: { id: blockId },
-  });
+  const block = await prisma.orm.public.StudySessionBlock.where({ id: blockId })
+    .select("id")
+    .include("session", (session) => session.select("id").include("goal"))
+    .first();
 
-  const goal = block?.session.goal;
+  const goal = block && related(block.session).goal;
 
   return {
     goalId: goal?.id ?? null,

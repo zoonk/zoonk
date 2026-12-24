@@ -26,7 +26,7 @@ function structure(options: number | null) {
 }
 
 async function readStructure(id: string) {
-  const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id } });
+  const stored = await prisma.orm.public.ExamBlueprint.where({ id }).firstOrThrow();
   return examStructureSchema.parse(stored.structure);
 }
 

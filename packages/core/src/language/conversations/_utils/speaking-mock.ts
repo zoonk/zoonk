@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, and, prisma } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { SPEAKING_MOCK_LANGUAGE, getSpeakingMockExam } from "../../../exams/language-exam";
 import { type SpeakingMockExam, speakingMockScenarioSchema } from "../conversation-contract";
@@ -17,14 +17,14 @@ export async function findSpeakingMockSetup({
   goalId: string;
   userId: string;
 }): Promise<SpeakingMockSetup | null> {
-  const goal = await prisma.goal.findFirst({
-    where: {
-      id: goalId,
-      kind: { in: ["exam", "language"] },
-      targetLanguage: SPEAKING_MOCK_LANGUAGE,
-      userId,
-    },
-  });
+  const goal = await prisma.orm.public.Goal.where((row) =>
+    and(
+      row.id.eq(goalId),
+      row.kind.in(["exam", "language"]),
+      row.targetLanguage.eq(SPEAKING_MOCK_LANGUAGE),
+      row.userId.eq(userId),
+    ),
+  ).first();
 
   const exam = goal ? getSpeakingMockExam(goal) : null;
 
@@ -45,18 +45,17 @@ export async function findWaitingSpeakingMock({
   goal,
   level,
 }: SpeakingMockSetup): Promise<{ id: string } | null> {
-  const waiting = await prisma.languageConversation.findMany({
-    orderBy: { createdAt: "asc" },
-    select: { id: true, scenario: true },
-    where: {
-      goalId: goal.id,
-      kind: "speakingMock",
-      level,
-      startedAt: null,
-      status: "ready",
-      userId: goal.userId,
-    },
-  });
+  const waiting = await prisma.orm.public.LanguageConversation.where({
+    goalId: goal.id,
+    kind: "speakingMock",
+    level,
+    startedAt: null,
+    status: "ready",
+    userId: goal.userId,
+  })
+    .orderBy((row) => row.createdAt.asc())
+    .select("id", "scenario")
+    .all();
 
   return waiting.find((row) => isMockFor({ exam, scenario: row.scenario })) ?? null;
 }

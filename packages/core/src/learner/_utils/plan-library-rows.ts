@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, prisma, related } from "@zoonk/db";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import {
   type LessonSkillRow,
@@ -31,32 +31,36 @@ async function loadItemSkillRows({
     () =>
       lessonIds.length === 0
         ? []
-        : tx.lessonSkill.findMany({
-            orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
-            select: { lesson: { select: { homeChapterId: true } }, lessonId: true, skillId: true },
-            where: { lessonId: { in: [...lessonIds] } },
-          }),
+        : tx.orm.public.LessonSkill.where((row) => row.lessonId.in([...lessonIds]))
+            .orderBy([(row) => row.createdAt.asc(), (row) => row.skillId.asc()])
+            .select("lessonId", "skillId")
+            .include("lesson", (rows) => rows.select("homeChapterId"))
+            .all(),
     () =>
       chapterIds.length === 0
         ? []
-        : tx.chapterLesson.findMany({
-            orderBy: { position: "asc" },
-            select: {
-              chapterId: true,
-              lesson: {
-                select: {
-                  skills: {
-                    orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
-                    select: { skillId: true },
-                  },
-                },
-              },
-            },
-            where: { chapterId: { in: [...chapterIds] } },
-          }),
+        : tx.orm.public.ChapterLesson.where((row) => row.chapterId.in([...chapterIds]))
+            .orderBy((row) => row.position.asc())
+            .select("chapterId")
+            .include("lesson", (rows) =>
+              rows
+                .select("id")
+                .include("skills", (skills) =>
+                  skills
+                    .orderBy([(skill) => skill.createdAt.asc(), (skill) => skill.skillId.asc()])
+                    .select("skillId"),
+                ),
+            )
+            .all(),
   );
 
-  return { chapterLessons, lessonSkills };
+  return {
+    chapterLessons: chapterLessons.map((row) => ({
+      ...row,
+      lesson: { skills: related(row.lesson).skills },
+    })),
+    lessonSkills: lessonSkills.map((row) => ({ ...row, lesson: related(row.lesson) })),
+  };
 }
 
 function toLessonSkills({
@@ -88,14 +92,13 @@ async function readSharedItemSkillRows({
     getLessonHomeChapterRows(toIdKey(lessonIds)),
     chapterIds.length === 0
       ? []
-      : prisma.chapterLesson.findMany({
-          orderBy: { position: "asc" },
-          select: { chapterId: true, lessonId: true },
-          where: { chapterId: { in: [...chapterIds] } },
-        }),
+      : prisma.orm.public.ChapterLesson.where((row) => row.chapterId.in([...chapterIds]))
+          .orderBy((row) => row.position.asc())
+          .select("chapterId", "lessonId")
+          .all(),
   ]);
 
-  const placedRows = await getLessonSkillRows(toIdKey(placements.map((row) => row.lessonId)));
+  const placedRows = await getLessonSkillRows(toIdKey(placements.map(({ lessonId }) => lessonId)));
   const skillsOf = Map.groupBy(placedRows, (row) => row.lessonId);
 
   return {
@@ -133,28 +136,27 @@ export async function readSurvivorOf(
 export function readChapterTitles(chapterIds: readonly string[], from: LibrarySource) {
   return from === "shared"
     ? getChapterTitleRows(toIdKey(chapterIds))
-    : from.chapter.findMany({
-        select: { id: true, title: true },
-        where: { id: { in: [...chapterIds] } },
-      });
+    : from.orm.public.Chapter.where((row) => row.id.in([...chapterIds]))
+        .select("id", "title")
+        .all();
 }
 
 export function readSkillEdges(skillIds: readonly string[], from: LibrarySource) {
   return from === "shared"
     ? getSkillPrerequisiteRows(toIdKey(skillIds))
-    : from.skillPrerequisite.findMany({
-        select: { prerequisiteId: true, skillId: true },
-        where: { prerequisiteId: { in: [...skillIds] }, skillId: { in: [...skillIds] } },
-      });
+    : from.orm.public.SkillPrerequisite.where((row) =>
+        and(row.prerequisiteId.in([...skillIds]), row.skillId.in([...skillIds])),
+      )
+        .select("prerequisiteId", "skillId")
+        .all();
 }
 
 export function readSkillLevels(skillIds: readonly string[], from: LibrarySource) {
   return from === "shared"
     ? getSkillLevelRows(toIdKey(skillIds))
-    : from.skill.findMany({
-        select: { cefrLevel: true, id: true, level: true },
-        where: { id: { in: [...skillIds] } },
-      });
+    : from.orm.public.Skill.where((row) => row.id.in([...skillIds]))
+        .select("cefrLevel", "id", "level")
+        .all();
 }
 
 export async function readSkillPrerequisiteMap(

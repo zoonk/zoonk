@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
@@ -80,9 +80,11 @@ describe(syncCurrentUserAppleSubscription, () => {
     await syncCurrentUserAppleSubscription({ signedTransaction: "plus" });
 
     await expect(
-      prisma.followUp.findFirst({
-        where: { key: goal.id, kind: "prepareMockSupply", userId: user.id },
-      }),
+      prisma.orm.public.FollowUp.where({
+        key: goal.id,
+        kind: "prepareMockSupply",
+        userId: user.id,
+      }).first(),
     ).resolves.toMatchObject({ input: { examBlueprintId: null, goalId: goal.id, later: true } });
   });
 
@@ -136,7 +138,7 @@ describe(syncCurrentUserAppleSubscription, () => {
     ).rejects.toMatchObject({ reason: "accountMismatch" });
 
     await expect(
-      prisma.subscription.count({ where: { provider: "apple", referenceId: user.id } }),
+      countRows(prisma.orm.public.Subscription.where({ provider: "apple", referenceId: user.id })),
     ).resolves.toBe(0);
   });
 
@@ -220,9 +222,12 @@ describe(syncCurrentUserAppleSubscription, () => {
     });
 
     await expect(
-      prisma.subscription.count({
-        where: { provider: "apple", providerSubscriptionId: originalTransactionId },
-      }),
+      countRows(
+        prisma.orm.public.Subscription.where({
+          provider: "apple",
+          providerSubscriptionId: originalTransactionId,
+        }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -252,7 +257,7 @@ describe(syncCurrentUserAppleSubscription, () => {
 describe(processAppleSubscriptionNotification, () => {
   it("acknowledges notifications for a deleted account without recreating it", async () => {
     const user = await userFixture();
-    await prisma.user.delete({ where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).deleteAll());
 
     vi.mocked(getAppleSubscriptionFromNotification).mockResolvedValue(
       makeAppleSubscription({ accountToken: user.id, overrides: { eventId: randomUUID() } }),
@@ -262,7 +267,7 @@ describe(processAppleSubscriptionNotification, () => {
       processAppleSubscriptionNotification({ signedPayload: "signed-notification" }),
     ).resolves.toBeNull();
 
-    await expect(prisma.user.findUnique({ where: { id: user.id } })).resolves.toBeNull();
+    await expect(prisma.orm.public.User.where({ id: user.id }).first()).resolves.toBeNull();
   });
 
   it("rejects reconciliation when account deletion wins after reference resolution", async () => {
@@ -274,19 +279,19 @@ describe(processAppleSubscriptionNotification, () => {
       throw new Error("Expected the test product to be supported");
     }
 
-    await prisma.user.delete({ where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).deleteAll());
 
     await expect(
       reconcileAppleSubscription({ product, referenceId: user.id, verifiedSubscription }),
     ).rejects.toThrow("Cannot lock a missing learner");
 
     await expect(
-      prisma.subscription.count({
-        where: {
+      countRows(
+        prisma.orm.public.Subscription.where({
           provider: "apple",
           providerSubscriptionId: verifiedSubscription.originalTransactionId,
-        },
-      }),
+        }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -302,18 +307,21 @@ describe(processAppleSubscriptionNotification, () => {
     vi.mocked(getAppleSubscriptionFromNotification).mockResolvedValue(verifiedSubscription);
 
     await processAppleSubscriptionNotification({ signedPayload: "initial-notification" });
-    await prisma.subscription.deleteMany({ where: { referenceId: user.id } });
+    await prisma.orm.public.Subscription.where({ referenceId: user.id }).deleteAndCount();
 
     await expect(
       processAppleSubscriptionNotification({ signedPayload: "racing-notification" }),
     ).resolves.toMatchObject({ referenceId: user.id });
 
-    await prisma.user.delete({ where: { id: user.id } });
+    await found(prisma.orm.public.User.where({ id: user.id }).deleteAll());
 
     await expect(
-      prisma.subscription.count({
-        where: { provider: "apple", providerSubscriptionId: originalTransactionId },
-      }),
+      countRows(
+        prisma.orm.public.Subscription.where({
+          provider: "apple",
+          providerSubscriptionId: originalTransactionId,
+        }),
+      ),
     ).resolves.toBe(0);
   });
 

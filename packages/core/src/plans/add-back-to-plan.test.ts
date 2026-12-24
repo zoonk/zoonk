@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
@@ -21,8 +21,14 @@ async function readPlan(goalId: string) {
 }
 
 function readStatuses(goalId: string) {
-  return prisma.planItem
-    .findMany({ orderBy: { position: "asc" }, where: { kind: "lesson", plan: { goalId } } })
+  return prisma.orm.public.PlanItem.where((row) =>
+    and(
+      row.kind.eq("lesson"),
+      row.plan.some((entry) => entry.goalId.eq(goalId)),
+    ),
+  )
+    .orderBy((row) => row.position.asc())
+    .all()
     .then((items) => new Map(items.map(({ lessonId, status }) => [lessonId, status])));
 }
 
@@ -156,8 +162,8 @@ describe(addBackToPlan, () => {
       status: "notFound",
     });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      version: plan.version,
-    });
+    await expect(
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ version: plan.version });
   });
 });

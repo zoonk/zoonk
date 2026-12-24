@@ -36,10 +36,11 @@ async function takeBackAddedFact({
   transaction: TransactionClient;
   userId: string;
 }) {
-  const { count } = await transaction.memoryFact.updateMany({
-    data: { deletedAt: new Date(), status: "deleted" },
-    where: { id: factId, status: "active", userId },
-  });
+  const count = await transaction.orm.public.MemoryFact.where({
+    id: factId,
+    status: "active",
+    userId,
+  }).updateAndCount({ deletedAt: new Date(), status: "deleted" });
 
   if (count === 0) {
     throw new MemoryUndoConflictError();
@@ -59,17 +60,19 @@ async function restoreReplacedFact({
   transaction: TransactionClient;
   userId: string;
 }): Promise<MemoryFact> {
-  const { count } = await transaction.memoryFact.updateMany({
-    data: { status: "active", supersededById: null },
-    where: { id: previousFactId, status: "superseded", supersededById: factId, userId },
-  });
+  const count = await transaction.orm.public.MemoryFact.where({
+    id: previousFactId,
+    status: "superseded",
+    supersededById: factId,
+    userId,
+  }).updateAndCount({ status: "active", supersededById: null });
 
   if (count === 0) {
     throw new MemoryUndoConflictError();
   }
 
   await takeBackAddedFact({ factId, transaction, userId });
-  return transaction.memoryFact.findUniqueOrThrow({ where: { id: previousFactId } });
+  return transaction.orm.public.MemoryFact.where({ id: previousFactId }).firstOrThrow();
 }
 
 async function restoreRemovedFact({
@@ -153,7 +156,7 @@ export async function undoMemoryChanges(input: MemoryUndoInput): Promise<MemoryU
   }
 
   const result = await prisma
-    .$transaction(async (transaction) => {
+    .transaction(async (transaction) => {
       await markLearnerChanged(transaction, { planInputs: false, userId });
       return undoInOrder({ changes: input.changes, transaction, userId });
     })

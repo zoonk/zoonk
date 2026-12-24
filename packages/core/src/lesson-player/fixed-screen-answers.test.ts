@@ -1,4 +1,4 @@
-import { type Step, prisma } from "@zoonk/db";
+import { type Step, countRows, found, prisma } from "@zoonk/db";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -45,7 +45,7 @@ async function fixScreen({
   decidedAt?: Date;
   step: Pick<Step, "content" | "id" | "lessonId">;
 }) {
-  await prisma.step.update({ data: { content }, where: { id: step.id } });
+  await found(prisma.orm.public.Step.where({ id: step.id }).updateAll({ content }));
 
   await appliedFixFixture({
     changes: [
@@ -88,8 +88,8 @@ async function startRun(lessonId: string) {
 
 async function savedAnswers({ stepId, userId }: { stepId: string; userId: string }) {
   const [attempts, mistakes] = await Promise.all([
-    prisma.attempt.count({ where: { stepId, userId } }),
-    prisma.mistake.count({ where: { stepId, userId } }),
+    countRows(prisma.orm.public.Attempt.where({ stepId, userId })),
+    countRows(prisma.orm.public.Mistake.where({ stepId, userId })),
   ]);
 
   return { attempts, mistakes };
@@ -164,10 +164,11 @@ describe("answers to a screen fixed during the run", () => {
       const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
       mockSession(user.id);
 
-      await prisma.sentence.update({
-        data: { sentence: "How much is the monthly rent?" },
-        where: { id: sentence.id },
-      });
+      await found(
+        prisma.orm.public.Sentence.where({ id: sentence.id }).updateAll({
+          sentence: "How much is the monthly rent?",
+        }),
+      );
 
       await appliedFixFixture({
         changes: [
@@ -214,14 +215,13 @@ describe("answers to a screen fixed during the run", () => {
     const run = await startRun(lesson.id);
     const translation = stepOfKind(steps, "translation");
 
-    await prisma.step.updateMany({
-      data: { retiredAt: new Date() },
-      where: { lessonId: lesson.id },
+    await prisma.orm.public.Step.where({ lessonId: lesson.id }).updateAndCount({
+      retiredAt: new Date(),
     });
 
-    await prisma.lessonWord.delete({
-      where: { lessonId_wordId: { lessonId: lesson.id, wordId: word.id } },
-    });
+    await found(
+      prisma.orm.public.LessonWord.where({ lessonId: lesson.id, wordId: word.id }).deleteAll(),
+    );
 
     await expect(
       answer({
@@ -242,20 +242,20 @@ describe("answers to a screen fixed during the run", () => {
     const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
     mockSession(user.id);
 
-    const other = await prisma.word.create({
-      data: { organizationId: word.organizationId, targetLanguage: "en", word: "lease" },
+    const other = await prisma.orm.public.Word.create({
+      organizationId: word.organizationId,
+      targetLanguage: "en",
+      word: "lease",
     });
 
-    await prisma.lessonWord.create({
-      data: {
-        lessonId: lesson.id,
-        model: "test",
-        position: 1,
-        promptVersion: "test",
-        runId: "test",
-        translation: "contrato",
-        wordId: other.id,
-      },
+    await prisma.orm.public.LessonWord.create({
+      lessonId: lesson.id,
+      model: "test",
+      position: 1,
+      promptVersion: "test",
+      runId: "test",
+      translation: "contrato",
+      wordId: other.id,
     });
 
     const lessonWordFix = (wordId: string) =>

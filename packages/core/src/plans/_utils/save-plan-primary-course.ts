@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, found } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { courseContentLanguage } from "../../courses/_utils/course-edition-family";
 import { isOpeningStarted } from "../../goals/_utils/ready-opening";
@@ -37,11 +37,10 @@ async function getLocalizedCourseGoalName({
 
   // The plan write holds the learner lock. Read the current name in case the learner renamed it while planning.
   const [course, current] = await Promise.all([
-    tx.course.findUnique({ select: { language: true, title: true }, where: { id: courseId } }),
-    tx.goal.findUniqueOrThrow({
-      select: { displayName: true, prompt: true, title: true },
-      where: { id: goal.id },
-    }),
+    tx.orm.public.Course.where({ id: courseId }).select("language", "title").first(),
+    tx.orm.public.Goal.where({ id: goal.id })
+      .select("displayName", "prompt", "title")
+      .firstOrThrow(),
   ]);
 
   if (
@@ -76,10 +75,9 @@ async function getNewOpening({
     return {};
   }
 
-  const current = await tx.goal.findUniqueOrThrow({
-    select: { openingStartedAt: true },
-    where: { id: goal.id },
-  });
+  const current = await tx.orm.public.Goal.where({ id: goal.id })
+    .select("openingStartedAt")
+    .firstOrThrow();
 
   if (isOpeningStarted(current)) {
     return {};
@@ -90,7 +88,7 @@ async function getNewOpening({
         openingLessonId: replacementOpening.lessonId,
         openingSkill: { ...replacementOpening.skill, audience: replacementAudience },
       }
-    : { openingLessonId: null, openingSkill: DbNull };
+    : { openingLessonId: null, openingSkill: null };
 }
 
 export async function savePlanPrimaryCourse({
@@ -127,8 +125,8 @@ export async function savePlanPrimaryCourse({
   const changesAudience = audience !== undefined && audience !== goal.audience;
 
   if (changesCourse || localizedName || replacementOpening || changesAudience) {
-    await tx.goal.update({
-      data: {
+    await found(
+      tx.orm.public.Goal.where({ id: goal.id }).updateAll({
         audience,
         ...localizedName,
         ...(changesCourse && { primaryCourseId }),
@@ -147,8 +145,7 @@ export async function savePlanPrimaryCourse({
           replacementOpening,
           tx,
         })),
-      },
-      where: { id: goal.id },
-    });
+      }),
+    );
   }
 }

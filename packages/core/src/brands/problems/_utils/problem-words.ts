@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { queryRows, sql } from "@zoonk/db";
 import { LIST_PAGE_SIZE, countPages, getPageOffset } from "../../_utils/list-page";
 import { problemRoots } from "./merged-problems";
 
@@ -6,16 +6,6 @@ export type ProblemWords = {
   askedAt: string;
   id: string;
   person: { id: string; image: string | null; name: string };
-  words: string;
-};
-
-type WordsRow = {
-  askedAt: Date;
-  id: string;
-  image: string | null;
-  name: string;
-  total: number;
-  userId: string;
   words: string;
 };
 
@@ -33,7 +23,8 @@ export async function listWords({
   page: number;
   problemId: string;
 }): Promise<{ pages: number; words: ProblemWords[] }> {
-  const rows = await prisma.$queryRaw<WordsRow[]>`
+  const rows = await queryRows(
+    sql`
     SELECT *, (count(*) OVER ())::int AS total FROM (
       SELECT DISTINCT ON (draft.user_id)
         draft.id,
@@ -57,7 +48,17 @@ export async function listWords({
     ) latest
     ORDER BY "askedAt" DESC, id
     LIMIT ${LIST_PAGE_SIZE} OFFSET ${getPageOffset(page)}
-  `;
+  `,
+    {
+      askedAt: "pg/timestamp-date@1",
+      id: "pg/text@1",
+      image: { codecId: "pg/text@1", nullable: true },
+      name: "pg/text@1",
+      total: "pg/int4@1",
+      userId: "pg/text@1",
+      words: "pg/text@1",
+    },
+  );
 
   return {
     pages: countPages(rows[0]?.total ?? 0),

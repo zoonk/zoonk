@@ -59,6 +59,8 @@ export const staffSearchUsersSchema = z.strictObject({
 
 export type StaffFilter = z.infer<typeof staffFilterSchema>;
 
+export const VALUE_DOES_NOT_FIT = "A value in this request doesn't fit its column.";
+
 export class StaffInputError extends Error {
   override name = "StaffInputError";
 }

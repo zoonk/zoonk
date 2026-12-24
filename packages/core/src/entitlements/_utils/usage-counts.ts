@@ -1,4 +1,4 @@
-import { type TransactionClient, USAGE_KINDS, type UsageKind } from "@zoonk/db";
+import { type TransactionClient, USAGE_KINDS, type UsageKind, and, or } from "@zoonk/db";
 import { getCallExposureMicros } from "../../language/conversations/_utils/live-call-money";
 import { FREE_LESSON_LIMIT, USAGE_WINDOW_MS } from "../limits";
 import { countActiveGoals } from "./active-goals-left";
@@ -76,38 +76,35 @@ export async function loadUsageTotals({
 }): Promise<UsageTotals> {
   const starts = getUsagePeriodStarts(now);
 
-  const active = {
-    OR: includeReservations
-      ? [{ expiresAt: null }, { expiresAt: { gt: now } }]
-      : [{ expiresAt: null }],
-    releasedAt: null,
-    sponsorOrganizationId: sponsorId,
-    userId,
-  };
+  const records = client.orm.public.UsageRecord.where({ sponsorOrganizationId: sponsorId, userId });
+
+  const active = records.where((row) =>
+    and(
+      row.releasedAt.isNull(),
+      includeReservations
+        ? or(row.expiresAt.isNull(), row.expiresAt.gt(now))
+        : row.expiresAt.isNull(),
+    ),
+  );
 
   const [allTime, rolling, today, activeGoals, connections, spend] = await Promise.all([
-    client.usageRecord.groupBy({
-      _count: { id: true },
-      _max: { createdAt: true },
-      by: ["kind", "generated"],
-      where: active,
-    }),
+    active
+      .groupBy("kind", "generated")
+      .aggregate((group) => ({ count: group.count(), lastUsedAt: group.max("createdAt") })),
     loadRollingUsage({ client, includeReservations, now, sponsorId, userId }),
-    client.usageRecord.groupBy({
-      _count: { id: true },
-      _sum: { seconds: true },
-      by: ["kind"],
-      where: { ...active, createdAt: { gte: starts.day } },
-    }),
+    active
+      .where((row) => row.createdAt.gte(starts.day))
+      .groupBy("kind")
+      .aggregate((group) => ({ count: group.count(), seconds: group.sum("seconds") })),
     countActiveGoals({ db: client, sponsorId, userId }),
-    client.liveCallConnection.findMany({
-      orderBy: { createdAt: "desc" },
-      where: { createdAt: { gt: starts.rolling30Days }, userId },
-    }),
-    client.usageRecord.aggregate({
-      _sum: { costMicros: true },
-      where: { createdAt: { gte: starts.day }, sponsorOrganizationId: sponsorId, userId },
-    }),
+    client.orm.public.LiveCallConnection.where((row) =>
+      and(row.createdAt.gt(starts.rolling30Days), row.userId.eq(userId)),
+    )
+      .orderBy((row) => row.createdAt.desc())
+      .all(),
+    records
+      .where((row) => row.createdAt.gte(starts.day))
+      .aggregate((total) => ({ costMicros: total.sum("costMicros") })),
   ]);
 
   const dayOf = new Map(today.map((group) => [group.kind, group]));
@@ -123,15 +120,15 @@ export async function loadUsageTotals({
       return [
         kind,
         {
-          day: day?._count.id ?? 0,
+          day: day?.count ?? 0,
           generatedTotal: groups
             .filter((group) => group.generated)
-            .reduce((sum, group) => sum + group._count.id, 0),
-          lastUsedAt: getLatest(groups.map((group) => group._max.createdAt)),
+            .reduce((sum, group) => sum + group.count, 0),
+          lastUsedAt: getLatest(groups.map((group) => group.lastUsedAt)),
           rollingClaims: window?.claims ?? [],
           secondsLast30Days: window?.seconds ?? 0,
-          secondsToday: day?._sum.seconds ?? 0,
-          total: groups.reduce((sum, group) => sum + group._count.id, 0),
+          secondsToday: day?.seconds ?? 0,
+          total: groups.reduce((sum, group) => sum + group.count, 0),
           usedLast30Days: window?.count ?? 0,
         },
       ];
@@ -151,7 +148,7 @@ export async function loadUsageTotals({
       latestPrepared: (rolling.get("lessonPreparation")?.claims ?? []).map((row) => row.at),
       prepared: rolling.get("lessonPreparation")?.count ?? 0,
     },
-    spentTodayMicros: spend._sum.costMicros ?? 0,
+    spentTodayMicros: spend.costMicros ?? 0,
   };
 }
 

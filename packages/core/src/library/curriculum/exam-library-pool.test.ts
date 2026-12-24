@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   chapterSkillFixture,
@@ -129,7 +129,9 @@ describe("an exam's reusable Library skill pool", () => {
 
     await Promise.all([
       chapterSkillFixture({ chapterId: chapter.id, skillId: skill.id }),
-      prisma.lesson.update({ data: { visibility: "private" }, where: { id: lessons[1]!.id } }),
+      found(
+        prisma.orm.public.Lesson.where({ id: lessons[1]!.id }).updateAll({ visibility: "private" }),
+      ),
       ...lessons
         .slice(0, 2)
         .map((lesson, position) =>
@@ -216,13 +218,11 @@ describe("sizes count the lessons chapters teach an exam goal", () => {
     await Promise.all([
       chapterSkillFixture({ chapterId: physicsChapter.id, skillId: applied.id }),
       chapterSkillFixture({ chapterId: mathChapter.id, skillId: foundation.id }),
-      prisma.courseChapter.create({
-        data: {
-          chapterId: mathChapter.id,
-          courseId: mathematics.id,
-          level: "beginner",
-          position: 0,
-        },
+      prisma.orm.public.CourseChapter.create({
+        chapterId: mathChapter.id,
+        courseId: mathematics.id,
+        level: "beginner",
+        position: 0,
       }),
       ...physicsLessons.map((lesson, position) =>
         chapterLessonFixture({ chapterId: physicsChapter.id, lessonId: lesson.id, position }),
@@ -231,8 +231,9 @@ describe("sizes count the lessons chapters teach an exam goal", () => {
         chapterLessonFixture({ chapterId: mathChapter.id, lessonId: lesson.id, position }),
       ),
       lessonSkillFixture({ lessonId: quick.id, skillId: foundation.id }),
-      prisma.skillPrerequisite.create({
-        data: { prerequisiteId: foundation.id, skillId: applied.id },
+      prisma.orm.public.SkillPrerequisite.create({
+        prerequisiteId: foundation.id,
+        skillId: applied.id,
       }),
     ]);
 
@@ -289,8 +290,9 @@ describe("sizes count the lessons chapters teach an exam goal", () => {
       ...mathLessons
         .slice(0, 2)
         .map((lesson) => lessonSkillFixture({ lessonId: lesson.id, skillId: foundation.id })),
-      prisma.skillPrerequisite.create({
-        data: { prerequisiteId: foundation.id, skillId: applied.id },
+      prisma.orm.public.SkillPrerequisite.create({
+        prerequisiteId: foundation.id,
+        skillId: applied.id,
       }),
     ]);
 

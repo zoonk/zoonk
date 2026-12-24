@@ -1,5 +1,5 @@
 import "server-only";
-import { type MemoryCategory, type TransactionClient } from "@zoonk/db";
+import { type Filter, type MemoryCategory, type TransactionClient, and } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isMemoryEnabled } from "./_utils/memory-access";
 import { currentFactsWhere } from "./_utils/memory-fact-view";
@@ -12,13 +12,16 @@ const FACT_REST_DAYS = 14;
  * Only what the learner said about their own life, never a study pattern, a preference or a
  * sensitive fact.
  */
-function callFactsWhere({ now, userId }: { now: Date; userId: string }) {
-  return {
-    ...currentFactsWhere({ now, userId }),
-    category: { in: CALL_FACT_CATEGORIES },
-    origin: "said" as const,
-    sensitive: false,
-  };
+function callFactsWhere({ now, userId }: { now: Date; userId: string }): Filter<"MemoryFact"> {
+  const isCurrent = currentFactsWhere({ now, userId });
+
+  return (fact, tools) =>
+    and(
+      isCurrent(fact, tools),
+      fact.category.in(CALL_FACT_CATEGORIES),
+      fact.origin.eq("said"),
+      fact.sensitive.eq(false),
+    );
 }
 
 function findLastPracticeCall({
@@ -28,11 +31,10 @@ function findLastPracticeCall({
   transaction: TransactionClient;
   userId: string;
 }) {
-  return transaction.languageConversation.findFirst({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { memoryFactId: true },
-    where: { kind: "practice", userId },
-  });
+  return transaction.orm.public.LanguageConversation.where({ kind: "practice", userId })
+    .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+    .select("memoryFactId")
+    .first();
 }
 
 function findRestedFact({
@@ -46,14 +48,15 @@ function findRestedFact({
 }) {
   const restedSince = new Date(now.getTime() - FACT_REST_DAYS * MS_PER_DAY);
 
-  return transaction.memoryFact.findFirst({
-    orderBy: [{ expiresAt: { nulls: "last", sort: "asc" } }, { createdAt: "desc" }, { id: "desc" }],
-    select: { id: true },
-    where: {
-      ...callFactsWhere({ now, userId }),
-      conversations: { none: { createdAt: { gte: restedSince } } },
-    },
-  });
+  return transaction.orm.public.MemoryFact.where(callFactsWhere({ now, userId }))
+    .where((row) => row.conversations.none((entry) => entry.createdAt.gte(restedSince)))
+    .orderBy([
+      (row) => row.expiresAt.asc({ nulls: "last" }),
+      (row) => row.createdAt.desc(),
+      (row) => row.id.desc(),
+    ])
+    .select("id")
+    .first();
 }
 
 /**
@@ -102,13 +105,10 @@ export async function readCallNote({
 }): Promise<string | undefined> {
   const [enabled, fact] = await Promise.all([
     isMemoryEnabled(userId, transaction),
-    transaction.memoryFact.findFirst({
-      select: { statement: true },
-      where: {
-        ...callFactsWhere({ now, userId }),
-        conversations: { some: { id: conversationId } },
-      },
-    }),
+    transaction.orm.public.MemoryFact.where(callFactsWhere({ now, userId }))
+      .where((row) => row.conversations.some((entry) => entry.id.eq(conversationId)))
+      .select("statement")
+      .first(),
   ]);
 
   return enabled ? fact?.statement : undefined;

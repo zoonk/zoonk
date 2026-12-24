@@ -1,5 +1,13 @@
 import "server-only";
-import { type Goal, type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Goal,
+  type StudySessionBlock,
+  type TransactionClient,
+  and,
+  prisma,
+  queryRows,
+  sql,
+} from "@zoonk/db";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { findActiveSubscriptionForUser } from "../../auth/subscription";
 import { listPracticeWritingTasks } from "../../exams/essays/_utils/practice-writing-tasks";
@@ -132,11 +140,15 @@ async function loadLongTaskRecords({
   goalId: string;
   weekStart: Date;
 }): Promise<LongTaskRecord[]> {
-  const rows = await client.$queryRaw<{ localDate: Date; task: unknown }[]>`
+  const rows = await queryRows(
+    sql`
     SELECT b.payload -> 'longTask' AS task, s.local_date AS "localDate"
     FROM study_session_blocks b JOIN study_sessions s ON s.id = b.session_id
     WHERE s.goal_id = ${goalId}::uuid AND b.payload ? 'longTask'
-  `;
+  `,
+    { localDate: "zoonk/day@1", task: "pg/jsonb@1" },
+    client,
+  );
 
   return rows.flatMap(({ localDate, task }) => {
     const { data } = longTaskSchema.safeParse(task);
@@ -216,20 +228,24 @@ async function loadActiveBlocks({
   client: StopClient;
   goalId: string;
 }): Promise<ActiveBlock[]> {
-  const blocks = await client.studySessionBlock.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: {
-      estimatedMinutes: true,
-      id: true,
-      kind: true,
-      lessonId: true,
-      payload: true,
-      sessionId: true,
-      startedAt: true,
-      status: true,
-    },
-    where: { session: { goalId }, status: "active" },
-  });
+  const blocks = await client.orm.public.StudySessionBlock.where((row) =>
+    and(
+      row.session.some((session) => session.goalId.eq(goalId)),
+      row.status.eq("active"),
+    ),
+  )
+    .orderBy([(row) => row.createdAt.desc(), (row) => row.id.desc()])
+    .select(
+      "estimatedMinutes",
+      "id",
+      "kind",
+      "lessonId",
+      "payload",
+      "sessionId",
+      "startedAt",
+      "status",
+    )
+    .all();
 
   return blocks.map((block) => ({ ...block, payload: readBlockPayload(block) }));
 }

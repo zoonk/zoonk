@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, queryRows, sql } from "@zoonk/db";
 import { loadCoursePlacementPlan } from "../../_utils/goal-skill-graph";
 import { COURSE_QUESTION_LIMIT } from "../course-search";
 import { getTestMinutes } from "../test-minutes";
@@ -12,9 +12,12 @@ export async function loadCoursePlacementTopics(goalId: string, tx?: Transaction
 
 /** No plan yet, or the empty one goal creation saves before its build replaces it. */
 async function isPlanPending(goalId: string): Promise<boolean> {
-  const [plan] = await prisma.$queryRaw<{ pending: boolean }[]>`
+  const [plan] = await queryRows(
+    sql`
     SELECT build_failed_at IS NULL AND COALESCE(graph -> 'skills', '[]'::jsonb) = '[]'::jsonb AS pending
-    FROM plans WHERE goal_id = ${goalId}::uuid`;
+    FROM plans WHERE goal_id = ${goalId}::uuid`,
+    { pending: "pg/bool@1" },
+  );
 
   return plan?.pending ?? true;
 }

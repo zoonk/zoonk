@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, and, found, foundOrNull } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { normalizeString } from "@zoonk/utils/string";
 import { getAvailableCourseSlug } from "../_utils/available-course-slug";
@@ -39,16 +39,17 @@ function named(title: string) {
 
 /** Editions of one instrument are a family, so each finds the others' languages. */
 async function findFamilyId(tx: TransactionClient, instrument: InstrumentId): Promise<string> {
-  const edition = await tx.course.findFirst({
-    select: { familyId: true },
-    where: { familyId: { not: null }, instrument },
-  });
+  const edition = await tx.orm.public.Course.where((row) =>
+    and(row.familyId.isNotNull(), row.instrument.eq(instrument)),
+  )
+    .select("familyId")
+    .first();
 
   if (edition?.familyId) {
     return edition.familyId;
   }
 
-  const family = await tx.courseFamily.create({ data: {} });
+  const family = await tx.orm.public.CourseFamily.create({});
   return family.id;
 }
 
@@ -64,26 +65,28 @@ async function saveCourse(
     description,
   };
 
-  const where = { instrumentLanguage: { instrument, language } };
+  const updated = await foundOrNull(
+    tx.orm.public.Course.where({ instrument, language }).updateAll(written),
+  );
 
-  if (await tx.course.findUnique({ select: { id: true }, where })) {
-    return tx.course.update({ data: written, where });
+  if (updated) {
+    return updated;
   }
 
-  return tx.course.create({
-    data: {
-      ...written,
-      categories: { create: { category: "arts" } },
-      familyId: await findFamilyId(tx, instrument),
-      format: "instrument",
-      instrument,
-      isPublished: true,
-      language,
-      organizationId,
-      outlineStatus: "completed",
-      slug: await getAvailableCourseSlug(tx, { home: { organizationId }, language, title }),
-    },
+  const course = await tx.orm.public.Course.create({
+    ...written,
+    familyId: await findFamilyId(tx, instrument),
+    format: "instrument",
+    instrument,
+    isPublished: true,
+    language,
+    organizationId,
+    outlineStatus: "completed",
+    slug: await getAvailableCourseSlug(tx, { home: { organizationId }, language, title }),
   });
+
+  await tx.orm.public.CourseCategory.createAndCount([{ category: "arts", courseId: course.id }]);
+  return course;
 }
 
 type RowInput = CourseInput & { courseId: string };
@@ -94,15 +97,12 @@ async function saveChapters(
 ) {
   const provenance = provenanceOf({ instrument, version: content.version });
 
-  const taken = await tx.chapter.findMany({
-    select: { slug: true },
-    where: { homeCourseId: courseId },
-  });
+  const taken = await tx.orm.public.Chapter.where({ homeCourseId: courseId }).select("slug").all();
 
   return saveRows<InstrumentChapter>({
-    create: (missing) =>
-      tx.chapter.createManyAndReturn({
-        data: withSlugs(
+    create: async (missing) =>
+      tx.orm.public.Chapter.createAll(
+        withSlugs(
           missing,
           taken.map((chapter) => chapter.slug),
         ).map((chapter) => ({
@@ -116,20 +116,22 @@ async function saveChapters(
           outlineStatus: "completed" as const,
           slug: chapter.slug,
         })),
-      }),
-    find: (keys) => tx.chapter.findMany({ where: { identityKey: { in: keys }, language } }),
+      ),
+    find: async (keys) =>
+      tx.orm.public.Chapter.where((row) =>
+        and(row.identityKey.in(keys), row.language.eq(language)),
+      ).all(),
     instrument,
     items: content.chapters,
     rewrite: ({ id }, chapter) =>
-      tx.chapter.update({
-        data: {
+      found(
+        tx.orm.public.Chapter.where({ id }).updateAll({
           ...named(chapter.title),
           ...toProvenanceData(provenance),
           description: chapter.description,
           homeCourseId: courseId,
-        },
-        where: { id },
-      }),
+        }),
+      ),
   });
 }
 
@@ -146,22 +148,25 @@ async function saveSkills(
   });
 
   const skills = await saveRows<InstrumentLesson>({
-    create: (missing) =>
-      tx.skill.createManyAndReturn({
-        data: missing.map((lesson) => ({
+    create: async (missing) =>
+      tx.orm.public.Skill.createAll(
+        missing.map((lesson) => ({
           ...written(lesson),
           identityKey: instrumentIdentityKey({ instrument, key: lesson.key }),
           language,
           level: LEVEL,
         })),
-      }),
-    find: (keys) => tx.skill.findMany({ where: { identityKey: { in: keys }, language } }),
+      ),
+    find: async (keys) =>
+      tx.orm.public.Skill.where((row) =>
+        and(row.identityKey.in(keys), row.language.eq(language)),
+      ).all(),
     instrument,
     items: lessons,
     rewrite: async (row, lesson) =>
       row.promptVersion === lesson.version
         ? null
-        : tx.skill.update({ data: written(lesson), where: { id: row.id } }),
+        : found(tx.orm.public.Skill.where({ id: row.id }).updateAll(written(lesson))),
   });
 
   return new Map(skills.map((skill) => [skill.key, skill.id]));
@@ -186,15 +191,16 @@ async function saveLessons(
 
   const unchanged = new Set<string>();
 
-  const taken = await tx.lesson.findMany({
-    select: { slug: true },
-    where: { homeChapterId: { in: lessons.map((lesson) => lesson.homeChapterId) } },
-  });
+  const taken = await tx.orm.public.Lesson.where((row) =>
+    row.homeChapterId.in(lessons.map((lesson) => lesson.homeChapterId)),
+  )
+    .select("slug")
+    .all();
 
   const saved = await saveRows<HomedLesson>({
-    create: (missing) =>
-      tx.lesson.createManyAndReturn({
-        data: withSlugs(
+    create: async (missing) =>
+      tx.orm.public.Lesson.select("id", "identityKey", "promptVersion").createAll(
+        withSlugs(
           missing,
           taken.map((lesson) => lesson.slug),
         ).map((lesson) => ({
@@ -205,13 +211,11 @@ async function saveLessons(
           level: LEVEL,
           slug: lesson.slug,
         })),
-        select: { id: true, identityKey: true, promptVersion: true },
-      }),
-    find: (keys) =>
-      tx.lesson.findMany({
-        select: { id: true, identityKey: true, promptVersion: true },
-        where: { identityKey: { in: keys }, language },
-      }),
+      ),
+    find: async (keys) =>
+      tx.orm.public.Lesson.where((row) => and(row.identityKey.in(keys), row.language.eq(language)))
+        .select("id", "identityKey", "promptVersion")
+        .all(),
     instrument,
     items: lessons,
     rewrite: async (row, lesson) => {
@@ -219,7 +223,7 @@ async function saveLessons(
         unchanged.add(lesson.key);
       }
 
-      await tx.lesson.update({ data: written(lesson), where: { id: row.id } });
+      await found(tx.orm.public.Lesson.where({ id: row.id }).updateAll(written(lesson)));
     },
   });
 
@@ -253,8 +257,8 @@ async function saveSteps(
     versions.set(lesson.id, lesson.isNew ? 1 : await startLessonVersion(tx, lesson.id));
   }
 
-  await tx.step.createMany({
-    data: lessons.flatMap((lesson) =>
+  await tx.orm.public.Step.createAndCount(
+    lessons.flatMap((lesson) =>
       lesson.steps.map(({ content, kind, picture }, position) => ({
         ...toStepData({
           content,
@@ -270,7 +274,7 @@ async function saveSteps(
         version: versions.get(lesson.id) ?? 1,
       })),
     ),
-  });
+  );
 }
 
 async function placeRows(
@@ -292,33 +296,33 @@ async function placeRows(
     return skillId ? [{ chapterId: lesson.homeChapterId, lessonId: lesson.id, skillId }] : [];
   });
 
-  await tx.courseChapter.deleteMany({ where: { courseId } });
+  await tx.orm.public.CourseChapter.where({ courseId }).deleteAndCount();
 
-  await tx.courseChapter.createMany({
-    data: chapters.map(({ id }, position) => ({ chapterId: id, courseId, level: LEVEL, position })),
-  });
+  await tx.orm.public.CourseChapter.createAndCount(
+    chapters.map(({ id }, position) => ({ chapterId: id, courseId, level: LEVEL, position })),
+  );
 
   const chapterIds = chapters.map((chapter) => chapter.id);
-  await tx.chapterLesson.deleteMany({ where: { chapterId: { in: chapterIds } } });
+  await tx.orm.public.ChapterLesson.where((row) => row.chapterId.in(chapterIds)).deleteAndCount();
 
-  await tx.chapterLesson.createMany({
-    data: chapterIds.flatMap((chapterId) =>
+  await tx.orm.public.ChapterLesson.createAndCount(
+    chapterIds.flatMap((chapterId) =>
       lessons
         .filter((lesson) => lesson.homeChapterId === chapterId)
         .map((lesson, position) => ({ chapterId, lessonId: lesson.id, position })),
     ),
-  });
+  );
 
-  await tx.lessonSkill.createMany({
-    data: tags.map(({ lessonId, skillId }) => ({ lessonId, skillId })),
-    skipDuplicates: true,
-  });
+  await tx.orm.public.LessonSkill.createAndCount(
+    tags.map(({ lessonId, skillId }) => ({ lessonId, skillId })),
+    { onConflict: "skip" },
+  );
 
-  await tx.chapterSkill.deleteMany({ where: { chapterId: { in: chapterIds } } });
+  await tx.orm.public.ChapterSkill.where((row) => row.chapterId.in(chapterIds)).deleteAndCount();
 
-  await tx.chapterSkill.createMany({
-    data: tags.map(({ chapterId, skillId }) => ({ chapterId, skillId })),
-  });
+  await tx.orm.public.ChapterSkill.createAndCount(
+    tags.map(({ chapterId, skillId }) => ({ chapterId, skillId })),
+  );
 }
 
 /** The caller holds the course home's lock and the locks of the plans that read these rows. */

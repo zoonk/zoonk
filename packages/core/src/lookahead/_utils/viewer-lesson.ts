@@ -27,17 +27,9 @@ export async function findViewerLesson(lessonId: string): Promise<ViewerLesson> 
     return { status: "notFound" };
   }
 
-  const lesson = await prisma.lesson.findUnique({
-    select: {
-      id: true,
-      identityKey: true,
-      organizationId: true,
-      ownerId: true,
-      title: true,
-      visibility: true,
-    },
-    where: { id: lessonId },
-  });
+  const lesson = await prisma.orm.public.Lesson.where({ id: lessonId })
+    .select("id", "identityKey", "organizationId", "ownerId", "title", "visibility")
+    .first();
 
   if (!lesson || !(await canViewLibraryRow(lesson, "lesson"))) {
     return { status: "notFound" };

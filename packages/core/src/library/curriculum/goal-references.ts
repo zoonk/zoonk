@@ -1,37 +1,41 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma, related } from "@zoonk/db";
 import { listProductPageIds } from "../products/product-pages";
 
 const MAX_REFERENCE_CHARACTERS = 30_000;
 const MAX_REFERENCES = 3;
 
-const REFERENCE_SELECT = { extractedText: true, title: true } as const;
-
 type ReferenceRequest = { goalId: string; ownMaterial: boolean; productId: string | null };
 
 async function loadSources({ goalId, ownMaterial, productId }: ReferenceRequest) {
   if (productId) {
-    const pageIds = await listProductPageIds({ id: productId });
+    const pageIds = await listProductPageIds((product) => product.id.eq(productId));
 
-    return prisma.source.findMany({
-      orderBy: { createdAt: "asc" },
-      select: REFERENCE_SELECT,
-      take: MAX_REFERENCES,
-      where: { extractedText: { not: null }, id: { in: pageIds } },
-    });
+    return prisma.orm.public.Source.where((source) =>
+      and(source.extractedText.isNotNull(), source.id.in(pageIds)),
+    )
+      .orderBy((source) => source.createdAt.asc())
+      .limit(MAX_REFERENCES)
+      .select("extractedText", "title")
+      .all();
   }
 
-  return prisma.goalSource
-    .findMany({
-      orderBy: { createdAt: "asc" },
-      select: { source: { select: REFERENCE_SELECT } },
-      take: MAX_REFERENCES,
-      where: {
-        goalId,
-        source: { extractedText: { not: null }, ...(!ownMaterial && { visibility: "public" }) },
-      },
-    })
-    .then((linked) => linked.map(({ source }) => source));
+  const links = await prisma.orm.public.GoalSource.where({ goalId })
+    .where((link) =>
+      link.source.some((source) =>
+        and(
+          source.extractedText.isNotNull(),
+          ...(ownMaterial ? [] : [source.visibility.eq("public")]),
+        ),
+      ),
+    )
+    .orderBy((link) => link.createdAt.asc())
+    .limit(MAX_REFERENCES)
+    .select("sourceId")
+    .include("source", (source) => source.select("extractedText", "title"))
+    .all();
+
+  return links.map((link) => related(link.source));
 }
 
 /**

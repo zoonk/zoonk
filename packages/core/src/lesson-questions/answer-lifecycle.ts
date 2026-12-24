@@ -13,7 +13,6 @@ import { type MemoryChange } from "../memory/memory-contract";
 import { claimAnswerInTransaction } from "./_utils/answer-claim";
 import { markClaimedLessonQuestionAnswerFailed } from "./_utils/failed-answer";
 import { loadLearnerNames } from "./_utils/learner-names";
-import { lessonQuestionResourceOmit } from "./_utils/question-resource";
 import { questionsOf } from "./_utils/questions-of";
 import {
   type CompleteLessonQuestionAnswerInput,
@@ -31,10 +30,11 @@ async function getQuestionAnswerAccess({
   learner: LearnerScope;
   questionId: string;
 }) {
-  const question = await prisma.lessonQuestion.findFirst({
-    select: { thread: true },
-    where: { id: questionId, ...questionsOf(learner) },
-  });
+  const question = await prisma.orm.public.LessonQuestion.where(questionsOf(learner))
+    .where({ id: questionId })
+    .select("id")
+    .include("thread")
+    .first();
 
   return question
     ? findThreadSubject({ learner, thread: question.thread })
@@ -234,10 +234,10 @@ async function getConditionalWriteOutcome({
     return { status: "updated" as const };
   }
 
-  const exists = await prisma.lessonQuestion.findFirst({
-    omit: lessonQuestionResourceOmit,
-    where: { id: questionId, ...questionsOf(learner) },
-  });
+  const exists = await prisma.orm.public.LessonQuestion.where({ id: questionId })
+    .where(questionsOf(learner))
+    .select("id")
+    .first();
 
   return exists ? { status: "stale" as const } : { status: "notFound" as const };
 }

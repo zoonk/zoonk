@@ -53,11 +53,8 @@ export async function publishBrandPage({
   const id = editor.organizationId;
 
   const [site, page] = await Promise.all([
-    prisma.brandSite.findUniqueOrThrow({ select: { id: true }, where: { organizationId: id } }),
-    prisma.brandPage.findUnique({
-      select: { id: true },
-      where: { organizationLanguage: { language, organizationId: id } },
-    }),
+    prisma.orm.public.BrandSite.where({ organizationId: id }).select("id").firstOrThrow(),
+    prisma.orm.public.BrandPage.where({ language, organizationId: id }).select("id").first(),
   ]);
 
   const rows = [

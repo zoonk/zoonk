@@ -1,5 +1,17 @@
 import "server-only";
-import { type BrandHold, type BrandPeriod, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type BrandHold,
+  type BrandPeriod,
+  type Filter,
+  type TransactionClient,
+  and,
+  countRows,
+  found,
+  likePattern,
+  not,
+  or,
+  prisma,
+} from "@zoonk/db";
 import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
 import { HOLD_LIFE_MS, type HoldWork, PERSON_DAY_STARTS, toWorkKey } from "./_utils/bill-amounts";
 import { lockBill } from "./_utils/lock-bill";
@@ -15,6 +27,10 @@ export function getHeldLeft(
   return hold.settledAt ? 0 : Math.max(0, hold.heldMicros - (hold.settledMicros ?? 0));
 }
 
+function isWork(row: Parameters<Filter<"BrandHold">>[0], work: HoldWork) {
+  return row.workKey.like(likePattern.startsWith(toWorkKey(work, "")));
+}
+
 /** Gives back what work that ended without saying so still holds. */
 export async function releaseStaleHolds(
   tx: TransactionClient,
@@ -22,36 +38,34 @@ export async function releaseStaleHolds(
 ): Promise<BrandPeriod> {
   const before = (work: HoldWork) => new Date(now.getTime() - HOLD_LIFE_MS[work]);
 
-  const stale = await tx.brandHold.findMany({
-    where: {
-      OR: [
-        { createdAt: { lt: before("call") }, workKey: { startsWith: toWorkKey("call", "") } },
-        { createdAt: { lt: before("finish") } },
-        {
-          NOT: { workKey: { startsWith: toWorkKey("finish", "") } },
-          createdAt: { lt: before("lesson") },
-        },
-      ],
-      periodId: period.id,
-      settledAt: null,
-    },
-  });
+  const stale = await tx.orm.public.BrandHold.where((row) =>
+    and(
+      or(
+        and(row.createdAt.lt(before("call")), isWork(row, "call")),
+        row.createdAt.lt(before("finish")),
+        and(not(isWork(row, "finish")), row.createdAt.lt(before("lesson"))),
+      ),
+      row.periodId.eq(period.id),
+      row.settledAt.isNull(),
+    ),
+  ).all();
 
   if (stale.length === 0) {
     return period;
   }
 
-  await tx.brandHold.updateMany({
-    data: { settledAt: now },
-    where: { id: { in: stale.map(({ id }) => id) } },
-  });
+  await tx.orm.public.BrandHold.where((row) => row.id.in(stale.map(({ id }) => id))).updateAndCount(
+    { settledAt: now },
+  );
 
-  return tx.brandPeriod.update({
-    data: {
-      reservedMicros: { decrement: stale.reduce((sum, hold) => sum + getHeldLeft(hold), 0) },
-    },
-    where: { id: period.id },
-  });
+  return found(
+    tx.orm.public.BrandPeriod.where({ id: period.id }).updateAll((current, { fns }) => ({
+      reservedMicros: fns.subtract(
+        current.reservedMicros,
+        BigInt(stale.reduce((sum, hold) => sum + getHeldLeft(hold), 0)),
+      ),
+    })),
+  );
 }
 
 function fits({
@@ -104,14 +118,16 @@ async function isPersonFull(
 
   const full = await Promise.all(
     works.map(async (work) => {
-      const started = await tx.brandHold.count({
-        where: {
-          createdAt: { gte: getUsagePeriodStarts(now).day },
-          organizationId,
-          userId,
-          workKey: { startsWith: toWorkKey(work, "") },
-        },
-      });
+      const started = await countRows(
+        tx.orm.public.BrandHold.where((row) =>
+          and(
+            row.createdAt.gte(getUsagePeriodStarts(now).day),
+            row.organizationId.eq(organizationId),
+            row.userId.eq(userId),
+            row.workKey.like(likePattern.startsWith(toWorkKey(work, ""))),
+          ),
+        ),
+      );
 
       const asked = fresh.filter((ask) => ask.work === work).length;
       return started + asked > PERSON_DAY_STARTS[work];
@@ -141,7 +157,7 @@ export async function placeHolds(
   await lockBill(tx, organizationId);
 
   const keys = asks.map(({ id, work }) => toWorkKey(work, id));
-  const existing = await tx.brandHold.findMany({ where: { workKey: { in: keys } } });
+  const existing = await tx.orm.public.BrandHold.where((row) => row.workKey.in(keys)).all();
 
   if (existing.some((hold) => hold.organizationId !== organizationId)) {
     return { status: "unpaid" };
@@ -180,8 +196,8 @@ export async function placeHolds(
     return { status: "full" };
   }
 
-  const created = await tx.brandHold.createManyAndReturn({
-    data: fresh.map((ask) => ({
+  const created = await tx.orm.public.BrandHold.createAll(
+    fresh.map((ask) => ({
       goalId,
       heldMicros: isFull ? 0 : ask.micros,
       lessonId,
@@ -190,12 +206,13 @@ export async function placeHolds(
       userId,
       workKey: toWorkKey(ask.work, ask.id),
     })),
-  });
+  );
 
-  const reserved = await tx.brandPeriod.update({
-    data: { reservedMicros: { increment: isFull ? 0 : micros } },
-    where: { id: period.id },
-  });
+  const reserved = await found(
+    tx.orm.public.BrandPeriod.where({ id: period.id }).updateAll((current, { fns }) => ({
+      reservedMicros: fns.add(current.reservedMicros, BigInt(isFull ? 0 : micros)),
+    })),
+  );
 
   await noteBill(tx, { limit, period: reserved });
 
@@ -212,7 +229,7 @@ export function findHold({
   id: string;
   work: HoldWork;
 }): Promise<BrandHold | null> {
-  return db.brandHold.findUnique({ where: { workKey: toWorkKey(work, id) } });
+  return db.orm.public.BrandHold.where({ workKey: toWorkKey(work, id) }).first();
 }
 
 /** Under the bill's lock: `hold` ends, with what it didn't use given back. */
@@ -220,35 +237,35 @@ export async function endHold(
   tx: TransactionClient,
   { hold, now }: { hold: BrandHold; now: Date },
 ): Promise<void> {
-  const { count } = await tx.brandHold.updateMany({
-    data: { settledAt: now },
-    where: { id: hold.id, settledAt: null },
-  });
+  const count = await tx.orm.public.BrandHold.where({
+    id: hold.id,
+    settledAt: null,
+  }).updateAndCount({ settledAt: now });
 
   if (count > 0) {
-    await tx.brandPeriod.update({
-      data: { reservedMicros: { decrement: getHeldLeft(hold) } },
-      where: { id: hold.periodId },
-    });
+    await found(
+      tx.orm.public.BrandPeriod.where({ id: hold.periodId }).updateAll((current, { fns }) => ({
+        reservedMicros: fns.subtract(current.reservedMicros, BigInt(getHeldLeft(hold))),
+      })),
+    );
   }
 }
 
 /** The work ended, whether it wrote anything or never ran. Later calls of its own still count. */
 export async function settleHoldInWrite(tx: TransactionClient, holdId: string): Promise<void> {
-  const found = await tx.brandHold.findUnique({
-    select: { organizationId: true, settledAt: true },
-    where: { id: holdId },
-  });
+  const placed = await tx.orm.public.BrandHold.where({ id: holdId })
+    .select("organizationId", "settledAt")
+    .first();
 
-  if (!found || found.settledAt) {
+  if (!placed || placed.settledAt) {
     return;
   }
 
-  await lockBill(tx, found.organizationId);
-  const hold = await tx.brandHold.findUniqueOrThrow({ where: { id: holdId } });
+  await lockBill(tx, placed.organizationId);
+  const hold = await tx.orm.public.BrandHold.where({ id: holdId }).firstOrThrow();
   await endHold(tx, { hold, now: new Date() });
 }
 
 export async function settleHold(holdId: string): Promise<void> {
-  await prisma.$transaction((tx) => settleHoldInWrite(tx, holdId));
+  await prisma.transaction((tx) => settleHoldInWrite(tx, holdId));
 }

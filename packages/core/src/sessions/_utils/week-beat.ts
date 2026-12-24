@@ -1,5 +1,5 @@
 import "server-only";
-import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, countRows, jsonAt, or, prisma } from "@zoonk/db";
 import { getString } from "@zoonk/utils/json";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { getActivityDay } from "../../learner/_utils/activity-day";
@@ -15,24 +15,25 @@ export type WeekBeat = Extract<StoryBeat, { kind: "week" }>;
 
 type ActivityDay = { localDate: Date; madeDayStudied: boolean };
 
-type ActivityReader = Pick<TransactionClient, "dailyProgress" | "learningEvent">;
-
-const FINISH_ORDER = [{ endedAt: "asc" }, { id: "asc" }] as const;
-
-function finishedActivities(userId: string) {
-  return { endedAt: { not: null }, kind: { not: "session" as const }, userId };
+/** Oldest finish first. */
+function finishedActivities(client: TransactionClient, userId: string) {
+  return client.orm.public.LearningEvent.where({ userId })
+    .where((event) => and(event.endedAt.isNotNull(), event.kind.neq("session")))
+    .orderBy([(event) => event.endedAt.asc(), (event) => event.id.asc()]);
 }
 
 /** `activityId` is the id of the finish's row, its study block or its call. */
-function finishedActivity({ activityId, userId }: { activityId: string; userId: string }) {
-  return {
-    ...finishedActivities(userId),
-    OR: [
-      { id: activityId },
-      { contentIds: { equals: activityId, path: ["studySessionBlockId"] } },
-      { contentIds: { equals: activityId, path: ["conversationId"] } },
-    ],
-  };
+function finishedActivity(
+  client: TransactionClient,
+  { activityId, userId }: { activityId: string; userId: string },
+) {
+  return finishedActivities(client, userId).where((event, tools) =>
+    or(
+      event.id.eq(activityId),
+      jsonAt(tools, event.contentIds, ["studySessionBlockId"]).eq(activityId),
+      jsonAt(tools, event.contentIds, ["conversationId"]).eq(activityId),
+    ),
+  );
 }
 
 /**
@@ -45,24 +46,21 @@ async function findActivityDay({
   userId,
 }: {
   activityId: string;
-  client?: ActivityReader;
+  client?: TransactionClient;
   userId: string;
 }): Promise<ActivityDay | null> {
-  const own: Pick<LearningEvent, "id" | "localDate"> | null = await client.learningEvent.findFirst({
-    orderBy: [...FINISH_ORDER],
-    select: { id: true, localDate: true },
-    where: finishedActivity({ activityId, userId }),
-  });
+  const own = await finishedActivity(client, { activityId, userId })
+    .select("id", "localDate")
+    .first();
 
   if (!own) {
     return null;
   }
 
-  const first = await client.learningEvent.findFirst({
-    orderBy: [...FINISH_ORDER],
-    select: { id: true },
-    where: { ...finishedActivities(userId), localDate: own.localDate },
-  });
+  const first = await finishedActivities(client, userId)
+    .where({ localDate: own.localDate })
+    .select("id")
+    .first();
 
   return { localDate: own.localDate, madeDayStudied: first?.id === own.id };
 }
@@ -73,7 +71,7 @@ export async function loadWeekBeat({
   localDate,
   userId,
 }: {
-  client?: ActivityReader;
+  client?: TransactionClient;
   completionId: string;
   localDate: Date;
   userId: string;
@@ -109,9 +107,11 @@ async function findStudiedDayGlasses(
   tx: TransactionClient,
   { localDate, userId }: { localDate: Date; userId: string },
 ): Promise<string[]> {
-  const daysStudied = await tx.dailyProgress.count({
-    where: { ...LEARNING_DAY_WHERE, date: { lte: localDate }, userId },
-  });
+  const daysStudied = await countRows(
+    tx.orm.public.DailyProgress.where(LEARNING_DAY_WHERE).where((row) =>
+      and(row.date.lte(localDate), row.userId.eq(userId)),
+    ),
+  );
 
   return daysStudied === GLASSES_TARGETS.daysStudied ? ["catEye"] : [];
 }
@@ -147,11 +147,7 @@ function isLessonDone(story: CompletionStory): boolean {
 
 /** A lesson played from "Try a lesson" is in no plan of the learner's, so it isn't theirs to repeat daily. */
 async function isOwnPlanLesson(activity: { activityId: string; userId: string }): Promise<boolean> {
-  const event = await prisma.learningEvent.findFirst({
-    orderBy: [...FINISH_ORDER],
-    select: { contentIds: true },
-    where: finishedActivity(activity),
-  });
+  const event = await finishedActivity(prisma, activity).select("contentIds").first();
 
   const lessonId = getString(event?.contentIds, "lessonId");
 
@@ -159,14 +155,18 @@ async function isOwnPlanLesson(activity: { activityId: string; userId: string })
     return false;
   }
 
-  const goal = await prisma.goal.findFirst({
-    select: { id: true },
-    where: {
-      OR: [{ openingLessonId: lessonId }, { plan: { items: { some: { lessonId } } } }],
-      kind: { not: "explain" },
-      userId: activity.userId,
-    },
-  });
+  const goal = await prisma.orm.public.Goal.where((row) =>
+    and(
+      or(
+        row.openingLessonId.eq(lessonId),
+        row.plan.some((plan) => plan.items.some((item) => item.lessonId.eq(lessonId))),
+      ),
+      row.kind.neq("explain"),
+      row.userId.eq(activity.userId),
+    ),
+  )
+    .select("id")
+    .first();
 
   return goal !== null;
 }

@@ -27,21 +27,20 @@ export async function resolveMistakeCause({
   });
 
   const saved = await writeLearnerChange({ userId }, async (tx) => {
-    const [mistake] = await tx.mistake.updateManyAndReturn({
-      data: { cause: data.cause },
-      select: { attemptId: true },
-      where: { cause: null, id: mistakeId, userId },
-    });
+    const [mistake] = await tx.orm.public.Mistake.where({ cause: null, id: mistakeId, userId })
+      .select("attemptId")
+      .updateAll({ cause: data.cause });
 
     if (!mistake) {
       return unchanged(null);
     }
 
     if (mistake.attemptId) {
-      await tx.attempt.updateMany({
-        data: { cause: data.cause },
-        where: { cause: null, id: mistake.attemptId, userId },
-      });
+      await tx.orm.public.Attempt.where({
+        cause: null,
+        id: mistake.attemptId,
+        userId,
+      }).updateAndCount({ cause: data.cause });
     }
 
     return data.cause;

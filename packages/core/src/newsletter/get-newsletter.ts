@@ -29,10 +29,9 @@ export async function getNewsletter(): Promise<NewsletterResult> {
 
   cacheTag(getNewsletterCacheTag(account.userId));
 
-  const subscriber = await prisma.newsletterSubscriber.findUnique({
-    select: { unsubscribedAt: true },
-    where: { email: account.email },
-  });
+  const subscriber = await prisma.orm.public.NewsletterSubscriber.where({ email: account.email })
+    .select("unsubscribedAt")
+    .first();
 
   return {
     newsletter: { subscribed: Boolean(subscriber && !subscriber.unsubscribedAt) },

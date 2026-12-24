@@ -53,10 +53,9 @@ describe(purgeMemoryFacts, () => {
 
     expect(purged).toBeGreaterThanOrEqual(2);
 
-    const remaining = await prisma.memoryFact.findMany({
-      select: { id: true },
-      where: { userId: user.id },
-    });
+    const remaining = await prisma.orm.public.MemoryFact.where({ userId: user.id })
+      .select("id")
+      .all();
 
     expect(remaining.map((fact) => fact.id).toSorted()).toStrictEqual(
       [

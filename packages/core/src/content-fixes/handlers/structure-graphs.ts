@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, found, sql } from "@zoonk/db";
 import { z } from "zod";
 import { toExamOutline } from "../../library/curriculum/exam-curriculum-outline";
 import { prunePlanNoticeGraph } from "../../library/curriculum/prune-plan-notice-graph";
@@ -50,8 +50,8 @@ async function graphProblem(
   }
 
   const [rows, courses] = await Promise.all([
-    db.skill.findMany({ where: { id: { in: ids } } }),
-    db.course.findMany({ where: { id: { in: courseIds } } }),
+    db.orm.public.Skill.where((row) => row.id.in(ids)).all(),
+    db.orm.public.Course.where((row) => row.id.in(courseIds)).all(),
   ]);
 
   if (rows.length !== ids.length || courses.length !== courseIds.length) {
@@ -159,7 +159,7 @@ async function changedLanguage(
   const id = old.success ? old.data.skills[0]?.skillId : undefined;
 
   const skill =
-    id && idSchema.safeParse(id).success ? await db.skill.findUnique({ where: { id } }) : null;
+    id && idSchema.safeParse(id).success ? await db.orm.public.Skill.where({ id }).first() : null;
 
   return (
     skill !== null &&
@@ -176,11 +176,10 @@ async function outlineProblem(
   const outline = graph.courseOutline;
 
   if (outline && outline.startChapterId) {
-    const placement = await db.courseChapter.findUnique({
-      where: {
-        courseId_chapterId: { chapterId: outline.startChapterId, courseId: outline.courseId },
-      },
-    });
+    const placement = await db.orm.public.CourseChapter.where({
+      chapterId: outline.startChapterId,
+      courseId: outline.courseId,
+    }).first();
 
     if (!placement) {
       return "The graph's start chapter must belong to its outline course.";
@@ -197,10 +196,7 @@ export const examGraph = collectionHandler({
   load: async (db, id, value) => {
     const next = graphSchema.parse(value);
 
-    const row = await db.examSkillGraph.findUnique({
-      include: { examBlueprint: true },
-      where: { id },
-    });
+    const row = await db.orm.public.ExamSkillGraph.where({ id }).include("examBlueprint").first();
 
     if (!row) {
       return null;
@@ -245,14 +241,14 @@ export const examGraph = collectionHandler({
   table: sql`localized_exam_skill_graphs`,
   write: async (tx, id, value) => {
     const next = graphSchema.parse(value);
-    await tx.examSkillGraph.update({ data: next, where: { id } });
+    await found(tx.orm.public.ExamSkillGraph.where({ id }).updateAll(next));
   },
 });
 
 export const languageGraph = collectionHandler({
   load: async (db, id, value) => {
     const next = graphSchema.parse(value);
-    const row = await db.languageSkillGraph.findUnique({ where: { id } });
+    const row = await db.orm.public.LanguageSkillGraph.where({ id }).first();
 
     if (!row) {
       return null;
@@ -278,6 +274,6 @@ export const languageGraph = collectionHandler({
   schema: graphSchema,
   table: sql`language_skill_graphs`,
   write: async (tx, id, value) => {
-    await tx.languageSkillGraph.update({ data: graphSchema.parse(value), where: { id } });
+    await found(tx.orm.public.LanguageSkillGraph.where({ id }).updateAll(graphSchema.parse(value)));
   },
 });

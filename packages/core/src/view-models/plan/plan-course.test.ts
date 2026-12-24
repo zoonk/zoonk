@@ -1,4 +1,4 @@
-import { type PlanItemStatus, prisma } from "@zoonk/db";
+import { type PlanItemStatus, found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -19,7 +19,11 @@ describe("the plan's course", () => {
     const setStatuses = (statuses: PlanItemStatus[]) =>
       Promise.all(
         items.map((item, index) =>
-          prisma.planItem.update({ data: { status: statuses[index] }, where: { id: item.id } }),
+          found(
+            prisma.orm.public.PlanItem.where({ id: item.id }).updateAll({
+              status: statuses[index],
+            }),
+          ),
         ),
       );
 
@@ -49,10 +53,13 @@ describe("the plan's course", () => {
     const user = await userFixture();
     const { course, goal } = await courseGoalFixture({ userId: user.id });
 
-    await prisma.course.update({
-      data: { organizationId: null, userId: user.id, visibility: "private" },
-      where: { id: course.id },
-    });
+    await found(
+      prisma.orm.public.Course.where({ id: course.id }).updateAll({
+        organizationId: null,
+        userId: user.id,
+        visibility: "private",
+      }),
+    );
 
     mockSession(user.id);
     const result = await getPlanTabPathView({ goalId: goal.id });

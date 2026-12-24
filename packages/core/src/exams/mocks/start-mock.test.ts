@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { studySessionBlockFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
@@ -14,7 +14,7 @@ import { getAskedItemIds } from "./_utils/mock-sections";
 import { findOwnedMock } from "./_utils/owned-mock";
 
 async function openOtherBlock(blockId: string) {
-  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  const block = await prisma.orm.public.StudySessionBlock.where({ id: blockId }).firstOrThrow();
 
   const other = await studySessionBlockFixture({
     kind: "practice",
@@ -44,11 +44,11 @@ describe("scheduled mock focus", () => {
 
     await expect(startMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "ready" });
 
-    const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { blockId } });
+    const sitting = await prisma.orm.public.MockExam.where({ blockId }).firstOrThrow();
 
     vi.setSystemTime(new Date(SESSION_NOW.getTime() + 2 * MS_PER_MINUTE));
     const other = await openOtherBlock(blockId);
-    const paused = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+    const paused = await prisma.orm.public.StudySessionBlock.where({ id: blockId }).firstOrThrow();
 
     expect(readBlockPayload(paused).timing).toStrictEqual({
       activeAt: null,
@@ -62,8 +62,8 @@ describe("scheduled mock focus", () => {
     await expect(startMock({ blockId, input: {} })).resolves.toStrictEqual({ status: "ready" });
 
     const [resumed, left] = await Promise.all([
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } }),
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: other.id } }),
+      prisma.orm.public.StudySessionBlock.where({ id: blockId }).firstOrThrow(),
+      prisma.orm.public.StudySessionBlock.where({ id: other.id }).firstOrThrow(),
     ]);
 
     expect(readBlockPayload(resumed).timing).toStrictEqual({
@@ -78,9 +78,9 @@ describe("scheduled mock focus", () => {
       elapsedMs: 4 * MS_PER_MINUTE,
     });
 
-    await expect(prisma.mockExam.findUniqueOrThrow({ where: { blockId } })).resolves.toStrictEqual(
-      sitting,
-    );
+    await expect(
+      prisma.orm.public.MockExam.where({ blockId }).firstOrThrow(),
+    ).resolves.toStrictEqual(sitting);
   });
 
   it("keeps the latest paused clock when completion replaces reserved questions with those asked", async () => {
@@ -88,20 +88,21 @@ describe("scheduled mock focus", () => {
     await startMock({ blockId, input: {} });
 
     const [block, reserved] = await Promise.all([
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } }),
+      prisma.orm.public.StudySessionBlock.where({ id: blockId }).firstOrThrow(),
       itemFixture({ content: choiceItemContent(), skillId: skills[0]?.id ?? "" }),
     ]);
 
     const payload = readBlockPayload(block);
 
-    await prisma.studySessionBlock.update({
-      data: { payload: { ...payload, itemIds: [...payload.itemIds, reserved.id] } },
-      where: { id: blockId },
-    });
+    await found(
+      prisma.orm.public.StudySessionBlock.where({ id: blockId }).updateAll({
+        payload: { ...payload, itemIds: [...payload.itemIds, reserved.id] },
+      }),
+    );
 
-    const found = await findOwnedMock(blockId);
+    const sitting = await findOwnedMock(blockId);
 
-    if (found.status !== "ready" || !found.owned.mock) {
+    if (sitting.status !== "ready" || !sitting.owned.mock) {
       throw new Error("Expected the running scheduled mock");
     }
 
@@ -109,16 +110,19 @@ describe("scheduled mock focus", () => {
     await openOtherBlock(blockId);
     vi.setSystemTime(new Date(SESSION_NOW.getTime() + 6 * MS_PER_MINUTE));
 
-    await handInMock({ mock: found.owned.mock, owned: found.owned, timeZone: "UTC" });
-    await settleHandedInMocks(found.owned.userId);
+    await handInMock({ mock: sitting.owned.mock, owned: sitting.owned, timeZone: "UTC" });
+    await settleHandedInMocks(sitting.owned.userId);
 
-    const completed = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+    const completed = await prisma.orm.public.StudySessionBlock.where({
+      id: blockId,
+    }).firstOrThrow();
+
     const kept = readBlockPayload(completed);
 
     expect(completed.status).toBe("completed");
 
     expect(kept.itemIds).toStrictEqual(
-      getAskedItemIds(found.owned.mock.conditions).map((entry) => entry.itemId),
+      getAskedItemIds(sitting.owned.mock.conditions).map((entry) => entry.itemId),
     );
 
     expect(kept.timing).toStrictEqual({

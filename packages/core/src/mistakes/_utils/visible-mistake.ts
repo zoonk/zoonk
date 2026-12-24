@@ -1,14 +1,15 @@
 import "server-only";
+import { type Filter, and, or } from "@zoonk/db";
 
-export const visibleMistakeWhere = {
-  OR: [
-    { attemptId: null },
-    { attempt: { mockExamId: null } },
-    { attempt: { mockExam: { status: "finished" as const } } },
-  ],
-};
+export const visibleMistakeWhere: Filter<"Mistake"> = (mistake) =>
+  or(
+    mistake.attemptId.isNull(),
+    mistake.attempt.some({ mockExamId: null }),
+    mistake.attempt.some((attempt) => attempt.mockExam.some({ status: "finished" })),
+  );
 
-export const openVisibleMistakeWhere = { ...visibleMistakeWhere, status: "open" as const };
+export const openVisibleMistakeWhere: Filter<"Mistake"> = (mistake, tools) =>
+  and(visibleMistakeWhere(mistake, tools), mistake.status.eq("open"));
 
 /**
  * A learner's mistakes, or one goal's owner's. A company's goal and its site ask only what was
@@ -20,11 +21,15 @@ export function mistakesOf({
 }: {
   organizationId?: string | null;
   userId: string;
-}) {
-  return {
-    ...(organizationId && {
-      AND: [{ OR: [{ item: { organizationId } }, { step: { lesson: { organizationId } } }] }],
-    }),
-    userId,
-  };
+}): Filter<"Mistake"> {
+  return (mistake) =>
+    organizationId
+      ? and(
+          mistake.userId.eq(userId),
+          or(
+            mistake.item.some({ organizationId }),
+            mistake.step.some((step) => step.lesson.some({ organizationId })),
+          ),
+        )
+      : mistake.userId.eq(userId);
 }

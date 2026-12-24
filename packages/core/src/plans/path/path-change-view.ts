@@ -81,7 +81,7 @@ export async function readPathChangeViews(context: PlanContext) {
   const visible = rows.filter((change) => isVisiblePathChange(change, context));
 
   const buddyProposals = visible
-    .filter((change) => change.status === "proposed" && change._count.tutorAnswers === 0)
+    .filter((change) => change.status === "proposed" && change.tutorAnswers === 0)
     .map((change) =>
       toPlanChangeView({ change, goal: context.goal, planVersion: change.plan.version }),
     )

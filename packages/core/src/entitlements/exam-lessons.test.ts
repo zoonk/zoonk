@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -57,7 +57,7 @@ describe("exam lesson admission", () => {
     expect(resumed).not.toHaveProperty("run.clockId", started.run.clockId);
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "lessonStart", userId: user.id } }),
+      countRows(prisma.orm.public.UsageRecord.where({ kind: "lessonStart", userId: user.id })),
     ).resolves.toBe(20);
   });
 });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
@@ -37,7 +37,7 @@ describe("the day Today opens", () => {
     vi.setSystemTime(new Date("2026-11-08T16:00:00Z"));
     const { goal, plan } = await pathGoalFixture({ goal: { timezone: HOME } });
     const today = await readDay(goal.id, AWAY);
-    const saved = () => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = () => prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
     expect(today.week.today).toBe("2026-11-09");
     expect(today.dayEndsAt).toBe(Date.parse("2026-11-09T10:00:00Z"));
@@ -57,13 +57,12 @@ describe("the day Today opens", () => {
     expect(started).toMatchObject({ status: "started" });
     await expect(saved()).resolves.toMatchObject({ timezone: AWAY });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputVersion: plan.inputVersion,
-      version: plan.version,
-    });
+    await expect(
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ inputVersion: plan.inputVersion, version: plan.version });
 
     await expect(
-      prisma.studySession.findMany({ where: { goalId: goal.id } }),
+      prisma.orm.public.StudySession.where({ goalId: goal.id }).all(),
     ).resolves.toMatchObject([{ localDate: new Date("2026-11-09T00:00:00Z") }]);
 
     const other = await readDay(goal.id, HOME);
@@ -129,7 +128,9 @@ describe("the day Today opens", () => {
     await finish();
 
     await expect(
-      prisma.dailyProgress.findMany({ where: { lessonsCompleted: { gt: 0 }, userId: user.id } }),
+      prisma.orm.public.DailyProgress.where((row) =>
+        and(row.lessonsCompleted.gt(0), row.userId.eq(user.id)),
+      ).all(),
     ).resolves.toMatchObject([{ date: new Date("2026-12-13T00:00:00Z"), lessonsCompleted: 1 }]);
 
     const today = await readDay(goal.id, timeZone);
@@ -153,11 +154,11 @@ describe("the day Today opens", () => {
 
     expect(results.some(({ status }) => status === "started")).toBe(true);
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
     const date = saved.timezone === HOME ? "2026-11-08" : "2026-11-09";
 
     await expect(
-      prisma.studySession.findMany({ where: { goalId: goal.id } }),
+      prisma.orm.public.StudySession.where({ goalId: goal.id }).all(),
     ).resolves.toMatchObject([{ localDate: new Date(date) }]);
   });
 
@@ -198,12 +199,12 @@ describe("the day Today opens", () => {
     ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
+      prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow(),
     ).resolves.not.toMatchObject({ settings: { practice: { amount: "more" } } });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject({
-      timezone: AWAY,
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow(),
+    ).resolves.toMatchObject({ timezone: AWAY });
   });
 
   it("credits a Sunday lesson once on Monday at local midnight, even on replay", async () => {
@@ -241,9 +242,9 @@ describe("the day Today opens", () => {
     expect(monday.week.days[0]).toMatchObject({ date: "2026-11-09", studied: true });
 
     await expect(
-      prisma.dailyProgress.findMany({
-        where: { lessonsCompleted: { gt: 0 }, userId: goal.userId },
-      }),
+      prisma.orm.public.DailyProgress.where((row) =>
+        and(row.lessonsCompleted.gt(0), row.userId.eq(goal.userId)),
+      ).all(),
     ).resolves.toMatchObject([{ date: new Date("2026-11-09T00:00:00Z"), lessonsCompleted: 1 }]);
   });
 });

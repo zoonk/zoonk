@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
@@ -50,9 +50,12 @@ export async function readRequest(requestId: string) {
 
   await io();
 
-  const row = await prisma.verification.findFirst({
-    where: { expiresAt: { gt: new Date() }, identifier: requestIdentifier(requestId) },
-  });
+  const row = await prisma.orm.public.Verification.where((verification) =>
+    and(
+      verification.expiresAt.gt(new Date()),
+      verification.identifier.eq(requestIdentifier(requestId)),
+    ),
+  ).first();
 
   return row ? { request: requestSchema.parse(JSON.parse(row.value)), row } : null;
 }
@@ -64,10 +67,10 @@ export async function moveRequest(
 ) {
   const value = JSON.stringify({ ...request, ...next });
 
-  const { count } = await prisma.verification.updateMany({
-    data: { value },
-    where: { id: row.id, value: row.value },
-  });
+  const count = await prisma.orm.public.Verification.where({
+    id: row.id,
+    value: row.value,
+  }).updateAndCount({ value });
 
   return count === 1 ? { request: { ...request, ...next }, row: { ...row, value } } : null;
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type TransactionClient, and, jsonAt, or, prisma, related } from "@zoonk/db";
 import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { NEW_LESSON_MICROS } from "../../brands/billing/_utils/bill-amounts";
 import { getRoom, readLimit } from "../../brands/billing/_utils/period";
@@ -30,14 +30,23 @@ type SponsorQuery = {
 };
 
 /** The lesson is the company's own, or the one written for this person that opens the plan. */
-function heldLesson({ lessonId, userId }: { lessonId: string; userId: string }) {
-  return {
-    OR: [
-      { lesson: { organizationId: { not: null }, ownerId: null } },
-      { facts: { equals: true, path: ["firstStop"] }, lesson: { ownerId: userId } },
-    ],
-    lessonId,
-  };
+function heldLesson({
+  lessonId,
+  userId,
+}: {
+  lessonId: string;
+  userId: string;
+}): Filter<"PlanItem"> {
+  return (row, tools) =>
+    and(
+      row.lessonId.eq(lessonId),
+      or(
+        row.lesson.some((lesson) =>
+          and(lesson.organizationId.isNotNull(), lesson.ownerId.isNull()),
+        ),
+        and(jsonAt(tools, row.facts, ["firstStop"]).eq(true), row.lesson.some({ ownerId: userId })),
+      ),
+    );
 }
 
 /**
@@ -48,23 +57,31 @@ async function findLessonGoal(
   db: TransactionClient,
   { goalId, lessonId, userId }: { goalId?: string | null; lessonId: string; userId: string },
 ) {
-  const items = await db.planItem.findMany({
-    select: {
-      lesson: { select: { organizationId: true, ownerId: true } },
-      plan: { select: { goal: true } },
-    },
-    where: {
-      ...heldLesson({ lessonId, userId }),
-      plan: { goal: { id: goalId ?? undefined, organizationId: { not: null }, userId } },
-    },
-  });
+  const items = await db.orm.public.PlanItem.where(heldLesson({ lessonId, userId }))
+    .where((row) =>
+      row.plan.some((plan) =>
+        plan.goal.some((goal) =>
+          and(
+            goal.organizationId.isNotNull(),
+            goal.userId.eq(userId),
+            ...(goalId === null || goalId === undefined ? [] : [goal.id.eq(goalId)]),
+          ),
+        ),
+      ),
+    )
+    .select("id")
+    .include("lesson", (lesson) => lesson.select("organizationId", "ownerId"))
+    .include("plan", (plan) => plan.select("id").include("goal"))
+    .all();
 
-  const held = items.find(
-    ({ lesson, plan }) =>
-      lesson?.ownerId === userId || lesson?.organizationId === plan.goal.organizationId,
-  );
+  const held = items
+    .map(({ lesson, plan }) => ({ goal: related(plan).goal, lesson }))
+    .find(
+      ({ goal, lesson }) =>
+        lesson?.ownerId === userId || lesson?.organizationId === goal.organizationId,
+    );
 
-  return held ? { billsFinish: !held.lesson?.ownerId, goal: held.plan.goal } : null;
+  return held ? { billsFinish: !held.lesson?.ownerId, goal: held.goal } : null;
 }
 
 async function findStartedSponsor(
@@ -74,10 +91,9 @@ async function findStartedSponsor(
   const lessonId = subject?.lessonId;
 
   const start = lessonId
-    ? await db.usageRecord.findUnique({
-        select: { countedAt: true, sponsorOrganizationId: true },
-        where: { userUsageTarget: { kind: "lessonStart", targetId: lessonId, userId } },
-      })
+    ? await db.orm.public.UsageRecord.where({ kind: "lessonStart", targetId: lessonId, userId })
+        .select("countedAt", "sponsorOrganizationId")
+        .first()
     : null;
 
   return start?.countedAt && start.sponsorOrganizationId
@@ -95,7 +111,7 @@ async function findGoalSponsor(
   { organizationId, subject, userId }: SponsorQuery,
 ): Promise<{ openingId: string | null; sponsor: Sponsor } | null> {
   const goal = subject?.goalId
-    ? await db.goal.findFirst({ where: { id: subject.goalId, userId } })
+    ? await db.orm.public.Goal.where({ id: subject.goalId, userId }).first()
     : null;
 
   const payer = goal ? goal.organizationId : (organizationId ?? null);
@@ -127,12 +143,13 @@ export async function canPay(
     return false;
   }
 
-  const person = await db.brandPerson.findFirst({
-    select: { organization: { select: { brandSite: true } } },
-    where: { consentedAt: { not: null }, organizationId, user: { isAnonymous: false }, userId },
-  });
+  const person = await db.orm.public.BrandPerson.where({ organizationId, userId })
+    .where((row) => and(row.consentedAt.isNotNull(), row.user.some({ isAnonymous: false })))
+    .select("organizationId")
+    .include("organization", (organization) => organization.select("id").include("brandSite"))
+    .first();
 
-  const site = person?.organization.brandSite;
+  const site = person?.organization?.brandSite;
 
   if (!site?.claimedAt || site.removedAt || (openingId && !site.paysJobPrep)) {
     return false;
@@ -194,10 +211,9 @@ export async function findOpenSponsor(query: SponsorQuery): Promise<Sponsor | nu
 
   const [limit, period] = await Promise.all([
     readLimit(db, organizationId),
-    db.brandPeriod.findFirst({
-      orderBy: { startsAt: "desc" },
-      where: { closedAt: null, organizationId },
-    }),
+    db.orm.public.BrandPeriod.where({ closedAt: null, organizationId })
+      .orderBy((row) => row.startsAt.desc())
+      .first(),
   ]);
 
   const room = getRoom({ limit, period: period ?? { reservedMicros: 0n, settledMicros: 0n } });

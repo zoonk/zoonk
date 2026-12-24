@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import {
   languageLessonFixture,
@@ -54,7 +54,7 @@ describe("non-language open-answer skips", () => {
       status: "completed",
     });
 
-    const run = await prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } });
+    const run = await prisma.orm.public.LearningEvent.where({ id: runId }).firstOrThrow();
 
     expect(run).toMatchObject({
       contentIds: { lessonId: setup.lesson.id, skippedWritingStepIds },
@@ -62,11 +62,17 @@ describe("non-language open-answer skips", () => {
     });
 
     expect(gradeTypedAnswer).not.toHaveBeenCalled();
-    await expect(prisma.attempt.count({ where: { userId: setup.user.id } })).resolves.toBe(0);
-    await expect(prisma.mistake.count({ where: { userId: setup.user.id } })).resolves.toBe(0);
 
     await expect(
-      prisma.learnerSkill.findMany({ where: { userId: setup.user.id } }),
+      countRows(prisma.orm.public.Attempt.where({ userId: setup.user.id })),
+    ).resolves.toBe(0);
+
+    await expect(
+      countRows(prisma.orm.public.Mistake.where({ userId: setup.user.id })),
+    ).resolves.toBe(0);
+
+    await expect(
+      prisma.orm.public.LearnerSkill.where({ userId: setup.user.id }).all(),
     ).resolves.toMatchObject([{ helpedAt: run.endedAt, reps: 0, skillId: setup.skill.id }]);
 
     await expect(
@@ -74,7 +80,7 @@ describe("non-language open-answer skips", () => {
     ).resolves.toStrictEqual(outcome);
 
     await expect(
-      prisma.dailyProgress.findFirstOrThrow({ where: { userId: setup.user.id } }),
+      prisma.orm.public.DailyProgress.where({ userId: setup.user.id }).firstOrThrow(),
     ).resolves.toMatchObject({ correctAnswers: 0, incorrectAnswers: 0, lessonsCompleted: 1 });
 
     const nextRunId = await startRun(setup.lesson.id);
@@ -130,7 +136,7 @@ describe("non-language open-answer skips", () => {
     ).resolves.toMatchObject({ completion: { studyBlock: { blockId: block.id } } });
 
     await expect(
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),
+      prisma.orm.public.LearningEvent.where({ id: runId }).firstOrThrow(),
     ).resolves.toMatchObject({
       contentIds: { skippedWritingStepIds, studySessionBlockId: expect.any(String) },
     });
@@ -157,7 +163,7 @@ describe("non-language open-answer skips", () => {
     ).resolves.toStrictEqual({ status: "invalid" });
 
     await expect(
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),
+      prisma.orm.public.LearningEvent.where({ id: runId }).firstOrThrow(),
     ).resolves.toMatchObject({ contentIds: { lessonId: setup.lesson.id }, endedAt: null });
 
     await checkLessonStep({
@@ -178,11 +184,11 @@ describe("non-language open-answer skips", () => {
     });
 
     await expect(
-      prisma.attempt.count({ where: { stepId: writing[0]!.id, userId: setup.user.id } }),
+      countRows(prisma.orm.public.Attempt.where({ stepId: writing[0]!.id, userId: setup.user.id })),
     ).resolves.toBe(0);
 
     await expect(
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),
+      prisma.orm.public.LearningEvent.where({ id: runId }).firstOrThrow(),
     ).resolves.toMatchObject({ contentIds: { skippedWritingStepIds: [writing[0]!.id] } });
   });
 
@@ -190,9 +196,9 @@ describe("non-language open-answer skips", () => {
     const setup = await setupPlayableLesson({ steps: ["typedAnswer", "summary"] });
     const stepId = stepOfKind(setup.steps, "typedAnswer").id;
 
-    await prisma.modelGrade.createMany({
-      data: Array.from({ length: 5 }, () => ({ questionId: stepId, userId: setup.user.id })),
-    });
+    await prisma.orm.public.ModelGrade.createAndCount(
+      Array.from({ length: 5 }, () => ({ questionId: stepId, userId: setup.user.id })),
+    );
 
     const runId = await startRun(setup.lesson.id);
 
@@ -246,7 +252,7 @@ describe("non-language open-answer skips", () => {
     ).resolves.toStrictEqual(ids.map(() => ({ status: "invalid" })));
 
     await expect(
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),
+      prisma.orm.public.LearningEvent.where({ id: runId }).firstOrThrow(),
     ).resolves.toMatchObject({ endedAt: null });
 
     expect(gradeTypedAnswer).not.toHaveBeenCalled();

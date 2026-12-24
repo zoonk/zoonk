@@ -25,9 +25,9 @@ async function earlierPlanFixture() {
       },
       inputsKey: null,
     }),
-    prisma.lessonSkill.createMany({
-      data: [taught, withdrawn].map(({ id }) => ({ lessonId: id, skillId: skill.id })),
-    }),
+    prisma.orm.public.LessonSkill.createAndCount(
+      [taught, withdrawn].map(({ id }) => ({ lessonId: id, skillId: skill.id })),
+    ),
   ]);
 
   await Promise.all(

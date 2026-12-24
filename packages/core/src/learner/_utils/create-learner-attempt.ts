@@ -6,7 +6,9 @@ import {
   type Mistake,
   type MistakeCause,
   type TransactionClient,
+  executeSql,
   prisma,
+  sql,
 } from "@zoonk/db";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { type LearnerAnswer } from "../record-learner-answer";
@@ -61,7 +63,7 @@ export function createLearnerAttempt({
   input: LearnerAnswer;
   transaction?: TransactionClient;
 }) {
-  return transaction.attempt.create({ data: toAttemptData({ answeredAt, input }) });
+  return transaction.orm.public.Attempt.create(toAttemptData({ answeredAt, input }));
 }
 
 /**
@@ -80,7 +82,8 @@ export async function insertLearnerAttempts(
   }));
 
   // One statement with an array per column: Prisma's multi-row insert costs more than the write.
-  await transaction.$executeRaw`
+  await executeSql(
+    sql`
     INSERT INTO attempts (id, user_id, step_id, item_id, skill_id, study_session_id, mock_exam_id,
       focus_test_id, answer, target_language, is_correct, from_lesson, evidence, is_placement, score,
       duration_ms, answered_at, local_date, hour, weekday)
@@ -106,7 +109,9 @@ export async function insertLearnerAttempts(
       ${rows.map((row) => row.hour)}::smallint[],
       ${rows.map((row) => row.weekday)}::smallint[]
     )
-  `;
+  `,
+    transaction,
+  );
 
   return rows;
 }
@@ -166,7 +171,8 @@ export async function writeAttemptAttributions(
     return;
   }
 
-  await transaction.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE attempts AS attempt
     SET answer = change.answer::jsonb,
       cause = change.cause::"MistakeCause",
@@ -178,5 +184,7 @@ export async function writeAttemptAttributions(
       ${attempts.map((attempt) => attempt.evidence)}::text[]
     ) AS change(id, answer, cause, evidence)
     WHERE attempt.id = change.id
-  `;
+  `,
+    transaction,
+  );
 }

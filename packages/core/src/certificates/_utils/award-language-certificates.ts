@@ -1,6 +1,6 @@
 import "server-only";
 import { issueEarnedCertificates } from "@zoonk/auth/certificate-issuance";
-import { type PlanItem, type TransactionClient } from "@zoonk/db";
+import { type PlanItem, type TransactionClient, and, listOf, related } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type PlanLevel, getUnitLevels, listPlanLevels } from "../../language/levels/plan-levels";
@@ -16,53 +16,61 @@ import { createCertificateCode } from "./certificate-code";
  * Each read is its own query, so none overlaps another on the transaction's connection.
  */
 async function loadLanguagePlans(tx: TransactionClient, planIds: readonly string[]) {
-  const plans = await tx.plan.findMany({
-    select: {
-      goal: {
-        select: {
-          examBlueprintId: true,
-          id: true,
-          kind: true,
-          language: true,
-          primaryCourseId: true,
-          targetLanguage: true,
-          timezone: true,
-          userId: true,
-        },
-      },
-      graph: true,
-      id: true,
-      settings: true,
-    },
-    where: {
-      goal: { kind: "language", primaryCourse: { visibility: "public" } },
-      id: { in: [...planIds] },
-    },
-  });
+  const plans = await tx.orm.public.Plan.where((row) =>
+    and(
+      row.goal.some((entry) =>
+        and(
+          entry.kind.eq("language"),
+          entry.primaryCourse.some((primaryCourse) => primaryCourse.visibility.eq("public")),
+        ),
+      ),
+      row.id.in([...planIds]),
+    ),
+  )
+    .select("graph", "id", "settings")
+    .include("goal", (goal) =>
+      goal.select(
+        "examBlueprintId",
+        "id",
+        "kind",
+        "language",
+        "primaryCourseId",
+        "targetLanguage",
+        "timezone",
+        "userId",
+      ),
+    )
+    .all();
 
   if (plans.length === 0) {
     return [];
   }
 
-  const items = await tx.planItem.findMany({
-    orderBy: { position: "asc" },
-    select: {
-      chapterId: true,
-      completedAt: true,
-      id: true,
-      kind: true,
-      lessonId: true,
-      lessons: true,
-      minutes: true,
-      planId: true,
-      skillId: true,
-      status: true,
-    },
-    where: { kind: "lesson", planId: { in: plans.map((plan) => plan.id) } },
-  });
+  const items = await tx.orm.public.PlanItem.where((row) =>
+    and(row.kind.eq("lesson"), row.planId.in(plans.map((plan) => plan.id))),
+  )
+    .orderBy((row) => row.position.asc())
+    .select(
+      "chapterId",
+      "completedAt",
+      "id",
+      "kind",
+      "lessonId",
+      "lessons",
+      "minutes",
+      "planId",
+      "skillId",
+      "status",
+    )
+    .all();
 
   const byPlan = Map.groupBy(items, (item) => item.planId);
-  return plans.map((plan) => ({ ...plan, items: byPlan.get(plan.id) ?? [] }));
+
+  return plans.map((plan) => ({
+    ...plan,
+    goal: related(plan.goal),
+    items: byPlan.get(plan.id) ?? [],
+  }));
 }
 
 type LanguagePlan = Awaited<ReturnType<typeof loadLanguagePlans>>[number];
@@ -79,10 +87,9 @@ async function loadPlanLevels(tx: TransactionClient, plan: LanguagePlan): Promis
     ...plan.items.flatMap((item) => item.skillId ?? []),
   ]);
 
-  const skills = await tx.skill.findMany({
-    select: { cefrLevel: true, id: true, level: true },
-    where: { id: { in: [...skillIds] } },
-  });
+  const skills = await tx.orm.public.Skill.where((row) => row.id.in([...skillIds]))
+    .select("cefrLevel", "id", "level")
+    .all();
 
   return listPlanLevels({
     items: plan.items,
@@ -103,12 +110,11 @@ async function loadCanDos(
   const dueLevels = new Set(due.map((entry) => entry.level));
   const unitIds = [...unitLevels].flatMap(([id, level]) => (dueLevels.has(level) ? id : []));
 
-  const chapters = await tx.chapter.findMany({
-    select: { id: true, objectives: true },
-    where: { id: { in: unitIds } },
-  });
+  const chapters = await tx.orm.public.Chapter.where((row) => row.id.in(unitIds))
+    .select("id", "objectives")
+    .all();
 
-  const objectives = new Map(chapters.map((chapter) => [chapter.id, chapter.objectives]));
+  const objectives = new Map(chapters.map((chapter) => [chapter.id, listOf(chapter.objectives)]));
   const ordered = [...new Set(plan.items.flatMap((item) => item.chapterId ?? []))];
 
   return new Map(
@@ -151,14 +157,15 @@ async function awardPlanLevels(
     return [];
   }
 
-  const held = await tx.certificate.findMany({
-    select: { key: true },
-    where: {
-      key: { in: earned.map(({ level }) => getLevelKey({ language, level })) },
-      kind: "languageLevel",
-      userId: goal.userId,
-    },
-  });
+  const held = await tx.orm.public.Certificate.where((row) =>
+    and(
+      row.key.in(earned.map(({ level }) => getLevelKey({ language, level }))),
+      row.kind.eq("languageLevel"),
+      row.userId.eq(goal.userId),
+    ),
+  )
+    .select("key")
+    .all();
 
   const heldKeys = new Set(held.map((row) => row.key));
   const due = earned.filter(({ level }) => !heldKeys.has(getLevelKey({ language, level })));
@@ -188,7 +195,7 @@ async function awardPlanLevels(
     userId: goal.userId,
   }));
 
-  await tx.certificate.createMany({ data: rows });
+  await tx.orm.public.Certificate.createAndCount(rows);
 
   await issueEarnedCertificates(tx, { now: new Date(), plus: "check", userId: goal.userId });
   const changed = plan.items.filter(({ id }) => attributable.has(id));

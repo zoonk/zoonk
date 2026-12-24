@@ -1,10 +1,10 @@
 import "server-only";
 import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
-import { prisma } from "@zoonk/db";
+import { and, prisma, related } from "@zoonk/db";
 import { getPrivateReaderId, toPrivateTo } from "../library/private-to";
+import { type DrawingRows } from "./_utils/drawing-rows";
 import { loadMindMapSource } from "./_utils/load-mind-map-source";
 import {
-  type DrawingRows,
   type DrawnMindMap,
   type MindMapAnalytics,
   type MindMapCandidate,
@@ -28,10 +28,9 @@ export type {
 } from "./_utils/map-drawing";
 
 async function findMindMap(chapterId: string) {
-  return prisma.chapterMindMap.findUnique({
-    include: { chapter: { select: { organizationId: true, ownerId: true, visibility: true } } },
-    where: { chapterId },
-  });
+  return prisma.orm.public.ChapterMindMap.where({ chapterId })
+    .include("chapter", (chapter) => chapter.select("organizationId", "ownerId", "visibility"))
+    .first();
 }
 
 /** Workflow bridge, not authorization: records the owner before it starts any lessons. */
@@ -88,21 +87,25 @@ export async function writeChapterMindMapStructure({
   }
 
   const { data, provenance } = await generateMindMapStructure({
-    analytics: toDrawingContext({ analytics, libraryOnly: map.chapter.visibility === "public" }),
+    analytics: toDrawingContext({
+      analytics,
+      libraryOnly: related(map.chapter).visibility === "public",
+    }),
     chapter: source,
   });
 
-  const saved = await prisma.chapterMindMap.updateMany({
-    data: {
-      language: source.language,
-      model: provenance.model,
-      promptVersion: provenance.promptVersion,
-      structure: data,
-    },
-    where: { chapterId, runId: analytics.runId, status: "running" },
+  const saved = await prisma.orm.public.ChapterMindMap.where({
+    chapterId,
+    runId: analytics.runId,
+    status: "running",
+  }).updateAndCount({
+    language: source.language,
+    model: provenance.model,
+    promptVersion: provenance.promptVersion,
+    structure: data,
   });
 
-  return saved.count === 1;
+  return saved === 1;
 }
 
 function chapterRows(chapterId: string): DrawingRows {
@@ -114,7 +117,7 @@ function chapterRows(chapterId: string): DrawingRows {
         return null;
       }
 
-      const ownerId = getPrivateReaderId(toPrivateTo(map.chapter));
+      const ownerId = getPrivateReaderId(toPrivateTo(related(map.chapter)));
 
       return {
         ...map,
@@ -125,8 +128,13 @@ function chapterRows(chapterId: string): DrawingRows {
       };
     },
     label: `Chapter ${chapterId}`,
-    update: ({ data, where }) =>
-      prisma.chapterMindMap.updateMany({ data, where: { ...where, chapterId } }),
+    update: ({ data, triesRedraw = false, where }) =>
+      prisma.orm.public.ChapterMindMap.where({ chapterId })
+        .where(where)
+        .updateAndCount((row, { fns }) => ({
+          ...data,
+          ...(triesRedraw && { redrawAttempts: fns.add(row.redrawAttempts, 1) }),
+        })),
   };
 }
 
@@ -216,15 +224,15 @@ export async function failChapterMindMap({
   chapterId: string;
   runId: string;
 }): Promise<void> {
-  await prisma.chapterMindMap.updateMany({
-    data: { redrawOwedAt: null, status: "completed" },
-    where: { chapterId, redrawOwedAt: { not: null }, runId },
-  });
+  await prisma.orm.public.ChapterMindMap.where((row) =>
+    and(row.chapterId.eq(chapterId), row.redrawOwedAt.isNotNull(), row.runId.eq(runId)),
+  ).updateAndCount({ redrawOwedAt: null, status: "completed" });
 
-  await prisma.chapterMindMap.updateMany({
-    data: { status: "failed" },
-    where: { chapterId, runId, status: "running" },
-  });
+  await prisma.orm.public.ChapterMindMap.where({
+    chapterId,
+    runId,
+    status: "running",
+  }).updateAndCount({ status: "failed" });
 }
 
 export async function finishChapterMindMapRedraw({
@@ -234,19 +242,18 @@ export async function finishChapterMindMapRedraw({
   chapterId: string;
   runId: string;
 }): Promise<void> {
-  await prisma.chapterMindMap.updateMany({
-    data: { redrawOwedAt: null, status: "completed" },
-    where: { chapterId, runId },
+  await prisma.orm.public.ChapterMindMap.where({ chapterId, runId }).updateAndCount({
+    redrawOwedAt: null,
+    status: "completed",
   });
 }
 
 /** Includes maps a live run still redraws, which a start under the map's run token joins. */
 export async function listOwedMindMapRedraws(): Promise<string[]> {
-  const rows = await prisma.chapterMindMap.findMany({
-    orderBy: { redrawOwedAt: "asc" },
-    take: 100,
-    where: { redrawOwedAt: { not: null } },
-  });
+  const rows = await prisma.orm.public.ChapterMindMap.where((row) => row.redrawOwedAt.isNotNull())
+    .orderBy((row) => row.redrawOwedAt.asc())
+    .limit(100)
+    .all();
 
   return rows.map((row) => row.chapterId);
 }

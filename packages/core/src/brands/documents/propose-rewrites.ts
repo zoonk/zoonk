@@ -32,10 +32,11 @@ export async function proposeDocumentRewrites({
   documentId: string;
   pages: readonly CheckedPage[];
 }): Promise<void> {
-  const { audience, organizationId, title } = await prisma.brandDocument.findUniqueOrThrow({
-    select: { audience: true, organizationId: true, title: true },
-    where: { id: documentId },
-  });
+  const { audience, organizationId, title } = await prisma.orm.public.BrandDocument.where({
+    id: documentId,
+  })
+    .select("audience", "organizationId", "title")
+    .firstOrThrow();
 
   const found = pages.flatMap((page) => page.rewrites);
 

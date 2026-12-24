@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { found, prisma, related } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getGoalsCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
@@ -42,18 +42,20 @@ export async function setAsidePublishedLesson({
   const holdKey = `${lessonId}:published:${version}`;
 
   const { data: heldBack, error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
-      const existing = await tx.step.findFirst({
-        select: { lesson: { select: { contentStatus: true, setAsideAt: true } }, version: true },
-        where: { lessonId, ...CURRENT_STEPS },
-      });
+    prisma.transaction(async (tx) => {
+      const existing = await tx.orm.public.Step.where({ lessonId, ...CURRENT_STEPS })
+        .select("version")
+        .include("lesson", (lessonRow) => lessonRow.select("contentStatus", "setAsideAt"))
+        .first();
 
       if (existing?.version !== version) {
         return null;
       }
 
-      if (existing.lesson.contentStatus !== "completed") {
-        return existing.lesson.setAsideAt
+      const lesson = related(existing.lesson);
+
+      if (lesson.contentStatus !== "completed") {
+        return lesson.setAsideAt
           ? { changed: false, planIds: await readHeldPlanIds(tx, holdKey), tags: [] }
           : null;
       }
@@ -68,12 +70,15 @@ export async function setAsidePublishedLesson({
         throw new PublishedLessonReplacedError();
       }
 
-      await tx.lesson.update({
-        data: { contentStatus: "failed", heldBackDrafts, setAsideAt: new Date() },
-        where: { id: lessonId },
-      });
+      await found(
+        tx.orm.public.Lesson.where({ id: lessonId }).updateAll({
+          contentStatus: "failed",
+          heldBackDrafts,
+          setAsideAt: new Date(),
+        }),
+      );
 
-      await retireUnaskedQuestions(tx, { lessonId });
+      await retireUnaskedQuestions(tx, (step) => step.lessonId.eq(lessonId));
 
       return {
         changed: true,

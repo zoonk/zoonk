@@ -1,13 +1,16 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { likePattern, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { getUserSearchWhere } from "./user-search";
 
 async function searchNames(search: string, tag: string) {
-  const users = await prisma.user.findMany({
-    where: { AND: [getUserSearchWhere({ search }) ?? {}, { name: { endsWith: tag } }] },
-  });
+  const where = getUserSearchWhere({ search });
+  assert(where);
+
+  const users = await prisma.orm.public.User.where(where)
+    .where((user) => user.name.like(likePattern.endsWith(tag)))
+    .all();
 
   return users.map((user) => user.name).toSorted();
 }

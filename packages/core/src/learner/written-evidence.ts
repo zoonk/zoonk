@@ -153,10 +153,9 @@ export async function creditWrittenSkills({
     return;
   }
 
-  const attempt = await tx.attempt.findUniqueOrThrow({
-    select: { answeredAt: true, userId: true },
-    where: { id: attemptId },
-  });
+  const attempt = await tx.orm.public.Attempt.where({ id: attemptId })
+    .select("answeredAt", "userId")
+    .firstOrThrow();
 
   const evidence = await loadResolvedEvidence({
     examBlueprintId: item.examBlueprintId,
@@ -180,10 +179,10 @@ export async function creditWrittenSkills({
       const data = { lastReviewedAt: attempt.answeredAt, state } as const;
 
       return [
-        tx.learnerSkill.upsert({
+        tx.orm.public.LearnerSkill.upsert({
+          conflictOn: ["userId", "skillId"],
           create: { ...data, skillId: entry.skillId, userId: attempt.userId },
           update: data,
-          where: { userSkill: { skillId: entry.skillId, userId: attempt.userId } },
         }),
       ];
     }),

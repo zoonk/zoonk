@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { executeSql, prisma, sql } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { type ConfirmedReading, toConfirmedReading } from "./blueprint-confirmed";
@@ -26,7 +26,7 @@ export async function findNoticeReading({
       identityKey: buildExamIdentityKey(identity),
       language: identity.language,
     }),
-    prisma.source.findUnique({ select: { contentHash: true }, where: { id: sourceId } }),
+    prisma.orm.public.Source.where({ id: sourceId }).select("contentHash").first(),
   ]);
 
   const edition = blueprint ? examEditionSchema.safeParse(blueprint.edition).data : undefined;
@@ -76,11 +76,11 @@ export async function setAsideNoticeReading({
 
   const setAside = { checkedAt: new Date().toISOString(), problems, sourceHash };
 
-  await prisma.$executeRaw`
+  await executeSql(sql`
     UPDATE exam_blueprints
     SET edition = jsonb_set(edition, '{setAside}', ${JSON.stringify(setAside)}::jsonb)
     WHERE id = ${blueprint.id}::uuid AND edition IS NOT NULL
-  `;
+  `);
 
   revalidateCourseContent([getExamBlueprintCacheTag(blueprint.id)]);
 

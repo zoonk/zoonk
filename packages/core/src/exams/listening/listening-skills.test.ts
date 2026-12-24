@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { listeningGoalFixture } from "@zoonk/testing/fixtures/listening";
 import { describe, expect, it } from "vitest";
 import { loadListeningSkillIds, loadListeningSkills } from "./listening-skills";
@@ -23,10 +23,11 @@ describe(loadListeningSkillIds, () => {
   it("returns none for a learner's own notice, which never gets recordings", async () => {
     const { blueprint, goal } = await listeningGoalFixture();
 
-    await prisma.examBlueprint.update({
-      data: { visibility: "private" },
-      where: { id: blueprint.id },
-    });
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
+        visibility: "private",
+      }),
+    );
 
     await expect(loadListeningSkillIds(goal.id)).resolves.toStrictEqual(new Set());
   });
@@ -34,7 +35,7 @@ describe(loadListeningSkillIds, () => {
   it("returns none for an exam goal that isn't for a language", async () => {
     const { goal } = await listeningGoalFixture();
 
-    await prisma.goal.update({ data: { targetLanguage: null }, where: { id: goal.id } });
+    await found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ targetLanguage: null }));
 
     await expect(loadListeningSkillIds(goal.id)).resolves.toStrictEqual(new Set());
   });
@@ -42,8 +43,8 @@ describe(loadListeningSkillIds, () => {
   it("returns none for an exam without a listening section", async () => {
     const { blueprint, goal } = await listeningGoalFixture();
 
-    await prisma.examBlueprint.update({
-      data: {
+    await found(
+      prisma.orm.public.ExamBlueprint.where({ id: blueprint.id }).updateAll({
         structure: {
           formats: [],
           mock: {
@@ -67,9 +68,8 @@ describe(loadListeningSkillIds, () => {
           rules: [],
           subjects: [],
         },
-      },
-      where: { id: blueprint.id },
-    });
+      }),
+    );
 
     await expect(loadListeningSkillIds(goal.id)).resolves.toStrictEqual(new Set());
   });

@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { prisma } from "@zoonk/db";
+import { and, countRows, found, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
@@ -34,7 +34,7 @@ describe(updatePathGoal, () => {
 
         await createGoalPath({ goalId: goal.id, graph: library.graph });
 
-        return prisma.goal.update({ data: { status: "paused" }, where: { id: goal.id } });
+        return found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ status: "paused" }));
       }),
     );
 
@@ -80,7 +80,11 @@ describe(updatePathGoal, () => {
     );
 
     await expect(
-      prisma.goal.count({ where: { id: { in: goals.map(({ id }) => id) }, status: "active" } }),
+      countRows(
+        prisma.orm.public.Goal.where((row) =>
+          and(row.id.in(goals.map(({ id }) => id)), row.status.eq("active")),
+        ),
+      ),
     ).resolves.toBe(POOL_SIZE);
   });
 });

@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, and, found, or, related, sql } from "@zoonk/db";
 import { CourseLevel } from "@zoonk/db/enums";
 import { z } from "zod";
 import { archiveHandlers } from "./company-archive";
@@ -11,7 +11,7 @@ import {
 
 export const courseArchive = archiveHandlers({
   load: async (db, id) => {
-    const course = await db.course.findUnique({ where: { id } });
+    const course = await db.orm.public.Course.where({ id }).first();
 
     return (
       course && {
@@ -27,21 +27,22 @@ export const courseArchive = archiveHandlers({
   table: sql`courses`,
   unit: (id) => ({ id, kind: "course" }),
   write: (tx, { archived, id, state }, { now }) =>
-    tx.course.update({
-      data: { archivedAt: archived ? now : null, isPublished: !archived && state.wasPublished },
-      where: { id },
-    }),
+    found(
+      tx.orm.public.Course.where({ id }).updateAll({
+        archivedAt: archived ? now : null,
+        isPublished: !archived && state.wasPublished,
+      }),
+    ),
 });
 
 const taughtSkills = z.array(z.object({ lessonId: idSchema, skillId: idSchema }));
 
 /** Plans and practice find a lesson by the skills it teaches, so an archived lesson keeps none. */
 function findTaughtSkills(db: TransactionClient, lessonIds: readonly string[]) {
-  return db.lessonSkill.findMany({
-    orderBy: [{ lessonId: "asc" }, { skillId: "asc" }],
-    select: { lessonId: true, skillId: true },
-    where: { lessonId: { in: [...lessonIds] } },
-  });
+  return db.orm.public.LessonSkill.where((row) => row.lessonId.in([...lessonIds]))
+    .orderBy([(row) => row.lessonId.asc(), (row) => row.skillId.asc()])
+    .select("lessonId", "skillId")
+    .all();
 }
 
 async function setTaught(
@@ -49,11 +50,18 @@ async function setTaught(
   { archived, skills }: { archived: boolean; skills: z.infer<typeof taughtSkills> },
 ): Promise<void> {
   if (archived) {
-    await tx.lessonSkill.deleteMany({ where: { OR: skills } });
+    await tx.orm.public.LessonSkill.where((row) =>
+      or(
+        ...skills.map(({ lessonId, skillId }) =>
+          and(row.lessonId.eq(lessonId), row.skillId.eq(skillId)),
+        ),
+      ),
+    ).deleteAndCount();
+
     return;
   }
 
-  await tx.lessonSkill.createMany({ data: skills, skipDuplicates: true });
+  await tx.orm.public.LessonSkill.createAndCount(skills, { onConflict: "skip" });
 }
 
 /** Back at its place, or at the end of a list that got shorter since. */
@@ -69,18 +77,19 @@ const lessonState = z.object({
 export const lessonArchive = archiveHandlers({
   load: async (db, id) => {
     const [places, skills] = await Promise.all([
-      db.chapterLesson.findMany({
-        include: { chapter: { select: { _count: { select: { lessons: true } } } } },
-        orderBy: { chapterId: "asc" },
-        where: { lessonId: id },
-      }),
+      db.orm.public.ChapterLesson.where({ lessonId: id })
+        .include("chapter", (chapter) =>
+          chapter.select("id").include("lessons", (lessons) => lessons.count()),
+        )
+        .orderBy((row) => row.chapterId.asc())
+        .all(),
       findTaughtSkills(db, [id]),
     ]);
 
     return {
       // One that teaches a skill another way has no chapter, only what it teaches.
       archived: places.length === 0 && skills.length === 0,
-      problem: places.some(({ chapter }) => chapter._count.lessons === 1)
+      problem: places.some(({ chapter }) => related(chapter).lessons === 1)
         ? "It's the only lesson in its chapter. Archive the chapter instead."
         : undefined,
       state: { places: places.map(({ chapterId, position }) => ({ chapterId, position })), skills },
@@ -100,10 +109,11 @@ export const lessonArchive = archiveHandlers({
   write: async (tx, { archived, id, state }) => {
     for (const { chapterId, position } of state.places) {
       // oxlint-disable-next-line no-await-in-loop -- An interactive transaction runs one statement at a time.
-      const rows = await tx.chapterLesson.findMany({
-        orderBy: { position: "asc" },
-        where: { chapterId, lessonId: { not: id } },
-      });
+      const rows = await tx.orm.public.ChapterLesson.where((chapterLesson) =>
+        and(chapterLesson.chapterId.eq(chapterId), chapterLesson.lessonId.neq(id)),
+      )
+        .orderBy((chapterLesson) => chapterLesson.position.asc())
+        .all();
 
       const others = rows.map((row) => row.lessonId);
 
@@ -135,10 +145,12 @@ async function listCourseChapters(
   db: TransactionClient,
   courseId: string,
 ): Promise<CourseChapterPlace[]> {
-  const rows = await db.courseChapter.findMany({
-    orderBy: [{ level: "asc" }, { position: "asc" }],
-    where: { courseId },
-  });
+  const rows = await db.orm.public.CourseChapter.where({ courseId })
+    .orderBy([
+      (courseChapter) => courseChapter.level.asc(),
+      (courseChapter) => courseChapter.position.asc(),
+    ])
+    .all();
 
   return rows.map(({ area, chapterId, level }) => ({ area, chapterId, level }));
 }
@@ -146,11 +158,14 @@ async function listCourseChapters(
 export const chapterArchive = archiveHandlers({
   load: async (db, id) => {
     const [chapter, places] = await Promise.all([
-      db.chapter.findUnique({
-        include: { lessons: { orderBy: { position: "asc" } } },
-        where: { id },
-      }),
-      db.courseChapter.findMany({ orderBy: { courseId: "asc" }, where: { chapterId: id } }),
+      db.orm.public.Chapter.where({ id })
+        .include("lessons", (lessonsRows) =>
+          lessonsRows.orderBy((lessonsRow) => lessonsRow.position.asc()),
+        )
+        .first(),
+      db.orm.public.CourseChapter.where({ chapterId: id })
+        .orderBy((courseChapter) => courseChapter.courseId.asc())
+        .all(),
     ]);
 
     if (!chapter) {
@@ -161,7 +176,9 @@ export const chapterArchive = archiveHandlers({
 
     const [courses, elsewhere] = await Promise.all([
       Promise.all(places.map((place) => listCourseChapters(db, place.courseId))),
-      db.chapterLesson.findMany({ where: { chapterId: { not: id }, lessonId: { in: lessonIds } } }),
+      db.orm.public.ChapterLesson.where((chapterLesson) =>
+        and(chapterLesson.chapterId.neq(id), chapterLesson.lessonId.in(lessonIds)),
+      ).all(),
     ]);
 
     const shared = new Set(elsewhere.map((row) => row.lessonId));

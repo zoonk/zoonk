@@ -14,27 +14,30 @@ vi.mock(import("../../images/upload-image"), () => ({
 async function company(data: { logo?: string; logoOwedAt?: Date | null } = {}) {
   const id = randomUUID();
 
-  await prisma.organization.create({
-    data: {
-      ...data,
-      brandSite: {
-        create: { claimedAt: new Date(), languages: ["en"], previewKey: id, state: "ready" },
-      },
-      domain: `fern${id}.com`,
-      id,
-      name: "Fern",
-      slug: `fern-${id}`,
-    },
+  await prisma.orm.public.Organization.create({
+    ...data,
+    domain: `fern${id}.com`,
+    id,
+    name: "Fern",
+    slug: `fern-${id}`,
+  });
+
+  await prisma.orm.public.BrandSite.create({
+    claimedAt: new Date(),
+    languages: ["en"],
+    organizationId: id,
+    previewKey: id,
+    state: "ready",
   });
 
   return id;
 }
 
 function readCompany(id: string) {
-  return prisma.organization.findUniqueOrThrow({
-    select: { brandSite: { select: { color: true } }, logo: true, logoOwedAt: true },
-    where: { id },
-  });
+  return prisma.orm.public.Organization.where({ id })
+    .select("logo", "logoOwedAt")
+    .include("brandSite", (brandSite) => brandSite.select("color"))
+    .firstOrThrow();
 }
 
 async function siteShows(path: string) {

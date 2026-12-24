@@ -1,7 +1,6 @@
 import { type StepKind, type TransactionClient } from "@zoonk/db";
 import { parseChoiceItem } from "../../learner/_utils/choice-items";
-import { ITEM_IMAGE_INCLUDE } from "../../library/items/item-image";
-import { ITEM_SET_INCLUDE } from "../../library/items/item-sets";
+import { withItemImage, withItemSet } from "../../library/items/item-relations";
 import { refreshFixedMistakes } from "../../mistakes/refresh-mistakes";
 import { type StoredChange } from "../contract";
 import { storedScreensSchema } from "../handlers/lesson-screens/schema";
@@ -49,14 +48,6 @@ function findFixedQuestions(changes: readonly StoredChange[]): FixedQuestions {
   return { itemIds: [...itemIds], screens };
 }
 
-const SCREEN_SELECT = {
-  content: true,
-  id: true,
-  kind: true,
-  mediaAssetId: true,
-  optionPictures: { orderBy: { optionId: "asc" }, select: { mediaAssetId: true, optionId: true } },
-} as const;
-
 type ScreenRow = {
   content: unknown;
   id: string;
@@ -66,10 +57,21 @@ type ScreenRow = {
 };
 
 function readItems(tx: TransactionClient, ids: readonly string[]) {
-  return tx.item.findMany({
-    include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE },
-    where: { id: { in: [...ids] } },
-  });
+  return tx.orm.public.Item.where((row) => row.id.in(ids))
+    .with(withItemImage)
+    .with(withItemSet)
+    .all()
+    .toArray();
+}
+
+function readScreens(tx: TransactionClient, ids: readonly string[]): Promise<ScreenRow[]> {
+  return tx.orm.public.Step.where((row) => row.id.in(ids))
+    .select("content", "id", "kind", "mediaAssetId")
+    .include("optionPictures", (pictures) =>
+      pictures.orderBy((row) => row.optionId.asc()).select("mediaAssetId", "optionId"),
+    )
+    .all()
+    .toArray();
 }
 
 function toScreenContent({ content, id, mediaAssetId, optionPictures }: ScreenRow) {
@@ -81,9 +83,7 @@ export async function readFixedQuestions(tx: TransactionClient, changes: readonl
   const { itemIds, screens: successors } = findFixedQuestions(changes);
 
   const [steps, items] = await Promise.all([
-    successors.size > 0
-      ? tx.step.findMany({ select: SCREEN_SELECT, where: { id: { in: [...successors.keys()] } } })
-      : [],
+    successors.size > 0 ? readScreens(tx, [...successors.keys()]) : [],
     itemIds.length > 0 ? readItems(tx, itemIds) : [],
   ]);
 
@@ -96,9 +96,7 @@ export async function refreshMistakesAfterFix(
   { items, steps, successors }: Awaited<ReturnType<typeof readFixedQuestions>>,
 ): Promise<void> {
   const [afterSteps, afterItems] = await Promise.all([
-    steps.length > 0
-      ? tx.step.findMany({ select: SCREEN_SELECT, where: { id: { in: [...successors.values()] } } })
-      : [],
+    steps.length > 0 ? readScreens(tx, [...successors.values()]) : [],
     items.length > 0
       ? readItems(
           tx,

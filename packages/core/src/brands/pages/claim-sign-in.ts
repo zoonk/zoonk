@@ -1,6 +1,6 @@
 import "server-only";
 import { signInProvenEmail } from "@zoonk/auth/proven-email-session";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, and, likePattern, prisma } from "@zoonk/db";
 import { headers } from "next/headers";
 import { lockNames } from "./address";
 import { codeOf, newNonce } from "./claim-code";
@@ -60,11 +60,11 @@ export async function mailVisitorCode({
 }) {
   const code = { identifier: codeIdentifier({ email, organizationId }), value: newNonce() };
 
-  const row = await prisma.$transaction(async (tx) => {
+  const row = await prisma.transaction(async (tx) => {
     await lockNames(tx);
 
     return (await countMailedCode(tx, { asker: "visitor", organizationId }))
-      ? tx.verification.create({ data: { ...code, expiresAt: codeExpiry() } })
+      ? tx.orm.public.Verification.create({ ...code, expiresAt: codeExpiry() })
       : null;
   });
 
@@ -77,7 +77,9 @@ export async function mailVisitorCode({
 }
 
 function findCode(tx: TransactionClient, id: string) {
-  return tx.verification.findFirst({ where: { id, identifier: { startsWith: CODE_PREFIX } } });
+  return tx.orm.public.Verification.where((row) =>
+    and(row.id.eq(id), row.identifier.like(likePattern.startsWith(CODE_PREFIX))),
+  ).first();
 }
 
 /** The address a code went to, for whoever holds its id: only the browser that asked for it. */
@@ -101,7 +103,7 @@ export async function resendClaimCode(id: string): Promise<"gone" | "limited" | 
     return "gone";
   }
 
-  const sent = await prisma.$transaction(async (tx) => {
+  const sent = await prisma.transaction(async (tx) => {
     await lockNames(tx);
     const row = await findCode(tx, id);
 
@@ -116,9 +118,9 @@ export async function resendClaimCode(id: string): Promise<"gone" | "limited" | 
     const works = row.value !== SPENT && row.expiresAt > new Date();
     const value = works ? row.value : newNonce();
 
-    const { count } = await tx.verification.updateMany({
-      data: { expiresAt: codeExpiry(), value },
-      where: { id, value: row.value },
+    const count = await tx.orm.public.Verification.where({ id, value: row.value }).updateAndCount({
+      expiresAt: codeExpiry(),
+      value,
     });
 
     return count > 0 ? { ...row, value } : ("gone" as const);
@@ -152,14 +154,14 @@ export async function enterClaimCode({
   code: string;
   id: string;
 }): Promise<"expired" | "refused" | "signedIn"> {
-  const row = await prisma.verification.findFirst({
-    where: {
-      expiresAt: { gt: new Date() },
-      id,
-      identifier: { startsWith: CODE_PREFIX },
-      value: { not: SPENT },
-    },
-  });
+  const row = await prisma.orm.public.Verification.where((verification) =>
+    and(
+      verification.expiresAt.gt(new Date()),
+      verification.id.eq(id),
+      verification.identifier.like(likePattern.startsWith(CODE_PREFIX)),
+      verification.value.neq(SPENT),
+    ),
+  ).first();
 
   if (!row || !(await spend(row))) {
     return "expired";
@@ -175,12 +177,10 @@ export async function enterClaimCode({
   const sessionId =
     (await findCurrentSession(request)) ?? (await signInProvenEmail({ email, headers: request }));
 
-  await prisma.verification.create({
-    data: {
-      expiresAt: codeExpiry(),
-      identifier: proofIdentifier({ organizationId, sessionId }),
-      value: email,
-    },
+  await prisma.orm.public.Verification.create({
+    expiresAt: codeExpiry(),
+    identifier: proofIdentifier({ organizationId, sessionId }),
+    value: email,
   });
 
   return "signedIn";
@@ -196,13 +196,14 @@ export async function findProof(organizationId: string) {
 
   const { sessionId } = claimant;
 
-  const row = await prisma.verification.findFirst({
-    orderBy: { createdAt: "desc" },
-    where: {
-      expiresAt: { gt: new Date() },
-      identifier: proofIdentifier({ organizationId, sessionId }),
-    },
-  });
+  const row = await prisma.orm.public.Verification.where((verification) =>
+    and(
+      verification.expiresAt.gt(new Date()),
+      verification.identifier.eq(proofIdentifier({ organizationId, sessionId })),
+    ),
+  )
+    .orderBy((verification) => verification.createdAt.desc())
+    .first();
 
   return row && { claimant, email: row.value, id: row.id, identifier: row.identifier };
 }

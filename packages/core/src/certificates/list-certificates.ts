@@ -7,7 +7,7 @@ import {
   getUserSessionCacheTag,
 } from "../cache/tags";
 import { getSession } from "../users/get-session";
-import { CERTIFICATE_FACTS_INCLUDE, toOwnedCertificateFacts } from "./_utils/certificate-facts";
+import { toOwnedCertificateFacts, withCertificateFacts } from "./_utils/certificate-facts";
 import { type OwnedCertificateFacts } from "./certificate-contract";
 
 export type CertificateListResult =
@@ -32,12 +32,11 @@ export async function listCurrentUserCertificates(): Promise<CertificateListResu
     getUserSessionCacheTag(userId),
   );
 
-  const rows = await prisma.certificate.findMany({
-    include: CERTIFICATE_FACTS_INCLUDE,
+  const rows = await prisma.orm.public.Certificate.where({ userId })
     // The rows one claim writes share a creation time; their time-ordered ids keep them apart.
-    orderBy: [{ completedOn: "desc" }, { id: "desc" }],
-    where: { userId },
-  });
+    .orderBy([(row) => row.completedOn.desc(), (row) => row.id.desc()])
+    .with(withCertificateFacts)
+    .all();
 
   return { certificates: rows.map((row) => toOwnedCertificateFacts(row)), status: "ready" };
 }

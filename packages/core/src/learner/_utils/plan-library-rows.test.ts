@@ -87,8 +87,9 @@ describe("the skill projection's Library rows on a GET", () => {
       skillFixture({ name: "Percentages" }),
     ]);
 
-    await prisma.skillPrerequisite.create({
-      data: { prerequisiteId: planned.skillId, skillId: other.id },
+    await prisma.orm.public.SkillPrerequisite.create({
+      prerequisiteId: planned.skillId,
+      skillId: other.id,
     });
 
     const lessonInput = { chapterIds: [chapter.chapterId], lessonIds: [planned.lessonId] };

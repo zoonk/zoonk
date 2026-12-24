@@ -14,10 +14,9 @@ export async function withChapterTitles(picks: readonly MissionPick[]): Promise<
 
   const chapters =
     ids.length > 0
-      ? await prisma.chapter.findMany({
-          select: { id: true, title: true },
-          where: { id: { in: ids } },
-        })
+      ? await prisma.orm.public.Chapter.where((row) => row.id.in(ids))
+          .select("id", "title")
+          .all()
       : [];
 
   return picks.map((pick) => {

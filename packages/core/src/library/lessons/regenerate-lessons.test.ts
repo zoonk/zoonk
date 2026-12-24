@@ -58,17 +58,18 @@ describe(pullLessonsForRegeneration, () => {
     });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: matching.id } }),
+      prisma.orm.public.Lesson.where({ id: matching.id }).firstOrThrow(),
     ).resolves.toMatchObject({ contentStatus: "completed" });
 
     await expect(
       withApproval(key, (approval) => pullLessonsForRegeneration({ approval, promptVersion })),
     ).resolves.toStrictEqual({ lessonIds: [matching.id], status: "pulled" });
 
-    const lessons = await prisma.lesson.findMany({
-      select: { contentStatus: true, id: true },
-      where: { id: { in: [matching.id, otherPrompt.id, unpublished.id] } },
-    });
+    const lessons = await prisma.orm.public.Lesson.where((row) =>
+      row.id.in([matching.id, otherPrompt.id, unpublished.id]),
+    )
+      .select("contentStatus", "id")
+      .all();
 
     expect(
       Object.fromEntries(lessons.map((lesson) => [lesson.id, lesson.contentStatus])),
@@ -105,7 +106,7 @@ describe(pullLessonsForRegeneration, () => {
     );
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: explanation.id } }),
+      prisma.orm.public.Lesson.where({ id: explanation.id }).firstOrThrow(),
     ).resolves.toMatchObject({ contentStatus: "completed" });
   });
 

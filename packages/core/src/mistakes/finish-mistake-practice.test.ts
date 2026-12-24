@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -49,7 +49,7 @@ async function answer({
   right?: boolean;
   run?: { answerIds: string[]; goalId?: string };
 }): Promise<string> {
-  const originalMistake = await prisma.mistake.findUniqueOrThrow({ where: { id: mistakeId } });
+  const originalMistake = await prisma.orm.public.Mistake.where({ id: mistakeId }).firstOrThrow();
 
   const target =
     originalMistake.itemId === itemId
@@ -84,13 +84,14 @@ async function answer({
 }
 
 function loadToday(userId: string) {
-  return prisma.dailyProgress.findUnique({
-    where: { userDate: { date: getDateInTimeZone({ date: new Date(), timeZone: "UTC" }), userId } },
-  });
+  return prisma.orm.public.DailyProgress.where({
+    date: getDateInTimeZone({ date: new Date(), timeZone: "UTC" }),
+    userId,
+  }).first();
 }
 
 function loadRuns(userId: string) {
-  return prisma.learningEvent.findMany({ where: { lessonKind: "mistakePractice", userId } });
+  return prisma.orm.public.LearningEvent.where({ lessonKind: "mistakePractice", userId }).all();
 }
 
 describe(finishMistakePractice, () => {
@@ -106,9 +107,9 @@ describe(finishMistakePractice, () => {
 
     await expect(loadToday(user.id)).resolves.toMatchObject({ lessonsCompleted: 1 });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      timezone: "UTC",
-    });
+    await expect(
+      prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
+    ).resolves.toMatchObject({ timezone: "UTC" });
   });
 
   it("counts a run like practice: today's totals, a learning day, Brain Power and the ledger", async () => {
@@ -149,7 +150,7 @@ describe(finishMistakePractice, () => {
       timeSpentSeconds: seconds,
     });
 
-    const progress = await prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } });
+    const progress = await prisma.orm.public.UserProgress.where({ userId: user.id }).firstOrThrow();
 
     expect(progress.totalBrainPower).toBe(2n);
     expect(progress.currentEnergy).toBeCloseTo(0.1);
@@ -251,11 +252,12 @@ describe(finishMistakePractice, () => {
     await finishMistakePractice({ answerIds: [first, second], ended: true, timeZone: "UTC" });
 
     const [runs, days] = await Promise.all([
-      prisma.learningEvent.findMany({
-        orderBy: { localDate: "asc" },
-        where: { lessonKind: "mistakePractice", userId: user.id },
-      }),
-      prisma.dailyProgress.findMany({ orderBy: { date: "asc" }, where: { userId: user.id } }),
+      prisma.orm.public.LearningEvent.where({ lessonKind: "mistakePractice", userId: user.id })
+        .orderBy((row) => row.localDate.asc())
+        .all(),
+      prisma.orm.public.DailyProgress.where({ userId: user.id })
+        .orderBy((row) => row.date.asc())
+        .all(),
     ]);
 
     expect(runs).toMatchObject([
@@ -310,7 +312,7 @@ describe(finishMistakePractice, () => {
     const again = await answer({ ...sent, run: { answerIds: [] } });
 
     expect(again).toBe(first);
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(1);
 
     await expect(loadRuns(user.id)).resolves.toMatchObject([
       { brainPower: 2, correctAnswers: 1, incorrectAnswers: 0 },
@@ -334,7 +336,7 @@ describe(finishMistakePractice, () => {
       run: { answerIds: [], goalId: theirs.id },
     });
 
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(1);
     await expect(loadRuns(user.id)).resolves.toStrictEqual([]);
   });
 

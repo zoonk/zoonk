@@ -2,7 +2,7 @@ import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
 import { SPEAKING_MOCK_CLOSING } from "@zoonk/ai/tasks/language/exam-speaking-exams";
 import { generateSpeakingMockScenario } from "@zoonk/ai/tasks/language/speaking-mock-scenario";
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -80,13 +80,17 @@ const COMPLETION = { spokenSeconds: 120, timeZone: "America/Sao_Paulo", turns: T
 async function examGoalFixture(reason: string) {
   const setup = await languageGoalFixture();
 
-  await prisma.goal.update({
-    data: { details: { level: "A2", reason, targetLevel: "B1+" } },
-    where: { id: setup.goal.id },
-  });
+  await found(
+    prisma.orm.public.Goal.where({ id: setup.goal.id }).updateAll({
+      details: { level: "A2", reason, targetLevel: "B1+" },
+    }),
+  );
 
-  await prisma.subscription.create({
-    data: { plan: "plus", provider: "zoonk", referenceId: setup.user.id, status: "active" },
+  await prisma.orm.public.Subscription.create({
+    plan: "plus",
+    provider: "zoonk",
+    referenceId: setup.user.id,
+    status: "active",
   });
 
   mockSession(setup.user.id);
@@ -133,9 +137,9 @@ describe("speaking mocks", () => {
 
     expect(generateSpeakingMockScenario).not.toHaveBeenCalled();
 
-    await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      countRows(prisma.orm.public.LanguageConversation.where({ userId: user.id })),
+    ).resolves.toBe(0);
   });
 
   it("marks a new speaking mock once and leaves its waiting retry unchanged", async () => {
@@ -151,11 +155,11 @@ describe("speaking mocks", () => {
 
   it("speaks the exam's own English even when the learner chose another country", async () => {
     const { goal } = await examGoalFixture("Preciso do TOEFL para o mestrado");
-    await prisma.goal.update({ data: { targetRegion: "GB" }, where: { id: goal.id } });
+    await found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ targetRegion: "GB" }));
     const conversationId = await startMock(goal.id);
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: conversationId } }),
+      prisma.orm.public.LanguageConversation.where({ id: conversationId }).firstOrThrow(),
     ).resolves.toMatchObject({ targetRegion: null });
   });
 
@@ -164,16 +168,16 @@ describe("speaking mocks", () => {
     mockSession(goal.userId);
 
     const startFor = async (title: string) => {
-      await prisma.goal.update({ data: { kind: "exam", title }, where: { id: goal.id } });
+      await found(prisma.orm.public.Goal.where({ id: goal.id }).updateAll({ kind: "exam", title }));
       const started = await startWrittenCall({ goalId: goal.id, kind: "speakingMock" });
 
       if (started.status !== "ready") {
         return started.status;
       }
 
-      const row = await prisma.languageConversation.findUniqueOrThrow({
-        where: { id: started.conversationId },
-      });
+      const row = await prisma.orm.public.LanguageConversation.where({
+        id: started.conversationId,
+      }).firstOrThrow();
 
       return row.scenario;
     };
@@ -258,7 +262,7 @@ describe("speaking mocks", () => {
     expect(again).toStrictEqual(first);
 
     await expect(
-      prisma.learningEvent.findFirstOrThrow({ where: { kind: "mock", userId: user.id } }),
+      prisma.orm.public.LearningEvent.where({ kind: "mock", userId: user.id }).firstOrThrow(),
     ).resolves.toMatchObject({ lessonKind: "speakingMock" });
   });
 
@@ -268,7 +272,7 @@ describe("speaking mocks", () => {
     await prepareSpeakingMock({ goalId: goal.id, userId: user.id });
     await prepareSpeakingMock({ goalId: goal.id, userId: user.id });
 
-    const waiting = await prisma.languageConversation.findMany({ where: { goalId: goal.id } });
+    const waiting = await prisma.orm.public.LanguageConversation.where({ goalId: goal.id }).all();
 
     expect(waiting).toMatchObject([
       { kind: "speakingMock", level: "A2", startedAt: null, status: "ready" },
@@ -324,7 +328,7 @@ describe("speaking mocks", () => {
     expect(generateSpeakingMockScenario).toHaveBeenCalledTimes(2);
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: second } }),
+      prisma.orm.public.LanguageConversation.where({ id: second }).firstOrThrow(),
     ).resolves.toMatchObject({ scenario: { exam: "toefl" }, status: "ready" });
   });
 
@@ -332,27 +336,35 @@ describe("speaking mocks", () => {
     const { goal, user } = await examGoalFixture("Vou fazer o IELTS");
     await prepareSpeakingMock({ goalId: goal.id, userId: user.id });
 
-    const opened = await prisma.languageConversation.findFirstOrThrow({
-      where: { goalId: goal.id },
-    });
+    const opened = await prisma.orm.public.LanguageConversation.where({
+      goalId: goal.id,
+    }).firstOrThrow();
 
-    await prisma.languageConversation.update({
-      data: { startedAt: new Date() },
-      where: { id: opened.id },
-    });
+    await found(
+      prisma.orm.public.LanguageConversation.where({ id: opened.id }).updateAll({
+        startedAt: new Date(),
+      }),
+    );
 
     await prepareSpeakingMock({ goalId: goal.id, userId: user.id });
 
-    await prisma.languageSkillLevel.create({
-      data: { language: "en", score: 2, skill: "speaking", startScore: 1, userId: user.id },
+    await prisma.orm.public.LanguageSkillLevel.create({
+      language: "en",
+      score: 2,
+      skill: "speaking",
+      startScore: 1,
+      userId: user.id,
     });
 
-    await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
+    await prisma.orm.public.Subscription.create({
+      plan: "plus",
+      provider: "zoonk",
+      referenceId: user.id,
+      status: "active",
     });
 
     const started = await startMock(goal.id);
-    const mocks = await prisma.languageConversation.findMany({ where: { goalId: goal.id } });
+    const mocks = await prisma.orm.public.LanguageConversation.where({ goalId: goal.id }).all();
 
     expect(mocks).toHaveLength(3);
     expect(mocks.find((mock) => mock.id === started)).toMatchObject({ level: "B1" });
@@ -369,8 +381,8 @@ describe("speaking mocks", () => {
 
     expect(generateSpeakingMockScenario).not.toHaveBeenCalled();
 
-    await expect(prisma.languageConversation.count({ where: { goalId: goal.id } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      countRows(prisma.orm.public.LanguageConversation.where({ goalId: goal.id })),
+    ).resolves.toBe(0);
   });
 });

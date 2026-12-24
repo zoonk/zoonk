@@ -1,4 +1,4 @@
-import { type LibraryVisibility, sql } from "@zoonk/db";
+import { type Filter, type LibraryVisibility, and, or, sql } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 
 /**
@@ -8,11 +8,6 @@ import { AI_ORG_SLUG } from "@zoonk/utils/org";
 export type ContentOwner = { organizationId: string | null; teamOnly: boolean };
 
 export const LIBRARY_OWNER: ContentOwner = { organizationId: null, teamOnly: false };
-
-export const COURSE_ORGANIZATION_SELECT = {
-  organization: { select: { slug: true } },
-  organizationId: true,
-} as const;
 
 type OwningCourse = { organization: { slug: string } | null; organizationId: string | null };
 
@@ -47,7 +42,8 @@ export function getContentOwner({
 
 /** Rows of the organizations whose team the viewer is on. */
 export function teamRowsVisibleTo(viewerId: string) {
-  return { organization: { members: { some: { userId: viewerId } } } };
+  return (row: Pick<Parameters<Filter<"Skill">>[0], "organization">) =>
+    row.organization.some((organization) => organization.members.some({ userId: viewerId }));
 }
 
 /** A company's chapter `c` it hasn't archived, alone or with its course, so new content may use it. */
@@ -65,11 +61,15 @@ export const LESSON_IN_USE_SQL = sql`(l.organization_id IS NULL OR EXISTS (
   ))`;
 
 /** A company's or the library's lessons that aren't one learner's own. */
-export function sharedLessonsOf({ organizationId, teamOnly }: ContentOwner) {
-  return {
-    organizationId,
-    ...(teamOnly
-      ? { OR: [{ visibility: "public" as const }, { ownerId: null }] }
-      : { visibility: "public" as const }),
+export function sharedLessonsOf({ organizationId, teamOnly }: ContentOwner): Filter<"Lesson"> {
+  return (lesson) => {
+    const isPublic = lesson.visibility.eq("public");
+
+    return and(
+      organizationId === null
+        ? lesson.organizationId.isNull()
+        : lesson.organizationId.eq(organizationId),
+      teamOnly ? or(isPublic, lesson.ownerId.isNull()) : isPublic,
+    );
   };
 }

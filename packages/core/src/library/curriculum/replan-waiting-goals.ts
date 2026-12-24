@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, or, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { inWaves } from "@zoonk/utils/waves";
@@ -19,20 +19,21 @@ export async function listGoalsWaitingOnSkills({
     return [];
   }
 
-  const goals = await prisma.goal.findMany({
-    select: { id: true },
-    where: {
-      OR: [
-        {
-          plan: {
-            items: { some: { lessonId: null, skillId: { in: [...skillIds] }, status: "todo" } },
-          },
-        },
-        { id: { in: [...goalIds] } },
-      ],
-      status: "active",
-    },
-  });
+  const goals = await prisma.orm.public.Goal.where((row) =>
+    and(
+      or(
+        row.plan.some((plan) =>
+          plan.items.some((item) =>
+            and(item.lessonId.isNull(), item.skillId.in([...skillIds]), item.status.eq("todo")),
+          ),
+        ),
+        row.id.in([...goalIds]),
+      ),
+      row.status.eq("active"),
+    ),
+  )
+    .select("id")
+    .all();
 
   const waiting = new Set(goals.map((goal) => goal.id));
   return [...new Set([...goalIds.filter((id) => waiting.has(id)), ...waiting])];
@@ -44,10 +45,7 @@ export async function listGoalsWaitingOnSkills({
  * Returns the ask this re-plan served, so a later workflow step can end it without ending a newer one.
  */
 export async function replanWaitingGoal(goalId: string): Promise<number | null> {
-  const plan = await prisma.plan.findUnique({
-    select: { lessonsAskedAt: true },
-    where: { goalId },
-  });
+  const plan = await prisma.orm.public.Plan.where({ goalId }).select("lessonsAskedAt").first();
 
   await refreshGoalPath({
     extraWrites: (tx) => oweAskedLessons({ db: tx, goalId }),

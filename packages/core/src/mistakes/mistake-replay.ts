@@ -1,5 +1,5 @@
 import "server-only";
-import { type CourseLevel, type Mistake, type TransactionClient, prisma } from "@zoonk/db";
+import { type CourseLevel, type Mistake, type TransactionClient, and, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { readDatabaseFacts } from "../_utils/read-database-facts";
@@ -9,10 +9,10 @@ import { loadPlayableSteps } from "../lesson-player/_utils/load-playable-steps";
 import { isAnswerableStep } from "../lesson-player/lesson-run";
 import { type PlayableLibraryStep } from "../lesson-player/playable-lesson";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
-import { ITEM_IMAGE_INCLUDE } from "../library/items/item-image";
 import { type MathVersion, withRecordedNumbers } from "../library/items/item-math";
-import { ITEM_SET_INCLUDE } from "../library/items/item-sets";
+import { withItemImage, withItemSet } from "../library/items/item-relations";
 import { type SessionItem, parseSessionItem } from "../sessions/_utils/session-items";
+import { loadHiddenSources } from "./_utils/hidden-sources";
 import { isSameMistakeQuestion } from "./mistake-replay-identity";
 import { matchesMistakeSource, matchesRecordedMathSource } from "./mistake-source-snapshot";
 
@@ -170,46 +170,6 @@ function originalItemReplay({
   return matchesMistakeSource({ replay, snapshot }) ? replay : null;
 }
 
-/** A team's questions and lessons the learner can no longer open, since a mistake keeps its own copy. */
-async function loadHiddenSources({
-  itemIds,
-  lessonIds,
-  tx,
-  userId,
-}: {
-  itemIds: readonly string[];
-  lessonIds: readonly string[];
-  tx: TransactionClient;
-  userId: string;
-}): Promise<Set<string>> {
-  const left = { organization: { members: { none: { userId } } } };
-
-  const [items, lessons] = await readDatabaseFacts(
-    tx,
-    () =>
-      itemIds.length > 0
-        ? tx.item.findMany({
-            select: { id: true },
-            where: { ...left, id: { in: [...new Set(itemIds)] }, teamOnly: true },
-          })
-        : [],
-    () =>
-      lessonIds.length > 0
-        ? tx.lesson.findMany({
-            select: { id: true },
-            where: {
-              ...left,
-              id: { in: [...new Set(lessonIds)] },
-              ownerId: null,
-              visibility: "private",
-            },
-          })
-        : [],
-  );
-
-  return new Set([...items, ...lessons].map((row) => row.id));
-}
-
 export async function loadMistakeReplays<TMistake extends ReplaySource & { id: string }>({
   mistakes,
   tx = prisma,
@@ -249,26 +209,25 @@ export async function loadMistakeReplays<TMistake extends ReplaySource & { id: s
     tx,
     () =>
       itemIds.length > 0
-        ? tx.item.findMany({
-            include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE },
-            where: { id: { in: [...new Set(itemIds)] } },
-          })
+        ? tx.orm.public.Item.where((item) => item.id.in([...new Set(itemIds)]))
+            .with(withItemImage)
+            .with(withItemSet)
+            .all()
         : [],
     () => findPlayableStepRows({ stepIds, tx, userId }),
     () =>
       lessonIds.length > 0
-        ? tx.lesson.findMany({
-            select: { id: true },
-            where: { id: { in: [...new Set(lessonIds)] }, ...libraryRowsVisibleTo(userId) },
-          })
+        ? tx.orm.public.Lesson.where(libraryRowsVisibleTo(userId))
+            .where((row) => row.id.in([...new Set(lessonIds)]))
+            .select("id")
+            .all()
         : [],
     () => loadHiddenSources({ itemIds, lessonIds, tx, userId }),
     () =>
       attemptIds.length > 0
-        ? tx.attempt.findMany({
-            select: { answer: true, id: true },
-            where: { id: { in: attemptIds }, userId },
-          })
+        ? tx.orm.public.Attempt.where((row) => and(row.id.in(attemptIds), row.userId.eq(userId)))
+            .select("answer", "id")
+            .all()
         : [],
   );
 

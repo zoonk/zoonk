@@ -38,10 +38,7 @@ export const NOTHING_TO_PREPARE: SessionPreparation = {
 };
 
 async function isGuest(userId: string): Promise<boolean> {
-  const user = await prisma.user.findUnique({
-    select: { isAnonymous: true },
-    where: { id: userId },
-  });
+  const user = await prisma.orm.public.User.where({ id: userId }).select("isAnonymous").first();
 
   return user?.isAnonymous === true;
 }
@@ -53,10 +50,7 @@ async function decideGoalAccess({
   goal: Goal;
   userId: string;
 }): Promise<GoalPreparationAccess> {
-  const plan = await prisma.plan.findUnique({
-    select: { graph: true },
-    where: { goalId: goal.id },
-  });
+  const plan = await prisma.orm.public.Plan.where({ goalId: goal.id }).select("graph").first();
 
   // Code wrote an instrument's lessons, and its practices ask no question.
   if (parsePlanGraph(plan?.graph).courseOutline?.instrument) {

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { countRows, found, prisma } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it, vi } from "vitest";
@@ -105,7 +105,7 @@ async function finish(goalId: string) {
 }
 
 async function readRecord(goalId: string) {
-  return readFocusTestRecord(await prisma.goal.findUniqueOrThrow({ where: { id: goalId } }));
+  return readFocusTestRecord(await prisma.orm.public.Goal.where({ id: goalId }).firstOrThrow());
 }
 
 describe("an exam goal's Focus test", () => {
@@ -287,10 +287,9 @@ describe("an exam goal's Focus test", () => {
       { properties: { question_number: 2 } },
     ]);
 
-    await expect(prisma.attempt.findMany({ where: { userId: user.id } })).resolves.toMatchObject([
-      { focusTestId: attemptId },
-      { focusTestId: attemptId },
-    ]);
+    await expect(prisma.orm.public.Attempt.where({ userId: user.id }).all()).resolves.toMatchObject(
+      [{ focusTestId: attemptId }, { focusTestId: attemptId }],
+    );
   });
 
   it("rejects an unasked item even from a released client without a sitting ID", async () => {
@@ -305,7 +304,7 @@ describe("an exam goal's Focus test", () => {
       }),
     ).resolves.toStrictEqual({ status: "invalidItem" });
 
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(0);
   });
 
   it("keeps a newer sitting open when the old screen answers the same item or stops", async () => {
@@ -338,7 +337,7 @@ describe("an exam goal's Focus test", () => {
       }),
     ).resolves.toStrictEqual({ status: "invalidItem" });
 
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(countRows(prisma.orm.public.Attempt.where({ userId: user.id }))).resolves.toBe(0);
 
     await answer({ goalId: goal.id, placement: second });
 
@@ -379,10 +378,9 @@ describe("an exam goal's Focus test", () => {
     await Promise.all([finish(goal.id), finish(goal.id)]);
 
     await expect(
-      prisma.learningEvent.findMany({
-        select: { incorrectAnswers: true, seconds: true },
-        where: { lessonKind: "focusTest", userId: user.id },
-      }),
+      prisma.orm.public.LearningEvent.where({ lessonKind: "focusTest", userId: user.id })
+        .select("incorrectAnswers", "seconds")
+        .all(),
     ).resolves.toStrictEqual([{ incorrectAnswers: 3, seconds: 90 }]);
   });
 
@@ -435,10 +433,9 @@ describe("an exam goal's Focus test", () => {
     );
 
     await expect(
-      prisma.learningEvent.findMany({
-        select: { correctAnswers: true, seconds: true },
-        where: { lessonKind: "focusTest", userId: user.id },
-      }),
+      prisma.orm.public.LearningEvent.where({ lessonKind: "focusTest", userId: user.id })
+        .select("correctAnswers", "seconds")
+        .all(),
     ).resolves.toStrictEqual([{ correctAnswers: 1, seconds: 30 }]);
   });
 
@@ -467,7 +464,7 @@ describe("an exam goal's Focus test", () => {
     await expect(readRecord(goal.id)).resolves.toMatchObject({ sitting: { kind: "continuation" } });
 
     await expect(
-      prisma.learningEvent.findMany({ where: { lessonKind: "focusTest", userId: user.id } }),
+      prisma.orm.public.LearningEvent.where({ lessonKind: "focusTest", userId: user.id }).all(),
     ).resolves.toMatchObject([{ correctAnswers: 4, seconds: 120 }]);
   });
 
@@ -527,10 +524,9 @@ describe("an exam goal's Focus test", () => {
     ).toHaveLength(1);
 
     await expect(
-      prisma.learningEvent.findMany({
-        select: { correctAnswers: true, seconds: true },
-        where: { lessonKind: "focusTest", userId: user.id },
-      }),
+      prisma.orm.public.LearningEvent.where({ lessonKind: "focusTest", userId: user.id })
+        .select("correctAnswers", "seconds")
+        .all(),
     ).resolves.toStrictEqual([{ correctAnswers: 4, seconds: 120 }]);
 
     await expect(startSitting(goal.id)).resolves.toMatchObject({
@@ -555,8 +551,8 @@ describe("an exam goal's Focus test", () => {
 
       const lock = holdLearnerLock({
         beforeCommit: async (tx) => {
-          await tx.goal.update({
-            data: {
+          await found(
+            tx.orm.public.Goal.where({ id: goal.id }).updateAll({
               details: {
                 focusTest: {
                   ...before,
@@ -569,9 +565,8 @@ describe("an exam goal's Focus test", () => {
                   },
                 },
               },
-            },
-            where: { id: goal.id },
-          });
+            }),
+          );
         },
         userId: user.id,
       });
@@ -652,7 +647,7 @@ describe("an exam goal's Focus test", () => {
         }
       }
 
-      const beforeRead = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+      const beforeRead = await prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow();
 
       await expect(getGoalPath(goal.id)).resolves.toMatchObject({
         plan: { focusTest: { state: "checked" } },
@@ -662,7 +657,7 @@ describe("an exam goal's Focus test", () => {
       await expect(isGoalFocusTestAsking(goal.id)).resolves.toBe(true);
 
       await expect(
-        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+        prisma.orm.public.Goal.where({ id: goal.id }).firstOrThrow(),
       ).resolves.toStrictEqual(beforeRead);
     },
   );
@@ -690,21 +685,22 @@ describe("an exam goal's Focus test", () => {
     const first = await startSitting(goal.id);
     await answerTimes({ goalId: goal.id, placement: first, times: 2 });
 
-    const { skillId: dropped } = await prisma.attempt.findFirstOrThrow({
-      orderBy: { answeredAt: "asc" },
-      where: { userId: user.id },
-    });
+    const { skillId: dropped } = await prisma.orm.public.Attempt.where({ userId: user.id })
+      .orderBy((row) => row.answeredAt.asc())
+      .firstOrThrow();
 
-    const graph = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const graph = await prisma.orm.public.Plan.where({ id: plan.id }).firstOrThrow();
     const { skills, ...rest } = graph.graph as { skills: { skillId: string }[] };
 
-    await prisma.$transaction([
-      prisma.planItem.deleteMany({ where: { planId: plan.id, skillId: dropped } }),
-      prisma.plan.update({
-        data: { graph: { ...rest, skills: skills.filter((skill) => skill.skillId !== dropped) } },
-        where: { id: plan.id },
-      }),
-    ]);
+    await prisma.transaction(async (tx) => {
+      await tx.orm.public.PlanItem.where({ planId: plan.id, skillId: dropped }).deleteAndCount();
+
+      await found(
+        tx.orm.public.Plan.where({ id: plan.id }).updateAll({
+          graph: { ...rest, skills: skills.filter((skill) => skill.skillId !== dropped) },
+        }),
+      );
+    });
 
     const replanned = await read(goal.id);
 
@@ -732,7 +728,9 @@ describe("an exam goal's Focus test", () => {
     await expect(readRecord(goal.id)).resolves.toMatchObject({ sitting: null, startedAt: null });
 
     await expect(
-      prisma.learningEvent.count({ where: { lessonKind: "focusTest", userId: user.id } }),
+      countRows(
+        prisma.orm.public.LearningEvent.where({ lessonKind: "focusTest", userId: user.id }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -798,10 +796,9 @@ describe("an exam goal's Focus test", () => {
     ]);
 
     await expect(
-      prisma.plan.findUniqueOrThrow({
-        select: { placementPreparedAt: true },
-        where: { goalId: goal.id },
-      }),
+      prisma.orm.public.Plan.where({ goalId: goal.id })
+        .select("placementPreparedAt")
+        .firstOrThrow(),
     ).resolves.toStrictEqual({ placementPreparedAt: null });
   });
 
@@ -813,7 +810,9 @@ describe("an exam goal's Focus test", () => {
     await finish(goal.id);
 
     await expect(
-      prisma.learningEvent.count({ where: { lessonKind: "focusTest", userId: user.id } }),
+      countRows(
+        prisma.orm.public.LearningEvent.where({ lessonKind: "focusTest", userId: user.id }),
+      ),
     ).resolves.toBe(0);
   });
 });

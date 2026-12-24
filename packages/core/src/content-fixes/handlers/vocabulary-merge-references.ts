@@ -1,4 +1,4 @@
-import { type Sql, type TransactionClient, sql } from "@zoonk/db";
+import { type Sql, type TransactionClient, executeSql, queryRows, sql } from "@zoonk/db";
 
 type Merge = { id: string; mergeInto: string };
 type Reference = { key: Sql; match: Sql; table: Sql };
@@ -14,14 +14,20 @@ async function mergeReference(
   { key, match, table }: Reference,
   { id, mergeInto }: Merge,
 ) {
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     DELETE FROM ${table} AS source USING ${table} AS target
     WHERE source.${key} = ${id}::uuid AND target.${key} = ${mergeInto}::uuid AND ${match}
-  `;
+  `,
+    tx,
+  );
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE ${table} SET ${key} = ${mergeInto}::uuid WHERE ${key} = ${id}::uuid
-  `;
+  `,
+    tx,
+  );
 }
 
 async function mergeLearnedWord(
@@ -29,9 +35,10 @@ async function mergeLearnedWord(
   { id, mergeInto, text }: Merge & { text: string },
 ) {
   // Guest linking moves these rows without locking the Word because this table has no foreign key.
-  await tx.$executeRaw`LOCK TABLE learner_words IN SHARE ROW EXCLUSIVE MODE`;
+  await executeSql(sql`LOCK TABLE learner_words IN SHARE ROW EXCLUSIVE MODE`, tx);
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     WITH moved AS (
       DELETE FROM learner_words WHERE word_id = ${id}::uuid
       RETURNING id, user_id, language, learned_at
@@ -41,9 +48,12 @@ async function mergeLearnedWord(
     ORDER BY user_id
     ON CONFLICT (user_id, word_id) DO UPDATE
     SET learned_at = LEAST(learner_words.learned_at, EXCLUDED.learned_at), text = EXCLUDED.text
-  `;
+  `,
+    tx,
+  );
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     WITH moved AS (
       DELETE FROM word_meaning_reviews WHERE word_id = ${id}::uuid RETURNING *
     )
@@ -53,17 +63,24 @@ async function mergeLearnedWord(
     ON CONFLICT (user_id, word_id, user_language, meaning) DO UPDATE
     SET stage = EXCLUDED.stage, due_on = EXCLUDED.due_on, last_reviewed_at = EXCLUDED.last_reviewed_at
     WHERE EXCLUDED.last_reviewed_at > word_meaning_reviews.last_reviewed_at
-  `;
+  `,
+    tx,
+  );
 }
 
 async function mergePronunciationReview(tx: TransactionClient, { id, mergeInto }: Merge) {
-  await tx.$queryRaw`
+  await queryRows(
+    sql`
     SELECT id FROM pronunciation_reviews
     WHERE word_id IN (${id}::uuid, ${mergeInto}::uuid)
     ORDER BY id FOR UPDATE
-  `;
+  `,
+    {},
+    tx,
+  );
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE pronunciation_reviews AS target SET
       stage = source.stage,
       due_at = source.due_at,
@@ -75,14 +92,19 @@ async function mergePronunciationReview(tx: TransactionClient, { id, mergeInto }
     WHERE target.word_id = ${mergeInto}::uuid AND source.word_id = ${id}::uuid AND ${USER}
       AND (source.stage, COALESCE(source.last_reviewed_at, '-infinity'::timestamp), source.updated_at)
         > (target.stage, COALESCE(target.last_reviewed_at, '-infinity'::timestamp), target.updated_at)
-  `;
+  `,
+    tx,
+  );
 
-  await tx.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE pronunciation_reviews AS target SET sentence_id = source.sentence_id
     FROM pronunciation_reviews AS source
     WHERE target.word_id = ${mergeInto}::uuid AND source.word_id = ${id}::uuid AND ${USER}
       AND target.sentence_id IS NULL AND source.sentence_id IS NOT NULL
-  `;
+  `,
+    tx,
+  );
 
   await mergeReference(tx, REVIEW, { id, mergeInto });
 }
@@ -108,7 +130,7 @@ export async function mergeWordReferences(
   );
 
   await mergePronunciationReview(tx, { id, mergeInto });
-  await tx.step.updateMany({ data: { wordId: mergeInto }, where: { wordId: id } });
+  await tx.orm.public.Step.where({ wordId: id }).updateAndCount({ wordId: mergeInto });
   await mergeLearnedWord(tx, { id, mergeInto, text });
 }
 
@@ -119,10 +141,9 @@ export async function mergeSentenceReferences(tx: TransactionClient, { id, merge
     { id, mergeInto },
   );
 
-  await tx.pronunciationReview.updateMany({
-    data: { sentenceId: mergeInto },
-    where: { sentenceId: id },
+  await tx.orm.public.PronunciationReview.where({ sentenceId: id }).updateAndCount({
+    sentenceId: mergeInto,
   });
 
-  await tx.step.updateMany({ data: { sentenceId: mergeInto }, where: { sentenceId: id } });
+  await tx.orm.public.Step.where({ sentenceId: id }).updateAndCount({ sentenceId: mergeInto });
 }

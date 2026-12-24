@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import {
   type FinishedLessonActivitiesDraft,
   type LessonActivitiesDraftState,
@@ -41,15 +41,14 @@ export async function finishLessonActivity({
 }): Promise<void> {
   const outcome = await saveLessonActivitiesDraft(state);
 
-  await prisma.staffJobItem.update({
-    data: {
+  await found(
+    prisma.orm.public.StaffJobItem.where({ jobId, targetId: state.lessonId }).updateAll({
       costUsd: state.costUsd,
       reason: outcome.status === "skipped" ? outcome.reason : null,
       source: outcome.findings === undefined ? null : state.key,
       status: outcome.status,
-    },
-    where: { jobId_targetId: { jobId, targetId: state.lessonId } },
-  });
+    }),
+  );
 }
 
 /** A lesson whose drafting kept failing: rerunning the command with its id drafts it again. */
@@ -62,12 +61,11 @@ export async function failLessonActivity({
   jobId: string;
   lessonId: string;
 }): Promise<void> {
-  await prisma.staffJobItem.update({
-    data: {
+  await found(
+    prisma.orm.public.StaffJobItem.where({ jobId, targetId: lessonId }).updateAll({
       costUsd,
       reason: "Planning, writing or checking failed. Retry this lesson.",
       status: "failed",
-    },
-    where: { jobId_targetId: { jobId, targetId: lessonId } },
-  });
+    }),
+  );
 }

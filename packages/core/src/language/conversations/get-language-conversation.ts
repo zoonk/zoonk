@@ -29,10 +29,11 @@ export async function findOwnedConversation({
     return null;
   }
 
-  const found = await prisma.languageConversation.findFirst({
-    include: { chapter: { select: { id: true, title: true } }, studyBlock: true },
-    where: { id: conversationId, ...(organizationId && { goal: { organizationId } }), userId },
-  });
+  const found = await prisma.orm.public.LanguageConversation.where({ id: conversationId, userId })
+    .with((calls) => organizationId && calls.where((call) => call.goal.some({ organizationId })))
+    .include("chapter", (chapter) => chapter.select("id", "title"))
+    .include("studyBlock")
+    .first();
 
   if (!found) {
     return null;

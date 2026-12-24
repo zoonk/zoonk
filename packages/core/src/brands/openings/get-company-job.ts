@@ -53,18 +53,12 @@ export async function getCompanyJob({
 
   cacheTag(siteTag(reader.organizationId));
 
-  const opening = await prisma.brandOpening.findFirst({
-    select: {
-      applyUrl: true,
-      id: true,
-      place: true,
-      slug: true,
-      status: true,
-      team: true,
-      title: true,
-    },
-    where: { id: jobId, organizationId: reader.organizationId },
-  });
+  const opening = await prisma.orm.public.BrandOpening.where({
+    id: jobId,
+    organizationId: reader.organizationId,
+  })
+    .select("applyUrl", "id", "place", "slug", "status", "team", "title")
+    .first();
 
   if (!opening) {
     return { status: "notFound" };

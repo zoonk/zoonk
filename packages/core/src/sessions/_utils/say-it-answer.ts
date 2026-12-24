@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { and, prisma } from "@zoonk/db";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
@@ -59,14 +59,14 @@ export async function findSayIt({
 
   if (
     !sayIt.attemptId &&
-    (await prisma.attempt.findFirst({
-      where: {
-        fromLesson: false,
-        itemId: { in: sayIt.replacesItemIds },
-        studySessionId: session.id,
-        userId,
-      },
-    }))
+    (await prisma.orm.public.Attempt.where((row) =>
+      and(
+        row.fromLesson.eq(false),
+        row.itemId.in(sayIt.replacesItemIds),
+        row.studySessionId.eq(session.id),
+        row.userId.eq(userId),
+      ),
+    ).first())
   ) {
     return { status: "notFound" };
   }

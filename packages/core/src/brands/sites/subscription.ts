@@ -1,18 +1,21 @@
 import "server-only";
-import { type SubscriptionWhereInput, type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type TransactionClient, and, or, prisma } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { io } from "next/cache";
 
 /** A failed renewal keeps its access for a week from the start of the unpaid period. */
-function liveSubscriptionWhere(now: Date): SubscriptionWhereInput {
-  return {
-    OR: [
-      { status: { in: ["active", "trialing"] } },
-      { periodStart: { gt: new Date(now.getTime() - MS_PER_WEEK), lte: now }, status: "past_due" },
-    ],
-    endedAt: null,
-    provider: "stripe",
-  };
+function liveSubscriptionWhere(now: Date): Filter<"Subscription"> {
+  const graceStart = new Date(now.getTime() - MS_PER_WEEK);
+
+  return (row) =>
+    and(
+      or(
+        row.status.in(["active", "trialing"]),
+        and(row.periodStart.gt(graceStart), row.periodStart.lte(now), row.status.eq("past_due")),
+      ),
+      row.endedAt.isNull(),
+      row.provider.eq("stripe"),
+    );
 }
 
 /** Which of these companies pay for their page now. */
@@ -23,10 +26,12 @@ export async function findSubscribedBrands(organizationIds: readonly string[]) {
 
   await io();
 
-  const subscriptions = await prisma.subscription.findMany({
-    select: { referenceId: true },
-    where: { ...liveSubscriptionWhere(new Date()), referenceId: { in: [...organizationIds] } },
-  });
+  const subscriptions = await prisma.orm.public.Subscription.where(
+    liveSubscriptionWhere(new Date()),
+  )
+    .where((row) => row.referenceId.in([...organizationIds]))
+    .select("referenceId")
+    .all();
 
   return new Set(subscriptions.map((subscription) => subscription.referenceId));
 }
@@ -45,16 +50,9 @@ export async function findBrandSubscription({
     await io();
   }
 
-  return db.subscription.findFirst({
-    orderBy: { id: "asc" },
-    select: {
-      cancelAt: true,
-      cancelAtPeriodEnd: true,
-      id: true,
-      periodEnd: true,
-      periodStart: true,
-      status: true,
-    },
-    where: { ...liveSubscriptionWhere(now ?? new Date()), referenceId: organizationId },
-  });
+  return db.orm.public.Subscription.where(liveSubscriptionWhere(now ?? new Date()))
+    .where({ referenceId: organizationId })
+    .orderBy((row) => row.id.asc())
+    .select("cancelAt", "cancelAtPeriodEnd", "id", "periodEnd", "periodStart", "status")
+    .first();
 }

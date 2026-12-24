@@ -1,5 +1,12 @@
 import "server-only";
-import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type LearningEvent,
+  type TransactionClient,
+  executeSql,
+  found,
+  prisma,
+  sql,
+} from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
@@ -42,18 +49,18 @@ export async function findClosingAnswer({
 
   const since = runs[0]?.startedAt ?? until;
 
-  const answers = await client.attempt.findMany({
-    orderBy: [{ isCorrect: "desc" }, { answeredAt: "desc" }, { id: "desc" }],
-    select: { id: true, isCorrect: true },
-    take: MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW,
-    where: {
-      ...NOT_MISTAKE_PRACTICE,
-      answeredAt: { gte: since },
-      stepId,
-      userId,
-      ...(attemptId && { id: { not: attemptId } }),
-    },
-  });
+  const answers = await client.orm.public.Attempt.where({ stepId, userId })
+    .where(NOT_MISTAKE_PRACTICE)
+    .where((attempt) => attempt.answeredAt.gte(since))
+    .with((attempts) => attemptId && attempts.where((attempt) => attempt.id.neq(attemptId)))
+    .orderBy([
+      (attempt, { fns }) => fns.raw`${attempt.isCorrect}::int`.returns("pg/int4@1").desc(),
+      (attempt) => attempt.answeredAt.desc(),
+      (attempt) => attempt.id.desc(),
+    ])
+    .limit(MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW)
+    .select("id", "isCorrect")
+    .all();
 
   const right = answers.find((answer) => answer.isCorrect);
 
@@ -111,13 +118,16 @@ export async function finishPractice(
 
   const ids = runs.map(({ id }) => id);
 
-  await client.$executeRaw`
+  await executeSql(
+    sql`
     UPDATE learning_events
        SET place = (place - 'draft') || '{"view":"debrief"}'::jsonb
      WHERE id = ANY(${ids}::uuid[])
        AND place->>'stepId' = ${stepId}
        AND place->>'view' = 'exercise'
-  `;
+  `,
+    client,
+  );
 }
 
 async function retryTarget(
@@ -140,12 +150,13 @@ async function retryTarget(
 
   const answers = practiceAnswers(runs).filter((item) => item.stepId === stepId);
 
-  const attempts = await tx.attempt.findMany({
-    orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
-    select: { id: true },
-    take: 2,
-    where: { ...NOT_MISTAKE_PRACTICE, answeredAt: { gte: since }, stepId, userId },
-  });
+  const attempts = await tx.orm.public.Attempt.where({ stepId, userId })
+    .where(NOT_MISTAKE_PRACTICE)
+    .where((row) => row.answeredAt.gte(since))
+    .orderBy([(row) => row.answeredAt.asc(), (row) => row.id.asc()])
+    .limit(2)
+    .select("id")
+    .all();
 
   return findOriginal(answers, attempts, round);
 }
@@ -178,15 +189,14 @@ async function writePracticeAnswer(
   const ids = isJsonObject(contentIds) ? contentIds : {};
   const kept = answers.filter((item) => !retryOf || item.retryOf !== retryOf);
 
-  await tx.learningEvent.update({
-    data: {
+  await found(
+    tx.orm.public.LearningEvent.where({ id: run.id }).updateAll({
       contentIds: {
         ...ids,
         practiceAnswers: [...kept, retryOf ? { ...submission, retryOf } : submission],
       },
-    },
-    where: { id: run.id },
-  });
+    }),
+  );
 }
 
 export async function savePracticeAnswer({
@@ -219,10 +229,9 @@ export async function savePracticeAnswer({
     const scope = { lessonId, organizationId, stepId: submission.stepId, userId };
     let retryOf: string | undefined;
 
-    const current = await tx.learningEvent.findUniqueOrThrow({
-      select: { contentIds: true },
-      where: { id: run.id },
-    });
+    const current = await tx.orm.public.LearningEvent.where({ id: run.id })
+      .select("contentIds")
+      .firstOrThrow();
 
     const answers = practiceAnswers([current]);
     const previous = answers.filter((item) => item.stepId === scope.stepId);

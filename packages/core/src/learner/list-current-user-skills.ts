@@ -1,5 +1,5 @@
 import "server-only";
-import { type LearnerSkill, type Skill, prisma } from "@zoonk/db";
+import { type LearnerSkill, type Skill, and, prisma, related } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getLearnerModelCacheTag } from "../cache/tags";
 import { type GoalSkillNode } from "./_utils/goal-skill-graph";
@@ -57,7 +57,7 @@ function toCard({
   };
 }
 
-const skillTextSelect = { description: true, example: true, id: true, name: true } as const;
+const SKILL_TEXT = ["description", "example", "id", "name"] as const;
 
 async function loadGoalCards({
   goalId,
@@ -72,8 +72,12 @@ async function loadGoalCards({
   const skillIds = nodes.map((node) => node.id);
 
   const [skills, learnerSkills] = await Promise.all([
-    prisma.skill.findMany({ select: skillTextSelect, where: { id: { in: skillIds } } }),
-    prisma.learnerSkill.findMany({ where: { skillId: { in: skillIds }, userId } }),
+    prisma.orm.public.Skill.where((row) => row.id.in(skillIds))
+      .select(...SKILL_TEXT)
+      .all(),
+    prisma.orm.public.LearnerSkill.where((row) =>
+      and(row.skillId.in(skillIds), row.userId.eq(userId)),
+    ).all(),
   ]);
 
   return nodes.flatMap((node) => {
@@ -85,14 +89,13 @@ async function loadGoalCards({
 }
 
 async function loadAllCards({ now, userId }: { now: Date; userId: string }) {
-  const learnerSkills = await prisma.learnerSkill.findMany({
-    include: { skill: { select: skillTextSelect } },
-    orderBy: { skill: { name: "asc" } },
-    where: { userId },
-  });
+  const learnerSkills = await prisma.orm.public.LearnerSkill.where({ userId })
+    .orderBy((row) => row.skill.name.asc())
+    .include("skill", (skills) => skills.select(...SKILL_TEXT))
+    .all();
 
   return learnerSkills.map(({ skill, ...learnerSkill }) =>
-    toCard({ learnerSkill, node: null, now, skill }),
+    toCard({ learnerSkill, node: null, now, skill: related(skill) }),
   );
 }
 

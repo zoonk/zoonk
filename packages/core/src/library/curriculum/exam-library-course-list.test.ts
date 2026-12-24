@@ -14,25 +14,23 @@ const provenance = { generatedAt: new Date(), model: "test", promptVersion: "tes
 async function saveExamGraph(placed: readonly { courseId: string; skillId: string }[]) {
   const blueprint = await examBlueprintFixture({ language: "pt" });
 
-  await prisma.examSkillGraph.create({
-    data: {
-      ...provenance,
-      examBlueprintId: blueprint.id,
-      graph: {
-        skills: placed.map(({ courseId, skillId }) => ({
-          area: "Área",
-          courseIds: [courseId],
-          lessons: 4,
-          name: "Fixture skill",
-          round: 0,
-          skillId,
-          topics: [],
-          weight: 3,
-        })),
-      },
-      language: blueprint.language,
-      runId: randomUUID(),
+  await prisma.orm.public.ExamSkillGraph.create({
+    ...provenance,
+    examBlueprintId: blueprint.id,
+    graph: {
+      skills: placed.map(({ courseId, skillId }) => ({
+        area: "Área",
+        courseIds: [courseId],
+        lessons: 4,
+        name: "Fixture skill",
+        round: 0,
+        skillId,
+        topics: [],
+        weight: 3,
+      })),
     },
+    language: blueprint.language,
+    runId: randomUUID(),
   });
 }
 

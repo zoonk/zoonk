@@ -3,6 +3,9 @@ import {
   type ProfileQuestion,
   type TransactionClient,
   type UserLearningProfile,
+  and,
+  jsonAt,
+  listOf,
   prisma,
 } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
@@ -22,32 +25,38 @@ import {
 } from "../profile-question-rules";
 import { getProfileQuestionOptions } from "./profile-question-options";
 
-type Client = Pick<
-  TransactionClient,
-  "learnerCondition" | "learnerSaying" | "memoryFact" | "profileAnswer" | "userLearningProfile"
->;
-
 export async function loadProfileQuestionState({
   userId,
   client = prisma,
   profile,
 }: {
   userId: string;
-  client?: Client;
+  client?: TransactionClient;
   profile?: Promise<UserLearningProfile | null>;
 }) {
   const [answers, facts, conditions, learningProfile, supportSaying] = await Promise.all([
-    client.profileAnswer.findMany({ where: { userId } }),
-    client.memoryFact.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      where: { sourceRef: { equals: "profile", path: ["kind"] }, status: "active", userId },
-    }),
-    client.learnerCondition.findMany({ orderBy: { condition: "asc" }, where: { userId } }),
-    profile ?? client.userLearningProfile.findUnique({ where: { userId } }),
-    client.learnerSaying.findFirst({
-      select: { text: true },
-      where: { removedAt: null, source: "onboarding", sourceRef: "learningSupport", userId },
-    }),
+    client.orm.public.ProfileAnswer.where({ userId }).all(),
+    client.orm.public.MemoryFact.where((row, tools) =>
+      and(
+        jsonAt(tools, row.sourceRef, ["kind"]).eq("profile"),
+        row.status.eq("active"),
+        row.userId.eq(userId),
+      ),
+    )
+      .orderBy([(row) => row.createdAt.asc(), (row) => row.id.asc()])
+      .all(),
+    client.orm.public.LearnerCondition.where({ userId })
+      .orderBy((row) => row.condition.asc())
+      .all(),
+    profile ?? client.orm.public.UserLearningProfile.where({ userId }).first(),
+    client.orm.public.LearnerSaying.where({
+      removedAt: null,
+      source: "onboarding",
+      sourceRef: "learningSupport",
+      userId,
+    })
+      .select("text")
+      .first(),
   ]);
 
   return {
@@ -187,7 +196,12 @@ export function toProfileQuestionView({
   locale: SupportedLocale;
 }): ProfileQuestionView {
   const input = savedProfileAnswer({ question, state });
-  const params = { locale, question, suggestedTools: state.profile?.suggestedTools };
+
+  const params = {
+    locale,
+    question,
+    suggestedTools: listOf(state.profile?.suggestedTools ?? null),
+  };
 
   const saved = toSavedView(
     input.question === "tools"

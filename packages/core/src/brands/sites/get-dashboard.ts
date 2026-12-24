@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { listOf, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { siteTag } from "../../cache/tags";
@@ -52,19 +52,14 @@ export async function getBrandDashboard(
   cacheTag(siteTag(reader.organizationId));
 
   const [company, person] = await Promise.all([
-    prisma.organization.findUniqueOrThrow({
-      select: {
-        brandDomain: { select: { hostname: true, verifiedAt: true } },
-        brandSite: { select: { color: true, languages: true } },
-        logo: true,
-        name: true,
-      },
-      where: { id: reader.organizationId },
-    }),
-    prisma.user.findUniqueOrThrow({
-      select: { email: true, image: true, name: true },
-      where: { id: reader.userId },
-    }),
+    prisma.orm.public.Organization.where({ id: reader.organizationId })
+      .select("logo", "name")
+      .include("brandDomain", (brandDomain) => brandDomain.select("hostname", "verifiedAt"))
+      .include("brandSite", (brandSite) => brandSite.select("color", "languages"))
+      .firstOrThrow(),
+    prisma.orm.public.User.where({ id: reader.userId })
+      .select("email", "image", "name")
+      .firstOrThrow(),
   ]);
 
   return {
@@ -75,7 +70,7 @@ export async function getBrandDashboard(
           : `${reader.slug}.zoonk.app`,
       color: company.brandSite?.color ?? null,
       id: reader.organizationId,
-      languages: company.brandSite?.languages ?? [],
+      languages: listOf(company.brandSite?.languages ?? null),
       logo: company.logo,
       name: company.name,
       slug: reader.slug,

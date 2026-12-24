@@ -29,7 +29,8 @@ export async function loadPracticeUpNext({
   const activeId = goal ? null : await findActiveGoalId(userId);
 
   const open =
-    goal ?? (activeId ? await prisma.goal.findFirst({ where: { id: activeId, userId } }) : null);
+    goal ??
+    (activeId ? await prisma.orm.public.Goal.where({ id: activeId, userId }).first() : null);
 
   const goalNext =
     open?.status === "active"

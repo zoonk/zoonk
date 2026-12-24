@@ -1,4 +1,11 @@
-import { type LanguageConversation, type TransactionClient, sql } from "@zoonk/db";
+import {
+  type LanguageConversation,
+  type TransactionClient,
+  and,
+  countRows,
+  queryRows,
+  sql,
+} from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import {
   getEndingCharge,
@@ -45,14 +52,15 @@ async function requestCall({
   now: Date;
   transaction: TransactionClient;
 }): Promise<RequestedCall | null> {
-  const connected = await transaction.liveCallConnection.findMany({
-    orderBy: { createdAt: "asc" },
-    where: {
-      conversationId: conversation.id,
-      providerSessionId: { not: null },
-      startedAt: { not: null },
-    },
-  });
+  const connected = await transaction.orm.public.LiveCallConnection.where((row) =>
+    and(
+      row.conversationId.eq(conversation.id),
+      row.providerSessionId.isNotNull(),
+      row.startedAt.isNotNull(),
+    ),
+  )
+    .orderBy((row) => row.createdAt.asc())
+    .all();
 
   const windowEndsAt = connected.reduce<number | null>(
     (endsAt, connection) =>
@@ -87,9 +95,9 @@ async function clearOpenConnection({
   transaction: TransactionClient;
   userId: string;
 }): Promise<LiveCallRefusal | null> {
-  const open = await transaction.liveCallConnection.findMany({
-    where: { state: { not: "ended" }, userId },
-  });
+  const open = await transaction.orm.public.LiveCallConnection.where((row) =>
+    and(row.state.neq("ended"), row.userId.eq(userId)),
+  ).all();
 
   const reservations = open.filter((connection) => connection.state === "reserved");
   const running = open.filter((connection) => connection.state !== "reserved");
@@ -123,7 +131,7 @@ async function clearOpenConnection({
 }
 
 async function newConnectionId(transaction: TransactionClient): Promise<string> {
-  const [row] = await transaction.$queryRaw<{ id: string }[]>(sql`SELECT uuidv7()::text AS id`);
+  const [row] = await queryRows(sql`SELECT uuidv7()::text AS id`, { id: "pg/text@1" }, transaction);
 
   if (!row) {
     throw new Error("PostgreSQL returned no id");
@@ -146,9 +154,10 @@ export async function reserveLiveCall({
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<LiveCallReservationResult> {
-  const conversation = await transaction.languageConversation.findFirst({
-    where: { id: conversationId, userId: viewer.userId },
-  });
+  const conversation = await transaction.orm.public.LanguageConversation.where({
+    id: conversationId,
+    userId: viewer.userId,
+  }).first();
 
   if (!conversation) {
     return { status: "notFound" };
@@ -173,9 +182,11 @@ export async function reserveLiveCall({
     return open;
   }
 
-  const today = await transaction.liveCallConnection.count({
-    where: { createdAt: { gte: getUsagePeriodStarts(now).day }, userId: viewer.userId },
-  });
+  const today = await countRows(
+    transaction.orm.public.LiveCallConnection.where((row) =>
+      and(row.createdAt.gte(getUsagePeriodStarts(now).day), row.userId.eq(viewer.userId)),
+    ),
+  );
 
   if (today >= LIVE_CALL_ATTEMPTS_PER_DAY) {
     return { period: "day", status: "connectionLimitReached" };
@@ -224,18 +235,16 @@ async function holdCallTime({
     return decision;
   }
 
-  const connection = await transaction.liveCallConnection.create({
-    data: {
-      continuesCall: reconnect,
-      conversationId: conversation.id,
-      costMicros,
-      createdAt: now,
-      deadlineAt: new Date(now.getTime() + (seconds + LIVE_CALL_WRAP_UP_SECONDS) * MS_PER_SECOND),
-      heldSeconds: seconds,
-      id,
-      liveModel: provider.model,
-      userId: viewer.userId,
-    },
+  const connection = await transaction.orm.public.LiveCallConnection.create({
+    continuesCall: reconnect,
+    conversationId: conversation.id,
+    costMicros,
+    createdAt: now,
+    deadlineAt: new Date(now.getTime() + (seconds + LIVE_CALL_WRAP_UP_SECONDS) * MS_PER_SECOND),
+    heldSeconds: seconds,
+    id,
+    liveModel: provider.model,
+    userId: viewer.userId,
   });
 
   return { connection, status: "reserved" };

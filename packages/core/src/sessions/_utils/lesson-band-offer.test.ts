@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
@@ -38,47 +38,48 @@ describe("language lesson placement offers", () => {
       const [step, event] = await Promise.all([
         libraryStepFixture({ kind: "multipleChoice", lessonId: lesson.id }),
         learningEventFixture({ contentIds: { lessonId: lesson.id }, userId }),
-        prisma.skill.update({ data: { cefrLevel: "B2" }, where: { id: nextSkill.id } }),
+        found(prisma.orm.public.Skill.where({ id: nextSkill.id }).updateAll({ cefrLevel: "B2" })),
         ...(outlined
           ? []
           : [
-              prisma.planItem.update({
-                data: { chapterId: null, lessonId: null, lessons: 1 },
-                where: { id: upcoming.id },
-              }),
+              found(
+                prisma.orm.public.PlanItem.where({ id: upcoming.id }).updateAll({
+                  chapterId: null,
+                  lessonId: null,
+                  lessons: 1,
+                }),
+              ),
             ]),
-        prisma.languageSkillLevel.create({
-          data: {
-            language,
-            livingPlanWindow: {
-              closed: {
-                at: "2026-11-19T00:00:00.000Z",
-                missedSkillIds: [],
-                result: "easy",
-                score: from,
-                streak: 1,
-              },
-              correct: 19,
+        prisma.orm.public.LanguageSkillLevel.create({
+          language,
+          livingPlanWindow: {
+            closed: {
+              at: "2026-11-19T00:00:00.000Z",
               missedSkillIds: [],
-              total: 19,
+              result: "easy",
+              score: from,
+              streak: 1,
             },
-            score: from,
-            skill: "reading",
-            startScore: from,
-            userId,
-            windowCeiling: 3.5,
-            windowCorrect: 19,
-            windowTotal: 19,
+            correct: 19,
+            missedSkillIds: [],
+            total: 19,
           },
+          score: from,
+          skill: "reading",
+          startScore: from,
+          userId,
+          windowCeiling: 3.5,
+          windowCorrect: 19,
+          windowTotal: 19,
         }),
       ]);
 
       const [attempt, run] = await Promise.all([
         attemptFixture({ skillId: skill.id, stepId: step.id, userId }),
-        prisma.learningEvent.update({ data: { endedAt: null }, where: { id: event.id } }),
+        found(prisma.orm.public.LearningEvent.where({ id: event.id }).updateAll({ endedAt: null })),
       ]);
 
-      await prisma.$transaction(async (tx) => {
+      await prisma.transaction(async (tx) => {
         await writeLanguageStepEvidence(tx, {
           isCorrect: true,
           skill: {
@@ -95,7 +96,7 @@ describe("language lesson placement offers", () => {
       });
 
       await expect(
-        prisma.learningEvent.findUnique({ where: { id: run.id } }),
+        prisma.orm.public.LearningEvent.where({ id: run.id }).first(),
       ).resolves.toMatchObject({ contentIds: { placementOffer: { ...offer, goalId: goal.id } } });
 
       mockSession(userId);
@@ -105,9 +106,7 @@ describe("language lesson placement offers", () => {
       ).resolves.toMatchObject({ status: starts });
 
       await expect(
-        prisma.languageSkillLevel.findUnique({
-          where: { userLanguageSkill: { language, skill: "reading", userId } },
-        }),
+        prisma.orm.public.LanguageSkillLevel.where({ language, skill: "reading", userId }).first(),
       ).resolves.toMatchObject({ livingPlanWindow: { closed: { score: from + 0.5, streak: 2 } } });
     },
   );

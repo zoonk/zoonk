@@ -1,7 +1,16 @@
 import "server-only";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type LessonMap } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
-import { DbNull, type StepKind, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type StepKind,
+  type TransactionClient,
+  and,
+  executeSql,
+  found,
+  prisma,
+  sql,
+  toJson,
+} from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../../cache/tags";
@@ -17,6 +26,7 @@ import { STEP_CONTRACT_VERSION } from "../../steps/contract/step-contract";
 import { type ScreenMathItem } from "../../steps/written-screens";
 import {
   CURRENT_STEPS,
+  isCurrentStep,
   lockCurrentLessonVersion,
   retireUnaskedQuestions,
   startLessonVersion,
@@ -76,8 +86,8 @@ async function writeScreens(
 
   const version = await startLessonVersion(tx, lessonId, { staged });
 
-  const steps = await tx.step.createManyAndReturn({
-    data: screens.map((screen, position) => ({
+  const steps = await tx.orm.public.Step.select("id", "position").createAll(
+    screens.map((screen, position) => ({
       ...toStepData({
         content: screen.content,
         contractVersion: STEP_CONTRACT_VERSION,
@@ -96,15 +106,14 @@ async function writeScreens(
       stagedItem: staged ? (questions[position]?.question ?? undefined) : undefined,
       version,
     })),
-    select: { id: true, position: true },
-  });
+  );
 
   await saveStepSources(
     tx,
     steps.map((step) => ({ id: step.id, sources: screens[step.position]?.provenance.sources })),
   );
 
-  await retireUnaskedQuestions(tx, { lessonId });
+  await retireUnaskedQuestions(tx, (step) => step.lessonId.eq(lessonId));
 
   if (!staged) {
     await reconcileLessonReviewFlags(tx, lessonId);
@@ -117,7 +126,7 @@ async function publishVersion(
   lessonId: string,
   write: (tx: TransactionClient) => Promise<number | null>,
 ): Promise<number | null> {
-  const { data: version, error } = await safeAsync(() => prisma.$transaction(write));
+  const { data: version, error } = await safeAsync(() => prisma.transaction(write));
 
   if (error instanceof LessonPublicationLostError) {
     return null;
@@ -158,10 +167,13 @@ export async function saveLessonContent({
   workflowRunId: string;
 }): Promise<number | null> {
   return publishVersion(lessonId, async (tx) => {
-    const lesson = await tx.lesson.findFirst({
-      select: { id: true },
-      where: { contentRunId: workflowRunId, contentStatus: "running", id: lessonId },
-    });
+    const lesson = await tx.orm.public.Lesson.where({
+      contentRunId: workflowRunId,
+      contentStatus: "running",
+      id: lessonId,
+    })
+      .select("id")
+      .first();
 
     if (!lesson) {
       return null;
@@ -169,12 +181,13 @@ export async function saveLessonContent({
 
     const prepared = await lockPreparedScreens(tx, { lessonId, screens });
 
-    const claimed = await tx.lesson.updateMany({
-      data: { heldBackDrafts: [], spec, summary },
-      where: { contentRunId: workflowRunId, contentStatus: "running", id: lessonId },
-    });
+    const claimed = await tx.orm.public.Lesson.where({
+      contentRunId: workflowRunId,
+      contentStatus: "running",
+      id: lessonId,
+    }).updateAndCount({ heldBackDrafts: [], spec: spec && toJson(spec), summary: toJson(summary) });
 
-    if (claimed.count === 0) {
+    if (claimed === 0) {
       throw new LessonPublicationLostError();
     }
 
@@ -187,11 +200,12 @@ export async function saveLessonContent({
     if (version === 1) {
       await Promise.all(
         unmetCodeLanguages(screens).map((name) =>
-          tx.codeLanguageDemand.upsert({
-            create: { language: name, lessons: 1 },
-            update: { lessons: { increment: 1 } },
-            where: { language: name },
-          }),
+          executeSql(
+            sql`
+            INSERT INTO code_language_demand AS demand (language, lessons) VALUES (${name}, 1)
+            ON CONFLICT (language) DO UPDATE SET lessons = demand.lessons + 1`,
+            tx,
+          ),
         ),
       );
     }
@@ -220,10 +234,15 @@ export async function stageLessonVersion({
   summary: LessonMap;
 }): Promise<number | null> {
   return publishVersion(lessonId, async (tx) => {
-    const existing = await tx.step.findFirst({
-      select: { version: true },
-      where: { lesson: { contentStatus: "completed" }, lessonId, ...CURRENT_STEPS },
-    });
+    const existing = await tx.orm.public.Step.where((row, tools) =>
+      and(
+        row.lesson.some((lesson) => lesson.contentStatus.eq("completed")),
+        row.lessonId.eq(lessonId),
+        isCurrentStep(row, tools),
+      ),
+    )
+      .select("version")
+      .first();
 
     if (existing?.version !== replaces) {
       return null;
@@ -241,7 +260,10 @@ export async function stageLessonVersion({
       throw new LessonPublicationLostError();
     }
 
-    await tx.lesson.update({ data: { stagedSummary: summary }, where: { id: lessonId } });
+    await found(
+      tx.orm.public.Lesson.where({ id: lessonId }).updateAll({ stagedSummary: toJson(summary) }),
+    );
+
     return writeScreens(tx, { language, lessonId, screens: prepared, staged: true });
   });
 }
@@ -259,25 +281,14 @@ export async function publishStagedLessonVersion({
   return publishVersion(lessonId, async (tx) => {
     await lockCurrentLessonVersion(tx, lessonId);
 
-    const lesson = await tx.lesson.findUniqueOrThrow({
-      select: {
-        language: true,
-        stagedSummary: true,
-        steps: {
-          select: {
-            generatedAt: true,
-            id: true,
-            model: true,
-            promptVersion: true,
-            runId: true,
-            skillId: true,
-            stagedItem: true,
-          },
-          where: staged,
-        },
-      },
-      where: { id: lessonId },
-    });
+    const lesson = await tx.orm.public.Lesson.where({ id: lessonId })
+      .select("language", "stagedSummary")
+      .include("steps", (steps) =>
+        steps
+          .where(staged)
+          .select("generatedAt", "id", "model", "promptVersion", "runId", "skillId", "stagedItem"),
+      )
+      .firstOrThrow();
 
     if (lesson.steps.length === 0) {
       return null;
@@ -293,26 +304,30 @@ export async function publishStagedLessonVersion({
       })),
     });
 
-    await tx.step.updateMany({
-      data: { retiredAt: new Date() },
-      where: { lessonId, ...CURRENT_STEPS },
-    });
+    await tx.orm.public.Step.where(CURRENT_STEPS)
+      .where({ lessonId })
+      .updateAndCount({ retiredAt: new Date() });
 
     await Promise.all(
       lesson.steps.flatMap((step, index) => {
         const itemId = itemIds[index];
-        return itemId ? [tx.step.update({ data: { itemId }, where: { id: step.id } })] : [];
+
+        return itemId
+          ? [found(tx.orm.public.Step.where({ id: step.id }).updateAll({ itemId }))]
+          : [];
       }),
     );
 
-    await tx.step.updateMany({ data: { staged: false, stagedItem: DbNull }, where: staged });
-    await retireUnaskedQuestions(tx, { lessonId });
+    await tx.orm.public.Step.where(staged).updateAndCount({ staged: false, stagedItem: null });
+    await retireUnaskedQuestions(tx, (step) => step.lessonId.eq(lessonId));
     await reconcileLessonReviewFlags(tx, lessonId);
 
-    await tx.lesson.update({
-      data: { stagedSummary: DbNull, summary: lesson.stagedSummary ?? DbNull },
-      where: { id: lessonId },
-    });
+    await found(
+      tx.orm.public.Lesson.where({ id: lessonId }).updateAll({
+        stagedSummary: null,
+        summary: lesson.stagedSummary,
+      }),
+    );
 
     return version;
   });

@@ -20,10 +20,11 @@ export async function listUnvoicedTexts({
   const normalized = texts.map((text) => normalizeSpeechText(text));
   const keys = new Map(normalized.map((text) => [getSpeechClipKey({ language, text }), text]));
 
-  const stored = await prisma.mediaAsset.findMany({
-    select: { reuseKey: true },
-    where: { reuseKey: { in: [...keys.keys()] } },
-  });
+  const stored = await prisma.orm.public.MediaAsset.where((row) =>
+    row.reuseKey.in([...keys.keys()]),
+  )
+    .select("reuseKey")
+    .all();
 
   const voiced = new Set(stored.map((clip) => clip.reuseKey));
   return [...keys].flatMap(([key, text]) => (voiced.has(key) ? [] : [text]));

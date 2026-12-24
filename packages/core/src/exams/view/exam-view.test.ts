@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { found, prisma } from "@zoonk/db";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -76,8 +76,8 @@ async function examSetup({
 
   const [percentages, functions, republic] = fixture.skills;
 
-  await prisma.plan.update({
-    data: {
+  await found(
+    prisma.orm.public.Plan.where({ id: fixture.plan.id }).updateAll({
       graph: {
         skills: [
           {
@@ -85,7 +85,7 @@ async function examSetup({
             lessons: 1,
             name: "Percentages",
             round: 0,
-            skillId: percentages?.id,
+            skillId: percentages!.id,
             weight: 2,
           },
           {
@@ -93,7 +93,7 @@ async function examSetup({
             lessons: 1,
             name: "Linear functions",
             round: 0,
-            skillId: functions?.id,
+            skillId: functions!.id,
             weight: 2,
           },
           {
@@ -101,14 +101,13 @@ async function examSetup({
             lessons: 1,
             name: "The Old Republic",
             round: 0,
-            skillId: republic?.id,
+            skillId: republic!.id,
             weight: 1,
           },
         ],
       },
-    },
-    where: { id: fixture.plan.id },
-  });
+    }),
+  );
 
   await learnerSkillFixture({ skillId: percentages?.id ?? "", state: "solid", userId: user.id });
   mockSession(user.id);
@@ -173,10 +172,11 @@ describe("exam screen", () => {
       },
     });
 
-    await prisma.plan.update({
-      data: { settings: { examSubjects: ["Mathematics"] } },
-      where: { id: plan.id },
-    });
+    await found(
+      prisma.orm.public.Plan.where({ id: plan.id }).updateAll({
+        settings: { examSubjects: ["Mathematics"] },
+      }),
+    );
 
     const result = await getExamView({ goalId: goal.id });
     const exam = result.status === "ready" ? result.exam : null;
