@@ -36,7 +36,7 @@ export function ClassGoalLine({
         {isThere
           ? t({
               description: "A whole class got to what it was doing together this week.",
-              message: "We did it!",
+              message: "Our class did it!",
             })
           : t({
               description: "Above how far a school class is with what it does together this week.",
