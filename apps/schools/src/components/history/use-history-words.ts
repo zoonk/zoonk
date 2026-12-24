@@ -48,7 +48,11 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     giveCourseToGrade: t("Course given"),
     giveRole: t("Role given"),
     giveWork: t("Work given"),
-    goToStudent: t("Someone went to a student who asked"),
+    goToStudent: t({
+      description:
+        "After a student's name: an adult said they're going to them, since they asked to talk.",
+      message: "Someone went to find them",
+    }),
     handInFor: t("Work handed in for a student"),
     inviteFamilies: t("Families invited"),
     inviteStaff: t("Staff invited"),
@@ -85,7 +89,11 @@ export function useHistoryWords(): Partial<Record<string, string>> {
       message: "Lesson’s answers saved",
     }),
     sayHowItWent: t("How a lesson went"),
-    sayWeTalked: t("Talked with a student who asked"),
+    sayWeTalked: t({
+      description:
+        "After a student's name: an adult wrote that they talked, since the student asked to.",
+      message: "Someone talked with them",
+    }),
     seatNewcomer: t("New student placed"),
     seeCustody: t("What an adult may do"),
     setClassCurriculum: setup,
