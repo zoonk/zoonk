@@ -19,6 +19,8 @@ export type Invitation =
       name: string;
       status: "ready";
     }
+  /** Whoever used it opens it again, as people do with the email that brought them. */
+  | { address: string; status: "in" }
   /** Used, late, or never one. The same for all three. */
   | { status: "ended" };
 
@@ -43,12 +45,27 @@ async function findInvited(token: string, now: Date) {
   });
 }
 
+/** The company of whoever is signed in, when this is the invitation they came in with. */
+async function findOwn(token: string): Promise<string | null> {
+  const account = await readAccount();
+
+  const person = account
+    ? await everyCompanyDb(prisma).teamsPerson.findFirst({
+        include: { company: { select: { address: true } } },
+        where: { inviteDigest: digestToken(token), leftOn: null, userId: account.id },
+      })
+    : null;
+
+  return person?.company.address ?? null;
+}
+
 export async function readInvitation(token: string): Promise<Invitation> {
   await io();
   const person = await findInvited(token, new Date());
 
   if (!person) {
-    return { status: "ended" };
+    const address = await findOwn(token);
+    return address ? { address, status: "in" } : { status: "ended" };
   }
 
   const { logo, name } = await prisma.organization.findUniqueOrThrow({

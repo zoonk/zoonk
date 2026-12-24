@@ -2,10 +2,14 @@ import { csvLine } from "@/lib/csv";
 import { getHistoryWords } from "@/lib/history-words";
 import { runTeamsCapability } from "@zoonk/core/teams/access/run-teams-capability";
 import { readHistory } from "@zoonk/core/teams/settings/history";
+import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 
 /** The same history the page shows, as a table, whole. */
-export async function GET(_request: Request, { params }: RouteContext<"/api/history/[company]">) {
-  const { company } = await params;
+export async function GET(
+  _request: Request,
+  { params }: RouteContext<"/[lang]/c/[company]/settings/history/export">,
+) {
+  const { company, lang } = await params;
 
   const read = async (after?: string) => {
     const answer = await runTeamsCapability({
@@ -23,7 +27,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/hist
     return new Response(null, { status: 404 });
   }
 
-  const words = await getHistoryWords();
+  const words = await getHistoryWords(getSupportedLocaleFromLanguage(lang));
   const encoder = new TextEncoder();
 
   const toLines = ({ entries }: typeof first) =>
@@ -45,7 +49,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/hist
       next.page = next.page.next ? await read(next.page.next) : null;
     },
     start(controller) {
-      controller.enqueue(encoder.encode(`\uFEFF${csvLine(["when", "who", "what"])}`));
+      controller.enqueue(encoder.encode(`\uFEFF${csvLine(words.columns)}`));
     },
   });
 

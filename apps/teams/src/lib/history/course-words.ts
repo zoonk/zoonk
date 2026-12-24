@@ -1,4 +1,5 @@
 import "server-only";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { type HistoryEntry, type Said, toText } from "./history-entry";
 
@@ -18,8 +19,11 @@ type Kind =
   | "writeToPeople";
 
 /** What it teaches, and who gets it. */
-export async function getCourseWords(): Promise<Said<Kind>> {
-  const [t, format] = await Promise.all([getExtracted("history"), getFormatter()]);
+export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind>> {
+  const [t, format] = await Promise.all([
+    getExtracted({ locale, namespace: "history" }),
+    getFormatter({ locale }),
+  ]);
 
   const toStart = ({ about, after }: HistoryEntry) =>
     t("started a course: {title}", { title: about ?? toText(after.title) });
