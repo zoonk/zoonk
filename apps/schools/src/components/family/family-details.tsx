@@ -218,9 +218,11 @@ function WhoPicksUp({
         ))}
         {asked.map(({ id, name, relation, what }) => (
           <ListRow className="items-center" key={id}>
-            <ListRowIcon>
-              <CircleDashedIcon aria-hidden="true" />
-            </ListRowIcon>
+            <ListRowLeading className="w-8">
+              <ListRowIcon>
+                <CircleDashedIcon aria-hidden="true" />
+              </ListRowIcon>
+            </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{what === "remove" ? t("Remove {name}", { name }) : name}</ListRowTitle>
               <ListRowDescription>
@@ -242,9 +244,11 @@ function WhoPicksUp({
           </ListRow>
         ))}
         <ListRowButton onClick={onAdd}>
-          <ListRowIcon>
-            <PlusIcon aria-hidden="true" />
-          </ListRowIcon>
+          <ListRowLeading className="w-8">
+            <ListRowIcon>
+              <PlusIcon aria-hidden="true" />
+            </ListRowIcon>
+          </ListRowLeading>
           <ListRowContent>
             <ListRowTitle>{t("Add someone")}</ListRowTitle>
           </ListRowContent>

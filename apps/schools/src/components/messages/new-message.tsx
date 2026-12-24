@@ -84,31 +84,20 @@ function useAskNames(): Record<Asks, string> {
 }
 
 /** What it says, in how many languages it goes, and whose family wouldn't get it. */
-function WordsFor({
-  onChange,
-  people,
-  words,
-}: {
-  onChange: (words: string) => void;
-  people: Recipients["students"];
-  words: string;
-}) {
+function DeliveryDetails({ people, picked }: { people: Recipients["students"]; picked: boolean }) {
   const t = useExtracted();
   const format = useFormatter();
   const nameLanguage = useLanguageName();
   const languages = [...new Set(people.flatMap((student) => student.languages))];
   const silent = people.filter((student) => student.languages.length === 0);
 
+  if (!picked && languages.length <= 1 && silent.length === 0) {
+    return null;
+  }
+
   return (
-    <div className="flex flex-col gap-3">
-      <Textarea
-        aria-label={t("Your message")}
-        className="min-h-36 rounded-2xl p-4 text-base"
-        maxLength={MAX_WORDS}
-        onChange={(event) => onChange(event.target.value)}
-        placeholder={t("Your message")}
-        value={words}
-      />
+    <div className="flex flex-col gap-3" role="status">
+      {picked && <p className="text-sm">{format.list(people.map(({ name }) => name))}</p>}
       {languages.length > 1 && (
         <p className="text-muted-foreground flex items-center gap-2 text-sm">
           <LanguagesIcon aria-hidden="true" className="size-4 shrink-0" />
@@ -125,7 +114,6 @@ function WordsFor({
           })}
         </p>
       )}
-      <KeptNote />
     </div>
   );
 }
@@ -233,7 +221,17 @@ export function NewMessage({
           who={who}
         />
       )}
-      <WordsFor onChange={setWords} people={people} words={words} />
+      <div className="flex flex-col gap-3">
+        <Textarea
+          aria-label={t("Your message")}
+          className="min-h-36 rounded-2xl p-4 text-base"
+          maxLength={MAX_WORDS}
+          onChange={(event) => setWords(event.target.value)}
+          placeholder={t("Your message")}
+          value={words}
+        />
+        <KeptNote />
+      </div>
       <Choices label={t("What do you need back?")}>
         {(["nothing", "yesNo", "signature", "file", "choice"] as const).map((kind) => (
           <Toggle
@@ -248,6 +246,7 @@ export function NewMessage({
         ))}
       </Choices>
       {asks === "choice" && <OptionFields onChange={setOptions} options={options} />}
+      <DeliveryDetails people={people} picked={who === SOME && people.length > 0} />
       <BottomBar>
         <BottomBarActions>
           <EnterButton busy={pending} disabled={!canSend} enter="off" onClick={send} size="lg">

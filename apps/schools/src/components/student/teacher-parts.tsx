@@ -1,5 +1,5 @@
-import { type getStudent } from "@zoonk/core/schools/day/get-day";
 import { getNotes } from "@zoonk/core/schools/notes/get-notes";
+import { type SeenStudent } from "@zoonk/core/schools/people/see-person";
 import {
   ListGroup,
   ListRow,
@@ -14,8 +14,6 @@ import { StudentDays } from "./student-days";
 import { StudentFamily } from "./student-family";
 import { StudentLearning } from "./student-learning";
 import { StudentNotes } from "./student-notes";
-
-type SeenStudent = Extract<Awaited<ReturnType<typeof getStudent>>, { status: "ready" }>["data"];
 
 async function GoodToKnow({ alerts }: { alerts: string[] }) {
   const t = await getExtracted();

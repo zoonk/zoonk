@@ -7,7 +7,7 @@ import { seedClassTest } from "./seed-class-test";
 import { seedClassWork } from "./seed-class-work";
 import { seedClassWriting } from "./seed-class-writing";
 import { type SeededClassYear, seedClassYear } from "./seed-class-year";
-import { ENDING_TRIAL, price, runningYear, seedCustomers } from "./seed-customers";
+import { CUSTOMERS, ENDING_TRIAL, price, runningYear, seedCustomers } from "./seed-customers";
 import { seedExam } from "./seed-exam";
 import { seedFamilies } from "./seed-families";
 import { seedTraining } from "./seed-training";
@@ -517,7 +517,17 @@ const YEAR_AT_JARDIM = {
   school: JARDIM,
 } satisfies SeededClassYear;
 
-const SCHOOLS = [RIVERBEND, JARDIM, TOWN, IPE, RIO_MANSO, ACACIAS, OAKFIELD, ORRIN, HARBOR];
+export const SCHOOLS: SeededSchool[] = [
+  RIVERBEND,
+  JARDIM,
+  TOWN,
+  IPE,
+  RIO_MANSO,
+  ACACIAS,
+  OAKFIELD,
+  ORRIN,
+  HARBOR,
+];
 
 async function payByCard({ key }: SeededSchool): Promise<void> {
   const { endsOn, startsOn } = runningYear({ plan: "schoolAndLessons" });
@@ -546,15 +556,23 @@ function listAdults({ families = [], staff }: SeededSchool): (SeededAdult | Seed
  */
 export async function seedSchools(): Promise<void> {
   const accounts = new Map(
-    SCHOOLS.flatMap((school) => listAdults(school)).flatMap(({ email, name }) =>
-      email ? [[email, name.join(" ")] as const] : [],
-    ),
+    [
+      ...SCHOOLS.flatMap((school) => listAdults(school)),
+      ...CUSTOMERS.flatMap(({ payer }) => payer ?? []),
+    ].flatMap(({ email, name }) => (email ? [[email, name.join(" ")] as const] : [])),
   );
 
-  await prisma.user.createMany({
-    data: [...accounts].map(([email, name]) => ({ email, emailVerified: true, name })),
-    skipDuplicates: true,
-  });
+  await Promise.all(
+    [...accounts].map(([email, name]) => {
+      const username = `school_${email.split("@")[0]}`;
+
+      return prisma.user.upsert({
+        create: { email, emailVerified: true, name, username },
+        update: { username },
+        where: { email },
+      });
+    }),
+  );
 
   await seedCurricula();
   await seedWritingTasks();

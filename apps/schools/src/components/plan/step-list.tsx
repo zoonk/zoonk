@@ -165,10 +165,12 @@ function StepCard({
         hasMoved && "ring-success/70 ring-2 ring-inset",
       )}
       data-moved={hasMoved || undefined}
-      style={{ minHeight: BASE_PX + step.minutes * PX_A_MINUTE }}
     >
       <Collapsible className="flex flex-1 flex-col">
-        <CollapsibleTrigger className="focus-visible:ring-ring/50 grid flex-1 grid-cols-[auto_1fr_auto_auto] content-start items-start gap-x-4 gap-y-0.5 rounded-xl p-4 text-start outline-none focus-visible:ring-[3px]">
+        <CollapsibleTrigger
+          style={{ minHeight: BASE_PX + step.minutes * PX_A_MINUTE }}
+          className="focus-visible:ring-ring/50 grid flex-1 grid-cols-[auto_1fr_auto_auto] content-start items-start gap-x-4 gap-y-0.5 rounded-xl p-4 text-start outline-none focus-visible:ring-[3px]"
+        >
           <Icon aria-hidden="true" className="text-muted-foreground mt-0.5 size-4" />
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 text-sm font-medium">
             <span lang={language}>{step.title}</span>

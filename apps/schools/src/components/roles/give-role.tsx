@@ -1,6 +1,6 @@
 "use client";
 
-import { FormSheet } from "@/components/people/form-sheet";
+import { FormSheet } from "@/components/app/form-sheet";
 import { giveRoleAction } from "@/lib/access-actions";
 import { useChange } from "@/lib/use-change";
 import { type RoleReach } from "@zoonk/core/schools/roles/role-list";
@@ -105,8 +105,8 @@ export function GiveRoleSheet({
       busy={pending}
       canSave={person !== null && isFor}
       onClose={onClose}
-      onSave={give}
-      open
+      onSubmit={give}
+
       title={title}
     >
       <Field>

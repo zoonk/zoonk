@@ -1,5 +1,5 @@
 import { type FamilyMessage } from "../../../packages/core/scripts/write-family-message";
-import { runInCore } from "./school";
+import { runInCore } from "./run-in-core";
 
 type Copy = { deliveryId: string; link: string; personId: string };
 

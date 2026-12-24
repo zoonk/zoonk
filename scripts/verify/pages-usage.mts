@@ -38,7 +38,9 @@ Who, and which app
   --intruder <address>    also open every path as this other learner; with --email every path is also
                           opened signed out, and neither may receive the learner's email, id or name
   --app <name>            main by default, or api or admin, signed in at that app's own auth routes, or
-                          sites, at the seeded company
+                          sites, at the seeded company, or schools. Start Schools with pnpm start schools api.
+                          For Schools use --email grace@zoonk.test, student:Ava-Moss or family:Jill-Moss.
+                          Use --intruder sandra@zoonk.test for a viewer at a different school.
   --url <url>             the app's URL; this checkout's Portless URL by default
   --checkout <dir>        measure another checkout's running app, with its build's action names and
                           type scale, by this checkout's scripts

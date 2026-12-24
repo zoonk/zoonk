@@ -36,7 +36,9 @@ test("a teacher types a column of marks, pastes another, and finds the results a
     await page.keyboard.press("Enter");
   }
 
-  await expect(page.getByRole("button", { name: "Student 1, Semester" })).toHaveText("70");
+  await expect(
+    page.getByRole("button", { name: "Student 1, Semester 70" }).getByText("70", { exact: true }),
+  ).toBeVisible();
 
   await addColumn("Test");
   await page.getByRole("textbox", { name: "Student 1, Test" }).focus();
@@ -54,11 +56,21 @@ test("a teacher types a column of marks, pastes another, and finds the results a
 
   const results = async () => {
     // 70 and 80. Then the two with nothing in the second column, who keep their first mark alone.
-    await expect(page.getByRole("button", { name: "Student 1, Semester" })).toHaveText("75");
-    await expect(page.getByRole("button", { name: "Student 2, Semester" })).toHaveText("60");
-    await expect(page.getByRole("button", { name: "Student 3, Semester" })).toHaveText("90");
+    await expect(
+      page.getByRole("button", { name: "Student 1, Semester 75" }).getByText("75", { exact: true }),
+    ).toBeVisible();
+
+    await expect(
+      page.getByRole("button", { name: "Student 2, Semester 60" }).getByText("60", { exact: true }),
+    ).toBeVisible();
+
+    await expect(
+      page.getByRole("button", { name: "Student 3, Semester 90" }).getByText("90", { exact: true }),
+    ).toBeVisible();
     // 50 and 91: this school's marks have no decimals.
-    await expect(page.getByRole("button", { name: "Student 4, Semester" })).toHaveText("71");
+    await expect(
+      page.getByRole("button", { name: "Student 4, Semester 71" }).getByText("71", { exact: true }),
+    ).toBeVisible();
   };
 
   await results();

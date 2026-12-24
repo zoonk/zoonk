@@ -15,9 +15,14 @@ pnpm exec playwright install --with-deps chromium
 env -u CI pnpm db:setup
 mkdir -p "$out"
 
+apps=("$app")
+if [[ "$app" == schools ]]; then
+  apps+=(api)
+fi
+
 # In CI, Turbo holds a task's output until it ends, and a server never ends.
 TURBO_LOG_ORDER=stream ZOONK_QUERY_LOG="$out/queries.jsonl" \
-  setsid pnpm start "$app" > "$out/start.log" 2>&1 &
+  setsid pnpm start "${apps[@]}" > "$out/start.log" 2>&1 &
 server=$!
 # pnpm start outlives a TERM, and its services stop by themselves once it's gone.
 trap 'kill -KILL -- -"$server" 2> /dev/null || true; wait "$server" || true' EXIT

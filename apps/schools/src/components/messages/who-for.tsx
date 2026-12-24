@@ -1,6 +1,7 @@
 "use client";
 
 import { Choices } from "@/components/app/choices";
+import { PickStudents } from "@/components/app/pick-students";
 import { type seeRecipients } from "@zoonk/core/schools/messages/find-recipients";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { useExtracted } from "next-intl";
@@ -40,34 +41,6 @@ function useGroupName() {
   };
 }
 
-function PickStudents({
-  onToggle,
-  picked,
-  students,
-}: {
-  onToggle: (personId: string) => void;
-  picked: ReadonlySet<string>;
-  students: Recipients["students"];
-}) {
-  const t = useExtracted();
-
-  return (
-    <div aria-label={t("Students")} className="flex flex-wrap gap-2" role="group">
-      {students.map(({ name, personId }) => (
-        <Toggle
-          key={personId}
-          onPressedChange={() => onToggle(personId)}
-          pressed={picked.has(personId)}
-          size="lg"
-          variant="outline"
-        >
-          {name}
-        </Toggle>
-      ))}
-    </div>
-  );
-}
-
 /** Whose families it's for: a group the class's own records suggest, some students, or everyone. */
 export function WhoFor({
   onPick,
@@ -85,53 +58,42 @@ export function WhoFor({
   const t = useExtracted();
   const nameGroup = useGroupName();
 
-  const toggle = (personId: string) =>
-    onPick(
-      new Set(
-        picked.has(personId) ? [...picked].filter((id) => id !== personId) : [...picked, personId],
-      ),
-    );
+  const title = t({
+    description: "Picks one or a few students whose families get a message.",
+    message: "Pick students",
+  });
 
   return (
-    <div className="flex flex-col gap-4">
-      <Choices label={t("Who needs this?")}>
-        {groups.map((one) => (
-          <Toggle
-            key={one.id}
-            onPressedChange={() => onWho(one.id)}
-            pressed={who === one.id}
-            className="max-w-full"
-            size="lg"
-            variant="outline"
-          >
-            <span className="truncate">{nameGroup(one)}</span>
-          </Toggle>
-        ))}
+    <Choices label={t("Who needs this?")}>
+      {groups.map((one) => (
         <Toggle
-          onPressedChange={() => onWho(SOME)}
-          pressed={who === SOME}
+          key={one.id}
+          onPressedChange={() => onWho(one.id)}
+          pressed={who === one.id}
+          className="max-w-full"
           size="lg"
           variant="outline"
         >
-          {t({
-            description: "Picks one or a few students whose families get a message.",
-            message: "Pick students",
-          })}
+          <span className="truncate">{nameGroup(one)}</span>
         </Toggle>
-        <Toggle
-          onPressedChange={() => onWho(ALL)}
-          pressed={who === ALL}
-          size="lg"
-          variant="outline"
-        >
-          {t({
-            description: "A message went to every family of one class, such as 7B.",
-            message: "All of {name}",
-            values: { name: className },
-          })}
-        </Toggle>
-      </Choices>
-      {who === SOME && <PickStudents onToggle={toggle} picked={picked} students={students} />}
-    </div>
+      ))}
+      <PickStudents
+        active={who === SOME}
+        ids={[...picked]}
+        label={title}
+        onPick={(ids) => {
+          onPick(new Set(ids));
+          onWho(SOME);
+        }}
+        students={students.map(({ name, personId }) => ({ id: personId, name }))}
+      />
+      <Toggle onPressedChange={() => onWho(ALL)} pressed={who === ALL} size="lg" variant="outline">
+        {t({
+          description: "A message went to every family of one class, such as 7B.",
+          message: "All of {name}",
+          values: { name: className },
+        })}
+      </Toggle>
+    </Choices>
   );
 }

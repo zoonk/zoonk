@@ -66,21 +66,20 @@ export function AttendanceSheet({ group, onClose, title, yearId }: SheetProps & 
         onChange={setPicked}
         value={picked}
       />
-      {picked !== "none" && (
-        <Field>
-          <FieldLabel htmlFor={shareId}>{t("At least, in %")}</FieldLabel>
-          <Input
-            id={shareId}
-            inputMode="numeric"
-            max={PERCENT}
-            min={1}
-            onChange={(event) => setTyped(event.target.value)}
-            required
-            type="number"
-            value={typed}
-          />
-        </Field>
-      )}
+      <Field className={picked === "none" ? "invisible" : undefined}>
+        <FieldLabel htmlFor={shareId}>{t("At least, in %")}</FieldLabel>
+        <Input
+          disabled={picked === "none"}
+          id={shareId}
+          inputMode="numeric"
+          max={PERCENT}
+          min={1}
+          onChange={(event) => setTyped(event.target.value)}
+          required
+          type="number"
+          value={typed}
+        />
+      </Field>
       {asking}
     </FormSheet>
   );

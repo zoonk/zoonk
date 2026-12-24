@@ -87,6 +87,7 @@ function ClassCode({
       onClick={() => open(false)}
       size="lg"
       type="button"
+      variant="outline"
     >
       {letsBackIn ? t("New code, and let everyone in") : t("Make a code for the board")}
     </Button>

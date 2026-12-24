@@ -1,6 +1,6 @@
 "use client";
 
-import { FormSheet } from "@/components/people/form-sheet";
+import { FormSheet } from "@/components/app/form-sheet";
 import { exportHistoryAction } from "@/lib/access-actions";
 import { toCsv } from "@/lib/to-csv";
 import { useChange } from "@/lib/use-change";
@@ -58,7 +58,7 @@ export function ExportDay({ schoolId, today }: { schoolId: string; today: string
         busy={pending}
         canSave={day !== ""}
         onClose={() => setIsOpen(false)}
-        onSave={take}
+        onSubmit={take}
         open={isOpen}
         title={t("Download a day")}
       >

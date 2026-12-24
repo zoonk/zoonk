@@ -1,6 +1,6 @@
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { type writeItems } from "../../../packages/core/src/schools/_test-utils/written-item";
-import { runInCore } from "./school";
+import { runInCore } from "./run-in-core";
 
 test("the school's name typed on the home page goes with the visitor, before any script loads", async ({
   browser,

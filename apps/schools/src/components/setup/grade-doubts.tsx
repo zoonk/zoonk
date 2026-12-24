@@ -1,5 +1,6 @@
 "use client";
 
+import { nameGradeRange } from "@/lib/name-grades";
 import { type ListAnswers } from "@zoonk/core/schools/imports/list-contract";
 import { type SeenImport } from "@zoonk/core/schools/imports/see-import";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -43,7 +44,7 @@ export function PairDoubt({
 
   const together =
     names.length > 2
-      ? `${first} – ${names.at(-1) ?? ""}`
+      ? nameGradeRange(first, names.at(-1) ?? first)
       : new Intl.ListFormat(locale).format(names);
 
   return (

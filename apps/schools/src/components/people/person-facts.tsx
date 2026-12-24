@@ -1,5 +1,6 @@
 "use client";
 
+import { FormSheet } from "@/components/app/form-sheet";
 import { changePersonAction } from "@/lib/people-actions";
 import { useChange } from "@/lib/use-change";
 import { type SeenPerson } from "@zoonk/core/schools/people/see-person";
@@ -18,7 +19,6 @@ import { Input } from "@zoonk/ui/components/input";
 import { LANGUAGE_CODE_PATTERN } from "@zoonk/utils/languages";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { FormSheet } from "./form-sheet";
 import { usePersonReasons } from "./use-person-reasons";
 
 function FactsForm({
@@ -46,7 +46,7 @@ function FactsForm({
       busy={pending}
       canSave={givenName.trim() !== ""}
       onClose={onClose}
-      onSave={() =>
+      onSubmit={() =>
         change(
           () =>
             changePersonAction({

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
-import { exposureFindings } from "./exposure.mts";
+import { checkSchoolViewers, exposureFindings } from "./exposure.mts";
 
 const learner = { email: "v2-stocks@zoonk.test", id: "01J9Z7Q4M3", name: "Pedro Lima" };
 
@@ -27,6 +27,15 @@ describe("whether someone else received the learner's page", () => {
     );
   });
 
+  it("checks a certificate for private names even though its address already names the id", () => {
+    const path = `/certificates/${learner.id}/ABCD`;
+    const viewer = "another school";
+    const body = JSON.stringify({ path });
+    assert.deepEqual(exposureFindings({ body, learner, path, viewer }), []);
+    assert.equal(exposureFindings({ body, learner, path: "/today", viewer }).length, 1);
+    assert.equal(exposureFindings({ body: learner.name, learner, path, viewer }).length, 1);
+  });
+
   it("passes a login page or another learner's own page", () => {
     const body = String.raw`<h1>Sign in</h1><script>self.__next_f.push([1,"{\"name\":\"Ana Souza\"}"])</script>`;
 
@@ -40,5 +49,37 @@ describe("whether someone else received the learner's page", () => {
 
     assert.equal(finding?.level, "fail");
     assert.equal(finding?.message, "another learner got the learner's v2-stocks@zoonk.test");
+  });
+
+  it("checks classmates in a school's response even when the viewer never sees the teacher", () => {
+    const teacher = { ...learner, schoolNames: ["Ava Moss", "Ben Ito"] };
+
+    const [finding] = exposureFindings({
+      body: String.raw`<script>self.__next_f.push([1,"{\"name\":\"Ben Ito\"}"])</script>`,
+      learner: teacher,
+      viewer: "another school",
+    });
+
+    assert.equal(finding?.level, "fail");
+    assert.match(finding.message, /Ben Ito/u);
+  });
+
+  it("recognizes the short name on a class face without matching part of a public word", () => {
+    const teacher = { ...learner, schoolNames: ["Ava Moss"] };
+
+    const check = (body: string) =>
+      exposureFindings({ body, learner: teacher, viewer: "another school" });
+
+    assert.equal(check("<b>Ava</b>").length, 1);
+    assert.equal(check(String.raw`{"short":"Ava"}`).length, 1);
+    assert.equal(check(String.raw`{\"short\":\"Ava\"}`).length, 1);
+    assert.deepEqual(check("<b>Available</b>"), []);
+  });
+
+  it("refuses to call someone who belongs to both schools an outsider", () => {
+    const teacher = { ...learner, schools: ["home", "second"] };
+    assert.throws(() => checkSchoolViewers(teacher, { ...learner, schools: ["second"] }));
+    assert.throws(() => checkSchoolViewers(teacher, { ...learner, schools: [] }));
+    checkSchoolViewers(teacher, { ...learner, schools: ["away"] });
   });
 });

@@ -5,7 +5,7 @@ import { getSchoolTag } from "../access/school-tags";
 import { listToday } from "./list-today";
 import { seeNewcomer } from "./newcomer";
 import { seeClass } from "./see-class";
-import { seeStudent, seeStudentFamily, seeStudentLearning } from "./see-student";
+import { seeStudentFamily, seeStudentLearning } from "./see-student";
 
 /** A teacher's day also shows who took attendance, who joined a class and what waits to be read. */
 export async function getToday() {
@@ -32,12 +32,6 @@ export async function getClass({ classId }: { classId: string }) {
   "use cache: private";
 
   return askSchool(seeClass, { classId });
-}
-
-export async function getStudent({ personId }: { personId: string }) {
-  "use cache: private";
-
-  return askSchool(seeStudent, { personId });
 }
 
 export async function getStudentLearning({ personId }: { personId: string }) {

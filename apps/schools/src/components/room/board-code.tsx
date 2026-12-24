@@ -26,7 +26,10 @@ export function BoardCode({ isWrong = false }: { isWrong?: boolean }) {
           onComplete={(typed) => router.replace(`/board/${typed}`)}
         />
       </div>
-      <p className="text-destructive-text min-h-6 text-base" role="status">
+      <p
+        className="text-destructive-text min-h-12 w-full max-w-md text-start text-base"
+        role="status"
+      >
         {isWrong && code === "" && t("That code isn’t right, or it’s from another day.")}
       </p>
     </main>

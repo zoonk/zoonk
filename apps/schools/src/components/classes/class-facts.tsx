@@ -1,22 +1,20 @@
 "use client";
 
+import { DetailRow } from "@/components/app/detail-row";
 import { setClassTeacherAction } from "@/lib/class-actions";
 import { getClassKeysPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import {
   ListGroup,
-  ListRowButton,
   ListRowContent,
   ListRowIcon,
   ListRowLink,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { SelectRow } from "@zoonk/learn/_components/select-row";
 import {
   GraduationCapIcon,
   KeyRoundIcon,
-  type LucideIcon,
   MonitorIcon,
   SunMediumIcon,
   TypeIcon,
@@ -106,30 +104,6 @@ function ClassTeacher({
   );
 }
 
-function FactRow({
-  icon: Icon,
-  label,
-  onOpen,
-  value,
-}: {
-  icon: LucideIcon;
-  label: string;
-  onOpen: () => void;
-  value: string;
-}) {
-  return (
-    <ListRowButton aria-haspopup="dialog" onClick={onOpen}>
-      <ListRowIcon>
-        <Icon aria-hidden="true" />
-      </ListRowIcon>
-      <ListRowContent>
-        <ListRowTitle>{label}</ListRowTitle>
-      </ListRowContent>
-      <ListRowTrailing className="font-sans">{value}</ListRowTrailing>
-    </ListRowButton>
-  );
-}
-
 const SHEETS = { grades: GradesSheet, name: NameSheet, room: RoomSheet, shift: ShiftSheet };
 
 /** The class itself: what it's called, who's in which grade, when, where and with whom. */
@@ -159,7 +133,7 @@ export function ClassFacts({
   return (
     <>
       <ListGroup>
-        <FactRow
+        <DetailRow
           icon={TypeIcon}
           label={t({
             description: "[profile-or-buddy-name] What a person, a class or a role is called.",
@@ -168,7 +142,7 @@ export function ClassFacts({
           onOpen={() => setOpen("name")}
           value={name}
         />
-        <FactRow
+        <DetailRow
           icon={GraduationCapIcon}
           label={t("Grade")}
           onOpen={() => setOpen("grades")}
@@ -178,14 +152,14 @@ export function ClassFacts({
             .join(", ")}
         />
         {!isAlone && (
-          <FactRow
+          <DetailRow
             icon={SunMediumIcon}
             label={t("When they’re at school")}
             onOpen={() => setOpen("shift")}
             value={shift ? shifts[shift] : unsaid}
           />
         )}
-        <FactRow
+        <DetailRow
           icon={MonitorIcon}
           label={t("What the room has")}
           onOpen={() => setOpen("room")}

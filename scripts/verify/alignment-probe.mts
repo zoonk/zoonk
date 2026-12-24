@@ -2260,7 +2260,9 @@ export function webCapture({
 }): Capture {
   const size = VIEWPORTS[viewport];
   const specimen = app === "playground" && DESIGN_SITE.test(path);
-  const marketing = !specimen && pageKind(app, path) === "marketing";
+
+  const marketing =
+    !specimen && ((app === "schools" && page.publicPage) || pageKind(app, path) === "marketing");
 
   return {
     ...page,

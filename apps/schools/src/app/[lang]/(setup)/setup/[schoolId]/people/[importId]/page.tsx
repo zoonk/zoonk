@@ -1,5 +1,6 @@
 import { PeopleFound } from "@/components/setup/people-found";
-import { StepPage, StepRowsSkeleton } from "@/components/setup/step-page";
+import { StepPage } from "@/components/setup/step-page";
+import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSetupPath } from "@/lib/setup-paths";
 import { getSetupSchool } from "@/lib/setup-school";
@@ -59,7 +60,7 @@ export default async function PeopleFoundPage({ params }: Props) {
     <Suspense
       fallback={
         <StepPage title={t("We read your list")}>
-          <StepRowsSkeleton />
+          <ListSkeleton />
         </StepPage>
       }
     >

@@ -4,6 +4,7 @@ import { listMyMeetings } from "../meetings/offer-times";
 import { seeRecipients } from "./find-recipients";
 import { listTalks } from "./list-talks";
 import { seeQuietHours } from "./quiet-hours-settings";
+import { seeMessage } from "./see-message";
 import { seeSentMessage, seeThread } from "./see-thread";
 
 /** Everyone this person is talking with, in every school. */
@@ -15,6 +16,11 @@ export async function getTalks() {
 export async function getThread({ deliveryId }: { deliveryId: string }) {
   "use cache: private";
   return askSchool(seeThread, { deliveryId });
+}
+
+export async function getOwnMessage({ deliveryId }: { deliveryId: string }) {
+  "use cache: private";
+  return askSchool(seeMessage, { deliveryId });
 }
 
 export async function getSentMessage({ deliveryId }: { deliveryId: string }) {

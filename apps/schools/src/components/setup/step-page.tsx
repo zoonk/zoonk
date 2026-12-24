@@ -2,7 +2,6 @@ import { PlaceBack } from "@zoonk/learn/shell/place-back";
 import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { PageTitle } from "@zoonk/ui/components/page-top";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 
 export type StepSchool = { color: string | null; crestUrl: string | null; name: string };
@@ -47,21 +46,6 @@ export function StepPage({
         {children}
       </main>
       {bar && <div className="px-(--page-gutter)">{bar}</div>}
-    </div>
-  );
-}
-
-const USUAL_ROWS = 5;
-
-export function StepRowsSkeleton({ rows = USUAL_ROWS }: { rows?: number }) {
-  return (
-    <div aria-hidden="true" className="flex flex-col">
-      {Array.from({ length: rows }, (_, index) => (
-        <div className="flex h-11 items-center gap-3" key={index}>
-          <Skeleton className="size-4 rounded-sm" />
-          <Skeleton className="h-4 w-48 rounded-sm" />
-        </div>
-      ))}
     </div>
   );
 }

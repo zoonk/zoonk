@@ -19,6 +19,7 @@ export function FormSheet({
   children,
   onClose,
   onSubmit,
+  open = true,
   title,
 }: {
   /** "Save" when it's left out. */
@@ -28,12 +29,13 @@ export function FormSheet({
   children: React.ReactNode;
   onClose: () => void;
   onSubmit: () => void;
+  open?: boolean;
   title: string;
 }) {
   const t = useExtracted();
 
   return (
-    <Drawer onOpenChange={(open) => !open && !busy && onClose()} open>
+    <Drawer onOpenChange={(next) => !next && !busy && onClose()} open={open}>
       <DrawerPopup>
         <form
           className="contents"

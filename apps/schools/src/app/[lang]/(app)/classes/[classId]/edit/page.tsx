@@ -1,6 +1,7 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { ClassSetup, ClassSetupSkeleton } from "@/components/classes/class-setup";
+import { ClassSetup } from "@/components/classes/class-setup";
 import { toClassView, toPerson } from "@/components/classes/to-class-view";
+import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { canKeepClasses } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSignedInPerson } from "@/lib/signed-in-person";
@@ -8,6 +9,7 @@ import { getClassSetup, getTeachers } from "@zoonk/core/schools/classes/get-clas
 import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -82,7 +84,9 @@ export default async function ClassSetupPage({ params }: Params) {
         </Suspense>
       }
     >
-      <Suspense fallback={<ClassSetupSkeleton />}>
+      <Suspense
+        fallback={<ListSkeleton trailing={<Skeleton className="h-3.5 w-20 rounded-sm" />} />}
+      >
         <Setup params={params} />
       </Suspense>
     </PlaceChildPage>

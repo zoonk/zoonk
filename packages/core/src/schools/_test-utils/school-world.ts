@@ -13,12 +13,11 @@ import { makeDeliveryLink } from "../sessions/delivery-link";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
 import { askFamily } from "./ask-family";
 import { planClass } from "./planned-class";
+import { type SchoolSessionInput, addSchoolSession } from "./school-session";
 import { type GivenPlace, giveSchoolLesson, writeSchoolCourse } from "./seeded-lesson";
 import {
   type Account,
   type Identity,
-  type SchoolSessionInput,
-  addSchoolSession,
   addSession,
   asSomeone,
   signInToSchool,

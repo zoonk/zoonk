@@ -17418,75 +17418,6 @@
         }
       }
     },
-    "/schools/seeStudent": {
-      "post": {
-        "operationId": "seeStudent",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "See student",
-        "tags": [
-          "people"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SeeStudentInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Done",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/SeeStudentOutput"
-                    }
-                  },
-                  "required": [
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/InvalidRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/SignedOut"
-          },
-          "402": {
-            "$ref": "#/components/responses/PlanEnded"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotThere"
-          },
-          "409": {
-            "$ref": "#/components/responses/Refused"
-          },
-          "428": {
-            "$ref": "#/components/responses/SecondStepNeeded"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyTries"
-          },
-          "500": {
-            "$ref": "#/components/responses/ServerError"
-          }
-        }
-      }
-    },
     "/schools/seeStudentDays": {
       "post": {
         "operationId": "seeStudentDays",
@@ -67430,6 +67361,74 @@
           },
           "schoolId": {
             "type": "string"
+          },
+          "student": {
+            "type": "object",
+            "properties": {
+              "alerts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "classes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "may": {
+                "type": "object",
+                "properties": {
+                  "seeAttendance": {
+                    "type": "boolean"
+                  },
+                  "seeFamily": {
+                    "type": "boolean"
+                  },
+                  "seeLearning": {
+                    "type": "boolean"
+                  },
+                  "seeNotes": {
+                    "type": "boolean"
+                  },
+                  "writeNotes": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "seeAttendance",
+                  "seeFamily",
+                  "seeLearning",
+                  "seeNotes",
+                  "writeNotes"
+                ],
+                "additionalProperties": false
+              },
+              "name": {
+                "$ref": "#/components/schemas/ShownName"
+              }
+            },
+            "required": [
+              "alerts",
+              "classes",
+              "may",
+              "name"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -67448,7 +67447,8 @@
           "name",
           "numbers",
           "roles",
-          "schoolId"
+          "schoolId",
+          "student"
         ],
         "additionalProperties": false
       },
@@ -69442,20 +69442,6 @@
           "additionalProperties": false
         }
       },
-      "SeeStudentInput": {
-        "type": "object",
-        "properties": {
-          "personId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "personId"
-        ],
-        "additionalProperties": false
-      },
       "SeeStudentLearningInput": {
         "type": "object",
         "properties": {
@@ -69518,78 +69504,6 @@
         "required": [
           "languages",
           "subjects"
-        ],
-        "additionalProperties": false
-      },
-      "SeeStudentOutput": {
-        "type": "object",
-        "properties": {
-          "alerts": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "classes": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "name": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "id",
-                "name"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "may": {
-            "type": "object",
-            "properties": {
-              "seeAttendance": {
-                "type": "boolean"
-              },
-              "seeFamily": {
-                "type": "boolean"
-              },
-              "seeLearning": {
-                "type": "boolean"
-              },
-              "seeNotes": {
-                "type": "boolean"
-              },
-              "writeNotes": {
-                "type": "boolean"
-              }
-            },
-            "required": [
-              "seeAttendance",
-              "seeFamily",
-              "seeLearning",
-              "seeNotes",
-              "writeNotes"
-            ],
-            "additionalProperties": false
-          },
-          "name": {
-            "$ref": "#/components/schemas/ShownName"
-          },
-          "schoolId": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "alerts",
-          "classes",
-          "may",
-          "name",
-          "schoolId"
         ],
         "additionalProperties": false
       },

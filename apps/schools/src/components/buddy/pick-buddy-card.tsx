@@ -6,14 +6,20 @@ import { Buddy } from "@zoonk/ui/components/buddy";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { LazyBuddyDialog } from "./lazy-buddy-dialog";
 import { SCHOOL_LOOK } from "./school-buddy";
 
 /** On a student's Today until they pick one, and never again. */
 export function PickBuddyCard({ personId }: { personId: string }) {
   const t = useExtracted();
+  const trigger = useRef<HTMLButtonElement>(null);
   const [isPicking, setIsPicking] = useState(false);
+
+  const close = () => {
+    setIsPicking(false);
+    trigger.current?.focus();
+  };
 
   return (
     <div
@@ -37,14 +43,13 @@ export function PickBuddyCard({ personId }: { personId: string }) {
         aria-haspopup="dialog"
         className="max-sm:w-full"
         onClick={() => setIsPicking(true)}
+        ref={trigger}
         size="lg"
         variant="outline"
       >
         {t("Choose your buddy")}
       </Button>
-      {isPicking && (
-        <LazyBuddyDialog buddy={null} onClose={() => setIsPicking(false)} personId={personId} />
-      )}
+      {isPicking && <LazyBuddyDialog buddy={null} onClose={close} personId={personId} />}
     </div>
   );
 }
