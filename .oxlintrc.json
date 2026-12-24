@@ -611,6 +611,7 @@
         "packages/core/src/teams/messages/send-messages.ts",
         "packages/core/src/teams/money/_utils/ai-ceiling.ts",
         "packages/core/src/teams/money/_utils/teams-bill-settings.ts",
+        "packages/core/src/teams/data/copy-for-person.ts",
         "packages/core/src/teams/data/delete-company.ts",
         "packages/core/src/teams/notes/find-notes.ts",
         "packages/core/src/teams/notes/send-question.ts",

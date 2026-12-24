@@ -6,6 +6,7 @@ import { readRecentCountries } from "../learner/facts/recent-countries";
 import { getRequestInstant } from "../learner/facts/request-instant";
 import { loadMemoryExport } from "../memory/_utils/memory-export";
 import { findLearningProfileView } from "../profile/_utils/learning-profile-view";
+import { readCompanyCopies } from "../teams/data/copy-for-person";
 import {
   loadBuddyExport,
   loadLanguageExport,
@@ -87,6 +88,7 @@ export async function exportCurrentUserData() {
     learningProfile,
     brands,
     sayings,
+    companies,
   ] = await Promise.all([
     prisma.user.findUniqueOrThrow({
       select: {
@@ -124,6 +126,7 @@ export async function exportCurrentUserData() {
       where: { userId },
     }),
     prisma.learnerSaying.findMany({ orderBy: byCreation, where: { userId } }),
+    readCompanyCopies(userId),
   ]);
 
   const { emailVerified, ...accountFields } = account;
@@ -140,6 +143,7 @@ export async function exportCurrentUserData() {
     answers: { attempts },
     brands,
     buddy,
+    companies,
     conditions: conditions.map(({ condition, note, createdAt }) => ({
       condition,
       createdAt,

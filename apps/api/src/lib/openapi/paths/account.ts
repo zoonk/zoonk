@@ -79,7 +79,7 @@ export const accountPaths = {
   "/me/export": {
     get: {
       description:
-        "Everything Zoonk keeps about the learner as one JSON download: the account, learning profile, goals and plans, the progress ledger, answers, skills, mistakes, milestones, memory and feedback.",
+        "Everything Zoonk keeps about the learner as one JSON download: the account, learning profile, goals and plans, the progress ledger, answers, skills, mistakes, milestones, memory and feedback, and what's theirs at a company that trains them.",
       operationId: "exportCurrentUserData",
       responses: {
         "200": jsonResponse(accountDataExportSchema, "The learner's data, sent as an attachment"),

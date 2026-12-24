@@ -4858,6 +4858,59 @@
                         "additionalProperties": false
                       }
                     },
+                    "ceiling": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ceilingCents": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "currency": {
+                              "type": "string"
+                            },
+                            "state": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "near",
+                                    "reached"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "until": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "usedCents": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "ceilingCents",
+                            "currency",
+                            "state",
+                            "until",
+                            "usedCents"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "currency": {
                       "type": "string"
                     },
@@ -5084,6 +5137,7 @@
                   },
                   "required": [
                     "bills",
+                    "ceiling",
                     "currency",
                     "month",
                     "offerCents",
