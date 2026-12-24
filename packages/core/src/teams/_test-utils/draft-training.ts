@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { READY_SITUATIONS } from "../../practice/ready/ready-situations";
 import { type SystemDb } from "../access/system-db";
+import { payloadSchema } from "../proposals/proposal-contract";
 import { toBrief } from "../trainings/brief";
 import { hashText } from "../trainings/points/point-pages";
 import { makeCourse } from "./teams-courses";
@@ -65,6 +67,20 @@ export async function makeDraft({ db, organizationId }: { db: SystemDb; organiza
     }),
   ]);
 
+  const proposal = await db.teamsProposal.create({
+    data: {
+      askedById: randomUUID(),
+      clientId: "their-ai",
+      kind: "situation",
+      payload: payloadSchema.parse({
+        give: { to: { kind: "everyone" }, what: { kind: "training", trainingId } },
+        reason: "Support keeps asking about big orders",
+        situation: { page: READY_SITUATIONS[0]?.page },
+      }),
+      requestKey: "big-orders",
+    },
+  });
+
   return {
     addressId: address?.id ?? "",
     courseId,
@@ -75,6 +91,7 @@ export async function makeDraft({ db, organizationId }: { db: SystemDb; organiza
     library,
     oldDocumentId: oldDocument?.id ?? "",
     pointId: point.id,
+    proposalId: proposal.id,
     questionId,
     spanishId: other.id,
     trainingId,

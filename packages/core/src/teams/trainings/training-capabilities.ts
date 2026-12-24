@@ -1,3 +1,4 @@
+import { seeWorkplace } from "../ai/see-workplace";
 import {
   addDocumentAddress,
   addDocumentFile,
@@ -9,6 +10,13 @@ import {
 import { listDocuments } from "../documents/list-documents";
 import { addLanguage, updateLanguage } from "../languages/add-language";
 import { askColleague } from "../notes/ask-colleague";
+import { makeSentSituation } from "../proposals/make-sent-situation";
+import {
+  declineProposal,
+  listProposals,
+  openProposalPart,
+  seeProposal,
+} from "../proposals/see-proposals";
 import { answerCourseQuestion } from "./answer-question";
 import {
   approveEdition,
@@ -41,17 +49,23 @@ export const TRAINING_CAPABILITIES = [
   askColleague,
   changeInWords,
   changeTraining,
+  declineProposal,
   dropCourseChanges,
   listDocuments,
   listPoints,
+  listProposals,
+  makeSentSituation,
   listTrainings,
   markLessonRead,
   openDocumentUpload,
+  openProposalPart,
   publishCourseChanges,
   readDocumentAgain,
   retireTraining,
   seeCourseChanges,
+  seeProposal,
   seeTraining,
+  seeWorkplace,
   seeWritingCost,
   settlePoints,
   skipUnreadPages,

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
+import { READY_SITUATIONS } from "../../practice/ready/ready-situations";
 import { type CapabilityCase } from "./capability-case";
 
 const RUN = ["maya", "victor"] as const;
@@ -59,15 +60,26 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
     can: WRITE,
     input: ({ draft: { trainingId } }) => ({ isOpen: false, trainingId }),
   },
+  // It would reach people, which only whoever runs the company decides. The rest hear that.
+  declineProposal: {
+    can: WRITE,
+    input: ({ draft }) => ({ proposalId: draft.proposalId, why: "Not now" }),
+  },
   dropCourseChanges: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
   listDocuments: { can: WRITE, input: () => ({}) },
   listPoints: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
+  listProposals: { can: WRITE, input: () => ({}) },
   listTrainings: { can: WRITE, input: () => ({}) },
+  makeSentSituation: { can: WRITE, input: () => ({ page: READY_SITUATIONS[0]?.page }) },
   markLessonRead: {
     can: WRITE,
     input: ({ draft: { lessonId, trainingId } }) => ({ lessonId, trainingId }),
   },
   openDocumentUpload: { can: WRITE, input: () => ({ fileName: "Refunds.pdf" }) },
+  openProposalPart: {
+    can: WRITE,
+    input: ({ draft: { proposalId } }) => ({ partId: proposalId, proposalId }),
+  },
   publishCourseChanges: {
     can: WRITE,
     input: ({ draft: { trainingId } }) => ({ news: null, trainingId }),
@@ -76,7 +88,9 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
   // A law's, which nobody retires here, so the others still find theirs.
   retireTraining: { can: RUN, input: ({ draft }) => ({ trainingId: draft.lawTrainingId }) },
   seeCourseChanges: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
+  seeProposal: { can: WRITE, input: ({ draft: { proposalId } }) => ({ proposalId }) },
   seeTraining: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
+  seeWorkplace: { can: WRITE, input: () => ({}) },
   seeWritingCost: { can: WRITE, input: () => ({}) },
   settlePoints: {
     can: WRITE,
