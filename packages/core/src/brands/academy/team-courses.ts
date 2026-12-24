@@ -35,12 +35,23 @@ export async function takeTeamWordsOff(
 ): Promise<void> {
   const changed = { in: await listChanged(tx, organizationId) };
 
+  // A lesson is theirs from its title down to one question or picture in it.
+  const lesson = {
+    OR: [
+      { id: changed },
+      {
+        steps: { some: { OR: [{ id: changed }, { itemId: changed }, { mediaAssetId: changed }] } },
+      },
+      { skills: { some: { skill: { items: { some: { id: changed } } } } } },
+    ],
+  };
+
   const theirs = {
     OR: [
       ...TEAM_WORDS.OR,
       { id: changed },
       { courseChapters: { some: { chapterId: changed } } },
-      { courseChapters: { some: { chapter: { lessons: { some: { lessonId: changed } } } } } },
+      { courseChapters: { some: { chapter: { lessons: { some: { lesson } } } } } },
     ],
   };
 
@@ -61,10 +72,15 @@ export async function takeTeamWordsOff(
 
   await tx.academyShelfTitle.deleteMany({ where: { shelf: { id: changed, organizationId } } });
 
-  await tx.brandPage.updateMany({
-    data: { editedAt: null, example: "", line: null },
-    where: { editedAt: { not: null }, organizationId },
-  });
+  // The other languages were translated from the words they changed.
+  const edited = await tx.brandPage.count({ where: { editedAt: { not: null }, organizationId } });
+
+  if (edited > 0) {
+    await tx.brandPage.updateMany({
+      data: { editedAt: null, example: "", line: null },
+      where: { organizationId },
+    });
+  }
 }
 
 /** Nobody started it. */
