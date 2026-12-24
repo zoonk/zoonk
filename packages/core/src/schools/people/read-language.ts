@@ -59,7 +59,7 @@ let byName: Map<string, string> | null = null;
  * "Português", "portuguese" and "PT" as the one we can write in. Null for what names none or several, such as
  * "Spanish and English": it stays as the school wrote it, and nobody is written to in a guess.
  */
-export function readLanguage(said: string): string | null {
+function readLanguage(said: string): string | null {
   byName ??= nameLanguages();
   const text = said.trim();
   return byName.get(normalizeString(text)) ?? readCode(text);
