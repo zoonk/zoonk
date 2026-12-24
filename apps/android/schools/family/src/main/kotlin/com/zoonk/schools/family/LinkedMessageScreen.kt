@@ -1,5 +1,6 @@
 package com.zoonk.schools.family
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -95,6 +96,8 @@ fun LinkedMessageScreen(
     val linked = model.linked
     val state by linked.message.collectShown()
     val scope = rememberCoroutineScope()
+    // Android's own way back closes it too, or the link would stay open behind the app somebody left.
+    BackHandler(onBack = onClose)
 
     if (linked.hasEnded) {
         LaunchedEffect(linked) { onEnded() }
