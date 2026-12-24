@@ -26,7 +26,7 @@ export const euPhishing: Requirement = {
         fr: "Repérer un message qui veut te tromper",
         it: "Riconoscere un messaggio che vuole ingannarti",
         pl: "Rozpoznać wiadomość, która chce cię oszukać",
-        pt: "Reconhecer uma mensagem que quer enganar você",
+        pt: "Reconhecer uma mensagem que tenta enganar",
       },
     },
     {
@@ -40,7 +40,7 @@ export const euPhishing: Requirement = {
         fr: "Liens et pièces jointes : vérifier avant d’ouvrir",
         it: "Link e allegati: controllare prima di aprire",
         pl: "Linki i załączniki: sprawdź, zanim otworzysz",
-        pt: "Links e anexos: conferir antes de abrir",
+        pt: "Ligações e anexos: verificar antes de abrir",
       },
     },
     {
@@ -54,7 +54,7 @@ export const euPhishing: Requirement = {
         fr: "Vérifier qui demande avant d’envoyer quelque chose de confidentiel",
         it: "Verificare chi sta chiedendo prima di inviare qualcosa di riservato",
         pl: "Upewnić się, kto pyta, zanim wyślesz coś poufnego",
-        pt: "Ter certeza de quem está pedindo antes de enviar algo privado",
+        pt: "Ter a certeza de quem pede antes de enviar algo privado",
       },
     },
     {
@@ -68,7 +68,7 @@ export const euPhishing: Requirement = {
         fr: "Des mots de passe longs, un par compte, que personne d’autre ne connaît",
         it: "Password lunghe, una per ogni account, che nessun altro conosce",
         pl: "Długie hasła, osobne do każdego konta, których nikt inny nie zna",
-        pt: "Senhas longas, uma para cada conta, que ninguém mais conhece",
+        pt: "Palavras-passe longas, uma para cada conta, que mais ninguém conhece",
       },
     },
     {
@@ -82,7 +82,7 @@ export const euPhishing: Requirement = {
         fr: "Une deuxième étape pour se connecter, et ne jamais donner un code ni valider une connexion que tu n’as pas lancée",
         it: "Un secondo passaggio per accedere, e mai dare un codice o approvare un accesso che non parte da te",
         pl: "Drugi krok przy logowaniu, bez podawania kodów i bez zatwierdzania logowania, które nie jest twoje",
-        pt: "Uma segunda etapa para entrar, e nunca passar um código nem aprovar um acesso que não partiu de você",
+        pt: "Um segundo passo para entrar, e nunca dar um código nem aprovar um acesso que não se pediu",
       },
     },
     {
@@ -96,7 +96,7 @@ export const euPhishing: Requirement = {
         fr: "Prévenir tout de suite quand quelque chose tourne mal",
         it: "Avvisare subito quando qualcosa va storto",
         pl: "Od razu dać znać, gdy coś pójdzie nie tak",
-        pt: "Avisar na hora quando algo dá errado",
+        pt: "Avisar logo quando algo corre mal",
       },
     },
     {
@@ -110,7 +110,7 @@ export const euPhishing: Requirement = {
         fr: "Des règles claires pour les appareils, les logiciels et les e-mails",
         it: "Regole chiare per dispositivi, programmi ed e-mail",
         pl: "Jasne zasady dotyczące urządzeń, programów i poczty",
-        pt: "Regras claras para equipamentos, programas e e-mail",
+        pt: "Regras claras para equipamentos, programas e email",
       },
     },
     {
@@ -124,7 +124,7 @@ export const euPhishing: Requirement = {
         fr: "Un plan en cas d’incident : qui fait quoi",
         it: "Un piano per quando succede qualcosa: chi fa che cosa",
         pl: "Plan na wypadek incydentu: kto co robi",
-        pt: "Um plano para quando algo acontecer: quem faz o quê",
+        pt: "Um plano para quando acontecer alguma coisa: quem faz o quê",
       },
     },
   ],
@@ -166,7 +166,7 @@ export const euPhishing: Requirement = {
         fr: "Des mots de passe introuvables",
         it: "Password che nessuno indovina",
         pl: "Hasła, których nikt nie zgadnie",
-        pt: "Senhas que ninguém adivinha",
+        pt: "Palavras-passe que ninguém adivinha",
       },
     },
     {
@@ -189,7 +189,7 @@ export const euPhishing: Requirement = {
     fr: "Hameçonnage et mots de passe",
     it: "Phishing e password",
     pl: "Phishing i hasła",
-    pt: "Phishing e senhas",
+    pt: "Phishing e palavras-passe",
   },
   needs: [
     {
@@ -201,7 +201,7 @@ export const euPhishing: Requirement = {
         fr: "Qui prévenir d’un message étrange ou d’un clic",
         it: "Chi avvisare di un messaggio strano o di un clic",
         pl: "Komu zgłosić dziwną wiadomość lub kliknięcie",
-        pt: "Quem avisar sobre uma mensagem estranha ou um clique",
+        pt: "Quem avisar de uma mensagem estranha ou de um clique",
       },
     },
   ],
@@ -219,7 +219,7 @@ export const euPhishing: Requirement = {
         fr: "Les entreprises soumises à la directive NIS2 doivent prévoir une formation à la cybersécurité, selon la loi de leur pays.",
         it: "Le aziende soggette alla direttiva NIS2 devono prevedere una formazione sulla cibersicurezza, secondo la legge del loro Paese.",
         pl: "Firmy objęte dyrektywą NIS2 muszą zapewnić szkolenie z cyberbezpieczeństwa na podstawie prawa swojego kraju.",
-        pt: "As empresas sujeitas à diretiva NIS2 precisam incluir treinamento em cibersegurança, pela lei do seu país.",
+        pt: "As empresas abrangidas pela diretiva NIS2 têm de incluir formação em cibersegurança, pela lei do seu país.",
       },
     },
   ],
@@ -239,7 +239,7 @@ export const euPhishing: Requirement = {
       fr: "L’entreprise décide. L’agence européenne de cybersécurité conseille une formation régulière, sans fixer de délai.",
       it: "Decide l’azienda. L’agenzia europea per la cibersicurezza consiglia una formazione regolare e non fissa termini.",
       pl: "Decyduje firma. Unijna agencja do spraw cyberbezpieczeństwa radzi szkolić regularnie i nie podaje terminu.",
-      pt: "A empresa decide. A agência europeia de cibersegurança sugere treinamentos regulares e não define um prazo.",
+      pt: "A empresa decide. A agência europeia de cibersegurança sugere formação regular e não define um prazo.",
     },
   },
   who: {
@@ -253,7 +253,7 @@ export const euPhishing: Requirement = {
       fr: "Aucune loi européenne n’impose cette formation à la plupart des entreprises. Toutes doivent protéger les données personnelles qu’elles gardent, et l’agence européenne de cybersécurité conseille de former tout le monde.",
       it: "Nessuna legge europea impone questa formazione alla maggior parte delle aziende. Tutte devono proteggere i dati personali che conservano, e l’agenzia europea per la cibersicurezza consiglia di formare tutti.",
       pl: "Większości firm żadne prawo UE nie nakazuje tego szkolenia. Każda musi jednak chronić dane osobowe, które ma, a unijna agencja do spraw cyberbezpieczeństwa radzi szkolić wszystkich.",
-      pt: "Nenhuma lei europeia obriga a maioria das empresas a dar este treinamento. Todas precisam proteger os dados pessoais que guardam, e a agência europeia de cibersegurança sugere treinar todo mundo.",
+      pt: "Nenhuma lei europeia obriga a maioria das empresas a dar esta formação. Todas têm de proteger os dados pessoais que guardam, e a agência europeia de cibersegurança sugere dar formação a todas as pessoas.",
     },
   },
 };
