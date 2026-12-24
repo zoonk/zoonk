@@ -117,7 +117,7 @@ test("something to write goes from the library to a student, with what to read f
   // All of it is filled in, and all of it is the teacher's to change.
   await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue("One recess or two?");
 
-  await expect(page.getByRole("radio", { name: "Opinion" })).toBeChecked();
+  await expect(page.getByRole("button", { name: "Opinion", pressed: true })).toBeVisible();
 
   await page.getByRole("textbox", { name: "What to do" }).fill("Write to Ms. Adeyemi.");
   await page.getByRole("button", { name: "Any day" }).click();

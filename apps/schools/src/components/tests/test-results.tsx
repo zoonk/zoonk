@@ -82,14 +82,14 @@ function TestActions({
   return (
     <>
       {isOpen && (
-        <Button onClick={() => setIsGivingTime(true)} variant="ghost">
+        <Button onClick={() => setIsGivingTime(true)} size="bar" variant="outline">
           <ClockPlusIcon aria-hidden="true" data-icon="inline-start" />
           {t("More time")}
         </Button>
       )}
       {isLate && (
         <SchoolLink
-          className={buttonVariants({ variant: "ghost" })}
+          className={buttonVariants({ size: "bar", variant: "outline" })}
           href={getScanPath(assignmentId)}
         >
           <ScanLineIcon aria-hidden="true" data-icon="inline-start" />
@@ -100,7 +100,7 @@ function TestActions({
         </SchoolLink>
       )}
       {isPaper && (
-        <Button busy={isPrinting} onClick={onPrint} variant="ghost">
+        <Button busy={isPrinting} onClick={onPrint} size="bar" variant="outline">
           <PrinterIcon aria-hidden="true" data-icon="inline-start" />
           {t("Print")}
         </Button>

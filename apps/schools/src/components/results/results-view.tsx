@@ -9,7 +9,16 @@ import { ResultsGrid } from "./results-grid";
 import { getResultsPath } from "./results-path";
 
 /** The whole school in one picture, and what it's looked at by. */
-export function ResultsView({ results, schoolId }: { results: Results; schoolId: string }) {
+export function ResultsView({
+  marks,
+  results,
+  schoolId,
+}: {
+  /** What this place calls them, such as "Grades". */
+  marks: string;
+  results: Results;
+  schoolId: string;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
   const { languages, measure, measures, termKey, terms } = results;
@@ -22,10 +31,7 @@ export function ResultsView({ results, schoolId }: { results: Results; schoolId:
       description: "What a school's results are counted by: the questions its students got right.",
       message: "Questions right",
     }),
-    marks: t({
-      description: "What a school's results are counted by: the grades teachers gave.",
-      message: "Grades",
-    }),
+    marks,
   };
 
   return (

@@ -9,13 +9,11 @@ import {
 import { type Rubrics } from "@zoonk/core/schools/writing/see-rubrics";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
-import { RadioInput } from "@zoonk/ui/components/radio-input";
-import { TAB_CLASS } from "@zoonk/ui/components/tab-class";
 import { Textarea } from "@zoonk/ui/components/textarea";
-import { cn } from "@zoonk/ui/lib/utils";
+import { Toggle } from "@zoonk/ui/components/toggle";
 import { PlusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { Choices } from "../app/choices";
 import { useKindNames } from "./use-kind-names";
 
@@ -119,8 +117,6 @@ export function RubricFields({
   // Ours are words to read until the teacher wants others.
   const [isChanging, setIsChanging] = useState(false);
 
-  const group = useId();
-
   const choices = [
     ...ready.map(({ kind: value, points: rubric }) => ({ label: names[value], rubric, value })),
     {
@@ -147,23 +143,20 @@ export function RubricFields({
         label={t({ description: "What a teacher looks at in a text.", message: "Read it for" })}
       >
         {choices.map(({ value, label, rubric }) => (
-          <label
-            className={cn(TAB_CLASS, "min-h-control h-auto cursor-pointer py-1 whitespace-normal")}
+          <Toggle
+            className="h-auto min-h-10 py-1 whitespace-normal"
             key={value}
+            onPressedChange={() => {
+              setKind(value);
+              setIsChanging(value === "own");
+              onChange([...rubric]);
+            }}
+            pressed={kind === value}
+            size="lg"
+            variant="outline"
           >
-            <RadioInput
-              checked={kind === value}
-              className="sr-only"
-              name={group}
-              onChange={() => {
-                setKind(value);
-                setIsChanging(value === "own");
-                onChange([...rubric]);
-              }}
-              value={value}
-            />
             {label}
-          </label>
+          </Toggle>
         ))}
       </Choices>
       {points.length > 0 && !isChanging && (

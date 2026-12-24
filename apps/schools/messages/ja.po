@@ -206,12 +206,10 @@ msgid "Reading aloud"
 msgstr "音読"
 
 #. The marks students got.
-#. What a school's results are counted by: the grades teachers gave.
 #. Over all of a student's marks.
 #: src/app/[lang]/(app)/classes/[classId]/grades/page.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/courses/course-shelf.tsx
-#: src/components/results/results-view.tsx
 #: src/components/settings/ai-settings.tsx
 #: src/lib/records/record-words.ts
 msgctxt "bRxa7J"
