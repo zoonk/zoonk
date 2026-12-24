@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,6 +62,7 @@ import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.FindClassOutput
+import com.zoonk.schools.data.FamilyProof
 import com.zoonk.schools.ui.CodeBoxes
 import com.zoonk.schools.ui.CodeKind
 import com.zoonk.schools.ui.ShownSchool
@@ -135,6 +137,10 @@ fun EnterScreen(
             AskTeacher(step.schoolLeft, leave)
         }
 
+        EnterStep.FamilyAddress -> {
+            FamilyAddressStep(model, leave)
+        }
+
         is EnterStep.Family -> {
             FamilyStep(model, step, leave)
         }
@@ -196,6 +202,57 @@ private fun EmailStep(
         }
         Ways {
             WayRow(ZoonkR.drawable.ic_key, stringResource(R.string.school_enter_student)) { model.go(model.studentStart) }
+            ListDivider()
+            WayRow(ZoonkR.drawable.ic_group, stringResource(R.string.school_enter_family)) { model.go(EnterStep.FamilyAddress) }
+        }
+    }
+}
+
+/** For a family with no message at hand. Whether a school has what they type is never said. */
+@Composable
+private fun FamilyAddressStep(
+    model: EnterViewModel,
+    onBack: (() -> Unit)?,
+) {
+    // As it was when they came: what they're answering never changes under them.
+    val takesPhones = rememberSaveable { model.takesPhones }
+    val title = stringResource(if (takesPhones) R.string.school_enter_address_title else R.string.school_enter_email_title)
+    val problem =
+        if (model.problem == EnterProblem.Unreadable && !takesPhones) {
+            stringResource(R.string.school_enter_email_unreadable)
+        } else {
+            codeProblem(model.problem)
+        }
+    StepPage(
+        title = title,
+        onBack = onBack,
+        bar = {
+            TaskActions { main ->
+                Button(
+                    onClick = model::sendCodeToAddress,
+                    modifier = main,
+                    enabled = model.address.text.isNotBlank(),
+                    busy = model.isBusy,
+                ) { Text(stringResource(R.string.school_enter_send_code)) }
+            }
+        },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedTextField(
+                state = model.address,
+                modifier =
+                    Modifier.fillMaxWidth().semantics {
+                        contentType = if (takesPhones) ContentType.EmailAddress + ContentType.PhoneNumber else ContentType.EmailAddress
+                        if (problem != null) error(problem)
+                    },
+                label = stringResource(if (takesPhones) R.string.school_enter_address else ZoonkR.string.account_email),
+                isError = problem != null,
+                lineLimits = TextFieldLineLimits.SingleLine,
+                readOnly = model.isBusy,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false, imeAction = ImeAction.Go),
+                onKeyboardAction = { model.sendCodeToAddress() },
+            )
+            problem?.let { ProblemLine(it) }
         }
     }
 }
@@ -447,7 +504,19 @@ private fun FamilyStep(
         }
 
         sentTo != null && problem != EnterProblem.Gone && problem != EnterProblem.TooMany -> {
-            StepPage(title = stringResource(R.string.school_enter_code_sent, sentTo), onBack = onBack) {
+            val isTyped = step.proof is FamilyProof.Address
+            StepPage(
+                title =
+                    if (isTyped) {
+                        stringResource(R.string.school_enter_code_title)
+                    } else {
+                        stringResource(R.string.school_enter_code_sent, sentTo)
+                    },
+                onBack = onBack,
+            ) {
+                if (isTyped) {
+                    Text(stringResource(R.string.school_enter_code_if_known, sentTo), style = MaterialTheme.typography.bodyLarge)
+                }
                 CodeOf(model, CodeKind.Digits, stringResource(R.string.school_enter_code), codeProblem(problem), model::checkFamilyCode)
                 TextButton(onClick = model::sendFamilyCode, enabled = !model.isBusy, edge = ButtonEdge.Start) {
                     Text(stringResource(R.string.school_enter_send_new_code))
@@ -457,15 +526,28 @@ private fun FamilyStep(
 
         else -> {
             StepPage(
-                title = stringResource(R.string.school_enter_family_title),
+                title =
+                    stringResource(
+                        if (step.proof is FamilyProof.Address) R.string.school_enter_code_title else R.string.school_enter_family_title,
+                    ),
                 onBack = onBack,
                 bar =
-                    if (problem == EnterProblem.LinkGone || problem == EnterProblem.TooMany) {
+                    if (problem == EnterProblem.TooMany) {
                         null
                     } else {
                         {
                             TaskActions { main ->
-                                Button(onClick = model::sendFamilyCode, modifier = main, busy = model.isBusy) {
+                                // A link that opens nothing leads to the way in that needs none.
+                                val send = {
+                                    if (problem ==
+                                        EnterProblem.LinkGone
+                                    ) {
+                                        model.go(EnterStep.FamilyAddress)
+                                    } else {
+                                        model.sendFamilyCode()
+                                    }
+                                }
+                                Button(onClick = send, modifier = main, busy = model.isBusy) {
                                     Text(stringResource(R.string.school_enter_send_code))
                                 }
                             }
@@ -532,6 +614,8 @@ internal fun codeProblem(problem: EnterProblem?): String? =
                 EnterProblem.Gone -> R.string.school_enter_code_gone
                 EnterProblem.TooMany -> R.string.school_enter_too_many
                 EnterProblem.LinkGone -> R.string.school_enter_link_gone
+                EnterProblem.Unreadable -> R.string.school_enter_address_unreadable
+                EnterProblem.CantReach -> R.string.school_enter_address_cant_reach
                 EnterProblem.SlowDown -> ZoonkR.string.account_failure_rate_limited
                 else -> R.string.school_enter_failed
             },

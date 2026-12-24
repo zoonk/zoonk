@@ -16,6 +16,7 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.schools.api.models.FindClassOutput
 import com.zoonk.schools.api.models.FindClassOutputNumbersInner
 import com.zoonk.schools.api.models.WhoAmIOutput
+import com.zoonk.schools.data.FamilyProof
 import com.zoonk.schools.data.NewSession
 import com.zoonk.schools.data.SchoolSessionState
 import com.zoonk.schools.data.SchoolSessions
@@ -44,6 +45,13 @@ class EnterViewModel(
         private set
 
     val email = handle.saveable(key = "email", saver = TextFieldState.Saver) { TextFieldState() }
+
+    /** The phone or email a family's school has. */
+    val address = handle.saveable(key = "address", saver = TextFieldState.Saver) { TextFieldState() }
+
+    /** Until the school's side says a phone can get a code, a family is asked for their email alone. */
+    var takesPhones by handle.saveable { mutableStateOf(false) }
+        private set
 
     /** The boxes of whichever code this step asks for, emptied with each try. */
     val code = TextFieldState()
@@ -92,6 +100,18 @@ class EnterViewModel(
     init {
         if (step.needsClasses) loadClasses()
         sendCard()
+        readFamilyDoor()
+    }
+
+    /** Read on the way there, so the question doesn't change under somebody who is answering it. */
+    private fun readFamilyDoor() {
+        viewModelScope.launch {
+            try {
+                takesPhones = waysIn.takesPhones()
+            } catch (_: ApiException) {
+                // An email always works.
+            }
+        }
     }
 
     private val EnterStep.needsClasses
@@ -101,7 +121,7 @@ class EnterViewModel(
     private fun firstStep(link: SchoolLink?): EnterStep =
         when (link) {
             is SchoolLink.Card -> EnterStep.Card(link.link)
-            is SchoolLink.Family -> EnterStep.Family(link.link)
+            is SchoolLink.Family -> EnterStep.Family(FamilyProof.Link(link.link))
             null -> if (known.isEmpty()) EnterStep.Email else EnterStep.Number
         }
 
@@ -134,7 +154,16 @@ class EnterViewModel(
                 EnterStep.Camera, is EnterStep.Card -> studentStart
                 EnterStep.Device -> studentStart
                 is EnterStep.AskTeacher -> if (now.schoolLeft) EnterStep.ClassCode else studentStart
-                is EnterStep.Family -> if (now.sentTo == null) EnterStep.Email else EnterStep.Family(now.link)
+                EnterStep.FamilyAddress -> EnterStep.Email
+                is EnterStep.Family -> now.before
+            }
+
+    private val EnterStep.Family.before: EnterStep
+        get() =
+            when {
+                proof is FamilyProof.Address -> EnterStep.FamilyAddress
+                sentTo == null -> EnterStep.Email
+                else -> EnterStep.Family(proof)
             }
 
     val studentStart: EnterStep get() = if (known.isEmpty() && classes.isNullOrEmpty()) EnterStep.ClassCode else EnterStep.Number
@@ -299,13 +328,20 @@ class EnterViewModel(
 
     // A family.
 
+    /** The answer is the same for an address no school has, so the next step says "if". */
+    fun sendCodeToAddress() {
+        val typed = address.text.toString().trim()
+        if (typed.isEmpty()) return
+        ask {
+            val proof = FamilyProof.Address(typed)
+            waysIn.familyCode(proof)
+            go(EnterStep.Family(proof, sentTo = typed))
+        }
+    }
+
     fun sendFamilyCode() {
         val now = step as? EnterStep.Family ?: return
-        ask {
-            val sentTo = waysIn.familyCode(now.link)
-            problem = null
-            step = now.copy(sentTo = sentTo)
-        }
+        ask { step = now.copy(sentTo = waysIn.familyCode(now.proof) ?: now.sentTo) }
     }
 
     fun checkFamilyCode(typed: String) {
@@ -337,7 +373,7 @@ class EnterViewModel(
                 it.reason == "adultSignedIn"
             },
         ) {
-            val started = waysIn.family(now.link, typed, account, joins)
+            val started = waysIn.family(now.proof, typed, account, joins)
             if (started == null) sessions.reread() else sessions.open(started)
             onEntered()
         }
@@ -395,6 +431,8 @@ class EnterViewModel(
             isTooManyTries -> EnterProblem.TooMany
             reason == "wrong" -> EnterProblem.Wrong
             reason == "gone" -> EnterProblem.Gone
+            reason == "unreadable" -> EnterProblem.Unreadable
+            reason == "cantReach" -> EnterProblem.CantReach
             code == "DISPOSABLE_EMAIL_NOT_ALLOWED" -> EnterProblem.DisposableEmail
             code == "VALIDATION_ERROR" && step is EnterStep.Email -> EnterProblem.InvalidEmail
             code == "EMAIL_SIGN_IN_CODE_INVALID" -> EnterProblem.Wrong

@@ -1,6 +1,7 @@
 package com.zoonk.schools.enter
 
 import androidx.compose.runtime.saveable.Saver
+import com.zoonk.schools.data.FamilyProof
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -52,10 +53,14 @@ sealed interface EnterStep {
         val schoolLeft: Boolean,
     ) : EnterStep
 
-    /** A family's link, whose code goes to the phone or address the message went to. */
+    /** The phone or email a family's school has, when no message is at hand. */
+    @Serializable
+    data object FamilyAddress : EnterStep
+
+    /** A family's code. [sentTo] is null until one was asked for. */
     @Serializable
     data class Family(
-        val link: String,
+        val proof: FamilyProof,
         val sentTo: String? = null,
     ) : EnterStep
 
@@ -92,4 +97,4 @@ sealed interface SchoolLink {
 }
 
 /** Why someone isn't in yet, said where they are. */
-enum class EnterProblem { Wrong, Gone, TooMany, LinkGone, Failed, InvalidEmail, DisposableEmail, SlowDown }
+enum class EnterProblem { Wrong, Gone, TooMany, LinkGone, Unreadable, CantReach, Failed, InvalidEmail, DisposableEmail, SlowDown }

@@ -1,10 +1,12 @@
 package com.zoonk.schools.enter
 
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.SavedStateHandle
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.SessionKind
 import com.zoonk.schools.api.models.FindClassOutput
 import com.zoonk.schools.data.FakeSessionApi
+import com.zoonk.schools.data.FamilyProof
 import com.zoonk.schools.data.MemoryPeople
 import com.zoonk.schools.data.NewSession
 import com.zoonk.schools.data.SchoolSessions
@@ -21,13 +23,15 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
-/** Only a card is used here, held until the test lets it through. */
+/** A card is held until the test lets it through, and a family's code asked for is written down. */
 private class HeldCards : WaysIn {
     val sent = mutableListOf<String>()
+    val asked = mutableListOf<FamilyProof>()
     var gate = CompletableDeferred(Unit)
 
     override suspend fun card(
@@ -55,10 +59,15 @@ private class HeldCards : WaysIn {
         isShared: Boolean?,
     ): NewSession = error("Not asked")
 
-    override suspend fun familyCode(link: String): String = error("Not asked")
+    override suspend fun takesPhones() = false
+
+    override suspend fun familyCode(proof: FamilyProof): String? {
+        asked += proof
+        return null
+    }
 
     override suspend fun family(
-        link: String,
+        proof: FamilyProof,
         code: String,
         session: AuthenticatedSession?,
         joinsAccount: Boolean,
@@ -128,5 +137,24 @@ class EnterViewModelTest {
 
             assertNull(sessions.current)
             assertEquals(listOf("ava"), api.left)
+        }
+
+    @Test
+    fun `a family's new code opens the page the first one was for, and another address starts again`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val model = EnterViewModel(cards, sessions(), link = null, SavedStateHandle())
+            model.address.setTextAndPlaceCursorAtEnd(" rosa@example.com ")
+            model.sendCodeToAddress()
+            model.sendFamilyCode()
+
+            val first = cards.asked.first()
+            assertEquals("rosa@example.com", (first as FamilyProof.Address).address)
+            assertEquals(listOf(first, first), cards.asked)
+            assertEquals(EnterStep.Family(first, sentTo = "rosa@example.com"), model.step)
+
+            model.go(model.backTo!!)
+            assertEquals(EnterStep.FamilyAddress, model.step)
+            model.sendCodeToAddress()
+            assertNotEquals(first, cards.asked.last())
         }
 }

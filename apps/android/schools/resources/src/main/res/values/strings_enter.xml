@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="school_enter_student">I’m a student</string>
+    <string name="school_enter_family">I’m a parent or guardian</string>
+    <string name="school_enter_address_title">Which email or phone does the school have for you?</string>
+    <string name="school_enter_email_title">Which email does the school have for you?</string>
+    <string name="school_enter_email_unreadable">Write an email address.</string>
+    <string name="school_enter_address">Email or phone</string>
+    <string name="school_enter_address_unreadable">Write an email address, or a phone with its area code.</string>
+    <string name="school_enter_address_cant_reach">We can’t send a code to that phone. Type your email.</string>
+    <string name="school_enter_code_title">Type your code</string>
+    <!-- %1$s is a phone number or an email address somebody typed. -->
+    <string name="school_enter_code_if_known">If your school has %1$s, a code is on its way there.</string>
     <string name="school_enter_not_student">I’m not a student</string>
     <string name="school_enter_use_card">Use my card</string>
     <string name="school_enter_use_class_code">Use my class’s code</string>
@@ -15,7 +25,7 @@
     <string name="school_enter_code_wrong">That code isn’t right. Try again.</string>
     <string name="school_enter_code_gone">That code no longer works.</string>
     <string name="school_enter_too_many">Too many tries today. Try again tomorrow.</string>
-    <string name="school_enter_link_gone">This link doesn’t open anything anymore. Ask the school.</string>
+    <string name="school_enter_link_gone">This link doesn’t open anything anymore.</string>
     <string name="school_enter_pictures">Tap your pictures</string>
     <string name="school_enter_pictures_wrong">Not those. Try again.</string>
     <!-- How many pictures a child has tapped, of how many. -->

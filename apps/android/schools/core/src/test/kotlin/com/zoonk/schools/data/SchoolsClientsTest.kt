@@ -83,7 +83,7 @@ class SchoolsClientsTest {
         assertEquals("askDevice", refused.reason)
 
         answer(429, """{"error":{"code":"TOO_MANY_TRIES","message":"No"}}""")
-        val stopped = assertThrows(ApiException::class.java) { runBlocking { LiveWaysIn(api).familyCode("link") } }
+        val stopped = assertThrows(ApiException::class.java) { runBlocking { LiveWaysIn(api).familyCode(FamilyProof.Link("link")) } }
         assertNull(stopped.reason)
         assertEquals(true, stopped.isTooManyTries)
     }
