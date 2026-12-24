@@ -8,7 +8,7 @@ import { shaped } from "../access/shaped";
 import { findStudentInClass } from "../work/student-in-class";
 import { findLatestTry } from "../work/work-decision";
 import { readTest } from "./hold-test";
-import { type ShownTestQuestion, listLevels, showOpen } from "./own-questions";
+import { listLevels, showOpen } from "./own-questions";
 import { findOwnTestState } from "./own-state";
 import { countFirst } from "./pick-test";
 import { isTryOver, moveClock, readClock } from "./test-clock";
@@ -29,7 +29,7 @@ const testToTakeSchema = z.object({
     .object({
       /** By the server's clock, for a page whose own may be wrong. Null for no clock. */
       leftMs: z.number().nullable(),
-      questions: z.array(shaped<ShownTestQuestion>("TestQuestion")),
+      questions: z.array(shaped("TestQuestion")),
       workId: uuidSchema(),
     })
     .nullable(),

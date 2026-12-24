@@ -3,6 +3,7 @@ import { z } from "zod";
 import { storedItemSchema } from "../../library/items/item-content";
 import { itemImageSchema } from "../../library/items/item-image";
 import { itemSetViewSchema } from "../../library/items/item-set-view";
+import { stepsSchema } from "../writing/rubric-point";
 import { askedQuestionSchema } from "./asked-question";
 import { FILE_ANSWERS } from "./file-answers";
 import { countChoices } from "./question-choices";
@@ -92,6 +93,7 @@ const rubricRowSchema = z.strictObject({
   criterion: z.string(),
   description: z.string(),
   id: uuidSchema(),
+  steps: stepsSchema.default(null),
 });
 
 const writingSchema = z.strictObject({

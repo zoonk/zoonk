@@ -1,7 +1,6 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
 import { loadCourseLessons } from "../../library/courses/load-course-lessons";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { shaped } from "../access/shaped";
@@ -9,7 +8,7 @@ import { mayUseAi } from "../ai/may-use-ai";
 import { findClassCourse, readOpenLessons } from "./class-course";
 import { loadToPlay } from "./load-to-play";
 import { isOldEnough } from "./old-enough";
-import { type GivenLessonRun, readGivenLesson, showGivenLesson, toGivenRun } from "./start-lesson";
+import { readGivenLesson, showGivenLesson, toGivenRun } from "./start-lesson";
 import { findStudentInClass } from "./student-in-class";
 
 const STUDENT = ["student"] as const;
@@ -63,9 +62,9 @@ export const seeGivenLesson = defineSchoolRead({
       .object({
         /** Whether a model may help with it now, asked again before each time it does. */
         isAiOn: z.boolean(),
-        lesson: shaped<PlayableLibraryLesson>("PlayableLesson"),
+        lesson: shaped("PlayableLesson"),
         /** Null before they start. */
-        run: shaped<GivenLessonRun>("GivenLessonRun").nullable(),
+        run: shaped("GivenLessonRun").nullable(),
       })
       .nullable(),
     learnerId: uuidSchema(),

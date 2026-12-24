@@ -22,7 +22,7 @@ import { type SeededSchool } from "./write-school";
 
 type Read = {
   /** In the rubric's order: the facts, the why, how it's put together, spelling and punctuation. */
-  points: readonly (readonly [level: number, quote: string | null, reason: string])[];
+  points: readonly (readonly [quote: string | null, reason: string])[];
   note: string;
 };
 
@@ -35,17 +35,15 @@ const REPORTS: readonly Report[] = [
       note: "You kept the water the same for both plants, so a reader can trust what you found. In your last lines you say plants eat light. What do you think the plant makes with it?",
       points: [
         [
-          4,
           "The plant in the light grew 6 cm. The plant in the dark grew 2 cm and its leaves turned yellow.",
           "Gives a number for both plants",
         ],
-        [2, "This proves plants eat light.", "Says light is food, which the result doesn’t show"],
+        ["This proves plants eat light.", "Says light is food, which the result doesn’t show"],
         [
-          4,
           "Next time we would use more plants, because one plant could just be weak.",
           "Goes from the test to the result to what’s next",
         ],
-        [4, null, "Every sentence reads cleanly"],
+        [null, "Every sentence reads cleanly"],
       ],
     },
     text: "We put one plant in the light and one in a dark box for two weeks. Both plants got the same water, so the light was the only thing we changed.\n\nThe plant in the light grew 6 cm. The plant in the dark grew 2 cm and its leaves turned yellow. This proves plants eat light.\n\nNext time we would use more plants, because one plant could just be weak.",
@@ -55,18 +53,16 @@ const REPORTS: readonly Report[] = [
     read: {
       note: "The yellow leaves are a detail most people would miss, and they show the dark plant was in trouble. How much did each plant grow? Even a guess in fingers would help someone picture it.",
       points: [
-        [2, "the one by the window got a lot bigger", "Says bigger, with no size for either plant"],
+        ["the one by the window got a lot bigger", "Says bigger, with no size for either plant"],
         [
-          3,
           "I think it was looking for the light becuase it bent to the crack in the door.",
           "Gives a reason from what the plant did",
         ],
         [
-          3,
           "Then on friday I opened the cupboard.",
           "Follows the week in order, all in one paragraph",
         ],
-        [2, "becuase", "Look again at “becuase” and at “friday”"],
+        ["becuase", "Look again at “becuase” and at “friday”"],
       ],
     },
     text: "On monday I put my plants in there places. One was by the window and one was in the cupboard. I gave them water every day. Then on friday I opened the cupboard. The leaves were yellow and it was long and thin like a noodle, and the one by the window got a lot bigger. I think it was looking for the light becuase it bent to the crack in the door.",
@@ -83,17 +79,15 @@ const REPORTS: readonly Report[] = [
       note: "Your table of days makes it easy to see when the dark plant stopped growing. You explain photosynthesis in the last part. Where in your own plants did you see it happen?",
       points: [
         [
-          4,
           "Day 3: light 4 cm, dark 4 cm. Day 7: light 7 cm, dark 5 cm.",
           "Compares both plants on the same days",
         ],
         [
-          3,
           "Photosynthesis is the process by which green plants convert light energy into chemical energy.",
           "Names the process, but not where your plants show it",
         ],
-        [3, "Day 3: light 4 cm, dark 4 cm.", "Starts with the days, then jumps to the explanation"],
-        [4, null, "Words and marks are in place"],
+        ["Day 3: light 4 cm, dark 4 cm.", "Starts with the days, then jumps to the explanation"],
+        [null, "Words and marks are in place"],
       ],
     },
     text: "I measured both plants with a ruler after school.\n\nDay 3: light 4 cm, dark 4 cm. Day 7: light 7 cm, dark 5 cm. Day 10: light 9 cm, dark 5 cm.\n\nThe dark one stopped after a week.\n\nPhotosynthesis is the process by which green plants convert light energy into chemical energy. This energy is stored in carbohydrate molecules, such as sugars, which are synthesized from carbon dioxide and water.",
@@ -144,12 +138,15 @@ async function seedReports({ classId, db, key, teacherId }: Given) {
 
   const id = seededId(key, "assignment", "report");
 
-  const rubric = listRubricPoints({ age, kind: "report" }).map(({ criterion, description }) => ({
-    code: null,
-    criterion: criterion.en ?? "",
-    description: description.en ?? "",
-    id: seededId(id, criterion.en ?? ""),
-  }));
+  const rubric = listRubricPoints({ age, kind: "report" }).map(
+    ({ criterion, description, steps }) => ({
+      code: null,
+      criterion: criterion.en ?? "",
+      description: description.en ?? "",
+      id: seededId(id, criterion.en ?? ""),
+      steps: steps.map((step) => step.en ?? ""),
+    }),
+  );
 
   await db.assignment.createMany({
     data: {
@@ -181,9 +178,8 @@ async function seedReports({ classId, db, key, teacherId }: Given) {
               read: {
                 canRead: true,
                 note: read.note,
-                points: read.points.map(([level, quote, reason], index) => ({
+                points: read.points.map(([quote, reason], index) => ({
                   id: rubric[index]?.id ?? "",
-                  level,
                   quote,
                   reason,
                 })),
