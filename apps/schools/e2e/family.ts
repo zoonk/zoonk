@@ -16,10 +16,12 @@ export function toLinkPath({ link }: Pick<Copy, "link">, language?: string): str
   return `${language ? `/${language}` : ""}/m#${link}`;
 }
 
-/** What's stored of a code, by the key every machine of ours has. */
-function digestSecret(secret: string): string {
-  return createHmac("sha256", Buffer.alloc(32, "zoonk-schools-local")).update(secret).digest("hex");
-}
+const KEY_BYTES = 32;
+/** What every machine of ours seals with, where nothing real is. */
+const LOCAL_KEY = Buffer.alloc(KEY_BYTES, "zoonk-schools-local");
+
+const digestSecret = (secret: string) =>
+  createHmac("sha256", LOCAL_KEY).update(secret).digest("hex");
 
 /** Makes `code` the one just sent to somebody who typed this email, which only their mailbox reads. */
 export async function setTypedCode({ code, email }: { code: string; email: string }) {
