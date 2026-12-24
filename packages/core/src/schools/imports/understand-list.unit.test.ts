@@ -202,7 +202,7 @@ describe("what a person says about the doubts", () => {
 
   it("gives a class its grade, and a name its letter", async () => {
     const list = understand({
-      answers: { classes: { girassol: ["pre-4"] }, rows: { "1.6": { name: "Luís Carvalho" } } },
+      answers: { classes: { girassol: ["pequenas"] }, rows: { "1.6": { name: "Luís Carvalho" } } },
       code: "BR",
       read: await readList(BRAZIL),
     });
@@ -403,6 +403,135 @@ describe("people the school has already", () => {
     expect(list.doubts.samePerson).toStrictEqual([
       { id: "0.2|0.3|0.4", people: ["0.2", "0.3", "0.4"] },
     ]);
+  });
+});
+
+/** What a list says of its classes and grades, and what it leaves to be asked. */
+function readGrades(text: string, options: Partial<Parameters<typeof understand>[0]> = {}) {
+  const { classes, doubts, students } = understand({
+    code: "US",
+    read: readListText(text),
+    ...options,
+  });
+
+  return {
+    asked: doubts.grades.map(({ gradeKeys, students: left }) => [
+      gradeKeys.join("+"),
+      left.map(({ row }) => row).join(" "),
+    ]),
+    classes: classes.map(({ gradeKeys, name }) => [name, gradeKeys.join("+")]),
+    grades: students.map(({ classKeys: [key = ""], givenName, grades }) => [
+      givenName,
+      grades[key] ?? null,
+    ]),
+    pair: doubts.pair?.name ?? null,
+  };
+}
+
+describe("a class of several grades", () => {
+  it("takes each child's grade from the list's own column", () => {
+    expect(readGrades("Name,Class,Grade\nAva Moss,Oak,5\nBen Ito,Oak,6")).toStrictEqual({
+      asked: [],
+      classes: [["Oak", "5+6"]],
+      grades: [
+        ["Ava", "5"],
+        ["Ben", "6"],
+      ],
+      pair: null,
+    });
+
+    expect(readGrades("Name,Class,Grade\nAva Moss,5/6 Oak,5\nBen Ito,5/6 Oak,6")).toMatchObject({
+      classes: [["5/6 Oak", "5+6"]],
+      grades: [
+        ["Ava", "5"],
+        ["Ben", "6"],
+      ],
+    });
+  });
+
+  it("asks about whoever it doesn't say, and never gives them the first", () => {
+    const list = "Name,Class,Grade\nAva Moss,5/6 Oak,\nBen Ito,5/6 Oak,6\nCal Reid,5/6 Oak,";
+
+    expect(readGrades(list)).toMatchObject({
+      asked: [["5+6", "0.2 0.4"]],
+      grades: [
+        ["Ava", null],
+        ["Ben", "6"],
+        ["Cal", null],
+      ],
+    });
+
+    const rows = { "0.2": { gradeKey: "5" }, "0.4": { gradeKey: "8" } };
+
+    // Grade 8 isn't one of the class's, whoever sends it.
+    expect(readGrades(list, { answers: { rows } })).toMatchObject({
+      asked: [["5+6", "0.4"]],
+      grades: [
+        ["Ava", "5"],
+        ["Ben", "6"],
+        ["Cal", null],
+      ],
+    });
+  });
+
+  it("asks when the school's own class of that name has several", () => {
+    const existing = { classes: [{ gradeKeys: ["5", "6"], key: "oak" }], staff: [], students: [] };
+
+    expect(readGrades("Name,Class\nAva Moss,Oak\nBen Ito,Oak", { existing })).toMatchObject({
+      asked: [["5+6", "0.2 0.3"]],
+      classes: [["Oak", "5+6"]],
+    });
+  });
+
+  it("asks once what 6/7 is, and reads every class by the answer", () => {
+    const list = "Name,Class\nAva Moss,6/7\nBen Ito,3/4";
+
+    expect(readGrades(list).pair).toBe("6/7");
+
+    expect(readGrades(list, { answers: { pairs: "section" } })).toStrictEqual({
+      asked: [],
+      classes: [
+        ["6/7", "6"],
+        ["3/4", "3"],
+      ],
+      grades: [
+        ["Ava", "6"],
+        ["Ben", "3"],
+      ],
+      pair: null,
+    });
+
+    expect(readGrades(list, { answers: { pairs: "grades" } })).toMatchObject({
+      asked: [
+        ["6+7", "0.2"],
+        ["3+4", "0.3"],
+      ],
+      classes: [
+        ["6/7", "6+7"],
+        ["3/4", "3+4"],
+      ],
+      pair: null,
+    });
+  });
+
+  it("asks nothing about 6/7 when the list itself tells", () => {
+    // No school has grades 6 and 1 together, and it names all its classes the same way.
+    expect(readGrades("Name,Class\nAva Moss,6/7\nBen Ito,6/1")).toMatchObject({
+      classes: [
+        ["6/7", "6"],
+        ["6/1", "6"],
+      ],
+      pair: null,
+    });
+
+    expect(readGrades("Name,Class,Grade\nAva Moss,6/7,6\nBen Ito,6/7,7")).toMatchObject({
+      classes: [["6/7", "6+7"]],
+      grades: [
+        ["Ava", "6"],
+        ["Ben", "7"],
+      ],
+      pair: null,
+    });
   });
 });
 

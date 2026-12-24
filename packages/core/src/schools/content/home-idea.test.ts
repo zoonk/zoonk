@@ -108,6 +108,15 @@ describe("something to do at home", () => {
 
     await expect(readIdea(AVA)).resolves.toStrictEqual({ ...IDEA, language: "en" });
 
+    // What nobody would send home is never shown: she goes on reading the one that was checked.
+    ai.translate.mockResolvedValueOnce({
+      data: { options: ["¿Qué ves?"], words: "Visita https://example.org/" },
+    });
+
+    await translateHomeIdea({ from: "en", idea: IDEA, planId, to: "es" });
+
+    await expect(readIdea(AVA)).resolves.toStrictEqual({ ...IDEA, language: "en" });
+
     ai.translate.mockImplementation(
       async ({ options, words }: Parameters<typeof translateSchoolMessage>[0]) => ({
         data: { options: options.map((ask) => `¿${ask}`), words: `Corten: ${words}` },

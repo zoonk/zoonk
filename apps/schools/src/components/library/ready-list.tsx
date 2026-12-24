@@ -66,9 +66,12 @@ export function ReadyList({
   isOnPage = false,
   item,
   lessons,
+  moreLessons,
   plan,
   track,
-}: Pick<LibraryPage, "item" | "lessons" | "plan" | "track"> & { isOnPage?: boolean }) {
+}: Pick<LibraryPage, "item" | "lessons" | "moreLessons" | "plan" | "track"> & {
+  isOnPage?: boolean;
+}) {
   const t = useExtracted();
   const at = { itemId: item.id, subjectId: track?.classSubjectId };
 
@@ -101,6 +104,21 @@ export function ReadyList({
             size={t("{minutes, number} min", { minutes })}
           />
         ))}
+        {moreLessons && (
+          <ListRow className="text-muted-foreground">
+            <ListRowIcon>
+              <BookOpenIcon />
+            </ListRowIcon>
+            <ListRowBody>
+              <ListRowContent>
+                {t({
+                  description: "Some lessons of a topic are still being written.",
+                  message: "More lessons on the way",
+                })}
+              </ListRowContent>
+            </ListRowBody>
+          </ListRow>
+        )}
         {plan && activity && (
           <Piece
             href={hrefOf("activity")}

@@ -1,3 +1,4 @@
+import { type ContentStage } from "../_utils/stage";
 import {
   type AtHome,
   type CheckQuestion,
@@ -7,9 +8,11 @@ import {
 } from "./school-class-schema";
 
 const CHECK_QUESTIONS = 5;
-/** Four sides of a card. */
-const MAX_OPTIONS = 4;
 const MIN_OPTIONS = 2;
+/** The letters go to D, and a child weighs three at most. */
+const MAX_OPTIONS = { children: 3, older: 4 };
+/** One sheet: 15 minutes of a child who writes slowly, or 20 of someone older. */
+const EXERCISES = { children: { max: 5, min: 4 }, older: { max: 7, min: 6 } };
 const MAX_STEPS = 5;
 const MIN_STEPS = 4;
 const MISTAKES = 2;
@@ -24,6 +27,8 @@ const MAX_STEP_CHARACTERS = 1500;
 const MAX_HOME_WORDS = 40;
 /** The same, in a language written without spaces. */
 const MAX_HOME_CHARACTERS = 300;
+/** Some languages say the same in half as many words again. */
+const TRANSLATED_ROOM = 1.5;
 const EM_DASH = "—";
 
 export type ClassProblem = {
@@ -90,14 +95,18 @@ export function findClassProblems({
   return problems.map((problem) => ({ piece: "plan" as const, problem }));
 }
 
-export function findAtHomeProblems({ ask, do: does }: AtHome): ClassProblem[] {
+export function findAtHomeProblems(
+  { ask, do: does }: AtHome,
+  { isTranslated = false }: { isTranslated?: boolean } = {},
+): ClassProblem[] {
+  const room = isTranslated ? TRANSLATED_ROOM : 1;
   const text = `${does} ${ask}`.trim();
   const words = text.split(/\s+/u).length;
 
   const problems = [
     (!does.trim() || !ask.trim()) && "`atHome` needs something to do and a question to ask.",
-    (words > MAX_HOME_WORDS || text.length > MAX_HOME_CHARACTERS) &&
-      `\`atHome\` has ${words} words; a parent reads ${MAX_HOME_WORDS} at most.`,
+    (words > MAX_HOME_WORDS * room || text.length > MAX_HOME_CHARACTERS * room) &&
+      `\`atHome\` has ${words} words; a parent reads ${MAX_HOME_WORDS * room} at most.`,
     /https?:|www\./u.test(text) && "`atHome` has a link.",
     text.includes(EM_DASH) && "`atHome` has an em dash.",
   ].filter((problem) => problem !== false);
@@ -152,16 +161,22 @@ function findFigureProblems(figure: ClassFigure | null): string[] {
   }
 }
 
-function findQuestionProblems({ figure, options }: CheckQuestion): string[] {
+function findQuestionProblems({
+  maxOptions,
+  question: { figure, options },
+}: {
+  maxOptions: number;
+  question: CheckQuestion;
+}): string[] {
   const right = options.filter(({ isCorrect }) => isCorrect).length;
   const texts = new Set(options.map(({ text }) => text.trim().toLowerCase()));
 
   return [
     ...findFigureProblems(figure),
     ...(right === 1 ? [] : [`It has ${right} right answers; it needs 1.`]),
-    ...(options.length >= MIN_OPTIONS && options.length <= MAX_OPTIONS
+    ...(options.length >= MIN_OPTIONS && options.length <= maxOptions
       ? []
-      : ["A card has four sides, so it needs 2 to 4 answers."]),
+      : [`It has ${options.length} answers; it needs ${MIN_OPTIONS} to ${maxOptions}.`]),
     ...(texts.size === options.length ? [] : ["Two answers are the same."]),
   ];
 }
@@ -191,25 +206,34 @@ function findUnaskedParts({
 export function findQuestionsProblems({
   partCount,
   questions,
+  stage,
 }: {
   partCount: number;
   questions: ClassQuestions;
+  stage: ContentStage | null;
 }): ClassProblem[] {
   const unasked = findUnaskedParts({ partCount, questions });
+  const age = stage === "children" ? "children" : "older";
+  const { exercises } = questions.worksheet;
+  const { max, min } = EXERCISES[age];
 
   const check = [
     questions.check.length !== CHECK_QUESTIONS &&
       `The quick check has ${questions.check.length} questions; it needs ${CHECK_QUESTIONS}.`,
     hasOneLetter(questions) && "The right answer is always the same letter.",
     ...questions.check.flatMap((question, index) =>
-      findQuestionProblems(question).map((problem) => `Question ${index + 1}: ${problem}`),
+      findQuestionProblems({ maxOptions: MAX_OPTIONS[age], question }).map(
+        (problem) => `Question ${index + 1}: ${problem}`,
+      ),
     ),
   ].filter((problem) => problem !== false);
 
   const worksheet = [
+    (exercises.length < min || exercises.length > max) &&
+      `The worksheet has ${exercises.length} exercises; it needs ${min} or ${max}.`,
     unasked.length > 0 && `No question or exercise practices part ${unasked.join(", ")}.`,
     JSON.stringify(questions).includes(EM_DASH) && "The text has an em dash.",
-    ...questions.worksheet.exercises.flatMap(({ figure, items }, index) =>
+    ...exercises.flatMap(({ figure, items }, index) =>
       [
         ...findFigureProblems(figure),
         ...(items.some(({ options }) => options.length === 1)

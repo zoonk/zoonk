@@ -334,14 +334,16 @@ describe("writing what a school asked for", () => {
 
     const links = await readSharedLibrary((db) =>
       db.curriculumItemLesson.findMany({
-        orderBy: { createdAt: "asc" },
+        orderBy: { lessonId: "asc" },
         select: { lessonId: true, parts: true },
         where: { itemId, schoolId: SHARED_LIBRARY },
       }),
     );
 
     expect(links).toStrictEqual(
-      lessons.map(({ lessonId }, index) => ({ lessonId, parts: [parts[index]?.asks] })),
+      lessons
+        .map(({ lessonId }, index) => ({ lessonId, parts: [parts[index]?.asks] }))
+        .toSorted((a, b) => a.lessonId.localeCompare(b.lessonId)),
     );
 
     await expect(readRows()).resolves.toMatchObject([

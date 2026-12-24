@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findUnitFlaws } from "./school-unit-checks";
+import { findUnitFlaws, joinSmallWords } from "./school-unit-checks";
 import { type SchoolUnit } from "./school-unit-schema";
 
 const items = [
@@ -58,6 +58,47 @@ describe(findUnitFlaws, () => {
     });
 
     expect(flaws.join(" ")).toContain("equivalentes");
+  });
+
+  it("never lets a requirement be turned around by the small word it lost", () => {
+    const [entry] = unit.items;
+    const [first] = entry?.parts ?? [];
+
+    const split = (...asks: string[]) =>
+      joinSmallWords({
+        items,
+        unit: withItem({ parts: asks.map((one) => ({ asks: one, inClass: true, lesson: 1 })) }),
+      });
+
+    const joined = split(first?.asks ?? "", "identificando frações equivalentes", "regra de três");
+
+    expect(joined.items[0]?.parts.map(({ asks }) => asks)).toStrictEqual([
+      "Comparar e ordenar frações",
+      "identificando frações equivalentes",
+      "sem regra de três",
+    ]);
+
+    expect(findUnitFlaws({ items, unit: joined })).toStrictEqual([]);
+
+    // A word that only looks like one of the text's isn't a quote of it.
+    expect(
+      findUnitFlaws({ items, unit: split("Comparar e ordenar frações", "em regra de três") }),
+    ).not.toStrictEqual([]);
+  });
+
+  it("refuses a number no part holds", () => {
+    const adding = [
+      { code: "A", examples: null, explanation: null, text: "Add up to 20 without a line" },
+    ];
+
+    const asked = { asks: "Add up", inClass: true, lesson: 1 };
+
+    const planned = joinSmallWords({
+      items: adding,
+      unit: withItem({ code: "A", parts: [asked, { ...asked, asks: "without a line" }] }),
+    });
+
+    expect(findUnitFlaws({ items: adding, unit: planned }).join(" ")).toContain('"to 20"');
   });
 
   it("refuses a piece nobody teaches and one that isn't the official text", () => {

@@ -27,7 +27,14 @@ function CodeHero({ page }: { page: PublicCodePage }) {
       scene={
         <div className="st-card bg-background text-foreground flex flex-col gap-8 rounded-3xl p-6 sm:p-9">
           <OfficialText item={item} />
-          <ReadyList isOnPage item={item} lessons={lessons} plan={plan} track={null} />
+          <ReadyList
+            isOnPage
+            item={item}
+            lessons={lessons}
+            moreLessons={false}
+            plan={plan}
+            track={null}
+          />
         </div>
       }
       title={
@@ -70,7 +77,10 @@ function Next({ next }: Pick<PublicCodePage, "next">) {
       <ul className="divided-rows flex flex-col">
         {next.map(({ code, path, title }) => (
           <li key={path.code}>
-            <Link className="group focus-visible:ring-ring/50 flex flex-col gap-1 rounded-md py-5 outline-none focus-visible:ring-[3px]" href={getCodePath(path)}>
+            <Link
+              className="group focus-visible:ring-ring/50 flex flex-col gap-1 rounded-md py-5 outline-none focus-visible:ring-[3px]"
+              href={getCodePath(path)}
+            >
               {code && <b className="text-lg font-semibold">{code}</b>}
               <span className="text-muted-foreground group-hover:text-foreground">{title}</span>
             </Link>

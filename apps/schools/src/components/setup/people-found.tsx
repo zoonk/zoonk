@@ -14,6 +14,7 @@ import { useExtracted, useFormatter } from "next-intl";
 import { useState, useTransition } from "react";
 import { useSecondStep } from "../second-step/second-step-provider";
 import { ClassDoubts, NoClassDoubt } from "./class-doubts";
+import { GradeDoubts, PairDoubt } from "./grade-doubts";
 import { RowDoubts } from "./row-doubts";
 import { SamePersonDoubts } from "./same-person-doubts";
 import { StepPage, type StepSchool } from "./step-page";
@@ -140,17 +141,17 @@ export function PeopleFound({
 
   const shared = { grades: seen.grades, languages, onAnswer: answer };
   const classes = doubts.classes.filter(({ key }) => !answered.has(key));
+  const grades = doubts.grades.filter(({ key }) => !answered.has(`grades ${key}`));
+
+  const isWaiting =
+    doubts.pair !== null || doubts.noClass > 0 || doubts.classes.length + doubts.grades.length > 0;
 
   return (
     <StepPage
       bar={
         <BottomBar>
           <BottomBarActions>
-            <EnterButton
-              busy={isSaving}
-              disabled={doubts.classes.length > 0 || doubts.noClass > 0}
-              onClick={save}
-            >
+            <EnterButton busy={isSaving} disabled={isWaiting} onClick={save}>
               {t("Add everyone")}
             </EnterButton>
           </BottomBarActions>
@@ -163,7 +164,9 @@ export function PeopleFound({
       {doubts.noClass > 0 && !answered.has("rest") && (
         <NoClassDoubt {...shared} students={doubts.noClass} />
       )}
+      {doubts.pair && !answered.has("pair") && <PairDoubt {...shared} doubt={doubts.pair} />}
       <ClassDoubts {...shared} classes={classes} />
+      <GradeDoubts {...shared} doubts={grades} />
       <SamePersonDoubts
         doubts={doubts.samePerson.filter(({ id }) => !answered.has(id))}
         onAnswer={answer}

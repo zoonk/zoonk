@@ -116,18 +116,12 @@ async function writeLesson({
 }
 
 function toStored({ planned: { skills, unit }, run }: { planned: Planned; run: Run }) {
-  const { code, curriculumId, gradeKey, itemId, subjectKey } = run;
+  const { code, itemId } = run;
 
-  return {
-    gradeKey,
-    itemSkills: skills.itemSkills,
-    items: { curriculumId, ids: { [code]: itemId } },
-    subjectKey,
-    unit,
-  };
+  return { itemSkills: skills.itemSkills, items: { ids: { [code]: itemId } }, unit };
 }
 
-/** Schools have the lessons as soon as they're checked, while the class is still being written. */
+/** Schools have each lesson as soon as it's checked, while the others and the class are still being written. */
 async function writeLessons({
   lessonsId,
   planned,
@@ -141,21 +135,18 @@ async function writeLessons({
   const { unit } = planned;
 
   const placed = await keepOn({ ids: [lessonsId], saved: run.saved })("placed", async () => {
-    const saved = await saveUnitStep({ input, skills: planned.skills, unit });
+    const saved = await saveUnitStep({ input, place: run.place, skills: planned.skills, unit });
     await linkUnitSources({ input, lessons: saved.lessons, unit });
     return saved;
   });
 
   const lessons = await Promise.all(
-    placed.lessons.map((lesson) => writeLesson({ analytics: input.analytics, lesson })),
+    placed.lessons.map(async (lesson) => {
+      const written = await writeLesson({ analytics: input.analytics, lesson });
+      await storeWrittenStep({ ...toStored({ planned, run }), lessons: [written], plans: [] });
+      return written;
+    }),
   );
-
-  await storeWrittenStep({
-    ...toStored({ planned, run }),
-    courseId: placed.courseId,
-    lessons,
-    plans: [],
-  });
 
   const isWhole = lessons.every(({ status }) => status === "ready");
   await endWritingStep({ ids: [lessonsId], state: isWhole ? "written" : "stopped" });
@@ -206,12 +197,7 @@ async function writeClass({
     { canWait: run.canWait, keep: keepOn({ ids: [classPlanId], saved: run.saved }) },
   );
 
-  await storeWrittenStep({
-    ...toStored({ planned, run }),
-    courseId: null,
-    lessons: [],
-    plans: [plan],
-  });
+  await storeWrittenStep({ ...toStored({ planned, run }), lessons: [], plans: [plan] });
 
   const isReady = plan.status === "ready";
   await endWritingStep({ ids: [classPlanId], state: isReady ? "written" : "stopped" });

@@ -24,12 +24,12 @@ type Read = Judged & { earlier?: readonly PlanFinding[] };
 
 /** What code can tell: the class holds together, and none of it repeats its sources. */
 export function checkClass({ draft, input }: Judged): PlanFinding[] {
-  const { minutes } = input.unit;
+  const { minutes, stage } = input.unit;
   const { atHome, plan, questions } = draft;
 
   const problems = [
     ...findClassProblems({ minutes, plan }),
-    ...findQuestionsProblems({ partCount: input.parts.length, questions }),
+    ...findQuestionsProblems({ partCount: input.parts.length, questions, stage }),
     ...findAtHomeProblems(atHome),
   ];
 
