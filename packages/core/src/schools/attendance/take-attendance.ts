@@ -225,7 +225,11 @@ export const takeAttendance = defineSchoolChange({
 
     if (!isSame) {
       await saveMarks({ current, db, marks, roll, rules });
-      await db.attendanceRoll.update({ data: { expected, revision }, where: { id: roll.id } });
+      // Whoever disagrees next is told who said this, not who took it first.
+      await db.attendanceRoll.update({
+        data: { expected, revision, takenById: actor.personId },
+        where: { id: roll.id },
+      });
     }
 
     const { isRinging } =
