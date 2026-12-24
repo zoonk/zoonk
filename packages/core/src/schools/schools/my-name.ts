@@ -8,6 +8,7 @@ export async function getMyName(): Promise<{
   isStudent: boolean;
   name: string;
   personId: string;
+  schoolId: string;
 } | null> {
   "use cache: private";
 
@@ -30,6 +31,7 @@ export async function getMyName(): Promise<{
       isStudent: reader?.caller.kind === "student",
       name: toFullName(person),
       personId: place.personId,
+      schoolId: place.schoolId,
     }
   );
 }

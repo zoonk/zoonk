@@ -1,7 +1,8 @@
 import "server-only";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
-import { countAttendance, findAttendanceMinimum, getAttendanceShare } from "../places/attendance";
+import { readAttendanceCounts } from "../attendance/count-attendance";
+import { findAttendanceMinimum, getAttendanceShare } from "../places/attendance";
 import { ruleFor } from "../places/rule-for";
 import { type MarkedScale, isMarked, passes, showMark, toNumber } from "../places/scale-values";
 import { type YearRules } from "../places/year-schema";
@@ -78,28 +79,18 @@ async function readShares(
   db: SchoolsDb,
   { grades, rules, yearId }: { grades: readonly string[]; rules: YearRules; yearId: string },
 ) {
-  const taken = await db.$queryRaw<{ grade: string; id: string; taken: number }[]>`
-    SELECT enrollments.id, enrollments.grade_key AS grade, count(*)::int AS taken
-    FROM attendance_rolls
-    JOIN school_classes ON school_classes.id = attendance_rolls.class_id
-    CROSS JOIN LATERAL unnest(attendance_rolls.expected) AS due(id)
-    JOIN enrollments ON enrollments.id = due.id
-    WHERE school_classes.year_id = ${yearId}::uuid AND enrollments.grade_key = ANY(${[...grades]})
-    GROUP BY enrollments.id`;
-
-  const marks = await db.attendanceMark.findMany({
-    select: { code: true, enrollmentId: true },
-    where: { roll: { schoolClass: { yearId } } },
+  const enrollments = await db.enrollment.findMany({
+    select: { classId: true, gradeKey: true, id: true },
+    where: { gradeKey: { in: [...grades] }, schoolClass: { yearId } },
   });
 
-  const codes = Map.groupBy(marks, ({ enrollmentId }) => enrollmentId);
+  const classIds = [...new Set(enrollments.map(({ classId }) => classId))];
+  const counts = await readAttendanceCounts({ classIds, db, rules });
 
-  return taken.map(({ grade, id, taken: days }) => ({
-    grade,
-    share: getAttendanceShare(
-      countAttendance({ codes: (codes.get(id) ?? []).map(({ code }) => code), rules, taken: days }),
-    ),
-  }));
+  return enrollments.flatMap(({ gradeKey: grade, id }) => {
+    const count = counts.get(id)?.all;
+    return count ? [{ grade, share: getAttendanceShare(count) }] : [];
+  });
 }
 
 function isUnder({

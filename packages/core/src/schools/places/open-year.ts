@@ -2,7 +2,7 @@ import { addIsoDays, daysBetweenIsoDays } from "@zoonk/utils/calendar-day";
 import { findDates, getWeekday } from "./date-rules";
 import { type Place, findPlace } from "./find-place";
 import { type BrokenRule, findAgeIssues, findBrokenRules, findCodeIssues } from "./lawful-changes";
-import { type PlaceFile, type SchoolChanges } from "./place-schema";
+import { type Localized, type PlaceFile, type SchoolChanges } from "./place-schema";
 import { trimRules } from "./trim-rules";
 import { type YearRules, yearRulesSchema } from "./year-schema";
 
@@ -87,16 +87,24 @@ function splitTerms({
 
 type TermChoice = Place["terms"][number];
 
+/** "Autumn term" where a place names each, "Term 1" where it counts them. */
+function nameTerm({ name, names }: TermChoice, index: number): Localized {
+  return {
+    ...Object.fromEntries(
+      Object.entries(name).map(([language, text]) => [
+        language,
+        text.replace("{n}", String(index + 1)),
+      ]),
+    ),
+    ...names?.[index],
+  };
+}
+
 function nameTerms({ choice, dates }: { choice: TermChoice; dates: Dates[] }): YearRules["terms"] {
   return dates.map((term, index) => ({
     ...term,
     key: String(index + 1),
-    name: Object.fromEntries(
-      Object.entries(choice.name).map(([language, name]) => [
-        language,
-        name.replace("{n}", String(index + 1)),
-      ]),
-    ),
+    name: nameTerm(choice, index),
     weight: choice.weights?.[index] ?? 1,
   }));
 }
@@ -127,9 +135,9 @@ export function matchTermChoice({
 
   return (
     place.terms.find(
-      ({ count, name }) =>
-        count === terms.length &&
-        languages.some((language) => first?.name[language] === name[language]?.replace("{n}", "1")),
+      (choice) =>
+        choice.count === terms.length &&
+        languages.some((language) => first?.name[language] === nameTerm(choice, 0)[language]),
     ) ?? null
   );
 }

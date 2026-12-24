@@ -80,6 +80,7 @@ export const seeAiSettings = defineSchoolRead({
       tools: {
         comments: isAiToolOn(school.settings, "comments"),
         handwriting: isAiToolOn(school.settings, "handwriting"),
+        messages: isAiToolOn(school.settings, "messages"),
         plansAndTests: isAiToolOn(school.settings, "plansAndTests"),
         readAloud: isAiToolOn(school.settings, "readAloud"),
       },

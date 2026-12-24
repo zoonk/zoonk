@@ -1,0 +1,171 @@
+import "server-only";
+import { type SchoolsDb } from "../access/in-schools";
+import { getSchoolDay } from "../access/school-day";
+import { type SchoolFacts } from "../access/school-facts";
+import { type Localized } from "../places/place-schema";
+import { orderSubjects } from "../places/subject-order";
+import { yearRulesSchema } from "../places/year-schema";
+import { HOMEWORK_KINDS, isHomework } from "./mark-columns";
+import { type AskedWork, readWorkSays } from "./read-work-says";
+
+export type BookSubject = { id: string; key: string; name: Localized };
+
+export type BookAsked = {
+  classId: string;
+  /** Every subject of the class when it's left out. */
+  classSubjectIds?: readonly string[] | null;
+  db: SchoolsDb;
+  now: Date;
+  school: Pick<SchoolFacts, "id" | "place" | "settings" | "timeZone">;
+};
+
+/** Every place someone has had in a class, unless they left before day one. */
+function readPlaces(db: SchoolsDb, where: object) {
+  return db.enrollment.findMany({
+    include: { person: true, schoolClass: { select: { subjects: true } } },
+    orderBy: { startsOn: "asc" },
+    where: { ...where, OR: [{ endsOn: null }, { endsOn: { gte: db.enrollment.fields.startsOn } }] },
+  });
+}
+
+export type Place = Awaited<ReturnType<typeof readPlaces>>[number];
+
+function readColumns(db: SchoolsDb, classSubjectIds: string[]) {
+  return db.markColumn.findMany({
+    include: { assignment: true, marks: true },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    where: { classSubjectId: { in: classSubjectIds } },
+  });
+}
+
+type SavedColumn = Awaited<ReturnType<typeof readColumns>>[number];
+
+/** A column with its marks at hand by student, since every cell of the class asks for its own. */
+export type ColumnRow = Omit<SavedColumn, "marks"> & {
+  hasMarks: boolean;
+  markOf: ReadonlyMap<string, SavedColumn["marks"][number]>;
+};
+
+function toColumnRow({ marks, ...column }: SavedColumn): ColumnRow {
+  return {
+    ...column,
+    hasMarks: marks.some(({ level, number }) => (level ?? number) !== null),
+    markOf: new Map(marks.map((mark) => [mark.enrollmentId, mark])),
+  };
+}
+
+function readHomework(db: SchoolsDb, classSubjectIds: string[]): Promise<AskedWork[]> {
+  return db.assignment.findMany({
+    omit: { content: true },
+    orderBy: { createdAt: "asc" },
+    where: {
+      classSubjectId: { in: classSubjectIds },
+      columns: { none: {} },
+      givenById: { not: null },
+      kind: { in: [...HOMEWORK_KINDS] },
+    },
+  });
+}
+
+/** Each student's places this year, the first one first, in this class and any other that had them. */
+async function readYearPlaces({
+  classId,
+  db,
+  yearId,
+}: Pick<BookAsked, "classId" | "db"> & { yearId: string }) {
+  const places = await readPlaces(db, { classId });
+
+  const elsewhere = await readPlaces(db, {
+    classId: { not: classId },
+    kind: "main",
+    personId: { in: places.map(({ personId }) => personId) },
+    schoolClass: { yearId },
+  });
+
+  // A support group beside their own class has marks of its own, which stay there.
+  const inExtra = new Set(
+    places.flatMap(({ kind, personId }) => (kind === "main" ? [] : personId)),
+  );
+
+  const others = elsewhere.filter(({ personId }) => !inExtra.has(personId));
+
+  const every = [...places, ...others].toSorted(
+    (a, b) => a.startsOn.getTime() - b.startsOn.getTime(),
+  );
+
+  return { others, places, placesOf: Map.groupBy(every, ({ personId }) => personId) };
+}
+
+/** Everything a class's marks are worked out from, read once. */
+export async function readBookRows({ classId, classSubjectIds, db, now, school }: BookAsked) {
+  const {
+    subjects: every,
+    year,
+    ...row
+  } = await db.schoolClass.findUniqueOrThrow({
+    include: { subjects: { orderBy: { id: "asc" } }, year: true },
+    where: { id: classId },
+  });
+
+  const rules = yearRulesSchema.parse(year.rules);
+  const names = new Map(rules.subjects.map(({ key, name }) => [key, name]));
+
+  const subjects: BookSubject[] = orderSubjects(every, rules)
+    .filter(({ id }) => classSubjectIds?.includes(id) ?? true)
+    .map(({ id, subjectKey }) => ({
+      id,
+      key: subjectKey,
+      name: names.get(subjectKey) ?? { en: subjectKey },
+    }));
+
+  const { others, places, placesOf } = await readYearPlaces({ classId, db, yearId: year.id });
+  const keys = new Set(subjects.map(({ key }) => key));
+
+  const subjectKeyOf = new Map(
+    [...every, ...others.flatMap(({ schoolClass }) => schoolClass.subjects)]
+      .filter(({ subjectKey }) => keys.has(subjectKey))
+      .map(({ id, subjectKey }) => [id, subjectKey]),
+  );
+
+  const subjectIds = [...subjectKeyOf.keys()];
+  const saved = await readColumns(db, subjectIds);
+  const columns = saved.map((column) => toColumnRow(column));
+
+  const homework = columns.some((column) => isHomework(column))
+    ? await readHomework(db, subjectIds)
+    : [];
+
+  const work = await readWorkSays({
+    asked: [...columns.flatMap(({ assignment }) => assignment ?? []), ...homework],
+    db,
+    now,
+  });
+
+  const results = await db.termResult.findMany({
+    where: {
+      enrollment: { personId: { in: [...placesOf.keys()] }, schoolClass: { yearId: year.id } },
+    },
+  });
+
+  return {
+    classId,
+    columns,
+    homework,
+    name: row.name,
+    otherClassIds: [...new Set(others.map((place) => place.classId))],
+    places,
+    placesOf,
+    resultOf: new Map(
+      results.map((one) => [`${one.enrollmentId}:${one.classSubjectId}:${one.termKey}`, one]),
+    ),
+    row,
+    rules,
+    subjectKeyOf,
+    subjects,
+    toDayHere: (moment: Date) => getSchoolDay({ now: moment, timeZone: school.timeZone }),
+    work,
+    year,
+  };
+}
+
+export type BookRows = Awaited<ReturnType<typeof readBookRows>>;

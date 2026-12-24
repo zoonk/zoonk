@@ -155,3 +155,69 @@ export function getSubjectPath(classSubjectId: string) {
 export function getWorkFilePath({ name, workId }: { name: string; workId: string }) {
   return `/api/work-files/${workId}/${name}` as const;
 }
+
+/** One child, as their family sees them. */
+export function getChildPath(personId: string) {
+  return `/children/${personId}` as const;
+}
+
+/** How a child is doing, once a term's marks were shared with their family. */
+export function getReportPath(personId: string) {
+  return `${getChildPath(personId)}/report` as const;
+}
+
+/** A talk, by a copy of its first message. */
+export function getTalkPath(deliveryId: string) {
+  return `/messages/${deliveryId}` as const;
+}
+
+/** A message to many: how far it got and what each family said. */
+export function getSentMessagePath(deliveryId: string) {
+  return `/messages/sent/${deliveryId}` as const;
+}
+
+/** Writing to a class's families, or to one. */
+export function getNewMessagePath({ classId, personId }: { classId: string; personId?: string }) {
+  return `/messages/new?class=${classId}${personId ? (`&for=${personId}` as const) : ""}` as const;
+}
+
+/** What a family sent with an answer, or a recording that came with their words. */
+export function getAnswerFilePath(deliveryId: string, which: "file" | "said" | "voice") {
+  return `/api/message-files/${deliveryId}/${which}` as const;
+}
+
+type TermOfSubject = { classId: string; subjectId?: string; termKey?: string };
+
+function toTermQuery({ subjectId, termKey }: Omit<TermOfSubject, "classId">): string {
+  const query = new URLSearchParams(
+    Object.entries({ subject: subjectId, term: termKey }).filter(
+      (entry): entry is [string, string] => entry[1] !== undefined,
+    ),
+  );
+
+  return query.size > 0 ? `?${query.toString()}` : "";
+}
+
+/** A class's marks in one of its subjects. */
+export function getGradesPath({ classId, ...of }: TermOfSubject) {
+  return `/classes/${classId}/grades${toTermQuery(of)}` as const;
+}
+
+/** What a teacher writes about each student for a term's report. */
+export function getReportsPath({ classId, ...of }: TermOfSubject) {
+  return `/classes/${classId}/reports${toTermQuery(of)}` as const;
+}
+
+/** A class's report cards, as they print. */
+export function getPapersPath(classId: string) {
+  return `/classes/${classId}/papers` as const;
+}
+
+export function getCouncilPath(classId: string) {
+  return `/classes/${classId}/council` as const;
+}
+
+/** A student's own test with its explanations, once its results are out. */
+export function getOwnTestPath(assignmentId: string) {
+  return `/my-marks/${assignmentId}` as const;
+}

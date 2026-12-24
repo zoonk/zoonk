@@ -245,7 +245,7 @@ export const addContact = defineSchoolChange({
     await db.contact.createMany({ data: { ...key, language }, skipDuplicates: true });
 
     const contact = await db.contact.update({
-      data: { stoppedAt: null, ...(language && { language }) },
+      data: { returnedAt: null, stoppedAt: null, ...(language && { language }) },
       where: { personChannelAddress: key },
     });
 
@@ -258,7 +258,10 @@ export const addContact = defineSchoolChange({
   target,
 });
 
-/** Nothing more goes there. The row stays, so an import doesn't bring it back as new. */
+/**
+ * Nothing more goes there, and whatever device proved it was them with it is out. The row stays, so an import
+ * doesn't bring it back as new.
+ */
 export const stopContact = defineSchoolChange({
   alsoChanges: ["messages"],
   area: "contacts",
@@ -276,6 +279,10 @@ export const stopContact = defineSchoolChange({
       data: { stoppedAt: isStopped ? now : null },
       where: { id: contactId },
     });
+
+    if (isStopped) {
+      await db.schoolSession.deleteMany({ where: { contactId } });
+    }
 
     return {
       after: { address: contact.address, isStopped },

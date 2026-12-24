@@ -1,0 +1,87 @@
+import "server-only";
+import { type Contact } from "@zoonk/db";
+import { type CodeFor, sendCode, tryCode } from "../access/sent-code";
+import { workInSchool } from "../access/work-in-school";
+import { hideAddress, sendFamilyCode } from "../families/family-code";
+import { openChannels } from "../messages/channels/open-channels";
+import { listWaysToReach } from "../messages/plan-delivery";
+import { pickLanguage } from "../messages/read-message";
+
+type Invited = { personId: string; schoolId: string };
+
+const codeFor = ({ id }: Pick<Contact, "id">): CodeFor => ({
+  opens: id,
+  owner: id,
+  what: "family-code",
+});
+
+export type HolderAnswer =
+  | { sentTo: string; status: "codeNeeded" }
+  | { status: "codeGone" }
+  | { status: "codeWrong" }
+  | { status: "notNeeded" }
+  | { status: "proven" }
+  | { status: "tooMany" };
+
+/** Where a code for whoever a letter is for would go. Null when it opens no child, or nothing reaches them. */
+export function findHolder({ personId, schoolId }: Invited) {
+  return workInSchool(schoolId, async ({ db, school }) => {
+    const person = await db.schoolPerson.findUnique({
+      include: {
+        children: { select: { id: true }, where: { maySee: true } },
+        contacts: { orderBy: { createdAt: "asc" } },
+      },
+      where: { id: personId },
+    });
+
+    const [contact] = person?.children.length
+      ? listWaysToReach({ channels: new Set(openChannels().keys()), contacts: person.contacts })
+      : [];
+
+    return person && contact
+      ? {
+          contact,
+          language: pickLanguage({ contacts: [contact], person, school }),
+          school: school.name,
+        }
+      : null;
+  });
+}
+
+const ANSWERS = {
+  gone: { status: "codeGone" },
+  right: { status: "proven" },
+  tooMany: { status: "tooMany" },
+  wrong: { status: "codeWrong" },
+} as const;
+
+/**
+ * A letter goes home in a child's bag, and an adult who may not see the child may be the one who opens it. So
+ * one that opens a child also asks for a code, sent to the phone or address the school has for whoever it's
+ * for. With none we can reach, the letter is all there is, and the office hands the risky ones over itself.
+ */
+export async function checkHolder({
+  code,
+  personId,
+  schoolId,
+}: Invited & { code: string | null }): Promise<HolderAnswer> {
+  const known = await findHolder({ personId, schoolId });
+
+  if (!known) {
+    return { status: "notNeeded" };
+  }
+
+  const { contact } = known;
+
+  if (code === null) {
+    const isSent = await sendCode(codeFor(contact), (made) =>
+      sendFamilyCode({ code: made, ...known }),
+    );
+
+    return isSent
+      ? { sentTo: hideAddress(contact.address), status: "codeNeeded" }
+      : { status: "tooMany" };
+  }
+
+  return ANSWERS[await tryCode(codeFor(contact), code)];
+}

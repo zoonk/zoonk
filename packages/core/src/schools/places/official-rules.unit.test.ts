@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { limitAiHelp } from "./ai-help";
-import { type AttendanceCount } from "./attendance";
+import { type AttendanceCount, countAttendance, getAttendanceShare } from "./attendance";
 import { countYear } from "./calendar";
 import { findDates } from "./date-rules";
 import { PLACE_FILES } from "./files";
 import { findPlace } from "./find-place";
-import { openYear } from "./open-year";
+import { matchTermChoice, openYear } from "./open-year";
 import { type SchoolChanges } from "./place-schema";
 import { ELSEWHERE, MISSED } from "./subject-mark";
 import { type SubjectYear } from "./year-outcome";
@@ -24,6 +24,7 @@ function open({ changes, code, year }: { changes?: SchoolChanges; code: string; 
 
 const BRAZIL = open({ code: "BR", year: 2027 });
 const TEXAS = open({ code: "US-TX", year: 2026 });
+const ENGLAND = open({ code: "GB-ENG", year: 2026 });
 
 function away({
   expected,
@@ -253,6 +254,36 @@ const TEXAN_STUDENTS: Case[] = [
   },
 ];
 
+const ENGLISH_STUDENTS: Case[] = [
+  {
+    attendance: away({ excused: 5, expected: 380 }),
+    decidedBy: "always",
+    grade: "5",
+    law: "No rule in England holds a child back a year",
+    name: "goes on when every mark is as expected",
+    outcome: "passed",
+    subjects: [subject("math", ["expected", "expected", "expected"])],
+  },
+  {
+    attendance: away({ expected: 380, unexcused: 190 }),
+    decidedBy: "always",
+    grade: "5",
+    law: "Working together to improve school attendance, paragraph 134: under 90% asks for help, not a repeat",
+    name: "goes on after half a year away, still working towards it",
+    outcome: "passed",
+    subjects: [subject("math", ["towards", "towards", "towards"])],
+  },
+  {
+    attendance: away({ expected: 250 }),
+    decidedBy: "always",
+    grade: "8",
+    law: "No rule in England holds a child back a year",
+    name: "arrives in the spring with nothing from the other school",
+    outcome: "passed",
+    subjects: [subject("math", [ELSEWHERE, "expected", "greater"])],
+  },
+];
+
 function finish({ rules, student }: { rules: YearRules; student: Case }) {
   const { because, councilMayDecide, credits, outcome } = getYearResult({ ...student, rules });
   return { council: councilMayDecide, credits, decidedBy: because[0]?.rule, outcome };
@@ -269,6 +300,43 @@ describe("who passes", () => {
 
   it.each(TEXAN_STUDENTS)("Texas: $name ($law)", (student) => {
     expect(finish({ rules: TEXAS, student })).toStrictEqual(toExpected(student));
+  });
+});
+
+describe("England", () => {
+  it.each(ENGLISH_STUDENTS)("$name ($law)", (student) => {
+    expect(finish({ rules: ENGLAND, student })).toStrictEqual(toExpected(student));
+  });
+
+  it("counts a day of illness, and never one the school was closed or a morning at another school", () => {
+    const count = countAttendance({
+      codes: ["I", "O", "L", "V", "Y4", "D"],
+      rules: ENGLAND,
+      taken: 10,
+    });
+
+    expect(count).toStrictEqual({ excused: 1, expected: 8, late: 1, leftOut: 0, unexcused: 1 });
+    expect(getAttendanceShare(count)).toBe(0.75);
+  });
+
+  it("asks for 380 sessions and calls its terms by their names", () => {
+    expect(countYear({ grade: "5", minutesADay: 390, rules: ENGLAND })).toMatchObject([
+      { need: 380, unit: "sessions" },
+    ]);
+
+    expect(ENGLAND.terms.map(({ name }) => name.en)).toStrictEqual([
+      "Autumn term",
+      "Spring term",
+      "Summer term",
+    ]);
+
+    const place = findPlace({ code: "GB-ENG" });
+
+    expect(matchTermChoice({ place, rules: ENGLAND })?.key).toBe("term");
+  });
+
+  it("keeps no student records until someone has read its privacy law", () => {
+    expect(findPlace({ code: "GB-ENG" }).privacy).toBeUndefined();
   });
 });
 

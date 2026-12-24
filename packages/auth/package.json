@@ -26,6 +26,7 @@
     "./cookies": "./src/cookies.ts",
     "./email-deletion-contract": "./src/email-deletion-contract.ts",
     "./email-signup-contract": "./src/email-signup-contract.ts",
+    "./email-style": "./src/email-style.ts",
     "./errors": "./src/errors.ts",
     "./google/service-account": "./src/google/service-account.ts",
     "./guests/guest-link-sink": "./src/guests/guest-link-sink.ts",

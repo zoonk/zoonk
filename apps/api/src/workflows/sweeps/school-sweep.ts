@@ -1,6 +1,7 @@
 import { splitEvenly } from "@zoonk/utils/split-evenly";
 import { settleEach } from "../_shared/workflow-report";
 import { forgetSchoolLists } from "../schools/forget-school-lists";
+import { writeOwedDrafts } from "../schools/school-drafts-workflow";
 import { tendSchoolBills } from "../schools/tend-school-bills";
 import { countSchoolsUseStep, listSchoolsToCountStep } from "./steps/sweep-steps";
 
@@ -25,6 +26,7 @@ export async function sweepSchools(): Promise<void> {
   await settleEach({
     bills: tendSchoolBills(),
     counts: countSchools(),
+    drafts: writeOwedDrafts(),
     lists: forgetSchoolLists(),
   });
 }

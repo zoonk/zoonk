@@ -1,6 +1,8 @@
+import { OfficeDay } from "@/components/absences/office-day";
 import { LeftSchool } from "@/components/app/left-school";
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { FamilyDay } from "@/components/family/family-day";
 import { LockedOut } from "@/components/keys/locked-out";
 import { AsksForMe } from "@/components/safety/asks-for-me";
 import { StudentToday } from "@/components/student-app/student-today";
@@ -41,7 +43,24 @@ async function readFirstDay({ areas, school }: CurrentSchool) {
 async function Today() {
   const mine = await getMySchools();
 
-  return mine?.kind === "student" ? <StudentToday /> : <StaffToday />;
+  if (mine?.kind === "student") {
+    return <StudentToday />;
+  }
+
+  const worksHere = mine?.schools.some(({ roles }) => roles.length > 0) ?? false;
+  const hasFamily = mine?.schools.some(({ isFamily }) => isFamily) ?? false;
+
+  if (hasFamily && !worksHere) {
+    return <FamilyDay isOnly />;
+  }
+
+  // A teacher's own children come under their day, from whichever school they go to.
+  return (
+    <div className="flex flex-col gap-12">
+      <StaffToday />
+      {hasFamily && <FamilyDay isOnly={false} />}
+    </div>
+  );
 }
 
 async function StaffToday() {
@@ -62,6 +81,7 @@ async function StaffToday() {
     <div className="flex flex-col gap-10">
       <LeftSchool />
       <LockedOut />
+      <OfficeDay schoolId={current.school.id} />
       {(answer.data.hasClasses || !firstDay) && <TeacherDay today={answer.data} />}
       {firstDay && (
         <FirstDay

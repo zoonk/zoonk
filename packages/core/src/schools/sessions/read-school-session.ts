@@ -4,7 +4,7 @@ import { digestToken, readSchoolSessionToken } from "./school-session-token";
 
 export type SchoolSessionRow = Pick<
   SchoolSession,
-  "deliveryId" | "id" | "keyId" | "kind" | "personId" | "schoolId"
+  "id" | "keyId" | "kind" | "personId" | "schoolId"
 >;
 
 /**
@@ -16,14 +16,7 @@ export async function readSchoolSession(request: Headers): Promise<SchoolSession
 
   return token
     ? prisma.schoolSession.findMany({
-        select: {
-          deliveryId: true,
-          id: true,
-          keyId: true,
-          kind: true,
-          personId: true,
-          schoolId: true,
-        },
+        select: { id: true, keyId: true, kind: true, personId: true, schoolId: true },
         where: { endsAt: { gt: new Date() }, tokenDigest: digestToken(token) },
       })
     : [];

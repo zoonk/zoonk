@@ -66,6 +66,24 @@ function isForOne({
   );
 }
 
+/** What they got or wrote, for as long as they may hear about one of the children it's for. */
+function isTheirCopy({
+  grant,
+  target: { id, message },
+}: {
+  grant: Extract<Grant, { audience: "recipient" }>;
+  target: FoundTarget;
+}): boolean {
+  const childIds = message?.showsMarks ? grant.seenIds : grant.childIds;
+
+  return (
+    message !== null &&
+    (message.recipientId === grant.personId || message.senderId === grant.personId) &&
+    (grant.onlyDeliveryId === null || grant.onlyDeliveryId === id) &&
+    message.childIds.some((childId) => childIds.includes(childId))
+  );
+}
+
 /** Whether what's asked about is within a grant's reach. `openClassIds` are the person's classes today. */
 export function reaches({
   grant,
@@ -78,16 +96,14 @@ export function reaches({
 }): boolean {
   const isAbout = (personId: string) => target.personId === personId;
 
+  const { message } = target;
+
   if (grant.audience === "recipient") {
-    return (
-      target.recipientId === grant.personId &&
-      (grant.onlyDeliveryId === null || grant.onlyDeliveryId === target.id) &&
-      (target.personId === null || grant.childIds.includes(target.personId))
-    );
+    return isTheirCopy({ grant, target });
   }
 
   // Another adult's copy of a message about the same child is that adult's own.
-  if (grant.audience !== "staff" && target.recipientId !== null) {
+  if (grant.audience !== "staff" && message !== null) {
     return false;
   }
 
@@ -99,14 +115,38 @@ export function reaches({
       : isAbout(own);
   }
 
-  const { reach } = grant;
+  if (target.ownerId !== null) {
+    return target.ownerId === grant.personId;
+  }
 
+  // What one of the staff and a family wrote each other is theirs, and not every colleague's with the child.
+  if (message?.senderId) {
+    const isTheirs = [message.senderId, message.recipientId].includes(grant.personId);
+
+    if (!isTheirs || target.personId === null) {
+      return isTheirs;
+    }
+  }
+
+  return coversPlace({ openClassIds, reach: grant.reach, target });
+}
+
+/** Whether a class, a school or a child of theirs is where it is. */
+function coversPlace({
+  openClassIds,
+  reach,
+  target,
+}: {
+  openClassIds: readonly string[];
+  reach: Extract<Grant, { audience: "staff" }>["reach"];
+  target: FoundTarget;
+}): boolean {
   if (reach.kind === "school") {
     return reach.schoolIds.includes(target.schoolId);
   }
 
   if (reach.kind === "student") {
-    return isAbout(reach.studentId);
+    return target.personId === reach.studentId;
   }
 
   // A person's own page is theirs to open while the child is in the class.

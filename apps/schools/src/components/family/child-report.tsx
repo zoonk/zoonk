@@ -1,0 +1,185 @@
+"use client";
+
+import { type getReport } from "@zoonk/core/schools/families/get-family";
+import { readName } from "@zoonk/core/schools/places/read-name";
+import { isMarked, toShare } from "@zoonk/core/schools/places/scale-values";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowIcon,
+  ListRowLink,
+  ListRowTitle,
+  ListRowTrailing,
+} from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { Meter, MeterFill } from "@zoonk/ui/components/meter";
+import { getTextDirection } from "@zoonk/utils/text-direction";
+import { FileTextIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { ResultText } from "../marks/mark-text";
+import { ReadAloudButton } from "./read-aloud-button";
+import { HomeIdea, SubjectName } from "./report-lines";
+
+type Report = NonNullable<
+  Extract<Awaited<ReturnType<typeof getReport>>, { data: unknown }>["data"]
+>;
+
+type Term = Report["terms"][number];
+type Subject = Term["subjects"][number];
+type Said = { language: string; words: string };
+
+/** What the teacher wrote, put in the reader's language when it's still the same comment. */
+function useSaid({ paper, words }: Report, term: Term | undefined) {
+  const told = words.find(({ termKey }) => termKey === term?.key);
+
+  const say = ({ comment, key }: Subject): Said | null => {
+    const line = told?.lines.find(({ subjectKey }) => subjectKey === key);
+
+    if (told && line && line.original === comment) {
+      return { language: told.writtenIn, words: line.words };
+    }
+
+    return comment ? { language: paper.language, words: comment } : null;
+  };
+
+  return { idea: told?.idea ? { language: told.writtenIn, words: told.idea } : null, say };
+}
+
+function SubjectReport({
+  name,
+  said,
+  scale,
+  subject: { key, value },
+}: {
+  name: string;
+  said: Said | null;
+  scale: Report["scale"];
+  subject: Subject;
+}) {
+  const share = isMarked(scale) && value !== null ? toShare({ scale, value }) : null;
+
+  return (
+    <li className="flex flex-col gap-2.5">
+      {said && (
+        <p
+          className="text-lg leading-snug font-medium wrap-anywhere whitespace-pre-line"
+          dir={getTextDirection(said.language)}
+          lang={said.language}
+        >
+          {said.words}
+        </p>
+      )}
+      {share !== null && (
+        <Meter className="h-2">
+          <MeterFill className="bg-success" share={share} />
+        </Meter>
+      )}
+      <span className="flex items-baseline justify-between gap-4">
+        <SubjectName name={name} subjectKey={key} />
+        {share !== null && (
+          <span className="text-sm">
+            <ResultText scale={scale} value={value} />
+          </span>
+        )}
+      </span>
+    </li>
+  );
+}
+
+/** How a child is doing, for a tired parent to read or hear: the newest term, one thing to do, the paper. */
+export function ChildReport({
+  backTo,
+  name,
+  personId,
+  report,
+}: {
+  backTo: string;
+  name: string;
+  personId: string;
+  report: Report;
+}) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+  const format = useFormatNumber();
+
+  const {
+    paper: { languages, words },
+    scale,
+    terms: [term],
+    tests,
+  } = report;
+
+  const { idea, say } = useSaid(report, term);
+  const subjects = term?.subjects ?? [];
+  const said = subjects.flatMap((subject) => say(subject) ?? []);
+  const heard = [...said, ...(idea ? [idea] : [])];
+
+  return (
+    <PlaceChildPage
+      readout={
+        heard[0] && (
+          <ReadAloudButton
+            language={heard[0].language}
+            lines={heard.map(({ words: line }) => line)}
+          />
+        )
+      }
+      back={{ href: backTo, label: name }}
+      className="gap-10"
+      measure="column"
+      title={t({
+        description: "The title of a family's page with how their child is doing at school.",
+        message: "How {name} is doing",
+        values: { name },
+      })}
+    >
+      {subjects.length > 0 && (
+        <ul className="flex flex-col gap-8">
+          {subjects.map((subject) => (
+            <SubjectReport
+              key={subject.id}
+              name={readName({ language: locale, languages, name: subject.name })}
+              said={say(subject)}
+              scale={scale}
+              subject={subject}
+            />
+          ))}
+        </ul>
+      )}
+      {idea && <HomeIdea {...idea} />}
+      {tests.length > 0 && (
+        <PageSection>
+          <PageSectionTitle>{t("Tests")}</PageSectionTitle>
+          <ListGroup>
+            {tests.map(({ assignmentId, outOf, points, title }) => (
+              <ListRow key={assignmentId}>
+                <ListRowContent>
+                  <ListRowTitle>{title}</ListRowTitle>
+                </ListRowContent>
+                <ListRowTrailing>
+                  {t("{points} of {all}", { all: format(outOf), points: format(points) })}
+                </ListRowTrailing>
+              </ListRow>
+            ))}
+          </ListGroup>
+        </PageSection>
+      )}
+      {term && (
+        <ListGroup>
+          <ListRowLink href={`/children/${personId}/report/paper`}>
+            <ListRowIcon>
+              <FileTextIcon aria-hidden="true" />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>{words.reportCard}</ListRowTitle>
+            </ListRowContent>
+          </ListRowLink>
+        </ListGroup>
+      )}
+    </PlaceChildPage>
+  );
+}

@@ -1,0 +1,84 @@
+"use client";
+
+import { lookForAlarmsAction } from "@/lib/message-actions";
+import { type seeAlarms } from "@zoonk/core/schools/absences/list-absences";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { safeAsync } from "@zoonk/utils/error";
+import { PhoneCallIcon } from "lucide-react";
+import { useExtracted, useFormatter } from "next-intl";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { type z } from "zod";
+import { useRing } from "./use-ring";
+
+type Alarms = z.output<typeof seeAlarms.output>["alarms"];
+
+const LOOK_AGAIN_MS = 15_000;
+
+/**
+ * A child whose family didn't know they're missing, on every page of whoever answers for the school. It rings
+ * until somebody takes it, since the office may be on another call with this open behind it.
+ */
+export function AlarmBar({ first, schoolId }: { first: Alarms; schoolId: string }) {
+  const t = useExtracted();
+  const format = useFormatter();
+  const router = useRouter();
+  const [alarms, setAlarms] = useState(first);
+  const known = useRef(new Set(first.map(({ absenceId }) => absenceId)));
+  const isRinging = alarms.some(({ isTaken }) => !isTaken);
+
+  useRing(isRinging);
+
+  const look = useEffectEvent(async () => {
+    const { data } = await safeAsync(() => lookForAlarmsAction(schoolId));
+
+    if (data) {
+      const isChanged =
+        data.alarms.length !== alarms.length ||
+        data.alarms.some(({ absenceId }) => !known.current.has(absenceId));
+
+      known.current = new Set(data.alarms.map(({ absenceId }) => absenceId));
+      setAlarms(data.alarms);
+
+      if (isChanged) {
+        router.refresh();
+      }
+    }
+  });
+
+  // It looks with the tab behind another one too: that's when it matters most.
+  useEffect(() => {
+    const timer = globalThis.setInterval(() => void look(), LOOK_AGAIN_MS);
+    return () => globalThis.clearInterval(timer);
+  }, []);
+
+  return (
+    alarms.length > 0 && (
+      <section
+        className="bg-warning text-foreground sticky top-0 z-40 -mx-(--page-gutter) flex items-center gap-3 px-(--page-gutter) py-3 dark:text-black"
+        data-slot="alarm-bar"
+        role="alert"
+      >
+        <PhoneCallIcon aria-hidden="true" className="size-5 shrink-0" />
+        <span className="min-w-0 flex-1 text-base font-semibold wrap-anywhere">
+          {t({
+            description:
+              "A child, or several, isn't at school and the family didn't know. Nobody knows where they are.",
+            message: "Where is {names}?",
+            values: {
+              names: format.list(
+                alarms.map(({ className, name }) => (className ? `${name} (${className})` : name)),
+              ),
+            },
+          })}
+        </span>
+        <EnterLink className="shrink-0" href={`/absences?school=${schoolId}`} size="lg">
+          {t({
+            description: "[button] Opens whom to call for a missing child.",
+            message: "Call now",
+          })}
+        </EnterLink>
+      </section>
+    )
+  );
+}

@@ -1,0 +1,286 @@
+import "server-only";
+import { DbNull } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import {
+  defineSchoolChange,
+  defineSchoolList,
+  defineSchoolRead,
+  refuse,
+} from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { getFullName } from "../day/shown-name";
+import { readAsks } from "../messages/message-asks";
+import { toJson } from "../work/to-json";
+import { pickInARow } from "./meeting-times";
+import { MEETING_WAYS } from "./offer-times";
+
+const onDelivery = z.strictObject({ deliveryId: uuidSchema() });
+const target = ({ deliveryId }: { deliveryId: string }) => ({ delivery: deliveryId });
+
+const timeSchema = z.object({ id: z.string(), startsAt: z.iso.datetime() });
+
+/** The meeting a message asks for: with whom, and about which child. */
+async function readAsked(db: SchoolsDb, deliveryId: string) {
+  const { message, personId } = await db.messageDelivery.findUniqueOrThrow({
+    include: { message: { include: { about: true } } },
+    where: { id: deliveryId },
+  });
+
+  const asks = readAsks(message.asks);
+
+  return asks?.kind === "meeting" && message.about
+    ? { adultId: personId, child: message.about, teacherId: asks.teacherId }
+    : null;
+}
+
+/** The times still free for the meeting one message asks for, and the one this family has. */
+export const seeMeetingTimes = defineSchoolRead({
+  area: "messages",
+  audiences: ["family"],
+  input: onDelivery,
+  name: "seeMeetingTimes",
+  output: z.object({
+    child: z.string(),
+    taken: timeSchema
+      .extend({ how: z.enum(MEETING_WAYS), place: z.string().nullable() })
+      .nullable(),
+    teacher: z.string(),
+    timeZone: z.string(),
+    times: z.array(timeSchema.extend({ how: z.enum(MEETING_WAYS) })),
+  }),
+  run: async ({ db, now, school }, { deliveryId }) => {
+    const asked = await readAsked(db, deliveryId);
+
+    const slots = asked
+      ? await db.meetingSlot.findMany({
+          orderBy: { startsAt: "asc" },
+          where: { startsAt: { gt: now }, teacherId: asked.teacherId },
+        })
+      : [];
+
+    const teacher = asked
+      ? await db.schoolPerson.findUnique({ where: { id: asked.teacherId } })
+      : null;
+
+    const taken = slots.find(({ childId }) => childId === asked?.child.id);
+    const way = z.enum(MEETING_WAYS);
+
+    return {
+      child: asked ? (asked.child.calledName ?? asked.child.givenName) : "",
+      taken: taken
+        ? {
+            how: way.parse(taken.how),
+            id: taken.id,
+            place: taken.place,
+            startsAt: taken.startsAt.toISOString(),
+          }
+        : null,
+      teacher: teacher ? getFullName(teacher) : "",
+      timeZone: school.timeZone,
+      times: slots
+        .filter(({ takenById }) => takenById === null)
+        .map(({ how, id, startsAt }) => ({
+          how: way.parse(how),
+          id,
+          startsAt: startsAt.toISOString(),
+        })),
+    };
+  },
+  target,
+});
+
+/** Takes a time for the meeting a message asks for, and gives back the one they had. */
+async function take({
+  adultId,
+  db,
+  deliveryId,
+  now,
+  slotId,
+}: {
+  adultId: string;
+  db: SchoolsDb;
+  deliveryId: string;
+  now: Date;
+  slotId: string | null;
+}): Promise<{ had: string | null; startsAt: string | null }> {
+  const asked = (await readAsked(db, deliveryId)) ?? refuse("notFound");
+  const { child, teacherId } = asked;
+
+  const had = await db.meetingSlot.findFirst({
+    where: { childId: child.id, startsAt: { gt: now }, teacherId },
+  });
+
+  if (slotId && slotId !== had?.id) {
+    const { count } = await db.meetingSlot.updateMany({
+      data: { childId: child.id, takenById: adultId },
+      where: { id: slotId, startsAt: { gt: now }, takenById: null, teacherId },
+    });
+
+    if (count === 0) {
+      return refuse("taken");
+    }
+  }
+
+  if (had && had.id !== slotId) {
+    await db.meetingSlot.update({
+      data: { childId: null, takenById: null },
+      where: { id: had.id },
+    });
+  }
+
+  const booked = slotId ? await db.meetingSlot.findUnique({ where: { id: slotId } }) : null;
+  const startsAt = booked?.startsAt.toISOString() ?? null;
+
+  await db.messageDelivery.update({
+    data: booked
+      ? { answer: toJson({ choice: startsAt, words: null }), answeredAt: now, openedAt: now }
+      : { answer: DbNull, answeredAt: null },
+    where: { id: deliveryId },
+  });
+
+  return { had: had?.startsAt.toISOString() ?? null, startsAt };
+}
+
+/**
+ * Books a time, moves to another one, or gives it back with null. The row itself is claimed, so of two
+ * families that press at once one gets it and the other hears that it's gone.
+ */
+export const bookMeeting = defineSchoolChange({
+  area: "messages",
+  audiences: ["family"],
+  input: onDelivery.extend({ slotId: uuidSchema().nullable() }),
+  name: "bookMeeting",
+  output: z.object({ startsAt: z.iso.datetime().nullable() }),
+  run: async ({ actor, db, now }, { deliveryId, slotId }) => {
+    const { had, startsAt } = await take({ adultId: actor.personId, db, deliveryId, now, slotId });
+    return { after: { startsAt }, before: { startsAt: had }, output: { startsAt } };
+  },
+  target,
+});
+
+const MOST_TOGETHER = 12;
+
+const suggestedSchema = z.object({
+  child: z.string(),
+  deliveryId: z.string(),
+  schoolId: z.string(),
+  slotId: z.string(),
+  startsAt: z.iso.datetime(),
+  teacher: z.string(),
+  timeZone: z.string(),
+});
+
+/**
+ * For a family that several teachers want to talk with: one time for each, on one trip. Empty when there's one
+ * meeting or none to book, or no evening fits them all.
+ */
+export const listMeetingsTogether = defineSchoolList({
+  area: "messages",
+  audiences: ["family"],
+  from: () => "everySchool",
+  input: z.strictObject({}),
+  name: "listMeetingsTogether",
+  output: z.array(suggestedSchema),
+  run: async ({ now, personIds, reach, schools }) => {
+    const rows = await reach.messageDelivery.findMany({
+      include: { message: { include: { about: true, sender: true } } },
+      orderBy: { createdAt: "desc" },
+      where: { answeredAt: null, message: { fromFamily: false }, personId: { in: [...personIds] } },
+    });
+
+    const asked = rows.flatMap(({ id, message, schoolId }) => {
+      const asks = readAsks(message.asks);
+
+      return asks?.kind === "meeting" && message.about && message.sender
+        ? [
+            {
+              child: message.about.calledName ?? message.about.givenName,
+              id,
+              key: `${message.about.id}:${asks.teacherId}`,
+              schoolId,
+              teacher: getFullName(message.sender),
+              teacherId: asks.teacherId,
+            },
+          ]
+        : [];
+    });
+
+    // A teacher who asked twice about one child wants one meeting.
+    const once = [...new Map(asked.map((one) => [one.key, one])).values()];
+
+    const slots = await reach.meetingSlot.findMany({
+      orderBy: { startsAt: "asc" },
+      where: {
+        startsAt: { gt: now },
+        takenById: null,
+        teacherId: { in: once.map(({ teacherId }) => teacherId) },
+      },
+    });
+
+    return schools.flatMap((school) => {
+      const here = once.filter(({ schoolId }) => schoolId === school.id);
+
+      const picks =
+        here.length > 1 && here.length <= MOST_TOGETHER
+          ? pickInARow(
+              here.map(({ id, teacherId }) => ({
+                id,
+                times: slots.filter((slot) => slot.teacherId === teacherId),
+              })),
+            )
+          : null;
+
+      return here.flatMap(({ child, id, schoolId, teacher }) => {
+        const time = picks?.get(id);
+
+        return time
+          ? [
+              {
+                child,
+                deliveryId: id,
+                schoolId,
+                slotId: time.id,
+                startsAt: time.startsAt.toISOString(),
+                teacher,
+                timeZone: school.timeZone,
+              },
+            ]
+          : [];
+      });
+    });
+  },
+});
+
+/** Books all of them with one tap, or none when somebody just took one. */
+export const bookTogether = defineSchoolChange({
+  area: "messages",
+  audiences: ["family"],
+  input: onDelivery.extend({
+    others: z
+      .array(z.strictObject({ deliveryId: uuidSchema(), slotId: uuidSchema() }))
+      .max(MOST_TOGETHER),
+    slotId: uuidSchema(),
+  }),
+  name: "bookTogether",
+  output: z.object({ booked: z.int() }),
+  run: async ({ actor, db, now }, { deliveryId, others, slotId }) => {
+    const theirs = await db.messageDelivery.count({
+      where: { id: { in: others.map((one) => one.deliveryId) }, personId: actor.personId },
+    });
+
+    if (theirs !== others.length) {
+      return refuse("notFound");
+    }
+
+    const all = [{ deliveryId, slotId }, ...others];
+
+    for (const one of all) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await take({ ...one, adultId: actor.personId, db, now });
+    }
+
+    return { after: { booked: all.length }, before: null, output: { booked: all.length } };
+  },
+  target,
+});

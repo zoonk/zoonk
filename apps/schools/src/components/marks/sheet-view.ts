@@ -1,0 +1,153 @@
+import { type Cell, addUpCells } from "@zoonk/core/schools/marks/cell";
+import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
+import { type TypedMark } from "@zoonk/core/schools/marks/typed-mark";
+import { type TermResult } from "@zoonk/core/schools/places/term-result";
+import { type MarkPlace, toMarkKey } from "./use-mark-saver";
+
+export type GradeColumn = SeenGrades["columns"][number];
+export type GradeStudent = SeenGrades["students"][number];
+
+type Typed = ReadonlyMap<string, { isFailed: boolean; typed: TypedMark }>;
+
+/** What the page read for one student in one column. */
+export function toSaved(cell: Cell | undefined): TypedMark {
+  if (!cell?.isTyped) {
+    return { is: "blank" };
+  }
+
+  return cell.state === "excused" || cell.value === null
+    ? { is: "excused" }
+    : { is: "mark", value: cell.value };
+}
+
+function applyTyped(cell: Cell, typed: TypedMark): Cell {
+  if (typed.is === "blank") {
+    // What filled itself comes back once the page is read again.
+    return cell.isTyped ? { ...cell, isTyped: false, state: "notYet", value: null } : cell;
+  }
+
+  return typed.is === "excused"
+    ? { ...cell, isTyped: true, state: "excused", value: null }
+    : { ...cell, isTyped: true, state: "given", value: typed.value };
+}
+
+/** The class with what was just typed over it, so every result adds up before anything is saved. */
+export function applyMine({
+  grades,
+  mine,
+}: {
+  grades: SeenGrades;
+  mine: Typed;
+}): readonly GradeStudent[] {
+  if (mine.size === 0) {
+    return grades.students;
+  }
+
+  const typed = grades.students.map((student) => ({
+    ...student,
+    cells: Object.fromEntries(
+      Object.entries(student.cells).map(([columnId, cell]) => {
+        const own = mine.get(toMarkKey({ columnId, enrollmentId: student.enrollmentId }));
+        return [columnId, own ? applyTyped(cell, own.typed) : cell];
+      }),
+    ),
+  }));
+
+  // By hand, a blank is a missing mark once somebody has theirs.
+  const begun = new Set(
+    grades.columns
+      .filter(
+        ({ id, kind }) =>
+          kind === "byHand" && typed.some(({ cells }) => cells[id]?.state === "given"),
+      )
+      .map(({ id }) => id),
+  );
+
+  return typed.map((student) => ({
+    ...student,
+    cells: Object.fromEntries(
+      Object.entries(student.cells).map(([columnId, cell]) => [
+        columnId,
+        cell.state === "notYet" && begun.has(columnId)
+          ? { ...cell, state: "missing" as const }
+          : cell,
+      ]),
+    ),
+  }));
+}
+
+/** What a student's term adds up to on screen. A closed one, or one from another school, is as it was saved. */
+export function toResult({
+  columns,
+  isClosed,
+  scale,
+  student,
+  termKey,
+}: {
+  columns: readonly GradeColumn[];
+  isClosed: boolean;
+  scale: SeenGrades["scales"][string] | null;
+  student: GradeStudent;
+  termKey: string;
+}): TermResult {
+  const term = student.terms[termKey];
+
+  if (isClosed || term?.where !== "here") {
+    return { missing: 0, value: term?.value ?? null };
+  }
+
+  return addUpCells({
+    cells: [
+      ...term.fromBefore,
+      ...columns.flatMap(({ id, isRecovery, weight }) => {
+        const cell = student.cells[id];
+        return cell && !isRecovery ? [{ cell, weight }] : [];
+      }),
+    ],
+    scale,
+  });
+}
+
+/** Students who owe a mark in a column a teacher fills by hand, and whom nobody asked for it yet. */
+export function findToAsk({
+  columns,
+  students,
+}: {
+  columns: readonly GradeColumn[];
+  students: readonly GradeStudent[];
+}): { column: GradeColumn; students: GradeStudent[] } | null {
+  return (
+    columns
+      .filter(({ kind }) => kind === "byHand")
+      .map((column) => ({
+        column,
+        students: students.filter(({ cells, hasLeft }) => {
+          const cell = cells[column.id];
+          return !hasLeft && cell?.state === "missing" && !cell.isAsked;
+        }),
+      }))
+      .find((asked) => asked.students.length > 0) ?? null
+  );
+}
+
+/** The first mark somebody still owes, reading down each column. */
+export function findFirstMissing({
+  columns,
+  students,
+}: {
+  columns: readonly GradeColumn[];
+  students: readonly GradeStudent[];
+}): MarkPlace | null {
+  for (const { id: columnId } of columns) {
+    const owing = students.find(({ cells, hasLeft }) => {
+      const state = cells[columnId]?.state;
+      return !hasLeft && (state === "missing" || state === "toCheck");
+    });
+
+    if (owing) {
+      return { columnId, enrollmentId: owing.enrollmentId };
+    }
+  }
+
+  return null;
+}

@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { get, put } from "@vercel/blob";
+import { put } from "@vercel/blob";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { type z } from "zod";
 import { type OwnFile } from "../../files/read-own-file";
@@ -11,6 +11,7 @@ import {
   runSchoolCapability,
 } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { openStoredFile } from "../messages/store-answer-file";
 import { addWorkFile } from "./hand-in";
 import { handInFor, seeWorkFile, seeWorkFolder } from "./hand-in-for";
 import { signWorkFile } from "./hand-in-task";
@@ -147,20 +148,5 @@ export async function readWorkFile({
     return { status: "notFound" };
   }
 
-  const result = await get(pathname, {
-    access: "private",
-    ifNoneMatch: ifNoneMatch ?? undefined,
-    ...getPrivateBlobStore(),
-  });
-
-  if (!result) {
-    return { status: "notFound" };
-  }
-
-  if (result.stream === null) {
-    return { etag: result.blob.etag, status: "notModified" };
-  }
-
-  const { contentType, etag } = result.blob;
-  return { contentType, etag, status: "ready", stream: result.stream };
+  return openStoredFile(pathname, ifNoneMatch);
 }

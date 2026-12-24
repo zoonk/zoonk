@@ -94,6 +94,7 @@ import { librarySearchTermsTask } from "./library-search-terms/task";
 import { liveConversationTask } from "./live-conversation/task";
 import { matchBrandProblemsTask } from "./match-brand-problems/task";
 import { matchListColumnsTask } from "./match-list-columns/task";
+import { matchSpokenAnswerTask } from "./match-spoken-answer/task";
 import { memberCoverageTask } from "./member-coverage/task";
 import { memoryExtractionTask } from "./memory-extraction/task";
 import { memoryGateTask } from "./memory-gate/task";
@@ -141,6 +142,7 @@ import { topicSkillNamesTask } from "./topic-skill-names/task";
 import { transcribeMaterialTask } from "./transcribe-material/task";
 import { transcribeSpeechTask } from "./transcribe-speech/task";
 import { translateExamWordsTask } from "./translate-exam-words/task";
+import { translateSchoolMessageTask } from "./translate-school-message/task";
 import { understandBrandNeedTask } from "./understand-brand-need/task";
 import { understandGoalTask } from "./understand-goal/task";
 import { unsafePromptTask } from "./unsafe-prompt/task";
@@ -152,9 +154,11 @@ import { writeBrandExplorerTask } from "./write-brand-explorer/task";
 import { writeBrandPageTask } from "./write-brand-page/task";
 import { writeClassQuestionsTask } from "./write-class-questions/task";
 import { writeFirstStopPracticeTask } from "./write-first-stop-practice/task";
+import { writeHomeIdeaTask } from "./write-home-idea/task";
 import { writeItemSetTask } from "./write-item-set/task";
 import { writeListeningSetTask } from "./write-listening-set/task";
 import { writeOpeningPathTask } from "./write-opening-path/task";
+import { writeReportCommentTask } from "./write-report-comment/task";
 import { writeSchoolClassTask } from "./write-school-class/task";
 import { writeTeamPathTask } from "./write-team-path/task";
 import { writeWritingPromptTask } from "./write-writing-prompt/task";
@@ -169,6 +173,9 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       writeClassQuestionsTask,
       reviewSchoolClassTask,
       readAsStudentTask,
+      translateSchoolMessageTask,
+      matchSpokenAnswerTask,
+      writeHomeIdeaTask,
     ],
   },
   {
@@ -190,6 +197,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       pickCompanyPagesTask,
       rewriteLessonLineTask,
       studentDangerTask,
+      writeReportCommentTask,
       writeBrandExplorerTask,
       writeBrandPageTask,
       writeBrandCultureTask,
