@@ -540,6 +540,7 @@ msgstr "이메일로 받은 코드"
 
 #: src/components/claim-code.tsx
 #: src/components/claim-form.tsx
+#: src/components/page-is-yours.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "계속하기"

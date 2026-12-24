@@ -1,10 +1,10 @@
 import { StepScreen } from "@zoonk/learn/company/step-screen";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { getExtracted } from "next-intl/server";
+import { useExtracted } from "next-intl";
 
 /** The claim before it's known whose page it is: its title, and the room of its fields. */
-export async function ClaimRoom() {
-  const t = await getExtracted();
+export function ClaimRoom() {
+  const t = useExtracted();
 
   return (
     <StepScreen
