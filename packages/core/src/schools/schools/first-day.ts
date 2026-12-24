@@ -68,30 +68,41 @@ export const seeFirstDay = defineSchoolRead({
   notOnPhone: "setup",
   output: firstDaySchema,
   run: async ({ db, now, school }) => {
-    const { confirmedAt } = await db.school.findUniqueOrThrow({
-      select: { confirmedAt: true },
-      where: { id: school.id },
-    });
+    const today = getSchoolDay({ now, timeZone: school.timeZone });
+
+    // None needs another, so they share a trip.
+    const [
+      { confirmedAt },
+      lastList,
+      newest,
+      agreements,
+      needsHelperFor,
+      subjectsWithHours,
+      isTeam,
+      students,
+    ] = await Promise.all([
+      db.school.findUniqueOrThrow({ select: { confirmedAt: true }, where: { id: school.id } }),
+      db.schoolImport.findFirst({
+        orderBy: { savedAt: "desc" },
+        select: { savedAt: true },
+        where: { state: "saved" },
+      }),
+      db.schoolYear.findFirst({ orderBy: { endsOn: "desc" }, where: { state: { not: "draft" } } }),
+      db.schoolAgreement.count({ where: { refusedAt: null } }),
+      findGoneHelper({ db, now, school }),
+      db.classSubject.count({
+        where: { meets: { not: [] }, schoolClass: { year: { state: "open" } } },
+      }),
+      hasTeam({ db, now }),
+      db.enrollment.count({ where: inClassFrom(db, today) }),
+    ]);
 
     // Some schools never want hours, or a student logging in, and shouldn't read about it for good.
     const isNew =
       school.kind === "school" &&
       (!confirmedAt || now.getTime() - confirmedAt.getTime() < NEW_FOR_DAYS * MS_PER_DAY);
 
-    const lastList = await db.schoolImport.findFirst({
-      orderBy: { savedAt: "desc" },
-      select: { savedAt: true },
-      where: { state: "saved" },
-    });
-
-    const today = getSchoolDay({ now, timeZone: school.timeZone });
-
-    const newest = await db.schoolYear.findFirst({
-      orderBy: { endsOn: "desc" },
-      where: { state: { not: "draft" } },
-    });
-
-    const isAccepted = (await db.schoolAgreement.count({ where: { refusedAt: null } })) > 0;
+    const isAccepted = agreements > 0;
 
     return {
       hasNoPlan: school.kind === "school" && school.plan.state === "none",
@@ -100,18 +111,14 @@ export const seeFirstDay = defineSchoolRead({
       isSolo: school.kind === "solo",
       isYearOver: newest !== null && newest.endsOn < today,
       needsAgreement: !school.isConfirmed && !isAccepted,
-      needsHelperFor: await findGoneHelper({ db, now, school }),
+      needsHelperFor,
       needsHelpers: isNew && school.keepsRecords && school.settings.helpers.length === 0,
-      needsHours:
-        isNew &&
-        (await db.classSubject.count({
-          where: { meets: { not: [] }, schoolClass: { year: { state: "open" } } },
-        })) === 0,
+      needsHours: isNew && subjectsWithHours === 0,
       needsRest: Boolean(
         school.keepsRecords && confirmedAt && lastList?.savedAt && lastList.savedAt < confirmedAt,
       ),
-      needsTeam: isNew && !(await hasTeam({ db, now })),
-      students: await db.enrollment.count({ where: inClassFrom(db, today) }),
+      needsTeam: isNew && !isTeam,
+      students,
     };
   },
   target: ({ schoolId }) => ({ school: schoolId }),
