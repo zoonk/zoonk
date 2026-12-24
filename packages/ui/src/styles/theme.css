@@ -399,7 +399,7 @@
   }
 }
 
-/* A picked chip (`CHOICE_CHIP_CLASS`): a soft fill in its line's place, which more contrast brings back. */
+/* A picked `Toggle` or choice chip: a soft fill in its line's place, which more contrast brings back. */
 @utility picked-chip {
   border-color: transparent;
   background-color: var(--selected-tint);
@@ -417,24 +417,15 @@
  */
 @utility person-marks {
   --person: --spacing(6);
-  --person-text: var(--text-2xs);
 
   &:has([data-slot="list-row-description"]):not(:has([data-slot="list-row-icon"])) {
     --person: --spacing(8);
-    --person-text: var(--text-xs);
   }
 
-  & [data-slot="list-row-leading"] [data-slot="avatar"] {
-    width: var(--person);
-    height: var(--person);
-  }
-
-  & [data-slot="list-row-leading"] [data-slot="avatar-fallback"] {
-    font-size: var(--person-text);
-  }
-
+  & [data-slot="list-row-leading"] [data-slot="avatar"],
   &:has([data-slot="list-row-leading"] [data-slot="avatar"]) [data-slot="list-row-icon"] {
     width: var(--person);
+    height: var(--person);
   }
 }
 
@@ -444,7 +435,7 @@
  */
 @utility question-bar-actions {
   @container bottom-bar (width < 18rem) {
-    &[data-slot="question-actions"] {
+    && {
       & > [data-size^="icon"],
       & > .contents > [data-size^="icon"] {
         --icon-size: min(1rem, 28px);
@@ -503,7 +494,7 @@
 
   @variant max-lg {
     @container bottom-bar (width < 18rem) {
-      &[data-slot="question-actions"] {
+      && {
         gap: 8px;
 
         & > [data-size^="icon"],
@@ -562,10 +553,7 @@
  * line's end. A form that only wraps a button (`contents`) is looked through.
  */
 @utility bar-actions {
-  & > :is(a, button):not(:where([data-size^="icon"], .soft-link)),
-  &
-    > :where(.contents:not([data-slot="bottom-bar-ask"]))
-    > :is(a, button):not(:where([data-size^="icon"], .soft-link)) {
+  & :is(a, button):not(:where([data-size^="icon"], .soft-link)) {
     gap: var(--control-gap);
     min-height: var(--control-height);
     font-size: var(--control-text);
@@ -577,8 +565,7 @@
   }
 
   @variant lg {
-    & > [data-enter],
-    & > .contents > [data-enter] {
+    & [data-enter] {
       flex-shrink: 0;
       min-width: --spacing(40);
     }

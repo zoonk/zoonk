@@ -4,7 +4,6 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { type AreaPracticeOutcome, usePracticeRun } from "../_utils/use-practice-run";
-import { DETAIL_PRIMARY_CLASS } from "./detail-page";
 import { EnterButton, EnterLink } from "./enter-button";
 import { PracticeOutcomeMessage } from "./practice-outcome-message";
 
@@ -39,12 +38,7 @@ export function FinishedBar({
         ask={ask}
         secondary={
           next && (
-            <Button
-              busy={isPending}
-              className="min-w-0 flex-none px-5"
-              onClick={practice}
-              variant="outline"
-            >
+            <Button busy={isPending} onClick={practice} variant="outline">
               {t({
                 description: "[action] Starts practice after a completed learning item.",
                 id: "practiceButton",
@@ -55,11 +49,9 @@ export function FinishedBar({
         }
       >
         {next ? (
-          <EnterLink className={DETAIL_PRIMARY_CLASS} href={next.href}>
-            {next.label}
-          </EnterLink>
+          <EnterLink href={next.href}>{next.label}</EnterLink>
         ) : (
-          <EnterButton busy={isPending} className={DETAIL_PRIMARY_CLASS} onClick={practice}>
+          <EnterButton busy={isPending} onClick={practice}>
             {t({
               description: "[action] Starts practice after a completed learning item.",
               id: "practiceButton",
