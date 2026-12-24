@@ -5937,8 +5937,8 @@ msgstr "{name} s’absente"
 
 #. Label over the first day somebody at work is out.
 #: src/components/people/away-sheet.tsx
-msgctxt "KbjUX8"
-msgid "First day away"
+msgctxt "-dNp-v"
+msgid "Away from"
 msgstr "Premier jour d’absence"
 
 #. Label over the day somebody who is away comes back to work.

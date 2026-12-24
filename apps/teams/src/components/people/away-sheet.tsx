@@ -59,7 +59,7 @@ function AwaySheet({
             <FieldLabel htmlFor={`${id}-from`}>
               {t({
                 description: "Label over the first day somebody at work is out.",
-                message: "First day away",
+                message: "Away from",
               })}
             </FieldLabel>
             <Input
