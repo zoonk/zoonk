@@ -46,6 +46,16 @@ export async function trackActivityMissions<Result>(write: () => Promise<Result>
   return result;
 }
 
+/**
+ * Internal: missions a write finished, counted only once `keep` is called, for a write that may still
+ * be rolled back.
+ */
+export async function deferFinishedMissions(write: () => Promise<unknown>): Promise<() => void> {
+  const finished = new Set<OnboardingMissionKey>();
+  await finishedInWrite.run(finished, write);
+  return () => noteFinishedMissions([...finished]);
+}
+
 /** Internal: missions a part of the tracked write that ran elsewhere, such as a workflow step, finished. */
 export function noteFinishedMissions(keys: readonly OnboardingMissionKey[]): void {
   const tracked = finishedInWrite.getStore();

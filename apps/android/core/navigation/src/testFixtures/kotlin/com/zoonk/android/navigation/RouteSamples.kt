@@ -8,6 +8,7 @@ val routeSamples: List<AppRoute> =
         AppRoute.Subject("biology"),
         AppRoute.Brands,
         AppRoute.Brand("halden-bikes"),
+        AppRoute.BrandCourse("halden-bikes", "quiet-chain"),
         AppRoute.Job("halden-bikes", "workshop-mechanic"),
         AppRoute.Ask("request-1"),
         AppRoute.Chapter("chapter-1"),

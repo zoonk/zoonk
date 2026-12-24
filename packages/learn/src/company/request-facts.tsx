@@ -3,6 +3,7 @@
 import { type BrandRequestView } from "@zoonk/core/brands/problems/brand-request-contract";
 import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { Fact, FactList } from "@zoonk/ui/patterns/company-page/step-screen";
 import { useExtracted } from "next-intl";
 import {
   ListGroup,
@@ -13,7 +14,6 @@ import {
   ListRowTitle,
 } from "../_components/list-group";
 import { PageSection, PageSectionTitle } from "../_components/page";
-import { Fact, FactList } from "./step-screen";
 
 type SentFile = BrandRequestView["files"][number];
 

@@ -10,32 +10,31 @@ import { type ProblemWords, listWords } from "./_utils/problem-words";
 export type { ProblemWords } from "./_utils/problem-words";
 
 export type BrandProblemDetail = ProblemSummary & {
-  /** The course that answers it. `isReady` once it has its lessons; null until someone asks for one. */
-  course: { id: string; isReady: boolean; title: string } | null;
+  /**
+   * The course that answers it. `isReady` once its lessons are named; null until someone asks for
+   * one. `isOnPage` while everyone finds it on the company's page.
+   */
+  course: { id: string; isOnPage: boolean; isReady: boolean; title: string } | null;
   /** The problems merged into this one, each of which can be taken out again. */
   merged: { id: string; title: string }[];
   /** The problem this one was merged into, which it counts under. */
   mergedInto: { id: string; title: string } | null;
-  /** Whether everyone sees it: `written` with the page for good, `added` by the team, or neither. */
-  onPage: "added" | "no" | "written";
   /** What it says beside its title, which anyone who picks it on the page gets. */
   summary: string | null;
 };
 
-const COURSE_SELECT = { archivedAt: true, id: true, outlineStatus: true, title: true } as const;
+const COURSE_SELECT = {
+  academyCourse: { select: { hiddenAt: true, original: { select: { hiddenAt: true } } } },
+  archivedAt: true,
+  id: true,
+  outlineStatus: true,
+  title: true,
+} as const;
 
-function toOnPage({
-  publishedAt,
-  starterPosition,
-}: {
-  publishedAt: Date | null;
-  starterPosition: number | null;
-}): BrandProblemDetail["onPage"] {
-  if (starterPosition !== null) {
-    return "written";
-  }
-
-  return publishedAt ? "added" : "no";
+function isOnPage(
+  place: { hiddenAt: Date | null; original: { hiddenAt: Date | null } | null } | null,
+): boolean {
+  return place !== null && (place.original ?? place).hiddenAt === null;
 }
 
 /**
@@ -111,13 +110,17 @@ export async function getBrandProblem({
     pages,
     problem: {
       course: course
-        ? { id: course.id, isReady: course.outlineStatus === "completed", title: course.title }
+        ? {
+            id: course.id,
+            isOnPage: isOnPage(course.academyCourse),
+            isReady: course.outlineStatus === "completed" || course.academyCourse !== null,
+            title: course.title,
+          }
         : null,
       id: row.id,
       language: row.language,
       merged: row.merged.map(({ id, title }) => ({ id, title })),
       mergedInto: row.mergedInto,
-      onPage: toOnPage(row),
       people: asked?.people ?? 0,
       summary: row.summary === row.title ? null : row.summary,
       tickets: asked?.tickets ?? 0,

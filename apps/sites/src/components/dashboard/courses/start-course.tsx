@@ -101,22 +101,3 @@ export function StartCourseRow() {
     </>
   );
 }
-
-/** The same, as an answer to who writes the first course. */
-export function StartCourseButton() {
-  const t = useExtracted();
-  const [open, setOpen] = useState(false);
-
-  return (
-    <>
-      <Button onClick={() => setOpen(true)} variant="ghost">
-        {t({
-          description:
-            "An answer to “Who writes your first course?”, beside “Zoonk” and “Your own AI”: the person reading writes it by hand.",
-          message: "You",
-        })}
-      </Button>
-      {open && <StartCourseForm onClose={() => setOpen(false)} />}
-    </>
-  );
-}

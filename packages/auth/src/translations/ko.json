@@ -1,4 +1,10 @@
 {
+  "brandClaimCodeDisclaimer": "요청하지 않으셨나요? 이 이메일을 무시하고 코드를 공유하지 마세요.",
+  "brandClaimCodeExpiry": "10분 후에 만료돼요.",
+  "brandClaimCodeIntro": "{domain} 페이지를 내 것으로 만드는 코드",
+  "brandClaimCodeSignsIn": "Zoonk에도 로그인돼요.",
+  "brandClaimCodeSubject": "{domain} 코드: {code}",
+  "brandWebsiteCodeIntro": "{domain}이 내 사이트임을 보여주는 코드",
   "checkoutMonthlyRenewal": "Plus는 해지할 때까지 매월 자동 갱신돼요. 설정 › 구독에서 언제든지 해지할 수 있어요.",
   "checkoutYearlyRenewal": "Plus는 해지할 때까지 매년 자동 갱신돼요. 설정 › 구독에서 언제든지 해지할 수 있어요.",
   "otpDisclaimer": "이 코드를 요청하지 않았다면 이 메일은 무시해도 돼요.",

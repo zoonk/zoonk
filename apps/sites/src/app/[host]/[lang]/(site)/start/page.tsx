@@ -1,6 +1,6 @@
 import { CompanyHome } from "@/components/company-home";
 import { HomeRoom } from "@/components/home-room";
-import { getCompanySite } from "@/lib/site";
+import { getCompanySite, hasAcademy } from "@/lib/site";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
@@ -12,7 +12,7 @@ export const metadata: Metadata = { robots: { follow: true, index: false } };
 async function Start() {
   const site = await getCompanySite();
 
-  if (site.state !== "ready") {
+  if (!hasAcademy(site)) {
     redirect({ href: "/", locale: await getAppLocale() });
   }
 

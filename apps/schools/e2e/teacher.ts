@@ -48,7 +48,7 @@ export async function signInTeacher({
   isPrincipal?: boolean;
   students?: number;
 }) {
-  const [{ id: userId }, schoolClass] = await Promise.all([
+  const [{ email, id: userId }, schoolClass] = await Promise.all([
     signInNewPerson({ baseURL, context, name: "Grace Lin" }),
     schoolClassFixture({ students }),
   ]);
@@ -85,7 +85,7 @@ export async function signInTeacher({
     },
   });
 
-  return schoolClass;
+  return { ...schoolClass, email };
 }
 
 /** A teacher whose class has math every day at 7:30, from a curriculum with a class ready for its first topic. */

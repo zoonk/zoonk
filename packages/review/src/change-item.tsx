@@ -5,6 +5,7 @@ import {
 import { Disclosure } from "@zoonk/ui/components/disclosure";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
+  EyeIcon,
   EyeOffIcon,
   MinusIcon,
   MoveVerticalIcon,
@@ -121,8 +122,10 @@ function ListChange({
 const PRESENCE_ICONS = {
   archived: MinusIcon,
   created: PlusIcon,
+  hidden: EyeOffIcon,
   removed: MinusIcon,
   restored: UndoIcon,
+  shown: EyeIcon,
 } as const;
 
 type OutlineLesson = Item<"outline">["lessons"][number];

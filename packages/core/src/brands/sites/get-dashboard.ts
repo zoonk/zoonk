@@ -8,7 +8,7 @@ import { getBrandReader } from "../_utils/brand-reader";
 import { getPersonName } from "../_utils/person-name";
 import { type BrandRole } from "../team/roles";
 import { requestSiteHost } from "./request";
-import { siteIdentity } from "./site-auth";
+import { siteAccount } from "./site-auth";
 
 export type BrandDashboard = {
   company: {
@@ -29,7 +29,7 @@ export type BrandDashboard = {
 async function hasAccountHere(): Promise<boolean> {
   const request = await headers();
   const host = requestSiteHost(request);
-  const account = host ? await siteIdentity({ host, request }) : null;
+  const account = host ? await siteAccount({ host, request }) : null;
   return account !== null && !account.user.isAnonymous;
 }
 

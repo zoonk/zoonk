@@ -4,6 +4,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
+import { getLearnerSession } from "../../users/get-session";
 import { beginBrandClaim } from "./claim";
 
 vi.unmock("../../users/get-session");
@@ -26,15 +27,10 @@ async function signIn(user: User, impersonatedBy: string | null = null) {
   account.mockResolvedValue({ session, user });
 }
 
-async function claimFrom(host: string, company: { id: string; slug: string }) {
+async function claimFrom(host: string, company: { id: string }) {
   vi.mocked(headers).mockResolvedValue(new Headers({ host }));
 
-  const { status } = await beginBrandClaim({
-    method: "dns",
-    organizationId: company.id,
-    slug: company.slug,
-  });
-
+  const { status } = await beginBrandClaim({ method: "dns", organizationId: company.id });
   return status;
 }
 
@@ -58,6 +54,32 @@ describe("Who may claim a company's page", () => {
     await expect(claimFrom(`${other.organization.slug}.zoonk.app`, organization)).resolves.toBe(
       "refused",
     );
+  });
+
+  it("lets whoever runs the website prove it at an address that isn't live, and mails nobody from there", async () => {
+    const [{ organization }, person] = await Promise.all([
+      brandSiteFixture({ site: { state: "draft" } }),
+      userFixture(),
+    ]);
+
+    const host = `${organization.slug}.zoonk.app`;
+    await signIn(person);
+
+    // Nothing else there knows them, since they aren't on the team.
+    vi.mocked(headers).mockResolvedValue(new Headers({ host }));
+
+    await expect(getLearnerSession()).resolves.toBeNull();
+    await expect(claimFrom(host, organization)).resolves.toBe("proof");
+
+    account.mockResolvedValue(null);
+
+    await expect(
+      beginBrandClaim({
+        email: `ana@${organization.domain}`,
+        method: "email",
+        organizationId: organization.id,
+      }),
+    ).resolves.toStrictEqual({ status: "hasOwner" });
   });
 
   it("refuses a guest, a banned account, staff acting as someone and an ended session", async () => {

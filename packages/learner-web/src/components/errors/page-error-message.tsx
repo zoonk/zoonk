@@ -1,7 +1,8 @@
 "use client";
 
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { BottomBar, BottomBarActions, FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { cn } from "@zoonk/ui/lib/utils";
 import { TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

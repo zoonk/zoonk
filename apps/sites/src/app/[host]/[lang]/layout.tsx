@@ -2,6 +2,7 @@ import { PrivatePageScript } from "@/components/private-page-script";
 import { SiteMessages } from "@/i18n/site-messages/site-messages";
 import { toCompany } from "@/lib/site";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
+import { InPageLinkHistory } from "@zoonk/learner-web/components/in-page-link-history";
 import { AuthChangeReload } from "@zoonk/learner-web/components/learner/auth-change-reload";
 import { LearnerSummarySync } from "@zoonk/learner-web/components/learner/learner-summary-sync";
 import { SignedInHintScript } from "@zoonk/learner-web/components/learner/signed-in-hint-script";
@@ -69,6 +70,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[host]/[lan
         <SiteMessages locale={locale}>{children}</SiteMessages>
         <HeldPressCommit />
         <AuthChangeReload />
+        <InPageLinkHistory />
         <Suspense fallback={null}>
           <LearnerSummarySync />
         </Suspense>

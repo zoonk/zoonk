@@ -113,7 +113,6 @@ export async function brandSiteFixture({
         language: "en",
         organizationId,
         productLines: [{ line: "Sends an invoice in a minute.", productId: product.id }],
-        question: "What's slowing down your invoices?",
       },
     }),
     prisma.brandProblem.create({
@@ -126,7 +125,6 @@ export async function brandSiteFixture({
         products: {
           create: { line: "It reminds customers for you.", position: 0, productId: product.id },
         },
-        starterPosition: 0,
         summary: "Customers pay late because invoices go out late or miss the due date.",
         title: PROBLEM,
         ...fixtureProvenance(),

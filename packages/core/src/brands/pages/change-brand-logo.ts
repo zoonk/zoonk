@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { type UnusableMark, readMark } from "../../images/read-mark";
 import { uploadImage } from "../../images/upload-image";
-import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
+import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { sitePageTags } from "../sites/get-site";
 
 /** Puts a picture an admin chose in every place the company's mark shows; null goes back to its initials. */
@@ -13,11 +13,11 @@ export async function changeBrandLogo({
 }: {
   image: Uint8Array | null;
   organizationId?: string;
-}): Promise<BrandRefusal | UnusableMark | { status: "subscriptionNeeded" } | { status: "saved" }> {
-  const editor = await getBrandEditor({ organizationId, role: "admin" });
+}): Promise<BrandRefusal | UnusableMark | { status: "saved" }> {
+  const actor = await getBrandActor({ organizationId, role: "admin" });
 
-  if (editor.status !== "ready") {
-    return editor;
+  if (actor.status !== "ready") {
+    return actor;
   }
 
   const read = image && (await readMark(image));
@@ -26,7 +26,7 @@ export async function changeBrandLogo({
     return read;
   }
 
-  const id = editor.organizationId;
+  const id = actor.organizationId;
   const uploaded = read && (await uploadImage({ fileName: `brands/${id}/logo.webp`, image: read }));
 
   if (uploaded?.error) {

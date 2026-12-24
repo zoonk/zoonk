@@ -3,13 +3,12 @@ import {
   ListGroup,
   ListRowContent,
   ListRowDescription,
-  ListRowLeading,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { getFormatter } from "next-intl/server";
+import { ProductLeading } from "./product-leading";
 
 type News = Awaited<ReturnType<typeof listSiteNews>>[number];
 
@@ -28,12 +27,19 @@ export async function formatReleaseDay({
   });
 }
 
-async function NewsRow({ current, item }: { current: boolean; item: News }) {
+async function NewsRow({
+  current,
+  item,
+  pictured,
+}: {
+  current: boolean;
+  item: News;
+  /** One of the list's products has a picture, so every row keeps room for its own. */
+  pictured: boolean;
+}) {
   return (
     <ListRowLink current={current} href={`/products/${item.product.slug}`}>
-      <ListRowLeading>
-        <ProductMark image={item.product.imageUrl} name={item.product.name} />
-      </ListRowLeading>
+      {pictured && <ProductLeading image={item.product.imageUrl} name={item.product.name} />}
       <ListRowContent className="py-3">
         <ListRowTitle>{item.name}</ListRowTitle>
         <ListRowDescription>{item.product.name}</ListRowDescription>
@@ -51,10 +57,12 @@ export function NewsList({
   highlight?: boolean;
   news: readonly News[];
 }) {
+  const pictured = news.some(({ product }) => product.imageUrl !== null);
+
   return (
     <ListGroup>
       {news.map((item, index) => (
-        <NewsRow current={highlight && index === 0} item={item} key={item.id} />
+        <NewsRow current={highlight && index === 0} item={item} key={item.id} pictured={pictured} />
       ))}
     </ListGroup>
   );

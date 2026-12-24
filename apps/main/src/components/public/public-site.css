@@ -1,6 +1,7 @@
 @import "@zoonk/learner-web/styles/theme.css";
 @import "@zoonk/ui/styles/posters.css";
 @import "@zoonk/ui/styles/site-frame.css";
+@import "@zoonk/ui/styles/site-footer.css";
 @import "@zoonk/ui/styles/site-pages.css";
 @import "./public-site.sources.css";
 
@@ -15,7 +16,7 @@
 
 /*
  * What only Main's public pages have: the menus and the home page's own pieces. What they share with
- * our other sites is `posters.css`, `site-frame.css` and `site-pages.css` in `@zoonk/ui`.
+ * our other sites is `posters.css`, `site-frame.css`, `site-footer.css` and `site-pages.css` in `@zoonk/ui`.
  */
 
 /* The header's word, or a menu's or a list's chip, for the page or the part of the site someone is on. */

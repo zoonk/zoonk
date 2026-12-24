@@ -2,7 +2,6 @@ import { PastChanges, WaitingChanges } from "@/components/dashboard/changes/chan
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { readyOrMissing, toSearchText } from "@/lib/dashboard-answer";
 import { listBrandChanges } from "@zoonk/core/brands/changes/list-brand-changes";
-import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -15,11 +14,10 @@ async function Changes({ searchParams }: Pick<Props, "searchParams">) {
   const query = await searchParams;
   const before = toSearchText(query.before);
 
-  const [t, waiting, history, { subscribed }] = await Promise.all([
+  const [t, waiting, history] = await Promise.all([
     getExtracted(),
     listBrandChanges({ show: "waiting" }).then(readyOrMissing),
     listBrandChanges({ after: before, show: "history" }).then(readyOrMissing),
-    getBrandDashboard().then(readyOrMissing),
   ]);
 
   if (waiting.changes.length === 0 && history.changes.length === 0) {
@@ -29,7 +27,7 @@ async function Changes({ searchParams }: Pick<Props, "searchParams">) {
   return (
     <>
       {!before && waiting.changes.length > 0 && <WaitingChanges changes={waiting.changes} />}
-      {history.changes.length > 0 && <PastChanges canUndo={subscribed} changes={history.changes} />}
+      {history.changes.length > 0 && <PastChanges changes={history.changes} />}
       {history.next && (
         <LearnLink
           className={buttonVariants({ variant: "outline" })}

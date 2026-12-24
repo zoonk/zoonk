@@ -19,6 +19,7 @@ export type StaffWrite = {
     | "giveContract"
     | "inviteSchoolLeaders"
     | "makeBrandPages"
+    | "remakeBrandPage"
     | "removeBrandPage"
     | "mergeSkill"
     | "nameBrandPage"

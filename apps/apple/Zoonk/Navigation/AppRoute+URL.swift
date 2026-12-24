@@ -37,8 +37,12 @@ enum AppLink: Equatable {
       query.first { $0.name == name }?.value.flatMap { $0.isEmpty ? nil : $0 }
     }
 
-    if path.count == 4, path[0] == "b", path[2] == "jobs" {
-      return .route(.job(slug: path[3], brandSlug: path[1]))
+    if path.count == 4, path[0] == "b" {
+      switch path[2] {
+      case "courses": return .route(.brandCourse(slug: path[3], brandSlug: path[1]))
+      case "jobs": return .route(.job(slug: path[3], brandSlug: path[1]))
+      default: break
+      }
     }
 
     let session = value("session")

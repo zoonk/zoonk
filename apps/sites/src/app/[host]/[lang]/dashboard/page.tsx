@@ -2,55 +2,89 @@ import { BillAlert } from "@/components/dashboard/billing/bill-alert";
 import { WaitingRow } from "@/components/dashboard/changes/waiting-row";
 import { DashboardRootPage } from "@/components/dashboard/dashboard-page";
 import { FreshHome } from "@/components/dashboard/fresh-home";
+import { HomeCards } from "@/components/dashboard/home-cards";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { TopProblem } from "@/components/dashboard/top-problem";
 import { WeeklyFinishers } from "@/components/dashboard/weekly-finishers";
+import { getAcademyName } from "@/lib/academy-name";
 import { readyOrMissing } from "@/lib/dashboard-answer";
+import { getMainLanguage } from "@/lib/site";
+import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
 import { getBrandHome } from "@zoonk/core/brands/numbers/get-brand-home";
+import { SETUP_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
-import { getSitePage } from "@zoonk/core/brands/sites/get-site";
+import { getRequestTeamSite, getSitePage } from "@zoonk/core/brands/sites/get-site";
+import { isPrivateSite } from "@zoonk/core/brands/sites/private-site";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { getStudyTimeZone } from "@zoonk/learner-web/lib/learner/learner-clock";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
-async function HomeContent() {
-  const timeZone = await getStudyTimeZone();
+function HomeFrame(
+  props: Pick<React.ComponentProps<typeof DashboardRootPage>, "children" | "title">,
+) {
+  return <DashboardRootPage className="gap-12" {...props} />;
+}
 
-  const [home, dashboard] = await Promise.all([
+async function HomeContent() {
+  const [locale, timeZone] = await Promise.all([getAppLocale(), getStudyTimeZone()]);
+
+  const [site, home, dashboard] = await Promise.all([
+    getRequestTeamSite(),
     getBrandHome({ timeZone }).then(readyOrMissing),
     getBrandDashboard().then(readyOrMissing),
   ]);
 
-  const { subscribed, topProblem, weeks } = home;
+  if (!site || isPrivateSite(site)) {
+    return redirect({ href: SETUP_PATH, locale });
+  }
+
+  const { cards, isNew, subscribed, topProblem, weeks } = home;
   const { company, person } = dashboard;
 
-  if (!topProblem && weeks.every((week) => week.people === 0)) {
-    const [language = "en"] = company.languages;
-    const page = await getSitePage({ language, organizationId: company.id });
+  const place = { language: getMainLanguage(site), organizationId: company.id };
 
+  const [t, title, { courses }, page] = await Promise.all([
+    getExtracted(),
+    getAcademyName({ company: company.name, locale }),
+    getAcademy(place),
+    getSitePage(place),
+  ]);
+
+  const pictures = { courses, example: page?.example ?? "" };
+
+  if (isNew) {
     return (
-      <FreshHome
-        address={company.address}
-        canManage={person.role !== "member"}
-        color={company.color}
-        example={page?.example ?? ""}
-        isOwner={person.role === "owner"}
-        logo={company.logo}
-        name={company.name}
-        question={page?.question ?? company.name}
-      />
+      <HomeFrame title={t("Your academy is live")}>
+        <FreshHome
+          address={company.address}
+          color={company.color}
+          course={courses[0]}
+          title={title}
+        />
+        {topProblem && (
+          <div className="max-w-column">
+            <TopProblem canWrite={subscribed} problem={topProblem} />
+          </div>
+        )}
+        <HomeCards cards={cards} {...pictures} />
+      </HomeFrame>
     );
   }
 
   return (
-    <div className="max-w-column flex flex-col gap-10">
-      <BillAlert />
-      {topProblem && <TopProblem canWrite={subscribed} problem={topProblem} />}
-      <WaitingRow />
-      <WeeklyFinishers weeks={weeks} />
-      {!subscribed && <SubscribeInvite isOwner={person.role === "owner"} />}
-    </div>
+    <HomeFrame title={t("Home")}>
+      <div className="max-w-column flex flex-col gap-10">
+        <BillAlert />
+        {topProblem && <TopProblem canWrite={subscribed} problem={topProblem} />}
+        <WaitingRow />
+        <WeeklyFinishers weeks={weeks} />
+        {!subscribed && <SubscribeInvite isOwner={person.role === "owner"} />}
+      </div>
+      <HomeCards cards={cards} {...pictures} />
+    </HomeFrame>
   );
 }
 
@@ -70,10 +104,14 @@ export default async function HomePage() {
   const t = await getExtracted();
 
   return (
-    <DashboardRootPage className="gap-10" title={t("Home")}>
-      <Suspense fallback={<HomeSkeleton />}>
-        <HomeContent />
-      </Suspense>
-    </DashboardRootPage>
+    <Suspense
+      fallback={
+        <HomeFrame title={t("Home")}>
+          <HomeSkeleton />
+        </HomeFrame>
+      }
+    >
+      <HomeContent />
+    </Suspense>
   );
 }

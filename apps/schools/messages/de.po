@@ -2300,9 +2300,9 @@ msgid "Not everything is sent yet"
 msgstr "Noch nicht alles gesendet"
 
 #: src/components/app/account-menu.tsx
-msgctxt "84R3sg"
-msgid "What you did with {names} is only on this phone. Logging out deletes it."
-msgstr "Was hier bei {names} passiert ist, ist nur auf diesem Handy. Beim Abmelden wird es gelöscht."
+msgctxt "RQp1pn"
+msgid "What you did with {names} is only on this phone. Log in here again within two days and it’s sent."
+msgstr "Was hier bei {names} passiert ist, ist nur auf diesem Handy. Bitte in den nächsten zwei Tagen hier wieder anmelden, dann wird es gesendet."
 
 #: src/components/app/account-menu.tsx
 msgctxt "r5QD8t"
@@ -11895,9 +11895,9 @@ msgid "To {name}"
 msgstr "An {name}"
 
 #: src/components/today/first-day.tsx
-msgctxt "6g-RkT"
-msgid "Invite your team"
-msgstr "Team einladen"
+msgctxt "Qhftfg"
+msgid "Invite your staff"
+msgstr "Personal einladen"
 
 #: src/components/today/first-day.tsx
 msgctxt "rUoEDo"
@@ -11929,12 +11929,6 @@ msgstr "Liste mitbringen"
 msgctxt "UcqipR"
 msgid "Your school is confirmed. Bring your whole list."
 msgstr "Ihre Schule ist bestätigt. Bringen Sie jetzt die ganze Liste mit."
-
-#. Opens the agreement on how a school's student records are kept.
-#: src/components/today/first-day.tsx
-msgctxt "JQ7FYn"
-msgid "Read it"
-msgstr "Lesen"
 
 #: src/components/today/first-day.tsx
 msgctxt "3pUEC8"
