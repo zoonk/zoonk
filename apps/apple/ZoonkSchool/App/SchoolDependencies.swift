@@ -11,13 +11,24 @@ final class SchoolDependencies {
   let cache: SchoolCache
   let client: SchoolsClient
   let secondStep: SecondStep
+  let waysIn: LiveWaysIn
+  let images: ImageLoader
+  let clock: SchoolClock
+  let today: TodayStore
 
-  init(client: SchoolsClient, people: any PeopleHereStoring) {
+  init(
+    client: SchoolsClient, people: any PeopleHereStoring, clock: SchoolClock = SchoolClock(),
+    fetch: @escaping ImageLoader.Fetch = { try await URLSession.shared.data(for: $0) }
+  ) {
     let sessions = SchoolSessions(api: LiveSchoolSessionAPI(client: client), store: people)
     self.client = client
     self.sessions = sessions
     secondStep = client.secondStep
     cache = SchoolCache(session: sessions)
+    waysIn = LiveWaysIn(client: client)
+    images = ImageLoader(apiBaseURL: client.baseURL, fetch: fetch)
+    self.clock = clock
+    today = TodayStore(client: client, cache: cache)
     // Whoever left can't prove anything anymore, and what waited for it is theirs.
     sessions.whenLeft { [secondStep] _ in secondStep.settle(passed: false) }
   }

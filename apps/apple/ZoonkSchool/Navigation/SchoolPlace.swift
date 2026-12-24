@@ -47,9 +47,9 @@ enum SchoolPlace: Hashable, CaseIterable {
     }
   }
 
-  @MainActor @ViewBuilder var root: some View {
+  @MainActor @ViewBuilder func root(for person: SchoolPerson) -> some View {
     switch self {
-    case .today: TodayScreen()
+    case .today: TodayScreen(person: person)
     case .subjects: SubjectsScreen()
     case .classes: ClassesScreen()
     case .messages: MessagesScreen()
