@@ -111,6 +111,7 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
     },
     {
       by: "company",
+      everyMonths: 12,
       for: { places: [MAINE] },
       from: [maine("1, 2 and 4")],
       id: "maine-notice",

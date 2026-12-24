@@ -67,6 +67,7 @@ export const usWorkViolenceCalifornia: Requirement = {
     },
     {
       by: "company",
+      everyMonths: 12,
       from: [law("(c)")],
       id: "written-plan",
       todo: { en: "Write a plan for each place", es: "Escribir un plan para cada lugar" },

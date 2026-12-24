@@ -7,6 +7,7 @@ const source = (article: string) => ({ article, text: NR_1.id });
 export const NR_TRAINING_ASKS = [
   {
     by: "company",
+    everyMonths: 24,
     from: [source("Anexo II, 3.1, 3.3 e 4.1")],
     id: "teaching-plan",
     todo: { en: "Write a plan of the course", pt: "Escrever o plano do curso" },

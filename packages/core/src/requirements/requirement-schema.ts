@@ -147,6 +147,8 @@ const personLineSchema = lineSchema.extend({
 /** What the company does itself. A lesson can teach it, and the company still does it. */
 const companyLineSchema = lineSchema.extend({
   by: z.literal("company"),
+  /** The text asks for it again after so many months, so a tick counts only that long. */
+  everyMonths: z.int().positive().optional(),
   /**
    * What we already keep that is this very thing, so nobody ticks it by hand. `part`: one of the card's `needs`, which
    * the company fills in before anybody takes the course. `record`: who was trained, when and by whom.

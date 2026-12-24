@@ -165,7 +165,9 @@ export const readRequired = defineTeamsRead({
       cardId: training.cardId,
       done,
       // They're for whoever runs training.
-      duties: runs ? listDuties({ card, coverage: { all, done }, facts, names: named, part }) : [],
+      duties: runs
+        ? listDuties({ card, coverage: { all, done }, facts, names: named, part, today })
+        : [],
       everyMonths: assignments.find(({ everyMonths }) => everyMonths)?.everyMonths ?? null,
       id: trainingId,
       isAsked: isAsked(company, training),

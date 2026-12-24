@@ -4,7 +4,7 @@ import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { lockTraining } from "../trainings/lock-training";
-import { isCompanyAsk } from "./_utils/duties";
+import { findCompanyAsk, isTickGood } from "./_utils/duties";
 import { getCompanyDay, toIsoDay } from "./_utils/today";
 import { readCompanyPart } from "./company-part";
 
@@ -22,21 +22,22 @@ export const tickDuty = defineTeamsChange({
     const { organizationId, personId } = actor;
     const training = await lockTraining(tx, { organizationId, trainingId });
     const card = training?.cardId ? findLawCard(training.cardId) : null;
-    const ask = card?.asks.filter((line) => isCompanyAsk(line)).find(({ id }) => id === askId);
+    const ask = card && findCompanyAsk(card, askId);
 
     if (!training || !card || !ask || training.state === "retired") {
       return notThere();
     }
 
+    const today = getCompanyDay(await db.teamsCompany.findFirstOrThrow(), now);
     const { ticks, ...part } = readCompanyPart(training);
     const { [askId]: before, ...others } = ticks;
+    const isTicked = before !== undefined && isTickGood(ask, { tick: before, today });
 
-    if (Boolean(before) === isDone) {
+    if (isTicked === isDone) {
       return refuse("already");
     }
 
-    const company = await db.teamsCompany.findFirstOrThrow();
-    const tick = { byId: personId, on: toIsoDay(getCompanyDay(company, now)) };
+    const tick = { byId: personId, on: toIsoDay(today) };
 
     await db.teamsTraining.updateMany({
       data: { companyFacts: { ...part, ticks: isDone ? { ...others, [askId]: tick } : others } },

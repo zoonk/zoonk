@@ -86,6 +86,7 @@ export const seeLawChange = defineTeamsRead({
       facts,
       names: await db.names.findMany({ where: { id: { in: listTickers(part) } } }),
       part,
+      today,
     });
 
     const isNewOn = (id: string, since: string) =>

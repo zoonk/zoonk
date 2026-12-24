@@ -98,6 +98,7 @@ export const usHarassmentNewYork: Requirement = {
     },
     {
       by: "company",
+      everyMonths: 12,
       from: [law("2-a(a) and 2-a(c)"), state("Languages, question 2")],
       id: "written-notice",
       todo: {
