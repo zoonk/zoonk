@@ -4,7 +4,7 @@ import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { EnterButton, EnterLink } from "../_components/enter-button";
-import { LimitMainLink, useHasWayOn } from "../_components/help-limit-notice";
+import { LimitLogInLink, LimitMainLink, useHasWayOn } from "../_components/help-limit-notice";
 import { OpeningWaitLine } from "../_components/opening-wait-line";
 import { ChangeSaveError } from "../_components/save-error";
 import { isLongStop, useStopTitle } from "../_components/stop-copy";
@@ -171,6 +171,7 @@ export function useTodayAction(): React.ReactNode {
 
     return hasWayOn(limit) ? (
       <TodayBar>
+        <LimitLogInLink limit={limit} />
         <LimitMainLink limit={limit} />
       </TodayBar>
     ) : null;

@@ -1,14 +1,15 @@
 "use client";
 
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
 import { EnterButton } from "../_components/enter-button";
 import { Eyebrow } from "../_components/eyebrow";
 import { CLEAR_OF_PINNED_ACTIONS_CLASS } from "../_components/pinned-actions";
 import { ChangeSaveError } from "../_components/save-error";
-import { TASK_WRAPPING_ACTION_CLASS, TaskActionBar, TaskActions } from "../_components/task-layout";
+import { OTHER_ACTION_CLASS, OTHER_ACTION_LINK_CLASS } from "../_components/task-action-class";
+import { TaskActionBar, TaskActions } from "../_components/task-layout";
 import { ignoreRepeatClick } from "../_utils/use-press-guard";
 import { OnboardingBarRow } from "./onboarding-bar";
 import {
@@ -290,19 +291,6 @@ export function OnboardingPrimaryButton({
   return <EnterButton {...props}>{children}</EnterButton>;
 }
 
-/**
- * Below `lg` the quiet action takes a line of its own over the main one in any bar's row. Its box
- * keeps its 44px to press, but it draws no edge, so the blank over and under its words is all the
- * room it needs: it takes the bar's room over it and the gap under it, and its words sit close and
- * even between the bar's top and the main action.
- */
-const OTHER_ACTION_CLASS = cn(
-  TASK_WRAPPING_ACTION_CLASS,
-  "text-muted-foreground max-lg:basis-full",
-  "max-lg:[:is([data-stacked],[data-slot=bottom-bar-actions])>&:first-child:not(:last-child)]:-mt-[max(16px,var(--page-gutter))]",
-  "max-lg:[:is([data-stacked],[data-slot=bottom-bar-actions])>&:first-child:not(:last-child)]:-mb-2",
-);
-
 /** The other action, before the main one and quiet beside it: Skip, Later, Play lesson 1, See plan. Never outlined. */
 export function OnboardingSecondaryButton({
   className,
@@ -320,6 +308,4 @@ export function OnboardingSecondaryButton({
 }
 
 /** A link drawn as the action beside the main one. */
-export const ONBOARDING_ACTION_LINK_CLASS = {
-  other: cn(buttonVariants({ size: "xl", variant: "ghost" }), OTHER_ACTION_CLASS),
-} as const;
+export const ONBOARDING_ACTION_LINK_CLASS = { other: OTHER_ACTION_LINK_CLASS } as const;

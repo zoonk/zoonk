@@ -27,7 +27,7 @@ struct BrandScreen: View {
     .loads(profile)
     .followVisit(visit)
     .barTitleAfterHero(name ?? "")
-    .visitorLogIn()
+    .offersLogIn()
   }
 }
 

@@ -275,6 +275,12 @@ msgctxt "d82w2J"
 msgid "Create a free account"
 msgstr "Crea un account gratuito"
 
+#: src/_components/create-account-link.tsx
+#: src/_components/subscribe-gate.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "Accedi"
+
 #. Under a chart of the person's own numbers. {file} is the name of the file they sent, like “sales.csv”.
 #: src/_components/data-note.tsx
 msgctxt "AZEEHw"
@@ -3727,7 +3733,6 @@ msgid "{days, plural, one {In # day} other {In # days}}"
 msgstr "{days, plural, one {Tra # giorno} other {Tra # giorni}}"
 
 #: src/exam/exam-hero.tsx
-#: src/onboarding/entry/guest-goal-gate.tsx
 #: src/session/session-shell.tsx
 #: src/shell/learn-bar.tsx
 #: src/shell/learn-navigation.tsx
@@ -9226,15 +9231,16 @@ msgid "We can’t teach {instrument} yet"
 msgstr "Non possiamo ancora insegnarti {instrument}"
 
 #: src/onboarding/entry/guest-goal-gate.tsx
-msgctxt "lMKRgM"
-msgid "Create a free account to start another goal"
-msgstr "Crea un account gratuito per iniziare un altro obiettivo"
+#: src/onboarding/understood/understood-screen.tsx
+msgctxt "XR04oI"
+msgid "More goals at once come with a free account"
+msgstr "Con un account gratuito puoi seguire più obiettivi insieme"
 
-#. Creating an account keeps the plan and progress the learner made as a guest.
+#. The plan and progress a guest made come with them, whether they create an account or log in to one.
 #: src/onboarding/entry/guest-goal-gate.tsx
 msgctxt "LCl_qZ"
 msgid "Without an account, you can follow one goal. Your plan and progress come with you."
-msgstr "Senza un account puoi seguire un solo obiettivo. Creandone uno, mantieni il tuo piano e i tuoi progressi."
+msgstr "Senza un account puoi seguire un solo obiettivo. Il tuo piano e i tuoi progressi restano con te."
 
 #: src/onboarding/entry/material-goal.ts
 msgctxt "6dvkek"
@@ -9391,9 +9397,9 @@ msgid "No more quick explanations today"
 msgstr "Hai esaurito le spiegazioni rapide di oggi"
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.2aNqX-"
-msgid "Without an account, you study one goal. Create a free account to start another."
-msgstr "Senza un account puoi seguire un solo obiettivo. Crea un account gratuito per iniziarne un altro."
+msgctxt "goalErrors.VsBcXM"
+msgid "Without an account, you study one goal."
+msgstr "Senza un account puoi seguire un solo obiettivo."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.9i5-dN"
@@ -10186,11 +10192,6 @@ msgstr "Per seguire più obiettivi insieme serve un abbonamento"
 msgctxt "TwH3p9"
 msgid "{count, plural, one {Pause another goal to start this one.} other {Pause another goal to start one of these.}}"
 msgstr "{count, plural, one {Metti in pausa un altro obiettivo per iniziare questo.} other {Metti in pausa un altro obiettivo per iniziare uno di questi.}}"
-
-#: src/onboarding/understood/understood-screen.tsx
-msgctxt "XR04oI"
-msgid "More goals at once come with a free account"
-msgstr "Con un account gratuito puoi seguire più obiettivi insieme"
 
 #: src/onboarding/understood/understood-screen.tsx
 msgctxt "An59dM"

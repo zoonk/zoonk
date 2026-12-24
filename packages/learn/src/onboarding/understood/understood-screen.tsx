@@ -8,7 +8,7 @@ import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onb
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
 import { useRef, useState, useTransition } from "react";
-import { CreateAccountLink } from "../../_components/create-account-link";
+import { AccountLinks } from "../../_components/create-account-link";
 import { EnterButton } from "../../_components/enter-button";
 import { GateWords, SubscribeGate } from "../../_components/subscribe-gate";
 import { GoalActions, GoalErrorMessage } from "../entry/goal-error";
@@ -157,7 +157,7 @@ function LockedGoalsNote({
   return (
     <div className="flex flex-col items-start gap-2">
       <GateWords title={t("More goals at once come with a free account")} />
-      {offersRemedy && <CreateAccountLink />}
+      {offersRemedy && <AccountLinks />}
     </div>
   );
 }

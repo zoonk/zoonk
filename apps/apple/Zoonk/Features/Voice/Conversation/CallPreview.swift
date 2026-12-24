@@ -168,6 +168,7 @@ struct CallPreview: View {
     if !paused {
       if let limited {
         if limited.needsAccount || limited.offersSubscription {
+          LimitLogIn(limit: limited)
           LimitWayOn(limit: limited).buttonStyle(.mainAction)
         }
       } else if lock != nil {

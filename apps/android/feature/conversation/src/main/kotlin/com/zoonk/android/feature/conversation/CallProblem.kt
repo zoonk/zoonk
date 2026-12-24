@@ -10,12 +10,14 @@ import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.feature.livecall.LiveCallFailure
+import com.zoonk.android.feature.subscription.LogInAction
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.LimitTier
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.comesBackLine
 import com.zoonk.android.ui.components.hasWayOn
 import com.zoonk.android.ui.components.limitLifted
@@ -51,7 +53,10 @@ internal fun CallProblem(
             // One call site whatever the action, so the message keeps its held title room when the day comes.
             Problem(title, actions.onClose, actions = {
                 if (!lifted && reached.hasWayOn && !reached.needsAccount) TrackShown(AnalyticsEvent.SubscriptionGateShown)
-                Button(onClick = onClick, modifier = Modifier.barAction()) { Text(stringResource(label)) }
+                TaskActions { main ->
+                    if (!lifted && reached.needsAccount) LogInAction(actions.onCreateAccount)
+                    Button(onClick = onClick, modifier = main) { Text(stringResource(label)) }
+                }
             }) { CallLimitMessage(reached, actions.onCreateAccount, actions.onSubscribe, inBar = true) }
         }
 
