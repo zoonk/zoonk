@@ -2,10 +2,9 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { isUuid } from "@zoonk/utils/uuid";
+import { getCompanyPageUrl } from "../../companies/company-page-url";
 import { type CompanyProduct, getToolEditor } from "../../companies/get-company-editor";
 import { type BrandRefusal } from "../_utils/brand-actor";
-import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
-import { siteUrl } from "../sites/site-url";
 import { type BrandCapability, type CapabilityRefusal } from "./define-capability";
 
 /** An id no company has, so an unknown name is refused exactly like someone else's company. */
@@ -20,7 +19,7 @@ const OTHER_PRODUCT: Record<CompanyProduct, string> = {
 export type RunRefusal =
   | BrandRefusal
   | (CapabilityRefusal & { reviewUrl?: string })
-  | { billingUrl: string; status: "subscriptionNeeded" };
+  | { billingUrl: string; product: CompanyProduct; status: "subscriptionNeeded" };
 
 export type RunResult = RunRefusal | { data: unknown; status: "ok" };
 
@@ -57,17 +56,14 @@ export async function runBrandCapability({
     return actor;
   }
 
-  const { product, slug, subscribed, userId } = actor;
+  const { product, subscribed, userId } = actor;
 
   if (!products.includes(product)) {
     return { message: OTHER_PRODUCT[product], status: "notFound" };
   }
 
   if (!open && !subscribed) {
-    return {
-      billingUrl: siteUrl({ path: DASHBOARD_PATHS.billing, slug }),
-      status: "subscriptionNeeded",
-    };
+    return { billingUrl: getCompanyPageUrl(actor, "bill"), product, status: "subscriptionNeeded" };
   }
 
   const result = await run(actor, input);
@@ -84,6 +80,6 @@ export async function runBrandCapability({
   );
 
   return result.status === "tooManyWaiting"
-    ? { ...result, reviewUrl: siteUrl({ path: DASHBOARD_PATHS.changes, slug }) }
+    ? { ...result, reviewUrl: getCompanyPageUrl(actor, "changes") }
     : result;
 }
