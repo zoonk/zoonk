@@ -111,10 +111,9 @@ model PracticeRun {
   ending         PracticeEnding?
   /// The marks with their own words, the moment it turned and the one thing to try.
   result         Json?
-  /// The one it goes back into, and the line it goes on from.
+  /// The one it goes back into.
   copiedFromId   String?         @map("copied_from_id") @db.Uuid
   copiedFrom     PracticeRun?    @relation("Copies", fields: [copiedFromId], references: [id], onDelete: SetNull)
-  copiedFromLine Int?            @map("copied_from_line")
   createdAt      DateTime        @default(now()) @map("created_at")
   updatedAt      DateTime        @default(now()) @updatedAt @map("updated_at")
   copies         PracticeRun[]   @relation("Copies")

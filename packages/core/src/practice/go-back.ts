@@ -26,7 +26,12 @@ export const goBackInPractice = defineOwnChange({
 
     const opened = await openRun({
       actor,
-      copied: { fromId: runId, lines: before, mood, position },
+      copied: {
+        fromId: runId,
+        lines: before,
+        mood,
+        ...(!run.situationId && { since: run.createdAt }),
+      },
       data: { channel: run.channel, situationId: run.situationId, workId: run.workId },
       db,
       now,

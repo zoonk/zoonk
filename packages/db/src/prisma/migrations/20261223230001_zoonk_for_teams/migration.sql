@@ -184,7 +184,6 @@ CREATE TABLE "practice_runs" (
     "ending" "PracticeEnding",
     "result" JSONB,
     "copied_from_id" UUID,
-    "copied_from_line" INTEGER,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 

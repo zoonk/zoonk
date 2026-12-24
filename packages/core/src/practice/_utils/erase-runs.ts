@@ -21,7 +21,7 @@ export async function eraseRuns(
   await db.practiceLine.deleteMany({ where: { runId: free } });
 
   await db.practiceRun.updateMany({
-    data: { copiedFromLine: null, ending: "dropped", mood: 0, page: {}, result: {} },
+    data: { ending: "dropped", mood: 0, page: {}, result: {} },
     where: { id: free },
   });
 

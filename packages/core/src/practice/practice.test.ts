@@ -293,6 +293,46 @@ describe("a practice", () => {
     });
   });
 
+  it("keeps the day of each word somebody goes back over, and of a page of their own", async () => {
+    const writer = as("writer");
+    const said = new Date(Date.now() - 29 * MS_PER_DAY);
+    const runId = await writer.open();
+    await writer.talk(runId, "When do you need it?");
+    await writer.talk(runId, RUDE);
+    const ofRun = { where: { runId } };
+    await prisma.practiceLine.updateMany({ data: { createdAt: said }, ...ofRun });
+
+    const goBack = async () => {
+      const back = await writer.own(() =>
+        runOwn({
+          capability: goBackInPractice,
+          company: writer.company,
+          sent: { position: 3, runId },
+        }),
+      );
+
+      const copyId = back.status === "ready" ? back.data.runId : "";
+
+      return prisma.practiceRun.findUniqueOrThrow({
+        include: { lines: true },
+        where: { id: copyId },
+      });
+    };
+
+    const ofCompany = await goBack();
+
+    await prisma.practiceRun.update({
+      data: { createdAt: said, situationId: null },
+      where: { id: runId },
+    });
+
+    const ofTheirOwn = await goBack();
+
+    expect(ofCompany.lines.map(({ createdAt }) => createdAt)).toStrictEqual([said, said, said]);
+    expect(ofCompany.createdAt.getTime()).toBeGreaterThan(said.getTime());
+    expect(ofTheirOwn.createdAt).toStrictEqual(said);
+  });
+
   it("writes the end once, and again without a line they never said", async () => {
     const elena = as("elena");
     const runId = await elena.open();

@@ -16,8 +16,8 @@ type Copied = {
   fromId: string;
   lines: readonly RunLine[];
   mood: number;
-  /** The line it goes on from. */
-  position: number;
+  /** When one of somebody's own was first written: its page goes 30 days after that, in a copy too. */
+  since?: Date;
 };
 
 /** Only one is open at a time, for each person: the one they left closes when another starts. */
@@ -60,9 +60,9 @@ export async function openRun({
     data: {
       ...data,
       copiedFromId: copied?.fromId ?? null,
-      copiedFromLine: copied?.position ?? null,
       mood,
       page,
+      ...(copied?.since && { createdAt: copied.since }),
     },
   });
 
@@ -70,7 +70,8 @@ export async function openRun({
 
   if (copied) {
     await db.practiceLine.createMany({
-      data: copied.lines.map(({ heard, mood: moodAfter, side, words }, position) => ({
+      data: copied.lines.map(({ createdAt, heard, mood: moodAfter, side, words }, position) => ({
+        createdAt,
         mood: moodAfter,
         position,
         runId: run.id,
