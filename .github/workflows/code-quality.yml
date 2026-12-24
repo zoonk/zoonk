@@ -68,6 +68,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
+      # Made up. Without one, a page that asks who is signed in stops there, and nothing after it is checked.
+      BETTER_AUTH_SECRET: only-for-this-build-and-never-deployed
       NEXT_PUBLIC_APP_DOMAIN: localhost:3000
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
