@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,6 +26,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Readout
@@ -134,17 +134,17 @@ private fun AskRow(
             Quiet(name, Modifier.widthIn(max = 120.dp))
         }
         doubt.piece?.let { Paper(it, stringResource(R.string.school_tests_row)) }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            LETTERS.take(doubt.bubbles).forEachIndexed { choice, letter ->
-                OutlinedButton(onClick = { model.onRow(doubt.number, choice) }, Modifier.weight(1f).widthIn(min = 56.dp)) {
-                    Text(letter.toString())
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LETTERS.take(doubt.bubbles).forEachIndexed { choice, letter ->
+                    OutlinedButton(onClick = { model.onRow(doubt.number, choice) }, Modifier.weight(1f)) { Text(letter.toString()) }
                 }
             }
-            OutlinedButton(onClick = { model.onRow(doubt.number, null) }, Modifier.weight(1f)) {
-                Text(stringResource(R.string.school_tests_blank), maxLines = 1)
+            OutlinedButton(onClick = { model.onRow(doubt.number, null) }, Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.school_tests_blank))
             }
         }
-        TextButton(onClick = model::onForget) { Text(stringResource(R.string.school_tests_again)) }
+        TextButton(onClick = model::onForget, edge = ButtonEdge.Start) { Text(stringResource(R.string.school_tests_again)) }
     }
 }
 
@@ -162,7 +162,7 @@ private fun AskOwner(
         SelectionChips(Modifier.semantics { contentDescription = label }) {
             students.forEach { SelectionChip(it.name.short, selected = false, onClick = { model.onOwner(it.enrollmentId) }) }
         }
-        TextButton(onClick = model::onForget) { Text(stringResource(R.string.school_tests_skip)) }
+        TextButton(onClick = model::onForget, edge = ButtonEdge.Start) { Text(stringResource(R.string.school_tests_skip)) }
     }
 }
 

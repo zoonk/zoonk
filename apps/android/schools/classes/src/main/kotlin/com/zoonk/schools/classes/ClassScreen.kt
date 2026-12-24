@@ -290,9 +290,11 @@ private fun NoteFace(
     val label = stringResource(R.string.school_note_about, student.name.full)
     Box(
         Modifier
+            // The room around it to tap goes past the page's edge, so the face itself starts on it.
+            .offset(x = (FACE - TAP) / 2)
             .clip(CircleShape)
             .clickable(role = Role.Button, onClick = onNote)
-            .size(48.dp)
+            .size(TAP)
             .semantics { contentDescription = label },
         Alignment.Center,
     ) {
@@ -309,6 +311,7 @@ private fun NoteFace(
 }
 
 private val FACE = 36.dp
+private val TAP = 48.dp
 
 /** What everyone with them must know. */
 @Composable

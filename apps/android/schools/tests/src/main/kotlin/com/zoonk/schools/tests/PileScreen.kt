@@ -47,6 +47,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
@@ -55,6 +56,9 @@ import com.zoonk.schools.ui.SavedOnPhone
 import com.zoonk.android.R as ZoonkR
 
 private val PANEL = 360.dp
+
+/** Room for whose test was read and how it went, so the camera's picture stays where it is from one sheet to the next. */
+private val LEAST_PANEL = 208.dp
 
 /**
  * A pile of tests through the phone, one after another with no tapping. It stops only for a mark it isn't sure of or a sheet with no
@@ -109,7 +113,10 @@ internal fun PileScreen(
             }
             val panel: @Composable (Modifier) -> Unit = { modifier ->
                 Column(
-                    modifier.verticalScroll(rememberScrollState()).padding(20.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    modifier.verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 20.dp).semantics {
+                        liveRegion =
+                            LiveRegionMode.Polite
+                    },
                     Arrangement.spacedBy(20.dp),
                 ) {
                     NowRead(book, asked, model, isWaiting = !isAllRead && !model.isReadingFile, read.unread)
@@ -141,7 +148,7 @@ internal fun PileScreen(
                     Column {
                         camera(Modifier.weight(1f).fillMaxWidth())
                         // Large text never covers the camera whole.
-                        panel(Modifier.fillMaxWidth().heightIn(max = this@BoxWithConstraints.maxHeight * 0.6f))
+                        panel(Modifier.fillMaxWidth().heightIn(min = LEAST_PANEL, max = this@BoxWithConstraints.maxHeight * 0.6f))
                     }
                 }
             }
