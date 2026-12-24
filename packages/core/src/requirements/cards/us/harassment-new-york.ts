@@ -115,8 +115,8 @@ export const usHarassmentNewYork: Requirement = {
       id: "receipt",
       since: RECEIPTS_START,
       todo: {
-        en: "Keep a signed receipt from each person",
-        es: "Guardar un recibo firmado de cada persona",
+        en: "Keep a signed receipt for the training too",
+        es: "Guardar también un recibo firmado de la capacitación",
       },
       words: {
         en: "From each person, a signed and dated receipt for the policy and what the training says, on paper or on a screen, that confirms it came in their language",
