@@ -30,8 +30,15 @@ export async function listLessonsOfItems({
       });
 }
 
-/** The lessons a teacher gave the whole class, and those of what the class diary says was taught. */
-export async function listClassLessons({ classSubjectId, db }: ClassSubjectOf): Promise<string[]> {
+/**
+ * The lessons a teacher gave the whole class, and those of what the class diary says was taught. All of them,
+ * or only those from a moment on.
+ */
+export async function listClassLessons({
+  classSubjectId,
+  db,
+  since,
+}: ClassSubjectOf & { since?: Date }): Promise<string[]> {
   const given = await db.assignment.findMany({
     distinct: ["lessonId"],
     orderBy: { createdAt: "asc" },
@@ -41,12 +48,18 @@ export async function listClassLessons({ classSubjectId, db }: ClassSubjectOf): 
       enrollmentIds: { isEmpty: true },
       givenById: { not: null },
       kind: "lesson",
+      ...(since && { createdAt: { gt: since } }),
     },
   });
 
   const sessions = await db.classSession.findMany({
     select: { taughtItemIds: true },
-    where: { classSubjectId, state: "taught", taughtItemIds: { isEmpty: false } },
+    where: {
+      classSubjectId,
+      state: "taught",
+      taughtItemIds: { isEmpty: false },
+      ...(since && { day: { gt: since } }),
+    },
   });
 
   const taught = await listLessonsOfItems({

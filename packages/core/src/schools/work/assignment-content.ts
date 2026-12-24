@@ -80,6 +80,12 @@ const questionsSchema = z
     }
   });
 
+/** A test its teacher is still making, which may have no question yet. Its versions are made when it's given. */
+export const testDraftSchema = z.strictObject({
+  questions: z.array(givenQuestionSchema),
+  versions: z.strictObject({}),
+});
+
 const rubricRowSchema = z.strictObject({
   criterion: z.string(),
   description: z.string(),

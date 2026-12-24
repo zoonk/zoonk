@@ -124,17 +124,19 @@ describe("a test's clock", () => {
   });
 
   it("waits through a power cut, and never past the moment it closes for everyone", () => {
-    const clock = { endsAt: at("15:30:00"), seenAt: at("15:10:00") };
+    const clock = { awayMs: 0, endsAt: at("15:30:00"), seenAt: at("15:10:00") };
 
-    expect(moveClock({ clock, closesAt, now: at("15:21:00") }).endsAt).toStrictEqual(
-      at("15:40:00"),
-    );
+    expect(moveClock({ clock, closesAt, now: at("15:21:00") })).toStrictEqual({
+      awayMs: 11 * 60_000,
+      endsAt: at("15:40:00"),
+      seenAt: at("15:21:00"),
+    });
 
     expect(moveClock({ clock, closesAt, now: at("15:55:00") }).endsAt).toStrictEqual(closesAt);
   });
 
   it("doesn't start again once it has run out", () => {
-    const clock = { endsAt: at("15:30:00"), seenAt: at("15:30:10") };
+    const clock = { awayMs: 0, endsAt: at("15:30:00"), seenAt: at("15:30:10") };
 
     expect(moveClock({ clock, closesAt, now: at("15:50:00") }).endsAt).toStrictEqual(
       at("15:30:00"),

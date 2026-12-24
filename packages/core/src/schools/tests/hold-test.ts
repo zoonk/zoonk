@@ -4,16 +4,20 @@ import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import {
   type AssignmentContent,
-  FIRST_VERSION,
   type GivenQuestion,
-  assignmentContentSchemas,
   readAssignmentContent,
+  testDraftSchema,
 } from "../work/assignment-content";
-import { makeVersion } from "../work/make-version";
 import { toJson } from "../work/to-json";
 import { readTestRules } from "./test-rules";
 
 export type TestContent = AssignmentContent<"test">;
+
+function readContent({ content, isGiven }: { content: unknown; isGiven: boolean }): TestContent {
+  return isGiven
+    ? readAssignmentContent({ content, kind: "test" })
+    : testDraftSchema.parse(content);
+}
 
 export async function readTest(db: Pick<SchoolsDb, "assignment">, assignmentId: string) {
   const row = await db.assignment.findUniqueOrThrow({
@@ -21,10 +25,12 @@ export async function readTest(db: Pick<SchoolsDb, "assignment">, assignmentId: 
     where: { id: assignmentId },
   });
 
+  const isGiven = row.givenById !== null;
+
   return row.kind === "test"
     ? {
-        content: readAssignmentContent({ content: row.content, kind: "test" }),
-        isGiven: row.givenById !== null,
+        content: readContent({ content: row.content, isGiven }),
+        isGiven,
         row,
         rules: readTestRules(row.rules),
       }
@@ -45,22 +51,8 @@ export async function holdDraftTest(db: SchoolsDb, assignmentId: string): Promis
   return test.isGiven ? refuse("given") : test;
 }
 
-/** A test as its teacher is making it: its questions in order, in the one version there is so far. */
-export function toDraftContent({
-  assignmentId,
-  questions,
-}: {
-  assignmentId: string;
-  questions: readonly GivenQuestion[];
-}) {
-  return toJson(
-    assignmentContentSchemas.test.parse({
-      questions,
-      versions: {
-        [FIRST_VERSION]: makeVersion({ assignmentId, letter: FIRST_VERSION, questions }),
-      },
-    }),
-  );
+export function toDraftContent(questions: readonly GivenQuestion[]) {
+  return toJson(testDraftSchema.parse({ questions, versions: {} }));
 }
 
 export function newQuestionId(): string {

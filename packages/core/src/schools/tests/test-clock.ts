@@ -1,17 +1,32 @@
-import { MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
+import { type Work } from "@zoonk/db";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
+import { z } from "zod";
+import { BEAT_MS } from "./test-rules";
 
-/** How often a page with a test open says it's there. */
-export const BEAT_MS = 20 * MS_PER_SECOND;
 /** Silence longer than this is a power cut, a closed lid or a lost line. The clock waits for it. */
 const AWAY_AFTER_MS = 3 * BEAT_MS;
 /** For an answer sent in time over a slow line. */
 const GRACE_MS = MS_PER_MINUTE;
 
 export type TestClock = {
+  /** How long nobody was there in all, for whoever reads the test. */
+  awayMs: number;
   /** When it stops. Null for a test with no clock and no last day. */
   endsAt: Date | null;
   seenAt: Date;
 };
+
+/** `Work.place` of a test on a screen: when its page was last heard from. */
+const placeSchema = z.object({ awayMs: z.number().default(0), seenAt: z.coerce.date() });
+
+export function readClock({
+  endsAt,
+  place,
+  startedAt,
+}: Pick<Work, "endsAt" | "place" | "startedAt">): TestClock {
+  const { awayMs = 0, seenAt = startedAt } = placeSchema.safeParse(place).data ?? {};
+  return { awayMs, endsAt, seenAt };
+}
 
 export function startClock({
   closesAt,
@@ -24,12 +39,13 @@ export function startClock({
   now: Date;
 }): TestClock {
   const own = minutes === null ? null : new Date(now.getTime() + minutes * MS_PER_MINUTE);
-  return { endsAt: earliest(own, closesAt), seenAt: now };
+  return { awayMs: 0, endsAt: earliest(own, closesAt), seenAt: now };
 }
 
 /**
  * The clock when the page is heard from again. Time nobody was there is given back, so a power cut costs a
- * student a minute and not the test, but never past the moment it closes for everyone.
+ * student a minute and not the test, but never past the moment it closes for everyone. How long it was is
+ * kept for the teacher, since a clock that waits can also be made to wait.
  */
 export function moveClock({
   clock,
@@ -40,15 +56,15 @@ export function moveClock({
   closesAt: Date | null;
   now: Date;
 }): TestClock {
-  const { endsAt, seenAt } = clock;
+  const { awayMs, endsAt, seenAt } = clock;
   const away = now.getTime() - seenAt.getTime();
 
   if (!endsAt || away <= AWAY_AFTER_MS || seenAt > endsAt) {
-    return { endsAt, seenAt: now };
+    return { awayMs, endsAt, seenAt: now };
   }
 
   const back = new Date(endsAt.getTime() + away - AWAY_AFTER_MS);
-  return { endsAt: earliest(back, closesAt), seenAt: now };
+  return { awayMs: awayMs + away, endsAt: earliest(back, closesAt), seenAt: now };
 }
 
 export function isTimeUp({ endsAt }: Pick<TestClock, "endsAt">, now: Date): boolean {

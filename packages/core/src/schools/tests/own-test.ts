@@ -14,21 +14,15 @@ import { showQuestion } from "../work/show-question";
 import { findStudentInClass } from "../work/student-in-class";
 import { toJson } from "../work/to-json";
 import { type ReadTest, readTest } from "./hold-test";
-import { type TestClock, isTimeUp, moveClock, startClock } from "./test-clock";
+import { countFirst, pickNextFirst } from "./pick-test";
+import { type TestClock, isTimeUp, moveClock, readClock, startClock } from "./test-clock";
 
 const STUDENT = ["student"] as const;
 const LONGEST_ANSWER_MS = 3_600_000;
 const MAX_TEXT = 20_000;
 
-/** `Work.place` of a test on a screen: when its page was last heard from. */
-const placeSchema = z.object({ seenAt: z.coerce.date() });
-
-function readClock({ endsAt, place, startedAt }: Work): TestClock {
-  return { endsAt, seenAt: placeSchema.safeParse(place).data?.seenAt ?? startedAt };
-}
-
-function toSaved({ endsAt, seenAt }: TestClock) {
-  return { endsAt, place: toJson({ seenAt }) };
+function toSaved({ endsAt, ...place }: TestClock) {
+  return { endsAt, place: toJson(place) };
 }
 
 const answerSchema = z.union([
@@ -76,6 +70,8 @@ function toOwnAnswer({
 }
 
 const ownTestSchema = z.object({
+  /** The year's first: each question follows from the last answer, so there's no going back. */
+  isFirst: z.boolean(),
   isLarge: z.boolean(),
   minutes: z.int().nullable(),
   /** Theirs, once they start. */
@@ -177,6 +173,40 @@ function showOwnQuestions({
   });
 }
 
+function listLevels({ content, rules }: ReadTest) {
+  return content.questions.map(({ id, skillId }) => ({
+    id,
+    level: rules.levels[id] ?? 0,
+    skillId,
+  }));
+}
+
+/** The question the year's first test asks this student now. Null when it has asked them enough. */
+function findNextFirst(answers: readonly WorkAnswer[], test: ReadTest): string | null {
+  return pickNextFirst({
+    answers: answers
+      .toSorted((a, b) => a.answeredAt.getTime() - b.answeredAt.getTime())
+      .map(({ questionKey, verdict }) => ({
+        isRight: verdict === "right",
+        questionId: questionKey,
+      })),
+    questions: listLevels(test),
+  });
+}
+
+/** All of a test, or for the year's first only the question that comes now. */
+function showOpen(given: Parameters<typeof showOwnQuestions>[0]): ShownTestQuestion[] {
+  const { answers, test } = given;
+  const questions = showOwnQuestions(given);
+
+  if (!test.rules.isFirst) {
+    return questions;
+  }
+
+  const next = findNextFirst(answers, test);
+  return questions.filter(({ questionId }) => questionId === next);
+}
+
 /** A test on a screen as its student sees it. It starts nothing, and says nothing about right or wrong. */
 export const seeOwnTest = defineSchoolRead({
   area: "learning",
@@ -212,17 +242,18 @@ export const seeOwnTest = defineSchoolRead({
     const clock = latest && moveClock({ clock: readClock(latest), closesAt: test.row.dueAt, now });
 
     return {
+      isFirst: test.rules.isFirst,
       isLarge: sheet?.isLarge ?? false,
       minutes: test.rules.minutes,
       open:
         state === "open" && latest
           ? {
               leftMs: clock?.endsAt ? Math.max(0, clock.endsAt.getTime() - now.getTime()) : null,
-              questions: showOwnQuestions({ answers, test, variant }),
+              questions: showOpen({ answers, test, variant }),
               workId: latest.id,
             }
           : null,
-      questions: asked.length,
+      questions: test.rules.isFirst ? countFirst(listLevels(test)) : asked.length,
       state,
       title: test.row.title ?? "",
     };
@@ -312,10 +343,21 @@ async function endWork({
   });
 }
 
-const beatSchema = z.object({ isOver: z.boolean(), leftMs: z.number().nullable() });
+const beatSchema = z.object({
+  isOver: z.boolean(),
+  leftMs: z.number().nullable(),
+  /** What the year's first test asks after this answer. Null when that was the last, and for any other. */
+  next: z.custom<ShownTestQuestion>().nullable(),
+});
+
+const OVER = { isOver: true, leftMs: 0, next: null };
 
 function toBeat({ endsAt }: TestClock, now: Date) {
-  return { isOver: false, leftMs: endsAt ? Math.max(0, endsAt.getTime() - now.getTime()) : null };
+  return {
+    isOver: false,
+    leftMs: endsAt ? Math.max(0, endsAt.getTime() - now.getTime()) : null,
+    next: null,
+  };
 }
 
 /** The page saying it's still there, and hearing how much time is left by the server's clock. */
@@ -331,7 +373,7 @@ export const beatTest = defineSchoolChange({
 
     if (isOver) {
       await endWork({ db, finishedAt: work.endsAt ?? now, workId });
-      return { after: {}, before: null, output: { isOver: true, leftMs: 0 } };
+      return { after: {}, before: null, output: OVER };
     }
 
     await db.work.update({ data: toSaved(clock), where: { id: workId } });
@@ -363,13 +405,28 @@ export const answerTest = defineSchoolChange({
 
     if (isOver) {
       await endWork({ db, finishedAt: work.endsAt ?? now, workId });
-      return { after: {}, before: null, output: { isOver: true, leftMs: 0 } };
+      return { after: {}, before: null, output: OVER };
     }
 
-    // The one before goes, unless this is it, sent again by a slow line.
-    await db.workAnswer.deleteMany({
-      where: { questionKey: questionId, submissionId: { not: submissionId }, workId },
-    });
+    const test = await readTest(db, assignment.id);
+
+    if (!test) {
+      return refuse("notATest");
+    }
+
+    if (test.rules.isFirst) {
+      const said = await db.workAnswer.findMany({ where: { workId } });
+      const isAgain = said.some((one) => one.submissionId === submissionId);
+
+      if (!isAgain && findNextFirst(said, test) !== questionId) {
+        return refuse("otherQuestion");
+      }
+    } else {
+      // The one before goes, unless this is it, sent again by a slow line.
+      await db.workAnswer.deleteMany({
+        where: { questionKey: questionId, submissionId: { not: submissionId }, workId },
+      });
+    }
 
     const [recorded] = await answerQuestions({
       answers: [
@@ -393,7 +450,15 @@ export const answerTest = defineSchoolChange({
     }
 
     await db.work.update({ data: toSaved(clock), where: { id: workId } });
-    return { after: {}, before: null, output: toBeat(clock, now) };
+    const beat = toBeat(clock, now);
+
+    if (!test.rules.isFirst) {
+      return { after: {}, before: null, output: beat };
+    }
+
+    const answers = await db.workAnswer.findMany({ where: { workId } });
+    const [next = null] = showOpen({ answers, test, variant: work.variant ?? "A" });
+    return { after: {}, before: null, output: { ...beat, next } };
   },
   target: ({ workId }) => ({ work: workId }),
 });

@@ -23,7 +23,7 @@ const MOST_SKILLS = 6;
 
 type Room = NonNullable<z.output<typeof seeToGive.output>>;
 
-type GiveRoom = Omit<Room, "askedItemIds" | "courses" | "lessonIds">;
+type GiveRoom = Omit<Room, "askedItemIds" | "courses" | "lessonIds" | "newLessonIds">;
 
 /** Null for whoever may not give work here, or a year that's over. */
 export type GiveMenu = GiveRoom & {
@@ -31,12 +31,18 @@ export type GiveMenu = GiveRoom & {
   skills: { id: string; name: string }[];
 };
 
-function toRoom({ askedItemIds: _asked, courses: _courses, lessonIds: _lessons, ...room }: Room) {
+function toRoom({
+  askedItemIds: _asked,
+  courses: _courses,
+  lessonIds: _lessons,
+  newLessonIds: _new,
+  ...room
+}: Room) {
   return room;
 }
 
 /** The youngest of the class, whom everything given to all of it must suit. */
-function getYoungest({ courses }: Room): number | null {
+export function getYoungest({ courses }: Pick<Room, "courses">): number | null {
   return courses.length > 0 ? Math.min(...courses.map(({ age }) => age)) : null;
 }
 

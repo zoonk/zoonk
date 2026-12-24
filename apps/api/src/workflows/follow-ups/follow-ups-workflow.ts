@@ -226,6 +226,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
       return;
     // These read the state as of when they run, and a run that's working may have read it before
     // this ask. So each ask (a row at a revision) gets one run of its own, which waits its turn.
+    case "correctGivenQuestions":
     case "findMistakePattern":
     case "judgeGoalAudience":
     case "prepareContentFixMedia":

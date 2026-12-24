@@ -5,6 +5,7 @@ import { localizedSchema } from "../places/place-schema";
 import { toDate, toDay } from "./day-date";
 import { makeDayMeetings } from "./day-meetings";
 import { listNewcomers } from "./list-newcomers";
+import { listFixedTests } from "../tests/list-fixed-tests";
 import { listTaughtSubjects } from "./taught-subjects";
 
 const meetingSchema = z.object({
@@ -51,6 +52,10 @@ const todaySchema = z.object({
       name: z.string(),
       startsOn: z.iso.date(),
     }),
+  ),
+  /** Tests they gave with a question whose key we found wrong, in the last few days. */
+  fixedTests: z.array(
+    z.object({ assignmentId: z.string(), className: z.string(), title: z.string() }),
   ),
   /** The first class of the next day with any. */
   next: meetingSchema.nullable(),
@@ -112,6 +117,11 @@ export const listToday = defineSchoolList({
 
     return {
       asOf: now.toISOString(),
+      fixedTests: await listFixedTests({
+        classSubjectIds: taught.map(({ subject }) => subject.id),
+        now,
+        reach,
+      }),
       hasClasses: taught.length > 0,
       meetings: meetings.map(({ rollSlot, ...meeting }) => {
         const roll = rolls.find(

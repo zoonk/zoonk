@@ -4,6 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { storedItemSchema } from "../../library/items/item-content";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { readTestSkill } from "../../library/items/practice-bank";
 import { type GivenQuestion } from "../work/assignment-content";
 import { pickReceivers, readClassToGive } from "../work/given-to";
 import { isOldEnough } from "../work/old-enough";
@@ -29,9 +30,14 @@ type Copied = Awaited<ReturnType<typeof copyBankQuestions>>;
 
 function refuseTooOld(copied: Copied, youngest: number | null) {
   const isFine =
-    youngest !== null && copied.every(({ stage }) => isOldEnough({ age: youngest, stage }));
+    copied.length === 0 ||
+    (youngest !== null && copied.every(({ stage }) => isOldEnough({ age: youngest, stage })));
 
   return isFine ? null : refuse("tooOldForThem");
+}
+
+function toLevels(copied: Copied): TestRules["levels"] {
+  return Object.fromEntries(copied.map(({ level, question }) => [question.id, level]));
 }
 
 /**
@@ -43,7 +49,7 @@ export const draftTest = defineSchoolChange({
   input: z.strictObject({
     classSubjectId: uuidSchema(),
     isFirst: z.boolean(),
-    itemIds: z.array(uuidSchema()).min(1).max(MOST_QUESTIONS),
+    itemIds: z.array(uuidSchema()).max(MOST_QUESTIONS),
     title: titleSchema,
   }),
   load: ({ itemIds }) => copyBankQuestions(itemIds),
@@ -52,8 +58,8 @@ export const draftTest = defineSchoolChange({
   run: async ({ db, loaded: copied, now, school, target }, { classSubjectId, isFirst, title }) => {
     const { classId } = target;
 
-    if (!classId || copied.length === 0) {
-      return refuse("noQuestions");
+    if (!classId) {
+      return refuse("notInClass");
     }
 
     const given = await readClassToGive({ classId, db, now, school });
@@ -72,11 +78,11 @@ export const draftTest = defineSchoolChange({
       data: {
         classId,
         classSubjectId,
-        content: toDraftContent({ assignmentId: id, questions }),
+        content: toDraftContent(questions),
         givenById: null,
         id,
         kind: "test",
-        rules: toJson({ isFirst } satisfies Partial<TestRules>),
+        rules: toJson({ isFirst, levels: toLevels(copied) } satisfies Partial<TestRules>),
         title,
       },
     });
@@ -168,7 +174,7 @@ const changeSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.literal("own"),
     question: ownQuestionSchema,
-    /** One the test already asks about. */
+    /** What it asks for, so its answers say what each student knows. */
     skillId: uuidSchema().nullable(),
   }),
   z.strictObject({ kind: z.literal("drop"), questionId: uuidSchema() }),
@@ -196,10 +202,12 @@ function changeQuestions({
   copied,
   language,
   questions,
+  skill,
 }: {
   change: Change;
   copied: Copied;
   language: string;
+  skill: Awaited<ReturnType<typeof readTestSkill>>;
   questions: readonly GivenQuestion[];
 }): GivenQuestion[] | null {
   switch (change.kind) {
@@ -211,15 +219,15 @@ function changeQuestions({
       );
     case "drop":
       return questions.filter(({ id }) => id !== change.questionId);
-    case "own": {
-      const { question: own, skillId } = change;
-
-      if (skillId && !questions.some((one) => one.skillId === skillId)) {
-        return refuse("otherSkill");
-      }
-
-      return [...questions, toQuestion({ language, own, skillId })];
-    }
+    case "own":
+      return [
+        ...questions,
+        toQuestion({
+          language: skill?.language ?? language,
+          own: change.question,
+          skillId: skill?.id ?? null,
+        }),
+      ];
     default:
       return null;
   }
@@ -253,11 +261,17 @@ function changeRules(rules: TestRules, change: Change): TestRules {
 export const changeTest = defineSchoolChange({
   area: "work",
   input: z.strictObject({ assignmentId: uuidSchema(), change: changeSchema }),
-  load: async ({ change }) =>
-    change.kind === "add" || change.kind === "swap" ? copyBankQuestions([change.itemId]) : [],
+  load: async ({ change }) => ({
+    copied:
+      change.kind === "add" || change.kind === "swap" ? await copyBankQuestions([change.itemId]) : [],
+    skill: change.kind === "own" && change.skillId ? await readTestSkill(change.skillId) : null,
+  }),
   name: "changeTest",
   output: z.object({}),
-  run: async ({ db, loaded: copied, now, school, target }, { assignmentId, change }) => {
+  run: async (
+    { db, loaded: { copied, skill }, now, school, target },
+    { assignmentId, change },
+  ) => {
     const { content, row, rules } = await holdDraftTest(db, assignmentId);
     const given = await readClassToGive({ classId: target.classId ?? "", db, now, school });
 
@@ -275,18 +289,21 @@ export const changeTest = defineSchoolChange({
 
     const { questions } = content;
     const [language = "en"] = given.rules.languages;
-    const next = changeQuestions({ change, copied, language, questions });
+    const next = changeQuestions({ change, copied, language, questions, skill });
 
-    if (next && (next.length === 0 || next.length > MOST_QUESTIONS)) {
-      return refuse(next.length === 0 ? "noQuestions" : "tooMany");
+    if (next && next.length > MOST_QUESTIONS) {
+      return refuse("tooMany");
     }
 
     const { kind, ...what } = change;
 
     await db.assignment.update({
       data: {
-        ...(next && { content: toDraftContent({ assignmentId, questions: next }) }),
-        rules: toJson(changeRules(rules, change)),
+        ...(next && { content: toDraftContent(next) }),
+        rules: toJson({
+          ...changeRules(rules, change),
+          levels: { ...rules.levels, ...toLevels(copied) },
+        } satisfies TestRules),
         ...(change.kind === "title" && { title: change.title }),
       },
       where: { id: assignmentId },

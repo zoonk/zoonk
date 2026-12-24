@@ -46,6 +46,8 @@ export async function makeOneSchool({
     enrollmentId: (name: readonly [string, string]) => seededEnrollmentId(key, name),
     personId: (name: readonly [string, string]) => seededPersonId(key, name),
     schoolId,
+    /** Again, after a test signed in as somebody else. */
+    signInPrincipal: () => signInToSchool(account),
     subjectId: (name: string, subject: string) => seededSubjectId(key, { name, subject }),
     /** Reads or writes the school's rows with no person behind it. */
     within: async <T>(run: (db: SchoolsDb) => Promise<T>): Promise<T> => {

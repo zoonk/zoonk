@@ -6,13 +6,14 @@ import { type SchoolsDb } from "../access/in-schools";
 import { listExpectedStudents } from "../attendance/expected-students";
 import { toDate } from "../day/day-date";
 import { toInstant } from "../day/school-time";
+import { fitsCard } from "../room/room-set";
 import { assignmentContentSchemas } from "../work/assignment-content";
 import { readClassToGive } from "../work/given-to";
 import { makeVersion } from "../work/make-version";
 import { toJson } from "../work/to-json";
 import { type TestContent, holdDraftTest } from "./hold-test";
 import { pickShort } from "./pick-test";
-import { SHORT_VERSION, type TestRules, dealSheets } from "./test-rules";
+import { MOST_WITH_CARDS, SHORT_VERSION, type TestRules, dealSheets } from "./test-rules";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
 const DAY_STARTS = "00:00";
@@ -48,6 +49,11 @@ function makeVersions({
         ]
       : []),
   ]);
+}
+
+/** A card has four sides, and a room is asked only so many questions at once. */
+function isForCards(questions: TestContent["questions"]): boolean {
+  return questions.length <= MOST_WITH_CARDS && questions.every((question) => fitsCard(question));
 }
 
 async function listWhoGets({
@@ -95,13 +101,22 @@ export const giveTest = defineSchoolChange({
       return refuse("dayPassed");
     }
 
+    const { questions } = content;
+
+    if (questions.length === 0) {
+      return refuse("noQuestions");
+    }
+
+    if (rules.way === "cards" && !isForCards(questions)) {
+      return refuse("notForCards");
+    }
+
     const enrollmentIds = await listWhoGets({ classId, day: today, db, school });
 
     if (enrollmentIds.length === 0) {
       return refuse("nobody");
     }
 
-    const { questions } = content;
     const inClass = new Set(enrollmentIds);
     const fit = Object.fromEntries(Object.entries(rules.fit).filter(([id]) => inClass.has(id)));
     const versions = makeVersions({ assignmentId, questions, rules: { ...rules, fit } });

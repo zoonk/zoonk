@@ -9,7 +9,7 @@ import { type GivenQuestion } from "./assignment-content";
 /** Copies each into what's given, in the order asked for. One that can't be asked anymore is left out. */
 export async function copyBankQuestions(
   itemIds: readonly string[],
-): Promise<{ question: GivenQuestion; stage: ContentStage | null }[]> {
+): Promise<{ level: number; question: GivenQuestion; stage: ContentStage | null }[]> {
   const rows = await readBankQuestions(itemIds);
 
   return itemIds.flatMap((id) => {
@@ -30,6 +30,7 @@ export async function copyBankQuestions(
     return isStillAsked({ answered: false, item: { ...stored, image: picture } })
       ? [
           {
+            level: row.difficulty ?? 0,
             question: {
               ...stored,
               citation: sourceCitation,

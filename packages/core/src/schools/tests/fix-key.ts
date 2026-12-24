@@ -10,10 +10,9 @@ import { toJson } from "../work/to-json";
 import { holdTest } from "./hold-test";
 import { type TestRules } from "./test-rules";
 
-/** The question with everyone's points, and the right key when somebody knows it. */
-export function toFixedQuestion(question: GivenQuestion, right: number | null): GivenQuestion {
-  const { hasNoKey: _before, ...rest } = question;
-  const fixed = { ...rest, everyoneGetsPoints: true as const };
+/** The question with the key it should have had, or none when nobody knows it. */
+export function toRightKey(question: GivenQuestion, right: number | null): GivenQuestion {
+  const { hasNoKey: _before, ...fixed } = question;
 
   if (right === null) {
     return { ...fixed, hasNoKey: true };
@@ -40,6 +39,7 @@ export function toFixedQuestion(question: GivenQuestion, right: number | null): 
 /** In one test: the points, the marks and what each student knows, and when it happened for whoever gave it. */
 export async function fixTestQuestion({
   assignmentId,
+  by,
   db,
   now,
   questionId,
@@ -47,6 +47,7 @@ export async function fixTestQuestion({
   timeZone,
 }: {
   assignmentId: string;
+  by: TestRules["fixed"][number]["by"];
   db: SchoolsDb;
   now: Date;
   questionId: string;
@@ -61,7 +62,7 @@ export async function fixTestQuestion({
     return null;
   }
 
-  await correctQuestion({ assignmentId, db, question: toFixedQuestion(question, right), timeZone });
+  await correctQuestion({ assignmentId, db, question: { ...toRightKey(question, right), everyoneGetsPoints: true }, timeZone });
 
   const fixed = rules.fixed.filter((one) => one.questionId !== questionId);
 
@@ -69,7 +70,7 @@ export async function fixTestQuestion({
     data: {
       rules: toJson({
         ...rules,
-        fixed: [...fixed, { at: now.toISOString(), questionId }],
+        fixed: [...fixed, { at: now.toISOString(), by, questionId }],
       } satisfies TestRules),
     },
     where: { id: assignmentId },
@@ -96,6 +97,7 @@ export const fixKey = defineSchoolChange({
   run: async ({ db, now, school }, { assignmentId, questionId, right }) => {
     const fixed = await fixTestQuestion({
       assignmentId,
+      by: "teacher",
       db,
       now,
       questionId,

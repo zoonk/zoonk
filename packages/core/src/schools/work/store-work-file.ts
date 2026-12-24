@@ -11,6 +11,7 @@ import {
   runSchoolCapability,
 } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { rereadSheet } from "../tests/save-sheet";
 import { addWorkFile } from "./hand-in";
 import { handInFor, seeWorkFile, seeWorkFolder } from "./hand-in-for";
 import { signWorkFile } from "./hand-in-task";
@@ -123,6 +124,31 @@ export async function storeWorkFileFor({
 
   const kept = await keepFile({ assignmentId, upload });
   return kept.status === "kept" ? changeSchool(handInFor, { ...given, file: kept.file }) : kept;
+}
+
+/** What a student wrote in one box of a paper test, cut out of the page. The test's answer names it afterwards. */
+export async function storeSheetPicture({
+  assignmentId,
+  enrollmentId,
+  upload,
+}: {
+  assignmentId: string;
+  enrollmentId: string;
+  upload: Upload;
+}): Promise<SchoolAnswer<{ file: { pathname: string; proof: string } }> | Unusable> {
+  const allowed = await mayChangeSchool(rereadSheet, {
+    assignmentId,
+    choice: null,
+    enrollmentId,
+    questionId: assignmentId,
+  });
+
+  if (allowed.status !== "ready") {
+    return allowed;
+  }
+
+  const kept = await keepFile({ assignmentId, upload });
+  return kept.status === "kept" ? { data: { file: kept.file }, status: "ready" } : kept;
 }
 
 /** The file itself, for whoever may read this student's work now. */

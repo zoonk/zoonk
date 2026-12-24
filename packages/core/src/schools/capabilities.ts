@@ -103,6 +103,16 @@ import {
 import { changeGrading, previewGrading, seeGrading } from "./settings/grading";
 import { listMyWork } from "./student/list-my-work";
 import { listMe } from "./student/me";
+import { changeTest, draftTest, dropTest } from "./tests/draft-test";
+import { fixKey } from "./tests/fix-key";
+import { giveMoreTime, giveTest } from "./tests/give-test";
+import { answerTest, beatTest, handInTest, seeOwnTest, startTest } from "./tests/own-test";
+import { rereadSheet, saveSheet } from "./tests/save-sheet";
+import { seeCardTest } from "./tests/see-card-test";
+import { listTestsByNumber, seeTestPaper } from "./tests/see-paper";
+import { seeStudentTest, seeTest } from "./tests/see-test";
+import { swapSheets } from "./tests/swap-sheets";
+import { askForQuestion } from "./tests/write-question";
 import { checkAnswer, checkWork, letGoAhead, seeToCheck } from "./work/check-work";
 import { giveWork, takeBackWork } from "./work/give-work";
 import { addWorkFile, handIn, keepDraft, removeWorkFile, takeBackHandIn } from "./work/hand-in";
@@ -309,4 +319,25 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeBoardLesson,
   seeRoom,
   showOnBoard,
+  // Tests, from the first draft to what a class answered.
+  answerTest,
+  askForQuestion,
+  beatTest,
+  changeTest,
+  draftTest,
+  dropTest,
+  fixKey,
+  giveMoreTime,
+  giveTest,
+  handInTest,
+  listTestsByNumber,
+  rereadSheet,
+  saveSheet,
+  seeCardTest,
+  seeOwnTest,
+  seeStudentTest,
+  seeTest,
+  seeTestPaper,
+  startTest,
+  swapSheets,
 ];

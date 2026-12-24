@@ -7,6 +7,7 @@ import { toDate } from "../day/day-date";
 import { shownNameSchema } from "../day/see-class";
 import { buildCalendar } from "../places/calendar";
 import { localizedSchema } from "../places/place-schema";
+import { readTestRules } from "../tests/test-rules";
 import { findClassCourse } from "./class-course";
 import { listAskedItems, listClassLessons } from "./class-place";
 import { listDueDays } from "./due-days";
@@ -19,17 +20,23 @@ const toGiveSchema = z.object({
   /** The course each grade of the class follows, with how old its students are. */
   courses: z.array(z.object({ age: z.int(), courseId: z.string(), gradeKey: z.string() })),
   dueDays: z.array(z.iso.date()),
+  /** The year's first test was given here already. */
+  hadFirstTest: z.boolean(),
   languages: z.array(z.string()),
   /** The last day of the year. */
   lastDay: z.iso.date(),
   /** Lessons the class was given or taught. */
   lessonIds: z.array(z.string()),
+  /** Those since the last test. */
+  newLessonIds: z.array(z.string()),
   schoolId: z.string(),
   students: z.array(
     z.object({ enrollmentId: z.string(), name: shownNameSchema, personId: z.string() }),
   ),
   subjectKey: z.string(),
   subjectName: localizedSchema,
+  /** Tests someone is still making. */
+  testDrafts: z.array(z.object({ id: z.string(), isFirst: z.boolean(), title: z.string() })),
   today: z.iso.date(),
 });
 
@@ -82,6 +89,16 @@ export const seeToGive = defineSchoolRead({
       }
     }
 
+    const tests = await db.assignment.findMany({
+      orderBy: { createdAt: "desc" },
+      select: { createdAt: true, givenById: true, id: true, rules: true, title: true },
+      where: { classSubjectId, kind: "test" },
+    });
+
+    const isFirst = ({ rules: saved }: { rules: unknown }) => readTestRules(saved).isFirst;
+    const isGiven = ({ givenById }: { givenById: string | null }) => givenById !== null;
+    const last = tests.find((test) => isGiven(test) && !isFirst(test));
+
     return {
       askedItemIds: await listAskedItems({ classSubjectId, db }),
       className: schoolClass.name,
@@ -90,13 +107,18 @@ export const seeToGive = defineSchoolRead({
         calendar: buildCalendar({ grade: schoolClass.gradeKeys[0] ?? "", rules }),
         today,
       }),
+      hadFirstTest: tests.some((test) => isGiven(test) && isFirst(test)),
       languages: rules.languages,
       lastDay: rules.ends,
       lessonIds: await listClassLessons({ classSubjectId, db }),
+      newLessonIds: await listClassLessons({ classSubjectId, db, since: last?.createdAt }),
       schoolId: school.id,
       students,
       subjectKey,
       subjectName: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
+      testDrafts: tests
+        .filter((test) => !isGiven(test))
+        .map((test) => ({ id: test.id, isFirst: isFirst(test), title: test.title ?? "" })),
       today,
     };
   },

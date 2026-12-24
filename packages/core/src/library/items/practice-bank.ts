@@ -49,6 +49,14 @@ export async function readPracticeSkill(
   return { candidates, name: skill.name };
 }
 
+/** A skill open to anyone, as its test questions are written from. */
+export function readTestSkill(skillId: string) {
+  return prisma.skill.findUnique({
+    select: { description: true, id: true, language: true, name: true },
+    where: { id: skillId, visibility: "public" },
+  });
+}
+
 /** What a test can ask on paper, on a screen and with cards alike: one right choice, or a number to write. */
 const TEST_FORMATS = ["multipleChoice", "numeric", "trueFalse"] as const;
 const MOST_IN_A_TEST = 400;

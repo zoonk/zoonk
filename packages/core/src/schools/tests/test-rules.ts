@@ -1,3 +1,4 @@
+import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
@@ -8,6 +9,12 @@ export const MOST_VERSIONS = 4;
 export const MOST_QUESTIONS = 40;
 export const MOST_TRIES = 3;
 export const MOST_MINUTES = 300;
+/** Questions a model writes for one test, whether the teacher takes them or not. */
+export const MOST_WRITTEN = 10;
+/** As many as a room is asked at once. */
+export const MOST_WITH_CARDS = 16;
+/** How often a page with a test open says it's there. */
+export const BEAT_MS = 20 * MS_PER_SECOND;
 
 /** The version with fewer questions. The others are A to D, so it never reads as one of them. */
 export const SHORT_VERSION = "S";
@@ -32,9 +39,20 @@ const testRulesSchema = z.object({
   /** What students need changed to show what they know, by enrollment. */
   fit: z.record(z.string(), fitSchema).default({}),
   /** Keys that were wrong, by question, with when everyone got the points. */
-  fixed: z.array(z.object({ at: z.iso.datetime(), questionId: uuidSchema() })).default([]),
+  fixed: z
+    .array(
+      z.object({
+        at: z.iso.datetime(),
+        /** Us, when it was the bank's own question and its teacher hears of it from us. */
+        by: z.enum(["teacher", "zoonk"]),
+        questionId: uuidSchema(),
+      }),
+    )
+    .default([]),
   /** The year's first: it says where to start and is never a mark. */
   isFirst: z.boolean().default(false),
+  /** How hard each question of the year's first test is, which decides what a screen asks next. */
+  levels: z.record(z.string(), z.int()).default({}),
   /** Null for as long as they need. */
   minutes: z.int().min(1).max(MOST_MINUTES).nullable().default(null),
   /** Whose sheet is whose and which version each one gets, from the moment it's given. */
@@ -42,6 +60,8 @@ const testRulesSchema = z.object({
   tries: z.int().min(1).max(MOST_TRIES).default(1),
   versions: z.int().min(1).max(MOST_VERSIONS).default(2),
   way: z.enum(TEST_WAYS).default("paper"),
+  /** How many questions a model was asked to write for it. */
+  written: z.int().min(0).default(0),
 });
 
 export type TestRules = z.infer<typeof testRulesSchema>;

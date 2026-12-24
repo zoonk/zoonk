@@ -1,5 +1,6 @@
 import "server-only";
 import { type WorkAnswer } from "@zoonk/db";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -7,6 +8,7 @@ import { getSchoolDay } from "../access/school-day";
 import { listExpectedStudents } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { findPlace } from "../places/find-place";
+import { fitsCard } from "../room/room-set";
 import { listAskedItems } from "../work/class-place";
 import { listQuestionTexts, toSchoolDay } from "../work/given-rows";
 import { readClassToGive } from "../work/given-to";
@@ -21,6 +23,7 @@ import {
   tallySkills,
   weighFirst,
 } from "./tally-test";
+import { readClock } from "./test-clock";
 import { TEST_WAYS } from "./test-rules";
 
 const AWAY = ["excused", "unexcused"] as const;
@@ -36,8 +39,10 @@ const questionSchema = z.object({
   /** Empty for one answered in writing. */
   choices: z.array(choiceTallySchema),
   id: z.string(),
-  /** Its key was wrong, so everyone got its points. */
-  isFixed: z.boolean(),
+  /** A card can answer it. */
+  fitsCard: z.boolean(),
+  /** When its key was found wrong and everyone got its points. */
+  fixedAt: z.iso.datetime().nullable(),
   itemId: z.string().nullable(),
   language: z.string(),
   /** How many answered. */
@@ -185,8 +190,9 @@ export const seeTest = defineSchoolRead({
 
         return {
           choices,
+          fitsCard: fitsCard(question),
+          fixedAt: rules.fixed.find(({ questionId }) => questionId === question.id)?.at ?? null,
           id: question.id,
-          isFixed: question.everyoneGetsPoints ?? false,
           itemId: question.itemId,
           language: question.language,
           of,
@@ -279,6 +285,8 @@ const studentSheetSchema = z.object({
   name: shownNameSchema,
   rows: z.array(sheetRowSchema),
   score: z.object({ got: z.number(), of: z.number(), waiting: z.int() }),
+  /** How long their screen was gone in all, which the clock gave back. */
+  wasGoneMinutes: z.int(),
 });
 
 export type StudentSheet = z.output<typeof studentSheetSchema>;
@@ -348,6 +356,7 @@ export const seeStudentTest = defineSchoolRead({
         asked: asked.map(({ questionId }) => questionId),
         questions,
       }),
+      wasGoneMinutes: Math.round(readClock(work).awayMs / MS_PER_MINUTE),
     };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),

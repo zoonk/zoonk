@@ -11,6 +11,7 @@ import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { nameCourses } from "../classes/name-courses";
 import { getCourseUnits } from "../student/get-my-day";
+import { seeCardTest } from "../tests/see-card-test";
 import { FIRST_VERSION } from "../work/assignment-content";
 import { makeVersion } from "../work/make-version";
 import { STAGES, isOldEnough } from "../work/old-enough";
@@ -40,7 +41,14 @@ export type RoomToAsk = Omit<Seen, "askedItemIds" | "courses" | "lessonIds"> & {
   /** Lessons of the class to put on the board: its latest first, and then the next ones. */
   lessons: { id: string; title: string }[];
   /** Null when no skill of the class has a question a card can answer. */
-  set: { questions: RoomQuestion[]; sealed: string; skillId: string; title: string } | null;
+  set: {
+    questions: RoomQuestion[];
+    sealed: string;
+    skillId: string;
+    /** Set when they're a test, which says no answer in front of the class. */
+    testId?: string;
+    title: string;
+  } | null;
   skills: { id: string; name: string }[];
 };
 
@@ -140,6 +148,42 @@ async function makeSet({
     sealed: sealRoomSet({ classSubjectId, content, title: skill.name }),
     skillId,
     title: skill.name,
+  };
+}
+
+/** A test given to be answered with cards, as the class is asked it. Null for any other. */
+export async function getTestRoom(assignmentId: string): Promise<SchoolAnswer<RoomToAsk | null>> {
+  "use cache: private";
+
+  const answer = await askSchool(seeCardTest, { assignmentId });
+
+  if (answer.status !== "ready" || !answer.data) {
+    return answer.status === "ready" ? { data: null, status: "ready" } : answer;
+  }
+
+  const { classId, classSubjectId, content, title } = answer.data;
+  const room = await askSchool(seeRoom, { classId, classSubjectId });
+
+  if (room.status !== "ready" || !room.data) {
+    return room.status === "ready" ? { data: null, status: "ready" } : room;
+  }
+
+  const { askedItemIds: _asked, courses: _courses, lessonIds: _lessons, ...rest } = room.data;
+
+  return {
+    data: {
+      ...rest,
+      lessons: [],
+      set: {
+        questions: listAsked({ content }).map((asked) => toRoomQuestion({ ...asked, level: 0 })),
+        sealed: sealRoomSet({ classSubjectId, content, testId: assignmentId, title }),
+        skillId: assignmentId,
+        testId: assignmentId,
+        title,
+      },
+      skills: [],
+    },
+    status: "ready",
   };
 }
 

@@ -169,6 +169,7 @@ export const TASK_WAITS = {
   "write-opening-path": "learner",
   "write-school-class": "later",
   "write-team-path": "learner",
+  "write-test-question": "learner",
   "write-writing-prompt": "soon",
   "writing-feedback": "learner",
 } as const satisfies Record<string, CallWait>;
