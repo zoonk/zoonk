@@ -1,21 +1,12 @@
 "use client";
 
-import { getCompanyPath } from "@/lib/company-paths";
-import { getFirstName } from "@/lib/first-name";
 import { type PracticeEnd, type SeenPractice } from "@zoonk/core/practice/see-practice";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowIcon,
-  ListRowLink,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { Button } from "@zoonk/ui/components/button";
-import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { ComesBackRow, LessonRow } from "./after-rows";
+import { ComesBackRow, LessonRow, ShowRow } from "./after-rows";
 import {
   deleteAction,
   dropLineAction,
@@ -163,23 +154,7 @@ export function PracticeEndScreen({
           ))}
           {comesBack && <ComesBackRow byPhone={isCall} {...comesBack} />}
           {!tryOf && lines.some(({ side }) => side === "person") && (
-            <ListRowLink href={getCompanyPath(company, `/practice/run/${runId}/show`)}>
-              <ListRowIcon>
-                <SendIcon />
-              </ListRowIcon>
-              <ListRowContent>
-                <ListRowTitle>
-                  {whoAsked
-                    ? t({
-                        description:
-                          "Row that shows this practice to whoever asked to see one. {name} is that colleague.",
-                        message: "Show this one to {name}",
-                        values: { name: getFirstName(whoAsked) },
-                      })
-                    : t("Show this one to somebody")}
-                </ListRowTitle>
-              </ListRowContent>
-            </ListRowLink>
+            <ShowRow company={company} runId={runId} whoAsked={whoAsked} />
           )}
         </ListGroup>
       </PracticeResult>
