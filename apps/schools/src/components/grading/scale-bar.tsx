@@ -97,7 +97,7 @@ function Parts({ parts }: { parts: readonly Part[] }) {
           >
             <span
               className={cn(
-                "flex h-14 min-w-0 items-center justify-center rounded-lg px-1 text-center text-sm leading-tight font-semibold text-balance",
+                "flex h-14 min-w-0 items-center justify-center rounded-lg px-1 text-center text-sm leading-tight font-semibold text-balance wrap-anywhere hyphens-auto max-sm:text-xs",
                 fill > TURNS_LIGHT && "dark:text-background",
               )}
               style={{

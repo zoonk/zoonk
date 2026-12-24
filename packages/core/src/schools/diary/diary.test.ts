@@ -1,0 +1,243 @@
+import { randomUUID } from "node:crypto";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { makeOneSchool } from "../_test-utils/one-school";
+import { signInToSchool } from "../_test-utils/sign-in";
+import { type OneSchool, closeTerms, writeColumns } from "../_test-utils/term-marks";
+import { ready } from "../_test-utils/test-school";
+import { writeItems } from "../_test-utils/written-item";
+import { askSchool } from "../access/run-school-capability";
+import { toDate } from "../day/day-date";
+import { buildCalendar } from "../places/calendar";
+import { hasClasses } from "../places/cycle";
+import { type YearRules } from "../places/year-schema";
+import { readYear } from "../years/saved-year";
+import { seeDiary, seeDiaryToPrint } from "./see-diary";
+
+const ANA = ["Ana", "Sol"] as const;
+const BO = ["Bo", "Lund"] as const;
+const DEE = ["Dee", "Haddad"] as const;
+const CLASS = "6A";
+
+const goTo = (day: string) => vi.setSystemTime(new Date(`${day}T18:00:00Z`));
+
+describe("a class diary", () => {
+  let school: OneSchool;
+  let rules: YearRules;
+  let days: string[];
+  let teacher: Awaited<ReturnType<typeof userFixture>>;
+
+  const read = async (input = {}) =>
+    (await ready(askSchool(seeDiary, { classId: school.classId(CLASS), ...input })))!;
+
+  beforeEach(async () => {
+    vi.useFakeTimers({ now: new Date("2026-10-01T15:00:00Z"), toFake: ["Date"] });
+    teacher = await userFixture({ name: "Grace Lin" });
+
+    school = await makeOneSchool({
+      classes: [
+        { grade: "6", name: CLASS, students: [ANA, BO, DEE], subjects: ["math", "science"] },
+      ],
+      staff: [
+        {
+          email: teacher.email,
+          name: ["Grace", "Lin"],
+          place: { inClass: CLASS, subject: "math" },
+          role: "teacher",
+        },
+      ],
+    });
+
+    ({ rules } = await school.within((db) => readYear(db, school.yearId)));
+
+    days = buildCalendar({ grade: "6", rules })
+      .filter((day) => hasClasses(day))
+      .map(({ date }) => date);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("says who was there, leaves a day nobody took empty and a day before somebody came crossed", async () => {
+    const [first = "", second = "", third = "", fourth = "", fifth = ""] = days;
+    const classId = school.classId(CLASS);
+    const items = await writeItems();
+    goTo(fifth);
+
+    await school.within(async (db) => {
+      await db.schoolClass.update({ data: { createdAt: toDate(first) }, where: { id: classId } });
+
+      await db.enrollment.update({
+        data: { startsOn: toDate(third) },
+        where: { id: school.enrollmentId(DEE) },
+      });
+
+      const roll = (day: string, present: readonly (readonly [string, string])[]) => ({
+        classId,
+        day: toDate(day),
+        expected: present.map((name) => school.enrollmentId(name)),
+        id: randomUUID(),
+        takenAt: toDate(day),
+      });
+
+      const one = roll(first, [ANA, BO]);
+      const three = roll(third, [ANA, BO, DEE]);
+      await db.attendanceRoll.createMany({ data: [one, three] });
+
+      await db.attendanceMark.createMany({
+        data: [
+          {
+            classId,
+            code: "unexcused",
+            enrollmentId: school.enrollmentId(ANA),
+            meaning: "unexcused",
+            rollId: one.id,
+          },
+          {
+            classId,
+            code: "excused",
+            enrollmentId: school.enrollmentId(BO),
+            meaning: "excused",
+            rollId: three.id,
+          },
+        ],
+      });
+
+      const classSubjectId = school.subjectId(CLASS, "math");
+
+      await db.classSession.createMany({
+        data: [
+          { classSubjectId, day: toDate(first), itemIds: [items.first], state: "taught" },
+          { classSubjectId, day: toDate(second), state: "skipped" },
+          { classSubjectId, day: toDate(fourth), itemIds: [items.first], state: "planned" },
+        ],
+      });
+    });
+
+    const { documents } = await read({ classSubjectId: school.subjectId(CLASS, "math") });
+    const [math] = documents;
+    const cellsOf = new Map<string, string[]>();
+
+    for (const { cells, name } of math?.months.flatMap(({ rows }) => rows) ?? []) {
+      cellsOf.set(name, [...(cellsOf.get(name) ?? []), ...cells]);
+    }
+
+    expect(documents).toHaveLength(1);
+    expect(math?.teachers).toStrictEqual(["Grace Lin"]);
+
+    expect(Object.fromEntries(cellsOf)).toStrictEqual({
+      "Ana Sol": ["A", "", "•", ""],
+      "Bo Lund": ["•", "", "E", ""],
+      "Dee Haddad": ["–", "–", "•", ""],
+    });
+
+    // Planned isn't taught: that day's line is left to write on, as is the one nobody planned.
+    expect(
+      math?.taught.map(({ day, isSkipped, items: own }) => [
+        day,
+        isSkipped,
+        own.map(({ id }) => id),
+      ]),
+    ).toStrictEqual([
+      [first, false, [items.first]],
+      [second, true, []],
+      [third, false, []],
+      [fourth, false, []],
+    ]);
+  });
+
+  it("prints a closed term as it was closed, and a teacher only their own subject", async () => {
+    const [term] = rules.terms;
+    goTo(term?.ends ?? "");
+
+    const marks = [
+      [ANA, 85],
+      [BO, 92],
+      [DEE, 71],
+    ] as const;
+
+    const termKey = term?.key ?? "";
+
+    const [columnId = ""] = await writeColumns(school, [
+      { className: CLASS, marks, subject: "math", termKey, title: "Fractions" },
+      { className: CLASS, marks, subject: "science", termKey, title: "Rivers" },
+    ]);
+
+    const open = await read();
+
+    const resultsOf = ({ documents }: typeof open) =>
+      documents.flatMap((one) => one.marks.flatMap(({ rows }) => rows.map(({ result }) => result)));
+
+    // An open term's sum isn't anybody's grade yet.
+    expect(new Set(resultsOf(open))).toStrictEqual(new Set([""]));
+
+    await closeTerms({ className: CLASS, school, subject: "math", termKeys: [termKey] });
+
+    await school.within((db) =>
+      db.markColumn.update({ data: { title: "Renamed" }, where: { id: columnId } }),
+    );
+
+    await signInToSchool(teacher);
+    goTo(addIsoDays({ day: term?.ends ?? "", days: 1 }));
+    const { documents, mayPrintAll, subjects } = await read({ term: termKey });
+
+    expect(subjects.map(({ key }) => key)).toStrictEqual(["math"]);
+    expect(mayPrintAll).toBe(false);
+
+    expect(documents.flatMap((one) => one.marks)).toStrictEqual([
+      {
+        classSubjectId: school.subjectId(CLASS, "math"),
+        columns: [{ id: columnId, title: "Fractions", weight: 1 }],
+        comments: [],
+        rows: [
+          expect.objectContaining({ cells: ["71 C"], name: "Dee Haddad", result: "71 C" }),
+          expect.objectContaining({ cells: ["92 A"], name: "Bo Lund", result: "92 A" }),
+          expect.objectContaining({ cells: ["85 B"], name: "Ana Sol", result: "85 B" }),
+        ],
+      },
+    ]);
+
+    const other = await askSchool(seeDiary, {
+      classId: school.classId(CLASS),
+      classSubjectId: school.subjectId(CLASS, "science"),
+    });
+
+    expect(other).toStrictEqual({ data: null, status: "ready" });
+  });
+
+  it("keeps a counselor who also teaches one subject to that one", async () => {
+    await school.within((db) =>
+      db.schoolRole.create({
+        data: { personId: school.personId(["Grace", "Lin"]), reach: "school", role: "counselor" },
+      }),
+    );
+
+    await signInToSchool(teacher);
+    const { subjects } = await read();
+    const file = await askSchool(seeDiaryToPrint, { classId: school.classId(CLASS) });
+
+    expect(subjects.map(({ key }) => key)).toStrictEqual(["math"]);
+    expect(file.status).toBe("notFound");
+  });
+
+  it("isn't there while the school has attendance turned off", async () => {
+    const classId = school.classId(CLASS);
+
+    await school.within(async (db) => {
+      const { settings } = await db.school.findFirstOrThrow({ where: { id: school.schoolId } });
+
+      await db.school.update({
+        data: { settings: { ...(settings as object), toolsOff: ["attendance"] } },
+        where: { id: school.schoolId },
+      });
+    });
+
+    const seen = await askSchool(seeDiary, { classId });
+    const file = await askSchool(seeDiaryToPrint, { classId });
+
+    expect(seen).toStrictEqual({ data: null, status: "ready" });
+    expect(file).toMatchObject({ data: { mayPrint: false } });
+  });
+});

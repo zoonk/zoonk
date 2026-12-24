@@ -7,11 +7,12 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type GradingGroup, type GradingScale } from "./grading-view";
 import {
-  FEWEST_LEVELS,
   type LevelDraft,
   LevelFields,
+  hasEnoughLevels,
   toLevelDraft,
   toLevelScale,
+  useStartingLevels,
 } from "./level-fields";
 import {
   NumberFields,
@@ -38,6 +39,7 @@ export function ScaleSheet({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const starting = useStartingLevels();
   const { scale } = group;
 
   const { asking, pending, submit } = useGradingChange({
@@ -53,25 +55,7 @@ export function ScaleSheet({
   );
 
   const [levels, setLevels] = useState<LevelDraft>(() =>
-    scale?.kind === "levels"
-      ? toLevelDraft({ locale, scale })
-      : {
-          levels: [
-            t({
-              description: "The lowest of three words a teacher marks with.",
-              message: "Not there yet",
-            }),
-            t({
-              description: "The middle of three words a teacher marks with.",
-              message: "Nearly there",
-            }),
-            t({
-              description: "The highest of three words a teacher marks with.",
-              message: "Can do it",
-            }),
-          ].map((label, index) => ({ id: `level-${index + 1}`, label, saved: null })),
-          pass: "level-2",
-        },
+    scale?.kind === "levels" ? toLevelDraft({ locale, scale }) : starting,
   );
 
   const next = {
@@ -83,8 +67,7 @@ export function ScaleSheet({
   const isWhole =
     kind === "number"
       ? isNumber(numbers.min) && isNumber(numbers.max)
-      : kind === "comment" ||
-        levels.levels.filter(({ label }) => label.trim()).length >= FEWEST_LEVELS;
+      : kind === "comment" || hasEnoughLevels(levels);
 
   // Comments alone can't say who passes, so nobody's year hangs on them.
   const passing = kind === "comment" ? { kind: "always" as const } : undefined;

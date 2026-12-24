@@ -7,6 +7,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { assignmentContentSchemas } from "../work/assignment-content";
 import { FILE_ANSWERS } from "../work/file-answers";
 import { toJson } from "../work/to-json";
+import { COUNTS_FOR_NOTHING } from "./cell";
 import { findTerm, holdSubject, isTermClosed } from "./hold-subject";
 import { type BookColumn, toHomeworkKey } from "./mark-columns";
 import { type MarkBook } from "./read-mark-book";
@@ -142,9 +143,11 @@ export const changeMarkColumn = defineSchoolChange({
     }
 
     const { column } = held;
-    await db.markColumn.update({ data: next, where: { id: columnId } });
+    const isLine = column.kind === "habit" || column.kind === "skill";
+    const kept = isLine ? { ...next, weight: COUNTS_FOR_NOTHING } : next;
+    await db.markColumn.update({ data: kept, where: { id: columnId } });
 
-    return { after: next, before: { title: column.title, weight: column.weight }, output: {} };
+    return { after: kept, before: { title: column.title, weight: column.weight }, output: {} };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });

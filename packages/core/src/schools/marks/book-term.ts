@@ -5,8 +5,9 @@ import { type YearRules } from "../places/year-schema";
 import { findScale, haveOneScale, readContribution } from "./book-cell";
 import { type BookRows, type Place } from "./book-rows";
 import { readBroughtMark } from "./brought-marks";
-import { type Cell, addUpCells } from "./cell";
+import { type Cell, type ColumnKind, addUpCells } from "./cell";
 import { type Contribution, closedTermSchema } from "./closed-term";
+import { getKind } from "./mark-columns";
 
 export type TermPlace = { subjectKey: string; termKey: string };
 
@@ -65,9 +66,10 @@ function listContributions({
 }): Contribution[] {
   const { columns, placesOf, rules, subjectKeyOf } = rows;
 
-  const places = (placesOf.get(personId) ?? []).filter(
-    (one) => here && haveOneScale(rules, [one, here]),
-  );
+  const places = here ? (placesOf.get(personId) ?? []) : [];
+
+  const readsAlike = (kind: ColumnKind) => (one: Place) =>
+    here !== undefined && haveOneScale(rules, [one, here], kind);
 
   return [...Map.groupBy(places, ({ classId }) => classId)].flatMap(([classId, stays]) =>
     columns
@@ -78,7 +80,11 @@ function listContributions({
           subjectKeyOf.get(column.classSubjectId) === subjectKey &&
           (termKey === undefined || column.termKey === termKey),
       )
-      .flatMap((column) => readContribution({ column, rows, stays }) ?? []),
+      .flatMap(
+        (column) =>
+          readContribution({ column, rows, stays: stays.filter(readsAlike(getKind(column))) }) ??
+          [],
+      ),
   );
 }
 

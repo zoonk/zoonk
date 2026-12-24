@@ -14,6 +14,7 @@ import { REPORT_WORK } from "../families/tell-report";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { whySchema } from "./change-closed";
 import { findTerm, findTermToFinish, holdSubject, saveResult } from "./hold-subject";
+import { listScales } from "./paper-facts";
 import { readMarkBook } from "./read-mark-book";
 import { readReportFacts, reportFactSchema, saysWhatAbout } from "./report-facts";
 
@@ -39,6 +40,8 @@ const reportsSchema = z.object({
   classId: z.string(),
   className: z.string(),
   classSubjectId: z.string(),
+  /** By grade: what its habits of work are marked on. */
+  habitScales: z.record(z.string(), scaleSchema),
   languages: z.array(z.string()),
   mayWrite: z.boolean(),
   scales: z.record(z.string(), scaleSchema),
@@ -141,15 +144,13 @@ export const seeReports = defineSchoolRead({
     const mayWrite = year.state !== "closed" && may("change", "marks");
 
     return {
+      ...listScales(book),
       canDraft: mayWrite && school.keepsRecords && isAiToolOn(school.settings, "comments"),
       classId: book.classId,
       className: book.className,
       classSubjectId,
       languages: rules.languages,
       mayWrite,
-      scales: Object.fromEntries(
-        students.flatMap(({ gradeKey, scale }) => (scale ? [[gradeKey, scale]] : [])),
-      ),
       skills: {},
       students: students.map(({ enrollmentId, gradeKey, name, personId, term: own }) => ({
         enrollmentId,

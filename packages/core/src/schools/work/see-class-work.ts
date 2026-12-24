@@ -91,7 +91,16 @@ export const seeClassWork = defineSchoolRead({
     });
 
     const rules = yearRulesSchema.parse(year.rules);
-    const isTheirs = await readTheirSubjects({ classId, db, now, personId: actor.personId });
+
+    const isTheirs = await readTheirSubjects({
+      area: "work",
+      classId,
+      db,
+      now,
+      personId: actor.personId,
+      school,
+    });
+
     const own = orderSubjects(subjects, rules).filter(({ id }) => isTheirs(id));
 
     const students = await listClassmates({

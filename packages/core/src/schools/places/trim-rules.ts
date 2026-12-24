@@ -1,4 +1,5 @@
-import { type ParsedPlaceFile, type Stage } from "./place-schema";
+import { type ParsedPlaceFile } from "./place-file-schema";
+import { type Stage } from "./place-schema";
 
 type Reaching = { for?: string[] };
 

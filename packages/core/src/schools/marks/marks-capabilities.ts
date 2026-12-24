@@ -1,4 +1,5 @@
 import { type SchoolCapability } from "../access/define-school-capability";
+import { seeDiary, seeDiaryToPrint } from "../diary/see-diary";
 import { changeCalmTime, seeCalmTime } from "./calm-time";
 import {
   changeClosedMark,
@@ -16,10 +17,12 @@ import { seeGrades } from "./see-grades";
 import { seeOwnTest } from "./see-own-test";
 import { shareYear, takeBackYear } from "./share-year";
 import { seeSharedMarks } from "./shared-marks";
+import { addSkillColumns, seeSkillsToGrade } from "./skill-columns";
 
-/** Marks, comments, the council and report cards. */
+/** Marks, comments, the council, report cards and the class diary. */
 export const MARKS_CAPABILITIES = [
   addMarkColumn,
+  addSkillColumns,
   askForMissing,
   changeCalmTime,
   changeClosedMark,
@@ -34,11 +37,14 @@ export const MARKS_CAPABILITIES = [
   saveMarks,
   seeCalmTime,
   seeCouncil,
+  seeDiary,
+  seeDiaryToPrint,
   seeGrades,
   seeOwnTest,
   seePapers,
   seeReports,
   seeSharedMarks,
+  seeSkillsToGrade,
   shareTerm,
   shareYear,
   takeBackTerm,

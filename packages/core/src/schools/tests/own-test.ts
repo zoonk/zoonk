@@ -5,6 +5,8 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { shaped } from "../access/shaped";
+import { signedQuestionsSchema } from "../places/signing-schema";
+import { readSignedQuestions } from "../signing/read-signing";
 import { findStudentInClass } from "../work/student-in-class";
 import { findLatestTry } from "../work/work-decision";
 import { readTest } from "./hold-test";
@@ -36,6 +38,7 @@ const testToTakeSchema = z.object({
   questions: z.int(),
   /** Its teacher shared what everyone got. */
   seesResults: z.boolean(),
+  signed: signedQuestionsSchema.nullable(),
   state: z.enum(["closed", "done", "early", "open"]),
   title: z.string(),
 });
@@ -122,6 +125,12 @@ export const seeTestToTake = defineSchoolRead({
       },
       questions: rules.isFirst ? countFirst(listLevels(test)) : asked.length,
       seesResults: row.resultsAt !== null && row.resultsAt <= now,
+      signed: await readSignedQuestions({
+        db,
+        personId: actor.personId,
+        questions: test.content.questions,
+        school,
+      }),
       state,
       title: row.title ?? "",
     };

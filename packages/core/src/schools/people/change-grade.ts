@@ -5,6 +5,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { haveOneScale } from "../marks/book-cell";
 import { closedTermSchema } from "../marks/closed-term";
+import { HABIT_COLUMN } from "../marks/mark-columns";
 import { type YearRules } from "../places/year-schema";
 import { getNextGrade } from "../years/move-up";
 import { holdYears, readYear } from "../years/saved-year";
@@ -34,7 +35,15 @@ async function refuseWhatWouldTurn({
     return refuse("yearDecided");
   }
 
-  if (haveOneScale(rules, [{ gradeKey: was }, { gradeKey }])) {
+  const grades = [{ gradeKey: was }, { gradeKey }] as const;
+
+  // Habits of work are on levels of their own, which may be the same where the grades' scales aren't.
+  const turned = [
+    ...(haveOneScale(rules, grades) ? [] : [{ NOT: HABIT_COLUMN }]),
+    ...(haveOneScale(rules, grades, "habit") ? [] : [HABIT_COLUMN]),
+  ];
+
+  if (turned.length === 0) {
     return;
   }
 
@@ -44,6 +53,7 @@ async function refuseWhatWouldTurn({
 
   const open = await db.mark.count({
     where: {
+      column: { OR: turned },
       columnId: { notIn: inClosed.map(({ columnId }) => columnId) },
       enrollmentId,
       isExcused: false,

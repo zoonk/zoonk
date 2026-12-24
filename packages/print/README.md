@@ -1,6 +1,6 @@
 # @zoonk/print
 
-What a school prints: a class plan, a worksheet and its answers, a test, an answer sheet, a report card and cards to cut out. Each is a React component that gets its words, its paper (`a4` or `letter`) and its facts as props, so nothing here knows a country. The unused-code check wants a caller for each entry in `exports`, so add a document's line, or `./server/print-set`, with the first code that imports it.
+What a school prints: a class plan, a worksheet and its answers, a test, an answer sheet, a report card, a class diary and cards to cut out. Each is a React component that gets its words, its paper (`a4` or `letter`) and its facts as props, so nothing here knows a country. The unused-code check wants a caller for each entry in `exports`, so add a document's line, or `./server/print-set`, with the first code that imports it.
 
 ## Print one from the browser
 

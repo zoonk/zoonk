@@ -4,7 +4,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { readSchoolFacts } from "../access/school-facts";
 import { deleteHeldPictures } from "../late/held-changes";
 import { findPlace } from "../places/find-place";
-import { type Kept } from "../places/place-schema";
+import { type Kept } from "../places/place-file-schema";
 import { type Deleting, deleteBatch } from "./delete-batch";
 import { forgetOldHistory } from "./forget-history";
 import { forgetMessages } from "./forget-messages";

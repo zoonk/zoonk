@@ -123,7 +123,7 @@ export function useGradingChange({
   yearId,
 }: {
   grades: string[];
-  onDone: () => void;
+  onDone?: () => void;
   yearId: string;
 }) {
   const t = useExtracted();
@@ -145,7 +145,7 @@ export function useGradingChange({
       {
         onDone: () => {
           setAsking(null);
-          onDone();
+          onDone?.();
 
           showSuccessToast(
             preview.status === "ready"

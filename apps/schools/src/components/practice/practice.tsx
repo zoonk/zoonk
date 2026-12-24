@@ -23,6 +23,8 @@ import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import { TalkMenu } from "../safety/talk-menu";
+import { SignQuestion } from "../signing/sign-question";
+import { SigningChoice } from "../signing/signing-choice";
 import { AnswerMarks } from "../work/answer-marks";
 import { toPracticeBlock } from "./practice-block";
 
@@ -145,19 +147,30 @@ export function Practice({
   };
 
   return (
-    <QuestionBlock
-      actions={{
-        answer,
-        continueSession: async () => false,
-        finish,
-        refresh: () => router.refresh(),
-      }}
-      detail={detail}
-      end={finished && <PracticeEnd finished={finished} title={practice.title} />}
-      exitHref="/today"
-      hasNoHelp
-      menu={<TalkMenu />}
-      title={practice.title}
-    />
+    <SigningChoice signing={practice.signed?.signing ?? null}>
+      <QuestionBlock
+        actions={{
+          answer,
+          continueSession: async () => false,
+          finish,
+          refresh: () => router.refresh(),
+        }}
+        detail={detail}
+        end={finished && <PracticeEnd finished={finished} title={practice.title} />}
+        exitHref="/today"
+        hasNoHelp
+        renderMenu={(questionId) => (
+          <>
+            <SignQuestion
+              questionId={questionId}
+              questions={practice.questions}
+              signed={practice.signed}
+            />
+            <TalkMenu />
+          </>
+        )}
+        title={practice.title}
+      />
+    </SigningChoice>
   );
 }

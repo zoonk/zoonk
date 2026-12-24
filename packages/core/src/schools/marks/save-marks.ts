@@ -4,6 +4,7 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type Scale } from "../places/place-schema";
+import { findColumnScale } from "./book-cell";
 import { holdSubject } from "./hold-subject";
 import { readClosedYears } from "./judge-year";
 import { type BookColumn } from "./mark-columns";
@@ -170,11 +171,10 @@ export const saveMarks = defineSchoolChange({
     const asSaved = ({ columnId, placeId }: Found) =>
       toTypedMark(saved.find((one) => one.columnId === columnId && one.enrollmentId === placeId));
 
-    const fitted = found.map((mark) => ({
-      ...mark,
-      before: asSaved(mark),
-      typed: fitTyped(mark.student.scale, mark.typed),
-    }));
+    const fitted = found.map((mark) => {
+      const scale = findColumnScale(book.rules, mark.student, mark.column.kind);
+      return { ...mark, before: asSaved(mark), scale, typed: fitTyped(scale, mark.typed) };
+    });
 
     const isTheirs = ({ before, typed, was }: (typeof fitted)[number]) =>
       !isSameMark(before, was) && !isSameMark(before, typed);
@@ -191,22 +191,22 @@ export const saveMarks = defineSchoolChange({
 
     return {
       after: {
-        marks: kept.map(({ columnId, enrollmentId, student, typed }) => ({
+        marks: kept.map(({ columnId, enrollmentId, scale, typed }) => ({
           columnId,
           enrollmentId,
-          mark: sayTyped(student.scale, typed),
+          mark: sayTyped(scale, typed),
         })),
         student: one?.student.name.full ?? null,
-        value: one && sayTyped(one.student.scale, one.typed),
+        value: one && sayTyped(one.scale, one.typed),
       },
       before: {
-        marks: kept.map(({ before, columnId, enrollmentId, student }) => ({
+        marks: kept.map(({ before, columnId, enrollmentId, scale }) => ({
           columnId,
           enrollmentId,
-          mark: sayTyped(student.scale, before),
+          mark: sayTyped(scale, before),
         })),
         student: one?.student.name.full ?? null,
-        value: one && sayTyped(one.student.scale, one.before),
+        value: one && sayTyped(one.scale, one.before),
       },
       output: {
         changedMeanwhile: fitted

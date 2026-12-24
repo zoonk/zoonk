@@ -22,6 +22,12 @@ export function useClassWords(words: Words | null) {
         "[search-words] What people at a school type to find the page where a teacher writes the comments of report cards. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
       message: "write comments, report card comments, remarks, feedback for families",
     }),
+    diary: `${words?.diary}, ${t({
+      description:
+        "[search-words] What people at a school type to find the page that prints what a teacher hands in for each term: every day's attendance, what was taught and the grades. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
+      message:
+        "print class diary, class record, record book, print attendance, attendance sheet, print lessons taught, print grades, hand in",
+    })}`,
     give: t({
       description:
         "[search-words] What people at a school type to find the page where a teacher gives a class something to do. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
@@ -61,7 +67,7 @@ export function useClassWords(words: Words | null) {
       description:
         "[search-words] What people at a school type to find what a class will be taught and what it was taught already. Not shown: list the words teachers really use in this language, with commas between them, the ones this app itself never uses too, such as “class plan” for a lesson plan, and leave out small words such as “the”.",
       message:
-        "lesson plan, class plan, plan class, next class, already taught, diary, covered topics, syllabus",
+        "lesson plan, class plan, plan class, next class, already taught, covered topics, syllabus",
     }),
     setup: t({
       description:

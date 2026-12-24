@@ -2,8 +2,9 @@ import "server-only";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { readAttendanceCounts } from "../attendance/count-attendance";
+import { findColumnScale } from "../marks/book-cell";
+import { isHabit } from "../marks/mark-columns";
 import { findAttendanceMinimum, getAttendanceShare } from "../places/attendance";
-import { ruleFor } from "../places/rule-for";
 import { type MarkedScale, isMarked, passes, showMark, toNumber } from "../places/scale-values";
 import { type YearRules } from "../places/year-schema";
 
@@ -19,23 +20,29 @@ export const gradingEffectsSchema = z.strictObject({
 });
 export type GradingEffects = z.infer<typeof gradingEffectsSchema>;
 
-type SavedMark = { grade: string; value: number | string };
+type SavedMark = { grade: string; isHabit: boolean; value: number | string };
 
 export async function readMarks(
   db: SchoolsDb,
   { grades, yearId }: { grades: readonly string[]; yearId: string },
 ): Promise<SavedMark[]> {
   const marks = await db.mark.findMany({
-    select: { enrollment: { select: { gradeKey: true } }, level: true, number: true },
+    select: {
+      column: { select: { key: true } },
+      enrollment: { select: { gradeKey: true } },
+      level: true,
+      number: true,
+    },
     where: {
       OR: [{ number: { not: null } }, { level: { not: null } }],
       enrollment: { gradeKey: { in: [...grades] }, schoolClass: { yearId } },
     },
   });
 
-  return marks.flatMap(({ enrollment, level, number }) => {
+  return marks.flatMap(({ column, enrollment, level, number }) => {
     const value = level ?? number;
-    return value === null ? [] : [{ grade: enrollment.gradeKey, value }];
+
+    return value === null ? [] : [{ grade: enrollment.gradeKey, isHabit: isHabit(column), value }];
   });
 }
 
@@ -45,7 +52,16 @@ export async function readMarks(
  */
 export async function countClosedMarks(
   db: SchoolsDb,
-  { grades, yearId }: { grades: readonly string[]; yearId: string },
+  {
+    grades,
+    isHabit: ofHabits,
+    yearId,
+  }: {
+    grades: readonly string[];
+    /** Habits of work are on levels of their own, and everything else on the grade's scale. */
+    isHabit: boolean;
+    yearId: string;
+  },
 ): Promise<number> {
   const keys = [...grades];
 
@@ -57,7 +73,7 @@ export async function countClosedMarks(
       JOIN enrollments place ON place.id = (part->>'enrollmentId')::uuid
     WHERE class.year_id = ${yearId}::uuid AND result.term_key IS NOT NULL
       AND result.closed_at IS NOT NULL AND result.calculated->>'gradeKey' = ANY (${keys}::text[])
-      AND part->'cell'->>'value' IS NOT NULL
+      AND part->'cell'->>'value' IS NOT NULL AND (part->>'kind' = 'habit') = ${ofHabits}
       AND NOT (part->'cell'->>'isTyped' = 'true' AND place.grade_key = ANY (${keys}::text[]))`;
 
   return row?.count ?? 0;
@@ -81,9 +97,9 @@ function countMarks({
   before: YearRules;
   marks: readonly SavedMark[];
 }): Pick<GradingEffects, "labels" | "nowFail" | "nowPass"> {
-  const read = marks.flatMap(({ grade, value }) => {
+  const read = marks.flatMap(({ grade: gradeKey, isHabit: ofHabit, value }) => {
     const [was, is] = [before, after].map((rules) =>
-      ruleFor({ grade, rules: rules.scales, stages: rules.stages }),
+      findColumnScale(rules, { gradeKey }, ofHabit ? "habit" : "byHand"),
     );
 
     return was && is && isMarked(was) && isMarked(is)

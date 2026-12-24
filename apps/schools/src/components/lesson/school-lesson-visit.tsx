@@ -18,10 +18,15 @@ export function SchoolLessonVisit({
   exit,
   learnerId,
   lesson,
+  renderHeaderItem,
+  renderSettingItem,
   reportMenuItem,
   run,
 }: Pick<LessonPlayerProviderProps, "adapters"> &
-  Pick<NonNullable<LessonPlayerProviderProps["slots"]>, "completion" | "reportMenuItem"> & {
+  Pick<
+    NonNullable<LessonPlayerProviderProps["slots"]>,
+    "completion" | "renderHeaderItem" | "renderSettingItem" | "reportMenuItem"
+  > & {
     exit: LessonPlayerRoutes["exit"];
     learnerId: string;
     lesson: PlayableLibraryLesson;
@@ -40,8 +45,15 @@ export function SchoolLessonVisit({
   );
 
   const slots = useMemo<LessonPlayerProviderProps["slots"]>(
-    () => ({ completion, completionKeepsHeader: true, completionTitled: true, reportMenuItem }),
-    [completion, reportMenuItem],
+    () => ({
+      completion,
+      completionKeepsHeader: true,
+      completionTitled: true,
+      renderHeaderItem,
+      renderSettingItem,
+      reportMenuItem,
+    }),
+    [completion, renderHeaderItem, renderSettingItem, reportMenuItem],
   );
 
   return (

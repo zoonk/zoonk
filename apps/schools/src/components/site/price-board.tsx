@@ -275,7 +275,7 @@ export function PriceBoard({
         <PaidCard
           href={href}
           lines={[
-            t("Attendance, grades and report cards"),
+            t("Attendance, grades, report cards and class records"),
             t("Messages to families, in their language"),
             t("Results for the whole school"),
             t("Everything a teacher alone has"),

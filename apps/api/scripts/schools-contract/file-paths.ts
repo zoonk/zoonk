@@ -5,6 +5,7 @@ import { type ZodOpenApiPathsObject } from "zod-openapi";
 import { jsonBody, jsonResponse, notFoundResponse } from "../../src/lib/openapi/schemas/responses";
 import {
   boardQuerySchema,
+  diariesRequestSchema,
   messageVoiceRequestSchema,
   papersRequestSchema,
 } from "../../src/lib/schools/file-requests";
@@ -43,6 +44,17 @@ export const schoolFilePaths: ZodOpenApiPathsObject = {
       },
       security: [],
       summary: "Follow a class's board by its code",
+    },
+  },
+  "/schools/diaries": {
+    post: {
+      operationId: "printDiaries",
+      requestBody: jsonBody(diariesRequestSchema),
+      responses: {
+        "200": fileResponse("application/pdf", "Class diaries, class after class"),
+        ...fileErrors,
+      },
+      summary: "Print class diaries",
     },
   },
   "/schools/message-files/{deliveryId}/{which}": {

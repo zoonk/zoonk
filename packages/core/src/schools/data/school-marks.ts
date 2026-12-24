@@ -1,5 +1,6 @@
 import "server-only";
 import { type Contribution, closedTermSchema } from "../marks/closed-term";
+import { isHabit } from "../marks/mark-columns";
 import { type FamilyMarks } from "./family-marks";
 import { type EnrolledRow } from "./read-students";
 import { type Writers } from "./record-writers";
@@ -27,7 +28,7 @@ export function listClosedMarks(enrollments: readonly EnrolledRow[]): ReadonlySe
 export function toSchoolMarks({
   closedMarks,
   row,
-  writers: { toCell, toSubject, toTerm, toValue },
+  writers: { toMark, toSubject, toTerm, toValue },
 }: {
   closedMarks: ReadonlySet<string>;
   row: EnrolledRow;
@@ -38,11 +39,11 @@ export function toSchoolMarks({
   return {
     marks: [
       ...terms.flatMap(({ closed, result: { classSubject, termKey } }) =>
-        (closed?.parts ?? []).map(({ cell, title }) => ({
+        (closed?.parts ?? []).map(({ cell, kind, title }) => ({
           subject: toSubject(classSubject?.subjectKey ?? ""),
           term: toTerm(termKey ?? ""),
           title,
-          value: toCell(cell, closed?.gradeKey),
+          value: toMark({ gradeKey: closed?.gradeKey, kind, value: cell.value }),
         })),
       ),
       ...row.marks
@@ -51,7 +52,9 @@ export function toSchoolMarks({
           subject: toSubject(column.classSubject.subjectKey),
           term: toTerm(column.termKey),
           title: column.title,
-          value: isExcused ? "" : (level ?? toValue(number)),
+          value: isExcused
+            ? ""
+            : toMark({ kind: isHabit(column) ? "habit" : "byHand", value: level ?? number }),
         })),
     ],
     results: terms.flatMap(({ closed, result: { classSubject, comment, termKey } }) =>

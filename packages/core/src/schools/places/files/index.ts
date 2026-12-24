@@ -1,4 +1,4 @@
-import { type PlaceFile } from "../place-schema";
+import { type PlaceFile } from "../place-file-schema";
 import { BRAZIL } from "./br";
 import { DEFAULT_PLACE } from "./default";
 import { ENGLAND } from "./gb-eng";

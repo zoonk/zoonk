@@ -91,6 +91,7 @@ function readEnrollments(db: SchoolsDb, ids: readonly string[]) {
             select: {
               classSubject: { select: { subjectKey: true } },
               classSubjectId: true,
+              key: true,
               termKey: true,
               title: true,
             },

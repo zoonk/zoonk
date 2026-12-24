@@ -10,7 +10,7 @@ import { type BookAsked, type BookRows, readBookRows } from "./book-rows";
 import { type BookTerm, type TermPlace, readRecovery, readTerm } from "./book-term";
 import { type Cell, NOT_OWED, type WorkSays } from "./cell";
 import { type Contribution } from "./closed-term";
-import { toBookColumn } from "./mark-columns";
+import { getKind, toBookColumn } from "./mark-columns";
 
 export type BookStudent = {
   enrollmentId: string;
@@ -99,7 +99,7 @@ export async function readMarkBook(asked: BookAsked) {
       rows,
       stays: term?.closedAt
         ? stays.map((place) => ({ ...place, gradeKey }))
-        : stays.filter((place) => haveOneScale(rules, [place, { gradeKey }])),
+        : stays.filter((place) => haveOneScale(rules, [place, { gradeKey }], getKind(column))),
     });
   };
 

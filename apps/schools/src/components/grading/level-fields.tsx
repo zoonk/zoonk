@@ -12,9 +12,35 @@ import { type LevelScale } from "./grading-view";
 type Level = { id: string; label: string; saved: Record<string, string> | null };
 export type LevelDraft = { levels: Level[]; pass: string };
 const MAX_LABEL = 40;
-export const FEWEST_LEVELS = 2;
+const FEWEST_LEVELS = 2;
 
-export function toLevelDraft({ scale, locale }: { locale: string; scale: LevelScale }): LevelDraft {
+/** Three words to start from, for a school that marks with none yet. */
+export function useStartingLevels(): LevelDraft {
+  const t = useExtracted();
+
+  return {
+    levels: [
+      t({
+        description: "The lowest of three words a teacher marks with.",
+        message: "Not there yet",
+      }),
+      t({
+        description: "The middle of three words a teacher marks with.",
+        message: "Nearly there",
+      }),
+      t({ description: "The highest of three words a teacher marks with.", message: "Can do it" }),
+    ].map((label, index) => ({ id: `level-${index + 1}`, label, saved: null })),
+    pass: "level-2",
+  };
+}
+
+export function toLevelDraft({
+  scale,
+  locale,
+}: {
+  locale: string;
+  scale: Pick<LevelScale, "levels" | "pass">;
+}): LevelDraft {
   return {
     levels: scale.levels.map(({ key, label }) => ({
       id: key,
@@ -49,10 +75,16 @@ export function toLevelScale({
   };
 }
 
+export const hasEnoughLevels = ({ levels }: LevelDraft): boolean =>
+  levels.filter(({ label }) => label.trim()).length >= FEWEST_LEVELS;
+
 export function LevelFields({
+  decides = true,
   draft,
   onChange,
 }: {
+  /** Off for levels nobody passes by, such as a habit of work's. */
+  decides?: boolean;
   draft: LevelDraft;
   onChange: (draft: LevelDraft) => void;
 }) {
@@ -109,26 +141,28 @@ export function LevelFields({
           })}
         </Button>
       </fieldset>
-      <Field>
-        <FieldLabel htmlFor={passId}>
-          {t({ description: "The mark from which a student passes.", message: "To pass" })}
-        </FieldLabel>
-        <NativeSelect
-          className="w-full"
-          id={passId}
-          onChange={(event) => onChange({ ...draft, pass: event.target.value })}
-          value={draft.pass}
-        >
-          <NativeSelectOption value="">{t("It doesn’t decide")}</NativeSelectOption>
-          {draft.levels
-            .filter(({ label }) => label.trim())
-            .map(({ id, label }) => (
-              <NativeSelectOption key={id} value={id}>
-                {label}
-              </NativeSelectOption>
-            ))}
-        </NativeSelect>
-      </Field>
+      {decides && (
+        <Field>
+          <FieldLabel htmlFor={passId}>
+            {t({ description: "The mark from which a student passes.", message: "To pass" })}
+          </FieldLabel>
+          <NativeSelect
+            className="w-full"
+            id={passId}
+            onChange={(event) => onChange({ ...draft, pass: event.target.value })}
+            value={draft.pass}
+          >
+            <NativeSelectOption value="">{t("It doesn’t decide")}</NativeSelectOption>
+            {draft.levels
+              .filter(({ label }) => label.trim())
+              .map(({ id, label }) => (
+                <NativeSelectOption key={id} value={id}>
+                  {label}
+                </NativeSelectOption>
+              ))}
+          </NativeSelect>
+        </Field>
+      )}
     </>
   );
 }
