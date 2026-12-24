@@ -2,6 +2,7 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
 import { nameCourse } from "../classes/name-courses";
 import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
@@ -13,6 +14,7 @@ import { COLUMN_KINDS, type Cell } from "./cell";
 import { cellSchema } from "./cell-schema";
 import { judgeYear, readSavedYears, readYearAttendance } from "./judge-year";
 import { HOMEWORK_KINDS } from "./mark-columns";
+import { listOpenTests, openTestSchema } from "./open-tests";
 import { listScales } from "./paper-facts";
 import { showShown, shownSchema } from "./plan-sharing";
 import { type BookStudent, type MarkBook, readMarkBook } from "./read-mark-book";
@@ -102,6 +104,8 @@ const gradesSchema = z.object({
       isEnding: z.boolean(),
       key: z.string(),
       name: localizedSchema,
+      /** In its last week, tests that somebody can still add to, which it waits for. */
+      openTests: z.array(openTestSchema),
       /** When students see it, and when families do. */
       shown: shownSchema.nullable(),
       weight: z.number(),
@@ -112,14 +116,16 @@ const gradesSchema = z.object({
 
 export type SeenGrades = z.output<typeof gradesSchema>;
 
-function toShownTerm({
+async function toShownTerm({
   book,
+  db,
   now,
   subjectKey,
   term,
   timeZone,
 }: {
   book: MarkBook;
+  db: SchoolsDb;
   now: Date;
   subjectKey: string;
   term: MarkBook["rules"]["terms"][number];
@@ -132,13 +138,18 @@ function toShownTerm({
   const closed = ours.find(({ closedAt }) => closedAt)?.closedAt ?? null;
   const studentSeesAt = ours.find((one) => one.studentSeesAt)?.studentSeesAt ?? null;
   const isWhole = ours.every(({ closedAt }) => closedAt !== null);
+  const isEnding = isTermEnding({ term, today: book.today });
 
   return {
     closedOn: closed && isWhole ? toSchoolDay(closed, timeZone) : null,
     hasClosed: closed !== null,
-    isEnding: isTermEnding({ term, today: book.today }),
+    isEnding,
     key: term.key,
     name: term.name,
+    openTests:
+      isEnding && !isWhole
+        ? await listOpenTests({ book, db, now, subjectKey, termKey: term.key })
+        : [],
     shown: studentSeesAt && showShown({ now, studentSeesAt }),
     weight: term.weight,
   };
@@ -194,6 +205,14 @@ export const seeGrades = defineSchoolRead({
     });
 
     const [subject = { id: classSubjectId, key: "", name: {} }] = book.subjects;
+    const terms = [];
+
+    for (const term of book.rules.terms) {
+      const asked = { book, db, now, subjectKey: subject.key, term, timeZone: school.timeZone };
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      terms.push(await toShownTerm(asked));
+    }
+
     const { columns, rules, students, today, year } = book;
     const attendance = await readYearAttendance({ book, db });
 
@@ -267,9 +286,7 @@ export const seeGrades = defineSchoolRead({
       }),
       subjectKey: subject.key,
       subjectName: subject.name,
-      terms: rules.terms.map((term) =>
-        toShownTerm({ book, now, subjectKey: subject.key, term, timeZone: school.timeZone }),
-      ),
+      terms,
       timeZone: school.timeZone,
     };
   },

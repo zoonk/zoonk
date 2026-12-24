@@ -8,6 +8,7 @@ import { findScale } from "./book-cell";
 import { writeBroughtMark } from "./brought-marks";
 import { changeClosed, toClosedTerm, whySchema } from "./change-closed";
 import { findTerm, holdSubject, isTermClosed, saveResult } from "./hold-subject";
+import { listOpenTests } from "./open-tests";
 import { type MarkBook } from "./read-mark-book";
 import {
   findMark,
@@ -59,6 +60,12 @@ export const closeTerm = defineSchoolChange({
 
     if (open.length === 0 && isTermClosed({ book, ...place })) {
       return refuse("termClosed");
+    }
+
+    const openTests = await listOpenTests({ book, db, now, ...place });
+
+    if (openTests.length > 0) {
+      return refuse("testOpen");
     }
 
     // Who still owes a mark, or a report where the report is all there is.

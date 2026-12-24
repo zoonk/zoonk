@@ -34,6 +34,10 @@ export const TEST_CASES: Partial<Record<string, CapabilityCase>> = {
       change: { kind: "way", way: "cards" },
     }),
   },
+  countLateTest: {
+    ...MAKES,
+    input: ({ enrollmentId, given: { assignmentId } }) => ({ assignmentId, enrollmentId }),
+  },
   draftTest: {
     ...MAKES,
     input: ({ classSubjectId }) => ({
@@ -44,6 +48,7 @@ export const TEST_CASES: Partial<Record<string, CapabilityCase>> = {
     }),
   },
   dropTest: { ...MAKES, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
+  endTest: { ...MAKES, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
   fixKey: {
     ...MAKES,
     input: ({ given: { assignmentId } }) => ({ assignmentId, questionId: randomUUID(), right: 0 }),

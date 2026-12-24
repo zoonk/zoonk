@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type SchoolFields } from "../access/define-school-capability";
+import { type SchoolFields, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { type Changer, changeClosed, isSamePart } from "./change-closed";
@@ -49,9 +49,15 @@ function listClosedParts(
 export async function holdClosedTest({ assignmentId, ...asked }: Asked): Promise<{
   /** Somebody's closed term holds this test. */
   isClosed: boolean;
+  /** Puts in what came in after one student's term closed, over whatever a person wrote there. */
+  count: (enrollmentId: string, who: Changer) => Promise<SchoolFields>;
   settle: (who: Changer) => Promise<SchoolFields>;
 }> {
-  const nothing = { isClosed: false, settle: async () => ({}) };
+  const nothing = {
+    count: async () => refuse("nothingLate"),
+    isClosed: false,
+    settle: async () => ({}),
+  };
 
   const saved = await asked.db.markColumn.findFirst({ where: { assignmentId, key: assignmentId } });
 
@@ -75,6 +81,23 @@ export async function holdClosedTest({ assignmentId, ...asked }: Asked): Promise
   );
 
   return {
+    count: async (enrollmentId, who) => {
+      const late = await listCameAfter({ assignmentId, ...asked });
+      const placeId = book.partOf(enrollmentId, column.id)?.enrollmentId;
+
+      if (!late.has(enrollmentId) || !placeId) {
+        return refuse("nothingLate");
+      }
+
+      await asked.db.mark.deleteMany({ where: { columnId: column.id, enrollmentId: placeId } });
+      const parts = listClosedParts({ book, column, subjectKey }, await read());
+
+      const changes = parts.flatMap(({ live, student }) =>
+        live && student.enrollmentId === enrollmentId ? [{ next: live, student }] : [],
+      );
+
+      return changeClosed({ ...asked, book, changes, column, subjectKey, who });
+    },
     isClosed: before.some((part) => part.counted !== null),
     settle: async (who) => {
       const after = listClosedParts({ book, column, subjectKey }, await read());

@@ -227,6 +227,7 @@ export function TestResults({
         assignmentId={assignmentId}
         isFirst={isFirst}
         mayChange={mayChange}
+        mayCountLate={test.mayCountLate}
         students={students}
         way={way}
       />
