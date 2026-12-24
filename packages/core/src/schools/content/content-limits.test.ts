@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { type ContentPayer, prisma } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,6 +12,7 @@ import { getPlanLimit, getTrialsPot } from "./content-limits";
 import { findPayment } from "./content-payment";
 import { getItemWait } from "./get-item-wait";
 import { claimOwedContent } from "./take-content-work";
+import { tellNothingLeft } from "./tell-nothing-left";
 
 vi.mock("@zoonk/utils/logger", async (original) => ({
   ...(await original<object>()),
@@ -41,6 +43,30 @@ const CONTRACT = {
 
 type School = Awaited<ReturnType<typeof makeOneSchool>>;
 
+/** A model's answer, saved in its own time as every call is. */
+async function saveCall({
+  contentWritingId,
+  costUsd,
+}: {
+  contentWritingId: string;
+  costUsd: number;
+}) {
+  await prisma.aiCall.create({
+    data: {
+      contentScope: "shared",
+      contentWritingId,
+      costUsd,
+      latencyMs: 1,
+      model: "test",
+      promptVersion: "test",
+      provider: "test",
+      requestedModel: "test",
+      runId: randomUUID(),
+      task: "test",
+    },
+  });
+}
+
 /** One more thing somebody had written, on this day. */
 async function spend({
   costUsd,
@@ -55,9 +81,8 @@ async function spend({
 }) {
   const { itemIds } = await makeCurriculum({ items: 1 });
 
-  await prisma.contentWriting.create({
+  const { id: contentWritingId } = await prisma.contentWriting.create({
     data: {
-      costUsd,
       createdAt,
       forecastUsd: 1,
       gradeKey: "6",
@@ -71,6 +96,8 @@ async function spend({
       subscriptionId,
     },
   });
+
+  await saveCall({ contentWritingId, costUsd });
 }
 
 async function readPayment({ schoolId }: School) {
@@ -165,6 +192,22 @@ describe("how much a plan may have written", () => {
     await expect(listFull()).resolves.toMatchObject([{ limitUsd: 3000, opensAt: null }]);
   });
 
+  it("counts what each call came to, however late it was saved", async () => {
+    const school = await makeOneSchool({ classes: [CLASS], contract: CONTRACT });
+
+    const {
+      limits: [own],
+      subscriptionId,
+    } = await readPayment(school);
+
+    await spend({ costUsd: 0.5, payer: "contract", subscriptionId });
+
+    const { id } = await prisma.contentWriting.findFirstOrThrow({ where: { subscriptionId } });
+    await saveCall({ contentWritingId: id, costUsd: 1.3 });
+
+    await expect(own && readSpent(own)).resolves.toBeCloseTo(1.8);
+  });
+
   it("gives a plan paid by card what its bill's students come to", async () => {
     const school = await makeOneSchool({ classes: [CLASS], contract: null });
 
@@ -245,6 +288,23 @@ describe("how much a plan may have written", () => {
 
     expect(vi.mocked(reportFailure).mock.calls).toStrictEqual([
       ["Nothing is left for new school content", { key: "trials", tags: undefined }],
+    ]);
+  });
+
+  it("tells our team when the pot of teachers alone is empty, and not when one had their part", async () => {
+    const school = await makeOneSchool({ classes: [CLASS], contract: null });
+    const { limits, ...payment } = await readPayment(school);
+    const [pot, own] = limits;
+
+    await tellNothingLeft({ full: own ? [own] : [], payment: { ...payment, limits } });
+
+    expect(reportFailure).not.toHaveBeenCalled();
+
+    await tellNothingLeft({ full: pot ? [pot] : [], payment: { ...payment, limits } });
+    await tellNothingLeft({ full: limits, payment: { ...payment, limits } });
+
+    expect(vi.mocked(reportFailure).mock.calls).toStrictEqual([
+      ["Nothing is left for new school content", { key: "alone", tags: undefined }],
     ]);
   });
 

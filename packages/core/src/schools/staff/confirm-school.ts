@@ -1,15 +1,39 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
+import { sendSchoolConfirmed } from "@zoonk/auth/school-emails";
 import { prisma } from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
+import { reportFailure } from "@zoonk/utils/logger";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type StaffSessionRefusal } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
+import { readHelperAddress } from "../safety/helper-address";
+import { getSchoolsApp } from "../schools-app";
 
 export type SettleAgreementResult =
   | StaffSessionRefusal
   | StaffWriteHold
   | { status: "alreadyConfirmed" | "confirmed" | "notFound" | "refused" };
+
+/** Whoever accepted has waited for us since. The school is confirmed whether or not the email goes. */
+async function tellConfirmed(agreementId: string): Promise<void> {
+  const { error } = await safeAsync(async () => {
+    const { acceptedById, schoolId } = await prisma.schoolAgreement.findUniqueOrThrow({
+      where: { id: agreementId },
+    });
+
+    const address = await readHelperAddress({ personId: acceptedById, schoolId });
+
+    if (address) {
+      await sendSchoolConfirmed({ ...address, url: new URL("/today", getSchoolsApp()).toString() });
+    }
+  });
+
+  if (error) {
+    reportFailure("A school wasn't told that it's confirmed", { error, key: "schoolConfirmed" });
+  }
+}
 
 /**
  * After a call to the school's official contact: the person who accepted the agreement does answer for its
@@ -40,7 +64,7 @@ export async function settleSchoolAgreement({
     return { status: "notFound" };
   }
 
-  return prisma.$transaction(async (tx) => {
+  const settled = await prisma.$transaction(async (tx) => {
     const now = new Date();
 
     const { count } = await tx.schoolAgreement.updateMany({
@@ -95,4 +119,10 @@ export async function settleSchoolAgreement({
 
     return { status: "confirmed" as const };
   });
+
+  if (settled.status === "confirmed") {
+    await tellConfirmed(agreementId);
+  }
+
+  return settled;
 }

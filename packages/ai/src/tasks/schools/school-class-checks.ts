@@ -1,4 +1,5 @@
 import { type ContentStage } from "../_utils/stage";
+import { CLASS_EXERCISES } from "./class-exercises";
 import {
   type AtHome,
   type CheckQuestion,
@@ -201,6 +202,19 @@ function findUnaskedParts({
   return Array.from({ length: partCount }, (_, index) => index + 1).filter(
     (part) => !asked.has(part),
   );
+}
+
+/** Its order alone never stops a class: it goes back once, as one that's too long does. */
+export function findLateParts({ worksheet: { exercises } }: ClassQuestions): string[] {
+  const inClass = new Set(exercises.slice(0, CLASS_EXERCISES).flatMap(({ parts }) => parts));
+  const later = exercises.slice(CLASS_EXERCISES).flatMap(({ parts }) => parts);
+  const late = [...new Set(later)].filter((part) => !inClass.has(part)).toSorted((a, b) => a - b);
+
+  return late.length > 0
+    ? [
+        `The class does the first ${CLASS_EXERCISES} exercises, and none of them practices part ${late.join(", ")}.`,
+      ]
+    : [];
 }
 
 export function findQuestionsProblems({

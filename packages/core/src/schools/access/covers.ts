@@ -98,6 +98,10 @@ export function reaches({
 
   const { message } = target;
 
+  if (message?.isHeld && message.senderId !== grant.personId) {
+    return false;
+  }
+
   if (grant.audience === "recipient") {
     return isTheirCopy({ grant, target });
   }

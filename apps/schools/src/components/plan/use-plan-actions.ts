@@ -39,6 +39,7 @@ export function usePlanActions({
 
   const revision = seen?.revision ?? 0;
   const sessionId = seen?.id ?? "";
+  const itemId = item.id;
 
   /** Another tab was first: the page then shows what's there now. */
   const orRefresh = <Answer extends { status: string }>(answer: Answer): Answer => {
@@ -70,8 +71,12 @@ export function usePlanActions({
       return saved;
     }
 
-    const [id = ""] = saved.data.sessionIds;
-    const answer = await changePlanAction({ revision: 0, said, sessionId: id });
+    const {
+      revisions: [first = 0],
+      sessionIds: [id = ""],
+    } = saved.data;
+
+    const answer = await changePlanAction({ revision: first, said, sessionId: id });
     router.replace(getPlanPath(id));
     return answer;
   };
@@ -100,7 +105,7 @@ export function usePlanActions({
     move: (to: PlanTime) => {
       if (seen) {
         run("save", () =>
-          change(() => movePlanAction({ sessionId, to: { day: to.day, slot: to.slot } })),
+          change(() => movePlanAction({ itemId, sessionId, to: { day: to.day, slot: to.slot } })),
         );
       } else {
         setTime(to);
@@ -124,7 +129,7 @@ export function usePlanActions({
     remove: () =>
       seen &&
       run("save", () =>
-        change(() => removePlanAction(sessionId), {
+        change(() => removePlanAction({ itemId, sessionId }), {
           onDone: () => {
             showSuccessToast(t("Taken off the calendar"), {
               label: t("Undo"),

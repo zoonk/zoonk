@@ -1,6 +1,11 @@
 "use server";
 
-import { callFamily, sayWhereTheyAre, seeAlarms } from "@zoonk/core/schools/absences/list-absences";
+import { seeAlarms } from "@zoonk/core/schools/absences/list-absences";
+import {
+  callFamily,
+  sayWhereTheyAre,
+  sayWhoAnswered,
+} from "@zoonk/core/schools/absences/look-for-child";
 import { askSchoolNow } from "@zoonk/core/schools/access/run-school-capability";
 import { cancelMeeting, offerMeetings } from "@zoonk/core/schools/meetings/offer-times";
 import { openMessage } from "@zoonk/core/schools/messages/open-message";
@@ -54,6 +59,10 @@ export async function cancelMeetingAction(sent: Unchecked<z.input<typeof cancelM
 
 export async function callFamilyAction(sent: Unchecked<z.input<typeof callFamily.input>>) {
   return runChange(callFamily, sent);
+}
+
+export async function sayWhoAnsweredAction(sent: Unchecked<z.input<typeof sayWhoAnswered.input>>) {
+  return runChange(sayWhoAnswered, sent);
 }
 
 export async function sayWhereTheyAreAction(

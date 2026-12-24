@@ -24,6 +24,7 @@ function pickOwnItems({
     )
     .map(({ code, id, shortTitle, text }) => ({
       code,
+      credit: null,
       id,
       isWritten: false,
       skillIds: [],

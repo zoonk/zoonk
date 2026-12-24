@@ -1,3 +1,4 @@
+import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { toInstant } from "../day/school-time";
 
@@ -27,76 +28,99 @@ export function cutIntoTimes({ day, ends, minutes, starts, timeZone }: Evening) 
 
 export type OpenTime = { endsAt: Date; id: string; startsAt: Date };
 
-type Pick = { askId: string; time: OpenTime };
+type Ask = { id: string; times: readonly OpenTime[] };
 
-function isApart(a: OpenTime, b: OpenTime): boolean {
-  return a.endsAt <= b.startsAt || b.endsAt <= a.startsAt;
+/** Some of the meetings, one after the other, by which of them they are. */
+type Trip = { picks: ReadonlyMap<string, OpenTime>; until: number };
+
+const byEnd = (a: OpenTime, b: OpenTime) => a.endsAt.getTime() - b.endsAt.getTime();
+
+/**
+ * The trip that starts at this moment and is over soonest. Of two ways to meet the same people, whichever ends first is
+ * never worse for the ones left, so only that one is kept: every order is tried without writing them all out.
+ */
+function findTrip({
+  asks,
+  longest,
+  startsAt,
+}: {
+  asks: readonly Ask[];
+  /** One this long or longer is no better than what was found. */
+  longest: number;
+  startsAt: number;
+}): Trip | null {
+  const start: Trip = { picks: new Map(), until: startsAt };
+
+  const all = asks.reduce<Trip[]>(
+    (trips) => {
+      const next = new Map<string, Trip>();
+
+      for (const { picks, until } of trips) {
+        for (const { id, times } of asks.filter((ask) => !picks.has(ask.id))) {
+          const time = times.find((one) => one.startsAt.getTime() >= until);
+          const ends = time?.endsAt.getTime() ?? Number.POSITIVE_INFINITY;
+          const who = asks.filter((ask) => ask.id === id || picks.has(ask.id));
+          const key = who.map((ask) => ask.id).join(",");
+
+          if (
+            time &&
+            ends - startsAt < longest &&
+            ends < (next.get(key)?.until ?? Number.POSITIVE_INFINITY)
+          ) {
+            next.set(key, { picks: new Map([...picks, [id, time]]), until: ends });
+          }
+        }
+      }
+
+      return [...next.values()];
+    },
+    [start],
+  );
+
+  return all[0] ?? null;
 }
 
-/** From the first of them to the end of the last. */
-function getSpan(picks: readonly Pick[]): number {
-  const times = picks.map(({ time }) => time);
+/** The shortest trip of one day, the earliest of those. */
+function findDayTrip(asks: readonly Ask[]): { length: number; trip: Trip } | null {
+  const starts = asks.flatMap(({ times }) => times.map(({ startsAt }) => startsAt.getTime()));
 
-  return (
-    Math.max(...times.map(({ endsAt }) => endsAt.getTime())) -
-    Math.min(...times.map(({ startsAt }) => startsAt.getTime()))
-  );
+  return [...new Set(starts)]
+    .toSorted((a, b) => a - b)
+    .reduce<ReturnType<typeof findDayTrip>>((best, startsAt) => {
+      const longest = best?.length ?? Number.POSITIVE_INFINITY;
+      const trip = findTrip({ asks, longest, startsAt });
+      return trip ? { length: trip.until - startsAt, trip } : best;
+    }, null);
 }
 
 /**
- * One time for each of a family's meetings, all on one trip: the set that starts and ends closest together,
- * the earliest of those. Three children are three teachers in a row. Null when no set fits without two at once.
+ * One time for each of a family's meetings, all on one evening: the set that starts and ends closest together, the
+ * earliest of those. Three children are three teachers in a row. Null when no evening fits them all.
  */
-export function pickInARow(
-  asks: readonly { id: string; times: readonly OpenTime[] }[],
-): Map<string, OpenTime> | null {
-  const starts = asks
-    .flatMap(({ times }) => times)
-    .toSorted((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
-
-  const found = starts.flatMap((first) => {
-    const picks = fillFrom({ asks, first });
-    return picks ? [picks] : [];
-  });
-
-  const [best] = found.toSorted((a, b) => getSpan(a) - getSpan(b));
-  return best ? new Map(best.map(({ askId, time }) => [askId, time])) : null;
-}
-
-/** From one moment on, the next free teacher each time: whoever has the fewest times left goes first. */
-function fillFrom({
+export function pickInARow({
   asks,
-  first,
+  timeZone,
 }: {
-  asks: readonly { id: string; times: readonly OpenTime[] }[];
-  first: OpenTime;
-}): Pick[] | null {
-  const waiting = asks.map((ask) => ({
-    ...ask,
-    times: ask.times.filter(({ startsAt }) => startsAt >= first.startsAt),
-  }));
+  asks: readonly Ask[];
+  /** The school's, which says what one evening is. */
+  timeZone: string;
+}): ReadonlyMap<string, OpenTime> | null {
+  const toDay = ({ startsAt }: OpenTime) => getIsoDay({ now: startsAt, timeZone });
+  const days = [...new Set(asks.flatMap(({ times }) => times.map((time) => toDay(time))))];
 
-  const picks: Pick[] = [];
+  const [best] = days
+    .toSorted((a, b) => a.localeCompare(b))
+    .flatMap((day) => {
+      const trip = findDayTrip(
+        asks.map(({ id, times }) => ({
+          id,
+          times: times.filter((time) => toDay(time) === day).toSorted(byEnd),
+        })),
+      );
 
-  while (picks.length < asks.length) {
-    const taken = picks.map(({ time }) => time);
+      return trip ? [trip] : [];
+    })
+    .toSorted((a, b) => a.length - b.length);
 
-    const next = waiting
-      .filter(({ id }) => !picks.some(({ askId }) => askId === id))
-      .flatMap(({ id, times }) => {
-        const time = times.find((one) => taken.every((other) => isApart(one, other)));
-        return time ? [{ askId: id, left: times.length, time }] : [];
-      })
-      .toSorted(
-        (a, b) => a.time.startsAt.getTime() - b.time.startsAt.getTime() || a.left - b.left,
-      )[0];
-
-    if (!next) {
-      return null;
-    }
-
-    picks.push({ askId: next.askId, time: next.time });
-  }
-
-  return picks;
+  return best?.trip.picks ?? null;
 }

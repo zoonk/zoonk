@@ -7,13 +7,14 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { isAiToolOn } from "../ai/ai-tools";
-import { inClassOn } from "../attendance/expected-students";
+import { readInClassNow } from "../attendance/expected-students";
 import { roomSchema, roomThingSchema } from "../classes/class-shape";
 import { nameCourse } from "../classes/name-courses";
 import { listMeetings } from "../day/class-meets";
 import { toDay } from "../day/day-date";
 import { nameClassmates } from "../day/shown-name";
 import { localizedSchema } from "../places/place-schema";
+import { hasLessons } from "../plans/school-plan";
 import { classStateSchema, planReviewStateSchema } from "./class-state";
 import { type OwnPlan, ownClassSchema, readOwnPlan } from "./own-plan";
 import { aboutPlan, gradeKeySchema, onPlan, placeSchema, readPlannedClass } from "./plan-place";
@@ -34,7 +35,7 @@ const timeSchema = placeSchema.extend({
 export const classSchema = z
   .object({
     age: z.int().nullable(),
-    /** Whether their school lets them ask AI to change a plan or write from a file. */
+    /** Whether their school lets them ask AI to change a plan. */
     asksAi: z.boolean(),
     classId: z.string(),
     className: z.string(),
@@ -54,6 +55,8 @@ export const classSchema = z
     /** The class's next times, its own included. */
     times: z.array(timeSchema),
     today: z.iso.date(),
+    /** Whether they may have lessons written from a file of their own. */
+    writesFromFiles: z.boolean(),
   })
   .meta({ id: "PlanClass" });
 export type PlanClass = z.output<typeof classSchema>;
@@ -115,7 +118,9 @@ async function readPlanClass({
     readsPlans: school.settings.readsPlans,
     room: roomSchema.parse(room).has ?? [],
     school: { crestUrl: school.crestUrl, id: school.id, name: school.name },
-    students: await db.enrollment.count({ where: inClassOn({ classId: subject.classId, day }) }),
+    students: await db.enrollment.count({
+      where: await readInClassNow({ classId: subject.classId, db, now, school }),
+    }),
     subjectKey: subject.subjectKey,
     subjectName: rules.subjects.find((one) => one.key === subject.subjectKey)?.name ?? {
       en: subject.subjectKey,
@@ -135,6 +140,7 @@ async function readPlanClass({
       )
       .slice(0, MOST_TIMES),
     today,
+    writesFromFiles: isAiToolOn(school.settings, "plansAndTests") && hasLessons(school.plan),
   };
 }
 

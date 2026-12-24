@@ -8,7 +8,7 @@ import { io } from "next/cache";
 import { pickContract } from "../../contracts/contract-needs";
 import { findPlan, findPlanSize } from "../../contracts/find-plans";
 import { SHOWN_CONTRACT_FIELDS } from "../../contracts/shown-contract";
-import { readSpent } from "../../library/official-units/claim-writing";
+import { readCosts, readSpent } from "../../library/official-units/claim-writing";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
@@ -17,14 +17,15 @@ import { getPlanLimit } from "../content/content-limits";
 import { nameCourse } from "../content/name-course";
 import { isSchoolPlanName } from "../plans/school-plan";
 
+/** What the table shows of one. What a run saved for itself can be a whole class. */
 const ROW_FIELDS = {
-  costUsd: true,
   forecastUsd: true,
   gradeKey: true,
   id: true,
   itemId: true,
   language: true,
   piece: true,
+  state: true,
   subjectKey: true,
 } as const;
 
@@ -64,23 +65,26 @@ async function listBatched(rows: readonly Row[]): Promise<Set<string>> {
 
 function toCourses({
   batched,
+  costs,
   places,
   rows,
 }: {
   batched: ReadonlySet<string>;
+  costs: ReadonlyMap<string, number>;
   places: ReadonlyMap<string, string | null>;
   rows: readonly Row[];
 }): ContentCourse[] {
-  const byCourse = Map.groupBy(rows, ({ gradeKey, itemId, language, subjectKey }) =>
-    [places.get(itemId) ?? "", gradeKey, subjectKey, language].join(":"),
+  const byCourse = Map.groupBy(rows, ({ gradeKey, itemId, language, piece, subjectKey }) =>
+    [
+      piece === "ownLesson" ? "own" : (places.get(itemId) ?? ""),
+      gradeKey,
+      subjectKey,
+      language,
+    ].join(":"),
   );
 
   const sumPiece = (own: readonly Row[], piece: Row["piece"]) =>
-    sumOf(
-      own
-        .filter((row) => row.piece === piece)
-        .map(({ costUsd, forecastUsd }) => costUsd ?? forecastUsd),
-    );
+    sumOf(own.filter((row) => row.piece === piece).map(({ id }) => costs.get(id) ?? 0));
 
   return [...byCourse].flatMap(([key, own]) => {
     const [first] = own;
@@ -102,8 +106,8 @@ function toCourses({
         classesUsd: sumPiece(own, "classPlan"),
         items: new Set(own.map(({ itemId }) => itemId)).size,
         key,
-        lessonsUsd: sumPiece(own, "lessons"),
-        name: `${subject}, ${grade}`,
+        lessonsUsd: sumPiece(own, "lessons") + sumPiece(own, "ownLesson"),
+        name: `${subject}, ${grade}${first.piece === "ownLesson" ? ", from teachers' files" : ""}`,
       },
     ];
   });
@@ -154,14 +158,15 @@ export async function getContentUse(id: string) {
     readSpent(limit),
   ]);
 
-  const [batched, places] = await Promise.all([
+  const [batched, costs, places] = await Promise.all([
     listBatched(rows),
+    readCosts(rows),
     readPlaces(rows.map(({ itemId }) => itemId)),
   ]);
 
   return {
     contractId: contract.id,
-    courses: toCourses({ batched, places, rows }),
+    courses: toCourses({ batched, costs, places, rows }),
     isTrial,
     limitUsd: limit.limitUsd,
     spentUsd,

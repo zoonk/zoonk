@@ -315,8 +315,9 @@ describe("a class of 30 with no signal", () => {
       classSubjectId: null,
       day: yesterday,
       marks: [first, second].map((student) => ({ code, enrollmentId: student?.enrollmentId })),
-      seen: { marks: [], revision },
+      seen: { marks: [], revision, students: students.map((student) => student.enrollmentId) },
       slot: 1,
+      takenAt: new Date().toISOString(),
     };
   }
 
@@ -361,7 +362,7 @@ describe("a class of 30 with no signal", () => {
         ...late,
         by: seenBy,
         marks: late.marks.map((mark) => ({ ...mark, code: "excused" })),
-        seen: { marks: [], revision: 1 },
+        seen: { ...late.seen, revision: 1 },
       },
       randomUUID(),
     );

@@ -2373,6 +2373,87 @@
         }
       }
     },
+    "/schools/askOwnLessonAgain": {
+      "post": {
+        "operationId": "askOwnLessonAgain",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ask own lesson again",
+        "tags": [
+          "teaching"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskOwnLessonAgainInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AskOwnLessonAgainOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/askToChangePlan": {
       "post": {
         "operationId": "askToChangePlan",
@@ -2813,6 +2894,87 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/BookTogetherOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/bringTalkBack": {
+      "post": {
+        "operationId": "bringTalkBack",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Bring talk back",
+        "tags": [
+          "care"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BringTalkBackInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/BringTalkBackOutput"
                     }
                   },
                   "required": [
@@ -4329,6 +4491,87 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/DraftCommentsOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/dropLateChange": {
+      "post": {
+        "operationId": "dropLateChange",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Drop late change",
+        "tags": [
+          "people"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DropLateChangeInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DropLateChangeOutput"
                     }
                   },
                   "required": [
@@ -6203,6 +6446,87 @@
         }
       }
     },
+    "/schools/keepLateChange": {
+      "post": {
+        "operationId": "keepLateChange",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Keep late change",
+        "tags": [
+          "people"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeepLateChangeInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/KeepLateChangeOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/keepLessonClock": {
       "post": {
         "operationId": "keepLessonClock",
@@ -6725,78 +7049,6 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/LetGoAheadOutput"
-                    }
-                  },
-                  "required": [
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/InvalidRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/SignedOut"
-          },
-          "402": {
-            "$ref": "#/components/responses/PlanEnded"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotThere"
-          },
-          "409": {
-            "$ref": "#/components/responses/Refused"
-          },
-          "428": {
-            "$ref": "#/components/responses/SecondStepNeeded"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyTries"
-          },
-          "500": {
-            "$ref": "#/components/responses/ServerError"
-          }
-        }
-      }
-    },
-    "/schools/listAlerts": {
-      "post": {
-        "operationId": "listAlerts",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "schoolSession": []
-          }
-        ],
-        "summary": "List alerts",
-        "tags": [
-          "people"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ListAlertsInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Done",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/ListAlertsOutput"
                     }
                   },
                   "required": [
@@ -11071,6 +11323,87 @@
         }
       }
     },
+    "/schools/removeHealthNote": {
+      "post": {
+        "operationId": "removeHealthNote",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Remove health note",
+        "tags": [
+          "health"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveHealthNoteInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RemoveHealthNoteOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/removeMarkColumn": {
       "post": {
         "operationId": "removeMarkColumn",
@@ -12575,6 +12908,87 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/SayWhereTheyAreOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/sayWhoAnswered": {
+      "post": {
+        "operationId": "sayWhoAnswered",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Say who answered",
+        "tags": [
+          "attendance"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SayWhoAnsweredInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SayWhoAnsweredOutput"
                     }
                   },
                   "required": [
@@ -14416,6 +14830,144 @@
                           "$ref": "#/components/schemas/SeeHandInOutput"
                         }
                       ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/seeHealth": {
+      "post": {
+        "operationId": "seeHealth",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "See health",
+        "tags": [
+          "health"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeeHealthInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SeeHealthOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/seeLateChanges": {
+      "post": {
+        "operationId": "seeLateChanges",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "See late changes",
+        "tags": [
+          "people"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeeLateChangesInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SeeLateChangesOutput"
                     }
                   },
                   "required": [
@@ -17880,6 +18432,87 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/SendWorkFileOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/settleAskedAlert": {
+      "post": {
+        "operationId": "settleAskedAlert",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Settle asked alert",
+        "tags": [
+          "health"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettleAskedAlertInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SettleAskedAlertOutput"
                     }
                   },
                   "required": [
@@ -22054,14 +22687,7 @@
       },
       "AnnounceAbsenceOutput": {
         "type": "object",
-        "properties": {
-          "absenceId": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "absenceId"
-        ],
+        "properties": {},
         "additionalProperties": false
       },
       "AnswerChoice": {
@@ -23065,6 +23691,31 @@
         ],
         "additionalProperties": false
       },
+      "AskOwnLessonAgainInput": {
+        "type": "object",
+        "properties": {
+          "classSubjectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "lessonId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "classSubjectId",
+          "lessonId"
+        ],
+        "additionalProperties": false
+      },
+      "AskOwnLessonAgainOutput": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
       "AskToChangePlanInput": {
         "type": "object",
         "properties": {
@@ -23108,17 +23759,13 @@
       "AskToCorrectAlertInput": {
         "type": "object",
         "properties": {
-          "noteId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
           "personId": {
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "words": {
+            "nullable": true,
             "type": "string",
             "minLength": 1,
             "maxLength": 2000
@@ -23505,6 +24152,45 @@
         },
         "required": [
           "booked"
+        ],
+        "additionalProperties": false
+      },
+      "BringTalkBackInput": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "endedIds": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "personId",
+          "endedIds"
+        ],
+        "additionalProperties": false
+      },
+      "BringTalkBackOutput": {
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "saved"
         ],
         "additionalProperties": false
       },
@@ -25348,6 +26034,31 @@
         ],
         "additionalProperties": false
       },
+      "DropLateChangeInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "schoolId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id",
+          "schoolId"
+        ],
+        "additionalProperties": false
+      },
+      "DropLateChangeOutput": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
       "DropTestInput": {
         "type": "object",
         "properties": {
@@ -25417,29 +26128,29 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
-          "isOver": {
-            "type": "boolean",
-            "description": "False puts back what was just taken off"
+          "nextStep": {
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
           "personId",
-          "isOver"
+          "nextStep"
         ],
         "additionalProperties": false
       },
       "EndTalkOutput": {
         "type": "object",
         "properties": {
-          "saved": {
-            "type": "boolean",
-            "enum": [
-              true
-            ]
+          "endedIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
-          "saved"
+          "endedIds"
         ],
         "additionalProperties": false
       },
@@ -25516,6 +26227,9 @@
           "hasVoice": {
             "type": "boolean"
           },
+          "mayOpenFile": {
+            "type": "boolean"
+          },
           "words": {
             "nullable": true,
             "type": "string"
@@ -25525,6 +26239,7 @@
           "choice",
           "hasFile",
           "hasVoice",
+          "mayOpenFile",
           "words"
         ],
         "additionalProperties": false
@@ -25927,6 +26642,11 @@
       "FinishReadingInput": {
         "type": "object",
         "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "workId": {
             "type": "string",
             "format": "uuid",
@@ -25934,6 +26654,7 @@
           }
         },
         "required": [
+          "attemptId",
           "workId"
         ],
         "additionalProperties": false
@@ -26286,6 +27007,24 @@
             "nullable": true,
             "type": "string"
           },
+          "credit": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "license": {
+                "nullable": true,
+                "type": "string"
+              },
+              "words": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "license",
+              "words"
+            ],
+            "additionalProperties": false
+          },
           "gradeKey": {
             "nullable": true,
             "type": "string"
@@ -26302,6 +27041,7 @@
         },
         "required": [
           "code",
+          "credit",
           "gradeKey",
           "id",
           "isWritten",
@@ -26831,6 +27571,16 @@
         "type": "object",
         "properties": {},
         "additionalProperties": false
+      },
+      "HealthKind": {
+        "type": "string",
+        "enum": [
+          "allergy",
+          "medicine",
+          "condition",
+          "diet",
+          "other"
+        ]
       },
       "HearMyAnswerInput": {
         "type": "object",
@@ -27736,6 +28486,31 @@
         "required": [
           "workId"
         ],
+        "additionalProperties": false
+      },
+      "KeepLateChangeInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "schoolId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id",
+          "schoolId"
+        ],
+        "additionalProperties": false
+      },
+      "KeepLateChangeOutput": {
+        "type": "object",
+        "properties": {},
         "additionalProperties": false
       },
       "KeepLessonPlaceInput": {
@@ -33535,6 +34310,9 @@
             "nullable": true,
             "type": "string"
           },
+          "isOffered": {
+            "type": "boolean"
+          },
           "isShared": {
             "type": "boolean"
           },
@@ -33565,6 +34343,7 @@
           "framework",
           "gradeKeys",
           "heading",
+          "isOffered",
           "isShared",
           "language",
           "link",
@@ -33616,57 +34395,6 @@
           "stepId"
         ],
         "additionalProperties": false
-      },
-      "ListAlertsInput": {
-        "type": "object",
-        "properties": {
-          "classId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "personId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "schoolId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "schoolId"
-        ],
-        "additionalProperties": false
-      },
-      "ListAlertsOutput": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "string"
-            },
-            "kind": {
-              "type": "string"
-            },
-            "personId": {
-              "type": "string"
-            },
-            "words": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "id",
-            "kind",
-            "personId",
-            "words"
-          ],
-          "additionalProperties": false
-        }
       },
       "ListChildrenInput": {
         "type": "object",
@@ -35347,6 +36075,36 @@
               ],
               "additionalProperties": false
             }
+          },
+          "toCheck": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "assignmentId": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "classId": {
+                  "type": "string"
+                },
+                "className": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "assignmentId",
+                "classId",
+                "className",
+                "count"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -35356,7 +36114,8 @@
           "meetings",
           "newcomers",
           "next",
-          "schools"
+          "schools",
+          "toCheck"
         ],
         "additionalProperties": false
       },
@@ -35515,6 +36274,24 @@
           "title": {
             "type": "string"
           },
+          "credit": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "license": {
+                "nullable": true,
+                "type": "string"
+              },
+              "words": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "license",
+              "words"
+            ],
+            "additionalProperties": false
+          },
           "isWritten": {
             "type": "boolean"
           },
@@ -35529,6 +36306,7 @@
           "code",
           "id",
           "title",
+          "credit",
           "isWritten",
           "skillIds"
         ],
@@ -36102,6 +36880,11 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "to": {
             "type": "object",
             "properties": {
@@ -36125,6 +36908,7 @@
         },
         "required": [
           "sessionId",
+          "itemId",
           "to"
         ],
         "additionalProperties": false
@@ -36502,6 +37286,9 @@
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
+          "hasCourse": {
+            "type": "boolean"
+          },
           "lessons": {
             "type": "array",
             "items": {
@@ -36558,6 +37345,7 @@
           "subjectName",
           "testDrafts",
           "today",
+          "hasCourse",
           "lessons",
           "skills"
         ],
@@ -36962,8 +37750,14 @@
                 "id": {
                   "type": "string"
                 },
-                "isWritten": {
-                  "type": "boolean"
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "noneLeft",
+                    "ready",
+                    "stopped",
+                    "writing"
+                  ]
                 },
                 "title": {
                   "type": "string"
@@ -36979,7 +37773,7 @@
               },
               "required": [
                 "id",
-                "isWritten",
+                "state",
                 "title",
                 "track"
               ],
@@ -39505,6 +40299,9 @@
             "type": "string",
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "writesFromFiles": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -39525,7 +40322,8 @@
           "subjectName",
           "taughtItemIds",
           "times",
-          "today"
+          "today",
+          "writesFromFiles"
         ],
         "additionalProperties": false
       },
@@ -39570,12 +40368,17 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "replaces": {
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
           "personId",
           "nextStep",
-          "ownerId"
+          "ownerId",
+          "replaces"
         ],
         "additionalProperties": false
       },
@@ -57515,6 +58318,31 @@
         "properties": {},
         "additionalProperties": false
       },
+      "RemoveHealthNoteInput": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "noteId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "personId",
+          "noteId"
+        ],
+        "additionalProperties": false
+      },
+      "RemoveHealthNoteOutput": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
       "RemoveMarkColumnInput": {
         "type": "object",
         "properties": {
@@ -57604,10 +58432,16 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
         "required": [
-          "sessionId"
+          "sessionId",
+          "itemId"
         ],
         "additionalProperties": false
       },
@@ -58163,20 +58997,18 @@
       "SaveHealthNoteInput": {
         "type": "object",
         "properties": {
-          "isAlert": {
-            "type": "boolean"
-          },
-          "kind": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 60
-          },
-          "noteId": {
+          "personId": {
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
-          "personId": {
+          "isAlert": {
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/HealthKind"
+          },
+          "noteId": {
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -58188,9 +59020,9 @@
           }
         },
         "required": [
+          "personId",
           "isAlert",
           "kind",
-          "personId",
           "words"
         ],
         "additionalProperties": false
@@ -58363,6 +59195,14 @@
       "SavePlansOutput": {
         "type": "object",
         "properties": {
+          "revisions": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
           "sessionIds": {
             "type": "array",
             "items": {
@@ -58373,6 +59213,7 @@
           }
         },
         "required": [
+          "revisions",
           "sessionIds"
         ],
         "additionalProperties": false
@@ -58648,11 +59489,21 @@
           },
           "helped": {
             "type": "boolean"
+          },
+          "lookAgainOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "nextStep": {
+            "type": "string"
           }
         },
         "required": [
           "personId",
-          "helped"
+          "helped",
+          "lookAgainOn",
+          "nextStep"
         ],
         "additionalProperties": false
       },
@@ -58738,6 +59589,37 @@
         "additionalProperties": false
       },
       "SayWhereTheyAreOutput": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "SayWhoAnsweredInput": {
+        "type": "object",
+        "properties": {
+          "absenceId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "adultId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "absenceId",
+          "personId",
+          "adultId"
+        ],
+        "additionalProperties": false
+      },
+      "SayWhoAnsweredOutput": {
         "type": "object",
         "properties": {},
         "additionalProperties": false
@@ -59488,12 +60370,6 @@
                 "absenceId": {
                   "type": "string"
                 },
-                "alarmedAt": {
-                  "nullable": true,
-                  "type": "string",
-                  "format": "date-time",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                },
                 "calling": {
                   "nullable": true,
                   "type": "string"
@@ -59502,16 +60378,52 @@
                   "nullable": true,
                   "type": "string"
                 },
+                "day": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
                 "heard": {
                   "type": "array",
                   "items": {
                     "type": "object",
                     "properties": {
+                      "at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      "choice": {
+                        "nullable": true,
+                        "type": "string",
+                        "enum": [
+                          "later",
+                          "other",
+                          "sick",
+                          "unknown"
+                        ]
+                      },
                       "deliveryId": {
+                        "nullable": true,
                         "type": "string"
+                      },
+                      "hasFile": {
+                        "type": "boolean"
                       },
                       "hasVoice": {
                         "type": "boolean"
+                      },
+                      "isUnsure": {
+                        "type": "boolean"
+                      },
+                      "name": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "step": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
                       },
                       "words": {
                         "nullable": true,
@@ -59519,8 +60431,14 @@
                       }
                     },
                     "required": [
+                      "at",
+                      "choice",
                       "deliveryId",
+                      "hasFile",
                       "hasVoice",
+                      "isUnsure",
+                      "name",
+                      "step",
                       "words"
                     ],
                     "additionalProperties": false
@@ -59528,6 +60446,12 @@
                 },
                 "initials": {
                   "type": "string"
+                },
+                "lastSeenAt": {
+                  "nullable": true,
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                 },
                 "name": {
                   "type": "string"
@@ -59540,6 +60464,12 @@
                   "items": {
                     "type": "object",
                     "properties": {
+                      "adultId": {
+                        "type": "string"
+                      },
+                      "isReached": {
+                        "type": "boolean"
+                      },
                       "name": {
                         "type": "string"
                       },
@@ -59554,6 +60484,8 @@
                       }
                     },
                     "required": [
+                      "adultId",
+                      "isReached",
                       "name",
                       "number",
                       "relation",
@@ -59568,6 +60500,7 @@
                     "alarm",
                     "later",
                     "nobody",
+                    "notAsked",
                     "opened",
                     "sent",
                     "toRead",
@@ -59578,11 +60511,12 @@
               },
               "required": [
                 "absenceId",
-                "alarmedAt",
                 "calling",
                 "className",
+                "day",
                 "heard",
                 "initials",
+                "lastSeenAt",
                 "name",
                 "personId",
                 "phones",
@@ -59610,14 +60544,24 @@
               "additionalProperties": false
             }
           },
+          "mayOpenFiles": {
+            "type": "boolean"
+          },
           "timeZone": {
             "type": "string"
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           }
         },
         "required": [
           "absences",
           "help",
-          "timeZone"
+          "mayOpenFiles",
+          "timeZone",
+          "today"
         ],
         "additionalProperties": false
       },
@@ -60428,6 +61372,9 @@
               "askRoom": {
                 "type": "boolean"
               },
+              "changeClass": {
+                "type": "boolean"
+              },
               "giveWork": {
                 "type": "boolean"
               },
@@ -60458,6 +61405,7 @@
             },
             "required": [
               "askRoom",
+              "changeClass",
               "giveWork",
               "plan",
               "seeAttendance",
@@ -61396,6 +62344,12 @@
               "additionalProperties": false
             }
           },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "asked": {
             "type": "array",
             "items": {
@@ -61422,6 +62376,10 @@
               ],
               "additionalProperties": false
             }
+          },
+          "askedAlert": {
+            "nullable": true,
+            "type": "string"
           },
           "contacts": {
             "type": "array",
@@ -61465,7 +62423,9 @@
         },
         "required": [
           "adults",
+          "alerts",
           "asked",
+          "askedAlert",
           "contacts",
           "language",
           "schoolId"
@@ -61489,44 +62449,80 @@
       "SeeFamilyRequestsOutput": {
         "type": "array",
         "items": {
-          "type": "object",
-          "properties": {
-            "by": {
-              "type": "string"
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string"
+                },
+                "child": {
+                  "type": "string"
+                },
+                "childId": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "relation": {
+                  "type": "string"
+                },
+                "what": {
+                  "type": "string",
+                  "enum": [
+                    "add",
+                    "remove"
+                  ]
+                }
+              },
+              "required": [
+                "by",
+                "child",
+                "childId",
+                "id",
+                "name",
+                "relation",
+                "what"
+              ],
+              "additionalProperties": false
             },
-            "child": {
-              "type": "string"
-            },
-            "childId": {
-              "type": "string"
-            },
-            "id": {
-              "type": "string"
-            },
-            "name": {
-              "type": "string"
-            },
-            "relation": {
-              "type": "string"
-            },
-            "what": {
-              "type": "string",
-              "enum": [
-                "add",
-                "remove"
-              ]
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string"
+                },
+                "child": {
+                  "type": "string"
+                },
+                "childId": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "what": {
+                  "type": "string",
+                  "enum": [
+                    "alert"
+                  ]
+                }
+              },
+              "required": [
+                "by",
+                "child",
+                "childId",
+                "id",
+                "what"
+              ],
+              "additionalProperties": false
             }
-          },
-          "required": [
-            "by",
-            "child",
-            "childId",
-            "id",
-            "name",
-            "relation",
-            "what"
           ],
-          "additionalProperties": false
+          "type": "object"
         }
       },
       "SeeGivenLessonInput": {
@@ -62208,6 +63204,243 @@
         ],
         "additionalProperties": false
       },
+      "SeeHealthInput": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "personId"
+        ],
+        "additionalProperties": false
+      },
+      "SeeHealthOutput": {
+        "type": "object",
+        "properties": {
+          "asked": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "words": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "by",
+                "id",
+                "words"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "isAlert": {
+                  "type": "boolean"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/HealthKind"
+                },
+                "words": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "isAlert",
+                "kind",
+                "words"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "asked",
+          "notes"
+        ],
+        "additionalProperties": false
+      },
+      "SeeLateChangesInput": {
+        "type": "object",
+        "properties": {
+          "schoolId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "schoolId"
+        ],
+        "additionalProperties": false
+      },
+      "SeeLateChangesOutput": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string"
+                },
+                "className": {
+                  "type": "string"
+                },
+                "day": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "away": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "attendance"
+                  ]
+                },
+                "late": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "by",
+                "className",
+                "day",
+                "id",
+                "away",
+                "kind",
+                "late"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string"
+                },
+                "className": {
+                  "type": "string"
+                },
+                "day": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "room"
+                  ]
+                },
+                "students": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "by",
+                "className",
+                "day",
+                "id",
+                "kind",
+                "students"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string"
+                },
+                "className": {
+                  "type": "string"
+                },
+                "day": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "sheet"
+                  ]
+                },
+                "student": {
+                  "type": "string"
+                },
+                "test": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "by",
+                "className",
+                "day",
+                "id",
+                "kind",
+                "student",
+                "test"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "type": "object"
+        }
+      },
       "SeeMeetingTimesInput": {
         "type": "object",
         "properties": {
@@ -62499,7 +63732,8 @@
               "alarm",
               "asked",
               "closed",
-              "explained"
+              "explained",
+              "toRead"
             ]
           },
           "timeZone": {
@@ -66731,6 +67965,12 @@
                 "initials": {
                   "type": "string"
                 },
+                "lookAgainOn": {
+                  "nullable": true,
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
                 "name": {
                   "type": "string"
                 },
@@ -66990,6 +68230,7 @@
                 "canRefer",
                 "className",
                 "initials",
+                "lookAgainOn",
                 "name",
                 "nextStep",
                 "owner",
@@ -67253,6 +68494,11 @@
       "SendPieceOfVoiceInput": {
         "type": "object",
         "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "number": {
             "type": "integer",
             "minimum": 0,
@@ -67265,6 +68511,7 @@
           }
         },
         "required": [
+          "attemptId",
           "number",
           "workId"
         ],
@@ -67607,6 +68854,31 @@
         "required": [
           "token"
         ],
+        "additionalProperties": false
+      },
+      "SettleAskedAlertInput": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "personId",
+          "requestId"
+        ],
+        "additionalProperties": false
+      },
+      "SettleAskedAlertOutput": {
+        "type": "object",
+        "properties": {},
         "additionalProperties": false
       },
       "SetupReadings": {
@@ -68349,6 +69621,9 @@
           "initials": {
             "type": "string"
           },
+          "kept": {
+            "type": "string"
+          },
           "short": {
             "type": "string"
           }
@@ -68356,6 +69631,7 @@
         "required": [
           "full",
           "initials",
+          "kept",
           "short"
         ],
         "additionalProperties": false
@@ -68880,6 +70156,11 @@
       "StartReadingOutput": {
         "type": "object",
         "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "workId": {
             "type": "string",
             "format": "uuid",
@@ -68887,6 +70168,7 @@
           }
         },
         "required": [
+          "attemptId",
           "workId"
         ],
         "additionalProperties": false
@@ -69954,6 +71236,16 @@
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
+          "earlier": {
+            "default": [],
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
           "marks": {
             "maxItems": 200,
             "type": "array",
@@ -69975,11 +71267,21 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
+              },
+              "students": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
               }
             },
             "required": [
               "marks",
-              "revision"
+              "revision",
+              "students"
             ],
             "additionalProperties": false
           },
@@ -69987,6 +71289,11 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 1440
+          },
+          "takenAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           }
         },
         "required": [
@@ -69996,7 +71303,8 @@
           "day",
           "marks",
           "seen",
-          "slot"
+          "slot",
+          "takenAt"
         ],
         "additionalProperties": false
       },
@@ -70007,6 +71315,9 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
+          },
+          "isRinging": {
+            "type": "boolean"
           },
           "marks": {
             "maxItems": 200,
@@ -70024,13 +71335,34 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
+          },
+          "unseen": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "enrollmentId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "enrollmentId",
+                "name"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
           "here",
+          "isRinging",
           "marks",
           "of",
-          "revision"
+          "revision",
+          "unseen"
         ],
         "additionalProperties": false
       },
@@ -70257,6 +71589,9 @@
             "type": "string",
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "writesFromFiles": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -70269,7 +71604,8 @@
           "place",
           "readsPlans",
           "timeZone",
-          "today"
+          "today",
+          "writesFromFiles"
         ],
         "additionalProperties": false
       },
@@ -70619,11 +71955,15 @@
           },
           "isDone": {
             "type": "boolean"
+          },
+          "nextStep": {
+            "type": "string"
           }
         },
         "required": [
           "personId",
-          "isDone"
+          "isDone",
+          "nextStep"
         ],
         "additionalProperties": false
       },

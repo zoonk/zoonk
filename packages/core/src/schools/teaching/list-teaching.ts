@@ -17,6 +17,7 @@ import { type TaughtSubject, listTaughtSubjects } from "../day/taught-subjects";
 import { findCurriculum } from "../places/curricula-for";
 import { getWeekday } from "../places/date-rules";
 import { localizedSchema } from "../places/place-schema";
+import { hasLessons } from "../plans/school-plan";
 import { classStateSchema, planReviewStateSchema } from "./class-state";
 import { readReview } from "./plan-review";
 
@@ -98,7 +99,7 @@ export const teachingSchema = z.object({
   schools: z.array(
     z
       .object({
-        /** Whether its teachers may ask AI to change a plan or write from a file. */
+        /** Whether its teachers may ask AI to change a plan. */
         asksAi: z.boolean(),
         color: z.string().nullable(),
         crestUrl: z.string().nullable(),
@@ -109,6 +110,8 @@ export const teachingSchema = z.object({
         readsPlans: z.boolean(),
         timeZone: z.string(),
         today: z.iso.date(),
+        /** Whether they may have lessons written from a file of their own, which its plan has. */
+        writesFromFiles: z.boolean(),
       })
       .meta({ id: "TeachingSchool" }),
   ),
@@ -247,6 +250,7 @@ export const listTeaching = defineSchoolList({
                 languages: rules.languages,
                 readsPlans: settings.readsPlans,
                 today: todayAt(school.timeZone),
+                writesFromFiles: isAiToolOn(settings, "plansAndTests") && hasLessons(school.plan),
               },
             ]
           : [];

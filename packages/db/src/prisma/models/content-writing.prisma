@@ -3,6 +3,8 @@ enum ContentPiece {
   /// The class, its activity, its worksheet and its quick check.
   classPlan
   lessons
+  /// One lesson from a teacher's own file, only for their school. `itemId` is the lesson's.
+  ownLesson
 }
 
 /// Whose money it is.
@@ -26,7 +28,7 @@ enum ContentWritingState {
 /// age, so whoever asks second gets the same. It holds no person and no school's record.
 model ContentWriting {
   id             String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  /// The official item, which belongs to one version of one curriculum. A plain id.
+  /// The official item, which belongs to one version of one curriculum, or a school's own lesson. A plain id.
   itemId         String              @map("item_id") @db.Uuid
   piece          ContentPiece
   language       String              @db.VarChar(10)
@@ -49,8 +51,6 @@ model ContentWriting {
   subscriptionId String?             @map("subscription_id") @db.Uuid
   /// Set aside until it ends.
   forecastUsd    Float               @map("forecast_usd")
-  /// What it cost, once it ended.
-  costUsd        Float?              @map("cost_usd")
   /// What a run already has, so one that takes over pays for none of it again.
   saved          Json                @default("{}")
   endedAt        DateTime?           @map("ended_at")

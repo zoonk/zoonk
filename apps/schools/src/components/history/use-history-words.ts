@@ -5,6 +5,7 @@ import { useFamilyHistoryWords } from "./use-family-history-words";
 import { useLeaderHistoryWords } from "./use-leader-history-words";
 import { useMarksHistoryWords } from "./use-marks-history-words";
 import { useRecordsHistoryWords } from "./use-records-history-words";
+import { useTeachingHistoryWords } from "./use-teaching-history-words";
 
 /**
  * What each change or read is called in the history, as few words as say it. One that isn't here shows the
@@ -16,9 +17,9 @@ export function useHistoryWords(): Partial<Record<string, string>> {
   const leader = useLeaderHistoryWords();
   const marks = useMarksHistoryWords();
   const records = useRecordsHistoryWords();
+  const teaching = useTeachingHistoryWords();
 
   const calendar = t("School calendar");
-  const plan = t("Lesson plan");
   const setup = t({ description: "The page that sets up one class.", message: "Class setup" });
   const teacher = t("Teacher changed");
   const test = t("Test being made");
@@ -33,6 +34,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     ...leader,
     ...marks,
     ...records,
+    ...teaching,
     acceptAgreement: t("Agreement accepted"),
     addClassSubject: setup,
     addContact: t("Phone or email added"),
@@ -40,14 +42,10 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     addSchoolDays: calendar,
     addStudent: t("Student added"),
     addStudentsToClass: t("Students added"),
-    answerNewerPlan: plan,
-    answerPlan: t("Lesson plan read"),
-    askToCorrectAlert: t("Family asked to correct an alert"),
     bringCurriculum: grading,
     changeAiSettings: t("Artificial intelligence"),
     changeCalmTime: grading,
     changeClass: setup,
-    changeClassPlan: plan,
     changeCustody: t("What an adult may do"),
     changeGrading: grading,
     changeHelpers: t("Who students can ask for"),
@@ -67,8 +65,6 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     endRole: t("Role taken away"),
     exportHistory: t("List of who did what downloaded"),
     fixKey: t("Answer key of a test corrected"),
-    giveCourseToClass: t("Course given"),
-    giveCourseToGrade: t("Course given"),
     giveMoreTime: t("More time in a test"),
     giveRole: t("Role given"),
     giveTest: t("Test given"),
@@ -86,13 +82,11 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     joinNetwork: t("Joined its network"),
     joinPeople: t("Two records joined"),
     joinSchool: t("Joined the school"),
-    keepOwnLessons: t("Lessons from a file"),
     leaveSchool: t("Left the school"),
     letGoAhead: t("Students can go ahead"),
     makeClass: t("Class added"),
     makeClassCards: t("Cards printed"),
     makeNextYear: t("Next year planned"),
-    movePlan: plan,
     moveStudent: t("Class changed"),
     openBoard: t({
       description: "The class's screen at the front of the room.",
@@ -109,13 +103,10 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     removeGuardian: t("Adult removed"),
     removeNote: t("Note taken back"),
     removeOwnCurriculum: grading,
-    removePlan: plan,
     removeSchoolDays: calendar,
     rereadSheet: t("Answer on paper corrected"),
-    saveHealthNote: t("Health note"),
     saveImport: t("List of people brought in"),
     saveNote: t("Note"),
-    savePlans: plan,
     saveRole: t("What a role sees"),
     saveRoom: t({
       description: "What a class did in one lesson, saved from the teacher's phone.",
@@ -130,7 +121,6 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     }),
     seatNewcomer: t("New student placed"),
     seeCustody: t("What an adult may do"),
-    sendPlans: plan,
     setClassCurriculum: setup,
     setClassTeacher: teacher,
     setDayLength: calendar,
@@ -156,10 +146,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     }),
     takeAttendance: t("Attendance"),
     takeBackWork: t("Work taken back"),
-    takeCourseFromClass: t("Course taken back"),
-    takeCourseFromGrade: t("Course taken back"),
     undoEnrollmentChange: t("Class change undone"),
     undoImport: t("List of people taken back"),
-    undoPlanChange: plan,
   };
 }

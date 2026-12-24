@@ -46,9 +46,9 @@ const NOAH = CLASSES[1].students[0];
 
 /** Something for every child, so nobody's answer is empty and one that holds somebody else's is noticed. */
 export const LIFE_FOR_EVERY_CHILD = [
-  { alert: { kind: "asthma", name: AVA, words: "Inhaler" }, className: "6A", subject: "science" },
-  { alert: { kind: "asthma", name: BEN, words: "Inhaler" }, className: "6A", subject: "math" },
-  { alert: { kind: "asthma", name: NOAH, words: "Inhaler" }, className: "7B", subject: "math" },
+  { alert: { kind: "medicine", name: AVA, words: "Inhaler" }, className: "6A", subject: "science" },
+  { alert: { kind: "medicine", name: BEN, words: "Inhaler" }, className: "6A", subject: "math" },
+  { alert: { kind: "medicine", name: NOAH, words: "Inhaler" }, className: "7B", subject: "math" },
 ] as const satisfies SeededSchool["life"];
 
 const STAFF = {

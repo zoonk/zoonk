@@ -9,30 +9,38 @@ import { workInSchool } from "../access/work-in-school";
 import { type StudentTool, type TeacherTool, mayTeacherUseAi, mayUseAi } from "./may-use-ai";
 import { seeAiHelp } from "./see-ai-help";
 
-/**
- * The one way a model gets to hear about a student from what they do: `ask` runs with the lock open only if the gate, asked
- * now, says yes for this work. Null when it's off or the model gave nothing, which every caller treats the
- * same: the lesson goes on without it. Never pass a name into a prompt.
- */
-export async function askAboutStudent<Result>({
-  ask,
-  tool,
-  workId,
-}: {
-  ask: (school: { schoolId: string }) => Promise<Result>;
+type AskedOf = {
   /** One of theirs, for anything but help in a lesson. */
   tool?: StudentTool;
   workId: string;
-}): Promise<Result | null> {
-  const outcome = await runSchoolCapability({ capability: seeAiHelp, sent: { tool, workId } });
+};
+
+/** The school, when a model may hear about this work at this moment. */
+async function seeSchoolThatMay(sent: AskedOf): Promise<string | null> {
+  const outcome = await runSchoolCapability({ capability: seeAiHelp, sent });
 
   if (outcome.status !== "ready") {
     return null;
   }
 
   const { isOn, schoolId } = seeAiHelp.output.parse(outcome.data);
+  return isOn ? schoolId : null;
+}
 
-  if (!isOn) {
+/**
+ * The one way a model gets to hear about a student from what they do: `ask` runs with the lock open only if the
+ * gate says yes for this work, and what came back is thrown away if it says no by then. Null when it's off or
+ * the model gave nothing, which every caller treats the same: the lesson goes on without it. Never pass a name
+ * into a prompt.
+ */
+export async function askAboutStudent<Result>({
+  ask,
+  tool,
+  workId,
+}: AskedOf & { ask: (school: { schoolId: string }) => Promise<Result> }): Promise<Result | null> {
+  const schoolId = await seeSchoolThatMay({ tool, workId });
+
+  if (!schoolId) {
     return null;
   }
 
@@ -45,7 +53,7 @@ export async function askAboutStudent<Result>({
     return null;
   }
 
-  return data;
+  return (await seeSchoolThatMay({ tool, workId })) ? data : null;
 }
 
 type Owed<Result> = { ask: () => Promise<Result>; enrollmentId: string; schoolId: string };

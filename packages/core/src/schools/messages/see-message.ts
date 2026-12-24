@@ -2,7 +2,7 @@ import "server-only";
 import { type Absence } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type StoryStep, readStory } from "../absences/absence-story";
+import { type StoryStep, readCase, readStory } from "../absences/absence-story";
 import { type AlarmTeam, listAlarmTeam } from "../absences/raise-alarm";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { unseal } from "../access/seal";
@@ -12,8 +12,8 @@ import { readName } from "../places/read-name";
 import { answerChoiceSchema } from "./answer-choice";
 import { getFamilyWords } from "./family-words/family-words";
 import { isStillHere, listHeard } from "./may-answer";
-import { readAnswer, readAsks, showsMarks } from "./message-asks";
-import { pickLanguage, readMessageFor } from "./read-message";
+import { type MessageAsks, readAnswer, readAsks, showsMarks } from "./message-asks";
+import { getPastDay, pickLanguage, readMessageFor } from "./read-message";
 
 const seenMessageSchema = z.object({
   /** What they said already. */
@@ -63,8 +63,8 @@ const seenMessageSchema = z.object({
   /** Who wrote it. Null for the school itself. */
   sender: z.string().nullable(),
   sentAt: z.iso.datetime(),
-  /** `asked` until somebody says something, then what became of it. Only for an absence. */
-  state: z.enum(["alarm", "asked", "closed", "explained"]).nullable(),
+  /** `asked` until somebody says something, then what became of it. Only for a question about an absence. */
+  state: z.enum(["alarm", "asked", "closed", "explained", "toRead"]).nullable(),
   timeZone: z.string(),
   title: z.string(),
   words: z.string(),
@@ -85,9 +85,34 @@ function nameCaller({
   return (team.find(({ id }) => id === calling) ?? team[0])?.name ?? null;
 }
 
+/** Ava's arrival that was taken back is no longer one, and a question is over once a class has her. */
+function toNow({
+  absence,
+  asks,
+}: {
+  absence: Absence | null;
+  asks: MessageAsks | null;
+}): MessageAsks | null {
+  if (!absence) {
+    return asks;
+  }
+
+  const { isForgotten, isSeen } = readCase(absence);
+
+  if (isForgotten || isSeen === (asks?.kind === "arrived")) {
+    return asks;
+  }
+
+  return isSeen ? { kind: "arrived" } : { kind: "absence", news: "again" };
+}
+
 /** Said ahead or said after, the school knows. */
-function toState(state: Absence["state"]) {
-  return state === "announced" ? ("explained" as const) : state;
+function toState(absence: Absence | null, asks: MessageAsks | null) {
+  if (!absence || asks?.kind !== "absence") {
+    return null;
+  }
+
+  return absence.state === "announced" ? ("explained" as const) : absence.state;
 }
 
 /** One message as its person reads it. Opening its page only reads: a phone's preview opens it too. */
@@ -117,16 +142,25 @@ export const seeMessage = defineSchoolRead({
 
     const language = pickLanguage({ contacts: person.contacts, person, school });
 
-    const composed = await readMessageFor({ childIds: allowed, db, language, message });
+    const { absence } = message;
+    // Whatever it said when it left, its page says what's so now.
+    const asks = toNow({ absence, asks: readAsks(message.asks) });
+
+    const composed = await readMessageFor({
+      childIds: allowed,
+      db,
+      language,
+      message: { ...message, asks },
+      past: getPastDay({ absence, now, timeZone: school.timeZone }),
+    });
 
     const sender = message.senderId
       ? await db.schoolPerson.findUnique({ where: { id: message.senderId } })
       : null;
 
     const answer = readAnswer(stored);
-    const { absence } = message;
-    const isAlarm = absence?.state === "alarm";
-    const team = isAlarm ? await listAlarmTeam({ db, now, school }) : null;
+    const state = toState(absence, asks);
+    const team = state === "alarm" ? await listAlarmTeam({ db, now, school }) : null;
     const { languages } = findPlace({ changes: school.settings.place, code: school.place });
     const { allChildren, calling, open, stop, thanks, write, yourChild } = getFamilyWords(language);
     // A report has nothing of its own around what the teachers wrote.
@@ -144,7 +178,7 @@ export const seeMessage = defineSchoolRead({
       calledBy: team && nameCaller({ story: readStory(absence?.story ?? []), team }),
       choices: composed.choices,
       id: deliveryId,
-      kind: readAsks(message.asks)?.kind ?? ("tells" as const),
+      kind: asks?.kind ?? ("tells" as const),
       language,
       lines: composed.lines.map(({ name, subjectKey, words }) => ({
         subject: readName({ language, languages, name }),
@@ -159,7 +193,7 @@ export const seeMessage = defineSchoolRead({
       schoolId: school.id,
       sender: sender ? getFullName(sender) : null,
       sentAt: message.createdAt.toISOString(),
-      state: absence && toState(absence.state),
+      state,
       timeZone: school.timeZone,
       title: composed.title,
       words: composed.words,

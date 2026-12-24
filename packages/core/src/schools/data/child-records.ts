@@ -1,7 +1,7 @@
 import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
-import { unseal } from "../access/seal";
 import { openContent } from "../imports/import-content";
+import { forgetHeldStudents } from "../late/held-changes";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { type NOT_RECORDS, type RecordTable } from "./record-tables";
 
@@ -52,27 +52,23 @@ async function forgetLists(db: SchoolsDb, { ids }: Forgotten): Promise<{ count: 
   return db.schoolImport.deleteMany({ where: { id: { in: theirs.map(({ id }) => id) } } });
 }
 
-/** What they sent themselves, and an answer sheet of theirs that came late and waits for the office. */
+/** What they sent themselves, and what of theirs came late and waits for the office. */
 async function forgetReceipts(
   db: SchoolsDb,
   { adultIds, ids }: Forgotten,
 ): Promise<{ count: number }> {
   const places = await db.enrollment.findMany({ where: { personId: { in: ids } } });
-  const held = await db.schoolReceipt.findMany({ where: { asked: { not: null } } });
 
-  const theirs = held.filter(({ asked }) => {
-    const sent = unseal(asked ?? "");
-    return places.some(({ id }) => sent.includes(`"enrollmentId":"${id}"`));
+  const waiting = await forgetHeldStudents(
+    db,
+    places.map(({ id }) => id),
+  );
+
+  const own = await db.schoolReceipt.deleteMany({
+    where: { personId: { in: [...ids, ...adultIds] } },
   });
 
-  return db.schoolReceipt.deleteMany({
-    where: {
-      OR: [
-        { personId: { in: [...ids, ...adultIds] } },
-        { capability: "saveSheet", id: { in: theirs.map(({ id }) => id) } },
-      ],
-    },
-  });
+  return { count: waiting.count + own.count };
 }
 
 /**
@@ -80,9 +76,10 @@ async function forgetReceipts(
  * them and looks for what's left.
  */
 export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], Place> = {
+  // Whether they came is attendance, which stays: a case with no story is read from its columns and never changes.
   absences: {
     forget: (db, { ids }) =>
-      db.absence.updateMany({ data: { story: [], words: null }, where: { personId: { in: ids } } }),
+      db.absence.updateMany({ data: { story: [] }, where: { personId: { in: ids } } }),
   },
   assignments: "nobodys",
   attendance_marks: "stays",

@@ -90,8 +90,8 @@ type Listed =
   | "meetingSlot"
   | "messageDelivery"
   | "ownLesson"
-  | "personNote"
   | "schoolClass"
+  | "schoolMessage"
   | "schoolPerson"
   | "termResult"
   | "trainingLesson"
@@ -152,11 +152,20 @@ function byMessage(scope: Scope): Where[] {
 
   const own = { in: scope.staffIds };
 
+  // While its sender may still take it back, it's nobody else's.
+  const isOut = {
+    OR: [
+      { message: { undoUntil: null } },
+      { message: { undoUntil: { lte: scope.now } } },
+      { message: { senderId: own } },
+    ],
+  };
+
   const isOwn = {
     OR: [{ message: { senderId: null } }, { message: { senderId: own } }, { personId: own }],
   };
 
-  return [
+  const theirs = [
     { AND: [bySchool, isOwn] },
     ...rest.map((where) => ({ AND: [{ message: { about: where } }, isOwn] })),
     { message: { aboutId: null, senderId: own } },
@@ -173,14 +182,8 @@ function byMessage(scope: Scope): Where[] {
       ...(onlyDeliveryId && { id: onlyDeliveryId }),
     })),
   ];
-}
 
-const NOTE_AREAS: Partial<Record<SchoolArea, string>> = { health: "health", notes: "notes" };
-
-/** A note is read in its own area. Any other area shows only what everyone with the child must know. */
-function byNote(scope: Scope): Where[] {
-  const area = NOTE_AREAS[scope.area];
-  return byPerson(scope).map((where) => ({ AND: [where, area ? { area } : { isAlert: true }] }));
+  return [{ AND: [isOut, { OR: theirs }] }];
 }
 
 const same = (where: Where) => where;
@@ -246,8 +249,9 @@ const FILTERS: Record<Listed, (scope: Scope) => Where[]> = {
   messageDelivery: byMessage,
   // Everyone who teaches there may use it, whichever class it was made for.
   ownLesson: ({ schools }) => [{ schoolId: { in: schools.map(({ id }) => id) } }],
-  personNote: byNote,
   schoolClass: (scope) => [...byClass(scope, "id"), { id: { in: ownClassIds(scope) } }],
+  // What they wrote themselves. Whom it reached is each copy's to say.
+  schoolMessage: ({ staffIds }) => [{ senderId: { in: staffIds } }],
   schoolPerson: people,
   termResult: (scope) => [
     ...bySubject(scope, same),

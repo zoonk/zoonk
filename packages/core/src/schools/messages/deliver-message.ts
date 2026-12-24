@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { isStillNews } from "../absences/who-heard";
 import { checkOpen } from "../access/check-open";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
@@ -13,6 +14,7 @@ import { type DeliveryTry, readTries } from "./delivery-tries";
 import { readAsks, showsMarks } from "./message-asks";
 import { SENDING_MS, type SendingChannel, listWaysToReach, planDelivery } from "./plan-delivery";
 import { afterQuietHours } from "./quiet-hours";
+import { getPastDay } from "./read-message";
 import { expectReply, settleReply } from "./reply-keys";
 import { DELIVERY_PARTS, type DeliveryRow, toOutgoing } from "./to-outgoing";
 
@@ -61,13 +63,15 @@ async function listTheirChildren(db: SchoolsDb, delivery: DeliveryRow): Promise<
   return guardians.map(({ childId }) => childId);
 }
 
-/**
- * Nothing is left to say: they answered, or the child turned up or was explained by someone else. What one adult only
- * wrote settles nothing, so the others go on being asked: one of them may know where the child is.
- */
-function isOver({ answeredAt, message: { absence, asks } }: DeliveryRow): boolean {
-  const isAbout = readAsks(asks)?.kind === "absence";
-  return answeredAt !== null || (isAbout && absence?.state !== "asked");
+/** Nothing is left to say: they answered, or it isn't so anymore. */
+function isOver(delivery: DeliveryRow): boolean {
+  const { answeredAt, message } = delivery;
+  const { absence } = message;
+
+  return (
+    answeredAt !== null ||
+    (absence !== null && !isStillNews({ absence, asks: readAsks(message.asks), copy: delivery }))
+  );
 }
 
 type Step =
@@ -217,7 +221,11 @@ async function planStep({
     return endWork({ db, delivery, state: "stopped" });
   }
 
-  const { isUrgent } = delivery.message;
+  // What's said about another day wakes nobody up.
+  const isUrgent =
+    delivery.message.isUrgent &&
+    getPastDay({ absence: delivery.message.absence, now, timeZone: school.timeZone }) === null;
+
   const { quietHours: quiet } = school.settings;
   const mayGoAt = isUrgent ? now : afterQuietHours({ now, quiet, timeZone: school.timeZone });
 
@@ -257,7 +265,13 @@ async function planStep({
   }
 }
 
-/** Keeps what became of a try. A report that comes later says more than what we were told as it left. */
+/** What a provider only says once it's sure, which being taken by it never undoes. */
+const FAILED = new Set<DeliveryTry["result"]>(["gone", "returned", "stopped"]);
+
+/**
+ * Keeps what became of a try, whichever comes first: a provider may tell us that it came back before it answers that it
+ * took it.
+ */
 export async function saveTryResult({
   db,
   now,
@@ -283,20 +297,22 @@ export async function saveTryResult({
     return null;
   }
 
-  const { providerId = tried.providerId, result } = outcome;
+  const { phone, providerId = tried.providerId } = outcome;
+  const result = tried.result && FAILED.has(tried.result) ? tried.result : outcome.result;
   const isLast = tries.at(-1)?.id === tryId;
-  const isWaiting = delivery.state === "sending" || delivery.state === "waiting";
+  // One that was taken and came back later is waiting again: nobody has it.
+  const isOpen = delivery.state !== "stopped" && delivery.state !== "unreached";
 
   await db.messageDelivery.update({
     data: {
       ...(isLast && result === "sent" && delivery.state !== "stopped" && { state: "sent" }),
-      ...(isLast && result !== "sent" && isWaiting && { state: "waiting" }),
+      ...(isLast && result !== "sent" && isOpen && { state: "waiting" }),
       tries: toJson(tries.map((one) => (one === tried ? { ...one, providerId, result } : one))),
     },
     where: { id: rowId },
   });
 
-  await settleReply({ db, outcome, tryId });
+  await settleReply({ db, outcome: { phone, result }, tryId });
 
   if (result === "gone" || result === "stopped") {
     await db.contact.updateMany({

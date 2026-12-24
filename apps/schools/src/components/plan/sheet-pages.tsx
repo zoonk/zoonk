@@ -1,3 +1,4 @@
+import { CLASS_EXERCISES } from "@zoonk/ai/tasks/schools/class-exercises";
 import { type PlanContent } from "@zoonk/core/schools/library/plan-content";
 import { type PublicPlan } from "@zoonk/core/schools/library/public-codes";
 import { speakMath } from "@zoonk/learn/rich-text/math-speech";
@@ -45,6 +46,7 @@ export function StudentPages({
         t("Date"),
       ]}
       id="worksheet"
+      lineAfter={CLASS_EXERCISES}
       questions={toWorksheetQuestions({ exercises: worksheet.exercises, icons })}
       title={worksheet.title}
     />

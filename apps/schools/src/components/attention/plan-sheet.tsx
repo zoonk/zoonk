@@ -1,6 +1,5 @@
 "use client";
 
-import { useChange } from "@/lib/use-change";
 import { type TalkRow } from "@zoonk/core/schools/attention/see-to-talk";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
@@ -11,6 +10,7 @@ import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { FormSheet } from "../app/form-sheet";
 import { type Talks, planTalkAction } from "./talk-actions";
+import { useTalkChange } from "./use-talk-change";
 
 const MAX_STEP = 120;
 
@@ -20,6 +20,7 @@ export function PlanSheet({
   onEnd,
   onNotice,
   onPlanned,
+  onStale,
   people,
   talk,
 }: {
@@ -28,6 +29,7 @@ export function PlanSheet({
   /** Null where no law asks for a letter. */
   onNotice: (() => void) | null;
   onPlanned: (plan: Pick<TalkRow, "nextStep" | "owner">) => void;
+  onStale: () => void;
   people: Talks["people"];
   talk: TalkRow;
 }) {
@@ -36,7 +38,7 @@ export function PlanSheet({
   const [step, setStep] = useState(talk.nextStep ?? "");
   const [ownerId, setOwnerId] = useState(talk.owner?.id ?? "");
 
-  const { change, pending } = useChange({
+  const { change, pending } = useTalkChange(onStale, {
     notTheirStudent: t("They don’t have this student anymore. Pick someone else."),
   });
 
@@ -61,13 +63,22 @@ export function PlanSheet({
       canSave={step.trim() !== "" && ownerId !== ""}
       onClose={onClose}
       onSubmit={() =>
-        change(() => planTalkAction({ nextStep: step, ownerId, personId: talk.personId }), {
-          onDone: () =>
-            onPlanned({
-              nextStep: step.trim(),
-              owner: choices.find((person) => person.id === ownerId) ?? null,
+        change(
+          () =>
+            planTalkAction({
+              nextStep: step,
+              ownerId,
+              personId: talk.personId,
+              replaces: talk.nextStep,
             }),
-        })
+          {
+            onDone: () =>
+              onPlanned({
+                nextStep: step.trim(),
+                owner: choices.find((person) => person.id === ownerId) ?? null,
+              }),
+          },
+        )
       }
       title={talk.name}
     >

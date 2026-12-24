@@ -2,7 +2,7 @@ import "server-only";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getSchoolTag } from "../access/school-tags";
 import { workInSchool } from "../access/work-in-school";
-import { oweSchoolWork } from "../due/school-due";
+import { hurrySchoolWorks } from "../due/school-due";
 import { type ProviderEvent } from "./channels/channel";
 import { saveTryResult, toDeliveryKind } from "./deliver-message";
 import { readReference } from "./delivery-reference";
@@ -14,7 +14,7 @@ type Reported = Extract<ProviderEvent, { kind: "report" }>;
  * What became of one we sent. An address nobody has sends the message another way at once, and one the person
  * read counts as opened.
  */
-async function receiveReport({ reference, result }: Reported): Promise<void> {
+async function receiveReport({ phone, reference, result }: Reported): Promise<void> {
   const named = readReference(reference);
 
   if (!named) {
@@ -25,7 +25,7 @@ async function receiveReport({ reference, result }: Reported): Promise<void> {
   const now = new Date();
 
   await workInSchool(schoolId, async ({ db }) => {
-    const outcome = { result: result === "read" ? ("sent" as const) : result };
+    const outcome = { phone, result: result === "read" ? ("sent" as const) : result };
     const saved = await saveTryResult({ db, now, outcome, rowId: deliveryId, tryId });
 
     if (result === "read") {
@@ -36,7 +36,7 @@ async function receiveReport({ reference, result }: Reported): Promise<void> {
     }
 
     if (saved?.isLast && outcome.result !== "sent") {
-      await oweSchoolWork(db, { dueAt: now, kind: toDeliveryKind(saved), rowId: deliveryId });
+      await hurrySchoolWorks(db, { dueAt: now, kind: toDeliveryKind(saved), rowIds: [deliveryId] });
     }
   });
 

@@ -1,24 +1,29 @@
 "use client";
 
 import { getStudentPath } from "@/lib/school-paths";
-import { useChange } from "@/lib/use-change";
 import { ListGroup, ListRow, ListRowContent } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { CircleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useOptimistic } from "react";
 import { tickTalkAction } from "../attention/talk-actions";
+import { useTalkChange } from "../attention/use-talk-change";
 
 export type MyStep = { className: string; name: string; personId: string; step: string };
+
+/** The team may have left two steps about one student. */
+const toKey = ({ personId, step }: MyStep) => `${personId}:${step}`;
 
 /** What the school's weekly talk left with this person, each with the circle that says it's done. */
 export function MySteps({ steps }: { steps: readonly MyStep[] }) {
   const t = useExtracted();
-  const { change, pending } = useChange();
+  const router = useRouter();
+  const { change, pending } = useTalkChange(router.refresh);
   const [ticked, tick] = useOptimistic<string | null>(null);
-  const left = steps.filter(({ personId }) => personId !== ticked);
+  const left = steps.filter((one) => toKey(one) !== ticked);
 
   return (
     left.length > 0 && (
@@ -30,35 +35,39 @@ export function MySteps({ steps }: { steps: readonly MyStep[] }) {
           })}
         </PageSectionTitle>
         <ListGroup>
-          {left.map(({ className, name, personId, step }) => (
-            <ListRow className="items-center" key={personId}>
-              <ListRowContent>
-                <span className="text-base font-medium wrap-anywhere">{step}</span>
-                <LearnLink
-                  className="text-muted-foreground text-sm wrap-anywhere"
-                  href={getStudentPath(personId)}
-                >
-                  {`${name} · ${className}`}
-                </LearnLink>
-              </ListRowContent>
-              <Button
-                aria-label={t({
-                  description: "[button] A step about a student was done. {name} is the student.",
-                  message: "Done, {name}",
-                  values: { name },
-                })}
-                disabled={pending}
-                icon={<CircleIcon aria-hidden="true" className="text-input size-6" />}
-                onClick={() =>
-                  change(() => tickTalkAction({ isDone: true, personId }), {
-                    show: () => tick(personId),
-                  })
-                }
-                size="icon-bar"
-                variant="ghost"
-              />
-            </ListRow>
-          ))}
+          {left.map((one) => {
+            const { className, name, personId, step } = one;
+
+            return (
+              <ListRow className="items-center" key={toKey(one)}>
+                <ListRowContent>
+                  <span className="text-base font-medium wrap-anywhere">{step}</span>
+                  <LearnLink
+                    className="text-muted-foreground text-sm wrap-anywhere"
+                    href={getStudentPath(personId)}
+                  >
+                    {`${name} · ${className}`}
+                  </LearnLink>
+                </ListRowContent>
+                <Button
+                  aria-label={t({
+                    description: "[button] A step about a student was done. {name} is the student.",
+                    message: "Done, {name}",
+                    values: { name },
+                  })}
+                  disabled={pending}
+                  icon={<CircleIcon aria-hidden="true" className="text-input size-6" />}
+                  onClick={() =>
+                    change(() => tickTalkAction({ isDone: true, nextStep: step, personId }), {
+                      show: () => tick(toKey(one)),
+                    })
+                  }
+                  size="icon-bar"
+                  variant="ghost"
+                />
+              </ListRow>
+            );
+          })}
         </ListGroup>
       </PageSection>
     )

@@ -1,7 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
-import { listExpectedStudents } from "../attendance/expected-students";
+import { inClassOn, listClassmates } from "../attendance/expected-students";
 import { toDay } from "./day-date";
 import { shownNameSchema } from "./see-class";
 
@@ -34,12 +34,10 @@ export const seeNewcomer = defineSchoolRead({
       where: { id: enrollmentId },
     });
 
-    const students = await listExpectedStudents({
-      classId,
-      day: startsOn,
+    const students = await listClassmates({
       db,
-      expected: null,
       school,
+      where: inClassOn({ classId, day: startsOn }),
     });
 
     const own = students.find((student) => student.enrollmentId === enrollmentId);

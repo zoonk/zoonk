@@ -7,6 +7,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { keepBlobStoreInMemory, storedAt } from "../../_test-utils/blob-uploads";
 import { type SchoolWorld, type WorldPlace, makeSchoolWorld } from "../_test-utils/school-world";
+import { startCase } from "../absences/hold-absence";
 import { changeSchool } from "../access/run-school-capability";
 import { readSchoolFacts } from "../access/school-facts";
 import { seal, unseal } from "../access/seal";
@@ -40,7 +41,7 @@ async function writeLife(
     const answerFile = `schools/${schoolId}/messages/${randomUUID()}/paper.pdf`;
 
     await db.personNote.create({
-      data: { area: "health", happenedOn: DAY, kind: "asthma", personId, words: seal(word) },
+      data: { area: "health", happenedOn: DAY, kind: "condition", personId, words: seal(word) },
     });
 
     await db.concern.create({ data: { personId, seen: { said: word }, why: "askedForPerson" } });
@@ -142,7 +143,13 @@ async function writeFamily(world: SchoolWorld, word: string) {
     });
 
     await db.absence.create({
-      data: { endsOn: DAY, personId, startsOn: DAY, state: "explained", words: seal(word) },
+      data: {
+        day: DAY,
+        personId,
+        ...startCase([
+          { at: DAY, choice: "sick", personId: adultId, step: "answered", words: seal(word) },
+        ]),
+      },
     });
 
     await db.mastery.create({ data: { personId, skillId } });
@@ -167,15 +174,37 @@ async function writeFamily(world: SchoolWorld, word: string) {
       data: { classId, classSubjectId, commentDraft: word, enrollmentId, termKey: "1" },
     });
 
-    await db.schoolReceipt.create({
-      data: {
-        asked: seal(JSON.stringify({ sent: { enrollmentId, word } })),
-        capability: "saveSheet",
+    const answer = { at: DAY.toISOString(), choice: 0, enrollmentId, id: skillId, via: "tap" };
+
+    const late = {
+      saveRoom: {
+        asked: [{ answers: [answer], hands: null, questionId: randomUUID() }],
+        by: teacherId,
+        classSubjectId,
+        day: "2026-01-05",
+        roomId: randomUUID(),
+        sealed: "",
+        teams: [[enrollmentId]],
+      },
+      saveSheet: {
+        answers: [{ choice: 0, id: skillId, questionId: randomUUID() }],
+        assignmentId: randomUUID(),
+        at: DAY.toISOString(),
+        by: teacherId,
+        enrollmentId,
+        sheet: 1,
+      },
+    };
+
+    await db.schoolReceipt.createMany({
+      data: Object.entries(late).map(([capability, sent]) => ({
+        asked: seal(JSON.stringify({ sent })),
+        capability,
         digest: "x",
         key: randomUUID(),
-        outcome: "held",
+        outcome: "held" as const,
         personId: teacherId,
-      },
+      })),
     });
 
     await db.schoolImport.create({

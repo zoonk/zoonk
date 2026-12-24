@@ -57,6 +57,8 @@ const talkSchema = z.object({
   canRefer: z.boolean(),
   className: z.string(),
   initials: z.string(),
+  /** The day a step that was done is looked at again. */
+  lookAgainOn: z.iso.date().nullable(),
   name: z.string(),
   nextStep: z.string().nullable(),
   owner: z.object({ id: z.string(), initials: z.string(), name: z.string() }).nullable(),
@@ -76,21 +78,22 @@ const STATES = ["back", "new", "planned", "done"] as const;
 
 type Opened = Awaited<ReturnType<typeof listOpenTalks>>;
 
-function getState(open: Opened, today: string): TalkRow["state"] {
-  const planned = open.find(({ nextStep }) => nextStep);
-
-  if (!planned) {
+function getState([first]: Opened, today: string): TalkRow["state"] {
+  if (!first?.nextStep) {
     return "new";
   }
 
-  if (!planned.lookAgainOn) {
+  if (!first.lookAgainOn) {
     return "planned";
   }
 
-  return toDay(planned.lookAgainOn) <= today ? "back" : "done";
+  return toDay(first.lookAgainOn) <= today ? "back" : "done";
 }
 
-/** Everything the rules see about each student and everything the team said, one entry a student. */
+/**
+ * Everything the rules see about each student and everything the team said: one entry for each step that was agreed, and
+ * one for whatever nobody decided about yet, so a new worry never waits behind an older step.
+ */
 async function readTalks({ db, now, school }: { db: SchoolsDb; now: Date; school: SchoolFacts }) {
   const today = toDay(getSchoolDay({ now, timeZone: school.timeZone }));
   const talked = await readTalked(db);
@@ -98,22 +101,40 @@ async function readTalks({ db, now, school }: { db: SchoolsDb; now: Date; school
   const openOf = Map.groupBy(await listOpenTalks(db), ({ personId }) => personId);
 
   return [...new Set([...openOf.keys(), ...noticed.keys()])].flatMap((personId) => {
-    const open = openOf.get(personId) ?? [];
+    const all = openOf.get(personId) ?? [];
     const live = noticed.get(personId) ?? [];
-    const state = getState(open, today);
-    const [ticked] = open.flatMap(({ lookAgainOn }) => (lookAgainOn ? [toDay(lookAgainOn)] : []));
+    const known = new Set(all.map(({ why }) => why));
+    const news = live.filter(({ is }) => !known.has(is));
 
-    const isOver =
-      state === "done" &&
-      ticked !== undefined &&
-      ticked < addIsoDays({ day: today, days: DAYS_TO_HELP - DAYS_TICKED });
-
-    // The numbers of today, and what was seen then for a thing that isn't so anymore.
-    const seen = [...live, ...open.flatMap((one) => readSeen(one))].filter(
-      (one, index, all) => all.findIndex(({ is }) => is === one.is) === index,
+    const steps = Map.groupBy(all, ({ lookAgainOn, nextStep }) =>
+      nextStep === null ? null : `${nextStep}:${lookAgainOn?.toISOString()}`,
     );
 
-    return isOver ? [] : [{ open, personId, seen, state }];
+    if (news.length > 0 && !steps.has(null)) {
+      steps.set(null, []);
+    }
+
+    return [...steps.values()].flatMap((open) => {
+      const state = getState(open, today);
+      const ticked = open[0]?.lookAgainOn;
+
+      const isOver =
+        state === "done" &&
+        ticked !== undefined &&
+        ticked !== null &&
+        toDay(ticked) < addIsoDays({ day: today, days: DAYS_TO_HELP - DAYS_TICKED });
+
+      const about = new Set(open.map(({ why }) => why));
+
+      // The numbers of today, and what was seen then for a thing that isn't so anymore.
+      const seen = [
+        ...(state === "new" ? news : []),
+        ...live.filter(({ is }) => about.has(is)),
+        ...open.flatMap((one) => readSeen(one)),
+      ].filter((one, index, every) => every.findIndex(({ is }) => is === one.is) === index);
+
+      return isOver ? [] : [{ open, personId, seen, state }];
+    });
   });
 }
 
@@ -215,6 +236,7 @@ export const seeToTalk = defineSchoolRead({
             place.absenceNotice !== undefined && seen.some(({ is }) => is === "nearMinimum"),
           className: schoolClass.name,
           initials: getInitials(person),
+          lookAgainOn: planned?.lookAgainOn ? toDay(planned.lookAgainOn) : null,
           name: getFullName(person),
           nextStep: planned?.nextStep ?? null,
           owner: owner

@@ -864,6 +864,15 @@
             "watch": "Deslizar antes da primeira reta mostra que o aluno ainda não vê para que serve o deslizamento."
           },
           {
+            "parts": [1, 2],
+            "text": "Com régua e esquadro, trace no espaço abaixo duas retas paralelas compridas, a 3 cm uma da outra. Use partes delas como lados de dois quadriláteros, que são figuras de quatro lados. O primeiro deve ter quatro cantos retos, e o segundo, nenhum.",
+            "items": [],
+            "figure": null,
+            "room": "box",
+            "answer": "O espaço entre as retas mede 3 cm perto das duas pontas. Primeira figura: dois lados perpendiculares às paralelas, formando um retângulo; um quadrado de 3 cm também está certo. Segunda figura: os dois lados que ligam as paralelas são inclinados, para o mesmo lado ou para lados diferentes. O esquadro encaixa nos quatro cantos da primeira e em nenhum da segunda.",
+            "watch": "Se só um lado da segunda figura for inclinado, ainda sobram dois cantos retos junto ao outro lado."
+          },
+          {
             "parts": [1],
             "text": "Lucas traçou duas retas de 10 cm e disse que são paralelas, porque não se tocam na folha. Complete a tabela, imaginando que as retas continuam para a direita. Depois, escreva nas linhas se Lucas tem razão e por quê.",
             "items": [],
@@ -881,15 +890,6 @@
             "room": "lines",
             "answer": "Tabela: 4 cm, 2 cm e 0 cm. Lucas não tem razão. O espaço diminui 2 cm a cada 10 cm, então as retas se encontram a 40 cm da ponta esquerda. Toda resposta certa diz que o espaço diminui e que por isso elas se encontram.",
             "watch": "Repetir 6 cm na tabela mostra que o aluno acha que o espaço para de mudar onde a folha acaba."
-          },
-          {
-            "parts": [1, 2],
-            "text": "Com régua e esquadro, trace no espaço abaixo duas retas paralelas compridas, a 3 cm uma da outra. Use partes delas como lados de dois quadriláteros, que são figuras de quatro lados. O primeiro deve ter quatro cantos retos, e o segundo, nenhum.",
-            "items": [],
-            "figure": null,
-            "room": "box",
-            "answer": "O espaço entre as retas mede 3 cm perto das duas pontas. Primeira figura: dois lados perpendiculares às paralelas, formando um retângulo; um quadrado de 3 cm também está certo. Segunda figura: os dois lados que ligam as paralelas são inclinados, para o mesmo lado ou para lados diferentes. O esquadro encaixa nos quatro cantos da primeira e em nenhum da segunda.",
-            "watch": "Se só um lado da segunda figura for inclinado, ainda sobram dois cantos retos junto ao outro lado."
           },
           {
             "parts": [1, 2],

@@ -32,6 +32,8 @@ export type FoundTarget = {
   /** Who sent it, whose copy it is and which children they got it for, when it's a message. */
   message: {
     childIds: string[];
+    /** Its sender may still take it back, so it's nobody else's yet. */
+    isHeld: boolean;
     recipientId: string;
     senderId: string | null;
     /** A report, which only an adult who may see the child gets. */
@@ -102,7 +104,7 @@ const FINDERS: Record<
       select: {
         childIds: true,
         id: true,
-        message: { select: { aboutId: true, asks: true, senderId: true } },
+        message: { select: { aboutId: true, asks: true, senderId: true, undoUntil: true } },
         personId: true,
         schoolId: true,
       },
@@ -115,6 +117,7 @@ const FINDERS: Record<
         id: row.id,
         message: {
           childIds: row.childIds,
+          isHeld: row.message.undoUntil !== null && row.message.undoUntil > new Date(),
           recipientId: row.personId,
           senderId: row.message.senderId,
           showsMarks: showsMarks(row.message.asks),

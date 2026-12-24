@@ -5,10 +5,13 @@ const MINUTES_IN_AN_HOUR = 60;
 
 /** The real moment a clock at the school says this time. Marina's two schools may be an hour apart. */
 export function toInstant({
+  after,
   day,
   time,
   timeZone,
 }: {
+  /** It's still to come after this, since a clock that goes back says the same time twice. */
+  after?: Date;
   day: string;
   time: string;
   timeZone: string;
@@ -20,5 +23,9 @@ export function toInstant({
 
   const near = new Date(wall - getTimeZoneOffsetMs({ date: new Date(wall), timeZone }));
   // The offset at that moment, on the two days a year it changes.
-  return new Date(wall - getTimeZoneOffsetMs({ date: near, timeZone }));
+  const found = new Date(wall - getTimeZoneOffsetMs({ date: near, timeZone }));
+
+  return after && found <= after
+    ? new Date(wall - getTimeZoneOffsetMs({ date: after, timeZone }))
+    : found;
 }

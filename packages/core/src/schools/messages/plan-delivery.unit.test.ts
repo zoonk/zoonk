@@ -97,8 +97,8 @@ describe(planDelivery, () => {
 describe(afterQuietHours, () => {
   const quiet = { from: "20:00", to: "07:00" };
 
-  const at = (now: string, timeZone = "America/Sao_Paulo") =>
-    afterQuietHours({ now: new Date(now), quiet, timeZone }).toISOString();
+  const at = (now: string, timeZone = "America/Sao_Paulo", hours = quiet) =>
+    afterQuietHours({ now: new Date(now), quiet: hours, timeZone }).toISOString();
 
   it("holds a message until the school's own morning, whatever the server's clock says", () => {
     expect(at("2026-09-08T22:59:00Z")).toBe("2026-09-08T22:59:00.000Z");
@@ -110,5 +110,11 @@ describe(afterQuietHours, () => {
   it("keeps the hour on the night the clocks change", () => {
     // Portland goes back an hour on November 1, 2026: 7:00 that morning is 15:00 in UTC, not 14:00.
     expect(at("2026-11-01T06:00:00Z", "America/Los_Angeles")).toBe("2026-11-01T15:00:00.000Z");
+
+    // In Chicago that night 1:30 comes twice, and the second 1:10 waits for the second one.
+    const early = { from: "20:00", to: "01:30" };
+
+    expect(at("2026-11-01T06:10:00Z", "America/Chicago", early)).toBe("2026-11-01T06:30:00.000Z");
+    expect(at("2026-11-01T07:10:00Z", "America/Chicago", early)).toBe("2026-11-01T07:30:00.000Z");
   });
 });

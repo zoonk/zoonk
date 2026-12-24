@@ -13,12 +13,13 @@ import { Message, MessageContent } from "@zoonk/ui/components/message";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { getTextDirection } from "@zoonk/utils/text-direction";
-import { ClockIcon, LanguagesIcon, PaperclipIcon, TriangleAlertIcon } from "lucide-react";
+import { ClockIcon, LanguagesIcon, TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 import { MessageView } from "../family/message-view";
 import { useMessage } from "../family/use-message";
 import { KeptNote } from "./kept-note";
+import { TheirFile } from "./their-file";
 import { useLanguageName } from "./use-language-name";
 
 const MAX_WORDS = 2000;
@@ -92,15 +93,9 @@ function Said({ said, timeZone }: { said: SaidMessage; timeZone: string }) {
           <Bubble align={isMine ? "start" : "end"} variant={isMine ? "muted" : "default"}>
             <BubbleContent className="text-base">
               {picked ?? (
-                <a
-                  className="flex items-center gap-2"
-                  href={getAnswerFilePath(deliveryId, "file")}
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  <PaperclipIcon aria-hidden="true" className="size-4" />
-                  {t("Their file")}
-                </a>
+                <TheirFile
+                  href={answer?.mayOpenFile ? getAnswerFilePath(deliveryId, "file") : null}
+                />
               )}
             </BubbleContent>
           </Bubble>

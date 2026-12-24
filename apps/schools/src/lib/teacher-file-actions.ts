@@ -1,5 +1,7 @@
 "use server";
 
+import { runChange } from "@/lib/run-change";
+import { askOwnLessonAgain } from "@zoonk/core/schools/library/own-lessons";
 import {
   type OwnLessonsToWrite,
   readTeacherFile,
@@ -27,4 +29,12 @@ export async function readTeacherFileAction(
 
 export async function writeOwnLessonsAction(sent: Unchecked<OwnLessonsToWrite>) {
   return writeOwnLessons(sent);
+}
+
+/** Once more for a lesson that failed. */
+export async function askOwnLessonAgainAction(
+  classSubjectId: Unchecked<string>,
+  lessonId: Unchecked<string>,
+) {
+  return runChange(askOwnLessonAgain, { classSubjectId, lessonId });
 }

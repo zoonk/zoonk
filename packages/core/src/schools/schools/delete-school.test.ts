@@ -62,9 +62,7 @@ async function fill({ classId, classSubjectId, enrollmentId, personId, schoolId 
 
     await db.classSession.create({ data: { classSubjectId: place.classSubjectId, day: DAY } });
 
-    const absence = await db.absence.create({
-      data: { ...about, endsOn: DAY, startsOn: DAY, state: "asked" },
-    });
+    const absence = await db.absence.create({ data: { ...about, day: DAY, state: "asked" } });
 
     await db.schoolMessage.create({
       data: {
