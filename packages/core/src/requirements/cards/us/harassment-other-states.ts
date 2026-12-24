@@ -79,6 +79,8 @@ export const usHarassmentOtherStates: Requirement = {
       by: "company",
       from: [court("page 765"), practices("B. Comprehensive and Effective Harassment Policy")],
       id: "policy",
+      keptAs: "policy",
+      todo: { en: "Give everybody your policy", es: "Dar tu política a todo el personal" },
       words: {
         en: "Your written policy, that everybody gets when they start",
         es: "Tu política por escrito, que cada persona recibe al empezar",
@@ -91,6 +93,7 @@ export const usHarassmentOtherStates: Requirement = {
         practices("C. Effective and Accessible Harassment Complaint System"),
       ],
       id: "complaints",
+      todo: { en: "Open more than one way to complain", es: "Abrir más de una forma de denunciar" },
       words: {
         en: "More than one way to complain, and somebody who looks into it quickly",
         es: "Más de una forma de denunciar, y alguien que lo investigue rápido",

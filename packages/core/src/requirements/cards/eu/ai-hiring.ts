@@ -150,6 +150,7 @@ export const euAiHiring: Requirement = {
       from: [TRAINING],
       id: "name-overseers",
       since,
+      todo: { de: "Bestimmen, wer die KI beaufsichtigt", en: "Pick who oversees the AI", es: "Elegir quién supervisa la IA", fr: "Désigner qui supervise l’IA", it: "Scegliere chi controlla l’IA", pl: "Wybrać, kto nadzoruje AI", pt: "Escolher quem supervisiona a IA" },
       words: {
         de: "Menschen, die die KI überwachen, mit Wissen, Schulung, Befugnis und Rückhalt",
         en: "People to oversee the AI, with the knowledge, training, authority and support to do it",
@@ -165,6 +166,7 @@ export const euAiHiring: Requirement = {
       from: [source("art. 26(7)")],
       id: "tell-staff",
       since,
+      todo: { de: "Die Belegschaft vorher informieren", en: "Tell your people before you use it", es: "Avisar a tu gente antes de usarla", fr: "Prévenir vos équipes avant de l’utiliser", it: "Avvisare le persone prima di usarla", pl: "Uprzedzić pracowników przed użyciem", pt: "Avisar sua equipe antes de usar" },
       words: {
         de: "Beschäftigte und ihre Vertretung vorher informieren, wenn die KI sie betrifft",
         en: "Telling workers and their representatives first, when the AI will be used on them",
@@ -180,6 +182,7 @@ export const euAiHiring: Requirement = {
       from: [source("art. 26(1) and (6)")],
       id: "instructions-and-logs",
       since,
+      todo: { de: "Die Protokolle sechs Monate aufbewahren", en: "Keep the AI’s logs for six months", es: "Guardar los registros de la IA seis meses", fr: "Garder les journaux de l’IA six mois", it: "Conservare i registri dell’IA per sei mesi", pl: "Przechowywać logi AI przez sześć miesięcy", pt: "Guardar os registros da IA por seis meses" },
       words: {
         de: "Die KI nach Anleitung nutzen und ihre Protokolle mindestens sechs Monate aufbewahren",
         en: "Using the AI as its instructions say, and keeping its logs for at least six months",

@@ -46,6 +46,7 @@ export const brHeights: InPersonRequirement = {
       by: "company",
       from: [source("35.4.1 a 35.4.1.3.1")],
       id: "authorization",
+      todo: { en: "File each person’s authorization", pt: "Guardar a autorização de cada pessoa" },
       words: {
         en: "An authorization for each person, in their employee file",
         pt: "Uma autorização para cada pessoa, nos documentos funcionais dela",
@@ -55,6 +56,7 @@ export const brHeights: InPersonRequirement = {
       by: "company",
       from: [source("35.4.4 e 35.4.4.1")],
       id: "health",
+      todo: { en: "Get each person’s health check", pt: "Fazer a avaliação de saúde de cada pessoa" },
       words: {
         en: "A health check that says the person may work up high",
         pt: "Avaliação de saúde que diga que a pessoa está apta para trabalhar em altura",

@@ -54,6 +54,7 @@ export const brAiAtWork: Requirement = {
       by: "company",
       from: [leaflet("Respeite as regras da empresa para uso de IA")],
       id: "ai-rules",
+      todo: { en: "Say which AI tools people may use", pt: "Dizer quais ferramentas de IA podem ser usadas" },
       words: {
         en: "Your rules: which AI tools people may use, and what for",
         pt: "Suas regras: quais ferramentas de IA as pessoas podem usar, e para quê",

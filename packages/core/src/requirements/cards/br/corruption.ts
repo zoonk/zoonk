@@ -55,6 +55,7 @@ export const brCorruption: Requirement = {
       by: "company",
       from: [decree("art. 57, I")],
       id: "leadership",
+      todo: { en: "Have your leaders back it in public", pt: "Ter a liderança apoiando à vista de todos" },
       words: {
         en: "Leaders who back the program where everybody can see it",
         pt: "Uma liderança que apoia o programa à vista de todo mundo",
@@ -64,6 +65,7 @@ export const brCorruption: Requirement = {
       by: "company",
       from: [decree("art. 57, II e III")],
       id: "code-of-conduct",
+      todo: { en: "Write a code of conduct", pt: "Escrever um código de conduta" },
       words: {
         en: "A code of conduct for everybody, and for suppliers when needed",
         pt: "Um código de conduta para todo mundo, e para fornecedores quando preciso",
@@ -73,6 +75,7 @@ export const brCorruption: Requirement = {
       by: "company",
       from: [decree("art. 57, X")],
       id: "reporting",
+      todo: { en: "Open a way to report", pt: "Abrir um canal de denúncia" },
       words: {
         en: "A way to report, open to employees and to outsiders",
         pt: "Um canal de denúncia aberto a quem é da empresa e a quem é de fora",

@@ -9,6 +9,7 @@ export const NR_TRAINING_ASKS = [
     by: "company",
     from: [source("Anexo II, 3.1, 3.3 e 4.1")],
     id: "teaching-plan",
+    todo: { en: "Write a plan of the course", pt: "Escrever o plano do curso" },
     words: {
       en: "A written plan of the course, reviewed every 2 years, for the inspector, the union and the CIPA to see",
       pt: "Um plano escrito do curso, revisto a cada 2 anos, à disposição da fiscalização, do sindicato e da CIPA",
@@ -18,6 +19,7 @@ export const NR_TRAINING_ASKS = [
     by: "company",
     from: [source("Anexo II, 4.5")],
     id: "questions",
+    todo: { en: "Pick who answers questions", pt: "Escolher quem responde às dúvidas" },
     words: {
       en: "Somebody who answers questions while the course is open",
       pt: "Alguém que responda às dúvidas enquanto o curso estiver aberto",
@@ -27,6 +29,7 @@ export const NR_TRAINING_ASKS = [
     by: "company",
     from: [source("1.7.2 e Anexo II, 4.3 e 4.4")],
     id: "work-time",
+    todo: { en: "Give paid time and a calm place", pt: "Dar tempo pago e um lugar tranquilo" },
     words: {
       en: "Paid time and a calm place just for the course",
       pt: "Tempo pago e um lugar tranquilo só para o curso",
@@ -36,6 +39,7 @@ export const NR_TRAINING_ASKS = [
     by: "company",
     from: [source("Anexo II, 2.2")],
     id: "contract",
+    todo: { en: "Sign a contract with whoever supplies it", pt: "Assinar um contrato com quem fornece o curso" },
     words: {
       en: "A contract that binds whoever supplies the course to these rules",
       pt: "Um contrato que obrigue quem fornece o curso a seguir estas regras",

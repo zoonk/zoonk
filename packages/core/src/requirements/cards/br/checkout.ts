@@ -58,6 +58,7 @@ export const brCheckout: Requirement = {
       by: "company",
       from: [source("7.4")],
       id: "handout",
+      todo: { en: "Hand out the course material", pt: "Entregar o material do curso" },
       words: {
         en: "Course material on these five topics",
         pt: "Material do curso sobre esses cinco pontos",
@@ -67,6 +68,7 @@ export const brCheckout: Requirement = {
       by: "company",
       from: [source("7.6")],
       id: "contributors",
+      todo: { en: "Bring in your occupational doctor", pt: "Envolver a medicina do trabalho" },
       words: {
         en: "Your occupational doctor, and the safety team and CIPA if you have them, take part in the content and in judging the results",
         pt: "A medicina do trabalho, e a equipe de segurança e a CIPA quando existem, participam do conteúdo e da avaliação dos resultados",
@@ -76,6 +78,7 @@ export const brCheckout: Requirement = {
       by: "company",
       from: [source("7.3")],
       id: "changes",
+      todo: { en: "Tell people before their work changes", pt: "Avisar antes de mudar o jeito de trabalhar" },
       words: {
         en: "Telling people before the way they work changes",
         pt: "Aviso às pessoas antes de mudar o jeito de trabalhar",

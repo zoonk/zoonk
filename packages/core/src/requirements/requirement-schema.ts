@@ -144,8 +144,21 @@ const personLineSchema = lineSchema.extend({
   who: wordsSchema,
 });
 
+/** What the company does itself. A lesson can teach it, and the company still does it. */
+const companyLineSchema = lineSchema.extend({
+  by: z.literal("company"),
+  /**
+   * What the company already has with us that is this very thing, so nobody ticks it by hand: the policy its people
+   * read and sign, or the record of who was trained, when and by whom.
+   */
+  keptAs: z.enum(["policy", "record"]).optional(),
+  /** The same as one short thing to do, for whoever ticks it: "Hang the city's poster". */
+  todo: wordsSchema,
+});
+
 const askSchema = z.discriminatedUnion("by", [
-  lineSchema.extend({ by: z.enum(["company", "lesson"]) }),
+  companyLineSchema,
+  lineSchema.extend({ by: z.literal("lesson") }),
   personLineSchema,
 ]);
 
@@ -220,8 +233,12 @@ const changeSchema = clauseSchema.extend({
    * written: it moves the course's version.
    */
   inLessons: z.boolean(),
+  /** What changes for the company's people, in one sentence that names everything it speaks of. */
+  means: wordsSchema,
   since: z.iso.date(),
-  /** What changes and from when, as a title: "New York asks for a signature from February 18". */
+  /** What of it already happens here with nobody doing a thing. Only what our code does. */
+  weDo: wordsSchema.optional(),
+  /** The day and the thing, as a title: "From February 18, everybody signs that they got your policy". */
   words: wordsSchema,
 });
 
@@ -307,11 +324,6 @@ export const inPersonRequirementSchema = requirementSchema
   .omit({ lessons: true })
   .extend({
     asks: z
-      .array(
-        z.discriminatedUnion("by", [
-          personLineSchema,
-          lineSchema.extend({ by: z.literal("company") }),
-        ]),
-      )
+      .array(z.discriminatedUnion("by", [personLineSchema, companyLineSchema]))
       .min(1),
   });

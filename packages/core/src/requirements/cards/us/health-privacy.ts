@@ -78,6 +78,7 @@ export const usHealthPrivacy: Requirement = {
       for: healthCare,
       from: [privacy("164.530(a)"), privacy("164.530(i)")],
       id: "privacy-policies",
+      todo: { en: "Write your privacy rules", es: "Escribir tus reglas de privacidad" },
       words: {
         en: "Your written privacy rules, somebody in charge of them, and a contact for complaints",
         es: "Tus reglas de privacidad por escrito, alguien a cargo y un contacto para quejas",
@@ -88,6 +89,7 @@ export const usHealthPrivacy: Requirement = {
       for: healthCare,
       from: [privacy("164.530(e)")],
       id: "sanctions",
+      todo: { en: "Say what happens to who breaks them", es: "Decir qué pasa si alguien no las cumple" },
       words: {
         en: "What happens to somebody who breaks those rules",
         es: "Qué pasa con quien no respeta esas reglas",
@@ -99,6 +101,7 @@ export const usHealthPrivacy: Requirement = {
       from: [{ article: "164.524(b)(2), from July 19, 2027", text: HIPAA_ACCESS_2026.id }],
       id: "faster-access",
       since: "2027-07-19",
+      todo: { en: "Give patients their records in 15 days", es: "Entregar los expedientes en 15 días" },
       words: {
         en: "From July 19, 2027, patients normally get their records within 15 days instead of 30",
         es: "Desde el 19 de julio de 2027, los pacientes normalmente reciben su expediente en 15 días en lugar de 30",
@@ -111,10 +114,14 @@ export const usHealthPrivacy: Requirement = {
       for: healthCare,
       from: [{ article: "164.524(b)(2), from July 19, 2027", text: HIPAA_ACCESS_2026.id }],
       inLessons: false,
+      means: {
+        en: "When patients ask for their records, you normally have 15 days to hand them over, not 30.",
+        es: "Cuando un paciente pide su expediente, normalmente tienes 15 días para entregarlo, no 30.",
+      },
       since: "2027-07-19",
       words: {
-        en: "Patients get their records sooner from July 19, 2027",
-        es: "Los pacientes reciben su expediente antes desde el 19 de julio de 2027",
+        en: "From July 19, 2027, patients get their records sooner",
+        es: "Desde el 19 de julio de 2027, los pacientes reciben antes su expediente",
       },
     },
   ],

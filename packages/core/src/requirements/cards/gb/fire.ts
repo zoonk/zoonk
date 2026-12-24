@@ -65,6 +65,7 @@ export const gbFire: Requirement = {
       by: "company",
       from: PROCEDURES,
       id: "fire-plan",
+      todo: { en: "Write a plan for a fire" },
       words: { en: "A plan for a fire, and enough trained people to get everybody out" },
     },
   ],

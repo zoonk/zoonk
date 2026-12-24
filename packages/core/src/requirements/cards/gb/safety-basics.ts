@@ -57,12 +57,14 @@ export const gbSafetyBasics: Requirement = {
       by: "company",
       from: regulation("13(1) and (2)"),
       id: "job-training",
+      todo: { en: "Train each job on its own risks" },
       words: { en: "Training for each job’s own risks, that matches what the person can do" },
     },
     {
       by: "company",
       from: [...regulation("10(1)"), WHO_NEEDS_IT],
       id: "safety-information",
+      todo: { en: "Tell people the risks you found" },
       words: {
         en: "Clear information on the risks you found, and closer supervision of new and young people",
       },

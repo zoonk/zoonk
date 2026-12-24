@@ -44,6 +44,8 @@ export const usForklifts: InPersonRequirement = {
       by: "company",
       from: [source("(l)(6)")],
       id: "certification",
+      keptAs: "record",
+      todo: { en: "Keep a record of each driver", es: "Guardar un registro de cada conductor" },
       words: {
         en: "A written record that each driver was trained and evaluated",
         es: "Una constancia escrita de que cada operador recibió la capacitación y la evaluación",

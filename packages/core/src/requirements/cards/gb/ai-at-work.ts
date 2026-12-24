@@ -47,6 +47,7 @@ export const gbAiAtWork: Requirement = {
       by: "company",
       from: [guide("Create an AI policy"), playbook("Principle 10")],
       id: "ai-rules",
+      todo: { en: "Write your rules on AI" },
       words: {
         en: "Your rules: which tools, what can go into them, how work is checked and when to say AI was used",
       },

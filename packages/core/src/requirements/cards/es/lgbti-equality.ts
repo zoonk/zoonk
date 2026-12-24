@@ -73,6 +73,7 @@ export const esLgbtiEquality: Requirement = {
       by: "company",
       from: [law("art. 15.1"), decree("art. 4, 5 y 8.3")],
       id: "agreed-measures",
+      todo: { en: "Agree on measures with your staff", es: "Acordar medidas con la plantilla" },
       words: {
         en: "A set of measures agreed with the people who represent the staff",
         es: "Un conjunto de medidas acordado con la representación de la plantilla",
@@ -82,6 +83,7 @@ export const esLgbtiEquality: Requirement = {
       by: "company",
       from: [law("art. 15.1"), decree("art. 8.4 y anexo II")],
       id: "protocol",
+      todo: { en: "Write a protocol against harassment", es: "Escribir un protocolo frente al acoso" },
       words: {
         en: "A protocol against harassment and violence, on its own or inside the general one",
         es: "Un protocolo frente al acoso y la violencia, propio o dentro del general",
@@ -91,6 +93,7 @@ export const esLgbtiEquality: Requirement = {
       by: "company",
       from: [TRAINING],
       id: "training-plan",
+      todo: { en: "Put this training in your training plan", es: "Incluirla en tu plan de formación" },
       words: {
         en: "This training inside the company’s training plan",
         es: "Esta formación dentro del plan de formación de la empresa",

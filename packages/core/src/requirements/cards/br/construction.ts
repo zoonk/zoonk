@@ -45,6 +45,7 @@ export const brConstruction: InPersonRequirement = {
       by: "company",
       from: [source("18.14.4")],
       id: "place",
+      todo: { en: "Set up a clean place to teach in", pt: "Preparar um lugar limpo para ensinar" },
       words: {
         en: "A clean place with basic comfort to teach in",
         pt: "Um lugar limpo e com o mínimo de conforto para o treinamento",

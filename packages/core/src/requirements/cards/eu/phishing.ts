@@ -103,6 +103,7 @@ export const euPhishing: Requirement = {
       by: "company",
       from: [steps("step 1")],
       id: "security-rules",
+      todo: { de: "Klare Sicherheitsregeln festlegen", en: "Set clear security rules", es: "Fijar reglas de seguridad claras", fr: "Fixer des règles de sécurité claires", it: "Fissare regole di sicurezza chiare", pl: "Ustalić jasne zasady bezpieczeństwa", pt: "Definir regras de segurança claras" },
       words: {
         de: "Klare Regeln für Geräte, Programme und E-Mail",
         en: "Clear rules for devices, software and email",
@@ -117,6 +118,7 @@ export const euPhishing: Requirement = {
       by: "company",
       from: [steps("step 4")],
       id: "incident-plan",
+      todo: { de: "Einen Notfallplan schreiben", en: "Write a plan for when it happens", es: "Escribir un plan para cuando pase", fr: "Écrire un plan en cas d’incident", it: "Scrivere un piano per quando succede", pl: "Napisać plan na wypadek incydentu", pt: "Escrever um plano para quando acontecer" },
       words: {
         de: "Ein Plan für den Ernstfall: wer was tut",
         en: "A plan for when something happens: who does what",

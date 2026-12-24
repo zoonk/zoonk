@@ -47,18 +47,21 @@ export const gbDataProtection: Requirement = {
       by: "company",
       from: [gdpr("article 33(1)")],
       id: "report-breaches",
+      todo: { en: "Know who to tell about a leak" },
       words: { en: "Telling the regulator within 72 hours when a leak can harm people" },
     },
     {
       by: "company",
       from: [gdpr("articles 5(2) and 24"), government("What you have to do")],
       id: "data-rules",
+      todo: { en: "Write your rules on data" },
       words: { en: "Your rules on data, and telling the regulator how you use it" },
     },
     {
       by: "company",
       from: [{ article: "7. Responding to Complaints", text: DATA_ACT_2025.id }],
       id: "data-complaints",
+      todo: { en: "Open a way to complain" },
       words: {
         en: "A way to complain about how you use people’s data, and telling them what came of it",
       },
