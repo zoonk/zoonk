@@ -12,7 +12,6 @@ import { workInSchool } from "../access/work-in-school";
 import { AI_TOOLS } from "../schools/school-settings";
 import { giveWork } from "../work/give-work";
 import { addWorkFile, handIn } from "../work/hand-in";
-import { signWorkFile } from "../work/hand-in-task";
 import { startLesson } from "../work/play-lesson";
 import { checkStudentAnswer } from "../work/student-lesson";
 import { askAboutStudent } from "./ask-about-student";
@@ -197,13 +196,9 @@ describe("with everything a school can turn on, AI", () => {
     exits.length = 0;
 
     await world.as("student", async () => {
-      for (const ending of ["webp", "webm"]) {
-        const pathname = `schools/${world.home.schoolId}/work/${assignmentId}/${randomUUID()}.${ending}`;
+      for (const ending of ["webp", "weba"] as const) {
         // oxlint-disable-next-line eslint/no-await-in-loop -- One file after another, as a student adds them.
-        await changeSchool(addWorkFile, {
-          assignmentId,
-          file: { pathname, proof: signWorkFile({ assignmentId, pathname }) },
-        });
+        await changeSchool(addWorkFile, { assignmentId, ending });
       }
 
       await expect(changeSchool(handIn, { assignmentId, text: null })).resolves.toMatchObject({

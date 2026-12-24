@@ -1,11 +1,8 @@
-import { changeSchool } from "@zoonk/core/schools/access/run-school-capability";
-import { type SaveSheet, saveSheet } from "@zoonk/core/schools/tests/save-sheet";
-import { storeSheetPicture } from "@zoonk/core/schools/work/store-work-file";
+import { saveSheet } from "@zoonk/core/schools/tests/save-sheet";
+import { storeSheet } from "@zoonk/core/schools/work/store-work-file";
 import { appPostRoute } from "@zoonk/learner-web/lib/http/app-post-route";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { logWarning } from "@zoonk/utils/logger";
-
-type Answer = SaveSheet["answers"][number];
 
 function readSheet(form: FormData) {
   const sent = form.get("sheet");
@@ -16,29 +13,6 @@ function readSheet(form: FormData) {
     logWarning("A sheet arrived that isn't JSON:", error);
     return saveSheet.input.safeParse(null);
   }
-}
-
-/** The answer with its picture stored, or why it couldn't be. */
-async function withPicture({
-  answer,
-  file,
-  sheet: { assignmentId, enrollmentId },
-}: {
-  answer: Answer;
-  file: FormDataEntryValue | null;
-  sheet: Pick<SaveSheet, "assignmentId" | "enrollmentId">;
-}) {
-  if (!(file instanceof File)) {
-    return { answer: { ...answer, picture: null }, status: "stored" as const };
-  }
-
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const upload = { bytes, name: file.name, type: file.type };
-  const kept = await storeSheetPicture({ assignmentId, enrollmentId, upload });
-
-  return kept.status === "ready"
-    ? { answer: { ...answer, picture: kept.data.file }, status: "stored" as const }
-    : { status: "refused" as const, why: kept };
 }
 
 /**
@@ -54,18 +28,20 @@ export const POST = appPostRoute("testSheetsRoute", async (request) => {
     return { status: "invalid" };
   }
 
-  const stored = await Promise.all(
-    sheet.answers.map((answer) =>
-      withPicture({ answer, file: form.get(answer.questionId), sheet }),
-    ),
+  const sent = await Promise.all(
+    sheet.answers.map(async ({ questionId }) => {
+      const file = form.get(questionId);
+
+      return file instanceof File
+        ? [
+            [
+              questionId,
+              { bytes: new Uint8Array(await file.arrayBuffer()), name: file.name },
+            ] as const,
+          ]
+        : [];
+    }),
   );
 
-  const refused = stored.find((one) => one.status === "refused");
-
-  return refused
-    ? refused.why
-    : changeSchool(saveSheet, {
-        ...sheet,
-        answers: stored.flatMap((one) => (one.status === "stored" ? [one.answer] : [])),
-      });
+  return storeSheet({ pictures: new Map(sent.flat()), sheet });
 });

@@ -5,7 +5,7 @@ import { type RubricRow } from "../work/assignment-content";
 import { readWorkText } from "../work/hand-in-task";
 import { readWorkDecision } from "../work/work-decision";
 import { readFirstRead } from "./first-read";
-import { readPastes } from "./pasted";
+import { readPastes } from "./text-place";
 import { decidedPointSchema } from "./writing-points";
 
 /** One text as its teacher reads it, with what was suggested or what they already decided. */

@@ -33,6 +33,15 @@ export const STUDENT_TEXTS: readonly StudentText[] = [
   },
   {
     age: 9,
+    id: "en-9-story-names-taken-out",
+    kind: "story",
+    language: "en",
+    levels: [3, 3, 3, 3],
+    task: "Write a story about a time someone helped.",
+    text: "Last summer me and ⟦0⟧ made a raft out of old doors. ⟦1⟧ said it would sink and he was right. When it went under I lost my shoe and I was scared because the water was cold and brown. ⟦0⟧ grabbed my sleeve and didnt let go until my feet touched the mud. We walked home in three shoes. ⟦1⟧ laughed but then he gave me his socks.\n\nBy ⟦2⟧",
+  },
+  {
+    age: 9,
     id: "en-9-opinion-recess",
     kind: "opinion",
     language: "en",

@@ -8,7 +8,8 @@ import { askApi } from "../../follow-ups/ask-api";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
 import { askForTeacher } from "../ai/ask-about-student";
-import { watchWords } from "../ai/watch-words";
+import { listNamesAround, takeNamesOut } from "../ai/names-around";
+import { oweWatch } from "../ai/watch-words";
 import {
   type TakenWork,
   delaySchoolWork,
@@ -50,6 +51,7 @@ export async function oweFirstRead({
   await oweSchoolWork(db, { dueAt: now, kind: KIND, rowId: workId });
   // Handed in again while the last words were still being read.
   await delaySchoolWork(db, { dueAt: now, kind: KIND, rowId: workId });
+  await oweWatch(db, { now, rowId: workId });
 }
 
 /** Starts reading right after it's handed in. If our API can't be reached, its own check finds it. */
@@ -112,56 +114,39 @@ async function loadToRead(db: SchoolsDb, workId: string) {
     age,
     before: before?.reply ? { teacherSaid: before.reply, text: readWorkText(before) } : null,
     given,
+    names: await listNamesAround(db, enrollmentId),
     text,
     work,
   };
 }
 
-async function read({ age, before, given, text }: ToRead) {
+async function read({ age, before, given, names, text }: ToRead) {
   if (!isReadable(text)) {
     return toUnsureRead(null);
   }
 
-  const { language, prompt: task, rubric } = given;
+  const { language, prompt, rubric } = given;
+
+  const { putBack, texts } = takeNamesOut(
+    [text, prompt, before?.text ?? "", before?.teacherSaid ?? ""],
+    names,
+  );
+
+  const [ownWords = "", task = "", earlier = "", teacherSaid = ""] = texts;
 
   const { data, provenance } = await readStudentWriting({
     age,
     analytics: { contentScope: "personal" },
-    before,
+    before: before && { teacherSaid, text: earlier },
     language,
     rubric: rubric.map(({ criterion, description, id }) => ({ criterion, description, id })),
     task,
-    text,
+    text: ownWords,
   });
 
-  return toStoredRead({ model: provenance?.model ?? null, read: data, rubric, text });
-}
-
-/** The reading, and beside it a look for someone who needs a person: it's the one time a model reads this. */
-function askFirst({ schoolId, toRead }: { schoolId: string; toRead: ToRead }) {
-  const { given, work } = toRead;
-
-  return safeAsync(() =>
-    askForTeacher({
-      ask: async () => {
-        const [stored] = await Promise.all([
-          read(toRead),
-          watchWords({
-            personId: work.personId,
-            question: given.prompt,
-            schoolId,
-            words: work.words,
-            writtenIn: { workId: work.id },
-          }),
-        ]);
-
-        return stored;
-      },
-      enrollmentId: work.enrollmentId,
-      schoolId,
-      tool: "writing",
-    }),
-  );
+  const model = provenance?.model ?? null;
+  const said = putBack(data);
+  return said ? toStoredRead({ model, read: said, rubric, text }) : toUnsureRead(model);
 }
 
 /**
@@ -185,7 +170,14 @@ export async function readOwedWriting({
 
   const { work } = toRead;
 
-  const { data: firstRead, error } = await askFirst({ schoolId, toRead });
+  const { data: firstRead, error } = await safeAsync(() =>
+    askForTeacher({
+      ask: () => read(toRead),
+      enrollmentId: work.enrollmentId,
+      schoolId,
+      tool: "writing",
+    }),
+  );
 
   if (error) {
     // The run tries again and keeps what's thrown, so it carries nothing the student wrote.
@@ -201,7 +193,8 @@ export async function readOwedWriting({
       return;
     }
 
-    if (firstRead && isSame) {
+    // One nobody could look at for danger was left to the teacher meanwhile, and stays theirs.
+    if (firstRead && isSame && !now?.firstRead) {
       await db.work.update({ data: { firstRead: toJson(firstRead) }, where: { id: rowId } });
     }
 

@@ -96,6 +96,14 @@ export function hideNames(text: string, words: Iterable<string>): HiddenText {
   return { names, text: hidden.normalize("NFC") };
 }
 
+/** Which of these a text uses, found the way they'd be taken out of it. */
+export function listNamesIn(text: string, words: readonly string[]): Set<string> {
+  // Accents typed apart are put together on the way, which alone would look like a name was found.
+  const plain = text.normalize("NFC");
+  const without = hideNames(plain, []).text;
+  return new Set(words.filter((word) => hideNames(plain, [word]).text !== without));
+}
+
 /** Puts the names back where a translation moved them. Null when it lost one or made one up. */
 export function showNames(text: string, { names, text: hidden }: HiddenText): string | null {
   const toCounts = (value: string) =>
@@ -105,6 +113,15 @@ export function showNames(text: string, { names, text: hidden }: HiddenText): st
   const isWhole = asked.size === given.size && [...asked].every((index) => given.has(index));
 
   return isWhole
+    ? text.replaceAll(PLACEHOLDER, (_, index: string) => names[Number(index)] ?? "")
+    : null;
+}
+
+/** The names back in words that use some of the marks. Null when they use one that was never there. */
+export function showSomeNames(text: string, names: readonly string[]): string | null {
+  const used = [...text.matchAll(PLACEHOLDER)].map(({ groups }) => Number(groups?.index));
+
+  return used.every((index) => index < names.length)
     ? text.replaceAll(PLACEHOLDER, (_, index: string) => names[Number(index)] ?? "")
     : null;
 }

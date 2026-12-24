@@ -9,6 +9,7 @@ The student is about {{AGE}} years old. Judge everything against what a careful 
 - `TASK`: what the teacher asked for.
 - `RUBRIC`: the points the teacher reads for. Each has an `id`, a `criterion` and a `description` of what doing it fully looks like.
 - `STUDENT_TEXT`: what the student wrote, mistakes included. A `[?]` stands for a word nobody could read in their handwriting.
+- `⟦0⟧`, `⟦1⟧` and so on, anywhere, stand for a name, a phone or an address we took out. Read each as the name it was: it's never a mistake, and never a reason not to read the text. Keep it exactly as it is inside a `quote`, and leave it out of `reason` and `note`.
 {{#again}}
 - `BEFORE`: their last version, and `TEACHER_SAID`: what the teacher wrote about it.
 {{/again}}

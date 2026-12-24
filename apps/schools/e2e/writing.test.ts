@@ -15,7 +15,9 @@ async function allowListening(schoolId: string) {
   const { settings } = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
 
   await prisma.school.update({
-    data: { settings: { ...(settings as object), aiTools: { readAloud: true } } },
+    data: {
+      settings: { ...(settings as object), ai: { "6": "on" }, aiTools: { readAloud: true } },
+    },
     where: { id: schoolId },
   });
 }

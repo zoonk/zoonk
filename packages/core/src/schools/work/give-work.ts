@@ -7,8 +7,7 @@ import { readCurrentLessonVersion } from "../../library/lessons/lesson-versions"
 import { isSharedLesson } from "../../library/lessons/read-lesson-stage";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { type SchoolFacts } from "../access/school-facts";
-import { isAiToolOn } from "../ai/ai-tools";
+import { isToolForGrades } from "../ai/may-use-ai";
 import { oweNextUnit } from "../content/owe-content";
 import { toInstant } from "../day/school-time";
 import { mayUseLesson } from "../library/own-lessons";
@@ -146,20 +145,8 @@ function toSaved({ id, language, loaded }: { id: string; language: string; loade
   }
 }
 
-/** Whether this school has it to give: a lesson another keeps to itself isn't there, nor a tool it turned off. */
-async function isTheirs({
-  db,
-  loaded,
-  school,
-}: {
-  db: SchoolsDb;
-  loaded: Loaded;
-  school: SchoolFacts;
-}): Promise<boolean> {
-  if (loaded.kind === "readAloud") {
-    return isAiToolOn(school.settings, "readAloud");
-  }
-
+/** Whether this school has it to give: a lesson another keeps to itself isn't there. */
+async function isTheirs({ db, loaded }: { db: SchoolsDb; loaded: Loaded }): Promise<boolean> {
   return (
     loaded.kind !== "lesson" ||
     mayUseLesson({ db, isShared: loaded.isShared, lessonId: loaded.lesson.id })
@@ -187,11 +174,19 @@ export const giveWork = defineSchoolChange({
   ) => {
     const { classId } = target;
 
-    if (!classId || !loaded || !(await isTheirs({ db, loaded, school }))) {
+    if (!classId || !loaded || !(await isTheirs({ db, loaded }))) {
       return refuse("notThere");
     }
 
     const given = await readClassToGive({ classId, db, now, school });
+
+    const isOffered =
+      loaded.kind !== "readAloud" ||
+      isToolForGrades({ grades: given.grades, school, tool: "readAloud" });
+
+    if (!isOffered) {
+      return refuse("notThere");
+    }
 
     if (!given.isYearOpen) {
       return refuse("yearClosed");

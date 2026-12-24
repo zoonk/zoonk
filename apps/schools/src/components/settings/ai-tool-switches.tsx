@@ -1,0 +1,128 @@
+"use client";
+
+import { nameGrades } from "@/lib/name-grades";
+import { type AiSettings as Settings } from "@zoonk/core/schools/ai/ai-settings";
+import { readName } from "@zoonk/core/schools/places/read-name";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionFooter, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import {
+  EyeIcon,
+  FileTextIcon,
+  LanguagesIcon,
+  MessageSquareTextIcon,
+  MicIcon,
+  PenLineIcon,
+} from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useState } from "react";
+import { TellFamilies } from "./tell-families";
+
+type Tool = keyof Settings["tools"];
+
+/**
+ * Where a student's own tools can't work, said once for all of them. The cards show what the school chose, so
+ * this is only for what they don't: that it's the law, or that nothing is on yet.
+ */
+function useOffIn({ languages, stages }: Settings): string | null {
+  const t = useExtracted();
+  const language = useAppLocale();
+  const grades = stages.flatMap((stage) => stage.grades);
+  const forbidden = grades.filter(({ most }) => most === "off");
+
+  if (grades.every(({ help }) => help === "off")) {
+    return t({
+      description: "Tools for students do nothing yet: their school let no grade use AI.",
+      message: "Off in every grade.",
+    });
+  }
+
+  const names = nameGrades({
+    every: grades.map(({ key, name }) => ({ key, name: readName({ language, languages, name }) })),
+    grades: forbidden.map(({ key }) => key),
+    locale: language,
+  });
+
+  return forbidden.length > 0
+    ? t({
+        description: "{grades} is a run of grades, such as Grade 1 – Grade 5.",
+        message: "Off in {grades}, by law.",
+        values: { grades: names },
+      })
+    : null;
+}
+
+type ToolRow = { description?: string; icon: React.ReactNode; label: string; tool: Tool };
+
+/** What AI does for students, where their grade may use it, and what it does for their teachers. */
+export function AiToolSwitches({
+  onSave,
+  schoolId,
+  settings,
+}: {
+  onSave: (change: { isOn: boolean; tool: Tool }) => void;
+  schoolId: string;
+  settings: Settings;
+}) {
+  const t = useExtracted();
+  const [isTelling, setIsTelling] = useState(false);
+  const offIn = useOffIn(settings);
+
+  const ofStudents: ToolRow[] = [
+    { icon: <EyeIcon />, label: t("Reads handwriting"), tool: "handwriting" },
+    {
+      description: t({
+        description:
+          "Under the switch that lets AI listen to students read. It's true of our tests.",
+        message: "Being tested. We’ve tried it on adults’ voices, not on children’s.",
+      }),
+      icon: <MicIcon />,
+      label: t("Listens to students read aloud"),
+      tool: "readAloud",
+    },
+  ];
+
+  const ofTeachers: ToolRow[] = [
+    { icon: <FileTextIcon />, label: t("Drafts plans and tests"), tool: "plansAndTests" },
+    { icon: <MessageSquareTextIcon />, label: t("Drafts report comments"), tool: "comments" },
+    { icon: <PenLineIcon />, label: t("Reads students’ writing first"), tool: "writing" },
+    { icon: <LanguagesIcon />, label: t("Translates messages with families"), tool: "messages" },
+  ];
+
+  return (
+    <>
+      {[
+        { note: offIn, rows: ofStudents, title: t("For students") },
+        { note: null, rows: ofTeachers, title: t("For teachers") },
+      ].map(({ note, rows, title }) => (
+        <PageSection key={title}>
+          <PageSectionTitle>{title}</PageSectionTitle>
+          <ListGroup>
+            {rows.map(({ description, icon, label, tool }) => (
+              <SwitchSettingRow
+                checked={settings.tools[tool]}
+                description={description}
+                key={tool}
+                label={label}
+                leading={icon}
+                onCheckedChange={(isOn) =>
+                  isOn && tool === "readAloud" ? setIsTelling(true) : onSave({ isOn, tool })
+                }
+              />
+            ))}
+          </ListGroup>
+          {note && <PageSectionFooter>{note}</PageSectionFooter>}
+        </PageSection>
+      ))}
+      <TellFamilies
+        maySend={settings.mayTellFamilies}
+        onOpenChange={setIsTelling}
+        onTurnOn={() => onSave({ isOn: true, tool: "readAloud" })}
+        open={isTelling}
+        schoolId={schoolId}
+        toldAt={settings.toldAboutReading}
+      />
+    </>
+  );
+}

@@ -34,6 +34,8 @@ type SchoolDueKind =
   | "tellHelpers"
   /** What a family wrote about an absence, to tell the office once that there's something to read. */
   | "tellWords"
+  /** Words a model read, for another to look for a student who needs a person. */
+  | "watchWords"
   /** A class's subject took a course nobody has written. */
   | "writeCourse"
   /** A class was planned on an official item nobody has written. */

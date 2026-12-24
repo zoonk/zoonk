@@ -26,13 +26,14 @@ export async function readClassToGive({
   const day = getSchoolDay({ now, timeZone: school.timeZone });
   const rules = yearRulesSchema.parse(year.rules);
 
-  const ages = new Map(
-    rules.stages.flatMap((stage) => stage.grades).map(({ age, key }) => [key, age ?? null]),
-  );
+  const grades = rules.stages.flatMap((stage) => stage.grades);
+  const ages = new Map(grades.map(({ age, key }) => [key, age ?? null]));
 
   return {
     ageOf: (gradeKey: string) => ages.get(gradeKey) ?? null,
     enrollments: await db.enrollment.findMany({ where: inClassOn({ classId, day }) }),
+    /** The ones this class has students of. */
+    grades: grades.filter(({ key }) => schoolClass.gradeKeys.includes(key)),
     isYearOpen: year.state === "open",
     rules,
     schoolClass,

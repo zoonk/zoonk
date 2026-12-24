@@ -2,7 +2,7 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { isAiToolOn } from "../ai/ai-tools";
+import { isToolForGrades } from "../ai/may-use-ai";
 import { listExpectedStudents } from "../attendance/expected-students";
 import { toDate } from "../day/day-date";
 import { shownNameSchema } from "../day/see-class";
@@ -18,7 +18,7 @@ import { readClassToGive } from "./given-to";
 const toGiveSchema = z.object({
   /** The bank's questions this class was already asked in this subject. */
   askedItemIds: z.array(z.string()),
-  /** The school lets its students be heard reading aloud. */
+  /** The school lets students of a grade in this class be heard reading aloud. */
   canListen: z.boolean(),
   className: z.string(),
   /** The course each grade of the class follows, with how old its students are. */
@@ -74,12 +74,8 @@ export const seeToGive = defineSchoolRead({
       return null;
     }
 
-    const { ageOf, enrollments, isYearOpen, rules, schoolClass, today } = await readClassToGive({
-      classId,
-      db,
-      now,
-      school,
-    });
+    const { ageOf, enrollments, grades, isYearOpen, rules, schoolClass, today } =
+      await readClassToGive({ classId, db, now, school });
 
     if (!isYearOpen) {
       return null;
@@ -119,7 +115,7 @@ export const seeToGive = defineSchoolRead({
 
     return {
       askedItemIds: await listAskedItems({ classSubjectId, db }),
-      canListen: isAiToolOn(school.settings, "readAloud"),
+      canListen: isToolForGrades({ grades, school, tool: "readAloud" }),
       className: schoolClass.name,
       courses,
       dueDays: listDueDays({

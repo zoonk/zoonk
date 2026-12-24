@@ -5,7 +5,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { mayTeacherUseAi } from "../ai/may-use-ai";
+import { mayUseAi } from "../ai/may-use-ai";
 import { toInstant } from "../day/school-time";
 import { localizedSchema } from "../places/place-schema";
 import { type AssignmentContent, readAssignmentContent } from "../work/assignment-content";
@@ -116,7 +116,7 @@ export const seeReadAloud = defineSchoolRead({
 
     return {
       ...text,
-      canListen: await mayTeacherUseAi({ db, enrollmentId: student.id, school, tool: "readAloud" }),
+      canListen: await mayUseAi({ db, enrollmentId: student.id, now, school, tool: "readAloud" }),
       isDone: isWorkDone(tries),
       isYearOpen: found.isYearOpen,
       languages: rules.languages,
@@ -194,28 +194,13 @@ export const seeReadingPlace = defineSchoolRead({
   audiences: STUDENT,
   input: z.strictObject({ workId: uuidSchema() }),
   name: "seeReadingPlace",
-  output: z
-    .object({
-      enrollmentId: uuidSchema(),
-      language: z.string(),
-      schoolId: uuidSchema(),
-      text: z.string(),
-    })
-    .nullable(),
+  output: z.object({ language: z.string(), schoolId: uuidSchema(), text: z.string() }).nullable(),
   run: async ({ db, school }, { workId }) => {
     const work = await db.work.findUniqueOrThrow({ where: { id: workId } });
     const place = work.state === "started" ? readPlace(work) : null;
     const given = await readText(db, work.assignmentId);
 
-    return (
-      place &&
-      given && {
-        enrollmentId: work.enrollmentId,
-        language: given.language,
-        schoolId: school.id,
-        text: given.text,
-      }
-    );
+    return place && given && { language: given.language, schoolId: school.id, text: given.text };
   },
   target: ({ workId }) => ({ work: workId }),
 });

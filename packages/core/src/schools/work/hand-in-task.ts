@@ -1,44 +1,54 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { type Work } from "@zoonk/db";
 import { z } from "zod";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { digestSecret } from "../access/seal";
 import { type RubricRow, readAssignmentContent } from "./assignment-content";
 import { type FileAnswer } from "./file-answers";
 import { holdWork } from "./hold-work";
 import { openTry } from "./open-try";
 import { openWords } from "./own-words";
 import { findLatestTry, isWorkDone } from "./work-decision";
-import { getWorkFileKind } from "./work-file-names";
+import { MOST_FILES, type WorkFileEnding, getWorkFileKind } from "./work-file-names";
 
 const LAST_SEGMENT = /[^/]+$/u;
 
-/**
- * A stored file with our signature, so nobody can name one we didn't store for this work. Its path is what's
- * saved: a private file has no address that opens by itself.
- */
-export const storedFileSchema = z.strictObject({ pathname: z.string(), proof: z.string() });
-
-export function signWorkFile({
+/** Whose folder a file for this work goes in: the school's own, and the work's. */
+export function getWorkFolder({
   assignmentId,
-  pathname,
+  schoolId,
 }: {
   assignmentId: string;
-  pathname: string;
+  schoolId: string;
 }): string {
-  return digestSecret(`work:${assignmentId}:${pathname}`);
+  return `schools/${schoolId}/work/${assignmentId}`;
 }
 
-export function checkFile({
-  assignmentId,
-  file,
+/**
+ * Names one more file on a try that's held, before anything is stored, so what can't be handed in never is.
+ * Whoever may hand in anything may hand in a photo or a recording too.
+ */
+export function claimFile({
+  accepts,
+  ending,
+  schoolId,
+  work: { assignmentId, fileUrls },
 }: {
-  assignmentId: string;
-  file: z.infer<typeof storedFileSchema>;
-}): string {
-  const { pathname, proof } = file;
-  return proof === signWorkFile({ assignmentId, pathname }) ? pathname : refuse("notOurs");
+  accepts: readonly FileAnswer[];
+  ending: WorkFileEnding;
+  schoolId: string;
+  work: Pick<Work, "assignmentId" | "fileUrls">;
+}): z.output<typeof claimedFileSchema> {
+  const name = `${randomUUID()}.${ending}`;
+
+  if (!accepts.includes(getWorkFileKind(name)) && !accepts.includes("file")) {
+    return refuse("otherKind");
+  }
+
+  return fileUrls.length < MOST_FILES
+    ? { pathname: `${getWorkFolder({ assignmentId, schoolId })}/${name}`, schoolId }
+    : refuse("tooMany");
 }
 
 export function getWorkFileName(pathname: string): string {
@@ -56,6 +66,9 @@ export const shownFileSchema = z.object({
   kind: z.enum(["file", "photo", "voice"]),
   name: z.string(),
 });
+
+/** Where a file that was just named goes. */
+export const claimedFileSchema = z.object({ pathname: z.string(), schoolId: z.string() });
 
 export type ShownWorkFile = z.output<typeof shownFileSchema>;
 

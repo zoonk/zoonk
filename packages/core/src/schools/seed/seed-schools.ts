@@ -98,6 +98,7 @@ const RIVERBEND: SeededSchool = {
       relation: "grandfather",
     },
   ],
+  help: { "6": "on", "7": "on" },
   key: "seed-riverbend",
   life: [
     {

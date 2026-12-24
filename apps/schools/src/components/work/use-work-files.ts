@@ -28,7 +28,7 @@ export function useWorkFiles({
       );
     } else if (reason === "tooMany") {
       showErrorToast(t("{count, number} files is the most", { count: MOST_FILES }));
-    } else if (status === "unreadable") {
+    } else if (status === "unreadable" || reason === "otherKind") {
       showErrorToast(t("That kind of file can’t be handed in"));
     } else {
       showErrorToast(t("That file didn’t get through. Try again."));

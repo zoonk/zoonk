@@ -1,12 +1,19 @@
 import { prisma } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { type z } from "zod";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
 import { type AiSettings, changeAiSettings, seeAiSettings } from "./ai-settings";
-import { AI_CONSENT, mayTeacherUseAi } from "./may-use-ai";
+import {
+  AI_CONSENT,
+  type StudentTool,
+  type TeacherTool,
+  mayTeacherUseAi,
+  mayUseAi,
+} from "./may-use-ai";
 
 let world: SchoolWorld;
 
@@ -26,10 +33,24 @@ const change = (sent: z.input<typeof changeAiSettings.input>["change"]) =>
 const gradeOf = (settings: AiSettings | null, key: string) =>
   settings?.stages.flatMap(({ grades }) => grades).find((grade) => grade.key === key);
 
-const mayRead = (tool: "comments" | "handwriting") =>
+const mayRead = (tool: TeacherTool) =>
   workInSchool(world.home.schoolId, ({ db, school }) =>
     mayTeacherUseAi({ db, enrollmentId: world.home.enrollmentId, school, tool }),
   );
+
+const mayStudentUse = (tool: StudentTool) =>
+  workInSchool(world.home.schoolId, ({ db, school }) =>
+    mayUseAi({ db, enrollmentId: world.home.enrollmentId, now: new Date(), school, tool }),
+  );
+
+const setGrade = (gradeKey: string) =>
+  workInSchool(world.home.schoolId, ({ db }) =>
+    db.enrollment.update({ data: { gradeKey }, where: { id: world.home.enrollmentId } }),
+  );
+
+/** A photo of their page and reading aloud, which are the child's, and a first read, which is the teacher's. */
+const listOpen = () =>
+  Promise.all([mayStudentUse("handwriting"), mayStudentUse("readAloud"), mayRead("writing")]);
 
 describe("a school's own say on AI", () => {
   beforeAll(async () => {
@@ -57,19 +78,19 @@ describe("a school's own say on AI", () => {
 
   it("changes some grades and leaves the rest, one tool and leaves the others", async () => {
     await change({ grades: ["6", "7"], help: "with-teacher" });
-    await change({ isOn: true, tool: "handwriting" });
+    await change({ isOn: true, tool: "writing" });
 
     const settings = await read();
 
     expect(gradeOf(settings, "6")?.help).toBe("with-teacher");
     expect(gradeOf(settings, "5")?.help).toBe("off");
-    expect(settings?.tools).toMatchObject({ comments: false, handwriting: true });
-    await expect(mayRead("handwriting")).resolves.toBe(true);
+    expect(settings?.tools).toMatchObject({ comments: false, writing: true });
+    await expect(mayRead("writing")).resolves.toBe(true);
     await expect(mayRead("comments")).resolves.toBe(false);
   });
 
   it("never lets a teacher's tool read a child whose family said no", async () => {
-    await change({ isOn: true, tool: "handwriting" });
+    await change({ isOn: true, tool: "writing" });
 
     const { personId } = world.home;
 
@@ -86,7 +107,59 @@ describe("a school's own say on AI", () => {
       }),
     );
 
-    await expect(mayRead("handwriting")).resolves.toBe(false);
+    await expect(mayRead("writing")).resolves.toBe(false);
+
+    await workInSchool(world.home.schoolId, ({ db }) =>
+      db.schoolConsent.deleteMany({ where: { personId } }),
+    );
+  });
+
+  it("lets a child be heard or have a page read only where they may use AI, and a teacher their tools", async () => {
+    for (const tool of ["handwriting", "readAloud", "writing"] as const) {
+      // oxlint-disable-next-line no-await-in-loop -- One change after another.
+      await change({ isOn: true, tool });
+    }
+
+    await change({ grades: ["6"], help: "on" });
+    await setGrade("6");
+
+    await expect(listOpen()).resolves.toStrictEqual([true, true, true]);
+
+    // Nobody has the class open.
+    await change({ grades: ["6"], help: "with-teacher" });
+
+    await expect(listOpen()).resolves.toStrictEqual([false, false, true]);
+
+    const { classSubjectId, schoolId } = world.home;
+    const openUntil = new Date(Date.now() + MS_PER_HOUR);
+
+    await workInSchool(schoolId, ({ db }) =>
+      db.classSession.create({ data: { classSubjectId, day: new Date(), openUntil } }),
+    );
+
+    await expect(listOpen()).resolves.toStrictEqual([true, true, true]);
+
+    // A teacher being there opens nothing in a grade that's off.
+    await setGrade("5");
+
+    await expect(listOpen()).resolves.toStrictEqual([false, false, true]);
+
+    // Turned on where it was allowed, and the country allows none.
+    await change({ grades: ["5"], help: "on" });
+
+    await expect(listOpen()).resolves.toStrictEqual([true, true, true]);
+
+    const where = { id: world.home.schoolId };
+    await prisma.school.update({ data: { place: "BR" }, where });
+
+    await expect(listOpen()).resolves.toStrictEqual([false, false, true]);
+
+    await prisma.school.update({ data: { place: "US-TX" }, where });
+    await change({ isOn: false, tool: "readAloud" });
+
+    await expect(listOpen()).resolves.toStrictEqual([true, false, true]);
+
+    await setGrade("6");
   });
 
   it("goes no further than the country, whoever asks", async () => {

@@ -4,7 +4,7 @@ import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { type ReadyRole } from "../access/roles";
 import { workInSchool } from "../access/work-in-school";
 import { openYear } from "../places/open-year";
-import { type SchoolChanges } from "../places/place-schema";
+import { type AiHelp, type SchoolChanges } from "../places/place-schema";
 import { type AiTool } from "../schools/school-settings";
 import { followPlaceCurricula } from "../years/place-curricula";
 import { nameYear } from "../years/saved-year";
@@ -61,6 +61,8 @@ export type SeededSchool = {
   staff: readonly SeededAdult[];
   /** What it lets a teacher ask AI to do. */
   tools?: readonly AiTool[];
+  /** What its students may do with AI, by grade. */
+  help?: Readonly<Record<string, AiHelp>>;
   timeZone: string;
   year: number;
 };
@@ -145,6 +147,7 @@ async function writeSchoolRow(school: SeededSchool): Promise<string> {
       parentId: school.parentKey && seededId(school.parentKey, "school"),
       place: school.place,
       settings: {
+        ai: school.help ?? {},
         aiTools: Object.fromEntries((school.tools ?? []).map((tool) => [tool, true])),
         helperPlaces: Object.fromEntries(helperPlaces),
         helpers: helpers.map(({ name }) => seededPersonId(school.key, name)),

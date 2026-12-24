@@ -7,10 +7,8 @@ import {
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { ChoiceRows } from "@zoonk/learn/_components/choice-rows";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionFooter, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
-import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import {
@@ -24,25 +22,16 @@ import {
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
-import {
-  EyeIcon,
-  FileTextIcon,
-  LanguagesIcon,
-  MessageSquareTextIcon,
-  MicIcon,
-  PenLineIcon,
-} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
 import { type z } from "zod";
 import { groupGrades } from "./ai-grade-groups";
 import { AiNever } from "./ai-never";
+import { AiToolSwitches } from "./ai-tool-switches";
 import { changeAiAction } from "./safety-actions";
-import { TellFamilies } from "./tell-families";
 
 type Grade = Settings["stages"][number]["grades"][number];
 type Help = Grade["help"];
-type Tool = keyof Settings["tools"];
 type Change = z.input<typeof changeAiSettings.input>["change"];
 
 const HELPS: readonly Help[] = ["off", "with-teacher", "on"];
@@ -117,7 +106,7 @@ function GradeSheet({
         )}
         <ChoiceRows
           choices={allowed.map((value) => ({ label: helpNames[value], value }))}
-          label={t("Students can ask for help in a lesson")}
+          label={t("Students can use AI")}
           onChange={setHelp}
           value={help}
         />
@@ -214,7 +203,6 @@ export function AiSettings({ schoolId, settings }: { schoolId: string; settings:
   const failed = useChangeSaveFailed();
   const [shown, showChange] = useOptimistic(settings, applyChange);
   const [, startSaving] = useTransition();
-  const [isTelling, setIsTelling] = useState(false);
 
   const save = (change: Change) =>
     startSaving(async () => {
@@ -226,28 +214,10 @@ export function AiSettings({ schoolId, settings }: { schoolId: string; settings:
       }
     });
 
-  const tools: { description?: string; icon: React.ReactNode; label: string; tool: Tool }[] = [
-    { icon: <FileTextIcon />, label: t("Drafts plans and tests"), tool: "plansAndTests" },
-    { icon: <MessageSquareTextIcon />, label: t("Drafts report comments"), tool: "comments" },
-    { icon: <PenLineIcon />, label: t("Reads students’ writing first"), tool: "writing" },
-    { icon: <EyeIcon />, label: t("Reads handwriting"), tool: "handwriting" },
-    {
-      description: t({
-        description:
-          "Under the switch that lets AI listen to students read. It's true of our tests.",
-        message: "Being tested. We’ve tried it on adults’ voices, not on children’s.",
-      }),
-      icon: <MicIcon />,
-      label: t("Listens to students read aloud"),
-      tool: "readAloud",
-    },
-    { icon: <LanguagesIcon />, label: t("Translates messages with families"), tool: "messages" },
-  ];
-
   return (
     <>
       <PageSection>
-        <PageSectionTitle>{t("Students can ask for help in a lesson")}</PageSectionTitle>
+        <PageSectionTitle>{t("Students can use AI")}</PageSectionTitle>
         <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-[repeat(auto-fit,minmax(--spacing(36),1fr))]">
           {groupGrades(shown).map((grades) => (
             <GradeCard
@@ -270,31 +240,7 @@ export function AiSettings({ schoolId, settings }: { schoolId: string; settings:
           </PageSectionFooter>
         )}
       </PageSection>
-      <PageSection>
-        <PageSectionTitle>{t("For teachers")}</PageSectionTitle>
-        <ListGroup>
-          {tools.map(({ description, icon, label, tool }) => (
-            <SwitchSettingRow
-              checked={shown.tools[tool]}
-              description={description}
-              key={tool}
-              label={label}
-              leading={icon}
-              onCheckedChange={(isOn) =>
-                isOn && tool === "readAloud" ? setIsTelling(true) : save({ isOn, tool })
-              }
-            />
-          ))}
-        </ListGroup>
-        <TellFamilies
-          onOpenChange={setIsTelling}
-          maySend={settings.mayTellFamilies}
-          onTurnOn={() => save({ isOn: true, tool: "readAloud" })}
-          open={isTelling}
-          schoolId={schoolId}
-          toldAt={settings.toldAboutReading}
-        />
-      </PageSection>
+      <AiToolSwitches onSave={save} schoolId={schoolId} settings={shown} />
       <AiNever />
     </>
   );

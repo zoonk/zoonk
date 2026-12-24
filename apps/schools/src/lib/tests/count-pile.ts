@@ -72,7 +72,6 @@ export function toWaitingSheet({
       answers: listNumbers(page).map((number) => ({
         choice: read.choices.get(number) ?? null,
         id: crypto.randomUUID(),
-        picture: null,
         questionId: questionOf(number),
       })),
       assignmentId,
