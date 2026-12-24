@@ -1,6 +1,7 @@
 import "server-only";
 import { type Contact } from "@zoonk/db";
 import { SCHOOLS_URL } from "@zoonk/utils/url";
+import { getMyAccount } from "../access/my-account";
 import { type CodeFor, sendCode, tryCode } from "../access/sent-code";
 import { workInSchool } from "../access/work-in-school";
 import { openChannels } from "../messages/channels/open-channels";
@@ -9,7 +10,7 @@ import { getFamilyWords } from "../messages/family-words/family-words";
 import { listWaysToReach } from "../messages/plan-delivery";
 import { pickLanguage } from "../messages/read-message";
 import { readDeliveryLink } from "../sessions/delivery-link";
-import { type FamilyCodeAnswer, findAdultHere, openFamilyPage } from "./open-family-page";
+import { type FamilyCodeAnswer, openFamilyPage } from "./open-family-page";
 
 const LAST_DIGITS = 2;
 
@@ -153,10 +154,10 @@ export async function passFamilyCode({
   link: string;
 }): Promise<FamilyCodeAnswer> {
   // Asked before the code is used up: a school's computer may have a teacher signed in.
-  const other = joinsAccount ? null : await findAdultHere();
+  const adult = joinsAccount ? null : await getMyAccount();
 
-  if (other) {
-    return other;
+  if (adult) {
+    return { name: adult.name, status: "adultSignedIn" };
   }
 
   const known = await findLinkContact(link);

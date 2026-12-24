@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { z } from "zod";
+import { toJson } from "../work/to-json";
 import { type SchoolsDb } from "./in-schools";
 import { ALREADY_SENT, type Outcome } from "./school-answer";
 import { seal } from "./seal";
@@ -69,6 +69,7 @@ export async function claimReceipt({ db, sent }: { db: SchoolsDb; sent: Sent }):
   return count === 1 ? { status: "first" } : readEarlier(db, sent);
 }
 
+/** Kept as the phone reads it, so one sent again gets the same: a time as text, and nothing where a field is empty. */
 export async function fillReceipt({
   db,
   key,
@@ -81,7 +82,7 @@ export async function fillReceipt({
   personId: string;
 }): Promise<void> {
   await db.schoolReceipt.updateMany({
-    data: { output: z.json().parse(output) ?? undefined },
+    data: { output: toJson({ output }).output ?? undefined },
     where: { key, personId },
   });
 }

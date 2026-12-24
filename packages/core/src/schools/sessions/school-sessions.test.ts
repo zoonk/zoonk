@@ -158,9 +158,12 @@ describe("a student's and a family's session", () => {
 
   it("isn't made while an adult is signed in, or for a child who isn't in a class", async () => {
     const { home, homeElsewhere } = world;
-    await signInToSchool(world.accounts.principal);
+    const { principal } = world.accounts;
+    await signInToSchool(principal);
 
-    await expect(startStudent()).resolves.toMatchObject({ started: { status: "adultSignedIn" } });
+    await expect(startStudent()).resolves.toMatchObject({
+      started: { name: principal.name, status: "adultSignedIn" },
+    });
 
     signOutOfSchool();
     const keyId = await addCard(homeElsewhere);

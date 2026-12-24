@@ -515,8 +515,6 @@ struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
 }
 
 extension EnvironmentValues {
-  @Entry fileprivate var resultStepHeading: AccessibilityFocusState<String?>.Binding?
-  @Entry fileprivate var resultStepID: String?
   @Entry var resultStepsGoTo: ResultStepsGoTo?
   /// Where a result's steps were left, kept by the story they're a page of (main's `kept`).
   @Entry var keptResultStepsPlace: Binding<ResultStepsPlace?>?
@@ -527,28 +525,6 @@ struct ResultStepsGoTo {
   let go: (String) -> Void
 
   func callAsFunction(_ id: String) { go(id) }
-}
-
-extension View {
-  /// A result step's title: a heading, where VoiceOver starts as the step opens.
-  func resultStepTitle() -> some View {
-    modifier(ResultStepTitle())
-  }
-}
-
-private struct ResultStepTitle: ViewModifier {
-  @Environment(\.resultStepHeading) private var heading
-  @Environment(\.resultStepID) private var id
-
-  func body(content: Content) -> some View {
-    if let heading, let id {
-      content
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityFocused(heading, equals: id)
-    } else {
-      content.accessibilityAddTraits(.isHeader)
-    }
-  }
 }
 
 extension ResultSteps where FinalOptions == EmptyView {

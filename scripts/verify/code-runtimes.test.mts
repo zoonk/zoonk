@@ -14,7 +14,7 @@ import {
 const ROOT = resolve(import.meta.dirname, "../..");
 
 const PLAYER_SANDBOX = "packages/player/src/activities/_sandbox/sandbox-sources.ts";
-const APPLE_WORKERS = "apps/apple/Zoonk/Features/Activities/Code/CodeWorkerSources.swift";
+const APPLE_WORKERS = "apps/apple/ZoonkShared/Features/Activities/Code/CodeWorkerSources.swift";
 
 const PYODIDE_URL = /cdn\.jsdelivr\.net\/pyodide\/v(?<version>[^/]+)\//gu;
 const SQL_JS_URL = /cdn\.jsdelivr\.net\/npm\/sql\.js@(?<version>[^/]+)\//gu;

@@ -1,5 +1,4 @@
 import "server-only";
-import { getSession } from "../../users/get-session";
 import { workInSchool } from "../access/work-in-school";
 import { getAdult, joinProvenPerson } from "../invitations/join-person";
 import {
@@ -8,21 +7,10 @@ import {
   startFamilySession,
 } from "../sessions/start-school-session";
 
-/** Someone is signed in here, who says first whether the children go to that account. */
-type AdultHere = { name: string; status: "adultSignedIn" };
-
 export type FamilyCodeAnswer =
-  | AdultHere
-  | Extract<StartedSchoolSession, { status: "ready" }>
+  /** `adultSignedIn` says first whether the children go to that account. */
+  | Extract<StartedSchoolSession, { status: "adultSignedIn" | "ready" }>
   | { status: "gone" | "joined" | "notFound" | "wrong" };
-
-export async function findAdultHere(): Promise<AdultHere | null> {
-  const session = await getSession();
-
-  return session && !session.user.isAnonymous
-    ? { name: session.user.name || session.user.email, status: "adultSignedIn" }
-    : null;
-}
 
 type ProvenPerson = ProvenContact & { personId: string };
 

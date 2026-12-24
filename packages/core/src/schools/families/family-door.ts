@@ -2,6 +2,7 @@ import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { after } from "next/server";
+import { getMyAccount } from "../access/my-account";
 import { findSchoolsWithAddress, listSchoolPlaces } from "../access/school-facts";
 import { digestSecret } from "../access/seal";
 import { type CodeFor, sendCode, tryCode } from "../access/sent-code";
@@ -13,7 +14,7 @@ import { isStillHere } from "../messages/may-answer";
 import { listWaysToReach } from "../messages/plan-delivery";
 import { pickLanguage } from "../messages/read-message";
 import { sendFamilyCode } from "./family-code";
-import { type FamilyCodeAnswer, findAdultHere, openFamilyPage } from "./open-family-page";
+import { type FamilyCodeAnswer, openFamilyPage } from "./open-family-page";
 
 /**
  * A family with no message at hand types the phone or email their school has. Nobody may learn from this which
@@ -165,10 +166,10 @@ export async function passFamilyDoor({
   /** They said the account signed in here is theirs. */
   joinsAccount: boolean;
 }): Promise<FamilyCodeAnswer> {
-  const other = joinsAccount ? null : await findAdultHere();
+  const adult = joinsAccount ? null : await getMyAccount();
 
-  if (other) {
-    return other;
+  if (adult) {
+    return { name: adult.name, status: "adultSignedIn" };
   }
 
   const read = await readTyped(typed);

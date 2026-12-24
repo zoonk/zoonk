@@ -3,8 +3,8 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 import { headers } from "next/headers";
-import { getSession } from "../../users/get-session";
 import { listGrants } from "../access/grants";
+import { getMyAccount } from "../access/my-account";
 import { workInSchool } from "../access/work-in-school";
 import { endSchoolSession } from "./end-school-session";
 import { moveFamilySession } from "./move-family-session";
@@ -17,18 +17,13 @@ const TOKEN_BYTES = 32;
 
 export type StartedSchoolSession =
   | { endsAt: Date; status: "ready"; token: string }
-  /** An adult is signed in on this browser. Their session ends first, on every address that has it. */
-  | { status: "adultSignedIn" }
+  /** An adult is signed in on this device, by name. Their session ends first, on every address that has it. */
+  | { name: string; status: "adultSignedIn" }
   | { status: "notFound" };
 
 function getEndOfDay({ now, timeZone }: { now: Date; timeZone: string }): Date {
   const next = new Date(`${addIsoDays({ day: getIsoDay({ now, timeZone }), days: 1 })}T00:00:00Z`);
   return new Date(next.getTime() - getTimeZoneOffsetMs({ date: next, timeZone }));
-}
-
-async function hasAdult(): Promise<boolean> {
-  const session = await getSession();
-  return session !== null && !session.user.isAnonymous;
 }
 
 function makeToken(): string {
@@ -48,8 +43,10 @@ export async function startStudentSession({
   personId: string;
   schoolId: string;
 }): Promise<StartedSchoolSession> {
-  if (await hasAdult()) {
-    return { status: "adultSignedIn" };
+  const adult = await getMyAccount();
+
+  if (adult) {
+    return { name: adult.name, status: "adultSignedIn" };
   }
 
   const now = new Date();
@@ -96,8 +93,10 @@ export type ProvenContact = { contactId: string; schoolId: string };
 export async function startFamilySession(
   contacts: readonly ProvenContact[],
 ): Promise<StartedSchoolSession> {
-  if (await hasAdult()) {
-    return { status: "adultSignedIn" };
+  const adult = await getMyAccount();
+
+  if (adult) {
+    return { name: adult.name, status: "adultSignedIn" };
   }
 
   const token = makeToken();

@@ -20,8 +20,15 @@ final class VoiceServices {
     self.api = api
     liveCalls = LiveCallAPI(clients: clients)
     self.cache = cache
+    let apiURL = clients.serverURL
     player = SpeechPlayer(
-      api: api, session: cache.session, files: VoiceFileCache(apiURL: clients.serverURL))
+      clips: SpeechClips(
+        token: { [session = cache.session] in session.authenticatedSession?.bearerToken },
+        clip: { try await api.speechClip(text: $0, language: $1, personal: $2, token: $3) }),
+      files: VoiceFileCache(
+        apiURL: apiURL,
+        prepare: { ClientVersion.live.naming($0, to: apiURL) },
+        heard: { ClientVersion.live.heard($0, of: $1, to: apiURL) }))
   }
 
   /// What was heard changes `domains` only once it's graded.
@@ -156,5 +163,48 @@ final class VoiceServices {
 
       return try await liveCalls.checkpointCall(blockId: blockId, token: session.bearerToken)
     }
+  }
+}
+
+extension VoiceServices {
+  func gradeSpokenStep(
+    stepId: String,
+    studySessionId: String?,
+    recording: VoiceRecording,
+    mistake: SpokenMistakeTarget? = nil,
+    sayItBlockId: String? = nil
+  ) async -> GradeOutcome<Components.Schemas.SpokenAnswerGrade> {
+    await grade(
+      invalidating: [.learnerModel, .userProgress, .userSession], onNotFound: mistake?.onStale
+    ) { [api] token in
+      try await api.answerSpokenStep(
+        stepId: stepId, studySessionId: studySessionId, recording: recording, token: token,
+        mistake: mistake, sayItBlockId: sayItBlockId)
+    }
+  }
+}
+
+extension VoiceServices {
+  /// The dispute changes what the grade would have written; the recording changes nothing a
+  /// screen shows.
+  var spokenTakeRequests: SpokenTakeDispute.Requests {
+    SpokenTakeDispute.Requests(
+      dispute: { [api, cache] takeId in
+        await cache.mutate(
+          invalidating: [.learnerModel, .userProgress, .userSession], wrote: \.isDisputed
+        ) { identity in
+          try await api.disputeSpokenTake(takeId: takeId, token: identity.bearerToken)
+        }
+      },
+      send: { [api, cache] takeId, audio in
+        await cache.mutate { identity in
+          try await api.shareSpokenTakeRecording(
+            takeId: takeId, audio: audio, token: identity.bearerToken)
+        }
+      })
+  }
+
+  func spokenTakeDispute(id: String?, audio: Data) -> SpokenTakeDispute? {
+    id.map { SpokenTakeDispute(takeId: $0, audio: audio, requests: spokenTakeRequests) }
   }
 }
