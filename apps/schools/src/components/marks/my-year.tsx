@@ -16,9 +16,28 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
+import { useExtracted } from "next-intl";
 import { ResultText } from "./mark-text";
 
 type Subject = PaperFacts["subjects"][number];
+
+/** In place of a young student's year, when it's news their teacher gives them. */
+export function YearForTeacher({ words }: { words: Words }) {
+  const t = useExtracted();
+
+  return (
+    <PageSection>
+      <PageSectionTitle>{words.year}</PageSectionTitle>
+      <p className="text-lg font-medium text-balance">
+        {t({
+          description:
+            "On a young student's page, in place of how their year ended, when they repeat the grade or have more to do.",
+          message: "Your teacher will talk to you",
+        })}
+      </p>
+    </PageSection>
+  );
+}
 
 /** How their year ended, once the school shared it: the word for it, and what each subject added up to. */
 export function MyYear({

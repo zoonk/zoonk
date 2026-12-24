@@ -117,12 +117,18 @@ function AccountHere({
  */
 export function FamilyCode({
   link,
+  next,
   onBack,
   school,
+  title,
 }: {
   link: string;
+  /** The page the code opens. */
+  next: Parameters<typeof getPathname>[0]["href"];
   onBack: React.ReactNode;
   school?: StepSchool;
+  /** What they asked to see, when it's one thing. */
+  title?: string;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -147,7 +153,7 @@ export function FamilyCode({
 
       if (data?.status === "ready" || data?.status === "joined") {
         announceAuthChange();
-        location.replace(getPathname({ href: "/today", locale }));
+        location.replace(getPathname({ href: next, locale }));
       } else if (data?.status === "adultSignedIn") {
         setHere({ code, name: data.name });
       } else {
@@ -188,7 +194,7 @@ export function FamilyCode({
       title={
         sentTo
           ? t("Type the code we sent to {address}", { address: sentTo })
-          : t("See all your children in one place")
+          : (title ?? t("See all your children in one place"))
       }
     >
       {sentTo && !isOver ? (
