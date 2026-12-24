@@ -1,4 +1,3 @@
-/* oxlint-disable import/unambiguous -- A browser loads it by address, as a worklet and never as a module. */
 /** Hands a page the microphone's own samples. They stay in the page's memory. */
 class VoiceSamples extends AudioWorkletProcessor {
   process([input]) {
