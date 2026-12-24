@@ -41,7 +41,7 @@ async function readPiece({
   const language = await getAppLocale();
 
   const page = readyOrMissing(
-    await getLibraryPage({ classSubjectId: subjectId, itemId, language, schoolId: school.id }),
+    await getLibraryPage({ classSubjectId: subjectId, itemId, schoolId: school.id }),
   );
 
   // Another version is only shown for the item it's about.

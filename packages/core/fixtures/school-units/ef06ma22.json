@@ -21,8 +21,7 @@
         {
           "content": {
             "text": "O traço azul acaba porque o papel acaba. Mas você pode imaginar a linha seguindo para os dois lados, sem parar. Essa linha sem fim se chama **reta**.",
-            "title": "A linha continua",
-            "image": null
+            "title": "A linha continua"
           },
           "contractVersion": 1,
           "kind": "explanation",
@@ -38,8 +37,7 @@
         {
           "content": {
             "text": "No desenho inicial, o espaço entre as linhas diminui, então elas se cruzam fora do papel. No corrigido, o espaço não muda. Duas retas na mesma folha que nunca se encontram são **paralelas**.",
-            "title": "Retas que nunca se encontram",
-            "image": null
+            "title": "Retas que nunca se encontram"
           },
           "contractVersion": 1,
           "kind": "explanation",
@@ -66,8 +64,7 @@
             ],
             "title": "Como traçar uma paralela",
             "result": "A linha nova é paralela à azul, porque o esquadro mudou de lugar sem mudar de direção.",
-            "problem": "Rosana quer uma paralela à linha azul. Ela usa a régua e um triângulo com um canto quadrado. Esse triângulo se chama **esquadro**. Como ela faz?",
-            "image": null
+            "problem": "Rosana quer uma paralela à linha azul. Ela usa a régua e um triângulo com um canto quadrado. Esse triângulo se chama **esquadro**. Como ela faz?"
           },
           "contractVersion": 1,
           "kind": "worked_example",
@@ -83,8 +80,7 @@
         {
           "content": {
             "text": "Duas linhas da quadra se cruzam, e o canto quadrado do esquadro encaixa certinho entre elas. Retas assim são **perpendiculares**. Isso vale até quando o desenho está inclinado.",
-            "title": "O encaixe do canto quadrado",
-            "image": null
+            "title": "O encaixe do canto quadrado"
           },
           "contractVersion": 1,
           "kind": "explanation",
@@ -110,8 +106,7 @@
             ],
             "title": "Como traçar uma perpendicular",
             "result": "A linha nova forma um canto quadrado com a azul, então as duas são perpendiculares.",
-            "problem": "O ponto P está na linha azul. Rosana quer traçar por ele uma perpendicular a essa linha. Como ela usa o esquadro?",
-            "image": null
+            "problem": "O ponto P está na linha azul. Rosana quer traçar por ele uma perpendicular a essa linha. Como ela usa o esquadro?"
           },
           "contractVersion": 1,
           "kind": "worked_example",
@@ -130,8 +125,7 @@
             "title": "Paralelas também ficam inclinadas",
             "exampleLineSlot": {
               "line": "Quando você abre uma gaveta, ela desliza nos trilhos sem girar, e por isso a frente dela continua virada para o mesmo lado."
-            },
-            "image": null
+            }
           },
           "contractVersion": 1,
           "kind": "explanation",
@@ -316,8 +310,7 @@
         {
           "content": {
             "text": "Nayara contorna uma figurinha com a régua. Cada traço termina em um canto, e o próximo começa ali. As letras A, B, C e D marcam os quatro cantos.",
-            "title": "Um traço começa no outro",
-            "image": null
+            "title": "Um traço começa no outro"
           },
           "contractVersion": 1,
           "kind": "explanation",
@@ -333,8 +326,7 @@
         {
           "content": {
             "text": "A ordem A–C–B–D–A volta ao começo, mas A–C e B–D atravessam a placa e se cruzam. Na ordem A–B–C–D–A, cada traço vai até o canto vizinho. Por isso, nenhum se cruza.",
-            "title": "A ordem evita o cruzamento",
-            "image": null
+            "title": "A ordem evita o cruzamento"
           },
           "contractVersion": 1,
           "kind": "explanation",
@@ -353,8 +345,7 @@
             "title": "Quatro lados que fecham",
             "exampleLineSlot": {
               "line": "A cerca de um quintal tem quatro lados e termina onde começou. Um lado é mais comprido que o outro, mas o cachorro não acha por onde sair."
-            },
-            "image": null
+            }
           },
           "contractVersion": 1,
           "kind": "explanation",
@@ -381,8 +372,7 @@
             ],
             "title": "Uma placa de cantos retos",
             "result": "A placa ficou pronta: quatro lados que fecham sem cruzar, com 6 cm por 3 cm.",
-            "problem": "Kauã quer traçar uma placa de 6 cm por 3 cm, com os quatro cantos retos. Como ele faz?",
-            "image": null
+            "problem": "Kauã quer traçar uma placa de 6 cm por 3 cm, com os quatro cantos retos. Como ele faz?"
           },
           "contractVersion": 1,
           "kind": "worked_example",
@@ -398,8 +388,7 @@
         {
           "content": {
             "text": "Nesta placa, a base tem 8 cm e o topo tem só 4 cm. Por isso, os lados que ligam os dois ficam inclinados. Nenhum canto é reto, mas a figura fecha e é um quadrilátero.",
-            "title": "Nem todo canto é reto",
-            "image": null
+            "title": "Nem todo canto é reto"
           },
           "contractVersion": 1,
           "kind": "explanation",
@@ -426,8 +415,7 @@
             ],
             "title": "Uma placa com um lado inclinado",
             "result": "A placa fechou com quatro lados. Só CB ficou inclinado, porque o topo é mais curto que a base.",
-            "problem": "Jussara quer uma placa com base de 8 cm, topo de 5 cm e altura de 3 cm. Só um lado será inclinado. Como ela traça?",
-            "image": null
+            "problem": "Jussara quer uma placa com base de 8 cm, topo de 5 cm e altura de 3 cm. Só um lado será inclinado. Como ela traça?"
           },
           "contractVersion": 1,
           "kind": "worked_example",
