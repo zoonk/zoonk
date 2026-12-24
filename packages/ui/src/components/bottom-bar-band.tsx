@@ -46,7 +46,7 @@ const BAND_SCROLL_CLASS = cn(
 );
 
 const BAND_FRAME_CLASS = cn(
-  "min-h-full self-end",
+  "row-span-2 min-h-full self-end",
   "in-data-cramped:supports-[animation-timeline:scroll()]:scroll-fade-b in-data-cramped:max-h-[max(min(4rem,20dvh),var(--bottom-bar-band-room))] in-data-cramped:overflow-y-auto in-data-cramped:overscroll-contain",
 );
 
@@ -56,10 +56,11 @@ const WORDS_FLOOR_REM = 4;
 /**
  * The band is uncovered from its foot up: its words and controls sit at their final place from the
  * first frame (`BAND_FRAME_CLASS`), so a press on one as the verdict arrives is never lost to it
- * moving. It starts with room for the row that opens Explain.
+ * moving. It starts with room for the row that opens Explain. The empty first row takes what a bar
+ * with its buttons beside the band has over that, so a verdict shorter than the buttons holds still.
  */
 const BAND_RISE_CLASS =
-  "grid-rows-[minmax(2.5rem,1fr)] transition-[grid-template-rows] duration-base ease-out motion-reduce:transition-none starting:grid-rows-[minmax(2.5rem,0fr)]";
+  "grid-rows-[auto_minmax(2.5rem,1fr)] transition-[grid-template-rows] duration-base ease-out motion-reduce:transition-none starting:grid-rows-[auto_minmax(2.5rem,0fr)]";
 
 type Placed = { arrives: boolean; tone: BottomBarTone };
 
@@ -322,7 +323,7 @@ export function BottomBarBandHost({ arrives, band }: { arrives: boolean; band: R
   return (
     <div
       className={cn(
-        "pointer-events-none z-10 col-start-1 row-start-1 grid grid-cols-1 grid-rows-[1fr] content-end overflow-y-clip empty:hidden",
+        "pointer-events-none z-10 col-start-1 row-start-1 grid grid-cols-1 grid-rows-[auto_1fr] overflow-y-clip empty:hidden",
         (arrives || placed?.arrives) && BAND_RISE_CLASS,
       )}
       data-slot="bottom-bar-band"
