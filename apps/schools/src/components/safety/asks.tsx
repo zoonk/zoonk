@@ -91,7 +91,10 @@ function AskRow({
             })}
           </p>
           {words.map((said) => (
-            <blockquote className="bg-muted/60 rounded-xl p-4 text-base wrap-anywhere" key={said}>
+            <blockquote
+              className="bg-muted/60 rounded-xl p-4 text-base wrap-anywhere whitespace-pre-line"
+              key={said}
+            >
               {said}
             </blockquote>
           ))}
