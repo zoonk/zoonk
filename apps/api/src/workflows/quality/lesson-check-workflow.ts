@@ -20,6 +20,7 @@ import {
   fixPublishedDraftStep,
   publishFixedVersionStep,
   readLessonImageScopeStep,
+  readPublishedDraftStep,
   recheckPublishedDraftStep,
   redraftPublishedLessonStep,
   setAsidePublishedLessonStep,
@@ -44,7 +45,7 @@ type Redraft = { drafts: HeldBackDraft[]; outcome: PublishedLessonOutcome };
 async function finishDraft(outcome: PublishedDraftOutcome): Promise<PublishedLessonOutcome> {
   const checked =
     outcome.status === "drafted"
-      ? await checkPublishedDraftStep({ state: outcome.state })
+      ? await checkPublishedDraftStep({ state: await readPublishedDraftStep(outcome.state) })
       : outcome;
 
   if (checked.status === "checked") {

@@ -13,11 +13,7 @@ import { CURRENT_STEPS } from "../lesson-versions";
 import { toFixScreens } from "./lesson-activity-screens";
 import { loadPublishedLessonInputs, toWritingContext } from "./lesson-writing-inputs";
 import { keepChanges, reviewActivities } from "./review-activities";
-import {
-  ACTIVITY_SERVICE_TIER,
-  checkWrittenActivities,
-  writeActivities,
-} from "./written-activities";
+import { ACTIVITY_SERVICE_TIER, writeActivities } from "./written-activities";
 
 type Analytics = Parameters<typeof planLessonActivities>[0]["analytics"];
 type Plan = Extract<LessonActivitiesDraftState, { stage: "write" }>["plan"];
@@ -79,7 +75,7 @@ export function skipped(lessonId: string, reason: string): LessonActivitiesDraft
   return { lessonId, reason, status: "skipped" };
 }
 
-async function readLessonInputs(lessonId: string) {
+export async function readLessonInputs(lessonId: string) {
   const [lesson, inputs] = await Promise.all([
     findLesson(lessonId),
     loadPublishedLessonInputs(lessonId),
@@ -112,7 +108,7 @@ function toScreens(steps: readonly StoredStep[]) {
   return steps.map((step) => ({ content: step.content, kind: step.kind }));
 }
 
-function addCost(costUsd: number, cost: number | undefined) {
+export function addCost(costUsd: number, cost: number | undefined) {
   return costUsd + (cost ?? 0);
 }
 
@@ -222,37 +218,6 @@ export async function writeStage(
     model,
     stage: "check",
     written,
-  };
-}
-
-/** Runs each written activity through core's validator and its programs. No model call. */
-export async function checkStage(
-  state: Extract<LessonActivitiesDraftState, { stage: "check" }>,
-): Promise<LessonActivitiesDraftState> {
-  const { inputs } = await readLessonInputs(state.lessonId);
-
-  const checked = await checkWrittenActivities({
-    indexes: state.indexes,
-    language: inputs.language,
-    tables: inputs.data,
-    written: state.written,
-  });
-
-  const activities = checked.map((activity) => ({ ...activity, model: state.model }));
-  const { firstTry, written: _written, indexes: _indexes, model: _model, ...rest } = state;
-
-  if (!firstTry) {
-    return activities.some(({ problems }) => problems.length > 0)
-      ? { ...rest, firstTry: activities, stage: "write" }
-      : { ...rest, activities, stage: "review" };
-  }
-
-  return {
-    ...rest,
-    activities: firstTry.map(
-      (activity) => activities.find(({ index }) => index === activity.index) ?? activity,
-    ),
-    stage: "review",
   };
 }
 

@@ -96,6 +96,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "plan-routine-fit": "Fits a plan's week to the learner's routine",
   "question-generality": "Decides whether a question is shared or personal",
   "quick-explanation": "Answers a question in a few short screens",
+  "read-practice-screens": "Answers each practice screen alone to find unclear ones",
   "read-product-pages": "Reads a product's pages into its facts",
   "research-plan": "Names the exam and where its notice is published",
   "sketch-feedback": "Checks the taught shapes in a drawing",

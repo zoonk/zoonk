@@ -20,9 +20,9 @@ import {
   prepareLanguageTipDraft,
   writeLanguageTipDraft,
 } from "../language/add-language-tip";
+import { checkStage } from "./_utils/check-activities-stage";
 import {
   type StoredLesson,
-  checkStage,
   done,
   findLesson,
   planStage,
@@ -283,7 +283,7 @@ export function advanceLessonActivitiesDraft({
     case "write":
       return writeStage(state, analytics);
     case "check":
-      return checkStage(state);
+      return checkStage(state, analytics);
     case "review":
       return reviewStage(state, analytics);
     case "reviewPublished":
