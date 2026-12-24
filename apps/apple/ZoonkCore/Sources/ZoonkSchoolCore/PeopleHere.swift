@@ -71,6 +71,7 @@ public struct PeopleHere: Codable, Hashable, Sendable {
 public protocol PeopleHereStoring {
   func read() throws -> PeopleHere?
   func write(_ here: PeopleHere) throws
+  func clear() throws
 }
 
 public final class PeopleHereInMemory: PeopleHereStoring {
@@ -82,4 +83,5 @@ public final class PeopleHereInMemory: PeopleHereStoring {
 
   public func read() -> PeopleHere? { here }
   public func write(_ here: PeopleHere) { self.here = here }
+  public func clear() { here = nil }
 }

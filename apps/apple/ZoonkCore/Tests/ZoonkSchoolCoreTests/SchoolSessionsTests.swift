@@ -21,6 +21,8 @@ struct SchoolSessionsTests {
 
     #expect(sessions.here.people.map(\.token) == ["leo"])
     #expect(left == ["teacher", "ana"])
+    await api.waitUntilLeft("teacher")
+    await api.waitUntilLeft("ana")
     #expect(sessions.here.classCodes == ["6A"])
     #expect(store.here == sessions.here)
   }
@@ -71,6 +73,28 @@ struct SchoolSessionsTests {
     let ended = SchoolSessions(api: api, store: store, now: { start.addingTimeInterval(60) })
     #expect(ended.current == nil)
     #expect(store.here?.people.isEmpty == true)
+  }
+
+  @Test func aChildWhoLeftIsNeverOpenedAgainWhenTheDeviceCantKeepIt() async throws {
+    let store = FullStore()
+    let sessions = SchoolSessions(api: api, store: store)
+    api.people = ["ana": .student("ana")]
+    try await sessions.open(NewSchoolSession(token: "ana", door: .school))
+
+    store.isFull = true
+    sessions.signOut(try #require(sessions.current))
+    #expect(SchoolSessions(api: api, store: store).current == nil)
+
+    // Neither written nor cleared, it's tried again on the next return.
+    store.isFull = false
+    try await sessions.open(NewSchoolSession(token: "ana", door: .school))
+    store.isFull = true
+    store.isLocked = true
+    sessions.signOut(try #require(sessions.current))
+    store.isFull = false
+    store.isLocked = false
+    await sessions.askAgain()
+    #expect(SchoolSessions(api: api, store: store).current == nil)
   }
 
   @Test func aSessionNobodyOpenedIsGivenBack() async {
@@ -160,6 +184,26 @@ struct SchoolAnswerTests {
 
   private func decode(_ json: String) throws -> SchoolRefusal {
     try JSONDecoder().decode(SchoolRefusal.self, from: Data(json.utf8))
+  }
+}
+
+private final class FullStore: PeopleHereStoring {
+  private struct Refused: Error {}
+
+  var isFull = false
+  var isLocked = false
+  private var here: PeopleHere?
+
+  func read() -> PeopleHere? { here }
+
+  func write(_ here: PeopleHere) throws {
+    if isFull { throw Refused() }
+    self.here = here
+  }
+
+  func clear() throws {
+    if isLocked { throw Refused() }
+    here = nil
   }
 }
 

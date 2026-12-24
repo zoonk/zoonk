@@ -43,6 +43,8 @@ public final class SchoolSessions: CacheSession {
   private let store: any PeopleHereStoring
   @ObservationIgnored private var left: [(PersonHere) -> Void] = []
   @ObservationIgnored private let now: () -> Date
+  /// What the device keeps is older than `here`.
+  @ObservationIgnored private var isBehind = false
 
   /// Whoever was here opens at once, with no signal too. Whether the school still knows them is
   /// `askAgain`'s.
@@ -72,6 +74,8 @@ public final class SchoolSessions: CacheSession {
   /// On each return to the app, the first one too: a session's last minute may have passed, or the
   /// school may have ended it.
   public func askAgain() async {
+    if isBehind { write(here) }
+
     if here.people.contains(where: hasEnded) {
       keep(withoutEnded())
     }
@@ -131,9 +135,15 @@ public final class SchoolSessions: CacheSession {
     let codes = [new.sharedByClass].compactMap(\.self) + here.classCodes
     var seen: Set<String> = []
 
+    let stay = here.people.filter { Self.stays($0, beside: person) }
+
+    for one in here.people where !stay.contains(one) && one.session != session {
+      tellLeft(one.session)
+    }
+
     keep(
       PeopleHere(
-        people: here.people.filter { Self.stays($0, beside: person) } + [person],
+        people: stay + [person],
         currentID: person.id, schoolID: who.schools.first?.id,
         classCodes: Array(codes.filter { seen.insert($0).inserted }.prefix(Self.mostClasses))))
   }
@@ -187,9 +197,21 @@ public final class SchoolSessions: CacheSession {
   private func keep(_ next: PeopleHere) {
     let gone = here.people.filter { person in !next.people.contains { $0.id == person.id } }
     here = next
-    // Unwritten, it lasts until the app closes, and then they sign in again.
-    try? store.write(next)
+    write(next)
     for person in gone { for forget in left { forget(person) } }
+  }
+
+  /// What can't be written is cleared, since the older one may open the app as somebody who left:
+  /// whoever is here signs in again after it closes. What can't be cleared either is tried again on
+  /// the next return to the app.
+  private func write(_ next: PeopleHere) {
+    do {
+      try store.write(next)
+      isBehind = false
+    } catch {
+      try? store.clear()
+      isBehind = true
+    }
   }
 }
 
