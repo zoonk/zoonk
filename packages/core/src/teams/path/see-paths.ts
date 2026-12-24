@@ -91,7 +91,7 @@ export async function describeRows<Row extends Pick<SavedRow, "thing">>(
     return {
       ...row,
       isRequired: Boolean(training?.cardId),
-      lessons: sizes.get(training?.editions[0]?.courseId ?? "")?.lessons ?? null,
+      lessons: sizes.get(training?.editions[0]?.courseId ?? "") ?? null,
       picked: training?.title ?? situation?.title ?? null,
       whoName: people.find((person) => person.id === who)?.name ?? null,
     };

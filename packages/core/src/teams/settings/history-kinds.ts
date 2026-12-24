@@ -39,6 +39,7 @@ export const HISTORY_KINDS = [
   "changeTraining",
   "changeWhoLearnsAlone",
   "changeWorkingHours",
+  "checkCourse",
   "correctProof",
   "declinePeople",
   "declineProposal",

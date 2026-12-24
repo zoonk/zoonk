@@ -13,6 +13,13 @@ const heldLessonSchema = z.object({ holdId: uuidSchema().nullable(), lessonId: u
 
 export type HeldLesson = z.infer<typeof heldLessonSchema>;
 
+const COURSE_WORK = {
+  courseId: uuidSchema(),
+  holdId: uuidSchema().nullable(),
+  payer: payerSchema,
+  requestId: uuidSchema(),
+};
+
 /**
  * Work a write of Teams owes, one member for each kind. They share the follow-up kind `teams`, so a new one
  * needs no migration: add it here, its key below and its run in the API's `teams-job-workflow.ts`.
@@ -33,20 +40,9 @@ export const teamsJobSchema = z.discriminatedUnion("job", [
     job: z.literal("giveToAll"),
     organizationId: uuidSchema(),
   }),
-  z.object({
-    courseId: uuidSchema(),
-    holdId: uuidSchema().nullable(),
-    job: z.literal("writeCourse"),
-    payer: payerSchema,
-    requestId: uuidSchema(),
-  }),
-  z.object({
-    courseId: uuidSchema(),
-    holdId: uuidSchema().nullable(),
-    job: z.literal("writeLanguage"),
-    payer: payerSchema,
-    requestId: uuidSchema(),
-  }),
+  z.object({ ...COURSE_WORK, job: z.literal("checkCourse") }),
+  z.object({ ...COURSE_WORK, job: z.literal("writeCourse") }),
+  z.object({ ...COURSE_WORK, job: z.literal("writeLanguage") }),
   z.object({
     again: z.boolean().default(false),
     courseId: uuidSchema().nullable(),
@@ -85,9 +81,10 @@ export function getTeamsJobKey(job: TeamsJob): string {
       return `${job.job}:${job.organizationId}`;
     case "giveToAll":
       return `${job.job}:${job.assignmentId}${job.isRedated ? ":day" : ""}`;
+    // One waiting for room on the bill never keeps the next ask from starting.
+    case "checkCourse":
     case "writeCourse":
     case "writeLanguage":
-      return `${job.job}:${job.courseId}`;
     case "writeLessons":
       return `${job.job}:${job.requestId}`;
     default:

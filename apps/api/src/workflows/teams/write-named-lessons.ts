@@ -4,8 +4,8 @@ import { closeWorkStep, holdNamedLessonsStep } from "./steps/writing-steps";
 import { writeLessons } from "./write-lessons";
 
 /** Room comes when a company raises its limit, or a new month opens a bill. */
-export const ROOM_WAIT = "6h";
-export const MAX_ROOM_WAITS = 140;
+const ROOM_WAIT = "6h";
+const MAX_ROOM_WAITS = 140;
 
 type Named = Omit<Parameters<typeof holdNamedLessonsStep>[0], "isFirst">;
 

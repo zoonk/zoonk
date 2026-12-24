@@ -12,7 +12,8 @@ import { AskForChange } from "./ask-for-change";
 import { canChange } from "./can-change";
 import { type SeenTraining } from "./course-draft";
 import { FinishDraft } from "./finish-draft";
-import { TryAgain } from "./try-again";
+import { waitsForCheck } from "./not-checked";
+import { CheckCourse, TryAgain } from "./try-again";
 import { useCourseRefusals } from "./use-refusals";
 import { type WritingCost } from "./writing-price";
 
@@ -53,12 +54,19 @@ function TestStep({ company, training: { id: trainingId, test } }: InCompany) {
   );
 }
 
-function findStep({ editions: [first], state, test }: SeenTraining) {
+function findStep(training: SeenTraining) {
+  const { editions, state, test } = training;
+  const [first] = editions;
+
   if (
     first?.naming === "failed" ||
     first?.lessons.some(({ writing }) => writing === "failed") === true
   ) {
     return "failed";
+  }
+
+  if (waitsForCheck(training) && first?.waitingToWrite === 0) {
+    return "check";
   }
 
   if ((first?.waiting ?? 0) > 0) {
@@ -99,6 +107,7 @@ export function DraftBar({
     <BottomBar>
       <BottomBarActions secondary={change}>
         {step === "failed" && <TryAgain ask={() => writeAgainAction(company, { trainingId })} />}
+        {step === "check" && <CheckCourse company={company} trainingId={trainingId} />}
         {step === "changes" && (
           <EnterLink href={getChangesPath({ company, trainingId })}>
             {t("See what changed")}

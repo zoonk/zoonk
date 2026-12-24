@@ -2,12 +2,14 @@ import "server-only";
 import { type PlacedPoint, placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points";
 import { stillTeaches } from "@zoonk/ai/tasks/teams/quoted-words";
 import { type TeamsPoint, type TransactionClient, prisma } from "@zoonk/db";
+import { chunk } from "@zoonk/utils/chunk";
 import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "../../../library/generation/content-analytics";
 import { systemDb } from "../../access/system-db";
 import { listWaitingLessons } from "../../writing/waiting-lessons";
+import { changeBrief, settleOwed } from "../brief";
 import { findTeachableCourse } from "../find-teachable-course";
 import { type LessonText, readLessonTexts } from "./lesson-text";
 import { toPlainWords } from "./plain-words";
@@ -20,7 +22,9 @@ type Point = Pick<TeamsPoint, "id" | "words">;
 export async function listPointsToPlace({
   organizationId,
   trainingId,
-}: PointCourse): Promise<Point[][]> {
+}: PointCourse): Promise<{ lots: Point[][]; startedAt: string }> {
+  const startedAt = new Date().toISOString();
+
   const points = await systemDb(prisma, organizationId).teamsPoint.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     select: { id: true, words: true },
@@ -28,9 +32,7 @@ export async function listPointsToPlace({
     where: { settledById: null, trainingId, words: { not: "" } },
   });
 
-  return Array.from({ length: Math.ceil(points.length / RULES_IN_A_CALL) }, (_, index) =>
-    points.slice(index * RULES_IN_A_CALL, (index + 1) * RULES_IN_A_CALL),
-  );
+  return { lots: chunk(points, RULES_IN_A_CALL), startedAt };
 }
 
 async function readPractice({ organizationId, trainingId }: PointCourse) {
@@ -139,6 +141,21 @@ export async function placePoints({
       ),
     );
   });
+}
+
+/** Internal workflow bridge, once every rule was looked for. */
+export async function endCheck({
+  organizationId,
+  startedAt,
+  trainingId,
+}: PointCourse & { startedAt: string }): Promise<void> {
+  await prisma.$transaction((tx) =>
+    changeBrief(tx, {
+      change: ({ owed }) => ({ owed: { ...owed, check: settleOwed(owed.check, startedAt) } }),
+      organizationId,
+      trainingId,
+    }),
+  );
 }
 
 /**

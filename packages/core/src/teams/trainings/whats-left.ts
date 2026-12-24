@@ -17,6 +17,8 @@ export type WhatsLeft = {
   waiting: number;
   unread: string[];
   unwritten: string[];
+  /** Of those that wait, the new versions that aren't written. */
+  waitingToWrite: number;
 };
 
 type Asked = { organizationId: string; trainingId: string };
@@ -85,6 +87,7 @@ export async function findWhatsLeft(
         : [],
     unwritten: lessons.flatMap(({ id, isWritten }) => (isWritten ? [] : [id])),
     waiting: waiting.length,
+    waitingToWrite: waiting.filter(({ isWritten }) => !isWritten).length,
   };
 }
 

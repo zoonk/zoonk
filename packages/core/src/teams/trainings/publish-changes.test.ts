@@ -8,6 +8,7 @@ import { setAiPrice } from "../../_test-utils/company-learner";
 import { toRun } from "../../brands/problems/_test-utils/company-requests";
 import { endWork } from "../_test-utils/end-work";
 import { startPaying } from "../_test-utils/paying-team";
+import { makeCourse } from "../_test-utils/teams-courses";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type TeamsCapability } from "../access/define-teams-capability";
 import { runTeamsCapability } from "../access/run-teams-capability";
@@ -23,6 +24,8 @@ import {
 } from "../languages/write-language";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { markLessonRead } from "./change-training";
+import { findTeachableCourse } from "./find-teachable-course";
+import { noteCourseChange } from "./note-course-change";
 import { dropCourseChanges, publishCourseChanges } from "./publish-changes";
 import { settlePoints } from "./settle-points";
 import { findGivingProblem } from "./whats-left";
@@ -373,25 +376,84 @@ describe("a course in one more language", () => {
     await expect(readEdition()).resolves.toMatchObject({ readyAt: null });
   });
 
-  it("has only the lessons written again that changed in the first one", async () => {
+  it("has only the lessons written again that changed in the first one, by hand too, and each once", async () => {
     const ready = await readyCourse();
-    const { lessonId, trainingId, world } = ready;
+    const { lessonId, organizationId, trainingId, world } = ready;
     mockTold("taught");
-    const { added, course, writeAll } = await addPortuguese(ready);
+    const { added, course, readEdition, writeAll } = await addPortuguese(ready);
     await nameLanguage({ ...run, course });
     await writeAll();
+    await finishLanguage({ course, untold: [] });
 
     await expect(openStaleLessons(course)).resolves.toStrictEqual([]);
 
-    await prisma.step.updateMany({
-      data: { createdAt: new Date(Date.now() + 1000) },
-      where: { lessonId },
-    });
+    const correct = () =>
+      prisma.$transaction((tx) =>
+        noteCourseChange(tx, {
+          byHand: true,
+          changes: [],
+          deciderId: world.people.writer.userId ?? "",
+          now: new Date(),
+          organizationId,
+          units: [{ id: lessonId, kind: "lesson" }],
+        }),
+      );
+
+    await correct();
+
+    await expect(readEdition()).resolves.toMatchObject({ behindSince: expect.any(Date) });
+
+    await endWork(world.db, course);
 
     await expect(
       ask(world, updateLanguage, { editionId: added.data?.editionId, trainingId }),
     ).resolves.toMatchObject({ status: "ready" });
 
-    await expect(openStaleLessons(course)).resolves.toHaveLength(1);
+    const [waitingId = ""] = await openStaleLessons(course);
+    await say(waitingId, "Acima de $500, um líder concorda.");
+    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: waitingId } });
+
+    // Asked again, as when another lesson of the same update failed.
+    await expect(openStaleLessons(course)).resolves.toStrictEqual([]);
+
+    // Corrected once more while this one was written.
+    await correct();
+    await finishLanguage({ course, untold: [] });
+
+    await expect(readEdition()).resolves.toMatchObject({
+      behindSince: expect.any(Date),
+      readyAt: expect.any(Date),
+    });
+  });
+
+  it("is named whole again once the first language got another lesson", async () => {
+    const ready = await readyCourse();
+    const { courseId, organizationId } = ready;
+    mockTold("taught");
+    const { course, readEdition, writeAll } = await addPortuguese(ready);
+    await nameLanguage({ ...run, course });
+    await writeAll();
+    await finishLanguage({ course, untold: [] });
+
+    const { lessonIds } = await makeCourse({ organizationId });
+    const [another = ""] = lessonIds;
+
+    const { chapterId } = await prisma.courseChapter.findFirstOrThrow({ where: { courseId } });
+    await prisma.chapterLesson.create({ data: { chapterId, lessonId: another, position: 9 } });
+    await nameLanguage({ ...run, course });
+    await nameLanguage({ ...run, course });
+
+    const translated = await findTeachableCourse(prisma, {
+      courseId: course.courseId,
+      organizationId,
+    });
+
+    expect(translated?.lessons.map(({ isWritten }) => isWritten)).toStrictEqual([
+      false,
+      false,
+      false,
+    ]);
+
+    await expect(readEdition()).resolves.toMatchObject({ readyAt: null });
   });
 });

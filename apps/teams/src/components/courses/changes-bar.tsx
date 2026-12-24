@@ -14,7 +14,7 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { type Changes } from "./course-changes";
-import { TryAgain } from "./try-again";
+import { CheckCourse, TryAgain } from "./try-again";
 import { useCourseRefusals } from "./use-refusals";
 import { type WritingCost, useWritingPrice } from "./writing-price";
 
@@ -64,7 +64,7 @@ function useNextLink({
   trainingId,
 }: Pick<BarProps, "company" | "seen" | "trainingId">) {
   const t = useExtracted();
-  const { changes, isUnchecked, waiting } = seen;
+  const { changes, isGoing, waiting } = seen;
   const unread = waiting.find(({ isRead, writing }) => !isRead && writing === "written");
 
   if (unread) {
@@ -77,7 +77,7 @@ function useNextLink({
     };
   }
 
-  if (isUnchecked || waiting.some(({ writing }) => writing !== "written")) {
+  if (isGoing) {
     return { href: getDraftPath({ company, trainingId }), label: t("Back to the course") };
   }
 
@@ -93,9 +93,10 @@ export function ChangesBar(props: BarProps) {
   const { change, pending } = useChange();
   const next = useNextLink(props);
   const { company, news, seen, trainingId } = props;
-  const { took, waiting } = seen;
+  const { isGoing, isUnchecked, took, waiting } = seen;
   const willTell = took !== null && took > 0;
   const hasFailed = waiting.some(({ writing }) => writing === "failed");
+  const isWaiting = !hasFailed && isUnchecked && !isGoing;
 
   if (waiting.length === 0) {
     return <WriteAgain {...props} />;
@@ -124,8 +125,9 @@ export function ChangesBar(props: BarProps) {
         }
       >
         {hasFailed && <TryAgain ask={() => writeAgainAction(company, { trainingId })} />}
-        {!hasFailed && next && <EnterLink href={next.href}>{next.label}</EnterLink>}
-        {!hasFailed && !next && (
+        {isWaiting && <CheckCourse company={company} trainingId={trainingId} />}
+        {!hasFailed && !isWaiting && next && <EnterLink href={next.href}>{next.label}</EnterLink>}
+        {!hasFailed && !isWaiting && !next && (
           <EnterButton busy={pending} disabled={willTell && news.trim() === ""} onClick={publish}>
             {willTell
               ? t({

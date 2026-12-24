@@ -81,7 +81,8 @@ export async function listPointBatches({
   courseId: string;
   organizationId: string;
   trainingId: string;
-}): Promise<{ batches: PointPage[][]; unchanged: ReadPage[] }> {
+}): Promise<{ batches: PointPage[][]; startedAt: string; unchanged: ReadPage[] }> {
+  const startedAt = new Date().toISOString();
   const reading = await findAnsweringCompany(courseId);
   const sources = reading?.pickedOnly ? await loadCompanySources(reading) : [];
 
@@ -105,6 +106,7 @@ export async function listPointBatches({
 
   return {
     batches: toBatches(pages.filter((page) => !read.has(toPageKey(page)))),
+    startedAt,
     unchanged: pages.flatMap(({ page, sourceId, textHash }) =>
       read.has(toPageKey({ sourceId, textHash })) ? [{ page, sourceId, textHash }] : [],
     ),

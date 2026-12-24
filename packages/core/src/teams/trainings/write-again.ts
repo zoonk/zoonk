@@ -24,10 +24,11 @@ export const writeWhatFailed = defineTeamsChange({
 
     const { courseId } = edition;
     const course = await findTeachableCourse(tx, { ...edition, organizationId });
-    const lessonIds = course?.lessons.map(({ id }) => id) ?? [];
+    const lessonIds = course?.lessons.flatMap(({ id, isTest }) => (isTest ? [] : [id])) ?? [];
     const waiting = await listWaitingLessons(tx, { lessonIds, organizationId });
     const test = course?.isOwn ? await findCourseTest(tx, edition) : null;
     const payer = await findPayer(tx, { now, organizationId, trainingId });
+    const asking = { courseId: course?.isOwn ? courseId : null, now, payer, userId };
 
     if (lessonIds.length === 0) {
       const named = await requestCourseWriting(tx, { courseId, now, payer, userId });
@@ -38,20 +39,25 @@ export const writeWhatFailed = defineTeamsChange({
     }
 
     const asked = await requestWriting(tx, {
-      courseId: course?.isOwn ? courseId : null,
-      lessons: [
-        ...new Set([...lessonIds, ...waiting.map(({ id }) => id), ...(test ? [test.id] : [])]),
-      ],
-      now,
-      payer,
-      userId,
+      ...asking,
+      lessons: [...lessonIds, ...waiting.map(({ id }) => id)],
     });
 
     if (asked.status !== "owed") {
       return refuse(asked.status);
     }
 
-    const { length: lessons } = asked.lessonIds;
+    const askedTest = await requestWriting(tx, {
+      ...asking,
+      isTest: true,
+      lessons: test ? [test.id] : [],
+    });
+
+    if (askedTest.status !== "owed") {
+      return refuse(askedTest.status);
+    }
+
+    const lessons = asked.lessonIds.length + askedTest.lessonIds.length;
     return { aboutId: trainingId, after: { again: true }, before: null, output: { lessons } };
   },
   tool: false,

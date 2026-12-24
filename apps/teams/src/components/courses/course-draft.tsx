@@ -23,6 +23,7 @@ import { CourseQuestion } from "./course-question";
 import { CourseSigning, DocumentToSign, type SignableDocument } from "./course-signing";
 import { CourseTest } from "./course-test";
 import { isOnItsWay } from "./is-on-its-way";
+import { NotChecked, waitsForCheck } from "./not-checked";
 import { OpenPointsWords } from "./open-points-words";
 import { SourceRows } from "./source-rows";
 import { type WritingCost } from "./writing-price";
@@ -92,17 +93,21 @@ function Naming({ hasDocuments }: { hasDocuments: boolean }) {
 
 function StillOpen({ company, training }: { company: string; training: SeenTraining }) {
   const t = useExtracted();
-  const { id: trainingId, left, questions } = training;
+  const { editions, id: trainingId, left, questions } = training;
   const open = questions.filter(({ answer }) => answer === null);
+  const isGoing = editions[0]?.isGoing === true;
+  const isWaiting = waitsForCheck(training);
+  const points = left.isUnchecked ? 0 : left.openPoints;
 
-  if (!left.isUnchecked && left.openPoints === 0 && open.length === 0) {
+  if (!isGoing && !isWaiting && points === 0 && open.length === 0) {
     return null;
   }
 
   return (
     <Surface className="px-4 sm:px-5">
       <ListGroup>
-        {left.isUnchecked && (
+        {isWaiting && <NotChecked />}
+        {isGoing && (
           <ListRow role="status">
             <ListRowIcon>
               <Spinner aria-hidden="true" />
@@ -112,14 +117,14 @@ function StillOpen({ company, training }: { company: string; training: SeenTrain
             </ListRowContent>
           </ListRow>
         )}
-        {!left.isUnchecked && left.openPoints > 0 && (
+        {points > 0 && (
           <ListRowLink href={getPointsPath({ company, trainingId })}>
             <ListRowIcon>
               <CircleAlertIcon className="text-warning" />
             </ListRowIcon>
             <ListRowContent className="py-3">
               <ListRowTitle className="text-base">
-                <OpenPointsWords count={left.openPoints} isLaw={left.isLaw} />
+                <OpenPointsWords count={points} isLaw={left.isLaw} />
               </ListRowTitle>
             </ListRowContent>
           </ListRowLink>
@@ -179,7 +184,7 @@ export function CourseDraft({
   training: SeenTraining;
 }) {
   const t = useExtracted();
-  const { documents, editions, id, isOwn, isRequired, left, policy } = training;
+  const { documents, editions, id, isOwn, isRequired, policy } = training;
   const [first] = editions;
 
   if (!first) {
@@ -190,7 +195,6 @@ export function CourseDraft({
 
   const isGoing =
     first.isGoing ||
-    (first.lessons.length > 0 && left.isUnchecked) ||
     first.lessons.some((lesson) => lesson.id !== training.test?.id && isOnItsWay(lesson));
 
   return (
@@ -224,7 +228,7 @@ export function CourseDraft({
           ) : (
             <p>
               {first.naming === "failed"
-                ? t("This couldn’t be written. Nothing was charged.")
+                ? t("This couldn’t be written.")
                 : t("There’s nothing in it yet.")}
             </p>
           )}

@@ -2,12 +2,13 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { type HeldLesson, type WritingPayer } from "../jobs";
+import { openWork } from "./course-work";
 import { type NotHeld, holdLessons } from "./hold-writing";
 
 type Named = {
   beside?: readonly string[];
   courseId: string;
-  /** What failed before they asked is written again too, and what fails now isn't until they ask again. */
+  /** What failed before they asked, or died with its run, is written again. What fails now waits for them. */
   isFirst: boolean;
   payer: WritingPayer;
   requestId: string;
@@ -21,12 +22,12 @@ async function listUnwritten({
   const placed = await prisma.chapterLesson.findMany({
     orderBy: [{ chapter: { createdAt: "asc" } }, { position: "asc" }],
     select: { lessonId: true },
-    where: { chapter: { homeCourseId: courseId } },
+    where: { chapter: { courses: { some: { courseId } } } },
   });
 
   const lessonIds = [...placed.map(({ lessonId }) => lessonId), ...beside];
   const states = await getLessonGenerationStates(lessonIds);
-  const wanted = new Set(isFirst ? ["failed", "notStarted"] : ["notStarted"]);
+  const wanted = new Set(isFirst ? ["failed", "generating", "notStarted"] : ["notStarted"]);
   return lessonIds.filter((id) => wanted.has(states.get(id)?.status ?? ""));
 }
 
@@ -56,8 +57,16 @@ export async function holdNamedLessons({
     return [...answers, { answer, lessonId }];
   }, Promise.resolve([]));
 
+  const held = asked.flatMap(({ answer }) => (answer.status === "held" ? answer.lessons : []));
+
+  // While its run waited for room, nobody was told it would come back.
+  if (!isFirst && held.length > 0) {
+    const { organizationId } = payer;
+    await prisma.$transaction((tx) => openWork(tx, { by: requestId, courseId, organizationId }));
+  }
+
   return {
-    held: asked.flatMap(({ answer }) => (answer.status === "held" ? answer.lessons : [])),
+    held,
     waiting: asked.flatMap(({ answer, lessonId }) => (answer.status === "held" ? [] : [lessonId])),
   };
 }

@@ -36,6 +36,7 @@ export const seeCourseChanges = defineTeamsRead({
   needs: "writes",
   output: z.object({
     changes: z.array(changeSchema),
+    isGoing: z.boolean(),
     isUnchecked: z.boolean(),
     lessons: z.array(z.object({ id: uuidSchema(), title: z.string() })),
     title: z.string(),
@@ -101,6 +102,7 @@ export const seeCourseChanges = defineTeamsRead({
           state,
         }),
       ),
+      isGoing: isGoing(brief, edition.courseId),
       isUnchecked: isUnchecked(brief, edition.courseId),
       lessons: lessons.map(({ id, title }) => ({ id, title })),
       title: training.title,

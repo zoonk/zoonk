@@ -3,11 +3,17 @@ import { prisma } from "@zoonk/db";
 import { findProduct } from "../../companies/get-company-editor";
 import { systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
-import { changeBrief, isGoing, readBrief } from "../trainings/brief";
+import { changeBrief, readBrief } from "../trainings/brief";
 import { type PointCourse } from "../trainings/points/read-points";
-import { findWhatsLeft } from "../trainings/whats-left";
 
 const IN_ORDER = [{ createdAt: "asc" as const }, { id: "asc" as const }];
+
+function listTrainings(organizationId: string) {
+  return systemDb(prisma, organizationId).teamsTraining.findMany({
+    include: { editions: { orderBy: IN_ORDER, take: 1 } },
+    where: { state: { not: "retired" } },
+  });
+}
 
 /**
  * Internal workflow bridge: nobody new gets these courses until they're read against the document again. None without
@@ -28,23 +34,21 @@ export async function openChangedCourses({
     return null;
   }
 
-  const trainings = (await hasLivePlan(organizationId))
-    ? await systemDb(prisma, organizationId).teamsTraining.findMany({
-        include: { editions: { orderBy: IN_ORDER, take: 1 } },
-        where: { state: { not: "retired" } },
-      })
-    : [];
+  const trainings = (await hasLivePlan(organizationId)) ? await listTrainings(organizationId) : [];
+  const reading = new Date().toISOString();
 
-  const written = trainings.filter(({ brief }) => {
-    const { documentIds, readAt } = readBrief(brief);
-    // One that was never read is being written now, and reads the pages as they are.
-    return documentIds.includes(documentId) && readAt !== null;
-  });
+  const changed = trainings.filter(({ brief }) =>
+    readBrief(brief).documentIds.includes(documentId),
+  );
 
   await prisma.$transaction(async (tx) => {
-    for (const { id: trainingId } of written) {
+    for (const { id: trainingId } of changed) {
       // oxlint-disable-next-line no-await-in-loop -- An interactive transaction runs one statement at a time.
-      await changeBrief(tx, { change: () => ({ readAt: null }), organizationId, trainingId });
+      await changeBrief(tx, {
+        change: ({ owed }) => ({ owed: { ...owed, reading } }),
+        organizationId,
+        trainingId,
+      });
     }
 
     await tx.source.updateMany({
@@ -59,38 +63,20 @@ export async function openChangedCourses({
     });
   });
 
-  return written.flatMap(({ editions: [first], id: trainingId }) =>
+  return changed.flatMap(({ editions: [first], id: trainingId }) =>
     first ? [{ courseId: first.courseId, organizationId, trainingId }] : [],
   );
 }
 
-/**
- * Internal workflow bridge, once a day: those whose document changed and whose reading failed, or found no room on the
- * bill. One that isn't whole is left to the run that writes it.
- */
-export async function listUnreadCourses(organizationId: string): Promise<PointCourse[]> {
-  if (!(await hasLivePlan(organizationId))) {
-    return [];
-  }
+/** Internal workflow bridge, once a day: those nobody looked at since they changed, as when a reading failed. */
+export async function listOwedCourses(organizationId: string): Promise<PointCourse[]> {
+  const trainings = (await hasLivePlan(organizationId)) ? await listTrainings(organizationId) : [];
 
-  const trainings = await systemDb(prisma, organizationId).teamsTraining.findMany({
-    include: { editions: { orderBy: IN_ORDER, take: 1 } },
-    where: { state: { not: "retired" } },
-  });
+  return trainings.flatMap(({ brief, editions: [first], id: trainingId }) => {
+    const { owed } = readBrief(brief);
 
-  const unread = trainings.flatMap(({ editions: [first], id: trainingId, ...training }) => {
-    const brief = readBrief(training.brief);
-    const isUnread = brief.documentIds.length > 0 && brief.readAt === null;
-
-    return first && isUnread && !isGoing(brief, first.courseId)
+    return first && (owed.check !== null || owed.reading !== null)
       ? [{ courseId: first.courseId, organizationId, trainingId }]
       : [];
-  });
-
-  const left = await Promise.all(unread.map((course) => findWhatsLeft(prisma, course)));
-
-  return unread.filter((_, index) => {
-    const course = left[index];
-    return course && !course.isEmpty && course.unwritten.length === 0;
   });
 }

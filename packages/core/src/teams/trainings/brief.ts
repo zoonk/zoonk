@@ -22,12 +22,16 @@ const briefSchema = z.object({
   aside: z.array(z.string()).default([]),
   /** Nothing else of the company's is read for this course. */
   documentIds: z.array(uuidSchema()).default([]),
+  /** When somebody last changed a lesson by hand, by the lesson: its screens keep their own dates. */
+  editedAt: z.record(z.string(), z.iso.datetime()).default({}),
   freeLessons: z.int().default(0),
   /** Every ask a run works on. `work` is the course it's for, one for each language, or `TEST_WORK`. */
   going: z.array(askSchema).default([]),
+  /** Since when its documents wait to be read for rules, and its lessons to be looked at against them. */
+  owed: z
+    .object({ check: z.iso.datetime().nullable(), reading: z.iso.datetime().nullable() })
+    .default({ check: null, reading: null }),
   questions: z.array(questionSchema).default([]),
-  /** When they were read for rules. Null for one whose document changed since, too. */
-  readAt: z.iso.datetime().nullable().default(null),
   untold: z.record(z.string(), z.array(z.string())).default({}),
   words: z.string().default(""),
 });
@@ -48,15 +52,25 @@ export const TEST_WORK = "test";
 /** One that takes longer died with its run, and what it left can be asked for again. */
 const LONGEST_WORK_HOURS = 3;
 
-/** Somebody is reading, writing or checking it, so what isn't there is on its way. */
-export function isGoing({ going }: Brief, work: string): boolean {
+/** The asks a run works on now, for a course, for one of its languages, or for `TEST_WORK`. */
+export function listGoing({ going }: Brief, work: string): Brief["going"] {
   const oldest = Date.now() - LONGEST_WORK_HOURS * MS_PER_HOUR;
-  return going.some((ask) => ask.work === work && Date.parse(ask.since) > oldest);
+  return going.filter((ask) => ask.work === work && Date.parse(ask.since) > oldest);
 }
 
-/** Nobody knows what it leaves out while somebody works on it, or since a document of it changed unread. */
+/** Somebody is reading, writing or checking it, so what isn't there is on its way. */
+export function isGoing(brief: Brief, work: string): boolean {
+  return listGoing(brief, work).length > 0;
+}
+
+/** Nobody knows what it leaves out: somebody works on it, or its rules or its lessons changed since anybody looked. */
 export function isUnchecked(brief: Brief, courseId: string): boolean {
-  return isGoing(brief, courseId) || (brief.documentIds.length > 0 && brief.readAt === null);
+  return isGoing(brief, courseId) || brief.owed.check !== null || brief.owed.reading !== null;
+}
+
+/** A look settles what it was owed for before it began. What changed meanwhile is owed another. */
+export function settleOwed(since: string | null, startedAt: string): string | null {
+  return since !== null && since > startedAt ? since : null;
 }
 
 /** Under its training's lock: an answer and the reading of its documents can land together. */

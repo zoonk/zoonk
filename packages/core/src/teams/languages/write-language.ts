@@ -11,18 +11,23 @@ import {
 import { systemDb } from "../access/system-db";
 import { readHouseWords } from "../company/house-words";
 import { giveWhatWaited } from "../giving/give-what-waited";
-import { changeBrief } from "../trainings/brief";
-import { findCourseTest, makeCourseTest, placeCourseTest } from "../trainings/course-test";
+import { type Brief, changeBrief, readBrief } from "../trainings/brief";
+import {
+  dropCourseTest,
+  findCourseTest,
+  makeCourseTest,
+  placeCourseTest,
+} from "../trainings/course-test";
 import { type TeachableCourse, findTeachableCourse } from "../trainings/find-teachable-course";
 import { lockTraining } from "../trainings/lock-training";
 import { readLessonTexts } from "../trainings/points/lesson-text";
 import { type PointCourse } from "../trainings/points/read-points";
 import { publishWaitingLessons } from "../trainings/publish-waiting-lessons";
 import { listWaitingLessons, openWaitingLessons } from "../writing/waiting-lessons";
-import { findStaleLessons } from "./find-stale-lessons";
+import { findStaleLessons, readChangedAt } from "./find-stale-lessons";
 
 type Run = { analytics?: ContentAnalytics; workflowRunId: string };
-type Pair = { first: TeachableCourse; other: TeachableCourse };
+type Pair = Pick<Brief, "editedAt"> & { first: TeachableCourse; other: TeachableCourse };
 
 async function findPair({
   courseId,
@@ -44,7 +49,17 @@ async function findPair({
     [firstId, courseId].map((id) => findTeachableCourse(prisma, { courseId: id, organizationId })),
   );
 
-  return first && other ? { first, other } : null;
+  return first && other ? { editedAt: readBrief(training?.brief).editedAt, first, other } : null;
+}
+
+/** Its questions are planned by code in each language, so nobody translates them. */
+function listTaught({ lessons }: TeachableCourse) {
+  return lessons.filter(({ isTest }) => !isTest);
+}
+
+/** One nobody named yet, or whose first language got or lost a lesson since. */
+function needsNaming({ first, other }: Pick<Pair, "first" | "other">): boolean {
+  return listTaught(first).length !== listTaught(other).length;
 }
 
 function toRun({ analytics, workflowRunId }: Run, organizationId: string) {
@@ -55,21 +70,23 @@ function toRun({ analytics, workflowRunId }: Run, organizationId: string) {
   });
 }
 
-/** Internal workflow bridge, one model call. */
+/**
+ * Internal workflow bridge, one model call. When its lessons aren't the first one's anymore it's named whole again,
+ * and whoever reads it gets the main language until it's written.
+ */
 export async function nameLanguage({
   course,
   ...run
 }: Run & { course: PointCourse }): Promise<void> {
   const pair = await findPair(course);
 
-  if (!pair || pair.other.lessons.length > 0) {
+  if (!pair || !needsNaming(pair)) {
     return;
   }
 
   const { courseId, organizationId } = course;
   const { first, other } = pair;
-  // Its questions are planned by code in each language, so nobody translates them.
-  const taught = first.lessons.filter(({ isTest }) => !isTest);
+  const taught = listTaught(first);
 
   const [{ description }, lessons] = await Promise.all([
     prisma.course.findUniqueOrThrow({ where: { id: first.id } }),
@@ -96,10 +113,19 @@ export async function nameLanguage({
 
   await prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT 1 FROM courses WHERE id = ${courseId}::uuid FOR NO KEY UPDATE`;
+    const now = await findTeachableCourse(tx, { courseId, organizationId });
 
-    if ((await tx.chapter.count({ where: { homeCourseId: courseId } })) > 0) {
+    if (!now || !needsNaming({ first, other: now })) {
       return;
     }
+
+    await dropCourseTest(tx, course);
+    await tx.courseChapter.deleteMany({ where: { courseId } });
+
+    await systemDb(tx, organizationId).teamsEdition.updateMany({
+      data: { readyAt: null },
+      where: { courseId },
+    });
 
     await insertChapters(tx, {
       chapters: [
@@ -156,20 +182,42 @@ async function addTest(course: PointCourse): Promise<void> {
   }
 }
 
-/** Internal workflow bridge: each stale lesson gets room for its new version. */
-export async function openStaleLessons(course: PointCourse): Promise<string[]> {
-  await addTest(course);
+async function listStale(course: PointCourse) {
   const pair = await findPair(course);
 
-  const stale =
-    pair &&
-    (await findStaleLessons(prisma, { first: pair.first.lessons, other: pair.other.lessons }));
-
-  return stale
-    ? prisma.$transaction((tx) =>
-        openWaitingLessons(tx, { lessonIds: stale, organizationId: course.organizationId }),
-      )
+  return pair
+    ? findStaleLessons(prisma, {
+        editedAt: pair.editedAt,
+        first: pair.first.lessons,
+        other: pair.other.lessons,
+      })
     : [];
+}
+
+/** Internal workflow bridge: each stale lesson gets room for its new version, unless that's written already. */
+export async function openStaleLessons(course: PointCourse): Promise<string[]> {
+  await addTest(course);
+  const { organizationId } = course;
+  const stale = (await listStale(course)) ?? [];
+  const lessonIds = stale.map(({ id }) => id);
+  const waiting = await listWaitingLessons(prisma, { lessonIds, organizationId });
+  const written = waiting.filter(({ isWritten }) => isWritten);
+
+  const writtenAt = await readChangedAt(prisma, {
+    editedAt: {},
+    lessonIds: written.map(({ id }) => id),
+  });
+
+  const newest = new Map(written.map(({ id, lessonId }) => [lessonId, writtenAt.get(id)]));
+
+  const missing = stale.filter(({ id, since }) => {
+    const at = newest.get(id);
+    return !at || at < since;
+  });
+
+  return prisma.$transaction((tx) =>
+    openWaitingLessons(tx, { lessonIds: missing.map(({ id }) => id), organizationId }),
+  );
 }
 
 /** What was left out in the first language stays out here. */
@@ -267,7 +315,19 @@ export async function finishLanguage({
     return true;
   });
 
-  if (isReady) {
-    await giveWhatWaited({ organizationId, trainingId });
+  if (!isReady) {
+    return;
   }
+
+  const stale = await listStale({ courseId, organizationId, trainingId });
+
+  // The first one changed again while this was written.
+  if (stale === null || stale.length > 0) {
+    await systemDb(prisma, organizationId).teamsEdition.updateMany({
+      data: { behindSince: new Date() },
+      where: { behindSince: null, courseId },
+    });
+  }
+
+  await giveWhatWaited({ organizationId, trainingId });
 }

@@ -6,7 +6,7 @@ import { settleHoldStep } from "../brands/steps/hold-steps";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { restoreEarlierLessonStep } from "../lessons/steps/approved-rewrite-steps";
-import { placeCoursePoints } from "./course-points";
+import { lookAtCourse } from "./course-points";
 import { findPointCourseStep } from "./steps/point-steps";
 import {
   closeWorkStep,
@@ -75,7 +75,7 @@ export async function writeAskedLessons({
 
     if (course && !isTest) {
       const holdId = lessons.find((lesson) => lesson.holdId)?.holdId;
-      await placeCoursePoints({ analytics: holdId ? { holdId } : undefined, course });
+      await lookAtCourse({ analytics: holdId ? { holdId } : undefined, by: requestId, course });
     }
   } finally {
     if (course) {

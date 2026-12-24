@@ -4,7 +4,7 @@ import { waitForRun } from "../_shared/run-token";
 import { settleEach } from "../_shared/workflow-report";
 import { startAnswer } from "../brands/problems/start-answer";
 import { settleHoldStep } from "../brands/steps/hold-steps";
-import { askAboutPoints, placeCoursePoints, readCoursePoints } from "./course-points";
+import { askAboutPoints, lookAtCourse, readCoursePoints } from "./course-points";
 import { findPointCourseStep } from "./steps/point-steps";
 import { closeWorkStep } from "./steps/writing-steps";
 import { writeNamedLessons } from "./write-named-lessons";
@@ -36,7 +36,7 @@ export async function writeCourse(job: CourseJob): Promise<void> {
 
     if (isNamed) {
       await writeNamedLessons(job);
-      await placeCoursePoints({ analytics, course });
+      await lookAtCourse({ analytics, by: requestId, course });
     }
   } finally {
     if (holdId) {

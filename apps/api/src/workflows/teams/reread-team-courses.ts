@@ -2,9 +2,9 @@ import { type PointCourse } from "@zoonk/core/teams/trainings/points/read-points
 import { startOnce } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import { rereadCourseWorkflow } from "./reread-course-workflow";
-import { listUnreadCoursesStep, openChangedCoursesStep } from "./steps/point-steps";
+import { listOwedCoursesStep, openChangedCoursesStep } from "./steps/point-steps";
 
-/** Each in a run of its own, which may wait for room on the bill. `ask` names what it's read again for. */
+/** Each in a run of its own. `ask` names what it's read again for. */
 async function rereadCourses(courses: readonly PointCourse[], ask: string): Promise<void> {
   await settle(
     "teamsRereading",
@@ -24,7 +24,7 @@ export async function rereadTeamCourses({
   return courses !== null;
 }
 
-/** A reading that failed is tried again the next day, by one run at a time. */
-export async function rereadUnreadCourses(organizationId: string): Promise<void> {
-  await rereadCourses(await listUnreadCoursesStep(organizationId), "day");
+/** Once a day, what nobody could look at before. */
+export async function rereadOwedCourses(organizationId: string): Promise<void> {
+  await rereadCourses(await listOwedCoursesStep(organizationId), "day");
 }

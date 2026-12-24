@@ -5,7 +5,7 @@ import { findLawCourse } from "../../requirements/course-hours";
 import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { countMissing } from "../required/company-part";
-import { isGoing, readBrief } from "./brief";
+import { isGoing, isUnchecked, readBrief } from "./brief";
 
 const MAX_TRAININGS = 500;
 
@@ -14,6 +14,8 @@ const trainingSchema = z.object({
   id: uuidSchema(),
   isOurs: z.boolean(),
   isRequired: z.boolean(),
+  /** Nobody knows yet what it leaves out. */
+  isUnchecked: z.boolean(),
   keeper: z.object({ id: uuidSchema(), name: z.string() }).nullable(),
   languages: z.array(z.string()),
   lessons: z.int(),
@@ -25,51 +27,29 @@ const trainingSchema = z.object({
 
 export const KEPT_TRAININGS = { state: { not: "retired" } } as const;
 
-type CourseSize = { isWriting: boolean; lessons: number };
-
+/** How many lessons each has, or the part of it that was picked. */
 export async function measureCourses(
   db: TransactionClient,
   editions: readonly { chapterIds: string[]; courseId: string }[],
-): Promise<Map<string, CourseSize>> {
-  const courseIds = editions.map(({ courseId }) => courseId);
-  const picked = editions.flatMap(({ chapterIds }) => chapterIds);
+): Promise<Map<string, number>> {
+  const placed = await db.courseChapter.findMany({
+    select: {
+      chapter: { select: { _count: { select: { lessons: true } } } },
+      chapterId: true,
+      courseId: true,
+    },
+    where: { courseId: { in: editions.map(({ courseId }) => courseId) } },
+  });
 
-  const [courses, chapters] = await Promise.all([
-    db.course.findMany({ select: { id: true }, where: { id: { in: courseIds } } }),
-    db.courseChapter.findMany({
-      select: {
-        chapter: {
-          select: { lessons: { select: { lesson: { select: { contentStatus: true } } } } },
-        },
-        chapterId: true,
-        courseId: true,
-      },
-      where: { courseId: { in: courseIds } },
-    }),
-  ]);
+  const picked = new Map(editions.map(({ chapterIds, courseId }) => [courseId, chapterIds]));
 
-  const some = new Set(picked);
-  const byCourse = Map.groupBy(chapters, ({ courseId }) => courseId);
+  return placed.reduce((sizes, { chapter, chapterId, courseId }) => {
+    const some = picked.get(courseId) ?? [];
 
-  const isPicking = new Set(
-    editions.filter(({ chapterIds }) => chapterIds.length > 0).map(({ courseId }) => courseId),
-  );
-
-  return new Map(
-    courses.map(({ id }) => {
-      const lessons = (byCourse.get(id) ?? [])
-        .filter(({ chapterId }) => !isPicking.has(id) || some.has(chapterId))
-        .flatMap(({ chapter }) => chapter.lessons);
-
-      return [
-        id,
-        {
-          isWriting: lessons.some(({ lesson }) => lesson.contentStatus === "running"),
-          lessons: lessons.length,
-        },
-      ];
-    }),
-  );
+    return some.length === 0 || some.includes(chapterId)
+      ? sizes.set(courseId, (sizes.get(courseId) ?? 0) + chapter._count.lessons)
+      : sizes;
+  }, new Map<string, number>());
 }
 
 export const listTrainings = defineTeamsRead({
@@ -100,7 +80,6 @@ export const listTrainings = defineTeamsRead({
       const brief = readBrief(training.brief);
       const { documentIds, questions } = brief;
       const courseId = editions[0]?.courseId ?? "";
-      const size = sizes.get(courseId);
       const ours = cardId && editions.length === 0 ? findLawCourse({ id: cardId }) : null;
       const card = ours && cardId ? findLawCard(cardId) : null;
 
@@ -109,16 +88,17 @@ export const listTrainings = defineTeamsRead({
         id,
         isOurs: cardId !== null && editions.length === 0,
         isRequired: cardId !== null,
+        isUnchecked: isUnchecked(brief, courseId),
         keeper: seesNames ? keeper : null,
         languages: editions.map(({ language }) => language),
-        lessons: ours ? ours.lessons.length + 1 : (size?.lessons ?? 0),
+        lessons: ours ? ours.lessons.length + 1 : (sizes.get(courseId) ?? 0),
         open:
           _count.points +
           questions.filter(({ answer }) => answer === null).length +
           (card && state === "draft" ? countMissing(card, training) : 0),
         state: state === "ready" ? ("ready" as const) : ("draft" as const),
         title,
-        writing: isGoing(brief, courseId) || (size?.isWriting ?? false),
+        writing: isGoing(brief, courseId),
       };
     });
   },

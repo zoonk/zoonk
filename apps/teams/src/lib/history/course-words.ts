@@ -17,6 +17,7 @@ type Kind =
   | "changeInWords"
   | "changeTheirDay"
   | "changeTraining"
+  | "checkCourse"
   | "dropCourseChanges"
   | "give"
   | "publishCourseChanges"
@@ -105,6 +106,7 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
             values: { course: about ?? "" },
           })
         : t("changed who can take {course}", { course: about ?? "" }),
+    checkCourse: ({ about }) => t("had {course} checked again", { course: about ?? "" }),
     dropCourseChanges: ({ about }) =>
       t({
         description:

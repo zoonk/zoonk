@@ -86,7 +86,15 @@ async function makeCourse(
   }
 
   await changeBrief(tx, {
-    change: () => toBrief({ documentIds: [...documentIds], words }),
+    change: () =>
+      toBrief({
+        documentIds: [...documentIds],
+        owed: {
+          check: null,
+          reading: documentIds.length > 0 || words ? new Date().toISOString() : null,
+        },
+        words,
+      }),
     organizationId,
     trainingId: made.trainingId,
   });

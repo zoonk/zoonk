@@ -2,7 +2,7 @@ import { type GenerationStatus, type TransactionClient, prisma } from "@zoonk/db
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
-import { readWrittenAt } from "../languages/find-stale-lessons";
+import { readChangedAt } from "../languages/find-stale-lessons";
 import { type Brief, TEST_WORK, isGoing } from "./brief";
 import { findCourseTest } from "./course-test";
 import { readPolicyDocument } from "./policy-document";
@@ -68,55 +68,67 @@ export function toWriting({
     return "written";
   }
 
+  if (isWriting === false) {
+    return "failed";
+  }
+
   if (state === "generating") {
     return "writing";
   }
 
-  return (isWriting ?? state !== "failed") ? "notStarted" : "failed";
+  return isWriting === null && state === "failed" ? "failed" : "notStarted";
 }
 
+type OfEdition = { courseId: string; organizationId: string; readLessonIds: string[] };
+
+/** One language's reads as the course's own, and it's there once it is in every language. */
 export async function readTest(
   db: TransactionClient,
   {
     brief,
-    edition: { courseId, organizationId, readLessonIds },
+    editions: [first, ...others],
     lessonIds,
     mark,
   }: {
     brief: Brief;
-    edition: { courseId: string; organizationId: string; readLessonIds: string[] };
+    editions: readonly [OfEdition, ...OfEdition[]];
     lessonIds: readonly string[];
     mark: number | null;
   },
 ) {
-  const test = await findCourseTest(db, { courseId, organizationId });
+  const [test, ...translated] = await Promise.all(
+    [first, ...others].map(({ courseId, organizationId }) =>
+      findCourseTest(db, { courseId, organizationId }),
+    ),
+  );
 
   if (!test) {
     return null;
   }
 
-  const { id, isPlaced, isWritten, title } = test;
+  const { id, isPlaced, title } = test;
+  const missing = [test, ...translated].find((one) => one && !one.isWritten);
 
-  const [states, writtenAt] = await Promise.all([
-    getLessonGenerationStates([id], db),
-    readWrittenAt(db, [id, ...lessonIds]),
+  const [states, changedAt] = await Promise.all([
+    getLessonGenerationStates(missing ? [missing.id] : [], db),
+    readChangedAt(db, { editedAt: brief.editedAt, lessonIds: [id, ...lessonIds] }),
   ]);
 
-  const askedAt = writtenAt.get(id);
+  const askedAt = changedAt.get(id);
 
   return {
     id,
     isOld:
       askedAt !== undefined &&
-      lessonIds.some((lessonId) => (writtenAt.get(lessonId) ?? askedAt) > askedAt),
+      lessonIds.some((lessonId) => (changedAt.get(lessonId) ?? askedAt) > askedAt),
     isPlaced,
-    isRead: readLessonIds.includes(id),
+    isRead: first.readLessonIds.includes(id),
     mark: isPlaced ? mark : null,
     title,
     writing: toWriting({
       isGoing: isGoing(brief, TEST_WORK),
-      isWritten,
-      state: states.get(id)?.status,
+      isWritten: !missing,
+      state: states.get(missing?.id ?? "")?.status,
     }),
   };
 }

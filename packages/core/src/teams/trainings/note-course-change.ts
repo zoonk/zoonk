@@ -2,6 +2,7 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { type FixUnit } from "../../content-fixes/_utils/resolved-change";
 import { systemDb } from "../access/system-db";
+import { changeBrief } from "./brief";
 import { lockTraining } from "./lock-training";
 import { reopenUntaughtPoints } from "./points/place-points";
 import { putAway } from "./put-away";
@@ -112,6 +113,21 @@ export async function noteCourseChange(
   if (changed.length === 0) {
     return;
   }
+
+  const editedAt = Object.fromEntries(lessonIds.map((id) => [id, now.toISOString()]));
+
+  await [...new Set(changed.map(({ trainingId }) => trainingId))].reduce<Promise<unknown>>(
+    async (earlier, trainingId) => {
+      await earlier;
+
+      return changeBrief(tx, {
+        change: (brief) => ({ editedAt: { ...brief.editedAt, ...editedAt } }),
+        organizationId,
+        trainingId,
+      });
+    },
+    Promise.resolve(),
+  );
 
   if (!byHand) {
     await Promise.all(

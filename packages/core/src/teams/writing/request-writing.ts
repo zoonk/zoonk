@@ -115,7 +115,14 @@ export async function requestWriting(
 
   const states = await getLessonGenerationStates(lessons, tx);
 
-  const wanted = new Set(again ? ["ready"] : ["failed", "notStarted"]);
+  // Left as "generating" by a run that died: whoever writes it next frees it.
+  const isAbandoned =
+    courseId !== null && !(await isAtWork(tx, { courseId, organizationId: payer.organizationId }));
+
+  const wanted = new Set(
+    again ? ["ready"] : ["failed", "notStarted", ...(isAbandoned ? ["generating"] : [])],
+  );
+
   const lessonIds = [...states].flatMap(([id, { status }]) => (wanted.has(status) ? [id] : []));
 
   if (lessonIds.length === 0) {
@@ -169,73 +176,82 @@ async function isOwnCourse(
   return count > 0;
 }
 
+type AskedCourse = Asked & { courseId: string };
+type CourseAnswer = Promise<WritingRefusal | { status: "notFound" | "owed" }>;
+
+/** The same work asked for twice is paid for once, by whoever asked first. */
+async function askForCourse(
+  tx: TransactionClient,
+  {
+    courseId,
+    job,
+    now = new Date(),
+    payer,
+    userId,
+  }: AskedCourse & { job: "checkCourse" | "writeCourse" | "writeLanguage" },
+): CourseAnswer {
+  const { organizationId } = payer;
+
+  if (await isAtWork(tx, { courseId, organizationId })) {
+    return { status: "owed" };
+  }
+
+  const requestId = randomUUID();
+  const held = await holdCourse(tx, { now, payer, requestId });
+
+  if (held.status !== "held") {
+    return held;
+  }
+
+  await openWork(tx, { by: requestId, courseId, organizationId });
+  await owe(tx, { input: { courseId, holdId: held.holdId, job, payer, requestId }, userId });
+  return { status: "owed" };
+}
+
 /**
  * Nobody can say yes to what isn't there, so a course for Teams is never written one lesson ahead of whoever
  * takes it. `notFound` is any but the payer's own.
  */
 export async function requestCourseWriting(
   tx: TransactionClient,
-  { courseId, now = new Date(), payer, userId }: Asked & { courseId: string },
-): Promise<WritingRefusal | { status: "notFound" | "owed" }> {
+  asked: AskedCourse,
+): CourseAnswer {
+  const { courseId, payer, userId } = asked;
+
   if (!(await isOwnCourse(tx, { courseId, isNamed: false, payer }))) {
     return { status: "notFound" };
-  }
-
-  if (await isAtWork(tx, { courseId, organizationId: payer.organizationId })) {
-    return { status: "owed" };
   }
 
   if (payer.kind === "free" && !(await claimFreeCourse(tx, { ...payer, courseId, userId }))) {
     return { status: "freeUsed" };
   }
 
-  const requestId = randomUUID();
-  const held = await holdCourse(tx, { now, payer, requestId });
-
-  if (held.status !== "held") {
-    return held;
-  }
-
-  await openWork(tx, { by: requestId, courseId, organizationId: payer.organizationId });
-
-  await owe(tx, {
-    input: { courseId, holdId: held.holdId, job: "writeCourse", payer, requestId },
-    userId,
-  });
-
-  return { status: "owed" };
+  return askForCourse(tx, { ...asked, job: "writeCourse" });
 }
 
 /** Never part of a free course. */
 export async function requestLanguageWriting(
   tx: TransactionClient,
-  { courseId, now = new Date(), payer, userId }: Asked & { courseId: string },
-): Promise<WritingRefusal | { status: "notFound" | "owed" }> {
-  if (payer.kind === "free") {
+  asked: AskedCourse,
+): CourseAnswer {
+  if (asked.payer.kind === "free") {
     return { status: "freeUsed" };
   }
 
-  if (!(await isOwnCourse(tx, { courseId, payer }))) {
-    return { status: "notFound" };
+  return (await isOwnCourse(tx, asked))
+    ? askForCourse(tx, { ...asked, job: "writeLanguage" })
+    : { status: "notFound" };
+}
+
+/** Reads what changed in its documents, and looks for every rule in its lessons again. */
+export async function requestCheck(tx: TransactionClient, asked: AskedCourse): CourseAnswer {
+  const { courseId, payer } = asked;
+
+  if (payer.kind === "free" && (await findFreeCourseId(tx, payer)) !== courseId) {
+    return { status: "freeUsed" };
   }
 
-  if (await isAtWork(tx, { courseId, organizationId: payer.organizationId })) {
-    return { status: "owed" };
-  }
-
-  const requestId = randomUUID();
-  const held = await holdCourse(tx, { now, payer, requestId });
-
-  if (held.status !== "held") {
-    return held;
-  }
-
-  await openWork(tx, { by: requestId, courseId, organizationId: payer.organizationId });
-
-  await owe(tx, {
-    input: { courseId, holdId: held.holdId, job: "writeLanguage", payer, requestId },
-    userId,
-  });
-
-  return { status: "owed" };
+  return (await isOwnCourse(tx, asked))
+    ? askForCourse(tx, { ...asked, job: "checkCourse" })
+    : { status: "notFound" };
 }

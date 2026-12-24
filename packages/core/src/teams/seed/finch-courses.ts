@@ -89,7 +89,6 @@ async function writeDraft(finch: CompanyWriter, course: Course): Promise<void> {
             question: "Who unpacks it at the customer's home?",
           },
         ],
-        readAt: new Date().toISOString(),
         words: "pack a glass table so it never breaks",
       }),
     },
@@ -119,7 +118,7 @@ async function changeGuide(finch: CompanyWriter, course: Course): Promise<void> 
   });
 
   await finch.db.teamsTraining.updateMany({
-    data: { brief: toBrief({ documentIds: [documentId], readAt: new Date().toISOString() }) },
+    data: { brief: toBrief({ documentIds: [documentId] }) },
     where: { id: course.trainingId },
   });
 

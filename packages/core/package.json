@@ -1299,6 +1299,7 @@
     "./teams/today/see-today": "./src/teams/today/see-today.ts",
     "./teams/trainings/answer-question": "./src/teams/trainings/answer-question.ts",
     "./teams/trainings/change-training": "./src/teams/trainings/change-training.ts",
+    "./teams/trainings/check-course": "./src/teams/trainings/check-course.ts",
     "./teams/trainings/list-points": "./src/teams/trainings/list-points.ts",
     "./teams/trainings/list-trainings": "./src/teams/trainings/list-trainings.ts",
     "./teams/trainings/opening-practice": "./src/teams/trainings/opening-practice.ts",

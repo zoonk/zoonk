@@ -2782,6 +2782,9 @@
                           "isRequired": {
                             "type": "boolean"
                           },
+                          "isUnchecked": {
+                            "type": "boolean"
+                          },
                           "keeper": {
                             "anyOf": [
                               {
@@ -2842,6 +2845,7 @@
                           "id",
                           "isOurs",
                           "isRequired",
+                          "isUnchecked",
                           "keeper",
                           "languages",
                           "lessons",
@@ -3254,6 +3258,11 @@
                                 "type": "integer",
                                 "minimum": -9007199254740991,
                                 "maximum": 9007199254740991
+                              },
+                              "waitingToWrite": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
                               }
                             },
                             "required": [
@@ -3266,7 +3275,8 @@
                               "lessons",
                               "naming",
                               "untold",
-                              "waiting"
+                              "waiting",
+                              "waitingToWrite"
                             ],
                             "additionalProperties": false
                           }
@@ -3368,6 +3378,9 @@
                         "left": {
                           "type": "object",
                           "properties": {
+                            "isEmpty": {
+                              "type": "boolean"
+                            },
                             "isLaw": {
                               "type": "boolean"
                             },
@@ -3396,6 +3409,7 @@
                             }
                           },
                           "required": [
+                            "isEmpty",
                             "isLaw",
                             "isUnchecked",
                             "openPoints",

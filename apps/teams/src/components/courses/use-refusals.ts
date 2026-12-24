@@ -39,6 +39,7 @@ export function useCourseRefusals() {
     }),
     tooLong: t("That’s too long for people to sign. Pick a shorter document."),
     tooMany: t("That’s a lot for one day. Try again tomorrow."),
+    unchecked: t("Check the course first."),
     unread: t("Open every lesson first."),
     unwritten: t("Some lessons aren’t ready yet."),
   };

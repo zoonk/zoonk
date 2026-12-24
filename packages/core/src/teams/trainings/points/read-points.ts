@@ -7,7 +7,7 @@ import {
   toContentAnalytics,
 } from "../../../library/generation/content-analytics";
 import { type SystemDb, systemDb } from "../../access/system-db";
-import { changeBrief } from "../brief";
+import { changeBrief, settleOwed } from "../brief";
 import { readTrainingNeed } from "../training-need";
 import { type PointPage } from "./point-pages";
 import { type FoundPoint, reconcilePoints, toPointKey } from "./reconcile-points";
@@ -110,24 +110,26 @@ async function savePointsInWrite(
   {
     course: { organizationId, trainingId },
     found,
+    startedAt,
     unchanged,
   }: {
     course: PointCourse;
     found: readonly FoundPoint[];
+    startedAt: string;
     unchanged: readonly Pick<PointPage, "page" | "sourceId" | "textHash">[];
   },
 ): Promise<void> {
   const db = systemDb(tx, organizationId);
 
   await changeBrief(tx, {
-    change: ({ aside }) => ({
+    change: ({ aside, owed }) => ({
       aside: [
         ...new Set([
           ...aside,
           ...found.filter((point) => !point.isAboutNeed).map((point) => toPointKey(point)),
         ]),
       ],
-      readAt: new Date().toISOString(),
+      owed: { check: new Date().toISOString(), reading: settleOwed(owed.reading, startedAt) },
     }),
     organizationId,
     trainingId,

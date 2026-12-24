@@ -96,6 +96,22 @@ async function listToCheck(company: string, trainings: readonly Training[]): Pro
         title,
       })),
     ...trainings
+      .filter(
+        ({ isUnchecked, open, state, writing }) =>
+          state === "ready" && open === 0 && isUnchecked && !writing,
+      )
+      .map(({ id, title }) => ({
+        description: t({
+          description:
+            "[unchecked-course] Nobody compared a course with the documents and rules a company gave for it yet.",
+          message: "Not checked yet",
+        }),
+        href: getDraftPath({ company, trainingId: id }),
+        icon: RefreshCwIcon,
+        id,
+        title,
+      })),
+    ...trainings
       .filter(({ isOurs, state }) => state === "draft" && !isOurs)
       .map(({ id, lessons, title, writing }) => ({
         description: writing ? t("Getting ready…") : null,

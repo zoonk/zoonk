@@ -60,6 +60,7 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
     can: WRITE,
     input: ({ draft: { trainingId } }) => ({ isOpen: false, trainingId }),
   },
+  checkCourse: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
   countLessonsToAdd: {
     can: WRITE,
     input: ({ draft }) => ({ pointIds: [draft.pointId], trainingId: draft.trainingId }),

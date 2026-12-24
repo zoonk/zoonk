@@ -1264,8 +1264,8 @@ msgstr "Já lida"
 #: src/components/approve/part-row.tsx
 #: src/components/approve/proposal.tsx
 #: src/components/courses/course-changes.tsx
-#: src/components/courses/course-languages.tsx
 #: src/components/courses/course-test.tsx
+#: src/components/courses/language-row.tsx
 msgctxt "cCJqyU"
 msgid "To read"
 msgstr "Para ler"
@@ -2096,7 +2096,7 @@ msgstr "{count, plural, one {Atualizar e avisar # pessoa} other {Atualizar e avi
 #. Brings a course up to date.
 #. A button. Writes a course's other language again after the course changed.
 #: src/components/courses/changes-bar.tsx
-#: src/components/courses/course-languages.tsx
+#: src/components/courses/language-row.tsx
 msgctxt "Iu4qOA"
 msgid "Update it"
 msgstr "Atualizar"
@@ -2198,11 +2198,18 @@ msgctxt "PHzvwN"
 msgid "{count, plural, one {# thing} other {# things}}"
 msgstr "{count, plural, one {# item} other {# itens}}"
 
+#. [unchecked-course] Nobody compared a course with the documents and rules a company gave for it yet.
+#: src/components/courses/company-courses.tsx
+#: src/components/courses/not-checked.tsx
+msgctxt "cELc_F"
+msgid "Not checked yet"
+msgstr "Ainda não conferido"
+
 #: src/components/courses/company-courses.tsx
 #: src/components/courses/course-changes.tsx
 #: src/components/courses/course-draft.tsx
-#: src/components/courses/course-languages.tsx
 #: src/components/courses/course-part.tsx
+#: src/components/courses/language-row.tsx
 msgctxt "2LhxfA"
 msgid "Getting ready…"
 msgstr "Preparando…"
@@ -2251,8 +2258,8 @@ msgid "Written again"
 msgstr "Criadas de novo"
 
 #: src/components/courses/course-changes.tsx
-#: src/components/courses/course-languages.tsx
 #: src/components/courses/course-part.tsx
+#: src/components/courses/language-row.tsx
 msgctxt "Jx7V81"
 msgid "Couldn’t be written"
 msgstr "Não deu para criar"
@@ -2309,36 +2316,15 @@ msgid "Written from"
 msgstr "Criado a partir de"
 
 #: src/components/courses/course-draft.tsx
-#: src/components/courses/course-languages.tsx
-msgctxt "xED-OB"
-msgid "This couldn’t be written. Nothing was charged."
-msgstr "Não deu para criar. Nada foi cobrado."
+#: src/components/courses/language-row.tsx
+msgctxt "s8j7nD"
+msgid "This couldn’t be written."
+msgstr "Não deu para criar."
 
 #: src/components/courses/course-draft.tsx
 msgctxt "72aTDK"
 msgid "There’s nothing in it yet."
 msgstr "Ainda não tem nada aqui."
-
-#. Says yes to a course somebody read whole, so it can be given to people.
-#: src/components/courses/course-languages.tsx
-#: src/components/courses/finish-draft.tsx
-msgctxt "PlhOXV"
-msgid "It’s ready"
-msgstr "Está pronto"
-
-#. Beside a course's other language: it left out some rules the first one teaches.
-#: src/components/courses/course-languages.tsx
-msgctxt "RIgjjs"
-msgid "{count, plural, one {# rule got lost} other {# rules got lost}}"
-msgstr "{count, plural, one {# regra se perdeu} other {# regras se perderam}}"
-
-#. The first language changed since.
-#: src/components/courses/course-languages.tsx
-#: src/components/courses/course-signing.tsx
-#: src/components/courses/course-test.tsx
-msgctxt "osuyeD"
-msgid "Out of date"
-msgstr "Desatualizado"
 
 #. [language-list] Title over the languages a course is in.
 #. [language-list] Beside the languages a law asks a training to be in.
@@ -2488,6 +2474,14 @@ msgstr "Usar o texto novo"
 msgctxt "JfuzwQ"
 msgid "Add the document in Documents first."
 msgstr "Primeiro, adicione o documento em Documentos."
+
+#. The first language changed since.
+#: src/components/courses/course-signing.tsx
+#: src/components/courses/course-test.tsx
+#: src/components/courses/language-row.tsx
+msgctxt "osuyeD"
+msgid "Out of date"
+msgstr "Desatualizado"
 
 #. Over a document people sign, once the document itself changed.
 #: src/components/courses/course-signing.tsx
@@ -2681,6 +2675,19 @@ msgstr "Antes que as pessoas recebam"
 msgctxt "kFWeDe"
 msgid "Leave {count, plural, one {it} other {them}} out"
 msgstr "Deixar {count, plural, =1 {isso} other {tudo isso}} de fora"
+
+#. Says yes to a course somebody read whole, so it can be given to people.
+#: src/components/courses/finish-draft.tsx
+#: src/components/courses/language-row.tsx
+msgctxt "PlhOXV"
+msgid "It’s ready"
+msgstr "Está pronto"
+
+#. Beside a course's other language: it left out some rules the first one teaches.
+#: src/components/courses/language-row.tsx
+msgctxt "RIgjjs"
+msgid "{count, plural, one {# rule got lost} other {# rules got lost}}"
+msgstr "{count, plural, one {# regra se perdeu} other {# regras se perderam}}"
 
 #. The document stopped saying something, and the lesson about it is fine.
 #: src/components/courses/left-out.tsx
@@ -2909,6 +2916,12 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Tentar de novo"
 
+#. A button. Compares a course with the documents and rules a company gave for it, since nobody could before.
+#: src/components/courses/try-again.tsx
+msgctxt "zYpFao"
+msgid "Check it"
+msgstr "Conferir"
+
 #: src/components/courses/use-refusals.ts
 msgctxt "hiNGXe"
 msgid "Nobody outside your network can open that address."
@@ -2976,6 +2989,11 @@ msgstr "É longo demais para as pessoas assinarem. Escolha um documento mais cur
 msgctxt "8KeV76"
 msgid "That’s a lot for one day. Try again tomorrow."
 msgstr "Isso é muita coisa para um dia só. Tente de novo amanhã."
+
+#: src/components/courses/use-refusals.ts
+msgctxt "Xh_aQh"
+msgid "Check the course first."
+msgstr "Confira o curso primeiro."
 
 #: src/components/courses/use-refusals.ts
 msgctxt "b3QegR"
@@ -10357,6 +10375,11 @@ msgstr "mudou {course}"
 msgctxt "history.WDR6SW"
 msgid "changed who can take {course}"
 msgstr "mudou quem pode fazer {course}"
+
+#: src/lib/history/course-words.ts
+msgctxt "history.C1Lyoa"
+msgid "had {course} checked again"
+msgstr "pediu para conferir {course} de novo"
 
 #. A line of a company's history, in the past: somebody threw away new versions of a course's lessons.
 #: src/lib/history/course-words.ts

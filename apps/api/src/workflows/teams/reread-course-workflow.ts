@@ -1,37 +1,21 @@
 import { type PointCourse } from "@zoonk/core/teams/trainings/points/read-points";
-import { getWorkflowMetadata, sleep } from "workflow";
-import { repeatUntil } from "../_shared/repeat-until";
+import { getWorkflowMetadata } from "workflow";
 import { waitForRunToken } from "../_shared/run-token";
-import { settleHoldStep } from "../brands/steps/hold-steps";
-import { placeCoursePoints, readCoursePoints } from "./course-points";
-import { closeWorkStep, holdReadingStep } from "./steps/writing-steps";
-import { MAX_ROOM_WAITS, ROOM_WAIT } from "./write-named-lessons";
+import { lookAgain } from "./check-course";
+import { holdReadingStep } from "./steps/writing-steps";
 
-/** One at a time for a course, so the last to end read the last text. */
+/**
+ * One at a time for a course, so the last to end read the last text. With no room on the bill it's still owed: the
+ * next day tries again, and so does whoever presses.
+ */
 export async function rereadCourseWorkflow(course: PointCourse): Promise<void> {
   "use workflow";
 
-  const { workflowRunId } = getWorkflowMetadata();
+  const { workflowRunId: requestId } = getWorkflowMetadata();
   await waitForRunToken(`teams-course-reading:${course.courseId}`);
+  const held = await holdReadingStep({ ...course, requestId });
 
-  const held = await repeatUntil({
-    done: ({ status }) => status !== "limitFull" && status !== "paused",
-    run: () => holdReadingStep({ ...course, requestId: workflowRunId }),
-    times: MAX_ROOM_WAITS,
-    wait: () => sleep(ROOM_WAIT),
-  });
-
-  if (held.status !== "held" || !held.holdId) {
-    return;
-  }
-
-  const { holdId } = held;
-
-  try {
-    await readCoursePoints({ analytics: { holdId }, course });
-    await placeCoursePoints({ analytics: { holdId }, course });
-  } finally {
-    await settleHoldStep(holdId);
-    await closeWorkStep({ ...course, by: workflowRunId });
+  if (held.status === "held") {
+    await lookAgain({ course, holdId: held.holdId, requestId });
   }
 }

@@ -46,6 +46,8 @@ const editionSchema = z.object({
   naming: namingSchema,
   untold: z.array(z.string()),
   waiting: z.int(),
+  /** Of those, the new versions that aren't written. */
+  waitingToWrite: z.int(),
 });
 
 const stateSchema = z.enum(["draft", "ready", "retired"]);
@@ -121,6 +123,7 @@ async function readEdition(
     })),
     naming: toNaming({ isGoing: isWorkedOn(courseId), status: row?.outlineStatus }),
     waiting: waiting.length,
+    waitingToWrite: waiting.filter(({ isWritten }) => !isWritten).length,
   };
 }
 
@@ -147,6 +150,7 @@ export const seeTraining = defineTeamsRead({
     /** A law's course they take as we wrote it: its lessons are ours, so `editions` has none. */
     law: lawSchema.nullable(),
     left: z.object({
+      isEmpty: z.boolean(),
       isLaw: z.boolean(),
       isUnchecked: z.boolean(),
       openPoints: z.int(),
@@ -238,7 +242,7 @@ export const seeTraining = defineTeamsRead({
       first && !training.cardId
         ? await readTest(prisma, {
             brief,
-            edition: first.edition,
+            editions: [first.edition, ...training.editions.slice(1)],
             lessonIds: first.lessons.map(({ id }) => id),
             mark: training.mark,
           })
@@ -267,6 +271,7 @@ export const seeTraining = defineTeamsRead({
         naming,
         untold: (untold[edition.language] ?? []).flatMap((key) => untoldWords.get(key) ?? []),
         waiting,
+        waitingToWrite: course.waitingToWrite,
       })),
       id,
       isAsked: isAsked(company, training),
@@ -276,6 +281,7 @@ export const seeTraining = defineTeamsRead({
       keeper: seesNames ? keeper : null,
       law: cardId && editions.length === 0 ? readLaw({ cardId }, company) : null,
       left: {
+        isEmpty: left.isEmpty,
         isLaw: left.isLaw,
         isUnchecked: left.isUnchecked,
         openPoints: left.openPoints,

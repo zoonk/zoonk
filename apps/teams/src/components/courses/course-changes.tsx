@@ -27,6 +27,8 @@ import { useId, useState } from "react";
 import { type z } from "zod";
 import { ChangesBar } from "./changes-bar";
 import { isOnItsWay } from "./is-on-its-way";
+import { NotChecked } from "./not-checked";
+import { CheckCourse } from "./try-again";
 import { type WritingCost } from "./writing-price";
 
 export type Changes = z.output<typeof seeCourseChanges.output>;
@@ -146,13 +148,27 @@ export function CourseChanges({
 }: OfTraining & { cost: WritingCost; seen: Changes }) {
   const t = useExtracted();
   const id = useId();
-  const { changes, isUnchecked, took, waiting } = seen;
+  const { changes, isGoing, isUnchecked, took, waiting } = seen;
   const [news, setNews] = useState(() => toNews(changes));
-  const isGoing = isUnchecked || waiting.some((lesson) => isOnItsWay(lesson));
   const willTell = took !== null && took > 0;
   const back = getDraftPath({ company, trainingId });
 
-  if (isUnchecked && waiting.length === 0) {
+  if (isUnchecked && !isGoing && waiting.length === 0) {
+    return (
+      <>
+        <ListGroup>
+          <NotChecked />
+        </ListGroup>
+        <BottomBar>
+          <BottomBarActions>
+            <CheckCourse company={company} trainingId={trainingId} />
+          </BottomBarActions>
+        </BottomBar>
+      </>
+    );
+  }
+
+  if (isGoing && waiting.length === 0) {
     return (
       <>
         <p className="flex items-center gap-3 font-medium" role="status">

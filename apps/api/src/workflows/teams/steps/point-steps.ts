@@ -1,10 +1,11 @@
-import {
-  listUnreadCourses,
-  openChangedCourses,
-} from "@zoonk/core/teams/documents/changed-document";
+import { listOwedCourses, openChangedCourses } from "@zoonk/core/teams/documents/changed-document";
 import { linkPickedDocuments } from "@zoonk/core/teams/documents/link-picked-documents";
 import { giveRulesToLessons } from "@zoonk/core/teams/trainings/points/give-rules";
-import { listPointsToPlace, placePoints } from "@zoonk/core/teams/trainings/points/place-points";
+import {
+  endCheck,
+  listPointsToPlace,
+  placePoints,
+} from "@zoonk/core/teams/trainings/points/place-points";
 import { countUnreadPicks, listPointBatches } from "@zoonk/core/teams/trainings/points/point-pages";
 import {
   type PointCourse,
@@ -25,9 +26,9 @@ export async function openChangedCoursesStep(input: Parameters<typeof openChange
   return openChangedCourses(input);
 }
 
-export async function listUnreadCoursesStep(organizationId: string) {
+export async function listOwedCoursesStep(organizationId: string) {
   "use step";
-  return listUnreadCourses(organizationId);
+  return listOwedCourses(organizationId);
 }
 
 export async function countUnreadPicksStep({ organizationId, trainingId }: PointCourse) {
@@ -74,4 +75,9 @@ export async function listPointsToPlaceStep(course: PointCourse) {
 export async function placePointsStep(input: Parameters<typeof placePoints>[0]) {
   "use step";
   return placePoints(input);
+}
+
+export async function endCheckStep(input: Parameters<typeof endCheck>[0]) {
+  "use step";
+  return endCheck(input);
 }
