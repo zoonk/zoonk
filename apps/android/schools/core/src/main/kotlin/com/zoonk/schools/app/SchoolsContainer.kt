@@ -14,12 +14,19 @@ import com.zoonk.android.data.apiHttpClient
 import com.zoonk.android.data.imageLoader
 import com.zoonk.android.data.networkAvailable
 import com.zoonk.android.data.reachesLocalApi
+import com.zoonk.android.feature.audio.AudioOutput
+import com.zoonk.android.feature.audio.ExoAudioOutput
 import com.zoonk.schools.data.AttendanceStore
 import com.zoonk.schools.data.ClassesStore
+import com.zoonk.schools.data.FamilyMessages
+import com.zoonk.schools.data.FamilyStore
 import com.zoonk.schools.data.KeptDay
 import com.zoonk.schools.data.KeptThings
 import com.zoonk.schools.data.LiveAttendanceApi
+import com.zoonk.schools.data.LiveFamilyApi
+import com.zoonk.schools.data.LiveFamilyMessagesApi
 import com.zoonk.schools.data.LiveSchoolSessionApi
+import com.zoonk.schools.data.LiveTalksApi
 import com.zoonk.schools.data.LiveTodayApi
 import com.zoonk.schools.data.LiveWaysIn
 import com.zoonk.schools.data.NOTHING_SENT
@@ -29,6 +36,7 @@ import com.zoonk.schools.data.SchoolsClients
 import com.zoonk.schools.data.SealedKeptFiles
 import com.zoonk.schools.data.SealedPeople
 import com.zoonk.schools.data.SecondStep
+import com.zoonk.schools.data.TalksStore
 import com.zoonk.schools.data.TodayStore
 import com.zoonk.schools.data.WaitingChanges
 import com.zoonk.schools.data.WaysIn
@@ -80,6 +88,12 @@ class SchoolsContainer(
     val today = TodayStore(LiveTodayApi(api), cache)
 
     val classes = ClassesStore(api, cache)
+    val talks = TalksStore(LiveTalksApi(api), cache)
+    val family = FamilyStore(LiveFamilyApi(api), cache)
+    val familyMessages = FamilyMessages(LiveFamilyMessagesApi(api), cache)
+
+    /** One sound at a time, for the whole app. */
+    val sound: AudioOutput = ExoAudioOutput(context)
 
     private val attendanceApi = LiveAttendanceApi(api)
     private val rollKind: RollKind =
