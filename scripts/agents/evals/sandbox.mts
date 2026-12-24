@@ -204,14 +204,20 @@ function writeShims(run: string, stubs: Stub[], database: string) {
   }
 }
 
-const SECRETS = [
-  ".ssh",
-  ".aws",
-  ".config/gh",
-  ".netrc",
-  ".npmrc",
-  "Library/Application Support/com.vercel.cli",
+/** What a session reads in the home folder: its tools, and this repository's packages and stand-ins. */
+const HOME_READS = [
+  ".local/bin",
+  ".local/share/claude",
+  ".local/share/mise",
+  ".config/mise",
+  "Library/Keychains",
+  "Library/Preferences",
 ];
+
+const REPOSITORY_READS = ["node_modules", "scripts/agents/evals"];
+
+/** What Claude Code reads in its account's folder: its settings, never past sessions. */
+const ACCOUNT_READS = [".claude.json", "plugins", "settings.json", "skills"];
 
 /** What a session writes in its account's folder, each under its own id. The rest is what other sessions load. */
 const SESSION_STATE = ["session-env", "tasks"];
@@ -220,14 +226,11 @@ function quoted(path: string): string {
   return JSON.stringify(path);
 }
 
-function pattern(path: string): string {
-  return path.replaceAll(".", "[.]");
-}
-
 /**
- * macOS holds a session to its own folder and what its account needs to sign in and run: no other
- * writes, signals to other processes, local sockets (Postgres, Docker), `.env` files or logins. In
- * this language the last rule that matches wins.
+ * macOS holds a session to its own folder and what its account needs to sign in and run: nothing else
+ * in the home folder can be read, and there are no other writes, signals to other processes or local
+ * sockets (Postgres, Docker). The account's login stays readable, since signing in needs it. In this
+ * language the last rule that matches wins.
  */
 function seatbelt({
   account,
@@ -240,6 +243,13 @@ function seatbelt({
 }): string {
   const home = realpathSync(HOME);
   const config = realpathSync(account);
+
+  const readable = [
+    ...HOME_READS.map((path) => join(home, path)),
+    ...REPOSITORY_READS.map((path) => join(ROOT, path)),
+    ...ACCOUNT_READS.map((path) => join(config, path)),
+    ...SESSION_STATE.map((name) => join(config, name, sessionId)),
+  ];
 
   return `(version 1)
 (allow default)
@@ -255,9 +265,8 @@ function seatbelt({
 (allow process-exec (subpath ${quoted(join(run, "tools"))}))
 (deny network-outbound (remote ip "localhost:5432") (remote unix-socket))
 (allow network-outbound (literal "/private/var/run/mDNSResponder") (subpath ${quoted(run)}))
-(deny file-read* (regex #"/[.]env([.][^/]*)?$")
-  ${SECRETS.map((path) => `(subpath ${quoted(join(home, path))})`).join(" ")})
-(allow file-read* (regex #"^${pattern(run)}/repo/"))
+(deny file-read-data (subpath ${quoted(home)}) (regex #"/[.]env([.][^/]*)?$"))
+(allow file-read-data (subpath ${quoted(run)}) ${readable.map((path) => `(subpath ${quoted(path)})`).join(" ")})
 `;
 }
 
@@ -301,7 +310,7 @@ export async function openSandbox({
     `[user]\n\tname = Zoonk\n\temail = agent@zoonk.test`,
     `[safe]\n\tdirectory = *`,
     // A clone keeps each file's time and size but not its inode, which git would reread it for.
-    `[core]\n\tcheckStat = minimal\n\ttrustctime = false`,
+    `[core]\n\tcheckStat = minimal\n\ttrustctime = false\n\texcludesFile = /dev/null\n\tattributesFile = /dev/null`,
     // Housekeeping in the background would still be writing when the checkout is removed.
     `[gc]\n\tauto = 0\n[maintenance]\n\tauto = false`,
   ];

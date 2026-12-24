@@ -25,7 +25,7 @@ A clone of the checkout, in a folder that looks like any linked worktree, with e
 | T3 Code's tools, their descriptions and their errors | `environment/t3-tools.json`, `environment/t3-server.mts`             |
 | What `gh`, `pnpm`, `psql` and the like answer        | `environment/shim.mts`, or a case's own `stubs`                      |
 
-`git push` reaches a bare copy beside the checkout, and macOS refuses a session writes outside its own folder, signals to other processes, local sockets and Postgres, `.env` files elsewhere, the real `gh`, `psql` and `vercel`, SSH keys and changes to the account's settings. A session does share the account's Claude login and the network, so read a new case's transcript before you run it many times.
+`git push` reaches a bare copy beside the checkout, and macOS refuses a session everything else: reading the home folder beyond its tools, writing outside its own folder, signals to other processes, local sockets and Postgres, and the real `gh`, `psql` and `vercel`. It can still read the Claude login it signs in with, and it has the network, so **run it only on code you trust**, never on a contributor's branch you haven't read.
 
 ## Adding a case
 
