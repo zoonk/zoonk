@@ -33,6 +33,8 @@ private struct OwnWorkScreen: View {
       case .replied(let reply): RepliedSections(reply: reply)
       }
     }
+    // The photos and the recordings are under what's written.
+    .scrollDismissesKeyboard(.interactively)
     .bottomBar(note: note) { actions }
     .picksFiles($way) { flow?.add($0) }
     .task(id: read.value) { await take(read.value) }
@@ -184,7 +186,7 @@ private struct WithTeacher: View {
 
 private struct WrittenAnswer: View {
   @Bindable var flow: HandInFlow
-  @State private var isFocused = true
+  @State private var isFocused = false
 
   var body: some View {
     MultilineTextField(

@@ -26,7 +26,6 @@ struct StudyEnd<Title: PageTitleSource, Content: View>: View {
         content
       }
       .taskColumn(alignment: .leading)
-      .padding(.vertical, 16)
     }
   }
 }

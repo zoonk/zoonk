@@ -4,6 +4,11 @@ import SwiftUI
 /// What a child hears: how fast they read, compared only with themselves, and a few words to say
 /// again.
 struct ReadingEnd: View {
+  /// The web's `text-7xl`: the one thing on the page a child looks for.
+  private static let number = TypeStyle(
+    size: 72, relativeTo: .largeTitle, weight: .bold, tracking: -0.025, isTabular: true,
+    lineHeight: 1)
+
   @Environment(\.dismiss) private var dismiss
 
   let text: TextToReadAloud
@@ -16,22 +21,23 @@ struct ReadingEnd: View {
 
     ScrollView {
       VStack(alignment: .leading, spacing: 40) {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: result.pace == nil ? 6 : 24) {
           title(growth.dropLast().last)
-            .typeStyle(.heroTitle)
+            .typeStyle(.pageTitle)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
 
           if let pace = result.pace {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 4) {
               Text(pace, format: .number.locale(.appLanguage))
-                .typeStyle(.momentReadout)
-                .monospacedDigit()
+                .typeStyle(Self.number)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
               Text(
                 "words a minute", tableName: "Study",
                 comment: "Under a number: how fast a child reads."
               )
-              .typeStyle(.rowTitle)
+              .typeStyle(.wideAnswer)
               .foregroundStyle(.mutedForeground)
             }
             .accessibilityElement(children: .combine)
@@ -52,7 +58,6 @@ struct ReadingEnd: View {
         }
       }
       .taskColumn(alignment: .leading)
-      .padding(.vertical, 16)
     }
     .bottomBar {
       if let onAgain {

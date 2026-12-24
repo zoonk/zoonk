@@ -45,7 +45,7 @@ struct SubjectsScreen: View {
         OpenRow {
           router.open(SubjectPage(classSubjectID: subject.id, name: name))
         } label: {
-          ListRow(name, stacksValue: false, valuePart: .glyphs) {
+          ListRow(name, valuePart: .glyphs) {
             SubjectGlyph(subject: SchoolSubject.color(of: subject.key))
           } trailing: {
             if let share = subject.share {

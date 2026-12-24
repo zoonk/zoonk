@@ -42,17 +42,20 @@ struct TodayScreen: View {
   }
 }
 
-struct DayPage<Value: Equatable & Sendable, Content: View>: View {
+struct DayPage<Value: Equatable & Sendable, Lead: View, Content: View>: View {
   let day: Resource<Value>
   let others: [any CachedResource]
+  @ViewBuilder let lead: (Value) -> Lead
   @ViewBuilder let content: (Value) -> Content
 
   init(
     _ day: Resource<Value>, beside others: [any CachedResource] = [],
+    @ViewBuilder lead: @escaping (Value) -> Lead,
     @ViewBuilder content: @escaping (Value) -> Content
   ) {
     self.day = day
     self.others = others
+    self.lead = lead
     self.content = content
   }
 
@@ -60,7 +63,11 @@ struct DayPage<Value: Equatable & Sendable, Content: View>: View {
     Group {
       switch day.state {
       case .loaded(let value):
-        PlacePage(.today) { content(value) }
+        PlacePage(.today) {
+          lead(value)
+        } content: {
+          content(value)
+        }
       case .failed:
         PageLoadFailure {
           Label {
@@ -81,30 +88,39 @@ struct DayPage<Value: Equatable & Sendable, Content: View>: View {
   }
 }
 
+extension DayPage where Lead == EmptyView {
+  init(
+    _ day: Resource<Value>, beside others: [any CachedResource] = [],
+    @ViewBuilder content: @escaping (Value) -> Content
+  ) {
+    self.init(day, beside: others, lead: { _ in EmptyView() }, content: content)
+  }
+}
+
 /// The one thing Today puts first.
 struct TopCard<Content: View>: View {
-  @Environment(\.standingBuddy) private var buddy
-
   @ViewBuilder let content: Content
 
   var body: some View {
     Section {
-      VStack(alignment: .leading, spacing: 12) { content }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay {
-          RoundedRectangle(cornerRadius: Radius.xxl).strokeBorder(Color(.border))
-        }
-        .overlay(alignment: .topTrailing) {
-          if let buddy {
-            OwnBuddy(buddy: buddy, height: 64)
-              .alignmentGuide(.top) { $0[.bottom] }
-              .padding(.trailing, 20)
-          }
-        }
-        .accessibilityElement(children: .contain)
+      CardFace { content }
         .listBlock()
     }
+  }
+}
+
+/// That card without a row of its own.
+struct CardFace<Content: View>: View {
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) { content }
+      .padding(20)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .overlay {
+        RoundedRectangle(cornerRadius: Radius.xxl).strokeBorder(Color(.border))
+      }
+      .accessibilityElement(children: .contain)
   }
 }
 
