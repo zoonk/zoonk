@@ -76,7 +76,7 @@ export const readSheets = defineTeamsRead({
     const [organization, training, left] = await Promise.all([
       db.organization.read(),
       db.teamsTraining.findFirst({ where: { id: trainingId } }),
-      readWhatsLeft(db, { now, organizationId, trainingIds: [trainingId] }),
+      readWhatsLeft(db, { now, organizationId, trainings: { id: trainingId } }),
     ]);
 
     if (!training) {

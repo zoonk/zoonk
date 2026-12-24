@@ -1,11 +1,10 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { isSignedOnPaper } from "../../../requirements/certificate-fields";
-import { findLawCard } from "../../../requirements/requirements";
+import { type TeamsWhere } from "@zoonk/db/teams-models";
+import { PAPER_CARD_IDS } from "../../../requirements/certificate-fields";
 import { type PeopleDb } from "../../access/company-db";
 import { systemDb } from "../../access/system-db";
-import { listWorkNeeds, readOpenWorks } from "../../work/_utils/open-works";
-import { toRequirementFacts } from "../law-facts";
+import { WITH_ITS_RULES, addTheirs, listWorkNeeds } from "../../work/_utils/open-works";
 import { type WhatsLeft, toWhatsLeft } from "./whats-left";
 
 /**
@@ -17,51 +16,40 @@ export async function readWhatsLeft(
   {
     now,
     organizationId,
-    trainingIds,
-  }: { now: Date; organizationId: string; trainingIds: readonly string[] },
+    trainings,
+  }: { now: Date; organizationId: string; trainings: TeamsWhere<"TeamsTraining"> },
 ): Promise<ReadonlyMap<string, WhatsLeft>> {
-  const [company, started] = await Promise.all([
-    db.teamsCompany.findFirstOrThrow(),
-    db.teamsWork.findMany({
-      select: {
-        id: true,
-        taughtOn: true,
-        training: { select: { cardId: true, policyHash: true } },
-      },
-      where: {
-        doneOn: null,
-        kind: "training",
-        startedOn: { not: null },
-        trainingId: { in: [...trainingIds] },
-      },
-    }),
-  ]);
+  const works = await db.teamsWork.findMany({
+    include: WITH_ITS_RULES,
+    orderBy: [{ startedOn: "asc" }, { id: "asc" }],
+    where: {
+      // Nothing is ever said of anybody else.
+      OR: [
+        { taughtOn: { not: null } },
+        { training: { policyHash: { not: null } } },
+        { training: { cardId: { in: [...PAPER_CARD_IDS] } } },
+      ],
+      doneOn: null,
+      kind: "training",
+      startedOn: { not: null },
+      training: trainings,
+    },
+  });
 
-  const facts = toRequirementFacts(company);
-
-  const workIds = started
-    .filter(
-      ({ taughtOn, training }) =>
-        taughtOn ||
-        training?.policyHash ||
-        isSignedOnPaper(training?.cardId ? findLawCard(training.cardId) : null, facts),
-    )
-    .map(({ id }) => id);
-
-  if (workIds.length === 0) {
+  if (works.length === 0) {
     return new Map();
   }
 
-  const works = await readOpenWorks(systemDb(prisma, organizationId), { now, workIds });
+  const open = await addTheirs(systemDb(prisma, organizationId), { now, works });
 
   return new Map(
-    works.flatMap((open) => {
-      const left = toWhatsLeft(listWorkNeeds(open), {
-        isLaw: open.card !== null,
-        wasTaught: open.work.taughtOn !== null,
+    open.flatMap((work) => {
+      const left = toWhatsLeft(listWorkNeeds(work), {
+        isLaw: work.card !== null,
+        wasTaught: work.work.taughtOn !== null,
       });
 
-      return left ? [[open.work.id, left] as const] : [];
+      return left ? [[work.work.id, left] as const] : [];
     }),
   );
 }

@@ -123,7 +123,11 @@ export const readRequired = defineTeamsRead({
     const [coverage, answerers, left] = await Promise.all([
       readCoverage(db, { today, trainingIds: [trainingId] }),
       db.names.findMany({ where: { id: { in: answererIds } } }),
-      readWhatsLeft(db, { now, organizationId: actor.organizationId, trainingIds: [trainingId] }),
+      readWhatsLeft(db, {
+        now,
+        organizationId: actor.organizationId,
+        trainings: { id: trainingId },
+      }),
     ]);
 
     const { all, done, missing } = coverage(trainingId);
