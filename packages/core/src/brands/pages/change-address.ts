@@ -3,7 +3,7 @@ import { prisma } from "@zoonk/db";
 import { z } from "zod";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { type BrandActor } from "../_utils/brand-actor";
-import { type BrandActionProblem, defineBrandAction } from "../approvals/define-brand-action";
+import { type BrandActionProblem, defineApprovedAction } from "../approvals/define-brand-action";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { isStillOwner, lockTeam } from "../team/lock-team";
@@ -39,15 +39,16 @@ export async function readAddressOwner({
   return company?.domain ? { domain: company.domain, name: company.name, organizationId } : null;
 }
 
-/** Whoever approves goes on at the new address, where a sign-in that knows the browser is needed. */
+/** Whoever changes it goes on at the new address, where a sign-in that knows the browser is needed. */
 function toNewAddress(slug: string) {
   const query = new URLSearchParams({ next: DASHBOARD_PATHS.domain });
   return siteUrl({ path: `/login?${query.toString()}`, slug });
 }
 
 /** Moves a company's page to the address its owner picked. The one it had goes on opening it. */
-export const changeAddress = defineBrandAction({
+export const changeAddress = defineApprovedAction({
   input: z.strictObject({ slug: addressSchema }),
+  passkey: "fromTools",
   async read(actor, { slug }) {
     const owner = await readAddressOwner(actor);
 
@@ -75,7 +76,7 @@ export const changeAddress = defineBrandAction({
       await lockNames(tx);
       await lockTeam(tx, organizationId);
 
-      // Two approvals at once both start from the address it had: the second reads again.
+      // Two changes at once both start from the address it had: the second reads again.
       const current = await tx.organization.findUniqueOrThrow({ where: { id: organizationId } });
 
       if (current.slug !== actor.slug || !(await isStillOwner(tx, actor))) {

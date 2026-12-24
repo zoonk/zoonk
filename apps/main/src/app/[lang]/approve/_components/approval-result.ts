@@ -10,9 +10,9 @@ export type ApprovalProblem =
   | "subscriptionNeeded"
   | "unauthorized";
 
+/** What keeps the person on the page: an approval that's done opens where they came from. */
 export type ApprovalResult =
   | { options: PasskeyApprovalOptions; status: "approvalNeeded" }
-  | { returnTo: string; status: "done" }
   | { status: "needsPasskey" }
   /** The page itself shows what happened. */
   | { status: "partly" }

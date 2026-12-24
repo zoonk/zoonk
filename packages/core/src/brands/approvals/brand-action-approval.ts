@@ -3,12 +3,12 @@ import { createHash } from "node:crypto";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { PASSKEY_REGISTRATION_ORIGIN } from "@zoonk/auth/passkeys/relying-party";
 import { prisma } from "@zoonk/db";
-import { logInfo } from "@zoonk/utils/logger";
 import { type PasskeyHold, passPasskeyGate } from "../../approvals/passkey-gate";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { siteUrl } from "../sites/site-url";
-import { bindBrandAction, moveRequest, readRequest, runClaimed } from "./_utils/stored-request";
-import { BRAND_ACTIONS, type BrandActionReview } from "./brand-actions";
+import { logBrandAction } from "./_utils/log-brand-action";
+import { bindApprovedAction, moveRequest, readRequest, runClaimed } from "./_utils/stored-request";
+import { APPROVED_ACTIONS, type BrandActionReview } from "./brand-actions";
 import { type BrandActionRefusal } from "./define-brand-action";
 
 type Ended =
@@ -25,14 +25,14 @@ async function openRequest(requestId: string) {
   }
 
   const { action, organizationId, userId } = stored.request;
-  const definition = BRAND_ACTIONS[action.kind];
+  const definition = APPROVED_ACTIONS[action.kind];
   const actor = await getBrandActor({ organizationId, role: definition.role });
 
   if (actor.status !== "ready") {
     return actor;
   }
 
-  const bound = bindBrandAction(action);
+  const bound = bindApprovedAction(action);
 
   if (actor.userId !== userId || !bound) {
     return { status: "notFound" } as const;
@@ -159,19 +159,8 @@ export async function approveBrandAction({
     return { ...result, returnTo };
   }
 
-  await moveRequest(claimed, {
-    returnTo: result.opensOnce ? undefined : result.returnTo,
-    status: "done",
-  });
-
-  logInfo(
-    JSON.stringify({
-      action: review.kind,
-      actorUserId: actor.userId,
-      event: "brand.action",
-      organizationId: actor.organizationId,
-    }),
-  );
+  await moveRequest(claimed, { returnTo: result.returnTo, status: "done" });
+  logBrandAction(actor, review.kind);
 
   return { returnTo: result.returnTo ?? returnTo, status: "done" };
 }

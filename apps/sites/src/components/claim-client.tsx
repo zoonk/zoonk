@@ -1,9 +1,11 @@
 "use client";
 
-import { type ClaimMethod } from "@/lib/claim-methods";
-import { beginClaimAction, finishClaimAction, finishProvenClaimAction } from "@/lib/page-actions";
+import { type ClaimMethod, getFirstMethod } from "@/lib/claim-methods";
+import { beginClaimAction } from "@/lib/page-actions";
+import { sendClaim } from "@/lib/send-claim";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { StepScreen } from "@zoonk/learn/company/step-screen";
 import { CompanyHomeLink } from "@zoonk/learner-web/company/company-home-link";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
@@ -28,21 +30,6 @@ type Step =
   | { kind: "form" }
   | { kind: "proof"; proof: Proof };
 
-/** The way they had picked, when this page still takes it. */
-function getFirstMethod({
-  chosen,
-  emailAllowed,
-}: {
-  chosen: ClaimMethod | null;
-  emailAllowed: boolean;
-}): ClaimMethod {
-  if (chosen && (emailAllowed || chosen !== "email")) {
-    return chosen;
-  }
-
-  return emailAllowed ? "email" : "dns";
-}
-
 /** The claim as it goes: what's being proved, what stopped it, and the two requests it makes. */
 function useClaim({
   account,
@@ -57,6 +44,7 @@ function useClaim({
   provenEmail: string | null;
   website: string;
 }) {
+  const language = useAppLocale();
   const address = useAddress({ initial: initial.slug });
   const slug = address.name;
   const [name, setName] = useState(initial.name);
@@ -139,18 +127,16 @@ function useClaim({
     });
   };
 
-  /** Without a `proof`, the address they signed in with is the one that counts. */
   const finish = (proof?: { id: string; token: string }) => {
     setRefusal(null);
 
     startTransition(async () => {
       const { data } = await safeAsync(() =>
-        proof ? finishClaimAction({ ...claim, ...proof }) : finishProvenClaimAction(slug),
+        sendClaim({ language, proof: proof && { ...claim, ...proof }, slug }),
       );
 
       if (data?.status === "claimed") {
         setStep({ href: data.url, kind: "yours" });
-        leave(data.url);
         return;
       }
 
@@ -180,7 +166,6 @@ function useClaim({
     busy: asking || leaving,
     email,
     finish,
-    leaving,
     method,
     name,
     /** Who the page goes to, when that isn't who the address already says. */
@@ -249,7 +234,7 @@ export function ClaimClient({
   );
 
   if (step.kind === "yours") {
-    return <PageIsYours href={step.href} leaving={claim.leaving} />;
+    return <PageIsYours href={step.href} />;
   }
 
   if (step.kind === "disputed") {

@@ -12,13 +12,15 @@ If a suggestion needs a new picture or recording, nothing is made at first. The 
 
 Your monthly limit, paying for applicants and a new language for your page work the same way: your AI prepares it, and the link shows exactly what will happen and what it costs. Only you can open that link, for a day.
 
+What you do yourself in your dashboard needs no passkey, except downloading people's names and emails and making someone an owner.
+
 Suggestions wait for as long as you like, up to 50 at a time. They're all in your dashboard, under Changes, with who asked and which tool. You can undo anything you approved.
 
 ## What a tool can reach
 
 - One company: the one you picked when you connected it.
 - What you can: a tool never does more than the person who connected it.
-- What everyone sees. Team-only courses and docs stay out of its answers until an owner turns on **Let your tools see team-only courses and docs** in **Your AI tools**. They then reach the company that makes the tool.
+- What everyone sees. Team-only courses and sources stay out of its answers until an owner turns on **Let your tools see team-only courses and sources** in **Your AI tools**. They then reach the company that makes the tool.
 - For an hour at a time. It renews itself while you use it, and stops after 30 days unused.
 
 To stop one, open **Settings**, then **Your AI tools**, and disconnect it. When someone leaves your team, their tools stop too.

@@ -396,6 +396,7 @@ msgid "Your customers learn for free"
 msgstr "Müşterilerin ücretsiz öğreniyor"
 
 #: src/app/[host]/[lang]/dashboard/settings/billing/page.tsx
+#: src/components/dashboard/billing/billing-actions.tsx
 msgctxt "AoIa2C"
 msgid "Subscription canceled"
 msgstr "Abonelik iptal edildi"
@@ -493,26 +494,26 @@ msgstr "Tekrar dene"
 
 #. Under the address someone picks for their company's page, when another company has it, had it, or is known by that name.
 #: src/components/address-field.tsx
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "-Kxezf"
 msgid "Someone else goes by this name. Try another."
 msgstr "Bu adı başka biri kullanıyor. Başka bir ad dene."
 
 #: src/components/address-field.tsx
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "aw3guc"
 msgid "This address can’t be used. Try another."
 msgstr "Bu adres kullanılamaz. Başka bir adres dene."
 
 #. Under the address someone picks for their company's page. A page keeps its old addresses, and this one already has as many as it can.
 #: src/components/address-field.tsx
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "0892Hs"
 msgid "This page has too many addresses. Write to hello@zoonk.com for another."
 msgstr "Bu sayfa adres sınırına ulaştı. Yeni bir adres için hello@zoonk.com adresine yaz."
 
 #: src/components/address-field.tsx
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "zc4far"
 msgid "Too many tries. Try again in a while."
 msgstr "Çok fazla deneme yaptın. Biraz sonra tekrar dene."
@@ -921,6 +922,12 @@ msgctxt "xj8tI1"
 msgid "From {date}, new lessons use each learner’s own Zoonk plan."
 msgstr "{date} tarihinden itibaren yeni derslerde her öğrencinin kendi Zoonk paketi kullanılır."
 
+#. Under the price of a company's subscription, over the Subscribe button. <terms> is a link to what the company agrees to.
+#: src/components/dashboard/billing/plan-terms.tsx
+msgctxt "TUOTmG"
+msgid "By subscribing, you agree to our <terms>terms for companies</terms>."
+msgstr "Abone olarak <terms>şirketlere yönelik koşullarımızı</terms> kabul edersin."
+
 #: src/components/dashboard/billing/public-address.tsx
 msgctxt "eVUCtr"
 msgid "Still open. Learners use their own Zoonk plan."
@@ -931,7 +938,7 @@ msgstr "Hâlâ açık. Öğrenciler kendi Zoonk paketlerini kullanıyor."
 #: src/components/dashboard/courses/use-write-course.ts
 #: src/components/dashboard/jobs/jobs-options.tsx
 #: src/components/dashboard/settings/disconnect-tool.tsx
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
 msgstr "İşlem başarısız oldu. Tekrar dene."
@@ -1004,6 +1011,13 @@ msgstr "Geçmiş değişiklikler"
 msgctxt "k4m7GM"
 msgid "Changes waiting"
 msgstr "Bekleyen değişiklikler"
+
+#: src/components/dashboard/confirm-dialog.tsx
+#: src/components/dashboard/settings/team-list.tsx
+#: src/components/site-palette.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "İptal et"
 
 #: src/components/dashboard/copy-button.tsx
 msgctxt "Hkv-rQ"
@@ -1676,6 +1690,18 @@ msgctxt "rO8MVo"
 msgid "Pay for applicants’ lessons"
 msgstr "Adayların ders ücretlerini öde"
 
+#. Agrees that the company pays for its job applicants’ lessons.
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "bQ0RwO"
+msgid "Pay for lessons"
+msgstr "Derslerin ücretini öde"
+
+#. A company's owner agrees to pay for the lessons people take to get ready for its jobs.
+#: src/components/dashboard/jobs/jobs-options.tsx
+msgctxt "D6GNlN"
+msgid "Pay for applicants’ lessons?"
+msgstr "Adayların ders ücretini ödemek istiyor musun?"
+
 #: src/components/dashboard/jobs/jobs-page-form.tsx
 msgctxt "Grvdwy"
 msgid "We found no open jobs on this page."
@@ -1705,22 +1731,14 @@ msgid "Stop reading it"
 msgstr "İş ilanlarını okumayı durdur"
 
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
-msgctxt "AVS9BE"
-msgid "Stop reading your jobs page?"
-msgstr "İş ilanları sayfanı okumayı bırakalım mı?"
-
-#: src/components/dashboard/jobs/jobs-page-settings.tsx
 msgctxt "2bmzTT"
 msgid "The jobs that came from it close. The ones you added stay."
 msgstr "Bu sayfadan alınan iş ilanları kapatılır. Eklediklerin kalır."
 
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
-#: src/components/dashboard/settings/team-list.tsx
-#: src/components/dashboard/sources/document-actions.tsx
-#: src/components/site-palette.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "İptal et"
+msgctxt "AVS9BE"
+msgid "Stop reading your jobs page?"
+msgstr "İş ilanları sayfanı okumayı bırakalım mı?"
 
 #: src/components/dashboard/jobs/no-jobs.tsx
 msgctxt "yFe6xf"
@@ -2050,6 +2068,16 @@ msgctxt "SzUdRd"
 msgid "Disconnect {hostname}"
 msgstr "{hostname} bağlantısını kes"
 
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "L1WmMM"
+msgid "Links to it stop working. Your zoonk.app address stays."
+msgstr "Bu alan adına giden bağlantılar çalışmaz. zoonk.app adresin kalır."
+
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "6eX0Ms"
+msgid "Stop using this domain?"
+msgstr "Bu alan adını kullanmayı bırakmak istiyor musun?"
+
 #. A DNS record's type, such as CNAME.
 #: src/components/dashboard/settings/record-card.tsx
 msgctxt "-U6ozc"
@@ -2100,6 +2128,23 @@ msgctxt "faUF8K"
 msgid "Let your tools see team-only courses and sources"
 msgstr "Araçlarının ekibine özel kursları ve kaynakları görmesine izin ver"
 
+#. Lets a company's AI tools read what only its team sees.
+#: src/components/dashboard/settings/team-access.tsx
+msgctxt "W2B2TC"
+msgid "Let them see it"
+msgstr "Görmelerine izin ver"
+
+#. Under “Let your AI tools see team-only courses and sources?”.
+#: src/components/dashboard/settings/team-access.tsx
+msgctxt "8UBcQF"
+msgid "Everything in those courses and sources can then reach the companies that make the tools."
+msgstr "Bu kurslardaki ve kaynaklardaki her şey, kullandığın araçları geliştiren şirketlere ulaşabilir."
+
+#: src/components/dashboard/settings/team-access.tsx
+msgctxt "wNm9JT"
+msgid "Let your AI tools see team-only courses and sources?"
+msgstr "Yapay zekâ araçların yalnızca ekibine açık kursları ve kaynakları görsün mü?"
+
 #. [team-member] Names the menu that changes a teammate's role or takes them off the team. {name} is a person.
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "36I5wj"
@@ -2115,6 +2160,17 @@ msgstr "{role} yap"
 msgctxt "Ly4uhK"
 msgid "Remove from team"
 msgstr "Ekipten çıkar"
+
+#. Under “Remove Ana from the team?”. One person, whose gender we don't know.
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "8qaepB"
+msgid "They lose access to your dashboard right away."
+msgstr "Bu kişi paneline erişimini hemen kaybeder."
+
+#: src/components/dashboard/settings/team-list.tsx
+msgctxt "dmrInH"
+msgid "Remove {name} from the team?"
+msgstr "{name} ekipten çıkarılsın mı?"
 
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "x-ICEY"
@@ -2236,11 +2292,6 @@ msgctxt "removeCompanyContent"
 msgid "Remove"
 msgstr "Kaldır"
 
-#: src/components/dashboard/sources/document-actions.tsx
-msgctxt "V8W-gN"
-msgid "Remove {title}?"
-msgstr "{title} kaldırılsın mı?"
-
 #. Before a company takes out one of its websites: the products it brought, and their courses, go too. {products} is one name or a list.
 #: src/components/dashboard/sources/document-actions.tsx
 msgctxt "oolv48"
@@ -2251,6 +2302,11 @@ msgstr "{count, plural, one {{products} ve bunlara ait kurslar da sayfandan kald
 msgctxt "2teyvl"
 msgid "{count, plural, =0 {New lessons won’t use it.} one {The lesson written from it stays. New ones won’t use it.} other {The # lessons written from it stay. New ones won’t use it.}}"
 msgstr "{count, plural, =0 {Yeni derslerde kullanılmaz.} one {Ondan hazırlanan ders kalır. Yeni derslerde kullanılmaz.} other {Ondan hazırlanan # ders kalır. Yeni derslerde kullanılmaz.}}"
+
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "V8W-gN"
+msgid "Remove {title}?"
+msgstr "{title} kaldırılsın mı?"
 
 #. [audience] Whom a company's document is for, such as its customers.
 #: src/components/dashboard/sources/document-facts.tsx
@@ -2589,38 +2645,38 @@ msgctxt "b1GSJE"
 msgid "Couldn’t log you out. Try again."
 msgstr "Oturumunu kapatamadık. Tekrar dene."
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "Xo33TH"
 msgid "Only an owner or an admin can do this."
 msgstr "Bunu yalnızca bir sahip veya yönetici yapabilir."
 
 #. Why someone can't be invited. One person, whose gender we don't know.
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "1bAcQc"
 msgid "They’re already on the team."
 msgstr "Zaten ekipte."
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "8NTsDL"
 msgid "You’re already subscribed."
 msgstr "Zaten abonesin."
 
-#: src/components/dashboard/use-protected-action.ts
-msgctxt "tEYDk2"
-msgid "This changed since you opened the page. Reload it and try again."
-msgstr "Sayfayı açtığından beri değişmiş. Yeniden yükleyip tekrar dene."
+#: src/components/dashboard/use-brand-action.ts
+msgctxt "JbTbZy"
+msgid "This changed since you opened the page. Try again."
+msgstr "Sayfayı açtığından beri bu değişti. Tekrar dene."
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "aE6NgL"
 msgid "Your page is already in this language."
 msgstr "Sayfan zaten bu dilde."
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "Poq8aW"
 msgid "Make someone else an owner first."
 msgstr "Önce başka birini sahip yap."
 
-#: src/components/dashboard/use-protected-action.ts
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "e5Lw9y"
 msgid "Subscribing isn’t open yet. Try again soon."
 msgstr "Abonelik henüz kullanıma açılmadı. Yakında tekrar dene."

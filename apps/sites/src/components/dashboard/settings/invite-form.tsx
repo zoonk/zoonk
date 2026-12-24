@@ -1,6 +1,5 @@
 "use client";
 
-import { requestProtectedAction } from "@/lib/dashboard/settings-actions";
 import { type BrandRole } from "@zoonk/core/brands/team/roles";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Button } from "@zoonk/ui/components/button";
@@ -8,19 +7,19 @@ import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { useProtectedAction } from "../use-protected-action";
+import { useBrandAction } from "../use-brand-action";
 import { ROLES, useRoleWords } from "./role-words";
 
 const EXAMPLE = "leo@example.com";
 
-/** An invitation goes out once the owner approves it with a passkey. */
+/** Whoever is invited joins the list above. Inviting an owner opens zoonk.com for a passkey. */
 export function InviteForm() {
   const t = useExtracted();
   const roles = useRoleWords();
   const canId = useId();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<BrandRole>("member");
-  const { ask, pending } = useProtectedAction();
+  const { pending, run } = useBrandAction();
 
   return (
     <PageSection>
@@ -29,7 +28,13 @@ export function InviteForm() {
         className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault();
-          ask(() => requestProtectedAction({ input: { email, role }, kind: "inviteMember" }));
+
+          run(
+            role === "owner"
+              ? { input: { email }, kind: "inviteOwner" }
+              : { input: { email, role }, kind: "inviteMember" },
+            { onDone: () => setEmail("") },
+          );
         }}
       >
         <Input

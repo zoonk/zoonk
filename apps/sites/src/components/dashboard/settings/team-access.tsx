@@ -1,16 +1,18 @@
 "use client";
 
-import { requestProtectedAction } from "@/lib/dashboard/settings-actions";
 import { Switch } from "@zoonk/ui/components/switch";
 import { useExtracted } from "next-intl";
-import { useId } from "react";
-import { useProtectedAction } from "../use-protected-action";
+import { useId, useOptimistic, useState } from "react";
+import { ConfirmDialog } from "../confirm-dialog";
+import { useBrandAction } from "../use-brand-action";
 
-/** Only an owner gets it. It stays as it is until the owner approves the change with their passkey. */
+/** Only an owner gets it. What a tool has read can't be taken back, so turning it on asks first. */
 export function TeamAccess({ allowed }: { allowed: boolean }) {
   const t = useExtracted();
   const labelId = useId();
-  const { ask, pending } = useProtectedAction();
+  const [asking, setAsking] = useState(false);
+  const [shown, show] = useOptimistic(allowed);
+  const { pending, run } = useBrandAction();
 
   return (
     <div className="flex min-h-11 items-center justify-between gap-4">
@@ -19,11 +21,37 @@ export function TeamAccess({ allowed }: { allowed: boolean }) {
       </span>
       <Switch
         aria-labelledby={labelId}
-        checked={allowed}
+        checked={shown}
         disabled={pending}
         onCheckedChange={(next) =>
-          ask(() => requestProtectedAction({ input: { allowed: next }, kind: "setToolsSeeTeam" }))
+          next
+            ? setAsking(true)
+            : run(
+                { input: { allowed: false }, kind: "setToolsSeeTeam" },
+                { show: () => show(false) },
+              )
         }
+      />
+      <ConfirmDialog
+        busy={pending}
+        confirm={t({
+          description: "Lets a company's AI tools read what only its team sees.",
+          message: "Let them see it",
+        })}
+        description={t({
+          description: "Under “Let your AI tools see team-only courses and sources?”.",
+          message:
+            "Everything in those courses and sources can then reach the companies that make the tools.",
+        })}
+        onConfirm={() =>
+          run(
+            { input: { allowed: true }, kind: "setToolsSeeTeam" },
+            { onDone: () => setAsking(false) },
+          )
+        }
+        onOpenChange={setAsking}
+        open={asking}
+        title={t("Let your AI tools see team-only courses and sources?")}
       />
     </div>
   );
