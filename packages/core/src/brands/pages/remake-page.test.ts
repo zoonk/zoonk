@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { judgeBrandSite } from "@zoonk/ai/tasks/brands/brand-site-kind";
 import { findOnBrandSite } from "@zoonk/ai/tasks/brands/find-on-brand-site";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
@@ -8,14 +9,19 @@ import { companyAcademy } from "../../_test-utils/company-academy";
 import { getAcademy } from "../academy/get-academy";
 import { listCompanyProducts } from "../products/list-company-products";
 import { readBrandSite } from "./read-brand-site";
-import { findProductsAgain, swapProducts } from "./remake-page";
+import { findProductsAgain, readSiteAgain, swapProducts } from "./remake-page";
 
+vi.mock("@zoonk/ai/tasks/brands/brand-site-kind", () => ({ judgeBrandSite: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/brands/find-on-brand-site", () => ({ findOnBrandSite: vi.fn() }));
 vi.mock("./read-brand-site", () => ({ readBrandSite: vi.fn() }));
 
 const PAGES = "Papertrail\nPapertrail sends your invoices and reminds your customers.";
 
-function mockSite(domain: string) {
+function mockSite(domain: string, kind = "business") {
+  vi.mocked(judgeBrandSite).mockResolvedValue({ kind, language: "en" } as Awaited<
+    ReturnType<typeof judgeBrandSite>
+  >);
+
   vi.mocked(readBrandSite).mockResolvedValue({
     site: { domain, pages: PAGES, siteName: "Papertrail", url: `https://${domain}/` },
     status: "read",
@@ -89,16 +95,25 @@ async function oldPage() {
   return { domain: organization.domain ?? "", lead, look, organizationId, own, product, run };
 }
 
+type Run = { organizationId: string; runId: string };
+
+async function findAgain(run: Run) {
+  const site = await readSiteAgain(run);
+  const found = site && (await findProductsAgain({ ...run, site }));
+
+  if (!found) {
+    throw new Error("Nothing was found");
+  }
+
+  return found;
+}
+
 describe("making a page again", () => {
   it("puts what's sold in the place of features, and keeps what the company made or hid", async () => {
     const { domain, look, organizationId, own, run } = await oldPage();
     mockSite(domain);
 
-    const found = await findProductsAgain(run);
-
-    if (!found) {
-      throw new Error("Nothing was found");
-    }
+    const found = await findAgain(run);
 
     await swapProducts({ ...run, found, language: "en" });
     // The step can run again after its write committed.
@@ -135,11 +150,33 @@ describe("making a page again", () => {
       status: "unreachable",
     });
 
-    await expect(findProductsAgain(run)).resolves.toBeNull();
+    await expect(readSiteAgain(run)).resolves.toBeNull();
     await expect(look()).resolves.toStrictEqual(before);
 
     const { shelves } = await getAcademy({ language: "en", organizationId });
 
     expect(shelves).not.toHaveLength(0);
+  });
+
+  it("makes nothing of a website that became one we don't make pages for", async () => {
+    const { domain, run } = await oldPage();
+    mockSite(domain, "restricted");
+
+    await expect(readSiteAgain(run)).resolves.toBeNull();
+  });
+
+  it("leaves a page alone that was taken down while its website was read", async () => {
+    const { domain, look, organizationId, run } = await oldPage();
+    const before = await look();
+    mockSite(domain);
+    const found = await findAgain(run);
+
+    await prisma.brandSite.update({
+      data: { removedAt: new Date() },
+      where: { organizationId },
+    });
+
+    await expect(swapProducts({ ...run, found, language: "en" })).resolves.toBe(false);
+    await expect(look()).resolves.toStrictEqual(before);
   });
 });

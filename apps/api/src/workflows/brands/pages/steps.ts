@@ -7,7 +7,11 @@ import {
   publishPage,
   searchPage,
 } from "@zoonk/core/brands/pages/generation";
-import { findProductsAgain, swapProducts } from "@zoonk/core/brands/pages/remake-page";
+import {
+  findProductsAgain,
+  readSiteAgain,
+  swapProducts,
+} from "@zoonk/core/brands/pages/remake-page";
 import { publishTranslatedPage, translatePage } from "@zoonk/core/brands/pages/translate-page";
 import { collectCourseContentTags } from "@zoonk/core/cache/revalidate-course-content";
 
@@ -29,6 +33,10 @@ export async function closePageStep(input: Parameters<typeof closePage>[0]) {
 export async function findProductsAgainStep(input: Parameters<typeof findProductsAgain>[0]) {
   "use step";
   return findProductsAgain(input);
+}
+export async function readSiteAgainStep(input: Parameters<typeof readSiteAgain>[0]) {
+  "use step";
+  return readSiteAgain(input);
 }
 export async function swapProductsStep(input: Parameters<typeof swapProducts>[0]) {
   "use step";

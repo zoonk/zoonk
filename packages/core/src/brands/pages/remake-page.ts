@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { judgeBrandSite } from "@zoonk/ai/tasks/brands/brand-site-kind";
 import { findOnBrandSite } from "@zoonk/ai/tasks/brands/find-on-brand-site";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { type TransactionClient, prisma } from "@zoonk/db";
@@ -14,8 +15,9 @@ import { getProductLines } from "../directory/_utils/page-line";
 import { sitePageTags } from "../sites/get-site";
 import { saveMainWebsite } from "../websites/main-website";
 import { keepProductClaims } from "./brand-page-claims";
+import { decideBrandPage } from "./brand-page-policy";
 import { sourceKey } from "./generation";
-import { readBrandSite } from "./read-brand-site";
+import { type BrandSite, readBrandSite } from "./read-brand-site";
 import { saveProducts } from "./save-products";
 import { startPages } from "./start-pages";
 
@@ -55,10 +57,13 @@ export async function remakeBrandPage({
 
 type Run = { organizationId: string; runId: string };
 
-/** Null when the website can't be read or names no product, so nothing on the page changes. */
-export async function findProductsAgain({ organizationId, runId }: Run) {
+/**
+ * What the website says now. Null when it can't be read, or became one we make no page for: the page
+ * stays as it is, and staff decide what to do with it.
+ */
+export async function readSiteAgain({ organizationId, runId }: Run): Promise<BrandSite | null> {
   const row = await prisma.brandSite.findUnique({
-    include: { organization: { include: { brandPages: { select: { language: true } } } } },
+    include: { organization: { select: { domain: true } } },
     where: { organizationId, removedAt: null, state: "ready" },
   });
 
@@ -69,20 +74,42 @@ export async function findProductsAgain({ organizationId, runId }: Run) {
     return null;
   }
 
-  const { site } = read;
+  const { kind } = await judgeBrandSite({
+    analytics: { traceId: runId },
+    domain,
+    pages: read.site.pages,
+  });
+
+  const decision = decideBrandPage(kind);
+  const isAllowed = decision === "make" || (decision === "ownerOnly" && row.claimedAt !== null);
+  return isAllowed ? read.site : null;
+}
+
+/** Null when the website names no product, so nothing on the page changes. */
+export async function findProductsAgain({
+  organizationId,
+  runId,
+  site,
+}: Run & { site: BrandSite }) {
+  const pages = await prisma.brandPage.findMany({
+    select: { language: true },
+    where: { organizationId },
+  });
 
   const { data, provenance } = await findOnBrandSite({
     analytics: { traceId: runId },
     domain: site.domain,
     isFirst: true,
     known: [],
-    languages: row.organization.brandPages.map((page) => page.language),
+    languages: pages.map((page) => page.language),
     pages: site.pages,
   });
 
   const products = keepProductClaims({ pages: site.pages, products: data.products });
 
-  return products.length > 0 ? { products, provenance: toProvenanceData(provenance), site } : null;
+  return products.length > 0
+    ? { products, provenance: toProvenanceData(provenance), site }
+    : null;
 }
 
 type FoundAgain = NonNullable<Awaited<ReturnType<typeof findProductsAgain>>>;
@@ -143,14 +170,25 @@ async function writeLines(
   }
 }
 
-/** Puts what was found in the place of what our earlier reading did, and owes the courses again. */
+/**
+ * Puts what was found in the place of what our earlier reading did, and owes the courses again.
+ * False when the page was taken down or moved to another website meanwhile.
+ */
 export async function swapProducts({
   found: { products, provenance, site },
   language,
   organizationId,
-}: Run & { found: FoundAgain; language: string }): Promise<void> {
-  await prisma.$transaction(async (tx) => {
+}: Run & { found: FoundAgain; language: string }): Promise<boolean> {
+  const isSwapped = await prisma.$transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
+
+    const isUp = await tx.brandSite.count({
+      where: { organization: { domain: site.domain }, organizationId, removedAt: null, state: "ready" },
+    });
+
+    if (isUp === 0) {
+      return false;
+    }
 
     const identityKey = sourceKey(organizationId);
 
@@ -202,8 +240,12 @@ export async function swapProducts({
     });
 
     await tx.academyWrite.deleteMany({ where: { product: { organizationId } } });
-    await oweAcademy(tx, { organizationId, productIds: offered.map(({ id }) => id) });
+    return oweAcademy(tx, { organizationId, productIds: offered.map(({ id }) => id) });
   });
 
-  revalidateCourseContent(sitePageTags(organizationId));
+  if (isSwapped) {
+    revalidateCourseContent(sitePageTags(organizationId));
+  }
+
+  return isSwapped;
 }
