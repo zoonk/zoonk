@@ -2,8 +2,12 @@ import { defineRule } from "@oxlint/plugins";
 
 const GUARD = "requireAdminRouteAccess";
 
-function isGuarded({ body }) {
-  const [directive, guard] = body.body;
+function getStatements({ body }) {
+  return body.type === "BlockStatement" ? body.body : [];
+}
+
+function isGuarded(node) {
+  const [directive, guard] = getStatements(node);
   const call = guard?.type === "ExpressionStatement" ? guard.expression : null;
 
   return (
@@ -17,35 +21,45 @@ function isGuarded({ body }) {
 
 /** A read that takes an object hands its fields to a cached one beside it, whose arguments are its key. */
 function handsOver(node, guarded) {
-  const last = node.body.body.at(-1);
+  const last = getStatements(node).at(-1);
   const returned = last?.type === "ReturnStatement" ? last.argument : null;
   const call = returned?.type === "AwaitExpression" ? returned.argument : returned;
   return call?.type === "CallExpression" && guarded.has(call.callee.name);
+}
+
+/** The functions a statement declares, arrow functions included, each with its name's node. */
+function getFunctions(statement) {
+  const exported = statement.type === "ExportNamedDeclaration";
+  const declaration = exported ? statement.declaration : statement;
+
+  if (declaration?.type === "FunctionDeclaration") {
+    return [{ exported, id: declaration.id, node: declaration }];
+  }
+
+  return declaration?.type === "VariableDeclaration"
+    ? declaration.declarations
+        .filter(({ init }) => init?.type === "ArrowFunctionExpression")
+        .map(({ id, init }) => ({ exported, id, node: init }))
+    : [];
+}
+
+function returnsPromise({ async, generator, returnType }) {
+  return !generator && (async || returnType?.typeAnnotation.typeName?.name === "Promise");
 }
 
 export default defineRule({
   createOnce(context) {
     return {
       Program(program) {
-        const functions = program.body.flatMap((statement) => {
-          const exported = statement.type === "ExportNamedDeclaration";
-          const node = exported ? statement.declaration : statement;
-          return node?.type === "FunctionDeclaration" ? [{ exported, node }] : [];
-        });
+        const functions = program.body.flatMap((statement) => getFunctions(statement));
 
         const guarded = new Set(
-          functions.flatMap(({ node }) => (isGuarded(node) ? [node.id.name] : [])),
+          functions.flatMap(({ id, node }) => (isGuarded(node) ? [id.name] : [])),
         );
 
-        for (const { exported, node } of functions) {
-          if (
-            exported &&
-            node.async &&
-            !node.generator &&
-            !isGuarded(node) &&
-            !handsOver(node, guarded)
-          ) {
-            context.report({ messageId: "adminRead", node: node.id });
+        for (const { exported, id, node } of functions) {
+          if (exported && returnsPromise(node) && !isGuarded(node) && !handsOver(node, guarded)) {
+            context.report({ messageId: "adminRead", node: id });
           }
         }
       },

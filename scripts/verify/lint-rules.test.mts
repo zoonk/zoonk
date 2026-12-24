@@ -223,9 +223,11 @@ const FIXTURES: Fixture[] = [
     bad: [
       'import Link from "next/link";',
       'import NextLink, { useLinkStatus as status } from "next/link";',
+      'import { default as Other } from "next/link";',
     ],
     good: [
       'import { useLinkStatus } from "next/link";',
+      'import type LinkType from "next/link";',
       'import { Link } from "@/components/link";',
     ],
     rule: "app-link",
@@ -236,6 +238,8 @@ const FIXTURES: Fixture[] = [
       'export async function b(id: string) { "use cache: private"; return read(id); }',
       "export async function c(id: string) { await requireAdminRouteAccess(); return read(id); }",
       "export async function d(id: string) { return read(id); }",
+      "export const e = async (id: string) => read(id);",
+      "export function f(id: string): Promise<string> { return read(id); }",
     ],
     good: [
       'export async function a(id: string) { "use cache: private"; await requireAdminRouteAccess(); return read(id); }',
@@ -243,6 +247,7 @@ const FIXTURES: Fixture[] = [
       "export async function b({ id }: { id: string }) { return cachedB(id); }",
       "async function read(id: string) { return prisma.user.findUnique({ where: { id } }); }",
       "export async function* c() { yield* rows; }",
+      "export const label = (id: string) => id.trim();",
     ],
     rule: "admin-read",
   },

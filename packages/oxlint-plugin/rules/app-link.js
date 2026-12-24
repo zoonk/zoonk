@@ -4,12 +4,18 @@ export default defineRule({
   createOnce(context) {
     return {
       ImportDeclaration(node) {
-        if (node.source.value !== "next/link") {
+        if (node.source.value !== "next/link" || node.importKind === "type") {
           return;
         }
 
         for (const specifier of node.specifiers) {
-          if (specifier.type === "ImportDefaultSpecifier") {
+          const isDefault =
+            specifier.type === "ImportDefaultSpecifier" ||
+            (specifier.type === "ImportSpecifier" &&
+              specifier.importKind !== "type" &&
+              specifier.imported.name === "default");
+
+          if (isDefault) {
             context.report({ messageId: "appLink", node: specifier });
           }
         }
