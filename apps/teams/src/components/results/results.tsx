@@ -63,7 +63,7 @@ function CourseSteps({
         <td className="h-14 p-0" key={teams[index]?.id}>
           <span
             className={cn(
-              "flex h-full items-end rounded-xl p-2 text-[11px] leading-3 font-medium sm:p-3 sm:text-xs",
+              "text-2xs flex h-full items-end rounded-xl p-2 leading-3 font-medium sm:p-3 sm:text-xs",
               step ? STEP_CLASS[step] : "bg-muted/50",
             )}
           >
