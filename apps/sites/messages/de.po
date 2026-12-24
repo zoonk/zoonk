@@ -1206,6 +1206,7 @@ msgstr "Spalte {number, number}"
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/settings/record-card.tsx
 #: src/components/dashboard/your-page/page-form.tsx
+#: src/components/setup/edit-company.tsx
 msgctxt "itemName"
 msgid "Name"
 msgstr "Name"
@@ -2995,11 +2996,6 @@ msgctxt "lvutaP"
 msgid "Your company"
 msgstr "Deine Firma"
 
-#: src/components/setup/edit-company.tsx
-msgctxt "HAlOn1"
-msgid "Name"
-msgstr "Name"
-
 #. Names the box with one sentence about what a company offers, such as “Fresh bread, pastries and cookies.”
 #: src/components/setup/edit-company.tsx
 msgctxt "frXzeW"
@@ -3034,9 +3030,9 @@ msgctxt "MREOVC"
 msgid "Add something you sell"
 msgstr "Weiteres Angebot hinzufügen"
 
-#. The button that answers “Is this you?”, under a company's name, logo and what it sells.
+#. [this-is-us] The button that answers “Is this you?”, under a company's name, logo and what it sells.
 #: src/components/setup/is-this-you.tsx
-msgctxt "a5msuh"
+msgctxt "thisIsUs"
 msgid "Yes"
 msgstr "Ja"
 
@@ -3053,11 +3049,11 @@ msgctxt "c5ufq6"
 msgid "What you sell"
 msgstr "Was du verkaufst"
 
-#. [found-just-now] On a product a company sells: we just found it on the website they added.
+#. On a product a company sells: we just found it on the website they added.
 #: src/components/setup/known-so-far.tsx
-msgctxt "foundJustNow"
-msgid "New"
-msgstr "Neu"
+msgctxt "PtU0Ta"
+msgid "Just found"
+msgstr "Gerade gefunden"
 
 #. Title of a panel with what we found out about a company from the websites and files it gave us.
 #: src/components/setup/known-so-far.tsx
@@ -3126,9 +3122,9 @@ msgctxt "m4vqJl"
 msgid "Files"
 msgstr "Dateien"
 
-#. Under “What customers ask you”: how many different questions we have.
+#. [asked-count] Under “What customers ask you”: how many different questions we have.
 #: src/components/setup/material-list.tsx
-msgctxt "UIUcbm"
+msgctxt "askedCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, one {# Frage} other {# Fragen}}"
 

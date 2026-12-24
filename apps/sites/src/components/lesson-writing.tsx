@@ -1,5 +1,4 @@
-import { getPageProgress } from "@/lib/page-progress";
-import { getMainLanguage, toCompany } from "@/lib/site";
+import { toCompany } from "@/lib/site";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
 import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
@@ -14,21 +13,19 @@ const USUAL_SECONDS = 140;
 /** A course's first lesson while it's written, for whoever pressed Start before it was. */
 export async function LessonWriting({
   backHref,
+  courseId,
   name,
   site,
   startedAt,
 }: {
   backHref: string;
+  courseId: string;
   /** The lesson's. */
   name: string;
   site: LiveSite;
   startedAt: Date | null;
 }) {
-  const [t, now, progress] = await Promise.all([
-    getExtracted(),
-    getRequestInstant(),
-    getPageProgress({ language: getMainLanguage(site), site }),
-  ]);
+  const [t, now] = await Promise.all([getExtracted(), getRequestInstant()]);
 
   return (
     <StepScreen
@@ -48,7 +45,7 @@ export async function LessonWriting({
       >
         {name}
       </WritingProgress>
-      <LessonWait progress={progress} />
+      <LessonWait courseId={courseId} />
     </StepScreen>
   );
 }

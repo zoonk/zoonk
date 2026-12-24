@@ -36,6 +36,7 @@ async function Try({ params }: Pick<Props, "params">) {
     return (
       <LessonWriting
         backHref={courseHref}
+        courseId={course.id}
         name={course.lessons[0] ?? course.title}
         site={site}
         startedAt={lesson.startedAt}
@@ -49,9 +50,7 @@ async function Try({ params }: Pick<Props, "params">) {
 
   const { preview } = readyOrMissing(await getLessonPreview({ lessonId: lesson.lessonId }));
 
-  return (
-    <LessonPreview check={checkPreviewAnswerAction} exitHref={courseHref} preview={preview} />
-  );
+  return <LessonPreview check={checkPreviewAnswerAction} exitHref={courseHref} preview={preview} />;
 }
 
 /** Someone on the team plays a course's first lesson before the academy is live, and nothing is saved. */

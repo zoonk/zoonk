@@ -1206,6 +1206,7 @@ msgstr "Colonna {number, number}"
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/settings/record-card.tsx
 #: src/components/dashboard/your-page/page-form.tsx
+#: src/components/setup/edit-company.tsx
 msgctxt "itemName"
 msgid "Name"
 msgstr "Nome"
@@ -2995,11 +2996,6 @@ msgctxt "lvutaP"
 msgid "Your company"
 msgstr "La tua azienda"
 
-#: src/components/setup/edit-company.tsx
-msgctxt "HAlOn1"
-msgid "Name"
-msgstr "Nome"
-
 #. Names the box with one sentence about what a company offers, such as “Fresh bread, pastries and cookies.”
 #: src/components/setup/edit-company.tsx
 msgctxt "frXzeW"
@@ -3034,9 +3030,9 @@ msgctxt "MREOVC"
 msgid "Add something you sell"
 msgstr "Aggiungi qualcosa che vendi"
 
-#. The button that answers “Is this you?”, under a company's name, logo and what it sells.
+#. [this-is-us] The button that answers “Is this you?”, under a company's name, logo and what it sells.
 #: src/components/setup/is-this-you.tsx
-msgctxt "a5msuh"
+msgctxt "thisIsUs"
 msgid "Yes"
 msgstr "Sì"
 
@@ -3053,11 +3049,11 @@ msgctxt "c5ufq6"
 msgid "What you sell"
 msgstr "Cosa vendi"
 
-#. [found-just-now] On a product a company sells: we just found it on the website they added.
+#. On a product a company sells: we just found it on the website they added.
 #: src/components/setup/known-so-far.tsx
-msgctxt "foundJustNow"
-msgid "New"
-msgstr "Nuovo"
+msgctxt "PtU0Ta"
+msgid "Just found"
+msgstr "Appena trovato"
 
 #. Title of a panel with what we found out about a company from the websites and files it gave us.
 #: src/components/setup/known-so-far.tsx
@@ -3126,11 +3122,11 @@ msgctxt "m4vqJl"
 msgid "Files"
 msgstr "File"
 
-#. Under “What customers ask you”: how many different questions we have.
+#. [asked-count] Under “What customers ask you”: how many different questions we have.
 #: src/components/setup/material-list.tsx
-msgctxt "UIUcbm"
+msgctxt "askedCount"
 msgid "{count, plural, one {# question} other {# questions}}"
-msgstr "{count, plural, one {# domanda} other {# domande}}"
+msgstr "{count, plural, one {# domanda} many {# domande} other {# domande}}"
 
 #. Says why to add the questions customers ask: the courses answer them.
 #: src/components/setup/material-list.tsx

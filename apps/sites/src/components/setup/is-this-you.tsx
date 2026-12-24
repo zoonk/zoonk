@@ -55,7 +55,8 @@ export function IsThisYou({ color, found }: { color: string | null; found: Found
         <EnterLink className="grow lg:grow-0" href="/claim" size="lg">
           {t({
             description:
-              "The button that answers “Is this you?”, under a company's name, logo and what it sells.",
+              "[this-is-us] The button that answers “Is this you?”, under a company's name, logo and what it sells.",
+            id: "thisIsUs",
             message: "Yes",
           })}
         </EnterLink>

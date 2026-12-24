@@ -212,7 +212,9 @@ function AddRows({
       line={
         questions.length > 0
           ? t({
-              description: "Under “What customers ask you”: how many different questions we have.",
+              description:
+                "[asked-count] Under “What customers ask you”: how many different questions we have.",
+              id: "askedCount",
               message: "{count, plural, one {# question} other {# questions}}",
               values: { count: questions.length },
             })

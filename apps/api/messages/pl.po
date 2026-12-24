@@ -393,7 +393,7 @@ msgstr "Akademia firmy {company} jest gotowa"
 #: src/lib/brands/setup-email.ts
 msgctxt "a2qO9Q"
 msgid "Everything you added is saved. Go on from where you stopped."
-msgstr "Wszystko, co dodaliście, jest zapisane. Możecie kontynuować od miejsca, w którym przerwaliście."
+msgstr "Wszystko, co dodaliście, jest zapisane. Możecie kontynuować od miejsca, w którym przerwaliście."
 
 #. Button in an email to a company's owners. Opens the step where they stopped making its academy.
 #: src/lib/brands/setup-email.ts

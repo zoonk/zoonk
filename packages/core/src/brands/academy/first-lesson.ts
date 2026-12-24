@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { LISTED_COURSE } from "./listed-course";
 
@@ -17,7 +18,7 @@ export async function findLeadCourse(organizationId: string): Promise<string | n
       where: { course: { courseChapters: { some: {} }, organizationId } },
     }),
     prisma.academyCourse.findFirst({
-      orderBy: [{ shelf: { position: "asc" } }, { position: "asc" }],
+      orderBy: [{ shelf: { position: "asc" } }, { shelf: { id: "asc" } }, { position: "asc" }],
       where: {
         AND: [LISTED_COURSE, { course: { organizationId } }],
         kind: "idea",
@@ -29,30 +30,32 @@ export async function findLeadCourse(organizationId: string): Promise<string | n
   return site && started === 0 ? (lead?.courseId ?? null) : null;
 }
 
-async function readFirstLesson(courseId: string) {
+async function readFirstChapter(courseId: string) {
   const first = await prisma.courseChapter.findFirst({
     orderBy: [{ level: "asc" }, { position: "asc" }],
     select: {
       chapter: {
         select: {
+          createdAt: true,
           lessons: {
             orderBy: { position: "asc" },
-            select: { lesson: { select: { contentStatus: true, createdAt: true, id: true } } },
+            select: { lesson: { select: { contentStatus: true, id: true } } },
             take: 1,
           },
+          outlineStatus: true,
         },
       },
     },
     where: { courseId },
   });
 
-  return first?.chapter.lessons[0]?.lesson ?? null;
+  return first && { ...first.chapter, lesson: first.chapter.lessons[0]?.lesson ?? null };
 }
 
 /** Internal workflow bridge. Null until its lessons have names. */
 export async function findFirstLesson(courseId: string): Promise<string | null> {
-  const lesson = await readFirstLesson(courseId);
-  return lesson?.id ?? null;
+  const chapter = await readFirstChapter(courseId);
+  return chapter?.lesson?.id ?? null;
 }
 
 export type TeamFirstLesson =
@@ -79,7 +82,7 @@ export async function getTeamFirstLesson({
   const { organizationId } = actor;
 
   const [course, lead] = await Promise.all([
-    prisma.course.findUnique({ where: { id: courseId, organizationId } }),
+    isUuid(courseId) ? prisma.course.findUnique({ where: { id: courseId, organizationId } }) : null,
     findLeadCourse(organizationId),
   ]);
 
@@ -87,30 +90,26 @@ export async function getTeamFirstLesson({
     return { status: "none" };
   }
 
-  const lesson = await readFirstLesson(course.id);
+  const chapter = await readFirstChapter(course.id);
 
-  if (!lesson) {
-    return lead === course.id && course.outlineStatus !== "failed"
-      ? { startedAt: null, status: "writing" }
-      : { status: "none" };
+  if (!chapter) {
+    return lead === course.id ? { startedAt: null, status: "writing" } : { status: "none" };
   }
 
-  switch (lesson.contentStatus) {
+  const { createdAt, lesson, outlineStatus } = chapter;
+
+  // Its lessons get their names first.
+  const status = lesson?.contentStatus ?? outlineStatus;
+
+  switch (status) {
     case "completed":
-      return { lessonId: lesson.id, status: "ready" };
+      return lesson ? { lessonId: lesson.id, status: "ready" } : { status: "none" };
     case "failed":
       return { status: "none" };
     case "pending":
     case "running":
-      return { startedAt: lesson.createdAt, status: "writing" };
+      return { startedAt: createdAt, status: "writing" };
     default:
-      return lesson.contentStatus satisfies never;
+      return status satisfies never;
   }
-}
-
-/** How many of a company's lessons are written or can't be, for a screen that waits for the next. */
-export async function countEndedLessons(organizationId: string): Promise<number> {
-  return prisma.lesson.count({
-    where: { contentStatus: { in: ["completed", "failed"] }, organizationId },
-  });
 }

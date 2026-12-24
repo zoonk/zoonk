@@ -50,7 +50,13 @@ export function EditCompany({
           </SheetHeader>
           <DrawerContent className="flex flex-col gap-5 pt-2">
             <Field>
-              <FieldLabel htmlFor={`${id}-name`}>{t("Name")}</FieldLabel>
+              <FieldLabel htmlFor={`${id}-name`}>
+                {t({
+                  description: "[item-name] A company's name.",
+                  id: "itemName",
+                  message: "Name",
+                })}
+              </FieldLabel>
               <Input
                 autoComplete="organization"
                 id={`${id}-name`}

@@ -785,7 +785,7 @@ msgstr "Dodaj tag do strony głównej"
 #: src/components/company-home.tsx
 msgctxt "L-7uUM"
 msgid "Something else in mind?"
-msgstr "A może coś innego?"
+msgstr "A może coś innego?"
 
 #: src/components/dashboard/asked-count.tsx
 msgctxt "11DUhG"
@@ -1206,6 +1206,7 @@ msgstr "Kolumna {number, number}"
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/settings/record-card.tsx
 #: src/components/dashboard/your-page/page-form.tsx
+#: src/components/setup/edit-company.tsx
 msgctxt "itemName"
 msgid "Name"
 msgstr "Nazwa"
@@ -1636,7 +1637,7 @@ msgstr "Zmień dowolną lekcję"
 #: src/components/dashboard/home-cards.tsx
 msgctxt "qcSwOf"
 msgid "See what people ask"
-msgstr "Zobacz, o co pytają"
+msgstr "Zobacz, o co pytają"
 
 #: src/components/dashboard/home-cards.tsx
 msgctxt "6g-RkT"
@@ -2623,7 +2624,7 @@ msgstr "Wykup subskrypcję, aby używać własnego adresu."
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "ClTZmv"
 msgid "Subscribe to write and change lessons."
-msgstr "Wykup subskrypcję, aby pisać i zmieniać lekcje."
+msgstr "Wykup subskrypcję, aby pisać i zmieniać lekcje."
 
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "vJD_KI"
@@ -2916,7 +2917,7 @@ msgstr "Ta strona jest twoja"
 #: src/components/poster/poster.tsx
 msgctxt "i7PdcD"
 msgid "Scan to learn"
-msgstr "Zeskanuj i ucz się"
+msgstr "Zeskanuj i ucz się"
 
 #: src/components/poster/poster.tsx
 msgctxt "apr6-g"
@@ -2947,7 +2948,7 @@ msgstr "Opublikuj"
 #: src/components/setup/material-list.tsx
 msgctxt "Rkd_93"
 msgid "What customers ask you"
-msgstr "O co pytają klienci"
+msgstr "O co pytają klienci"
 
 #. Under “Writing your academy”: whoever waits can close the page, and gets an email once the courses are written.
 #: src/components/setup/academy-writing.tsx
@@ -2976,7 +2977,7 @@ msgstr "Nie znaleźliśmy pytania, na które możemy odpowiedzieć. Dodaj jeszcz
 #: src/components/setup/add-questions.tsx
 msgctxt "0Gpxvn"
 msgid "One question on each line"
-msgstr "Jedno pytanie w każdej linijce"
+msgstr "Jedno pytanie w każdej linijce"
 
 #. Two example questions, one on each line, in the box where a company types what its customers ask.
 #: src/components/setup/add-questions.tsx
@@ -2995,11 +2996,6 @@ msgctxt "lvutaP"
 msgid "Your company"
 msgstr "Twoja firma"
 
-#: src/components/setup/edit-company.tsx
-msgctxt "HAlOn1"
-msgid "Name"
-msgstr "Nazwa"
-
 #. Names the box with one sentence about what a company offers, such as “Fresh bread, pastries and cookies.”
 #: src/components/setup/edit-company.tsx
 msgctxt "frXzeW"
@@ -3015,7 +3011,7 @@ msgstr "Dokończ później"
 #: src/components/setup/go-live.tsx
 msgctxt "PJUC1X"
 msgid "Free. People learn on their own Zoonk plan."
-msgstr "Bezpłatnie. Klienci uczą się w ramach własnego pakietu Zoonk."
+msgstr "Bezpłatnie. Klienci uczą się w ramach własnego pakietu Zoonk."
 
 #. Title over the web address people will open a company's academy at.
 #: src/components/setup/go-live.tsx
@@ -3034,9 +3030,9 @@ msgctxt "MREOVC"
 msgid "Add something you sell"
 msgstr "Dodaj coś, co sprzedajesz"
 
-#. The button that answers “Is this you?”, under a company's name, logo and what it sells.
+#. [this-is-us] The button that answers “Is this you?”, under a company's name, logo and what it sells.
 #: src/components/setup/is-this-you.tsx
-msgctxt "a5msuh"
+msgctxt "thisIsUs"
 msgid "Yes"
 msgstr "Tak"
 
@@ -3053,11 +3049,11 @@ msgctxt "c5ufq6"
 msgid "What you sell"
 msgstr "Co sprzedajesz"
 
-#. [found-just-now] On a product a company sells: we just found it on the website they added.
+#. On a product a company sells: we just found it on the website they added.
 #: src/components/setup/known-so-far.tsx
-msgctxt "foundJustNow"
-msgid "New"
-msgstr "Nowy"
+msgctxt "PtU0Ta"
+msgid "Just found"
+msgstr "Właśnie znaleziono"
 
 #. Title of a panel with what we found out about a company from the websites and files it gave us.
 #: src/components/setup/known-so-far.tsx
@@ -3081,7 +3077,7 @@ msgstr "Centrum pomocy lub poradniki"
 #: src/components/setup/known-so-far.tsx
 msgctxt "JNCOEe"
 msgid "What customers ask"
-msgstr "O co pytają klienci"
+msgstr "O co pytają klienci"
 
 #: src/components/setup/material-list.tsx
 msgctxt "gH15me"
@@ -3092,13 +3088,13 @@ msgstr "Nie udało się tego odczytać"
 #: src/components/setup/material-list.tsx
 msgctxt "9lkxvm"
 msgid "Show it’s yours and we’ll use it"
-msgstr "Pokaż, że witryna jest twoja, a z niej skorzystamy"
+msgstr "Pokaż, że witryna jest twoja, a z niej skorzystamy"
 
 #. Under a company's website: how many of its products and services we found on it.
 #: src/components/setup/material-list.tsx
 msgctxt "VHwf8i"
 msgid "{count, number} things you sell"
-msgstr "{count, number} produktów i usług w twojej ofercie"
+msgstr "{count, number} produktów i usług w twojej ofercie"
 
 #. Under a website a company added: the one or two products we found on it, such as “Found Halden Bikes”.
 #: src/components/setup/material-list.tsx
@@ -3126,11 +3122,11 @@ msgctxt "m4vqJl"
 msgid "Files"
 msgstr "Pliki"
 
-#. Under “What customers ask you”: how many different questions we have.
+#. [asked-count] Under “What customers ask you”: how many different questions we have.
 #: src/components/setup/material-list.tsx
-msgctxt "UIUcbm"
+msgctxt "askedCount"
 msgid "{count, plural, one {# question} other {# questions}}"
-msgstr "{count, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytań}}"
+msgstr "{count, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytania}}"
 
 #. Says why to add the questions customers ask: the courses answer them.
 #: src/components/setup/material-list.tsx
@@ -3142,13 +3138,13 @@ msgstr "Najpierw odpowiadamy na najczęściej zadawane pytania"
 #: src/components/setup/material-list.tsx
 msgctxt "zf6mCj"
 msgid "Shows people how to use what you sell"
-msgstr "Pokazuje, jak korzystać z tego, co sprzedajesz"
+msgstr "Pokazuje, jak korzystać z tego, co sprzedajesz"
 
 #. Says why to add another website: we find the products sold there too.
 #: src/components/setup/material-list.tsx
 msgctxt "bDK7dM"
 msgid "Adds what you sell there"
-msgstr "Dodaje to, co sprzedajesz w tej witrynie"
+msgstr "Dodaje to, co sprzedajesz w tej witrynie"
 
 #. Examples of files a company can give us to write its courses from.
 #: src/components/setup/material-list.tsx
@@ -3206,13 +3202,13 @@ msgstr "Ktoś inny konfiguruje {website}"
 #: src/components/setup/source-sheet.tsx
 msgctxt "NFYuQq"
 msgid "Is it yours? Show it and we’ll use it."
-msgstr "Czy ta witryna jest twoja? Potwierdź to, a z niej skorzystamy."
+msgstr "Czy ta witryna jest twoja? Potwierdź to, a z niej skorzystamy."
 
 #. Under the address of a company's help center or shop, which its website links to.
 #: src/components/setup/suggested-row.tsx
 msgctxt "C9SxsE"
 msgid "Linked from your website"
-msgstr "Link z twojej witryny"
+msgstr "Link z twojej witryny"
 
 #: src/components/setup/suggested-row.tsx
 msgctxt "jCnGlZ"

@@ -34,9 +34,8 @@ function Facts({ facts }: { facts: { id: string; isNew?: boolean; name: string }
             <span className="text-success-text text-xs">
               {t({
                 description:
-                  "[found-just-now] On a product a company sells: we just found it on the website they added.",
-                id: "foundJustNow",
-                message: "New",
+                  "On a product a company sells: we just found it on the website they added.",
+                message: "Just found",
               })}
             </span>
           )}

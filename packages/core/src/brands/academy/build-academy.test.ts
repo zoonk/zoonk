@@ -242,6 +242,14 @@ describe(getTeamFirstLesson, () => {
       where: { courseId_chapterId: { chapterId: chapter.id, courseId: course.id } },
     });
 
+    // Its lessons don't have names yet.
+    const naming = await prisma.chapterLesson.findMany({ where: { chapterId: chapter.id } });
+    await prisma.chapterLesson.deleteMany({ where: { chapterId: chapter.id } });
+    await prisma.chapter.update({ data: { outlineStatus: "running" }, where: { id: chapter.id } });
+
+    await expect(read(lead.id)).resolves.toMatchObject({ status: "writing" });
+
+    await prisma.chapterLesson.createMany({ data: naming });
     await prisma.lesson.update({ data: { contentStatus: "running" }, where: { id: lessonId } });
 
     await expect(read(lead.id)).resolves.toMatchObject({ status: "writing" });
