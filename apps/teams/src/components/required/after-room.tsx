@@ -35,7 +35,7 @@ function useStillHave(): (what: WhatsLeft, count: number) => string {
         description:
           "How many people who were taught in a room still have the course's lessons to do on a screen.",
         message:
-          "{count, plural, one {# person still has the lessons} other {# people still have the lessons}}",
+          "{count, plural, one {# person still has lessons to do} other {# people still have lessons to do}}",
         values,
       }),
       practice: t({

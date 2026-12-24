@@ -31,10 +31,14 @@ export function partOfDay(day: number): PathPart {
   return day <= LAST_OF_WEEK_ONE ? "weekOne" : "monthOne";
 }
 
-/** By day, then by hour, then as somebody left them. What has no hour goes after what does. */
+/** What has no hour goes after what does. */
+export function compareHours(a: string | null, b: string | null): number {
+  return (a ?? "24:00").localeCompare(b ?? "24:00");
+}
+
+/** By day, then by hour, then as somebody left them. */
 export function sortRows<Row extends { thing: { at: string | null; day: number } }>(
   rows: readonly Row[],
 ): Row[] {
-  const hour = ({ thing }: Row) => thing.at ?? "24:00";
-  return rows.toSorted((a, b) => a.thing.day - b.thing.day || hour(a).localeCompare(hour(b)));
+  return rows.toSorted((a, b) => a.thing.day - b.thing.day || compareHours(a.thing.at, b.thing.at));
 }

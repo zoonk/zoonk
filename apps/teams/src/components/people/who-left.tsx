@@ -39,7 +39,7 @@ function LeftRow({
 
   return (
     <ListRow className="items-center">
-      <ListRowLeading className="opacity-60">
+      <ListRowLeading>
         <PersonAvatar person={person} size="default" />
       </ListRowLeading>
       <ListRowContent>
@@ -49,7 +49,7 @@ function LeftRow({
       <Button
         aria-label={t({
           description: "A button. Puts somebody who left a company back in it.",
-          message: "Bring {name} back",
+          message: "Bring back {name}",
           values: { name: person.name },
         })}
         busy={pending}

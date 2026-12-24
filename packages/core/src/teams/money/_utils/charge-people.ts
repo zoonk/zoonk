@@ -4,6 +4,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { MICROS_PER_CENT } from "../../../brands/billing/_utils/bill-amounts";
 import { countPersonDays, toPeopleCents } from "./people-days";
 import { type MonthStay, listStays, pickMonthStays } from "./teams-bill-settings";
+import { TEAMS_PLAN } from "./teams-plan";
 
 type Plan = Pick<Subscription, "canceledAt" | "endedAt" | "periodEnd" | "provider">;
 
@@ -49,16 +50,40 @@ export function toMonthPeople({
   return { cents: toPeopleCents({ month: period, personCents, personDays }), personDays };
 }
 
+/** A card's plan stops the moment a contract starts, whose first day is that one: it's on the contract alone. */
+async function readPlan(tx: TransactionClient, period: BrandPeriod): Promise<Plan> {
+  const plan = await tx.subscription.findUniqueOrThrow({
+    select: PLAN_END,
+    where: { id: period.subscriptionId },
+  });
+
+  const { endedAt, provider } = plan;
+
+  const contract =
+    provider === "stripe" && endedAt
+      ? await tx.subscription.findFirst({
+          select: { periodStart: true },
+          where: {
+            OR: [{ periodEnd: null }, { periodEnd: { gt: endedAt } }],
+            periodStart: { gt: period.startsAt, lte: endedAt },
+            plan: TEAMS_PLAN.name,
+            provider: "zoonk",
+            referenceId: period.organizationId,
+          },
+        })
+      : null;
+
+  return contract?.periodStart
+    ? { ...plan, endedAt: new Date(contract.periodStart.getTime() - MS_PER_DAY) }
+    : plan;
+}
+
 /** The same, read for one month. Nobody is named. */
 async function countMonthPeople(
   tx: TransactionClient,
   { period }: { period: BrandPeriod },
 ): Promise<{ cents: number; personDays: number }> {
-  const [stays, plan] = await Promise.all([
-    listStays(tx, [period]),
-    tx.subscription.findUniqueOrThrow({ select: PLAN_END, where: { id: period.subscriptionId } }),
-  ]);
-
+  const [stays, plan] = await Promise.all([listStays(tx, [period]), readPlan(tx, period)]);
   return toMonthPeople({ period, plan, stays: pickMonthStays(stays, period) });
 }
 

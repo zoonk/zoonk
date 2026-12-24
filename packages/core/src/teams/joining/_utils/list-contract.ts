@@ -106,7 +106,11 @@ export const NOTHING_MADE: Made = {
   state: "adding",
 };
 
-const sideSchema = z.object({ name: z.string(), team: z.string().nullable() });
+const sideSchema = z.object({
+  email: z.string().nullable(),
+  name: z.string(),
+  team: z.string().nullable(),
+});
 
 /** What a list says of somebody. */
 const readPersonSchema = z.object({
