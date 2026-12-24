@@ -9,6 +9,8 @@ const MAX_WRONG_REPLIES = 3;
 
 const FULL_LINE_WORDS = 3;
 const ENDING = /[.?!…。？！؟।]+$/u;
+const OPENING = /^[¿¡]/u;
+const OPENING_BEFORE = /[¿¡]+$/u;
 const ENDING_NEXT = /^[.?!…。？！؟।]+/u;
 const QUESTION = /[?？؟]\s*$/u;
 const GAP = /\.{2,}|…/u;
@@ -128,10 +130,15 @@ function isRewritten({
   );
 }
 
-/** A correction with its own ending replaces the learner's too, so none is written twice. */
-function endWith({ better, place, said }: { better: string; place: Range; said: string }): number {
-  const next = ENDING_NEXT.exec(said.slice(place.end))?.[0] ?? "";
-  return ENDING.test(better) ? place.end + next.length : place.end;
+/** A correction's own "¿" or ending replaces the learner's, so none is written twice. */
+function toSpan({ better, place, said }: { better: string; place: Range; said: string }): Range {
+  const opening = OPENING_BEFORE.exec(said.slice(0, place.start))?.[0] ?? "";
+  const ending = ENDING_NEXT.exec(said.slice(place.end))?.[0] ?? "";
+
+  return {
+    end: ENDING.test(better) ? place.end + ending.length : place.end,
+    start: OPENING.test(better) ? place.start - opening.length : place.start,
+  };
 }
 
 /**
@@ -170,7 +177,7 @@ function placeQuotes({ quotes, turns }: Pick<Call, "turns"> & { quotes: readonly
       fixes.push(
         ...same.map(({ better, why }, index) => {
           const place = open[index] ?? { end: 0, start: 0 };
-          return { better, end: endWith({ better, place, said }), start: place.start, why };
+          return { better, why, ...toSpan({ better, place, said }) };
         }),
       );
     }

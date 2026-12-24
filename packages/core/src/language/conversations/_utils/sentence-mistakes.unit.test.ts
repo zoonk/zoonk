@@ -79,6 +79,14 @@ describe(listSentenceMistakes, () => {
     expect(rightReplies(turns, [correction(null, "in", "on")])).toStrictEqual([]);
   });
 
+  it("writes a correction's own question marks once", () => {
+    const turns = [character("Soy la doctora Ruiz."), learner("¿Tú es médico?")];
+
+    expect(
+      rightReplies(turns, [correction(2, "¿Tú es médico?", "¿Tú eres médico?")]),
+    ).toStrictEqual([{ correctAnswer: "¿Tú eres médico?", question: "Soy la doctora Ruiz." }]);
+  });
+
   it("leaves out a sentence whose corrections clash", () => {
     const turns = [character("Does she eat fruit?"), learner("She don't likes apples.")];
 
