@@ -107,7 +107,16 @@ async function readReport({ db, now, rowId }: { db: SchoolsDb; now: Date; rowId:
   const { rules } = await readYear(db, yearId);
   const names = new Map(rules.subjects.map(({ key, name }) => [key, name]));
 
-  const lines = shown.flatMap(({ classSubject, comment }) =>
+  const order = rules.subjects.map(({ key }) => key);
+
+  // As the school lists its subjects, since several are often shared at one moment.
+  const listed = shown.toSorted(
+    (one, other) =>
+      order.indexOf(one.classSubject?.subjectKey ?? "") -
+      order.indexOf(other.classSubject?.subjectKey ?? ""),
+  );
+
+  const lines = listed.flatMap(({ classSubject, comment }) =>
     classSubject && comment
       ? [
           {
