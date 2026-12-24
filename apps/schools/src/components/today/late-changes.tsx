@@ -115,7 +115,7 @@ export function LateChangesList({
 
         return (
           <ListRow className="flex-wrap items-center gap-y-3" key={first.id}>
-            <ListRowContent>
+            <ListRowContent className="basis-full sm:basis-0">
               <ListRowTitle>{[first.className, whatIs(first)].join(" · ")}</ListRowTitle>
               {say(group).map((line) => (
                 <p className="text-sm" key={line}>

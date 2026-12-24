@@ -177,7 +177,10 @@ export const seeLateChanges = defineSchoolRead({
   target: ({ schoolId }) => ({ school: schoolId }),
 });
 
-/** Takes it off the list in the same change that answers it, so two people never both do. */
+/**
+ * Takes it off the list in the same change that answers it, so two people never both do. The history shows whose
+ * it was, since `before` is there too.
+ */
 async function takeHeld({
   db,
   id,
@@ -252,7 +255,7 @@ export const keepLateChange = defineSchoolChange({
     });
 
     await deleteHeldPictures(db, [receipt]);
-    return { after: { by }, before: null, output: {} };
+    return { after: { by }, before: {}, output: {} };
   },
   target,
 });
@@ -265,7 +268,7 @@ export const dropLateChange = defineSchoolChange({
   run: async ({ db, may }, { id }) => {
     const { by, receipt } = await takeHeld({ db, id, may });
     await deleteHeldPictures(db, [receipt]);
-    return { after: { by }, before: null, output: {} };
+    return { after: { by }, before: {}, output: {} };
   },
   target,
 });
