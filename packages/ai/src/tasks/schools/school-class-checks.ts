@@ -204,11 +204,17 @@ function findUnaskedParts({
   );
 }
 
-/** The parts only the exercises after the class's own practice. */
-function findLateParts({ worksheet: { exercises } }: ClassQuestions): number[] {
+/** Its order alone never stops a class: it goes back once, as one that's too long does. */
+export function findLateParts({ worksheet: { exercises } }: ClassQuestions): string[] {
   const inClass = new Set(exercises.slice(0, CLASS_EXERCISES).flatMap(({ parts }) => parts));
   const later = exercises.slice(CLASS_EXERCISES).flatMap(({ parts }) => parts);
-  return [...new Set(later)].filter((part) => !inClass.has(part)).toSorted((a, b) => a - b);
+  const late = [...new Set(later)].filter((part) => !inClass.has(part)).toSorted((a, b) => a - b);
+
+  return late.length > 0
+    ? [
+        `The class does the first ${CLASS_EXERCISES} exercises, and none of them practices part ${late.join(", ")}.`,
+      ]
+    : [];
 }
 
 export function findQuestionsProblems({
@@ -221,7 +227,6 @@ export function findQuestionsProblems({
   stage: ContentStage | null;
 }): ClassProblem[] {
   const unasked = findUnaskedParts({ partCount, questions });
-  const late = findLateParts(questions);
   const age = stage === "children" ? "children" : "older";
   const { exercises } = questions.worksheet;
   const { max, min } = EXERCISES[age];
@@ -240,8 +245,6 @@ export function findQuestionsProblems({
   const worksheet = [
     (exercises.length < min || exercises.length > max) &&
       `The worksheet has ${exercises.length} exercises; it needs ${min} or ${max}.`,
-    late.length > 0 &&
-      `The class does the first ${CLASS_EXERCISES} exercises, and none of them practices part ${late.join(", ")}.`,
     unasked.length > 0 && `No question or exercise practices part ${unasked.join(", ")}.`,
     JSON.stringify(questions).includes(EM_DASH) && "The text has an em dash.",
     ...exercises.flatMap(({ figure, items }, index) =>

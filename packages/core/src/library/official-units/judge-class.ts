@@ -6,6 +6,7 @@ import { reviewSchoolClass } from "@zoonk/ai/tasks/schools/review-school-class";
 import {
   findAtHomeProblems,
   findClassProblems,
+  findLateParts,
   findLongTexts,
   findQuestionsProblems,
 } from "@zoonk/ai/tasks/schools/school-class-checks";
@@ -53,15 +54,13 @@ export function checkClass({ draft, input }: Judged): PlanFinding[] {
     swap: null,
   }));
 
-  const long = findLongTexts(plan).map((problem) => ({
-    piece: "plan" as const,
-    problem,
-    reviewer: "code" as const,
-    stops: false,
-    swap: null,
-  }));
+  // Worth writing again once, and never a reason to keep a good class from its teacher.
+  const better = [
+    ...findLongTexts(plan).map((problem) => ({ piece: "plan" as const, problem })),
+    ...findLateParts(questions).map((problem) => ({ piece: "worksheet" as const, problem })),
+  ].map((problem) => ({ ...problem, reviewer: "code" as const, stops: false, swap: null }));
 
-  return [...found, ...long];
+  return [...found, ...better];
 }
 
 function countStops(judged: Judged): number {
