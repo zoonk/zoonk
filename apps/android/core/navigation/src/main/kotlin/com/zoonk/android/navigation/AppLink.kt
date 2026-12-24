@@ -173,7 +173,7 @@ object AppLink {
                     }
 
                     "speaking" -> {
-                        AppRoute.Speaking(task = query["task"], history = fragment == "calls")
+                        AppRoute.Speaking(task = query["task"])
                     }
 
                     "settings" -> {
