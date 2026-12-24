@@ -6871,7 +6871,7 @@ msgstr ""
 #: src/components/messages/new-message-menu.tsx
 msgctxt "k2veDA"
 msgid "Write"
-msgstr ""
+msgstr "Schreiben"
 
 #: src/components/messages/new-message.tsx
 msgctxt "g4R7Jz"
@@ -7154,7 +7154,7 @@ msgstr "Starten"
 #: src/components/tests/use-test-length.ts
 msgctxt "testQuestions"
 msgid "{count, plural, one {# question} other {# questions}}"
-msgstr ""
+msgstr "{count, plural, one {# Frage} other {# Fragen}}"
 
 #: src/components/own-test/test-clock.tsx
 msgctxt "nKFjcP"
@@ -7883,7 +7883,7 @@ msgstr ""
 #: src/components/writing/texts-first-fields.tsx
 msgctxt "G5e8UX"
 msgid "Remove {title}"
-msgstr ""
+msgstr "{title} entfernen"
 
 #: src/components/plan/own-links.tsx
 msgctxt "Bem7D1"
@@ -7894,7 +7894,7 @@ msgstr ""
 #: src/components/plan/own-links.tsx
 msgctxt "e6Ph5-"
 msgid "Address"
-msgstr ""
+msgstr "Adresse"
 
 #. What a link to a page or a video is called.
 #: src/components/plan/own-links.tsx

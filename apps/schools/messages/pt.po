@@ -137,18 +137,18 @@ msgstr "Turmas"
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
 msgctxt "eBNimN"
 msgid "Class record"
-msgstr ""
+msgstr "Diário de classe"
 
 #. [option] Every subject a teacher teaches in a class.
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
 msgctxt "QoGaoN"
 msgid "All subjects"
-msgstr ""
+msgstr "Todas as matérias"
 
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
 msgctxt "iCJbcZ"
 msgid "{count, plural, one {# day without attendance} other {# days without attendance}}"
-msgstr ""
+msgstr "{count, plural, =0 {# dias sem chamada} one {# dia sem chamada} other {# dias sem chamada}}"
 
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
 #: src/components/marks/no-papers.tsx
@@ -2719,7 +2719,7 @@ msgstr "Cancelar"
 #: src/components/attendance/attendance-bar.tsx
 msgctxt "_GrwRF"
 msgid "See who’s missing"
-msgstr ""
+msgstr "Ver quem faltou"
 
 #: src/components/attendance/attendance-day.tsx
 #: src/components/work/give-choices.tsx
@@ -2791,7 +2791,7 @@ msgstr "Por quê…"
 #: src/components/attendance/roll-actions.tsx
 msgctxt "qQXGj-"
 msgid "Use their cards"
-msgstr ""
+msgstr "Usar os cartões dos alunos"
 
 #: src/components/attendance/saved-on-phone.tsx
 msgctxt "2jhMbM"
@@ -4619,7 +4619,7 @@ msgstr "Professores escrevem como cada aluno está indo."
 #: src/components/marks/column-sheets.tsx
 msgctxt "E9KTp4"
 msgid "Habits of work"
-msgstr ""
+msgstr "Hábitos de estudo"
 
 #. The lowest of three words a teacher marks with.
 #. How much of what a teacher reads a text for is in it: nothing so far.
@@ -4930,7 +4930,7 @@ msgstr "Linha {number}"
 #: src/components/grading/skill-reports.tsx
 msgctxt "ib7bXw"
 msgid "Report cards by skill"
-msgstr ""
+msgstr "Boletins por habilidade"
 
 #: src/components/grading/use-grading-change.tsx
 msgctxt "E87DJo"
@@ -6408,12 +6408,12 @@ msgstr "Ver o que falta"
 #: src/components/marks/habits-field.tsx
 msgctxt "qd8m83"
 msgid "Habits of work, one on each line"
-msgstr ""
+msgstr "Hábitos de estudo, um por linha"
 
 #: src/components/marks/habits-field.tsx
 msgctxt "x4ymP9"
 msgid "Works well with others"
-msgstr ""
+msgstr "Trabalha bem com os colegas"
 
 #. How many times one mark counts in the average. {weight} is a number, such as ×2.
 #: src/components/marks/how-made.tsx
@@ -6679,7 +6679,7 @@ msgstr "Não contar"
 #: src/components/marks/skill-sheet.tsx
 msgctxt "rSrcej"
 msgid "What do you grade this term?"
-msgstr ""
+msgstr "O que você avalia neste período?"
 
 #. Over the names of the students who repeat the grade or have more to do, before the school shares how the year ended.
 #: src/components/marks/talk-first.tsx
@@ -7888,13 +7888,13 @@ msgstr "Remover {title}"
 #: src/components/plan/own-links.tsx
 msgctxt "Bem7D1"
 msgid "Add a link"
-msgstr ""
+msgstr "Adicionar um link"
 
 #. The web address of a page or a video.
 #: src/components/plan/own-links.tsx
 msgctxt "e6Ph5-"
 msgid "Address"
-msgstr ""
+msgstr "Endereço"
 
 #. What a link to a page or a video is called.
 #: src/components/plan/own-links.tsx
@@ -8050,7 +8050,7 @@ msgstr "Antes:"
 #: src/components/plan/step-list.tsx
 msgctxt "fYg-Y3"
 msgid "Has a link"
-msgstr ""
+msgstr "Tem um link"
 
 #: src/components/plan/step-list.tsx
 msgctxt "-EzTFR"
@@ -8152,7 +8152,7 @@ msgstr "Retirado do calendário"
 #: src/components/plan/use-plan-links.ts
 msgctxt "rAJHJ7"
 msgid "Link removed"
-msgstr ""
+msgstr "Link removido"
 
 #: src/components/plan/use-plan-reasons.ts
 msgctxt "Skzw3i"
@@ -9056,7 +9056,7 @@ msgstr "escrever comentários, comentários boletim, observações, parecer, par
 #: src/components/search/use-class-words.ts
 msgctxt "0-3bjA"
 msgid "print class diary, class record, record book, print attendance, attendance sheet, print lessons taught, print grades, hand in"
-msgstr ""
+msgstr "diário classe, imprimir diário, livro chamada, lista presença, registro classe, imprimir chamada, frequência, aulas dadas, conteúdo dado, imprimir notas, entregar secretaria"
 
 #. [search-words] What people at a school type to find the page where a teacher gives a class something to do. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
@@ -9098,7 +9098,7 @@ msgstr "imprimir boletins, boletim, boletins, imprimir notas, relatório bimestr
 #: src/components/search/use-class-words.ts
 msgctxt "rqqlAF"
 msgid "lesson plan, class plan, plan class, next class, already taught, covered topics, syllabus"
-msgstr ""
+msgstr "plano aula, planejamento, planejar, planejar aula, preparar aula, dar aula, próxima aula, já dado, conteúdo dado, conteúdos, conteúdo programático"
 
 #. [search-words] What people at a school type to find the page that sets up one class: its subjects, its teachers and when it meets. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
@@ -10583,7 +10583,7 @@ msgstr "Em que município fica?"
 #: src/components/signing/sign-words.tsx
 msgctxt "i2hMHD"
 msgid "It didn’t open. Check the connection and try again."
-msgstr ""
+msgstr "Não abriu. Confira a conexão e tente de novo."
 
 #. On a poster: a country and a code from its curriculum. Keep the code. <em> marks the part on its own line.
 #: src/components/site/home-countries.tsx
@@ -10870,7 +10870,7 @@ msgstr "Grátis"
 #: src/components/site/price-board.tsx
 msgctxt "prices.786C_E"
 msgid "Attendance, grades, report cards and class records"
-msgstr ""
+msgstr "Chamada, notas, boletins e diários de classe"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.kL4Izv"
