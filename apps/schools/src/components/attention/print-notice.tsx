@@ -2,10 +2,10 @@
 
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { Notice } from "@zoonk/print/documents/notice";
-import { getPaper } from "@zoonk/print/paper";
 import { PrintNow } from "@zoonk/print/print-now";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { fillSlot } from "@zoonk/utils/locale";
+import { getPaper } from "@zoonk/utils/paper-size";
 import { type AbsenceNotice } from "./talk-actions";
 
 /** The letter in the school's own language, whatever the reader's. */

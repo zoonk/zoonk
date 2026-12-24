@@ -3,13 +3,17 @@ import { countChoices } from "../work/question-choices";
 import { type ReadTest } from "./hold-test";
 import { tallyQuestion } from "./tally-test";
 
+/** Room to write in, in millimeters. Sheets printed last month are read with these, so they never change. */
+const NUMBER_BOX = 16;
+const WORDS_BOX = 42;
+
 /** What it takes to draw one row or box of a sheet, to read it, and to say how it went at once. */
 const rowSchema = z
   .object({
+    /** The room to write in, in millimeters. Null for one answered with bubbles. */
+    boxHeight: z.int().nullable(),
     /** How many bubbles. None for one answered in writing. */
     choices: z.int(),
-    /** Answered with a number, which needs less room than words. */
-    isNumber: z.boolean(),
     questionId: z.string(),
     /** The right bubble, from the first. Null for writing, or when the key was wrong. */
     right: z.int().nullable(),
@@ -37,10 +41,13 @@ export function toLayouts({ content: { questions, versions } }: ReadTest): TestL
         const { choices: tallied } = tallyQuestion(question, []);
         const right = choices.findIndex((index) => tallied[index]?.isRight);
 
+        // A number needs less room than words.
+        const box = question.format === "numeric" ? NUMBER_BOX : WORDS_BOX;
+
         return [
           {
+            boxHeight: count > 0 ? null : box,
             choices: count,
-            isNumber: question.format === "numeric",
             questionId,
             right: count === 0 || question.everyoneGetsPoints || right === -1 ? null : right,
           },

@@ -3,7 +3,7 @@ import { readBody } from "@/lib/request-input";
 import { printForSchool } from "@/lib/schools/print-for-school";
 import { papersToPrintSchema, readPapersToPrint } from "@zoonk/core/schools/marks/papers-to-print";
 import { ReportCard } from "@zoonk/print/documents/report-card";
-import { getPaper } from "@zoonk/print/paper";
+import { getPaper } from "@zoonk/utils/paper-size";
 
 function printPapers(request: Request) {
   return printForSchool(request, async () => {

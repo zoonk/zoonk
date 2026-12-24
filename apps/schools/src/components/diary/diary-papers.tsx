@@ -1,7 +1,7 @@
 import { type DiaryFacts } from "@zoonk/core/schools/diary/diary-schema";
 import { toDiary } from "@zoonk/core/schools/diary/to-diary";
 import { ClassDiary } from "@zoonk/print/documents/class-diary";
-import { getPaper } from "@zoonk/print/paper";
+import { getPaper } from "@zoonk/utils/paper-size";
 
 /** Each document of a class diary, as its place prints it. */
 export function DiaryPapers({ facts }: { facts: DiaryFacts }) {

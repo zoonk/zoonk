@@ -4,8 +4,8 @@ import { type PublicPlan } from "@zoonk/core/schools/library/public-codes";
 import { speakMath } from "@zoonk/learn/rich-text/math-speech";
 import { useMathWords } from "@zoonk/learn/rich-text/use-spoken-text";
 import { AnswerKey, Worksheet } from "@zoonk/print/documents/worksheet";
-import { getPaper } from "@zoonk/print/paper";
 import { toWorksheetQuestions } from "@zoonk/print/to-questions";
+import { getPaper } from "@zoonk/utils/paper-size";
 import { useExtracted } from "next-intl";
 
 type SheetProps = {
