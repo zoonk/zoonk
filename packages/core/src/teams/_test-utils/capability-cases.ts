@@ -12,9 +12,29 @@ export type CapabilityCase = {
 
 const RUN = ["maya", "victor"] as const;
 const LEAD = ["elena", "leo", ...RUN] as const;
+/** Whoever leads Support, about somebody in it. */
+const THEIR_LEAD = ["leo", ...RUN] as const;
+
+const ROOM = { at: "Albany", by: "Sam Okafor", day: "2026-04-07" };
+
+/** Where the photo of a signed sheet of this company is. */
+export function sheetOf(organizationId: string): string {
+  return `https://files.private.blob.vercel-storage.com/teams/${organizationId}/${randomUUID()}.jpg`;
+}
 
 /** One for each capability of the company's. Without one, the permission test fails. */
 export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
+  addSignedSheet: {
+    can: RUN,
+    input: ({ organizationId, refunds }) => ({
+      sheet: sheetOf(organizationId),
+      workIds: [refunds.workOf("noah")],
+    }),
+  },
+  answerLawQuestion: {
+    can: RUN,
+    input: () => ({ answer: { fact: "takesCards", is: true, kind: "company" } }),
+  },
   bringBackPerson: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },
   changeGroupPeople: {
     can: RUN,
@@ -26,18 +46,56 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ people }) => ({ personId: people.carla.id, role: "learns" }),
     input: ({ people }) => ({ personId: people.noah.id, role: "learns" }),
   },
+  excusePerson: {
+    can: THEIR_LEAD,
+    elsewhere: ({ lifting }) => ({
+      until: "2026-06-01",
+      why: null,
+      workId: lifting.workOf("carla"),
+    }),
+    input: ({ refunds }) => ({
+      until: "2026-06-01",
+      why: "On leave",
+      workId: refunds.workOf("priya"),
+    }),
+  },
   listGroups: { can: LEAD, input: () => ({}) },
   listPeople: {
     can: LEAD,
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),
     input: () => ({}),
   },
+  listRequired: { can: RUN, input: () => ({}) },
   makeGroup: { can: RUN, input: () => ({ name: `Shop ${randomUUID()}` }) },
+  readLawList: { can: RUN, input: () => ({}) },
+  readRequired: { can: LEAD, input: ({ refunds }) => ({ trainingId: refunds.trainingId }) },
+  recordTaught: {
+    can: THEIR_LEAD,
+    elsewhere: ({ lifting, people }) => ({
+      ...ROOM,
+      personIds: [people.carla.id],
+      trainingId: lifting.trainingId,
+    }),
+    input: ({ people, refunds }) => ({
+      ...ROOM,
+      personIds: [people.marcus.id],
+      trainingId: refunds.trainingId,
+    }),
+  },
   renameGroup: {
     can: RUN,
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse"), name: "Warehouse" }),
     input: ({ groupId }) => ({ groupId: groupId("Support"), name: "Support" }),
   },
+  saveLawPart: {
+    can: RUN,
+    input: ({ forklifts, people }) => ({
+      answererId: people.elena.id,
+      trainingId: forklifts.trainingId,
+    }),
+  },
+  seeProofFolder: { can: LEAD, input: () => ({}) },
+  setUpLaws: { can: RUN, input: () => ({ cardIds: ["us-forklifts"] }) },
   // The last owner can't leave, so whoever may ask hears why and the company stays as it was.
   takeOutPerson: { can: RUN, input: ({ people }) => ({ personId: people.victor.id }) },
 };
@@ -70,6 +128,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     review: { moment: 1, note: null, title: "Diane left", tryThis: "Ask what would work." },
   })),
   seeMyPlace: { input: () => ({}), isAboutTheirs: false },
+  seeMyProofFolder: { input: () => ({}), isAboutTheirs: false },
   seeMyWork: {
     input: ({ refunds }, persona) => ({ workId: refunds.workOf(persona) }),
     isAboutTheirs: true,

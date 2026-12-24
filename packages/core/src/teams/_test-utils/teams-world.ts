@@ -217,10 +217,16 @@ export async function makeTeamsWorld() {
     ]),
   });
 
+  /** A law's training that only a person teaches, set up and given to nobody. */
+  const forklifts = await db.teamsTraining.create({
+    data: { cardId: "us-forklifts", state: "ready", title: "Forklifts" },
+  });
+
   return {
     ...company,
     /** Runs as one of its people. */
     as: <T>(persona: Persona, run: () => Promise<T>) => signedInAs(people[persona].userId, run),
+    forklifts: { trainingId: forklifts.id },
     groupId,
     lifting,
     people,
