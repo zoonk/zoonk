@@ -572,6 +572,7 @@
       "files": [
         "packages/core/src/practice/_utils/claim-free-practice.ts",
         "packages/core/src/practice/forget-old-practice.ts",
+        "packages/core/src/practice/join-colleague.ts",
         "packages/core/src/practice/team-topics.ts",
         "packages/core/src/practice/test-situation.ts",
         "packages/core/src/teams/access/find-company.ts",

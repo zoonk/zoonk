@@ -6,6 +6,7 @@ import { defineOwnRead } from "../teams/access/define-teams-capability";
 import { type OwnDb } from "../teams/access/own-db";
 import { readTimeZone } from "../teams/lessons/returns";
 import { readWhoAsked } from "./asked-to-show";
+import { readColleagueCode } from "./colleague-code";
 import { listComingBack } from "./coming-back";
 import { getPracticeHelp } from "./danger/get-practice-help";
 import {
@@ -99,6 +100,8 @@ export const seePractice = defineOwnRead({
   name: "seePractice",
   output: z.object({
     channel: z.enum(["phone", "chat", "colleague"]),
+    /** What a colleague types on their own phone to be the other side. Null once they did. */
+    code: z.string().nullable(),
     /** The day somebody new comes about the same thing. */
     comesBack: z.object({ day: z.date(), today: z.date() }).nullable(),
     end: endSchema.nullable(),
@@ -118,22 +121,28 @@ export const seePractice = defineOwnRead({
       }),
     ),
     offer: z.string(),
+    /** The colleague on the other phone. */
+    partner: z.string().nullable(),
     person: z.object({ about: z.string(), name: z.string(), relation: z.string() }),
+    side: z.enum(["answer", "play"]).nullable(),
     situationId: z.string().nullable(),
     story: z.string(),
     title: z.string(),
+    /** The situation they wrote and are only trying. */
+    tryOf: z.string().nullable(),
     /** Who gave it and asked to be shown one. */
     whoAsked: z.string().nullable(),
     workId: z.string().nullable(),
   }),
   run: async ({ db, now }, { runId }) => {
     const [open, company] = await Promise.all([readRun(db, runId), db.teamsCompany.findFirst()]);
-    const { danger } = open.result;
-    const { isHard, language, scene } = open.page;
+    const { danger, partner } = open.result;
+    const { isHard, language, scene, side = null, tryOf = null } = open.page;
     const { goals, offer, person, story, title } = scene;
 
     return {
       channel: open.run.channel,
+      code: partner ? null : readColleagueCode({ now, run: open.run }),
       comesBack: await readComesBack({ db, now, situationId: open.run.situationId }),
       end: readEnd(open),
       goals,
@@ -142,10 +151,13 @@ export const seePractice = defineOwnRead({
       language,
       lines: open.lines,
       offer,
+      partner: partner?.name ?? null,
       person,
+      side,
       situationId: open.run.situationId,
       story,
       title,
+      tryOf,
       whoAsked: await readWhoAsked(db, open.run.workId),
       workId: open.run.workId,
     };

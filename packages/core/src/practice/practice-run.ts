@@ -12,9 +12,14 @@ export const runPageSchema = z.object({
   isHard: z.boolean(),
   language: z.string(),
   scene: practiceSceneSchema,
+  /** Of two colleagues, whether this one answers or plays the other person. */
+  side: z.enum(["answer", "play"]).optional(),
+  /** The situation somebody who writes it was trying. The run itself names none, so it's on nobody's list. */
+  tryOf: uuidSchema().optional(),
 });
 
 export type RunPage = z.infer<typeof runPageSchema>;
+export type PracticeSide = NonNullable<RunPage["side"]>;
 
 type PracticeLine = TeamsRow<"PracticeLine">;
 export type PracticeRun = TeamsRow<"PracticeRun">;
@@ -47,6 +52,8 @@ export const runResultSchema = z.object({
   counts: z.boolean().default(false),
   danger: z.enum(PRACTICE_DANGERS).nullable().default(null),
   leaves: z.enum(["agreed", "fedUp", "outOfTime"]).nullable().default(null),
+  /** The colleague on the other phone, and their own run. Forgotten when it ends. */
+  partner: z.object({ name: z.string(), runId: uuidSchema() }).nullable().default(null),
   review: reviewSchema.nullable().default(null),
   /** Whoever claimed the review and when, so two pages open at once pay for one. */
   reviewClaimedAt: z.number().nullable().default(null),

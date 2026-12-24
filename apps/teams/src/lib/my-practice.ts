@@ -1,5 +1,6 @@
 import "server-only";
 import { seeWhatToShow } from "@zoonk/core/practice/asked-to-show";
+import { seeColleagueInvite } from "@zoonk/core/practice/join-colleague";
 import { listMyPractices, seeSituation } from "@zoonk/core/practice/list-practices";
 import { seeColleaguePart } from "@zoonk/core/practice/play-colleague";
 import { seePractice } from "@zoonk/core/practice/see-practice";
@@ -82,4 +83,9 @@ export async function getSituationPage({
 export async function getTeamPractice(company: string) {
   "use cache: private";
   return askTeams(seeTeamPractice, { company, input: {} });
+}
+
+export async function getColleagueInvite({ code, company }: { code: string; company: string }) {
+  "use cache: private";
+  return askOwn(seeColleagueInvite, { company, input: { code } });
 }

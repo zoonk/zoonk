@@ -113,12 +113,14 @@ export const startPractice = defineOwnChange({
   input: z.strictObject({
     channel: z.enum(["phone", "chat", "colleague"]),
     isHard: z.boolean(),
+    /** With a colleague: whether this one answers or plays the other person. */
+    side: z.enum(["answer", "play"]).default("answer"),
     situationId: uuidSchema(),
     workId: uuidSchema().nullable(),
   }),
   name: "startPractice",
   output: z.object({ runId: uuidSchema() }),
-  run: async ({ actor, db, now, tx }, { channel, isHard, situationId, workId }) => {
+  run: async ({ actor, db, now, tx }, { channel, isHard, side, situationId, workId }) => {
     const situation = await db.teamsSituation.findFirst({
       where: { id: situationId, state: "ready" },
     });
@@ -148,11 +150,12 @@ export const startPractice = defineOwnChange({
       page: {
         isHard,
         language,
-        // Two phones each open their own, so together both keep the one name the page has.
+        // Whoever joins gets this same scene, so together both keep the one name the page has.
         scene:
           channel === "colleague"
             ? pickScene({ page, timesBefore })
             : pickNextScene({ language, page, timesBefore }),
+        ...(channel === "colleague" && { side }),
       },
       tx,
     });

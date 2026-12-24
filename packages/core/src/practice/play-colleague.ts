@@ -4,7 +4,7 @@ import { defineOwnRead } from "../teams/access/define-teams-capability";
 import { notThere } from "../teams/access/teams-answer";
 import { readRun } from "./practice-run";
 
-/** What somebody who plays the other person needs in their hand, secrets included. Only for one with a colleague. */
+/** What somebody who plays the other person needs in their hand, secrets included. Only for whoever took that side. */
 export const seeColleaguePart = defineOwnRead({
   input: z.strictObject({ runId: uuidSchema() }),
   name: "seeColleaguePart",
@@ -21,7 +21,7 @@ export const seeColleaguePart = defineOwnRead({
   run: async ({ db }, { runId }) => {
     const { page, run } = await readRun(db, runId);
 
-    if (run.channel !== "colleague") {
+    if (run.channel !== "colleague" || page.side !== "play") {
       return notThere();
     }
 

@@ -4,6 +4,11 @@ import { defineTeamsRead } from "../teams/access/define-teams-capability";
 import { readToday } from "../teams/results/_utils/read-today";
 import { hardTopicsSchema } from "./hard-topics";
 
+const hardTopicSchema = hardTopicsSchema.element.extend({
+  /** The course that has this conversation, which can explain it better. */
+  trainingId: uuidSchema().nullable(),
+});
+
 /**
  * For a lead: how many of the people they reach have practiced each thing they were given. Never who hasn't, how
  * it went or how often.
@@ -14,7 +19,7 @@ export const seeTeamPractice = defineTeamsRead({
   needs: "leads",
   output: z.object({
     /** What's hard for each team of five or more, new on Mondays, the hardest first. */
-    hard: z.array(z.object({ group: z.string(), topics: hardTopicsSchema })),
+    hard: z.array(z.object({ group: z.string(), topics: z.array(hardTopicSchema) })),
     situations: z.array(
       z.object({ done: z.int(), given: z.int(), id: uuidSchema(), title: z.string() }),
     ),
@@ -22,7 +27,7 @@ export const seeTeamPractice = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ db, now }) => {
-    const [works, topics, today] = await Promise.all([
+    const [works, topics, trainings, today] = await Promise.all([
       db.teamsWork.findMany({
         include: { situation: { select: { title: true } } },
         where: { kind: "situation" },
@@ -32,17 +37,32 @@ export const seeTeamPractice = defineTeamsRead({
         orderBy: { week: "desc" },
         where: { groupId: { not: null }, kind: "hardPractice" },
       }),
+      db.teamsTraining.findMany({
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        select: { id: true, situation: { select: { title: true } } },
+        where: { situationId: { not: null }, state: "ready" },
+      }),
       readToday(db, now),
     ]);
 
     const newest = [...Map.groupBy(topics, ({ groupId }) => groupId).values()];
+
+    const findCourse = (title: string) =>
+      trainings.find(({ situation }) => situation?.title === title)?.id ?? null;
 
     const given = Map.groupBy(works, ({ situationId }) => situationId);
 
     return {
       hard: newest.flatMap(([latest]) =>
         latest?.group
-          ? [{ group: latest.group.name, topics: hardTopicsSchema.parse(latest.topics) }]
+          ? [
+              {
+                group: latest.group.name,
+                topics: hardTopicsSchema
+                  .parse(latest.topics)
+                  .map((topic) => ({ ...topic, trainingId: findCourse(topic.title) })),
+              },
+            ]
           : [],
       ),
       situations: [...given].flatMap(([id, ofIt]) =>

@@ -97,7 +97,7 @@ export const listMyPractices = defineOwnRead({
 
     const mine = runs.flatMap(({ copiedFromId, id, page, situationId }) => {
       const own = situationId || copiedFromId ? undefined : runPageSchema.safeParse(page).data;
-      return own ? [{ runId: id, title: own.scene.title }] : [];
+      return own && !own.tryOf ? [{ runId: id, title: own.scene.title }] : [];
     });
 
     return {

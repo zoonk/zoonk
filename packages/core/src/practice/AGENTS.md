@@ -8,6 +8,12 @@ Somebody at work practices a hard conversation with a made-up person, by chat, b
 - **Who speaks is never sent the limit,** and gets what's hidden only once the rules open it. So she can't know why an offer fails: `misses` says what's wrong with it (the thing, the day, the cost, not being sure). Without it she makes a reason up, and somebody good fixes the wrong thing.
 - **A yes needs an offer that fits, an answer to a doubt and, where `needsAsking` is on, a question.** Take one away and somebody wins with "it's fine", or by reciting everything on the page.
 
+## Whose a practice is
+
+- **A try** ([try-situation.ts](try-situation.ts)) is whoever writes a situation talking to it first. Its run names no situation, only `page.tryOf`, so no list, count, topic or work of the company's can have it. Read `tryOf` before you show or count a run with no situation.
+- **With a colleague,** each person has a run of their own with no words in it, and [join-colleague.ts](join-colleague.ts) copies the first one's page to the second, on the other side. The code comes from the run's id and lives an hour, so nothing keeps it. Each run holds the other's name only until it ends.
+- **A hint** ([practice-hint.ts](practice-hint.ts)) is the first of the three goals still to do, only when they ask. Our rules pick it, so it needs no model. Whoever starts hard gets none.
+
 ## What a mark means
 
 - `asked` finds something out about the other person. A choice between two offers isn't a question.

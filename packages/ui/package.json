@@ -38,6 +38,7 @@
     "./lib/overlay-actions": "./src/lib/overlay-actions.ts",
     "./lib/palette-on-demand": "./src/lib/palette-on-demand.ts",
     "./lib/pinned-top": "./src/lib/pinned-top.ts",
+    "./lib/qr-runs": "./src/lib/qr-runs.ts",
     "./lib/scroll-behavior": "./src/lib/scroll-behavior.ts",
     "./lib/scroll-overflow": "./src/lib/scroll-overflow.ts",
     "./lib/shortcuts": "./src/lib/shortcuts.ts",
@@ -73,7 +74,8 @@
     "input-otp": "1.5.0",
     "marked": "18.4.2",
     "oxc-parser": "0.163.0",
-    "oxc-resolver": "11.25.0"
+    "oxc-resolver": "11.25.0",
+    "qr": "0.7.2"
   },
   "devDependencies": {
     "@tailwindcss/typography": "0.5.20",

@@ -111,7 +111,6 @@ export async function dropLineAction(sent: Unchecked<z.infer<typeof lineSchema>>
   return dropped.status === "ready" ? null : FAILED;
 }
 
-/** Each of two colleagues opens their own side, on their own phone. */
 export async function startColleagueAction(sent: Unchecked<z.infer<typeof colleagueSchema>>) {
   const parsed = colleagueSchema.safeParse(sent);
 
@@ -123,11 +122,11 @@ export async function startColleagueAction(sent: Unchecked<z.infer<typeof collea
 
   const started = await changeOwn(startPractice, {
     company,
-    input: { channel: "colleague", isHard, situationId, workId },
+    input: { channel: "colleague", isHard, side, situationId, workId },
   });
 
   return started.status === "ready"
-    ? goTo({ company, path: `/practice/run/${started.data.runId}?side=${side}` })
+    ? goTo({ company, path: `/practice/run/${started.data.runId}` })
     : FAILED;
 }
 
