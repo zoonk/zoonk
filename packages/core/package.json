@@ -1166,6 +1166,7 @@
     "./teams/giving/preview-giving": "./src/teams/giving/preview-giving.ts",
     "./teams/giving/see-giving": "./src/teams/giving/see-giving.ts",
     "./teams/giving/see-group": "./src/teams/giving/see-group.ts",
+    "./teams/giving/send-to-chat": "./src/teams/giving/send-to-chat.ts",
     "./teams/giving/stop-giving": "./src/teams/giving/stop-giving.ts",
     "./teams/jobs": "./src/teams/jobs.ts",
     "./teams/joining/answer-people": "./src/teams/joining/answer-people.ts",

@@ -75,15 +75,16 @@ export function SendToChat({
       () =>
         sendToChatAction({
           company: company.address,
-          // Whoever sends it doesn't come in by the link.
-          people: people - 1,
-          teamName: t({
-            description:
-              "The name a small company's one team gets when its owner sends the first link to a group chat.",
-            message: "Team",
-          }),
-          title: sending.title,
-          what: sending.what,
+          input: {
+            // Whoever sends it doesn't come in by the link.
+            maxPeople: people - 1,
+            teamName: t({
+              description:
+                "The name a small company's one team gets when its owner sends the first link to a group chat.",
+              message: "Team",
+            }),
+            what: sending.what,
+          },
         }),
       {
         onReady: ({ endsAt, path }) =>

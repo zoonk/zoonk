@@ -104,6 +104,7 @@ export const SILENT_KINDS: readonly string[] = [
   "claimSituation",
   "markLessonRead",
   "openProposalPart",
+  "sendToChat",
   "startPastTraining",
   "startPeopleList",
 ];
