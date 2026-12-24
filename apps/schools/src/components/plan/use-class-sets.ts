@@ -1,5 +1,3 @@
-"use client";
-
 import { type PlanContent } from "@zoonk/core/schools/library/plan-content";
 import { countGroups, listClassSets } from "@zoonk/core/schools/teaching/class-sets";
 import { useExtracted } from "next-intl";

@@ -24,6 +24,12 @@ test("a class goes from what's next to paper in four taps, and is there to teach
 
   await expect(page.getByRole("heading", { name: "Item 1" })).toBeVisible();
 
+  // Looked at before it's planned, it's for nobody's class yet, so nothing is counted.
+  await page.getByRole("link", { name: /Fold and compare/u }).click();
+
+  await expect(page.getByText("In pairs One folds, the other marks.")).toBeVisible();
+
+  await page.getByRole("link", { name: "Item 1" }).click();
   await page.getByRole("link", { name: /^Plan it for/u }).click();
   await page.getByRole("button", { name: "Print" }).click();
 

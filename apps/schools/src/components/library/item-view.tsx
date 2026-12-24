@@ -102,7 +102,7 @@ export function ItemView({ page, standing }: { page: LibraryPage; standing: Reac
         <div className="flex min-w-0 flex-col gap-9">
           <OfficialText item={item} />
           <ReadyList {...page} />
-          {wait && <NotWritten isWriting={item.isWriting} wait={wait} />}
+          {wait && <NotWritten isWriting={item.isWriting && !task} wait={wait} />}
           <div className="flex flex-col gap-3 empty:hidden">
             {(plan ?? task) && <WrittenWith sources={plan?.content.sources ?? []} />}
             <OfficialCredit item={item} />
