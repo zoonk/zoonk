@@ -461,11 +461,12 @@ describe(teamsJobWorkflow, () => {
 
     await teamsJobWorkflow(job);
 
-    // An earlier look saw it taught, and nobody knows whether it still is: a person says.
+    // What nobody read is a rule in its own words. An earlier look saw the other one taught, and nobody knows
+    // whether it still is. A person says what to do with both.
     await expect(readTraining()).resolves.toStrictEqual({
       going: [],
       owed: { check: null, reading: null },
-      states: ["open"],
+      states: ["open", "open"],
     });
 
     await owe("check");

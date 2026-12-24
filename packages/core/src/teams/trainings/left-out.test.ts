@@ -419,27 +419,37 @@ describe("what a course leaves out of its documents", () => {
     await expect(press()).resolves.toBe(0);
     await expect(openChangedCourses(changed)).resolves.toStrictEqual([course]);
 
-    const listed = await listPointBatches(course);
+    const before = await listPointBatches(course);
 
     // It changes again while the pages listed before are read.
     await openChangedCourses(changed);
-    await savePoints({ ...listed, course, found: [], unread: [] });
+    await savePoints({ ...before, course, found: [], unread: [] });
 
     await expect(readOwed()).resolves.toMatchObject({ reading: expect.any(String) });
     await expect(listOwedCourses(organizationId)).resolves.toStrictEqual([course]);
     await expect(press()).resolves.toBe(1);
 
+    const page = "Another page, that no model can read.";
+
     await prisma.source.updateMany({
-      data: { extractedText: "Another page, that no model can read." },
+      data: { extractedText: page },
       where: { organizationId, title: "Refund policy.pdf" },
     });
 
-    const { batches, ...read } = await listPointBatches(course);
-    await savePoints({ ...read, course, found: [], unread: batches.flat() });
+    const readWithNoModel = async () => {
+      const { batches, ...listed } = await listPointBatches(course);
+      const unread = batches.flat().filter(({ sourceId }) => sourceId !== null);
+      await savePoints({ ...listed, course, found: [], unread });
+      return unread.length;
+    };
 
+    await expect(readWithNoModel()).resolves.toBe(1);
     await expect(readOwed()).resolves.toMatchObject({ reading: null });
-    // Nobody knows that the page stopped saying them.
+    // It isn't paid for again, as when another page changes.
+    await expect(readWithNoModel()).resolves.toBe(0);
+    // Nobody knows that it stopped saying the others, and a person decides on the page itself.
     await expect(world.db.teamsPoint.count({ where: { trainingId, words: "" } })).resolves.toBe(0);
+    await expect(listOpen(world, trainingId)).resolves.toMatchObject([{ words: page }, {}, {}, {}]);
 
     await prisma.subscription.updateMany({
       data: { endedAt: new Date(), status: "canceled" },

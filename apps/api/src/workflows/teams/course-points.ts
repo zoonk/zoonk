@@ -29,27 +29,44 @@ const MAX_LOOKS = 10;
 type PointsInput = { analytics?: ContentAnalytics; course: PointCourse };
 type Reading = Parameters<typeof readPointBatchStep>[0];
 
-/** Somebody asks again for a new course that couldn't be read. A written one never stays closed for one page. */
-async function readBatch({ isAgain, ...reading }: Reading & { isAgain: boolean }) {
+/** Null when no model can read them, however often they're asked. */
+async function readPages(reading: Reading) {
   try {
-    return { found: await readPointBatchStep(reading), unread: [] };
+    return await readPointBatchStep(reading);
   } catch (error) {
-    if (!isAgain || !isUnusableOutput(error)) {
+    if (!isUnusableOutput(error)) {
       throw error;
     }
 
-    await reportFromWorkflow("No model could read a page a course's document changed", { error });
-    return { found: [], unread: reading.batch.map(({ page, sourceId }) => ({ page, sourceId })) };
+    await reportFromWorkflow("No model could read a document's pages for their rules", { error });
+    return null;
   }
 }
 
-export async function readCoursePoints({
-  analytics,
-  course,
-  isAgain = false,
-}: PointsInput & { isAgain?: boolean }): Promise<void> {
+/** One page is enough to lose the whole lot, so then each is read alone. */
+async function readBatch({ batch, ...run }: Reading) {
+  const together = await readPages({ ...run, batch });
+
+  if (together) {
+    return { found: together, unread: [] };
+  }
+
+  const alone = await Promise.all(
+    batch.map(async (page) => ({
+      found: batch.length > 1 ? await readPages({ ...run, batch: [page] }) : null,
+      page,
+    })),
+  );
+
+  return {
+    found: alone.flatMap(({ found }) => found ?? []),
+    unread: alone.flatMap(({ found, page }) => (found ? [] : [page])),
+  };
+}
+
+export async function readCoursePoints({ analytics, course }: PointsInput): Promise<void> {
   const { workflowRunId } = getWorkflowMetadata();
-  const run = { analytics, course, isAgain, workflowRunId };
+  const run = { analytics, course, workflowRunId };
 
   await repeatUntil({
     done: (unread) => unread === 0,
@@ -58,7 +75,7 @@ export async function readCoursePoints({
     wait: () => sleep(READING_POLL),
   });
 
-  await linkPickedDocumentsStep({ analytics, course, workflowRunId });
+  await linkPickedDocumentsStep(run);
   const { batches, ...listed } = await listPointBatchesStep(course);
   const read = await inWaves(batches, BATCHES_AT_ONCE, (batch) => readBatch({ ...run, batch }));
 
@@ -117,7 +134,7 @@ export async function lookAtCourse({
       const look = await takeLookStep({ ...course, by });
 
       if (look === "reading") {
-        await readCoursePoints({ analytics, course, isAgain: true });
+        await readCoursePoints({ analytics, course });
       }
 
       if (look === "check") {

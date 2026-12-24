@@ -81,6 +81,17 @@ export async function readPointBatch({
   });
 }
 
+/** Enough to know what a page is about, in a list. */
+const OWN_WORDS = 300;
+
+/** A page no model could read is one rule in its own words, which a person adds or leaves out. */
+function toOwnWords({ page, sourceId, text, textHash }: PointPage): FoundPoint {
+  const line = text.replaceAll(/\s+/gu, " ").trim();
+  const start = line.slice(0, OWN_WORDS).replace(/\s\S*$/u, "");
+  const words = line.length > OWN_WORDS ? `${start}…` : line;
+  return { isAboutNeed: true, page, sourceId, textHash, words };
+}
+
 /** A rule nobody taught yet just goes. One a lesson teaches opens, for somebody to say what to do with it. */
 async function settleGone(db: SystemDb, ids: readonly string[]): Promise<void> {
   const gone = { id: { in: [...ids] } };
@@ -118,8 +129,8 @@ async function savePointsInWrite(
     found: readonly FoundPoint[];
     startedAt: string;
     unchanged: readonly Pick<PointPage, "page" | "sourceId" | "textHash">[];
-    /** Pages that changed and no model could read, so what they said before stays. */
-    unread: readonly Pick<PointPage, "page" | "sourceId">[];
+    /** No model could. */
+    unread: readonly PointPage[];
   },
 ): Promise<void> {
   const db = systemDb(tx, organizationId);
@@ -141,13 +152,19 @@ async function savePointsInWrite(
   const known = await db.teamsPoint.findMany({ where: { sourceId: { not: null }, trainingId } });
   const same = new Map(unchanged.map((page) => [`${page.sourceId}:${page.textHash}`, page]));
   const onSamePage = known.filter((point) => same.has(`${point.sourceId}:${point.textHash}`));
-  const missed = new Set(unread.map(({ page, sourceId }) => `${sourceId}:${page}`));
+  const missed = new Map(unread.map((page) => [`${page.sourceId}:${page.page}`, page.textHash]));
+
+  // Nobody knows whether the page still says these, so they stay on it.
+  const stuck = known.flatMap((point) => {
+    const textHash = missed.get(`${point.sourceId}:${point.page}`);
+    return textHash && !onSamePage.includes(point) ? [{ ...point, textHash }] : [];
+  });
+
+  const settled = new Set([...onSamePage, ...stuck].map(({ id }) => id));
 
   const { added, gone, kept, reworded } = reconcilePoints({
-    found,
-    known: known.filter(
-      (point) => !onSamePage.includes(point) && !missed.has(`${point.sourceId}:${point.page}`),
-    ),
+    found: [...found, ...unread.map((page) => toOwnWords(page))],
+    known: known.filter(({ id }) => !settled.has(id)),
   });
 
   const moved = onSamePage.flatMap(({ id, page, sourceId, textHash }) => {
@@ -156,7 +173,7 @@ async function savePointsInWrite(
   });
 
   await Promise.all([
-    ...[...kept, ...moved].map(({ id, page, textHash }) =>
+    ...[...kept, ...moved, ...stuck].map(({ id, page, textHash }) =>
       db.teamsPoint.updateMany({ data: { page, textHash }, where: { id } }),
     ),
     ...reworded.map(({ earlierWords, id, page, textHash, words }) =>
