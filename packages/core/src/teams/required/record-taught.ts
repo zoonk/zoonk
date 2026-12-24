@@ -26,19 +26,28 @@ type Room = {
   db: PeopleDb;
   giverId: string;
   personIds: readonly string[];
+  taughtOn: Date;
   training: { cardId: string | null; id: string };
 };
 
-/** Everybody in the room has something to finish: whoever wasn't given it, or already had it, gets a round now. */
-async function openRound({ db, giverId, personIds, training }: Room): Promise<void> {
+/**
+ * Everybody in the room has something to finish: whoever wasn't given it, or already had it, gets a round now. Not
+ * whoever has it from that same day: it's the same class, sent again because its answer got lost.
+ */
+async function openRound({ db, giverId, personIds, taughtOn, training }: Room): Promise<void> {
   const trainingId = training.id;
 
-  const open = await db.teamsWork.findMany({
+  const have = await db.teamsWork.findMany({
     select: { personId: true },
-    where: { doneOn: null, kind: "training", personId: { in: [...personIds] }, trainingId },
+    where: {
+      OR: [{ doneOn: null }, { taughtOn }],
+      kind: "training",
+      personId: { in: [...personIds] },
+      trainingId,
+    },
   });
 
-  const given = new Set(open.map(({ personId }) => personId));
+  const given = new Set(have.map(({ personId }) => personId));
   const without = personIds.filter((id) => !given.has(id));
 
   if (without.length === 0) {
@@ -148,7 +157,7 @@ export const recordTaught = defineTeamsChange({
       return refuse("notYet");
     }
 
-    await openRound({ db, giverId: actor.personId, personIds: ids, training });
+    await openRound({ db, giverId: actor.personId, personIds: ids, taughtOn, training });
 
     const works = await db.teamsWork.findMany({
       orderBy: { personId: "asc" },

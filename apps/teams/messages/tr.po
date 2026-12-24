@@ -4760,7 +4760,7 @@ msgctxt "teamMonth.hnfcUr"
 msgid "{count, plural, one {# new lesson} other {# new lessons}} × {price}"
 msgstr "{count, plural, one {# yeni ders} other {# yeni ders}} × {price}"
 
-#. On an example bill, beside a switch that turns them off: phone calls people practice with an AI, times about what one costs. Keep it short, since it shares its line. {price} is a price, such as $0.40.
+#. On an example bill, beside a switch that turns them off: phone calls people practice with an AI, times about what one costs. Keep it short, since it shares its line. {price} is a price, such as $0.45.
 #: src/components/month-card.tsx
 msgctxt "teamMonth.P0bE_g"
 msgid "{count, plural, one {# call} other {# calls}} × {price}"

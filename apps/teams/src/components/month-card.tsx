@@ -79,7 +79,7 @@ export function MonthCard({ currency }: { currency: BillCurrency }) {
           <span className="teams-switch">
             {t({
               description:
-                "On an example bill, beside a switch that turns them off: phone calls people practice with an AI, times about what one costs. Keep it short, since it shares its line. {price} is a price, such as $0.40.",
+                "On an example bill, beside a switch that turns them off: phone calls people practice with an AI, times about what one costs. Keep it short, since it shares its line. {price} is a price, such as $0.45.",
               message: "{count, plural, one {# call} other {# calls}} × {price}",
               values: { count: counts.calls, price: price(call) },
             })}

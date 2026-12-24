@@ -397,6 +397,17 @@ describe("a day in the room", () => {
     });
   });
 
+  it("is one class when it’s sent again, as after an answer that got lost", async () => {
+    await expect(
+      get(world, { capability: recordTaught, sent: room(["carla", "elena"]) }),
+    ).resolves.toStrictEqual({
+      done: 0,
+      left: [{ personId: world.people.elena.id, what: "sheet" }],
+    });
+
+    await expect(world.db.teamsWork.count({ where: { trainingId } })).resolves.toBe(2);
+  });
+
   it("isn’t recorded before it happened, or for somebody of another team", async () => {
     await expect(
       ask(world, { capability: recordTaught, sent: { ...room(["carla"]), day: "2099-01-01" } }),
