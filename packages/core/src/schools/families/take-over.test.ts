@@ -183,6 +183,49 @@ describe("what somebody would do to take over a family's page", { timeout: 60_00
       await expect(prisma.schoolSession.count({ where: { schoolId } })).resolves.toBe(0);
     });
 
+    it("reaches the one they had though its messages were turned off right after", async () => {
+      await asMother(() => askNewContact(to()));
+      await asMother(() => passNewContact({ ...to(), code: codeAt(NEW) }));
+
+      await atHome((db) =>
+        db.contact.updateMany({ data: { stoppedAt: new Date() }, where: { address: old } }),
+      );
+
+      // Nor can another one be added over it.
+      await asMother(() => askNewContact({ ...to(), address: "second@example.com" }));
+
+      await expect(
+        asMother(() =>
+          passNewContact({
+            ...to(),
+            address: "second@example.com",
+            code: codeAt("second@example.com"),
+          }),
+        ),
+      ).resolves.toStrictEqual({ reason: "tellingThem", status: "refused" });
+
+      await work();
+
+      expect(mail.to(old)).toHaveLength(1);
+    });
+
+    it("keeps one of two that are taken out at the same moment", async () => {
+      await asMother(() => askNewContact(to()));
+      await asMother(() => passNewContact({ ...to(), code: codeAt(NEW) }));
+      await work();
+
+      const contacts = await listContacts();
+
+      const both = await Promise.all(
+        contacts.map(({ id }) =>
+          asMother(() => changeSchool(removeOwnContact, { contactId: id, personId: childId })),
+        ),
+      );
+
+      expect(both.map(({ status }) => status).toSorted()).toStrictEqual(["ready", "refused"]);
+      await expect(listContacts()).resolves.toHaveLength(1);
+    });
+
     it("never leaves the school with nowhere to write", async () => {
       const [only] = await listContacts();
 
