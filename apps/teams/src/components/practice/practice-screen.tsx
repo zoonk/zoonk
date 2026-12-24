@@ -3,7 +3,8 @@
 import { getCompanyPath } from "@/lib/company-paths";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { useState, useTransition } from "react";
-import { endAction, reviewAction } from "./practice-actions";
+import { endAction, endCallAction, reviewAction } from "./practice-actions";
+import { PracticeCall } from "./practice-call";
 import { PracticeChat } from "./practice-chat";
 import { PracticeEndScreen } from "./practice-end";
 import { PracticeHelp } from "./practice-help";
@@ -11,7 +12,7 @@ import { usePracticeAction } from "./use-practice-action";
 
 type Review = NonNullable<SeenPractice["end"]>["review"];
 
-/** One practice by chat, from its first line to how it ended. The press that ends it also asks for the moment. */
+/** One practice, from its first line to how it ended. The press that ends it also asks for the moment. */
 export function PracticeScreen({
   company,
   practice,
@@ -50,8 +51,31 @@ export function PracticeScreen({
     });
   }
 
+  async function saveCall(lastSaid: string) {
+    const failed = await endCallAction({ company, lastSaid, runId }).catch(() => true);
+
+    if (failed) {
+      return "failed";
+    }
+
+    askForReview();
+    return "saved";
+  }
+
   if (practice.help) {
     return <PracticeHelp exitHref={exitHref} help={practice.help} />;
+  }
+
+  if (!practice.end && practice.channel === "phone") {
+    return (
+      <PracticeCall
+        company={company}
+        exitHref={exitHref}
+        onSave={saveCall}
+        practice={practice}
+        runId={runId}
+      />
+    );
   }
 
   if (!practice.end) {

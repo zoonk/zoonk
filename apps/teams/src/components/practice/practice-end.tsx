@@ -16,10 +16,17 @@ import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ComesBackRow, LessonRow } from "./after-rows";
-import { deleteAction, dropLineAction, goBackAction, startChatAction } from "./practice-actions";
+import {
+  deleteAction,
+  dropLineAction,
+  goBackAction,
+  startCallAction,
+  startChatAction,
+} from "./practice-actions";
 import { PracticeButtons } from "./practice-buttons";
 import { PracticeResult } from "./practice-result";
 import { usePracticeAction } from "./use-practice-action";
+import { useStartCall } from "./use-start-call";
 
 /** How it ended, the moment that turned it, and the way back into that moment. */
 export function PracticeEndScreen({
@@ -41,8 +48,13 @@ export function PracticeEndScreen({
 }) {
   const t = useExtracted();
   const { channel, comesBack, isHard, lines, situationId, whoAsked, workId } = practice;
-  const again = usePracticeAction();
-  const back = usePracticeAction();
+  const isCall = channel === "phone";
+  const byChat = usePracticeAction();
+  const byPhone = useStartCall();
+  const again = isCall ? byPhone : byChat;
+  const backByChat = usePracticeAction();
+  const backByPhone = useStartCall();
+  const back = isCall ? backByPhone : backByChat;
   const drop = usePracticeAction();
   const remove = usePracticeAction();
   const home = getCompanyPath(company, "/practice");
@@ -51,11 +63,13 @@ export function PracticeEndScreen({
 
   const first = lines.find(({ side }) => side === "person")?.position;
 
+  // A call asks for the microphone in this press, so its page starts talking at once.
   // One of their own has no page to start from, so it goes back to its first line.
   const startAgain = (hard: boolean) =>
     again.run(async () => {
       if (situationId) {
-        return startChatAction({ company, isHard: hard, situationId, workId });
+        const start = isCall ? startCallAction : startChatAction;
+        return start({ company, isHard: hard, situationId, workId });
       }
 
       return first === undefined
@@ -113,7 +127,7 @@ export function PracticeEndScreen({
       >
         <ListGroup>
           {end.review?.lesson && <LessonRow company={company} lesson={end.review.lesson} />}
-          {comesBack && <ComesBackRow byPhone={channel === "phone"} {...comesBack} />}
+          {comesBack && <ComesBackRow byPhone={isCall} {...comesBack} />}
           {lines.some(({ side }) => side === "person") && (
             <ListRowLink href={getCompanyPath(company, `/practice/run/${runId}/show`)}>
               <ListRowIcon>

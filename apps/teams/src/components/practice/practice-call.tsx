@@ -1,0 +1,240 @@
+"use client";
+
+import { getFirstName } from "@/lib/first-name";
+import { CALL_MINUTES } from "@zoonk/core/practice/call/call-minutes";
+import { type SeenPractice } from "@zoonk/core/practice/see-practice";
+import { useTaskAsideShown } from "@zoonk/learn/_components/task-header";
+import { CallIntroFooter } from "@zoonk/learn/live-call/call-intro-footer";
+import { CallProblem } from "@zoonk/learn/live-call/call-problem";
+import { DroppedCallScreen } from "@zoonk/learn/live-call/dropped-call-screen";
+import { type LiveCallError } from "@zoonk/learn/live-call/live-call-lifecycle";
+import { LiveCallScreen } from "@zoonk/learn/live-call/live-call-screen";
+import { type CallSummary } from "@zoonk/learn/live-call/live-call-so-far";
+import { type HearLine } from "@zoonk/learn/live-call/use-line-answers";
+import { useCallRuns, useLiveCallRun } from "@zoonk/learn/live-call/use-live-call-run";
+import { TaskFrame } from "@zoonk/learn/shell/task-frame";
+import { Button } from "@zoonk/ui/components/button";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
+import { LockIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useCallback, useMemo, useState } from "react";
+import { CallGoals, CallGoalsCount, CallGoalsRow } from "./call-goals";
+import { connectCall, leaveCall, sendCallLine } from "./call-requests";
+import { takeMicrophone } from "./held-call";
+import { startChatAction } from "./practice-actions";
+import { OtherPerson, QuietLine } from "./practice-parts";
+import { usePracticeAction } from "./use-practice-action";
+
+type Problem = Exclude<LiveCallError, "dropped" | "limit" | "plusRequired">;
+
+type Props = {
+  company: string;
+  exitHref: string;
+  /** Ends the practice, with what the other person said last. */
+  onSave: (lastSaid: string) => Promise<"failed" | "saved">;
+  practice: SeenPractice;
+  runId: string;
+};
+
+/** Nobody's plan has a say in a practice, so its call never stops for one. */
+function toProblem(error: LiveCallError | null): Problem | null {
+  if (error === "dropped") {
+    return null;
+  }
+
+  return error === "limit" || error === "plusRequired" ? "ended" : error;
+}
+
+/** The same practice in writing, for whoever can't talk now or would rather not. */
+function ByChat({ company, practice }: Pick<Props, "company" | "practice">) {
+  const t = useExtracted();
+  const chat = usePracticeAction();
+  const { isHard, situationId, workId } = practice;
+
+  return (
+    situationId && (
+      <Button
+        busy={chat.isBusy}
+        className="max-lg:flex-1"
+        onClick={() => chat.run(() => startChatAction({ company, isHard, situationId, workId }))}
+        size="xl"
+        variant="outline"
+      >
+        {t("By chat")}
+      </Button>
+    )
+  );
+}
+
+function usePracticeTask({
+  company,
+  onGoals,
+  runId,
+}: {
+  company: string;
+  onGoals: (goalsDone: boolean[]) => void;
+  runId: string;
+}) {
+  const hearLine: HearLine = useCallback(
+    (line) => sendCallLine({ ...line, company, onGoals, runId }),
+    [company, onGoals, runId],
+  );
+
+  const actions = useMemo(
+    () => ({
+      connect: () => connectCall({ company, runId }),
+      end: (connectionId: string) => leaveCall({ company, connectionId, runId }),
+    }),
+    [company, runId],
+  );
+
+  return { actions, task: { hearLine, hiding: "drops", minutes: CALL_MINUTES } as const };
+}
+
+function CallRun({
+  company,
+  exitHref,
+  goalsDone,
+  onGoals,
+  onRestart,
+  onSave,
+  practice,
+  run: { earlier, startWith },
+  runId,
+  tappedAudio,
+}: Props & {
+  goalsDone: boolean[];
+  onGoals: (goalsDone: boolean[]) => void;
+  onRestart: ReturnType<typeof useCallRuns>["restart"];
+  run: ReturnType<typeof useCallRuns>["run"];
+  tappedAudio?: NonNullable<ReturnType<typeof takeMicrophone>>;
+}) {
+  const t = useExtracted();
+  const isAsideShown = useTaskAsideShown();
+  const { goals, isHard, language, offer, person, story, title } = practice;
+  const name = getFirstName(person.name);
+  const { actions, task } = usePracticeTask({ company, onGoals, runId });
+
+  const save = useCallback(
+    ({ turns }: CallSummary) => {
+      const last = turns.at(-1);
+      return onSave(last?.speaker === "character" ? last.text : "");
+    },
+    [onSave],
+  );
+
+  const { call, dropped, end, ending, onIntro, retry, saveRefused, start } = useLiveCallRun({
+    actions,
+    earlier,
+    onRestart,
+    save,
+    startWith,
+    tappedAudio,
+    task,
+  });
+
+  const secondary = <ByChat company={company} practice={practice} />;
+
+  if (dropped) {
+    return (
+      <DroppedCallScreen
+        dropped={dropped}
+        microphoneProblem={call.microphoneProblem}
+        name={name}
+        onEnd={end}
+        onRetry={retry}
+        onStart={start}
+        refusal={null}
+        title={title}
+      />
+    );
+  }
+
+  if (onIntro) {
+    return (
+      <TaskFrame
+        exitHref={exitHref}
+        footer={
+          <CallIntroFooter
+            callsCharacter={false}
+            microphoneProblem={call.microphoneProblem}
+            name={name}
+            onStart={start}
+            secondary={secondary}
+            start="idle"
+          />
+        }
+        headerTitle={title}
+      >
+        <h1 className="text-title text-balance">{title}</h1>
+        <OtherPerson name={person.name} relation={person.relation} />
+        <p className="text-reading leading-relaxed">
+          {story} {offer}
+        </p>
+        <QuietLine icon={<LockIcon aria-hidden="true" />}>
+          {t("Only you hear this. {name} is an AI.", { name })}
+        </QuietLine>
+      </TaskFrame>
+    );
+  }
+
+  const problem = saveRefused ? "ended" : toProblem(ending ? null : call.error);
+
+  if (problem) {
+    return (
+      <CallProblem
+        error={problem}
+        exitHref={exitHref}
+        onRetry={retry}
+        secondary={secondary}
+        title={title}
+      />
+    );
+  }
+
+  const shown = isHard ? null : { done: goalsDone, goals };
+
+  return (
+    <LiveCallScreen
+      above={shown && !isAsideShown && <CallGoalsRow {...shown} />}
+      aside={
+        shown
+          ? {
+              children: <CallGoals {...shown} />,
+              label: t("Call goals"),
+              meta: <CallGoalsCount {...shown} />,
+              title: t("Call goals"),
+            }
+          : undefined
+      }
+      call={call}
+      character={{ detail: person.relation, name }}
+      ending={ending}
+      language={language}
+      onEnd={end}
+      saving={t("One moment…")}
+      timedMinutes={CALL_MINUTES}
+      tip={shown?.goals.find((_goal, index) => !goalsDone[index]) ?? null}
+      title={title}
+    />
+  );
+}
+
+/** Somebody who wants something, on the phone. Our rules hear every line while they answer it. */
+export function PracticeCall(props: Props) {
+  const tappedAudio = useFirstValue(takeMicrophone);
+  const { restart, run } = useCallRuns(tappedAudio ? "call" : "intro");
+  const [goalsDone, setGoalsDone] = useState<boolean[]>([]);
+
+  return (
+    <CallRun
+      {...props}
+      goalsDone={goalsDone}
+      key={run.attempt}
+      onGoals={setGoalsDone}
+      onRestart={restart}
+      run={run}
+      tappedAudio={tappedAudio ?? undefined}
+    />
+  );
+}
