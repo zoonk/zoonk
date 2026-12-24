@@ -1,4 +1,5 @@
-import { type PlaceFile, type Source } from "../place-schema";
+import { type PlaceFile } from "../place-file-schema";
+import { type Source } from "../place-schema";
 import { numberedGrades } from "./numbered-grades";
 
 const READ_ON = "2026-12-23";
@@ -219,6 +220,22 @@ export const UNITED_STATES: PlaceFile = {
       step: 1,
     },
   ],
+  // Suggested, never set: each school or its state decides.
+  skillReports: {
+    for: ["elementary"],
+    levels: [
+      { key: "beginning", label: { en: "Beginning", es: "Inicial" }, value: 1 },
+      { key: "developing", label: { en: "Developing", es: "En desarrollo" }, value: 2 },
+      { key: "proficient", label: { en: "Proficient", es: "Logrado" }, value: 3 },
+      { key: "advanced", label: { en: "Advanced", es: "Avanzado" }, value: 4 },
+    ],
+    pass: "developing",
+    source: {
+      at: "Hawaiʻi State Department of Education, Assessment, Evaluation and Reporting",
+      readOn: "2026-12-24",
+      url: "https://learningdesign.hawaiipublicschools.org/instruction-assessment/assessment-evaluation-and-reporting",
+    },
+  },
   stages: [
     {
       grades: [

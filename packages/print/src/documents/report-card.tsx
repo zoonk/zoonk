@@ -13,8 +13,46 @@ type ReportCardProps = DocumentProps & {
   rows: { label: string; values: string[] }[];
   school: School;
   signatures: string[];
+  /** The terms its skills' levels are of. */
+  skillColumns: string[];
+  /** Where each official skill has a level: one table, with a heading for each subject. */
+  skills: { heading: string; rows: { label: string; values: string[] }[] }[];
   student: string;
 };
+
+function Skills({ columns, groups }: { columns: string[]; groups: ReportCardProps["skills"] }) {
+  return (
+    <table data-slot="skills">
+      <thead>
+        <tr>
+          <td />
+          {columns.map((column) => (
+            <th key={column} scope="col">
+              {column}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      {groups.map(({ heading, rows }) => (
+        <tbody key={heading}>
+          <tr>
+            <th colSpan={columns.length + 1} scope="rowgroup">
+              {heading}
+            </th>
+          </tr>
+          {rows.map(({ label, values }) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              {values.map((value, index) => (
+                <td key={columns[index]}>{value}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      ))}
+    </table>
+  );
+}
 
 export function ReportCard({
   columns,
@@ -25,6 +63,8 @@ export function ReportCard({
   rows,
   school,
   signatures,
+  skillColumns,
+  skills,
   student,
   ...document
 }: ReportCardProps) {
@@ -64,6 +104,7 @@ export function ReportCard({
           </tbody>
         </table>
       )}
+      {skills.length > 0 && <Skills columns={skillColumns} groups={skills} />}
       {facts.length > 0 && (
         <ul data-slot="facts">
           {facts.map(({ label, value }) => (

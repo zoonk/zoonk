@@ -148,6 +148,8 @@ export function TermTable({
 }) {
   const { may, scales } = grades;
   const mayChangeColumns = may.changeMarks && !term.hasClosed;
+  // Where each skill has its own level, there's nothing for them to add up to.
+  const hasResult = !grades.isBySkill || columns.some(({ weight }) => weight > 0);
   const isWide = Object.values(scales).some(({ kind }) => kind === "levels");
 
   const toTyped = (student: GradeStudent, columnId: string, typed: TypedMark): TypedPlace => ({
@@ -227,7 +229,7 @@ export function TermTable({
               <AddColumn isFirst={columns.length === 0} onOpen={() => onOpen({ is: "add" })} />
             </MarksHead>
           )}
-          <MarksHead>{words.term}</MarksHead>
+          {hasResult && <MarksHead>{words.term}</MarksHead>}
         </>
       }
       label={words.marks}
@@ -243,23 +245,25 @@ export function TermTable({
             </td>
           ))}
           {mayChangeColumns && <td />}
-          <td className="text-end whitespace-nowrap">
-            <ResultCell
-              onOpen={() => onOpen({ enrollmentId: student.enrollmentId, is: "result" })}
-              scale={getTermScale({ scales, student, termKey: term.key })}
-              student={student}
-              termKey={term.key}
-              value={
-                toResult({
-                  columns,
-                  scale: getTermScale({ scales, student, termKey: term.key }),
-                  student,
-                  termKey: term.key,
-                }).value
-              }
-              words={words}
-            />
-          </td>
+          {hasResult && (
+            <td className="text-end whitespace-nowrap">
+              <ResultCell
+                onOpen={() => onOpen({ enrollmentId: student.enrollmentId, is: "result" })}
+                scale={getTermScale({ scales, student, termKey: term.key })}
+                student={student}
+                termKey={term.key}
+                value={
+                  toResult({
+                    columns,
+                    scale: getTermScale({ scales, student, termKey: term.key }),
+                    student,
+                    termKey: term.key,
+                  }).value
+                }
+                words={words}
+              />
+            </td>
+          )}
         </>
       )}
     </MarksTable>

@@ -19,6 +19,7 @@ export type ResultPart = {
   cell: Cell;
   key: string;
   title: string;
+  /** 0 for a skill or a habit, whose level is its own. */
   weight: number;
 };
 
@@ -38,7 +39,8 @@ export function HowMade({
   const t = useExtracted();
   const toText = useMarkText();
   const format = useFormatNumber();
-  const isEven = new Set(parts.map(({ weight }) => weight)).size <= 1;
+  const counted = parts.filter(({ weight }) => weight > 0);
+  const isEven = new Set(counted.map(({ weight }) => weight)).size <= 1;
 
   return (
     <ListGroup>
@@ -49,7 +51,7 @@ export function HowMade({
           </ListRowContent>
           <ListRowTrailing className="gap-3">
             {cell.state === "missing" || cell.state === "toCheck" ? action : null}
-            {!isEven && (
+            {!isEven && weight > 0 && (
               <span className="text-muted-foreground">
                 {t({
                   description:
@@ -77,16 +79,18 @@ export function HowMade({
           </ListRowTrailing>
         </ListRow>
       ))}
-      <ListRow className="items-center">
-        <ListRowContent>
-          <ListRowTitle>
-            {t({ description: "What a list of marks adds up to.", message: "Average" })}
-          </ListRowTitle>
-        </ListRowContent>
-        <ListRowTrailing className="text-foreground text-base">
-          <ResultText isInColumn={false} scale={scale} value={value} />
-        </ListRowTrailing>
-      </ListRow>
+      {counted.length > 0 || parts.length === 0 ? (
+        <ListRow className="items-center">
+          <ListRowContent>
+            <ListRowTitle>
+              {t({ description: "What a list of marks adds up to.", message: "Average" })}
+            </ListRowTitle>
+          </ListRowContent>
+          <ListRowTrailing className="text-foreground text-base">
+            <ResultText isInColumn={false} scale={scale} value={value} />
+          </ListRowTrailing>
+        </ListRow>
+      ) : null}
     </ListGroup>
   );
 }

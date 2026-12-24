@@ -58,7 +58,8 @@ export function applyMine({
     grades.columns
       .filter(
         ({ id, kind }) =>
-          kind === "byHand" && typed.some(({ cells }) => cells[id]?.state === "given"),
+          (kind === "byHand" || kind === "habit" || kind === "skill") &&
+          typed.some(({ cells }) => cells[id]?.state === "given"),
       )
       .map(({ id }) => id),
   );

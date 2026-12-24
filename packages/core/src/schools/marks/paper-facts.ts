@@ -10,6 +10,7 @@ import { ruleFor } from "../places/rule-for";
 import { findSchoolPlace } from "../schools/school-place";
 import { findScale } from "./book-cell";
 import { type BookTerm } from "./book-term";
+import { type Contribution } from "./closed-term";
 import {
   DECISIONS,
   type SavedYear,
@@ -19,10 +20,21 @@ import {
 } from "./judge-year";
 import { type MarkBook } from "./read-mark-book";
 
+const lineSchema = z.object({
+  isHabit: z.boolean(),
+  /** What it's called when the same one comes back in another term. */
+  line: z.string(),
+  title: z.string(),
+  /** A level's key. Null for one they weren't marked on. */
+  value: z.union([z.number(), z.string()]).nullable(),
+});
+
 const termSchema = z.object({
   comment: z.string().nullable(),
   /** The grade it was earned in, whose scale it's on. */
   gradeKey: z.string(),
+  /** Each skill and habit with a level of its own. Nothing is made of them. */
+  lines: z.array(lineSchema),
   value: z.number().nullable(),
 });
 
@@ -72,6 +84,12 @@ export const paperFactsSchema = z
 
 export type PaperFacts = z.output<typeof paperFactsSchema>;
 export type PaperStudent = PaperFacts["students"][number];
+
+function listLines(parts: readonly Contribution[]): z.output<typeof lineSchema>[] {
+  return parts.flatMap(({ cell, kind, line, title }) =>
+    line ? [{ isHabit: kind === "habit", line, title, value: cell.value }] : [],
+  );
+}
 
 /** The scale of every grade these students are in, or earned a term in this year. */
 export function listScales({ rules, students, subjects, termOf }: MarkBook) {
@@ -185,9 +203,9 @@ export async function readPaperFacts({
             terms: Object.fromEntries(
               (shownTerms[index] ?? [])
                 .filter(({ term }) => term.where === "brought" || isShown(term))
-                .map(({ key: termKey, term: { comment, gradeKey: earnedIn, value } }) => [
+                .map(({ key: termKey, term: { comment, gradeKey: earnedIn, parts, value } }) => [
                   termKey,
-                  { comment, gradeKey: earnedIn, value },
+                  { comment, gradeKey: earnedIn, lines: listLines(parts), value },
                 ]),
             ),
             year: ended.find((one) => one.key === key)?.mark ?? null,

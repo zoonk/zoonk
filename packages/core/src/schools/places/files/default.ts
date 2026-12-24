@@ -1,4 +1,4 @@
-import { type PlaceFile } from "../place-schema";
+import { type PlaceFile } from "../place-file-schema";
 import { DEFAULT_WORDS } from "./default-words";
 import { numberedGrades } from "./numbered-grades";
 

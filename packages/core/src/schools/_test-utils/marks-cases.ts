@@ -32,6 +32,16 @@ export const MARKS_CASES: Partial<Record<string, CapabilityCase>> = {
       weight: 1,
     }),
   },
+  addSkillColumns: {
+    can: MARKS,
+    canElsewhere: LEADS,
+    input: ({ classSubjectId }) => ({
+      classSubjectId,
+      habits: ["Works with others"],
+      itemIds: [],
+      termKey: "1",
+    }),
+  },
   askForMissing: {
     can: MARKS,
     canElsewhere: LEADS,
@@ -149,6 +159,7 @@ export const MARKS_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: [],
     input: ({ personId }) => ({ personId }),
   },
+  seeSkillsToGrade: { can: MARKS, canElsewhere: LEADS, input: ofSubject },
   shareTerm: { can: MARKS, canElsewhere: LEADS, input: ofTerm },
   shareYear: { can: WHOLE_CLASS, canElsewhere: LEADS, input: ofClass },
   takeBackTerm: { can: MARKS, canElsewhere: LEADS, input: ofTerm },

@@ -44,6 +44,8 @@ function brazilReportCard({ id, student }: { id: string; student: string }): Pri
         rows={SUBJECTS_IN_PORTUGUESE.map(([label = "", ...values]) => ({ label, values }))}
         school={BRAZIL_SCHOOL}
         signatures={["Direção", "Responsável"]}
+        skillColumns={[]}
+        skills={[]}
         student={student}
       />
     ),
@@ -88,6 +90,8 @@ export const reportCardUs: Sample = {
           ]}
           school={US_SCHOOL}
           signatures={["Teacher", "Parent or guardian"]}
+          skillColumns={[]}
+          skills={[]}
           student="Ava Brookhollow"
         />
       ),
@@ -97,4 +101,66 @@ export const reportCardUs: Sample = {
   lang: "en",
   name: "4-report-card-us",
   title: "Ava Brookhollow, report card",
+};
+
+export const reportCardBySkill: Sample = {
+  items: [
+    {
+      content: (
+        <ReportCard
+          columns={[{ label: "Subject" }]}
+          comments={[
+            {
+              from: "Mathematics",
+              text: "Theo explains how he counted and tries a second way when the first one fails.",
+            },
+          ]}
+          details={["Report card · Term 2", "Grade 2 · 2B"]}
+          facts={[{ label: "Attendance", value: "96%" }]}
+          id="theo"
+          lang="en"
+          paper="letter"
+          rows={[]}
+          school={US_SCHOOL}
+          signatures={["Principal", "Parent or guardian"]}
+          skillColumns={["Term 1", "Term 2"]}
+          skills={[
+            {
+              heading: "Mathematics",
+              rows: [
+                { label: "Adds and subtracts within 100", values: ["Developing", "Proficient"] },
+                { label: "Counts by fives, tens and hundreds", values: ["Proficient", "Advanced"] },
+                {
+                  label: "Measures with a ruler and compares lengths",
+                  values: ["–", "Developing"],
+                },
+              ],
+            },
+            {
+              heading: "English language arts",
+              rows: [
+                {
+                  label: "Asks and answers questions about a story",
+                  values: ["Developing", "Proficient"],
+                },
+                { label: "Reads words with two syllables", values: ["Beginning", "Developing"] },
+              ],
+            },
+            {
+              heading: "Habits of work",
+              rows: [
+                { label: "Works well with others", values: ["Proficient", "Proficient"] },
+                { label: "Finishes what was started", values: ["Developing", "Proficient"] },
+              ],
+            },
+          ]}
+          student="Theo Marsh"
+        />
+      ),
+      id: "theo",
+    },
+  ],
+  lang: "en",
+  name: "4-report-card-by-skill",
+  title: "Theo Marsh, report card",
 };

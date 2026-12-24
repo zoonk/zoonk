@@ -540,6 +540,26 @@
     font-weight: 600;
   }
 
+  [data-slot="skills"] {
+    margin-top: 5mm;
+
+    :is(th, td) {
+      padding-block: 1.5mm;
+      font-size: 9.5pt;
+    }
+
+    th[scope="rowgroup"] {
+      padding-top: 4.5mm;
+      font-size: 11pt;
+      font-weight: 600;
+      break-after: avoid;
+    }
+
+    th[scope="row"] {
+      width: 58%;
+    }
+  }
+
   section {
     margin-top: 6mm;
   }

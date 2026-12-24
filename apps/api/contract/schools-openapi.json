@@ -1096,6 +1096,87 @@
         }
       }
     },
+    "/schools/addSkillColumns": {
+      "post": {
+        "operationId": "addSkillColumns",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Add skill columns",
+        "tags": [
+          "marks"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddSkillColumnsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AddSkillColumnsOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/addStudent": {
       "post": {
         "operationId": "addStudent",
@@ -15898,6 +15979,75 @@
         }
       }
     },
+    "/schools/seeSkillsToGrade": {
+      "post": {
+        "operationId": "seeSkillsToGrade",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "See skills to grade",
+        "tags": [
+          "marks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeeSkillsToGradeInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SeeSkillsToGradeOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/seeStuckStudents": {
       "post": {
         "operationId": "seeStuckStudents",
@@ -21588,6 +21738,49 @@
         "required": [
           "columnId"
         ],
+        "additionalProperties": false
+      },
+      "AddSkillColumnsInput": {
+        "type": "object",
+        "properties": {
+          "classSubjectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "habits": {
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            }
+          },
+          "itemIds": {
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "termKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "classSubjectId",
+          "habits",
+          "itemIds",
+          "termKey"
+        ],
+        "additionalProperties": false
+      },
+      "AddSkillColumnsOutput": {
+        "type": "object",
+        "properties": {},
         "additionalProperties": false
       },
       "AddStudentInput": {
@@ -38522,6 +38715,41 @@
                             "gradeKey": {
                               "type": "string"
                             },
+                            "lines": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "isHabit": {
+                                    "type": "boolean"
+                                  },
+                                  "line": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "nullable": true,
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "string"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "isHabit",
+                                  "line",
+                                  "title",
+                                  "value"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
                             "value": {
                               "nullable": true,
                               "type": "number"
@@ -38530,6 +38758,7 @@
                           "required": [
                             "comment",
                             "gradeKey",
+                            "lines",
                             "value"
                           ],
                           "additionalProperties": false
@@ -38595,6 +38824,47 @@
           "template": {
             "type": "object",
             "properties": {
+              "bySkill": {
+                "default": [],
+                "description": "Grades whose report has a level for each official skill, and no number for a subject",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "for": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "source": {
+                      "type": "object",
+                      "properties": {
+                        "at": {
+                          "type": "string"
+                        },
+                        "readOn": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        },
+                        "url": {
+                          "type": "string",
+                          "format": "uri"
+                        }
+                      },
+                      "required": [
+                        "readOn",
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
               "every": {
                 "type": "string",
                 "enum": [
@@ -38641,6 +38911,7 @@
               }
             },
             "required": [
+              "bySkill",
               "every",
               "shows"
             ],
@@ -38809,6 +39080,10 @@
             "type": "string",
             "minLength": 1
           },
+          "habits": {
+            "type": "string",
+            "minLength": 1
+          },
           "here": {
             "type": "string",
             "minLength": 1
@@ -38928,6 +39203,7 @@
           "finalMark",
           "grade",
           "guardian",
+          "habits",
           "here",
           "mark",
           "marks",
@@ -61648,8 +61924,10 @@
                   "type": "string",
                   "enum": [
                     "byHand",
+                    "habit",
                     "handIn",
                     "homework",
+                    "skill",
                     "test"
                   ]
                 },
@@ -61706,6 +61984,9 @@
             "type": "boolean"
           },
           "hasRecovery": {
+            "type": "boolean"
+          },
+          "isBySkill": {
             "type": "boolean"
           },
           "languages": {
@@ -61964,6 +62245,7 @@
           "hasComments",
           "hasHomework",
           "hasRecovery",
+          "isBySkill",
           "languages",
           "may",
           "scales",
@@ -63952,8 +64234,10 @@
                             "type": "string",
                             "enum": [
                               "byHand",
+                              "habit",
                               "handIn",
                               "homework",
+                              "skill",
                               "test"
                             ]
                           },
@@ -65016,6 +65300,53 @@
           "scale",
           "terms",
           "tests"
+        ],
+        "additionalProperties": false
+      },
+      "SeeSkillsToGradeInput": {
+        "type": "object",
+        "properties": {
+          "classSubjectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "classSubjectId"
+        ],
+        "additionalProperties": false
+      },
+      "SeeSkillsToGradeOutput": {
+        "type": "object",
+        "properties": {
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "id",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "skills"
         ],
         "additionalProperties": false
       },

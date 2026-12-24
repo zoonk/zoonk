@@ -41,6 +41,11 @@ type Term = SharedMarks["terms"][number];
 type Subject = Term["subjects"][number];
 type Test = SharedMarks["tests"][number];
 
+/** Each skill has its level, and nothing is made of them. */
+function hasOwnLevels({ parts, value }: Subject): boolean {
+  return value === null && parts.some(({ weight }) => weight === 0);
+}
+
 /** The newest test, which is what a student came to see. */
 function NewestTest({ test: { assignmentId, outOf, points, title } }: { test: Test }) {
   const t = useExtracted();
@@ -173,7 +178,7 @@ export function MyMarks({
                 <ListRowContent>
                   <ListRowTitle>{say(subject.name)}</ListRowTitle>
                 </ListRowContent>
-                {isMarked(scaleOf(subject)) && (
+                {isMarked(scaleOf(subject)) && !hasOwnLevels(subject) && (
                   <ListRowTrailing className="text-foreground text-base">
                     <ResultText scale={scaleOf(subject)} value={subject.value} />
                   </ListRowTrailing>

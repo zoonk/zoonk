@@ -73,7 +73,9 @@ export async function readPapersToPrint({
   );
 
   // A class of the school that closed nothing yet would add a sheet for each student with only their name.
-  return papers.filter(({ card }) => card.rows.length > 0 || card.comments.length > 0);
+  return papers.filter(
+    ({ card }) => card.rows.length + card.skills.length + card.comments.length > 0,
+  );
 }
 
 /**

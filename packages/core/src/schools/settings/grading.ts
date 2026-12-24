@@ -6,6 +6,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { checkYearRules, toSchoolChanges } from "../places/check-rules";
 import { findPlace } from "../places/find-place";
+import { skillReportsSchema } from "../places/place-file-schema";
 import {
   attendanceMinimumSchema,
   localizedSchema,
@@ -37,10 +38,11 @@ const changeSchema = z.strictObject({
 });
 
 function readGrading({ grade, rules }: { grade: string; rules: YearRules }) {
-  const { attendance, passing, scales, stages } = rules;
+  const { attendance, passing, reportCard, scales, stages } = rules;
 
   return {
     attendance: ruleFor({ grade, rules: attendance.minimums, stages }),
+    isBySkill: ruleFor({ grade, rules: reportCard.bySkill, stages }) !== null,
     passing: ruleFor({ grade, rules: passing, stages }),
     scale: ruleFor({ grade, rules: scales, stages }),
   };
@@ -57,22 +59,35 @@ export const seeGrading = defineSchoolRead({
       z.object({
         attendance: attendanceMinimumSchema.nullable(),
         grades: z.array(named),
+        isBySkill: z.boolean(),
         passing: passingSchema.nullable(),
         scale: scaleSchema.nullable(),
+        /** Levels to start from, where reports by skill are the custom for these grades. */
+        skillLevels: skillReportsSchema.pick({ levels: true, pass: true }).nullable(),
       }),
     ),
     languages: z.array(z.string()),
     state: z.enum(["draft", "open", "closed"]),
   }),
-  run: async ({ db, target }) => {
+  run: async ({ db, school, target }) => {
     const { rules, state } = await readYear(db, target.id);
     const { stages } = rules;
     const every = stages.flatMap(({ grades }) => grades);
-    const groups = groupGrades({ stages, toRules: (grade) => readGrading({ grade, rules }) });
+    const { skillReports } = findPlace({ code: school.place });
+
+    const toRules = (grade: string) => ({
+      ...readGrading({ grade, rules }),
+      skillLevels:
+        skillReports && ruleFor({ grade, rules: [skillReports], stages })
+          ? { levels: skillReports.levels, pass: skillReports.pass }
+          : null,
+    });
+
+    const groups = groupGrades({ stages, toRules });
 
     return {
       groups: groups.map((keys) => ({
-        ...readGrading({ grade: keys[0] ?? "", rules }),
+        ...toRules(keys[0] ?? ""),
         grades: every.filter(({ key }) => keys.includes(key)),
       })),
       languages: rules.languages,
@@ -196,8 +211,12 @@ function changeFuture({
   rules: YearRules;
   school: SchoolFacts;
 }) {
-  const { attendance, passing, scales, stages } = findPlace({ changes: place, code: school.place });
-  const future = { ...rules, attendance, passing, scales, stages };
+  const { attendance, passing, reportCard, scales, stages } = findPlace({
+    changes: place,
+    code: school.place,
+  });
+
+  const future = { ...rules, attendance, passing, reportCard, scales, stages };
   const change = applyGradingChange({ ...asked, rules: future });
   const checked = checkYearRules({ change, rules: future });
 
@@ -209,7 +228,7 @@ function changeFuture({
   return isNow ? {} : refuse(checked.broken ? "underTheLaw" : "rules");
 }
 
-const GRADING = ["attendance", "passing", "scales"] as const;
+const GRADING = ["attendance", "passing", "reportCard", "scales"] as const;
 
 function pickGrading(rules: Partial<YearRules>) {
   return Object.fromEntries(

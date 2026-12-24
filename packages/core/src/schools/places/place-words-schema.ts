@@ -24,6 +24,7 @@ export const wordsSchema = z
     finalMark: label,
     grade: label,
     guardian: label,
+    habits: label,
     here: label,
     mark: label,
     marks: label,

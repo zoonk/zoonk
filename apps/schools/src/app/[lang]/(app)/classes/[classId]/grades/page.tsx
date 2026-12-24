@@ -6,7 +6,7 @@ import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getGradesPath, getPapersPath } from "@/lib/school-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
-import { getGrades } from "@zoonk/core/schools/marks/get-marks";
+import { getGrades, getSkillsToGrade } from "@zoonk/core/schools/marks/get-marks";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -53,6 +53,11 @@ async function Grades({ params, searchParams }: Props) {
 
   const sheet = readyOrMissing(grades);
 
+  const skills =
+    sheet.isBySkill && sheet.may.changeMarks
+      ? readyOrMissing(await getSkillsToGrade({ classSubjectId: subject.id })).skills
+      : [];
+
   return (
     <ClassPage
       readout={
@@ -82,6 +87,7 @@ async function Grades({ params, searchParams }: Props) {
           firstTerm={typeof query.term === "string" ? query.term : undefined}
           grades={sheet}
           key={subject.id}
+          skills={skills}
           words={words}
         />
       ) : (

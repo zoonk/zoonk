@@ -1,5 +1,5 @@
 import { readName } from "../places/read-name";
-import { getPassMark, isMarked, showMark } from "../places/scale-values";
+import { getPassMark, isMarked, showMark, toNumber } from "../places/scale-values";
 import { type PaperFacts, type PaperStudent } from "./paper-facts";
 
 const NOTHING = "–";
@@ -14,8 +14,14 @@ export type ReportCardContent = {
   note: string | null;
   rows: { label: string; values: string[] }[];
   signatures: string[];
+  /** Where each official skill has a level: one table, with a heading for each subject. */
+  skills: SkillGroup[];
+  /** The terms its levels are of, in order. Empty with no skills. */
+  skillColumns: string[];
   student: string;
 };
+
+type SkillGroup = { heading: string; rows: { label: string; values: string[] }[] };
 
 type Subject = PaperStudent["subjects"][number];
 type Term = PaperFacts["terms"][number];
@@ -168,6 +174,53 @@ export function nameOutcome(
   }[outcome];
 }
 
+type Line = NonNullable<Subject["terms"][string]>["lines"][number];
+
+/** One line for each skill or habit, as it was called last, with its level in every term it was marked. */
+function toSkillRows(sheet: Sheet, { terms }: Subject, isOne: (line: Line) => boolean) {
+  const { facts, listed } = sheet;
+
+  const found = listed.flatMap(({ key }) =>
+    (terms[key]?.lines ?? []).filter((line) => isOne(line)),
+  );
+
+  return [...new Map(found.map(({ line, title }) => [line, title]))].map(([line, title]) => ({
+    label: title,
+    values: listed.map(({ key }) => {
+      const term = terms[key];
+      const scale = facts.scales[term?.gradeKey ?? ""] ?? null;
+      const value = term?.lines.find((one) => one.line === line)?.value ?? null;
+
+      return isMarked(scale) && value !== null
+        ? sayValue(sheet, toNumber({ scale, value }), term?.gradeKey).whole
+        : NOTHING;
+    }),
+  }));
+}
+
+/** Each subject's skills under its name, and then how the student works, from every subject together. */
+function listSkills(sheet: Sheet, named: { label: string; subject: Subject }[]): SkillGroup[] {
+  const subjects = named.map(({ label, subject }) => ({
+    habits: toSkillRows(sheet, subject, ({ isHabit }) => isHabit),
+    label,
+    skills: toSkillRows(sheet, subject, ({ isHabit }) => !isHabit),
+  }));
+
+  const withHabits = subjects.filter(({ habits }) => habits.length > 0);
+
+  // The same habit in two subjects says which one it's of.
+  const habits = withHabits.flatMap(({ habits: rows, label }) =>
+    withHabits.length > 1
+      ? rows.map((row) => ({ ...row, label: `${row.label} · ${label}` }))
+      : rows,
+  );
+
+  return [
+    ...subjects.map(({ label, skills }) => ({ heading: label, rows: skills })),
+    { heading: sheet.facts.words.habits, rows: habits },
+  ].filter(({ rows }) => rows.length > 0);
+}
+
 /** What isn't a subject's: attendance, the mark to pass and how the year ended. */
 function listFacts(sheet: Sheet): ReportCardContent["facts"] {
   const {
@@ -245,10 +298,17 @@ export function toReportCard({ facts, student, termKey }: Asked): ReportCardCont
     subject,
   }));
 
-  // A subject with nothing to show yet, or in a grade with comments alone, has no line.
+  // A subject with nothing to show yet, or in a grade with comments alone, has no line. One with a level for
+  // each skill has those instead.
   const marked = isMarked(student.scale)
-    ? named.filter(({ subject }) => Object.keys(subject.terms).length > 0)
+    ? named.filter(({ subject }) => {
+        const own = Object.values(subject.terms);
+        const isBySkill = own.some(({ lines }) => lines.some(({ isHabit }) => !isHabit));
+        return own.length > 0 && !(isBySkill && own.every(({ value }) => value === null));
+      })
     : [];
+
+  const skills = listSkills(sheet, named);
 
   return {
     columns: [
@@ -267,6 +327,8 @@ export function toReportCard({ facts, student, termKey }: Asked): ReportCardCont
       values: columns.map(({ read }) => read(subject)),
     })),
     signatures: [words.principal, words.guardian],
+    skillColumns: skills.length > 0 ? listed.map((one) => name(one.name)) : [],
+    skills,
     student: student.name,
   };
 }

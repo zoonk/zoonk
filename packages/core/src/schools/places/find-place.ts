@@ -1,11 +1,6 @@
 import { PLACE_FILES } from "./files";
-import {
-  type ParsedPlaceFile,
-  type PlaceFile,
-  type SchoolChanges,
-  placeFileSchema,
-  schoolChangesSchema,
-} from "./place-schema";
+import { type ParsedPlaceFile, type PlaceFile, placeFileSchema } from "./place-file-schema";
+import { type SchoolChanges, schoolChangesSchema } from "./place-schema";
 import { type PlaceWords } from "./place-words-schema";
 
 type AlwaysSet =

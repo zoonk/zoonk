@@ -23,6 +23,7 @@ import { type GradingGroup, type GradingScale } from "./grading-view";
 import { AttendanceSheet, PassingSheet } from "./passing-sheets";
 import { ScaleBar } from "./scale-bar";
 import { ScaleSheet } from "./scale-sheet";
+import { SkillReportsSwitch } from "./skill-reports";
 
 type Sheet = "attendance" | "passing" | "scale";
 
@@ -241,6 +242,7 @@ export function GradingScreen({
         ) : (
           group.scale && <ScaleBar scale={group.scale} />
         )}
+        <SkillReportsSwitch canChange={canChange} group={group} key={group.name} yearId={yearId} />
       </PageSection>
       <PassingRules group={group} onOpen={canChange ? setSheet : undefined} />
       {sheet === "scale" && (

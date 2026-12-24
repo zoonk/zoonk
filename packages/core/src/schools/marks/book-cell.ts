@@ -7,7 +7,7 @@ import { type YearRules } from "../places/year-schema";
 import { type BookRows, type ColumnRow, type Place } from "./book-rows";
 import { type Cell, toCell } from "./cell";
 import { type Contribution } from "./closed-term";
-import { getKind, isByHand, isHomework } from "./mark-columns";
+import { getKind, isByHand, isHomework, toLine } from "./mark-columns";
 
 export function findScale(
   { scales, stages }: Pick<YearRules, "scales" | "stages">,
@@ -125,7 +125,15 @@ export function readContribution({
   }
 
   const { assignmentId, id: columnId, markOf, title, weight } = column;
-  const base = { assignmentId, columnId, kind: getKind(column), title, weight };
+
+  const base = {
+    assignmentId,
+    columnId,
+    kind: getKind(column),
+    line: toLine(column),
+    title,
+    weight,
+  };
 
   if (isHomework(column)) {
     const typed = stays.findLast(({ id }) => markOf.has(id)) ?? last;

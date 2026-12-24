@@ -1,5 +1,6 @@
 import { numberedGrades } from "../places/files/numbered-grades";
-import { type PlaceFile, type SchoolChanges } from "../places/place-schema";
+import { type PlaceFile } from "../places/place-file-schema";
+import { type SchoolChanges } from "../places/place-schema";
 
 const LAW = { at: "Schools Act, 9", readOn: "2026-12-23", url: "https://example.com/schools-act" };
 

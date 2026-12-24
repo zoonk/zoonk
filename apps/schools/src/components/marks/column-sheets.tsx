@@ -173,6 +173,7 @@ export function ColumnSheet({
   const [title, setTitle] = useState(column.title);
   const [weight, setWeight] = useState(String(column.weight));
   const [isAsking, setIsAsking] = useState(false);
+  const isLine = column.kind === "habit" || column.kind === "skill";
   const read = readWeight(weight);
   const ofColumn = { classSubjectId, columnId: column.id };
 
@@ -187,16 +188,21 @@ export function ColumnSheet({
   return (
     <FormSheet
       busy={pending}
-      canSave={title.trim() !== "" && read !== null}
+      canSave={isLine || (title.trim() !== "" && read !== null)}
       onClose={onClose}
       onSubmit={() =>
-        change(() => changeColumnAction({ ...ofColumn, title: title.trim(), weight: read ?? 1 }), {
-          onDone: onClose,
-        })
+        isLine
+          ? onClose()
+          : change(
+              () => changeColumnAction({ ...ofColumn, title: title.trim(), weight: read ?? 1 }),
+              { onDone: onClose },
+            )
       }
       title={column.title}
     >
-      <ColumnFields onTitle={setTitle} onWeight={setWeight} title={title} weight={weight} />
+      {!isLine && (
+        <ColumnFields onTitle={setTitle} onWeight={setWeight} title={title} weight={weight} />
+      )}
       <div className="flex flex-wrap items-center gap-2">
         {column.assignmentId && (
           <LearnLink

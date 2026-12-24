@@ -32,6 +32,8 @@ const levelScale = z.strictObject({
 export const gradingChangeSchema = z.strictObject({
   /** The least attendance, which `decides` who passes or is only watched. Null when nobody counts it. */
   attendance: z.strictObject({ decides: z.boolean(), share }).nullable().optional(),
+  /** A level for each official skill in their reports, instead of one for each subject. It takes levels. */
+  bySkill: z.boolean().optional(),
   passing: z
     .discriminatedUnion("kind", [
       z.strictObject({ kind: z.literal("always") }),
@@ -54,7 +56,7 @@ export const gradingChangeSchema = z.strictObject({
 });
 export type GradingChange = z.infer<typeof gradingChangeSchema>;
 
-export type GradingRules = Pick<YearRules, "attendance" | "passing" | "scales">;
+export type GradingRules = Pick<YearRules, "attendance" | "passing" | "reportCard" | "scales">;
 type GradedRules = GradingRules & Pick<YearRules, "stages">;
 
 /** A key nobody uses yet: marks never name their scale, so it only tells two of them apart. */
@@ -110,7 +112,7 @@ function changeMinimum({
 
 /** The year's rules with the change on them, for the given grades alone. */
 export function applyGradingChange({
-  change: { attendance, passing, scale },
+  change: { attendance, bySkill, passing, scale },
   grades,
   rules,
 }: {
@@ -122,6 +124,8 @@ export function applyGradingChange({
   const [grade = ""] = grades;
   const minimum = ruleFor({ grade, rules: rules.attendance.minimums, stages });
   const passingNow = ruleFor({ grade, rules: rules.passing, stages });
+  // A number can't be a skill's level, so it takes the subjects back with it.
+  const isBySkill = scale && scale.kind !== "levels" ? false : bySkill;
   const recovery = passingNow?.kind === "marks" ? passingNow.recovery : undefined;
 
   return {
@@ -151,6 +155,17 @@ export function applyGradingChange({
         rules: rules.passing,
         stages,
       }),
+    }),
+    ...(isBySkill !== undefined && {
+      reportCard: {
+        ...rules.reportCard,
+        bySkill: setRuleForGrades({
+          grades,
+          rule: isBySkill ? {} : null,
+          rules: rules.reportCard.bySkill,
+          stages,
+        }),
+      },
     }),
     ...(scale && { scales: changeScales({ grades, next: scale, rules }) }),
   };

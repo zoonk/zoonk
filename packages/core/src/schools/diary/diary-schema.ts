@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { diarySchema, localizedSchema } from "../places/place-schema";
+import { diarySchema } from "../places/place-file-schema";
+import { localizedSchema } from "../places/place-schema";
 import { wordsSchema } from "../places/place-words-schema";
 
 const studentRow = { enrollmentId: z.string(), name: z.string(), number: z.int().nullable() };

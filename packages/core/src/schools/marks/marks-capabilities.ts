@@ -16,10 +16,12 @@ import { seeGrades } from "./see-grades";
 import { seeOwnTest } from "./see-own-test";
 import { shareYear, takeBackYear } from "./share-year";
 import { seeSharedMarks } from "./shared-marks";
+import { addSkillColumns, seeSkillsToGrade } from "./skill-columns";
 
 /** Marks, comments, the council and report cards. */
 export const MARKS_CAPABILITIES = [
   addMarkColumn,
+  addSkillColumns,
   askForMissing,
   changeCalmTime,
   changeClosedMark,
@@ -39,6 +41,7 @@ export const MARKS_CAPABILITIES = [
   seePapers,
   seeReports,
   seeSharedMarks,
+  seeSkillsToGrade,
   shareTerm,
   shareYear,
   takeBackTerm,

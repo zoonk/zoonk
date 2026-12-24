@@ -1,4 +1,5 @@
-import { type PlaceFile, type Source } from "../place-schema";
+import { type PlaceFile } from "../place-file-schema";
+import { type Source } from "../place-schema";
 import { numberedGrades } from "./numbered-grades";
 
 const READ_ON = "2026-12-24";

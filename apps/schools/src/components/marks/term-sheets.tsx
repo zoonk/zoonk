@@ -1,11 +1,13 @@
 "use client";
 
+import { type SkillToGrade } from "@zoonk/core/schools/marks/get-marks";
 import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
 import { isMarked } from "@zoonk/core/schools/places/scale-values";
 import { ClosedMarkSheet } from "./closed-mark-sheet";
 import { AddColumnSheet, ColumnSheet } from "./column-sheets";
 import { ResultSheet } from "./result-sheet";
 import { type GradeColumn, type GradeStudent, getTermScale, toResult, toSaved } from "./sheet-view";
+import { SkillSheet } from "./skill-sheet";
 import { type OpenedSheet } from "./term-table";
 import { type useMarkSaver } from "./use-mark-saver";
 
@@ -16,6 +18,7 @@ export function TermSheets({
   onClose,
   save,
   sheet,
+  skills,
   students,
   term,
   termName,
@@ -24,6 +27,7 @@ export function TermSheets({
   grades: SeenGrades;
   onClose: () => void;
   sheet: OpenedSheet | null;
+  skills: readonly SkillToGrade[];
   students: readonly GradeStudent[];
   term: SeenGrades["terms"][number];
   termName: string;
@@ -35,7 +39,11 @@ export function TermSheets({
   }
 
   if (sheet.is === "add") {
-    return <AddColumnSheet grades={grades} onClose={onClose} termKey={term.key} />;
+    return grades.isBySkill ? (
+      <SkillSheet grades={grades} onClose={onClose} skills={skills} termKey={term.key} />
+    ) : (
+      <AddColumnSheet grades={grades} onClose={onClose} termKey={term.key} />
+    );
   }
 
   if (sheet.is === "column") {

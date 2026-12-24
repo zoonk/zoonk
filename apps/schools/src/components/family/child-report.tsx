@@ -22,7 +22,7 @@ import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { getTextDirection } from "@zoonk/utils/text-direction";
 import { FileTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { ResultText } from "../marks/mark-text";
+import { ResultText, useMarkText } from "../marks/mark-text";
 import { MyYear } from "../marks/my-year";
 import { ReadAloudButton } from "./read-aloud-button";
 import { SubjectName } from "./report-lines";
@@ -56,13 +56,16 @@ function SubjectReport({
   name,
   said,
   scale,
-  subject: { key, value },
+  subject: { key, parts, value },
 }: {
   name: string;
   said: Said | null;
   scale: Report["scale"];
   subject: Subject;
 }) {
+  const toText = useMarkText();
+  // Where each skill has its own level, those are what there is to read.
+  const levels = parts.filter(({ cell, weight }) => weight === 0 && cell.value !== null);
   const share = isMarked(scale) && value !== null ? toShare({ scale, value }) : null;
 
   return (
@@ -89,6 +92,20 @@ function SubjectReport({
           </span>
         )}
       </span>
+      {levels.length > 0 && (
+        <ListGroup>
+          {levels.map(({ cell, id, title }) => (
+            <ListRow key={id}>
+              <ListRowContent>
+                <ListRowTitle className="font-normal">{title}</ListRowTitle>
+              </ListRowContent>
+              <ListRowTrailing className="text-foreground font-sans">
+                {toText(scale, cell.value)}
+              </ListRowTrailing>
+            </ListRow>
+          ))}
+        </ListGroup>
+      )}
     </li>
   );
 }

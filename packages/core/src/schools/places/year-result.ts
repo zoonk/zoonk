@@ -127,7 +127,14 @@ function judgeYearAttendance({
  * nothing is decided without it where the law asks for one. It suggests: a person closes the year.
  */
 export function getYearResult({ attendance, grade, rules, subjects }: Student): YearResult {
-  const passing = ruleFor({ grade, rules: rules.passing, stages: rules.stages });
+  const { stages } = rules;
+  const isBySkill = ruleFor({ grade, rules: rules.reportCard.bySkill, stages }) !== null;
+
+  // Nothing adds up where each skill has its level, so who stays in the grade is for people to say.
+  const passing = isBySkill
+    ? ({ kind: "always" } as const)
+    : ruleFor({ grade, rules: rules.passing, stages });
+
   const scale = ruleFor({ grade, rules: rules.scales, stages: rules.stages });
   const found = findAttendanceMinimum({ grade, rules });
   const minimum = found?.decides ? found : null;

@@ -2,8 +2,11 @@ import { type Scale } from "../places/place-schema";
 import { type MarkValue, isMarked, markFromPoints } from "../places/scale-values";
 import { type TermResult, addUpMarks } from "../places/term-result";
 
-/** Where a column's marks come from. `handIn` is work a teacher reads and then marks. */
-export const COLUMN_KINDS = ["byHand", "handIn", "homework", "test"] as const;
+/**
+ * Where a column's marks come from. `handIn` is work a teacher reads and then marks. A `skill` is an official
+ * one and a `habit` is of how a student works: each has its own level, and neither adds up with anything.
+ */
+export const COLUMN_KINDS = ["byHand", "habit", "handIn", "homework", "skill", "test"] as const;
 export type ColumnKind = (typeof COLUMN_KINDS)[number];
 
 /** What the work itself says of one student in one column. */

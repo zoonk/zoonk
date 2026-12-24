@@ -220,6 +220,7 @@ describe("a rule changed in week ten", () => {
                 columnId: randomUUID(),
                 enrollmentId,
                 kind: "byHand",
+                line: null,
                 title: "Fractions",
                 weight: 1,
               },

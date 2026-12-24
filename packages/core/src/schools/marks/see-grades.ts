@@ -19,6 +19,7 @@ import { listScales } from "./paper-facts";
 import { showShown, shownSchema } from "./plan-sharing";
 import { type BookStudent, type MarkBook, readMarkBook } from "./read-mark-book";
 import { canBeColumn } from "./read-work-says";
+import { isBySkill } from "./skill-columns";
 import { findCurrentTerm, isTermEnding } from "./term-days";
 
 const columnSchema = z.object({
@@ -70,6 +71,8 @@ const gradesSchema = z.object({
   hasHomework: z.boolean(),
   /** Whether a second exam after the year exists here. */
   hasRecovery: z.boolean(),
+  /** Some of these students get a level for each official skill, and no number for the subject. */
+  isBySkill: z.boolean(),
   languages: z.array(z.string()),
   may: z.object({
     /** Marks of a term that's closed, with a reason. */
@@ -259,6 +262,7 @@ export const seeGrades = defineSchoolRead({
       hasComments: rules.reportCard.shows.includes("comment"),
       hasHomework: asked.some(({ kind }) => HOMEWORK_KINDS.some((one) => one === kind)),
       hasRecovery: passing?.kind === "marks" && passing.recovery !== undefined,
+      isBySkill: isBySkill(book),
       languages: rules.languages,
       may: {
         changeClosed: mayMark && may("see", "results"),

@@ -168,12 +168,13 @@ export function toDiary({
     ],
     legend: toLegend({ document, facts }),
     marks: document.marks.map(({ classSubjectId, columns, comments, rows }) => {
-      const areEqual = columns.every(({ weight }) => weight === columns[0]?.weight);
+      const counted = columns.filter(({ weight }) => weight > 0);
+      const areEqual = counted.every(({ weight }) => weight === counted[0]?.weight);
 
       return {
         columns: columns.map(({ title, weight }) => ({
           title,
-          weight: areEqual ? null : `× ${weight.toLocaleString(language)}`,
+          weight: areEqual || weight === 0 ? null : `× ${weight.toLocaleString(language)}`,
         })),
         comments: comments.map(({ name: student, text }) => ({ name: student, text })),
         rows: rows.map(({ cells, name: student, number, result }) => ({
