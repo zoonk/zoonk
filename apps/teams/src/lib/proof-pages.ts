@@ -47,6 +47,14 @@ export async function getProofPageWords(locale: SupportedLocale) {
     }),
   };
 
+  const toWay = (way: string | null) =>
+    way
+      ? (ways[way] ?? way)
+      : t({
+          description: "How somebody signed in, when nobody wrote it down.",
+          message: "Not kept",
+        });
+
   const signedHow = {
     drawn: t("By hand on a screen"),
     paper: t("On paper"),
@@ -118,7 +126,7 @@ export async function getProofPageWords(locale: SupportedLocale) {
           description: "Over how people signed in to take a training, such as Google.",
           message: "Signed in with",
         }),
-        proof.signedInWith && (ways[proof.signedInWith] ?? proof.signedInWith),
+        source === "here" ? toWay(proof.signedInWith) : null,
       ],
       [
         t({ description: "Who at the company said a certificate counts.", message: "Checked by" }),
