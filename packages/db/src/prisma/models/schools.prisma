@@ -77,6 +77,7 @@ model School {
   years            SchoolYear[]
   imports          SchoolImport[]
   holds            RecordHold[]
+  joinAsks         SchoolJoinAsk[]
   messages         SchoolMessage[]
 
   @@unique([officialSchoolId], map: "schools_confirmed_official_school_key", where: raw("confirmed_at IS NOT NULL"))
@@ -1158,6 +1159,22 @@ model SchoolReceipt {
   @@index([schoolId], map: "school_receipts_held_idx", where: raw("outcome = 'held'"))
   @@index([createdAt])
   @@map("school_receipts")
+}
+
+/// An account that says it works here. Their name and address stay the account's own, and are read from it.
+model SchoolJoinAsk {
+  id        String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId  String    @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
+  school    School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  userId    String    @map("user_id") @db.Uuid
+  askedAt   DateTime  @default(now()) @map("asked_at")
+  /// They were invited, or somebody said they don't work here.
+  closedAt  DateTime? @map("closed_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([schoolId, userId], name: "schoolUser")
+  @@map("school_join_asks")
 }
 
 enum SchoolAction {

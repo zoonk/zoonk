@@ -1,10 +1,17 @@
 import { SchoolOnly } from "@/components/app/school-only";
+import { AskedToJoin } from "@/components/invite/asked-to-join";
 import { InviteFamilies } from "@/components/invite/invite-families";
 import { InviteStaff } from "@/components/invite/invite-staff";
 import { type getCurrentSchool } from "@/lib/current-school";
+import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
+import { getJoinAsks } from "@zoonk/core/schools/invitations/get-join-asks";
 import { getClassChoices } from "@zoonk/core/schools/people/get-people";
-import { getFamiliesToInvite, getStaffToInvite } from "@zoonk/core/schools/roles/get-access";
+import {
+  getFamiliesToInvite,
+  getRoles,
+  getStaffToInvite,
+} from "@zoonk/core/schools/roles/get-access";
 import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -29,6 +36,30 @@ async function EveryoneIsIn() {
       {t("Everyone here can already log in.")}
     </p>
   );
+}
+
+async function Asked({
+  askedId,
+  classes,
+  schoolId,
+}: {
+  askedId: string | undefined;
+  classes: readonly { id: string; name: string }[];
+  schoolId: string;
+}) {
+  const [asks, roles] = await Promise.all([getJoinAsks({ schoolId }), getRoles({ schoolId })]);
+
+  return asks.length > 0 && roles.status === "ready" ? (
+    <AskedToJoin
+      askedId={askedId}
+      asks={asks}
+      classes={classes}
+      // Who helps one student is given from that student.
+      jobs={roles.data.roles.filter(({ reach }) => reach !== "students")}
+      key={askedId}
+      schoolId={schoolId}
+    />
+  ) : null;
 }
 
 async function Staff({ school }: { school: MySchool }) {
@@ -109,7 +140,14 @@ async function Invite({
       {current ? (
         <Families classId={current.id} className={current.name} school={school} />
       ) : (
-        <Staff school={school} />
+        <>
+          <Asked
+            askedId={readId(params.ask)}
+            classes={found.status === "ready" ? found.data : []}
+            schoolId={school.id}
+          />
+          <Staff school={school} />
+        </>
       )}
     </>
   );

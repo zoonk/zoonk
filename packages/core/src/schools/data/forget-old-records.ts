@@ -10,7 +10,10 @@ import { forgetMessages } from "./forget-messages";
 import { forgetWhoLeft } from "./forget-people";
 import { forgetWork } from "./forget-work";
 
-/** What a device sent twice is only needed while it may send it again. */
+/**
+ * What a device sent twice is only needed while it may send it again, and whoever asked to join months ago
+ * isn't waiting anymore.
+ */
 const RECEIPT_DAYS = 90;
 
 function monthsBefore(now: Date, months: number): Date {
@@ -21,6 +24,10 @@ function monthsBefore(now: Date, months: number): Date {
 
 async function forgetReceipts(deleting: Deleting): Promise<void> {
   const before = new Date(deleting.now.getTime() - RECEIPT_DAYS * MS_PER_DAY);
+
+  await deleteBatch(deleting, ({ db }) =>
+    db.schoolJoinAsk.deleteMany({ where: { askedAt: { lt: before } } }),
+  );
 
   await deleteBatch(deleting, ({ db }) =>
     db.schoolReceipt.deleteMany({

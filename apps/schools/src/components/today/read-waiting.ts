@@ -2,6 +2,7 @@ import "server-only";
 import { canKeepClasses } from "@/lib/can-open";
 import { getAlarms, getFamilyRequests } from "@zoonk/core/schools/absences/get-absences";
 import { getMySteps } from "@zoonk/core/schools/attention/get-talks";
+import { getJoinAsks } from "@zoonk/core/schools/invitations/get-join-asks";
 import { getLockedOut } from "@zoonk/core/schools/keys/get-class-keys";
 import { getMyAreas, type getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { getPlansToRead } from "@zoonk/core/schools/teaching/get-plans-to-read";
@@ -120,6 +121,12 @@ export async function readWaiting({
     }),
   );
 
+  const joinAsks = await Promise.all(
+    working.map(async ({ id }, index) =>
+      areas[index]?.roles === "change" ? getJoinAsks({ schoolId: id }) : [],
+    ),
+  );
+
   const steps = await Promise.all(
     working
       .filter((_, index) => areas[index]?.notes === "change")
@@ -136,6 +143,7 @@ export async function readWaiting({
       goneHelper: id === mine.current?.id ? goneHelper : null,
       guessedAt: guessedAt.filter(({ schoolId }) => schoolId === id),
       id,
+      joinAsks: (joinAsks[index] ?? []).map((ask) => ({ id: ask.id, name: ask.name })),
       lockedOut: students.filter(({ schoolId }) => schoolId === id),
       notTaken: {
         today: days[index]?.today ?? "",

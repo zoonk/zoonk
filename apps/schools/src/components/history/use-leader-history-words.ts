@@ -13,6 +13,10 @@ export function useLeaderHistoryWords(): Partial<Record<string, string>> {
       description: "A school's settings: the few choices of a note a teacher writes with one tap.",
       message: "Quick notes",
     }),
+    closeJoinAsk: t({
+      description: "Somebody who asked to join a school was answered.",
+      message: "Request to join answered",
+    }),
     endTalk: talk,
     exportResults: t("Results downloaded"),
     planTalk: talk,
@@ -22,6 +26,7 @@ export function useLeaderHistoryWords(): Partial<Record<string, string>> {
       message: "Notice of absences",
     }),
     seeToTalk: talk,
+    takeInWhoAsked: t("Role given"),
     tickTalk: talk,
   };
 }

@@ -49,6 +49,7 @@ import {
   seeFamiliesToInvite,
   seeStaffToInvite,
 } from "./invitations/invite";
+import { closeJoinAsk, listJoinAsks, takeInWhoAsked } from "./invitations/join-asks";
 import {
   makeClassCards,
   openClassCode,
@@ -239,11 +240,13 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
 
   // Getting in: keys, invitations, roles and the history of all of it.
   changeSignInSettings,
+  closeJoinAsk,
   dropRole,
   endRole,
   giveRole,
   inviteFamilies,
   inviteStaff,
+  listJoinAsks,
   listLockedOut,
   makeClassCards,
   openClassCode,
@@ -256,6 +259,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeRoles,
   seeSignInSettings,
   seeStaffToInvite,
+  takeInWhoAsked,
 
   // Given work, the student's own app and who they can ask for.
   answerPractice,

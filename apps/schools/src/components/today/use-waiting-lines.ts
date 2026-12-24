@@ -10,7 +10,6 @@ import { type SchoolDay } from "@zoonk/core/schools/today/see-school-day";
 import {
   ClipboardListIcon,
   EarIcon,
-  FileTextIcon,
   HeartHandshakeIcon,
   KeyRoundIcon,
   type LucideIcon,
@@ -19,6 +18,7 @@ import {
   UserXIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useDrawJoinAsks, useDrawPlans } from "./use-office-lines";
 import { type PrivateCount, usePrivateCounts } from "./use-private-counts";
 
 /** Everything of one school that may wait for this person today. A part is empty where it isn't theirs. */
@@ -32,6 +32,8 @@ export type WaitingSchool = {
   goneHelper: string | null;
   guessedAt: { classId: string; className: string }[];
   id: string;
+  /** Who says they work here, for whoever may invite them. */
+  joinAsks: { id: string; name: string }[];
   lockedOut: { classId: string; className: string; name: string }[];
   notTaken: Pick<SchoolDay, "today" | "untaken">;
   /** Plans teachers sent, where somebody reads them before class. */
@@ -46,6 +48,7 @@ type LineKind =
   | "families"
   | "goneHelper"
   | "guessedAt"
+  | "joinAsk"
   | "lockedOut"
   | "missing"
   | "notTaken"
@@ -68,6 +71,7 @@ const ORDER = {
     "lockedOut",
     "plansToRead",
     "families",
+    "joinAsk",
     "goneHelper",
   ],
   lead: [
@@ -80,6 +84,7 @@ const ORDER = {
     "families",
     "talk",
     "plansToRead",
+    "joinAsk",
     "goneHelper",
   ],
   office: [
@@ -92,6 +97,7 @@ const ORDER = {
     "notTaken",
     "talk",
     "plansToRead",
+    "joinAsk",
     "goneHelper",
   ],
 } as const satisfies Record<string, readonly LineKind[]>;
@@ -117,7 +123,7 @@ function nameSome(names: readonly string[]): string {
   return [names.slice(0, MOST_NAMED).join(", "), more > 0 && `+${more}`].filter(Boolean).join(" ");
 }
 
-type Drawn = Omit<WaitingLine, "key" | "kind" | "school">;
+export type DrawnLine = Omit<WaitingLine, "key" | "kind" | "school">;
 
 function useDrawLines() {
   const t = useExtracted();
@@ -130,7 +136,7 @@ function useDrawLines() {
   const countStudents = (count: number) =>
     t("{count, plural, one {# student} other {# students}}", { count });
 
-  const ask = ({ asks, schoolId }: PrivateCount): Drawn[] =>
+  const ask = ({ asks, schoolId }: PrivateCount): DrawnLine[] =>
     asks === 0
       ? []
       : [
@@ -151,7 +157,7 @@ function useDrawLines() {
           },
         ];
 
-  const absent = ({ absent: { count }, id }: WaitingSchool): Drawn[] =>
+  const absent = ({ absent: { count }, id }: WaitingSchool): DrawnLine[] =>
     count === 0
       ? []
       : [
@@ -168,7 +174,7 @@ function useDrawLines() {
           },
         ];
 
-  const families = ({ families: count, id }: WaitingSchool): Drawn[] =>
+  const families = ({ families: count, id }: WaitingSchool): DrawnLine[] =>
     count === 0
       ? []
       : [
@@ -185,7 +191,7 @@ function useDrawLines() {
           },
         ];
 
-  const talk = ({ schoolId, talks }: PrivateCount): Drawn[] =>
+  const talk = ({ schoolId, talks }: PrivateCount): DrawnLine[] =>
     talks === 0
       ? []
       : [
@@ -202,7 +208,7 @@ function useDrawLines() {
           },
         ];
 
-  const goneHelper = ({ goneHelper: name }: WaitingSchool): Drawn[] =>
+  const goneHelper = ({ goneHelper: name }: WaitingSchool): DrawnLine[] =>
     name === null
       ? []
       : [
@@ -221,7 +227,7 @@ function useDrawLines() {
           },
         ];
 
-  const guessedAt = ({ guessedAt: classes }: WaitingSchool): Drawn[] =>
+  const guessedAt = ({ guessedAt: classes }: WaitingSchool): DrawnLine[] =>
     classes.map(({ classId, className }) => ({
       action: open,
       end: className,
@@ -231,7 +237,7 @@ function useDrawLines() {
       title: t("Too many wrong tries to log in today"),
     }));
 
-  const lockedOut = ({ lockedOut: students }: WaitingSchool): Drawn[] =>
+  const lockedOut = ({ lockedOut: students }: WaitingSchool): DrawnLine[] =>
     [...Map.groupBy(students, ({ classId }) => classId)].map(([classId, own]) => ({
       action: open,
       end: own[0]?.className ?? null,
@@ -246,7 +252,7 @@ function useDrawLines() {
             }),
     }));
 
-  const notTaken = (school: WaitingSchool, now: number): Drawn[] => {
+  const notTaken = (school: WaitingSchool, now: number): DrawnLine[] => {
     const { today, untaken } = school.notTaken;
     const late = untaken.filter(({ lateAt }) => Date.parse(lateAt) <= now);
     const names = [...new Set(late.map(({ className }) => className))];
@@ -272,27 +278,6 @@ function useDrawLines() {
   return { absent, ask, families, goneHelper, guessedAt, lockedOut, notTaken, talk };
 }
 
-function useDrawPlans() {
-  const t = useExtracted();
-
-  return ({ plansToRead: count }: WaitingSchool): Drawn[] =>
-    count === 0
-      ? []
-      : [
-          {
-            action: t({
-              description: "[open-action] Opens what waits for someone.",
-              message: "Open",
-            }),
-            end: String(count),
-            href: "/plans",
-            icon: FileTextIcon,
-            quantity: t("{count, plural, one {# lesson plan} other {# lesson plans}}", { count }),
-            title: t("Plans to read"),
-          },
-        ];
-}
-
 /** What waits for this person in every school, the most urgent first. */
 export function useWaitingLines({
   counts,
@@ -307,18 +292,20 @@ export function useWaitingLines({
   const latest = usePrivateCounts(counts);
   const draw = useDrawLines();
   const drawPlans = useDrawPlans();
+  const drawJoinAsks = useDrawJoinAsks();
 
   const lines = schools.flatMap((school) => {
     const absent = draw.absent(school);
 
     const own = latest.filter(({ schoolId }) => schoolId === school.id);
 
-    const drawn: Record<LineKind, Drawn[]> = {
+    const drawn: Record<LineKind, DrawnLine[]> = {
       absent: school.absent.isAlarm ? [] : absent,
       ask: own.flatMap((one) => draw.ask(one)),
       families: draw.families(school),
       goneHelper: draw.goneHelper(school),
       guessedAt: draw.guessedAt(school),
+      joinAsk: drawJoinAsks(school),
       lockedOut: draw.lockedOut(school),
       missing: school.absent.isAlarm ? absent : [],
       notTaken: draw.notTaken(school, now),
