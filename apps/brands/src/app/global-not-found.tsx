@@ -8,17 +8,15 @@ import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import "./globals.css";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getExtracted({ locale: routing.defaultLocale });
-  return { robots: { follow: false, index: false }, title: t("Page not found") };
-}
+export const metadata: Metadata = { robots: { follow: false, index: false } };
 
-/** Its address has no language, so it's in the one the proxy read from the request. */
+/** Its address has no language, so it's in the one the proxy read from the request, its title included. */
 async function LocalizedNotFound() {
-  const locale = await getAppLocale();
+  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
 
   return (
     <div className="contents" lang={locale}>
+      <title>{t("Page not found")}</title>
       <NextIntlClientProvider locale={locale} messages={{}}>
         <NotFoundPage />
       </NextIntlClientProvider>

@@ -18,8 +18,8 @@ async function getRequestedLocale() {
   return requestHeaders.get(LOCALE_HEADER) ?? routing.defaultLocale;
 }
 
-export default getRequestConfig(async ({ locale: asked }) => {
-  const locale = asked ?? (await getRequestedLocale());
+export default getRequestConfig(async () => {
+  const locale = await getRequestedLocale();
 
   // A file this app lacks (`/x.txt`) skips the proxy and reads as a language.
   if (!hasLocale(routing.locales, locale)) {

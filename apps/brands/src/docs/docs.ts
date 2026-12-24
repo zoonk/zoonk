@@ -13,9 +13,10 @@ export async function readDoc(slug: DocSlug): Promise<string> {
 }
 
 export function findDocSlug(path: readonly string[] | undefined): DocSlug | null {
-  const asked = path?.join("/") ?? "index";
+  if (!path) {
+    return "index";
+  }
 
-  return (
-    DOC_SLUGS.find((slug) => slug === asked && (path !== undefined || slug === "index")) ?? null
-  );
+  const asked = path.join("/");
+  return DOC_SLUGS.find((slug) => slug === asked && slug !== "index") ?? null;
 }
