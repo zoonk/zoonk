@@ -94,7 +94,7 @@ export const giveRole = defineSchoolChange({
 
     return {
       after: { person: toFullName(person), role: shape.name ?? role },
-      before: null,
+      before: { person: null, role: null },
       output: { personId: person.id, roleId: given.id },
     };
   },
