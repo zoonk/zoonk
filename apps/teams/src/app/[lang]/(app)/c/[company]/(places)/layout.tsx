@@ -6,7 +6,7 @@ import { Suspense } from "react";
 export default function PlacesLayout({ children, params }: LayoutProps<"/[lang]/c/[company]">) {
   return (
     <Suspense fallback={<CompanyFrame>{null}</CompanyFrame>}>
-      <CompanyGate params={params}>
+      <CompanyGate isTask={false} params={params}>
         <CompanyFrame>{children}</CompanyFrame>
       </CompanyGate>
     </Suspense>

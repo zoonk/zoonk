@@ -26,6 +26,8 @@ import {
  * Never anything the company doesn't see of somebody, unless it goes to that person alone.
  */
 export type TeamsMessageFacts = {
+  /** To whoever asked about a course. `answer` is null when who they asked left without one. */
+  answer: { answer: string | null; by: string | null; question: string; title: string };
   /** To an owner: somebody who runs it wants to bring the team in, and says how many and how much. */
   askedToPay: { from: string | null };
   /** To an owner, about the company's bill. */
@@ -47,12 +49,14 @@ export type TeamsMessageFacts = {
     lead: string | null;
     path: string;
   };
-  /** They haven't read what the company sees of them, or it changed since. */
-  notice: { hasReadBefore: boolean };
+  /** To one of the two who answer about a course. `from` is null when the name was left off. */
+  question: { answerBy: Date | null; from: string | null; question: string; title: string };
   /** To whoever leads a team, on a Monday when somebody there needs them. */
   leadWeek: LeadWeekFacts;
   /** What whoever leads them wrote about something still open. */
   nudge: NudgeFacts;
+  /** They haven't read what the company sees of them, or it changed since. */
+  notice: { hasReadBefore: boolean };
 };
 
 export type TeamsMessageKind = keyof TeamsMessageFacts;
@@ -140,7 +144,36 @@ async function readFirstWork(db: SystemDb, personId: string): Promise<string | n
   return work?.training?.title ?? null;
 }
 
+function readQuestion(db: SystemDb, id: string) {
+  return db.teamsNote.findFirst({
+    include: {
+      from: { select: { name: true } },
+      to: { select: { name: true } },
+      training: { select: { title: true } },
+    },
+    where: { id, kind: "question" },
+  });
+}
+
 export const MESSAGE_READERS: Readers = {
+  answer: {
+    read: async ({ db, message }) => {
+      const note = await readQuestion(db, message.about);
+      const isOver = note && (note.answer ? !note.answerSeenAt : note.toId === null);
+
+      // Read on the page before this left, or still with who they asked: there's nothing to say.
+      return isOver
+        ? {
+            answer: note.answer,
+            by: note.to?.name ?? null,
+            question: note.words,
+            title: note.training?.title ?? "",
+          }
+        : null;
+    },
+    to: "themselves",
+  },
+
   approved: {
     read: async ({ db, message }) => ({ by: await readName(db, message.about) }),
     to: "themselves",
@@ -219,4 +252,20 @@ export const MESSAGE_READERS: Readers = {
   },
 
   nudge: { read: readNudge, to: "themselves" },
+
+  question: {
+    read: async ({ db, message }) => {
+      const note = await readQuestion(db, message.about);
+
+      return note && !note.answeredAt
+        ? {
+            answerBy: note.answerBy,
+            from: note.showsName ? note.from.name : null,
+            question: note.words,
+            title: note.training?.title ?? "",
+          }
+        : null;
+    },
+    to: "themselves",
+  },
 };

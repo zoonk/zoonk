@@ -167,7 +167,10 @@ describe("a proof", () => {
       where: { id: { in: [passed?.id ?? "", withThem?.id ?? "", fromList?.id ?? ""] } },
     });
 
-    const left = await db.teamsProof.findMany({ orderBy: { createdAt: "desc" } });
+    const left = await db.teamsProof.findMany({
+      orderBy: { createdAt: "desc" },
+      where: { personId: id },
+    });
 
     expect(left.map((row) => row.id)).toStrictEqual([kept?.id, fromOldList?.id]);
   });

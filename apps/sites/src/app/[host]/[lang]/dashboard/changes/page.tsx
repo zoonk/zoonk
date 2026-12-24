@@ -1,8 +1,8 @@
 import { PastChanges, WaitingChanges } from "@/components/dashboard/changes/change-list";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { readyOrMissing, toSearchText } from "@/lib/dashboard-answer";
 import { listBrandChanges } from "@zoonk/core/brands/changes/list-brand-changes";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { buttonVariants } from "@zoonk/ui/components/button";

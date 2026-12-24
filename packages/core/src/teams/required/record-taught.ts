@@ -6,7 +6,7 @@ import { findLawCard } from "../../requirements/requirements";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
-import { isProofFile } from "../proof/proof-files";
+import { toProofFile } from "../proof/proof-files";
 import { type FinishedAnswer, finishWork } from "../work/finish-work";
 import { type WorkFacts } from "../work/work-facts";
 import { refuseThemselves } from "./_utils/themselves";
@@ -127,7 +127,9 @@ export const recordTaught = defineTeamsChange({
       db.teamsTraining.findFirst({ where: { id: trainingId, state: "ready" } }),
     ]);
 
-    if (!training || here < ids.length || (sheet && !isProofFile(organizationId, sheet))) {
+    const file = sheet ? toProofFile(organizationId, sheet) : null;
+
+    if (!training || here < ids.length || (sheet && !file)) {
       return notThere();
     }
 
@@ -179,7 +181,9 @@ export const addSignedSheet = defineTeamsChange({
       where: { doneOn: null, id: { in: workIds }, kind: "training" },
     });
 
-    if (works.length < new Set(workIds).size || !isProofFile(organizationId, sheet)) {
+    const file = toProofFile(organizationId, sheet);
+
+    if (works.length < new Set(workIds).size || !file) {
       return notThere();
     }
 

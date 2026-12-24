@@ -2,45 +2,14 @@ import { getBillingPath } from "@zoonk/core/teams/money/billing-paths";
 import { formatPrice } from "@zoonk/utils/currency";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
-import { type MessageWords, type WrittenMessage } from "./message-words";
+import { type MessageWords, type Written } from "./message-parts";
 
-export async function writeAskedToPay({
-  company,
-  facts: { from },
-  locale,
-}: WrittenMessage<"askedToPay">): Promise<MessageWords> {
-  const t = await getExtracted({ locale });
-
-  return {
-    action: {
-      label: t({
-        description: "Button in an email to a company's owner. Opens the page to add a card.",
-        message: "Add a card",
-      }),
-      path: getBillingPath(company.address),
-    },
-    lines: [
-      t({
-        description: "Email to a company's owner. {company} is a company's name.",
-        message: "Add a card to bring the team in at {company}.",
-        values: { company: company.name },
-      }),
-    ],
-    subject: from
-      ? t({
-          description: "Email subject. {name} runs training at the company of whoever gets it.",
-          message: "{name} wants to bring your team in",
-          values: { name: from },
-        })
-      : t("Bring your team in"),
-  };
-}
-
+/** What a company's owner reads about its bill and its limit. */
 export async function writeBill({
   company,
   facts,
   locale,
-}: WrittenMessage<"bill">): Promise<MessageWords> {
+}: Written<"bill">): Promise<MessageWords> {
   const t = await getExtracted({ locale });
   const spent = formatPrice(facts.aiCents, facts.currency, locale);
   const limit = formatPrice(facts.limitCents ?? 0, facts.currency, locale);

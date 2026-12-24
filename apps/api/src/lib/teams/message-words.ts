@@ -1,57 +1,22 @@
-import {
-  type TeamsMessageFacts,
-  type TeamsMessageKind,
-} from "@zoonk/core/teams/messages/message-facts";
+import { type TeamsMessageKind } from "@zoonk/core/teams/messages/message-facts";
+import { getBillingPath } from "@zoonk/core/teams/money/billing-paths";
 import { getExtracted } from "next-intl/server";
-import { writeAskedToPay, writeBill } from "./bill-words";
-
-export type MessageWords = {
-  action: { label: string; path: string };
-  lines: string[];
-  /** Under the button, small. */
-  note?: string;
-  subject: string;
-  /** The subject when it says enough. */
-  title?: string;
-};
-
-export type WrittenMessage<Kind extends TeamsMessageKind> = {
-  company: { address: string; name: string };
-  facts: TeamsMessageFacts[Kind];
-  locale: string;
-  personName: string;
-};
+import { writeBill } from "./bill-words";
+import { type MessageWords, type Written, present, writeDay, writeOpen } from "./message-parts";
+import { writeAnswer, writeQuestion } from "./question-words";
 
 type Writers = {
-  [Kind in TeamsMessageKind]: (message: WrittenMessage<Kind>) => Promise<MessageWords>;
+  [Kind in TeamsMessageKind]: (message: Written<Kind>) => Promise<MessageWords>;
 };
-
-function present(lines: readonly (string | null | false)[]): string[] {
-  return lines.filter((line) => typeof line === "string");
-}
 
 function firstName(name: string): string {
   return name.trim().split(/\s+/u)[0] ?? name;
 }
 
-/** A day as the person reads it. Days are UTC midnights. */
-function writeDay(day: Date, locale: string): string {
-  return new Intl.DateTimeFormat(locale, {
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-    weekday: "long",
-  }).format(day);
-}
-
-async function writeOpen(locale: string): Promise<string> {
-  const t = await getExtracted({ locale });
-
-  return t({ description: "Button in an email: opens the company's page.", message: "Open it" });
-}
-
 /** One for each kind of message, in the language of whoever gets it. */
 export const MESSAGE_WRITERS: Writers = {
+  answer: writeAnswer,
+
   approved: async ({ company, facts: { by }, locale }) => {
     const t = await getExtracted({ locale });
 
@@ -78,6 +43,7 @@ export const MESSAGE_WRITERS: Writers = {
       }),
     };
   },
+
   asked: async ({ company, facts: { names }, locale }) => {
     const t = await getExtracted({ locale });
 
@@ -98,8 +64,37 @@ export const MESSAGE_WRITERS: Writers = {
       }),
     };
   },
-  askedToPay: writeAskedToPay,
+
+  askedToPay: async ({ company, facts: { from }, locale }) => {
+    const t = await getExtracted({ locale });
+
+    return {
+      action: {
+        label: t({
+          description: "Button in an email to a company's owner. Opens the page to add a card.",
+          message: "Add a card",
+        }),
+        path: getBillingPath(company.address),
+      },
+      lines: [
+        t({
+          description: "Email to a company's owner. {company} is a company's name.",
+          message: "Add a card to bring the team in at {company}.",
+          values: { company: company.name },
+        }),
+      ],
+      subject: from
+        ? t({
+            description: "Email subject. {name} runs training at the company of whoever gets it.",
+            message: "{name} wants to bring your team in",
+            values: { name: from },
+          })
+        : t("Bring your team in"),
+    };
+  },
+
   bill: writeBill,
+
   dueSoon: async ({ company, facts: { dueOn, titles }, locale }) => {
     const t = await getExtracted({ locale });
 
@@ -114,6 +109,7 @@ export const MESSAGE_WRITERS: Writers = {
       }),
     };
   },
+
   given: async ({ company, facts, locale }) => {
     const t = await getExtracted({ locale });
     const { by, dueOn, language, path } = facts;
@@ -140,6 +136,7 @@ export const MESSAGE_WRITERS: Writers = {
       subject: title ?? company.name,
     };
   },
+
   invite: async ({ company, facts, locale, personName }) => {
     const t = await getExtracted({ locale });
     const { buddy, first, from, lead, path } = facts;
@@ -196,6 +193,7 @@ export const MESSAGE_WRITERS: Writers = {
       }),
     };
   },
+
   leadWeek: async ({ company, facts: { waiting }, locale }) => {
     const t = await getExtracted({ locale });
 
@@ -223,6 +221,7 @@ export const MESSAGE_WRITERS: Writers = {
       }),
     };
   },
+
   notice: async ({ company, facts: { hasReadBefore }, locale }) => {
     const t = await getExtracted({ locale });
 
@@ -254,6 +253,7 @@ export const MESSAGE_WRITERS: Writers = {
           }),
     };
   },
+
   nudge: async ({ company, facts: { from, title }, locale }) => {
     const t = await getExtracted({ locale });
 
@@ -268,4 +268,6 @@ export const MESSAGE_WRITERS: Writers = {
       }),
     };
   },
+
+  question: writeQuestion,
 };

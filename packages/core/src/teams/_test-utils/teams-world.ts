@@ -3,10 +3,12 @@ import { type TeamsPerson, prisma } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { type SystemDb, systemDb } from "../access/system-db";
+import { NOTHING_MADE } from "../joining/_utils/list-contract";
 import { writtenCourse } from "./course-of";
 import { makeDraft } from "./draft-training";
 import { makeOwnThings } from "./own-things";
 import { makePractices } from "./practice-world";
+import { addRequired } from "./required-world";
 import { signedInAs } from "./sign-in";
 
 const FIRST_DAY = new Date("2026-03-02");
@@ -209,16 +211,18 @@ export async function makeTeamsWorld({ hasOwnThings = false }: { hasOwnThings?: 
       appliedAt: new Date(),
       fileName: "people.csv",
       kind: "people",
-      made: { added: [], changed: [], ended: [], groups: [], joined: [], left: [] },
-      rows: [],
+      made: { ...NOTHING_MADE, state: "added" },
+      rows: { add: [], change: [], leave: [] },
     },
   });
 
   const practices = await makePractices({ db, people });
 
-  /** A law's training that only a person teaches, set up and given to nobody. */
-  const forklifts = await db.teamsTraining.create({
-    data: { cardId: "us-forklifts", state: "ready", title: "Forklifts" },
+  const required = await addRequired({
+    db,
+    organizationId: company.organizationId,
+    people,
+    refunds,
   });
 
   const draft = await makeDraft(company);
@@ -227,12 +231,12 @@ export async function makeTeamsWorld({ hasOwnThings = false }: { hasOwnThings?: 
     ...company,
     /** A course nobody said yes to. */
     draft,
+    ...required,
     ...own,
     /** A list that was already added, and can be undone. */
     addedListId: list.id,
     /** Runs as one of its people. */
     as: <T>(persona: Persona, run: () => Promise<T>) => signedInAs(people[persona].userId, run),
-    forklifts: { trainingId: forklifts.id },
     groupId,
     lifting,
     people,
