@@ -20,7 +20,7 @@ const classReadingSchema = z.object({
     z.object({
       enrollmentId: z.string(),
       /** Null when it couldn't be heard well enough, so their teacher listens. */
-      reading: z.object({ accuracy: z.number(), pace: z.int() }).nullable(),
+      reading: z.object({ pace: z.int() }).nullable(),
     }),
   ),
   text: z.string(),
@@ -105,9 +105,7 @@ export const seeClassReading = defineSchoolRead({
       range: pace && range ? { from: range[0], source: pace.source.url, to: range[1] } : null,
       students: read.map(({ enrollmentId, reading }) => ({
         enrollmentId,
-        reading: reading.isSure
-          ? { accuracy: (reading.read - reading.missed.length) / reading.read, pace: reading.pace }
-          : null,
+        reading: reading.isSure ? { pace: reading.pace } : null,
       })),
       text,
     };

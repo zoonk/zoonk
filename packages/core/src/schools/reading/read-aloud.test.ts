@@ -190,7 +190,7 @@ describe("reading aloud", () => {
 
     expect(read).toMatchObject({
       range: { from: expect.any(Number), source: "https://eric.ed.gov/?id=ED594994" },
-      students: [{ reading: { accuracy: (words.length - 1) / words.length, pace } }],
+      students: [{ reading: { pace } }],
     });
   });
 

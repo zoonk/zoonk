@@ -9,8 +9,6 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { getFormattingLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 import { FaceStack } from "../class/face";
 
@@ -80,16 +78,18 @@ export function BeingTested() {
         description:
           "Under how fast each child read aloud, for their teacher. It's true of our tests.",
         message:
-          "We’re still testing this. It has only heard adults, so listen yourself before you rely on a number.",
+          "We’re still testing this. It has only heard adults, and it often misses a word said badly. Listen yourself before you rely on it.",
       })}
     </p>
   );
 }
 
-/** One student's reading in a row: how fast, and how much of it was read right. */
+/**
+ * One student's reading in a row: how fast. Never a share read right: of 53 words adults misread in public
+ * recordings, the listener noticed 32, since it often writes the word someone was trying to say.
+ */
 export function PaceMark({ reading }: { reading: ClassReading["students"][number]["reading"] }) {
   const t = useExtracted();
-  const locale = getFormattingLocale(useAppLocale());
 
   if (!reading) {
     return t({
@@ -98,27 +98,13 @@ export function PaceMark({ reading }: { reading: ClassReading["students"][number
     });
   }
 
-  const accuracy = new Intl.NumberFormat(locale, {
-    maximumFractionDigits: 0,
-    style: "percent",
-  }).format(reading.accuracy);
-
   return (
-    <span className="flex items-baseline gap-4 tabular-nums">
-      <span className="text-foreground font-medium">
-        {t({
-          description: "How fast a child reads, short for a row: {pace} words a minute.",
-          message: "{pace, number} a minute",
-          values: { pace: reading.pace },
-        })}
-      </span>
-      <span>
-        {t({
-          description: "How much of a text a child read right, such as 96% right.",
-          message: "{accuracy} right",
-          values: { accuracy },
-        })}
-      </span>
+    <span className="text-foreground font-medium tabular-nums">
+      {t({
+        description: "How fast a child reads, short for a row: {pace} words a minute.",
+        message: "{pace, number} a minute",
+        values: { pace: reading.pace },
+      })}
     </span>
   );
 }
