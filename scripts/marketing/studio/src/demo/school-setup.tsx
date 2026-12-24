@@ -1,31 +1,28 @@
 "use client";
 
+import { AiSettings as SchoolAiSettings } from "@/components/settings/ai-settings";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Button } from "@zoonk/ui/components/button";
-import { Switch } from "@zoonk/ui/components/switch";
-import { cn } from "@zoonk/ui/lib/utils";
 import {
-  BanIcon,
   BookOpenIcon,
   CalendarDaysIcon,
   DownloadIcon,
-  EyeIcon,
   FileTextIcon,
   FlagIcon,
   MapPinIcon,
-  MicIcon,
   PencilIcon,
   PresentationIcon,
   SchoolIcon,
   UsersIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { SchoolApp } from "./school-app";
+import { PRINCIPAL, toId, useSchoolPlace } from "./school-data";
 import { PageHead, Row, SchoolPage, SchoolStep } from "./school-frame";
-
-const PRINCIPAL = "Dana Cole";
 
 /** A class list that was read, with the only questions it left. */
 export function ListRead() {
@@ -113,66 +110,46 @@ export function OwnRules() {
 /** What AI may do, by grade, and what it never does. */
 export function AiSettings() {
   const t = useExtracted("schoolDemo");
-
-  const grades = [
-    { grades: t("Grades K to 2"), state: t("Off") },
-    { grades: t("Grades 3 to 5"), state: t("Off") },
-    { grades: t("Grades 6 to 8"), on: true, state: t("With the teacher") },
-  ];
-
-  const staff = [
-    { icon: PencilIcon, name: t("Drafts plans, tests and report comments"), on: true },
-    { icon: EyeIcon, name: t("Reads handwriting"), on: true },
-    { icon: MicIcon, name: t("Listens to students read aloud"), on: false },
-  ];
+  const { language, place } = useSchoolPlace();
 
   return (
-    <SchoolPage current="settings" person={PRINCIPAL} who="principal">
-      <PageHead back={t("Settings")}>{t("Artificial intelligence")}</PageHead>
-      <PageSection className="gap-4">
-        <PageSectionTitle>{t("Students can ask for help in a lesson")}</PageSectionTitle>
-        <div className="grid grid-cols-3 gap-2">
-          {grades.map(({ grades: name, on, state }) => (
-            <span
-              className={cn(
-                "flex flex-col justify-between gap-6 rounded-2xl p-3.5",
-                on ? "ring-foreground bg-muted ring-2 ring-inset" : "bg-muted/60",
-              )}
-              key={name}
-            >
-              <span className="text-muted-foreground text-sm">{name}</span>
-              <span className="text-base leading-5 font-semibold tracking-[-0.01em]">{state}</span>
-            </span>
-          ))}
-        </div>
-      </PageSection>
-      <PageSection>
-        <PageSectionTitle>{t("For teachers")}</PageSectionTitle>
-        <ListGroup>
-          {staff.map(({ icon, name, on }) => (
-            <Row
-              icon={icon}
-              key={name}
-              tail={<Switch aria-label={name} className="self-center" defaultChecked={on} />}
-            >
-              {name}
-            </Row>
-          ))}
-        </ListGroup>
-      </PageSection>
-      <PageSection>
-        <PageSectionTitle>{t("Never, in any school")}</PageSectionTitle>
-        <ListGroup>
-          {[t("Gives a final grade"), t("Labels a student"), t("Learns from students’ work")].map(
-            (name) => (
-              <Row icon={BanIcon} key={name} tail={null}>
-                {name}
-              </Row>
-            ),
-          )}
-        </ListGroup>
-      </PageSection>
-    </SchoolPage>
+    <SchoolApp at="/settings" who="principal">
+      <PlaceChildPage
+        back={{ href: "#", label: t("Settings") }}
+        className="gap-9"
+        measure="column"
+        title={t("Artificial intelligence")}
+      >
+        <SchoolAiSettings
+          schoolId={toId(1)}
+          settings={{
+            languages: [language],
+            law: null,
+            mayTellFamilies: false,
+            stages: place.stages.map(({ grades, key, name }) => ({
+              grades: grades.map((grade) => ({
+                help: "off" as const,
+                key: grade.key,
+                most: "on" as const,
+                name: grade.name,
+              })),
+              key,
+              name,
+            })),
+            toldAboutReading: null,
+            tools: {
+              comments: false,
+              handwriting: false,
+              messages: true,
+              plansAndTests: true,
+              questions: true,
+              readAloud: false,
+              writing: false,
+            },
+          }}
+        />
+      </PlaceChildPage>
+    </SchoolApp>
   );
 }
 

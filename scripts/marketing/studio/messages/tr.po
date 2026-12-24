@@ -2288,30 +2288,12 @@ msgid "{count, plural, one {# read} other {# read}}"
 msgstr ""
 
 #: src/demo/school-class.tsx
-msgctxt "schoolDemo.JXdbo8"
-msgid "Done"
-msgstr ""
-
-#: src/demo/school-class.tsx
 #: src/demo/school-family.tsx
 #: src/demo/school-frame.tsx
 #: src/demo/school-principal.tsx
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.zWgbGg"
 msgid "Today"
-msgstr ""
-
-#. How many students are here, of all in the class.
-#. How many students are here, of all counted so far.
-#: src/demo/school-class.tsx
-#: src/demo/school-principal.tsx
-msgctxt "schoolDemo.9enaut"
-msgid "{here} of {all}"
-msgstr ""
-
-#: src/demo/school-class.tsx
-msgctxt "schoolDemo.5TfgmK"
-msgid "Who’s missing?"
 msgstr ""
 
 #: src/demo/school-class.tsx
@@ -2711,6 +2693,12 @@ msgctxt "schoolDemo.U0l2xr"
 msgid "Students to talk about"
 msgstr ""
 
+#. How many students are here, of all counted so far.
+#: src/demo/school-principal.tsx
+msgctxt "schoolDemo.9enaut"
+msgid "{here} of {all}"
+msgstr ""
+
 #: src/demo/school-principal.tsx
 msgctxt "schoolDemo.CRZH_P"
 msgid "here today"
@@ -2807,78 +2795,8 @@ msgid "Here’s how your school works"
 msgstr ""
 
 #: src/demo/school-setup.tsx
-msgctxt "schoolDemo.GU8hxi"
-msgid "Grades K to 2"
-msgstr ""
-
-#: src/demo/school-setup.tsx
-msgctxt "schoolDemo.OvzONl"
-msgid "Off"
-msgstr ""
-
-#: src/demo/school-setup.tsx
-msgctxt "schoolDemo.1LfT5j"
-msgid "Grades 3 to 5"
-msgstr ""
-
-#: src/demo/school-setup.tsx
-msgctxt "schoolDemo.9KhA5U"
-msgid "Grades 6 to 8"
-msgstr ""
-
-#: src/demo/school-setup.tsx
-msgctxt "schoolDemo.IR0NY6"
-msgid "With the teacher"
-msgstr ""
-
-#: src/demo/school-setup.tsx
-msgctxt "schoolDemo.trn_JZ"
-msgid "Drafts plans, tests and report comments"
-msgstr ""
-
-#: src/demo/school-setup.tsx
-msgctxt "schoolDemo.Dv9UhI"
-msgid "Reads handwriting"
-msgstr ""
-
-#: src/demo/school-setup.tsx
-msgctxt "schoolDemo.RgGFUP"
-msgid "Listens to students read aloud"
-msgstr ""
-
-#: src/demo/school-setup.tsx
 msgctxt "schoolDemo.5qPAxv"
 msgid "Artificial intelligence"
-msgstr ""
-
-#: src/demo/school-setup.tsx
-msgctxt "schoolDemo.2V5Ehf"
-msgid "Students can ask for help in a lesson"
-msgstr ""
-
-#: src/demo/school-setup.tsx
-msgctxt "schoolDemo.zXAMy7"
-msgid "For teachers"
-msgstr ""
-
-#: src/demo/school-setup.tsx
-msgctxt "schoolDemo.GsB-OL"
-msgid "Never, in any school"
-msgstr ""
-
-#: src/demo/school-setup.tsx
-msgctxt "schoolDemo.dD6Md-"
-msgid "Gives a final grade"
-msgstr ""
-
-#: src/demo/school-setup.tsx
-msgctxt "schoolDemo.4SNqqd"
-msgid "Labels a student"
-msgstr ""
-
-#: src/demo/school-setup.tsx
-msgctxt "schoolDemo.eaATbn"
-msgid "Learns from students’ work"
 msgstr ""
 
 #: src/demo/school-setup.tsx

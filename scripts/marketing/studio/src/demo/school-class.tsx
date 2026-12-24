@@ -1,109 +1,79 @@
 "use client";
 
+import { AttendanceScreen } from "@/components/attendance/attendance-screen";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { cn } from "@zoonk/ui/lib/utils";
-import {
-  CheckIcon,
-  ClipboardListIcon,
-  ClockIcon,
-  MessageCircleIcon,
-  ScanLineIcon,
-} from "lucide-react";
+import { CheckIcon, ClipboardListIcon, ScanLineIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Face } from "./brand-frame";
+import { SchoolApp } from "./school-app";
+import {
+  CLASS,
+  CLASS_ID,
+  CLASS_NAME,
+  TEACHER,
+  TODAY,
+  toId,
+  toShownName,
+  useSchoolPlace,
+} from "./school-data";
 import { AnswerBars, PageHead, PrintButton, Row, SchoolPage, SkillBar } from "./school-frame";
 
 const STUDENT = "Farah Aziz";
-
-const TEACHER = "Grace Lin";
-
-const CLASS = [
-  "Ava Brooks",
-  "Ben Carter",
-  "Camila Reyes",
-  "Daniel Kim",
-  "Ella Novak",
-  "Farah Aziz",
-  "Gabriel Souza",
-  "Hana Sato",
-  "Isaac Bloom",
-  "Jada Miles",
-  "Kofi Mensah",
-  "Layla Haddad",
-  "Mateo Cruz",
-  "Nina Petrov",
-  "Omar Khan",
-  "Priya Nair",
-  "Quinn Hale",
-  "Rosa Duarte",
-  "Sam Webb",
-  "Theo Martin",
-  "Uma Verma",
-  "Victor Cole",
-  "Wren West",
-  "Yusuf Demir",
-];
 
 const AWAY = new Set(["Ben Carter", "Rosa Duarte"]);
 const LATE = "Omar Khan";
 const TOLD = "Rosa Duarte";
 
-function RollFace({ name }: { name: string }) {
-  const away = AWAY.has(name);
-
-  return (
-    <li
-      className={cn(
-        "relative flex flex-col items-center gap-1 rounded-xl px-1 py-2",
-        away ? "bg-foreground text-background" : "bg-muted/60",
-        name === LATE && "ring-foreground bg-background ring-2 ring-inset",
-      )}
-    >
-      <Face className={away ? "bg-background/15 text-background" : "bg-background"} name={name} />
-      <span className="text-xs leading-4 font-medium">{name.split(" ")[0]}</span>
-      {name === LATE && (
-        <ClockIcon aria-hidden="true" className="absolute top-1.5 right-1.5 size-3.5" />
-      )}
-      {name === TOLD && (
-        <MessageCircleIcon aria-hidden="true" className="absolute top-1.5 right-1.5 size-3.5" />
-      )}
-    </li>
-  );
-}
-
 /** Everyone starts as here; a tap marks who isn't. */
 export function Attendance() {
   const t = useExtracted("schoolDemo");
+  const { language, place } = useSchoolPlace();
+  const { codes } = place.attendance;
+  const keyOf = (meaning: string) => codes.find((code) => code.meaning === meaning)?.key ?? null;
+
+  const slot = { classSubjectId: null, isTaken: false, slot: 1, starts: null, subjectName: null };
 
   return (
-    <SchoolPage
-      action={<EnterButton className="w-full">{t("Done")}</EnterButton>}
-      current="today"
-      person={TEACHER}
-    >
-      <PageHead
-        back={t("Today")}
-        end={
-          <BigQuantity className="whitespace-nowrap">
-            {t({
-              description: "How many students are here, of all in the class.",
-              message: "{here} of {all}",
-              values: { all: String(CLASS.length), here: String(CLASS.length - AWAY.size) },
-            })}
-          </BigQuantity>
-        }
-      >
-        {t("Who’s missing?")}
-      </PageHead>
-      <ul className="-mt-2 grid grid-cols-4 gap-1.5">
-        {CLASS.map((name) => (
-          <RollFace key={name} name={name} />
-        ))}
-      </ul>
-    </SchoolPage>
+    <SchoolApp at="/today">
+      <AttendanceScreen
+        back={{ href: "#", label: t("Today") }}
+        onDone={() => null}
+        roll={{
+          canChange: true,
+          classId: CLASS_ID,
+          className: CLASS_NAME,
+          codes: codes.flatMap(({ meaning, ...code }) =>
+            meaning === "not-expected" ? [] : [{ ...code, meaning }],
+          ),
+          day: TODAY,
+          every: "day",
+          hasCards: language !== "en",
+          isOpen: true,
+          languages: [language],
+          revision: 0,
+          schoolId: toId(1),
+          seenBy: toId(2),
+          slot,
+          slots: [slot],
+          students: CLASS.map((full, index) => ({
+            alerts: [],
+            code:
+              (AWAY.has(full) && keyOf("unexcused")) || (full === LATE && keyOf("late")) || null,
+            enrollmentId: toId(index + 100),
+            found: null,
+            name: toShownName(full),
+            number: index + 1,
+            personId: toId(index + 200),
+            told: full === TOLD ? { words: null } : null,
+          })),
+          takenBy: null,
+          today: TODAY,
+          yearStarts: TODAY,
+        }}
+      />
+    </SchoolApp>
   );
 }
 
