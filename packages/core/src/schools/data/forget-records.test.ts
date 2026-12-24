@@ -40,6 +40,11 @@ async function writeLife(
     const workFile = `schools/${schoolId}/work/${randomUUID()}.pdf`;
     const answerFile = `schools/${schoolId}/messages/${randomUUID()}/paper.pdf`;
 
+    await db.schoolPerson.update({
+      data: { buddyKind: "otto", buddyName: word },
+      where: { id: personId },
+    });
+
     await db.personNote.create({
       data: { area: "health", happenedOn: DAY, kind: "condition", personId, words: seal(word) },
     });
