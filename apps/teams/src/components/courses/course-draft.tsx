@@ -177,8 +177,8 @@ function WrittenFrom({ documents, official }: Pick<SeenTraining, "documents" | "
           <li>
             {t({
               description:
-                "Under “Written from”, for a course with no file, and no law or guideline behind it.",
-              message: "No file and no law. Check that it’s how you do it.",
+                "Under “Written from”, for a course with no file, when no official text on it was found or could be read.",
+              message: "No official text. Check that every lesson is right.",
             })}
           </li>
         )}

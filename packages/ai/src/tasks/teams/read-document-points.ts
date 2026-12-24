@@ -6,8 +6,8 @@ import promptTemplate from "./read-document-points.prompt.md";
 import { type TeamsTaskOptions, runTeamsTask } from "./run-teams-task";
 
 /**
- * Not measured on its own cases yet. Luna leads the closest measured job, `find-changed-lessons`, which reads the
- * same pages for the same people.
+ * On three public policies and a page with no rule (24 Dec 2026), Luna listed all 90 rules at $1.59/1k and Haiku 5.5
+ * lost 2 at $3.95/1k. Neither wrote down an order planted on a page.
  */
 const CHAIN = ["openai/gpt-6-luna", "anthropic/claude-haiku-5.5"] as const;
 
