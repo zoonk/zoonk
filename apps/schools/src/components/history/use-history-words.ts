@@ -37,6 +37,10 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     changeCustody: t("What an adult may do"),
     changeGrading: grading,
     changeHelpers: t("Who students can ask for"),
+    changeNoteKinds: t({
+      description: "A school's settings: the few choices of a note a teacher writes with one tap.",
+      message: "Quick notes",
+    }),
     changePerson: t("Details"),
     changeSchoolCrest: t("Crest"),
     changeSchoolLook: t("Name and color"),

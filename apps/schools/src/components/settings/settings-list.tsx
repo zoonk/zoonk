@@ -18,6 +18,7 @@ import {
   HeartHandshakeIcon,
   KeyRoundIcon,
   type LucideIcon,
+  NotebookPenIcon,
   SchoolIcon,
   SparklesIcon,
   ToggleRightIcon,
@@ -76,6 +77,15 @@ export async function SettingsList({
       href: "/settings/talk",
       icon: HeartHandshakeIcon,
       label: t("Who students can ask for"),
+    },
+    isTheirs && {
+      href: "/settings/notes",
+      icon: NotebookPenIcon,
+      label: t({
+        description:
+          "A school's settings: the few choices of a note a teacher writes with one tap.",
+        message: "Quick notes",
+      }),
     },
     isTheirs && { href: "/settings/ai", icon: SparklesIcon, label: t("Artificial intelligence") },
     areas.roles && { href: "/settings/roles", icon: EyeIcon, label: t("Who sees what") },

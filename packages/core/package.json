@@ -1099,6 +1099,7 @@
     "./schools/marks/typed-mark": "./src/schools/marks/typed-mark.ts",
     "./schools/notes/get-notes": "./src/schools/notes/get-notes.ts",
     "./schools/notes/note-kinds": "./src/schools/notes/note-kinds.ts",
+    "./schools/notes/note-settings": "./src/schools/notes/note-settings.ts",
     "./schools/notes/person-notes": "./src/schools/notes/person-notes.ts",
     "./schools/official-schools/find-official-schools": "./src/schools/official-schools/find-official-schools.ts",
     "./schools/people/change-person": "./src/schools/people/change-person.ts",
