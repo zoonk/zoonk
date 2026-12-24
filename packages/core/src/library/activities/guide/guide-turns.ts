@@ -236,6 +236,22 @@ export function cell(
   return { id, isNumber, state, text };
 }
 
+/** One cell of a table, lit while a turn asks for it and settled once its answer is in. */
+export function askedCell({
+  id,
+  isAsked,
+  isNumber = false,
+  text,
+}: {
+  id: string;
+  isAsked: boolean;
+  isNumber?: boolean;
+  text: string | null;
+}): Cell {
+  const lit = text === null ? "now" : "done";
+  return cell(id, text, isAsked ? lit : "plain", isNumber);
+}
+
 /** A small table that isn't code. The first column can name its rows. */
 export function table(
   columns: readonly string[],

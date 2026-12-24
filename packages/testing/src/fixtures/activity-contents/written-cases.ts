@@ -242,7 +242,11 @@ export const letter = {
     excerpt:
       "The house is quiet now. I still set two plates at dinner. The garden did well this year. Your blue coat hangs by the door.",
     passages: [
-      { id: "quiet", text: "The house is quiet now." },
+      {
+        id: "quiet",
+        miss: "That tells how the house is, not what he does.",
+        text: "The house is quiet now.",
+      },
       {
         id: "plates",
         target: {
@@ -251,7 +255,11 @@ export const letter = {
         },
         text: "I still set two plates at dinner.",
       },
-      { id: "garden", text: "The garden did well this year." },
+      {
+        id: "garden",
+        miss: "The garden is news. It could go in a letter to anyone.",
+        text: "The garden did well this year.",
+      },
       {
         id: "coat",
         target: {

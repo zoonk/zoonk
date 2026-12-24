@@ -2,6 +2,7 @@ import {
   type PlayableLibraryLesson,
   type PlayableLibraryStep,
 } from "@zoonk/core/lesson-player/playable-lesson";
+import { endsInGoal } from "@zoonk/core/library/activities/guide/turn-progress";
 import { missedAnswer, rightAnswer } from "./preview-answers";
 
 export type PreviewState = "answering" | "checked" | "explore" | "missed" | "reading";
@@ -26,8 +27,7 @@ function previewId(entryId: string): string {
 
 /** Every press of a guided practice is judged as it's made, so it has no check of its own. */
 function isGuided(screen: PlayableLibraryStep): boolean {
-  const last = screen.kind === "activity" ? screen.guide?.turns.at(-1)?.move : null;
-  return Boolean(last) && !(last?.kind === "tool" && last.hasGoal);
+  return screen.kind === "activity" && screen.guide !== undefined && !endsInGoal(screen.guide);
 }
 
 function statesOf(screen: PlayableLibraryStep): readonly PreviewState[] {

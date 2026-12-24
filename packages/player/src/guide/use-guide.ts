@@ -18,7 +18,8 @@ export function useGuide({
   /** The practice is finished: its turns only show what was done. */
   isReviewing: boolean;
   onFinish: (work: GuideWork) => void;
-  onLeaveBack: () => void;
+  /** Null where nothing comes before the practice. */
+  onLeaveBack: (() => void) | null;
   onWork: (work: GuideWork, waits?: boolean) => void;
   silent: boolean;
   work: GuideWork;
@@ -68,7 +69,8 @@ export function useGuide({
   }
 
   return {
-    back: () => (index === 0 ? onLeaveBack() : setViewed(index - 1)),
+    back: () => (index === 0 ? onLeaveBack?.() : setViewed(index - 1)),
+    canGoBack: index > 0 || onLeaveBack !== null,
     index,
     isLast: index === guide.turns.length - 1,
     isPast,

@@ -38,7 +38,9 @@ export const markTextGuide: GuideBuilder<"markText"> = ({ content, words }) => {
           .map((passage) => ({
             id: passage.id,
             isCorrect: asked.includes(passage.id),
-            line: asked.includes(passage.id) ? (passage.target?.reason ?? null) : words.notHere,
+            line: asked.includes(passage.id)
+              ? (passage.target?.reason ?? null)
+              : (passage.miss ?? words.notHere),
             text: passage.text,
           })),
         words.notHere,

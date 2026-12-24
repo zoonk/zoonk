@@ -12,7 +12,7 @@ export const LESSON_ACTIVITY_PLAN_CRITERIA: Criterion[] = [
   },
   {
     expectations:
-      "Check each new brief. It keeps the screen's idea, situation and tempting mistake, uses the lesson's own case, names and numbers, and asks only for what earlier screens teach. A codeRunner or sqlPlayground brief names the line the learner writes or fixes, what the program prints once it's right (every value the screen asks for, from the edited line) and what the tempting mistake prints. A brief that drops the lesson's case or asks for what wasn't taught gives the writer a screen the learner can't do; one that only runs a program that already works, or asks to predict the output, gives them nothing to practice.",
+      "Check each new brief. It keeps the screen's idea, situation and tempting mistake, uses the lesson's own case, names and numbers, and asks only for what earlier screens teach. A codeRunner or sqlPlayground brief says what the program does for whom, what each missing piece adds, the lesson's move among them, and what the tempting piece makes it show. Other briefs give the finished example, the cases and the fact that settles each. A brief that drops the lesson's case or asks for what wasn't taught gives the writer a screen the learner can't do; one that only runs a program that already works, or asks to predict the output, gives them nothing to practice.",
     id: "briefs",
     label: "Briefs the writer can follow",
   },

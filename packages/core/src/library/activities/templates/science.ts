@@ -33,7 +33,7 @@ const processStepSchema = z
 export const processOrderTemplate = defineActivityTemplate({
   checks: ["interaction"],
   description:
-    "Assemble a sequence from shuffled parts. Arrange workflow stages to show progression or rebuild a process from dependent steps. Give each piece a concrete situation. When stage names would give away the order, keep them for the feedback and put only the evidence on the pieces. Ask for the direction in the prompt. Only one order may work. Steps are written in their true order; the player shuffles them. Fills: the steps, an icon for each from the allowed Lucide names and why each step comes after the previous one.",
+    "Rebuild a sequence one step at a time by answering “And then?”: a process, a procedure or the stages of a job. Give each step a concrete situation. When stage names would give away the order, put only the evidence in the steps. Only one order may work. Fills: the steps in their true order, an icon for each from the allowed Lucide names and why each comes after the one before.",
   expected: (fields) => ({ ids: fields.steps.map((step) => step.id), kind: "order" }),
   fields: z
     .object({
@@ -43,8 +43,10 @@ export const processOrderTemplate = defineActivityTemplate({
   id: "processOrder",
   needsData: false,
   presentation: {
-    exercise: "Shuffled pieces with text and icons.",
-    result: "Correct sequence and comparison with submitted order.",
+    exercise:
+      "The opening over the first step, already in place. Then one screen per next step: the steps so far, the app's “And then?” and up to three of the steps left as answers. The last one lands by itself.",
+    result:
+      "The step's why. A wrong press says that it comes later. Last, the whole sequence with the explanation.",
   },
   verify: (fields) =>
     fields.steps
@@ -122,8 +124,9 @@ export const moleculeBuilderTemplate = defineActivityTemplate({
   id: "moleculeBuilder",
   needsData: false,
   presentation: {
-    exercise: "Formula and loose atoms to bond.",
-    result: "Bond completion and result.",
+    exercise:
+      "The opening over the first atom. Then the app builds the molecule with the learner: “Which atom comes next?” with `elements` as answers, and “How many lines join them?”. Then the finished molecule with the explanation or the check's question.",
+    result: "The atom joined. Last, the whole tool to try.",
   },
   value: (fields) => {
     const counts = parseMolecularFormula(fields.formula);

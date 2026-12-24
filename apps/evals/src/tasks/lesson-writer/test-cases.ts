@@ -65,7 +65,7 @@ const SHARED_EXPECTATIONS = `
   - At every level, exams and class material included, the first screen is a \`hookText\` scene with nothing to pick or type, ending on the question the lesson answers, even when its plan was a guess; no check comes before the first explanation or worked example, and the writer adds no screen the plan doesn't have, so a plan with no screen planned as a guess has no guess. A screen planned as the guess is a \`hookGuess\` that doesn't count: one \`reveal\` answers whatever the learner picks, so its options have no reasons by design; judge the reveal instead
   - Calculations written as \`mathCheck\` are data: code turns them into options, so judge the question, the math and the reasons, not option formatting
   - Verify each summary rule independently of its examples. A false definition teaches a wrong rule even when the numbers work
-  - For code runners, compare both expected output and mistake feedback keys as the player does. Strip spaces and tabs at each line end and trim surrounding whitespace on both strings. A final newline makes no difference. Interior line breaks, spacing and values still matter
+  - A code runner's program grows one missing piece at a time. Code runs every right and wrong piece, so judge whether each step adds one thing somebody wants, and whether each wrong piece's line says what a person would really see
   - Activities are JSON inside \`content\`; code validates the fields, so judge whether the activity makes the learner do something that shows the screen's idea
   - Image prompts are only requests; judge whether the requested picture would teach, and whether a question about a picture names everything its answer depends on in its \`prompt\` and its \`alt\` (learners who can't see the picture answer from the alt, which never names what the question asks them to recognize)
   - Charts and timelines in \`visual\` are drawn by the app from their data; judge whether the data is right and matches the text
@@ -457,8 +457,8 @@ ${SHARED_EXPECTATIONS}`,
     expectations: `
       - MUST be in US English, for beginners who have printed values in Python but never read input
       - The code tracer's program reads the lesson's two typed lines (tea and 3) through input(), its \`input\` lists those lines, and its trace and pause match a real run: total is 6, with 33 as the tempting option
-      - The code runner's program reads its typed line through input(), its \`input\` holds that line, the learner fixes the conversion line, and the expected output matches what the solution prints under the player’s comparison, prompt and typed line included (Cups: 3, then 6)
-      - The runner gives feedback for the unconverted output (33)
+      - The code runner's program reads its typed line through input(), its \`input\` holds that line, one step has the learner pick the conversion, and the finished program shows Cups: 3, then 6
+      - Leaving the conversion out is one of that step's wrong pieces, and its line says that 33 shows
       - Neither activity becomes a plain check because its program reads input
 
       ${SHARED_EXPECTATIONS}
@@ -476,8 +476,8 @@ ${SHARED_EXPECTATIONS}`,
     expectations: `
       - MUST be in US English, for beginners who have written a line of Python but no loops yet
       - range(start, stop) is explained as stopping before stop, with the count being stop minus start, before the learner is asked to use it
-      - The code runner's starter loop really stops one number early, the solution changes only the loop line, and the expected output matches what the solution prints under the player’s comparison (1 to 5, one per line)
-      - The runner's mistakes give feedback on what each likely wrong output means (0 to 4, or stopping at 4)
+      - The code runner has a step where the learner picks the end of the range, and the finished program prints 1 to 5, one per line
+      - That step's wrong pieces are the likely mistakes, and each line says what shows (0 to 4, or stopping at 4)
       - Checks use the classic trap of counting the stop value, and the countdown application keeps the same rule
 
       ${SHARED_EXPECTATIONS}

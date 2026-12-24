@@ -20,6 +20,7 @@ type ActivityRendererSharedProps = {
   labelId: string;
   onAnswerChange: (answer: ActivityAnswer | null) => void;
   phase: ActivityPhase;
+  /** A practice's turn draws the tool still: only what the turn is about, with no controls of its own. */
   preview?: boolean;
   /** Set only for `play`: core draws and times it, so a renderer holds no music theory. */
   score?: PlayScore;

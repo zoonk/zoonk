@@ -39,6 +39,7 @@ import {
   type LessonPracticeRenderer,
   PracticeStepActions,
   PracticeStepView,
+  isPlayedInTurns,
 } from "./practice-step";
 import { getPracticeTutorItem } from "./practice-tutor-item";
 import { type MistakePracticeActions, useMistakePractice } from "./use-mistake-practice";
@@ -216,19 +217,31 @@ function PracticeBody({
     return null;
   }
 
+  const view = (
+    <PracticeStepView
+      ask={askButton}
+      lessonHref={lessonHref}
+      renderLesson={renderLesson}
+      run={run}
+      step={run.step}
+      trueFalseLabels={trueFalseLabels}
+    />
+  );
+
+  if (isPlayedInTurns(run.step) && phase.kind !== "idea") {
+    return (
+      <div className="flex flex-1 flex-col" key={screen} ref={focusQuestion}>
+        {view}
+      </div>
+    );
+  }
+
   return (
     <MainActionSlotProvider>
       <BottomBarBandSlot>
         {/* A lesson's step keeps the lesson's room above the actions, so its word bank sits where it does there. */}
         <TaskBody className={cn(run.step.lesson && "pb-6")} key={screen} ref={focusQuestion}>
-          <PracticeStepView
-            ask={askButton}
-            lessonHref={lessonHref}
-            renderLesson={renderLesson}
-            run={run}
-            step={run.step}
-            trueFalseLabels={trueFalseLabels}
-          />
+          {view}
         </TaskBody>
 
         <PracticeBar askButton={askButton} lessonHref={lessonHref} run={run} step={run.step} />

@@ -9,6 +9,7 @@ import { BASE_LESSONS } from "../lesson-quality-check/base-lessons";
 import writing from "../lesson-quality-check/writing.json";
 import { GUITAR_FRETS_LESSON } from "../lesson-writer/guitar-frets-lesson-spec";
 import practiceReview from "../practice-review.json";
+import firstDraftPractice from "./first-draft-practice.json";
 import { GUITAR_FRETS_FIRST_DRAFT, GUITAR_FRETS_FIRST_REVIEW } from "./guitar-frets-case";
 import realLessons from "./real-lessons.json";
 import { RECORDED_SCIENTIFIC_NOTATION_FIX } from "./scientific-notation-case";
@@ -236,7 +237,8 @@ export const TEST_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = [
               step: 1,
               unit: "°C",
             },
-            prompt: "At 7 am it's −3 °C. By noon it's 8 degrees warmer. Move the dot.",
+            opening: "Lena reads −3 °C at 7 am. By noon it gets warmer twice.",
+            prompt: "Follow the temperature.",
           }),
           kind: "activity",
           template: "numberLine",
@@ -280,5 +282,30 @@ export const TEST_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = [
       lesson: GUITAR_FRETS_FIRST_DRAFT,
       problems: [...GUITAR_FRETS_FIRST_REVIEW],
     },
+  },
+  {
+    expectations:
+      "Each case gets a sentence of its own, and the last one shows on its own screen that the month's money covers the repair. The key, the tool and every other screen stay.",
+    expected: { screens: [8] },
+    id: "pt-first-draft-practice",
+    language: "pt",
+    userInput: {
+      ...firstDraftPractice,
+      activityTemplates: describeActivityTemplates(["categorize"]),
+      problems: [
+        {
+          problem:
+            "practice: Two cases say the same sentence. Say in each `text` what that case is.",
+          screen: 8,
+          source: "check",
+        },
+        {
+          problem:
+            'practice: Someone who saw only the screen "O único notebook de trabalho da casa quebrou de repente." (O que fazer agora?) pressed "Usar a reserva", where the key is "Não usar a reserva", and said: The screen says "Veja o extrato" but never whether this month\'s money covers the repair. Put what settles the answer on that screen, or correct the key if it\'s wrong.',
+          screen: 8,
+          source: "review",
+        },
+      ],
+    } as LessonFixInput,
   },
 ];

@@ -1,6 +1,15 @@
 import { type ActivityContentFor } from "../../activity-templates";
 import { type GuideBlock, type GuideTurn } from "../guide-contract";
-import { type GuideBuilder, cell, finish, freeTool, numberNear, table, tool } from "../guide-turns";
+import {
+  type GuideBuilder,
+  askedCell,
+  cell,
+  finish,
+  freeTool,
+  numberNear,
+  table,
+  tool,
+} from "../guide-turns";
 
 type Fields = Extract<ActivityContentFor<"areaModel">["fields"], { model: "area" }>;
 type Piece = { area: number; height: number; id: string; width: number };
@@ -29,7 +38,7 @@ export const areaModelGuide: GuideBuilder<"areaModel"> = ({ content, format, wor
   const pieces = cut(fields);
   const asked = pieces.slice(Math.max(0, pieces.length - MAX_ASKED));
 
-  const grid = (known: readonly Piece[], now: Piece | null): GuideBlock[] => [
+  const grid = (known: readonly Piece[], open: Piece | null): GuideBlock[] => [
     table(
       ["", ...fields.width.parts.map((part) => format(part, fields.unit))],
       fields.height.parts.map((part, row) => [
@@ -37,12 +46,12 @@ export const areaModelGuide: GuideBuilder<"areaModel"> = ({ content, format, wor
         ...pieces
           .filter(({ id }) => id.startsWith(`${row}:`))
           .map((piece) =>
-            cell(
-              piece.id,
-              known.includes(piece) ? format(piece.area) : null,
-              piece === now ? "now" : "plain",
-              true,
-            ),
+            askedCell({
+              id: piece.id,
+              isAsked: piece === open,
+              isNumber: true,
+              text: known.includes(piece) ? format(piece.area) : null,
+            }),
           ),
       ]),
     ),
@@ -59,7 +68,7 @@ export const areaModelGuide: GuideBuilder<"areaModel"> = ({ content, format, wor
           id: `piece:${piece.id}`,
           move: {
             accepts: numberNear(piece.area),
-            after: grid(pieces.slice(0, pieces.indexOf(piece) + 1), null),
+            after: grid(pieces.slice(0, pieces.indexOf(piece) + 1), piece),
             kind: "type",
             label: product,
             line: null,

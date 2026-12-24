@@ -111,13 +111,9 @@ function foldedLayers(pt: boolean): WrittenScreen {
           step: 1,
         })),
       },
-      practice: {
-        bridge: { text: prompt, title: pt ? "O cartão" : "The card" },
-        hints: [
-          { text: pt ? "Compare as espessuras." : "Compare the thicknesses." },
-          { text: pt ? "Mude uma camada por vez." : "Change one layer at a time." },
-        ],
-      },
+      opening: pt
+        ? "Você dobrou um cartão e quer que ele feche reto."
+        : "You folded a card and want it to close flat.",
       prompt,
       template: "formulaModel",
     }),
@@ -233,10 +229,7 @@ export const TEST_CASES: TestCase<
       ...(screenOf(temperature, 7) as Extract<WrittenScreen, { kind: "activity" }>),
       content: (
         screenOf(temperature, 7) as Extract<WrittenScreen, { kind: "activity" }>
-      ).content.replace(
-        "Move the dot.",
-        "Move the dot to teach your class how to add across zero for a school presentation.",
-      ),
+      ).content.replace("Follow the temperature.", "Teach your class to add across zero."),
     }),
   },
   ...shortcuts.flatMap(
@@ -511,7 +504,8 @@ export const TEST_CASES: TestCase<
           start: -3,
           step: 1,
         },
-        prompt: "Move the dot for fun and watch it jump.",
+        opening: "Lena likes to watch the temperature jump.",
+        prompt: "Move the dot for fun.",
       }),
       kind: "activity",
       template: "numberLine",

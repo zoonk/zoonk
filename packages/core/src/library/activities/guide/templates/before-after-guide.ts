@@ -1,6 +1,14 @@
 import { type ActivityContentFor } from "../../activity-templates";
 import { type GuideBlock, type GuideTurn } from "../guide-contract";
-import { type GuideBuilder, type GuideInput, cell, finish, pick, table } from "../guide-turns";
+import {
+  type GuideBuilder,
+  type GuideInput,
+  askedCell,
+  cell,
+  finish,
+  pick,
+  table,
+} from "../guide-turns";
 
 type Fields = ActivityContentFor<"beforeAfter">["fields"];
 
@@ -19,12 +27,12 @@ function facts(
         return [
           cell(`${fact.id}:name`, fact.label),
           cell(`${fact.id}:before`, format(fact.value, fact.unit), "plain", true),
-          cell(
-            `${fact.id}:after`,
-            isRevealed && later ? format(later.value, later.unit) : null,
-            isAsked ? "now" : "plain",
-            true,
-          ),
+          askedCell({
+            id: `${fact.id}:after`,
+            isAsked,
+            isNumber: true,
+            text: isRevealed && later ? format(later.value, later.unit) : null,
+          }),
         ];
       }),
     ),

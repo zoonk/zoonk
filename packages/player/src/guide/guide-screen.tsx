@@ -22,7 +22,7 @@ import { LessonStepPicture } from "../lesson/_components/lesson-pictures";
 import { LessonBody } from "../lesson/_components/lesson-step-text";
 import { LESSON_PRIMARY_ID, focusLessonAfterTurn } from "../lesson/_utils/lesson-focus";
 import { LessonStepActions } from "../lesson/lesson-step-actions";
-import { NO_TAPS, type Tappable } from "./blocks/guide-block";
+import { NO_TAPS, type Tappable, laterScenes } from "./blocks/guide-block";
 import { type FreeWork, type ToolControl } from "./blocks/tool-block";
 import { GuideAnswer } from "./guide-answer";
 import { GuideScene } from "./guide-scene";
@@ -167,10 +167,22 @@ function Forward({ isBusy, play }: { isBusy: boolean; play: GuidePlay }) {
   );
 }
 
+/** With nothing drawn, the words are the whole screen, so they're set as large as a drawing's own. */
+function Told({ isAlone, text }: { isAlone: boolean; text: string }) {
+  return isAlone ? (
+    <p className="text-2xl leading-snug font-medium text-pretty">
+      <LessonRichText text={text} />
+    </p>
+  ) : (
+    <LessonBody>{text}</LessonBody>
+  );
+}
+
 /** The words over the drawing: what's told, and what's asked when the drawing itself answers it. */
-function TurnWords({ id, isFirst, turn }: { id: string; isFirst: boolean; turn: GuideTurn }) {
+function TurnWords({ id, opens, turn }: { id: string; opens: boolean; turn: GuideTurn }) {
   const t = useExtracted();
   const asksOnTop = turn.ask !== null && !ASKS_IN_BAR.has(turn.move.kind);
+  const isAlone = turn.scene.length === 0 && turn.move.kind === "look";
 
   if (!turn.tell && !asksOnTop) {
     return (
@@ -181,9 +193,8 @@ function TurnWords({ id, isFirst, turn }: { id: string; isFirst: boolean; turn: 
   }
 
   return (
-    // Two lines' room, so a drawing stays put between a turn told in one line and in two.
-    <div className="flex min-h-13 flex-col gap-3" id={id}>
-      {isFirst && (
+    <div className="flex flex-col gap-3" id={id}>
+      {opens && (
         <Eyebrow>
           {t({
             description: "Chip over the first screen of a lesson's practice.",
@@ -191,7 +202,7 @@ function TurnWords({ id, isFirst, turn }: { id: string; isFirst: boolean; turn: 
           })}
         </Eyebrow>
       )}
-      {turn.tell && <LessonBody>{turn.tell}</LessonBody>}
+      {turn.tell && <Told isAlone={isAlone} text={turn.tell} />}
       {asksOnTop && <QuestionTitle text={turn.ask ?? ""} />}
     </div>
   );
@@ -200,7 +211,14 @@ function TurnWords({ id, isFirst, turn }: { id: string; isFirst: boolean; turn: 
 type Turn = { canShow: boolean; isNudged: boolean; isWaiting: boolean; play: GuidePlay };
 
 /** On a phone the answers sit in the bar, and what comes next takes their place. */
-function TurnBar({ canShow, isBusy, isNudged, isWaiting, play }: Turn & { isBusy: boolean }) {
+function TurnBar({
+  canShow,
+  isBusy,
+  isNudged,
+  isWaiting,
+  play,
+  saveError,
+}: Turn & { isBusy: boolean; saveError: React.ReactNode }) {
   const { isPast, progress, turn } = play;
   const isAnswered = progress.isDone && !UNJUDGED.has(turn.move.kind);
   const isJudged = progress.missed || isAnswered;
@@ -219,8 +237,9 @@ function TurnBar({ canShow, isBusy, isNudged, isWaiting, play }: Turn & { isBusy
       {isWaiting && ASKS_IN_BAR.has(turn.move.kind) && (
         <GuideAnswer className="w-full lg:hidden" isNudged={isNudged} play={play} />
       )}
+      {saveError}
       <div className={cn("w-full", isWaiting && "max-lg:hidden")}>
-        <LessonStepActions backEnabled onBack={play.back} secondary={null}>
+        <LessonStepActions backEnabled={play.canGoBack} onBack={play.back} secondary={null}>
           <Forward isBusy={isBusy} play={play} />
         </LessonStepActions>
       </div>
@@ -232,11 +251,14 @@ export function GuideScreen({
   freeWork,
   isBusy,
   play,
+  saveError = null,
   step,
 }: {
   freeWork: FreeWork;
   isBusy: boolean;
   play: GuidePlay;
+  /** Says the finished practice didn't go through, over the bar's buttons. */
+  saveError?: React.ReactNode;
   step: GuidedStep;
 }) {
   const labelId = useId();
@@ -248,27 +270,43 @@ export function GuideScreen({
   const canShow = help === "show";
   const taps = useTaps(play, isNudged);
   const control = useControl(play);
+  const drawn = turn.scene.length;
+
+  const drawing = {
+    content: step.content,
+    control,
+    free: turn.move.kind === "tool" ? freeWork : null,
+    labelId,
+    picture: <LessonStepPicture asks hero={!ASKS_IN_BAR.has(turn.move.kind)} step={step} />,
+    taps,
+  };
 
   return (
     <>
       <div className="flex flex-1 flex-col" data-slot="lesson-screen">
         <InteractiveStepLayout className="gap-5">
-          <TurnWords id={labelId} isFirst={play.index === 0} turn={turn} />
+          <TurnWords
+            id={labelId}
+            opens={play.index === 0 && turn.move.kind === "look"}
+            turn={turn}
+          />
 
           <GuideScene
-            content={step.content}
-            control={control}
-            free={turn.move.kind === "tool" ? freeWork : null}
-            labelId={labelId}
-            picture={<LessonStepPicture asks hero step={step} />}
-            scene={progress.scene}
-            taps={taps}
+            {...drawing}
+            later={laterScenes(turn)}
+            scene={progress.scene.slice(0, drawn)}
           />
 
           {ASKS_IN_BAR.has(turn.move.kind) && (
             <GuideAnswer className="max-lg:hidden" isNudged={isNudged} play={play} />
           )}
           {canShow && <ShowMe className="self-start max-lg:hidden" onPress={play.showMe} />}
+          {/* Under the answers, so they hold still when a press adds to the drawing. */}
+          <GuideScene
+            {...drawing}
+            className="animate-in fade-in-0 -mt-2 motion-reduce:animate-none lg:mt-0"
+            scene={progress.scene.slice(drawn)}
+          />
           {step.content.template === "keyboardFretboard" && <KeyboardSound play={play} />}
         </InteractiveStepLayout>
       </div>
@@ -279,6 +317,7 @@ export function GuideScreen({
         isNudged={isNudged}
         isWaiting={isWaiting}
         play={play}
+        saveError={saveError}
       />
     </>
   );

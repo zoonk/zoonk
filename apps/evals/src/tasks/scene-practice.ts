@@ -24,7 +24,9 @@ function sceneCase(language: "en" | "pt", leak: boolean) {
     ? "Marque só o Sol no primeiro e os dois no segundo."
     : "Pick only the Sun first, then both bodies.";
 
-  const hint = pt ? "Siga o caminho da luz." : "Trace the path of the light.";
+  const story = pt
+    ? "A barreira bloqueia a luz. Preveja o que você verá nos dois casos."
+    : "The screen blocks light. Predict what you will see in both cases.";
 
   const input: LessonQualityCheckInput = {
     chapterTitle: title,
@@ -70,22 +72,7 @@ function sceneCase(language: "en" | "pt", leak: boolean) {
               ],
               timing: "predict",
             },
-            practice: {
-              bridge: {
-                text: pt
-                  ? "A barreira bloqueia a luz. Preveja o que você verá nos dois casos."
-                  : "The screen blocks light. Predict what you will see in both cases.",
-                title: pt ? "Duas previsões" : "Two predictions",
-              },
-              hints: [
-                {
-                  text: pt
-                    ? "Toque nos astros de cada desenho."
-                    : "Tap the bodies in each picture.",
-                },
-                { text: leak ? solution : hint },
-              ],
-            },
+            opening: leak ? `${story} ${solution}` : story,
             prompt: pt ? "Marque o que vai brilhar." : "Mark what will shine.",
             template: "scene",
           }),
@@ -161,7 +148,7 @@ export const sceneWriting = sceneReviews
 
     return {
       expectations:
-        "Preserve scene predict with both assigned cases. Only the Sun shines with the barrier between them. Both shine with it beyond. No outcome in the instructions or hints.",
+        "Preserve scene predict with both assigned cases. Only the Sun shines with the barrier between them. Both shine with it beyond. No outcome in the opening or the question.",
       id,
       input: { chapterTitle, courseTitle, language, level, spec },
     };

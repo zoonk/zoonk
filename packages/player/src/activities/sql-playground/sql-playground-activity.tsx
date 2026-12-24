@@ -151,16 +151,6 @@ function QueryOutput({
 }
 
 export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
-  if (props.preview) {
-    return props.content.fields.tables.map((table) => (
-      <SqlTableViewer key={table.name} table={table} />
-    ));
-  }
-
-  return <Exercise {...props} />;
-}
-
-function Exercise(props: SqlPlaygroundProps) {
   const { answer, content, expected, labelId, onAnswerChange, phase } = props;
   const t = useExtracted();
   const editorId = useId();

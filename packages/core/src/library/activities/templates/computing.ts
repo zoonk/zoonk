@@ -113,15 +113,15 @@ const writtenProgram = z
 
 export const codeRunnerTemplate = defineActivityTemplate({
   checks: ["interaction"],
-  description: `Edit a line in a working program and run it to change what it prints, even on first use. Supply the surrounding syntax. Name the editable line and expected output in the brief. Every requested change must affect that output, and the starter must give a different result. Use a single file, the standard library and no network. Runnable languages: ${runnerLanguageConventions.join(", ")}. ${INPUT_RULES} Other languages read \`input\` on standard input (Scanner, scanf, readLine and the like), and what they read doesn't appear in the output. The learner's program output must equal the expected output. \`solution\` is the starter code with only the editable lines fixed. The checker runs it before publishing, and \`expectedOutput\` must be exactly what it prints. Keep output the same on every run and every device: no randomness, clock, time zone or locale formatting. Fills: the language, starter code, editable lines, the input it reads if any, solution, expected output and, for the output each likely mistake prints, feedback that says what that output shows (another program can print the same output, so never what the code must contain).`,
+  description: `A small program that grows on the screen, one piece at a time, and really runs: the learner picks the missing piece and sees what the person using the program sees. For writing code, even on first use. Runnable languages: ${runnerLanguageConventions.join(", ")}. The brief says what the program does for whom, the lesson's move and the mistake that tempts, and what each shows.`,
   expected: (fields) => ({ kind: "output", output: normalizeProgramOutput(fields.expectedOutput) }),
   fields: codeRunnerFields,
   id: "codeRunner",
   needsData: false,
   presentation: {
     exercise:
-      "Starter code with editable lines, input, expected output and actual output on Run. Mistake feedback can appear after a run.",
-    result: "Submitted run and explanation. A solution reveal ends the attempt.",
+      "The opening over the example program, with one button that runs it. Then one screen per step: its `tell`, the program with one gap and what it showed so far, its `ask` and the pieces to press. Then the explanation and `free` over the finished program, to edit and run.",
+    result: "What the program shows with that piece in, right or wrong, and the piece's line.",
   },
   verify: (fields) => [
     ...gapIssues(fields.steps),
@@ -241,8 +241,8 @@ export const codeTracerTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "Code and input. Execution reveals trace values progressively, pausing for predictions before revealing those values.",
-    result: "Prediction results and explanation.",
+      "The opening over the program. Then the lines that run just before each pause, one press each, with what every name holds. At each pause, its question and its options as answers. Then the finished run with the explanation.",
+    result: "The right value in its place. Nothing is said about a wrong one.",
   },
   verify: (fields) => tracerIssues(fields),
 });

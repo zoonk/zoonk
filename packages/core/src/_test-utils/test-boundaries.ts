@@ -163,6 +163,10 @@ export const boundaries = {
   "@zoonk/ai/tasks/profile/background-placement": { judgeBackgroundPlacement: vi.fn() },
   "@zoonk/ai/tasks/profile/practitioner-audience": { judgePractitionerAudience: vi.fn() },
   "@zoonk/ai/tasks/quality/lesson-quality-check": { checkLessonQuality: vi.fn() },
+  // Every screen is clear, unless a test says otherwise.
+  "@zoonk/ai/tasks/quality/read-practice-screens": {
+    readPracticeScreens: vi.fn(async () => ({ data: { screens: [] }, provenance: {} })),
+  },
   "@zoonk/ai/tasks/research/exam-identity-decision": { decideExamIdentity: vi.fn() },
   "@zoonk/ai/tasks/variants/example-lines": { generateExampleLines: vi.fn() },
   "@zoonk/mailer": { sendEmail: vi.fn() },

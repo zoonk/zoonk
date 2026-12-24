@@ -1,7 +1,4 @@
-import {
-  activityContentFixtures,
-  engineModeFixtures,
-} from "@zoonk/testing/fixtures/activity-contents";
+import { engineModeFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { allowMicrophone } from "../_test-utils/microphone";
@@ -183,55 +180,29 @@ describe("exact lesson mistake practice", () => {
     expect(actions.finish).toHaveBeenCalledExactlyOnceWith({ answerIds: [], roundId: ROUND_ID });
   });
 
-  it("keeps a replay's cards still while waiting for the grade and when it arrives", async () => {
+  it("keeps a replay's drawing still while waiting for the grade and when it arrives", async () => {
     const pending = Promise.withResolvers<Awaited<ReturnType<Actions["answer"]>>>();
     const answer = vi.fn<Actions["answer"]>().mockReturnValue(pending.promise);
-    const content = engineModeFixtures.board.place;
+    const content = engineModeFixtures.scene.response;
+    await page.viewport(1280, 1000);
     openPractice(activityStep({ content }), { answer });
 
-    await page.getByRole("button", { name: /^Posters/u }).click();
-    await page.getByRole("button", { name: /^Done/u }).click();
-    await page.getByRole("button", { name: /^Badges/u }).click();
-    await page.getByRole("button", { name: /^To do/u }).click();
-    await page.getByRole("button", { name: /^Invitations/u }).click();
-    await page.getByRole("button", { name: /^Doing/u }).click();
-    const card = page.getByText(/^Badges/u);
-    const top = card.element().getBoundingClientRect().top;
+    const person = page.getByRole("button", { name: /Chamar/u });
+    await person.first().click();
+    await page.getByRole("button", { name: "Respondeu" }).click();
+    await person.click();
+    const reply = page.getByRole("button", { name: "Sem resposta" }).last();
+    await reply.click();
+    const top = reply.element().getBoundingClientRect().top;
     await page.getByRole("button", { name: /^Check/u }).click();
 
     await expect.poll(() => answer.mock.calls.length).toBe(1);
 
-    const waiting = card.element().getBoundingClientRect().top;
+    const waiting = reply.element().getBoundingClientRect().top;
     pending.resolve(missedPractice(content.check.explanation));
 
     await expect.element(verdict()).toBeVisible();
-    expect([waiting, card.element().getBoundingClientRect().top]).toStrictEqual([top, top]);
-  });
-
-  it("keeps the marked words in place and explains each mark after a replay", async () => {
-    const content = activityContentFixtures.markText;
-
-    const answer = vi
-      .fn<Actions["answer"]>()
-      .mockResolvedValue(missedPractice(content.check.explanation));
-
-    openPractice(activityStep({ content }), { answer });
-    const word = page.getByRole("checkbox", { name: "whisper" });
-    await word.click();
-    await page.getByRole("checkbox", { name: "There" }).click();
-    const top = word.element().getBoundingClientRect().top;
-    await page.getByRole("button", { name: /^Check/u }).click();
-
-    await expect.element(verdict()).toBeVisible();
-    expect(word.element().getBoundingClientRect().top).toBe(top);
-    await expect.element(page.getByText("Wrong mark")).not.toBeInTheDocument();
-
-    await verdict().getByRole("button", { name: "Explain" }).click();
-    const sheet = page.getByRole("dialog", { name: "Explain" });
-
-    await expect.element(sheet.getByText(/The birds are quiet nearby/u)).toBeVisible();
-    await expect.element(sheet.getByText(/Far away their voices carry/u)).toBeVisible();
-    await expect.element(sheet.getByText("Wrong mark")).toBeVisible();
+    expect([waiting, reply.element().getBoundingClientRect().top]).toStrictEqual([top, top]);
   });
 
   it("waits on Continue while a lesson's board is played, then names its first wrong try", async () => {

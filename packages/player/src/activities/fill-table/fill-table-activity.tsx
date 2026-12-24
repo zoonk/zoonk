@@ -37,20 +37,12 @@ export function FillTableActivity(props: Props) {
   return view ? <Table {...props} view={view} /> : null;
 }
 
-function useTable({
-  view,
-  answer,
-  expected,
-  phase,
-  preview,
-  onAnswerChange,
-}: Props & { view: View }) {
+function useTable({ view, answer, expected, phase, onAnswerChange }: Props & { view: View }) {
   const locale = useAppLocale();
 
   const pairs = answer?.kind === "assignment" ? answer.pairs : {};
   const checked = phase === "checked";
   const target = expectedInteraction(expected, "assignment")?.pairs;
-  const locked = checked || preview;
   const { facts, extras, grid } = view;
   const pieces = [...facts, ...extras];
   const slots = grid.flat();
@@ -84,7 +76,7 @@ function useTable({
       <button
         key={id}
         type="button"
-        disabled={locked || used || !active}
+        disabled={checked || used || !active}
         onClick={() => {
           if (active) {
             update(active, id);
@@ -141,7 +133,7 @@ function useTable({
           unit={unit}
           label={label}
           right={right}
-          locked={Boolean(locked)}
+          locked={checked}
           text={checked ? tableAmountText(value, locale) : text}
           change={(next) => {
             setText(next);
@@ -156,8 +148,8 @@ function useTable({
         key={id}
         label={label}
         shown={shown}
-        current={!locked && active === id}
-        locked={Boolean(locked)}
+        current={!checked && active === id}
+        locked={checked}
         right={right}
         pick={() => {
           setSelected(id);

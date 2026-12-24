@@ -2887,6 +2887,11 @@ msgctxt "kUI1e2"
 msgid "{count, plural, one {{arg1} idea to take from this lesson} other {{arg1} ideas to take from this lesson}}"
 msgstr "{count, plural, one {{arg1} zagadnienie do zapamiętania z tej lekcji} few {{arg1} zagadnienia do zapamiętania z tej lekcji} many {{arg1} zagadnień do zapamiętania z tej lekcji} other {{arg1} zagadnień do zapamiętania z tej lekcji}}"
 
+#. Amount available in a plan
+msgctxt "ka1Jtf"
+msgid "Total"
+msgstr "Suma"
+
 #. Title shown when restore finds no eligible App Store purchases
 msgctxt "kfjwBY"
 msgid "No purchases found"
@@ -3604,6 +3609,11 @@ msgstr "{count, plural, one {Dźwięk z głośników i słuchawek może być l
 msgctxt "y6n2ui"
 msgid "Weekly score trend: {arg1}. {arg2}"
 msgstr "Zmiany wyniku z tygodnia na tydzień: {arg1}. {arg2}"
+
+#. Unassigned part of the total
+msgctxt "y8A3jt"
+msgid "Left to allocate"
+msgstr "Do rozdzielenia"
 
 msgctxt "yAfRmv"
 msgid "Line {arg1}. Check the punctuation and matching quotes on this line. {arg2}"

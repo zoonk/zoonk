@@ -108,8 +108,9 @@ export const balanceTemplate = defineActivityTemplate({
   id: "balance",
   needsData: false,
   presentation: {
-    exercise: "Initial equation and balance. Moves and hints appear progressively.",
-    result: "Worked solution.",
+    exercise:
+      "The opening over the balance. Then one screen per step: the balance as it stands, the app's “What do you do to both sides?” and two of the steps' moves as answers. Then the solved balance with the explanation.",
+    result: "The balance after the right move. Last, the whole tool to try.",
   },
   value: (fields) => solveLinearEquation({ ...fields.equation, variable: fields.variable }),
   verify: (fields) => verifyBalance(fields),

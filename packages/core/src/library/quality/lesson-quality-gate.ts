@@ -99,6 +99,7 @@ export async function runLessonQualityGate({
   analytics,
   context,
   lesson,
+  practiceRead = [],
   review,
   serviceTier,
   writerModel,
@@ -107,6 +108,8 @@ export async function runLessonQualityGate({
   analytics?: AiAnalytics;
   context: LessonWritingContext;
   lesson: WrittenLesson;
+  /** What a reader who saw one practice screen at a time couldn't answer (`readLessonPractice`). */
+  practiceRead?: readonly LessonCheckProblem[];
   review: boolean | "practice";
   serviceTier?: ServiceTier;
   writerModel: string;
@@ -128,15 +131,17 @@ export async function runLessonQualityGate({
   const programs = await checkLessonPrograms(checked.screens);
   const firstDraft = fallbackScreens === undefined;
 
-  const codeProblems = [...checked.problems, ...programs.problems].map((problem) => ({
-    isMinor: ADVISORY_CODES.has(problem.code) || (!firstDraft && problem.code === "longSentence"),
-    problem: {
-      code: problem.code,
-      problem: problem.problem,
-      screen: problem.screen,
-      source: "code" as const,
-    },
-  }));
+  const codeProblems = [...checked.problems, ...programs.problems, ...practiceRead].map(
+    (problem) => ({
+      isMinor: ADVISORY_CODES.has(problem.code) || (!firstDraft && problem.code === "longSentence"),
+      problem: {
+        code: problem.code,
+        problem: problem.problem,
+        screen: problem.screen,
+        source: "code" as const,
+      },
+    }),
+  );
 
   const needsReview =
     review === true ||

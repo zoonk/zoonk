@@ -1,9 +1,30 @@
 import {
   type GuideBlock,
   type GuidePartState,
+  type GuideTurn,
 } from "@zoonk/core/library/activities/guide/guide-contract";
 
 export type BlockOf<TKind extends GuideBlock["kind"]> = Extract<GuideBlock, { kind: TKind }>;
+
+/** Everything a turn can draw once it's pressed, scene by scene. */
+export function laterScenes({ move }: GuideTurn): GuideBlock[][] {
+  switch (move.kind) {
+    case "build":
+      return move.order.map(({ scene }) => scene);
+    case "look":
+    case "type":
+      return move.after ? [move.after] : [];
+    case "pick":
+      return move.options.flatMap(({ scene }) => (scene ? [scene] : []));
+    case "tap":
+      return move.places.flatMap(({ scene }) => (scene ? [scene] : []));
+    case "set":
+    case "tool":
+      return [];
+    default:
+      return move satisfies never;
+  }
+}
 
 /** The parts of a drawing the learner can press now, by their ids. */
 export type Tappable = {
@@ -34,6 +55,9 @@ export const TAPPABLE_CLASS =
 
 /** What can be pressed swells once when nothing has been pressed for a while. */
 export const NUDGE_CLASS = "animate-pop [--pop-to:1.04]";
+
+/** What to look at, on the highlighter that lessons mark their new terms with. */
+export const HIGHLIGHT_CLASS = "bg-warning/25";
 
 export const WRONG_CLASS = "ring-destructive bg-destructive/9";
 

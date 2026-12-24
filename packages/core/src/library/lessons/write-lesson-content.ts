@@ -6,6 +6,7 @@ import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { logWarning } from "@zoonk/utils/logger";
 import { holdBackLessonDraft } from "../generation/hold-back-lesson";
+import { type LessonCheckProblem } from "../quality/lesson-code-checks";
 import {
   recordDraftChecks,
   recordPracticeLosses,
@@ -13,6 +14,7 @@ import {
 } from "../quality/lesson-quality-decision";
 import { type LessonGateProblem } from "../quality/lesson-quality-gate";
 import { repairWrittenLesson } from "../quality/lesson-repairs";
+import { readLessonPractice } from "../quality/practice-read";
 import { checkPracticeDraft } from "./_utils/check-practice-draft";
 import {
   type GateResult,
@@ -54,6 +56,7 @@ export type LessonDraftState = {
   cite: boolean;
   gate: LessonGate;
   inputs: LessonWritingInputs;
+  practiceRead: LessonCheckProblem[];
   unchanged: LessonGateProblem[] | null;
   review: boolean;
   version: WrittenVersion;
@@ -127,6 +130,7 @@ export async function writeLessonContent({
       cite,
       gate: { analytics: taskAnalytics, context, serviceTier, sources, writerModel },
       inputs,
+      practiceRead: [],
       review,
       unchanged: null,
       version: {
@@ -142,6 +146,12 @@ export async function writeLessonContent({
     },
     status: "drafted",
   };
+}
+
+/** Internal workflow bridge; one cheap call on the first draft, whose findings go to its fix. */
+export async function readDraftPractice(draft: LessonDraftState): Promise<LessonDraftState> {
+  const { gate, version } = draft;
+  return { ...draft, practiceRead: await readLessonPractice({ ...gate, lesson: version.lesson }) };
 }
 
 /** Internal workflow bridge; one fix call, with the attempted draft carried by its step result. */
