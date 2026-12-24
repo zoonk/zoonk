@@ -12251,7 +12251,7 @@ msgstr "Ancora nessun compito"
 #: src/components/work/given-work.tsx
 msgctxt "A7P3Er"
 msgid "By {day}"
-msgstr "Scadenza: {day}"
+msgstr "Entro {day}"
 
 #: src/components/work/class-work-list.tsx
 msgctxt "X7ESCB"
