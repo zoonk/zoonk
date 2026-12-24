@@ -376,7 +376,7 @@ msgstr "Ailesini karşıla"
 #: src/components/settings/use-settings-pages.ts
 msgctxt "Z0sD8D"
 msgid "How students log in"
-msgstr "Öğrenciler nasıl giriş yapar"
+msgstr "Öğrenci girişi"
 
 #. A school's official topics.
 #: src/app/[lang]/(app)/library/[itemId]/[piece]/page.tsx
@@ -1241,7 +1241,7 @@ msgstr "Bir müdürün sabahı: önce aranacak bir aile, sonra bekleyen işler."
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "Rn8Dg-"
 msgid "See who needs you <em>before the bell.</em>"
-msgstr "<em>Zil çalmadan önce</em> kimin size ihtiyacı var, görün."
+msgstr "<em>Zil çalmadan</em> kimin size ihtiyacı var, görün."
 
 #. The page for students in search results.
 #: src/app/[lang]/(site)/features/students/page.tsx
@@ -1343,7 +1343,7 @@ msgstr "Bir öğrencinin günü: matematik dersi, ödev ve sınav."
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "Z8HW-2"
 msgid "Open it. <em>Know what’s next.</em>"
-msgstr "Sayfa açılır. <em>Sırada ne var, bellidir.</em>"
+msgstr "Sayfasını açar. <em>Sıradakini bilir.</em>"
 
 #. The page for teachers in search results.
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1412,7 +1412,7 @@ msgstr "Yalnızca gelmeyenleri işaretleyerek yoklama alma."
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "gYKbHs"
 msgid "Point at the pile. <em>See what to teach again.</em>"
-msgstr "Telefonu kâğıtlara tutun. <em>Neyi tekrar anlatacağınızı görün.</em>"
+msgstr "Telefonu kâğıtlara tutun. <em>Eksikleri görün.</em>"
 
 #. Under “Point at the pile. See what to teach again.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1888,7 +1888,7 @@ msgstr "Okullarımızda az bilgisayar var."
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "2oiEiv"
 msgid "How many schools <em>do you have?</em>"
-msgstr "<em>Kaç okulunuz</em> var?"
+msgstr "Sizin <em>kaç okulunuz var?</em>"
 
 #. Under “One contract. Every school.” on the page for towns.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -4068,7 +4068,7 @@ msgstr "Aileden başka bir yetişkin hayır dediği için şimdilik kapalı."
 #: src/components/family/ai-choice.tsx
 msgctxt "h8y9tJ"
 msgid "AI may help {name}"
-msgstr "Yapay zekâ yardım edebilir: {name}"
+msgstr "Yapay zekâ {name} için kullanılabilir"
 
 #: src/components/family/child-report.tsx
 msgctxt "WM8AFe"
@@ -8953,7 +8953,7 @@ msgstr "{count, plural, other {{names} haberdar}}"
 #: src/components/safety/talk.tsx
 msgctxt "JC3LGG"
 msgid "{name}, any time, free"
-msgstr "{name}, her saat, ücretsiz"
+msgstr "{name}, 7/24, ücretsiz"
 
 #. Under a country's free help line. {name} is what it's called.
 #: src/components/safety/talk.tsx
@@ -9922,7 +9922,7 @@ msgstr "İki kişi belirleyin. O zamana kadar hiçbir öğrenci giriş yapamaz."
 #: src/components/settings/note-settings.tsx
 msgctxt "Aorw6y"
 msgid "Tells {name}"
-msgstr "Haber verilen: {name}"
+msgstr "Haber: {name}"
 
 #: src/components/settings/note-settings.tsx
 msgctxt "3fmIfj"
@@ -10920,7 +10920,7 @@ msgstr "En düşük fatura yılda {bill}."
 #: src/components/site/price-board.tsx
 msgctxt "prices.6-1aBt"
 msgid "From {count} students, School and lessons is a third off."
-msgstr "{count} öğrenciden itibaren Okul ve dersler üçte bir indirimli."
+msgstr "Okul ve dersler, {count} öğrenciden itibaren üçte bir indirimli."
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.vONi-O"
@@ -11055,7 +11055,7 @@ msgstr "Aç"
 #: src/components/site/school-box.tsx
 msgctxt "JEvmAW"
 msgid "See it with your own curriculum. From {price} a student, a year."
-msgstr "Kendi müfredatınızla görün. Öğrenci başına yılda en az {price}."
+msgstr "Kendi müfredatınızla görün. Başlangıç fiyatı: öğrenci başına yılda {price}."
 
 #. The last question on the schools' site, over the box where a visitor types their school's name. <em> marks the part on its own line.
 #: src/components/site/site-closing.tsx
@@ -11225,7 +11225,7 @@ msgstr "Okula geldiği günler"
 #: src/components/student/student-days.tsx
 msgctxt "8R0PHU"
 msgid "{away, number} away, {late, number} late"
-msgstr "{away, number} gün gelmedi, {late, number} gün geç geldi"
+msgstr "{away, number} gelmedi, {late, number} geç geldi"
 
 #: src/components/student/student-days.tsx
 msgctxt "m0BHUW"
@@ -12829,7 +12829,7 @@ msgstr "Tarihler"
 #: src/components/year/year-sheets.tsx
 msgctxt "yaVYBa"
 msgid "How the year is split"
-msgstr "Yılın bölünmesi"
+msgstr "Dönemler"
 
 #. A day of the school year with classes.
 #: src/components/year/year-details.tsx
