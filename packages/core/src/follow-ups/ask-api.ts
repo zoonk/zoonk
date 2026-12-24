@@ -3,15 +3,7 @@ import { getApiDeploymentHeaders } from "@zoonk/utils/api-deployment";
 import { API_URL } from "@zoonk/utils/url";
 import { FOLLOW_UP_SECRET_HEADER } from "./follow-up-contract";
 
-/**
- * Asks the API for what only it does, such as a workflow or anything that needs Stripe, with the
- * secret our apps share. Throws when it can't answer.
- */
-export async function askApi({
-  input,
-  path,
-  timeoutMs,
-}: {
+type Asked = {
   input: unknown;
   path:
     | "brand-pages/start"
@@ -19,9 +11,23 @@ export async function askApi({
     | "follow-ups"
     | "mind-map-run"
     | "outline-run"
-    | "school-asks";
+    | "school-asks"
+    | "school-drafts"
+    | "school-papers";
   timeoutMs?: number;
-}): Promise<unknown> {
+};
+
+/**
+ * Asks the API for what only it does, such as a workflow or anything that needs Stripe, with the
+ * secret our apps share. Throws when it can't answer.
+ */
+export async function askApi(asked: Asked): Promise<unknown> {
+  const response = await askApiForFile(asked);
+  return response.json();
+}
+
+/** The same for an answer that's a file, whose body the caller passes on. */
+export async function askApiForFile({ input, path, timeoutMs }: Asked): Promise<Response> {
   const secret = process.env.APP_FOLLOW_UP_SECRET;
 
   if (!secret) {
@@ -45,5 +51,5 @@ export async function askApi({
     throw new Error(`The API answered ${response.status} for ${path}`);
   }
 
-  return response.json();
+  return response;
 }

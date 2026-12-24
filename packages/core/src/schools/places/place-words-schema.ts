@@ -12,7 +12,7 @@ const counted = z
  * sentences: its gender, article or plural would be wrong in some language. A phrase that needs
  * the noun ("Close the term") is here whole.
  */
-const wordsSchema = z.strictObject({
+export const wordsSchema = z.strictObject({
   absences: label,
   attendance: label,
   closeTerm: label,

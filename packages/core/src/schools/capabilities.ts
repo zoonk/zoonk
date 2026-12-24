@@ -56,6 +56,7 @@ import {
   seeClassKeys,
 } from "./keys/class-keys";
 import { changeSignInSettings, seeSignInSettings } from "./keys/sign-in-settings";
+import { MARKS_CAPABILITIES } from "./marks/marks-capabilities";
 import { removeNote, saveNote, seeNotes } from "./notes/person-notes";
 import { addStudent, changePerson } from "./people/change-person";
 import { seeClassChoices } from "./people/class-choices";
@@ -303,10 +304,10 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   startPractice,
   takeBackHandIn,
   takeBackWork,
-  // Asking the whole room at once.
   openBoard,
   saveRoom,
   seeBoardLesson,
   seeRoom,
   showOnBoard,
+  ...MARKS_CAPABILITIES,
 ];
