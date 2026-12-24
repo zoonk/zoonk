@@ -47,6 +47,9 @@ export function holdsNeed({ leads, role }: Pick<TeamsActor, "leads" | "role">, n
   }
 }
 
+/** `address` is what the company's pages carry: `/c/<address>`. */
+type FoundActor = TeamsActor & { address: string };
+
 type ActorResult = CompanyRefusal | (TeamsActor & { status: "ready" });
 
 /**
@@ -56,10 +59,10 @@ type ActorResult = CompanyRefusal | (TeamsActor & { status: "ready" });
 export async function findTeamsActor(
   db: TransactionClient,
   { clientId, organizationId, userId }: CompanyCaller,
-): Promise<TeamsActor | null> {
+): Promise<FoundActor | null> {
   const person = await db.teamsPerson.findFirst({
     include: {
-      company: { select: { aiProposes: true, aiSeesNames: true } },
+      company: { select: { address: true, aiProposes: true, aiSeesNames: true } },
       groups: { select: { groupId: true }, where: { leads: true } },
     },
     where: {
@@ -73,6 +76,7 @@ export async function findTeamsActor(
 
   return (
     person && {
+      address: person.company.address,
       clientId,
       leads: person.groups.map(({ groupId }) => groupId),
       name: person.name,

@@ -1,13 +1,6 @@
-import { TEAMS_URL } from "@zoonk/utils/url";
+import { getTeamsUrl } from "../teams-url";
 
 /** Where a person reads what an AI asked for and says yes: `id` is the proposal's or its lessons' batch. */
-export function getProposalUrl({
-  id,
-  organizationId,
-}: {
-  id: string;
-  organizationId: string;
-}): string {
-  const base = process.env.TEAMS_APP_URL ?? TEAMS_URL;
-  return new URL(`/c/${organizationId}/approve/${id}`, base).toString();
+export function getProposalUrl({ address, id }: { address: string; id: string }): string {
+  return getTeamsUrl(`/c/${address}/approve/${id}`);
 }

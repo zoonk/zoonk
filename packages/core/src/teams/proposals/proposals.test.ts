@@ -195,7 +195,7 @@ describe("what a company's AI asks for", () => {
     const { openAll, proposalId, reviewUrl, see, world } = waiting;
     const shown = await see();
 
-    expect(reviewUrl).toContain(`/c/${world.organizationId}/approve/`);
+    expect(reviewUrl).toContain(`/c/${world.address}/approve/`);
     expect(shown.parts.map(({ title }) => title)).toStrictEqual(LESSONS);
     expect(shown.give?.groups?.map(({ name }) => name)).toStrictEqual(["Support"]);
 
