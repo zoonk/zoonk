@@ -249,7 +249,7 @@ internal fun PracticeRun(
                     question = it,
                     controls = viewModel,
                     words = state.read.words,
-                    navigator = navigator,
+                    openLesson = { lessonId -> navigator.open(AppRoute.Lesson(lessonId)) },
                     part = part,
                     inlineSet = inlineSet,
                     draft = draft,

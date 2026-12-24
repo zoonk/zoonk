@@ -24,7 +24,8 @@ import com.zoonk.android.ui.format.spaceAfterSentence
 fun SaveErrorText(
     failures: Int,
     onRetry: (() -> Unit)? = null,
-    onReport: () -> Unit,
+    /** Null where nobody takes reports. */
+    onReport: (() -> Unit)?,
     firstFailureMessage: String = stringResource(R.string.player_not_saved),
     onReconnect: (() -> Unit)? = onRetry,
     retryLabel: String = stringResource(R.string.practice_try_again),
@@ -54,7 +55,7 @@ fun SaveErrorText(
             color = MaterialTheme.colorScheme.error,
             style = textStyle,
         )
-        if (!offline && failures > 1) {
+        if (!offline && failures > 1 && onReport != null) {
             TextButton(
                 onClick = onReport,
                 edge = ButtonEdge.Start,

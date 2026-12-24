@@ -12,13 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,30 +34,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
-import com.zoonk.android.app.AppContainer
-import com.zoonk.android.data.SessionState
-import com.zoonk.android.data.collectShown
-import com.zoonk.android.data.value
-import com.zoonk.android.feature.audio.rememberAnswerSounds
-import com.zoonk.android.feature.feedback.FeedbackTarget
-import com.zoonk.android.feature.feedback.ReportProblemItem
-import com.zoonk.android.feature.feedback.rememberReportProblem
-import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.player.steps.LocalStepMenuItem
 import com.zoonk.android.feature.player.steps.LocalStepViewHeight
 import com.zoonk.android.feature.player.steps.StepMenuItem
@@ -68,7 +52,6 @@ import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerCheck
 import com.zoonk.android.feature.questions.CheckedQuestion
-import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.DrillAnswerNotes
 import com.zoonk.android.feature.questions.DrillIdeas
 import com.zoonk.android.feature.questions.DrillLessonLink
@@ -87,24 +70,10 @@ import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.fillsPage
 import com.zoonk.android.feature.questions.hasDrillAnswerNotes
 import com.zoonk.android.feature.questions.hasPassage
-import com.zoonk.android.feature.questions.isBankQuestion
 import com.zoonk.android.feature.questions.isLongText
 import com.zoonk.android.feature.questions.questionExplains
 import com.zoonk.android.feature.questions.verdict
-import com.zoonk.android.feature.session.LocalStudyBlockSkip
-import com.zoonk.android.feature.session.TaskBlockMenu
-import com.zoonk.android.feature.tutor.TutorAccess
-import com.zoonk.android.feature.tutor.TutorAskButton
-import com.zoonk.android.feature.tutor.TutorConversation
-import com.zoonk.android.feature.tutor.TutorQuote
-import com.zoonk.android.feature.tutor.TutorScope
-import com.zoonk.android.feature.tutor.lessonTutorSuggestions
-import com.zoonk.android.feature.tutor.rememberTutorAccess
-import com.zoonk.android.feature.tutor.tutorIdentity
-import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.LocalAnswerArrives
 import com.zoonk.android.ui.components.LocalAnswerPick
@@ -138,12 +107,9 @@ import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.scaffold.spreadFold
-import com.zoonk.android.ui.scaffold.spreadShows
 import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.FeedbackSubmissionContext
 import kotlinx.serialization.Serializable
-import java.util.UUID
 
 interface RunControls {
     /** The last answer didn't go through and can be sent again as it was. */
@@ -170,17 +136,17 @@ interface RunControls {
  * a question's passage shows beside it, or else [aside]. Across an unfolded book's fold the run is a
  * spread: the question with its passage ([StepPart.Screen]), then [aside], on the page before the
  * fold, the learner's turn ([StepPart.Turn]) on the page after it. A new [place] starts at its top.
- * A [spokenTitle] is only for TalkBack, for a run whose screen already shows who it's against (main's spoken `TaskHeaderTitle`).
+ * [menu] takes the shown step's own line, or the hidden aside's.
  */
 @Composable
-internal fun RunFrame(
-    title: String,
+fun RunPages(
+    title: @Composable () -> Unit,
     question: Question?,
     place: Int,
-    app: AppContainer,
     onClose: () -> Unit,
     mainAction: (() -> Unit)?,
-    report: FeedbackTarget?,
+    onPick: () -> Unit,
+    menu: @Composable (item: StepMenuItem?) -> Unit,
     progress: @Composable (asideShown: Boolean) -> Unit,
     actions: (@Composable () -> Unit)?,
     closeHint: String? = null,
@@ -192,8 +158,6 @@ internal fun RunFrame(
     verdict: RunVerdict? = null,
     singlePage: Boolean = false,
     spreads: Boolean = true,
-    spokenTitle: Boolean = false,
-    duel: Boolean = false,
     hasPassage: Boolean = question?.hasPassage == true,
     fillsPage: Boolean = question?.fillsPage == true,
     help: (@Composable () -> Unit)? = null,
@@ -222,10 +186,6 @@ internal fun RunFrame(
         }
     }
 
-    val feedback = report?.let { rememberReportProblem(app, it) }
-    val skip = LocalStudyBlockSkip.current
-    val pickSound = rememberAnswerSounds(verdict?.isCorrect, place, duel)
-
     SpreadScreen(singlePage = singlePage, hasPassage = hasPassage, fillsPage = fillsPage, spreads = spreads) {
         BoxWithConstraints(Modifier.onPageSpan { span = it }) {
             val fold = spreadFold(maxWidth, span)
@@ -241,21 +201,9 @@ internal fun RunFrame(
                             else -> event.pressesNumberKey { pickKeys.press(it) || onNumberKey?.invoke(it) == true }
                         }
                     },
-                title = { LessonTitle(title, if (spokenTitle) Modifier.drawWithContent {} else Modifier) },
+                title = title,
                 actions = {
-                    val item = stepMenuItem.value ?: if (asideShown(hasAside, fold)) null else asideMenuItem
-                    TaskBlockMenu(
-                        skip,
-                        other =
-                            if (item == null && feedback == null) {
-                                null
-                            } else {
-                                { close ->
-                                    item?.invoke(close)
-                                    feedback?.let { ReportProblemItem(it, close) }
-                                }
-                            },
-                    )
+                    menu(stepMenuItem.value ?: if (asideShown(hasAside, fold)) null else asideMenuItem)
                 },
                 closeHint = closeHint,
                 bottomBar =
@@ -288,7 +236,7 @@ internal fun RunFrame(
                     LocalStepMenuItem provides stepMenuItem,
                     LocalPickKeys provides pickKeys,
                     LocalAnswerArrives provides (verdict?.arrives == true),
-                    LocalAnswerPick provides pickSound,
+                    LocalAnswerPick provides onPick,
                 ) {
                     Column(Modifier.padding(padding).fillMaxSize()) {
                         Box(if (fold == null || passageBeside()) Modifier else Modifier.width(fold.start)) { progress(shown) }
@@ -336,7 +284,7 @@ internal fun RunFrame(
  * [isCorrect] is null for a check with no verdict, such as "I'm not sure", which plays no sound.
  */
 @Immutable
-internal data class RunVerdict(
+data class RunVerdict(
     val tone: FeedbackTone,
     val arrives: Boolean,
     val isCorrect: Boolean?,
@@ -344,7 +292,7 @@ internal data class RunVerdict(
 )
 
 /** Whether the run's aside shows (beside it, or on the page before a fold), for a verdict that leaves to it what it shows. */
-internal val LocalRunAsideShown = compositionLocalOf { false }
+val LocalRunAsideShown = compositionLocalOf { false }
 
 /** Whether a run's own [hasAside] shows: beside the run, or across a fold on the page before it. */
 @Composable
@@ -374,20 +322,20 @@ private fun ScrollingPage(
 }
 
 /** The space above and below a run's page. */
-internal val PAGE_PADDING = 8.dp
+val PAGE_PADDING = 8.dp
 
 /** The gap between a run's parts on its page. */
-internal val PAGE_SPACING = 16.dp
+val PAGE_SPACING = 16.dp
 
 /** [part] says what of the question this page draws: the question, or the learner's turn and feedback. */
 @Composable
-internal fun RunQuestion(
+fun RunQuestion(
     questions: List<Question>,
     run: QuestionRun,
     question: Question,
     controls: RunControls,
     words: TrueFalseWords,
-    navigator: AppNavigator,
+    openLesson: (lessonId: String) -> Unit,
     part: StepPart,
     inlineSet: Boolean,
     draft: Answer?,
@@ -396,7 +344,6 @@ internal fun RunQuestion(
 ) {
     val drill = question.drill
     val checked = run.phase as? RunPhase.Checked
-    val openLesson: (String) -> Unit = { lessonId -> navigator.open(AppRoute.Lesson(lessonId)) }
     val previous = questions.getOrNull(run.index - 1)
 
     if (drill != null && run.stage == DrillStage.Ideas) {
@@ -440,7 +387,7 @@ internal fun RunQuestion(
 }
 
 /** A run's checked question, for its bar's verdict. */
-internal fun QuestionRun.checked(
+fun QuestionRun.checked(
     question: Question?,
     words: TrueFalseWords,
 ): CheckedQuestion? {
@@ -454,7 +401,7 @@ internal fun QuestionRun.checked(
  * earned rises; the same one recreated (a fold, a rotation) is still.
  */
 @Composable
-internal fun questionRunVerdict(
+fun questionRunVerdict(
     checked: CheckedQuestion?,
     index: Int,
     onContinue: () -> Unit,
@@ -509,7 +456,7 @@ internal fun questionRunVerdict(
 }
 
 /** What Enter does on a question: Continue, start the drill, or check the pick. */
-internal fun answerAction(
+fun answerAction(
     questions: List<Question>,
     question: Question?,
     run: QuestionRun,
@@ -525,15 +472,16 @@ internal fun answerAction(
     }
 
 @Composable
-internal fun AnswerActions(
+fun AnswerActions(
     questions: List<Question>,
     question: Question,
     run: QuestionRun,
     draft: Answer?,
     controls: RunControls,
-    ask: @Composable () -> Unit,
+    ask: (@Composable () -> Unit)?,
     openLesson: (lessonId: String) -> Unit,
-    onReportSaveFailure: () -> Unit,
+    /** Null where nobody takes reports. */
+    onReportSaveFailure: (() -> Unit)?,
     netScored: Boolean = false,
 ) {
     val phase = run.phase
@@ -614,111 +562,24 @@ private fun AlreadyAnsweredText() {
     )
 }
 
-@Composable
-internal fun RunAskButton(
-    question: Question,
-    run: QuestionRun,
-    blockId: String?,
-    app: AppContainer,
-    navigator: AppNavigator,
-) {
-    when (val scope = runTutorScope(question, run, blockId)) {
-        null -> Unit
-        is TutorScope.Lesson -> question.drill?.lesson?.let { IdeasAskButton(it, app, navigator) }
-        else -> TutorAskButton(scope, app, navigator, quote = question.question)
-    }
-}
-
-internal fun runTutorScope(
-    question: Question,
-    run: QuestionRun,
-    blockId: String?,
-): TutorScope? {
-    val checked = run.phase as? RunPhase.Checked
-    return when {
-        run.stage == DrillStage.Ideas -> question.drill?.ideasTutorScope
-        !question.tutorAvailable || !question.isBankQuestion -> null
-        else -> TutorScope.Item(question.itemId, blockId, answered = checked != null, mistakeId = question.mistakeId)
-    }
-}
-
-internal val Drill.ideasTutorScope: TutorScope.Lesson?
-    get() = lesson?.tutorScope
-
-private val Drill.Lesson.tutorScope get() = TutorScope.Lesson(id)
-
-@Composable
-internal fun ideasHelp(
-    run: QuestionRun,
-    drill: Drill?,
-    app: AppContainer,
-    navigator: AppNavigator,
-): (@Composable () -> Unit)? {
-    val lesson = drill?.lesson ?: return null
-    if (run.stage != DrillStage.Ideas || !canAskBeside(app)) return null
-    return {
-        val summary by app.learnerSummary.summary.collectShown()
-        key(lesson.id) {
-            TutorConversation(
-                lesson.tutorScope,
-                app,
-                navigator,
-                tutorIdentity(summary.value),
-                lessonTutorSuggestions(),
-                quote = TutorQuote(lesson.title),
-            )
-        }
-    }
-}
-
-@Composable
-internal fun IdeasAskButton(
-    lesson: Drill.Lesson,
-    app: AppContainer,
-    navigator: AppNavigator,
-) {
-    if (spreadShows() && canAskBeside(app)) return
-    TutorAskButton(lesson.tutorScope, app, navigator, lessonSuggestions = lessonTutorSuggestions(), quote = lesson.title)
-}
-
-/** As beside a lesson's explanation, help beside the screen offers only what the learner can send: a guest keeps the Ask. */
-@Composable
-private fun canAskBeside(app: AppContainer) = rememberTutorAccess(app) == TutorAccess.Ask
-
-internal fun runReportTarget(
-    screen: String,
-    question: Question?,
-    run: QuestionRun,
-): FeedbackTarget? {
-    if (question == null || !question.isBankQuestion || run.stage == DrillStage.Ideas) return null
-    return FeedbackTarget(screen, FeedbackSubmissionContext.ContentKind.ITEM, UUID.fromString(question.itemId))
-}
-
 /**
  * The pick before Check, kept with its step and item: a pick restored after the process was gone
  * never answers another question, nor the same item asked again under another mistake.
  */
 @Serializable
-internal data class Draft(
+data class Draft(
     val step: Int,
     val itemId: String,
     val answer: Answer?,
 )
 
-internal fun Draft?.answerFor(
+fun Draft?.answerFor(
     step: Int,
     question: Question?,
 ): Answer? = this?.takeIf { it.step == step && it.itemId == question?.itemId }?.answer
 
-/** A run belongs to the account that started it: another account signing in gets its own. */
 @Composable
-internal fun runAccount(app: AppContainer): String? {
-    val session by app.sessions.state.collectAsStateWithLifecycle()
-    return (session as? SessionState.SignedIn)?.session?.localId
-}
-
-@Composable
-internal fun rememberDraft(): MutableState<Draft?> = rememberSaveable(stateSaver = DraftSaver) { mutableStateOf(null) }
+fun rememberDraft(): MutableState<Draft?> = rememberSaveable(stateSaver = DraftSaver) { mutableStateOf(null) }
 
 private val DraftSaver =
     Saver<Draft?, String>(

@@ -1,4 +1,4 @@
-package com.zoonk.android.feature.practice.block
+package com.zoonk.android.feature.practice
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,7 +16,7 @@ import com.zoonk.android.ui.components.StepTitle
 
 /** A fully answered block waits for Finish: finishing can prepare the rest of the day. */
 @Composable
-internal fun FinishReady() {
+fun FinishReady() {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         StepTitle(
             text = stringResource(R.string.practice_finish_ready_title),

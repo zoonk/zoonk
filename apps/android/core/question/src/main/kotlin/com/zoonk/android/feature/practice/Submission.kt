@@ -3,7 +3,7 @@ package com.zoonk.android.feature.practice
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.Question
 
-internal data class Submission(
+data class Submission(
     val question: Question,
     val answer: Answer,
     val sender: AnswerSender,

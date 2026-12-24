@@ -23,7 +23,7 @@ import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.scaffold.spreadShows
 
 @Composable
-internal fun RunMeter(
+fun RunMeter(
     index: Int,
     total: Int,
     segments: List<TaskSegment>,
@@ -50,7 +50,7 @@ internal fun RunMeter(
 
 /** A run's progress over its question, on the question's edges. */
 @Composable
-internal fun RunHeader(
+fun RunHeader(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
