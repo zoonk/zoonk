@@ -33,29 +33,21 @@ export function hasPassed({ page, ...tested }: Tested & { page: PracticePage }):
   );
 }
 
-/** What a company wants its people ready for, and what of ours it doesn't use yet. */
+/**
+ * What a company wants its people ready for, and what of ours it doesn't use yet. How many practiced each is
+ * `seeTeamPractice`'s to say: whoever only writes sees nobody's record.
+ */
 export const listSituations = defineTeamsRead({
   input: z.strictObject({}),
   name: "listSituations",
   needs: "writes",
   output: z.object({
     ready: z.array(z.object({ id: z.string(), title: z.string() })),
-    yours: z.array(
-      z.object({
-        done: z.int(),
-        given: z.int(),
-        id: uuidSchema(),
-        isDraft: z.boolean(),
-        title: z.string(),
-      }),
-    ),
+    yours: z.array(z.object({ id: uuidSchema(), isDraft: z.boolean(), title: z.string() })),
   }),
   reach: "company",
   run: async ({ db }) => {
-    const situations = await db.teamsSituation.findMany({
-      include: { works: { select: { practicedOn: true } } },
-      orderBy: { createdAt: "desc" },
-    });
+    const situations = await db.teamsSituation.findMany({ orderBy: { createdAt: "desc" } });
 
     const used = new Set(situations.map(({ readyId }) => readyId));
 
@@ -64,13 +56,7 @@ export const listSituations = defineTeamsRead({
         id,
         title: page.title,
       })),
-      yours: situations.map(({ id, state, title, works }) => ({
-        done: works.filter(({ practicedOn }) => practicedOn !== null).length,
-        given: works.length,
-        id,
-        isDraft: state !== "ready",
-        title,
-      })),
+      yours: situations.map(({ id, state, title }) => ({ id, isDraft: state !== "ready", title })),
     };
   },
   tool: true,

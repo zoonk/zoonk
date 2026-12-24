@@ -16,6 +16,7 @@ import { type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-worl
 import { runTeamsCapability } from "../teams/access/run-teams-capability";
 import { runOwn } from "./_utils/run-own";
 import { savePracticeAnswer } from "./answer-line";
+import { makeSituation } from "./company-situation";
 import { deletePractice } from "./delete-practice";
 import { dropPracticeLine } from "./drop-line";
 import { endPractice } from "./end-practice";
@@ -432,6 +433,30 @@ describe("a practice", () => {
     });
 
     await expect(start(work.id)).resolves.toStrictEqual(refused);
+  });
+
+  it("writes a company's situation once for a request, however often it's sent", async () => {
+    const maker = await makeTeamsWorld();
+    await startPaying(maker);
+
+    vi.mocked(writePracticeSituation).mockResolvedValue({
+      data: { page: sofaArrivedTorn.page, stop: null },
+    } as Awaited<ReturnType<typeof writePracticeSituation>>);
+
+    const requestId = randomUUID();
+
+    const make = () =>
+      maker.as("writer", () =>
+        makeSituation({ company: maker.address, description: "a torn sofa", requestId }),
+      );
+
+    await Promise.all([make(), make()]);
+    const again = await make();
+    const drafts = await maker.db.teamsSituation.findMany({ where: { state: "draft" } });
+
+    expect(writePracticeSituation).toHaveBeenCalledOnce();
+    expect(again).toStrictEqual({ reason: "busy", status: "refused" });
+    expect(drafts).toHaveLength(1);
   });
 
   it("holds for a whole test, once while it plays, and again after one that failed", async () => {

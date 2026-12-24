@@ -1,5 +1,5 @@
 import { getCompanyPath } from "@/lib/company-paths";
-import { getSituations } from "@/lib/my-practice";
+import { getSituations, getTeamPractice } from "@/lib/my-practice";
 import {
   ListGroup,
   ListRowContent,
@@ -22,12 +22,16 @@ type Yours = Extract<
 
 async function SituationRow({
   company,
-  situation: { done, given, id, isDraft, title },
+  practiced,
+  situation: { id, isDraft, title },
 }: {
   company: string;
+  /** Only for whoever may see it. */
+  practiced?: { done: number; given: number };
   situation: Yours[number];
 }) {
   const t = await getExtracted();
+  const { done, given } = practiced ?? { done: 0, given: 0 };
 
   return (
     <ListRowLink
@@ -59,13 +63,18 @@ async function SituationRow({
 
 /** What the company wants its people ready for, and ours that it doesn't use yet. For whoever writes. */
 export async function CompanySituations({ company }: { company: string }) {
-  const [t, found] = await Promise.all([getExtracted(), getSituations(company)]);
+  const [t, found, team] = await Promise.all([
+    getExtracted(),
+    getSituations(company),
+    getTeamPractice(company),
+  ]);
 
   if (found.status !== "ready") {
     return null;
   }
 
   const { ready, yours } = found.data;
+  const practiced = team.status === "ready" ? team.data.situations : [];
 
   return (
     <>
@@ -74,7 +83,12 @@ export async function CompanySituations({ company }: { company: string }) {
           <PageSectionTitle>{t("Your company’s")}</PageSectionTitle>
           <ListGroup>
             {yours.map((situation) => (
-              <SituationRow company={company} key={situation.id} situation={situation} />
+              <SituationRow
+                company={company}
+                key={situation.id}
+                practiced={practiced.find(({ id }) => id === situation.id)}
+                situation={situation}
+              />
             ))}
           </ListGroup>
         </PageSection>
