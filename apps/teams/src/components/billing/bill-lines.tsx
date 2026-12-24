@@ -13,7 +13,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { useFormatMomentDates } from "@zoonk/learn/_utils/iso-date";
+import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { DownloadIcon, SparklesIcon, UsersIcon } from "lucide-react";
@@ -65,8 +65,13 @@ export function MonthLines({ company, month }: { company: string; month: BillMon
 function PastBill({ month, page }: { month: BillMonth; page?: string }) {
   const t = useExtracted();
   const money = useMoney(month.currency);
-  const lastDay = new Date(month.endsAt.getTime() - MS_PER_DAY);
-  const name = useFormatMomentDates()({ from: month.startsAt, to: lastDay });
+  const day = useFormatMomentDate();
+
+  const name = t({
+    description: "The first and last day of a company's month, on a list of its bills.",
+    message: "{from} – {to}",
+    values: { from: day(month.startsAt), to: day(new Date(month.endsAt.getTime() - MS_PER_DAY)) },
+  });
 
   return (
     <ListRow className="items-center">

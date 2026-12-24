@@ -72,15 +72,6 @@ export function useFormatMomentDate() {
     format.dateTime(new Date(moment), getMomentDateOptions({ ...options, clock, moment, role }));
 }
 
-/** From one day to another, with what both share written once ("Nov 12 – Dec 11, 2026"). */
-export function useFormatMomentDates() {
-  const format = useFormatter();
-  const clock = useLearnerClock();
-
-  return ({ from, to }: { from: Date; to: Date }): string =>
-    format.dateTimeRange(from, to, getMomentDateOptions({ clock, moment: from }));
-}
-
 /** An instant's time of day ("2:32 PM"), in the learner's zone. */
 export function useFormatMomentTime() {
   const format = useFormatter();

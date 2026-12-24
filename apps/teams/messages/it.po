@@ -1483,6 +1483,12 @@ msgctxt "pvMUZm"
 msgid "New lessons and practice"
 msgstr "Nuove lezioni ed esercizi"
 
+#. The first and last day of a company's month, on a list of its bills.
+#: src/components/billing/bill-lines.tsx
+msgctxt "gr16Jf"
+msgid "{from} – {to}"
+msgstr "{from} – {to}"
+
 #. On a list of past bills. {price} is the part of the bill that was for AI.
 #: src/components/billing/bill-lines.tsx
 msgctxt "BBMO5a"

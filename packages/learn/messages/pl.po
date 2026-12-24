@@ -5005,12 +5005,10 @@ msgid ", in progress"
 msgstr ", w trakcie nauki"
 
 #. [other-options] A menu or section of other options and links, like an app's “More” menu.
-#. [other-options] The tab for the pages a phone's tab bar has no room for.
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/own-map-controls.tsx
 #: src/missions/onboarding-missions-sheet.tsx
 #: src/onboarding/start-over-menu.tsx
-#: src/shell/place-more-tab.tsx
 msgctxt "I5NMJ8"
 msgid "More"
 msgstr "Więcej"
@@ -12790,6 +12788,12 @@ msgstr "Przejdź do treści"
 msgctxt "JZy6jo"
 msgid "Sidebar"
 msgstr "Panel boczny"
+
+#. [more-tab] The last tab of a phone's tab bar, for the pages it has no room for. One short word.
+#: src/shell/place-more-tab.tsx
+msgctxt "moreTab"
+msgid "More"
+msgstr "Więcej"
 
 #: src/shell/use-goal-switch.ts
 msgctxt "goalSwitcher.o1VjoE"

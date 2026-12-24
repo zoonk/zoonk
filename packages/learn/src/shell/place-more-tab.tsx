@@ -52,7 +52,9 @@ export function PlaceMoreTab({
   const [open, setOpen] = useState(false);
 
   const title = t({
-    description: "[other-options] The tab for the pages a phone's tab bar has no room for.",
+    description:
+      "[more-tab] The last tab of a phone's tab bar, for the pages it has no room for. One short word.",
+    id: "moreTab",
     message: "More",
   });
 
