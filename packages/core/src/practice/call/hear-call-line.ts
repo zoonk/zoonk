@@ -225,9 +225,11 @@ const keepDoorWords = defineOwnChange({
   output: z.object({ isKept: z.boolean() }),
   run: async ({ db }, { requestId, runId, words }) => {
     const { lines } = await lockRun(db, runId);
-    const answered = lines[lines.findIndex((line) => line.requestId === requestId) + 1];
+    const index = lines.findIndex((line) => line.requestId === requestId);
+    const answered = lines[index + 1];
 
-    if (answered?.side !== "other") {
+    // Whoever went on meanwhile has their line whole, under another request, and these words go with neither.
+    if (index === -1 || answered?.side !== "other") {
       return notThere();
     }
 
