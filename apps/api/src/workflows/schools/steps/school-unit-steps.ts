@@ -12,6 +12,7 @@ import { planUnit } from "@zoonk/core/library/official-units/plan-unit";
 import {
   planUnitSkills,
   saveSchoolUnit,
+  saveUnitSkills,
 } from "@zoonk/core/library/official-units/save-school-unit";
 import {
   type PlannedUnit,
@@ -27,6 +28,11 @@ export async function planUnitStep(input: SchoolUnitInput) {
 export async function planUnitSkillsStep(input: Parameters<typeof planUnitSkills>[0]) {
   "use step";
   return planUnitSkills(input);
+}
+
+export async function saveUnitSkillsStep(input: Parameters<typeof saveUnitSkills>[0]) {
+  "use step";
+  return saveUnitSkills(input);
 }
 
 export async function saveUnitStep(input: Parameters<typeof saveSchoolUnit>[0]) {

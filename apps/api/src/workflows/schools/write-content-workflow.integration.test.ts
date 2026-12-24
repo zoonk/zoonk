@@ -1,0 +1,297 @@
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
+import { solveItems } from "@zoonk/ai/tasks/items/solve-items";
+import { planSchoolUnit } from "@zoonk/ai/tasks/schools/plan-school-unit";
+import { readAsStudent } from "@zoonk/ai/tasks/schools/read-as-student";
+import { reviewSchoolClass } from "@zoonk/ai/tasks/schools/review-school-class";
+import { writeClassQuestions } from "@zoonk/ai/tasks/schools/write-class-questions";
+import { writeSchoolClass } from "@zoonk/ai/tasks/schools/write-school-class";
+import { claimWriting } from "@zoonk/core/library/official-units/claim-writing";
+import { type TeachingPlan } from "@zoonk/core/library/official-units/school-unit-contract";
+import { listItemPlans } from "@zoonk/core/schools/library/shared-items";
+import { prisma } from "@zoonk/db";
+import { SHARED_LIBRARY } from "@zoonk/db/school-models";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { start } from "workflow/api";
+import { makeCurriculum } from "../../../../../packages/core/src/schools/_test-utils/followed-items";
+import { readSharedLibrary } from "../../../../../packages/core/src/schools/access/shared-library";
+import { taskResult } from "../_test-utils/recorded-outputs";
+import { writeContentWorkflow } from "./write-content-workflow";
+
+vi.mock("@zoonk/ai/tasks/identity/library-search-terms", () => ({ generateSearchTerms: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/items/solve-items", () => ({ solveItems: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/schools/plan-school-unit", () => ({ planSchoolUnit: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/schools/read-as-student", () => ({ readAsStudent: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/schools/review-school-class", () => ({ reviewSchoolClass: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/schools/write-class-questions", () => ({ writeClassQuestions: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/schools/write-school-class", () => ({ writeSchoolClass: vi.fn() }));
+
+/** A class the real writer made once, with everything its readers said. */
+const recorded: { plans: [TeachingPlan]; unit: { description: string; title: string } } =
+  JSON.parse(
+    readFileSync(
+      new URL("../../../../../packages/core/fixtures/school-units/ef06ma22.json", import.meta.url),
+      "utf8",
+    ),
+  );
+
+const [plan] = recorded.plans;
+
+const AT_HOME = {
+  ask: "Qual tem os cantos iguais?",
+  do: "Procurem duas caixas em casa e olhem os cantos.",
+};
+
+const COST = 0.2;
+
+type Analytics = { analytics?: { schoolId?: string; writingId?: string } };
+
+/** An answer that was paid for, saved the way every call is. */
+async function paid<T>({ analytics }: Analytics, data: T) {
+  await prisma.aiCall.create({
+    data: {
+      contentScope: "shared",
+      contentWritingId: analytics?.writingId,
+      costUsd: COST,
+      latencyMs: 1,
+      model: "test",
+      payerOrganizationId: analytics?.schoolId,
+      promptVersion: "test",
+      provider: "test",
+      requestedModel: "test",
+      runId: randomUUID(),
+      task: "test",
+    },
+  });
+
+  return { ...taskResult(data), userPrompt: "" };
+}
+
+async function claimItem(pieces: ("classPlan" | "lessons")[]) {
+  const { itemIds } = await makeCurriculum({ items: 1, place: "BR" });
+  const [itemId = ""] = itemIds;
+  const organizationId = randomUUID();
+
+  const claim = await claimWriting({
+    canWait: false,
+    items: [
+      {
+        gradeKey: "6",
+        itemId,
+        language: "pt",
+        minutes: 50,
+        pieces,
+        stage: "youngTeens",
+        subjectKey: "math",
+      },
+    ],
+    now: new Date(),
+    payment: { limitUsd: 100, organizationId, payer: "contract", subscriptionId: randomUUID() },
+  });
+
+  const key = claim.status === "claimed" ? claim.runs[0] : undefined;
+
+  if (!key) {
+    throw new Error("Expected a claim");
+  }
+
+  const readRows = () =>
+    prisma.contentWriting.findMany({ orderBy: { piece: "asc" }, where: { itemId } });
+
+  return { itemId, key, organizationId, readRows };
+}
+
+const run = (key: Parameters<typeof writeContentWorkflow>[0]) =>
+  start(writeContentWorkflow, [key]).then(({ returnValue }) => returnValue);
+
+const PARTS = plan.parts.map(({ asks, inClass, lesson }) => ({ asks, inClass, lesson }));
+
+describe("writing what a school asked for", () => {
+  beforeEach(() => {
+    vi.mocked(generateSearchTerms).mockImplementation(async ({ subjects }) =>
+      taskResult({ subjects: subjects.map(() => ({ terms: [randomUUID()] })) }),
+    );
+
+    vi.mocked(planSchoolUnit)
+      .mockReset()
+      .mockImplementation(
+        (input) =>
+          paid(input, {
+            ...recorded.unit,
+            items: [{ code: "0", parts: PARTS, skills: [`Traçar paralelas ${randomUUID()}`] }],
+            lessons: [1, 2].map((number) => ({
+              canDo: "Traçar retas",
+              description: "Retas",
+              minutes: 5,
+              skills: [],
+              title: `Lição ${number}`,
+            })),
+            sources: [],
+          }) as never,
+      );
+
+    vi.mocked(writeSchoolClass)
+      .mockReset()
+      .mockImplementation((input) => paid(input, { ...plan.plan, atHome: AT_HOME }) as never);
+
+    vi.mocked(writeClassQuestions)
+      .mockReset()
+      .mockImplementation(
+        (input) => paid(input, { check: plan.check, worksheet: plan.worksheet }) as never,
+      );
+
+    vi.mocked(reviewSchoolClass)
+      .mockReset()
+      .mockImplementation(
+        (input) =>
+          paid(input, {
+            parts: PARTS.map((_, index) => ({
+              evidence: "Step 2",
+              isTaught: true,
+              part: index + 1,
+            })),
+            problems: [],
+            solved: [],
+          }) as never,
+      );
+
+    vi.mocked(readAsStudent)
+      .mockReset()
+      .mockImplementation((input) => paid(input, { problems: [] }) as never);
+
+    vi.mocked(solveItems)
+      .mockReset()
+      .mockImplementation(
+        (input) =>
+          paid(input, {
+            solutions: input.items.map((item) => ({
+              format: "multipleChoice",
+              picks:
+                "options" in item
+                  ? item.options.flatMap((option, index) =>
+                      "isCorrect" in option && option.isCorrect ? [index] : [],
+                    )
+                  : [],
+              work: "",
+            })),
+          }) as never,
+      );
+  });
+
+  it("goes on from what a dead run paid for, and counts it once", async () => {
+    const { itemId, key, organizationId, readRows } = await claimItem(["classPlan"]);
+
+    // It dies after the class was written and before its questions.
+    vi.mocked(writeClassQuestions).mockRejectedValue(new Error("No answer"));
+
+    await expect(run(key)).rejects.toThrow("No answer");
+    await expect(listItemPlans(itemId)).resolves.toStrictEqual([]);
+
+    await expect(readRows()).resolves.toMatchObject([
+      { costUsd: null, state: "writing", tries: 1 },
+    ]);
+
+    vi.mocked(writeClassQuestions).mockImplementation(
+      (input) => paid(input, { check: plan.check, worksheet: plan.worksheet }) as never,
+    );
+
+    await run(key);
+
+    expect(planSchoolUnit).toHaveBeenCalledOnce();
+    expect(writeSchoolClass).toHaveBeenCalledOnce();
+
+    await expect(listItemPlans(itemId)).resolves.toMatchObject([
+      {
+        content: { atHome: AT_HOME, plan: { title: plan.plan.title } },
+        language: "pt",
+        version: 1,
+      },
+    ]);
+
+    // The unit, the class, its questions, the teacher, the student and the solver.
+    const [row] = await readRows();
+
+    expect(row).toMatchObject({ state: "written", tries: 2 });
+    expect(row?.costUsd).toBeCloseTo(6 * COST);
+    expect(Object.keys(row?.saved ?? {}).toSorted()).toStrictEqual(["skills", "unit"]);
+
+    await expect(
+      prisma.aiCall.count({ where: { payerOrganizationId: organizationId } }),
+    ).resolves.toBe(6);
+
+    // Nothing is left for a third.
+    await run(key);
+
+    expect(reviewSchoolClass).toHaveBeenCalledOnce();
+  });
+
+  it("gives schools the lessons before the class is written, by what each was proven to teach", async () => {
+    const { itemId, key, readRows } = await claimItem(["classPlan", "lessons"]);
+    const parts = plan.parts.map(({ asks }) => ({ asks, code: "0" }));
+
+    const lessons = await Promise.all(
+      parts.map(async (part, index) => {
+        const curriculum = {
+          items: [{ code: "0", examples: null, explanation: null, text: "" }],
+          parts: [part],
+        };
+
+        const lesson = await libraryLessonFixture({
+          contentStatus: "completed",
+          language: "pt",
+          spec: {
+            canDo: "",
+            curriculum: {
+              ...curriculum,
+              coverage: [],
+              verdicts: [{ isTaught: true, model: "reader", part: 0 }],
+            },
+            description: "",
+            estimatedMinutes: 5,
+            screens: [
+              { activityTemplate: null, brief: "", kind: "explanation", skills: [], visual: null },
+            ],
+            skills: [
+              { description: "", example: "", hard: false, name: "", topic: "", useCase: "" },
+            ],
+            title: "",
+          },
+          stage: "youngTeens",
+        });
+
+        return { curriculum, lessonId: lesson.id, skillIds: [], title: `Lição ${index + 1}` };
+      }),
+    );
+
+    const course = await courseFixture({ language: "pt", stage: "youngTeens" });
+
+    await prisma.contentWriting.updateMany({
+      data: { saved: { placed: { courseId: course.id, lessons } } },
+      where: { itemId, piece: "lessons" },
+    });
+
+    vi.mocked(writeClassQuestions).mockRejectedValue(new Error("No answer"));
+
+    await expect(run(key)).rejects.toThrow("No answer");
+
+    const links = await readSharedLibrary((db) =>
+      db.curriculumItemLesson.findMany({
+        orderBy: { createdAt: "asc" },
+        select: { lessonId: true, parts: true },
+        where: { itemId, schoolId: SHARED_LIBRARY },
+      }),
+    );
+
+    expect(links).toStrictEqual(
+      lessons.map(({ lessonId }, index) => ({ lessonId, parts: [parts[index]?.asks] })),
+    );
+
+    await expect(readRows()).resolves.toMatchObject([
+      { piece: "classPlan", state: "writing" },
+      { piece: "lessons", state: "written" },
+    ]);
+  });
+});

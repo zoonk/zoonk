@@ -29,6 +29,7 @@ export function toAiCallRow({
     cacheWriteTokens: toCount(usage.cacheWriteTokens),
     characters: usage.characters ?? null,
     contentScope: context.contentScope ?? "shared",
+    contentWritingId: isUuid(context.writingId) ? context.writingId : null,
     costUsd: provenance.costUsd ?? null,
     createdAt: new Date(provenance.generatedAt),
     credential: provenance.credential ?? null,

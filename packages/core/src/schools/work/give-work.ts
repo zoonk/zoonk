@@ -7,6 +7,7 @@ import { readCurrentLessonVersion } from "../../library/lessons/lesson-versions"
 import { isSharedLesson } from "../../library/lessons/read-lesson-stage";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { isAiToolOn } from "../ai/ai-tools";
+import { oweNextUnit } from "../content/owe-content";
 import { toInstant } from "../day/school-time";
 import { mayUseLesson } from "../library/own-lessons";
 import { readReadingText } from "../reading/reading-texts";
@@ -228,6 +229,7 @@ export const giveWork = defineSchoolChange({
     if (loaded.kind === "lesson") {
       const { lesson, version } = loaded;
       await pinLesson({ db, lessonId: lesson.id, until: given.yearEnds, version });
+      await oweNextUnit(db, { classSubjectId, now });
     }
 
     return {

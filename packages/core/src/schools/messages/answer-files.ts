@@ -1,8 +1,8 @@
 import "server-only";
-import { servePrivateFile } from "../../files/serve-private-file";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type OwnFile } from "../../files/read-own-file";
+import { servePrivateFile } from "../../files/serve-private-file";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { runSchoolCapability } from "../access/run-school-capability";
 import { readAnswer } from "./message-asks";

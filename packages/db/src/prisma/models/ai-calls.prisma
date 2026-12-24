@@ -24,6 +24,8 @@ model AiCall {
   /// The company that pays for the call, decided when its work was admitted and never worked out
   /// later. A plain id. Null when Zoonk or the learner's plan pays.
   payerOrganizationId String?  @map("payer_organization_id") @db.Uuid
+  /// The piece of official content it was for. A plain id.
+  contentWritingId    String?  @map("content_writing_id") @db.Uuid
   inputTokens         Int      @default(0) @map("input_tokens")
   cacheReadTokens     Int      @default(0) @map("cache_read_tokens")
   cacheWriteTokens    Int      @default(0) @map("cache_write_tokens")
@@ -46,5 +48,6 @@ model AiCall {
   @@index([goalId])
   @@index([runId])
   @@index([payerOrganizationId, createdAt], map: "ai_calls_payer_organization_id_created_at_idx", where: raw("payer_organization_id IS NOT NULL"))
+  @@index([contentWritingId], map: "ai_calls_content_writing_id_idx", where: raw("content_writing_id IS NOT NULL"))
   @@map("ai_calls")
 }

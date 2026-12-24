@@ -63,6 +63,7 @@ describe(writeSchoolClass, () => {
     vi.mocked(solveCheck).mockResolvedValue([]);
 
     vi.mocked(writePlan).mockImplementation(async ({ previous }) => ({
+      atHome: { ask: "", do: "" },
       model: "writer",
       plan: { title: previous ? "Fixed plan" : "Plan" } as never,
     }));
@@ -109,6 +110,7 @@ describe(writeSchoolClass, () => {
     );
 
     vi.mocked(writePlan).mockResolvedValue({
+      atHome: { ask: "", do: "" },
       model: "writer",
       plan: { title: "Plan of the class" } as never,
     });
@@ -118,6 +120,16 @@ describe(writeSchoolClass, () => {
     expect(plan).toMatchObject({ fixes: 1, plan: { title: "Halves" }, status: "ready" });
     expect(vi.mocked(writePlan)).toHaveBeenCalledOnce();
     expect(vi.mocked(writeQuestions)).toHaveBeenCalledOnce();
+  });
+
+  it("never keeps a class from its teacher over what goes home, which nobody gets then", async () => {
+    vi.mocked(readClassAsTeacher).mockResolvedValue(
+      toReading([{ ...awkwardLine, piece: "home", stops: true }]),
+    );
+
+    const plan = await writeSchoolClass(input);
+
+    expect(plan).toMatchObject({ atHome: null, fixes: 1, status: "ready" });
   });
 
   it("gives a class its readers would only word another way", async () => {

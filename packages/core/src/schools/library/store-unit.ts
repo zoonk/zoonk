@@ -15,13 +15,14 @@ import { READY_PLAN, planChecksSchema, planContentSchema, toItemsKey } from "./p
 
 type LibraryDb = Parameters<Parameters<typeof changeSharedLibrary>[0]>[0];
 
-/** What `writeSchoolUnitWorkflow` answers, and which curriculum, grade and subject it was for. */
+/** What was written for some items, whole or a piece at a time, and the grade and subject it was for. */
 export type WrittenUnit = {
-  courseId: string;
-  /** The publisher's id of the curriculum its items come from. */
-  curriculum: string;
+  /** Null while nobody has written its lessons. */
+  courseId: string | null;
   gradeKey: string;
   itemSkills: readonly ItemSkills[];
+  /** The items its codes stand for, or the publisher's id of the curriculum to find them in. */
+  items: { curriculumId: string; ids: Readonly<Record<string, string>> } | { curriculum: string };
   lessons: readonly (Pick<UnitLesson, "lessonId"> & {
     proofs: readonly TaughtProof[];
     status: "ready" | "stopped";
@@ -36,11 +37,16 @@ type ItemIds = ReadonlyMap<string, string>;
 /** Codes repeat between grades, so an item is found by its code, its grade and its subject. */
 async function findItems({
   db,
-  written: { curriculum, gradeKey, plans, subjectKey },
+  written: { gradeKey, items: asked, plans, subjectKey },
 }: {
   db: LibraryDb;
   written: WrittenUnit;
 }): Promise<{ frameworkId: string; ids: ItemIds }> {
+  if ("ids" in asked) {
+    return { frameworkId: asked.curriculumId, ids: new Map(Object.entries(asked.ids)) };
+  }
+
+  const { curriculum } = asked;
   const codes = [...new Set(plans.flatMap((plan) => plan.codes))];
 
   const items = await db.curriculumItem.findMany({
@@ -223,7 +229,10 @@ export async function storeSchoolUnit(written: WrittenUnit): Promise<{ tags: str
     return found;
   });
 
-  await placeCourse({ courseId, curriculumId: frameworkId, gradeKey, subjectKey });
+  if (courseId) {
+    await placeCourse({ courseId, curriculumId: frameworkId, gradeKey, subjectKey });
+  }
+
   return { tags: [COURSE_LIST_CACHE_TAG, SCHOOL_LIBRARY_CACHE_TAG] };
 }
 
