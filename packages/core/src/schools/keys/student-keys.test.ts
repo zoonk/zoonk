@@ -15,7 +15,6 @@ import { moveStudent } from "../people/enrollments";
 import { getMySchools } from "../schools/my-schools";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
 import {
-  listLockedOut,
   makeClassCards,
   openClassCode,
   openStudentCard,
@@ -24,6 +23,7 @@ import {
 } from "./class-keys";
 import { CODE_LETTERS, INVITATION_LENGTH, readTypedCode, showCode } from "./key-code";
 import { KEY_PICTURES } from "./key-pictures";
+import { listLockedOut } from "./locked-out";
 import { findSignInClass, signInWithCard, signInWithNumber } from "./sign-in-student";
 
 const WRONG_TRIES = 5;
@@ -46,6 +46,10 @@ function ready<Data>(answer: SchoolAnswer<Data>): Data {
 /** Pictures that aren't this child's. */
 function others(pictures: readonly string[]): string {
   return pictures.map((name) => KEY_PICTURES.find((other) => other !== name)).join(" ");
+}
+
+function showCard(link: string) {
+  return signInWithCard({ isSharedDevice: true, link });
 }
 
 function tap(classCode: string, number: number, given: string) {
@@ -320,11 +324,9 @@ describe("how a student gets in", () => {
     const printCard = async (enrollmentId: string) =>
       ready(await changeSchool(openStudentCard, { enrollmentId, isLost: false })).card.link;
 
-    const enter = (link: string) => signInWithCard({ isSharedDevice: true, link });
-
     const old = await printCard(school.enrollmentId(LIA));
     signOutOfSchool();
-    const { session } = await enter(old);
+    const { session } = await showCard(old);
 
     const asLia = () =>
       vi
@@ -350,8 +352,8 @@ describe("how a student gets in", () => {
     const next = await printCard(enrollmentId);
     signOutOfSchool();
 
-    await expect(enter(old)).resolves.toMatchObject({ session: { status: "notFound" } });
-    await expect(enter(next)).resolves.toMatchObject({ session: { status: "ready" } });
+    await expect(showCard(old)).resolves.toMatchObject({ session: { status: "notFound" } });
+    await expect(showCard(next)).resolves.toMatchObject({ session: { status: "ready" } });
 
     asLia();
 

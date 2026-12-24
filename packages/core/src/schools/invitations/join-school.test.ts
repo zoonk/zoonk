@@ -234,16 +234,19 @@ describe("an invitation", () => {
     await expect(joinSchool({ link })).resolves.toStrictEqual({ status: "otherPerson" });
 
     const seeRows = () =>
-      workInSchool(schoolId, async ({ db }) => ({
-        adults: await db.guardian.count({ where: { adultId: motherId, childId: personId } }),
-        merged: (await db.schoolPerson.findUnique({ where: { id: motherId } }))?.mergedIntoId,
-      }));
+      workInSchool(schoolId, async ({ db }) => {
+        const adults = await db.guardian.count({ where: { adultId: motherId, childId: personId } });
+
+        const row = await db.schoolPerson.findUnique({ where: { id: motherId } });
+        return { adults, merged: row?.mergedIntoId };
+      });
 
     await expect(seeRows()).resolves.toStrictEqual({ adults: 1, merged: null });
 
     const hana = await signInNew();
 
     await expect(joinSchool({ link })).resolves.toStrictEqual({ schoolId, status: "ready" });
+
     await expect(
       prisma.schoolLogin.findMany({ where: { userId: hana.id } }),
     ).resolves.toMatchObject([{ personId: motherId }]);

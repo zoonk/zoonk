@@ -10,10 +10,6 @@ function countTries(tx: Pick<TransactionClient, "verification">, key: string): P
   return tx.verification.count({ where: { expiresAt: { gt: new Date() }, identifier: key } });
 }
 
-export async function hasTriesLeft({ key, limit }: Limited): Promise<boolean> {
-  return (await countTries(prisma, key)) < limit;
-}
-
 /**
  * Takes one of the day's tries before anything is looked up, so many sent at once are still counted one by
  * one. Null when there's none left. Whoever was right gives theirs back with `returnTry`.
