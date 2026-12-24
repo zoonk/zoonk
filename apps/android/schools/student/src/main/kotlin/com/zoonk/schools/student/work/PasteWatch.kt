@@ -17,8 +17,11 @@ private fun String.bare() = replace(SPACE, " ").trim()
 internal class PasteWatch {
     private val theirs = ArrayDeque<String>()
 
-    var hasPasted = false
+    /** How many long pastes there were, and how many of them the school was told of. */
+    var pastes = 0
         private set
+    private var told = 0
+    val hasPasted get() = pastes > told
 
     /** What the text is now. What they had before a cut is still theirs when it comes back. */
     fun note(text: String) {
@@ -34,11 +37,11 @@ internal class PasteWatch {
         text: String,
     ) {
         val pasted = words.bare()
-        if (pasted.length >= LONG_PASTE && (theirs + text.bare()).none { pasted in it }) hasPasted = true
+        if (pasted.length >= LONG_PASTE && (theirs + text.bare()).none { pasted in it }) pastes++
     }
 
-    /** Once it's saved, so a save that didn't get through still says it next time. */
-    fun forget() {
-        hasPasted = false
+    /** Once a save that said so got through. [pastes] is what there was as it left, so one made meanwhile is still said next time. */
+    fun tell(pastes: Int) {
+        told = maxOf(told, pastes)
     }
 }

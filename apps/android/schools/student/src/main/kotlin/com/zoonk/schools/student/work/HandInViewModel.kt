@@ -137,8 +137,9 @@ internal class HandInViewModel(
     ) = paste.paste(words, before)
 
     private suspend fun keep(now: String) {
+        val pastes = paste.pastes
         if (store.keepDraft(assignmentId, now, paste.hasPasted) !is MutationResult.Done) return
-        paste.forget()
+        paste.tell(pastes)
         saved = now
         draft?.replace(now, null)
     }
@@ -245,11 +246,12 @@ internal class HandInViewModel(
     fun handIn() =
         change {
             val now = text.text.toString()
+            val pastes = paste.pastes
             val asksText = SeeHandInOutput.Accepts.TEXT in task?.accepts.orEmpty()
             val handed = store.handIn(assignmentId, now.takeIf { asksText }, paste.hasPasted)
             if (handed is MutationResult.Done) {
                 saved = now
-                paste.forget()
+                paste.tell(pastes)
                 draft?.remove()
                 task = task?.copy(state = State.HANDED_IN, text = now)
             }

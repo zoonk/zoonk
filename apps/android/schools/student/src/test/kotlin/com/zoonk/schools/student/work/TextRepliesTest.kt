@@ -37,7 +37,17 @@ class TextRepliesTest {
 
         watch.paste("Someone else wrote this about the same river. ".repeat(4), text = own)
         assertTrue(watch.hasPasted)
-        watch.forget()
+        watch.tell(watch.pastes)
         assertFalse(watch.hasPasted)
+    }
+
+    @Test
+    fun `a paste made while a draft is being saved is told with the next one`() {
+        val watch = PasteWatch()
+        watch.paste("a".repeat(LONG_PASTE), text = "")
+        val asItLeft = watch.pastes
+        watch.paste("b".repeat(LONG_PASTE), text = "")
+        watch.tell(asItLeft)
+        assertTrue(watch.hasPasted)
     }
 }
