@@ -132,7 +132,7 @@ internal fun TeacherDay(
         MeetingRow(
             meeting,
             clock = clocks[meeting.schoolId],
-            clashes = today.meetings.any { it !== meeting && overlaps(it, meeting) },
+            clashes = today.meetings.any { it.key != meeting.key && overlaps(it, meeting) },
             school = schoolOf(meeting.schoolId),
             onOpen = { if (isOffline && meeting.roll != null) takeAttendance(meeting) else openClass(meeting) },
         )
