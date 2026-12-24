@@ -44,6 +44,7 @@ export const gbPhishing: Requirement = {
       by: "company",
       from: [training("Build effective dialogue with your staff")],
       id: "place-to-report",
+      keptAs: "part",
       todo: { en: "Give people a place to report" },
       words: { en: "A place to report that everybody knows and feels safe using" },
     },

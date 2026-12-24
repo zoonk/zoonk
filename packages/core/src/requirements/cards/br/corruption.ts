@@ -68,6 +68,7 @@ export const brCorruption: Requirement = {
       by: "company",
       from: [decree("art. 57, II e III")],
       id: "code-of-conduct",
+      keptAs: "part",
       todo: { en: "Write a code of conduct", pt: "Escrever um código de conduta" },
       words: {
         en: "A code of conduct for everybody, and for suppliers when needed",

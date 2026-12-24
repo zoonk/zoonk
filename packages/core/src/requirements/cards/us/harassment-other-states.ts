@@ -79,7 +79,7 @@ export const usHarassmentOtherStates: Requirement = {
       by: "company",
       from: [court("page 765"), practices("B. Comprehensive and Effective Harassment Policy")],
       id: "policy",
-      keptAs: "policy",
+      keptAs: "part",
       todo: { en: "Give everybody your policy", es: "Dar tu política a todo el personal" },
       words: {
         en: "Your written policy, that everybody gets when they start",

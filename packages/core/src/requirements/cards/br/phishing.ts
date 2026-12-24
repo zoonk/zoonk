@@ -65,6 +65,7 @@ export const brPhishing: Requirement = {
       by: "company",
       from: [guide("3.1.2, item 29")],
       id: "safe-to-tell",
+      keptAs: "part",
       todo: {
         en: "Give people a place to report a mistake",
         pt: "Ter um lugar para avisar de um erro",

@@ -72,7 +72,7 @@ export const usShopViolenceNewYork: Requirement = {
       by: "company",
       from: [law("2(a) and 2(b)"), answers("How often do I need to distribute the policy?")],
       id: "policy",
-      keptAs: "policy",
+      keptAs: "part",
       todo: { en: "Write your policy", es: "Escribir tu política" },
       words: {
         en: "Your written policy on violence in the shop, at hiring and every year",

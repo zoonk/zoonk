@@ -52,6 +52,7 @@ export const brHarassment: Requirement = {
         { article: "1.4.1.1, a", text: NR_1.id },
       ],
       id: "conduct-rules",
+      keptAs: "part",
       todo: {
         en: "Put your rules where everybody sees them",
         pt: "Deixar suas regras à vista de todo mundo",

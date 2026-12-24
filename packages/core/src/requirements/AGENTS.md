@@ -8,7 +8,7 @@ One file in `cards/<country>/` holds everything we know about one law or rule on
 - Never say or hint that a course makes a company meet the law.
 - Leave out what the text doesn't settle, and tell whoever asked for the card which sentence leaves it open. An empty list means the text says nothing, and its `words` say so.
 - A line is `lesson` only when a screen may teach it. What needs somebody in the room is `person`, with who may do it.
-- What the company does itself (`by: "company"`) also has a `todo`: the same as one short thing to tick ("Hang the city's poster"), since whoever runs training sees only that until they open it. Set `keptAs` only when what we keep is that very thing, and leave it out when the line asks for more, such as a poster beside the policy.
+- What the company does itself (`by: "company"`) also has a `todo`: the same as one short thing to tick ("Hang the city's poster"), since whoever runs training sees only that until they open it. Set `keptAs` only when what we keep is that very thing, and leave it out when the line asks for more, such as a poster beside the policy. A line kept as one of the card's `needs` isn't listed twice.
 - When a real law doesn't fit, change the format and every card in the same change.
 - Texts that several cards of a country share live in its `texts.ts`.
 - `pnpm --filter @zoonk/core requirements:links` opens every official address. Run it after adding or changing one, and open by hand those that ask for a browser.

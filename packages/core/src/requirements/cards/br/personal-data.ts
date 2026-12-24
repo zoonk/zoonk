@@ -63,6 +63,7 @@ export const brPersonalData: Requirement = {
         { article: "art. 3º e 11", text: ANPD_SMALL_AGENTS.id },
       ],
       id: "data-officer",
+      keptAs: "part",
       todo: {
         en: "Put somebody in charge of personal data",
         pt: "Escolher quem cuida dos dados pessoais",

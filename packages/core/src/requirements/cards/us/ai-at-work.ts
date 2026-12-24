@@ -57,6 +57,7 @@ export const usAiAtWork: Requirement = {
         { article: "Govern 2.2", text: NIST_AI.id },
       ],
       id: "ai-rules",
+      keptAs: "part",
       todo: {
         en: "Say which AI tools people may use",
         es: "Decir qué herramientas de IA se pueden usar",

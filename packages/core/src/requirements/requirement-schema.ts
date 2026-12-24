@@ -148,10 +148,10 @@ const personLineSchema = lineSchema.extend({
 const companyLineSchema = lineSchema.extend({
   by: z.literal("company"),
   /**
-   * What the company already has with us that is this very thing, so nobody ticks it by hand: the policy its people
-   * read and sign, or the record of who was trained, when and by whom.
+   * What we already keep that is this very thing, so nobody ticks it by hand. `part`: one of the card's `needs`, which
+   * the company fills in before anybody takes the course. `record`: who was trained, when and by whom.
    */
-  keptAs: z.enum(["policy", "record"]).optional(),
+  keptAs: z.enum(["part", "record"]).optional(),
   /** The same as one short thing to do, for whoever ticks it: "Hang the city's poster". */
   todo: wordsSchema,
 });

@@ -54,6 +54,7 @@ export const brFood: Requirement = {
       by: "company",
       from: [source("4.11.1, 4.11.4 e 4.11.8")],
       id: "procedures",
+      keptAs: "part",
       todo: {
         en: "Write your manual and procedures",
         pt: "Escrever seu manual e seus procedimentos",
@@ -77,6 +78,7 @@ export const brFood: Requirement = {
       by: "company",
       from: [source("4.12.1")],
       id: "lead",
+      keptAs: "part",
       todo: { en: "Put somebody trained in charge", pt: "Pôr alguém treinado como responsável" },
       words: {
         en: "The owner or a trained employee in charge of handling",

@@ -19,6 +19,7 @@ export const NR_TRAINING_ASKS = [
     by: "company",
     from: [source("Anexo II, 4.5")],
     id: "questions",
+    keptAs: "part",
     todo: { en: "Pick who answers questions", pt: "Escolher quem responde às dúvidas" },
     words: {
       en: "Somebody who answers questions while the course is open",

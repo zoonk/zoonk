@@ -84,7 +84,6 @@ export const seeLawChange = defineTeamsRead({
       card,
       coverage: coverage(trainingId),
       facts,
-      hasPolicy: training.policyHash !== null,
       names: await db.names.findMany({ where: { id: { in: listTickers(part) } } }),
       part,
     });

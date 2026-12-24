@@ -96,19 +96,12 @@ function TickButton({ ask, done, ...where }: InCompany & { ask: Ask; done: Done 
   );
 }
 
-/** What's behind a check: the policy people sign here, their records, or who ticked it and when. */
+/** What's behind a check: people's records, kept here, or who ticked it and when. */
 function useDoneWords(): (done: NonNullable<Done>) => string {
   const t = useExtracted();
   const locale = useAppLocale();
 
   return ({ by, how, on }) => {
-    if (how === "policy") {
-      return t({
-        description: "Why a company's own policy is ticked on the list of what a law asks.",
-        message: "Your people read your policy and sign it here.",
-      });
-    }
-
     if (how === "record") {
       return t({
         description: "Why the record of a training is ticked on the list of what a law asks.",
@@ -192,21 +185,19 @@ function DutySheet({
         <SheetHeader>
           <DrawerTitle>{readWords(ask.todo, locale)}</DrawerTitle>
         </SheetHeader>
-        <DrawerContent className="flex flex-col gap-4 pt-2 pb-6 text-sm">
+        <DrawerContent className="flex flex-col gap-3 pt-2 text-sm">
           <p>{readWords(ask.words, locale)}</p>
-          {(condition || done) && (
-            <p className="text-muted-foreground">
-              {[condition, done && doneWords(done)].filter(Boolean).join(" · ")}
-            </p>
-          )}
+          {/* Once it's on their list, it's there since it's asked of them. */}
+          {!trainingId && condition && <p className="text-muted-foreground">{condition}</p>}
+          {done && <p className="text-muted-foreground">{doneWords(done)}</p>}
           {text && (
             <a
-              className="soft-link hit-area text-muted-foreground relative w-fit"
+              className="text-muted-foreground flex min-h-11 w-fit items-center"
               href={text.url}
               rel="noreferrer"
               target="_blank"
             >
-              {text.name}
+              <span className="soft-link">{text.name}</span>
             </a>
           )}
         </DrawerContent>

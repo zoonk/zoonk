@@ -286,7 +286,8 @@ describe("what the law asks of a company", () => {
       how: "ticked",
     });
 
-    await expect(dutyOf("policy")).resolves.toMatchObject({ how: "policy" });
+    // The policy is one of the things it fills in, so it isn't asked for twice.
+    await expect(dutyOf("policy")).resolves.toBeUndefined();
 
     const readFile = async () => {
       const { trainings } = await get(world, { capability: readInspectorFile });

@@ -78,6 +78,7 @@ export const usHealthPrivacy: Requirement = {
       for: healthCare,
       from: [privacy("164.530(a)"), privacy("164.530(i)")],
       id: "privacy-policies",
+      keptAs: "part",
       todo: { en: "Write your privacy rules", es: "Escribir tus reglas de privacidad" },
       words: {
         en: "Your written privacy rules, somebody in charge of them, and a contact for complaints",

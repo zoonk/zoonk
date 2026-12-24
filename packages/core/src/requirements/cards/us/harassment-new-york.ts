@@ -89,7 +89,7 @@ export const usHarassmentNewYork: Requirement = {
       by: "company",
       from: [law("1(a) and 1(b)")],
       id: "policy",
-      keptAs: "policy",
+      keptAs: "part",
       todo: { en: "Write your policy", es: "Escribir tu política" },
       words: {
         en: "Your written policy, with a complaint form and how you investigate",

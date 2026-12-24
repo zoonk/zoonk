@@ -68,6 +68,7 @@ export const esSexualViolence: Requirement = {
       by: "company",
       from: [law("art. 12.1, párrafo segundo"), equality("art. 48.1")],
       id: "procedure",
+      keptAs: "part",
       todo: {
         en: "Write how complaints are handled",
         es: "Escribir cómo se atienden las denuncias",

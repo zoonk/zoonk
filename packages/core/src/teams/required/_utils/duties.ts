@@ -18,7 +18,7 @@ export const dutySchema = z.object({
     .object({
       /** Who ticked it. Null for what's kept here, and for somebody whose name isn't there anymore. */
       by: z.string().nullable(),
-      how: z.enum(["policy", "record", "ticked"]),
+      how: z.enum(["record", "ticked"]),
       on: z.iso.date().nullable(),
     })
     .nullable(),
@@ -27,46 +27,47 @@ export const dutySchema = z.object({
 
 type Duty = z.output<typeof dutySchema>;
 
-type Kept = {
-  coverage: Pick<Coverage, "all" | "done">;
-  /** The company gave us the policy its people sign. */
-  hasPolicy: boolean;
-};
-
-function isKept({ keptAs }: CompanyAsk, { coverage: { all, done }, hasPolicy }: Kept): boolean {
-  return keptAs === "policy" ? hasPolicy : keptAs === "record" && all > 0 && done === all;
-}
-
 /** Who ticked what a law asks of the company itself, by the ids of those people. */
 export function listTickers({ ticks }: CompanyPart): string[] {
   return [...new Set(Object.values(ticks).map(({ byId }) => byId))];
 }
 
-/** What a law asks this company to do itself, and which of it is done, kept here or ticked by hand. */
+/**
+ * What a law asks this company to do itself, and which of it is done, kept here or ticked by hand. What the company
+ * fills in for the course isn't here: the course's own page asks for it, and shows it once it's said.
+ */
 export function listDuties({
   card,
+  coverage: { all, done },
   facts,
   names,
   part: { ticks },
-  ...kept
-}: Kept & {
+}: {
   /** Null for a course of the company's own, which no law asks anything about. */
   card: LawCard | null;
+  coverage: Pick<Coverage, "all" | "done">;
   facts: RequirementFacts;
   names: readonly { id: string; name: string }[];
   part: CompanyPart;
 }): Duty[] {
-  const toDone = (ask: CompanyAsk): Duty["done"] => {
-    if (isKept(ask, kept) && ask.keptAs) {
-      return { by: null, how: ask.keptAs, on: null };
+  const toDone = ({ id, keptAs }: CompanyAsk): Duty["done"] => {
+    if (keptAs === "record" && all > 0 && done === all) {
+      return { by: null, how: "record", on: null };
     }
 
-    const tick = ticks[ask.id];
-    const by = tick && (names.find(({ id }) => id === tick.byId)?.name ?? null);
-    return tick ? { by: by ?? null, how: "ticked", on: tick.on } : null;
+    const tick = ticks[id];
+
+    return tick
+      ? {
+          by: names.find((person) => person.id === tick.byId)?.name ?? null,
+          how: "ticked",
+          on: tick.on,
+        }
+      : null;
   };
 
   return (card ? listAsks(card, facts) : [])
     .filter((ask) => isCompanyAsk(ask))
+    .filter(({ keptAs }) => keptAs !== "part")
     .map((ask) => ({ done: toDone(ask), id: ask.id }));
 }

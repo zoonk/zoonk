@@ -79,6 +79,7 @@ export const usCustomerData: Requirement = {
       by: "company",
       from: [ftc("Employee Training"), ftc("5. Plan ahead")],
       id: "data-rules",
+      keptAs: "part",
       todo: {
         en: "Write your rules on personal information",
         es: "Escribir tus reglas sobre datos personales",

@@ -83,6 +83,7 @@ export const esLgbtiEquality: Requirement = {
       by: "company",
       from: [law("art. 15.1"), decree("art. 8.4 y anexo II")],
       id: "protocol",
+      keptAs: "part",
       todo: {
         en: "Write a protocol against harassment",
         es: "Escribir un protocolo frente al acoso",
