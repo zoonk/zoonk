@@ -30,5 +30,5 @@ export function afterQuietHours({
 
   const today = getIsoDay({ now, timeZone });
   const day = isOverMidnight && time >= from ? addIsoDays({ day: today, days: 1 }) : today;
-  return toInstant({ day, time: to, timeZone });
+  return toInstant({ after: now, day, time: to, timeZone });
 }

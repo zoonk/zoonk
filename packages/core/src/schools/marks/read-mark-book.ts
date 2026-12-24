@@ -2,7 +2,7 @@ import "server-only";
 import { YEAR_ENDED } from "../access/school-day";
 import { toDay } from "../day/day-date";
 import { getMainGrade } from "../day/read-class";
-import { nameClassmates, sortClassmates } from "../day/shown-name";
+import { type ShownName, nameClassmates, sortClassmates } from "../day/shown-name";
 import { type Scale } from "../places/place-schema";
 import { findSchoolPlace } from "../schools/school-place";
 import { findScale, haveOneScale, readContribution } from "./book-cell";
@@ -17,7 +17,7 @@ export type BookStudent = {
   gradeKey: string;
   /** Their last day here has passed. Their row stays until the year is closed. */
   hasLeft: boolean;
-  name: { full: string; initials: string; short: string };
+  name: ShownName;
   number: number | null;
   personId: string;
   scale: Scale | null;
@@ -31,7 +31,7 @@ function listStudents({
 }: Pick<BookAsked, "now" | "school"> & { rows: BookRows }): BookStudent[] {
   const { languages, rollOrder } = findSchoolPlace(school);
   const latest = [...new Map(places.map((place) => [place.personId, place])).values()];
-  const nameOf = nameClassmates(latest.map(({ person }) => person));
+  const nameOf = nameClassmates(latest.map(({ number, person }) => ({ ...person, number })));
   const today = toDayHere(now);
 
   return sortClassmates({ language: languages[0] ?? "en", order: rollOrder, students: latest }).map(
@@ -39,7 +39,7 @@ function listStudents({
       enrollmentId: place.id,
       gradeKey: place.gradeKey,
       hasLeft: place.endsOn !== null && place.endsOn < today && place.whyEnded !== YEAR_ENDED,
-      name: nameOf(place.person),
+      name: nameOf({ ...place.person, number: place.number }),
       number: place.number,
       personId: place.person.id,
       scale: findScale(rules, place),

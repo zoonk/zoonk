@@ -19,10 +19,12 @@ import {
   type SchoolUnitInput,
   type UnitLesson,
 } from "@zoonk/core/library/official-units/school-unit-contract";
+import { type KeptAt } from "@zoonk/core/library/official-units/writing-rows";
+import { payOnce } from "./pay-once";
 
-export async function planUnitStep(input: SchoolUnitInput) {
+export async function planUnitStep(input: SchoolUnitInput, at: KeptAt | null) {
   "use step";
-  return planUnit(input);
+  return payOnce(at, () => planUnit(input));
 }
 
 export async function planUnitSkillsStep(input: Parameters<typeof planUnitSkills>[0]) {
@@ -30,9 +32,12 @@ export async function planUnitSkillsStep(input: Parameters<typeof planUnitSkills
   return planUnitSkills(input);
 }
 
-export async function saveUnitSkillsStep(input: Parameters<typeof saveUnitSkills>[0]) {
+export async function saveUnitSkillsStep(
+  input: Parameters<typeof saveUnitSkills>[0],
+  at: KeptAt | null,
+) {
   "use step";
-  return saveUnitSkills(input);
+  return payOnce(at, () => saveUnitSkills(input));
 }
 
 export async function saveUnitStep(input: Parameters<typeof saveSchoolUnit>[0]) {

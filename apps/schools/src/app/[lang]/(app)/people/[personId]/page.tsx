@@ -2,6 +2,7 @@ import { SignInGate } from "@/components/app/sign-in-gate";
 import { Face } from "@/components/class/face";
 import { AdultParts } from "@/components/people/adult-parts";
 import { OfficeParts } from "@/components/people/office-parts";
+import { PersonHealth } from "@/components/people/person-health";
 import { TeacherParts } from "@/components/student/teacher-parts";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPath, getNewMessagePath, getStudentPath } from "@/lib/school-paths";
@@ -82,6 +83,9 @@ async function Person({ params }: Pick<Props, "params">) {
     >
       {isStudent ? (
         <TeacherParts hasFamily={!keepsPeople} personId={personId} student={student}>
+          {areas.health && person.keepsRecords && (
+            <PersonHealth canChange={areas.health === "change"} personId={personId} />
+          )}
           {keepsPeople && <OfficeParts person={person} />}
         </TeacherParts>
       ) : (

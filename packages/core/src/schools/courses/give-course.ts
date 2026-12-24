@@ -6,11 +6,11 @@ import { type SchoolActor, defineSchoolChange, refuse } from "../access/define-s
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
-import { type SubjectGrades, subjectGradesSchema } from "../classes/class-shape";
+import { getSubjectCourse } from "../classes/class-shape";
 import { openRole } from "../classes/teachers";
-import { oweSchoolWork } from "../due/school-due";
 import { pickCurrentYear } from "../years/current-year";
 import { readYear } from "../years/saved-year";
+import { findGifted, giveToClasses, takeBack } from "./course-gifts";
 import {
   type GivenCourse,
   type SchoolCourse,
@@ -21,111 +21,6 @@ import {
 
 function loadCourse({ courseId }: { courseId: string | null }): Promise<SchoolCourse> {
   return courseId ? readSchoolCourse(courseId) : Promise.resolve(null);
-}
-
-/** What one grade of a subject holds, with everything else it had. */
-function changeGrade({
-  given,
-  grade,
-  grades,
-}: {
-  given: Pick<SubjectGrades[number], "course" | "wantsCourse">;
-  grade: string;
-  grades: SubjectGrades;
-}): SubjectGrades {
-  const curriculum = grades.find((one) => one.grade === grade)?.curriculum;
-  const others = grades.filter((one) => one.grade !== grade);
-  return [...others, { ...given, ...(curriculum && { curriculum }), grade }];
-}
-
-async function giveToClasses({
-  classIds,
-  db,
-  given,
-  now,
-}: {
-  classIds: string[];
-  db: SchoolsDb;
-  given: GivenCourse;
-  now: Date;
-}): Promise<void> {
-  const subjectKey = toGivenSubject(given);
-
-  await db.classSubject.createMany({
-    data: classIds.map((classId) => ({ classId, subjectKey })),
-    skipDuplicates: true,
-  });
-
-  const subjects = await db.classSubject.findMany({
-    select: { grades: true, id: true },
-    where: { classId: { in: classIds }, subjectKey },
-  });
-
-  // One transaction has one connection, so these take turns.
-  await subjects.reduce(async (earlier, { grades, id }) => {
-    await earlier;
-
-    await db.classSubject.update({
-      data: {
-        grades: changeGrade({
-          given: given.courseId ? { course: given.courseId } : { wantsCourse: true },
-          grade: given.grade,
-          grades: subjectGradesSchema.parse(grades),
-        }),
-      },
-      where: { id },
-    });
-
-    if (!given.courseId) {
-      await oweSchoolWork(db, { dueAt: now, kind: "writeCourse", rowId: id });
-    }
-  }, Promise.resolve());
-}
-
-async function takeFromClasses({
-  classIds,
-  db,
-  given,
-}: {
-  classIds: string[];
-  db: SchoolsDb;
-  given: GivenCourse;
-}): Promise<void> {
-  const subjects = await db.classSubject.findMany({
-    select: {
-      _count: {
-        select: { assignments: true, columns: true, results: true, rolls: true, sessions: true },
-      },
-      grades: true,
-      id: true,
-    },
-    where: { classId: { in: classIds }, subjectKey: toGivenSubject(given) },
-  });
-
-  await subjects.reduce(async (earlier, { _count, grades, id }) => {
-    await earlier;
-
-    const left = changeGrade({
-      given: {},
-      grade: given.grade,
-      grades: subjectGradesSchema.parse(grades),
-    });
-
-    // One row is owed for the whole subject, so it stays while another grade waits for its course.
-    if (!left.some(({ wantsCourse }) => wantsCourse)) {
-      await db.schoolDue.deleteMany({ where: { kind: "writeCourse", rowId: id } });
-    }
-
-    const isUsed = Object.values(_count).some((count) => count > 0);
-
-    if (given.subject === null && isUsed) {
-      refuse("inUse");
-    }
-
-    await (given.subject === null && !left.some(({ course }) => course)
-      ? db.classSubject.delete({ where: { id } })
-      : db.classSubject.update({ data: { grades: left }, where: { id } }));
-  }, Promise.resolve());
 }
 
 async function findGradeClasses({
@@ -167,21 +62,21 @@ async function holdOwnSubject({
   actor,
   classId,
   db,
-  given,
   now,
+  subjectKey,
 }: {
   actor: SchoolActor;
   classId: string;
   db: SchoolsDb;
-  given: GivenCourse;
   now: Date;
+  subjectKey: string;
 }): Promise<void> {
   const subject = await db.classSubject.findUnique({
     select: { id: true },
-    where: { classSubject: { classId, subjectKey: toGivenSubject(given) } },
+    where: { classSubject: { classId, subjectKey } },
   });
 
-  const isNew = given.subject === null && !subject;
+  const isNew = getSubjectCourse(subjectKey) !== null && !subject;
 
   const role = await db.schoolRole.findFirst({
     select: { id: true },
@@ -215,7 +110,8 @@ export const giveCourseToGrade = defineSchoolChange({
   load: loadCourse,
   name: "giveCourseToGrade",
   notOnPhone: "setup",
-  output: z.object({ classes: z.number() }),
+  /** `giftId` is what Undo names, so it takes back this press and nothing else. */
+  output: z.object({ classes: z.number(), giftId: uuidSchema() }),
   run: async ({ db, loaded, now, school }, { schoolId: _schoolId, ...given }) => {
     const { classIds, yearId } = await findGradeClasses({ db, grade: given.grade, now, school });
     const { rules } = await readYear(db, yearId);
@@ -224,29 +120,29 @@ export const giveCourseToGrade = defineSchoolChange({
       return refuse("notFound");
     }
 
-    await giveToClasses({ classIds, db, given, now });
+    const { changed, giftId } = await giveToClasses({ classIds, db, given, now });
 
     return {
       after: toHistory(given, loaded?.title),
       before: null,
-      output: { classes: classIds.length },
+      output: { classes: changed, giftId },
     };
   },
   target: ({ schoolId }) => ({ school: schoolId }),
 });
 
+/** Takes back one press that gave a course to a grade, from the classes it changed and nobody changed since. */
 export const takeCourseFromGrade = defineSchoolChange({
   alsoChanges: ["classes"],
   area: "teaching",
-  input: toGrade,
-  load: loadCourse,
+  input: z.strictObject({ giftId: uuidSchema(), schoolId: uuidSchema() }),
   name: "takeCourseFromGrade",
   notOnPhone: "setup",
-  output: z.object({}),
-  run: async ({ db, loaded, now, school }, { schoolId: _schoolId, ...given }) => {
-    const { classIds } = await findGradeClasses({ db, grade: given.grade, now, school });
-    await takeFromClasses({ classIds, db, given });
-    return { after: { course: null }, before: toHistory(given, loaded?.title), output: {} };
+  output: z.object({ classes: z.number() }),
+  run: async ({ db, now }, { giftId }) => {
+    const gifted = await findGifted({ db, giftId });
+    await takeBack({ db, gifted, now });
+    return { after: { course: null }, before: null, output: { classes: gifted.length } };
   },
   target: ({ schoolId }) => ({ school: schoolId }),
 });
@@ -259,7 +155,7 @@ export const giveCourseToClass = defineSchoolChange({
   load: loadCourse,
   name: "giveCourseToClass",
   notOnPhone: "setup",
-  output: z.object({}),
+  output: z.object({ giftId: uuidSchema() }),
   run: async ({ actor, db, loaded, now }, { classId, ...given }) => {
     const { gradeKeys, yearId } = await db.schoolClass.findUniqueOrThrow({
       select: { gradeKeys: true, yearId: true },
@@ -272,15 +168,15 @@ export const giveCourseToClass = defineSchoolChange({
       return refuse("notFound");
     }
 
-    await holdOwnSubject({ actor, classId, db, given, now });
-    await giveToClasses({ classIds: [classId], db, given, now });
+    await holdOwnSubject({ actor, classId, db, now, subjectKey: toGivenSubject(given) });
+    const { giftId } = await giveToClasses({ classIds: [classId], db, given, now });
 
     // A course of Zoonk's own is a new subject, so whoever teaches one subject here teaches this one too.
     if (given.subject === null) {
       await teachOwnCourse({ classId, db, given, now, personId: actor.personId });
     }
 
-    return { after: toHistory(given, loaded?.title), before: null, output: {} };
+    return { after: toHistory(given, loaded?.title), before: null, output: { giftId } };
   },
   target: ({ classId }) => ({ class: classId }),
 });
@@ -325,15 +221,20 @@ async function teachOwnCourse({
 export const takeCourseFromClass = defineSchoolChange({
   alsoChanges: ["classes"],
   area: "teaching",
-  input: toClass,
-  load: loadCourse,
+  input: z.strictObject({ classId: uuidSchema(), giftId: uuidSchema() }),
   name: "takeCourseFromClass",
   notOnPhone: "setup",
   output: z.object({}),
-  run: async ({ actor, db, loaded, now }, { classId, ...given }) => {
-    await holdOwnSubject({ actor, classId, db, given, now });
-    await takeFromClasses({ classIds: [classId], db, given });
-    return { after: { course: null }, before: toHistory(given, loaded?.title), output: {} };
+  run: async ({ actor, db, now }, { classId, giftId }) => {
+    const gifted = await findGifted({ classId, db, giftId });
+
+    for (const { subjectKey } of gifted) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await holdOwnSubject({ actor, classId, db, now, subjectKey });
+    }
+
+    await takeBack({ db, gifted, now });
+    return { after: { course: null }, before: null, output: {} };
   },
   target: ({ classId }) => ({ class: classId }),
 });

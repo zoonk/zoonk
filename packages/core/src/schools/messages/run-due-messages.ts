@@ -1,6 +1,5 @@
 import "server-only";
-import { ALARM_WORK, WORDS_WORK } from "../absences/settle-absence";
-import { TELL_WORK } from "../absences/tell-absence";
+import { ALARM_WORK, TELL_WORK, WORDS_WORK } from "../absences/settle-absence";
 import { hasDueSchoolWork, takeDueSchoolWork } from "../due/school-due";
 import { CONTACT_WORK } from "../families/own-contacts";
 import { REPORT_WORK } from "../families/tell-report";

@@ -58,7 +58,13 @@ export type ReportedResult = "gone" | "read" | "returned" | "sent" | "stopped";
 
 /** What a provider tells us by itself. */
 export type ProviderEvent =
-  | { kind: "report"; reference: string; result: ReportedResult }
+  | {
+      kind: "report";
+      /** The number it really went to, where a provider says it. */
+      phone?: string;
+      reference: string;
+      result: ReportedResult;
+    }
   | {
       /** What they wrote by, which is how we write back. */
       channel: "text" | "whatsapp";

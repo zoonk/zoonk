@@ -91,7 +91,7 @@ function AfterAnswer({ isCalling, message }: { isCalling: boolean; message: Seen
   const t = useExtracted();
   const { answer, calledBy, language, ours, state } = message;
   // Words alone may say that nobody knows where the child is, so nothing here says the school does.
-  const isToRead = state === "asked" && answer?.choice === null;
+  const isToRead = state === "toRead";
   const known = isToRead ? t("Sent") : ours.thanks;
 
   return (

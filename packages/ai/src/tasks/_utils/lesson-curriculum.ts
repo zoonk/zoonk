@@ -10,7 +10,12 @@ export type OfficialItem = {
 };
 
 /** A piece of an item's text, quoted, that one lesson or class answers. */
-export type CurriculumPart = { asks: string; code: string };
+export type CurriculumPart = {
+  asks: string;
+  code: string;
+  /** The words of it that are only the official text's own example. Missing on a plan saved before. */
+  example?: string | null;
+};
 
 /** What the official curriculum expects of a lesson. */
 export type LessonCurriculum = { items: OfficialItem[]; parts: CurriculumPart[] };
@@ -65,7 +70,7 @@ export function formatLessonCurriculum(
     return "";
   }
 
-  const parts = curriculum.parts.map(({ asks, code }, index) => {
+  const parts = curriculum.parts.map(({ asks, code, example }, index) => {
     const planned =
       "coverage" in curriculum ? curriculum.coverage.find(({ part }) => part === index) : null;
 
@@ -73,7 +78,9 @@ export function formatLessonCurriculum(
       ? ` (taught on screens ${toScreenNumbers(planned.taughtOn)}; practiced on ${toScreenNumbers(planned.practicedOn)})`
       : "";
 
-    return `${index + 1}. ${code}: "${asks}"${screens}`;
+    const shown = example ? `\n   Its official example, never used as a case: "${example}"` : "";
+
+    return `${index + 1}. ${code}: "${asks}"${screens}${shown}`;
   });
 
   const things = "things" in curriculum ? formatThings(curriculum.things) : "";

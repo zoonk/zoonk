@@ -2,6 +2,7 @@
 
 import { SchoolLink } from "@/components/app/school-link";
 import { getItemPath } from "@/lib/school-paths";
+import { type Credit } from "@zoonk/core/schools/library/library-contract";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
@@ -9,9 +10,11 @@ import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@zoonk/ui/components/tabs";
 import { useExtracted, useFormatter } from "next-intl";
 import { ItemCode } from "../library/item-code";
+import { ListCredits } from "../library/official-text";
 
 type Row = {
   code?: string | null;
+  credit: Credit | null;
   id: string;
   /** Null for one with no page of its own. */
   itemId: string | null;
@@ -95,7 +98,12 @@ export function BySkill({
     return null;
   }
 
-  const bySkill = skills.map(({ skillId, ...skill }) => ({ ...skill, id: skillId, itemId: null }));
+  const bySkill = skills.map(({ skillId, ...skill }) => ({
+    ...skill,
+    credit: null,
+    id: skillId,
+    itemId: null,
+  }));
 
   if (lists.length === 0) {
     return (
@@ -139,8 +147,9 @@ export function BySkill({
         ))}
       </TabsList>
       {views.map(({ key, rows }) => (
-        <TabsContent key={key} value={key}>
+        <TabsContent className="flex flex-col gap-4" key={key} value={key}>
           <SkillRows rows={rows} />
+          <ListCredits items={rows} />
         </TabsContent>
       ))}
     </Tabs>

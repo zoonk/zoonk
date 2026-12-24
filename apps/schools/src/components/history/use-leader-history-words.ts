@@ -9,6 +9,7 @@ export function useLeaderHistoryWords(): Partial<Record<string, string>> {
 
   return {
     addToTalk: talk,
+    bringTalkBack: talk,
     changeNoteKinds: t({
       description: "A school's settings: the few choices of a note a teacher writes with one tap.",
       message: "Quick notes",

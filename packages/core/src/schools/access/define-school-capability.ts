@@ -90,7 +90,10 @@ type ChangeSpec<
   Shape<Area, Input, Output> & {
     /** Other areas whose pages show it, so their reads are read again too. */
     alsoChanges?: readonly SchoolArea[];
-    /** A phone may send it late. After its person left, it's kept for the office instead of lost. */
+    /**
+     * A phone may send it late, with its key. After its person left, it's kept for the office instead of lost,
+     * and something has to show it there, as `late-attendance.ts` does.
+     */
     fromQueue?: boolean;
     /** Only what may still be put right after the year ended. Every other change to one of its classes is refused. */
     inClosedYear?: boolean;

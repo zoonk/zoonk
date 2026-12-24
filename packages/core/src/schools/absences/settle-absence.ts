@@ -1,227 +1,231 @@
 import "server-only";
 import { type Absence } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
+import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
-import { findCode, toMeaning } from "../attendance/attendance-codes";
 import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
 import { type AbsenceAnswer } from "../messages/message-asks";
-import { getSchoolLanguage } from "../messages/read-message";
-import { listFamilies, writeMessage } from "../messages/write-message";
-import { listPersonIds } from "../people/person-ids";
-import { yearRulesSchema } from "../places/year-schema";
-import { toJson } from "../work/to-json";
-import { type StoryStep, readStory } from "./absence-story";
+import { listWholePerson } from "../people/person-ids";
+import { type AbsenceCase, type StoryStep, readCase } from "./absence-story";
+import { excuseMarks, holdDayRolls, unexcuseMarks } from "./excuse-marks";
+import { addToCase, holdAbsence, withSteps } from "./hold-absence";
 
 export const ALARM_WORK = "raiseAlarm";
 export const WORDS_WORK = "tellWords";
+export const TELL_WORK = "tellAbsence";
 
-export async function holdAbsence(db: SchoolsDb, id: string): Promise<Absence | null> {
-  await db.$queryRaw`SELECT id FROM absences WHERE id = ${id}::uuid FOR UPDATE`;
-  return db.absence.findUnique({ where: { id } });
-}
+/** One email for all a family writes about one absence, until somebody at school closes it. */
+async function oweWords(db: SchoolsDb, { id, story }: Pick<AbsenceCase, "story"> & { id: string }) {
+  const closed = story.findLastIndex(({ step }) => step === "found" || step === "here");
 
-export function addToStory(absence: Pick<Absence, "story">, step: StoryStep) {
-  return toJson([...readStory(absence.story), step]);
-}
-
-/** Once a family says why, the class's attendance says so too: away, with a reason. */
-async function explainMarks({
-  absence: { endsOn, personId, startsOn },
-  db,
-}: {
-  absence: Absence;
-  db: SchoolsDb;
-}): Promise<void> {
-  const marks = await db.attendanceMark.findMany({
-    include: {
-      roll: { include: { schoolClass: { include: { year: { select: { rules: true } } } } } },
-    },
-    where: {
-      enrollment: { personId: { in: await listPersonIds(db, personId) } },
-      meaning: "unexcused",
-      roll: { day: { gte: startsOn, lte: endsOn } },
-    },
-  });
-
-  for (const { id, roll } of marks) {
-    const code = findCode(yearRulesSchema.parse(roll.schoolClass.year.rules), "excused");
-
-    if (code) {
-      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await db.attendanceMark.update({
-        data: { code: code.key, meaning: toMeaning(code) },
-        where: { id },
-      });
-
-      // A phone that still has the roll open learns that it's behind.
-      // oxlint-disable-next-line no-await-in-loop -- As above.
-      await db.attendanceRoll.update({
-        data: { revision: { increment: 1 } },
-        where: { id: roll.id },
-      });
-    }
+  if (!story.slice(closed + 1).some(({ step }) => step === "told")) {
+    await oweSchoolWork(db, { dueAt: new Date(), kind: WORDS_WORK, rowId: id });
   }
 }
 
+/** An illness excuses the day while nobody says anything worse. */
+async function followExcuse({
+  absence,
+  answered,
+  db,
+}: {
+  absence: Absence;
+  answered: StoryStep;
+  db: SchoolsDb;
+}): Promise<StoryStep> {
+  const before = readCase(absence);
+
+  // Whoever closed it knew where the child was, so what's said after is only read.
+  if (before.isClosed) {
+    return answered;
+  }
+
+  const after = readCase({ ...absence, ...withSteps(absence, [answered]) });
+
+  if (after.reason !== "sick") {
+    await unexcuseMarks(db, before.story);
+    return answered;
+  }
+
+  const excused = await excuseMarks(db, absence);
+  return excused ? { ...answered, excused } : { ...answered, isUnread: true };
+}
+
+type Answered = {
+  absenceId: string;
+  adultId: string;
+  /** Null when they only wrote or spoke, which a person has to read. */
+  choice: AbsenceAnswer | null;
+  db: SchoolsDb;
+  deliveryId: string;
+  file: string | null;
+  now: Date;
+  school: Pick<SchoolFacts, "timeZone">;
+  voice: string | null;
+  /** Sealed. */
+  words: string | null;
+};
+
 /**
- * What a family's answer does to the story of an absence. "I didn't know" is an alarm, and no other answer ends
- * one: whoever holds a phone could tap it, so a person at school writes where the child is.
+ * What a family's answer does to an absence. "I didn't know" is an alarm on the day itself, and no other answer
+ * ends one: whoever holds a phone could tap it, so a person at school writes where the child is.
  */
 export async function answerAbsence({
   absenceId,
   adultId,
   choice,
   db,
+  deliveryId,
+  file,
   now,
+  school,
+  voice,
   words,
-}: {
-  absenceId: string;
+}: Answered): Promise<Absence["state"]> {
+  const found = await db.absence.findUniqueOrThrow({ where: { id: absenceId } });
+  await holdDayRolls(db, found);
+  const absence = (await holdAbsence(db, absenceId)) ?? found;
+  const before = readCase(absence);
+
+  if (before.isForgotten) {
+    return before.state;
+  }
+
+  const answered = await followExcuse({
+    absence,
+    answered: {
+      at: now,
+      choice,
+      deliveryId,
+      file,
+      isUnread: choice === null,
+      personId: adultId,
+      step: "answered",
+      voice,
+      words,
+    },
+    db,
+  });
+
+  const isToday =
+    absence.day.getTime() === getSchoolDay({ now, timeZone: school.timeZone }).getTime();
+
+  const raises = choice === "unknown" && isToday && !before.isClosed && before.state !== "alarm";
+
+  const after = await addToCase(db, {
+    absence,
+    steps: [answered, ...(raises ? [{ at: now, personId: adultId, step: "alarm" as const }] : [])],
+  });
+
+  if (raises) {
+    await oweSchoolWork(db, { dueAt: now, kind: ALARM_WORK, rowId: absenceId });
+  } else if (after.state === "toRead") {
+    await oweWords(db, { id: absenceId, story: after.story });
+  }
+
+  return after.state;
+}
+
+/** Whether words that arrived by phone may be about an absence: these are the ones somebody still looks into. */
+const OPEN: Absence["state"][] = ["alarm", "asked", "explained", "toRead"];
+
+type Looked = { childId: string; db: SchoolsDb; now: Date; school: Pick<SchoolFacts, "timeZone"> };
+
+/** The child's case of today, or an alarm nobody ended, whatever day it's from. By any record of the child's. */
+export async function findOpenCase({ childId, db, now, school }: Looked): Promise<Absence | null> {
+  const day = getSchoolDay({ now, timeZone: school.timeZone });
+
+  return db.absence.findFirst({
+    orderBy: { day: "desc" },
+    where: {
+      OR: [
+        { day, state: { in: OPEN } },
+        { day: { lt: day }, state: "alarm" },
+      ],
+      personId: { in: await listWholePerson(db, childId) },
+    },
+  });
+}
+
+/**
+ * What an adult wrote or said on a day the child has an open case, when nothing says what they answer. The office reads
+ * them at once beside the case. They settle nothing, take nothing back, and the others go on being asked. False
+ * when there's no such case, so they're only wherever else they went.
+ */
+export async function noteFamilyWords({
+  adultId,
+  childId,
+  db,
+  now,
+  school,
+  voice = null,
+  words,
+}: Looked & {
   adultId: string;
-  /** Null when they only wrote or spoke, which a person has to read. */
-  choice: AbsenceAnswer | null;
-  db: SchoolsDb;
-  now: Date;
+  /** Their recording, under the copy it's kept beside. */
+  voice?: { deliveryId: string; pathname: string } | null;
   /** Sealed. */
   words: string | null;
-}): Promise<Absence["state"]> {
-  const absence = await holdAbsence(db, absenceId);
+}): Promise<boolean> {
+  const open = await findOpenCase({ childId, db, now, school });
+  const absence = open && (await holdAbsence(db, open.id));
 
-  if (!absence || absence.state === "closed") {
-    return "closed";
+  if (!absence || !OPEN.includes(absence.state) || readCase(absence).isForgotten) {
+    return false;
   }
 
-  const answered = addToStory(absence, {
+  const step = {
     at: now,
-    choice,
+    isUnsure: true,
     personId: adultId,
-    step: "answered",
+    step: "answered" as const,
     words,
-  });
+    ...(voice && { deliveryId: voice.deliveryId, voice: voice.pathname }),
+  };
 
-  const where = { id: absenceId };
+  const { state, story } = await addToCase(db, { absence, steps: [step] });
 
-  if (choice === null || absence.state === "alarm") {
-    await db.absence.update({ data: { story: answered, ...(words && { words }) }, where });
-
-    // Once, whoever writes after: an alarm is telling them already.
-    if (
-      absence.state !== "alarm" &&
-      !readStory(absence.story).some(({ step }) => step === "told")
-    ) {
-      await oweSchoolWork(db, { dueAt: now, kind: WORDS_WORK, rowId: absenceId });
-    }
-
-    return absence.state;
+  if (state !== "alarm") {
+    await oweWords(db, { id: absence.id, story });
   }
 
-  if (choice === "unknown") {
-    const story = addToStory({ story: answered }, { at: now, personId: adultId, step: "alarm" });
-    const { personId } = absence;
-
-    const open = await db.absence.count({
-      where: { id: { not: absenceId }, personId, state: "alarm" },
-    });
-
-    // One alarm for one child: the earlier day's is still open, and it's about the same child.
-    if (open === 0) {
-      await db.absence.update({
-        data: { alarmedAt: now, reason: null, state: "alarm", story },
-        where,
-      });
-
-      await oweSchoolWork(db, { dueAt: now, kind: ALARM_WORK, rowId: absenceId });
-    }
-
-    return "alarm";
-  }
-
-  await db.absence.update({
-    data: { reason: choice, state: "explained", story: answered, ...(words && { words }) },
-    where,
-  });
-
-  // Someone who's coming later is still expected, so the class sees them as away until they're in.
-  if (choice === "sick") {
-    await explainMarks({ absence, db });
-  }
-
-  return "explained";
+  return true;
 }
 
-/** Whoever was told the child isn't there hears that they are. */
-async function tellArrived({
-  absence: { id, personId },
-  db,
-  now,
-  school,
-}: {
-  absence: Absence;
-  db: SchoolsDb;
-  now: Date;
-  school: SchoolFacts;
-}): Promise<void> {
-  const told = await db.messageDelivery.findMany({
-    select: { message: { select: { id: true } }, personId: true },
-    where: { message: { absenceId: id }, state: { in: ["sending", "sent"] } },
-  });
-
-  const threadId = told[0]?.message.id;
-
-  if (!threadId) {
-    return;
-  }
-
-  const heard = new Set(told.map((one) => one.personId));
-  const { recipients } = await listFamilies(db, [personId]);
-
-  await writeMessage({
-    db,
-    dueAt: now,
-    message: {
-      aboutId: personId,
-      asks: { kind: "arrived" },
-      isUrgent: true,
-      language: getSchoolLanguage(school),
-      senderId: null,
-      threadId,
-      words: "",
-    },
-    recipients: recipients.filter((one) => heard.has(one.personId)),
-    school,
-  });
+/** Nobody has to be told anymore, or looked for. */
+export async function stopLooking(db: SchoolsDb, absenceId: string): Promise<void> {
+  await finishSchoolWork(db, { kind: ALARM_WORK, rowId: absenceId });
+  await finishSchoolWork(db, { kind: TELL_WORK, rowId: absenceId });
 }
 
-/** Ends the story: the class saw the child, or somebody wrote where they are. */
-export async function closeAbsence({
-  absence,
+/** A child who was found, or whom a class sees, isn't missing since an earlier day either. */
+export async function closeEarlierAlarms({
   by,
+  day,
   db,
   now,
-  school,
-  step,
-  words = null,
+  personId,
 }: {
-  absence: Absence;
   by: string | null;
+  day: Date;
   db: SchoolsDb;
   now: Date;
-  school: SchoolFacts;
-  step: "found" | "here";
-  /** Sealed. */
-  words?: string | null;
+  personId: string;
 }): Promise<void> {
-  await db.absence.update({
-    data: {
-      closedAt: now,
-      state: "closed",
-      story: addToStory(absence, { at: now, personId: by, step, words }),
-    },
-    where: { id: absence.id },
+  const earlier = await db.absence.findMany({
+    orderBy: { id: "asc" },
+    where: { day: { lt: day }, personId, state: "alarm" },
   });
 
-  await finishSchoolWork(db, { kind: ALARM_WORK, rowId: absence.id });
+  for (const { id } of earlier) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    const absence = await holdAbsence(db, id);
 
-  if (step === "here") {
-    await tellArrived({ absence, db, now, school });
+    if (absence?.state === "alarm") {
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await addToCase(db, { absence, steps: [{ at: now, personId: by, step: "found" }] });
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await stopLooking(db, id);
+    }
   }
 }

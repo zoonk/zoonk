@@ -11,7 +11,7 @@ import {
 import { type SchoolAnswer } from "../access/school-answer";
 import { workInSchool } from "../access/work-in-school";
 import { defineSchoolTask, toTaskAnswer } from "../phone/define-school-task";
-import { type SaveSheet, saveSheet } from "../tests/save-sheet";
+import { type SaveSheet, listSheetPictures, saveSheet } from "../tests/save-sheet";
 import { addWorkFile } from "./hand-in";
 import { handInFor, seeWorkFile } from "./hand-in-for";
 import { type ShownWorkFile, getWorkFileName, shownFileSchema } from "./hand-in-task";
@@ -103,7 +103,7 @@ export async function storeWorkFileFor({
 /**
  * A sheet a phone read, with what the student wrote in its boxes, cut out of the page. The sheet is saved first
  * and names its pictures. A phone that got no answer sends all of it again, and what never arrived is stored
- * then. What did is never written over.
+ * then. What did is never written over. A sheet kept for the office keeps its pictures too.
  */
 export async function storeSheet({
   key,
@@ -117,17 +117,6 @@ export async function storeSheet({
   sheet: SaveSheet;
 }): Promise<SchoolAnswer<{ isNew: boolean }> | Unusable> {
   const allowed = await mayChangeSchool(saveSheet, sheet);
-
-  if (allowed.status === "notFound") {
-    const marked = sheet.answers.map((answer) => ({
-      ...answer,
-      picture: pictures.has(answer.questionId),
-    }));
-
-    // Whoever read it may have just left, which only the change itself can tell.
-    const late = await changeSchool(saveSheet, { ...sheet, answers: marked }, { key });
-    return late.status === "ready" ? { data: { isNew: late.data.isNew }, status: "ready" } : late;
-  }
 
   if (allowed.status !== "ready") {
     return allowed;
@@ -157,20 +146,24 @@ export async function storeSheet({
     picture: bodies.has(`${answer.id}.webp`),
   }));
 
-  const saved = await changeSchool(saveSheet, { ...sheet, answers }, { key });
+  const read = { ...sheet, answers };
+  const saved = await changeSchool(saveSheet, read, { key });
+  const { schoolId } = allowed.data;
 
-  if (saved.status !== "ready") {
-    return saved;
-  }
+  // What waits for the office brings all of its pictures, until somebody says whether it's kept.
+  const waiting = saved.status === "held" ? listSheetPictures({ schoolId, sheet: read }) : [];
+
+  const named =
+    saved.status === "ready" ? saved.data.pictures : waiting.map(({ pathname }) => pathname);
 
   await Promise.all(
-    saved.data.pictures.map(async (pathname) => {
+    named.map(async (pathname) => {
       const body = bodies.get(getWorkFileName(pathname));
       return body && putFileOnce(pathname, body);
     }),
   );
 
-  return { ...saved, data: { isNew: saved.data.isNew } };
+  return saved.status === "ready" ? { ...saved, data: { isNew: saved.data.isNew } } : saved;
 }
 
 /** The file itself, for whoever may read this student's work now. */

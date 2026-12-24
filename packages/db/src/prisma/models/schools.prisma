@@ -891,36 +891,33 @@ enum AbsenceState {
   /// The family told us before.
   announced
   asked
+  /// The family said something a person at school has to read.
+  toRead
   explained
   /// The family didn't know, and nobody has said where the child is.
   alarm
   closed
 }
 
-/// One story from the first word to the last, whatever classes it touched.
+/// One child on one day. `story` says everything, and `state` and `reason` are what it comes to, for queries.
 model Absence {
-  id        String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  schoolId  String         @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
-  personId  String         @map("person_id") @db.Uuid
-  person    SchoolPerson   @relation(fields: [schoolId, personId], references: [schoolId, id], onDelete: Cascade)
-  startsOn  DateTime       @map("starts_on") @db.Date
-  endsOn    DateTime       @map("ends_on") @db.Date
+  id        String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId  String          @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
+  personId  String          @map("person_id") @db.Uuid
+  person    SchoolPerson    @relation(fields: [schoolId, personId], references: [schoolId, id], onDelete: Cascade)
+  day       DateTime        @db.Date
   state     AbsenceState
   reason    String?
-  /// Sealed: what the family said.
-  words     String?
-  /// Who was told, who called and where the child was, in order.
-  story     Json           @default("[]")
-  alarmedAt DateTime?      @map("alarmed_at")
-  closedAt  DateTime?      @map("closed_at")
-  createdAt DateTime       @default(now()) @map("created_at")
-  updatedAt DateTime       @default(now()) @updatedAt @map("updated_at")
-  message   SchoolMessage?
+  /// What the class, the family and the school said and did, in order. Its words are sealed.
+  story     Json            @default("[]")
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @default(now()) @updatedAt @map("updated_at")
+  /// The question, and what whoever heard it had to hear since.
+  messages  SchoolMessage[]
 
   @@unique([schoolId, id])
-  @@unique([personId, startsOn], name: "personStart")
-  @@unique([personId], map: "absences_open_alarm_key", where: raw("state = 'alarm'"))
-  @@index([schoolId, startsOn])
+  @@unique([personId, day], name: "personDay")
+  @@index([schoolId, day])
   @@map("absences")
 }
 
@@ -1026,7 +1023,8 @@ model Concern {
   createdAt   DateTime     @default(now()) @map("created_at")
   updatedAt   DateTime     @default(now()) @updatedAt @map("updated_at")
 
-  @@unique([personId, why], map: "concerns_open_key", where: raw("closed_at IS NULL"))
+  /// One with nothing decided. A new worry sits beside an older one whose step is still being tried.
+  @@unique([personId, why], map: "concerns_open_key", where: raw("closed_at IS NULL AND next_step IS NULL"))
   @@index([personId])
   @@index([schoolId], map: "concerns_open_idx", where: raw("closed_at IS NULL"))
   @@map("concerns")
@@ -1059,13 +1057,15 @@ model SchoolMessage {
   thread       SchoolMessage?    @relation("thread", fields: [schoolId, threadId], references: [schoolId, id], onDelete: Cascade)
   replies      SchoolMessage[]   @relation("thread")
   isUrgent     Boolean           @default(false) @map("is_urgent")
+  /// Until then its sender may take it back, and nobody else sees it. Null for what can't be taken back.
+  undoUntil    DateTime?         @map("undo_until")
   createdAt    DateTime          @default(now()) @map("created_at")
   updatedAt    DateTime          @default(now()) @updatedAt @map("updated_at")
   deliveries   MessageDelivery[]
 
   @@unique([schoolId, id])
-  @@unique([schoolId, absenceId])
   @@index([schoolId, createdAt])
+  @@index([absenceId])
   @@index([senderId, createdAt])
   @@index([threadId])
   @@index([aboutId])
@@ -1091,6 +1091,9 @@ model MessageDelivery {
   message    SchoolMessage @relation(fields: [schoolId, messageId], references: [schoolId, id], onDelete: Cascade)
   personId   String        @map("person_id") @db.Uuid
   person     SchoolPerson  @relation(fields: [schoolId, personId], references: [schoolId, id], onDelete: Cascade)
+  /// One conversation between a family and the school: a first message's copy starts it, and every copy after it,
+  /// of either side, has the same.
+  talkId     String        @default(dbgenerated("uuidv7()")) @map("talk_id") @db.Uuid
   /// The children they got it for, when it isn't about one. Their right to hear about one of them opens it.
   childIds   String[]      @default([]) @map("child_ids") @db.Uuid
   state      DeliveryState @default(waiting)
@@ -1105,6 +1108,7 @@ model MessageDelivery {
   @@unique([schoolId, id])
   @@unique([messageId, personId], name: "messagePerson")
   @@index([personId, createdAt])
+  @@index([talkId])
   @@map("message_deliveries")
 }
 
@@ -1324,6 +1328,8 @@ model OwnLesson {
   itemId     String?  @map("item_id") @db.Uuid
   /// Who brought the file and said they may use it. A plain id.
   madeById   String   @map("made_by_id") @db.Uuid
+  /// When somebody last asked for it, which is after its writing ended when they asked again.
+  askedAt    DateTime @default(now()) @map("asked_at")
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @default(now()) @updatedAt @map("updated_at")
 

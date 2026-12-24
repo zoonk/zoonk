@@ -1,4 +1,4 @@
-import { type LibraryItem } from "@zoonk/core/schools/library/library-contract";
+import { type Credit, type LibraryItem } from "@zoonk/core/schools/library/library-contract";
 import { ItemText } from "@zoonk/learn/questions/item-text";
 import { ExternalLinkIcon } from "lucide-react";
 import { ItemCode } from "./item-code";
@@ -44,14 +44,13 @@ export function OfficialText({ item }: { item: LibraryItem }) {
   );
 }
 
-/** What its license asks for. It ends every page the official text is on. */
-export function OfficialCredit({ item: { credit, language } }: { item: LibraryItem }) {
-  if (!credit) {
-    return null;
-  }
-
-  const { license, words } = credit;
-
+function CreditLine({
+  credit: { license, words },
+  language,
+}: {
+  credit: Credit;
+  language?: string;
+}) {
   return (
     <p
       className="text-muted-foreground max-w-[62ch] text-xs leading-5 wrap-anywhere"
@@ -70,5 +69,25 @@ export function OfficialCredit({ item: { credit, language } }: { item: LibraryIt
         words
       )}
     </p>
+  );
+}
+
+/** What its license asks for. It ends every page the official text is on. */
+export function OfficialCredit({ item: { credit, language } }: { item: LibraryItem }) {
+  return credit && <CreditLine credit={credit} language={language} />;
+}
+
+/** The same for a list that names items by their official words, each license once. */
+export function ListCredits({ items }: { items: readonly { credit: Credit | null }[] }) {
+  const credits = new Map(items.flatMap(({ credit }) => (credit ? [[credit.words, credit]] : [])));
+
+  return (
+    credits.size > 0 && (
+      <div className="flex flex-col gap-2">
+        {[...credits.values()].map((credit) => (
+          <CreditLine credit={credit} key={credit.words} />
+        ))}
+      </div>
+    )
   );
 }

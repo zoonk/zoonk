@@ -31,7 +31,7 @@ export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; men
   const language = useAppLocale();
   const { change, pending } = useChange(useTestReasons());
   const showLength = useTestLength();
-  const { className, exams, hadFirstTest, languages, subjectName, testDrafts } = menu;
+  const { className, exams, hadFirstTest, hasCourse, languages, subjectName, testDrafts } = menu;
   const subject = readName({ language, languages, name: subjectName });
   const hasFirst = hadFirstTest || testDrafts.some(({ isFirst }) => isFirst);
 
@@ -104,7 +104,7 @@ export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; men
             </ListRowBody>
           </ListRowButton>
         ))}
-        {!hasFirst && (
+        {hasCourse && !hasFirst && (
           <ListRowButton
             aria-busy={pending || undefined}
             disabled={pending}

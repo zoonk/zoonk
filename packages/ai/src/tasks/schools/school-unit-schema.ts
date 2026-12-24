@@ -5,6 +5,8 @@ const texts = z.array(z.string());
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: what the text asks is taken apart before anything is planned to teach it. */
 const partSchema = z.object({
   asks: z.string(),
+  /** The words of `asks` that are only the official text's own example. */
+  example: z.string().nullable(),
   /** From 1, in the order of `lessons`. */
   lesson: z.number().int().nullable(),
   inClass: z.boolean(),

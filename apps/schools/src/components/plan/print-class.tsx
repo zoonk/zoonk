@@ -1,5 +1,6 @@
 "use client";
 
+import { CLASS_EXERCISES } from "@zoonk/ai/tasks/schools/class-exercises";
 import { type PlanPage } from "@zoonk/core/schools/teaching/get-plan";
 import { type PlanClass } from "@zoonk/core/schools/teaching/see-plan";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -101,6 +102,7 @@ export function SheetPages({
           t("Date"),
         ]}
         id="worksheet"
+        lineAfter={CLASS_EXERCISES}
         questions={toWorksheetQuestions({ exercises: worksheet.exercises, icons })}
         title={worksheet.title}
       />

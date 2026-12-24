@@ -52,7 +52,10 @@ function getRollSlot({
   return every === "session" && sessionsADay > 1 && starts !== null && starts >= NOON ? 2 : 1;
 }
 
-/** A class with no timetable shows once, whatever it studies. */
+/**
+ * A class with no timetable shows once, whatever it studies. Beside a subject that has its hour, the ones that
+ * don't are only in the week.
+ */
 function joinUntimed(meetings: DayMeeting[]): DayMeeting[] {
   const untimed = Map.groupBy(
     meetings.filter(({ starts }) => starts === null),
@@ -67,6 +70,10 @@ function joinUntimed(meetings: DayMeeting[]): DayMeeting[] {
 
       if (!first || rest.length === 0 || isByLesson) {
         return own;
+      }
+
+      if (meetings.some(({ classId, starts }) => starts !== null && classId === first.classId)) {
+        return [];
       }
 
       return [{ ...first, classSubjectId: null, subjectKey: null, subjectName: null }];

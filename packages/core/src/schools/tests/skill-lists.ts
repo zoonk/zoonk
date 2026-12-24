@@ -4,7 +4,8 @@ import { z } from "zod";
 import { getSharedExamById } from "../../exams/papers/shared-exam";
 import { toIdKey } from "../../library/_utils/shared-rows";
 import { findFollowed } from "../classes/find-followed";
-import { listExamAsks, listItemsOfSkills } from "../curricula/exam-lists";
+import { listExamAsks, listItemsOfSkills } from "../library/exam-lists";
+import { creditSchema } from "../library/library-contract";
 import { findPlace } from "../places/find-place";
 import { rulesFor } from "../places/rule-for";
 import { type YearRules } from "../places/year-schema";
@@ -22,6 +23,8 @@ export const skillListSchema = z
       z
         .object({
           code: z.string().nullable(),
+          /** What its words owe, when they're the publisher's. */
+          credit: creditSchema.nullable(),
           /** Its page in the library. Null for an exam whose notice has no codes. */
           itemId: z.string().nullable(),
           of: z.int(),
@@ -87,7 +90,10 @@ export function findSkillLists({
   ];
 }
 
-type Asked = { code: string | null; id: string | null; skillIds: readonly string[]; title: string };
+type Asked = Pick<SkillList["rows"][number], "code" | "credit" | "title"> & {
+  id: string | null;
+  skillIds: readonly string[];
+};
 
 async function readAsked({
   language,
@@ -104,6 +110,7 @@ async function readAsked({
     // In the words its notice uses. It gives them no codes.
     return [...new Set(skills.flatMap(({ topics }) => topics))].map((title) => ({
       code: null,
+      credit: null,
       id: null,
       skillIds: skills.flatMap(({ skillId, topics }) => (topics.includes(title) ? [skillId] : [])),
       title,
@@ -136,13 +143,14 @@ export async function fillSkillLists({
     lists.map(async (list) => {
       const asked = await readAsked({ language: getBaseLanguage(language), list, skillIds });
 
-      const rows = asked.flatMap(({ code, id, skillIds: own, title }) => {
+      const rows = asked.flatMap(({ code, credit, id, skillIds: own, title }) => {
         const tallies = skills.filter(({ skillId }) => own.includes(skillId));
 
         return tallies.length > 0
           ? [
               {
                 code,
+                credit,
                 itemId: id,
                 of: tallies.reduce((sum, { of }) => sum + of, 0),
                 right: tallies.reduce((sum, { right }) => sum + right, 0),

@@ -54,7 +54,7 @@ test("a mother says why her child is away from the message's link, and one forwa
   const { childId, schoolId } = await makeFamily();
 
   const [copy] = await writeFamilyMessage({
-    asks: { kind: "absence" },
+    asks: { kind: "absence", news: null },
     childId,
     schoolId,
     words: "",

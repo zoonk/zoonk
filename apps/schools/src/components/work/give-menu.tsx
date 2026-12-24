@@ -1,6 +1,6 @@
 "use client";
 
-import { getGivePath } from "@/lib/school-paths";
+import { COURSES_PATH, getGivePath } from "@/lib/school-paths";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type GiveMenu as Menu } from "@zoonk/core/schools/work/get-to-give";
@@ -33,7 +33,7 @@ export function GiveMenu({
 }) {
   const t = useExtracted();
   const language = useAppLocale();
-  const { canListen, languages, lessons, skills } = menu;
+  const { canListen, hasCourse, languages, lessons, skills } = menu;
 
   const to = (what: Partial<Parameters<typeof getGivePath>[0]>) =>
     getGivePath({ classId, subjectId: current, ...what });
@@ -52,6 +52,18 @@ export function GiveMenu({
             </PageTab>
           ))}
         </PageTabs>
+      )}
+      {!hasCourse && (
+        <ListGroup>
+          <ListRowLink href={COURSES_PATH}>
+            <ListRowIcon>
+              <BookOpenIcon />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>{t("Add a course, with its lessons")}</ListRowTitle>
+            </ListRowContent>
+          </ListRowLink>
+        </ListGroup>
       )}
       {lessons.length > 0 && (
         <PageSection>

@@ -9,6 +9,8 @@ const LEAST_RIGHT = 0.6;
 /** `Work.place` while someone reads aloud: where they are, by position. Never what was heard. */
 const placeSchema = z.object({
   at: z.int().nonnegative(),
+  /** This beginning's own. What comes back for an earlier one is thrown away. */
+  attemptId: z.string(),
   /** The piece somebody is hearing right now. One sent again meanwhile isn't heard twice. */
   hearing: z.int().nonnegative().nullable(),
   /** Something wasn't heard on our side, so no number can be right. */
@@ -27,9 +29,14 @@ const placeSchema = z.object({
 
 export type ReadingPlace = z.infer<typeof placeSchema>;
 
-export function startPlace(sentMs = 0): ReadingPlace {
+/** Nothing of an earlier try but how much of a voice it took. */
+export function startPlace({
+  attemptId,
+  sentMs,
+}: Pick<ReadingPlace, "attemptId" | "sentMs">): ReadingPlace {
   return {
     at: 0,
+    attemptId,
     hearing: null,
     isBroken: false,
     kind: "reading",

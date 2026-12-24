@@ -2,6 +2,7 @@ import "server-only";
 import { type SchoolMessageCreateManyInput } from "@zoonk/db";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
+import { startCase } from "../absences/hold-absence";
 import { workInSchool } from "../access/work-in-school";
 import { toDate } from "../day/day-date";
 import { cutIntoTimes } from "../meetings/meeting-times";
@@ -31,6 +32,7 @@ const TRIP = {
   en: "We visit the science museum on Friday. The bus leaves at 8:30. Please send lunch and a jacket.",
 };
 
+const SIGNED = { answer: { choice: "signed", file: null, voice: null, words: null } };
 const MEETING = { ends: "19:00", minutes: 10, starts: "18:00" };
 
 /**
@@ -66,11 +68,10 @@ export async function seedFamilies({
 
     await db.absence.createMany({
       data: {
-        endsOn: toDate(today),
+        day: toDate(today),
         id: absenceId,
         personId: personId(away),
-        startsOn: toDate(today),
-        state: "asked",
+        ...startCase([{ at: ago(1), personId: personId(teacher), step: "away" }]),
       },
       skipDuplicates: true,
     });
@@ -123,7 +124,7 @@ export async function seedFamilies({
       {
         aboutId: personId(away),
         absenceId,
-        asks: toJson({ kind: "absence" }),
+        asks: toJson({ kind: "absence", news: null }),
         createdAt: ago(1),
         id: messageId("absence"),
         isUrgent: true,
@@ -135,10 +136,9 @@ export async function seedFamilies({
     await db.schoolMessage.createMany({ data: messages, skipDuplicates: true });
 
     const grandparent = adults.find(({ who }) => who !== mother)?.who ?? mother;
-    const signed = { answer: { choice: "signed", file: null, voice: null, words: null } };
 
     const copies = [
-      { child, message: "trip", person: mother, ...signed, answeredAt: ago(48), openedAt: ago(48) },
+      { child, message: "trip", person: mother, ...SIGNED, answeredAt: ago(48), openedAt: ago(48) },
       { child: away, message: "trip", person: grandparent },
       { child, message: "question", openedAt: ago(25), person: teacher },
       { child, message: "reply", openedAt: ago(24), person: mother },
@@ -155,14 +155,15 @@ export async function seedFamilies({
         messageId: messageId(message),
         personId: personId(person),
         state: "sent" as const,
+        talkId: seededId(key, "talk", message === "reply" ? "question" : message, ...about),
       })),
       skipDuplicates: true,
     });
 
-    const evening = { ...MEETING, day: addIsoDays({ day: today, days: 3 }) };
+    const day = addIsoDays({ day: today, days: 3 });
 
     await db.meetingSlot.createMany({
-      data: cutIntoTimes({ ...evening, timeZone: school.timeZone }).map((slot, index) => ({
+      data: cutIntoTimes({ ...MEETING, day, timeZone: school.timeZone }).map((slot, index) => ({
         ...slot,
         how: "inPerson",
         id: seededId(key, "slot", String(index)),

@@ -1,5 +1,6 @@
 import { announceAbsence } from "../absences/announce-absence";
-import { callFamily, sayWhereTheyAre, seeAbsences, seeAlarms } from "../absences/list-absences";
+import { seeAbsences, seeAlarms } from "../absences/list-absences";
+import { callFamily, sayWhereTheyAre, sayWhoAnswered } from "../absences/look-for-child";
 import { type SchoolCapability } from "../access/define-school-capability";
 import { recordAiChoice, sayAiChoice, seeAiChoice, seeAiNoes } from "../ai/family-no";
 import {
@@ -11,6 +12,7 @@ import {
 import { cancelMeeting, listMyMeetings, offerMeetings } from "../meetings/offer-times";
 import { seeAnswerFile } from "../messages/answer-files";
 import { answerMessage } from "../messages/answer-message";
+import { bringWords } from "../messages/bring-words";
 import { seeRecipients } from "../messages/find-recipients";
 import { listTalks } from "../messages/list-talks";
 import { openMessage, stopMessages } from "../messages/open-message";
@@ -37,6 +39,7 @@ export const FAMILY_CAPABILITIES = [
   announceAbsence,
   callFamily,
   sayWhereTheyAre,
+  sayWhoAnswered,
   seeAbsences,
   seeAlarms,
   answerFamilyRequest,
@@ -62,6 +65,7 @@ export const FAMILY_CAPABILITIES = [
   offerMeetings,
   listMyMeetings,
   answerMessage,
+  bringWords,
   changeQuietHours,
   seeQuietHours,
   seeAnswerFile,

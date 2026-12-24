@@ -3,8 +3,7 @@ import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { getSchoolDay } from "../access/school-day";
-import { listExpectedStudents } from "../attendance/expected-students";
+import { listClassmates } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { countChoices } from "../work/question-choices";
 import { showQuestion } from "../work/show-question";
@@ -44,7 +43,7 @@ export const seeStudentTest = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema(), enrollmentId: uuidSchema() }),
   name: "seeStudentTest",
   output: studentSheetSchema.nullable(),
-  run: async ({ db, now, school, target }, { assignmentId, enrollmentId }) => {
+  run: async ({ db, school, target }, { assignmentId, enrollmentId }) => {
     const test = await readTest(db, assignmentId);
 
     const work = await db.work.findFirst({
@@ -53,12 +52,10 @@ export const seeStudentTest = defineSchoolRead({
       where: { assignmentId, enrollmentId },
     });
 
-    const [student] = await listExpectedStudents({
-      classId: target.classId ?? "",
-      day: getSchoolDay({ now, timeZone: school.timeZone }),
+    const [student] = await listClassmates({
       db,
-      expected: [enrollmentId],
       school,
+      where: { classId: target.classId ?? "", id: { in: [enrollmentId] } },
     });
 
     if (!test || !work || !student) {

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { type SharedExam, getSharedExam } from "../../exams/papers/shared-exam";
 import { findSubjectPaper, pickSubjectPaper } from "../../exams/papers/subject-paper";
 import { countOptions } from "../../library/exams/exam-choice-format";
-import { listExamAsks } from "../curricula/exam-lists";
+import { listExamAsks } from "../library/exam-lists";
 import { findPlace } from "../places/find-place";
 import { type OfficialExam } from "../places/official-exam-schema";
 import { ruleFor, rulesFor } from "../places/rule-for";

@@ -80,15 +80,18 @@ export async function sendWorkFile({
 
 /** A few seconds of a voice. Null when it didn't get through, and it can be sent again. */
 export function sendPiece({
+  attemptId,
   audio,
   number,
   workId,
 }: {
+  attemptId: string;
   audio: Blob;
   number: number;
   workId: string;
 }): Promise<HeardPiece | null> {
   const body = new FormData();
+  body.set("attempt", attemptId);
   body.set("audio", audio);
   body.set("number", String(number));
   body.set("work", workId);

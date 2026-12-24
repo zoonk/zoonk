@@ -235,7 +235,7 @@ export type { BrandPersonWhereInput } from "./generated/prisma/models/BrandPerso
 export type { GoalWhereInput } from "./generated/prisma/models/Goal";
 export type { ContactWhereInput } from "./generated/prisma/models/Contact";
 export type { SchoolMessageWhereInput } from "./generated/prisma/models/SchoolMessage";
-export type { AbsenceWhereInput } from "./generated/prisma/models/Absence";
+export type { AbsenceInclude, AbsenceWhereInput } from "./generated/prisma/models/Absence";
 export type {
   MessageDeliveryGetPayload,
   MessageDeliveryInclude,

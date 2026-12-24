@@ -6,7 +6,7 @@ import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { getItemWait, hasLessonsToCome } from "../content/get-item-wait";
-import { listCovered } from "../curricula/exam-lists";
+import { listOwnLessonStates } from "../content/own-lesson-work";
 import { defineSchoolTask } from "../phone/define-school-task";
 import {
   type Teaching,
@@ -24,6 +24,7 @@ import {
   suggestionSchema,
 } from "../teaching/teaching-days";
 import { canWriteFor } from "../work/old-enough";
+import { listCovered } from "./exam-lists";
 import { foundItemSchema } from "./find-in-library";
 import { listItemLessons } from "./item-lessons";
 import {
@@ -34,7 +35,7 @@ import {
   writtenLessonSchema,
 } from "./library-contract";
 import { listOwnLessons } from "./own-lessons";
-import { getExamAsk, listItemPlans, listWrittenItems, pickPlan } from "./shared-items";
+import { listItemPlans, listWrittenItems, pickPlan } from "./shared-items";
 import { listTrackItems, readLibraryItem } from "./teaching-tracks";
 
 const DAYS_AHEAD = 21;
@@ -47,7 +48,8 @@ export type NextForClass = z.output<typeof nextForClassSchema>;
 /** A lesson from a teacher's file, with a class of theirs that could have it. */
 const ownLibraryLessonSchema = z.object({
   id: z.string(),
-  isWritten: z.boolean(),
+  /** `stopped`: it failed, and they can ask again. `noneLeft`: the school's plan has nothing left for new ones. */
+  state: z.enum(["noneLeft", "ready", "stopped", "writing"]),
   title: z.string(),
   track: trackSchema.nullable(),
 });
@@ -62,12 +64,11 @@ async function readOwnLessons({
 }): Promise<OwnLibraryLesson[]> {
   const answer = await askSchool(listOwnLessons, { schoolId });
   const lessons = answer.status === "ready" ? answer.data.lessons : [];
-  const written = await listWrittenLessons(lessons.map(({ id }) => id));
-  const ready = new Set(written.map(({ id }) => id));
+  const states = await listOwnLessonStates({ lessons, schoolId });
 
   return lessons.map(({ gradeKey, id, subjectKey, title }) => ({
     id,
-    isWritten: ready.has(id),
+    state: states.get(id) ?? "stopped",
     title,
     track:
       tracks.find((track) => track.subjectKey === subjectKey && track.gradeKey === gradeKey) ??
@@ -80,7 +81,9 @@ function listClassesToWriteFor({
   schools,
   tracks,
 }: Pick<Teaching, "schools" | "tracks">): TeachingTrack[] {
-  return schools[0]?.asksAi ? tracks.filter(({ age }) => age !== null && canWriteFor(age)) : [];
+  return schools[0]?.writesFromFiles
+    ? tracks.filter(({ age }) => age !== null && canWriteFor(age))
+    : [];
 }
 
 export async function getFileClasses({ schoolId }: { schoolId: string }) {
@@ -134,6 +137,7 @@ export async function getLibraryHome({ schoolId }: { schoolId: string }) {
 
 function followsItem(item: LibraryItem, track: TeachingTrack): boolean {
   return (
+    item.isOffered &&
     track.curriculum === item.curriculum &&
     item.gradeKeys.includes(track.gradeKey) &&
     item.subjectKeys.includes(track.subjectKey)
@@ -181,24 +185,17 @@ const libraryPageSchema = z.object({
 export type LibraryPage = z.output<typeof libraryPageSchema>;
 
 /** One code of an exam's list: what it asks, and the topics behind it. */
-async function getExamPage(itemId: string): Promise<SchoolAnswer<LibraryPage>> {
-  const [item, covered] = await Promise.all([getExamAsk(itemId), listCovered(itemId)]);
-
-  if (!item) {
-    return { status: "notFound" };
-  }
-
+async function getExamPage(item: LibraryItem): Promise<SchoolAnswer<LibraryPage>> {
+  const covered = await listCovered(item.id);
   const written = new Set(await listWrittenItems(toIdKey(covered.map(({ id }) => id))));
 
   return {
     data: {
-      asksAbout: covered.map(({ code, gradeKeys, id, title }) => ({
-        code,
+      asksAbout: covered.map(({ gradeKeys, ...named }) => ({
+        ...named,
         // One of several grades says so by its code.
         gradeKey: gradeKeys.length === 1 ? (gradeKeys[0] ?? null) : null,
-        id,
-        isWritten: written.has(id),
-        title,
+        isWritten: written.has(named.id),
       })),
       item,
       lessons: [],
@@ -247,10 +244,15 @@ export async function getLibraryPage({
   ]);
 
   if (found.status !== "ready") {
-    return found.status === "notFound" ? getExamPage(itemId) : found;
+    return found;
   }
 
   const item = found.data;
+
+  if (item.isExam) {
+    return getExamPage(item);
+  }
+
   const { others, track } = pickTrack({ classSubjectId, item, tracks });
   const school = schools.find(({ id }) => id === track?.schoolId);
 

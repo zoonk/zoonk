@@ -24,6 +24,7 @@ import { MailIcon, PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
+import { EveryoneIsIn } from "./everyone-is-in";
 
 type Staff = z.output<typeof seeStaffToInvite.output>[number];
 
@@ -88,12 +89,21 @@ function StaffRow({
   );
 }
 
-/** Everyone who works here and can't get in yet: by email, or on paper for the staff room. */
+/**
+ * Everyone who works here and can't get in yet: by email, or on paper for the staff room. With nobody to invite
+ * it's still this one, so what's being added isn't lost when the first of them joins the list.
+ */
 export function InviteStaff({
+  children,
+  hasOthers,
   school,
   schoolId,
   staff,
 }: {
+  /** Under the list, such as a way to add someone to it. */
+  children: React.ReactNode;
+  /** Somebody besides the reader works here. */
+  hasOthers: boolean;
   school: CardSchool;
   schoolId: string;
   staff: readonly Staff[];
@@ -104,13 +114,13 @@ export function InviteStaff({
   const { change, pending } = useChange();
   const [printing, setPrinting] = useState<CardToPrint[] | null>(null);
 
-  const [emails, setEmails] = useState<Record<string, string>>(() =>
-    Object.fromEntries(staff.map(({ email, personId }) => [personId, email ?? ""])),
-  );
+  /** Only what was typed here, so somebody added to the list meanwhile takes nothing away. */
+  const [typed, setTyped] = useState<Partial<Record<string, string>>>({});
+  const getEmail = ({ email, personId }: Staff) => typed[personId] ?? email ?? "";
 
-  const toEmail = staff.flatMap(({ personId }) => {
-    const email = emails[personId]?.trim() ?? "";
-    return EMAIL.test(email) ? [{ email, personId }] : [];
+  const toEmail = staff.flatMap((person) => {
+    const email = getEmail(person).trim();
+    return EMAIL.test(email) ? [{ email, personId: person.personId }] : [];
   });
 
   const send = () =>
@@ -148,43 +158,49 @@ export function InviteStaff({
 
   return (
     <>
+      {staff.length === 0 && hasOthers && <EveryoneIsIn />}
       <ListGroup>
         {staff.map((person) => (
           <StaffRow
-            email={emails[person.personId] ?? ""}
+            email={getEmail(person)}
             key={person.personId}
-            onEmail={(email) => setEmails({ ...emails, [person.personId]: email })}
+            onEmail={(email) => setTyped({ ...typed, [person.personId]: email })}
             person={person}
           />
         ))}
       </ListGroup>
-      <BottomBar>
-        <BottomBarActions
-          secondary={
+      {children}
+      {staff.length > 0 && (
+        <BottomBar>
+          <BottomBarActions
+            secondary={
+              <Button
+                disabled={pending}
+                icon={<PrinterIcon aria-hidden="true" />}
+                onClick={print}
+                size="lg"
+                type="button"
+                variant="outline"
+              >
+                {t("Print their codes")}
+              </Button>
+            }
+          >
             <Button
-              disabled={pending}
-              icon={<PrinterIcon aria-hidden="true" />}
-              onClick={print}
+              busy={pending}
+              disabled={toEmail.length === 0}
+              icon={<MailIcon aria-hidden="true" />}
+              onClick={send}
               size="lg"
               type="button"
-              variant="outline"
             >
-              {t("Print their codes")}
+              {t("Email {count, plural, one {# person} other {# people}}", {
+                count: toEmail.length,
+              })}
             </Button>
-          }
-        >
-          <Button
-            busy={pending}
-            disabled={toEmail.length === 0}
-            icon={<MailIcon aria-hidden="true" />}
-            onClick={send}
-            size="lg"
-            type="button"
-          >
-            {t("Email {count, plural, one {# person} other {# people}}", { count: toEmail.length })}
-          </Button>
-        </BottomBarActions>
-      </BottomBar>
+          </BottomBarActions>
+        </BottomBar>
+      )}
       {printing && (
         <PrintCards
           language={locale}

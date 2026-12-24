@@ -8,12 +8,13 @@ const MOST_PIECES = 1000;
 /** A few seconds of a student reading aloud. They're heard here and gone: nothing stores or logs them. */
 export const POST = appPostRoute("studentVoiceRoute", async (request) => {
   const form = await request.formData();
-  const [audio, workId] = [form.get("audio"), form.get("work")];
+  const [attemptId, audio, workId] = [form.get("attempt"), form.get("audio"), form.get("work")];
   const number = Number(form.get("number"));
 
   if (
     !(audio instanceof File) ||
     audio.size > MAX_PIECE_BYTES ||
+    !isUuid(attemptId) ||
     !isUuid(workId) ||
     !Number.isInteger(number) ||
     number < 0 ||
@@ -22,5 +23,5 @@ export const POST = appPostRoute("studentVoiceRoute", async (request) => {
     return { status: "invalid" };
   }
 
-  return hearPiece({ audio: new Uint8Array(await audio.arrayBuffer()), number, workId });
+  return hearPiece({ attemptId, audio: new Uint8Array(await audio.arrayBuffer()), number, workId });
 });

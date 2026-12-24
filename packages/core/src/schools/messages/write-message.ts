@@ -16,6 +16,8 @@ export type Recipient = {
   /** The children they get it for, by the ids this adult reaches them with. */
   childIds: string[];
   personId: string;
+  /** The talk it goes on. Without one, their copy starts a talk of its own. */
+  talkId?: string;
 };
 
 type NewMessage = {
@@ -29,6 +31,8 @@ type NewMessage = {
   /** Null when the school's own rules wrote it. */
   senderId: string | null;
   threadId?: string | null;
+  /** Nobody but its sender sees it before then. */
+  undoUntil?: Date;
   /** Recordings by language. */
   voice?: JsonObject;
   words: string;
@@ -99,7 +103,7 @@ async function isForOtherLanguages({
 
 /**
  * Writes a message with one copy for each person, and what it takes to get it to them, in the transaction of
- * whatever needs it said. Null when an absence already has its own: there's one for each, whatever runs twice.
+ * whatever needs it said.
  */
 export async function writeMessage({
   db,
@@ -116,18 +120,11 @@ export async function writeMessage({
   message: NewMessage;
   recipients: readonly Recipient[];
   school: SchoolFacts;
-}): Promise<string | null> {
-  const [written] = await db.schoolMessage.createManyAndReturn({
+}): Promise<string> {
+  const { id: messageId } = await db.schoolMessage.create({
     data: { ...message, asks: message.asks ? toJson(message.asks) : undefined },
     select: { id: true },
-    skipDuplicates: true,
   });
-
-  if (!written) {
-    return null;
-  }
-
-  const { id: messageId } = written;
 
   const deliveries = await db.messageDelivery.createManyAndReturn({
     data: recipients.map((recipient) => ({

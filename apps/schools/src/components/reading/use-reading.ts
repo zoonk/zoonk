@@ -2,7 +2,7 @@
 
 import { changeOwnWork, sendPiece } from "@/lib/work/student-work-requests";
 import { writePiece } from "@zoonk/core/schools/reading/piece-of-voice";
-import { type finishReading } from "@zoonk/core/schools/reading/read-aloud";
+import { type finishReading, type startReading } from "@zoonk/core/schools/reading/read-aloud";
 import { stopTracks } from "@zoonk/learn/speech/use-voice-recorder";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { safeAsync } from "@zoonk/utils/error";
@@ -16,6 +16,9 @@ const WAIT_MS = 800;
 const SAMPLES_WORKLET = "/voice-samples.js";
 
 export type ReadingResult = z.output<typeof finishReading.output>;
+
+/** One beginning of a reading, which everything sent for it names. */
+type Attempt = z.output<typeof startReading.output>;
 
 export type ReadingStep =
   | "acquiring"
@@ -137,7 +140,7 @@ export function useReading({
     setStep(next);
   };
 
-  const finish = async (workId: string) => {
+  const finish = async (attempt: Attempt) => {
     const current = run.current;
     microphone.current?.end();
     release();
@@ -148,7 +151,7 @@ export function useReading({
       return;
     }
 
-    const finished = await changeOwnWork("finishReading", { workId });
+    const finished = await changeOwnWork("finishReading", attempt);
 
     if (run.current !== current) {
       return;
@@ -162,7 +165,7 @@ export function useReading({
     }
   };
 
-  const workIdRef = useRef<string | null>(null);
+  const attemptRef = useRef<Attempt | null>(null);
 
   /** The microphone and the work it's for. Null when either couldn't be had, and the screen says which. */
   const prepare = async (current: number) => {
@@ -175,7 +178,7 @@ export function useReading({
     const started = stream && (await changeOwnWork("startReading", { assignmentId }));
 
     if (stream && started?.status === "ready" && run.current === current) {
-      return { stream, workId: started.data.workId };
+      return { attempt: started.data, stream };
     }
 
     if (stream) {
@@ -205,8 +208,8 @@ export function useReading({
       return;
     }
 
-    const { stream, workId } = prepared;
-    workIdRef.current = workId;
+    const { attempt, stream } = prepared;
+    attemptRef.current = attempt;
     let pieces = 0;
 
     const onPiece = (samples: Float32Array) => {
@@ -219,7 +222,7 @@ export function useReading({
           return;
         }
 
-        const heard = await sendUntilHeard({ audio, number, workId });
+        const heard = await sendUntilHeard({ ...attempt, audio, number });
 
         if (run.current !== current) {
           return;
@@ -233,7 +236,7 @@ export function useReading({
         setAt(heard.at);
 
         if (heard.at >= words && microphone.current) {
-          void finish(workId);
+          void finish(attempt);
         }
       });
     };
@@ -256,8 +259,8 @@ export function useReading({
   };
 
   const stop = () => {
-    if (workIdRef.current && microphone.current) {
-      void finish(workIdRef.current);
+    if (attemptRef.current && microphone.current) {
+      void finish(attemptRef.current);
     }
   };
 

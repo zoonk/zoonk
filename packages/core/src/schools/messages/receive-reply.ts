@@ -7,26 +7,30 @@ import { digestSecret } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
 import { makeDeliveryLink, readDeliveryLink } from "../sessions/delivery-link";
 import { answerMessage } from "./answer-message";
+import { bringWords } from "./bring-words";
 import { type ProviderEvent } from "./channels/channel";
 import { openChannels } from "./channels/open-channels";
 import { readWhatsAppVoice } from "./channels/whatsapp";
 import { readTries } from "./delivery-tries";
 import { getFamilyWords } from "./family-words/family-words";
+import { MAX_WORDS } from "./message-asks";
 import { type StoredFile } from "./message-files";
-import { type Answerable, digestPhone, listAnswerable } from "./reply-keys";
+import { type GotCopy, digestPhone, listGot } from "./reply-keys";
 import { type SeenMessage, seeMessage } from "./see-message";
 import { storeAnswerFile } from "./store-answer-file";
+import { type GotTalk, readGotTalks } from "./talked-about";
 import { getPageUrl } from "./to-outgoing";
 
 type Replied = Extract<ProviderEvent, { kind: "reply" }>;
 
 /** One of a school's messages, by the try that brought it to this phone. */
-type Copy = Pick<Answerable, "deliveryId" | "schoolId" | "way">;
-/** One that its own link still opens, as it reads today. */
-type Open = Answerable & { link: string; seen: SeenMessage };
+type Copy = { deliveryId: string; schoolId: string; way: number };
 
-/** As many as somebody reads on a phone. The page of each one leads to all of them. */
-const MOST_ASKED = 6;
+/** One that its own link still opens, as it reads today. */
+type Open = Copy & { about: string; link: string; seen: SeenMessage };
+
+/** Each page leads to all the others, and a longer text costs a school several. */
+const MOST_ASKED = 3;
 /** Enough of a message to know it again. */
 const FIRST_WORDS = 40;
 
@@ -109,37 +113,55 @@ async function keepVoice({
   return stored.file;
 }
 
-/** The same key each time a provider tells us of one message, so telling us twice saves it once. */
-function toKey({ channel, id }: Replied): string {
-  return digestSecret(`reply:${channel}:${id}`).replace(
+/**
+ * The same key each time a provider tells us of one reply, so telling us twice saves it once where it goes: at the copy
+ * it answers, or beside a child's case.
+ */
+function toKey({ channel, id }: Replied, savedAt: string): string {
+  return digestSecret(`reply:${channel}:${id}:${savedAt}`).replace(
     /^(?<a>.{8})(?<b>.{4})(?<c>.{4})(?<d>.{4})(?<e>.{12}).*$/u,
     "$<a>-$<b>-$<c>-$<d>-$<e>",
   );
 }
 
-async function wasHeard({ copies, key }: { copies: readonly Copy[]; key: string }) {
-  const schoolIds = [...new Set(copies.map(({ schoolId }) => schoolId))];
+/** What was saved of these very words before, wherever it went then. */
+async function listSaved({ got, reply }: { got: readonly GotCopy[]; reply: Replied }) {
+  const saved = await Promise.all(
+    [...Map.groupBy(got, ({ schoolId }) => schoolId)].map(([schoolId, ofSchool]) => {
+      const places = ofSchool.flatMap(({ delivery }) => [delivery.id, ...delivery.childIds]);
 
-  const heard = await Promise.all(
-    schoolIds.map((schoolId) =>
-      workInSchool(schoolId, ({ db }) => db.schoolReceipt.count({ where: { key } })),
-    ),
+      return workInSchool(schoolId, ({ db }) =>
+        db.schoolReceipt.findMany({
+          select: { createdAt: true, key: true },
+          where: { key: { in: places.map((place) => toKey(reply, place)) } },
+        }),
+      );
+    }),
   );
 
-  return heard.some((count) => (count ?? 0) > 0);
+  return saved.flatMap((receipts) => receipts ?? []);
 }
+
+const toCopy = ({ delivery, schoolId, way }: GotCopy): Copy => ({
+  deliveryId: delivery.id,
+  schoolId,
+  way,
+});
 
 /** Null where the link opens nothing anymore, or nobody may answer there. */
-async function open(copy: Answerable): Promise<Open | null> {
+async function openCopy(got: GotCopy): Promise<Open | null> {
+  const copy = toCopy(got);
   const { deliveryId, schoolId, way } = copy;
+  const about = got.delivery.childIds.toSorted().join(",");
   const link = makeDeliveryLink({ deliveryId, now: new Date(), schoolId, way });
   const seen = await askByLink(link, seeMessage, { deliveryId });
-  return seen.status === "ready" && seen.data.mayAnswer ? { ...copy, link, seen: seen.data } : null;
+  const isOpen = seen.status === "ready" && seen.data.mayAnswer;
+  return isOpen ? { ...copy, about, link, seen: seen.data } : null;
 }
 
-/** The newest that still opens. Two parents who share a phone each got a copy of the same message. */
-async function openTalk(copies: readonly Answerable[]): Promise<Open | null> {
-  const opened = await Promise.all(copies.map((copy) => open(copy)));
+/** The newest that still opens. */
+async function openTalk({ copies }: Pick<GotTalk, "copies">): Promise<Open | null> {
+  const opened = await Promise.all(copies.map((copy) => openCopy(copy)));
   return opened.find((one) => one !== null) ?? null;
 }
 
@@ -170,9 +192,9 @@ async function askWhich({
   talks,
 }: {
   reply: Replied;
-  talks: readonly Answerable[][];
+  talks: readonly GotTalk[];
 }): Promise<void> {
-  const opened = await Promise.all(talks.map((copies) => openTalk(copies)));
+  const opened = await Promise.all(talks.map((talk) => openTalk(talk)));
   const asked = pickAsked(opened.filter((one) => one !== null));
   const [newest] = asked;
   const writeBack = openChannels().get(channel)?.writeBack;
@@ -200,8 +222,12 @@ async function askWhich({
   }
 }
 
-/** Saves their words where a tap on the page would. Telling us twice of one reply saves it once. */
-async function saveReply({ copy, reply }: { copy: Copy; reply: Replied }): Promise<void> {
+/** Whether it's saved, now or when we were first told. */
+const isKept = (answer: { reason?: string; status: string }) =>
+  answer.status === "ready" || (answer.status === "refused" && answer.reason === "alreadySent");
+
+/** Saves their words where a tap on the page would. */
+async function saveAnswer({ copy, reply }: { copy: Copy; reply: Replied }): Promise<void> {
   const { deliveryId, schoolId, way } = copy;
   const tapped = readChoice(reply.choice);
   const link = makeDeliveryLink({ deliveryId, now: new Date(), schoolId, way });
@@ -213,59 +239,153 @@ async function saveReply({ copy, reply }: { copy: Copy; reply: Replied }): Promi
     words: tapped ? null : reply.words,
   };
 
-  const answer = await changeByLink(link, answerMessage, sent, { key: toKey(reply) });
+  const answer = await changeByLink(link, answerMessage, sent, { key: toKey(reply, deliveryId) });
 
-  if (answer.status !== "ready") {
+  if (!isKept(answer)) {
     // Their phone was taken out, or the child left: nobody at the school sees it, so somebody of ours knows.
     reportFailure("An answer by phone couldn't be kept", { key: "schoolReply" });
   }
 }
 
-/** The very message they tapped a button of, or quoted. A quote we don't know is no reason to pick another. */
-function findNamed({ got, reply }: { got: readonly Answerable[]; reply: Replied }): Copy | null {
-  const tapped = readChoice(reply.choice);
+/** Puts them beside a child's open case, for the office to read. */
+async function bringTo({
+  childId,
+  copies,
+  reply,
+}: {
+  childId: string;
+  copies: readonly GotCopy[];
+  reply: Replied;
+}): Promise<void> {
+  const copy = await openTalk({ copies });
 
-  return (
-    (tapped && readDeliveryLink(tapped.link, new Date())) ??
-    got.find(({ providerId }) => providerId !== null && providerId === reply.quotes) ??
-    null
-  );
+  // Whoever has this phone hears nothing about that child anymore.
+  if (!copy) {
+    return;
+  }
+
+  const { deliveryId, link, schoolId } = copy;
+  const voice = await keepVoice({ deliveryId, schoolId, voice: reply.voice });
+  const sent = { childId, deliveryId, voice, words: reply.words };
+  const answer = await changeByLink(link, bringWords, sent, { key: toKey(reply, childId) });
+
+  // Closed while they were on their way, there's nobody left to look for.
+  if (!isKept(answer) && !(answer.status === "refused" && answer.reason === "noOpenCase")) {
+    reportFailure("Words about a missing child couldn't be kept", { key: "schoolReply" });
+  }
 }
 
 /**
- * An answer by text or WhatsApp. It's saved where it says it belongs, or where it can only belong: the one talk
- * that phone has. Which message went there last says nothing, since a phone may have children in two schools.
+ * A child of this phone may be missing today, so whoever looks for them reads what was written there, whatever it
+ * answers. One that fails stops no other: the provider then tells us again.
  */
-export async function receiveReply(reply: Replied): Promise<void> {
-  const got = await listAnswerable(reply.from);
-  const named = findNamed({ got, reply });
-  const copies = named ? [named] : got;
+async function bringToCases({
+  got,
+  known,
+  reply,
+}: {
+  got: readonly GotCopy[];
+  /** Children whose case has these words already, as an answer. */
+  known: readonly string[];
+  reply: Replied;
+}): Promise<void> {
+  const childIds = new Set(got.flatMap(({ withCase }) => withCase));
 
-  if (copies.length === 0) {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The first that failed is thrown again below.
+  const brought = await Promise.allSettled(
+    [...childIds]
+      .filter((childId) => !known.includes(childId))
+      .map((childId) =>
+        bringTo({ childId, copies: got.filter((one) => one.withCase.includes(childId)), reply }),
+      ),
+  );
+
+  const failed = brought.find((one) => one.status === "rejected");
+
+  if (failed) {
+    throw failed.reason;
+  }
+}
+
+/** The children whose absence a copy asks about, when these words were its answer. */
+const listAnswered = (copies: readonly GotCopy[]) =>
+  copies.flatMap(({ delivery }) => (delivery.message.absenceId ? delivery.childIds : []));
+
+/** The very message they tapped a button of, or quoted. */
+function findNamed({ got, reply }: { got: readonly GotCopy[]; reply: Replied }): Copy | null {
+  const tapped = readChoice(reply.choice);
+
+  const quoted =
+    reply.quotes === null
+      ? undefined
+      : got.find(
+          ({ delivery, way }) => readTries(delivery.tries)[way]?.providerId === reply.quotes,
+        );
+
+  return (tapped && readDeliveryLink(tapped.link, new Date())) ?? (quoted ? toCopy(quoted) : null);
+}
+
+/**
+ * Words that say nothing about which message they answer. They're an answer only when one thing is still being talked
+ * about on that phone, in any school: which message went there last says nothing.
+ */
+async function placeWords({ got, reply }: { got: readonly GotCopy[]; reply: Replied }) {
+  const { live, talks } = readGotTalks({ got, now: new Date() });
+  const [only, other] = live;
+
+  if (!only || other || reply.quotes !== null) {
+    await askWhich({ reply, talks: live.length > 0 ? live : talks });
+    await bringToCases({ got, known: [], reply });
+    return;
+  }
+
+  const [newest] = only.copies;
+  const copy = (await openTalk(only)) ?? (newest && toCopy(newest));
+
+  if (copy) {
+    await saveAnswer({ copy, reply });
+    await bringToCases({ got, known: listAnswered(only.copies), reply });
+  }
+}
+
+/** An answer by text or WhatsApp, saved where it says it belongs or where it can only belong. */
+export async function receiveReply(event: Replied): Promise<void> {
+  // A phone sends longer ones than the page takes, and the start of what they said is better than nothing.
+  const reply = { ...event, words: event.words.slice(0, MAX_WORDS) };
+  const got = await listGot({ now: new Date(), phone: reply.from });
+  const named = findNamed({ got, reply });
+
+  if (got.length === 0 && !named) {
     // Nobody we wrote to this month. The words are nobody's to read here, so only that it happened is kept.
     reportFailure("An answer came from a phone no school wrote to", { key: "schoolReply" });
     return;
   }
 
   if (readStop(reply)) {
+    const copies = named ? [named] : got.map((one) => toCopy(one));
     await Promise.all(copies.map((copy) => stopPhone({ copy, from: reply.from })));
     return;
   }
 
-  // Another message may have gone there since we first heard this one, and it still isn't about that.
-  if (await wasHeard({ copies, key: toKey(reply) })) {
+  if (named) {
+    await saveAnswer({ copy: named, reply });
     return;
   }
 
-  const talks = [
-    ...Map.groupBy(got, ({ about, schoolId, talkId }) =>
-      [schoolId, talkId, about].join(","),
-    ).values(),
-  ];
+  const saved = await listSaved({ got, reply });
 
-  const [only = [], other] = talks;
-  const isOnlyOne = !other && !reply.quotes;
-  const copy = named ?? (isOnlyOne ? ((await openTalk(only)) ?? only[0]) : null);
+  if (saved.length === 0) {
+    await placeWords({ got, reply });
+    return;
+  }
 
-  await (copy ? saveReply({ copy, reply }) : askWhich({ reply, talks }));
+  // Told of it again. A case it didn't reach gets it now, and what was sent since isn't what it's about.
+  const keys = new Set(saved.map(({ key }) => key));
+
+  const before = got.filter(({ delivery }) =>
+    saved.some(({ createdAt }) => delivery.message.createdAt < createdAt),
+  );
+
+  const answered = before.filter(({ delivery }) => keys.has(toKey(reply, delivery.id)));
+  await bringToCases({ got: before, known: listAnswered(answered), reply });
 }

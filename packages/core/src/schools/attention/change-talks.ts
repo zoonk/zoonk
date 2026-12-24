@@ -11,7 +11,7 @@ import { type SchoolFacts } from "../access/school-facts";
 import { seal } from "../access/seal";
 import { toDate, toDay } from "../day/day-date";
 import { heldOn } from "../day/their-subjects";
-import { addSaid, holdTalks, openTalks, toTried } from "./hold-talk";
+import { addSaid, holdTalks, openTalks, putBack } from "./hold-talk";
 import { DAYS_TO_HELP } from "./see-to-talk";
 import { TALKS } from "./talk-reasons";
 
@@ -21,6 +21,8 @@ const MAX_STEP = 120;
 const MINUTES_TO_UNDO = 10;
 
 const aboutChild = z.strictObject({ personId: uuidSchema() });
+/** The step on the screen, as it was agreed. Null for what nobody decided anything about. */
+const step = z.string().nullable();
 const target = ({ personId }: { personId: string }) => ({ person: personId });
 const saved = { saved: true as const };
 const output = z.object({ saved: z.literal(true) });
@@ -107,28 +109,30 @@ async function hasStudent({
   return roles.some(({ role }) => getRoleAccess({ changes, role }).notes === "change");
 }
 
-/** What the team will do, and whose it is. */
+/** What the team will do, and whose it is: a first step, or another in place of the one on the screen. */
 export const planTalk = defineSchoolChange({
   alsoChanges: ["notes"],
   area: "care",
   input: aboutChild.extend({
     nextStep: z.string().trim().min(1).max(MAX_STEP),
     ownerId: uuidSchema(),
+    replaces: step,
   }),
   name: "planTalk",
   output,
-  run: async ({ db, now, school }, { nextStep, ownerId, personId }) => {
+  run: async ({ db, now, school }, { nextStep, ownerId, personId, replaces }) => {
     await mustBeStudent({ db, now, personId, school });
 
     if (!(await hasStudent({ db, now, ownerId, personId, school }))) {
       return refuse("notTheirStudent");
     }
 
-    const open = await openTalks({ db, now, personId, school });
+    const all = await openTalks({ db, now, personId, school });
+    const open = all.filter((one) => one.nextStep === replaces);
     const [first] = open;
 
     if (!first) {
-      return refuse("notListed");
+      return refuse("stepChanged");
     }
 
     await db.concern.updateMany({
@@ -152,26 +156,33 @@ export const planTalk = defineSchoolChange({
 export const tickTalk = defineSchoolChange({
   alsoChanges: ["care"],
   area: "notes",
-  input: aboutChild.extend({ isDone: z.boolean() }),
+  input: aboutChild.extend({ isDone: z.boolean(), nextStep: z.string() }),
   name: "tickTalk",
   output,
-  run: async ({ actor, db, may, now, school }, { isDone, personId }) => {
+  run: async ({ actor, db, may, now, school }, { isDone, nextStep, personId }) => {
     const open = await holdTalks(db, personId);
-    const planned = open.filter(({ nextStep }) => nextStep !== null);
 
-    const own = planned.filter(
-      ({ ownerId }) => ownerId === actor.personId || may("change", "care"),
+    const own = open.filter(
+      (one) => one.nextStep !== null && (one.ownerId === actor.personId || may("change", "care")),
     );
 
     if (own.length === 0) {
       return refuse("notYours");
     }
 
+    const pressed = own.filter(
+      (one) => one.nextStep === nextStep && (one.lookAgainOn === null) === isDone,
+    );
+
+    if (pressed.length === 0) {
+      return refuse("stepChanged");
+    }
+
     const today = toDay(getSchoolDay({ now, timeZone: school.timeZone }));
 
     await db.concern.updateMany({
       data: { lookAgainOn: isDone ? toDate(addIsoDays({ day: today, days: DAYS_TO_HELP })) : null },
-      where: { id: { in: own.map(({ id }) => id) } },
+      where: { id: { in: pressed.map(({ id }) => id) } },
     });
 
     return { after: { isDone }, before: { isDone: !isDone }, output: saved };
@@ -183,22 +194,31 @@ export const tickTalk = defineSchoolChange({
 export const sayItHelped = defineSchoolChange({
   alsoChanges: ["notes"],
   area: "care",
-  input: aboutChild.extend({ helped: z.boolean() }),
+  input: aboutChild.extend({
+    helped: z.boolean(),
+    /** The day it was to be looked at again, since the same step may have been tried twice. */
+    lookAgainOn: z.iso.date(),
+    nextStep: z.string(),
+  }),
   name: "sayItHelped",
   output,
-  run: async ({ db, now }, { helped, personId }) => {
+  run: async ({ db, now }, { helped, lookAgainOn, nextStep, personId }) => {
     const open = await holdTalks(db, personId);
 
-    if (open.length === 0) {
-      return refuse("notListed");
+    const asked = open.filter(
+      (one) =>
+        one.nextStep === nextStep && one.lookAgainOn && toDay(one.lookAgainOn) === lookAgainOn,
+    );
+
+    if (asked.length === 0) {
+      return refuse("stepChanged");
     }
 
-    for (const talk of open) {
+    for (const talk of asked) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await db.concern.update({
-        data: helped ? { closedAt: now, helped } : toTried(talk),
-        where: { id: talk.id },
-      });
+      await (helped
+        ? db.concern.update({ data: { closedAt: now, helped }, where: { id: talk.id } })
+        : putBack(db, talk));
     }
 
     return { after: { helped }, before: null, output: saved };
@@ -210,42 +230,60 @@ export const sayItHelped = defineSchoolChange({
 export const endTalk = defineSchoolChange({
   alsoChanges: ["notes"],
   area: "care",
-  input: aboutChild.extend({
-    isOver: z.boolean().describe("False puts back what was just taken off"),
-  }),
+  input: aboutChild.extend({ nextStep: step }),
   name: "endTalk",
-  output,
-  run: async ({ db, now, school }, { isOver, personId }) => {
-    if (isOver) {
-      const open = await openTalks({ db, now, personId, school });
+  output: z.object({
+    /** What was taken off, to put back the very same. */
+    endedIds: z.array(z.string()),
+  }),
+  run: async ({ db, now, school }, { nextStep, personId }) => {
+    const open = await openTalks({ db, now, personId, school });
+    const endedIds = open.filter((one) => one.nextStep === nextStep).map(({ id }) => id);
 
-      await db.concern.updateMany({
-        data: { closedAt: now },
-        where: { id: { in: open.map(({ id }) => id) } },
-      });
-
-      return { after: { isOver }, before: { isOver: !isOver }, output: saved };
+    if (endedIds.length === 0) {
+      return refuse("stepChanged");
     }
 
-    const open = await holdTalks(db, personId);
-    const known = new Set(open.map(({ why }) => why));
+    await db.concern.updateMany({ data: { closedAt: now }, where: { id: { in: endedIds } } });
+    return { after: { isOver: true }, before: { isOver: false }, output: { endedIds } };
+  },
+  target,
+});
 
-    const just = await db.concern.findMany({
+/** Puts back what was just taken off, with the step it had. */
+export const bringTalkBack = defineSchoolChange({
+  alsoChanges: ["notes"],
+  area: "care",
+  input: aboutChild.extend({ endedIds: z.array(uuidSchema()).min(1) }),
+  name: "bringTalkBack",
+  output,
+  run: async ({ db, now }, { endedIds, personId }) => {
+    await holdTalks(db, personId);
+
+    const ended = await db.concern.findMany({
       where: {
+        // What helped was ended by its answer, and has nothing to undo.
+        OR: [{ helped: null }, { helped: false }],
         closedAt: { gte: new Date(now.getTime() - MINUTES_TO_UNDO * MS_PER_MINUTE) },
-        helped: null,
+        id: { in: endedIds },
         personId,
         // Who asked for somebody was closed by whoever talked with them, and this never opens it again.
         why: { in: TALKS },
       },
     });
 
-    await db.concern.updateMany({
-      data: { closedAt: null },
-      where: { id: { in: just.filter(({ why }) => !known.has(why)).map(({ id }) => id) } },
-    });
+    if (ended.length === 0) {
+      return refuse("stepChanged");
+    }
 
-    return { after: { isOver }, before: { isOver: !isOver }, output: saved };
+    for (const talk of ended) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await (talk.nextStep
+        ? db.concern.update({ data: { closedAt: null }, where: { id: talk.id } })
+        : putBack(db, talk));
+    }
+
+    return { after: { isOver: false }, before: { isOver: true }, output: saved };
   },
   target,
 });
