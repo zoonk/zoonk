@@ -11,7 +11,7 @@ import { useChangeText, useShareWords } from "./use-change-text";
 const FLOOR = 0.5;
 const TOP = 0.9;
 const LIGHTEST = 14;
-const DARKEST = 72;
+const DARKEST = 45;
 
 function toFill(share: number): string {
   const depth = Math.min(1, Math.max(0, (share - FLOOR) / (TOP - FLOOR)));
@@ -35,7 +35,7 @@ function Square({ cell, href, label }: { cell: ResultCell; href: string; label: 
         style={cell.share === null ? undefined : { background: toFill(cell.share) }}
       >
         {cell.share !== null && <span className="font-medium">{toShare(cell.share)}</span>}
-        {change && <span className="opacity-70 max-sm:hidden">{change}</span>}
+        {change && <span className="max-sm:hidden">{change}</span>}
       </span>
     </LearnLink>
   );
