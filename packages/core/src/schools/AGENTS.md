@@ -52,7 +52,11 @@ One question judges every change here: can one school's child ever show up anywh
 
 **A whole room answers through `saveRoom`** ([save-room.ts](room/save-room.ts)). Its questions were sealed for the teacher's phone before the class (`sealRoomSet`), so what comes back is what was asked, with or without a signal, and can't be made up. A card's number is whoever had it in that class that day. What's on a class's board is `showOnBoard`, one kind for each thing that can go there ([board.ts](room/board.ts)), and it says `isPassing`: no history and no page read again. A place whose file says `answerCards: false` never mentions cards.
 
-**AI and a student:** a model hears about one only inside `askAboutStudent`, for what a student does, or once `mayTeacherUseAi` said yes, for what a teacher asks. What AI never does in any school is on the AI page of the settings, and each line has its test in [never.test.ts](ai/never.test.ts): a new tool passes them or isn't built.
+**AI and a student:** a model hears about one only inside `askAboutStudent`, for what a student does, or `askForTeacher`, for what a teacher will read. Both ask what's saved at that moment. What AI never does in any school is on the AI page of the settings, and each line has its test in [never.test.ts](ai/never.test.ts): a new tool passes them or isn't built.
+
+**A child's voice is never stored.** `hearPiece` ([hear-piece.ts](reading/hear-piece.ts)) has a few seconds of it in one request's memory, sends it to the one transcriber `ai-exit.ts` lets through, and saves a position in the text. There's no fallback: when it fails, the reading gets no number. The notice families get and `/safety` say so, so a change here changes them.
+
+**A first read of a text is the teacher's to change.** It's owed when the text is handed in, saved in `Work.firstRead` as positions and sealed words, and stays there beside `Work.decision`. A passage that isn't in the text leaves the whole of it to the teacher ([first-read.ts](writing/first-read.ts)). Nothing of it reaches the student: only what `checkWork` sends does.
 
 **A practice space** (nobody confirmed who answers for it, or nobody read its place's privacy law) holds first names or numbers. The database refuses a birth date, a family, a health note or a child's key there, and `school.keepsRecords` says which it is.
 

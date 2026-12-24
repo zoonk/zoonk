@@ -1,0 +1,131 @@
+import { chromium } from "@playwright/test";
+import { prisma } from "@zoonk/db";
+import { expect, test } from "@zoonk/e2e/fixtures";
+import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
+import { signInStudent } from "./student";
+import { signInTeacher } from "./teacher";
+
+const TEXT =
+  "We put one plant in the light and one in a box. Both got the same water. The one in the light grew six leaves.";
+
+const TO_READ =
+  "The river was low that summer. Nina walked across on the stones and counted them as she went.";
+
+async function allowListening(schoolId: string) {
+  const { settings } = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
+
+  await prisma.school.update({
+    data: { settings: { ...(settings as object), aiTools: { readAloud: true } } },
+    where: { id: schoolId },
+  });
+}
+
+test("a text is read point by point, and the student sees what their teacher sent", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  const { classId, enrollments, schoolId } = await signInTeacher({ baseURL, context, students: 1 });
+  const { personId = "" } = enrollments[0] ?? {};
+
+  await page.goto(`/classes/${classId}/give?make=writing`);
+  await page.getByRole("textbox", { name: "Title" }).fill("Two plants");
+  await page.getByRole("button", { name: "Explanation" }).click();
+
+  await expect(page.getByText("The why", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Any day" }).click();
+  await page.getByRole("button", { name: "Give it" }).click();
+
+  await expect(page.getByRole("link", { name: "Two plants" })).toBeVisible();
+
+  const tablet = await browser.newContext({ baseURL });
+  await signInStudent({ baseURL, context: tablet, personId, schoolId });
+  const student = await tablet.newPage();
+  await student.goto("/today");
+  await student.getByRole("link", { name: "Start" }).click();
+  await student.getByRole("textbox", { name: "Your answer" }).fill(TEXT);
+  await student.getByRole("button", { name: "Hand it in" }).click();
+
+  await expect(student.getByText("Your teacher has it")).toBeVisible();
+
+  await page.reload();
+  await page.getByRole("link", { name: "Two plants" }).click();
+  await page.getByRole("link", { exact: true, name: "Check 1" }).click();
+  await page.getByRole("button", { name: /^The why/u }).click();
+  await page.getByRole("button", { name: "2 of 4" }).click();
+  await page.getByRole("textbox", { name: "Why, for The why" }).fill("Says what, not yet why");
+  await page.getByRole("button", { name: "Send to Student 1" }).click();
+
+  await expect(page.getByText("All checked")).toBeVisible();
+
+  await student.goto("/today");
+  await student.getByRole("link", { name: "Two plants" }).click();
+
+  await expect(student.getByText("Says what, not yet why")).toBeVisible();
+  await expect(student.getByText("The one in the light grew six leaves.")).toBeVisible();
+
+  await tablet.close();
+});
+
+test("a child reads aloud, and hears nothing bad when the device can't hear them", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { classId, enrollments, schoolId } = await signInTeacher({ baseURL, context, students: 1 });
+  const { personId = "" } = enrollments[0] ?? {};
+
+  const assignmentId = await asSchool(schoolId, async (db) => {
+    const { id: classSubjectId } = await db.classSubject.findFirstOrThrow({ where: { classId } });
+    const teacher = await db.schoolPerson.findFirstOrThrow({ where: { givenName: "Grace" } });
+
+    const { id } = await db.assignment.create({
+      data: {
+        classId,
+        classSubjectId,
+        content: { author: null, language: "en", text: TO_READ, title: "Stones" },
+        givenById: teacher.id,
+        kind: "readAloud",
+        title: "Stones",
+      },
+    });
+
+    return id;
+  });
+
+  // A browser of its own, whose microphone is a tone and whose permission is already given.
+  const listening = await chromium.launch({
+    args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+  });
+
+  const tablet = await listening.newContext({ baseURL });
+  await signInStudent({ baseURL, context: tablet, personId, schoolId });
+  await allowListening(schoolId);
+  const student = await tablet.newPage();
+  await student.goto(`/read/${assignmentId}`);
+
+  const heard = student.waitForResponse((response) =>
+    response.url().endsWith("/api/student-voice"),
+  );
+
+  await student.getByRole("button", { name: "Read aloud" }).click();
+  const answer = await heard;
+
+  await expect(answer.json()).resolves.toMatchObject({ status: "heard" });
+
+  await student.getByRole("button", { name: "I’m done" }).click();
+
+  // No model is reached from a test, so nobody could listen, and the child hears nothing bad about it.
+  await expect(
+    student.getByText("Your teacher can listen instead", { exact: false }),
+  ).toBeVisible();
+
+  await page.goto(`/given/${assignmentId}`);
+
+  await expect(page.getByText("No number")).toBeVisible();
+
+  await tablet.close();
+  await listening.close();
+});
