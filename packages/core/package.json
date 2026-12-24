@@ -1061,6 +1061,7 @@
     "./reminders/study-reminder-phone": "./src/reminders/study-reminder-phone.ts",
     "./reminders/update-study-reminder": "./src/reminders/update-study-reminder.ts",
     "./requirements/course-hours": "./src/requirements/course-hours.ts",
+    "./requirements/law-question-key": "./src/requirements/law-question-key.ts",
     "./requirements/pages/law-pages": "./src/requirements/pages/law-pages.ts",
     "./requirements/pages/read-law-page": "./src/requirements/pages/read-law-page.ts",
     "./requirements/requirement-contract": "./src/requirements/requirement-contract.ts",

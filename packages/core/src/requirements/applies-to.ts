@@ -154,10 +154,6 @@ export function holdsFor(condition: RequirementCondition, facts: RequirementFact
   return decideCondition(condition, facts).reaches === "yes";
 }
 
-export function appliesTo(card: LawCard, facts: RequirementFacts): boolean {
-  return decideReach(card, facts).reaches === "yes";
-}
-
 /** The clause of a list of dates or minutes that rules these people. */
 export function pickClause<Clause extends { for?: RequirementCondition }>(
   clauses: readonly Clause[],

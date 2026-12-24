@@ -3,6 +3,7 @@
 import { useWorkWords } from "@/components/company/work-words";
 import { useChange } from "@/components/use-change";
 import { answerLawQuestionAction } from "@/lib/actions/required-actions";
+import { getLawQuestionKey } from "@zoonk/core/requirements/law-question-key";
 import { type answerLawQuestion } from "@zoonk/core/teams/required/law-list";
 import { Surface } from "@zoonk/learn/_components/surface";
 import { Button } from "@zoonk/ui/components/button";
@@ -21,15 +22,6 @@ type Asked = { busy: boolean; onAnswer: (answer: Answer) => void };
 const GRADES = [1, 2, 3, 4] as const;
 const DIGITS = /\D/gu;
 const MAX_DIGITS = 7;
-
-/** The same name the answer that nobody knows is kept by. */
-function getKey(question: Question): string {
-  if (question.kind === "company") {
-    return `company:${question.fact}`;
-  }
-
-  return question.kind === "people" ? `people:${question.at}` : question.kind;
-}
 
 function useQuestionWords(question: Question): { detail?: string; question: string } {
   const t = useExtracted();
@@ -209,7 +201,7 @@ export function LawQuestion({ company, question }: { company: string; question: 
         {question.kind !== "work" && (
           <Button
             disabled={pending}
-            onClick={() => answer({ key: getKey(question), kind: "skipped" })}
+            onClick={() => answer({ key: getLawQuestionKey(question), kind: "skipped" })}
             size="lg"
             variant="ghost"
           >
