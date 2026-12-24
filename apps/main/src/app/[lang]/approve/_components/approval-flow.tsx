@@ -6,12 +6,11 @@ import { needsCodeForPasskey } from "@zoonk/auth/passkeys/passkey-client";
 import { sendEmailCode } from "@zoonk/core/auth/hooks/use-email-code";
 import { decideWithPasskey } from "@zoonk/review/decide-with-passkey";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
-import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { safeAsync } from "@zoonk/utils/error";
 import { KeyRoundIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useRouter } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { type ApprovalProblem, type ApprovalResult } from "./approval-result";
 
@@ -67,15 +66,12 @@ function StepTitle({ children }: { children: React.ReactNode }) {
  */
 export function ApprovalFlow({
   cancelHref,
-  cancelLabel,
   children,
   decide,
   hasPasskey,
   person,
 }: {
   cancelHref: string;
-  /** "Cancel" unless given. */
-  cancelLabel?: string;
   children: React.ReactNode;
   decide: (approval?: PasskeyAssertion) => Promise<ApprovalResult>;
   hasPasskey: boolean;
@@ -87,7 +83,6 @@ export function ApprovalFlow({
   const [notice, setNotice] = useState<Notice | null>(null);
   const [setup, setSetup] = useState<{ needsCode: boolean } | null>(null);
   const [canSign, setCanSign] = useState(hasPasskey);
-  const { leave, leaving } = useLeavePage();
   const [isPending, startTransition] = useTransition();
 
   const setUp = async () => {
@@ -108,8 +103,6 @@ export function ApprovalFlow({
   const settle = async (result: ApprovalResult | "notSigned") => {
     if (result === "notSigned") {
       setNotice(result);
-    } else if (result.status === "done") {
-      leave(result.returnTo);
     } else if (result.status === "partly") {
       router.refresh();
     } else if (result.status === "problem") {
@@ -142,6 +135,9 @@ export function ApprovalFlow({
 
     startTransition(async () => {
       const { error } = await safeAsync(ask);
+
+      // Approved: the action opens the page they came from.
+      unstable_rethrow(error);
 
       if (error) {
         setNotice("failed");
@@ -176,7 +172,7 @@ export function ApprovalFlow({
           </p>
         )}
         <Button
-          busy={isPending || leaving}
+          busy={isPending}
           icon={<KeyRoundIcon aria-hidden="true" />}
           onClick={confirm}
           size="lg"
@@ -185,7 +181,7 @@ export function ApprovalFlow({
           {t("Confirm with passkey")}
         </Button>
         <PendingLink className={buttonVariants({ size: "lg", variant: "ghost" })} href={cancelHref}>
-          {cancelLabel ?? t("Cancel")}
+          {t("Cancel")}
         </PendingLink>
       </div>
     </>

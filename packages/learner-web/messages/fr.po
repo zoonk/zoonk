@@ -996,6 +996,11 @@ msgctxt "ndvSzU"
 msgid "We couldn’t start this course."
 msgstr "Nous n’avons pas pu démarrer ce cours."
 
+#: src/components/errors/global-error-content.tsx
+msgctxt "shell.mShMz9"
+msgid "Go to the home page"
+msgstr "Aller à l’accueil"
+
 #: src/components/errors/not-found-page.tsx
 msgctxt "QRccCM"
 msgid "Page not found"

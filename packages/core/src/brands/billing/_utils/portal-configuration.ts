@@ -2,7 +2,7 @@ import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
 
-/** Cards, billing details and invoices only: canceling is ours to ask, so it isn't offered here. */
+/** Cards, billing details and invoices only: canceling is on the company's own page, beside what it changes. */
 export async function getPortalConfigurationId(): Promise<string> {
   const { data } = await stripeClient.billingPortal.configurations.list({
     active: true,

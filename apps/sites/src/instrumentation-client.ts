@@ -1,3 +1,4 @@
+import { startSentryAfterPageLoad } from "@zoonk/core/analytics/sentry-browser";
 import { getBrowserApiUrl } from "@zoonk/learner-web/lib/browser-api-url";
 import { noteAppWritesSent } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { noteRouterTransition } from "@zoonk/learner-web/lib/http/refresh-stale-pages";
@@ -16,6 +17,10 @@ import { installTranslationResilience } from "translation-resilience";
 installTranslationResilience({ eager: true });
 
 trackUserActivation();
+
+if (process.env.NODE_ENV === "production") {
+  startSentryAfterPageLoad();
+}
 
 /** Server Actions that start a guest's AI work ask BotID about the caller. Only Vercel serves its script. */
 if (process.env.NEXT_PUBLIC_VERCEL_ENV) {

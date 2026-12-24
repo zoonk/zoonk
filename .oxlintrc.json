@@ -65,6 +65,11 @@
             "name": "@sentry/nextjs",
             "importNames": ["captureException", "captureMessage"],
             "message": "Report a failure with reportFailure from @zoonk/utils/logger: it opens one Sentry issue per operation and key, in the browser and on the server."
+          },
+          {
+            "name": "next/cache",
+            "importNames": ["refresh"],
+            "message": "Use showChange from apps/sites/src/lib/dashboard/show-change.ts: refresh keeps what the browser prefetched, so a page that reads `use cache: private` goes on showing what it did before the press."
           }
         ]
       }

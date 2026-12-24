@@ -9,6 +9,7 @@ import { LimitReached } from "@/components/dashboard/billing/limit-reached";
 import { LimitSetting } from "@/components/dashboard/billing/limit-setting";
 import { MonthLines, MonthTotal } from "@/components/dashboard/billing/month-bill";
 import { PaymentFailed } from "@/components/dashboard/billing/payment-failed";
+import { PlanTerms } from "@/components/dashboard/billing/plan-terms";
 import { PublicAddress } from "@/components/dashboard/billing/public-address";
 import { SettingsPage } from "@/components/dashboard/settings/settings-page";
 import { readyOrMissing } from "@/lib/dashboard-answer";
@@ -41,6 +42,7 @@ async function NotSubscribed() {
   return (
     <SettingsPage bar={<SubscribeBar />} title={t("Your customers learn for free")}>
       <PlanPrices />
+      <PlanTerms />
     </SettingsPage>
   );
 }
@@ -60,6 +62,7 @@ async function Canceled() {
       <PageSection>
         <PageSectionTitle>{t("If you subscribe again")}</PageSectionTitle>
         <PlanPrices />
+        <PlanTerms />
       </PageSection>
     </SettingsPage>
   );

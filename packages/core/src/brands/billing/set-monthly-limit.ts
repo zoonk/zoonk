@@ -2,7 +2,7 @@ import "server-only";
 import { getBrandAmounts } from "@zoonk/company-prices/brand-amounts";
 import { prisma } from "@zoonk/db";
 import { z } from "zod";
-import { defineBrandAction } from "../approvals/define-brand-action";
+import { defineApprovedAction } from "../approvals/define-brand-action";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { MICROS_PER_CENT, toCents } from "./_utils/bill-amounts";
 import { readBillTerms } from "./_utils/bill-terms";
@@ -17,10 +17,11 @@ import { resumeCompanyWork } from "./resume-company-work";
  * What learners already started goes on. A new limit is a new line to cross, so the owners hear
  * about it again.
  */
-export const setMonthlyLimit = defineBrandAction({
+export const setMonthlyLimit = defineApprovedAction({
   input: z.strictObject({
     limitCents: z.int().min(MONTHLY_LIMIT_CENTS.min).max(MONTHLY_LIMIT_CENTS.max).nullable(),
   }),
+  passkey: "fromTools",
   async read({ organizationId }, { limitCents }) {
     const { limitMicros } = await readBillTerms(prisma, organizationId);
 

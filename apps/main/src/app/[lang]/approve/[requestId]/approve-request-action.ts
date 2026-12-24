@@ -2,6 +2,7 @@
 
 import { passkeyAssertionSchema } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { approveBrandAction } from "@zoonk/core/brands/approvals/brand-action-approval";
+import { leaveFromAction } from "@zoonk/learner-web/lib/leave-from-action";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
@@ -32,7 +33,7 @@ export async function approveRequestAction(
     case "needsPasskey":
       return { status: "needsPasskey" };
     case "done":
-      return { returnTo: result.returnTo, status: "done" };
+      return leaveFromAction(result.returnTo);
     case "running":
       return { status: "partly" };
     case "refused":

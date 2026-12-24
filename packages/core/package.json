@@ -42,7 +42,7 @@
     "./brands/approvals/brand-action-approval": "./src/brands/approvals/brand-action-approval.ts",
     "./brands/approvals/brand-actions": "./src/brands/approvals/brand-actions.ts",
     "./brands/approvals/define-brand-action": "./src/brands/approvals/define-brand-action.ts",
-    "./brands/approvals/request-brand-action": "./src/brands/approvals/request-brand-action.ts",
+    "./brands/approvals/run-brand-action": "./src/brands/approvals/run-brand-action.ts",
     "./brands/billing/answer-billing": "./src/brands/billing/answer-billing.ts",
     "./brands/billing/bill-contract": "./src/brands/billing/bill-contract.ts",
     "./brands/billing/bill-notices": "./src/brands/billing/bill-notices.ts",

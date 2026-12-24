@@ -38,7 +38,7 @@ export async function isStillOwner(
  * two changes can't remove the last one.
  */
 export function changeTeam<Result>(
-  actor: BrandActor,
+  actor: Pick<BrandActor, "organizationId" | "userId">,
   run: (tx: TransactionClient) => Promise<Result>,
 ): Promise<BrandActionRefusal | Result> {
   return withTeamLocked(actor.organizationId, async (tx) =>

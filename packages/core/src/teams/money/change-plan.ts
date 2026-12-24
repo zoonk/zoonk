@@ -3,7 +3,8 @@ import { prisma } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { askBilling } from "../../brands/billing/ask-billing";
+import { askBilling, pressBilling } from "../../brands/billing/ask-billing";
+import { type BillingPressAnswer } from "../../brands/billing/billing-ask";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { changeTeams, getTeamsTag, runTeamsCapability } from "../access/run-teams-capability";
@@ -52,6 +53,12 @@ const recordPlanChange = defineTeamsChange({
 
 type Opened = { returnTo: string; status: "open" } | { status: "forbidden" | "refused" };
 
+function toOpened(answer: BillingPressAnswer): Opened {
+  return answer.status === "done" && answer.returnTo
+    ? { returnTo: answer.returnTo, status: "open" }
+    : { status: "refused" };
+}
+
 /** Never a tool: an AI that may read the bill, in an owner's name, can't pay it or stop it. */
 export const authorizePayer = defineTeamsRead({
   input: z.strictObject({}),
@@ -99,8 +106,7 @@ export async function openCheckout({
   }
 
   const ask = { ask: "openTeamsCheckout", ...payer, locale, page, words } as const;
-  const { returnTo } = await askBilling(ask);
-  return returnTo ? { returnTo, status: "open" } : { status: "refused" };
+  return toOpened(await pressBilling(ask));
 }
 
 export async function openCardPage(company: string): Promise<Opened> {
@@ -111,8 +117,7 @@ export async function openCardPage(company: string): Promise<Opened> {
   }
 
   const { organizationId } = payer;
-  const { returnTo } = await askBilling({ ask: "openTeamsPortal", organizationId });
-  return returnTo ? { returnTo, status: "open" } : { status: "refused" };
+  return toOpened(await pressBilling({ ask: "openTeamsPortal", organizationId }));
 }
 
 export async function changePlan({
@@ -128,7 +133,7 @@ export async function changePlan({
     return { status: "forbidden" };
   }
 
-  const { status } = await askBilling({
+  const { status } = await pressBilling({
     ask: change === "canceled" ? "cancelTeamsPlan" : "resumeTeamsPlan",
     organizationId: payer.organizationId,
   });

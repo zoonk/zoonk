@@ -2,6 +2,7 @@ import { DashboardProvider } from "@/components/dashboard/dashboard-context";
 import { DashboardFrame } from "@/components/dashboard/dashboard-frame";
 import { DashboardGate } from "@/components/dashboard/dashboard-gate";
 import { PageRoom } from "@/components/dashboard/dashboard-page";
+import { KeepSignedIn } from "@/components/dashboard/keep-signed-in";
 import { TeamSiteProvider } from "@/lib/site-provider";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
@@ -46,6 +47,7 @@ async function TeamDashboard({ children }: { children: React.ReactNode }) {
       <LearnerClock>
         <DashboardFrame>{children}</DashboardFrame>
       </LearnerClock>
+      <KeepSignedIn />
     </DashboardProvider>
   );
 }

@@ -1,17 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { getAddressWhere, prisma } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  approveOnZoonk,
-  brandMemberFixture,
-  openBrandAction,
-  signBrandAction,
-  signInAs,
-  signInWithPasskey,
-} from "../../_test-utils/brand-member";
+import { brandMemberFixture, pressAsOwner, signInAs } from "../../_test-utils/brand-member";
 import { companyWorld } from "../../_test-utils/company-world";
-import { approveBrandAction } from "../approvals/brand-action-approval";
-import { requestBrandAction } from "../approvals/request-brand-action";
+import { runBrandAction } from "../approvals/run-brand-action";
 import { getBrandProfile } from "../directory/get-brand-profile";
 import { getSite } from "../sites/get-site";
 import { checkPickedAddress } from "./check-picked-address";
@@ -43,7 +35,7 @@ async function company() {
   const move = async (picked: string) => {
     await expect(pick(picked)).resolves.toBe("available");
 
-    return approveOnZoonk({ ...action(picked), owner });
+    return pressAsOwner({ ...action(picked), owner });
   };
 
   return { action, domain, move, organizationId, owner, pick, slug };
@@ -62,7 +54,7 @@ describe("Changing a page's address", () => {
     judge.mockReset().mockResolvedValue({ data: { verdict: "fits" } });
   });
 
-  it("moves the page once its owner approves, and keeps every link to the old address", async () => {
+  it("moves the page when its owner saves another, and keeps every link to the old address", async () => {
     const own = await company();
     const next = newName();
 
@@ -108,26 +100,16 @@ describe("Changing a page's address", () => {
     await expect(findAt(next)).resolves.toStrictEqual([{ id: own.organizationId }]);
   });
 
-  it("gives a name two companies approve at once to one of them", async () => {
+  it("gives a name two companies save at once to one of them", async () => {
     const [one, two] = await Promise.all([company(), company()]);
     const wanted = newName();
-    const requests = [];
-
-    for (const { action, organizationId, owner, pick } of [one, two]) {
-      // oxlint-disable no-await-in-loop -- The mocked request is one person's at a time.
-      await pick(wanted);
-      const key = await signInWithPasskey(owner);
-      const requestId = await openBrandAction(action(wanted));
-      requests.push({ organizationId, owner, signed: await signBrandAction({ key, requestId }) });
-      // oxlint-enable no-await-in-loop
-    }
-
+    await Promise.all([one.pick(wanted), two.pick(wanted)]);
     const answers = [];
 
-    for (const { owner, signed } of requests) {
-      // oxlint-disable-next-line no-await-in-loop -- As above.
+    for (const { action, owner } of [one, two]) {
+      // oxlint-disable-next-line no-await-in-loop -- The mocked request is one person's at a time.
       await signInAs(owner);
-      answers.push(approveBrandAction(signed));
+      answers.push(runBrandAction(action(wanted)));
       // oxlint-disable-next-line no-await-in-loop -- Each reads who's signed in before the next is.
       await new Promise((resolve) => {
         setTimeout(resolve, 20);
@@ -141,22 +123,13 @@ describe("Changing a page's address", () => {
     await expect(findAt(wanted)).resolves.toHaveLength(1);
   });
 
-  it("moves a page once when its owner approves two addresses at the same time", async () => {
+  it("moves a page once when its owner saves two addresses at the same time", async () => {
     const own = await company();
     const names = [newName("one"), newName("two")];
-    const key = await signInWithPasskey(own.owner);
-    const signed = [];
+    await Promise.all(names.map((name) => own.pick(name)));
+    await signInAs(own.owner);
 
-    for (const name of names) {
-      // oxlint-disable-next-line no-await-in-loop -- One person asks and signs one after another.
-      await own.pick(name);
-      // oxlint-disable-next-line no-await-in-loop -- As above.
-      const requestId = await openBrandAction(own.action(name));
-      // oxlint-disable-next-line no-await-in-loop -- As above.
-      signed.push(await signBrandAction({ key, requestId }));
-    }
-
-    const answers = await Promise.all(signed.map((approval) => approveBrandAction(approval)));
+    const answers = await Promise.all(names.map((name) => runBrandAction(own.action(name))));
 
     expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["done", "refused"]);
 
@@ -165,12 +138,12 @@ describe("Changing a page's address", () => {
     ).resolves.toMatchObject([{ slug: own.slug }]);
   });
 
-  it("opens no approval for a name nobody judged, and none for an admin", async () => {
+  it("refuses a name nobody judged, a name that's someone else's, and an admin", async () => {
     const { action, organizationId, owner, pick } = await company();
     const next = newName();
     await signInAs(owner);
 
-    await expect(requestBrandAction(action(next))).resolves.toStrictEqual({
+    await expect(runBrandAction(action(next))).resolves.toStrictEqual({
       problem: "gone",
       status: "refused",
     });
@@ -184,7 +157,7 @@ describe("Changing a page's address", () => {
 
     await expect(pick(next)).resolves.toBe("taken");
 
-    await expect(requestBrandAction(action(next))).resolves.toStrictEqual({
+    await expect(runBrandAction(action(next))).resolves.toStrictEqual({
       problem: "addressTaken",
       status: "refused",
     });
@@ -192,7 +165,7 @@ describe("Changing a page's address", () => {
     const { user: admin } = await brandMemberFixture({ organizationId, role: "admin" });
     await signInAs(admin);
 
-    await expect(requestBrandAction(action(next))).resolves.toStrictEqual({ status: "forbidden" });
+    await expect(runBrandAction(action(next))).resolves.toStrictEqual({ status: "forbidden" });
   });
 
   it("takes only the exact name in its website's address without asking whose it is", async () => {

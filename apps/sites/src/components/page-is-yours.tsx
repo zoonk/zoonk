@@ -5,18 +5,26 @@ import { useLearnerSite } from "@zoonk/learner-web/components/learn/learner-site
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { Spinner } from "@zoonk/ui/components/spinner";
+import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { logWarning } from "@zoonk/utils/logger";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 
-/** The page just became theirs, while the browser signs in at its address and opens the dashboard. */
-export function PageIsYours({ href, leaving }: { href: string; leaving: boolean }) {
+/**
+ * The page just became theirs, while the browser signs in at its address and opens the dashboard. It
+ * leaves only once this is drawn: Safari soon stops drawing a page that's leaving.
+ */
+export function PageIsYours({ href }: { href: string }) {
   const t = useExtracted();
   const { company } = useLearnerSite();
+  const { leave, leaving } = useLeavePage();
+  const openDashboard = useEffectEvent(() => leave(href));
 
   useEffect(() => {
+    openDashboard();
+
     forgetPrivatePage().catch((error: unknown) => {
       logWarning("A claimed page is still marked private in this browser:", error);
     });

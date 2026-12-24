@@ -1,6 +1,6 @@
 "use client";
 
-import { cancelInvitationAction, requestProtectedAction } from "@/lib/dashboard/settings-actions";
+import { cancelInvitationAction } from "@/lib/dashboard/settings-actions";
 import { type getTeam } from "@zoonk/core/brands/team/invitations";
 import {
   ListGroup,
@@ -25,67 +25,83 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { safeAsync } from "@zoonk/utils/error";
 import { EllipsisIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useTransition } from "react";
-import { useProtectedAction } from "../use-protected-action";
+import { useState, useTransition } from "react";
+import { ConfirmDialog } from "../confirm-dialog";
+import { useBrandAction } from "../use-brand-action";
 import { ROLES, useRoleWords } from "./role-words";
 
 type Team = Extract<Awaited<ReturnType<typeof getTeam>>, { status: "ready" }>;
 type Member = Team["members"][number];
 
-/** What an owner does with one person. Each opens zoonk.com to be approved, and says so by leaving. */
+/** What an owner does with one person. Making them an owner too opens zoonk.com for a passkey. */
 function MemberMenu({ member }: { member: Member }) {
   const t = useExtracted();
   const roles = useRoleWords();
-  const { ask, pending } = useProtectedAction();
+  const { pending, run } = useBrandAction();
+  const [removing, setRemoving] = useState(false);
   const memberId = member.id;
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            aria-label={t({
-              description:
-                "[team-member] Names the menu that changes a teammate's role or takes them off the team. {name} is a person.",
-              message: "Change {name}",
-              values: { name: member.name },
-            })}
-            busy={pending}
-            edge="end"
-            size="icon-sm"
-            variant="ghost"
-          />
-        }
-      >
-        <EllipsisIcon aria-hidden="true" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-72">
-        {ROLES.filter((role) => role !== member.role).map((role) => (
-          <DropdownMenuItem
-            key={role}
-            onClick={() =>
-              ask(() =>
-                requestProtectedAction({ input: { memberId, role }, kind: "changeMemberRole" }),
-              )
-            }
-          >
-            <span className="flex flex-col">
-              {t("Make {role}", { role: roles[role].name })}
-              <span className="text-muted-foreground text-xs">{roles[role].can}</span>
-            </span>
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onClick={() =>
-            ask(() => requestProtectedAction({ input: { memberId }, kind: "removeMember" }))
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              aria-label={t({
+                description:
+                  "[team-member] Names the menu that changes a teammate's role or takes them off the team. {name} is a person.",
+                message: "Change {name}",
+                values: { name: member.name },
+              })}
+              busy={pending}
+              edge="end"
+              size="icon-sm"
+              variant="ghost"
+            />
           }
-          variant="destructive"
         >
-          {t("Remove from team")}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <EllipsisIcon aria-hidden="true" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-72">
+          {ROLES.filter((role) => role !== member.role).map((role) => (
+            <DropdownMenuItem
+              key={role}
+              onClick={() =>
+                run(
+                  role === "owner"
+                    ? { input: { memberId }, kind: "makeOwner" }
+                    : { input: { memberId, role }, kind: "changeMemberRole" },
+                )
+              }
+            >
+              <span className="flex flex-col">
+                {t("Make {role}", { role: roles[role].name })}
+                <span className="text-muted-foreground text-xs">{roles[role].can}</span>
+              </span>
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => setRemoving(true)} variant="destructive">
+            {t("Remove from team")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <ConfirmDialog
+        busy={pending}
+        confirm={t("Remove from team")}
+        description={t({
+          description: "Under “Remove Ana from the team?”. One person, whose gender we don't know.",
+          message: "They lose access to your dashboard right away.",
+        })}
+        onConfirm={() =>
+          run({ input: { memberId }, kind: "removeMember" }, { onDone: () => setRemoving(false) })
+        }
+        onOpenChange={setRemoving}
+        open={removing}
+        title={t("Remove {name} from the team?", { name: member.name })}
+        variant="destructive"
+      />
+    </>
   );
 }
 

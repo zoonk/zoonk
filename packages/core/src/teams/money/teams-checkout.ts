@@ -8,8 +8,9 @@ import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { getPortalConfigurationId } from "../../brands/billing/_utils/portal-configuration";
+import { type BillingPressAnswer } from "../../brands/billing/billing-ask";
 import { syncCompanySubscription } from "../../brands/billing/handle-company-event";
-import { settleUnsavedCheckout } from "../../brands/billing/settle-checkout";
+import { readLastCheckout, settleUnsavedCheckout } from "../../brands/billing/settle-checkout";
 import { findLivePlan } from "../../companies/money/find-live-plan";
 import { getTeamsUrl } from "../teams-url";
 import { listTeamsBillSettings } from "./_utils/teams-bill-settings";
@@ -24,10 +25,8 @@ export type Checkout = {
   words: string;
 };
 
-type Managed = { returnTo: string | null; status: "done" | "refused" };
-
-const REFUSED: Managed = { returnTo: null, status: "refused" };
-const DONE: Managed = { returnTo: null, status: "done" };
+const GONE = { problem: "gone", status: "refused" } as const;
+const SUBSCRIBED = { problem: "alreadySubscribed", status: "refused" } as const;
 
 function findCardPlan(organizationId: string): Promise<Subscription | null> {
   return prisma.subscription.findFirst({
@@ -117,27 +116,31 @@ async function findPayingTerms(organizationId: string) {
  * The only place a company of Teams starts paying by card. The plan itself is free: its people and its AI are lines
  * we add when each month closes. One checkout at a time, so two tabs can't pay twice, and none beside a plan.
  */
-export async function openTeamsCheckout(asked: Checkout): Promise<Managed> {
+export async function openTeamsCheckout(asked: Checkout): Promise<BillingPressAnswer> {
   const { locale, organizationId, page, words } = asked;
   const terms = await findPayingTerms(organizationId);
+  // Read once, and before our own plan: one paid at any moment from here is seen in one of the two,
+  // or answers the same key, so nobody gets a second page to pay on.
+  const latest = await readLastCheckout(organizationId);
 
   if (!terms) {
-    return REFUSED;
+    return { problem: "unavailable", status: "refused" };
   }
 
   // Paid in another tab, before Stripe's event reached us: a second checkout would make a second plan.
-  if ((await findCardPlan(organizationId)) || (await settleUnsavedCheckout(organizationId))) {
-    return REFUSED;
+  if (
+    (await findCardPlan(organizationId)) ||
+    (await settleUnsavedCheckout(organizationId, latest))
+  ) {
+    return SUBSCRIBED;
   }
 
   // A contract is a plan too, and our team is who ends one.
   if (await findLivePlan(prisma, { now: new Date(), organizationId, planName: TEAMS_PLAN.name })) {
-    return REFUSED;
+    return SUBSCRIBED;
   }
 
   const [customer, price] = await Promise.all([ensureCustomer(asked), getPlanPriceId()]);
-  const { data } = await stripeClient.checkout.sessions.list({ customer, limit: 1 });
-  const [latest] = data;
 
   if (latest?.status === "open" && latest.url) {
     return { returnTo: latest.url, status: "done" };
@@ -185,11 +188,11 @@ export async function openTeamsCheckout(asked: Checkout): Promise<Managed> {
   return { returnTo: session.url, status: "done" };
 }
 
-export async function cancelTeamsPlan(organizationId: string): Promise<Managed> {
+export async function cancelTeamsPlan(organizationId: string): Promise<BillingPressAnswer> {
   const plan = await findCardPlan(organizationId);
 
   if (!plan?.stripeSubscriptionId) {
-    return REFUSED;
+    return GONE;
   }
 
   await stripeClient.subscriptions.update(plan.stripeSubscriptionId, {
@@ -197,27 +200,27 @@ export async function cancelTeamsPlan(organizationId: string): Promise<Managed> 
   });
 
   await syncCompanySubscription(plan.stripeSubscriptionId);
-  return DONE;
+  return { status: "done" };
 }
 
 /** Today, because the company is closing. Its last bill is for the days so far. */
-export async function endTeamsCard(organizationId: string): Promise<Managed> {
+export async function endTeamsCard(organizationId: string): Promise<BillingPressAnswer> {
   const plan = await findCardPlan(organizationId);
 
   if (!plan?.stripeSubscriptionId) {
-    return REFUSED;
+    return GONE;
   }
 
   await stripeClient.subscriptions.cancel(plan.stripeSubscriptionId, { prorate: false });
   await syncCompanySubscription(plan.stripeSubscriptionId);
-  return DONE;
+  return { status: "done" };
 }
 
-export async function resumeTeamsPlan(organizationId: string): Promise<Managed> {
+export async function resumeTeamsPlan(organizationId: string): Promise<BillingPressAnswer> {
   const plan = await findCardPlan(organizationId);
 
   if (!plan?.stripeSubscriptionId || !plan.cancelAtPeriodEnd) {
-    return REFUSED;
+    return GONE;
   }
 
   await stripeClient.subscriptions.update(plan.stripeSubscriptionId, {
@@ -225,10 +228,10 @@ export async function resumeTeamsPlan(organizationId: string): Promise<Managed> 
   });
 
   await syncCompanySubscription(plan.stripeSubscriptionId);
-  return DONE;
+  return { status: "done" };
 }
 
-export async function openTeamsPortal(organizationId: string): Promise<Managed> {
+export async function openTeamsPortal(organizationId: string): Promise<BillingPressAnswer> {
   const [[company], organization] = await Promise.all([
     listTeamsBillSettings(prisma, [organizationId]),
     prisma.organization.findUnique({
@@ -238,7 +241,7 @@ export async function openTeamsPortal(organizationId: string): Promise<Managed> 
   ]);
 
   if (!company || !organization?.stripeCustomerId) {
-    return REFUSED;
+    return GONE;
   }
 
   const session = await stripeClient.billingPortal.sessions.create({

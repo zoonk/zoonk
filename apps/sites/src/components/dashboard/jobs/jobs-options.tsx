@@ -1,7 +1,6 @@
 "use client";
 
 import { stopPayingAction } from "@/lib/dashboard/job-actions";
-import { requestProtectedAction } from "@/lib/dashboard/settings-actions";
 import { useBrandPriceLines } from "@zoonk/company-prices/brand-price-lines";
 import { type CompanyJobs } from "@zoonk/core/brands/openings/list-company-jobs";
 import {
@@ -13,13 +12,15 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { PlanPrices } from "@zoonk/learner-web/brands/plan-prices";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useOptimistic, useTransition } from "react";
-import { useProtectedAction } from "../use-protected-action";
+import { useOptimistic, useState, useTransition } from "react";
+import { ConfirmDialog } from "../confirm-dialog";
+import { useBrandAction } from "../use-brand-action";
 import { toShownAddress } from "./web-address";
 
 function PageValue({ jobsPage }: { jobsPage: NonNullable<CompanyJobs["jobsPage"]> }) {
@@ -50,10 +51,11 @@ function PageValue({ jobsPage }: { jobsPage: NonNullable<CompanyJobs["jobsPage"]
   );
 }
 
-/** Who pays when someone prepares for a job. It spends the company's money, so only an owner turns it on. */
+/** Who pays when someone prepares for a job. It spends the company's money, so only an owner turns it on, reading what it costs. */
 function PayForApplicants({ isOwner, pays }: { isOwner: boolean; pays: boolean }) {
   const t = useExtracted();
-  const { ask, pending } = useProtectedAction();
+  const { pending, run } = useBrandAction();
+  const [asking, setAsking] = useState(false);
   const [stopping, startTransition] = useTransition();
   const [shown, show] = useOptimistic(pays);
   const { ai, lesson } = useBrandPriceLines(useAppLocale());
@@ -96,19 +98,34 @@ function PayForApplicants({ isOwner, pays }: { isOwner: boolean; pays: boolean }
   }
 
   return (
-    <SwitchSettingRow
-      checked={shown}
-      description={getDescription()}
-      disabled={pending || stopping || (!shown && !isOwner)}
-      label={t("Pay for applicants’ lessons")}
-      onCheckedChange={(next) => {
-        if (next) {
-          ask(() => requestProtectedAction({ input: {}, kind: "payForApplicants" }));
-        } else {
-          stop();
+    <>
+      <SwitchSettingRow
+        checked={shown}
+        description={getDescription()}
+        disabled={pending || stopping || (!shown && !isOwner)}
+        label={t("Pay for applicants’ lessons")}
+        onCheckedChange={(next) => (next ? setAsking(true) : stop())}
+      />
+      <ConfirmDialog
+        busy={pending}
+        confirm={t({
+          description: "Agrees that the company pays for its job applicants’ lessons.",
+          message: "Pay for lessons",
+        })}
+        onConfirm={() =>
+          run({ input: {}, kind: "payForApplicants" }, { onDone: () => setAsking(false) })
         }
-      }}
-    />
+        onOpenChange={setAsking}
+        open={asking}
+        title={t({
+          description:
+            "A company's owner agrees to pay for the lessons people take to get ready for its jobs.",
+          message: "Pay for applicants’ lessons?",
+        })}
+      >
+        <PlanPrices lines={["lesson", "ai"]} />
+      </ConfirmDialog>
+    </>
   );
 }
 

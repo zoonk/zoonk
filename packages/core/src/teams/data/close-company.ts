@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { z } from "zod";
-import { askBilling } from "../../brands/billing/ask-billing";
+import { pressBilling } from "../../brands/billing/ask-billing";
 import { findLivePlan } from "../../companies/money/find-live-plan";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { changeTeams, runTeamsCapability } from "../access/run-teams-capability";
@@ -67,6 +67,6 @@ export async function closeCompany(company: string): Promise<TeamsAnswer<object>
   }
 
   const { organizationId } = authorizePayer.output.parse(answer.data);
-  await askBilling({ ask: "endTeamsCard", organizationId });
+  await pressBilling({ ask: "endTeamsCard", organizationId });
   return changeTeams(markClosed, { company, input: {} });
 }
