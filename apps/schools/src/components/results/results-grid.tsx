@@ -26,7 +26,7 @@ function Square({ cell, href, label }: { cell: ResultCell; href: string; label: 
 
   return (
     <LearnLink
-      aria-label={label}
+      aria-label={change ? `${label} (${change})` : label}
       className="focus-visible:ring-ring/50 min-w-0 rounded-lg transition-opacity outline-none hover:opacity-80 focus-visible:ring-[3px]"
       href={href}
     >
