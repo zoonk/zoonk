@@ -3,18 +3,15 @@ import {
   cleanPracticeLine,
   streamPracticeLine,
 } from "@zoonk/ai/tasks/practice/write-practice-line";
-import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
 import { type TeamsAnswer, notThere, refuse } from "../teams/access/teams-answer";
 import { runOwn } from "./_utils/run-own";
+import { COMING, LOST_MS, whenFree } from "./_utils/when-free";
 import { lastState, lockRun, playRun, runResultSchema } from "./practice-run";
 import { readPracticeForModel } from "./see-run";
-
-/** An answer takes two seconds. After this, whoever was having it written isn't coming back. */
-const ANSWERING_SECONDS = 20;
 
 /**
  * Takes the answer to one line before a model writes it, so a second tab or a line sent again never pays for
@@ -45,11 +42,8 @@ export const claimPracticeAnswer = defineOwnChange({
 
     const { answering } = result;
 
-    if (
-      answering?.requestId === requestId &&
-      claimedAt - answering.at < ANSWERING_SECONDS * MS_PER_SECOND
-    ) {
-      return refuse("busy");
+    if (answering?.requestId === requestId && claimedAt - answering.at < LOST_MS) {
+      return refuse(COMING);
     }
 
     await db.practiceRun.updateMany({
@@ -125,11 +119,9 @@ export async function answerLine({
   requestId: string;
   runId: string;
 }): Promise<TeamsAnswer<PracticeAnswer>> {
-  const claimed = await runOwn({
-    capability: claimPracticeAnswer,
-    company,
-    sent: { requestId, runId },
-  });
+  const claimed = await whenFree(() =>
+    runOwn({ capability: claimPracticeAnswer, company, sent: { requestId, runId } }),
+  );
 
   if (claimed.status !== "ready") {
     return claimed;

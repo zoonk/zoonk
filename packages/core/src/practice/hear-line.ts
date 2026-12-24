@@ -1,9 +1,11 @@
 import "server-only";
 import { markPracticeLine } from "@zoonk/ai/tasks/practice/mark-practice-line";
+import { safeAsync } from "@zoonk/utils/error";
 import { type z } from "zod";
 import { type TeamsAnswer } from "../teams/access/teams-answer";
 import { runOwn } from "./_utils/run-own";
-import { claimPracticeLine, type practiceLineInput } from "./claim-line";
+import { whenFree } from "./_utils/when-free";
+import { claimPracticeLine, type practiceLineInput, releasePracticeLine } from "./claim-line";
 import { SILENCE } from "./practice-run";
 import { readPracticeForModel } from "./see-run";
 import { settlePracticeLine } from "./settle-line";
@@ -38,23 +40,34 @@ async function markLine({ company, requestId, runId }: SentLine) {
 
 /**
  * Hears one line of a practice, by chat or by voice: saves it once, has a small model say what it did, and lets
- * our rules move the mood and decide whether the other person leaves. A line sent again gets the same answer.
+ * our rules move the mood and decide whether the other person leaves. A line sent again gets the same answer, and
+ * waits for it while the first try goes on.
  */
 export async function hearLine(sent: SentLine): Promise<TeamsAnswer<HeardPractice>> {
   const { company, requestId, runId, text } = sent;
 
-  const claimed = await runOwn({
-    capability: claimPracticeLine,
-    company,
-    sent: { requestId, runId, text },
-  });
+  const claimed = await whenFree(() =>
+    runOwn({ capability: claimPracticeLine, company, sent: { requestId, runId, text } }),
+  );
 
   if (claimed.status !== "ready") {
     return claimed;
   }
 
-  const marked = claimed.data.needsMarks
-    ? await markLine(sent)
+  const { claimedAt, needsMarks } = claimed.data;
+
+  const marked = needsMarks
+    ? await markLine(sent).catch(async (error: unknown) => {
+        await safeAsync(() =>
+          runOwn({
+            capability: releasePracticeLine,
+            company,
+            sent: { claimedAt, requestId, runId },
+          }),
+        );
+
+        throw error;
+      })
     : ({ data: { danger: null, heard: null }, status: "ready" } as const);
 
   if (marked.status !== "ready") {

@@ -18,8 +18,6 @@ vi.mock("@zoonk/ai/tasks/practice/write-practice-line", async (importOriginal) =
   streamPracticeLine: vi.fn(),
 }));
 
-const BUSY = { reason: "busy", status: "refused" };
-
 function modelSays(text: Promise<string>) {
   // Whoever asks for the words waits for them too, and a promise nobody reads yet isn't a crash.
   text.catch(() => null);
@@ -75,24 +73,44 @@ describe("the other person's answer", () => {
     return { answer, runId };
   }
 
-  it("is written once for the same line sent twice at once, and again after it's kept", async () => {
+  it("is written once for the same line sent again while it comes, and everybody gets it", async () => {
     const { answer } = await sayLine();
     const model = Promise.withResolvers<string>();
     modelSays(model.promise);
 
-    const both = await Promise.all([answer(), answer()]);
-    const streamed = both.find(({ status }) => status === "ready");
-    const whileItComes = await answer();
+    const asked = [answer(), answer(), answer()];
+    const streamed = await Promise.race(asked);
 
     model.resolve("By Saturday.");
-    const kept = streamed && (await keep(streamed));
+    const kept = await keep(streamed);
+    const all = await Promise.all(asked);
     const later = await answer();
 
-    expect(both).toContainEqual(BUSY);
-    expect(whileItComes).toStrictEqual(BUSY);
+    const saved = { data: { kind: "saved", words: "By Saturday." }, status: "ready" };
+
     expect(kept).toBe("By Saturday.");
-    expect(later).toMatchObject({ data: { kind: "saved", words: "By Saturday." } });
+    expect(all.filter((answered) => answered !== streamed)).toStrictEqual([saved, saved]);
+    expect(later).toStrictEqual(saved);
     expect(streamPracticeLine).toHaveBeenCalledOnce();
+  });
+
+  it("goes to whoever waits for it when the first try fails", async () => {
+    const { answer } = await sayLine();
+    const model = Promise.withResolvers<string>();
+    modelSays(model.promise);
+
+    const asked = [answer(), answer()];
+    const first = await Promise.race(asked);
+    modelSays(Promise.resolve("By Saturday."));
+    model.reject(new Error("The stream broke"));
+
+    await expect(keep(first)).rejects.toThrow("The stream broke");
+
+    const all = await Promise.all(asked);
+    const second = all.find((answered) => answered !== first);
+
+    await expect(second && keep(second)).resolves.toBe("By Saturday.");
+    expect(streamPracticeLine).toHaveBeenCalledTimes(2);
   });
 
   it("can be asked for again at once when the model fails in the middle", async () => {

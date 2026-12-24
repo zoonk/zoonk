@@ -1,16 +1,14 @@
 import { PRACTICE_DANGERS } from "@zoonk/ai/tasks/practice/practice-marks";
-import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
 import { notThere, refuse } from "../teams/access/teams-answer";
 import { closeRun } from "./_utils/close-run";
+import { COMING, LOST_MS } from "./_utils/when-free";
 import { findSaidDanger } from "./danger/said-danger";
 import { lockRun } from "./practice-run";
 
 const MAX_CHARACTERS = 1000;
-/** Marks take a second or two. After this, whoever was marking a line isn't coming back. */
-const MARKING_SECONDS = 20;
 
 export const practiceLineInput = z.strictObject({
   requestId: uuidSchema(),
@@ -26,6 +24,8 @@ export const claimPracticeLine = defineOwnChange({
   input: practiceLineInput,
   name: "claimPracticeLine",
   output: z.object({
+    /** For `releasePracticeLine`, once there are marks to make. */
+    claimedAt: z.date(),
     danger: z.enum(PRACTICE_DANGERS).nullable(),
     /** Whether its marks are still to make. */
     needsMarks: z.boolean(),
@@ -40,11 +40,11 @@ export const claimPracticeLine = defineOwnChange({
     }
 
     if (result.danger) {
-      return { danger: result.danger, needsMarks: false };
+      return { claimedAt: now, danger: result.danger, needsMarks: false };
     }
 
     if (same?.heard) {
-      return { danger: null, needsMarks: false };
+      return { claimedAt: now, danger: null, needsMarks: false };
     }
 
     if (run.endedAt) {
@@ -52,12 +52,12 @@ export const claimPracticeLine = defineOwnChange({
     }
 
     if (same) {
-      if (now.getTime() - same.createdAt.getTime() < MARKING_SECONDS * MS_PER_SECOND) {
-        return refuse("busy");
+      if (now.getTime() - same.createdAt.getTime() < LOST_MS) {
+        return refuse(COMING);
       }
 
       await db.practiceLine.updateMany({ data: { createdAt: now }, where: { id: same.id } });
-      return { danger: null, needsMarks: true };
+      return { claimedAt: now, danger: null, needsMarks: true };
     }
 
     const last = lines.at(-1);
@@ -70,11 +70,12 @@ export const claimPracticeLine = defineOwnChange({
 
     if (danger) {
       await closeRun({ db, ending: "danger", now, open, organizationId, result: { danger }, tx });
-      return { danger, needsMarks: false };
+      return { claimedAt: now, danger, needsMarks: false };
     }
 
     await db.practiceLine.create({
       data: {
+        createdAt: now,
         mood: run.mood,
         position: (last?.position ?? -1) + 1,
         requestId,
@@ -84,6 +85,24 @@ export const claimPracticeLine = defineOwnChange({
       },
     });
 
-    return { danger: null, needsMarks: true };
+    return { claimedAt: now, danger: null, needsMarks: true };
+  },
+});
+
+/** Gives back a line whose marks failed, so sending it again doesn't wait. For `hearLine` alone. */
+export const releasePracticeLine = defineOwnChange({
+  input: z.strictObject({ claimedAt: z.date(), requestId: uuidSchema(), runId: uuidSchema() }),
+  name: "releasePracticeLine",
+  output: z.object({ runId: uuidSchema() }),
+  run: async ({ db }, { claimedAt, requestId, runId }) => {
+    await lockRun(db, runId);
+
+    // One that somebody else took over since has another time, and stays theirs.
+    await db.practiceLine.updateMany({
+      data: { createdAt: new Date(claimedAt.getTime() - LOST_MS) },
+      where: { createdAt: claimedAt, requestId, runId },
+    });
+
+    return { runId };
   },
 });

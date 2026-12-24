@@ -1,7 +1,7 @@
 import { type OwnCapability, type TeamsCapability } from "../teams/access/define-teams-capability";
 import { claimPracticeAnswer, releasePracticeAnswer, savePracticeAnswer } from "./answer-line";
 import { seeWhatToShow } from "./asked-to-show";
-import { claimPracticeLine } from "./claim-line";
+import { claimPracticeLine, releasePracticeLine } from "./claim-line";
 import { claimSituation, keepSituation } from "./company-situation";
 import { deletePractice } from "./delete-practice";
 import { dropPracticeLine } from "./drop-line";
@@ -62,6 +62,7 @@ export const OWN_PRACTICE_CAPABILITIES: readonly OwnCapability[] = [
   openTry,
   readPracticeForModel,
   releasePracticeAnswer,
+  releasePracticeLine,
   savePracticeAnswer,
   savePracticeReview,
   seeColleaguePart,

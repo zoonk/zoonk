@@ -94,6 +94,7 @@ export const PRACTICE_OWN_CASES: Partial<Record<string, OwnCase>> = {
   },
   readPracticeForModel: aboutRun(),
   releasePracticeAnswer: aboutRun(() => ({ claimedAt: 0 })),
+  releasePracticeLine: aboutRun(() => ({ claimedAt: new Date(0), requestId: SAID_ID })),
   savePracticeAnswer: aboutRun(() => ({ requestId: SAID_ID, words: "Saturday." })),
   savePracticeReview: aboutRun(() => ({
     positions: [],
