@@ -14,6 +14,8 @@ import { looseRoutesIn, screenFailuresIn, sitesIn } from "./request-owners.mts";
 const OWNERS: Record<string, string> = {
   "DesignSystem/Characters/CharacterActor.swift: cueTask":
     "An animation cue the character plays, not a request.",
+  "Enter/EnterScreen.swift: flow":
+    "The way in, a stack of its own with no split: whoever closes it is signed in to nothing.",
   "Enter/SecondStepSheet.swift: checking, sending":
     "The second step's sheet: closing it answers whoever asked, and only a new code goes on.",
   "Features/Account/ProfileEditorView.swift: saving":

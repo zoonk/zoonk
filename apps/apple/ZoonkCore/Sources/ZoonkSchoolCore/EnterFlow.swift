@@ -34,6 +34,27 @@ public enum EnterProblem: Hashable, Sendable {
     wrong
 }
 
+extension EnterProblem: Error {
+  public init(_ error: any Error) {
+    guard let refusal = error as? SchoolRefusal else {
+      self = .failed
+      return
+    }
+
+    self =
+      switch (refusal.reason, refusal.code) {
+      case _ where refusal.isTooManyTries: .tooMany
+      case ("wrong", _), (_, "EMAIL_SIGN_IN_CODE_INVALID"): .wrong
+      case ("gone", _), (_, "EMAIL_SIGN_IN_CODE_EXPIRED"), (_, "EMAIL_SIGN_IN_CODE_LOCKED"): .gone
+      case ("unreadable", _): .invalidAddress
+      case ("cantReach", _): .phoneNotReached
+      case (_, "DISPOSABLE_EMAIL_NOT_ALLOWED"): .disposableEmail
+      case (_, "RATE_LIMIT_EXCEEDED"): .slowDown
+      default: .failed
+      }
+  }
+}
+
 /// The way in for the three. One request at a time, and leaving a step drops what it asked: a child
 /// who went back may have handed the tablet on, and a late answer signs nobody in.
 @MainActor
@@ -265,6 +286,8 @@ public final class EnterFlow {
 
   // MARK: A family
 
+  @ObservationIgnored private var asked: (address: String, attempt: UUID)?
+
   /// Which of the two ways a family's code goes, read as they open their door.
   public func readFamilyDoor() async {
     // Unanswered, it asks for an email, which every code can reach.
@@ -274,21 +297,11 @@ public final class EnterFlow {
   public func sendFamilyCode() {
     switch step {
     case .familyAddress:
-      let typed = Self.normalized(address)
-      let isEmail = Self.isEmailLike(typed)
-      let digits = typed.filter(\.isNumber).count
-
-      guard isEmail || digits >= 8 && !typed.contains("@") else {
-        problem = .invalidAddress
-        return
-      }
-
-      guard isEmail || takesPhones else {
-        problem = .phoneNotReached
-        return
-      }
-
-      sendFamilyCode(to: .typed(typed, attempt: UUID()))
+      let typed = address.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !typed.isEmpty else { return }
+      // The same address keeps its try, so an earlier code still on its way opens it too.
+      if asked?.address != typed { asked = (typed, UUID()) }
+      if let asked { sendFamilyCode(to: .typed(asked.address, attempt: asked.attempt)) }
     case .familyLink(let link): sendFamilyCode(to: .link(link))
     case .familyCode(let address, _): sendFamilyCode(to: address)
     default: break
@@ -406,6 +419,7 @@ public final class EnterFlow {
     }
   }
 
+  /// Something that isn't there is a wrong code, except where a link or a message led to it.
   private func problem(of error: any Error) -> EnterProblem {
     if case APIError.notFound = error {
       return switch step {
@@ -414,16 +428,7 @@ public final class EnterFlow {
       }
     }
 
-    guard let refusal = error as? SchoolRefusal else { return .failed }
-    if refusal.isTooManyTries { return .tooMany }
-
-    return switch (refusal.reason, refusal.code) {
-    case ("wrong", _), (_, "EMAIL_SIGN_IN_CODE_INVALID"): .wrong
-    case ("gone", _), (_, "EMAIL_SIGN_IN_CODE_EXPIRED"), (_, "EMAIL_SIGN_IN_CODE_LOCKED"): .gone
-    case (_, "DISPOSABLE_EMAIL_NOT_ALLOWED"): .disposableEmail
-    case (_, "RATE_LIMIT_EXCEEDED"): .slowDown
-    default: .failed
-    }
+    return EnterProblem(error)
   }
 
   private static func normalized(_ typed: String) -> String {

@@ -29,21 +29,46 @@ private struct SchoolWindow: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolSessions.self) private var sessions
   @Environment(\.scenePhase) private var scenePhase
+  /// Gone once somebody is in: what a child tapped is never there for the next.
+  @State private var flow: EnterFlow?
 
   var body: some View {
     Group {
-      if let person = sessions.current {
+      if let flow {
+        EnterScreen(flow: flow, close: sessions.current == nil ? nil : { self.flow = nil })
+      } else if let person = sessions.current {
         // One person's screens are theirs alone: when a phone changes hands nothing of the first
         // one's is left to draw or to go back to.
         PersonApp(person: person)
           .id(person.id)
       } else {
-        SignedOutScreen()
+        Color(.background).ignoresSafeArea()
       }
     }
-    .onChange(of: sessions.authenticatedSession) { dependencies.cache.followSession() }
+    .environment(\.imageLoader, dependencies.images)
+    .onChange(of: sessions.authenticatedSession, initial: true) { _, session in
+      dependencies.cache.followSession()
+      flow = session == nil ? newFlow() : nil
+    }
+    .onChange(of: flow?.hasJoined) { if flow?.hasJoined == true { flow = nil } }
     .onChange(of: scenePhase, initial: true) {
       if scenePhase == .active { Task { await sessions.askAgain() } }
     }
+    .task(id: scenePhase) { if scenePhase == .active { await dependencies.clock.run() } }
+    .onOpenURL(perform: open)
+    .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { $0.webpageURL.map(open) }
+  }
+
+  /// A card's square read by the phone's own camera. Every other address is the browser's: a
+  /// message's opens in it with no code, as long as the app has no page for one message.
+  private func open(_ url: URL) {
+    guard case .card(let held) = SchoolLink(url) else { return }
+    let flow = newFlow()
+    flow.open(.card(held))
+    self.flow = flow
+  }
+
+  private func newFlow() -> EnterFlow {
+    EnterFlow(waysIn: dependencies.waysIn, sessions: sessions)
   }
 }
