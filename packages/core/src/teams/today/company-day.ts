@@ -10,6 +10,7 @@ import { readToday } from "../people/_utils/read-today";
 import { comeBack } from "../people/away";
 import { endLastDays } from "../people/end-last-days";
 import { forgetWhoLeft } from "../people/forget-who-left";
+import { forgetProofs } from "../proof/forget-proofs";
 import { daysBetween } from "../work/_utils/days";
 import { notExcusedOn } from "../work/_utils/not-excused";
 import { GIVE_LOT } from "../work/give-lot";
@@ -45,10 +46,14 @@ export async function listCompaniesAtDawn(
     .map(({ closedAt, organizationId }) => ({ isClosed: closedAt !== null, organizationId }));
 }
 
-/** Whoever's last day passed is out, and what people did there goes 30 days after they left. */
+/**
+ * Whoever's last day passed is out, what people did there goes 30 days after they left, and so does each proof no law
+ * asks for anymore.
+ */
 export async function closeLastDays(company: OneCompany): Promise<void> {
   await endLastDays(company);
   await prisma.$transaction((tx) => forgetWhoLeft(tx, company));
+  await prisma.$transaction((tx) => forgetProofs(tx, company));
 }
 
 /** Whoever said they'd be back today is. */

@@ -62,7 +62,7 @@ describe("somebody who leaves", () => {
       status: "notFound",
     });
 
-    // Its code opens it for good, whoever left.
+    // Its code still opens it, whoever left.
     await expect(readCertificate(code)).resolves.toMatchObject({ code, title: "Refunds" });
   });
 

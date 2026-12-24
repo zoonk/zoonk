@@ -1,0 +1,125 @@
+import { randomUUID } from "node:crypto";
+import { del } from "@vercel/blob";
+import { type TeamsProof, prisma } from "@zoonk/db";
+import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { sheetOf } from "../_test-utils/files-of";
+import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { closeLastDays } from "../today/company-day";
+
+const NOW = new Date();
+const TODAY = toUTCMidnight(NOW);
+const daysAgo = (days: number) => new Date(TODAY.getTime() - days * MS_PER_DAY);
+
+const YESTERDAY = daysAgo(1);
+const TOMORROW = daysAgo(-1);
+
+describe("how long a proof is kept", () => {
+  let world: TeamsWorld;
+
+  beforeEach(async () => {
+    vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
+    world = await makeTeamsWorld();
+
+    // Paula left two months ago, and Noah last week.
+    await Promise.all([leave("former", daysAgo(60)), leave("noah", daysAgo(7))]);
+  });
+
+  const leave = (persona: Persona, leftOn: Date) =>
+    world.db.teamsPerson.updateMany({ data: { leftOn }, where: { id: world.people[persona].id } });
+
+  const prove = async (persona: Persona, attrs: Partial<TeamsProof> = {}) => {
+    const { lawFields: _, signature: __, ...data } = { lawFields: null, signature: null, ...attrs };
+
+    const { id } = await world.db.teamsProof.create({
+      data: {
+        code: randomUUID(),
+        doneOn: new Date("2020-03-20"),
+        personId: world.people[persona].id,
+        personName: "As it was",
+        source: "here",
+        title: "Heights",
+        ...data,
+      },
+    });
+
+    return id;
+  };
+
+  const readKept = async () => {
+    await closeLastDays({ now: NOW, organizationId: world.organizationId });
+    const kept = await world.db.teamsProof.findMany({ select: { id: true } });
+    return new Set(kept.map(({ id }) => id));
+  };
+
+  it("is its law's to say, to the day, whoever left, and one no law asks for goes with its person", async () => {
+    const asked = [
+      await prove("former", { keepUntil: TOMORROW }),
+      await prove("former", { keepUntil: TODAY, validUntil: YESTERDAY }),
+      await prove("nina", { keepUntil: TODAY, validUntil: YESTERDAY }),
+    ];
+
+    const here = [
+      await prove("nina"),
+      // It can still be undone, so what's theirs waits for them.
+      await prove("noah"),
+      // The law let go of the paper, and she's still trained: without it nobody could tell.
+      await prove("nina", { keepUntil: YESTERDAY }),
+      await prove("nina", { keepUntil: YESTERDAY, validUntil: TOMORROW }),
+    ];
+
+    await prove("former");
+    await prove("former", { keepUntil: YESTERDAY, validUntil: TOMORROW });
+    await prove("nina", { keepUntil: YESTERDAY, validUntil: YESTERDAY });
+
+    await expect(readKept()).resolves.toStrictEqual(new Set([...asked, ...here]));
+    await expect(readKept()).resolves.toStrictEqual(new Set([...asked, ...here]));
+  });
+
+  it("stays with somebody who left and works there again, on the list twice", async () => {
+    const { db, people } = world;
+    const old = await prove("former");
+
+    await db.teamsPerson.create({
+      data: { approvedAt: NOW, name: "Paula Reyes", userId: people.former.userId },
+    });
+
+    await expect(readKept()).resolves.toStrictEqual(new Set([old]));
+  });
+
+  it("goes with every record it took the place of, and never lets a wrong one stand again", async () => {
+    const over = { keepUntil: YESTERDAY, validUntil: YESTERDAY };
+    const wrong = await prove("nina", { ...over, validUntil: TOMORROW });
+    const middle = await prove("nina", { ...over, correctsId: wrong });
+    await prove("nina", { ...over, correctsId: middle });
+
+    const first = await prove("nina", over);
+    const now = await prove("nina", { correctsId: first, keepUntil: TOMORROW });
+
+    await expect(readKept()).resolves.toStrictEqual(new Set([first, now]));
+  });
+
+  it("takes the photo of a sheet with the last record that stands on it, and what they had signed", async () => {
+    const { db, organizationId, refunds } = world;
+    const [shared, alone] = [sheetOf(organizationId), sheetOf(organizationId)];
+    const workId = refunds.workOf("nina");
+    const over = { keepUntil: YESTERDAY, validUntil: YESTERDAY };
+
+    await db.teamsWork.updateMany({
+      data: { doneOn: NOW, signature: { sheet: { at: NOW.toISOString(), fileUrl: alone } } },
+      where: { id: workId },
+    });
+
+    await prove("nina", { ...over, fileUrl: alone, workId });
+    await prove("nina", { ...over, fileUrl: shared });
+    await prove("marcus", { fileUrl: shared, keepUntil: TOMORROW });
+    await readKept();
+
+    expect(vi.mocked(del).mock.calls.map(([files]) => files)).toStrictEqual([[alone]]);
+
+    await expect(prisma.teamsWork.findUnique({ where: { id: workId } })).resolves.toMatchObject({
+      doneOn: toUTCMidnight(NOW),
+      signature: null,
+    });
+  });
+});

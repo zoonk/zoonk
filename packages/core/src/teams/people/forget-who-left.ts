@@ -1,35 +1,47 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { systemDb } from "../access/system-db";
+import { type SystemDb, systemDb } from "../access/system-db";
 import { addDays } from "../work/_utils/days";
 import { readToday } from "./_utils/read-today";
 
 /** A removal can be undone for this long, and what's theirs waits for them until then. */
 const KEPT_DAYS = 30;
 
+/** Everybody ever on the list, by whether they work there, may still come back to what's theirs, or are gone. */
+export async function findWhoIsGone(
+  db: SystemDb,
+  now: Date,
+): Promise<{ gone: { id: string; userId: string | null }[]; kept: { id: string }[] }> {
+  const [people, { today }] = await Promise.all([
+    db.teamsPerson.findMany({ select: { id: true, leftOn: true, userId: true } }),
+    readToday(db, now),
+  ]);
+
+  const before = addDays(today, -KEPT_DAYS);
+  const staying = people.filter(({ leftOn }) => !leftOn || leftOn >= before);
+  // Whoever left and joined again later is on the list twice, with one account.
+  const accounts = new Set(staying.flatMap(({ userId }) => userId ?? []));
+
+  const isGone = ({ leftOn, userId }: (typeof people)[number]) =>
+    leftOn !== null && leftOn < before && !(userId && accounts.has(userId));
+
+  return {
+    gone: people.filter((person) => isGone(person)),
+    kept: people.filter((person) => !isGone(person)),
+  };
+}
+
 /**
  * What somebody answered and practiced at a company goes 30 days after they left it. What the company knows of
- * them stays: their finished works, and each proof until its own day.
+ * them stays: their finished works, and each proof for as long as a law asks for it.
  */
 export async function forgetWhoLeft(
   tx: TransactionClient,
   { now, organizationId }: { now: Date; organizationId: string },
 ): Promise<number> {
   const db = systemDb(tx, organizationId);
-
-  const people = await db.teamsPerson.findMany({
-    select: { leftOn: true, userId: true },
-    where: { userId: { not: null } },
-  });
-
-  const { today } = await readToday(db, now);
-  const before = addDays(today, -KEPT_DAYS);
-
-  const kept = new Set(
-    people.filter(({ leftOn }) => !leftOn || leftOn >= before).map(({ userId }) => userId),
-  );
-
-  const userIds = people.flatMap(({ userId }) => (userId && !kept.has(userId) ? [userId] : []));
+  const { gone } = await findWhoIsGone(db, now);
+  const userIds = gone.flatMap(({ userId }) => userId ?? []);
 
   const [parts, runs] = await Promise.all([
     db.teamsOwnPart.deleteMany({ where: { userId: { in: userIds } } }),

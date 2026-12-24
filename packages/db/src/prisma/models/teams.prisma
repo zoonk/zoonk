@@ -713,7 +713,7 @@ model TeamsProof {
   id              String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
   organizationId  String           @map("organization_id") @db.Uuid
   company         TeamsCompany     @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
-  /// Printed on the certificate. Its page says it's real, for good.
+  /// Printed on the certificate. Its page says it's real, for as long as the record is kept.
   code            String           @unique
   source          TeamsProofSource
   personId        String           @map("person_id") @db.Uuid
@@ -755,7 +755,8 @@ model TeamsProof {
   confirmedBy     String?          @map("confirmed_by")
   /// When it has to be done again. Null: never.
   validUntil      DateTime?        @map("valid_until") @db.Date
-  /// How long its law wants it kept. Null: it goes when the person does.
+  /// The last day its law wants it kept. Null: it goes with the person, 30 days after they left. The company's
+  /// morning deletes it, but for one that's still good while they work there.
   keepUntil       DateTime?        @map("keep_until") @db.Date
   /// The list it came in with, which can be undone for 30 days.
   importId        String?          @map("import_id") @db.Uuid
