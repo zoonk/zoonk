@@ -58,6 +58,12 @@ test("somebody opens a company from the first page, and a colleague comes in by 
     page.getByRole("heading", { name: "Your team needs to calm angry customers" }),
   ).toBeVisible();
 
+  await page.getByRole("link", { name: "Get it ready" }).click();
+
+  await expect(page.getByRole("textbox", { name: "Our team needs to" })).toHaveValue(
+    "calm angry customers",
+  );
+
   await startPaying(name);
 
   await page.goto(`/c/${address}/people/link`);
