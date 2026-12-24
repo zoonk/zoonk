@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
+import { byName } from "../people/_utils/by-name";
 import { isAwayOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { getProofFile } from "../proof/_utils/proof-file";
@@ -141,7 +142,7 @@ export const seePerson = defineTeamsRead({
         title: proof.title,
         validUntil: proof.validUntil,
       })),
-      groups: person.groups.map(({ group }) => group),
+      groups: person.groups.map(({ group }) => group).toSorted(byName),
       hasMonth: works.some(({ assignment }) => assignment.pathId !== null),
       id: person.id,
       isAway: isAwayOn(today, person),

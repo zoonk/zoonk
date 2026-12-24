@@ -48,8 +48,8 @@ export async function SettingsList({ company }: { company: MyCompany }) {
         [COMPANY_FACTS_PATH]: company.name,
         [ROLES_PATH]: t({
           description: "Beside a setting: how many people run a company's training and lead teams.",
-          message: "{runs} run it, {leads} lead",
-          values: { leads: String(count("leads")), runs: String(count("runs") + count("owns")) },
+          message: "{runs, number} run it, {leads, number} lead",
+          values: { leads: count("leads"), runs: count("runs") + count("owns") },
         }),
       }}
       company={company}

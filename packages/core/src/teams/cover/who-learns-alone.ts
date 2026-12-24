@@ -3,6 +3,7 @@ import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
+import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
 
 const whoSchema = z.enum(["everyone", "someGroups", "nobody"]);
@@ -11,13 +12,10 @@ const MAX_GROUPS = 500;
 async function read(db: Pick<CompanyDb, "teamsCompany" | "teamsGroup">) {
   const [{ ownCourses }, groups] = await Promise.all([
     db.teamsCompany.findFirstOrThrow({ select: { ownCourses: true } }),
-    db.teamsGroup.findMany({
-      orderBy: [{ name: "asc" }, { id: "asc" }],
-      select: { hasOwnCourses: true, id: true, name: true },
-    }),
+    db.teamsGroup.findMany({ select: { hasOwnCourses: true, id: true, name: true } }),
   ]);
 
-  return { groups, who: ownCourses };
+  return { groups: groups.toSorted(byName), who: ownCourses };
 }
 
 function toHistory({ groups, who }: Awaited<ReturnType<typeof read>>) {

@@ -4,6 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { byName } from "../people/_utils/by-name";
 import { addMonths } from "../work/_utils/days";
 import { toState, workStateSchema } from "./_utils/work-state";
 
@@ -96,7 +97,7 @@ export const listEverythingGiven = defineTeamsRead({
             {
               doneOn: work.doneOn,
               dueOn: work.dueOn,
-              groups: (teamsOf.get(person.id) ?? []).map(({ name }) => name).toSorted(),
+              groups: (teamsOf.get(person.id) ?? []).toSorted(byName).map(({ name }) => name),
               name: person.name,
               number: person.number,
               passed: work.result,

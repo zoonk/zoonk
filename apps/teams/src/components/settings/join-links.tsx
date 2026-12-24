@@ -60,9 +60,9 @@ export function JoinLinks({ company, links }: { company: string; links: JoinLink
               </ListRowIcon>
               <ListRowContent>
                 <ListRowTitle>
-                  {t("{joined} of {people} joined", {
-                    joined: String(joined),
-                    people: String(maxPeople ?? joined),
+                  {t("{joined, number} of {people, number} joined", {
+                    joined,
+                    people: maxPeople ?? joined,
                   })}
                 </ListRowTitle>
                 <ListRowDescription>

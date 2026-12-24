@@ -1,6 +1,6 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { SendLink } from "@/components/people/send-link";
-import { StepPage } from "@/components/steps/step-page";
+import { StepSkeleton } from "@/components/steps/step-page";
 import { getMyCompany } from "@/lib/my-company";
 import { getGroups } from "@/lib/reads";
 import { type Metadata } from "next";
@@ -34,7 +34,7 @@ async function Link({ params }: Pick<Props, "params">) {
 
 export default function SendLinkPage({ params }: Props) {
   return (
-    <Suspense fallback={<StepPage title="" />}>
+    <Suspense fallback={<StepSkeleton />}>
       <Link params={params} />
     </Suspense>
   );

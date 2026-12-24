@@ -4,9 +4,8 @@ import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { giveAndTell } from "../giving/give-and-tell";
 import { GIVE_LOT } from "../work/give-lot";
+import { byName } from "./_utils/by-name";
 import { readToday } from "./_utils/read-today";
-
-const BY_NAME = [{ name: "asc" as const }, { id: "asc" as const }];
 
 const MOST_GROUPS = 50;
 /** More names than these are a number in the history. */
@@ -29,7 +28,10 @@ function listComing({ add, leads = [] }: GroupChange): string[] {
 }
 
 function namesOf(rows: readonly { id: string; name: string }[], ids: readonly string[]): string[] {
-  return rows.filter(({ id }) => ids.includes(id)).map(({ name }) => name);
+  return rows
+    .filter(({ id }) => ids.includes(id))
+    .toSorted(byName)
+    .map(({ name }) => name);
 }
 
 /** Every team somebody comes into and every one they go out of, as pairs of a team and a person. */
@@ -65,8 +67,8 @@ export const changeGroupPeople = defineTeamsChange({
     }
 
     const [found, people, held, { today }] = await Promise.all([
-      db.teamsGroup.findMany({ orderBy: BY_NAME, where: { id: { in: groupIds } } }),
-      db.teamsPerson.findMany({ orderBy: BY_NAME, where: { id: { in: personIds } } }),
+      db.teamsGroup.findMany({ where: { id: { in: groupIds } } }),
+      db.teamsPerson.findMany({ where: { id: { in: personIds } } }),
       db.teamsGroupPerson.findMany({ where: { groupId: { in: groupIds } } }),
       readToday(db, now),
     ]);

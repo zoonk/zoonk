@@ -1,4 +1,6 @@
 import { PageSubtitle } from "@zoonk/learn/_components/page";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
+import { PendingTitle } from "@zoonk/learn/shell/place-page";
 import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
 import { PageTitle } from "@zoonk/ui/components/page-top";
 import { SiteLogo } from "@zoonk/ui/components/site-logo";
@@ -67,5 +69,14 @@ export function StepPage({
       </main>
       {bar}
     </div>
+  );
+}
+
+/** A step on its way: grey where its title and what it asks go, so a press never leads to an empty page. */
+export function StepSkeleton() {
+  return (
+    <StepPage title={<PendingTitle />}>
+      <RowsSkeleton />
+    </StepPage>
   );
 }
