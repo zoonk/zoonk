@@ -42,6 +42,8 @@ type Changed<Output> = {
   aboutId?: string | null;
   after: HistoryFields | null;
   before: HistoryFields | null;
+  /** It was so already, by somebody else's press, so the history has its line. */
+  isRepeat?: boolean;
   output: Output;
 };
 

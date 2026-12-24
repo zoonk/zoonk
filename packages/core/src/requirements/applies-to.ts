@@ -10,7 +10,8 @@ type Headcount = NonNullable<RequirementCondition["people"]>["at"];
 /** A fact left out isn't known. */
 export type RequirementFacts = Pick<RequirementCondition, "work"> & {
   company?: Partial<Record<CompanyFact, boolean>>;
-  people?: Partial<Record<Headcount, number>>;
+  /** `atLeast`: how many we counted at a company that never said its size, which may have more. */
+  people?: Partial<Record<Headcount | "atLeast", number>>;
   place: RequirementPlace;
   riskGrade?: number;
   /** Left out, the question is whether it reaches anybody in the company. */
@@ -90,6 +91,17 @@ function decideHeadcount(
 
   if (known !== undefined) {
     return isWithin({ max, min }, known);
+  }
+
+  const counted = at === "company" ? (people.atLeast ?? 0) : 0;
+
+  if (counted > max) {
+    return false;
+  }
+
+  // However many more there are, it has started and never stops.
+  if (counted >= min && max === Infinity) {
+    return true;
   }
 
   const most = people.company ?? Infinity;

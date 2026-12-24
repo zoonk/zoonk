@@ -350,19 +350,21 @@ export function planList({
 
   const found = new Set(matched.flatMap((match) => (match.known ? [match.known.id] : [])));
 
-  const changes = matched.flatMap((match) =>
-    match.known
-      ? [
-          findChange(
-            withoutIdsOf(
-              match.person,
-              known.filter(({ id }) => id !== match.known?.id),
-            ),
-            match.known,
-          ),
-        ]
-      : [],
-  );
+  const linesOf = new Map<KnownPerson, PlannedPerson>();
+
+  // Two lines somebody said are the same person: whatever the later one says is so.
+  for (const { known: person, person: line } of matched) {
+    if (person) {
+      const earlier = linesOf.get(person) ?? line;
+      const teams = line.teams.length > 0 ? line.teams : earlier.teams;
+      linesOf.set(person, { ...merge(line, earlier), name: line.name, teams });
+    }
+  }
+
+  const changes = [...linesOf].map(([person, line]) => {
+    const others = known.filter((other) => other !== person);
+    return findChange(withoutIdsOf(line, others), person);
+  });
 
   const changed = changes.filter(
     ({ after, teams }) => Object.keys(after).length > 0 || teams.length > 0,

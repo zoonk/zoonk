@@ -24,12 +24,16 @@ const lawFactsSchema = z.object({
 
 export type LawFacts = z.output<typeof lawFactsSchema>;
 
-/** How many work there, for a law that starts at a size. Null: nobody said, and only whoever opened it is in. */
-type WithHeadcount = { headcount: number | null };
+type WithHeadcount = {
+  /** How many work there, to show it. Null: nobody said, and only whoever opened it is in. */
+  headcount: number | null;
+  /** How many are on its list. */
+  team: number;
+};
 
 export type PlacedCompany = Pick<
   TeamsCompany,
-  "city" | "country" | "lawFacts" | "region" | "work"
+  "city" | "country" | "lawFacts" | "region" | "size" | "work"
 > &
   WithHeadcount;
 
@@ -47,7 +51,7 @@ export async function readPlacedCompany(
   db: CountsTeam & { teamsCompany: TeamsReads<"TeamsCompany"> },
 ): Promise<TeamsCompany & WithHeadcount> {
   const [company, team] = await Promise.all([db.teamsCompany.findFirstOrThrow(), db.countTeam()]);
-  return { ...company, headcount: toHeadcount({ size: company.size, team }) };
+  return { ...company, headcount: toHeadcount({ size: company.size, team }), team };
 }
 
 export function readLawFacts({ lawFacts }: Pick<TeamsCompany, "lawFacts">): LawFacts {
@@ -76,15 +80,18 @@ function toCity(typed: string): string {
   return CITY_NAMES[name.trim().toLowerCase()] ?? typed;
 }
 
-/** What a company said of itself, as a law's card asks it. */
+/** What a company said of itself, as a law's card asks it. A size nobody typed is only what we counted, or more. */
 export function toRequirementFacts(company: PlacedCompany): RequirementFacts {
-  const { city, country, headcount, region } = company;
+  const { city, country, region, size, team } = company;
   const { company: facts, people, riskGrade, saidWork } = readLawFacts(company);
   const work = company.work.filter((kind) => isKindOfWork(kind));
 
   return {
     company: facts,
-    people: { ...people, ...(headcount !== null && { company: headcount }) },
+    people: {
+      ...people,
+      ...(size === null ? { atLeast: team } : { company: Math.max(size, team) }),
+    },
     place: { country, ...(city && { city: toCity(city) }), ...(region && { region }) },
     riskGrade,
     ...((work.length > 0 || saidWork) && { work }),

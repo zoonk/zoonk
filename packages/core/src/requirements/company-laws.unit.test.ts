@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type RequirementFacts } from "./applies-to";
+import { type RequirementFacts, decideConditions } from "./applies-to";
 import { getNextLawQuestion, listCompanyLaws } from "./company-laws";
 import { getLawQuestionKey } from "./law-question-key";
 
@@ -93,6 +93,34 @@ describe(listCompanyLaws, () => {
     expect(laws.find(({ card }) => card.id === "br-harassment")?.isUnsure).toBe(true);
     expect(laws.find(({ card }) => card.id === "br-machines")?.isUnsure).toBe(false);
     expect(laws.some(({ card }) => card.id === "br-call-center")).toBe(false);
+  });
+});
+
+/** What Spain asks of a company of this size, and whether it's asked how big it is. */
+function askInSpain(people: RequirementFacts["people"]) {
+  const facts = { people, place: { country: "ES" }, work: [] };
+  const law = listCompanyLaws(facts).find(({ card }) => card.id === "es-lgbti-equality");
+
+  return {
+    isAsked: listQuestions(facts, () => null).includes("people:company"),
+    law: law && (law.isUnsure ? "unsure" : "sure"),
+  };
+}
+
+describe("a size nobody typed", () => {
+  it("is at least how many are there, and asked while more of them would change the list", () => {
+    expect(askInSpain({ atLeast: 5 })).toStrictEqual({ isAsked: true, law: "unsure" });
+    expect(askInSpain({ atLeast: 51 })).toStrictEqual({ isAsked: false, law: "sure" });
+    expect(askInSpain({ company: 5 })).toStrictEqual({ isAsked: false, law: undefined });
+  });
+
+  it("goes past where something stops, and is never known to be under it", () => {
+    const small = [{ people: { at: "company" as const, max: 14 } }];
+
+    const reach = (atLeast: number) =>
+      decideConditions(small, { people: { atLeast }, place: { country: "US" } }).reaches;
+
+    expect([5, 14, 15].map((atLeast) => reach(atLeast))).toStrictEqual(["maybe", "maybe", "no"]);
   });
 });
 

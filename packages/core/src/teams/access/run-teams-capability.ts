@@ -121,7 +121,11 @@ export async function saveTeamsChange(
   const db = await openDoor(tx, { actor, reach: capability.reach });
   const changed = await prepared.run({ actor, db, now: new Date(), tx });
   const data = capability.output.parse(changed.output);
-  await writeTeamsHistory(tx, { actor, entry: { ...changed, what: capability.name } });
+
+  if (!changed.isRepeat) {
+    await writeTeamsHistory(tx, { actor, entry: { ...changed, what: capability.name } });
+  }
+
   return { data, status: "ready" };
 }
 

@@ -368,6 +368,31 @@ describe("somebody who comes and goes", () => {
     await expect(readTheirs()).resolves.toStrictEqual(before);
   });
 
+  it("gives a team both its leads back whoever is back first, and the history says each once", async () => {
+    const { db, groupId, people } = world;
+    const support = groupId("Support");
+    const both = [people.leo.id, people.marcus.id];
+    await run(changeGroupPeople, { groups: [{ groupId: support, leads: both }] });
+
+    for (const capability of [takeOutPerson, bringBackPerson]) {
+      for (const personId of both) {
+        // oxlint-disable-next-line no-await-in-loop -- One press after another, in the order they left.
+        await run(capability, { personId });
+      }
+    }
+
+    // Somebody else had the list open too.
+    await expect(
+      run(bringBackPerson, { personId: people.leo.id }, "victor"),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    const leads = await db.teamsGroupPerson.findMany({ where: { groupId: support, leads: true } });
+    const said = await db.teamsHistory.count({ where: { what: "bringBackPerson" } });
+
+    expect(new Set(leads.map(({ personId }) => personId))).toStrictEqual(new Set(both));
+    expect(said).toBe(2);
+  });
+
   it("keeps what somebody chose while they were out, and an owner's role for an owner to give", async () => {
     const { db, groupId, people, refunds } = world;
     const leo = people.leo.id;
