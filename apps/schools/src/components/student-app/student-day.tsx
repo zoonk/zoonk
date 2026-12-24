@@ -57,7 +57,7 @@ export function StudentDay({
   const testEnd = (item: DayItem) => {
     if (item.isAgain) {
       return t({
-        description: "[button] Takes a test they already handed in once more.",
+        description: "Takes a test they already handed in once more.",
         message: "Try again",
       });
     }

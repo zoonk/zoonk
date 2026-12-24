@@ -252,7 +252,7 @@ function StartTest({ assignmentId, test }: { assignmentId: string; test: TestToT
             <TaskActionLabel>
               {isAgain
                 ? t({
-                    description: "[button] Takes a test they already handed in once more.",
+                    description: "Takes a test they already handed in once more.",
                     message: "Try again",
                   })
                 : t({

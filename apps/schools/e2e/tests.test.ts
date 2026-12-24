@@ -1,4 +1,5 @@
 import { type Page } from "@playwright/test";
+import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { signInStudent } from "./student";
@@ -92,7 +93,7 @@ test("a set printed for the class is read back from a scanner's file, every shee
   );
 });
 
-test("a student's answers outlive a lost connection and a closed page, and reach the teacher", async ({
+test("a student's answers outlive a lost connection, a closed page and a session that ended, and reach the teacher", async ({
   baseURL,
   browser,
   context,
@@ -107,13 +108,11 @@ test("a student's answers outlive a lost connection and a closed page, and reach
   await expect(page.getByRole("button", { exact: true, name: "Give it" })).toBeHidden();
 
   const tablet = await browser.newContext({ baseURL });
+  const personId = enrollments[0]?.personId ?? "";
+  await signInStudent({ baseURL, context: tablet, personId, schoolId });
 
-  await signInStudent({
-    baseURL,
-    context: tablet,
-    personId: enrollments[0]?.personId ?? "",
-    schoolId,
-  });
+  const moveSessionEnd = (day: string) =>
+    prisma.schoolSession.updateMany({ data: { endsAt: new Date(day) }, where: { personId } });
 
   const student = await tablet.newPage();
   await student.goto(`/test/${assignmentId}`);
@@ -140,7 +139,18 @@ test("a student's answers outlive a lost connection and a closed page, and reach
 
   await expect(answer).not.toBeChecked();
 
+  // Their session ends on the last question, and what they say then waits for them.
+  await moveSessionEnd("2020-01-01");
   await answer.click();
+
+  await expect(again.getByRole("heading", { name: "Log in to continue" })).toBeVisible();
+  await expect(again.getByText("Your answers are safe on this device.")).toBeVisible();
+
+  await moveSessionEnd("2099-01-01");
+  await again.goto(`/test/${assignmentId}`);
+
+  await expect(answer).toBeChecked();
+
   await again.getByRole("button", { exact: true, name: "Next" }).click();
 
   await expect(again.getByText("Every question has an answer")).toBeVisible();
