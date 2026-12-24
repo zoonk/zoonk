@@ -168,7 +168,7 @@ export function TermTable({
       (scale) =>
         scale.kind === "levels" &&
         scale.levels.some(({ label }) =>
-          Object.values(label).some((words) => words.length > LONGEST_LETTERS),
+          Object.values(label).some((text) => text.length > LONGEST_LETTERS),
         ),
     );
 
