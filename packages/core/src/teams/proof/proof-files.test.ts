@@ -3,7 +3,7 @@ import { readCertificatePhoto } from "@zoonk/ai/tasks/teams/read-certificate-pho
 import { prisma } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { certificateOf, sheetOf } from "../_test-utils/files-of";
-import { readMonth, startPaying } from "../_test-utils/paying-team";
+import { readMonth, setMoney, startPaying } from "../_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { systemDb } from "../access/system-db";
 import { keepSentFile, storeProofFile } from "./proof-files";
@@ -20,6 +20,7 @@ describe("the photo of a sheet or a certificate", () => {
 
   beforeEach(async () => {
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
+    await setMoney();
     world = await makeTeamsWorld();
   });
 
@@ -90,12 +91,13 @@ describe("the photo of a sheet or a certificate", () => {
   });
 
   it("that can’t be opened costs the company nothing, and sets nothing aside", async () => {
-    await startPaying(world);
-    const { organizationId } = world;
-    const url = certificateOf({ organizationId, personId: world.people.nina.id });
+    const paying = await makeTeamsWorld({ isPaid: false });
+    await startPaying(paying);
+    const { address, organizationId } = paying;
+    const url = certificateOf({ organizationId, personId: paying.people.nina.id });
 
     await expect(
-      world.as("nina", () => readMyCertificatePhoto({ company: company(), url })),
+      paying.as("nina", () => readMyCertificatePhoto({ company: address, url })),
     ).resolves.toStrictEqual({ reason: "notRead", status: "refused" });
 
     await expect(readMonth(organizationId)).resolves.toMatchObject({
