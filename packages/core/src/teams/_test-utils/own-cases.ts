@@ -103,6 +103,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     }),
     isAboutTheirs: true,
   },
+  startHelp: aboutLesson(() => ({ requestId: randomUUID(), stepId: null, version: 1 })),
   startLanguage: {
     input: ({ languageOf }, persona) => ({ workId: languageOf(persona) }),
     isAboutTheirs: true,

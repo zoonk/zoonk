@@ -1,4 +1,5 @@
 import "server-only";
+import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { type TeamsPerson } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -121,7 +122,8 @@ export const previewGiving = defineTeamsRead({
   name: "previewGiving",
   needs: "leads",
   output: z.object({
-    currency: z.string().nullable(),
+    /** What its bill is in, or will be. */
+    currency: z.string(),
     /** Every language they read, with what's ready. Empty when what's given has no language. */
     languages: z.array(languageSchema),
     /** Who gets something new. */
@@ -138,7 +140,7 @@ export const previewGiving = defineTeamsRead({
     const [people, company, editions, channels] = await Promise.all([
       db.teamsPerson.findMany({ select: { id: true, language: true }, where: reachedWhere(to) }),
       db.teamsCompany.findFirstOrThrow({
-        select: { callsOn: true, chatsOn: true, currency: true, languages: true },
+        select: { callsOn: true, chatsOn: true, country: true, currency: true, languages: true },
       }),
       what.kind === "training"
         ? db.teamsEdition.findMany({ where: { trainingId: what.trainingId } })
@@ -162,7 +164,7 @@ export const previewGiving = defineTeamsRead({
     const having = await countHaving(db, { people, what });
 
     return {
-      currency: company.currency,
+      currency: company.currency ?? getBillCurrency(company.country),
       languages:
         editions.length === 0
           ? []

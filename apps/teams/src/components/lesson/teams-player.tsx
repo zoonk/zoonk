@@ -11,18 +11,27 @@ import { VisitChoicesProvider } from "@zoonk/player/preview/visit-choices";
 import { useExtracted } from "next-intl";
 import { useMemo } from "react";
 
+const CALM = { showsStreak: false };
+const STRICT = { ...CALM, asksEverything: true };
+
 /**
  * The shared player as a company's pages play it: no days in a row, and what somebody can't do now, such as
  * listen, lasts one visit. Every way out leads to `exit`; the other routes are never shown.
  */
 export function TeamsPlayer({
+  asksEverything = false,
   exit,
   slots,
   ...props
 }: Omit<
   LessonPlayerProviderProps,
-  "children" | "linkComponent" | "routes" | "showsStreak" | "slots" | "soundsEnabled"
-> & { exit: string; slots: Pick<NonNullable<LessonPlayerProviderProps["slots"]>, "completion"> }) {
+  "children" | "linkComponent" | "routes" | "rules" | "slots" | "soundsEnabled"
+> & {
+  /** A law's course or a check: nothing in it is skipped. */
+  asksEverything?: boolean;
+  exit: string;
+  slots: Pick<NonNullable<LessonPlayerProviderProps["slots"]>, "completion">;
+}) {
   const t = useExtracted();
 
   const uncheckedReason = t({
@@ -55,7 +64,7 @@ export function TeamsPlayer({
           {...props}
           linkComponent={TeamsLink}
           routes={routes}
-          showsStreak={false}
+          rules={asksEverything ? STRICT : CALM}
           slots={allSlots}
           soundsEnabled
         >

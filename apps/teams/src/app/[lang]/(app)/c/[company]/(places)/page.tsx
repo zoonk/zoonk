@@ -1,7 +1,9 @@
 import { CompanyRootPage } from "@/components/app/company-page";
 import { DayOne } from "@/components/company/day-one";
-import { MyToday } from "@/components/today/my-today";
+import { Home } from "@/components/results/home";
+import { MyToday, MyTodayAfterHome } from "@/components/today/my-today";
 import { getOffer } from "@/lib/billing";
+import { getHome } from "@/lib/lead-reads";
 import { getMyPlace } from "@/lib/my-company";
 import { getToday } from "@/lib/my-learning";
 import { hasSettings } from "@/lib/places";
@@ -39,6 +41,10 @@ async function Title({ params }: Pick<Props, "params">) {
     : t("Today");
 }
 
+/**
+ * A new company's first day, then what waits for whoever runs it, and what was given to them after that, like
+ * everybody's.
+ */
 async function Today({ params }: Pick<Props, "params">) {
   const { company, day } = await readDayOne(params);
 
@@ -46,14 +52,29 @@ async function Today({ params }: Pick<Props, "params">) {
     return <DayOne company={company} day={day} offer={await getOffer(params)} />;
   }
 
-  const { address, name } = company;
-  const seen = await getToday(address);
+  const { address, name, role } = company;
+  const runs = role === "runs" || role === "owns";
+  const [home, mine] = await Promise.all([runs ? getHome(address) : null, getToday(address)]);
 
-  if (seen.status !== "ready") {
+  if (mine.status !== "ready" || (home && home.status !== "ready")) {
     notFound();
   }
 
-  return <MyToday company={address} companyName={name} {...seen.data} />;
+  if (!home) {
+    return <MyToday company={address} companyName={name} {...mine.data} />;
+  }
+
+  return (
+    <>
+      <Home company={address} {...home.data} />
+      <MyTodayAfterHome
+        company={address}
+        companyName={name}
+        isEmpty={home.data.decisions.length === 0 && !home.data.newPeople}
+        {...mine.data}
+      />
+    </>
+  );
 }
 
 export default function TodayPage({ params }: Props) {

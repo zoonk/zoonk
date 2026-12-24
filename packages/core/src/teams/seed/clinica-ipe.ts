@@ -1,4 +1,6 @@
 import "server-only";
+import { type PracticePage } from "@zoonk/ai/tasks/practice/practice-page";
+import { hashPage } from "../../practice/situations";
 import { type SeededCompany, writeCompany } from "./write-company";
 
 const at = (name: string) => `ipe-${name}@zoonk.test`;
@@ -30,16 +32,39 @@ const CLINICA_IPE: SeededCompany = {
   work: [],
 };
 
-const DONA_CELIA = {
+const DONA_CELIA: PracticePage = {
   goals: ["Descobrir o motivo", "Oferecer outro horário", "Sair com um dia marcado"],
-  happened: "Dona Célia ligou para desmarcar a consulta de terça.",
-  hides: "Tem medo do tratamento de canal e vergonha de dizer.",
-  limit: "Se for apressada duas vezes, ela desliga.",
-  offers: "Quinta às 10h ou sexta às 15h. A primeira conversa é só conversa.",
+  offer: "Quinta às 10h ou sexta às 15h. A primeira conversa é só conversa, sem tratamento.",
+  opening: "Oi, aqui é a Célia. Quero desmarcar minha consulta de terça.",
+  person: {
+    about: "educada, com pressa de desligar",
+    age: 67,
+    gender: "woman",
+    name: "Dona Célia",
+    relation: "paciente da clínica",
+  },
+  secrets: [
+    {
+      cues: [
+        { moment: "A ligação começa", reply: "Educada e rápida. Quer desligar logo" },
+        { moment: "Perguntam o motivo", reply: "Tem medo do tratamento de canal" },
+        { moment: "Só oferecem outro dia", reply: "“Depois eu ligo, tá?”" },
+        { moment: "Dizem que é só uma conversa", reply: "Aceita a quinta às 10h" },
+        { moment: "Apressam a ligação", reply: "Desliga" },
+      ],
+      hides: "Tem medo do tratamento de canal e vergonha de dizer.",
+      limit: "Marca outro dia se ouvir que a primeira consulta é só uma conversa.",
+    },
+  ],
+  starts: "listening",
+  story: "Dona Célia ligou para desmarcar a consulta de terça.",
+  title: "Dona Célia quer desmarcar",
   wants: "Desmarcar sem ter que explicar.",
-  who: "Dona Célia, 67, educada, com pressa de desligar",
-  worse: "Ouvir que já desmarcou antes.",
+  worse: ["Ouvir que já desmarcou antes", "Ser apressada"],
 };
+
+/** What our own test says of a page people may practice. */
+const PASSED = { problems: [], wins: { good: 10, lazy: 0, rude: 0 } };
 
 export async function seedClinicaIpe(now: Date): Promise<void> {
   const ipe = await writeCompany(CLINICA_IPE, { now });
@@ -55,7 +80,9 @@ export async function seedClinicaIpe(now: Date): Promise<void> {
       language: "pt",
       page: DONA_CELIA,
       state: "ready",
-      title: "Dona Célia quer desmarcar",
+      test: PASSED,
+      testedHash: hashPage(DONA_CELIA),
+      title: DONA_CELIA.title,
     },
   });
 

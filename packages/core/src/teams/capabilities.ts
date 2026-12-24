@@ -33,6 +33,7 @@ import { type OwnCapability, type TeamsCapability } from "./access/define-teams-
 import { changeCompanySettings, readCompanySettings } from "./company/change-company";
 import { seeDayOne } from "./company/day-one";
 import { give } from "./giving/give";
+import { listGiveable } from "./giving/list-giveable";
 import { listTargets, previewGiving } from "./giving/preview-giving";
 import { seeGroup } from "./giving/see-group";
 import { stopGiving } from "./giving/stop-giving";
@@ -41,6 +42,7 @@ import { applyPeopleList } from "./joining/apply-people-list";
 import { listJoinLinks, makeJoinLink, stopJoinLink } from "./joining/join-links";
 import { listPeopleLists, readPeopleList, startPeopleList } from "./joining/people-list";
 import { undoPeopleList } from "./joining/undo-people-list";
+import { startHelp } from "./lessons/ask-help";
 import { countAlone } from "./lessons/count-alone";
 import { finishLesson } from "./lessons/finish-lesson";
 import { answerLesson, keepClock, keepPlace, openLesson } from "./lessons/play-lesson";
@@ -134,6 +136,7 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   excusePerson,
   give,
   listEverythingGiven,
+  listGiveable,
   listGroups,
   listJoinLinks,
   listPaidMinutes,
@@ -239,6 +242,7 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   seeReturns,
   seeToday,
   settlePracticeLine,
+  startHelp,
   startLanguage,
   startPractice,
   tickWork,
