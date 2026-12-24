@@ -13,16 +13,19 @@
       let operation: String
       /// The part of what's sent that this answers, such as one class's id. Without it, whatever is.
       var sent: JSONValue?
+      /// Whose, when more than one person is in the story.
+      var token: String?
       /// 0 is no signal.
       var status = 200
       var body: JSONValue?
 
-      private enum Keys: CodingKey { case operation, sent, status, body }
+      private enum Keys: CodingKey { case operation, sent, status, body, token }
 
       init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: Keys.self)
         operation = try values.decode(String.self, forKey: .operation)
         sent = try values.decodeIfPresent(JSONValue.self, forKey: .sent)
+        token = try values.decodeIfPresent(String.self, forKey: .token)
         status = try values.decodeIfPresent(Int.self, forKey: .status) ?? 200
         body = try values.decodeIfPresent(JSONValue.self, forKey: .body)
       }
@@ -88,7 +91,9 @@
 
     private var person: PersonHere? {
       guard let door,
-        let body = answers.first(where: { $0.operation == "whoAmI" && $0.status == 200 })?.body,
+        let body = answers.first(where: {
+          $0.operation == "whoAmI" && $0.status == 200 && $0.token == nil
+        })?.body,
         let known = try? JSONDecoder().decode(Known.self, from: JSONEncoder().encode(body))
       else {
         return nil
@@ -111,9 +116,13 @@
           JSONValue.self, from: try await Data(collecting: body, upTo: .max))
       }
 
+      let headers = request.headerFields
+      let asker = HTTPField.Name("x-zoonk-school-session").flatMap { headers[$0] }
+
       guard
         let answer = stored.answers.first(where: {
-          $0.operation == operationID && ($0.sent.map { sent?.holds($0) == true } ?? true)
+          $0.operation == operationID && ($0.token == nil || $0.token == asker)
+            && ($0.sent.map { sent?.holds($0) == true } ?? true)
         })
       else {
         return (HTTPResponse(status: .notFound), nil)
