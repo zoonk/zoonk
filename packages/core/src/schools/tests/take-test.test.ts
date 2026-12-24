@@ -28,6 +28,7 @@ const see = (assignmentId: string) => ready(askSchool(seeTestToTake, { assignmen
 function answer(workId: string, questionId: string, submissionId: string = randomUUID()) {
   return changeSchool(answerTest, {
     answer: { selectedIndex: 0 },
+    at: new Date().toISOString(),
     durationMs: 5000,
     questionId,
     submissionId,
@@ -219,6 +220,7 @@ describe("the year's first test", () => {
       const { next } = await ready(
         changeSchool(answerTest, {
           answer: { selectedIndex: place },
+          at: new Date().toISOString(),
           durationMs: 5000,
           questionId: first?.questionId ?? "",
           submissionId: randomUUID(),
@@ -231,6 +233,7 @@ describe("the year's first test", () => {
       await expect(
         changeSchool(answerTest, {
           answer: { selectedIndex: 0 },
+          at: new Date().toISOString(),
           durationMs: 5000,
           questionId: first?.questionId ?? "",
           submissionId: randomUUID(),
@@ -242,6 +245,7 @@ describe("the year's first test", () => {
         ready(
           changeSchool(answerTest, {
             answer: { selectedIndex: 0 },
+            at: new Date().toISOString(),
             durationMs: 5000,
             questionId: next?.questionId ?? "",
             submissionId: randomUUID(),

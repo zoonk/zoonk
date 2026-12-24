@@ -21,7 +21,7 @@ import { storeSheet } from "../work/store-work-file";
 import { changeTest } from "./draft-test";
 import { giveTest } from "./give-test";
 import { rereadSheet, saveSheet } from "./save-sheet";
-import { listTestsByNumber } from "./see-paper";
+import { listTestsByNumber } from "./see-pile";
 import { swapSheets } from "./swap-sheets";
 
 describe("a test on paper", () => {

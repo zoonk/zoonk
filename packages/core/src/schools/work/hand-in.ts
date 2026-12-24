@@ -4,6 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
 import { isAiToolOn } from "../ai/ai-tools";
 import { deleteSchoolFiles } from "../data/school-files";
 import { oweFirstRead } from "../writing/read-writing";
@@ -35,17 +36,21 @@ async function findOwnTask({
   assignmentId,
   classId,
   db,
+  now,
   personId,
+  school,
 }: {
   assignmentId: string;
   classId: string | null;
   db: SchoolsDb;
+  now: Date;
   personId: string;
+  school: SchoolFacts;
 }): Promise<{
   student: HandInStudent;
   task: NonNullable<Awaited<ReturnType<typeof readHandInTask>>>;
 }> {
-  const found = await findStudentInClass({ classId, db, personId });
+  const found = await findStudentInClass({ classId, db, personId, now, school });
 
   const task = await readHandInTask(db, assignmentId);
 
@@ -73,7 +78,14 @@ export const keepDraft = defineSchoolChange({
     { actor: { personId }, db, now, target: { classId } },
     { assignmentId, pasted: hasPasted, text },
   ) => {
-    const { student } = await findOwnTask({ assignmentId, classId, db, personId });
+    const { student } = await findOwnTask({
+      assignmentId,
+      classId,
+      db,
+      now,
+      personId,
+      school,
+    });
     const work = await holdOpenHandIn({ assignmentId, db, now, student });
 
     await db.work.update({
@@ -100,7 +112,14 @@ export const addWorkFile = defineSchoolChange({
     { actor: { personId }, db, now, school, target: { classId } },
     { assignmentId, ending },
   ) => {
-    const { student, task } = await findOwnTask({ assignmentId, classId, db, personId });
+    const { student, task } = await findOwnTask({
+      assignmentId,
+      classId,
+      db,
+      now,
+      personId,
+      school,
+    });
     const work = await holdOpenHandIn({ assignmentId, db, now, student });
     const claimed = claimFile({ accepts: task.accepts, ending, schoolId: school.id, work });
 
@@ -130,7 +149,14 @@ export const removeWorkFile = defineSchoolChange({
     { actor: { personId }, db, now, school, target: { classId } },
     { assignmentId, name },
   ) => {
-    const { student } = await findOwnTask({ assignmentId, classId, db, personId });
+    const { student } = await findOwnTask({
+      assignmentId,
+      classId,
+      db,
+      now,
+      personId,
+      school,
+    });
     const work = await holdOpenHandIn({ assignmentId, db, now, student });
     const isRemoved = (pathname: string) => getWorkFileName(pathname) === name;
     const fileUrls = work.fileUrls.filter((pathname) => !isRemoved(pathname));
@@ -168,7 +194,14 @@ export const handIn = defineSchoolChange({
     { actor: { personId }, db, now, school, target: { classId } },
     { assignmentId, pasted: hasPasted, text },
   ) => {
-    const { student, task } = await findOwnTask({ assignmentId, classId, db, personId });
+    const { student, task } = await findOwnTask({
+      assignmentId,
+      classId,
+      db,
+      now,
+      personId,
+      school,
+    });
     const work = await holdOpenHandIn({ assignmentId, db, now, student });
     const written = text ?? readWorkText(work);
 

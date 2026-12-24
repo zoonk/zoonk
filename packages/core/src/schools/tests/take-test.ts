@@ -9,7 +9,6 @@ import { holdWork } from "../work/hold-work";
 import { openTry } from "../work/open-try";
 import { toJson } from "../work/to-json";
 import { findLatestTry } from "../work/work-decision";
-import { hurryTry } from "./count-try";
 import { endTry } from "./end-try";
 import { readTest } from "./hold-test";
 import { type ShownTestQuestion, findNextFirst, showOpen, testAnswerSchema } from "./own-questions";
@@ -41,12 +40,14 @@ export const startTest = defineSchoolChange({
   isOwnWork: true,
   name: "startTest",
   output: startedSchema,
-  run: async ({ actor, db, now, target }, { assignmentId }) => {
+  run: async ({ actor, db, now, school, target }, { assignmentId }) => {
     const own = await findOwnTest({
       assignmentId,
       classId: target.classId,
       db,
+      now,
       personId: actor.personId,
+      school,
     });
 
     if (!own) {
@@ -71,7 +72,7 @@ export const startTest = defineSchoolChange({
     const latest = findLatestTry(works);
 
     if (latest && isTryOver({ closesAt: row.dueAt, now, work: latest })) {
-      await endWork({ db, finishedAt: latest.endsAt ?? now, workId: latest.id });
+      await endTry({ db, finishedAt: latest.endsAt ?? now, workId: latest.id });
     }
 
     const variant = toVariant(sheet);
@@ -103,18 +104,10 @@ async function holdRunning({ db, now, workId }: { db: SchoolsDb; now: Date; work
   return { assignment, clock, isOver, work };
 }
 
-/** Ends a try, and has it counted now where the term is closed. */
-async function endWork({
-  db,
-  finishedAt,
-  workId,
-}: {
-  db: SchoolsDb;
-  finishedAt: Date;
-  workId: string;
-}): Promise<void> {
-  await endTry({ db, finishedAt, workId });
-  await hurryTry(db, { now: finishedAt, workId });
+/** What a page says of time only orders its own student's answers, and never outside their try. */
+function toMoment({ at, now, startedAt }: { at: string; now: Date; startedAt: Date }): Date {
+  const said = Math.max(new Date(at).getTime(), startedAt.getTime());
+  return new Date(Math.min(said, now.getTime()));
 }
 
 /** Whether what's here for this question was said then or later: the same answer again, or one it replaced. */
@@ -162,7 +155,7 @@ export const beatTest = defineSchoolChange({
     const { clock, isOver, work } = await holdRunning({ db, now, workId });
 
     if (isOver) {
-      await endWork({ db, finishedAt: work.endsAt ?? now, workId });
+      await endTry({ db, finishedAt: work.endsAt ?? now, workId });
       return { after: {}, before: null, output: toOver(now) };
     }
 
@@ -196,18 +189,20 @@ export const answerTest = defineSchoolChange({
     const { assignment, clock, isOver, work } = await holdRunning({ db, now, workId });
 
     if (isOver) {
-      await endWork({ db, finishedAt: work.endsAt ?? now, workId });
+      await endTry({ db, finishedAt: work.endsAt ?? now, workId });
       return { after: {}, before: null, output: toOver(now) };
     }
 
-    const saidAt = new Date(Math.min(new Date(at).getTime(), now.getTime()));
     const test = await readTest(db, assignment.id);
 
     if (!test) {
       return refuse("notATest");
     }
 
-    if (test.rules.isFirst) {
+    const { isFirst } = test.rules;
+    const saidAt = isFirst ? now : toMoment({ at, now, startedAt: work.startedAt });
+
+    if (isFirst) {
       const said = await db.workAnswer.findMany({ where: { workId } });
       const isAgain = said.some((one) => one.submissionId === submissionId);
 
@@ -244,7 +239,7 @@ export const answerTest = defineSchoolChange({
     await db.work.update({ data: toSaved(clock), where: { id: workId } });
     const beat = toBeat(clock, now);
 
-    if (!test.rules.isFirst) {
+    if (!isFirst) {
       return { after: {}, before: null, output: beat };
     }
 
@@ -264,7 +259,7 @@ export const handInTest = defineSchoolChange({
   output: z.object({}),
   run: async ({ db, now }, { workId }) => {
     const { isOver, work } = await holdRunning({ db, now, workId });
-    await endWork({ db, finishedAt: isOver ? (work.endsAt ?? now) : now, workId });
+    await endTry({ db, finishedAt: isOver ? (work.endsAt ?? now) : now, workId });
     return { after: {}, before: null, output: {} };
   },
   target: ({ workId }) => ({ work: workId }),

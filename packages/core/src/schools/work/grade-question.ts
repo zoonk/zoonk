@@ -103,7 +103,7 @@ export function gradeQuestion({
   };
 }
 
-/** How an answer and the right one read, in the question's own words. `why` is the key's reason. */
+/** How an answer and the right one read, in the question's own words. `why` is the key's reason. No right one when nobody knows the key. */
 export function readAnswerPair({
   answer,
   question,
@@ -111,20 +111,24 @@ export function readAnswerPair({
   answer: QuestionAnswer | null;
   question: GivenQuestion;
 }): { right: string | null; steps: string[]; why: string | null; yours: string | null } {
-  const yours = answer && "text" in answer ? answer.text : null;
+  const written = answer && "text" in answer ? answer.text : null;
+  const { snapshot, ...graded } = gradeByCode(question, answer ?? { dontKnow: true });
+  const yours = written ?? snapshot.answer ?? null;
+
+  if (question.hasNoKey) {
+    return { right: null, steps: [], why: null, yours };
+  }
 
   if (question.format === "typed") {
     return { right: question.content.acceptedAnswers[0] ?? null, steps: [], why: null, yours };
   }
 
-  const graded = gradeByCode(question, answer ?? { dontKnow: true });
-
-  return "correctAnswer" in graded.snapshot
+  return "correctAnswer" in snapshot
     ? {
-        right: graded.snapshot.correctAnswer ?? null,
+        right: snapshot.correctAnswer ?? null,
         steps: "workedSteps" in graded ? graded.workedSteps : [],
-        why: ("explanation" in graded ? graded.explanation : graded.snapshot.explanation) ?? null,
-        yours: graded.snapshot.answer ?? null,
+        why: ("explanation" in graded ? graded.explanation : snapshot.explanation) ?? null,
+        yours,
       }
     : { right: null, steps: [], why: null, yours };
 }

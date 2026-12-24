@@ -1,24 +1,29 @@
 import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
-import { goingPast } from "../people/enroll";
+import { openOn } from "../access/school-day";
+import { type SchoolFacts } from "../access/school-facts";
 import { yearRulesSchema } from "../places/year-schema";
 
-/** The enrollment a student works under in a class today. The runner already checked it's open. */
+/** The enrollment a student works under in a class today, by the rule that lets them in: their last day counts. */
 export async function findStudentInClass({
   classId,
   db,
+  now,
   personId,
+  school,
 }: {
   classId: string | null;
   db: Pick<SchoolsDb, "enrollment">;
+  now: Date;
   personId: string;
+  school: SchoolFacts;
 }) {
   const enrollment = await db.enrollment.findFirst({
     include: {
       schoolClass: { include: { year: { select: { endsOn: true, rules: true, state: true } } } },
     },
     orderBy: { startsOn: "desc" },
-    where: { ...goingPast(db, new Date(0)), classId: classId ?? undefined, personId },
+    where: { ...openOn({ now, schools: [school] }), classId: classId ?? undefined, personId },
   });
 
   if (!classId || !enrollment) {

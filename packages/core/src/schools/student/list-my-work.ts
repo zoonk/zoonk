@@ -7,12 +7,13 @@ import { toDay } from "../day/day-date";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
-import { isLeftOver } from "../tests/test-clock";
+import { findOwnTestState } from "../tests/own-state";
+import { isTryOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
 import { readSubjectGrades } from "../work/class-course";
 import { toSchoolDay } from "../work/given-rows";
 import { isForWholeClass } from "../work/whole-class";
-import { findLatestTry, hasReply, isWorkDone } from "../work/work-decision";
+import { findLatestTry, hasReply, readWorkDecision } from "../work/work-decision";
 
 /** After this, a day away is a while ago and what's left of it is ordinary work. */
 const CATCH_UP_DAYS = 14;
@@ -49,19 +50,20 @@ const myWorkSchema = z.object({
       dueAt: z.iso.datetime().nullable(),
       dueOn: z.iso.date().nullable(),
       givenAt: z.iso.datetime(),
+      /** The day the class got it: a test's is the day it opens. */
       givenOn: z.iso.date(),
       id: z.string(),
+      /** They ended their latest try, or its time ran out, and nobody asked for another. */
       isDone: z.boolean(),
       /** Given to everyone in the class, not to some. */
       isForClass: z.boolean(),
       /** A teacher gave it. The class's next lesson is given by nobody. */
       isGiven: z.boolean(),
+      /** They can do it on their own screen now. A test on paper or with cards is only a day to know about. */
+      isOpen: z.boolean(),
       isStarted: z.boolean(),
       kind: z.enum(AssignmentKind),
       lessonId: z.string().nullable(),
-      /** They do it on their own screen. A test on paper or with cards is only a day to know about. */
-      onScreen: z.boolean(),
-      opensAt: z.iso.datetime().nullable(),
       /** When the teacher last wrote back about it. */
       repliedAt: z.iso.datetime().nullable(),
       title: z.string().nullable(),
@@ -179,27 +181,33 @@ export const listMyWork = defineSchoolList({
         const tries = triesOf.get(row.id) ?? [];
         const latest = findLatestTry(tries);
         const replied = tries.filter((one) => hasReply(one));
+        const isTest = row.kind === "test";
+        const rules = isTest ? readTestRules(row.rules) : null;
+
+        // Words about a test are read with its results.
+        const seesReply = !isTest || (row.resultsAt !== null && row.resultsAt <= now);
 
         return {
           classSubjectId: row.classSubjectId,
           dueAt: row.dueAt?.toISOString() ?? null,
           dueOn: row.dueAt && toSchoolDay(row.dueAt, timeZone),
           givenAt: row.createdAt.toISOString(),
-          givenOn: toSchoolDay(row.createdAt, timeZone),
+          givenOn: toSchoolDay(row.opensAt ?? row.createdAt, timeZone),
           id: row.id,
           isDone:
-            isWorkDone(tries) ||
-            (row.kind === "test" &&
-              latest !== null &&
-              isLeftOver({ closesAt: row.dueAt, now, work: latest })),
+            latest !== null &&
+            isTryOver({ closesAt: row.dueAt, now, work: latest }) &&
+            !readWorkDecision(latest)?.again,
           isForClass: isForWholeClass(row),
           isGiven: row.givenById !== null,
+          isOpen: rules
+            ? rules.way === "screens" &&
+              findOwnTestState({ now, rules, test: row, works: tries }) === "open"
+            : true,
           isStarted: latest?.state === "started",
           kind: row.kind,
           lessonId: row.lessonId,
-          onScreen: row.kind !== "test" || readTestRules(row.rules).way === "screens",
-          opensAt: row.opensAt?.toISOString() ?? null,
-          repliedAt: findLatestTry(replied)?.sentAt?.toISOString() ?? null,
+          repliedAt: (seesReply && findLatestTry(replied)?.sentAt?.toISOString()) || null,
           title: row.title,
         };
       }),

@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
 import { findStudentInClass } from "../work/student-in-class";
 import { findLatestTry } from "../work/work-decision";
 import { readTest } from "./hold-test";
@@ -45,15 +46,19 @@ export async function findOwnTest({
   assignmentId,
   classId,
   db,
+  now,
   personId,
+  school,
 }: {
   assignmentId: string;
   classId: string | null;
   db: SchoolsDb;
+  now: Date;
   personId: string;
+  school: SchoolFacts;
 }) {
   const [found, test] = [
-    await findStudentInClass({ classId, db, personId }),
+    await findStudentInClass({ classId, db, personId, now, school }),
     await readTest(db, assignmentId),
   ];
 
@@ -76,12 +81,14 @@ export const seeTestToTake = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seeTestToTake",
   output: testToTakeSchema.nullable(),
-  run: async ({ actor, db, now, target }, { assignmentId }) => {
+  run: async ({ actor, db, now, school, target }, { assignmentId }) => {
     const own = await findOwnTest({
       assignmentId,
       classId: target.classId,
       db,
+      now,
       personId: actor.personId,
+      school,
     });
 
     if (!own) {

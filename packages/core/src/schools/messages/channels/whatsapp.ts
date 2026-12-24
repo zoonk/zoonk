@@ -7,6 +7,7 @@ import {
   type OutgoingMessage,
   PROVIDER_TIMEOUT_MS,
   type ProviderEvent,
+  type SendOutcome,
   askProvider,
   readRefusal,
 } from "./channel";
@@ -26,7 +27,12 @@ const LANGUAGE_CODES: Partial<Record<string, string>> = { en: "en_US", pt: "pt_B
 const BUSY = { account: 80_007, app: 4, phone: 131_056, sending: 130_429 } as const;
 const BUSY_CODES = new Set<number>(Object.values(BUSY));
 
-const sentSchema = z.object({ messages: z.array(z.object({ id: z.string() })).min(1) });
+const sentSchema = z.object({
+  /** Whom it went to as WhatsApp writes it, which is how their answer comes. */
+  contacts: z.array(z.object({ wa_id: z.string() })).default([]),
+  messages: z.array(z.object({ id: z.string() })).min(1),
+});
+
 const refusedSchema = z.object({ error: z.object({ code: z.number() }) });
 
 type Account = { accessToken: string; phoneNumberId: string };
@@ -66,39 +72,55 @@ function toTemplate({ child, choices, language, title, url, words }: OutgoingMes
 
 /** WhatsApp's own Cloud API. Nothing goes by it until the account's keys are there. */
 export function openWhatsApp({ accessToken, phoneNumberId }: Account): Channel {
+  const post = async (address: string, message: object): Promise<SendOutcome> => {
+    const answer = await askProvider(`${API}/${phoneNumberId}/messages`, {
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        to: address.replace(/^\+/u, ""),
+        ...message,
+      }),
+      headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+      method: "POST",
+    });
+
+    if (!answer) {
+      return { result: "unknown" };
+    }
+
+    const { body, response } = answer;
+
+    if (!response.ok) {
+      const refused = refusedSchema.safeParse(body);
+      const isBusy = refused.success && BUSY_CODES.has(refused.data.error.code);
+      return isBusy ? { result: "busy" } : readRefusal(response.status);
+    }
+
+    const sent = sentSchema.safeParse(body);
+
+    if (!sent.success) {
+      return { result: "unknown" };
+    }
+
+    const { contacts, messages } = sent.data;
+    const [contact] = contacts;
+
+    return {
+      ...(contact && { phone: `+${contact.wa_id}` }),
+      providerId: messages[0]?.id ?? null,
+      result: "sent",
+    };
+  };
+
   return {
     kind: "whatsapp",
-    send: async (message) => {
-      const answer = await askProvider(`${API}/${phoneNumberId}/messages`, {
-        body: JSON.stringify({
-          biz_opaque_callback_data: message.reference,
-          messaging_product: "whatsapp",
-          template: toTemplate(message),
-          to: message.address.replace(/^\+/u, ""),
-          type: "template",
-        }),
-        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-        method: "POST",
-      });
-
-      if (!answer) {
-        return { result: "unknown" };
-      }
-
-      const { body, response } = answer;
-
-      if (!response.ok) {
-        const refused = refusedSchema.safeParse(body);
-        const isBusy = refused.success && BUSY_CODES.has(refused.data.error.code);
-        return isBusy ? { result: "busy" } : readRefusal(response.status);
-      }
-
-      const sent = sentSchema.safeParse(body);
-
-      return sent.success
-        ? { providerId: sent.data.messages[0]?.id ?? null, result: "sent" }
-        : { result: "unknown" };
-    },
+    send: (message) =>
+      post(message.address, {
+        biz_opaque_callback_data: message.reference,
+        template: toTemplate(message),
+        type: "template",
+      }),
+    // Within a day of their own message, WhatsApp takes words nobody approved ahead.
+    writeBack: ({ address, words }) => post(address, { text: { body: words }, type: "text" }),
   };
 }
 
@@ -108,6 +130,7 @@ const repliedSchema = z.object({
   context: z.object({ id: z.string().optional() }).optional(),
   // Left out for someone who goes by a username, whose phone we can't know.
   from: z.string().optional(),
+  id: z.string(),
   text: z.object({ body: z.string() }).optional(),
 });
 
@@ -159,12 +182,14 @@ export function readWhatsAppEvents(body: unknown): ProviderEvent[] {
       const result = REPORTS[status];
       return reference && result ? [{ kind: "report", reference, result }] : [];
     }),
-    ...messages.flatMap(({ audio, button, context, from, text }): ProviderEvent[] =>
+    ...messages.flatMap(({ audio, button, context, from, id, text }): ProviderEvent[] =>
       from
         ? [
             {
+              channel: "whatsapp",
               choice: button?.payload ?? null,
               from: `+${from}`,
+              id,
               kind: "reply",
               quotes: context?.id ?? null,
               stops: false,

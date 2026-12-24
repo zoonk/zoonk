@@ -15,6 +15,7 @@ export const TEST_CASES: Partial<Record<string, CapabilityCase>> = {
     ...OWN,
     input: ({ given: { workId } }) => ({
       answer: { selectedIndex: 0 },
+      at: "2026-09-08T15:00:00Z",
       durationMs: 4000,
       questionId: randomUUID(),
       submissionId: randomUUID(),
