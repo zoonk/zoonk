@@ -1,6 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it } from "vitest";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   type Persona,
   type TeamsWorld,
@@ -294,6 +295,147 @@ describe("somebody who comes and goes", () => {
     await expect(db.teamsStay.count({ where: { personId: soon.id } })).resolves.toBe(0);
     await expect(db.teamsMessage.count({ where: { personId: soon.id } })).resolves.toBe(0);
     await expect(listLeft()).resolves.toMatchObject([{ name: "Noah Fischer" }]);
+  });
+
+  it("undoes the whole press the same day: their role, their team and what went to somebody else", async () => {
+    const { db, groupId, people, refunds } = world;
+    const { id: personId } = people.leo;
+    const { trainingId } = refunds;
+
+    await db.teamsPerson.updateMany({ data: { role: "writes" }, where: { id: personId } });
+
+    await db.teamsTraining.updateMany({
+      data: { answererId: people.nina.id, keeperId: personId, otherAnswererId: personId },
+      where: { id: trainingId },
+    });
+
+    const link = await db.teamsLink.create({
+      data: {
+        digest: `made-by-${personId}`,
+        endsAt: new Date("2099-01-01"),
+        kind: "join",
+        madeById: personId,
+      },
+    });
+
+    const readTheirs = async () => {
+      const [person, training, member, saved] = await Promise.all([
+        db.teamsPerson.findFirst({ where: { id: personId } }),
+        db.teamsTraining.findFirst({ where: { id: trainingId } }),
+        db.teamsGroupPerson.findFirst({ where: { groupId: groupId("Support"), personId } }),
+        db.teamsLink.findFirst({ where: { id: link.id } }),
+      ]);
+
+      return {
+        answers: [training?.answererId, training?.otherAnswererId],
+        keeps: training?.keeperId === personId,
+        leads: member?.leads,
+        linkWorks: saved?.stoppedAt === null,
+        role: person?.role,
+      };
+    };
+
+    const before = await readTheirs();
+
+    await run(takeOutPerson, { personId });
+
+    await expect(readTheirs()).resolves.toMatchObject({
+      keeps: false,
+      leads: false,
+      linkWorks: false,
+      role: "learns",
+    });
+
+    await expect(run(bringBackPerson, { personId })).resolves.toMatchObject({
+      data: { lost: { leads: [], role: null } },
+      status: "ready",
+    });
+
+    await expect(readTheirs()).resolves.toStrictEqual(before);
+  });
+
+  it("keeps what somebody chose while they were out, and an owner's role for an owner to give", async () => {
+    const { db, groupId, people, refunds } = world;
+    const leo = people.leo.id;
+    const noah = people.noah.id;
+    const support = groupId("Support");
+    const course = { id: refunds.trainingId };
+
+    await db.teamsTraining.updateMany({ data: { keeperId: leo }, where: course });
+    await run(takeOutPerson, { personId: leo });
+    await db.teamsTraining.updateMany({ data: { keeperId: people.nina.id }, where: course });
+    await run(changeGroupPeople, { groups: [{ groupId: support, leads: [people.marcus.id] }] });
+
+    await expect(run(bringBackPerson, { personId: leo })).resolves.toMatchObject({
+      data: { lost: { leads: [], role: null } },
+      status: "ready",
+    });
+
+    await expect(db.teamsTraining.findFirst({ where: course })).resolves.toMatchObject({
+      keeperId: people.nina.id,
+    });
+
+    await expect(
+      db.teamsGroupPerson.findMany({
+        select: { personId: true },
+        where: { groupId: support, leads: true },
+      }),
+    ).resolves.toStrictEqual([{ personId: people.marcus.id }]);
+
+    // One owner takes out another, and Maya, who only runs it, brings them back.
+    await db.teamsPerson.updateMany({ data: { role: "owns" }, where: { id: noah } });
+    await run(takeOutPerson, { personId: noah }, "victor");
+
+    await expect(run(bringBackPerson, { personId: noah })).resolves.toMatchObject({
+      data: { lost: { role: "owns" } },
+    });
+
+    await expect(db.teamsPerson.findFirst({ where: { id: noah } })).resolves.toMatchObject({
+      role: "learns",
+    });
+  });
+
+  it("never gives back a role taken away since they were last back", async () => {
+    const { db, organizationId, people } = world;
+    const { id: personId } = people.noah;
+
+    await run(changeRole, { personId, role: "runs" });
+    await run(takeOutPerson, { personId });
+    await run(bringBackPerson, { personId });
+    await run(changeRole, { personId, role: "learns" });
+
+    // The same day, by something that isn't that press, such as a list.
+    await prisma.$transaction((tx) => endStay(tx, { now: new Date(), organizationId, personId }));
+
+    await expect(run(bringBackPerson, { personId })).resolves.toMatchObject({
+      data: { lost: { leads: [], role: null } },
+    });
+
+    await expect(db.teamsPerson.findFirst({ where: { id: personId } })).resolves.toMatchObject({
+      role: "learns",
+    });
+  });
+
+  it("is back another day as somebody who learns, and says what they did before", async () => {
+    const { db, people } = world;
+    const { id: personId } = people.leo;
+
+    await db.teamsPerson.updateMany({ data: { role: "writes" }, where: { id: personId } });
+    await run(takeOutPerson, { personId });
+
+    vi.useFakeTimers({ now: Date.now() + 3 * MS_PER_DAY, toFake: ["Date"] });
+    const back = await run(bringBackPerson, { personId });
+    vi.useRealTimers();
+
+    expect(back).toMatchObject({
+      data: { lost: { leads: ["Support"], role: "writes" } },
+      status: "ready",
+    });
+
+    await expect(db.teamsPerson.findFirst({ where: { id: personId } })).resolves.toMatchObject({
+      leftOn: null,
+      role: "learns",
+    });
   });
 
   it("counts until the day it's said, whatever last day somebody types, and the record says that one", async () => {
