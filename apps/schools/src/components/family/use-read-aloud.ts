@@ -115,7 +115,7 @@ export function useReadAloud(fetchRecording?: () => Promise<Blob | null>) {
       stop();
     });
 
-    // oxlint-disable-next-line zoonk/no-silent-catch -- A browser that won't play it shows the button as failed.
+    // A browser that won't play it shows the button as failed.
     await player.play().then(
       () => isMine() && setStatus("playing"),
       () => isMine() && setStatus("failed"),
