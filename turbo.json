@@ -58,7 +58,7 @@
   },
   "tasks": {
     "build": {
-      "dependsOn": ["build:clear", "db:generate", "i18n:extract", "^i18n:extract", "^build"],
+      "dependsOn": ["build:clear", "i18n:extract", "^i18n:extract", "^build"],
       "env": ["DATABASE_*"],
       "outputs": [
         ".next/**",
@@ -71,7 +71,7 @@
       ]
     },
     "build:e2e": {
-      "dependsOn": ["build:e2e:clear", "@zoonk/db#db:generate", "^build:e2e"],
+      "dependsOn": ["build:e2e:clear", "^build:e2e"],
       "env": ["DATABASE_*"],
       "inputs": [
         "$TURBO_DEFAULT$",
@@ -95,18 +95,9 @@
     },
     "build:clear": { "cache": false, "inputs": ["package.json"] },
     "build:e2e:clear": { "cache": false, "inputs": ["package.json"] },
-    "db:generate": {
-      "cache": false,
-      "dependsOn": ["^db:generate"],
-      "outputs": ["src/generated/**"]
-    },
     "db:setup:test": { "cache": false, "dependsOn": ["^db:setup:test"] },
-    "dev": { "cache": false, "dependsOn": ["db:generate", "^dev"], "persistent": true },
-    "dev:direct": {
-      "cache": false,
-      "dependsOn": ["db:generate", "^dev:direct"],
-      "persistent": true
-    },
+    "dev": { "cache": false, "dependsOn": ["^dev"], "persistent": true },
+    "dev:direct": { "cache": false, "dependsOn": ["^dev:direct"], "persistent": true },
     "e2e": {
       "dependsOn": ["build:e2e"],
       "env": ["CI"],
@@ -130,24 +121,15 @@
     "@zoonk/i18n#i18n:lint": { "cache": false },
     "i18n": { "cache": false },
     "start": { "cache": false, "dependsOn": ["build", "^start"], "persistent": true },
-    "test": {
-      "dependsOn": ["db:generate", "^db:setup:test", "transit"],
-      "inputs": ["$TURBO_DEFAULT$"]
-    },
-    "test:workflow": {
-      "dependsOn": ["db:generate", "^db:setup:test", "transit"],
-      "inputs": ["$TURBO_DEFAULT$"]
-    },
+    "test": { "dependsOn": ["^db:setup:test", "transit"], "inputs": ["$TURBO_DEFAULT$"] },
+    "test:workflow": { "dependsOn": ["^db:setup:test", "transit"], "inputs": ["$TURBO_DEFAULT$"] },
     "test:watch": {
       "cache": false,
-      "dependsOn": ["db:generate", "^db:setup:test"],
+      "dependsOn": ["^db:setup:test"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/db/.env.test.local"],
       "persistent": true
     },
     "transit": { "dependsOn": ["^transit"] },
-    "typecheck": {
-      "dependsOn": ["db:generate", "transit"],
-      "outputs": [".next/types/**", "next-env.d.ts"]
-    }
+    "typecheck": { "dependsOn": ["transit"], "outputs": [".next/types/**", "next-env.d.ts"] }
   }
 }

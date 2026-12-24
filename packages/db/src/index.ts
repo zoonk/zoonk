@@ -1,40 +1,9 @@
-import { databaseUrl } from "#database-url";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { attachDatabasePool } from "@vercel/functions";
-import { Prisma, PrismaClient, UsageKind as StoredUsageKind } from "./generated/prisma/client";
-import { CONNECTION_TIMEOUT_MS, createDatabasePool } from "./pool";
-
-declare global {
-  /** Not `prisma`: a file that forgot to import it would compile and fail when it runs. */
-  var zoonkPrismaClient: PrismaClient | undefined;
-}
-
-const pool = createDatabasePool(databaseUrl());
-
-attachDatabasePool(pool);
-
-const adapter = new PrismaPg(pool);
-
-const prisma =
-  globalThis.zoonkPrismaClient ??
-  new PrismaClient({
-    adapter,
-    /** Prisma's 2s default gives up on a write while the pool would still get it a connection. */
-    transactionOptions: { maxWait: CONNECTION_TIMEOUT_MS },
-  });
-
-if (process.env.NODE_ENV !== "production") {
-  globalThis.zoonkPrismaClient = prisma;
-}
+import { UsageKind as StoredUsageKind } from "./enums";
 
 /** @public */
 export type {
-  AcademyCourseKind,
   AnswerExplanation,
   Attempt,
-  BrandBillNoticeKind,
-  BrandChargeKind,
-  BrandClaimProof,
   BrandDocument,
   BrandDomain,
   BrandHold,
@@ -58,7 +27,6 @@ export type {
   ExamBlueprint,
   Feedback,
   FollowUp,
-  GenerationStatus,
   Goal,
   GoalSource,
   InstrumentWaitlistEntry,
@@ -70,8 +38,6 @@ export type {
   LanguageSkillLevel,
   LearnerCondition,
   LearnerMindMap,
-  LearnerMindMapOrigin,
-  LearnerMindMapStatus,
   LearnerSaying,
   LearnerSkill,
   LearnerSource,
@@ -79,8 +45,6 @@ export type {
   Lesson,
   LessonIcon,
   LessonQuestion,
-  LessonQuestionContextKind,
-  LessonQuestionStatus,
   LessonQuestionThread,
   LessonSkill,
   LiveCallConnection,
@@ -108,9 +72,6 @@ export type {
   SourceChangeNotice,
   SourceLookup,
   SpokenTake,
-  SpokenTakeLabel,
-  SpokenTakeSurface,
-  StaffJobItemStatus,
   Step,
   StepExampleLine,
   StepOptionPicture,
@@ -126,7 +87,23 @@ export type {
   User,
   UserLearningProfile,
   UserProgress,
-} from "./generated/prisma/client";
+} from "./tables";
+
+/** @public */
+export type {
+  AcademyCourseKind,
+  BrandBillNoticeKind,
+  BrandChargeKind,
+  BrandClaimProof,
+  GenerationStatus,
+  LearnerMindMapOrigin,
+  LearnerMindMapStatus,
+  LessonQuestionContextKind,
+  LessonQuestionStatus,
+  SpokenTakeLabel,
+  SpokenTakeSurface,
+  StaffJobItemStatus,
+} from "./enums";
 
 export {
   AttemptEvidence,
@@ -166,64 +143,59 @@ export {
   SavedMindMapKind,
   SourceKind,
   StepKind,
+  StudyBlockKind,
   StudyBlockStatus,
-} from "./generated/prisma/client";
-
-export type { AiCallCreateManyInput } from "./generated/prisma/models/AiCall";
-export type { AttemptWhereInput } from "./generated/prisma/models/Attempt";
-export type {
-  BrandDocumentOrderByWithRelationInput,
-  BrandDocumentInclude,
-  BrandDocumentWhereInput,
-} from "./generated/prisma/models/BrandDocument";
-export type { BrandPersonWhereInput } from "./generated/prisma/models/BrandPerson";
-export type { BrandSiteWhereInput } from "./generated/prisma/models/BrandSite";
-export type { GoalWhereInput } from "./generated/prisma/models/Goal";
-export type { OnboardingDraftWhereInput } from "./generated/prisma/models/OnboardingDraft";
-export type { ChapterMindMapWhereInput } from "./generated/prisma/models/ChapterMindMap";
-export type { ContentFixWhereInput } from "./generated/prisma/models/ContentFix";
-export type { ContentReviewFlagWhereInput } from "./generated/prisma/models/ContentReviewFlag";
-export type { CourseChapterWhereInput } from "./generated/prisma/models/CourseChapter";
-export type { CourseGetPayload } from "./generated/prisma/models/Course";
-export type {
-  LessonGetPayload,
-  LessonUncheckedCreateInput,
-} from "./generated/prisma/models/Lesson";
-export type {
-  LessonQuestionGetPayload,
-  LessonQuestionWhereInput,
-} from "./generated/prisma/models/LessonQuestion";
-export type { LessonQuestionThreadGetPayload } from "./generated/prisma/models/LessonQuestionThread";
-export type { OrganizationWhereInput } from "./generated/prisma/models/Organization";
-export type { ProductWhereInput } from "./generated/prisma/models/Product";
-export type { SourceGetPayload, SourceWhereInput } from "./generated/prisma/models/Source";
-export type { SpokenTakeWhereInput } from "./generated/prisma/models/SpokenTake";
-export type { StepWhereInput } from "./generated/prisma/models/Step";
-export type { SubscriptionWhereInput } from "./generated/prisma/models/Subscription";
+} from "./enums";
 
 // Historical mock writing charges remain in the ledger and still count toward actual spend.
 const { mockQuestions: _retiredMockQuestions, ...USAGE_KINDS } = StoredUsageKind;
 export { USAGE_KINDS };
 export type UsageKind = (typeof USAGE_KINDS)[keyof typeof USAGE_KINDS];
 
-export { prisma };
-export const sql = Prisma.sql;
-export type Sql = Prisma.Sql;
+export { closeDatabase, db } from "./database";
+export type { Database as TransactionClient } from "./transaction";
+export * as tables from "./tables";
+export { type Filter, matching } from "./matching";
+export { jsonAt } from "./json-at";
+export { foundRow, sameAs } from "./query-helpers";
 
-/** Writes SQL NULL to a nullable JSON column (a plain `null` means JSON null to Prisma). */
-export const DbNull = Prisma.DbNull;
+export { type AnyPgColumn } from "drizzle-orm/pg-core";
 
-/** Matches JSON null and SQL NULL alike in a JSON filter, so a path that isn't there reads as null. */
-export const AnyNull = Prisma.AnyNull;
-
-export type TransactionClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+/** Drizzle's operators, so code that queries needs one import. */
+export {
+  type SQL,
+  and,
+  asc,
+  avg,
+  count,
+  countDistinct,
+  desc,
+  eq,
+  exists,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  max,
+  min,
+  ne,
+  not,
+  notExists,
+  notInArray,
+  or,
+  sql,
+  sum,
+} from "drizzle-orm";
 
 export {
-  isPrismaForeignKeyError,
-  isPrismaTransactionConflictError,
-  isPrismaTransactionTimeoutError,
-  isPrismaUniqueConstraintError,
-} from "./prisma-errors";
+  isForeignKeyError,
+  isTransactionConflictError,
+  isTransactionTimeoutError,
+  isUniqueConstraintError,
+} from "./database-errors";
 
 export {
   getAddressWhere,

@@ -1,0 +1,59 @@
+import { resolve } from "node:path";
+import { readMigrationFiles } from "drizzle-orm/migrator";
+import { type NodePgDatabase, drizzle } from "drizzle-orm/node-postgres";
+import { migrate } from "drizzle-orm/node-postgres/migrator";
+import { migrate as recordMigrations } from "drizzle-orm/pg-core/async/session";
+import { Client } from "pg";
+import { finishPrismaMigrations } from "./prisma-history";
+
+export const MIGRATIONS_FOLDER = resolve(import.meta.dirname, "../migrations");
+
+/** Prisma's own lock, so a deployment that still runs Prisma and one that doesn't take turns. */
+const MIGRATION_LOCK = 72_707_369;
+
+/** An idle Neon compute or a busy local server can take this long to answer. */
+const CONNECT_TIMEOUT_MS = 30_000;
+
+async function hasTable(client: Client, name: string): Promise<boolean> {
+  const { rows } = await client.query<{ found: boolean }>(
+    "SELECT to_regclass($1) IS NOT NULL AS found",
+    [name],
+  );
+
+  return rows[0]?.found === true;
+}
+
+/** Records Drizzle's first migration without running it: Prisma's migrations built the same schema. */
+async function recordFirstMigration(db: NodePgDatabase): Promise<void> {
+  const [first] = readMigrationFiles({ migrationsFolder: MIGRATIONS_FOLDER });
+
+  if (!first) {
+    throw new Error("The repository has no database migrations");
+  }
+
+  // What `drizzle-kit pull --init` passes; Drizzle's own type leaves it out.
+  const config = { init: true, migrationsFolder: MIGRATIONS_FOLDER };
+  await recordMigrations([first], db, config);
+}
+
+/** Brings the database at `url` up to the repository's migrations. Two runs at once take turns. */
+export async function migrateDatabase(url: string): Promise<void> {
+  const client = new Client({ connectionString: url, connectionTimeoutMillis: CONNECT_TIMEOUT_MS });
+  await client.connect();
+
+  try {
+    await client.query("SELECT pg_advisory_lock($1)", [MIGRATION_LOCK]);
+    const db = drizzle({ client });
+
+    const isMoved = await hasTable(client, "drizzle.__drizzle_migrations");
+
+    if (!isMoved && (await hasTable(client, "public._prisma_migrations"))) {
+      await finishPrismaMigrations(client);
+      await recordFirstMigration(db);
+    }
+
+    await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
+  } finally {
+    await client.end();
+  }
+}
