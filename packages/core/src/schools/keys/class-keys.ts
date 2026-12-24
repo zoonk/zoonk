@@ -1,13 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import {
-  defineSchoolChange,
-  defineSchoolList,
-  defineSchoolRead,
-  refuse,
-} from "../access/define-school-capability";
+import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { letsStudentsIn } from "../access/grants";
-import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { deriveCode, derivePictures, makeKeyLink } from "./derive-key";
 import { getSignInWay } from "./grade-way";
@@ -219,7 +213,7 @@ export const openStudentCard = defineSchoolChange({
   target: ({ enrollmentId }) => ({ enrollment: enrollmentId }),
 });
 
-/** A child's three pictures, for a teacher to show them. A new three takes the old ones out. */
+/** A child's pictures, for a teacher to show them. New ones take the old ones out. */
 export const openStudentPictures = defineSchoolChange({
   alsoChanges: ["care"],
   area: "keys",
@@ -276,44 +270,4 @@ export const openClassPictures = defineSchoolChange({
     };
   },
   target: ({ classId }) => ({ class: classId }),
-});
-
-/** A key of either kind that wrong tries stopped, with no other made since. */
-const LOCKED_OUT = (["card", "pictures"] as const).map((kind) => ({
-  keys: { none: { kind, stoppedAt: null }, some: { kind, wrongTries: { gte: MOST_WRONG_TRIES } } },
-}));
-
-/** Who tried too many times and can't get in, in every class this person has. */
-export const listLockedOut = defineSchoolList({
-  area: "keys",
-  from: () => "everySchool",
-  input: z.strictObject({}),
-  name: "listLockedOut",
-  output: z.array(
-    z.object({
-      classId: z.string(),
-      className: z.string(),
-      enrollmentId: z.string(),
-      name: z.string(),
-      schoolId: z.string(),
-    }),
-  ),
-  run: async ({ now, reach, schools }) => {
-    const enrollments = await reach.enrollment.findMany({
-      include: {
-        person: { select: { calledName: true, familyName: true, givenName: true } },
-        schoolClass: { select: { name: true } },
-      },
-      orderBy: { person: { searchName: "asc" } },
-      where: { AND: [openOn({ now, schools }), { OR: LOCKED_OUT }] },
-    });
-
-    return enrollments.map(({ classId, id, person, schoolClass, schoolId }) => ({
-      classId,
-      className: schoolClass.name,
-      enrollmentId: id,
-      name: toFullName(person),
-      schoolId,
-    }));
-  },
 });

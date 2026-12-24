@@ -33,9 +33,7 @@ async function openKeys(page: Page, classId: string) {
     const words = await page.getByRole("button", { name }).textContent();
 
     return (
-      /[A-Z][a-z]+, [A-Z][a-z]+, [A-Z][a-z]+/u
-        .exec(words?.replace(name, "") ?? "")?.[0]
-        .split(", ") ?? []
+      /[A-Z][a-z]+(?:, [A-Z][a-z]+)+/u.exec(words?.replace(name, "") ?? "")?.[0].split(", ") ?? []
     );
   };
 
@@ -143,7 +141,7 @@ test("five wrong tries send a child to their teacher, whose Today says who canâ€
   });
 
   const { ava, code } = await openKeys(teacher, seededClassId(key, "6A"));
-  const wrong = ava[0] === "Cat" ? ["Sun", "Sun", "Sun"] : ["Cat", "Cat", "Cat"];
+  const wrong = ava.map(() => (ava[0] === "Cat" ? "Sun" : "Cat"));
   const tablet = await openTablet(browser, baseURL);
   const { page } = tablet;
 

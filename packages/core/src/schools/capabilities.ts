@@ -63,7 +63,6 @@ import {
   seeStaffToInvite,
 } from "./invitations/invite";
 import {
-  listLockedOut,
   makeClassCards,
   openClassCode,
   openClassPictures,
@@ -71,6 +70,7 @@ import {
   openStudentPictures,
   seeClassKeys,
 } from "./keys/class-keys";
+import { listLockedOut } from "./keys/locked-out";
 import { changeSignInSettings, seeSignInSettings } from "./keys/sign-in-settings";
 import {
   bookMeeting,

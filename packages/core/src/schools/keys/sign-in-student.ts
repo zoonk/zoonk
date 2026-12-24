@@ -1,8 +1,8 @@
 import "server-only";
-import { hasTriesLeft, returnTry, takeTry } from "../access/daily-tries";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { letsStudentsIn } from "../access/grants";
 import { type SchoolsDb } from "../access/in-schools";
-import { openOn } from "../access/school-day";
+import { letsInOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { workInSchool } from "../access/work-in-school";
 import { writeSchoolHistory } from "../history/write-history";
@@ -16,11 +16,9 @@ import { listLiveKeys } from "./live-keys";
 
 /**
  * Wrong tries a whole class may make in a day before its code stops, whoever makes them. Five for each child
- * is all that someone who found the code would otherwise need. A child who gets in doesn't start it again.
+ * is all that someone who found the code would otherwise need.
  */
 const CLASS_TRIES_A_DAY = 60;
-/** Tries still being checked, on top: a whole class can sign in in the same second. */
-const TRIES_AT_ONCE = 40;
 
 export type SignInClass = {
   code: string;
@@ -56,13 +54,7 @@ function listStudents({
   return db.enrollment.findMany({
     orderBy: { number: "asc" },
     select: { gradeKey: true, id: true, number: true, personId: true },
-    where: {
-      AND: openOn({ now, schools: [school] }),
-      classId,
-      number: number ?? { not: null },
-      // On the day a year is closed its students are still in it, and what opened it isn't any use.
-      schoolClass: { year: { state: { not: "closed" } } },
-    },
+    where: { ...letsInOn({ now, schools: [school] }), classId, number: number ?? { not: null } },
   });
 }
 
@@ -104,17 +96,34 @@ export async function findSignInClass(code: string): Promise<SignInClass | null>
   });
 }
 
-/** Counted before it's compared, and the row stays held, so tries sent together are still one by one. */
-async function countTry(db: SchoolsDb, keyId: string): Promise<number | null> {
-  const [row] = await db.$queryRaw<{ tries: number }[]>`
-    UPDATE school_keys SET wrong_tries = wrong_tries + 1 WHERE id = ${keyId}::uuid AND stopped_at IS NULL
-    RETURNING wrong_tries AS tries`;
+/** Holds a child's key while it's compared, so tries sent together are still one by one. */
+async function holdLiveKey(db: SchoolsDb, keyId: string): Promise<boolean> {
+  const rows = await db.$queryRaw<unknown[]>`
+    SELECT 1 FROM school_keys WHERE id = ${keyId}::uuid AND stopped_at IS NULL FOR UPDATE`;
 
-  return row?.tries ?? null;
+  return rows.length > 0;
 }
 
-async function clearTries(db: SchoolsDb, keyId: string): Promise<void> {
-  await db.schoolKey.updateMany({ data: { wrongTries: 0 }, where: { id: keyId } });
+/**
+ * How many wrong tries this makes today. Getting in takes none of them back, or whoever guesses would go on
+ * between a child's own sign-ins. Another day starts again.
+ */
+async function countWrongTry({
+  db,
+  keyId,
+  today,
+}: {
+  db: SchoolsDb;
+  keyId: string;
+  today: string;
+}): Promise<number> {
+  const [row] = await db.$queryRaw<{ tries: number }[]>`
+    UPDATE school_keys
+    SET wrong_tries = CASE WHEN tried_on = ${today}::date THEN wrong_tries + 1 ELSE 1 END, tried_on = ${today}::date
+    WHERE id = ${keyId}::uuid
+    RETURNING wrong_tries AS tries`;
+
+  return row?.tries ?? 0;
 }
 
 async function stopForTries({
@@ -165,9 +174,9 @@ type Tried =
   | { keyId: string; personId: string; status: "right"; way: SignInWay }
   | { status: "notFound" | "stopped" | "wrong" };
 
-/** One child's pictures, or the code on their card, against that child's own key. */
+/** One child's pictures, or the code on their card, against that child's own key. A wrong one is the class's too. */
 async function tryKey({
-  found: { classId, schoolId },
+  found: { classId, keyId: classKeyId, schoolId },
   given,
   number,
 }: {
@@ -190,47 +199,32 @@ async function tryKey({
 
     const kind = getSignInWay({ gradeKey: student.gradeKey, school });
     const [key] = await listLiveKeys({ db, kind, now, owners: [{ enrollmentId: student.id }] });
-    const tries = key && (await countTry(db, key.id));
 
-    if (!key || !tries) {
+    if (!key || !(await holdLiveKey(db, key.id))) {
       return { status: "stopped" };
     }
 
     const expected = kind === "card" ? deriveCode(key) : derivePictures(key.id).join(" ");
 
     if (isSame(expected, kind === "card" ? readTypedCode(given) : given)) {
-      await clearTries(db, key.id);
       return { keyId: key.id, personId: student.personId, status: "right", way: kind };
     }
 
-    if (tries < MOST_WRONG_TRIES) {
-      return { status: "wrong" };
+    const today = getIsoDay({ now, timeZone: school.timeZone });
+    const tries = await countWrongTry({ db, keyId: key.id, today });
+    const isOver = tries >= MOST_WRONG_TRIES;
+
+    if (isOver) {
+      await stopForTries({ classId, db, keyId: key.id, personId: student.personId, schoolId });
     }
 
-    await stopForTries({ classId, db, keyId: key.id, personId: student.personId, schoolId });
-    return { status: "stopped" };
+    // Always the class's row after the child's, so two tries never hold what the other waits for.
+    if ((await countWrongTry({ db, keyId: classKeyId, today })) === CLASS_TRIES_A_DAY) {
+      await stopForTries({ classId, db, keyId: classKeyId, personId: null, schoolId });
+    }
+
+    return { status: isOver ? "stopped" : "wrong" };
   });
-}
-
-/** One child's try, counted for the whole class before it's compared. */
-async function tryInClass(tried: Parameters<typeof tryKey>[0]): Promise<Tried | null> {
-  const { classId, keyId, schoolId } = tried.found;
-  const key = `school-class-tries:${keyId}`;
-  const taken = await takeTry({ key, limit: CLASS_TRIES_A_DAY + TRIES_AT_ONCE });
-  const answer = taken ? await tryKey(tried) : ({ status: "stopped" } as const);
-
-  if (taken && (answer?.status === "right" || answer?.status === "notFound")) {
-    await returnTry(taken);
-    return answer;
-  }
-
-  if (!(await hasTriesLeft({ key, limit: CLASS_TRIES_A_DAY }))) {
-    await workInSchool(schoolId, ({ db }) =>
-      stopForTries({ classId, db, keyId, personId: null, schoolId }),
-    );
-  }
-
-  return answer;
 }
 
 /** `stopped`: only their teacher can let them in now. */
@@ -259,7 +253,7 @@ export async function signInWithNumber({
   number: number;
 }): Promise<StudentSignIn> {
   const found = await findClass(classCode);
-  const tried = found && (await tryInClass({ found, given, number }));
+  const tried = found && (await tryKey({ found, given, number }));
 
   if (!found || !tried) {
     return { status: "notFound" };
@@ -305,27 +299,20 @@ export async function signInWithCard({
   const read =
     card &&
     (await workInSchool(card.schoolId, async ({ db, school }) => {
-      const { classId, gradeKey, personId, schoolClass } = await db.enrollment.findUniqueOrThrow({
-        select: {
-          classId: true,
-          gradeKey: true,
-          personId: true,
-          schoolClass: { select: { year: { select: { state: true } } } },
-        },
-        where: { id: card.enrollmentId },
+      const now = new Date();
+
+      // A card of last year's, or of the class they left, in a drawer or on a street, isn't this child's.
+      const enrollment = await db.enrollment.findFirst({
+        select: { classId: true, gradeKey: true, personId: true },
+        where: { ...letsInOn({ now, schools: [school] }), id: card.enrollmentId },
       });
 
-      // Last year's card, in a drawer or on a street, isn't this year's child.
-      if (schoolClass.year.state === "closed") {
+      if (!enrollment) {
         return null;
       }
 
-      const [code] = await listLiveKeys({
-        db,
-        kind: "classCode",
-        now: new Date(),
-        owners: [{ classId }],
-      });
+      const { classId, gradeKey, personId } = enrollment;
+      const [code] = await listLiveKeys({ db, kind: "classCode", now, owners: [{ classId }] });
 
       return {
         classCode: code ? deriveCode(code) : null,
