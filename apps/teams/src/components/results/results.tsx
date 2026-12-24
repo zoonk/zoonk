@@ -1,9 +1,21 @@
+import { PayrollRows } from "@/components/hours/payroll-rows";
 import { getTrainingPath } from "@/lib/lead-paths";
+import { getRequiredPath } from "@/lib/required-paths";
 import { type seeResults } from "@zoonk/core/teams/results/see-results";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowIcon,
+  ListRowTitle,
+  ListRowTrailing,
+} from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
+import { ClockIcon, type LucideIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 
@@ -17,15 +29,6 @@ const STEP_CLASS: Record<Step, string> = {
   notYet: "ring-border ring-1 ring-inset",
   yes: "bg-success/60",
 };
-
-function Fact({ children, value }: { children: React.ReactNode; value: string }) {
-  return (
-    <span className="flex flex-col gap-1">
-      <BigQuantity className="text-2xl sm:text-3xl">{value}</BigQuantity>
-      <span className="text-muted-foreground text-sm">{children}</span>
-    </span>
-  );
-}
 
 function TeamHead({ children }: { children: string }) {
   return (
@@ -135,65 +138,131 @@ function TeamsKnow({
   );
 }
 
-/** What each team knows, in three steps. Never a person's name, and never a team of four. */
-export function Results({
+type Counted = Pick<SeenResults, "learned" | "minutes" | "toGo">;
+
+/** Before anybody learned anything or has anything to do. */
+export function isEmpty({ learned, minutes, rows, toGo }: Omit<SeenResults, "teams">): boolean {
+  return learned === 0 && minutes === 0 && toGo === 0 && rows.length === 0;
+}
+
+function useMinutes(): (minutes: number) => string {
+  const t = useExtracted();
+
+  return (minutes) =>
+    minutes < MINUTES_PER_HOUR
+      ? t("{count, plural, one {# minute} other {# minutes}}", { count: minutes })
+      : t("{count, plural, one {# hour} other {# hours}}", {
+          count: Math.round(minutes / MINUTES_PER_HOUR),
+        });
+}
+
+/** The one number that asks for something: whoever still has required training. With nobody left, whoever learned. */
+function Lead({ company, learned, toGo }: { company: string } & Omit<Counted, "minutes">) {
+  const t = useExtracted();
+
+  const people = (count: number) =>
+    t("{count, plural, one {# person} other {# people}}", { count });
+
+  if (toGo === 0) {
+    return (
+      <p className="flex flex-wrap items-baseline gap-x-2.5">
+        <BigQuantity>{people(learned)}</BigQuantity>
+        <span className="text-muted-foreground">
+          {t({
+            description:
+              "After a big number of people, as in “86 people learned in the last 30 days”.",
+            message: "learned in the last 30 days",
+          })}
+        </span>
+      </p>
+    );
+  }
+
+  return (
+    <LearnLink
+      className="group flex w-fit flex-wrap items-baseline gap-x-2.5"
+      href={getRequiredPath(company)}
+    >
+      <BigQuantity>{people(toGo)}</BigQuantity>
+      <span className="text-muted-foreground group-hover:text-foreground flex items-center gap-1 transition-colors">
+        {t({
+          description:
+            "After a big number of people, as in “13 people have required training to do”. It opens the list of it.",
+          message:
+            "{count, plural, one {has required training to do} other {have required training to do}}",
+          values: { count: toGo },
+        })}
+        <RowChevron />
+      </span>
+    </LearnLink>
+  );
+}
+
+function CountRow({
+  children,
+  icon: Icon,
+  value,
+}: {
+  children: string;
+  icon: LucideIcon;
+  value: string;
+}) {
+  return (
+    <ListRow className="items-center">
+      <ListRowIcon>
+        <Icon aria-hidden="true" />
+      </ListRowIcon>
+      <ListRowContent>
+        <ListRowTitle>{children}</ListRowTitle>
+      </ListRowContent>
+      <ListRowTrailing>{value}</ListRowTrailing>
+    </ListRow>
+  );
+}
+
+/** Who learned, and what of it is paid work: the minutes, and the table of each month for whoever pays people. */
+function Counts({
   company,
   learned,
   minutes,
-  rows,
-  teams,
   toGo,
-}: { company: string } & SeenResults) {
+  today,
+}: { company: string; today: Date } & Counted) {
   const t = useExtracted();
+  const toMinutes = useMinutes();
 
   return (
-    <>
-      <div className="grid grid-cols-3 gap-6">
-        <Fact
-          value={t({
-            description: "People who still have something a law asks for, as a big number.",
-            message: "{count, number} to go",
-            values: { count: toGo },
-          })}
+    <ListGroup>
+      {toGo > 0 && (
+        <CountRow
+          icon={UsersIcon}
+          value={t("{count, plural, one {# person} other {# people}}", { count: learned })}
         >
           {t({
-            description: "Under a count of people, as in 7 to go.",
-            message: "on required training",
+            description: "Beside how many people learned something at a company lately.",
+            message: "Learned in the last 30 days",
           })}
-        </Fact>
-        <Fact value={t("{count, plural, one {# person} other {# people}}", { count: learned })}>
-          {t({
-            description: "Under a count of people, as in 86 people.",
-            message: "learned in the last 30 days",
-          })}
-        </Fact>
-        <Fact
-          value={
-            minutes < MINUTES_PER_HOUR
-              ? t("{count, plural, one {# minute} other {# minutes}}", { count: minutes })
-              : t("{count, plural, one {# hour} other {# hours}}", {
-                  count: Math.round(minutes / MINUTES_PER_HOUR),
-                })
-          }
-        >
-          {t({
-            description: "Under a count of hours, as in 61 hours.",
-            message: "of paid training",
-          })}
-        </Fact>
-      </div>
-      {rows.length > 0 ? (
-        <TeamsKnow company={company} rows={rows} teams={teams} />
-      ) : (
-        <p className="text-muted-foreground max-w-prose text-sm">
-          {t({
-            description:
-              "Where a table of what each team knows will be. It leaves out small teams.",
-            message:
-              "What each team knows shows here on Mondays, once enough people in a team take the same course.",
-          })}
-        </p>
+        </CountRow>
       )}
+      <CountRow icon={ClockIcon} value={toMinutes(minutes)}>
+        {t({
+          description:
+            "Beside how much training with a date people finished lately, which is paid work.",
+          message: "Paid training in the last 30 days",
+        })}
+      </CountRow>
+      <PayrollRows company={company} today={today} />
+    </ListGroup>
+  );
+}
+
+/** Who still has something to do, then who learned, then what each team knows. Never a person's name. */
+export function Results({ company, rows, teams, ...counted }: { company: string } & SeenResults) {
+  return (
+    <>
+      <Lead company={company} {...counted} />
+      <Counts company={company} {...counted} />
+      {rows.length > 0 && <TeamsKnow company={company} rows={rows} teams={teams} />}
     </>
   );
 }
