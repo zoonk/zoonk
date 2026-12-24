@@ -1,7 +1,6 @@
 import { CompanyScreen } from "@/components/brands/company-screen";
 import { getCourseShareCardStaticParams } from "@/data/catalog/catalog-static-params";
-import { getAcademyCourse } from "@zoonk/core/brands/academy/get-academy";
-import { getBrandProfile } from "@zoonk/core/brands/directory/get-brand-profile";
+import { getBrandCourse } from "@zoonk/core/brands/directory/get-brand-course";
 import { CompanyHomeLink } from "@zoonk/learner-web/company/company-home-link";
 import { CourseScreen } from "@zoonk/learner-web/company/course-screen";
 import {
@@ -32,15 +31,11 @@ export function generateStaticParams() {
 async function readCourse(params: Props["params"]) {
   const { brandSlug, courseSlug, lang } = await params;
   const language = getSupportedLocaleFromLanguage(lang);
-  const brand = await getBrandProfile({ brandSlug, language });
+  const read = await getBrandCourse({ brandSlug, courseSlug, language });
 
-  // Nothing of a page nobody claimed shows, its courses included.
-  if (brand?.kind !== "company") {
-    return null;
-  }
-
-  const course = await getAcademyCourse({ language, organizationId: brand.id, slug: courseSlug });
-  return { brand, course, isHere: course?.slug === courseSlug && course.language === language };
+  return (
+    read && { ...read, isHere: read.course?.slug === courseSlug && read.language === language }
+  );
 }
 
 /** The company's own page is the one search engines show: this is the same course again. */
@@ -68,10 +63,10 @@ export default async function CompanyCoursePage({ params }: Props) {
     );
   }
 
-  const { brand, course, isHere } = read;
+  const { brand, course, isHere, language } = read;
 
   // A course that left the company's page opens what the company has instead.
-  if (!course) {
+  if (!course || !language) {
     return redirect({ href: `/b/${brand.slug}`, locale: getSupportedLocaleFromLanguage(lang) });
   }
 
@@ -79,7 +74,7 @@ export default async function CompanyCoursePage({ params }: Props) {
     return redirect({
       forcePrefix: true,
       href: `/b/${brand.slug}/courses/${course.slug}`,
-      locale: course.language,
+      locale: language,
     });
   }
 

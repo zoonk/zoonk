@@ -1,8 +1,13 @@
-import { brandProfileSchema, followBrandInputSchema } from "@zoonk/core/brands/directory/contract";
+import {
+  brandCourseSchema,
+  brandProfileSchema,
+  followBrandInputSchema,
+} from "@zoonk/core/brands/directory/contract";
 import { brandOpeningSchema } from "@zoonk/core/brands/openings/contract";
 import {
   academyCoursePathParamsSchema,
   academyCoursePlanInputSchema,
+  brandCoursePathParamsSchema,
   brandFollowSchema,
   brandFollowStateSchema,
   brandIdPathParamsSchema,
@@ -59,6 +64,21 @@ export const brandPaths = {
       },
       security: PUBLIC_SECURITY,
       summary: "Get a brand",
+    },
+  },
+  "/brands/{brandSlug}/courses/by-slug/{courseSlug}": {
+    get: {
+      description:
+        "The course at an address on a company's page, in the language asked for, or in the address's own when it isn't written in that one. A course the company hid and a page nobody has claimed aren't found.",
+      operationId: "getBrandCourse",
+      requestParams: { path: brandCoursePathParamsSchema, query: brandLanguageQuerySchema },
+      responses: {
+        "200": jsonResponse(brandCourseSchema, "The course"),
+        "400": validationErrorResponse,
+        "404": notFoundResponse,
+      },
+      security: PUBLIC_SECURITY,
+      summary: "Get a company's course by its address",
     },
   },
   "/brands/{brandSlug}/courses/{courseId}/goals": {

@@ -104,6 +104,7 @@
     "./brands/courses/suggest-line": "./src/brands/courses/suggest-line.ts",
     "./brands/directory/brand-words": "./src/brands/directory/brand-words.ts",
     "./brands/directory/contract": "./src/brands/directory/contract.ts",
+    "./brands/directory/get-brand-course": "./src/brands/directory/get-brand-course.ts",
     "./brands/directory/get-brand-profile": "./src/brands/directory/get-brand-profile.ts",
     "./brands/directory/list-brands": "./src/brands/directory/list-brands.ts",
     "./brands/documents/add-brand-document": "./src/brands/documents/add-brand-document.ts",
