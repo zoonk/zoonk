@@ -10,9 +10,9 @@ import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-ans
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import promptTemplate from "./describe-brand.prompt.md";
 
-const defaultModel = "openai/gpt-6-luna";
+const defaultModel = "anthropic/claude-haiku-5.5";
 const defaultReasoning: Reasoning = "none";
-const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
+const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
 
 const schema = z.object({ line: z.string(), name: z.string() });
 

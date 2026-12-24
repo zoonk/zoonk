@@ -30,6 +30,7 @@ import { courseDetailsTask } from "./course-details/task";
 import { courseIconTask } from "./course-icon/task";
 import { courseOutlineTask } from "./course-outline/task";
 import { coverageCheckTask } from "./coverage-check/task";
+import { describeBrandTask } from "./describe-brand/task";
 import { drawFigureTask } from "./draw-figure/task";
 import { examIdentityDecisionTask } from "./exam-identity-decision/task";
 import { examSpeakingCardTask } from "./exam-speaking-card/task";
@@ -170,6 +171,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       brandSiteKindTask,
       checkBrandAddressTask,
       checkBrandExplorerTask,
+      describeBrandTask,
       groupBrandTicketsTask,
       findChangedLessonsTask,
       findOnBrandSiteTask,

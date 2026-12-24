@@ -40,7 +40,12 @@ export async function SiteFrame({ children }: { children: React.ReactNode }) {
   }
 
   await keepToAddress(site);
-  await keepToSiteLanguages(site);
+
+  // Until a page is ready, whoever sets it up reads here, in their own language.
+  if (site.state === "ready") {
+    await keepToSiteLanguages(site);
+  }
+
   const { jobs, news, products } = await readSitePage(site);
 
   const pages = [
