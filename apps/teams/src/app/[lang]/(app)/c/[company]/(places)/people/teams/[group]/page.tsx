@@ -1,8 +1,10 @@
 import { getPeopleBack } from "@/components/app/people-back";
 import { Give } from "@/components/give/give";
+import { GroupMenu } from "@/components/people/group-menu";
 import { Group } from "@/components/results/group";
 import { getGroup } from "@/lib/lead-reads";
 import { getMyCompany } from "@/lib/my-company";
+import { hasSettings } from "@/lib/places";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
@@ -34,12 +36,17 @@ async function SeenGroup({ params }: Pick<Props, "params">) {
 
   return (
     <PlaceChildPage
-      actions={<Give company={address} from={{ group: { id, name } }} size="bar" today={today} />}
+      actions={
+        <>
+          <Give company={address} from={{ group: { id, name } }} size="bar" today={today} />
+          {hasSettings(mine) && <GroupMenu company={address} group={{ id, name }} />}
+        </>
+      }
       back={await getPeopleBack(mine)}
       className="gap-10"
       title={name}
     >
-      <Group company={address} writes={role !== "learns"} {...seen.data} />
+      <Group company={address} runs={hasSettings(mine)} writes={role !== "learns"} {...seen.data} />
     </PlaceChildPage>
   );
 }

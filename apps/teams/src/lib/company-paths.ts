@@ -7,6 +7,9 @@ export const NEW_COMPANY_PATH = "/new";
 /** What somebody waits for before a company opens: a yes, their first day or its plan. */
 export const WAITING_PATH = "/waiting";
 
+/** After a company's address: opens the first lesson that's already theirs, or their Today. */
+export const FIRST_PATH = "/first";
+
 /** The address of the company opened last, which only decides where `MY_COMPANY_PATH` leads. */
 export const LAST_COMPANY_COOKIE = "teams-company";
 

@@ -77,7 +77,10 @@ export const changeGroupPeople = defineTeamsChange({
       return notThere();
     }
 
-    await db.teamsGroupPerson.deleteMany({ where: { OR: going } });
+    // An empty `OR` is every row, so nobody going has to be nobody asked.
+    if (going.length > 0) {
+      await db.teamsGroupPerson.deleteMany({ where: { OR: going } });
+    }
 
     await db.teamsGroupPerson.createMany({
       data: coming.map((move) => ({ ...move, joinedOn: today })),
@@ -86,15 +89,17 @@ export const changeGroupPeople = defineTeamsChange({
 
     const led = groups.flatMap(({ groupId, leads }) => (leads ? [{ groupId, leads }] : []));
 
-    await db.teamsGroupPerson.updateMany({
-      data: { leads: false },
-      where: { OR: led.map(({ groupId, leads }) => ({ groupId, personId: { notIn: leads } })) },
-    });
+    if (led.length > 0) {
+      await db.teamsGroupPerson.updateMany({
+        data: { leads: false },
+        where: { OR: led.map(({ groupId, leads }) => ({ groupId, personId: { notIn: leads } })) },
+      });
 
-    await db.teamsGroupPerson.updateMany({
-      data: { leads: true },
-      where: { OR: led.map(({ groupId, leads }) => ({ groupId, personId: { in: leads } })) },
-    });
+      await db.teamsGroupPerson.updateMany({
+        data: { leads: true },
+        where: { OR: led.map(({ groupId, leads }) => ({ groupId, personId: { in: leads } })) },
+      });
+    }
 
     await giveMissing(tx, { now, organizationId: actor.organizationId, personIds });
 

@@ -20,12 +20,13 @@ export default async function CompanySettingsPage({ params }: Props) {
       measure="column"
       params={params}
       render={async ({ address }) => {
-        const { wordsItAvoids, wordsItUses, ...saved } = await getSettings(address);
+        const { logo, wordsItAvoids, wordsItUses, ...saved } = await getSettings(address);
 
         return (
           <CompanySettings
             company={address}
             facts={companyFactsSchema.strip().parse(saved)}
+            logo={logo}
             wordsItAvoids={wordsItAvoids}
             wordsItUses={wordsItUses}
           />

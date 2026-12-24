@@ -26,12 +26,15 @@ import {
   MailIcon,
   UserMinusIcon,
   UserRoundCheckIcon,
+  UsersIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { useAway } from "./away-sheet";
+import { type Team, TeamsSheet } from "./teams-sheet";
 
 type Person = {
+  groups: readonly Team[];
   hasCome: boolean;
   hasEmail: boolean;
   id: string;
@@ -90,10 +93,20 @@ function TakeOut({
 }
 
 /** What whoever runs it does about one person's place at the company. It goes in that person's page. */
-export function PersonActions({ company, person }: { company: string; person: Person }) {
+export function PersonActions({
+  company,
+  person,
+  teams,
+}: {
+  company: string;
+  person: Person;
+  /** Every one there is, to put them in. */
+  teams: readonly Team[];
+}) {
   const t = useExtracted();
   const { change, pending } = useChange();
   const [leaving, setLeaving] = useState(false);
+  const [isMoving, setIsMoving] = useState(false);
   const away = useAway({ company, person });
 
   return (
@@ -147,6 +160,13 @@ export function PersonActions({ company, person }: { company: string; person: Pe
               })}
             </DropdownMenuItem>
           )}
+          <DropdownMenuItem onClick={() => setIsMoving(true)}>
+            <UsersIcon aria-hidden="true" />
+            {t({
+              description: "Menu item: opens the teams somebody is in, to move them.",
+              message: "Change teams",
+            })}
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={away.press}>
             <CalendarOffIcon aria-hidden="true" />
             {away.label}
@@ -158,6 +178,14 @@ export function PersonActions({ company, person }: { company: string; person: Pe
         </DropdownMenuContent>
       </DropdownMenu>
       {away.sheet}
+      {isMoving && (
+        <TeamsSheet
+          company={company}
+          onClose={() => setIsMoving(false)}
+          people={[person]}
+          teams={teams}
+        />
+      )}
       {leaving && <TakeOut company={company} onClose={() => setLeaving(false)} person={person} />}
     </>
   );

@@ -128,6 +128,18 @@ describe("somebody who comes and goes", () => {
       }),
     ).resolves.toStrictEqual({ data: { people: 2 }, status: "ready" });
 
+    // Nobody else moved, and whoever leads each team still does.
+    const others = await db.teamsGroupPerson.findMany({
+      where: { personId: { in: [people.leo.id, people.elena.id] } },
+    });
+
+    expect(others.map(({ groupId: id, leads }) => ({ id, leads }))).toStrictEqual(
+      expect.arrayContaining([
+        { id: groupId("Support"), leads: true },
+        { id: groupId("Warehouse"), leads: true },
+      ]),
+    );
+
     const [ninas, noahs] = await Promise.all([worksOf("nina"), worksOf("noah")]);
 
     expect(new Set(ninas.map(({ trainingId }) => trainingId))).toStrictEqual(

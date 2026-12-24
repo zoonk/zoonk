@@ -138,6 +138,27 @@ describe("giving", () => {
     });
   });
 
+  it("lets nobody but whoever runs the company change one person's day for what everybody has", async () => {
+    const { db, people } = world;
+
+    const assignment = await db.teamsAssignment.create({
+      data: { forEveryone: true, kind: "task", words: "Read the fire plan" },
+    });
+
+    const work = await db.teamsWork.create({
+      data: { assignmentId: assignment.id, kind: "task", personId: people.nina.id },
+    });
+
+    const sent = { day: FAR, workId: work.id };
+
+    await expect(run("leo", changeTheirDay, sent)).resolves.toStrictEqual({
+      reason: "everyoneIsTheirs",
+      status: "refused",
+    });
+
+    await expect(run("maya", changeTheirDay, sent)).resolves.toMatchObject({ status: "ready" });
+  });
+
   it("is taken back from one person alone, and whoever started keeps it", async () => {
     const { db, people } = world;
 

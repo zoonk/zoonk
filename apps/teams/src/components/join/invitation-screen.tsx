@@ -3,7 +3,7 @@
 import { CompanyName } from "@/components/steps/company-name";
 import { StepPage } from "@/components/steps/step-page";
 import { acceptInvitationAction } from "@/lib/actions/start-actions";
-import { WAITING_PATH, getCompanyPath } from "@/lib/company-paths";
+import { FIRST_PATH, WAITING_PATH, getCompanyPath } from "@/lib/company-paths";
 import { getFirstName } from "@/lib/first-name";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
@@ -44,7 +44,7 @@ export function InvitationScreen({
       const { data: used } = await safeAsync(() => acceptInvitationAction(token));
 
       if (used?.status === "in") {
-        router.replace(getCompanyPath(used.address));
+        router.replace(getCompanyPath(used.address, FIRST_PATH));
       } else if (used?.status === "waits") {
         router.replace(WAITING_PATH);
       } else if (used?.status === "signIn") {

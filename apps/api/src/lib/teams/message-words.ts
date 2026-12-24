@@ -29,7 +29,7 @@ export const MESSAGE_WRITERS: Writers = {
           description: "Button in an email: opens the company's page.",
           message: "Open it",
         }),
-        path: `/c/${company.address}`,
+        path: `/c/${company.address}/first`,
       },
       lines: present([
         by &&

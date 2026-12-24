@@ -61,7 +61,7 @@ export function toTargets(draft: Draft, { group, people }: GiveFrom): Giving["to
     : { groupIds: group ? [group.id] : [...draft.groupIds], kind: "some", personIds: [] };
 }
 
-function toBy(when: When): Giving["by"] {
+export function toBy(when: When): Giving["by"] {
   if (when.kind === "none") {
     return null;
   }

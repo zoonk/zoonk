@@ -15,6 +15,8 @@ import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
+import { PeopleChecks } from "./people-checks";
+import { usePicking } from "./picking";
 
 export type PersonRow = z.output<(typeof listPeople)["output"]>["people"][number];
 
@@ -49,12 +51,26 @@ function useNote() {
 }
 
 export function PersonRows({ company, people }: { company: string; people: PersonRow[] }) {
+  const t = useExtracted();
   const toNote = useNote();
+  const { isPicking, picked, setShown } = usePicking();
+  const toTeams = (person: PersonRow) => person.groups.map(({ name }) => name).join(", ");
+
+  if (isPicking) {
+    return (
+      <PeopleChecks
+        label={t("People")}
+        onChange={(ids) => setShown(people, ids)}
+        people={people.map((person) => ({ ...person, description: toTeams(person) }))}
+        value={picked.map(({ id }) => id)}
+      />
+    );
+  }
 
   return (
     <ListGroup>
       {people.map((person) => {
-        const team = person.groups[0]?.name;
+        const teams = toTeams(person);
 
         return (
           <ListRowLink href={getCompanyPath(company, `/people/${person.id}`)} key={person.id}>
@@ -63,10 +79,10 @@ export function PersonRows({ company, people }: { company: string; people: Perso
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{person.name}</ListRowTitle>
-              {team && <ListRowDescription className="sm:hidden">{team}</ListRowDescription>}
+              {teams && <ListRowDescription className="sm:hidden">{teams}</ListRowDescription>}
             </ListRowContent>
             <span className="text-muted-foreground hidden w-32 self-center truncate text-sm sm:block">
-              {team}
+              {teams}
             </span>
             <span className="text-muted-foreground hidden w-36 self-center truncate text-sm md:block">
               {person.lead}

@@ -2,9 +2,9 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
-import { notThere, refuse } from "../access/teams-answer";
+import { refuse } from "../access/teams-answer";
 import { giveMissing } from "../work/give-missing";
-import { nameSome, readGiving } from "./_utils/read-giving";
+import { nameSome, readGiving, readTheirs } from "./_utils/read-giving";
 import { countTargets, giveOut } from "./give-out";
 
 /** Nobody new gets it, it leaves whoever hasn't started, and what somebody started they finish. */
@@ -43,26 +43,8 @@ export const takeBack = defineTeamsChange({
   }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { workId }) => {
-    const work = await db.teamsWork.findFirst({
-      include: {
-        assignment: true,
-        person: { select: { name: true } },
-        situation: { select: { title: true } },
-        training: { select: { title: true } },
-      },
-      where: { doneOn: null, id: workId },
-    });
-
-    if (!work) {
-      return notThere();
-    }
-
     const { organizationId } = actor;
-    const { assignment, assignmentId, personId } = work;
-
-    if (assignment.pathId) {
-      return refuse("partOfMonth");
-    }
+    const { assignmentId, personId, title } = await readTheirs({ actor, db }, workId);
 
     const { count } = await db.teamsAssignmentTarget.deleteMany({
       where: { assignmentId, personId },
@@ -87,7 +69,7 @@ export const takeBack = defineTeamsChange({
     return {
       aboutId: personId,
       after: { stopped: true },
-      before: { title: work.training?.title ?? work.situation?.title ?? assignment.words },
+      before: { title },
       output: { stillHasIt: left > 0 },
     };
   },

@@ -34,8 +34,48 @@ export async function findNamed(
 }
 
 /**
+ * What a first month gives is changed in that month, and what everybody has is for whoever runs the company to
+ * change, for one person too.
+ */
+export function checkGiving(
+  { role }: Pick<TeamsActor, "role">,
+  { forEveryone, pathId }: { forEveryone: boolean; pathId: string | null },
+): void {
+  if (pathId) {
+    refuse("partOfMonth");
+  }
+
+  if (forEveryone && role !== "runs" && role !== "owns") {
+    refuse("everyoneIsTheirs");
+  }
+}
+
+/** Something one person has open, with what gave it to them, for whoever may change it. */
+export async function readTheirs(
+  { actor, db }: { actor: TeamsActor; db: PeopleDb },
+  workId: string,
+) {
+  const work = await db.teamsWork.findFirst({
+    include: {
+      assignment: { select: { forEveryone: true, pathId: true, words: true } },
+      situation: { select: { title: true } },
+      training: { select: { title: true } },
+    },
+    where: { doneOn: null, id: workId },
+  });
+
+  if (!work) {
+    return notThere();
+  }
+
+  const { assignment, situation, training, ...row } = work;
+  checkGiving(actor, assignment);
+  return { ...row, title: training?.title ?? situation?.title ?? assignment.words };
+}
+
+/**
  * Something given, for whoever may change it for everybody who has it: whoever runs the company, or a lead when
- * it's for their own people alone. What a first month gives is changed in that month.
+ * it's for their own people alone.
  */
 export async function readGiving(
   { actor, db, tx }: { actor: TeamsActor; db: PeopleDb; tx: TransactionClient },
@@ -54,13 +94,7 @@ export async function readGiving(
     return notThere();
   }
 
-  if (assignment.pathId) {
-    return refuse("partOfMonth");
-  }
-
-  if (assignment.forEveryone && actor.role !== "runs" && actor.role !== "owns") {
-    return refuse("everyoneIsTheirs");
-  }
+  checkGiving(actor, assignment);
 
   const to = await findNamed(db, {
     groupIds: targets.flatMap(({ groupId }) => groupId ?? []),

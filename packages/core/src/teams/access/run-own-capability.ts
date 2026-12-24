@@ -117,6 +117,14 @@ export async function runOwnCapability({
   return ran.catch((error: unknown) => toOutcome(error));
 }
 
+/** Reads outside a page, for what somebody opens right now. Nothing keeps the answer. */
+export async function readOwn<Input extends z.ZodObject, Output extends z.ZodType>(
+  capability: OwnRead<Input, Output>,
+  { company, ...asked }: { company: string; input: z.input<Input> },
+): Promise<TeamsAnswer<z.output<Output>>> {
+  return typed(capability, await runOwnCapability({ capability, company, sent: asked.input }));
+}
+
 /** Reads for a page of theirs: call it from a function of your own with `"use cache: private"`. It tags itself. */
 export async function askOwn<Input extends z.ZodObject, Output extends z.ZodType>(
   capability: OwnRead<Input, Output>,
@@ -128,7 +136,7 @@ export async function askOwn<Input extends z.ZodObject, Output extends z.ZodType
     cacheTag(getTeamsTag(organizationId));
   }
 
-  return typed(capability, await runOwnCapability({ capability, company, sent: asked.input }));
+  return readOwn(capability, { company, input: asked.input });
 }
 
 /**
