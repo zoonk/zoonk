@@ -1,0 +1,242 @@
+"use client";
+
+import { type MessageAddress, askMessage } from "@/lib/message-requests";
+import { showSchoolMoment } from "@/lib/school-clock";
+import { type bookMeeting, type seeMeetingTimes } from "@zoonk/core/schools/meetings/book-meeting";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { Button } from "@zoonk/ui/components/button";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { showErrorToast } from "@zoonk/ui/components/toast";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { safeAsync } from "@zoonk/utils/error";
+import { MapPinIcon, PhoneIcon, VideoIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useEffect, useEffectEvent, useState, useTransition } from "react";
+import { type z } from "zod";
+
+type Times = z.output<typeof seeMeetingTimes.output>;
+type Way = Times["times"][number]["how"];
+
+const WAY_ICONS = { inPerson: MapPinIcon, phone: PhoneIcon, video: VideoIcon } as const;
+
+export function useMeetingWays(): Record<Way, string> {
+  const t = useExtracted();
+
+  return {
+    inPerson: t({ description: "How a meeting happens.", message: "At school" }),
+    phone: t({ description: "How a meeting happens.", message: "By phone" }),
+    video: t({ description: "How a meeting happens.", message: "By video" }),
+  };
+}
+
+/** The one they have, with where it is, and what gives it back. */
+function Booked({
+  busy,
+  onChange,
+  onGiveBack,
+  taken: { how, place, startsAt },
+  timeZone,
+}: {
+  busy: boolean;
+  onChange: () => void;
+  onGiveBack: () => void;
+  taken: NonNullable<Times["taken"]>;
+  timeZone: string;
+}) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+  const ways = useMeetingWays();
+  const Icon = WAY_ICONS[how];
+
+  const { day, time } = showSchoolMoment({
+    at: startsAt,
+    locale,
+    role: "sentence",
+    timeZone,
+    weekday: true,
+  });
+
+  return (
+    <div
+      className="ring-border flex flex-col gap-6 rounded-2xl p-6 ring-1 ring-inset"
+      role="status"
+    >
+      <div className="flex items-start gap-4">
+        <DoneMark className="mt-1.5 size-7 shrink-0" />
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <span className="text-3xl font-semibold tracking-tight">{time}</span>
+          <span className="text-lg">{day}</span>
+          <span className="text-muted-foreground flex items-center gap-2 text-base wrap-anywhere">
+            <Icon aria-hidden="true" className="size-4 shrink-0" />
+            {how === "video" && place ? (
+              <a className="soft-link" href={place} rel="noreferrer" target="_blank">
+                {ways[how]}
+              </a>
+            ) : (
+              (place ?? ways[how])
+            )}
+          </span>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button disabled={busy} onClick={onChange} size="lg" variant="outline">
+          {t("Another time")}
+        </Button>
+        <Button busy={busy} onClick={onGiveBack} size="lg" variant="ghost">
+          {t({ description: "[button] Cancels a meeting with a teacher.", message: "Can’t go" })}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function DayTimes({
+  day,
+  onPick,
+  picked,
+  timeZone,
+  times,
+}: {
+  day: string;
+  onPick: (id: string) => void;
+  picked: string | null;
+  timeZone: string;
+  times: Times["times"];
+}) {
+  const locale = useAppLocale();
+  const show = (at: string) => showSchoolMoment({ at, locale, timeZone, weekday: true });
+  const [first] = times;
+
+  return (
+    <div aria-labelledby={`day-${day}`} className="flex flex-col gap-3" role="group">
+      <span className="text-base font-medium" id={`day-${day}`}>
+        {first && show(first.startsAt).day}
+      </span>
+      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+        {times.map(({ id, startsAt }) => (
+          <Button
+            aria-pressed={picked === id}
+            className="h-13 rounded-2xl text-base"
+            key={id}
+            onClick={() => onPick(id)}
+            type="button"
+            variant={picked === id ? "default" : "outline"}
+          >
+            {show(startsAt).time}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The times a teacher offered, the school's own clock. One tap picks and one books. */
+export function MeetingTimes({ address }: { address: MessageAddress }) {
+  const t = useExtracted();
+  const [seen, setSeen] = useState<Times | "failed" | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [isPicking, setIsPicking] = useState(false);
+  const [isBooking, startBooking] = useTransition();
+
+  const read = async () => {
+    const answer = await askMessage<typeof seeMeetingTimes>("seeMeetingTimes", address);
+    setSeen(answer?.status === "ready" ? answer.data : "failed");
+  };
+
+  const readFirst = useEffectEvent(() => void read());
+
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- The times come after the page, from the address in it.
+    readFirst();
+  }, []);
+
+  if (seen === null) {
+    return <Skeleton className="h-40 rounded-2xl" />;
+  }
+
+  if (seen === "failed") {
+    return (
+      <Button className="self-start" onClick={() => void read()} size="lg" variant="outline">
+        {t("Try again")}
+      </Button>
+    );
+  }
+
+  const book = (slotId: string | null) =>
+    startBooking(async () => {
+      const { data: answer } = await safeAsync(() =>
+        askMessage<typeof bookMeeting>("bookMeeting", address, { slotId }),
+      );
+
+      const isTaken = answer?.status === "refused" && answer.reason === "taken";
+
+      if (answer?.status === "ready") {
+        setIsPicking(false);
+      } else {
+        showErrorToast(
+          isTaken
+            ? t("Someone just took that time. Pick another.")
+            : t("That didn’t get through. Try again."),
+        );
+      }
+
+      setPicked(null);
+      await safeAsync(read);
+    });
+
+  const { taken, timeZone, times } = seen;
+
+  if (taken && !isPicking) {
+    return (
+      <Booked
+        busy={isBooking}
+        onChange={() => setIsPicking(true)}
+        onGiveBack={() => book(null)}
+        taken={taken}
+        timeZone={timeZone}
+      />
+    );
+  }
+
+  const days = Map.groupBy(times, ({ startsAt }) =>
+    getIsoDay({ now: new Date(startsAt), timeZone }),
+  );
+
+  if (days.size === 0) {
+    return (
+      <p className="text-lg">
+        {t({
+          description: "Every time a teacher offered for a meeting is taken.",
+          message: "No times are left. Write to the teacher.",
+        })}
+      </p>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-8">
+      {[...days].map(([day, own]) => (
+        <DayTimes
+          day={day}
+          key={day}
+          onPick={setPicked}
+          picked={picked}
+          timeZone={timeZone}
+          times={own}
+        />
+      ))}
+      <EnterButton
+        busy={isBooking}
+        className="min-h-14 w-full text-lg"
+        disabled={!picked}
+        enter="off"
+        onClick={() => book(picked)}
+        size="lg"
+      >
+        {t({ description: "[button] Takes the picked time for a meeting.", message: "Book it" })}
+      </EnterButton>
+    </div>
+  );
+}

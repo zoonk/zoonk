@@ -1,0 +1,273 @@
+"use client";
+
+import { Face } from "@/components/class/face";
+import { useRelationName } from "@/components/people/role-name";
+import {
+  askForAdultAction,
+  chooseLanguageAction,
+  removeOwnContactAction,
+} from "@/lib/family-actions";
+import { useChange } from "@/lib/use-change";
+import { type seeFamily } from "@zoonk/core/schools/families/family-people";
+import {
+  ListGroup,
+  ListRow,
+  ListRowButton,
+  ListRowContent,
+  ListRowDescription,
+  ListRowIcon,
+  ListRowLeading,
+  ListRowTitle,
+  ListRowTrailing,
+} from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { Button } from "@zoonk/ui/components/button";
+import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { showSuccessToast } from "@zoonk/ui/components/toast";
+import {
+  CircleDashedIcon,
+  LanguagesIcon,
+  MailIcon,
+  PhoneIcon,
+  PlusIcon,
+  SmartphoneIcon,
+  Trash2Icon,
+  UserMinusIcon,
+} from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useState } from "react";
+import { type z } from "zod";
+import { AddAdult, AddContact } from "./add-to-family";
+
+type Family = z.output<typeof seeFamily.output>;
+
+const CONTACT_ICONS = {
+  call: PhoneIcon,
+  email: MailIcon,
+  text: SmartphoneIcon,
+  whatsapp: SmartphoneIcon,
+} as const;
+
+function ContactRow({
+  contact: { channel, isOff, shown },
+  disabled,
+  onRemove,
+}: {
+  contact: Family["contacts"][number];
+  disabled: boolean;
+  onRemove: () => void;
+}) {
+  const t = useExtracted();
+  const Icon = CONTACT_ICONS[channel];
+
+  return (
+    <ListRow className="items-center">
+      <ListRowIcon>
+        <Icon aria-hidden="true" />
+      </ListRowIcon>
+      <ListRowContent>
+        <ListRowTitle className={isOff ? "line-through" : undefined}>{shown}</ListRowTitle>
+        {isOff && <ListRowDescription>{t("Messages don’t arrive here")}</ListRowDescription>}
+      </ListRowContent>
+      <Button
+        aria-label={t("Remove {name}", { name: shown })}
+        disabled={disabled}
+        onClick={onRemove}
+        size="icon-lg"
+        variant="ghost"
+      >
+        <Trash2Icon aria-hidden="true" />
+      </Button>
+    </ListRow>
+  );
+}
+
+/** Where the school writes to this person, and in which language. */
+function HowWeReachYou({
+  family: { contacts, language },
+  languages,
+  onAdd,
+  personId,
+}: {
+  family: Family;
+  languages: readonly { key: string; name: string }[];
+  onAdd: () => void;
+  personId: string;
+}) {
+  const t = useExtracted();
+  const { change, pending } = useChange({ lastOne: t("Add another way to reach you first.") });
+
+  return (
+    <PageSection>
+      <PageSectionTitle>{t("How we reach you")}</PageSectionTitle>
+      <ListGroup>
+        {contacts.map((contact) => (
+          <ContactRow
+            contact={contact}
+            disabled={pending}
+            key={contact.id}
+            onRemove={() =>
+              change(() => removeOwnContactAction({ contactId: contact.id, personId }))
+            }
+          />
+        ))}
+        <ListRowButton onClick={onAdd}>
+          <ListRowIcon>
+            <PlusIcon aria-hidden="true" />
+          </ListRowIcon>
+          <ListRowContent>
+            <ListRowTitle>{t("Add an email or phone")}</ListRowTitle>
+          </ListRowContent>
+        </ListRowButton>
+        <ListRow className="items-center">
+          <ListRowIcon>
+            <LanguagesIcon aria-hidden="true" />
+          </ListRowIcon>
+          <ListRowContent>
+            <NativeSelect
+              aria-label={t("The language we write to you in")}
+              disabled={pending}
+              onChange={(event) => {
+                const next = event.target.value;
+
+                change(() => chooseLanguageAction({ language: next, personId }), {
+                  onDone: () => showSuccessToast(t("Saved")),
+                });
+              }}
+              value={language}
+            >
+              {languages.map(({ key, name }) => (
+                <NativeSelectOption key={key} lang={key} value={key}>
+                  {name}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </ListRowContent>
+        </ListRow>
+      </ListGroup>
+    </PageSection>
+  );
+}
+
+/** The child's adults, and what the office still has to answer. */
+function WhoPicksUp({
+  family: { adults, asked },
+  onAdd,
+  personId,
+}: {
+  family: Family;
+  onAdd: () => void;
+  personId: string;
+}) {
+  const t = useExtracted();
+  const nameRelation = useRelationName();
+
+  const { change, pending } = useChange({
+    tooMany: t("The office still has to answer what you asked before."),
+  });
+
+  return (
+    <PageSection>
+      <PageSectionTitle>{t("Who can pick them up")}</PageSectionTitle>
+      <ListGroup>
+        {adults.map(({ id, initials, isMe, mayPickUp, name, relation }) => (
+          <ListRow className="items-center" key={id}>
+            <ListRowLeading>
+              <Face initials={initials} />
+            </ListRowLeading>
+            <ListRowContent>
+              <ListRowTitle>{name}</ListRowTitle>
+              <ListRowDescription>
+                {[
+                  isMe
+                    ? t({ description: "Beside the reader's own name.", message: "You" })
+                    : nameRelation(relation),
+                  !mayPickUp && t("Can’t pick them up"),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </ListRowDescription>
+            </ListRowContent>
+            {!isMe && !asked.some((one) => one.what === "remove" && one.name === name) && (
+              <Button
+                aria-label={t("Ask to remove {name}", { name })}
+                disabled={pending}
+                onClick={() => change(() => askForAdultAction({ ask: { adultId: id }, personId }))}
+                size="icon-lg"
+                variant="ghost"
+              >
+                <UserMinusIcon aria-hidden="true" />
+              </Button>
+            )}
+          </ListRow>
+        ))}
+        {asked.map(({ id, name, relation, what }) => (
+          <ListRow className="items-center" key={id}>
+            <ListRowIcon>
+              <CircleDashedIcon aria-hidden="true" />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>{what === "remove" ? t("Remove {name}", { name }) : name}</ListRowTitle>
+              <ListRowDescription>
+                {[what === "add" && nameRelation(relation), t("Waiting for the office")]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </ListRowDescription>
+            </ListRowContent>
+            <ListRowTrailing>
+              <Button
+                disabled={pending}
+                onClick={() => change(() => askForAdultAction({ ask: { forget: id }, personId }))}
+                size="sm"
+                variant="ghost"
+              >
+                {t("Undo")}
+              </Button>
+            </ListRowTrailing>
+          </ListRow>
+        ))}
+        <ListRowButton onClick={onAdd}>
+          <ListRowIcon>
+            <PlusIcon aria-hidden="true" />
+          </ListRowIcon>
+          <ListRowContent>
+            <ListRowTitle>{t("Add someone")}</ListRowTitle>
+          </ListRowContent>
+        </ListRowButton>
+      </ListGroup>
+    </PageSection>
+  );
+}
+
+/** What a family keeps about itself. A new phone counts once it's proved, and a new person once the office says yes. */
+export function FamilyDetails({
+  family,
+  languages,
+  personId,
+}: {
+  family: Family;
+  languages: readonly { key: string; name: string }[];
+  personId: string;
+}) {
+  const [adding, setAdding] = useState<"adult" | "contact" | null>(null);
+
+  return (
+    <>
+      <HowWeReachYou
+        family={family}
+        languages={languages}
+        onAdd={() => setAdding("contact")}
+        personId={personId}
+      />
+      <WhoPicksUp family={family} onAdd={() => setAdding("adult")} personId={personId} />
+      {adding === "contact" && (
+        <AddContact
+          onClose={() => setAdding(null)}
+          personId={personId}
+          schoolId={family.schoolId}
+        />
+      )}
+      {adding === "adult" && <AddAdult onClose={() => setAdding(null)} personId={personId} />}
+    </>
+  );
+}

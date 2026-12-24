@@ -7,6 +7,7 @@ import { seedClassTest } from "./seed-class-test";
 import { seedClassWork } from "./seed-class-work";
 import { type SeededClassYear, seedClassYear } from "./seed-class-year";
 import { ENDING_TRIAL, price, runningYear, seedCustomers } from "./seed-customers";
+import { seedFamilies } from "./seed-families";
 import { seededId } from "./seeded-ids";
 import {
   type SeededAdult,
@@ -183,6 +184,12 @@ const JARDIM: SeededSchool = {
       children: [{ maySee: true, name: ["Lia", "Fontes"] }],
       email: at("celia"),
       name: ["Célia", "Fontes"],
+      relation: "mother",
+    },
+    {
+      children: [{ maySee: true, name: ["Davi", "Esteves"] }],
+      email: at("nilza"),
+      name: ["Nilza", "Esteves"],
       relation: "mother",
     },
   ],
@@ -511,6 +518,20 @@ export async function seedSchools(): Promise<void> {
   await seedClassWork({ ...math, ...practice, away: ["Ben", "Ito"] });
   await seedClassTest({ ...math, ...practice });
   await seedClassYear(YEAR_AT_JARDIM);
+
+  await seedFamilies({
+    adults: [
+      { reads: "en", who: ["Jill", "Moss"] },
+      { reads: "ar", who: ["Tariq", "Saleh"] },
+    ],
+    away: ["Omar", "Saleh"],
+    child: ["Ava", "Moss"],
+    className: "6A",
+    mother: ["Jill", "Moss"],
+    school: RIVERBEND,
+    teacher: ["Grace", "Lin"],
+  });
+
   await payByCard(RIVERBEND);
   await seedCustomers();
 

@@ -34,8 +34,7 @@ export function useAdultHere(signedIn: string | null) {
   return { adult, onEnded: () => setAdult(null) };
 }
 
-/** Whose session ends before a child signs in on this computer, and nobody's by surprise. */
-export function AdultHere({ name, onEnded }: { name: string; onEnded: () => void }) {
+export function useEndSession({ name, onEnded }: { name: string; onEnded: () => void }) {
   const t = useExtracted();
   const [isEnding, startTransition] = useTransition();
 
@@ -51,6 +50,14 @@ export function AdultHere({ name, onEnded }: { name: string; onEnded: () => void
       }
     });
   }
+
+  return { end, isEnding };
+}
+
+/** Whose session ends before a child signs in on this computer, and nobody's by surprise. */
+export function AdultHere({ name, onEnded }: { name: string; onEnded: () => void }) {
+  const t = useExtracted();
+  const { end, isEnding } = useEndSession({ name, onEnded });
 
   return (
     <StepPage

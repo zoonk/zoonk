@@ -1,6 +1,11 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { SeatBeside } from "@/components/student/seat-beside";
-import { getClassKeysPath, getNewcomerPath, getStudentPath } from "@/lib/school-paths";
+import {
+  getClassKeysPath,
+  getNewMessagePath,
+  getNewcomerPath,
+  getStudentPath,
+} from "@/lib/school-paths";
 import { getNewcomer } from "@zoonk/core/schools/day/get-day";
 import {
   ListGroup,
@@ -13,7 +18,7 @@ import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { isUuid } from "@zoonk/utils/uuid";
-import { KeyRoundIcon, UserIcon } from "lucide-react";
+import { KeyRoundIcon, MessageCircleIcon, UserIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -43,8 +48,17 @@ async function Newcomer({ params }: Props) {
     notFound();
   }
 
-  const { beside, classId, className, classmates, maySeeKeys, name, personId, startsOn } =
-    answer.data;
+  const {
+    beside,
+    classId,
+    className,
+    classmates,
+    maySeeKeys,
+    mayWriteFamily,
+    name,
+    personId,
+    startsOn,
+  } = answer.data;
 
   return (
     <PlaceChildPage
@@ -66,6 +80,16 @@ async function Newcomer({ params }: Props) {
             <ListRowTitle>{name.full}</ListRowTitle>
           </ListRowContent>
         </ListRowLink>
+        {mayWriteFamily && (
+          <ListRowLink href={`${getNewMessagePath({ classId, personId })}&welcome=1`}>
+            <ListRowIcon>
+              <MessageCircleIcon />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>{t("Welcome their family")}</ListRowTitle>
+            </ListRowContent>
+          </ListRowLink>
+        )}
         {maySeeKeys && (
           <ListRowLink href={getClassKeysPath(classId)}>
             <ListRowIcon>

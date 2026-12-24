@@ -2,6 +2,7 @@ import "server-only";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
+import { oweReportWords } from "../families/tell-report";
 import { type Sharing, getFamilyTime, planSharing } from "./plan-sharing";
 
 /** One test's answers, or a subject's closed term. */
@@ -50,7 +51,7 @@ async function writeShownAt(
 
 /**
  * The one way results leave a teacher's hands: at the school's calm hour, the student first and the family
- * two hours later. Nothing is sent here: every page reads the time. Pressing twice keeps the first hour.
+ * two hours later. Every page reads the time, and a term's family is told once it came. Pressing twice keeps the first hour.
  */
 export async function shareResults({
   db,
@@ -70,6 +71,11 @@ export async function shareResults({
     : planSharing({ now, school });
 
   await writeShownAt(db, { shared, sharing });
+
+  if (!earlier && "termKey" in shared) {
+    await oweReportWords(db, { ...shared, dueAt: sharing.familySeesAt });
+  }
+
   return sharing;
 }
 

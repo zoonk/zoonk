@@ -268,6 +268,12 @@ export const placeFileSchema = schoolChangesSchema.extend({
     .literal(false)
     .optional()
     .describe("Set where paper cards aren't offered. A teacher counts hands there"),
+  childMissing: z
+    .array(
+      z.strictObject({ name: z.string().min(1), phone: z.string().min(1), source: sourceSchema }),
+    )
+    .optional()
+    .describe("Whom the country says to call when nobody can find a child, the first one first"),
   code: z.string().regex(/^(?:default|[A-Z]{2}(?:-[A-Z0-9]{1,3})?)$/u),
   help: z
     .array(

@@ -31,6 +31,8 @@ const classSchema = z.object({
     /** Every subject's marks at once, and what's printed from them. */
     seePapers: z.boolean(),
     seeWork: z.boolean(),
+    /** To the families of this class, where the school keeps who they are. */
+    writeFamilies: z.boolean(),
   }),
   name: z.string(),
   /** What a quick note can say here. Empty for someone who writes none. */
@@ -110,6 +112,7 @@ export const seeClass = defineSchoolRead({
         seeMarks,
         seePapers: seeMarks && isTheirs(""),
         seeWork: may("see", "work"),
+        writeFamilies: !isClosed && school.keepsRecords && may("change", "messages"),
       },
       name: row.name,
       noteKinds: !isClosed && may("change", "notes") ? listNoteKinds(school.settings) : [],

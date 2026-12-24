@@ -4,15 +4,30 @@ import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceSideNavigation, PlaceTabBar } from "@zoonk/learn/shell/place-navigation";
 import { type FramePlace } from "@zoonk/learn/shell/places";
 import { WithPathname } from "@zoonk/learner-web/frame/with-pathname";
-import { BookOpenIcon, PresentationIcon, SunIcon, UsersIcon } from "lucide-react";
+import {
+  BookOpenIcon,
+  MessageCircleIcon,
+  PresentationIcon,
+  SunIcon,
+  UsersIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 
-type Props = { areas?: SchoolAreas; isStudent?: boolean };
+type Props = {
+  areas?: SchoolAreas;
+  /** A family has them everywhere, and the staff where the school keeps families. */
+  hasMessages?: boolean;
+  isStudent?: boolean;
+};
 
 const NOWHERE: SchoolAreas = {};
 
 /** Everyone has Today. The rest is what this person may open at the school the menu shows. */
-function useSchoolPlaces({ areas = NOWHERE, isStudent = false }: Props): FramePlace[] {
+function useSchoolPlaces({
+  areas = NOWHERE,
+  hasMessages = false,
+  isStudent = false,
+}: Props): FramePlace[] {
   const t = useExtracted();
 
   const places: (FramePlace | undefined)[] = [
@@ -32,6 +47,9 @@ function useSchoolPlaces({ areas = NOWHERE, isStudent = false }: Props): FramePl
       label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
       tab: true,
     },
+    hasMessages
+      ? { href: "/messages", icon: MessageCircleIcon, label: t("Messages"), tab: true }
+      : undefined,
     // A teacher finds their own students in their classes.
     areas.people === "change"
       ? { href: "/people", icon: UsersIcon, label: t("People"), tab: true }

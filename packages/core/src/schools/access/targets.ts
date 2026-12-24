@@ -1,4 +1,5 @@
 import "server-only";
+import { showsMarks } from "../messages/message-asks";
 import { type SchoolsDb } from "./in-schools";
 
 /** What a capability is about. The runner finds its school, its class and its person from it. */
@@ -10,6 +11,8 @@ export type SchoolTarget =
   | { enrollment: string }
   | { person: string }
   | { school: string }
+  /** A time a teacher has for families, which is that teacher's alone. */
+  | { slot: string }
   /** Every subject of a class at once, which only whoever has the whole class or school reaches. */
   | { wholeClass: string }
   | { work: string }
@@ -21,9 +24,17 @@ export type FoundTarget = {
   /** The enrollments a given work is for. Empty when it's for the whole class. */
   forEnrollmentIds: string[];
   id: string;
+  /** Who sent it, whose copy it is and which children they got it for, when it's a message. */
+  message: {
+    childIds: string[];
+    recipientId: string;
+    senderId: string | null;
+    /** A report, which only an adult who may see the child gets. */
+    showsMarks: boolean;
+  } | null;
+  /** Whose it is, for what no role gives anybody else. */
+  ownerId: string | null;
   personId: string | null;
-  /** Whose copy of a message it is, when it's one. */
-  recipientId: string | null;
   schoolId: string;
 };
 
@@ -37,8 +48,9 @@ const NOTHING = {
   classId: null,
   classSubjectId: null,
   forEnrollmentIds: [],
+  message: null,
+  ownerId: null,
   personId: null,
-  recipientId: null,
 };
 
 const FINDERS: Record<
@@ -82,7 +94,13 @@ const FINDERS: Record<
   },
   delivery: async (db, id) => {
     const row = await db.messageDelivery.findUnique({
-      select: { id: true, message: { select: { aboutId: true } }, personId: true, schoolId: true },
+      select: {
+        childIds: true,
+        id: true,
+        message: { select: { aboutId: true, asks: true, senderId: true } },
+        personId: true,
+        schoolId: true,
+      },
       where: { id },
     });
 
@@ -90,8 +108,13 @@ const FINDERS: Record<
       row && {
         ...NOTHING,
         id: row.id,
+        message: {
+          childIds: row.childIds,
+          recipientId: row.personId,
+          senderId: row.message.senderId,
+          showsMarks: showsMarks(row.message.asks),
+        },
         personId: row.message.aboutId,
-        recipientId: row.personId,
         schoolId: row.schoolId,
       }
     );
@@ -111,6 +134,14 @@ const FINDERS: Record<
     });
 
     return row && { ...NOTHING, ...row, personId: row.id };
+  },
+  slot: async (db, id) => {
+    const row = await db.meetingSlot.findUnique({
+      select: { id: true, schoolId: true, teacherId: true },
+      where: { id },
+    });
+
+    return row && { ...NOTHING, id: row.id, ownerId: row.teacherId, schoolId: row.schoolId };
   },
   wholeClass: async (db, id) => {
     const found = await FINDERS.class(db, id);
@@ -189,6 +220,10 @@ export async function findTarget({
 
   if ("person" in target) {
     return FINDERS.person(db, target.person);
+  }
+
+  if ("slot" in target) {
+    return FINDERS.slot(db, target.slot);
   }
 
   if ("wholeClass" in target) {
