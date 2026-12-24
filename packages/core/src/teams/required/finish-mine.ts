@@ -81,7 +81,7 @@ export const seeWhatsLeft = defineOwnRead({
         words: z.string(),
       })
       .nullable(),
-    /** In whole minutes. Null when no law fixes any. */
+    /** In whole minutes. Null when no law fixes any, or no lesson here counted them. */
     time: z.object({ done: z.int(), least: z.int() }).nullable(),
     title: z.string(),
     trainingId: uuidSchema().nullable(),
@@ -111,7 +111,7 @@ export const seeWhatsLeft = defineOwnRead({
       part: training ? readCompanyPart(training) : { words: {} },
       policy: training?.policy ?? null,
       time:
-        least === null
+        least === null || parts.length === 0
           ? null
           : {
               done: Math.min(

@@ -1,6 +1,6 @@
 import { readWords } from "@/lib/laws";
+import { findLawCourse } from "@zoonk/core/requirements/course-hours";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
-import { hasLessons } from "@zoonk/core/requirements/requirements";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { useConditionWords } from "./law-words";
@@ -12,7 +12,7 @@ function Where({ ask, card }: { ask: Ask; card: LawCard }) {
   const t = useExtracted();
   const [first, ...others] = ask.by === "lesson" ? listLessons(card, ask) : [];
 
-  if (ask.by === "person" && hasLessons(card)) {
+  if (ask.by === "person" && findLawCourse(card)) {
     return (
       <span>
         {t({

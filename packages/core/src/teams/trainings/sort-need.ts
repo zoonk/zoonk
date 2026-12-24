@@ -5,7 +5,7 @@ import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/util
 import { z } from "zod";
 import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
 import { listCompanyLaws } from "../../requirements/company-laws";
-import { hasLessons } from "../../requirements/requirements";
+import { isTaughtHere } from "../../requirements/course-hours";
 import { findCompanyId } from "../access/find-company";
 import { systemDb } from "../access/system-db";
 import { type TeamsActor, getTeamsActor, holdsNeed } from "../access/teams-actor";
@@ -40,8 +40,10 @@ async function listLaws(organizationId: string) {
   const language = isValidLocale(main) ? main : DEFAULT_LOCALE;
   const written = await findOurTrainings();
 
-  const laws = listCompanyLaws(toRequirementFacts(company)).flatMap(({ card }) =>
-    hasLessons(card) && written.has(card.id)
+  const facts = toRequirementFacts(company);
+
+  const laws = listCompanyLaws(facts).flatMap(({ card }) =>
+    isTaughtHere(card, facts) && written.has(card.id)
       ? [{ cardId: card.id, title: card.name[language] ?? card.name.en }]
       : [],
   );

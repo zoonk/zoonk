@@ -1,6 +1,7 @@
 import { type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { isTaughtHere } from "../../requirements/course-hours";
 import { type Requirement } from "../../requirements/requirement-contract";
 import { findRequirement } from "../../requirements/requirements";
 import { type CompanyDb } from "../access/company-db";
@@ -104,6 +105,7 @@ export const changeLawCourse = defineTeamsChange({
 
     const company = await db.teamsCompany.findFirstOrThrow();
     const { languages } = company;
+    const facts = toRequirementFacts(company);
     const courseIds = await listOurCourses(tx, { cardId: training.cardId, languages });
     const copies: CopiedCourse[] = [];
 
@@ -118,7 +120,7 @@ export const changeLawCourse = defineTeamsChange({
 
     const [main] = copies;
 
-    if (!card || !main) {
+    if (!card || !main || !isTaughtHere(card, facts)) {
       return refuse("notWritten");
     }
 
@@ -131,7 +133,7 @@ export const changeLawCourse = defineTeamsChange({
       })),
     });
 
-    const asks = listAsks(card, toRequirementFacts(company));
+    const asks = listAsks(card, facts);
     await savePoints(db, { asks, card, copy: main, trainingId });
 
     await db.teamsTraining.updateMany({

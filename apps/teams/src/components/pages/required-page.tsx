@@ -10,6 +10,7 @@ import {
 } from "@/lib/laws";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
+import { findLawCourse } from "@zoonk/core/requirements/course-hours";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { hasLessons } from "@zoonk/core/requirements/requirements";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -44,6 +45,7 @@ function LawRow({ card }: { card: LawCard }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const name = readWords(card.name, locale);
+  const course = findLawCourse(card);
   const shown = getLawLocales(card).includes(locale) ? undefined : DEFAULT_LOCALE;
 
   return (
@@ -60,13 +62,14 @@ function LawRow({ card }: { card: LawCard }) {
             : name}
         </span>
         <small>
-          {hasLessons(card)
+          {course
             ? t({
                 description: "Beside a course's name: how many lessons it has.",
                 message: "{count, plural, one {# lesson} other {# lessons}}",
-                values: { count: card.lessons.length },
+                values: { count: course.lessons.length },
               })
-            : t({
+            : !hasLessons(card) &&
+              t({
                 description: "Beside a part of a training that a person teaches, never a screen.",
                 message: "In person",
               })}

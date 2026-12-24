@@ -36,7 +36,6 @@ export async function readCoverage(
     }),
     db.teamsWork.findMany({
       select: {
-        doneOn: true,
         dueOn: true,
         excusedUntil: true,
         excusedWhy: true,
@@ -45,10 +44,13 @@ export async function readCoverage(
         startedOn: true,
         trainingId: true,
       },
-      where: { kind: "training", trainingId: { in: ids } },
+      // What's done left a proof, and a company has a round of each for every year.
+      where: { doneOn: null, kind: "training", trainingId: { in: ids } },
     }),
-    db.teamsProof.findMany({
-      select: { personId: true, trainingId: true, validUntil: true },
+    db.teamsProof.groupBy({
+      _count: { id: true, validUntil: true },
+      _max: { validUntil: true },
+      by: ["trainingId", "personId"],
       where: { correctedBy: { none: {} }, trainingId: { in: ids } },
     }),
   ]);
@@ -82,13 +84,15 @@ export async function readCoverage(
 
     const covered = new Set(
       kept
-        .filter(({ validUntil }) => !validUntil || validUntil >= today)
+        // One with no last day is good for good.
+        .filter(
+          ({ _count, _max: { validUntil } }) =>
+            _count.validUntil < _count.id || (validUntil !== null && validUntil >= today),
+        )
         .map(({ personId }) => personId),
     );
 
-    const openOf = new Map(
-      given.filter(({ doneOn }) => !doneOn).map((work) => [work.personId, work]),
-    );
+    const openOf = new Map(given.map((work) => [work.personId, work]));
 
     const missing = [...reached]
       .filter((id) => !covered.has(id))

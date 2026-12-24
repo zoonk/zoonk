@@ -29,6 +29,14 @@ describe(readLawPage, () => {
     await expect(readLawPage(url)).resolves.toBeNull();
   });
 
+  it("says which file a page links to, so a newer one is a change", async () => {
+    answer(
+      `<main><h1>Model policy</h1><p>${LAW.repeat(4)}</p><p><a href="/files/2026-12/policy.pdf?v=2">Model policy</a></p></main>`,
+    );
+
+    await expect(readLawPage(url)).resolves.toMatch(/\n\S*\/files\/2026-12\/policy\.pdf$/u);
+  });
+
   it("reads a law, one that speaks of robots included", async () => {
     answer(`<main><p>${LAW.repeat(50)}</p><p>A captcha isn't a signature.</p></main>`);
 
