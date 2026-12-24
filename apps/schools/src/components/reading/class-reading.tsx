@@ -34,7 +34,7 @@ export function HardWords({
           const people = students.filter(({ personId }) => personIds.includes(personId));
 
           return (
-            <ListRow key={word}>
+            <ListRow className="py-1.5" key={word}>
               <ListRowContent>
                 <ListRowTitle>{word}</ListRowTitle>
               </ListRowContent>

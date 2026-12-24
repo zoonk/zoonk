@@ -6,13 +6,14 @@ import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { useSaveOnLeave } from "@zoonk/learn/writing/use-save-on-leave";
-import { BottomBar } from "@zoonk/ui/components/bottom-bar";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState, useTransition } from "react";
+import { AddPage } from "../writing/add-page";
 import { ReadFor } from "../writing/read-for";
 import { TextReply } from "../writing/text-reply";
 import { usePasted } from "../writing/use-pasted";
@@ -159,7 +160,7 @@ function Files({
   onPick,
   onRemove,
   pending,
-  task: { accepts },
+  task: { accepts, readFor },
   workId,
 }: {
   files: Task["files"];
@@ -171,6 +172,11 @@ function Files({
   workId: string | null;
 }) {
   const canAdd = isOpen && accepts.some((way) => way !== "text");
+
+  // For a text a photo is the other way to write it, so it stays small until there is one.
+  if (canAdd && readFor && files.length === 0) {
+    return <AddPage isBusy={pending > 0} onPick={onPick} />;
+  }
 
   return (
     (files.length > 0 || canAdd) && (
@@ -189,13 +195,15 @@ function HandedInBar({ isSending, onTakeBack }: { isSending: boolean; onTakeBack
 
   return (
     <BottomBar>
-      <Button busy={isSending} onClick={onTakeBack} size="xl" variant="outline">
-        {t({
-          description: "[button] Takes back something already handed in, to change it.",
-          message: "Change it",
-        })}
-      </Button>
-      <EnterLink href="/today">{t("Today")}</EnterLink>
+      <BottomBarActions>
+        <Button busy={isSending} onClick={onTakeBack} size="xl" variant="outline">
+          {t({
+            description: "[button] Takes back something already handed in, to change it.",
+            message: "Change it",
+          })}
+        </Button>
+        <EnterLink href="/today">{t("Today")}</EnterLink>
+      </BottomBarActions>
     </BottomBar>
   );
 }

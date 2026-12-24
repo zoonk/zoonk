@@ -4,27 +4,15 @@ import { SchoolLink } from "@/components/app/school-link";
 import { listTextWords } from "@zoonk/core/schools/reading/follow-reading";
 import { type ReadAloud as Task } from "@zoonk/core/schools/reading/read-aloud";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
-import { TaskClose } from "@zoonk/learn/_components/task-close";
-import {
-  TaskHeader,
-  TaskHeaderBar,
-  TaskHeaderProgress,
-  TaskHeaderSide,
-  TaskHeaderTitle,
-} from "@zoonk/learn/_components/task-header";
-import {
-  TaskActionBar,
-  TaskActionLabel,
-  TaskActions,
-  TaskBody,
-} from "@zoonk/learn/_components/task-layout";
+import { TaskActionLabel, TaskActions } from "@zoonk/learn/_components/task-layout";
+import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { LevelTrack } from "@zoonk/learn/speech/record-cue";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { MicIcon, SquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { TalkMenu } from "../safety/talk-menu";
-import { ReadingEnd } from "./reading-result";
+import { EndActions, ReadingEnd } from "./reading-result";
 import { TextToRead } from "./text-to-read";
 import { type ReadingResult, type ReadingStep, useCanReadAloud, useReading } from "./use-reading";
 
@@ -71,66 +59,58 @@ function ReadToTeacher() {
   const t = useExtracted();
 
   return (
-    <TaskActionBar>
-      <TaskActions>
-        <p className="text-base font-medium">
-          {t({
-            description: "A child reads a text aloud to a person instead of the device.",
-            message: "Read this to your teacher",
-          })}
-        </p>
-        <EnterLink href="/today" link={SchoolLink}>
-          <TaskActionLabel>{t("Today")}</TaskActionLabel>
-        </EnterLink>
-      </TaskActions>
-    </TaskActionBar>
+    <TaskActions>
+      <p className="text-base font-medium">
+        {t({
+          description: "A child reads a text aloud to a person instead of the device.",
+          message: "Read this to your teacher",
+        })}
+      </p>
+      <EnterLink href="/today" link={SchoolLink}>
+        <TaskActionLabel>{t("Today")}</TaskActionLabel>
+      </EnterLink>
+    </TaskActions>
   );
 }
 
 /** Starts, shows it's being heard, and ends. */
-function ReadingBar({
+function ReadingActions({
   reading: { readLevel, start, step, stop },
 }: {
   reading: ReturnType<typeof useReading>;
 }) {
   const t = useExtracted();
-  const trouble = useTrouble(step);
-  const isReading = step === "reading" || step === "ending";
 
-  const note = trouble && (
-    <p className="text-sm font-medium" role="alert">
-      {trouble}
-    </p>
-  );
+  if (step === "reading" || step === "ending") {
+    return (
+      <div className="flex w-full flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
+        <LevelTrack live={step === "reading"} readLevel={readLevel} />
+        <EnterButton busy={step === "ending"} className="w-full lg:w-auto" onClick={stop}>
+          <SquareIcon aria-hidden="true" className="fill-current" />
+          <TaskActionLabel>
+            {t({ description: "[button] A child is done reading aloud.", message: "I’m done" })}
+          </TaskActionLabel>
+        </EnterButton>
+      </div>
+    );
+  }
 
   return (
-    <TaskActionBar note={note}>
-      <TaskActions>
-        {step === "reading" && <LevelTrack live readLevel={readLevel} />}
-        {isReading ? (
-          <EnterButton busy={step === "ending"} onClick={stop}>
-            <SquareIcon aria-hidden="true" className="fill-current" />
-            <TaskActionLabel>
-              {t({ description: "[button] A child is done reading aloud.", message: "I’m done" })}
-            </TaskActionLabel>
-          </EnterButton>
-        ) : (
-          <EnterButton
-            busy={step === "acquiring"}
-            disabled={step === "enough"}
-            onClick={() => void start()}
-          >
-            <MicIcon aria-hidden="true" />
-            <TaskActionLabel>
-              {t({
-                description: "[button] Turns the microphone on for a child to read aloud.",
-                message: "Read aloud",
-              })}
-            </TaskActionLabel>
-          </EnterButton>
-        )}
-      </TaskActions>
-    </TaskActionBar>
+    <TaskActions>
+      <EnterButton
+        busy={step === "acquiring"}
+        disabled={step === "enough"}
+        onClick={() => void start()}
+      >
+        <MicIcon aria-hidden="true" />
+        <TaskActionLabel>
+          {t({
+            description: "[button] Turns the microphone on for a child to read aloud.",
+            message: "Read aloud",
+          })}
+        </TaskActionLabel>
+      </EnterButton>
+    </TaskActions>
   );
 }
 
@@ -145,6 +125,8 @@ export function ReadAloud({ assignmentId, task }: { assignmentId: string; task: 
   const reading = useReading({ assignmentId, onDone: setResult, words });
   const { at, step } = reading;
   const isReading = step === "reading" || step === "ending";
+  const trouble = useTrouble(step);
+  const canListen = task.canListen && canRead && task.isYearOpen;
 
   useFollow(at, step === "reading");
 
@@ -155,62 +137,55 @@ export function ReadAloud({ assignmentId, task }: { assignmentId: string; task: 
     }
   }, [router, step]);
 
-  // Done is a place of its own, so it opens at its top.
+  // Reading begins at the first line, and how it went at its own.
   useEffect(() => {
-    if (result) {
+    if (result || step === "reading") {
       globalThis.scrollTo({ top: 0 });
     }
-  }, [result]);
+  }, [result, step]);
+
+  if (result) {
+    return (
+      <TaskFrame
+        exitHref="/today"
+        footer={<EndActions onAgain={canListen ? () => setResult(null) : null} />}
+        headerEnd={<TalkMenu />}
+        headerTitle={title}
+      >
+        <ReadingEnd language={language} month={task.thisMonth} months={months} result={result} />
+      </TaskFrame>
+    );
+  }
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <TaskHeader>
-        <TaskHeaderBar>
-          <TaskHeaderSide align="start">
-            <TaskClose href="/today" />
-          </TaskHeaderSide>
-          <TaskHeaderTitle title={title} />
-          <TaskHeaderSide align="end">
-            <TalkMenu />
-          </TaskHeaderSide>
-        </TaskHeaderBar>
-        {isReading && (
-          <TaskHeaderProgress
-            label={t({
-              description: "How much of a text a child has read aloud so far.",
-              message: "Read so far",
-            })}
-            value={(at / words) * FULL}
-          />
-        )}
-      </TaskHeader>
-      <main className="flex flex-1 flex-col">
-        {result ? (
-          <ReadingEnd
-            language={language}
-            month={task.thisMonth}
-            months={months}
-            onAgain={() => setResult(null)}
-            result={result}
-          />
-        ) : (
-          <>
-            <TaskBody lang={language}>
-              <TextToRead at={isReading ? at : null} text={text} />
-              {task.author && (
-                <p className="text-muted-foreground text-sm" lang={language}>
-                  {task.author}
-                </p>
-              )}
-            </TaskBody>
-            {task.canListen && canRead && task.isYearOpen ? (
-              <ReadingBar reading={reading} />
-            ) : (
-              <ReadToTeacher />
-            )}
-          </>
-        )}
-      </main>
-    </div>
+    <TaskFrame
+      exitHref="/today"
+      footer={canListen ? <ReadingActions reading={reading} /> : <ReadToTeacher />}
+      footerNote={
+        trouble && (
+          <p className="font-medium" role="alert">
+            {trouble}
+          </p>
+        )
+      }
+      headerEnd={<TalkMenu />}
+      headerTitle={title}
+      progress={
+        isReading
+          ? {
+              label: t({
+                description: "How much of a text a child has read aloud so far.",
+                message: "Read so far",
+              }),
+              value: (at / words) * FULL,
+            }
+          : undefined
+      }
+    >
+      <div className="flex flex-col gap-6" lang={language}>
+        <TextToRead at={isReading ? at : null} text={text} />
+        {task.author && <p className="text-muted-foreground text-sm">{task.author}</p>}
+      </div>
+    </TaskFrame>
   );
 }

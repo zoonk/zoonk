@@ -5,7 +5,7 @@ import { type DecidedPoint } from "@zoonk/core/schools/writing/writing-points";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { BottomBar } from "@zoonk/ui/components/bottom-bar";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { showErrorToast } from "@zoonk/ui/components/toast";
@@ -227,19 +227,21 @@ export function CheckWork({
       back={back}
       bar={
         <BottomBar>
-          <Button onClick={() => say(true)} size="xl" variant="outline">
-            {answer
-              ? t({
-                  description: "[button] A student's answer isn't right yet.",
-                  message: "Not yet",
-                })
-              : t("Another try")}
-          </Button>
-          <EnterButton onClick={() => say(false)}>
-            {answer
-              ? t({ description: "[button] A student's answer is right.", message: "Right" })
-              : done}
-          </EnterButton>
+          <BottomBarActions>
+            <Button onClick={() => say(true)} size="xl" variant="outline">
+              {answer
+                ? t({
+                    description: "[button] A student's answer isn't right yet.",
+                    message: "Not yet",
+                  })
+                : t("Another try")}
+            </Button>
+            <EnterButton onClick={() => say(false)}>
+              {answer
+                ? t({ description: "[button] A student's answer is right.", message: "Right" })
+                : done}
+            </EnterButton>
+          </BottomBarActions>
         </BottomBar>
       }
       readout={

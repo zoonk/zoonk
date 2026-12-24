@@ -28,11 +28,24 @@ function cutText({
     .filter((cut) => cut <= text.length)
     .toSorted((a, b) => a - b);
 
-  return cuts.slice(0, -1).map((start, index): Piece => {
+  const pieces = cuts.slice(0, -1).map((start, index): Piece => {
     const end = cuts[index + 1] ?? text.length;
     const mark = inOrder.find(({ span }) => span.start <= start && end <= span.end) ?? null;
     return { end, mark, start };
   });
+
+  // One passage is one shape, even where another begins inside it.
+  return pieces.reduce<Piece[]>((joined, piece) => {
+    const last = joined.at(-1);
+
+    if (last?.mark && last.mark.id === piece.mark?.id) {
+      last.end = piece.end;
+    } else {
+      joined.push(piece);
+    }
+
+    return joined;
+  }, []);
 }
 
 /** Where a selection is in the text, from the pieces it starts and ends in. */
@@ -128,7 +141,7 @@ export function MarkedText({
           <mark
             className={cn(
               "text-foreground focus-visible:ring-ring/50 cursor-pointer rounded-md box-decoration-clone px-0.5 py-1 transition-shadow outline-none focus-visible:ring-[3px]",
-              works ? "bg-info/15" : "bg-warning/25",
+              works ? "bg-success/15" : "bg-warning/25",
               mark.level === null && "bg-muted",
               mark.id === openId && "ring-foreground/70 ring-2",
               !onOpen && "cursor-auto",

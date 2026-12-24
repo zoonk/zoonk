@@ -46,12 +46,15 @@ function PointRow({
   isOpen,
   onChange,
   onToggle,
+  passage,
   point,
   row: { criterion, description },
 }: {
   isOpen: boolean;
   onChange: (change: Partial<DecidedPoint>) => void;
   onToggle: () => void;
+  /** The words it's about. */
+  passage: string;
   point: DecidedPoint;
   row: Rubric[number];
 }) {
@@ -78,6 +81,12 @@ function PointRow({
         <div className="flex flex-col gap-3 pb-5">
           {description && (
             <p className="text-muted-foreground text-sm leading-5 text-pretty">{description}</p>
+          )}
+          {/* On a phone the text itself is off the screen by now. */}
+          {passage && (
+            <p className="bg-muted/60 line-clamp-4 rounded-xl px-3 py-2 text-sm leading-6 wrap-anywhere lg:hidden">
+              {passage}
+            </p>
           )}
           <LevelPicker
             label={criterion}
@@ -246,6 +255,7 @@ export function WritingToRead({
                     key={row.id}
                     onChange={(next) => change(row.id, next)}
                     onToggle={() => open(row.id)}
+                    passage={point.span ? text.slice(point.span.start, point.span.end) : ""}
                     point={point}
                     row={row}
                   />

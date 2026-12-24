@@ -72,26 +72,28 @@ export function TellFamilies({
             ))}
           </div>
         </DrawerContent>
-        <DrawerFooter className="flex-row">
-          <Button
-            className="flex-1"
-            icon={<CopyIcon aria-hidden="true" />}
-            onClick={() => void copy()}
-            size="lg"
-            variant="outline"
-          >
-            {t("Copy")}
-          </Button>
-          <EnterButton
-            className="flex-1"
-            onClick={() => {
-              onOpenChange(false);
-              onTurnOn();
-            }}
-            size="lg"
-          >
-            {t({ description: "[button] Turns a tool on for a school.", message: "Turn it on" })}
-          </EnterButton>
+        <DrawerFooter>
+          <div className="flex w-full gap-2">
+            <Button
+              className="flex-1"
+              icon={<CopyIcon aria-hidden="true" />}
+              onClick={() => void copy()}
+              size="lg"
+              variant="outline"
+            >
+              {t("Copy")}
+            </Button>
+            <EnterButton
+              className="flex-1"
+              onClick={() => {
+                onOpenChange(false);
+                onTurnOn();
+              }}
+              size="lg"
+            >
+              {t({ description: "[button] Turns a tool on for a school.", message: "Turn it on" })}
+            </EnterButton>
+          </div>
         </DrawerFooter>
       </DrawerPopup>
     </Drawer>

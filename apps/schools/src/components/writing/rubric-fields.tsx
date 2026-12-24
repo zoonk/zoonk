@@ -76,6 +76,24 @@ function PointFields({
   );
 }
 
+function PointList({ points }: { points: readonly RubricPoint[] }) {
+  return (
+    <dl className="bg-muted/50 flex flex-col gap-4 rounded-2xl p-4">
+      {points.map(({ code, criterion, description }) => (
+        <div className="flex flex-col gap-0.5" key={criterion}>
+          <dt className="flex items-baseline justify-between gap-4 text-sm font-medium">
+            {criterion}
+            {code && (
+              <span className="text-muted-foreground font-mono text-xs font-normal">{code}</span>
+            )}
+          </dt>
+          <dd className="text-muted-foreground text-sm leading-5">{description}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** What a text will be read for: ours for its kind, the teacher's last one, or their own words. */
 export function RubricFields({
   onChange,
@@ -88,6 +106,8 @@ export function RubricFields({
 }) {
   const t = useExtracted();
   const [kind, setKind] = useState<Kind>("none");
+  // Ours are words to read until the teacher wants others.
+  const [isChanging, setIsChanging] = useState(false);
 
   const names = {
     opinion: t({ description: "[noun] A text that argues for something.", message: "Opinion" }),
@@ -100,6 +120,7 @@ export function RubricFields({
 
   const pick = (next: Kind, from: readonly RubricPoint[]) => {
     setKind(next);
+    setIsChanging(next === "own");
     onChange([...from]);
   };
 
@@ -142,34 +163,47 @@ export function RubricFields({
           })}
         </Toggle>
       </Choices>
-      {points.length > 0 && (
-        <ul className="flex flex-col gap-5">
-          {points.map((point, index) => (
-            <PointFields
-              // oxlint-disable-next-line react/no-array-index-key -- A point has no name of its own while it's typed.
-              key={index}
-              number={index + 1}
-              onChange={(change) =>
-                onChange(points.map((one, at) => (at === index ? { ...one, ...change } : one)))
-              }
-              onRemove={() => onChange(points.filter((_, at) => at !== index))}
-              point={point}
-            />
-          ))}
-        </ul>
+      {points.length > 0 && !isChanging && (
+        <>
+          <PointList points={points} />
+          <Button className="self-start" onClick={() => setIsChanging(true)} variant="outline">
+            {t({
+              description: "[button] Lets a teacher rewrite the points a text is read for.",
+              message: "Change these",
+            })}
+          </Button>
+        </>
       )}
-      {kind !== "none" && points.length < MOST_POINTS && (
-        <Button
-          className="self-start"
-          icon={<PlusIcon aria-hidden="true" />}
-          onClick={() => onChange([...points, EMPTY])}
-          variant="outline"
-        >
-          {t({
-            description: "[button] One more thing to read a text for.",
-            message: "Add a point",
-          })}
-        </Button>
+      {isChanging && (
+        <>
+          <ul className="flex flex-col gap-5">
+            {points.map((point, index) => (
+              <PointFields
+                // oxlint-disable-next-line react/no-array-index-key -- A point has no name of its own while it's typed.
+                key={index}
+                number={index + 1}
+                onChange={(change) =>
+                  onChange(points.map((one, at) => (at === index ? { ...one, ...change } : one)))
+                }
+                onRemove={() => onChange(points.filter((_, at) => at !== index))}
+                point={point}
+              />
+            ))}
+          </ul>
+          {points.length < MOST_POINTS && (
+            <Button
+              className="self-start"
+              icon={<PlusIcon aria-hidden="true" />}
+              onClick={() => onChange([...points, EMPTY])}
+              variant="outline"
+            >
+              {t({
+                description: "[button] One more thing to read a text for.",
+                message: "Add a point",
+              })}
+            </Button>
+          )}
+        </>
       )}
     </div>
   );
