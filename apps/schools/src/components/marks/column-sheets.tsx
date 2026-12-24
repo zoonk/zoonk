@@ -42,7 +42,7 @@ function useColumnWords() {
     recovery: t("Second exam"),
     skills: t({
       description:
-        "[option] New columns of grades, one for each official skill, for the grades of a class whose report cards go by skill.",
+        "New columns of grades, one for each official skill, where report cards go by skill.",
       message: "Skills",
     }),
     why: { termClosed: t("These grades are closed.") },

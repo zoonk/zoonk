@@ -123,7 +123,7 @@ async function Diary({ params, searchParams }: Props) {
               <ListRowContent>
                 <ListRowTitle>
                   {t(
-                    "{count, plural, one {Finish the attendance of # day} other {Finish the attendance of # days}}",
+                    "{count, plural, one {# day of attendance to finish} other {# days of attendance to finish}}",
                     { count: toFinish.length },
                   )}
                 </ListRowTitle>
