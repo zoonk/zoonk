@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.then
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,11 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.layout.ContentScale
@@ -78,6 +73,7 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.formatClock
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.schools.R
@@ -191,19 +187,13 @@ private fun AddTile(
     onClick: () -> Unit,
 ) {
     val words = stringResource(label)
-    Box(modifier.dashed().clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = words }, Alignment.Center) {
+    Box(modifier.emptyTile().clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = words }, Alignment.Center) {
         MarkIcon(icon, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Composable
-private fun Modifier.dashed(): Modifier {
-    val color = MaterialTheme.colorScheme.outline
-    return drawBehind {
-        val line = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())))
-        drawRoundRect(color, cornerRadius = CornerRadius(16.dp.toPx()), style = line)
-    }
-}
+private fun Modifier.emptyTile(): Modifier = dashedBorder(1.dp, MaterialTheme.colorScheme.outline, TILE)
 
 @Composable
 private fun RecordTile(
@@ -221,10 +211,8 @@ private fun RecordTile(
         )
     val words = stringResource(if (startedAt == null) R.string.school_work_record else R.string.school_work_stop)
     val border =
-        if (startedAt ==
-            null
-        ) {
-            Modifier.dashed()
+        if (startedAt == null) {
+            Modifier.emptyTile()
         } else {
             Modifier.border(1.dp, MaterialTheme.colorScheme.onSurface, TILE).keepScreenOn()
         }
