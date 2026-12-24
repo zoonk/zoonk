@@ -5,11 +5,8 @@ import {
   getCurriculaToken,
   loadCurriculaWorkflow,
 } from "@/workflows/staff/load-curricula-workflow";
-import {
-  CURRICULUM_SOURCES,
-  releaseSchema,
-} from "@zoonk/core/schools/curricula/official-curricula";
-import { requestCurriculaLoad } from "@zoonk/core/staff/load-curricula";
+import { releaseSchema } from "@zoonk/core/schools/curricula/official-curricula";
+import { LIBRARY_SOURCES, requestCurriculaLoad } from "@zoonk/core/staff/load-curricula";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { loginRefusal } from "../content-fixes/_utils/response";
@@ -18,12 +15,12 @@ const inputSchema = z
   .strictObject({
     apply: z.boolean().default(false),
     release: releaseSchema.nullable().default(null),
-    source: z.enum(CURRICULUM_SOURCES),
+    source: z.enum(LIBRARY_SOURCES),
   })
   .refine(
     ({ apply, release, source }) => !apply || (source === "learning-commons") === Boolean(release),
     {
-      error: "Learning Commons needs its release, such as v1.18.0. The BNCC comes with ours.",
+      error: "Learning Commons needs its release, such as v1.18.0. The BNCC and our texts come with ours.",
       path: ["release"],
     },
   );
