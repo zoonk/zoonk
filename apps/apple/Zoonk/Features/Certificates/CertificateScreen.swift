@@ -313,7 +313,8 @@ private struct CertificateDetail: View {
       }
 
       if !Task.isCancelled, session.authenticatedSession == identity {
-        CertificatePrinting.print(data, jobName: certificate.fileName, from: printAnchor.view)
+        SystemPrinting.print(
+          data, jobName: certificate.fileName, orientation: .landscape, from: printAnchor.view)
       }
 
       return true

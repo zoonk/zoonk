@@ -3,24 +3,37 @@ import Synchronization
 
 /// The lesson a class was given, played by the player both apps share.
 struct SchoolLessonScreen: View {
-  @State private var store: LessonPlayerStore
+  let work: GivenWork
+  let student: StudentStore
 
-  init(given: GivenLesson, client: SchoolsClient, cache: SchoolCache) {
-    _store = State(initialValue: Self.store(given: given, client: client, cache: cache))
+  @State private var store: LessonPlayerStore
+  @State private var signing = SigningChoice()
+
+  init(work: GivenWork, student: StudentStore) {
+    self.work = work
+    self.student = student
+    _store = State(initialValue: Self.store(work: work, student: student))
   }
 
   var body: some View {
-    LessonPlayerView(store: store, app: LessonAppViews(store: store))
+    LessonPlayerView(store: store, app: LessonAppViews(store: store, signing: signing))
       .environment(\.activityRenderers, .app)
+      .signed(signing, words: words)
+      .onChange(of: student.lessonFacts[work.lesson]?.signing, initial: true) { _, offer in
+        signing.take(offer, student)
+      }
   }
 
-  private static func store(
-    given: GivenLesson, client: SchoolsClient, cache: SchoolCache
-  ) -> LessonPlayerStore {
-    let visit = SchoolLessonVisit(given: given, api: SchoolLessonAPI(client: client), cache: cache)
+  /// Of the screen they're on, while there's one to answer or read.
+  private var words: String? {
+    guard let state = store.state, state.phase != .completed else { return nil }
+    return state.currentStep.flatMap(SignedWords.of)
+  }
 
-    return LessonPlayerStore(
-      lessonId: given.lessonID, services: visit, lessonResource: visit.lesson(),
+  private static func store(work: GivenWork, student: StudentStore) -> LessonPlayerStore {
+    LessonPlayerStore(
+      lessonId: work.lesson.lessonID, services: SchoolLessonVisit(work: work, student: student),
+      lessonResource: student.lesson[work.lesson],
       // A tablet goes from hand to hand, so "I can't talk now" and the like last for one visit.
       choices: .forOneVisit(), canRecord: false)
   }

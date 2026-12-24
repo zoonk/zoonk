@@ -79,6 +79,7 @@ public final class PracticeRun<Answer: Equatable & Sendable, Feedback: Sendable>
   private let api: any PracticeAPI<Answer, Feedback>
   private let isRight: (Feedback) -> Bool
   @ObservationIgnored private var workID: String?
+  @ObservationIgnored private var tried: Answer?
   @ObservationIgnored private var unsaved: PracticeSubmission<Answer>?
 
   public init(
@@ -110,6 +111,7 @@ public final class PracticeRun<Answer: Equatable & Sendable, Feedback: Sendable>
     let (durationMs, submissionID) = (
       again?.durationMs ?? time.milliseconds, again?.submissionID ?? UUID()
     )
+    tried = answer
     phase = .checking
 
     do {
@@ -134,7 +136,7 @@ public final class PracticeRun<Answer: Equatable & Sendable, Feedback: Sendable>
   }
 
   public func retry() async {
-    if let unsaved { await submit(unsaved.answer) } else if let draft { await submit(draft) }
+    if let tried { await submit(tried) }
   }
 
   /// Opening a practice starts nothing: the first answer does.

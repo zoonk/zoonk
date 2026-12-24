@@ -1,0 +1,242 @@
+import Foundation
+import Observation
+import ZoonkSchoolsAPI
+
+typealias SchoolSchemas = ZoonkSchoolsAPI.Components.Schemas
+typealias OwnSubjects = SchoolSchemas.OpenMySubjectsOutput
+typealias OwnSubjectPage = SchoolSchemas.OpenMySubjectOutput
+typealias OwnCertificates = SchoolSchemas.SeeCertificatesOutput
+typealias OwnTestResult = SchoolSchemas.SeeOwnTestOutput
+typealias OwnTalk = SchoolSchemas.SeeTalkOutput
+typealias SharedMarks = SchoolSchemas.SeeSharedMarksOutput
+
+extension DataDomain {
+  /// What a student was given, and what they made of it.
+  static let ownWork = DataDomain.school("ownWork")
+}
+
+extension Set<DataDomain> {
+  /// Their day and their subjects say what's left.
+  static let ownWork: Set<DataDomain> = [.ownWork, .today]
+}
+
+/// Nil until a teacher shares some, which the page says in its own words.
+struct OwnMarks: Equatable {
+  let shared: SharedMarks?
+}
+
+/// One read for each thing somebody opened, made on first use.
+@MainActor
+final class ReadsByID<ID: Hashable, Value: Equatable & Sendable> {
+  private var made: [ID: Resource<Value>] = [:]
+  private let make: (ID) -> Resource<Value>
+
+  init(_ make: @escaping (ID) -> Resource<Value>) {
+    self.make = make
+  }
+
+  subscript(id: ID) -> Resource<Value> {
+    if let read = made[id] { return read }
+    let read = make(id)
+    made[id] = read
+    return read
+  }
+}
+
+/// A student's own pages. The session says whose they are: a child's is theirs alone, at their one
+/// school.
+@MainActor
+@Observable
+final class StudentStore {
+  let subjects: Resource<OwnSubjects>
+  /// Every course they finished here, whatever year it was.
+  let certificates: Resource<OwnCertificates>
+  let marks: Resource<OwnMarks>
+  /// Who they can ask for, and who's coming. It changes by the minute, so each look asks again.
+  let talk: Resource<OwnTalk>
+
+  @ObservationIgnored let subject: ReadsByID<String, OwnSubjectPage>
+  @ObservationIgnored let testResult: ReadsByID<String, OwnTestResult>
+  @ObservationIgnored let work: ReadsByID<String, GivenWork>
+  @ObservationIgnored let practice: ReadsByID<String, SchoolPractice>
+  @ObservationIgnored let handIn: ReadsByID<String, OwnWork>
+  @ObservationIgnored let reading: ReadsByID<String, TextToReadAloud>
+
+  @ObservationIgnored private(set) lazy var lesson = ReadsByID<GivenLesson, LessonLoad> {
+    [client, cache, weak self] given in
+    cache.resource(audience: .signedIn, domains: [.ownWork]) { session in
+      let seen = try await SchoolLessonAPI(client: client).lesson(given, session)
+      self?.lessonFacts[given] = seen.facts
+      return .ready(seen.lesson)
+    }
+  }
+
+  /// What the school's side said beside each lesson.
+  private(set) var lessonFacts: [GivenLesson: LessonFacts] = [:]
+
+  let client: SchoolsClient
+  let cache: SchoolCache
+
+  init(client: SchoolsClient, cache: SchoolCache) {
+    self.client = client
+    self.cache = cache
+    let sessions = cache.session
+
+    subjects = cache.resource(audience: .signedIn, domains: [.ownWork]) { session in
+      try await client.ask(session) {
+        try await $0.openMySubjects(body: .json(.init())).ok.body.json.data
+      }
+    }
+    certificates = cache.resource(audience: .signedIn, domains: [.ownWork]) { session in
+      let person = try sessions.ownID
+      return try await client.ask(session) {
+        try await $0.seeCertificates(body: .json(.init(personId: person))).ok.body.json.data
+      }
+    }
+    marks = cache.resource(audience: .signedIn) { session in
+      let person = try sessions.ownID
+      return OwnMarks(
+        shared: try await client.ask(session) {
+          try await $0.seeSharedMarks(body: .json(.init(personId: person))).ok.body.json.data?
+            .value1
+        })
+    }
+    talk = cache.resource(audience: .signedIn, maxAge: .zero) { session in
+      let person = try sessions.ownID
+      return try await client.ask(session) {
+        try await $0.seeTalk(body: .json(.init(personId: person))).ok.body.json.data
+      }
+    }
+    subject = ReadsByID { id in
+      cache.resource(audience: .signedIn, domains: [.ownWork]) { session in
+        try await client.ask(session) {
+          try await $0.openMySubject(body: .json(.init(classSubjectId: id))).ok.body.json.data
+        }
+      }
+    }
+    testResult = ReadsByID { id in
+      cache.resource(audience: .signedIn, domains: [.ownWork]) { session in
+        let person = try sessions.ownID
+        let seen = try await client.ask(session) {
+          try await $0.seeOwnTest(body: .json(.init(assignmentId: id, personId: person)))
+            .ok.body.json.data
+        }
+        return try (seen?.value1).orNotFound()
+      }
+    }
+    work = ReadsByID { id in
+      cache.resource(audience: .signedIn, domains: [.ownWork]) { session in
+        try await SchoolLessonAPI(client: client).work(id, session)
+      }
+    }
+    practice = ReadsByID { id in
+      cache.resource(audience: .signedIn, domains: [.ownWork]) { session in
+        try await SchoolPracticeAPI.read(id, client: client, session)
+      }
+    }
+    handIn = ReadsByID { id in
+      cache.resource(audience: .signedIn, domains: [.ownWork]) { session in
+        try await OwnWork.read(id, client: client, session)
+      }
+    }
+    reading = ReadsByID { id in
+      cache.resource(audience: .signedIn, domains: [.ownWork]) { session in
+        try await TextToReadAloud.read(id, client: client, session)
+      }
+    }
+  }
+
+  /// Whoever these were left. The reads drop theirs by themselves.
+  func forget() {
+    lessonFacts = [:]
+  }
+
+  /// Reads what a press on `item` opens before it's pressed, so its first screen is there at once.
+  func prepare(_ item: StudentItem) async {
+    guard case .lesson(let assignmentID) = item.opening else { return }
+    await work[assignmentID].prepare()
+    guard let given = work[assignmentID].value?.lesson else { return }
+    await lesson[given].prepare()
+  }
+
+  /// Whoever of the class gets to a lesson first opens it for everyone. Answers with the assignment
+  /// it opened as.
+  func openLesson(_ next: UnopenedLesson, key: UUID) async
+    -> MutationResult<SchoolAnswer<String>>
+  {
+    await cache.change(invalidating: .ownWork) { [client] session in
+      try await client.change(session, key: key) {
+        try await $0.openNextLesson(
+          headers: .init(idempotencyKey: $1),
+          body: .json(
+            .init(
+              classSubjectId: next.classSubjectID, courseId: next.courseID,
+              lessonId: next.lessonID))
+        ).ok.body.json.data.assignmentId
+      }
+    }
+  }
+
+  /// The one they have for a finished course, or a new one when the course's end was missed. Answers
+  /// with its code.
+  func takeCertificate(classSubjectID: String, courseID: String, key: UUID) async
+    -> MutationResult<SchoolAnswer<String>>
+  {
+    await cache.change(invalidating: [.ownWork]) { [client] session in
+      try await client.change(session, key: key) {
+        try await $0.takeCertificate(
+          headers: .init(idempotencyKey: $1),
+          body: .json(.init(classSubjectId: classSubjectID, courseId: courseID))
+        ).ok.body.json.data.code
+      }
+    }
+  }
+
+  func pickBuddy(kind: BuddyKind, name: String?, key: UUID) async
+    -> MutationResult<SchoolAnswer<Void>>
+  {
+    guard let kind = SchoolSchemas.StudentBuddy.KindPayload(rawValue: kind.rawValue) else {
+      return .failed(.unavailable)
+    }
+
+    return await cache.change { [client, cache] session in
+      let person = try cache.session.ownID
+      _ = try await client.change(session, key: key) {
+        try await $0.pickBuddy(
+          headers: .init(idempotencyKey: $1),
+          body: .json(.init(buddy: .init(kind: kind, name: name), personId: person))
+        ).ok
+      }
+    }
+  }
+
+  /// One press, with no reason asked. The page then says who knows.
+  func askForPerson(key: UUID) async -> MutationResult<SchoolAnswer<Void>> {
+    await cache.change { [client, cache] session in
+      let person = try cache.session.ownID
+      _ = try await client.change(session, key: key) {
+        try await $0.askForPerson(
+          headers: .init(idempotencyKey: $1), body: .json(.init(personId: person))
+        ).ok
+      }
+    }
+  }
+}
+
+extension SchoolSessions {
+  /// A student's session is one person's at one school.
+  var ownID: String {
+    get throws {
+      guard let school = here.school else { throw CancellationError() }
+      return school.personID
+    }
+  }
+}
+
+extension Optional {
+  /// The same answer for what isn't there and what isn't theirs.
+  func orNotFound() throws -> Wrapped {
+    guard let self else { throw APIError.notFound }
+    return self
+  }
+}

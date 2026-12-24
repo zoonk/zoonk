@@ -46,6 +46,7 @@ private struct SchoolWindow: View {
       }
     }
     .environment(\.imageLoader, dependencies.images)
+    .environment(dependencies.baseMaps)
     .onChange(of: sessions.authenticatedSession, initial: true) { _, session in
       dependencies.cache.followSession()
       flow = session == nil ? newFlow() : nil

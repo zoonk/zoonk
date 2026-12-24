@@ -1,0 +1,288 @@
+import SwiftUI
+
+/// Something a teacher gave to practice.
+struct PracticePage: SchoolPage {
+  let assignmentID: String
+
+  var isTask: Bool { true }
+  var failureScreen: FailureScreen { .practice }
+  var screen: some View { PracticeScreen(assignmentID: assignmentID) }
+}
+
+private struct PracticeScreen: View {
+  /// As this visit plays it, whatever is read again meanwhile.
+  private struct Played {
+    let practice: SchoolPractice
+    let run: SchoolPracticeRun
+  }
+
+  @Environment(SchoolDependencies.self) private var dependencies
+  @State private var played: Played?
+  @State private var signing = SigningChoice()
+
+  let assignmentID: String
+
+  private var read: Resource<SchoolPractice> { dependencies.student.practice[assignmentID] }
+
+  var body: some View {
+    Group {
+      if let played {
+        PlayedPractice(
+          practice: played.practice, run: played.run, signing: signing, onReread: reread
+        )
+        .id(ObjectIdentifier(played.run))
+      } else {
+        StudyNotRead(read: read)
+      }
+    }
+    .onChange(of: read.value, initial: true) { _, practice in
+      if played == nil, let practice { play(practice) }
+    }
+  }
+
+  private func play(_ practice: SchoolPractice) {
+    signing.take(practice.signing?.offer, dependencies.student)
+    played = Played(
+      practice: practice,
+      run: SchoolPracticeRun(
+        asked: practice.questions.map { .init(id: $0.itemId, isRight: $0.answered?.isCorrect) },
+        workID: practice.workID,
+        api: SchoolPracticeAPI(
+          assignmentID: assignmentID, client: dependencies.client, cache: dependencies.cache),
+        isRight: \.isCorrect))
+  }
+
+  /// One of them was answered on another device, so what's left is asked for again.
+  private func reread() async {
+    let revision = read.revision
+    await read.refresh()
+    if read.revision != revision, let practice = read.value { play(practice) }
+  }
+}
+
+typealias SchoolPracticeRun = PracticeRun<PracticeAnswer, SchoolFeedback>
+
+private struct PlayedPractice: View {
+  private static let labels = PracticeTrueFalseLabels.trueFalse
+
+  @Environment(\.dismiss) private var dismiss
+  @Environment(\.scenePhase) private var scenePhase
+  @State private var isExplaining = false
+
+  let practice: SchoolPractice
+  @Bindable var run: SchoolPracticeRun
+  let signing: SigningChoice
+  let onReread: () async -> Void
+
+  private var question: PracticeQuestion? {
+    practice.questions.indices.contains(run.index) ? practice.questions[run.index] : nil
+  }
+
+  var body: some View {
+    StudyTask(title: practice.title, signing: signing) {
+      if case .finished(let marks) = run.phase {
+        StudyEnd(title: practice.title, marks: marks)
+          .toolbar(removing: .title)
+          .bottomBar {
+            Button {
+              dismiss()
+            } label: {
+              DoneLabel()
+            }
+            .buttonStyle(.mainAction)
+            .keyboardShortcut(.defaultAction)
+          }
+      } else {
+        questions
+      }
+    }
+    .signed(signing, words: words)
+    .onChange(of: scenePhase, initial: true) { _, phase in run.time.setActive(phase == .active) }
+    .sheet(isPresented: $isExplaining) {
+      if let checked {
+        VerdictExplainSheet {
+          isExplaining = false
+        } content: {
+          PracticeExplainView(checked: checked)
+        } bar: {
+          PracticeMainButton(title: continueTitle, action: next)
+        }
+      }
+    }
+  }
+
+  private var questions: some View {
+    PracticeTaskLayout(
+      reading: question?.reading ?? .init(), segments: segments, index: run.index, note: note,
+      band: checked.map { checked in
+        BarBand(checked, explain: checked.explains() ? { isExplaining = true } : nil) {
+          EmptyView()
+        }
+      }
+    ) {
+      if let question {
+        asked(question).stimulus
+      } else {
+        Text(
+          "Every question is answered", tableName: "Practice",
+          comment: "Title of a block opened again with every answer in."
+        )
+        .typeStyle(.section)
+        .accessibilityAddTraits(.isHeader)
+      }
+    } response: {
+      if let question { asked(question).response }
+    } actions: {
+      actions
+    }
+    .practiceFlow(focus, question: question)
+    .environment(\.answerArrives, true)
+    .answerSounds(answer: run.draft, verdict: checked.flatMap(\.verdict.sound))
+    .announcesStatus(checked?.announcement)
+  }
+
+  private func asked(_ question: PracticeQuestion) -> PracticeQuestionView {
+    PracticeQuestionView(
+      question: question, labels: Self.labels,
+      result: feedback.map {
+        PracticeItemResult(
+          answer: $0.answer, correctAnswer: $0.feedback.correctAnswer,
+          isCorrect: $0.feedback.isCorrect)
+      },
+      isLocked: !run.acceptsAnswer, continuesSet: continuesSet, askedIn: practice.title,
+      transcript: feedback?.feedback.transcript, draft: $run.draft,
+      onSubmit: { answer in Task { await run.submit(answer) } })
+  }
+
+  /// The question before it shared its text.
+  private var continuesSet: Bool {
+    guard run.index > 0, let set = question?.set else { return false }
+    return practice.questions[run.index - 1].set?.id == set.id
+  }
+
+  private var feedback: (answer: PracticeAnswer, feedback: SchoolFeedback)? {
+    if case .checked(let answer, let feedback) = run.phase { (answer, feedback) } else { nil }
+  }
+
+  private var checked: CheckedQuestion? {
+    guard let (answer, feedback) = feedback, let question else { return nil }
+
+    return CheckedQuestion(
+      answer: answer, question: question, labels: Self.labels, isCorrect: feedback.isCorrect,
+      blank: feedback.blank,
+      correctAnswer: feedback.formattedAnswer.map(PracticeAnswer.text) ?? feedback.correctAnswer,
+      explanation: feedback.explanation,
+      workedSteps: feedback.isCorrect ? [] : feedback.workedSteps)
+  }
+
+  private var segments: [TaskSegment] {
+    run.asked.enumerated().map { index, asked in
+      guard let isRight = asked.isRight else { return index == run.index ? .current : .ahead }
+      return isRight ? .right : .wrong
+    }
+  }
+
+  private var note: BarNote? {
+    switch run.phase {
+    case .answerFailed, .finishFailed: BarNote(NotSavedLine.words)
+    case .alreadyAnswered:
+      BarNote(
+        LocalizedStringResource("You already answered this question.", table: "Practice"),
+        tone: .status)
+    default: nil
+    }
+  }
+
+  @ViewBuilder private var actions: some View {
+    switch run.phase {
+    case .finished: EmptyView()
+    case .alreadyAnswered:
+      PracticeMainButton(title: continueTitle) { Task { await onReread() } }
+        .practiceFocus(.next)
+    case .finishFailed:
+      PracticeMainButton(title: tryAgain) { Task { await run.finish() } }
+        .practiceFocus(.finish)
+    case .finishing, .finishReady:
+      PracticeMainButton(
+        title: LocalizedStringResource(
+          "Finish", table: "Practice",
+          comment: "[finish-button] Finishes a block opened with every answer in."),
+        isBusy: isFinishing
+      ) {
+        Task { await run.finish() }
+      }
+      .practiceFocus(.finish)
+    case .checked:
+      PracticeMainButton(title: continueTitle, action: next)
+        .practiceFocus(.next)
+    case .answering, .answerFailed, .checking:
+      check
+    }
+  }
+
+  private var check: some View {
+    PracticeActionRow {
+      PracticeNotSureButton(
+        drill: nil, question: question, isBusy: isChecking && run.draft?.complete == nil,
+        isDisabled: !run.acceptsAnswer
+      ) {
+        Task { await run.submit(.dontKnow) }
+      }
+
+      // A match checks each pair as it's made, and sends itself with its last.
+      let isAutomatic = question?.checksEachPair == true
+      PracticeMainButton(
+        title: hasFailed
+          ? tryAgain
+          : isAutomatic ? continueTitle : LocalizedStringResource("Check", table: "Practice"),
+        isBusy: isChecking,
+        isDisabled: !hasFailed
+          && (isAutomatic || !run.acceptsAnswer || run.draft?.complete == nil)
+      ) {
+        Task {
+          if let answer = run.draft?.complete {
+            await run.submit(answer)
+          } else {
+            await run.retry()
+          }
+        }
+      }
+      .practiceFocus(.check)
+    }
+  }
+
+  private func next() {
+    isExplaining = false
+    Task { await run.next() }
+  }
+
+  private var hasFailed: Bool { if case .answerFailed = run.phase { true } else { false } }
+  private var isChecking: Bool { if case .checking = run.phase { true } else { false } }
+  private var isFinishing: Bool { if case .finishing = run.phase { true } else { false } }
+
+  private var focus: PracticeFocus? {
+    switch run.phase {
+    case .answering: .answer
+    case .checking, .answerFailed: .check
+    case .checked, .alreadyAnswered: .next
+    case .finishReady, .finishing, .finishFailed: .finish
+    case .finished: nil
+    }
+  }
+
+  private var words: String? {
+    guard let question, practice.signing?.questionIDs.contains(question.itemId) == true else {
+      return nil
+    }
+
+    return SignedWords.of(question)
+  }
+
+  private var continueTitle: LocalizedStringResource {
+    LocalizedStringResource("Continue", table: "Practice")
+  }
+
+  private var tryAgain: LocalizedStringResource {
+    LocalizedStringResource("Try again", table: "Practice")
+  }
+}

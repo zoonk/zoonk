@@ -4,6 +4,7 @@ import SwiftUI
 @MainActor
 struct LessonAppViews {
   let store: LessonPlayerStore
+  let signing: SigningChoice
 
   /// An answer in the student's own words, which their teacher reads next.
   nonisolated static var waitingVerdict: LessonVerdict? {
@@ -21,7 +22,7 @@ struct LessonAppViews {
   var savesLessons: Bool { false }
 
   func saveButton(for lesson: PlayableLesson) -> some View { EmptyView() }
-  func reportItem(for step: LessonStep) -> some View { EmptyView() }
+  func reportItem(for step: LessonStep) -> some View { StudyMenuItems(signing: signing) }
 
   func refused(_ refusal: LessonRunRefusal, retry: @escaping () -> Void) -> some View {
     SchoolLessonUnavailable(refusal: refusal, retry: retry)
@@ -50,7 +51,8 @@ extension View {
     _ app: LessonAppViews, isShown: Bool, isCompleted: Bool, label: Text,
     @ViewBuilder items: () -> Items
   ) -> some View {
-    taskOptions(isShown: isShown, label: label, items)
+    signButton(app.signing)
+      .taskOptions(isShown: isShown, label: label, items)
   }
 
   func lessonSaves(_ app: LessonAppViews) -> some View { self }
@@ -67,7 +69,7 @@ private struct SchoolLessonUnavailable: View {
   var body: some View {
     GateScreen(
       title: isGone
-        ? Text("This lesson isn’t available", tableName: "Player")
+        ? Text("This lesson isn’t here", tableName: "Study")
         : Text("We couldn’t open this lesson", tableName: "Player"),
       symbol: "exclamationmark.circle"
     ) {
@@ -78,7 +80,7 @@ private struct SchoolLessonUnavailable: View {
         Button {
           dismiss()
         } label: {
-          Text("Back", tableName: "Player")
+          Text(SchoolPlace.today.title)
         }
         .buttonStyle(.mainAction)
       } else {

@@ -32,8 +32,8 @@ final class VoiceRecorder {
     }
   }
 
-  /// A spoken answer is one sentence; a longer recording is a microphone left on.
-  static let maxDuration: TimeInterval = 30
+  /// A longer recording is a microphone left on. A spoken answer is one sentence.
+  let maxDuration: TimeInterval
   private static let meterInterval = Duration.milliseconds(100)
   private static let levelHistory = 160
   private static let maxStartup = Duration.seconds(60)
@@ -48,6 +48,10 @@ final class VoiceRecorder {
   @ObservationIgnored private var interruption: (any NSObjectProtocol)?
   @ObservationIgnored private var onRecorded: (@MainActor (VoiceRecording) -> Void)?
   @ObservationIgnored private var acquisition = 0
+
+  init(maxDuration: TimeInterval = 30) {
+    self.maxDuration = maxDuration
+  }
 
   var isRecording: Bool {
     if case .recording = status {
@@ -117,7 +121,7 @@ final class VoiceRecorder {
     recorder.delegate = delegate
     recorder.isMeteringEnabled = true
 
-    guard recorder.record(forDuration: Self.maxDuration) else {
+    guard recorder.record(forDuration: maxDuration) else {
       discard(recorder)
       SharedAudioSession.release(for: self)
       status = .failedToStart(.unavailable)
@@ -182,7 +186,7 @@ final class VoiceRecorder {
     let durationMs: Int
 
     if case .recording(let startedAt) = status {
-      durationMs = Int(min(Date.now.timeIntervalSince(startedAt), Self.maxDuration) * 1000)
+      durationMs = Int(min(Date.now.timeIntervalSince(startedAt), maxDuration) * 1000)
     } else {
       durationMs = 0
     }

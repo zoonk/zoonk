@@ -1,0 +1,124 @@
+import Foundation
+import ZoonkSchoolsAPI
+
+typealias WorkToHandIn = SchoolSchemas.SeeHandInOutput
+typealias TeachersReply = SchoolSchemas.SeeOwnReplyOutput
+
+/// What a student's page about one thing they were given shows.
+enum OwnWork: Hashable, Sendable {
+  /// Something to hand in.
+  case toHandIn(WorkToHandIn)
+  /// A teacher's words about a lesson or practice they did.
+  case replied(TeachersReply)
+
+  @MainActor
+  static func read(
+    _ assignmentID: String, client: SchoolsClient, _ session: AuthenticatedSession?
+  ) async throws -> OwnWork {
+    let task = try await client.ask(session) {
+      try await $0.seeHandIn(body: .json(.init(assignmentId: assignmentID))).ok.body.json.data
+    }
+
+    if let task { return .toHandIn(task.value1) }
+
+    let reply = try await client.ask(session) {
+      try await $0.seeOwnReply(body: .json(.init(assignmentId: assignmentID))).ok.body.json.data
+    }
+    return .replied(try (reply?.value1).orNotFound())
+  }
+}
+
+extension HandInTask {
+  init(_ work: WorkToHandIn) {
+    self.init(
+      state: work.state == .open ? .open : work.state == .handedIn ? .handedIn : .checked,
+      files: work.files.map(HandedInFile.init), text: work.text, workID: work.workId,
+      asksText: work.accepts.contains(.text), isText: work.readFor != nil,
+      isYearOpen: work.isYearOpen)
+  }
+}
+
+extension HandedInFile {
+  init(_ file: SchoolSchemas.WorkFile) {
+    let kind: Kind =
+      switch file.kind {
+      case .photo: .photo
+      case .voice: .voice
+      case .file, .unrecognized: .file
+      }
+    self.init(kind: kind, name: file.name)
+  }
+}
+
+struct LiveHandInAPI: HandInAPI {
+  let assignmentID: String
+  let client: SchoolsClient
+  let cache: SchoolCache
+
+  func keepDraft(_ text: String, pasted: Bool) async throws {
+    try await cache.changed { session in
+      _ = try await client.change(session) {
+        try await $0.keepDraft(
+          headers: .init(idempotencyKey: $1),
+          body: .json(.init(assignmentId: assignmentID, pasted: pasted, text: text))
+        ).ok
+      }
+    }
+  }
+
+  func send(_ file: FileToSend) async throws -> (files: [HandedInFile], workID: String) {
+    let sent = try await cache.changed { session in
+      try await client.change(session) { client, _ in
+        try await client.sendWorkFile(
+          body: .multipartForm([
+            .input(.init(payload: .init(body: .init(assignmentId: assignmentID)))),
+            .file(.init(payload: .init(body: .init(file.data)), filename: file.name)),
+          ])
+        ).ok.body.json.data
+      }
+    }
+
+    return (sent.files.map(HandedInFile.init), sent.workId)
+  }
+
+  func remove(_ name: String) async throws -> [HandedInFile] {
+    try await cache.changed { session in
+      try await client.change(session) {
+        try await $0.removeWorkFile(
+          headers: .init(idempotencyKey: $1),
+          body: .json(.init(assignmentId: assignmentID, name: name))
+        ).ok.body.json.data.files.map(HandedInFile.init)
+      }
+    }
+  }
+
+  func handIn(_ text: String?, pasted: Bool) async throws {
+    try await cache.changed(invalidating: .ownWork) { session in
+      _ = try await client.change(session) {
+        try await $0.handIn(
+          headers: .init(idempotencyKey: $1),
+          body: .json(.init(assignmentId: assignmentID, pasted: pasted, text: text))
+        ).ok
+      }
+    }
+  }
+
+  func takeBack(_ workID: String) async throws {
+    try await cache.changed(invalidating: .ownWork) { session in
+      _ = try await client.change(session) {
+        try await $0.takeBackHandIn(
+          headers: .init(idempotencyKey: $1), body: .json(.init(workId: workID))
+        ).ok
+      }
+    }
+  }
+
+  func readPage(_ name: String, in workID: String) async throws -> String? {
+    try await cache.changed { session in
+      try await client.ask(session) {
+        try await $0.readPhotoText(body: .json(.init(name: name, workId: workID)))
+          .ok.body.json.data.text
+      }
+    }
+  }
+}
