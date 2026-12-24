@@ -58,7 +58,9 @@ async function Export({ params }: Pick<Props, "params">) {
     getMyPlace({ params, place: "settings" }),
   ]);
 
-  return (
+  const { entries } = await getHistory(address);
+
+  return entries.length === 0 ? null : (
     <a
       className={buttonVariants({ size: "bar", variant: "outline" })}
       download
