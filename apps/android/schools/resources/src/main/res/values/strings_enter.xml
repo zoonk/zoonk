@@ -34,7 +34,7 @@
     <string name="school_enter_device_school_detail">You’re logged out tonight</string>
     <string name="school_enter_hand_up">Put your hand up. Your teacher will let you in.</string>
     <string name="school_enter_school_left">Your school isn’t using Zoonk right now. Ask your teacher.</string>
-    <!-- %1$s is the name of the grown-up signed in on this device. -->
+    <!-- %1$s is the name of whoever is signed in on this device, or their names. -->
     <string name="school_enter_adult_here">Log %1$s out so a student can log in?</string>
     <string name="school_enter_stay">Stay logged in</string>
     <string name="school_enter_family_title">See all your children in one place</string>

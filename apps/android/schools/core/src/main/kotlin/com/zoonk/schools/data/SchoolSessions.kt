@@ -7,7 +7,6 @@ import com.zoonk.android.data.SessionKind
 import com.zoonk.android.data.SessionSource
 import com.zoonk.schools.api.models.WhoAmIOutput
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -153,11 +152,17 @@ class SchoolSessions(
      * Opens the app for whoever [new] is, once the API says who that is. A child is alone on a device: theirs ends every other
      * session here. A family's joins the others, and an account takes the place of the last one.
      *
-     * Throws [ApiException], and nothing changed.
+     * Throws [ApiException], and nothing changed. A session nobody opened, whoever asked for it having gone, is given back.
      */
     suspend fun open(new: NewSession) {
         val session = AuthenticatedSession(accountId = "", new.token, newLocalId(), new.kind)
-        val who = api.whoAmI(session)
+        val who =
+            try {
+                api.whoAmI(session)
+            } catch (e: Throwable) {
+                tellLeft(session)
+                throw e
+            }
         // A clock a day ahead would end it at each return to the app, so there only the school's side ends it.
         val endsAt = new.endsAtMillis?.takeIf { it > now() }
         val person =
@@ -206,16 +211,21 @@ class SchoolSessions(
      */
     fun signOut(session: AuthenticatedSession? = current) {
         session ?: return
+        tellLeft(session)
+        keep(here.without(session))
+    }
+
+    /** Before a student comes in, whose session is alone on a device. */
+    fun signOutEveryone() = here.people.map { it.session }.forEach(::signOut)
+
+    private fun tellLeft(session: AuthenticatedSession) {
         scope.launch {
             try {
                 api.leave(session)
-            } catch (e: CancellationException) {
-                throw e
             } catch (_: ApiException) {
                 // Its token is nowhere anymore.
             }
         }
-        keep(here.without(session))
     }
 
     private fun staysBeside(

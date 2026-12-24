@@ -56,6 +56,8 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dividedRows
 import com.zoonk.android.ui.components.listRowDescription
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.schools.R
@@ -330,22 +332,22 @@ private fun CameraStep(
     }
 }
 
-/** A card opens the app by itself. A grown-up signed in on this phone leaves first, and nobody by surprise. */
+/** A card opens the app by itself. Whoever is signed in on this phone leaves first, and nobody by surprise. */
 @Composable
 private fun CardStep(
     model: EnterViewModel,
     onBack: (() -> Unit)?,
 ) {
-    val adult = model.adultHere
+    val people = model.peopleHere
     when {
-        adult != null -> {
+        people.isNotEmpty() -> {
             StepPage(
-                title = stringResource(R.string.school_enter_adult_here, adult),
+                title = stringResource(R.string.school_enter_adult_here, formatList(people, currentLocale())),
                 onBack = null,
                 bar = {
                     TaskActions { main ->
                         OutlinedButton(onClick = { onBack?.invoke() }) { Text(stringResource(R.string.school_enter_stay)) }
-                        Button(onClick = model::endAdult, modifier = main) { Text(stringResource(R.string.school_log_out)) }
+                        Button(onClick = model::endEveryone, modifier = main) { Text(stringResource(R.string.school_log_out)) }
                     }
                 },
             ) {}

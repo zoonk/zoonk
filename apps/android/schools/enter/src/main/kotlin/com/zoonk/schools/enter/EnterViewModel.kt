@@ -21,7 +21,9 @@ import com.zoonk.schools.data.SchoolSessions
 import com.zoonk.schools.data.WaysIn
 import com.zoonk.schools.data.isTooManyTries
 import com.zoonk.schools.data.reason
-import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
@@ -58,9 +60,18 @@ class EnterViewModel(
 
     /** What a child tapped or typed, or the card they showed, held in memory while they say whose device it is. */
     private var given: ((isShared: Boolean?) -> Unit)? = null
-    private var asked = 0
+    private var asking: Job? = null
 
-    /** The grown-up whose session a card or a family's link met on this phone. */
+    /** Everybody a student's session would end on this phone, by name. */
+    val peopleHere: List<String>
+        get() =
+            (sessions.state.value as? SchoolSessionState.SignedIn)
+                ?.here
+                ?.people
+                ?.map { it.who.name.orEmpty() }
+                .orEmpty()
+
+    /** The grown-up whose session a family's link met on this phone. */
     val adultHere: String?
         get() =
             (sessions.state.value as? SchoolSessionState.SignedIn)
@@ -92,7 +103,9 @@ class EnterViewModel(
     fun open(link: SchoolLink) = go(firstStep(link))
 
     fun go(next: EnterStep) {
-        asked++
+        // A child who went back may have handed the tablet on: what they asked for signs nobody in.
+        asking?.cancel()
+        asking = null
         isBusy = false
         problem = null
         asksWhose = null
@@ -222,10 +235,13 @@ class EnterViewModel(
         go(EnterStep.Card(card.link))
     }
 
-    /** A card is all a child needs, so it's sent as soon as it's read. A grown-up signed in here leaves first ([endAdult]). */
+    /**
+     * A card is all a child needs, so it's sent as soon as it's read. Whoever is signed in here leaves first, and they say so
+     * ([endEveryone]): any page can open a card's address, and none may change whose phone this is.
+     */
     private fun sendCard() {
         val link = (step as? EnterStep.Card)?.link ?: return
-        if (adultHere != null) return
+        if (peopleHere.isNotEmpty()) return
         send { isShared -> waysIn.card(link, isShared) }
     }
 
@@ -310,9 +326,9 @@ class EnterViewModel(
         }
     }
 
-    /** The grown-up leaves so a student can come in. */
-    fun endAdult() {
-        sessions.signOut()
+    /** Whoever is here leaves so a student can come in. */
+    fun endEveryone() {
+        sessions.signOutEveryone()
         sendCard()
     }
 
@@ -342,20 +358,19 @@ class EnterViewModel(
         request: suspend () -> Unit,
     ) {
         if (isBusy) return
-        val mine = ++asked
         isBusy = true
         problem = null
-        viewModelScope.launch {
-            try {
-                request()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: ApiException) {
-                if (mine == asked && !onRefused(e)) problem = e.problem()
-            } finally {
-                if (mine == asked) isBusy = false
+        asking =
+            viewModelScope.launch {
+                try {
+                    request()
+                } catch (e: ApiException) {
+                    // Someone who went back meanwhile reads nothing about it.
+                    ensureActive()
+                    if (!onRefused(e)) problem = e.problem()
+                }
+                if (isActive) isBusy = false
             }
-        }
     }
 
     private fun ApiException.problem(): EnterProblem =
