@@ -9,6 +9,7 @@ import {
   ListRowIcon,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { DoorClosedIcon, LogInIcon, type LucideIcon, MailIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -22,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type Way = { icon: LucideIcon; line?: string; name: string };
 
+/** What each says is all there is: nobody turns one on or off. */
 function WayRows({ ways }: { ways: readonly Way[] }) {
   return (
     <ListGroup>
@@ -44,16 +46,18 @@ async function Ways() {
   const t = await getExtracted();
 
   return (
-    <>
+    <PageSection>
+      <PageSectionTitle>
+        {t({
+          description: "Over the ways people log in to their company's training, such as Google.",
+          message: "How people log in",
+        })}
+      </PageSectionTitle>
       <WayRows
         ways={[
           { icon: LogInIcon, name: "Google" },
           { icon: LogInIcon, name: "Apple" },
           { icon: MailIcon, name: t("A code to their email") },
-        ]}
-      />
-      <WayRows
-        ways={[
           {
             icon: DoorClosedIcon,
             line: t("Everything closes for them on their next tap"),
@@ -61,7 +65,7 @@ async function Ways() {
           },
         ]}
       />
-    </>
+    </PageSection>
   );
 }
 
@@ -74,8 +78,8 @@ export default async function SigningInPage({ params }: Props) {
       params={params}
       render={async ({ address }) => (
         <>
-          <Ways />
           <JoinLinks company={address} links={await getJoinLinks(address)} />
+          <Ways />
         </>
       )}
       title={t("Logging in")}

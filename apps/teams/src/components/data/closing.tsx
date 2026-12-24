@@ -32,12 +32,12 @@ export function CloseCompany({ company, paysByCard }: { company: string; paysByC
           <DoorClosedIcon aria-hidden="true" />
         </ListRowIcon>
         <ListRowContent>
-          <ListRowTitle>{t("Close the company")}</ListRowTitle>
+          <ListRowTitle>{t("Close the account")}</ListRowTitle>
         </ListRowContent>
       </ListRowButton>
       {open && (
         <ConfirmDialog
-          action={t("Close the company")}
+          action={t("Close the account")}
           busy={pending}
           description={
             paysByCard
@@ -55,7 +55,7 @@ export function CloseCompany({ company, paysByCard }: { company: string; paysByC
               },
             })
           }
-          title={t("Close the company?")}
+          title={t("Close the account?")}
         />
       )}
     </ListGroup>

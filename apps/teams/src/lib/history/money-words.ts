@@ -27,8 +27,8 @@ export async function getMoneyWords(locale: SupportedLocale): Promise<Said<Kind>
     askOwnerToPay: () => t("asked the owner to add a card"),
     givePlan: () => t("started the plan"),
     liftAiCeiling: () => t("let AI go on before the first bill is paid"),
-    markClosed: () => t("closed the company"),
-    openAgain: () => t("opened the company again"),
+    markClosed: () => t("closed the account"),
+    openAgain: () => t("opened the account again"),
     recordPlanChange: ({ after }) =>
       after.plan === "canceled" ? t("canceled the plan") : t("kept the plan going"),
     setAiLimit: ({ after }) =>

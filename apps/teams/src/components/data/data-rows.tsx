@@ -21,6 +21,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { ProofFiles } from "./proof-files";
 
 type Taken = { href: string; icon: LucideIcon; label: string; what: string };
 
@@ -39,22 +40,6 @@ export async function TakeRows({ company }: { company: string }) {
       href: `/api/tables/training?company=${company}`,
       icon: UsersIcon,
       label: t("People and what they finished"),
-      what: t("A spreadsheet"),
-    },
-    {
-      href: getPathname({ href: getCompanyPath(company, "/settings/data/proof"), locale }),
-      icon: ShieldIcon,
-      label: t("Proof of training"),
-      what: t({
-        description:
-          "Under a company's proof of training, which downloads as a file that opens in any browser.",
-        message: "A page for each person, to read or print",
-      }),
-    },
-    {
-      href: `/api/data/${company}/proof`,
-      icon: ShieldIcon,
-      label: t("Proof of training"),
       what: t("A spreadsheet"),
     },
   ];
@@ -76,6 +61,10 @@ export async function TakeRows({ company }: { company: string }) {
           />
         </a>
       ))}
+      <ProofFiles
+        pagesHref={getPathname({ href: getCompanyPath(company, "/settings/data/proof"), locale })}
+        tableHref={`/api/data/${company}/proof`}
+      />
     </ListGroup>
   );
 }

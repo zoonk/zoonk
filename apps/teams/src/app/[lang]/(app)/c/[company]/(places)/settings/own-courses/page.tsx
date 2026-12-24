@@ -48,8 +48,7 @@ async function WhoLearns({ params }: Pick<Props, "params">) {
         {t({
           description:
             "On the setting of who may learn any subject at a company. {price} is a price, such as $0.60.",
-          message:
-            "It’s in your price. A lesson nobody has asked for yet costs about {price} of AI, once. You never see what anyone picks.",
+          message: "A new lesson costs about {price}, once.",
           values: { price: formatPrice(lessonCents, currency, locale) },
         })}
       </p>
