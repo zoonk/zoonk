@@ -278,6 +278,10 @@
   }
 }
 
+[data-kind="minutes"] section {
+  margin-top: 6mm;
+}
+
 [data-slot="facts"] {
   display: flex;
   flex-wrap: wrap;

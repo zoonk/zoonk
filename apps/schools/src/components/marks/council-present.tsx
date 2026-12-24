@@ -1,6 +1,5 @@
 "use client";
 
-import { Choices } from "@/components/app/choices";
 import { FormSheet } from "@/components/app/form-sheet";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { useExtracted } from "next-intl";
@@ -35,7 +34,7 @@ export function PresentSheet({
       }}
       title={title}
     >
-      <Choices label={title}>
+      <div aria-label={title} className="flex flex-wrap gap-2" role="group">
         {people.map((person) => (
           <Toggle
             key={person}
@@ -50,7 +49,7 @@ export function PresentSheet({
             {person}
           </Toggle>
         ))}
-      </Choices>
+      </div>
     </FormSheet>
   );
 }

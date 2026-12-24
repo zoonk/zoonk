@@ -69,7 +69,13 @@ function AddColumn({ isFirst, onOpen }: { isFirst: boolean; onOpen: () => void }
   const label = t({ description: "Adds a column to a class's marks.", message: "Add a column" });
 
   return isFirst ? (
-    <Button aria-haspopup="dialog" onClick={onOpen} size="sm" variant="outline">
+    <Button
+      aria-haspopup="dialog"
+      className="whitespace-nowrap"
+      onClick={onOpen}
+      size="sm"
+      variant="outline"
+    >
       <PlusIcon aria-hidden="true" data-icon="inline-start" />
       {label}
     </Button>

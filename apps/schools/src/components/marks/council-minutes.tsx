@@ -22,8 +22,8 @@ export function CouncilMinutes({
   onDone: () => void;
   outcomeWords: Record<Decision, string>;
 }) {
-  const toText = useMarkText();
   const [language = "en"] = languages;
+  const toText = useMarkText(language);
 
   /** The subjects under the line, which are what the decision is about. */
   const sayUnder = ({ scale, subjects }: Student): string => {

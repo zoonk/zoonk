@@ -7,9 +7,12 @@ import { cn } from "@zoonk/ui/lib/utils";
 
 const NOTHING = "–";
 
-/** A mark as its place writes it: "7,5", "86", or a level's own words. */
-export function useMarkText(): (scale: Scale | null, value: number | string | null) => string {
-  const locale = useAppLocale();
+/** A mark as its place writes it: "7,5", "86", or a level's own words. On paper, in the paper's language. */
+export function useMarkText(
+  language?: string,
+): (scale: Scale | null, value: number | string | null) => string {
+  const appLocale = useAppLocale();
+  const locale = language ?? appLocale;
 
   return (scale, value) => {
     if (!isMarked(scale) || value === null) {

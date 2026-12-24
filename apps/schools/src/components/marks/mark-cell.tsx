@@ -94,7 +94,12 @@ export function ShownMark({
 }
 
 const FIELD =
-  "text-field md:text-compact hover:bg-muted focus:bg-background focus-visible:ring-ring/50 aria-invalid:ring-destructive/40 h-10 w-full rounded-md bg-transparent px-2 text-right outline-none focus-visible:ring-[3px] aria-invalid:ring-2";
+  "text-field md:text-compact hover:bg-muted focus:bg-background focus-visible:ring-ring/50 aria-invalid:ring-destructive/40 h-10 w-full rounded-md px-2 text-right outline-none focus-visible:ring-[3px] aria-invalid:ring-2";
+
+/** A mark nobody typed yet shows where to. One that's typed, or that somebody owes, already says enough. */
+function getGround({ state }: Cell): string {
+  return state === "notYet" ? "bg-muted/60" : "bg-transparent";
+}
 
 export type CellMove = "down" | "left" | "right" | "up";
 
@@ -154,7 +159,7 @@ function NumberCell({ cell, isFailed, label, name, onMove, onPaste, onType, scal
         aria-invalid={isWrong || isFailed || undefined}
         aria-label={[label, words(cell)].filter(Boolean).join(", ")}
         autoComplete="off"
-        className={cn(FIELD, "font-mono tabular-nums")}
+        className={cn(FIELD, getGround(cell), "font-mono tabular-nums")}
         data-cell={name}
         enterKeyHint="next"
         inputMode="decimal"
@@ -213,7 +218,7 @@ function LevelCell({
       <select
         aria-invalid={isFailed || undefined}
         aria-label={[label, words(cell)].filter(Boolean).join(", ")}
-        className={cn(FIELD, "appearance-none text-ellipsis")}
+        className={cn(FIELD, getGround(cell), "appearance-none text-ellipsis")}
         data-cell={name}
         onChange={({ target: { value } }) => {
           if (value === "" || value === EXCUSED) {
