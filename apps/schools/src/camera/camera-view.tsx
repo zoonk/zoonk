@@ -63,7 +63,6 @@ export function CameraView({
       data-camera={state}
       data-slot="camera"
     >
-      {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- It's the room, live and with no sound. */}
       <video
         aria-label={label}
         className={cn("absolute inset-0 size-full object-cover", state !== "live" && "invisible")}
