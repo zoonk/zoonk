@@ -100,11 +100,7 @@ function ChooseUse({ material, onClear }: { material: Material; onClear: () => v
       />
       <BottomBar>
         <BottomBarActions>
-          <EnterButton
-            busy={pending}
-            disabled={!use}
-            onClick={() => use && add(material, use)}
-          >
+          <EnterButton busy={pending} disabled={!use} onClick={() => use && add(material, use)}>
             {t("Add source")}
           </EnterButton>
         </BottomBarActions>

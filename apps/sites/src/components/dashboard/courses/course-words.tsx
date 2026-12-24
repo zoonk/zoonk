@@ -165,12 +165,7 @@ export function CourseWordsBar({
     isChanged && (
       <BottomBar>
         <BottomBarActions>
-          <EnterButton
-            busy={publishing}
-            disabled={!isComplete}
-            form={FORM_ID}
-            type="submit"
-          >
+          <EnterButton busy={publishing} disabled={!isComplete} form={FORM_ID} type="submit">
             {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
           </EnterButton>
         </BottomBarActions>
