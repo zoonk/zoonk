@@ -51,6 +51,13 @@ import java.time.Instant
 val Question.hasPassage: Boolean
     get() = !context.isNullOrBlank() || (set?.listening == null && !set?.text.isNullOrBlank())
 
+/**
+ * Whether a question gives the learner enough to look at for a side of a tablet
+ * ([com.zoonk.android.ui.scaffold.SpreadScreen]): what its set shares, a picture, a chart or a long text.
+ */
+val Question.fillsPage: Boolean
+    get() = set?.let { it.listening == null } == true || image != null || visual != null || isLongText(context, question)
+
 /** What a question stands on before it's asked: its situation, picture and chart. Pictures load through [com.zoonk.android.ui.components.LocalPrivatePictures]. */
 @Composable
 fun ItemSupport(
@@ -215,7 +222,7 @@ fun ItemCitationNote(
 private fun checkedAt(text: String): Instant? = runCatching { Instant.parse(text) }.getOrNull()
 
 /** About where a phone starts folding a set's text, and where an aside gives it half the window. */
-fun isLongText(text: String?): Boolean = (text?.length ?: 0) >= LONG_TEXT_CHARACTERS
+fun isLongText(vararg texts: String?): Boolean = texts.sumOf { it?.length ?: 0 } >= LONG_TEXT_CHARACTERS
 
 private const val LONG_TEXT_CHARACTERS = 400
 private const val FOLDED_LINES = 4

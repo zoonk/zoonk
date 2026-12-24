@@ -2,6 +2,7 @@
 
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
+import { isLongText } from "@zoonk/learn/_utils/fills-page";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { PenLineIcon } from "lucide-react";
@@ -51,6 +52,9 @@ export function TypedAnswerStepView({
   return (
     <InteractiveStepLayout>
       <QuestionPages
+        fillsPage={
+          Boolean(step.content.visual) || isLongText(step.content.context, step.content.question)
+        }
         support={
           <>
             <div className="flex flex-col gap-3">

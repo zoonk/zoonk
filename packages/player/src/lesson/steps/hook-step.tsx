@@ -7,7 +7,11 @@ import { useExtracted } from "next-intl";
 import { PlayerChoiceScene, PlayerChoiceScenePrompt } from "../../components/player-choice-scene";
 import { PlayerReadScene } from "../../components/player-read-scene";
 import { LessonChoiceOptions } from "../_components/lesson-choice-options";
-import { LessonStepPicture, useIsRequiredPictureDrawing } from "../_components/lesson-pictures";
+import {
+  LessonStepPicture,
+  useHasStepPicture,
+  useIsRequiredPictureDrawing,
+} from "../_components/lesson-pictures";
 import { LessonBody, LessonContext, LessonQuestion } from "../_components/lesson-step-text";
 import { OpeningMap } from "../_components/opening-map";
 import { ScreenSupport } from "../_components/screen-support";
@@ -25,6 +29,7 @@ function HookGuess({
 }: LessonStepViewProps<StepOf<"hook">>) {
   const t = useExtracted();
   const isRequiredPictureDrawing = useIsRequiredPictureDrawing(step);
+  const hasPicture = useHasStepPicture(step);
 
   if (step.content.variant !== "guess") {
     return null;
@@ -36,6 +41,7 @@ function HookGuess({
   return (
     <PlayerChoiceScene>
       <QuestionPages
+        fillsPage={hasPicture || Boolean(step.content.visual)}
         support={
           <>
             <PlayerChoiceScenePrompt>
@@ -72,6 +78,7 @@ function HookGuess({
 
 function HookScene({ step }: LessonStepViewProps<StepOf<"hook">>) {
   const { lesson } = useLessonPlayerConfig();
+  const hasPicture = useHasStepPicture(step);
 
   if (step.content.variant !== "text") {
     return null;
@@ -79,7 +86,10 @@ function HookScene({ step }: LessonStepViewProps<StepOf<"hook">>) {
 
   return (
     <PlayerReadScene className="gap-5 sm:gap-6">
-      <QuestionPages support={<LessonBody>{step.content.text}</LessonBody>}>
+      <QuestionPages
+        fillsPage={hasPicture || Boolean(step.content.visual)}
+        support={<LessonBody>{step.content.text}</LessonBody>}
+      >
         <LessonStepPicture className="order-first" hero priority step={step} />
         <LessonVisual visual={step.content.visual} />
         {lesson.summary && <OpeningMap ideas={lesson.summary.ideas} />}

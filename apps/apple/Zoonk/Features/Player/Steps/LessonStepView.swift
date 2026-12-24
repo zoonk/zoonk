@@ -10,6 +10,29 @@ extension LessonStep {
     default: false
     }
   }
+
+  var reading: SpreadReading {
+    SpreadReading(hasPassage: hasPassage, fillsPage: fillsPage)
+  }
+
+  private var fillsPage: Bool {
+    if image != nil || (imagePending && picture != nil) { return true }
+
+    return switch content {
+    case .hook(let hook): hook.visual != nil
+    case .explanation(let content): content.visual != nil || content.explore != nil
+    case .workedExample(let content):
+      content.visual != nil || SpreadReading.isLong(content.problem)
+    case .check(let check):
+      check.visual != nil || SpreadReading.isLong(check.context, check.question)
+    case .typedAnswer(let typed):
+      typed.visual != nil || SpreadReading.isLong(typed.context, typed.question)
+    case .language(let exercise, _):
+      SpreadReading.isLong(exercise.content.context, exercise.content.question)
+    case .activity(let content): content.asksAboutCanvas
+    case .spokenAnswer, .summary, .unsupported: false
+    }
+  }
 }
 
 enum LessonStepPart {

@@ -75,11 +75,8 @@ private struct SetTextView: View {
   @State private var isExpanded: Bool?
   @Environment(\.isPaneSplit) private var isPaneSplit
 
-  /// Shorter texts fit in the folded height anyway, so they never fold.
-  private static let foldMinCharacters = 400
-
   var body: some View {
-    let folds = continued && !isPaneSplit && (set.text?.count ?? 0) >= Self.foldMinCharacters
+    let folds = continued && !isPaneSplit && SpreadReading.isLong(set.text)
     let expanded = isExpanded ?? !folds
 
     VStack(alignment: .leading, spacing: 12) {

@@ -10,6 +10,7 @@ import { useAnswerFeel } from "../../_components/answer-feel";
 import { AnswerOption, AnswerOptionGroup } from "../../_components/answer-option";
 import { QuestionPages } from "../../_components/question-pages";
 import { QuestionTitle, type QuestionTitleProps } from "../../_components/question-title";
+import { isLongText } from "../../_utils/fills-page";
 import { STATEMENT_SIDES } from "../../questions/_utils/statement-answer";
 import { useTrueFalseLabels } from "../../questions/use-true-false-labels";
 import { parseRichBlocks } from "../../rich-text/rich-text-parser";
@@ -158,6 +159,7 @@ export function TrueFalseQuestion({
   return (
     <div className="flex flex-col gap-4">
       <QuestionPages
+        fillsPage={isLongText(statement)}
         support={
           <div
             className={cn(

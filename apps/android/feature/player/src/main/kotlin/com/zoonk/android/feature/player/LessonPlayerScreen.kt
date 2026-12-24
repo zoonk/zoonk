@@ -144,6 +144,7 @@ import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.player.steps.StepView
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.feature.player.steps.drawsTurn
+import com.zoonk.android.feature.player.steps.fillsPage
 import com.zoonk.android.feature.player.steps.hasPassage
 import com.zoonk.android.feature.player.steps.isUnsupported
 import com.zoonk.android.feature.player.steps.lessonBarNote
@@ -466,6 +467,7 @@ fun LessonPlayer(
         spreads = state?.run !is LessonRun.Refused && turnShows && playing == null,
         singlePage = standalone,
         hasPassage = screen?.step?.hasPassage == true,
+        fillsPage = screen?.step?.let { step -> step.fillsPage || lesson.appliedFigures.any { it.stepId.toString() == step.id } } == true,
     ) {
         val docked = beside && spreadShows()
         val help: (@Composable () -> Unit)? =

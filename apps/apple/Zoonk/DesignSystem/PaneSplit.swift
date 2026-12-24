@@ -4,6 +4,23 @@ extension EnvironmentValues {
   @Entry var passageBeside = false
 }
 
+/// What a question or a lesson screen gives the learner to look at beside their turn, which decides
+/// whether a window without a hinge splits (`PaneSpace.panes(primaryShare:stacked:window:reading:)`).
+struct SpreadReading: Equatable {
+  /// A text of any length the question is about.
+  var hasPassage = false
+  /// Worth a side of a tablet: a text its questions share or a long one, a picture, a chart or a
+  /// canvas. A title or a short line isn't, and sits right over its answers.
+  var fillsPage = false
+
+  static let page = Self(fillsPage: true)
+
+  /// Shorter texts fit over their answers, and in a folded passage's height.
+  static func isLong(_ texts: String?...) -> Bool {
+    texts.reduce(0) { $0 + ($1?.count ?? 0) } >= 400
+  }
+}
+
 struct QuestionPageInsets: ViewModifier {
   @Environment(\.passageBeside) private var passageBeside
 
@@ -18,11 +35,11 @@ struct PaneSplit<Primary: View, Secondary: View, Single: View>: View {
   /// The primary pane's share of the width where there's no hinge.
   let primaryShare: CGFloat
   /// A question and the learner's turn read as one screen, so text too large for two pages makes
-  /// it one column, even at a hinge (`PaneSpace.panes(primaryShare:stacked:window:hasPassage:)`).
+  /// it one column, even at a hinge (`PaneSpace.panes(primaryShare:stacked:window:reading:)`).
   let isSpread: Bool
   /// Only where a hinge makes two pages, as `PaneBeside`'s: elsewhere it's one column.
   let atHingeOnly: Bool
-  let hasPassage: Bool
+  let reading: SpreadReading
   @Environment(\.windowWidth) private var windowWidth
   @Environment(\.windowHeight) private var windowHeight
   let primary: Primary
@@ -33,7 +50,7 @@ struct PaneSplit<Primary: View, Secondary: View, Single: View>: View {
 
   init(
     primaryShare: CGFloat = 0.5,
-    isSpread: Bool = false, atHingeOnly: Bool = false, hasPassage: Bool = false,
+    isSpread: Bool = false, atHingeOnly: Bool = false, reading: SpreadReading = .init(),
     @ViewBuilder primary: () -> Primary,
     @ViewBuilder secondary: () -> Secondary,
     @ViewBuilder single: () -> Single
@@ -41,7 +58,7 @@ struct PaneSplit<Primary: View, Secondary: View, Single: View>: View {
     self.primaryShare = primaryShare
     self.isSpread = isSpread
     self.atHingeOnly = atHingeOnly
-    self.hasPassage = hasPassage
+    self.reading = reading
     self.primary = primary()
     self.secondary = secondary()
     self.single = single()
@@ -56,7 +73,7 @@ struct PaneSplit<Primary: View, Secondary: View, Single: View>: View {
         isSpread
         ? space.panes(
           primaryShare: primaryShare, stacked: isStacked,
-          window: CGSize(width: windowWidth, height: windowHeight), hasPassage: hasPassage)
+          window: CGSize(width: windowWidth, height: windowHeight), reading: reading)
         : space.pages(primaryShare: primaryShare, stacked: isStacked, atHingeOnly: atHingeOnly)
 
       Group {
@@ -153,7 +170,8 @@ struct PaneSpace: Equatable {
   /// one centered column with the phone's structure, as main's tablet portrait.
   static let minimumPagesWidth: CGFloat = 1040
 
-  /// A window shorter than this, such as a phone in landscape, puts a passage beside its question.
+  /// A window shorter than this, such as a phone in landscape, has no height to spare: it puts a
+  /// passage beside its question, and any question beside its answers once two pages fit.
   static let shortWindowHeight: CGFloat = 480
 
   struct Panes: Equatable {
@@ -196,18 +214,22 @@ struct PaneSpace: Equatable {
   /// A spread: a question and the learner's turn. One column where content stacks
   /// (`stacksContent`), whose text is too large for the two halves to read as one screen. Without
   /// a hinge, only a window wider than it's tall spreads: in portrait the turn fits under the
-  /// question, and two halves would leave the bottom of both blank.
-  func panes(primaryShare: CGFloat, stacked: Bool, window: CGSize, hasPassage: Bool = false)
-    -> Panes?
-  {
+  /// question, and two halves would leave the bottom of both blank. A tall one, such as an iPad in
+  /// landscape, also needs a `reading` that fills a page: a title alone would face its answers
+  /// across an empty half.
+  func panes(
+    primaryShare: CGFloat, stacked: Bool, window: CGSize, reading: SpreadReading = .init()
+  ) -> Panes? {
     guard !stacked else { return nil }
-    guard hinge != nil || window.width > window.height else { return nil }
-    if hasPassage, window.height > 0, window.height < Self.shortWindowHeight, width >= 560,
-      hinge == nil
-    {
+    guard hinge == nil else { return panes(primaryShare: primaryShare) }
+    guard window.width > window.height else { return nil }
+
+    let isShort = window.height > 0 && window.height < Self.shortWindowHeight
+    if isShort, reading.hasPassage, width >= 560 {
       return Panes(primary: width / 2, gap: 0, passageBeside: true)
     }
-    return panes(primaryShare: primaryShare)
+
+    return isShort || reading.fillsPage ? panes(primaryShare: primaryShare) : nil
   }
 
   /// A page and what supports it. At a hinge they keep a page each at any text size: the hinge sets
