@@ -3245,6 +3245,11 @@ msgctxt "tmanOO"
 msgid "Press Record and allow the microphone."
 msgstr "Pressione Gravar e permita o acesso ao microfone."
 
+#. Read by a screen reader about one student. %1$d of %2$d skills they know, and %3$d they're learning.
+msgctxt "ttV3ZS"
+msgid "{count, plural, one {Knows {arg1} of {arg2} skill, learning {arg3}} other {Knows {arg1} of {arg2} skills, learning {arg3}}}"
+msgstr "{count, plural, one {Domina {arg1} de {arg2} habilidade e está aprendendo {arg3}} other {Domina {arg1} de {arg2} habilidades e está aprendendo {arg3}}}"
+
 #. Under the shield of a won quiz duel: the right answers (%1$d) of the questions answered (%2$d).
 #. %1$d answers right of %2$d asked on one subject.
 #. Read with mock_result_calibration_detail: "8 of 10 right".
