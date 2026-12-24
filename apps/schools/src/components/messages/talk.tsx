@@ -4,6 +4,7 @@ import { openTalkAction, writeInTalkAction } from "@/lib/message-actions";
 import { showSchoolMoment } from "@/lib/school-clock";
 import { getAnswerFilePath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
+import { type SeenMessage } from "@zoonk/core/schools/messages/see-message";
 import { type SaidMessage } from "@zoonk/core/schools/messages/see-thread";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -203,8 +204,9 @@ export function Talk({
 }
 
 /** A message of the school's that asks something, answered on the family's own page as on its link. */
-export function OwnMessage({ deliveryId }: { deliveryId: string }) {
-  const { opened, read } = useMessage({ deliveryId });
+export function OwnMessage({ message }: { message: SeenMessage }) {
+  const deliveryId = message.id;
+  const { opened, read } = useMessage({ deliveryId }, message);
 
   return opened.status === "ready" ? (
     <MessageView address={{ deliveryId }} message={opened.message} onAnswered={read} />
