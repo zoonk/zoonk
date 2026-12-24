@@ -17,7 +17,7 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { FolderIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { BringDocuments } from "./bring-documents";
 import { type CourseMaterial, type Picked } from "./use-course-material";
 import { useCourseRefusals } from "./use-refusals";
@@ -26,6 +26,39 @@ const MAX_ADDRESS = 2000;
 const MAX_TITLE = 80;
 
 type Opened = "blank" | "documents" | "link" | null;
+
+function BlankCourse({ company, onClose }: { company: string; onClose: () => void }) {
+  const t = useExtracted();
+  const router = useRouter();
+  const refusals = useCourseRefusals();
+  const { save } = useChange();
+  // The same press sent again, after a line that dropped, makes no second course.
+  const requestId = useMemo(() => crypto.randomUUID(), []);
+
+  return (
+    <EditTextDialog
+      action={t({
+        description: "[start-button] Begins an activity, lesson, goal, or other learning flow.",
+        message: "Start",
+      })}
+      label={t({
+        description: "[item-name] A field: what a course is called.",
+        id: "itemName",
+        message: "Name",
+      })}
+      maxLength={MAX_TITLE}
+      onClose={onClose}
+      onSave={(title) =>
+        save(() => startBlankAction(company, { requestId, title }), {
+          onReady: ({ trainingId }) => router.push(getDraftPath({ company, trainingId })),
+          refusals,
+        })
+      }
+      title={t("New course")}
+      value=""
+    />
+  );
+}
 
 /** The other ways to a course: their documents, their own AI, or an empty one. */
 export function StartFrom({
@@ -38,9 +71,6 @@ export function StartFrom({
   material: CourseMaterial;
 }) {
   const t = useExtracted();
-  const router = useRouter();
-  const refusals = useCourseRefusals();
-  const { save } = useChange();
   const [opened, setOpened] = useState<Opened>(null);
   const close = () => setOpened(null);
 
@@ -101,29 +131,7 @@ export function StartFrom({
           value=""
         />
       )}
-      {opened === "blank" && (
-        <EditTextDialog
-          action={t({
-            description: "[start-button] Begins an activity, lesson, goal, or other learning flow.",
-            message: "Start",
-          })}
-          label={t({
-            description: "[item-name] A field: what a course is called.",
-            id: "itemName",
-            message: "Name",
-          })}
-          maxLength={MAX_TITLE}
-          onClose={close}
-          onSave={(title) =>
-            save(() => startBlankAction(company, { requestId: crypto.randomUUID(), title }), {
-              onReady: ({ trainingId }) => router.push(getDraftPath({ company, trainingId })),
-              refusals,
-            })
-          }
-          title={t("New course")}
-          value=""
-        />
-      )}
+      {opened === "blank" && <BlankCourse company={company} onClose={close} />}
     </PageSection>
   );
 }
