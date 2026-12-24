@@ -180,7 +180,7 @@ function Lead({ company, learned, toGo }: { company: string } & Omit<Counted, "m
 
   return (
     <LearnLink
-      className="group flex w-fit flex-wrap items-baseline gap-x-2.5"
+      className="group flex min-h-11 w-fit flex-wrap items-baseline gap-x-2.5"
       href={getRequiredPath(company)}
     >
       <BigQuantity>{people(toGo)}</BigQuantity>
