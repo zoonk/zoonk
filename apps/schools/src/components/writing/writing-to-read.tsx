@@ -79,7 +79,7 @@ export function WritingToRead({
   children,
   files,
   onChange,
-  open: { goOn, isAsking, openId, toggle },
+  open: { focus, goOn, isAsking, openId, openIds, showPoint, toggle },
   points,
   rubric,
   text,
@@ -116,9 +116,9 @@ export function WritingToRead({
     }
   };
 
-  const open = (id: string, button?: HTMLButtonElement) => {
+  const open = (id: string) => {
     setShownId(null);
-    toggle(id, button);
+    showPoint(id);
   };
 
   const marks = points.flatMap(({ id, level, span }) => {
@@ -193,11 +193,16 @@ export function WritingToRead({
                 return (
                   <PointRow
                     isMissing={isAsking && point.level === null}
-                    isOpen={openId === row.id}
+                    isOpen={openIds.includes(row.id)}
+                    isActive={openIds.length > 1 && openId === row.id}
+                    onFocus={() => focus(row.id)}
                     key={row.id}
                     onChange={(next) => change(row.id, next)}
                     onGrade={(level) => grade(row.id, level)}
-                    onToggle={(button) => open(row.id, button)}
+                    onToggle={() => {
+                      setShownId(null);
+                      toggle(row.id);
+                    }}
                     passage={point.span ? text.slice(point.span.start, point.span.end) : ""}
                     point={point}
                     row={row}

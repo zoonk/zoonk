@@ -2,7 +2,7 @@ import { type DecidedPoint } from "@zoonk/core/schools/writing/writing-points";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 
-type Opened = { id: string | null; isAsking: boolean; textId: string };
+type Opened = { ids: string[]; isAsking: boolean; textId: string };
 
 const isWaiting = ({ level }: DecidedPoint) => level === null;
 
@@ -22,7 +22,7 @@ function show(id: string) {
   }
 }
 
-/** Which point of a text is open: the first that waits, then the next one after each is graded. */
+/** The last point opened or focused is the one a selection in the student's text belongs to. */
 export function useOpenPoint({
   points,
   textId,
@@ -32,13 +32,17 @@ export function useOpenPoint({
 }) {
   const [last, setLast] = useState<Opened | null>(null);
   const first = points.find((point) => isWaiting(point))?.id ?? null;
-  const opened = last?.textId === textId ? last : { id: first, isAsking: false, textId };
 
-  const open = (next: Partial<Opened>) => {
-    flushSync(() => setLast({ ...opened, ...next }));
+  const opened =
+    last?.textId === textId ? last : { ids: first ? [first] : [], isAsking: false, textId };
 
-    if (next.id) {
-      show(next.id);
+  const openId = opened.ids.at(-1) ?? null;
+
+  const open = (id: string | null, isAsking = opened.isAsking) => {
+    flushSync(() => setLast({ ids: id ? [id] : [], isAsking, textId }));
+
+    if (id) {
+      show(id);
     }
   };
 
@@ -48,34 +52,36 @@ export function useOpenPoint({
       const isGraded = points.some((point) => !isWaiting(point));
 
       if (isGraded && first) {
-        open({ id: first, isAsking: true });
+        open(first, true);
       }
 
       return isGraded && first !== null;
     },
+    focus: (id: string) => {
+      if (openId !== id) {
+        setLast({ ...opened, ids: [...opened.ids.filter((other) => other !== id), id] });
+      }
+    },
     /** After a step is chosen. The points are the ones with it. */
     goOn: (from: string, after: readonly DecidedPoint[]) => {
       const next = findNext({ from, points: after });
-      open({ id: next });
+      open(next);
       // What was pressed is gone, so the keyboard goes on from the point that's open now.
       document
         .querySelector<HTMLElement>(`[data-point="${next ?? from}"] button`)
         ?.focus({ preventScroll: true });
     },
     isAsking: opened.isAsking,
-    openId: opened.id,
-    toggle: (id: string, button?: HTMLButtonElement) => {
-      const next = { id: opened.id === id ? null : id };
+    openId,
+    openIds: opened.ids,
+    showPoint: (id: string) => open(id),
+    // Folding the previous editor here would move the button being pressed by its whole height.
+    toggle: (id: string) => {
+      const ids = opened.ids.includes(id)
+        ? opened.ids.filter((other) => other !== id)
+        : [...opened.ids, id];
 
-      if (!button) {
-        open(next);
-        return;
-      }
-
-      // Closing a point above this one takes its whole editor out from under the teacher's finger.
-      const top = button.getBoundingClientRect().top;
-      flushSync(() => setLast({ ...opened, ...next }));
-      window.scrollBy({ behavior: "instant", top: button.getBoundingClientRect().top - top });
+      setLast({ ...opened, ids });
     },
   };
 }
