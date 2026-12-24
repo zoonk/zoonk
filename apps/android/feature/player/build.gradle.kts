@@ -1,3 +1,5 @@
+import com.zoonk.buildlogic.fixturePath
+
 plugins {
     id("zoonk.android.feature")
 }
@@ -19,3 +21,11 @@ dependencies {
 
     testImplementation(testFixtures(project(":core:lesson")))
 }
+
+// Every kind of instrument's set, as the API sends it, which the shared player's test fixtures read.
+val playSets =
+    isolated.rootProject.projectDirectory
+        .file("../../packages/core/fixtures/play-sets.json")
+        .asFile
+
+tasks.withType<Test>().configureEach { fixturePath("zoonk.playSets", playSets) }
