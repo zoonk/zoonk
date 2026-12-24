@@ -1230,6 +1230,7 @@
     "./schools/safety/tell-helpers": "./src/schools/safety/tell-helpers.ts",
     "./schools/schools/agreement-version": "./src/schools/schools/agreement-version.ts",
     "./schools/schools/ask-to-join": "./src/schools/schools/ask-to-join.ts",
+    "./schools/schools/ask-zoonk": "./src/schools/schools/ask-zoonk.ts",
     "./schools/schools/change-crest": "./src/schools/schools/change-crest.ts",
     "./schools/schools/first-day": "./src/schools/schools/first-day.ts",
     "./schools/schools/get-safety-settings": "./src/schools/schools/get-safety-settings.ts",
