@@ -57,7 +57,7 @@ function toAddress(name: string): string {
     .replaceAll(/^-+|-+$/gu, "");
 }
 
-async function findAddress(
+export async function findAddress(
   tx: TransactionClient,
   { domain, name }: { domain: string | null; name: string },
 ): Promise<string> {

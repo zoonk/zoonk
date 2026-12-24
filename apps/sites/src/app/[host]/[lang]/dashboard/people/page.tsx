@@ -5,11 +5,11 @@ import { ListPages } from "@/components/dashboard/list-pages";
 import { NoPeople } from "@/components/dashboard/no-people";
 import { PeopleRows } from "@/components/dashboard/people-list";
 import { PeopleViews } from "@/components/dashboard/people-views";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { readyOrMissing, toPageNumber, toSearchText } from "@/lib/dashboard-answer";
 import { PEOPLE_VIEWS, listBrandPeople } from "@zoonk/core/brands/people/list-brand-people";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { PageTabsGroup } from "@zoonk/learn/_components/page-tabs";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 

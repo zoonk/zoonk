@@ -1,0 +1,76 @@
+"use client";
+
+import { getGivenPath } from "@/lib/learn-paths";
+import { type FinishedLesson } from "@zoonk/core/teams/lessons/finish-lesson";
+import { type seeLesson } from "@zoonk/core/teams/lessons/see-lesson";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { type LessonEndSlotProps } from "@zoonk/player/lesson/lesson-player-context";
+import { useMemo, useState } from "react";
+import { type z } from "zod";
+import { renderLessonEnd } from "./lesson-end";
+import { createLessonAdapters } from "./lesson-requests";
+import { TeamsPlayer } from "./teams-player";
+
+type GivenLessonProps = z.output<typeof seeLesson.output> & { company: string };
+
+function GivenLesson({
+  company,
+  courseTitle,
+  givenId,
+  learnerId,
+  lesson,
+  round,
+  run,
+  situationId,
+  version,
+}: GivenLessonProps) {
+  const { refresh } = useRouter();
+  const [finished, setFinished] = useState<FinishedLesson | null>(null);
+
+  const lastStepId = lesson.steps.at(-1)?.id;
+
+  const adapters = useMemo(
+    () =>
+      createLessonAdapters({
+        at: { company, givenId, learnerId, lessonId: lesson.id, round, version },
+        lastStepId,
+        onEnd: setFinished,
+      }),
+    [company, givenId, lastStepId, learnerId, lesson.id, round, version],
+  );
+
+  const slots = useMemo(
+    () => ({
+      completion: ({ completion, onRetry }: LessonEndSlotProps) =>
+        renderLessonEnd({
+          completion,
+          finished,
+          onRetry,
+          // The next go is another round, which the page reads and opens clean.
+          onTryAgain: () => refresh(),
+          place: { company, courseTitle, givenId, lessonTitle: lesson.title, situationId },
+        }),
+    }),
+    [company, courseTitle, finished, givenId, lesson.title, refresh, situationId],
+  );
+
+  return (
+    <TeamsPlayer
+      adapters={adapters}
+      exit={getGivenPath(company, givenId)}
+      lesson={lesson}
+      optionalStepIds={run?.optionalStepIds}
+      outline
+      place={run?.place}
+      resume={run?.answers}
+      slots={slots}
+      viewer={{ learnerId: `${learnerId}:${givenId}:${round}` }}
+    />
+  );
+}
+
+/** The shared player for a lesson a company gave. */
+export function GivenLessonPlayer(props: GivenLessonProps) {
+  const { bfcacheId } = useRouter();
+  return <GivenLesson key={`${props.givenId}:${props.round}:${bfcacheId}`} {...props} />;
+}

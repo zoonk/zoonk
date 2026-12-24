@@ -2,11 +2,11 @@ import { countAsks } from "@/components/dashboard/asked-count";
 import { DashboardRootPage } from "@/components/dashboard/dashboard-page";
 import { NothingAsked } from "@/components/dashboard/nothing-asked";
 import { ProblemGroup } from "@/components/dashboard/problem-group";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { TicketsLink } from "@/components/dashboard/tickets-link";
 import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
 import { listBrandProblems } from "@zoonk/core/brands/problems/list-brand-problems";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 

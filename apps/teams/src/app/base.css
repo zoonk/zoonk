@@ -6,3 +6,4 @@
 @layer theme, base, components, site, utilities;
 
 @import "@zoonk/ui/styles/globals.css";
+@import "@zoonk/player/questions/streamdown.css";

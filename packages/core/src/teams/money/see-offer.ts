@@ -1,0 +1,57 @@
+import "server-only";
+import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-currencies";
+import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
+import { prisma } from "@zoonk/db";
+import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
+import { z } from "zod";
+import { toCents } from "../../brands/billing/_utils/bill-amounts";
+import { defineTeamsRead } from "../access/define-teams-capability";
+import { notThere } from "../access/teams-answer";
+import { hasLivePlan } from "../has-live-plan";
+import { countPeople, findOwnerName, listTeamsBillSettings } from "./_utils/teams-bill-settings";
+
+/** What's said before a company starts paying, to its owner or to whoever has to ask one. */
+export const seeOffer = defineTeamsRead({
+  input: z.strictObject({}),
+  name: "seeOffer",
+  needs: "runs",
+  output: z.object({
+    currency: z.string(),
+    isOwner: z.boolean(),
+    isPaying: z.boolean(),
+    limitCents: z.int().nullable(),
+    on: z.object({ calls: z.boolean(), chats: z.boolean() }),
+    /** Who to ask, when it isn't them. */
+    ownerName: z.string().nullable(),
+    people: z.int().nonnegative(),
+    personCents: z.int().positive(),
+  }),
+  reach: "company",
+  run: async ({ actor: { organizationId, role }, now }) => {
+    const [[company], isPaying, people, ownerName] = await Promise.all([
+      listTeamsBillSettings(prisma, [organizationId]),
+      hasLivePlan(organizationId, { now }),
+      countPeople(prisma, organizationId),
+      findOwnerName(prisma, organizationId),
+    ]);
+
+    if (!company) {
+      return notThere();
+    }
+
+    const asked = company.currency ?? getBillCurrency(company.country);
+    const currency = BILL_CURRENCIES.find((code) => code === asked) ?? DEFAULT_CURRENCY;
+
+    return {
+      currency,
+      isOwner: role === "owns",
+      isPaying,
+      limitCents: company.aiLimitMicros === null ? null : toCents(company.aiLimitMicros),
+      on: { calls: company.callsOn, chats: company.chatsOn },
+      ownerName,
+      people,
+      personCents: TEAM_PRICES[currency].person,
+    };
+  },
+  tool: false,
+});

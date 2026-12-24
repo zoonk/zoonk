@@ -1,9 +1,14 @@
 import { CompanyRootPage } from "@/components/app/company-page";
 import { EmptyPlace } from "@/components/app/empty-place";
+import { MyCourses } from "@/components/given/my-courses";
+import { OwnZoonkRow } from "@/components/given/own-zoonk-row";
 import { getMyPlace } from "@/lib/my-company";
+import { getMyCourses } from "@/lib/my-learning";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { BookOpenIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses">;
@@ -14,16 +19,37 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Courses({ params }: Pick<Props, "params">) {
-  const [t] = await Promise.all([getExtracted(), getMyPlace({ params, place: "courses" })]);
-  return <EmptyPlace icon={BookOpenIcon} title={t("No courses yet")} />;
+  const [t, { address }] = await Promise.all([
+    getExtracted(),
+    getMyPlace({ params, place: "courses" }),
+  ]);
+
+  const seen = await getMyCourses(address);
+
+  if (seen.status !== "ready") {
+    notFound();
+  }
+
+  const { given, open } = seen.data;
+
+  return (
+    <>
+      {given.length + open.length === 0 ? (
+        <EmptyPlace icon={BookOpenIcon} title={t("No courses yet")} />
+      ) : (
+        <MyCourses company={address} {...seen.data} />
+      )}
+      <OwnZoonkRow withWords />
+    </>
+  );
 }
 
 export default async function CoursesPage({ params }: Props) {
   const t = await getExtracted();
 
   return (
-    <CompanyRootPage title={t("Courses")}>
-      <Suspense fallback={null}>
+    <CompanyRootPage className="gap-10" title={t("Courses")}>
+      <Suspense fallback={<RowsSkeleton />}>
         <Courses params={params} />
       </Suspense>
     </CompanyRootPage>

@@ -265,7 +265,8 @@ describe("what a course leaves out of its documents", () => {
     });
 
     const seen = await ask(world, seeTraining, { trainingId });
-    const [question] = seen.data?.questions as { id: string }[];
+    const { questions } = seen.data as { questions: { id: string }[] };
+    const [question] = questions;
 
     await ask(world, answerCourseQuestion, {
       answer: "We do",

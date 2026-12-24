@@ -15,7 +15,11 @@ export type PlanFamily = {
 type Days = { endsAt: Date | null; startsAt: Date };
 type Coverage = Pick<HeldPlan, "coveredIds" | "referenceId">;
 
-function listCovered({ coveredIds, referenceId }: Coverage, family: PlanFamily) {
+/** Everyone a plan reaches: the ones picked, all of a network's, or only whoever has it. */
+export function listCovered(
+  { coveredIds, referenceId }: Coverage,
+  family: PlanFamily,
+): readonly string[] {
   if (coveredIds.length > 0) {
     return coveredIds;
   }

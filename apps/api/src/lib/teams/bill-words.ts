@@ -2,7 +2,7 @@ import { getBillingPath } from "@zoonk/core/teams/money/billing-paths";
 import { formatPrice } from "@zoonk/utils/currency";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
-import { type MessageWords, type Written } from "./message-kind";
+import { type MessageWords, type Written } from "./message-parts";
 
 /** What a company's owner reads about its bill and its limit. */
 export async function writeBill({

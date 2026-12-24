@@ -1,38 +1,22 @@
 import { type TeamsMessageKind } from "@zoonk/core/teams/messages/message-facts";
+import { getBillingPath } from "@zoonk/core/teams/money/billing-paths";
 import { getExtracted } from "next-intl/server";
 import { writeBill } from "./bill-words";
-import { type MessageWords, type Written } from "./message-kind";
+import { type MessageWords, type Written, present, writeDay, writeOpen } from "./message-parts";
+import { writeAnswer, writeQuestion } from "./question-words";
 
 type Writers = {
   [Kind in TeamsMessageKind]: (message: Written<Kind>) => Promise<MessageWords>;
 };
 
-function present(lines: readonly (string | null | false)[]): string[] {
-  return lines.filter((line) => typeof line === "string");
-}
-
 function firstName(name: string): string {
   return name.trim().split(/\s+/u)[0] ?? name;
 }
 
-/** A day as the person reads it. Days are UTC midnights. */
-function writeDay(day: Date, locale: string): string {
-  return new Intl.DateTimeFormat(locale, {
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-    weekday: "long",
-  }).format(day);
-}
-
-async function writeOpen(locale: string): Promise<string> {
-  const t = await getExtracted({ locale });
-
-  return t({ description: "Button in an email: opens the company's page.", message: "Open it" });
-}
-
 /** One for each kind of message, in the language of whoever gets it. */
 export const MESSAGE_WRITERS: Writers = {
+  answer: writeAnswer,
+
   approved: async ({ company, facts: { by }, locale }) => {
     const t = await getExtracted({ locale });
 
@@ -78,6 +62,34 @@ export const MESSAGE_WRITERS: Writers = {
           "{count, plural, one {# person wants to join {company}} other {# people want to join {company}}}",
         values: { company: company.name, count: names.length },
       }),
+    };
+  },
+
+  askedToPay: async ({ company, facts: { from }, locale }) => {
+    const t = await getExtracted({ locale });
+
+    return {
+      action: {
+        label: t({
+          description: "Button in an email to a company's owner. Opens the page to add a card.",
+          message: "Add a card",
+        }),
+        path: getBillingPath(company.address),
+      },
+      lines: [
+        t({
+          description: "Email to a company's owner. {company} is a company's name.",
+          message: "Add a card to bring the team in at {company}.",
+          values: { company: company.name },
+        }),
+      ],
+      subject: from
+        ? t({
+            description: "Email subject. {name} runs training at the company of whoever gets it.",
+            message: "{name} wants to bring your team in",
+            values: { name: from },
+          })
+        : t("Bring your team in"),
     };
   },
 
@@ -256,4 +268,6 @@ export const MESSAGE_WRITERS: Writers = {
       }),
     };
   },
+
+  question: writeQuestion,
 };
