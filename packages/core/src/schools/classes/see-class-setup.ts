@@ -2,7 +2,7 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { getSchoolDay, inClassOn } from "../access/school-day";
+import { getSchoolDay, notLeftOn } from "../access/school-day";
 import { curriculumCountSchema } from "../curricula/curriculum-count";
 import { listFrameworks } from "../curricula/shared-curricula";
 import { classMeetsSchema } from "../day/class-meets";
@@ -91,7 +91,7 @@ export const seeClassSetup = defineSchoolRead({
 
     const row = await db.schoolClass.findUniqueOrThrow({
       select: {
-        _count: { select: { enrollments: { where: inClassOn(day) } } },
+        _count: { select: { enrollments: { where: notLeftOn(day) } } },
         gradeKeys: true,
         id: true,
         name: true,

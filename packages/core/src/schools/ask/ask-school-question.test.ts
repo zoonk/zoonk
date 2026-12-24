@@ -5,7 +5,12 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type Account, signInToSchool } from "../_test-utils/sign-in";
 import { type OneSchool } from "../_test-utils/term-marks";
+import { startCase } from "../absences/hold-absence";
+import { seeAbsences } from "../absences/list-absences";
+import { askSchoolNow, changeSchool } from "../access/run-school-capability";
+import { listClasses } from "../classes/list-classes";
 import { toDate } from "../day/day-date";
+import { moveStudent } from "../people/enrollments";
 import { type SeededName } from "../seed/seeded-ids";
 import { type QuestionAnswer, answerSchoolQuery, askSchoolQuestion } from "./ask-school-question";
 import { type NumbersAnswer } from "./query-answer";
@@ -26,6 +31,8 @@ const NINE = nameStudents("9A", 7);
 
 /** A Thursday, in the last of Brazil's four terms. */
 const NOW = new Date("2026-12-10T18:00:00Z");
+const TODAY = "2026-12-10";
+const TOMORROW = "2026-12-11";
 const YESTERDAY = "2026-12-09";
 
 const NOTHING_SAID: SchoolQuestionSchema = {
@@ -514,5 +521,41 @@ describe("a question about the school in somebody's own words", () => {
     await expect(
       askSchoolQuestion({ language: "en", said: "How many came?", schoolId: school.schoolId }),
     ).resolves.toStrictEqual({ reason: "failed", status: "refused" });
+  });
+
+  it("keeps a child in today's class until the day they move", async () => {
+    const personId = school.personId(SIX_A[0]);
+    const { schoolId } = school;
+
+    const away = startCase([{ at: NOW, personId: null, step: "away" }]);
+
+    await school.within((db) =>
+      db.absence.create({ data: { day: toDate(TODAY), personId, ...away } }),
+    );
+
+    await expect(
+      changeSchool(moveStudent, { classId: school.classId("6B"), from: TOMORROW, personId }),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    const count = async (className: string) => {
+      const classIds = [school.classId(className)];
+      return read(await run({ classIds, kind: "unexplained", when: null }, CAME)).parts[0]?.value;
+    };
+
+    await expect(count("6A")).resolves.toBe(1);
+    await expect(count("6B")).resolves.toBe(0);
+
+    await expect(askSchoolNow(seeAbsences, { schoolId })).resolves.toMatchObject({
+      data: { absences: [{ className: "6A" }] },
+    });
+
+    await expect(askSchoolNow(listClasses, { schoolId })).resolves.toMatchObject({
+      data: {
+        classes: expect.arrayContaining([
+          expect.objectContaining({ name: "6A", students: 6 }),
+          expect.objectContaining({ name: "6B", students: 5 }),
+        ]),
+      },
+    });
   });
 });

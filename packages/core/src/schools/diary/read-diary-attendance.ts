@@ -1,5 +1,6 @@
 import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
+import { isOpenOnDay } from "../access/school-day";
 import { listRollSlots } from "../attendance/roll-slots";
 import { toDate, toDay } from "../day/day-date";
 import { type ClassDays } from "../day/read-class";
@@ -58,9 +59,7 @@ type DiaryRoll = Awaited<ReturnType<typeof readRolls>>[number];
 function wasInClass({ stays }: DiaryStudent, day: string): boolean {
   const date = toDate(day);
 
-  return stays.some(
-    ({ endsOn, startsOn }) => startsOn <= date && (endsOn === null || date <= endsOn),
-  );
+  return stays.some((stay) => isOpenOnDay(stay, date));
 }
 
 type Time = { day: string; roll: DiaryRoll | null; slot: number };

@@ -12,6 +12,7 @@ import { mayOpenSickNotes } from "../messages/may-answer";
 import { readAsks } from "../messages/message-asks";
 import { findPlace } from "../places/find-place";
 import { type StoryStep, readStory } from "./absence-story";
+import { WITH_PLACES, findPlaceOn } from "./find-place-on";
 import { NEXT_PERSON_MS } from "./plan-alarm";
 import { WITH_MESSAGES } from "./who-heard";
 
@@ -22,9 +23,13 @@ const waitingSchema = z.object({
   absenceId: z.string(),
   /** Whoever said they're calling. */
   calling: z.string().nullable(),
+  /** The class they were in that day, wherever they've gone since or go next. */
+  classId: z.string().nullable(),
   className: z.string().nullable(),
   /** The school day it's about. */
   day: z.iso.date(),
+  /** Their own, in a class of several. */
+  gradeKey: z.string().nullable(),
   /** Everything the family said, in order. */
   heard: z.array(
     z.object({
@@ -164,15 +169,6 @@ function listWaiting(today: Date) {
   } satisfies AbsenceWhereInput;
 }
 
-const WITH_CLASS = {
-  include: {
-    enrollments: {
-      include: { schoolClass: { select: { name: true } } },
-      where: { endsOn: null, kind: "main" },
-    },
-  },
-} as const;
-
 function listHeard({ nameOf, story }: { nameOf: ReadonlyMap<string, string>; story: StoryStep[] }) {
   return story.flatMap(
     ({ at, choice, deliveryId, file, isUnsure = false, personId, step, voice, words }, index) =>
@@ -212,7 +208,7 @@ export const seeAbsences = defineSchoolRead({
     const today = getSchoolDay({ now, timeZone: school.timeZone });
 
     const absences = await db.absence.findMany({
-      include: { ...WITH_MESSAGES, person: WITH_CLASS },
+      include: { ...WITH_MESSAGES, person: WITH_PLACES },
       orderBy: [{ day: "desc" }, { createdAt: "asc" }],
       where: { OR: [listWaiting(today), { day: today, reason: "later", state: "explained" }] },
     });
@@ -252,12 +248,15 @@ export const seeAbsences = defineSchoolRead({
       const calling = story.findLast(({ step }) => step === "calling")?.personId;
       const away = story.findLast(({ step }) => step === "away");
       const reached = new Set(story.map(({ adultId }) => adultId));
+      const place = findPlaceOn(person, absence.day);
 
       return {
         absenceId: absence.id,
         calling: nameOf.get(calling ?? "") ?? null,
-        className: person.enrollments[0]?.schoolClass.name ?? null,
+        classId: place?.classId ?? null,
+        className: place?.schoolClass.name ?? null,
         day: toDay(absence.day),
+        gradeKey: place?.gradeKey ?? null,
         heard: listHeard({ nameOf, story }),
         initials: getInitials(person),
         lastSeenAt: away?.lastSeenAt?.toISOString() ?? null,
@@ -320,7 +319,7 @@ export const seeAlarms = defineSchoolRead({
     const today = getSchoolDay({ now, timeZone: school.timeZone });
 
     const alarms = await db.absence.findMany({
-      include: { person: WITH_CLASS },
+      include: { person: WITH_PLACES },
       orderBy: { day: "desc" },
       where: { AND: listWaiting(today), state: "alarm" },
     });
@@ -329,12 +328,12 @@ export const seeAlarms = defineSchoolRead({
     const byChild = [...new Map(alarms.toReversed().map((one) => [one.personId, one])).values()];
 
     return {
-      alarms: byChild.map(({ id, person, story }) => {
+      alarms: byChild.map(({ day, id, person, story }) => {
         const calling = readStory(story).findLast(({ step }) => step === "calling");
 
         return {
           absenceId: id,
-          className: person.enrollments[0]?.schoolClass.name ?? null,
+          className: findPlaceOn(person, day)?.schoolClass.name ?? null,
           // Taken, it stops ringing for the time a call takes.
           isTaken:
             calling !== undefined && now.getTime() - calling.at.getTime() < 3 * NEXT_PERSON_MS,
