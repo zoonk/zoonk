@@ -1,11 +1,6 @@
-import {
-  type BrandAcademy,
-  type BrandAcademyCourse,
-} from "@zoonk/ai/tasks/brands/write-brand-academy";
+import { type BrandAcademyCourse } from "@zoonk/ai/tasks/brands/write-brand-academy";
 import { describe, expect, it } from "vitest";
-import { keepAcademyClaims } from "./keep-academy-claims";
-
-const PAGES = "The Model 3 logs every ride and shows your climbs.";
+import { keepAcademyClaims, keepCheckedCourses } from "./keep-academy-claims";
 
 function draft(title: string, quote: string): BrandAcademyCourse {
   return {
@@ -13,31 +8,52 @@ function draft(title: string, quote: string): BrandAcademyCourse {
     line: `${title}, as drafted.`,
     picture: "a bike",
     product: "Model 3",
+    question: null,
     title,
   };
 }
 
-function academy(courses: BrandAcademyCourse[]): BrandAcademy {
-  return {
-    customers: [],
-    example: "",
-    howTo: [],
-    operated: ["Model 3"],
-    promise: "",
-    shelves: [{ courses, for: "Riders" }],
-  };
-}
-
 describe(keepAcademyClaims, () => {
-  it("shows no line that failed its check, and the corrected words of one that needed them", () => {
+  it("keeps only what the company published, with the page or file that says it", () => {
     const { shelves } = keepAcademyClaims({
-      academy: academy([
-        draft("Kept", "logs every ride"),
-        draft("Fixed", "logs every ride"),
-        draft("Dropped", "logs every ride"),
-        draft("Never checked", "logs every ride"),
-      ]),
-      pages: PAGES,
+      academy: {
+        customers: [],
+        example: "",
+        howTo: [],
+        operated: ["Model 3"],
+        promise: "",
+        shelves: [
+          {
+            courses: [
+              draft("Climb", "logs every ride"),
+              draft("Brake", "stops in the rain"),
+              draft("Fly", "takes off on its own"),
+            ],
+            for: "Riders",
+          },
+        ],
+      },
+      sources: [
+        { sourceId: "website", text: "The Model 3 logs every ride and shows your climbs." },
+        { sourceId: "manual", text: "It stops\nin the rain, too." },
+      ],
+    });
+
+    expect(
+      shelves[0]?.courses.map(({ lessons }) => lessons[0]?.does?.sourceId ?? null),
+    ).toStrictEqual(["website", "manual", null]);
+  });
+});
+
+describe(keepCheckedCourses, () => {
+  it("shows no line that failed its check, and the corrected words of one that needed them", () => {
+    const courses = ["Kept", "Fixed", "Dropped", "Never checked"].map((title) => ({
+      ...draft(title, ""),
+      lessons: [],
+    }));
+
+    const kept = keepCheckedCourses({
+      courses,
       verdicts: [
         { line: "", number: 1, verdict: "keep", why: "" },
         { line: "Now it's true.", number: 2, verdict: "fix", why: "Claims too much" },
@@ -45,21 +61,6 @@ describe(keepAcademyClaims, () => {
       ],
     });
 
-    expect(shelves[0]?.courses.map(({ line }) => line)).toStrictEqual([
-      "Kept, as drafted.",
-      "Now it's true.",
-    ]);
-  });
-
-  it("never says the product does what its website doesn't", () => {
-    const { shelves } = keepAcademyClaims({
-      academy: academy([draft("Climb", "logs every ride"), draft("Fly", "takes off on its own")]),
-      pages: PAGES,
-      verdicts: [1, 2].map((number) => ({ line: "", number, verdict: "keep" as const, why: "" })),
-    });
-
-    expect(shelves[0]?.courses.map(({ lessons }) => lessons[0]?.does?.quote ?? null)).toStrictEqual(
-      ["logs every ride", null],
-    );
+    expect(kept.map(({ line }) => line)).toStrictEqual(["Kept, as drafted.", "Now it's true."]);
   });
 });

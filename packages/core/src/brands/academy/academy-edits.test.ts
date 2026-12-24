@@ -7,7 +7,8 @@ import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-
 import { publishEdits } from "../changes/publish-edits";
 import { getAcademyCourse } from "./get-academy";
 import { getBrandAcademy } from "./get-brand-academy";
-import { saveAcademy } from "./save-academy";
+import { type ClaimedCourse } from "./keep-academy-claims";
+import { openAcademy, saveAcademyGroup } from "./save-academy";
 
 /** Someone on the team, in a company that doesn't pay unless `paid`. */
 async function team({ paid = false }: { paid?: boolean } = {}) {
@@ -65,6 +66,49 @@ function own({ academy, organizationId }: CompanyWorld) {
   return { change, reorder, show, undo };
 }
 
+/** Courses written for the first group, whose place is kept until `save` puts them there. */
+async function write({
+  organizationId,
+  product,
+  titles,
+}: Pick<CompanyWorld, "organizationId" | "product"> & { titles: readonly string[] }) {
+  const courses: ClaimedCourse[] = titles.map((title) => ({
+    lessons: [],
+    line: `${title}.`,
+    picture: "",
+    product: product.name,
+    question: null,
+    title,
+  }));
+
+  const place = { language: "en", organizationId };
+
+  const groups = await prisma.$transaction((tx) =>
+    openAcademy(tx, {
+      ...place,
+      academy: { example: "", howTo: [], promise: "", shelves: [{ courses, for: "Freelancers" }] },
+    }),
+  );
+
+  const [group] = groups;
+
+  if (!group) {
+    throw new Error("Expected a group");
+  }
+
+  const save = () =>
+    prisma.$transaction((tx) =>
+      saveAcademyGroup(tx, {
+        ...place,
+        group,
+        products: new Map([[product.name, product.id]]),
+        provenance: { generatedAt: new Date(), model: "test", promptVersion: "test", runId: "x" },
+      }),
+    );
+
+  return { ids: group.courses.map(({ id }) => id), save };
+}
+
 const hide = (id: string) => ({ hide: true, id, model: "AcademyCourse" });
 const display = (id: string) => ({ id, model: "AcademyCourse", show: true });
 
@@ -91,25 +135,8 @@ describe("a company putting its page right", () => {
     const { academy, change, organizationId, product, reorder, show } = await team();
     const { hidden, last, lead } = academy.courses;
 
-    await prisma.$transaction((tx) =>
-      saveAcademy(tx, {
-        academy: {
-          howTo: [],
-          shelves: [
-            {
-              courses: [
-                { lessons: [], line: "New.", picture: "", product: product.name, title: "New" },
-              ],
-              for: "Freelancers",
-            },
-          ],
-        },
-        language: "en",
-        organizationId,
-        products: new Map([[product.name, product.id]]),
-        provenance: { generatedAt: new Date(), model: "test", promptVersion: "test", runId: "x" },
-      }),
-    );
+    const { save } = await write({ organizationId, product, titles: ["New"] });
+    await save();
 
     await change(hide(lead.id));
 
@@ -130,6 +157,19 @@ describe("a company putting its page right", () => {
         ["Say no kindly", "Raise your price", "Ask for a deposit", "New"],
         ["Close the month"],
       ],
+    });
+  });
+
+  it("keeps each course once, in the company's order, when a group is saved again", async () => {
+    const { organizationId, product, reorder, show } = await team();
+    const { ids, save } = await write({ organizationId, product, titles: ["New", "Newer"] });
+    const saved = await save();
+
+    await expect(reorder(ids, ids.toReversed())).resolves.toMatchObject({ status: "published" });
+    await expect(save()).resolves.toStrictEqual(saved);
+
+    await expect(show()).resolves.toMatchObject({
+      shelves: [["Ask for a deposit", "Say no kindly", "Newer", "New"], ["Close the month"]],
     });
   });
 

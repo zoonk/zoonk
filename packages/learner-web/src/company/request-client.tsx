@@ -21,6 +21,7 @@ import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import { useLearnerSite } from "../components/learn/learner-site";
 import { useSignUpHref } from "../components/learn/use-sign-up-href";
 import { usePathname, useRouter } from "../i18n/navigation";
+import { getLoginPath } from "../lib/auth/login-href";
 import { noteAppWrite } from "../lib/http/app-write-ledger";
 import { CompanyHomeLink } from "./company-home-link";
 import { readCompanyRequest, retryCompanyRequest, startCompanyPlan } from "./company-request";
@@ -227,6 +228,8 @@ export function RequestClient({
       setChanging(true);
     } else if (outcome.status === "gone") {
       router.refresh();
+    } else if (outcome.status === "loginNeeded") {
+      leave(getLoginPath({ locale, next: `/ask/${request.id}` }));
     } else {
       setError(startError(outcome));
     }
@@ -247,6 +250,11 @@ export function RequestClient({
 
       if (outcome.status === "gone") {
         router.refresh();
+        return;
+      }
+
+      if (outcome.status === "loginNeeded") {
+        leave(getLoginPath({ locale, next: `/ask/${request.id}` }));
         return;
       }
 

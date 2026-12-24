@@ -4,66 +4,87 @@ import {
   type BrandAcademyCourse,
 } from "@zoonk/ai/tasks/brands/write-brand-academy";
 import { holdsPassage } from "../pages/brand-page-claims";
+import { type AcademyPlan } from "./academy-plan";
 
-/** A product's step whose quote isn't on the site stays a lesson, without what it claimed. */
-function keepQuotedParts({
-  course,
-  pages,
+type Source = { sourceId: string; text: string };
+
+export type ClaimedCourse = Omit<BrandAcademyCourse, "lessons"> & { lessons: AcademyPlan };
+
+type ClaimedGroup<Group extends { courses: BrandAcademyCourse[] }> = Omit<Group, "courses"> & {
+  courses: ClaimedCourse[];
+};
+
+export type ClaimedAcademy = Omit<BrandAcademy, "howTo" | "shelves"> & {
+  howTo: ClaimedGroup<BrandAcademy["howTo"][number]>[];
+  shelves: ClaimedGroup<BrandAcademy["shelves"][number]>[];
+};
+
+/** A product's step nobody published stays a lesson, without what it claimed. */
+function keepPart({
+  does,
+  sources,
 }: {
-  course: BrandAcademyCourse;
-  pages: string;
-}): BrandAcademyCourse {
-  return {
+  does: BrandAcademyCourse["lessons"][number]["does"];
+  sources: readonly Source[];
+}) {
+  const source = does && sources.find(({ text }) => holdsPassage(text, does.quote));
+  return source ? { ...does, sourceId: source.sourceId } : null;
+}
+
+/**
+ * The writer's draft with only the product steps the company published, each with the page or file
+ * that says so.
+ */
+export function keepAcademyClaims({
+  academy,
+  sources,
+}: {
+  academy: BrandAcademy;
+  sources: readonly Source[];
+}): ClaimedAcademy {
+  const claim = (course: BrandAcademyCourse): ClaimedCourse => ({
     ...course,
     lessons: course.lessons.map(({ does, title }) => ({
-      does: does && holdsPassage(pages, does.quote) ? does : null,
+      does: keepPart({ does, sources }),
       title,
+    })),
+  });
+
+  return {
+    ...academy,
+    howTo: academy.howTo.map((group) => ({
+      ...group,
+      courses: group.courses.map((course) => claim(course)),
+    })),
+    shelves: academy.shelves.map((group) => ({
+      ...group,
+      courses: group.courses.map((course) => claim(course)),
     })),
   };
 }
 
-export function listAcademyCourses({
-  howTo,
-  shelves,
-}: Pick<BrandAcademy, "howTo" | "shelves">): BrandAcademyCourse[] {
-  return [...shelves, ...howTo].flatMap(({ courses }) => courses);
-}
-
 /**
- * What of the writer's draft can be shown: every product step is on the company's website, and every
- * line passed the check, in its corrected words where it needed them. `verdicts` are numbered as
- * `listAcademyCourses` lists the courses.
+ * The courses whose title and line passed their check, in the corrected words where they needed
+ * them. `verdicts` are numbered from 1, in the order the courses were sent; one without a verdict
+ * was never checked, so it isn't shown.
  */
-export function keepAcademyClaims({
-  academy,
-  pages,
+export function keepCheckedCourses<Course extends ClaimedCourse>({
+  courses,
   verdicts,
 }: {
-  academy: BrandAcademy;
-  pages: string;
+  courses: readonly Course[];
   verdicts: readonly AcademyLineVerdict[];
-}): BrandAcademy {
-  const drafted = listAcademyCourses(academy);
+}): Course[] {
   const byNumber = new Map(verdicts.map((verdict) => [verdict.number, verdict]));
 
-  const settle = (course: BrandAcademyCourse): BrandAcademyCourse[] => {
-    const verdict = byNumber.get(drafted.indexOf(course) + 1);
+  return courses.flatMap((course, index) => {
+    const verdict = byNumber.get(index + 1);
 
     if (!verdict || verdict.verdict === "drop") {
       return [];
     }
 
     const line = verdict.verdict === "fix" && verdict.line ? verdict.line : course.line;
-    return [keepQuotedParts({ course: { ...course, line }, pages })];
-  };
-
-  return {
-    ...academy,
-    howTo: academy.howTo
-      .map((group) => ({ ...group, courses: group.courses.flatMap((course) => settle(course)) }))
-      .filter(({ courses }) => courses.length > 0),
-    shelves: academy.shelves
-      .map((shelf) => ({ ...shelf, courses: shelf.courses.flatMap((course) => settle(course)) }))
-      .filter(({ courses }) => courses.length > 0),
-  };
+    return [{ ...course, line }];
+  });
 }

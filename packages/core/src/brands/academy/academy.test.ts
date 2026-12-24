@@ -1,9 +1,10 @@
-import { type BrandAcademyCourse } from "@zoonk/ai/tasks/brands/write-brand-academy";
+import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { describe, expect, it } from "vitest";
 import { getAcademy, getAcademyCourse } from "./get-academy";
-import { saveAcademy } from "./save-academy";
+import { type ClaimedAcademy, type ClaimedCourse } from "./keep-academy-claims";
+import { openAcademy, saveAcademyGroup } from "./save-academy";
 
 const PROVENANCE = {
   generatedAt: new Date("2026-12-24T00:00:00Z"),
@@ -12,36 +13,65 @@ const PROVENANCE = {
   runId: "test",
 };
 
-function draft(title: string, product: string): BrandAcademyCourse {
+/** A page the company took down since. */
+const SOURCE_ID = randomUUID();
+
+function draft(title: string, product: string): ClaimedCourse {
   return {
     lessons: [
       { does: null, title: `Start ${title}` },
-      { does: { part: "Logs the ride", quote: "Logs every ride" }, title: `Finish ${title}` },
+      {
+        does: { part: "Logs the ride", quote: "Logs every ride", sourceId: SOURCE_ID },
+        title: `Finish ${title}`,
+      },
     ],
     line: `${title} in one line.`,
     picture: "a bike chain",
     product,
+    question: null,
     title,
   };
 }
 
-type Shelves = Parameters<typeof saveAcademy>[1]["academy"]["shelves"];
-type HowTo = Parameters<typeof saveAcademy>[1]["academy"]["howTo"];
+type Shelves = ClaimedAcademy["shelves"];
+type HowTo = ClaimedAcademy["howTo"];
 
 async function academyFixture() {
   const { organization, product } = await brandSiteFixture();
   const organizationId = organization.id;
   const place = { language: "en", organizationId };
 
-  const add = async ({ howTo = [], shelves }: { howTo?: HowTo; shelves: Shelves }) =>
-    prisma.$transaction((tx) =>
-      saveAcademy(tx, {
-        ...place,
-        academy: { howTo, shelves },
-        products: new Map([[product.name, product.id]]),
-        provenance: PROVENANCE,
-      }),
-    );
+  /** Saves the last group first, since groups finish their checks in any order. */
+  const add = async ({
+    howTo = [],
+    promise = "",
+    shelves,
+  }: {
+    howTo?: HowTo;
+    promise?: string;
+    shelves: Shelves;
+  }) => {
+    const provenance = { ...PROVENANCE, runId: randomUUID() };
+    const academy = { example: "", howTo, promise, shelves };
+    const groups = await prisma.$transaction((tx) => openAcademy(tx, { ...place, academy }));
+    const products = new Map([[product.name, product.id]]);
+
+    const save = async (group: (typeof groups)[number]) =>
+      prisma.$transaction((tx) => saveAcademyGroup(tx, { ...place, group, products, provenance }));
+
+    const pictures: string[][] = [];
+
+    for (const group of groups.toReversed()) {
+      // oxlint-disable-next-line no-await-in-loop -- The order they finish in is what's tested.
+      await save(group);
+      // A step that ran again after it saved.
+      // oxlint-disable-next-line no-await-in-loop -- The order they finish in is what's tested.
+      const saved = await save(group);
+      pictures.unshift(saved.map((course) => course.courseId));
+    }
+
+    return pictures;
+  };
 
   const show = async () => {
     const { firstCourses, shelves } = await getAcademy(place);
@@ -202,6 +232,47 @@ describe("a company's academy", () => {
       { imageUrl: "https://example.com/chain.webp", title: "PT Climb the hill" },
       { imageUrl: null, title: "PT Arrive dry" },
     ]);
+  });
+
+  it("draws pictures for courses shown as cards, and none for a numbered list", async () => {
+    const { add, name } = await academyFixture();
+
+    const pictures = await add({
+      howTo: [
+        {
+          courses: ["First ride", "Long ride", "Group ride"].map((title) => draft(title, name)),
+          product: name,
+          shelf: "Riders",
+        },
+      ],
+      shelves: [{ courses: [draft("Arrive dry", name)], for: "Riders" }],
+    });
+
+    expect(pictures.map((courses) => courses.length)).toStrictEqual([1, 0]);
+  });
+
+  it("changes the line for new customers only, and never one the company wrote", async () => {
+    const { add, name, place } = await academyFixture();
+    const readLine = () => prisma.brandPage.findFirst({ where: place }).then((page) => page?.line);
+    const shelf = (title: string) => [{ courses: [draft(`For ${title}`, name)], for: title }];
+
+    await add({ promise: "Bikes for town.", shelves: shelf("Riders") });
+    await add({ promise: "Bikes, again.", shelves: shelf("riders") });
+
+    await expect(readLine()).resolves.toBe("Bikes for town.");
+
+    await add({ promise: "Bikes for town and for shops.", shelves: shelf("Shops") });
+
+    await expect(readLine()).resolves.toBe("Bikes for town and for shops.");
+
+    await prisma.brandPage.updateMany({
+      data: { editedAt: new Date(), line: "Ours." },
+      where: place,
+    });
+
+    await add({ promise: "Bikes for schools.", shelves: shelf("Schools") });
+
+    await expect(readLine()).resolves.toBe("Ours.");
   });
 
   it("opens a course at its address in any language, until it leaves the page", async () => {

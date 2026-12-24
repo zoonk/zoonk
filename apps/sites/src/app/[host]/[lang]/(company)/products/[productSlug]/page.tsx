@@ -32,7 +32,7 @@ async function readProduct(params: Props["params"]) {
   ]);
 
   const [product, { page, products }] = await Promise.all([
-    getSiteProduct({ language, organizationId: site.organizationId, productSlug }),
+    getSiteProduct({ organizationId: site.organizationId, productSlug }),
     readSitePage(site),
   ]);
 

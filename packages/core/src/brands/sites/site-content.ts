@@ -13,7 +13,6 @@ type Place = { language: string; organizationId: string };
 
 const NEWS_LIMIT = 50;
 const PROBLEMS_LIMIT = 500;
-const USES_LIMIT = 50;
 
 function toRelease({ id, name, releasedAt, releasedMonthOnly }: ReleaseNews) {
   return {
@@ -35,54 +34,17 @@ export async function listSiteProducts({ language, organizationId }: Place) {
   return products.map(({ description: _description, ...product }) => product);
 }
 
-const ANSWER_SELECT = {
-  course: {
-    select: {
-      courseChapters: {
-        select: { chapter: { select: { _count: { select: { lessons: true } } } } },
-      },
-    },
-  },
-  createdAt: true,
-  id: true,
-  title: true,
-} as const;
-
-/** Null until the answer's lessons are named. */
-function countLessons(
-  course: { courseChapters: { chapter: { _count: { lessons: number } } }[] } | null,
-): number | null {
-  const lessons = course?.courseChapters.reduce(
-    (total, { chapter }) => total + chapter._count.lessons,
-    0,
-  );
-
-  return lessons || null;
-}
-
-/** One product: what people learn to do with it, and what's new in it. */
+/** One product and what's new in it. */
 export async function getSiteProduct({
-  language,
   organizationId,
   productSlug,
-}: Place & { productSlug: string }) {
+}: Pick<Place, "organizationId"> & { productSlug: string }) {
   "use cache";
   cacheLife("catalog");
   cacheTag(siteTag(organizationId));
 
   const product = await prisma.product.findUnique({
-    select: {
-      brandProblems: {
-        orderBy: [{ position: "asc" }, { problem: { createdAt: "asc" } }],
-        select: { problem: { select: ANSWER_SELECT } },
-        take: USES_LIMIT,
-        where: { problem: { ...PUBLIC_PROBLEM, language, organizationId } },
-      },
-      id: true,
-      imageUrl: true,
-      name: true,
-      slug: true,
-    },
+    select: { id: true, imageUrl: true, name: true, slug: true },
     where: { archivedAt: null, organizationSlug: { organizationId, slug: productSlug } },
   });
 
@@ -102,11 +64,6 @@ export async function getSiteProduct({
     name: product.name,
     releases: releases.map((release) => toRelease(release)),
     slug: product.slug,
-    uses: product.brandProblems.map(({ problem }) => ({
-      id: problem.id,
-      lessons: countLessons(problem.course),
-      title: problem.title,
-    })),
   };
 }
 

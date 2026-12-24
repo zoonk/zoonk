@@ -341,6 +341,50 @@ test("a claimed page is found at the company's own address, in the languages it 
   await expect(page.getByRole("heading", { name: company.product.name })).toBeVisible();
 });
 
+test("a visitor starts a course from its page and lands on their day", async ({ page }) => {
+  const company = await visitedCompany({ name: "Alder Lamps" });
+  const course = await addCourse(company);
+  await page.goto(`${company.url}/courses/${course.slug}`);
+  await page.getByRole("button", { name: "Start" }).click();
+  await page.waitForURL("**/today");
+
+  await expect(
+    prisma.goal.count({ where: { organizationId: company.organizationId, title: course.title } }),
+  ).resolves.toBe(1);
+});
+
+test("someone logged in who hasn't accepted what a company sees is asked to, instead of failing", async ({
+  page,
+  visitSite,
+}) => {
+  const company = await visitedCompany({ name: "Rowan Lamps" });
+
+  const [course, { cookies, userId }] = await Promise.all([
+    addCourse(company),
+    createAccount(),
+    subscribeCompany(company.organizationId),
+  ]);
+
+  // Its own team, who open its page before anyone else.
+  await prisma.member.create({
+    data: { organizationId: company.organizationId, role: "owner", userId },
+  });
+
+  const path = `/courses/${course.slug}`;
+  await page.goto(`${await visitSite({ cookie: cookies, host: company.host })}${path}`);
+
+  // This suite has no zoonk.com, where the notice is.
+  const asked = page.waitForRequest((request) => new URL(request.url()).pathname === "/login");
+  await page.getByRole("button", { name: "Start" }).click();
+  const request = await asked;
+
+  expect(new URL(request.url()).searchParams.get("next")).toBe(path);
+
+  await expect(
+    prisma.goal.count({ where: { organizationId: company.organizationId } }),
+  ).resolves.toBe(0);
+});
+
 test("a course's printed address opens the company's page once the course is hidden", async ({
   page,
 }) => {

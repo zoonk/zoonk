@@ -217,6 +217,13 @@ export async function ensureAnswerCourse(answers: AnswerTarget): Promise<AnswerC
     return null;
   }
 
+  // The lock is the whole company's, so only whoever comes first waits for it.
+  const made = await findAnswerCourse({ asked, db: prisma, target });
+
+  if (made) {
+    return made;
+  }
+
   return prisma.$transaction(async (tx) => {
     await lockCourseHome({ homeId: asked.ownerId ?? asked.organizationId, transaction: tx });
     const existing = await findAnswerCourse({ asked, db: tx, target });
@@ -266,8 +273,8 @@ export async function planAnswerChapter({
 
   const { description, objectives, title } = answer;
 
-  await prisma.$transaction([
-    prisma.chapter.update({
+  await prisma.$transaction(async (tx) => {
+    const { count } = await tx.chapter.updateMany({
       data: {
         ...toProvenanceData(provenance),
         description,
@@ -275,10 +282,18 @@ export async function planAnswerChapter({
         objectives,
         title,
       },
-      where: { id: chapterId },
-    }),
-    prisma.course.update({ data: { description }, where: { id: courseId } }),
-  ]);
+      where: { id: chapterId, outlineRunId: workflowRunId },
+    });
+
+    if (count === 0) {
+      throw new Error("Another run is writing this answer.");
+    }
+
+    // A course on the company's page keeps the line it shows there.
+    if (target.kind !== "academy") {
+      await tx.course.update({ data: { description }, where: { id: courseId } });
+    }
+  });
 
   const { language, need, ownerId, teamId } = asked;
   const scope = { generalGoal: need.title, language, ownerId, targetLanguage: null, teamId };
@@ -296,6 +311,7 @@ export async function planAnswerChapter({
   });
 }
 
+/** A run another took over from settles nothing: the course is the other's to finish. */
 export async function finishAnswerCourse({
   course: { chapterId, courseId },
   status,
@@ -305,13 +321,19 @@ export async function finishAnswerCourse({
   status: "completed" | "failed";
   workflowRunId: string;
 }): Promise<void> {
-  await prisma.$transaction([
-    prisma.course.update({ data: { outlineStatus: status }, where: { id: courseId } }),
-    prisma.chapter.updateMany({
+  await prisma.$transaction(async (tx) => {
+    const held = { id: chapterId, outlineRunId: workflowRunId };
+
+    // The chapter's own save may have completed it already.
+    await tx.chapter.updateMany({
       data: { outlineStatus: status },
-      where: { id: chapterId, outlineRunId: workflowRunId, outlineStatus: "running" },
-    }),
-  ]);
+      where: { ...held, outlineStatus: "running" },
+    });
+
+    if ((await tx.chapter.count({ where: held })) > 0) {
+      await tx.course.update({ data: { outlineStatus: status }, where: { id: courseId } });
+    }
+  });
 
   revalidateCourseContent([
     getCourseCacheTag(courseId),

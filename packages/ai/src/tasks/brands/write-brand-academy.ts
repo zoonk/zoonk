@@ -1,4 +1,5 @@
 import "server-only";
+import { normalizeString } from "@zoonk/utils/string";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
 import { Output, generateText } from "ai";
 import { z } from "zod";
@@ -9,6 +10,7 @@ import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../pro
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
 import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
+import { selectPromptVariants } from "../_utils/prompt-variants";
 import { fillBoxLabel } from "./company-box-label";
 import { countLinesInAnotherScript } from "./page-script";
 import promptTemplate from "./write-brand-academy.prompt.md";
@@ -24,8 +26,7 @@ const fallbackModels = ["openai/gpt-6.1-terra"] as const;
 const CLOSING_MARK = /[\s.。…!！]+$/u;
 
 /* oxlint-disable sort-keys -- Models write fields in this order, and each builds on the ones before. */
-const courseSchema = z.object({
-  product: z.string(),
+const courseFields = {
   title: z.string(),
   line: z.string(),
   lessons: z.array(
@@ -35,9 +36,17 @@ const courseSchema = z.object({
     }),
   ),
   picture: z.string(),
+};
+
+const courseSchema = z.object({ product: z.string(), ...courseFields });
+
+const askedCourseSchema = z.object({
+  product: z.string(),
+  question: z.number().int().nullable(),
+  ...courseFields,
 });
 
-const schema = z.object({
+const planFields = {
   operated: z.array(z.string()),
   customers: z.array(
     z.object({
@@ -50,25 +59,41 @@ const schema = z.object({
     }),
   ),
   promise: z.string(),
-  shelves: z.array(z.object({ for: z.string(), courses: z.array(courseSchema) })),
-  howTo: z.array(
-    z.object({ product: z.string(), shelf: z.string(), courses: z.array(courseSchema) }),
-  ),
-  example: z.string(),
-});
+};
+
+function buildSchema(course: typeof askedCourseSchema | typeof courseSchema) {
+  return z.object({
+    ...planFields,
+    shelves: z.array(z.object({ for: z.string(), courses: z.array(course) })),
+    howTo: z.array(z.object({ product: z.string(), shelf: z.string(), courses: z.array(course) })),
+    example: z.string(),
+  });
+}
 /* oxlint-enable sort-keys */
 
-export type BrandAcademy = z.infer<typeof schema>;
-export type BrandAcademyCourse = z.infer<typeof courseSchema>;
+export type BrandAcademyCourse = z.infer<typeof courseSchema> & {
+  /** The number of the customers' question it answers; null when it starts from none. */
+  question: number | null;
+};
+
+export type BrandAcademy = Omit<z.infer<ReturnType<typeof buildSchema>>, "howTo" | "shelves"> & {
+  howTo: { courses: BrandAcademyCourse[]; product: string; shelf: string }[];
+  shelves: { courses: BrandAcademyCourse[]; for: string }[];
+};
+
+type Draft = z.infer<ReturnType<typeof buildSchema>>;
+type DraftCourse = Draft["shelves"][number]["courses"][number];
 
 export type WriteBrandAcademyParams = {
   /** What the page has already, so a second website adds to it. Empty for a first one. */
   courses: readonly { for: string; titles: readonly string[] }[];
   domain: string;
   language: string;
-  /** The website's public pages as text, the only source about the company. */
+  /** What the company publishes for its customers, as text: the only source about it. */
   pages: string;
   products: readonly { line: string; name: string }[];
+  /** What its customers asked, the most asked first. Empty when nobody asked anything yet. */
+  questions: readonly string[];
   model?: string;
   reasoning?: Reasoning;
   useFallback?: boolean;
@@ -87,19 +112,29 @@ function repairLesson({ isOperated, lesson }: { isOperated: boolean; lesson: Les
   };
 }
 
+/** A lesson named twice in one course is one lesson, so the page never promises it again. */
+function dropRepeats(lessons: readonly Lesson[]): Lesson[] {
+  const titles = lessons.map((lesson) => normalizeString(lesson.title));
+  return lessons.filter((_, index) => titles.indexOf(titles[index] ?? "") === index);
+}
+
 function repairCourse({
   course,
   operated,
+  questions,
 }: {
-  course: BrandAcademyCourse;
+  course: DraftCourse;
   operated: ReadonlySet<string>;
+  questions: number;
 }): BrandAcademyCourse {
   const isOperated = operated.has(course.product);
+  const asked = "question" in course ? course.question : null;
 
   return {
     ...course,
-    lessons: course.lessons.map((lesson) => repairLesson({ isOperated, lesson })),
+    lessons: dropRepeats(course.lessons.map((lesson) => repairLesson({ isOperated, lesson }))),
     line: toPlainLine(course.line),
+    question: asked !== null && asked >= 1 && asked <= questions ? asked : null,
     title: toPlainLine(course.title).replace(CLOSING_MARK, ""),
   };
 }
@@ -108,17 +143,19 @@ function repairCourse({
 function repair({
   academy,
   products,
+  questions,
 }: {
-  academy: BrandAcademy;
+  academy: Draft;
   products: WriteBrandAcademyParams["products"];
+  questions: number;
 }): BrandAcademy {
   const names = new Set(products.map(({ name }) => name));
   const operated = new Set(academy.operated.filter((name) => names.has(name)));
 
-  const repairAll = (courses: readonly BrandAcademyCourse[]) =>
+  const repairAll = (courses: readonly DraftCourse[]) =>
     courses
       .filter((course) => names.has(course.product))
-      .map((course) => repairCourse({ course, operated }));
+      .map((course) => repairCourse({ course, operated, questions }));
 
   return {
     ...academy,
@@ -158,6 +195,7 @@ async function draftAcademy({
   model = defaultModel,
   pages,
   products,
+  questions,
   reasoning = defaultReasoning,
   useFallback = true,
 }: WriteBrandAcademyParams) {
@@ -166,7 +204,10 @@ async function draftAcademy({
     prompt: fillPromptLanguages({
       learnerLanguage: language,
       targetLanguage: language,
-      template: promptTemplate,
+      template: selectPromptVariants({
+        template: promptTemplate,
+        variants: { questions: questions.length > 0 },
+      }),
     }),
   });
 
@@ -176,9 +217,14 @@ async function draftAcademy({
       DOMAIN: domain,
       PAGES: pages,
       PRODUCTS: products.map(({ line, name }) => `- ${name}: ${line}`).join("\n"),
+      ...(questions.length > 0 && {
+        QUESTIONS: questions.map((question, index) => `${index + 1}. ${question}`).join("\n"),
+      }),
     }),
     `Write the academy in ${getPromptLanguageName({ language })}.`,
   ].join("\n\n");
+
+  const schema = buildSchema(questions.length > 0 ? askedCourseSchema : courseSchema);
 
   const providerOptions = buildProviderOptions({
     fallbackModels,
@@ -208,7 +254,7 @@ async function draftAcademy({
   failFilteredAnswer(result);
 
   return {
-    data: repair({ academy: result.output, products }),
+    data: repair({ academy: result.output, products, questions: questions.length }),
     provenance,
     systemPrompt,
     usage: result.usage,

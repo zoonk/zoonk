@@ -1,6 +1,7 @@
 import { DbNull, type TransactionClient, sql } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { z } from "zod";
+import { oweAcademy } from "../../brands/academy/owe-academy";
 import { getProductLines } from "../../brands/directory/_utils/page-line";
 import {
   type FoundProduct,
@@ -234,6 +235,12 @@ export const findingsTake = defineFixHandler({
     });
 
     await tx.brandDocument.update({ data: { findings: DbNull }, where: { id: stored.id } });
+
+    await oweAcademy(tx, {
+      organizationId: stored.organizationId,
+      productIds: stored.products.map(({ id }) => id),
+      userId: context.deciderId,
+    });
   },
   audience: "company",
   model: MODEL,

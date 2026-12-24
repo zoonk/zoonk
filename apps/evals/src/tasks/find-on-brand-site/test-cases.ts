@@ -132,4 +132,14 @@ export const TEST_CASES: SiteCase[] = [
     id: "pt-clinic",
     userInput: { ...BRAND_SITES.dentist, known: [], languages: ["pt"] },
   },
+  {
+    expectations:
+      "A first website names the company too: the short name people use, never the slogan or the legal name.",
+    expected: {
+      company: "Pocketplate",
+      names: ["Cameras", "Film", "Printers", "Pocketplate Album app"],
+    },
+    id: "en-first-website-names-its-company",
+    userInput: { ...INSTANT_CAMERAS, isFirst: true, known: [], languages: ["en"] },
+  },
 ];

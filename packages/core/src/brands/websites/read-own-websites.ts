@@ -3,24 +3,32 @@ import { prisma } from "@zoonk/db";
 import { sourceKey } from "../pages/generation";
 import { type OwnWebsite, listOwnWebsites } from "./own-websites";
 
-async function readPages(website: OwnWebsite): Promise<string[]> {
+type WebsitePage = { sourceId: string; text: string };
+
+function toPages(sources: readonly { extractedText: string | null; id: string }[]): WebsitePage[] {
+  return sources.flatMap(({ extractedText, id }) =>
+    extractedText ? [{ sourceId: id, text: extractedText }] : [],
+  );
+}
+
+async function readPages(website: OwnWebsite): Promise<WebsitePage[]> {
   const sources = await prisma.source.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { extractedText: true },
+    select: { extractedText: true, id: true },
     where: { brandDocuments: { some: { documentId: website.id } }, extractedText: { not: null } },
   });
 
-  return sources.flatMap(({ extractedText }) => extractedText ?? []);
+  return toPages(sources);
 }
 
 /** Until the company pays, its first website's text is the one its page was made from. */
-async function readFirstText(organizationId: string): Promise<string[]> {
+async function readFirstText(organizationId: string): Promise<WebsitePage[]> {
   const source = await prisma.source.findFirst({
-    select: { extractedText: true },
+    select: { extractedText: true, id: true },
     where: { identityKey: sourceKey(organizationId) },
   });
 
-  return source?.extractedText ? [source.extractedText] : [];
+  return source ? toPages([source]) : [];
 }
 
 async function readWebsite({
@@ -41,7 +49,7 @@ async function readWebsite({
 
   const read = pages.length > 0 || !website.isMain ? pages : await readFirstText(organizationId);
 
-  return { ...website, pages: read.join("\n\n"), products };
+  return { ...website, pages: read, products };
 }
 
 /** What each website the company showed is its own says, and the products taken from it. */

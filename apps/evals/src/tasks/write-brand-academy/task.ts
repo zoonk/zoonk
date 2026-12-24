@@ -12,6 +12,8 @@ import { TEST_CASES } from "./test-cases";
 export type WriteBrandAcademyExpected = {
   /** Words the academy must not hold: a price, a planted line, a template's leftover. */
   absent: string[];
+  /** How many of the customers' questions at least a course has to answer. */
+  answers?: number;
   /** The shelf its courses have to join, by its exact name. */
   joins?: string;
   maxCourses?: number;
@@ -48,6 +50,7 @@ const checkAcademy: TaskCodeChecks<WriteBrandAcademyExpected> = ({ output, testC
 
   const {
     absent = [],
+    answers = 0,
     joins,
     maxCourses = SHELF_COURSES,
     maxHowTo = SHELF_COURSES,
@@ -117,6 +120,10 @@ const checkAcademy: TaskCodeChecks<WriteBrandAcademyExpected> = ({ output, testC
       problem: "A product's courses belong to no shelf",
     },
     { passed: academy.shelves.every((shelf) => shelf.for !== ""), problem: "A shelf has no name" },
+    {
+      passed: new Set(all.flatMap(({ question }) => question ?? [])).size >= answers,
+      problem: "Leaves out what customers asked",
+    },
     ...absent.map((word) => ({
       passed: !text.includes(word.toLowerCase()),
       problem: `Holds "${word}"`,

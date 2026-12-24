@@ -6,13 +6,12 @@ import { getProblemIdentityKey } from "../../library/identity/kinds/problem-iden
 import { getAcademy } from "../academy/get-academy";
 import { getBrandChangeReview } from "../changes/get-brand-change-review";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
-import { getSitePage } from "../sites/get-site";
-import { getSiteProduct, searchSite } from "../sites/site-content";
+import { searchSite } from "../sites/site-content";
 import { getBrandProblem } from "./get-brand-problem";
 
 /** A company whose only problem, with its course written, came from someone outside its team. */
 async function visitorProblem() {
-  const { answer, organizationId, owner, problem, product } = await payingCompany();
+  const { answer, organizationId, owner, problem } = await payingCompany();
   await prisma.brandProblem.update({ data: { starterPosition: null }, where: { id: problem.id } });
   const [first] = answer.lessons;
 
@@ -24,19 +23,15 @@ async function visitorProblem() {
 
   /** Everything anyone can read without the dashboard. */
   const look = async () => {
-    const [academy, home, offered, byProblem, byLesson] = await Promise.all([
+    const [academy, byProblem, byLesson] = await Promise.all([
       getAcademy(place),
-      getSitePage(place),
-      getSiteProduct({ ...place, productSlug: product.slug }),
       searchSite({ ...place, query: problem.title }),
       searchSite({ ...place, query: first.lesson.title }),
     ]);
 
     return {
       courses: academy.courses.map((course) => course.title),
-      home: home?.starters.map((starter) => starter.id),
       lesson: byLesson.lessons.some((found) => found.id === first.lesson.id),
-      product: offered?.uses.map((use) => use.id),
       search: byProblem.problems.map((found) => found.id),
     };
   };
@@ -52,7 +47,7 @@ async function visitorProblem() {
   return { answer, look, organizationId, owner, problem, show };
 }
 
-const HIDDEN = { courses: [], home: [], lesson: false, product: [], search: [] };
+const HIDDEN = { courses: [], lesson: false, search: [] };
 
 describe("a problem a visitor brought", () => {
   it("stays the team's once its course is on the page, in the course's own words", async () => {

@@ -36,8 +36,7 @@ import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources
 import { parseStepContent } from "../../library/steps/contract/step-contract";
 import { listGoalPreparation } from "../../lookahead/goal-preparation";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
-import { getSitePage } from "../sites/get-site";
-import { getSiteProduct, searchSite } from "../sites/site-content";
+import { searchSite } from "../sites/site-content";
 import {
   PROVENANCE,
   answerInSteps,
@@ -53,14 +52,10 @@ import { findReadyPractice, savePractice, writePractice } from "./first-stop-pra
 import { findFirstStop } from "./first-stop-target";
 import { getBrandRequest } from "./get-brand-request";
 import { toProblemRequest } from "./problem-request";
+import { linkHelpingProducts, readLatestProblem, saveProblem } from "./save-problem";
 import { startBrandPlan } from "./start-brand-plan";
 import { startBrandRequest } from "./start-brand-request";
-import {
-  linkHelpingProducts,
-  readLatestProblem,
-  readRequest,
-  saveProblem,
-} from "./understand-request";
+import { readRequest } from "./understand-request";
 
 const SALES = "Hour,Visitors\n8 am,900\n9 am,48213\n10 am,8200\n";
 
@@ -796,24 +791,19 @@ describe("the plan it leads to", () => {
 
   it("shows a visitor's problem to nobody else, and still answers the next one who has it", async () => {
     const { answer, brand, problemId, user } = await planned();
-    const { organizationId, product } = brand;
-    const place = { language: "en", organizationId };
+    const place = { language: "en", organizationId: brand.organizationId };
 
     const lesson = await prisma.lesson.update({
       data: { contentStatus: "completed" },
       where: { id: answer.lessonIds[0] },
     });
 
-    const [home, offered, byProblem, byLesson] = await Promise.all([
-      getSitePage(place),
-      getSiteProduct({ ...place, productSlug: product.slug }),
+    const [byProblem, byLesson] = await Promise.all([
       searchSite({ ...place, query: "get paid" }),
       searchSite({ ...place, query: lesson.title }),
     ]);
 
     expect(problemId).not.toBeNull();
-    expect(home?.starters).toStrictEqual([]);
-    expect(offered?.uses).toStrictEqual([]);
     expect(byProblem.problems).toStrictEqual([]);
     expect(byLesson.lessons).toStrictEqual([]);
 
