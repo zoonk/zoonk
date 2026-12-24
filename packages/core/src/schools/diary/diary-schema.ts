@@ -3,7 +3,11 @@ import { diarySchema } from "../places/place-file-schema";
 import { localizedSchema } from "../places/place-schema";
 import { wordsSchema } from "../places/place-words-schema";
 
-const studentRow = { enrollmentId: z.string(), name: z.string(), number: z.int().nullable() };
+const studentRow = {
+  /** With their number after it when somebody else has the very same one, and the list has no numbers. */
+  name: z.string(),
+  number: z.int().nullable(),
+};
 
 const monthSchema = z.object({
   /** Such as 2026-03. */
@@ -11,16 +15,17 @@ const monthSchema = z.object({
   rows: z.array(
     z.object({
       ...studentRow,
-      /** One for each time, in the same order. Empty where nobody recorded it. */
+      /** One for each time, in the same order. Empty where nobody recorded it, though they were in the class. */
       cells: z.array(z.string()),
+      enrollmentId: z.string(),
       missed: z.int(),
     }),
   ),
   times: z.array(
     z.object({
       day: z.iso.date(),
-      /** False for one nobody took, whose squares are empty. */
-      isTaken: z.boolean(),
+      /** False while it has squares to fill in: nobody took it, or it left out somebody in the class. */
+      isWhole: z.boolean(),
       /** Which time of its day it is, from 1. Null when it's the only one. */
       nth: z.int().nullable(),
     }),
@@ -38,9 +43,9 @@ const taughtSchema = z.object({
 
 const marksSchema = z.object({
   classSubjectId: z.string(),
-  columns: z.array(z.object({ id: z.string(), title: z.string(), weight: z.number() })),
+  columns: z.array(z.object({ title: z.string(), weight: z.number() })),
   /** In a grade with words and no marks. */
-  comments: z.array(z.object({ enrollmentId: z.string(), name: z.string(), text: z.string() })),
+  comments: z.array(z.object({ name: z.string(), text: z.string() })),
   /** What each habit's letter stands for. */
   legend: z.array(z.object({ code: z.string(), label: z.string() })),
   rows: z.array(

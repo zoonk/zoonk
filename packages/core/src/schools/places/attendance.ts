@@ -4,6 +4,9 @@ import { ruleFor } from "./rule-for";
 import { type Source } from "./source-schema";
 import { type YearRules } from "./year-schema";
 
+/** What a paper has for somebody who wasn't in the class that day. No code of a place is written this way. */
+export const NOT_IN_CLASS = "–";
+
 /** Days, sessions or lessons, whichever this grade takes attendance by. */
 export type AttendanceCount = {
   excused: number;

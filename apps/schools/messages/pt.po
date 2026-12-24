@@ -168,9 +168,9 @@ msgid "All subjects"
 msgstr "Todas as matérias"
 
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
-msgctxt "iCJbcZ"
-msgid "{count, plural, one {# day without attendance} other {# days without attendance}}"
-msgstr "{count, plural, =0 {# dias sem chamada} one {# dia sem chamada} other {# dias sem chamada}}"
+msgctxt "hXd9K-"
+msgid "{count, plural, one {# day of attendance to finish} other {# days of attendance to finish}}"
+msgstr "{count, plural, one {# dia com chamada a completar} other {# dias com chamada a completar}}"
 
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
 #: src/components/marks/no-papers.tsx
@@ -6358,6 +6358,16 @@ msgctxt "ifXil_"
 msgid "Second exam"
 msgstr "Recuperação"
 
+#. New columns of grades, one for each official skill, where report cards go by skill.
+#. Reads a test's results by what each question asks.
+#: src/components/marks/column-sheets.tsx
+#: src/components/room/room-start.tsx
+#: src/components/tests/add-question.tsx
+#: src/components/tests/by-skill.tsx
+msgctxt "EJSVsO"
+msgid "Skills"
+msgstr "Habilidades"
+
 #: src/components/marks/column-sheets.tsx
 #: src/components/marks/skill-sheet.tsx
 msgctxt "k02Ibf"
@@ -8853,14 +8863,6 @@ msgstr "Concluir"
 msgctxt "WMgEi4"
 msgid "Read the cards"
 msgstr "Ler os cartões"
-
-#. Reads a test's results by what each question asks.
-#: src/components/room/room-start.tsx
-#: src/components/tests/add-question.tsx
-#: src/components/tests/by-skill.tsx
-msgctxt "EJSVsO"
-msgid "Skills"
-msgstr "Habilidades"
 
 #: src/components/room/room-start.tsx
 msgctxt "vETeHr"

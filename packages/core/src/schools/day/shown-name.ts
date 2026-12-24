@@ -76,6 +76,15 @@ export function nameClassmates<Person extends Classmate>(
   };
 }
 
+/** Whole names, as a paper prints them. Two with the very same one have their number in the class after it. */
+export function tellFullNamesApart(
+  all: readonly { full: string; number: number | null }[],
+): (one: { full: string; number: number | null }) => string {
+  const listFull = ({ full, number }: (typeof all)[number]) => [full, join([full, number], " · ")];
+  const find = tellApart(all.map((one) => listFull(one)));
+  return (one) => find(listFull(one));
+}
+
 /** The order the school keeps its lists in. A number that's missing goes last. */
 export function sortClassmates<Student extends { number: number | null; person: Named }>({
   language,

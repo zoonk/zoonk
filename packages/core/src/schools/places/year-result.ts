@@ -6,6 +6,7 @@ import {
 } from "./attendance";
 import { judgeCredits } from "./judge-credits";
 import { judgeMarks } from "./judge-marks";
+import { findPassing } from "./passing-rule";
 import { type AttendanceMinimum, type Passing } from "./place-schema";
 import { ruleFor } from "./rule-for";
 import { type MarkedScale, isMarked } from "./scale-values";
@@ -127,14 +128,7 @@ function judgeYearAttendance({
  * nothing is decided without it where the law asks for one. It suggests: a person closes the year.
  */
 export function getYearResult({ attendance, grade, rules, subjects }: Student): YearResult {
-  const { stages } = rules;
-  const isBySkill = ruleFor({ grade, rules: rules.reportCard.bySkill, stages }) !== null;
-
-  // Nothing adds up where each skill has its level, so no rule holds anybody back. Who repeats is for the office.
-  const passing = isBySkill
-    ? ({ kind: "always" } as const)
-    : ruleFor({ grade, rules: rules.passing, stages });
-
+  const passing = findPassing({ grade, rules });
   const scale = ruleFor({ grade, rules: rules.scales, stages: rules.stages });
   const found = findAttendanceMinimum({ grade, rules });
   const minimum = found?.decides ? found : null;

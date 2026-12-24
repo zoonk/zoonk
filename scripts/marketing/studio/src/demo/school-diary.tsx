@@ -61,7 +61,7 @@ export function ClassRecord() {
                       }),
                       times: DAYS.map((day) => ({
                         day: `2027-03-${String(day).padStart(2, "0")}`,
-                        isTaken: true,
+                        isWhole: true,
                         nth: null,
                       })),
                     },

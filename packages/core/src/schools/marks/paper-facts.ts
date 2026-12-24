@@ -3,10 +3,10 @@ import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { getAttendanceShare } from "../places/attendance";
+import { findPassing } from "../places/passing-rule";
 import { type Scale, localizedSchema, reportCardSchema, scaleSchema } from "../places/place-schema";
 import { getWords } from "../places/place-words";
 import { wordsSchema } from "../places/place-words-schema";
-import { ruleFor } from "../places/rule-for";
 import { findSchoolPlace } from "../schools/school-place";
 import { findColumnScale } from "./book-cell";
 import { type BookTerm } from "./book-term";
@@ -88,10 +88,30 @@ export const paperFactsSchema = z
 export type PaperFacts = z.output<typeof paperFactsSchema>;
 export type PaperStudent = PaperFacts["students"][number];
 
-function listLines(parts: readonly Contribution[]): z.output<typeof lineSchema>[] {
-  return parts.flatMap(({ cell, kind, line, title }) =>
-    line ? [{ isHabit: kind === "habit", line, title, value: cell.value }] : [],
+/**
+ * Each skill and habit once. Whoever changed class in the term may have the same one from two teachers: a report
+ * says how they are at its end, so it's the last class that gave them a level, whichever way it went.
+ */
+function listLines(
+  parts: readonly Contribution[],
+  /** Theirs of the year, the first one first. */
+  places: readonly { id: string }[],
+): z.output<typeof lineSchema>[] {
+  const order = new Map(places.map(({ id }, index) => [id, index]));
+  const placeOf = ({ enrollmentId }: Contribution) => order.get(enrollmentId) ?? -1;
+
+  const lines = Map.groupBy(
+    parts.filter(({ line }) => line !== null).toSorted((a, b) => placeOf(a) - placeOf(b)),
+    ({ line }) => line ?? "",
   );
+
+  return [...lines].flatMap(([line, own]) => {
+    const said = own.findLast(({ cell }) => cell.value !== null) ?? own.at(-1);
+
+    return said
+      ? [{ isHabit: said.kind === "habit", line, title: said.title, value: said.cell.value }]
+      : [];
+  });
 }
 
 /** What every grade these students are in, or earned a term in this year, is marked on. */
@@ -163,7 +183,7 @@ export async function readPaperFacts({
     students: students.map((student) => {
       const { enrollmentId, gradeKey, hasLeft, name, personId, scale } = student;
       const count = attendance.allOf(personId);
-      const passing = ruleFor({ grade: gradeKey, rules: rules.passing, stages: rules.stages });
+      const passing = findPassing({ grade: gradeKey, rules });
       const saved = years.get(enrollmentId) ?? null;
 
       const shownTerms = subjects.map(({ key }) =>
@@ -185,6 +205,10 @@ export async function readPaperFacts({
 
       const ended = isWhole ? yearOf() : [];
       const calculated = saved?.calculated === "waiting" ? null : (saved?.calculated ?? null);
+
+      // Where no mark holds anybody back, saying that they passed says nothing. Too many days missed still says a lot.
+      const saysNothing = passing?.kind === "always" && calculated === "passed";
+
       // Sent to a second exam, they ended the year by its mark.
       // Someone who passes by the rules after all has nobody's word to thank for it.
       const decided =
@@ -199,8 +223,7 @@ export async function readPaperFacts({
         gradeName: grades.get(gradeKey) ?? null,
         hasLeft,
         name: name.full,
-        // Where nobody is held back, saying that they passed says nothing.
-        outcome: isWhole && passing?.kind !== "always" ? (decided ?? calculated) : null,
+        outcome: isWhole && !saysNothing ? (decided ?? calculated) : null,
         personId,
         scale,
         subjects: subjects.map(({ id, key }, index) => {
@@ -214,7 +237,12 @@ export async function readPaperFacts({
                 .filter(({ term }) => term.where === "brought" || isShown(term))
                 .map(({ key: termKey, term: { comment, gradeKey: earnedIn, parts, value } }) => [
                   termKey,
-                  { comment, gradeKey: earnedIn, lines: listLines(parts), value },
+                  {
+                    comment,
+                    gradeKey: earnedIn,
+                    lines: listLines(parts, book.placesOf(personId)),
+                    value,
+                  },
                 ]),
             ),
             year: ended.find((one) => one.key === key)?.mark ?? null,
