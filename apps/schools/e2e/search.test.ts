@@ -1,4 +1,5 @@
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { signInTeacher } from "./teacher";
 
 test("a principal finds a student from any page without the mouse", async ({
@@ -9,7 +10,8 @@ test("a principal finds a student from any page without the mouse", async ({
   await signInTeacher({ baseURL, context, isPrincipal: true });
   await page.goto("/settings");
 
-  await expect(page.getByRole("link", { name: "School year" })).toBeVisible();
+  // The page shows before its scripts hear a key.
+  await expectHydrated(page.getByRole("button", { name: "Search or ask…" }));
 
   await page.keyboard.press("ControlOrMeta+k");
   await page.getByRole("combobox", { name: "Search or ask" }).fill("student 2");
