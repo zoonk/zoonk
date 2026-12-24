@@ -20,12 +20,28 @@ type Skills = Extract<Awaited<ReturnType<typeof getResultSkills>>, { status: "re
 type OneClass = Results["classes"][number];
 
 /** A name, how far it is, and the number. */
-function Bar({ name, share, trailing }: { name: string; share: number; trailing: string }) {
+function Bar({
+  change,
+  name,
+  share,
+  trailing,
+}: {
+  /** Since last term. */
+  change?: string;
+  name: string;
+  share: number;
+  trailing: string;
+}) {
   return (
     <>
       <ListRowContent>
         <ListRowTitle>{name}</ListRowTitle>
       </ListRowContent>
+      {change !== undefined && (
+        <span className="text-muted-foreground w-8 shrink-0 self-center text-end font-mono text-xs tabular-nums">
+          {change}
+        </span>
+      )}
       <Meter as="span" className="w-20 shrink-0 self-center sm:w-48">
         <MeterFill as="span" share={share} />
       </Meter>
@@ -48,10 +64,8 @@ function Classes({ classes }: { classes: readonly OneClass[] }) {
         {t({ description: "The groups of students a school teaches.", message: "Classes" })}
       </PageSectionTitle>
       <ListGroup>
-        {classes.map((one) => {
-          const change = toChange(one);
-
-          return one.share === null ? (
+        {classes.map((one) =>
+          one.share === null ? (
             <ListRow key={one.id}>
               <ListRowContent>
                 <ListRowTitle>{one.name}</ListRowTitle>
@@ -61,13 +75,14 @@ function Classes({ classes }: { classes: readonly OneClass[] }) {
           ) : (
             <ListRow key={one.id}>
               <Bar
-                name={change ? `${one.name}  ${change}` : one.name}
+                change={toChange(one)}
+                name={one.name}
                 share={one.share}
                 trailing={toShare(one.share)}
               />
             </ListRow>
-          );
-        })}
+          ),
+        )}
       </ListGroup>
     </PageSection>
   );
