@@ -23,6 +23,7 @@
     "./hooks/use-mobile": "./src/hooks/use-mobile.ts",
     "./hooks/use-mount-time": "./src/hooks/use-mount-time.ts",
     "./hooks/use-page-cover": "./src/hooks/use-page-cover.ts",
+    "./hooks/use-palette-request": "./src/hooks/use-palette-request.ts",
     "./hooks/use-scrolled": "./src/hooks/use-scrolled.ts",
     "./hooks/use-shortcut-label": "./src/hooks/use-shortcut-label.ts",
     "./hooks/use-taking-long": "./src/hooks/use-taking-long.ts",
