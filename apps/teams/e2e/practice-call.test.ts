@@ -97,7 +97,6 @@ test("she answers at once, says the rest once our rules let her, and hangs up wh
 
   await expect(page.getByText("On display, huh... Okay. Friday, then. Bye.")).toBeVisible();
 
-  // She hung up by herself, and what comes next is how it went.
   await expect(page.getByRole("button", { name: "Delete this practice" })).toBeVisible();
 
   expect(voice.lines()).toStrictEqual([ASK, OFFER]);
@@ -140,7 +139,6 @@ test("a call that drops, or a phone that locks, loses nothing: they call again a
 
   await expect(page.getByText("The call dropped")).toBeVisible();
 
-  // Leaving it there still shows how it went.
   await page.getByRole("button", { name: "Leave call" }).click();
 
   await expect(page.getByRole("button", { name: "Delete this practice" })).toBeVisible();

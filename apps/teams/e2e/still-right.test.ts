@@ -32,10 +32,8 @@ test("whoever keeps a course right is asked on their Today, reads it again and s
 
   await expect(page.getByRole("heading", { name: "Is Safe lifting still right?" })).toBeVisible();
 
-  // Opened by its own address too, as from the email.
   await page.reload();
   await page.getByRole("link", { name: HEAVY.title }).click();
-  // What the company sees of them, once, before the first lesson.
   await page.getByRole("button", { name: "Got it" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("radio", { name: HEAVY.wrong }).click();

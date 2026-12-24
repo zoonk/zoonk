@@ -2,7 +2,6 @@ import { findTeamsEditor } from "../../../../packages/core/src/teams/access/team
 import { askForTeam } from "../../../../packages/core/src/teams/ai/request-tools";
 import { prisma } from "../../../../packages/db/src/index";
 
-/** What `ask_for_team` answers an AI, printed: the tool itself, for the person and the company it was given. */
 const [organizationId = "", userId = "", input = "{}"] = process.argv.slice(2);
 
 const editor = await findTeamsEditor(

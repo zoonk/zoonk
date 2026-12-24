@@ -20,7 +20,6 @@ test("a lead teaches a course to the team in a room, and whoever was there has i
   await page.getByRole("link", { name: "Record who was taught in person" }).click();
   await page.getByLabel("Taught at").fill("The back room");
   await page.getByLabel("Taught by").fill("Sam Okafor");
-  // A search that doesn't get through says so, and never that nobody has that name.
   const actions = `**/courses/${trainingId}/taught`;
   await page.route(actions, (route) => route.abort());
   await page.getByRole("button", { name: "Add people" }).click();
@@ -43,7 +42,6 @@ test("a lead teaches a course to the team in a room, and whoever was there has i
 
   await expect(page.getByRole("heading", { name: "1 of 1" })).toBeVisible();
 
-  // Nothing of it is left to do.
   const theirs = await phone.newPage();
   await theirs.goto(`/c/${company}`);
 

@@ -4,11 +4,9 @@ import { HEAVY, TURNING, giveCourse, moveAnswersBack, openShop } from "./_test-u
 
 test.use({ viewport: { height: 844, width: 390 } });
 
-/** The course's first lesson, up to its question. */
 async function openQuestion(page: Page, company: string): Promise<void> {
   await page.goto(`/c/${company}`);
   await page.getByRole("link", { name: "Start" }).click();
-  // What the company sees of them, once, before the first course.
   await page.getByRole("button", { name: "Got it" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
 
@@ -20,13 +18,11 @@ async function answer(page: Page, option: string): Promise<void> {
   await page.getByRole("button", { name: "Check" }).click();
 }
 
-/** Every screen left, answering right, to the lesson's end. */
 async function finishLesson(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
-/** The tab goes to the back for that long, as when somebody serves a customer. */
 async function leaveTab(page: Page, time: string): Promise<void> {
   const show = (state: "hidden" | "visible") =>
     page.evaluate((visibility) => {
@@ -68,7 +64,6 @@ test("somebody takes what their lead gave them, leaves in the middle and finishe
 
   await leaveTab(lesson, "06:00");
 
-  // The player's key keeps this, whether or not the page is read again.
   await expect(lesson.getByText(HEAVY.reason)).toBeVisible();
   await expect(lesson.getByRole("radio", { name: HEAVY.right })).toBeChecked();
 

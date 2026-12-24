@@ -28,7 +28,6 @@ export const TURNING = {
   wrong: "Turn from the waist, it’s quicker",
 };
 
-/** Something to read, a question about it, and something to read again. */
 function writeLesson(
   organizationId: string,
   { question, reason, right, title, wrong }: typeof HEAVY,
@@ -48,7 +47,6 @@ function writeLesson(
   });
 }
 
-/** A company of its own for each test: Lena leads a team of two, Omar works in it, and one course is ready to give. */
 export async function openShop({
   baseURL,
   lead,
@@ -127,7 +125,6 @@ export async function openShop({
   return { company, group, trainingId: training.id, worker: names.worker };
 }
 
-/** Gives the shop's course to its team, on the course's own page. */
 export async function giveCourse(
   page: Page,
   { company, group, trainingId }: { company: string; group: string; trainingId: string },
@@ -141,7 +138,6 @@ export async function giveCourse(
   await expect(page.getByText("Given to 2 people")).toBeVisible();
 }
 
-/** Puts what somebody answered two days back, once it's saved. Answers how many there were. */
 export async function moveAnswersBack(name: string): Promise<number> {
   const { count } = await prisma.teamsOwnAnswer.updateMany({
     data: { createdAt: new Date(Date.now() - 2 * MS_PER_DAY) },

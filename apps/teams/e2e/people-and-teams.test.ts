@@ -5,7 +5,6 @@ import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { prisma } from "../../../packages/db/src/index";
 import { HEAVY, giveCourse, openShop } from "./_test-utils/shop";
 
-/** Lena runs the whole company, and somebody new was invited and never came in. */
 async function openCompany({
   baseURL,
   browser,
@@ -185,7 +184,6 @@ test("somebody taken out by mistake is back in one press, with their course wher
 
   await expect(theirs.getByText(HEAVY.question)).toBeVisible();
 
-  // Found out later, by whoever looks for the name.
   await takeOut();
   await page.goto(`/c/${company}/people?search=${encodeURIComponent(worker)}`);
 
@@ -216,7 +214,6 @@ test("a list with a misspelled team asks once, and one press puts them in the ri
   await expect(page.getByRole("heading", { name: "Is this the same team?" })).toBeVisible();
   await expect(page.getByText(`New teams: ${misspelled} and Night crew`)).toBeVisible();
   await expect(page.getByText(/^Mia Sol has no email/u)).toBeVisible();
-  // Two pasted names say nothing of everybody else.
   await expect(page.getByRole("heading", { name: "Not on this list" })).toHaveCount(0);
 
   await page.getByRole("radiogroup").getByText("Yes", { exact: true }).click();
