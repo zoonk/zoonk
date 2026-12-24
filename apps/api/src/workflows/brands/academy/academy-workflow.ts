@@ -1,23 +1,33 @@
 import { type AcademyWork } from "@zoonk/core/brands/academy/owe-academy";
-import { getWorkflowMetadata } from "workflow";
+import { getWorkflowMetadata, sleep } from "workflow";
+import { start } from "workflow/api";
 import { deliverCourseContent } from "../../_shared/course-content-notification";
+import { repeatUntil } from "../../_shared/repeat-until";
 import { waitForRunToken } from "../../_shared/run-token";
 import { settleEach } from "../../_shared/workflow-report";
 import { holdPageWorkStep, settleHoldStep } from "../steps/hold-steps";
+import { sendReadyMailStep } from "../steps/setup-mail-steps";
+import { firstLessonWorkflow } from "./first-lesson-workflow";
 import {
   checkAcademyGroupStep,
   draftAcademyStep,
   drawCoursePictureStep,
   endAcademyWorkStep,
+  isMaterialArrivingStep,
   placeAcademyStep,
   publishAcademyGroupStep,
   saveTranslatedAcademyStep,
   takeAcademyWorkStep,
+  takeSetupFindingsStep,
   translateAcademyStep,
 } from "./steps";
 
 /** One writing, its checks, about 15 pictures and the page's other languages. */
 const ACADEMY_MICROS = 400_000;
+
+const MATERIAL_POLL = "5s";
+/** Past five minutes, the courses are written from what was read by then. */
+const MAX_MATERIAL_POLLS = 60;
 
 type Run = { holdId: string | null; organizationId: string; runId: string };
 type Draft = NonNullable<Awaited<ReturnType<typeof draftAcademyStep>>>;
@@ -123,16 +133,35 @@ async function settleWork({
   }
 }
 
+/** Its owners hear once there's something to look over, even when part of it couldn't be written. */
+async function writeMain(run: Run, work: AcademyWork): Promise<void> {
+  try {
+    await settleWork({ run, work, write: writeCourses });
+  } finally {
+    await sendReadyMailStep(run.organizationId);
+    await start(firstLessonWorkflow, [run.organizationId]);
+  }
+}
+
 /**
  * Writes the courses a company's page is owed, from everything it has shared by now: its main
  * language first, then the others from it. Runs for one company take turns, and one that finds
- * nothing owed ends at once.
+ * nothing owed goes on to its first lesson.
  */
 export async function academyWorkflow(organizationId: string): Promise<void> {
   "use workflow";
 
   const { workflowRunId: runId } = getWorkflowMetadata();
   await waitForRunToken(`brand-academy:${organizationId}`);
+
+  await repeatUntil({
+    done: (isArriving) => !isArriving,
+    run: () => isMaterialArrivingStep(organizationId),
+    times: MAX_MATERIAL_POLLS,
+    wait: () => sleep(MATERIAL_POLL),
+  });
+
+  await deliverCourseContent(takeSetupFindingsStep(organizationId));
 
   const take = (wants: "main" | "others") =>
     deliverCourseContent(takeAcademyWorkStep({ organizationId, runId, wants }));
@@ -141,6 +170,7 @@ export async function academyWorkflow(organizationId: string): Promise<void> {
   const others = main ? [] : await take("others");
 
   if (!main && others.length === 0) {
+    await start(firstLessonWorkflow, [organizationId]);
     return;
   }
 
@@ -154,7 +184,7 @@ export async function academyWorkflow(organizationId: string): Promise<void> {
 
   try {
     if (main) {
-      await settleWork({ run, work: main, write: writeCourses });
+      await writeMain(run, main);
     }
 
     const works = main ? await take("others") : others;

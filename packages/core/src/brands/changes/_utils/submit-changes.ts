@@ -157,8 +157,11 @@ const FREE_MODELS: ReadonlySet<StoredChange["model"]> = new Set<StoredChange["mo
   "Product",
 ]);
 
-/** A company puts its page right before any plan, and connects the websites it's made from. */
-function isFree(change: StoredChange): boolean {
+/**
+ * A company puts its page right before any plan, and connects the websites it's made from. While it
+ * sets up its academy, so is everything else it wants read.
+ */
+function isFree(change: StoredChange, inSetup: boolean): boolean {
   if (FREE_MODELS.has(change.model)) {
     return true;
   }
@@ -167,12 +170,19 @@ function isFree(change: StoredChange): boolean {
     return false;
   }
 
-  return change.op === "create" ? isWebsite(change.row) : FREE_WEBSITE_CHANGES.has(change.op);
+  if (change.op === "create") {
+    return inSetup || isWebsite(change.row);
+  }
+
+  return inSetup || FREE_WEBSITE_CHANGES.has(change.op);
 }
 
 /** One change that takes a plan, and all it was sent with does. */
-export function needsPlan(changes: readonly StoredChange[]): boolean {
-  return changes.some((change) => !isFree(change));
+export function needsPlan(
+  changes: readonly StoredChange[],
+  { inSetup }: { inSetup: boolean },
+): boolean {
+  return changes.some((change) => !isFree(change, inSetup));
 }
 
 export async function prepareChanges(actor: BrandActor, { proposals }: Submission) {

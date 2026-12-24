@@ -1,10 +1,12 @@
 import { getAcademyName } from "@/lib/academy-name";
 import { RecordFirstOpen } from "@/lib/first-open/record-first-open";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
+import { isPrivateSite } from "@zoonk/core/brands/sites/private-site";
 import { CompanyHomeLink } from "@zoonk/learner-web/company/company-home-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { CompanyPage, CompanyPageHeader } from "@zoonk/ui/patterns/company-page/company-page";
 import { ClaimBanner } from "./claim-banner";
+import { PrivateBar } from "./private-bar";
 import { SiteFooter } from "./site-footer";
 import { SiteMenu, SiteNavigation } from "./site-menu";
 
@@ -23,6 +25,7 @@ export async function SitePageFrame({
 
   return (
     <CompanyPage>
+      {isPrivateSite(site) && <PrivateBar over="academy" />}
       {!site.claimed && (
         <>
           <RecordFirstOpen />

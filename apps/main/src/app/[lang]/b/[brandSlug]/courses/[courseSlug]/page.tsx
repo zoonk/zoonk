@@ -10,7 +10,7 @@ import {
 import { LearnerProvider } from "@zoonk/learner-web/components/learn/learner-provider";
 import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
-import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
+import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { type Metadata } from "next";

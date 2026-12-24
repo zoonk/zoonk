@@ -7,6 +7,7 @@ import { lockBrandProducts } from "../../library/products/brand-lock";
 import { countOnceToday } from "../_utils/daily-count";
 import { sitePageTags } from "../sites/get-site";
 import { findBrandSubscription } from "../sites/subscription";
+import { LISTED_COURSE } from "./listed-course";
 
 /** Long enough for the run its press started to have begun. */
 const LOST_AFTER = 30 * MS_PER_MINUTE;
@@ -30,6 +31,21 @@ async function claimWriting(
   return countOnceToday(tx, {
     key: `academy-writing:${organizationId}`,
     limit: isPaid ? MAX_DAILY_WRITINGS.paid : MAX_DAILY_WRITINGS.unpaid,
+  });
+}
+
+/**
+ * Has a run look at what an academy still needs: the courses it's owed or, once they're there, its
+ * first lesson.
+ */
+export async function askForAcademy(
+  tx: TransactionClient,
+  { organizationId, userId }: { organizationId: string; userId: string },
+): Promise<void> {
+  await oweFollowUps({
+    db: tx,
+    followUps: [{ input: { organizationId }, kind: "writeAcademy" }],
+    userId,
   });
 }
 
@@ -67,14 +83,27 @@ export async function oweAcademy(
   const owed = (await tx.academyWrite.count({ where: { ...asked, status: "pending" } })) > 0;
 
   if (owed && userId) {
-    await oweFollowUps({
-      db: tx,
-      followUps: [{ input: { organizationId }, kind: "writeAcademy" }],
-      userId,
-    });
+    await askForAcademy(tx, { organizationId, userId });
   }
 
   return owed;
+}
+
+/**
+ * Internal workflow bridge. Whether something a company just added before its academy is written is
+ * still being read, which its courses are to be written from too.
+ */
+export async function isMaterialArriving(organizationId: string): Promise<boolean> {
+  const arriving = await prisma.brandDocument.count({
+    where: {
+      archivedAt: null,
+      organization: { brandSite: { state: "draft" } },
+      organizationId,
+      state: { in: ["owed", "reading"] },
+    },
+  });
+
+  return arriving > 0;
 }
 
 /** Owes every language the page has now the courses of each product that has any. */
@@ -109,7 +138,7 @@ export async function takeAcademyWork({
   const [site, subscription] = await Promise.all([
     prisma.brandSite.findUnique({
       select: { languages: true },
-      where: { organizationId, removedAt: null, state: "ready" },
+      where: { organizationId, removedAt: null, state: { in: ["draft", "ready"] } },
     }),
     findBrandSubscription({ organizationId }),
   ]);
@@ -155,7 +184,8 @@ export async function takeAcademyWork({
 
 /**
  * Internal workflow bridge. A page open now stops waiting for more. A product taken off the page
- * before its courses were written is owed them still, for when it comes back.
+ * before its courses were written is owed them still, for when it comes back. Writing that left the
+ * page with nothing to open failed, so asking again writes it.
  */
 export async function endAcademyWork({
   language,
@@ -171,9 +201,13 @@ export async function endAcademyWork({
 }): Promise<void> {
   const mine = { language, runId, status: "running" as const };
 
+  const courses = await prisma.academyCourse.count({
+    where: { AND: [LISTED_COURSE, { course: { organizationId } }] },
+  });
+
   await prisma.$transaction([
     prisma.academyWrite.updateMany({
-      data: { status: productIds ? "completed" : "failed" },
+      data: { status: productIds && courses > 0 ? "completed" : "failed" },
       where: { ...mine, ...(productIds && { productId: { in: [...productIds] } }) },
     }),
     prisma.academyWrite.updateMany({ data: { runId: null, status: "pending" }, where: mine }),
@@ -195,7 +229,7 @@ export async function listOwedAcademies(now = new Date()): Promise<string[]> {
   const owed = await prisma.organization.findMany({
     select: { id: true },
     where: {
-      brandSite: { removedAt: null, state: "ready" },
+      brandSite: { removedAt: null, state: { in: ["draft", "ready"] } },
       products: {
         some: {
           academyWrites: {

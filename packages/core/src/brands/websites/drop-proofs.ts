@@ -31,7 +31,7 @@ async function dropProofs(
 }
 
 /**
- * A mailbox at a domain shows only that someone worked there. Whoever shows they run the domain takes
+ * A mailbox at a domain shows only that someone worked there, and links that two websites name each other. Whoever shows they run the domain takes
  * it back from any other company that connected it with one.
  */
 export function takeBackDomain(
@@ -40,7 +40,7 @@ export function takeBackDomain(
 ): Promise<string[]> {
   return dropProofs(tx, {
     organizationId: { not: organizationId },
-    proof: "email",
+    proof: { in: ["email", "link"] },
     provedDomain: domain,
   });
 }

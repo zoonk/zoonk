@@ -18,8 +18,10 @@ import { useState, useTransition } from "react";
 
 type Step = { id: string; kind: "code" } | { kind: "form" } | { kind: "proof"; proof: Proof };
 
-function useProof({ documentId, domain }: { documentId: string; domain: string }) {
-  const [method, setMethod] = useState<ClaimMethod>("email");
+type Website = { documentId: string; domain: string; isHosted: boolean };
+
+function useProof({ documentId, domain, isHosted }: Website) {
+  const [method, setMethod] = useState<ClaimMethod>(isHosted ? "tag" : "email");
   const [name, setName] = useState("");
   const [step, setStep] = useState<Step>({ kind: "form" });
   const [refusal, setRefusal] = useState<Refusal | null>(null);
@@ -80,11 +82,14 @@ function useProof({ documentId, domain }: { documentId: string; domain: string }
   return { begin, busy, change, email, finish, method, name, refusal, setName, step };
 }
 
-/** Shows that a website on another domain is the company's, as its first one was shown. */
-export function ProveWebsite({ documentId, domain }: { documentId: string; domain: string }) {
+/**
+ * Shows that a website on another domain is the company's, as its first one was shown. At a host of
+ * others' websites, only what's on the page itself can say whose it is.
+ */
+export function ProveWebsite({ documentId, domain, isHosted }: Website) {
   const t = useExtracted();
   const refusalText = useRefusalText(domain);
-  const proof = useProof({ documentId, domain });
+  const proof = useProof({ documentId, domain, isHosted });
   const { busy, method, refusal, step } = proof;
   const byEmail = method === "email";
 
@@ -164,29 +169,30 @@ export function ProveWebsite({ documentId, domain }: { documentId: string; domai
         proof.begin();
       }}
     >
-      {byEmail ? (
+      {byEmail && (
         <EndedField
           end={`@${domain}`}
           label={t("Your email there")}
           onChange={(value) => proof.setName(value.replace(/@.*$/u, ""))}
           value={proof.name}
         />
-      ) : (
-        <WebMethods hideLabel method={method} onChange={proof.change} />
       )}
+      {!byEmail && !isHosted && <WebMethods hideLabel method={method} onChange={proof.change} />}
       <div className="flex flex-col gap-3">
         <EnterButton busy={busy} className="w-full" enter="host" size="lg" type="submit">
           {byEmail ? t("Send me a code") : t("Continue")}
         </EnterButton>
         {error}
-        <Button
-          className="mx-auto"
-          onClick={() => proof.change(byEmail ? "dns" : "email")}
-          type="button"
-          variant="ghost"
-        >
-          {byEmail ? t("I don’t have that email") : t("Use my work email")}
-        </Button>
+        {!isHosted && (
+          <Button
+            className="mx-auto"
+            onClick={() => proof.change(byEmail ? "dns" : "email")}
+            type="button"
+            variant="ghost"
+          >
+            {byEmail ? t("I don’t have that email") : t("Use my work email")}
+          </Button>
+        )}
       </div>
     </form>
   );

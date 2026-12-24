@@ -1,6 +1,7 @@
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
-import { getCompanySite } from "@/lib/site";
-import { getAcademyCourse } from "@zoonk/core/brands/academy/get-academy";
+import { readVisitedCourse } from "@/lib/visited-course";
+import { getTeamFirstLesson } from "@zoonk/core/brands/academy/first-lesson";
+import { isPrivateSite } from "@zoonk/core/brands/sites/private-site";
 import { CourseScreen } from "@zoonk/learner-web/company/course-screen";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
@@ -9,24 +10,8 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[host]/[lang]/courses/[courseSlug]">;
 
-async function readCourse(params: Props["params"]) {
-  const [{ courseSlug }, site, language] = await Promise.all([
-    params,
-    getCompanySite(),
-    getAppLocale(),
-  ]);
-
-  const course = await getAcademyCourse({
-    language,
-    organizationId: site.organizationId,
-    slug: courseSlug,
-  });
-
-  return { course, isHere: course?.slug === courseSlug && course.language === language, site };
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { course, site } = await readCourse(params);
+  const { course, site } = await readVisitedCourse(params);
 
   if (!course) {
     return { robots: { index: false } };
@@ -46,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 async function Course({ params }: Pick<Props, "params">) {
   const [{ course, isHere, site }, locale] = await Promise.all([
-    readCourse(params),
+    readVisitedCourse(params),
     getAppLocale(),
   ]);
 
@@ -63,13 +48,17 @@ async function Course({ params }: Pick<Props, "params">) {
     });
   }
 
-  const { id, imageUrl, lessons, line, title } = course;
+  const { id, imageUrl, lessons, line, slug, title } = course;
+  const isTrying = isPrivateSite(site);
+  const lesson = isTrying ? await getTeamFirstLesson({ courseId: id }) : null;
+  const canTry = lesson?.status === "ready" || lesson?.status === "writing";
 
   return (
     <CourseScreen
       color={site.color}
       companySlug={site.slug}
       course={{ id, imageUrl, lessons, line, title }}
+      {...(isTrying && { tryHref: canTry ? `/courses/${slug}/try` : null })}
     />
   );
 }

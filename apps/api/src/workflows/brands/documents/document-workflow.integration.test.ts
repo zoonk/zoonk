@@ -134,29 +134,72 @@ describe("reading a company's document", () => {
     expect(website.nextReadAt?.getTime()).toBeLessThanOrEqual(Date.now());
   });
 
-  it("reads nothing of a website nobody showed is the company's before it pays", async () => {
-    const { organization } = await brandSiteFixture();
+  it("reads the whole help center of a company setting up, once its front page leads back to it", async () => {
+    const { organization } = await brandSiteFixture({ site: { state: "found" } });
+    const domain = `halden-${organization.id}.example`;
+    const url = `https://halden-${organization.id}.zendesk.com`;
+    const pages = Array.from({ length: 7 }, (_, index) => `${url}/hc/page-${index}`);
 
-    const { id } = await prisma.brandDocument.create({
-      data: {
-        organizationId: organization.id,
-        origin: "site",
-        title: "velocino.example",
-        url: "https://velocino.example",
-      },
+    await prisma.organization.update({
+      data: { brandSite: { update: { linkedSites: [url] } }, domain },
+      where: { id: organization.id },
     });
 
-    vi.mocked(fetch).mockImplementation(
-      async () =>
-        new Response(`<main>${WORDS}</main>`, { headers: { "content-type": "text/html" } }),
+    vi.mocked(fetch).mockImplementation(async (input) => {
+      const isFront = [url, `${url}/`].includes(input as string);
+
+      const links = isFront
+        ? [`https://${domain}`, ...pages].map((href) => `<a href="${href}">${href}</a>`).join(" ")
+        : "";
+
+      return isFront || pages.includes(input as string)
+        ? new Response(`<main><h1>${input as string}</h1><p>${WORDS}</p>${links}</main>`, {
+            headers: { "content-type": "text/html" },
+          })
+        : new Response("", { status: 404 });
+    });
+
+    vi.mocked(findOnBrandSite).mockResolvedValue(
+      taskResult({ company: null, customersGet: "", products: [] }),
     );
 
+    const { id } = await prisma.brandDocument.create({
+      data: { organizationId: organization.id, origin: "site", title: "Help", url },
+    });
+
     await expect(read(id)).resolves.toMatchObject({
-      _count: { sources: 0 },
-      findings: null,
-      problem: null,
-      readAt: null,
+      _count: { sources: pages.length + 1 },
+      provedDomain: new URL(url).hostname,
       state: "ready",
     });
   });
+
+  it.each(["ready", "found"] as const)(
+    "reads nothing of a website nobody showed is the company's before it pays (%s)",
+    async (state) => {
+      const { organization } = await brandSiteFixture({ site: { state } });
+
+      const { id } = await prisma.brandDocument.create({
+        data: {
+          organizationId: organization.id,
+          origin: "site",
+          title: "velocino.example",
+          url: "https://velocino.example",
+        },
+      });
+
+      vi.mocked(fetch).mockImplementation(
+        async () =>
+          new Response(`<main>${WORDS}</main>`, { headers: { "content-type": "text/html" } }),
+      );
+
+      await expect(read(id)).resolves.toMatchObject({
+        _count: { sources: 0 },
+        findings: null,
+        problem: null,
+        readAt: null,
+        state: "ready",
+      });
+    },
+  );
 });

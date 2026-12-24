@@ -1,4 +1,5 @@
 import { runUnderHold } from "@zoonk/ai/provenance/hold";
+import { describeCompany, saveFoundCompany } from "@zoonk/core/brands/pages/found-company";
 import {
   assessPage,
   beginPage,
@@ -29,6 +30,14 @@ export async function beginPageStep(input: Parameters<typeof beginPage>[0]) {
 export async function closePageStep(input: Parameters<typeof closePage>[0]) {
   "use step";
   return collectCourseContentTags(() => closePage(input));
+}
+export async function describeCompanyStep(input: Parameters<typeof describeCompany>[0]) {
+  "use step";
+  return describeCompany(input);
+}
+export async function saveFoundCompanyStep(input: Parameters<typeof saveFoundCompany>[0]) {
+  "use step";
+  return collectCourseContentTags(() => saveFoundCompany(input));
 }
 export async function findProductsAgainStep({
   holdId,

@@ -16,6 +16,8 @@ import { pickSiteLinks } from "../pages/pick-site-links";
 import { listCompanyProducts } from "../products/list-company-products";
 import { type FoundProduct } from "./findings";
 import { isOwnWebsite } from "./own-websites";
+import { isLinkedHelp, proveByLinks } from "./prove-by-links";
+import { listTakenNames } from "./taken-names";
 import { claimWebsiteSearch } from "./website-searches";
 
 const LINKED_PAGES = 4;
@@ -44,18 +46,29 @@ export async function readWebsitePages({
   runId: string;
 }): Promise<WebsiteReading> {
   const document = await prisma.brandDocument.findFirst({
-    include: { organization: { select: { domain: true } } },
+    include: {
+      organization: { select: { brandSite: { select: { linkedSites: true } }, domain: true } },
+    },
     where: { archivedAt: null, audience: "public", id: documentId, origin: "site", runId },
   });
 
-  const isOwn =
-    document && isOwnWebsite({ domain: document.organization.domain, website: document });
-
-  if (!document?.url || !isOwn || !(await claimWebsiteSearch(document.organizationId))) {
+  if (!document?.url) {
     return { status: "skipped" };
   }
 
-  const { organizationId, url } = document;
+  const { organization, organizationId, url } = document;
+  const { brandSite, domain: ownDomain } = organization;
+  const isOwn = isOwnWebsite({ domain: ownDomain, website: document });
+  const mayBeOwn = isOwn || isLinkedHelp({ linkedSites: brandSite?.linkedSites ?? [], url });
+
+  if (!mayBeOwn || !(await claimWebsiteSearch(organizationId))) {
+    return { status: "skipped" };
+  }
+
+  if (!isOwn && !(await proveByLinks({ documentId, organizationId, ownDomain, url }))) {
+    return { status: "skipped" };
+  }
+
   const home = await readDocumentPage({ base: url, url });
 
   if (home.status !== "read") {
@@ -145,7 +158,13 @@ export async function findWebsiteProducts({
 }): Promise<FoundProduct[]> {
   const document = await prisma.brandDocument.findFirst({
     include: {
-      organization: { select: { brandPages: { select: { language: true } }, domain: true } },
+      organization: {
+        select: {
+          brandPages: { select: { language: true } },
+          brandSite: { select: { languages: true } },
+          domain: true,
+        },
+      },
     },
     where: { archivedAt: null, id: documentId, runId },
   });
@@ -155,16 +174,15 @@ export async function findWebsiteProducts({
   }
 
   const { organization, organizationId } = document;
-  const languages = organization.brandPages.map((page) => page.language);
+  const written = organization.brandPages.map((page) => page.language);
+  // Before its academy is written, the ones it will be written in.
+  const languages = written.length > 0 ? written : (organization.brandSite?.languages ?? []);
   const [main = "en"] = languages;
 
-  const [pages, products, everyName] = await Promise.all([
+  const [pages, products, taken] = await Promise.all([
     loadPages(documentId, read),
     listCompanyProducts({ language: main, organizationId }),
-    prisma.product.findMany({
-      select: { aliases: true, archivedAt: true, normalizedName: true, websiteDocumentId: true },
-      where: { organizationId },
-    }),
+    listTakenNames(organizationId),
   ]);
 
   if (pages.length === 0 || languages.length === 0) {
@@ -180,13 +198,6 @@ export async function findWebsiteProducts({
     languages,
     pages: text,
   });
-
-  // One that left with its website can come back, from this one or another.
-  const taken = new Set(
-    everyName.flatMap(({ aliases, archivedAt, normalizedName, websiteDocumentId }) =>
-      archivedAt && websiteDocumentId ? aliases : [normalizedName, ...aliases],
-    ),
-  );
 
   const kept = keepProductClaims({ pages: text, products: data.products }).filter(
     ({ name }) => !taken.has(toNameKey(name)),

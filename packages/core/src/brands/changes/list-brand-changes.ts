@@ -13,6 +13,7 @@ import {
   getBrandActor,
 } from "../_utils/brand-actor";
 import { getPersonName, toNamedPerson } from "../_utils/person-name";
+import { isInSetup } from "../_utils/setup";
 import { findBrandSubscription } from "../sites/subscription";
 import { canGoBack } from "./_utils/can-undo";
 import {
@@ -165,7 +166,7 @@ export async function listBrandChanges({
     changes: contentFixChangesSchema.parse(fix.changes),
   }));
 
-  const [names, clients, subscription] = await Promise.all([
+  const [names, clients, subscription, inSetup] = await Promise.all([
     loadReviewNames({
       changes: read.flatMap((fix) => fix.changes),
       organizationId: company,
@@ -174,6 +175,7 @@ export async function listBrandChanges({
     }),
     readVia(fixes.map((fix) => fix.proposerClientId)),
     findBrandSubscription({ organizationId: company }),
+    isInSetup(company),
   ]);
 
   const changes = firsts.flatMap(({ batchId, id }) => {
@@ -194,7 +196,7 @@ export async function listBrandChanges({
         canUndo:
           !isStaff &&
           canGoBack(stored) &&
-          (subscription !== null || !needsPlan(stored)) &&
+          (subscription !== null || !needsPlan(stored, { inSetup })) &&
           batch.some((fix) => fix.status === "applied" && fix.revertedBy.length === 0),
         changed: batch.map((fix) => ({
           title: names.titles.get(fix.unitId) ?? createdTitle(fix.changes),

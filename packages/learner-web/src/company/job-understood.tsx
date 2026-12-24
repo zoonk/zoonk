@@ -2,7 +2,6 @@
 
 import { type NamedOpening } from "@zoonk/core/brands/openings/contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { Fact, FactList } from "@zoonk/learn/company/step-screen";
 import {
   OnboardingActions,
   OnboardingColumn,
@@ -11,6 +10,7 @@ import {
   OnboardingTitle,
 } from "@zoonk/learn/onboarding/onboarding-frame";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { Fact, FactList } from "@zoonk/ui/patterns/company-page/step-screen";
 import { useExtracted } from "next-intl";
 import { getPathname } from "../i18n/navigation";
 import { MENU_URLS } from "../lib/menu-urls";

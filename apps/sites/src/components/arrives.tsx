@@ -6,17 +6,17 @@ import { type ComponentProps } from "react";
 
 let waited = false;
 
-/** Someone watched this page being made, so what comes next fades in over what held its place. */
+/** Someone watched the wait before this, so what comes next fades in over what held its place. */
 export function noteWait(): void {
   waited = true;
 }
 
-/** Whether this visit watched the page being made. */
+/** Whether this visit watched that wait. */
 function useHasWaited(): boolean {
   return useFirstValue(() => waited);
 }
 
-/** What takes the wait's place. For anyone who opens a finished page, it's simply there. */
+/** What takes the wait's place. For anyone who didn't wait, it's simply there. */
 export function Arrives({ className, ...props }: ComponentProps<"div">) {
   const arrives = useHasWaited();
 

@@ -353,27 +353,6 @@ msgctxt "AaZazU"
 msgid "The plan to get ready for it, ending in a practice interview."
 msgstr "모의 면접으로 마무리되는 준비 계획."
 
-#: src/components/making-page.tsx
-msgctxt "websiteBox.bI1QKi"
-msgid "Making your academy"
-msgstr "아카데미 만드는 중"
-
-#. On a page we made for a company from its website, which opens only from its private link.
-#: src/components/making-page.tsx
-msgctxt "websiteBox.LBBI_l"
-msgid "Only people with this link can see this page"
-msgstr "이 링크가 있는 사람만 이 페이지를 볼 수 있어요"
-
-#: src/components/making-page.tsx
-msgctxt "websiteBox.02JUKM"
-msgid "Your products"
-msgstr "제품"
-
-#: src/components/making-page.tsx
-msgctxt "websiteBox.wNnnFa"
-msgid "Your first courses"
-msgstr "첫 코스"
-
 #. Leads back to the site's first page.
 #: src/components/not-found-page.tsx
 msgctxt "ejEGdx"
@@ -458,11 +437,11 @@ msgctxt "publicQuestionsTitle"
 msgid "Questions"
 msgstr "자주 묻는 질문"
 
-#. On the prices card, what a company gets.
+#. On the prices card, what a company's plan buys first: the company pays for the lessons, so its customers don't.
 #: src/components/prices.tsx
-msgctxt "HIaVfo"
-msgid "Your page, with your name and address"
-msgstr "기업 이름과 웹 주소가 들어간 페이지"
+msgctxt "6wGHqs"
+msgid "Lessons your customers don’t pay for"
+msgstr "고객이 무료로 이용하는 레슨"
 
 #. On the prices card, what a company gets: no limit on learners.
 #: src/components/prices.tsx
@@ -494,17 +473,23 @@ msgctxt "YqQdf_"
 msgid "Any of {count} languages"
 msgstr "{count}개 언어 중 원하는 언어"
 
-#. The button that makes a company's learning page from its website. The page can be seen before paying.
+#. [begin] The button that reads the website a company typed, the first step to its academy.
 #: src/components/prices.tsx
-msgctxt "Em5YyP"
-msgid "Make my page"
-msgstr "내 페이지 만들기"
+msgctxt "startAcademy"
+msgid "Start"
+msgstr "시작하기"
 
 #. Over what a company pays: mostly when people finish lessons. <em> marks the part on its own line.
 #: src/components/prices.tsx
 msgctxt "JZ3Gq7"
 msgid "Pay as <em>they learn.</em>"
 msgstr "배우는 만큼 <em>결제하세요.</em>"
+
+#. Title while we read the website of a company that just typed its address, before we show who we think it is.
+#: src/components/reading-website.tsx
+msgctxt "websiteBox.scpz1-"
+msgid "Reading your website"
+msgstr "웹사이트를 읽고 있어요"
 
 #. The last question on the companies' site, over the box where a visitor types their website. <em> marks the part on its own line.
 #: src/components/site-closing.tsx
@@ -585,11 +570,11 @@ msgctxt "websiteBox.aaFhEl"
 msgid "yourcompany.com"
 msgstr "yourcompany.com"
 
-#. The button that makes a company's learning page from its website. The page can be seen before paying.
+#. [begin] The button that reads the website a company typed, the first step to its academy.
 #: src/components/website-box.tsx
-msgctxt "websiteBox.Em5YyP"
-msgid "Make my page"
-msgstr "내 페이지 만들기"
+msgctxt "websiteBox.startAcademy"
+msgid "Start"
+msgstr "시작하기"
 
 #. Under the box when what was typed isn't a website's address. One short line.
 #: src/components/website-box.tsx
@@ -597,17 +582,17 @@ msgctxt "websiteBox.S1S9xe"
 msgid "Type a website, such as yourcompany.com."
 msgstr "yourcompany.com 같은 웹사이트 주소를 입력해 주세요."
 
-#. Under the box when the page couldn't be made. One short line.
+#. Under the box when the website couldn't be read. One short line.
 #: src/components/website-box.tsx
-msgctxt "websiteBox.VgIr19"
-msgid "We couldn’t make your page. Try again."
-msgstr "페이지를 만들지 못했어요. 다시 시도해 보세요."
+msgctxt "websiteBox.aGNnE2"
+msgid "We couldn’t read your website. Try again."
+msgstr "웹사이트를 읽지 못했어요. 다시 시도해 보세요."
 
-#. Under the box where a visitor types their company's website.
+#. Under the box where a visitor types their company's website: a company's academy opens to everyone without paying.
 #: src/components/website-box.tsx
-msgctxt "websiteBox.bhlcDw"
-msgid "See your page before you pay."
-msgstr "결제 전에 페이지를 확인해 보세요."
+msgctxt "websiteBox.l9VBVT"
+msgid "Going live is free."
+msgstr "무료로 공개할 수 있어요."
 
 #. Describes the picture a shared link to the companies' site shows.
 #: src/lib/page-metadata.ts

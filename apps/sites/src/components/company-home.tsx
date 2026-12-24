@@ -121,7 +121,7 @@ export async function CompanyHome({ site }: { site: LiveSite }) {
             writing.isWriting &&
             pictured.length === 0 && (
               <CompanyPageCoursesRoom>
-                <MakingSteps now="courses" website={site.website ?? site.name} />
+                <MakingSteps website={site.website ?? site.name} />
               </CompanyPageCoursesRoom>
             )
           }

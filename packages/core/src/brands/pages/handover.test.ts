@@ -6,6 +6,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { sourceChangeNoticeFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { revalidateTag } from "next/cache";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { customerFixture } from "../../_test-utils/brand-tool";
@@ -14,8 +15,11 @@ import { setAiPrice } from "../../_test-utils/company-learner";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
 import { mockSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
+import { getCourseCacheTag } from "../../cache/tags";
 import { searchCatalog } from "../../catalog/search-catalog";
+import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
 import { prepareFlaggedContent } from "../../library/review-flags/flagged-content";
+import { getSource } from "../../library/sources/get-source";
 import { getAcademy } from "../academy/get-academy";
 import { openBillingPortal, subscribeCompany } from "../billing/billing-actions";
 import { chargeHold } from "../billing/charges";
@@ -33,6 +37,7 @@ import { listSharedCompanies, stopSharingWithCompany } from "../following/compan
 import { unfollowBrand } from "../following/follow-brand";
 import { getBrandPerson } from "../people/get-brand-person";
 import { listBrandPeople } from "../people/list-brand-people";
+import { academyCourseFixture } from "../problems/_test-utils/academy-course";
 import { getMyCompanies } from "../sites/companies";
 import { findBrandSubscription } from "../sites/subscription";
 import { settleClaimDispute } from "./claim-disputes";
@@ -451,6 +456,114 @@ describe("a page given to someone else", () => {
     const subjects = vi.mocked(sendEmail).mock.calls.map(([{ subject, to }]) => [to, subject]);
 
     expect(subjects).toContainEqual([owner.email, expect.stringContaining("yours again")]);
+  });
+
+  it("takes along what a team gave a page only it could see, and brings it back when staff undo it", async () => {
+    const [{ organization, owner, product }, winner] = await Promise.all([
+      brandSiteFixture({ site: { state: "draft" } }),
+      userFixture(),
+    ]);
+
+    const organizationId = organization.id;
+    const course = await academyCourseFixture({ organizationId, productId: product.id });
+    const { chapter, lessons } = await companyCourseFixture({ lessons: 1, organizationId });
+    const [written] = lessons;
+
+    await prisma.chapter.update({ data: { homeCourseId: course.id }, where: { id: chapter.id } });
+
+    const [file] = await Promise.all([
+      prisma.brandDocument.create({
+        data: {
+          organizationId,
+          origin: "upload",
+          title: "Unreleased price list.pdf",
+          url: "a/b.pdf",
+        },
+      }),
+      prisma.academyWrite.create({
+        data: { language: "en", productId: product.id, status: "completed" },
+      }),
+      prisma.brandProblem.updateMany({ data: { ticketCount: 4 }, where: { organizationId } }),
+    ]);
+
+    const readFile = await sourceFixture({ kind: "upload", organizationId, title: file.title });
+
+    await prisma.brandDocumentSource.create({
+      data: { documentId: file.id, sourceId: readFile.id },
+    });
+
+    const read = async () => {
+      const [lesson, question, site, documents, courses, asked, writes] = await Promise.all([
+        prisma.lesson.count({ where: { id: written?.lesson.id, organizationId } }),
+        prisma.item.count({ where: { id: written?.item.id, organizationId } }),
+        prisma.brandSite.findUniqueOrThrow({ where: { organizationId } }),
+        prisma.brandDocument.findMany({ where: { organizationId } }),
+        prisma.academyCourse.findMany({ where: { course: { organizationId } } }),
+        prisma.brandProblem.count({ where: { organizationId, ticketCount: { gt: 0 } } }),
+        prisma.academyWrite.count({ where: { product: { organizationId } } }),
+      ]);
+
+      return {
+        asked,
+        courses: courses.map(({ courseId }) => courseId),
+        files: documents.map(({ id }) => id),
+        lesson,
+        question,
+        state: site.state,
+        writes,
+      };
+    };
+
+    const { disputeId } = await givePage(organizationId, winner);
+
+    await expect(read()).resolves.toStrictEqual({
+      asked: 0,
+      courses: [],
+      files: [],
+      lesson: 0,
+      question: 0,
+      state: "found",
+      writes: 0,
+    });
+
+    // A copy kept from before still names the company the new owner runs.
+    expect(revalidateTag).toHaveBeenCalledWith(getCourseCacheTag(course.id), { expire: 0 });
+
+    await signInAs(winner);
+
+    await expect(
+      getPlayableLibraryLesson({ lessonId: written?.lesson.id ?? "" }),
+    ).resolves.toBeNull();
+
+    await expect(getSource({ sourceId: readFile.id })).resolves.toBeNull();
+
+    await expect(undoHandover({ disputeId })).resolves.toStrictEqual({ status: "undone" });
+
+    await signInAs(owner);
+
+    await expect(getSource({ sourceId: readFile.id })).resolves.toMatchObject({
+      title: file.title,
+    });
+
+    await expect(read()).resolves.toMatchObject({
+      courses: [course.id],
+      files: [file.id],
+      lesson: 1,
+      question: 1,
+      state: "draft",
+    });
+
+    // The other team can have gone live meanwhile, and nobody showed these courses to everyone.
+    const second = await givePage(organizationId, await userFixture());
+
+    await prisma.brandSite.update({ data: { state: "ready" }, where: { organizationId } });
+    await undoHandover({ disputeId: second.disputeId });
+
+    await expect(read()).resolves.toMatchObject({ courses: [course.id], state: "ready" });
+
+    await expect(
+      prisma.academyCourse.findUniqueOrThrow({ where: { courseId: course.id } }),
+    ).resolves.toMatchObject({ hiddenAt: expect.any(Date) });
   });
 
   it("names nobody to the next team until they agree again, and gives the first its people back", async () => {

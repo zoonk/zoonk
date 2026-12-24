@@ -1,5 +1,3 @@
-import { toNameKey } from "../../library/products/product-keys";
-
 const NUMBERS = /\p{Nd}+(?:[.,]\p{Nd}+)*/gu;
 const MONEY_OR_SHARE = /[%\p{Sc}]/u;
 const NOT_WORDS = /[^\p{L}\p{N}]+/gu;
@@ -47,7 +45,7 @@ export function keepProductClaims<Found extends { lines: object; name: string; q
       Object.values(lines).every(
         (line) => typeof line === "string" && isLasting(line) && !inventsNumber(source, line),
       ) &&
-      products.findIndex((other) => toNameKey(other.name) === toNameKey(name)) === index,
+      products.findIndex((other) => toMatchable(other.name) === toMatchable(name)) === index,
   );
 }
 

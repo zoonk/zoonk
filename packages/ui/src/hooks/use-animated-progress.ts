@@ -18,17 +18,20 @@ function toWholeSteps(ms: number): number {
 /**
  * `target` is where `progress` will be once the running phase finishes. `since` is when that phase
  * began (`Date.now()`), so a bar drawn again partway through it, as another screen takes the wait
- * over or a reload learns when it started, goes on from there instead of starting over.
+ * over or a reload learns when it started, goes on from there instead of starting over. A page the
+ * server draws passes when it did as `now`, so the browser's first draw is the same.
  */
 export function useAnimatedProgress({
   active,
   estimatedMs,
+  now,
   progress,
   since,
   target,
 }: {
   active: boolean;
   estimatedMs: number | null;
+  now?: number;
   progress: number;
   since?: number;
   target: number;
@@ -38,7 +41,7 @@ export function useAnimatedProgress({
       ? toTenths(
           getDriftedProgress({
             base: progress,
-            elapsedMs: toWholeSteps(Date.now() - since),
+            elapsedMs: toWholeSteps((now ?? Date.now()) - since),
             estimatedMs,
             target,
           }),

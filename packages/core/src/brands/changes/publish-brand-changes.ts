@@ -10,7 +10,9 @@ import {
   type BrandRefusal,
   DASHBOARD_CLIENT,
   getBrandActor,
+  getOwnerActor,
 } from "../_utils/brand-actor";
+import { isInSetup } from "../_utils/setup";
 import { isCompanyFull } from "../billing/full-bills";
 import { findBrandSubscription } from "../sites/subscription";
 import { holdsRole } from "../team/roles";
@@ -56,7 +58,8 @@ async function getPublisher(organizationId?: string) {
 
 /** Whether these changes take a plan the company doesn't have. */
 async function lacksPlan({ organizationId }: BrandActor, changes: readonly StoredChange[]) {
-  return needsPlan(changes) && !(await findBrandSubscription({ organizationId }));
+  const inSetup = await isInSetup(organizationId);
+  return needsPlan(changes, { inSetup }) && !(await findBrandSubscription({ organizationId }));
 }
 
 /** Publishes what this same person changed by hand, and nothing anyone or anything else proposed. */
@@ -111,13 +114,15 @@ async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishRe
 async function publish(
   {
     action,
-    organizationId,
+    actor,
     seen = [],
-  }: { action: "publish" | "undo"; organizationId?: string; seen?: readonly SeenField[] },
+  }: {
+    action: "publish" | "undo";
+    actor: Awaited<ReturnType<typeof getPublisher>>;
+    seen?: readonly SeenField[];
+  },
   read: (actor: BrandActor) => ReturnType<typeof readUndo> | ReturnType<typeof readChanges>,
 ): Promise<PublishResult> {
-  const actor = await getPublisher(organizationId);
-
   if (actor.status !== "ready") {
     return actor;
   }
@@ -162,7 +167,7 @@ async function publish(
  * Publishes a member's own edit from the dashboard. It's recorded like any change and can be
  * undone, so it needs no passkey.
  */
-export function publishBrandChanges({
+export async function publishBrandChanges({
   input,
   kept,
   organizationId,
@@ -175,21 +180,36 @@ export function publishBrandChanges({
   /** What the person saw in the fields they changed, so nothing newer is written over. */
   seen?: readonly SeenField[];
 }): Promise<PublishResult> {
-  return publish({ action: "publish", organizationId, seen }, (actor) => {
-    const changes = readChanges(actor, input);
+  const actor = await getPublisher(organizationId);
+
+  return publish({ action: "publish", actor, seen }, (publisher) => {
+    const changes = readChanges(publisher, input);
     return "proposals" in changes ? { ...changes, kept } : changes;
   });
 }
 
+/** Internal workflow bridge: a change the company's team asked for, which a run finishes for its owner. */
+export async function publishForOwner({
+  input,
+  organizationId,
+}: {
+  input: unknown;
+  organizationId: string;
+}): Promise<PublishResult> {
+  const actor = await getOwnerActor(organizationId);
+  return publish({ action: "publish", actor }, (owner) => readChanges(owner, input));
+}
+
 /** Puts back what a change replaced, as a new change. One made since stays, and the undo ends stale. */
-export function undoBrandChanges({
+export async function undoBrandChanges({
   input,
   organizationId,
 }: {
   input: unknown;
   organizationId?: string;
 }): Promise<PublishResult> {
-  return publish({ action: "undo", organizationId }, (actor) => readUndo(actor, input));
+  const actor = await getPublisher(organizationId);
+  return publish({ action: "undo", actor }, (publisher) => readUndo(publisher, input));
 }
 
 /** Finishes a person's own edit that waited for its pictures, or that a crash cut short. */

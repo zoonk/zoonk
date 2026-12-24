@@ -333,7 +333,7 @@ msgstr "Les personnes qui apprennent, avec leurs adresses e-mail et les leçons 
 #: src/components/home-ideas.tsx
 msgctxt "LseDF-"
 msgid "Hire people who <em>already know it.</em>"
-msgstr "Recrute des personnes qui <em>le connaissent déjà.</em>"
+msgstr "Recrute des personnes <em>déjà formées.</em>"
 
 #. Under “Hire people who already know it.”
 #: src/components/home-ideas.tsx
@@ -352,27 +352,6 @@ msgstr "Une offre d’emploi sur la page d’une entreprise."
 msgctxt "AaZazU"
 msgid "The plan to get ready for it, ending in a practice interview."
 msgstr "Le plan de préparation, qui se termine par un entretien d’entraînement."
-
-#: src/components/making-page.tsx
-msgctxt "websiteBox.bI1QKi"
-msgid "Making your academy"
-msgstr "Création de ton académie"
-
-#. On a page we made for a company from its website, which opens only from its private link.
-#: src/components/making-page.tsx
-msgctxt "websiteBox.LBBI_l"
-msgid "Only people with this link can see this page"
-msgstr "Seules les personnes qui ont ce lien peuvent voir cette page"
-
-#: src/components/making-page.tsx
-msgctxt "websiteBox.02JUKM"
-msgid "Your products"
-msgstr "Tes produits"
-
-#: src/components/making-page.tsx
-msgctxt "websiteBox.wNnnFa"
-msgid "Your first courses"
-msgstr "Tes premiers cours"
 
 #. Leads back to the site's first page.
 #: src/components/not-found-page.tsx
@@ -458,11 +437,11 @@ msgctxt "publicQuestionsTitle"
 msgid "Questions"
 msgstr "Questions fréquentes"
 
-#. On the prices card, what a company gets.
+#. On the prices card, what a company's plan buys first: the company pays for the lessons, so its customers don't.
 #: src/components/prices.tsx
-msgctxt "HIaVfo"
-msgid "Your page, with your name and address"
-msgstr "Ta page, avec ton nom et ton adresse"
+msgctxt "6wGHqs"
+msgid "Lessons your customers don’t pay for"
+msgstr "Des leçons gratuites pour tes clients"
 
 #. On the prices card, what a company gets: no limit on learners.
 #: src/components/prices.tsx
@@ -494,17 +473,23 @@ msgctxt "YqQdf_"
 msgid "Any of {count} languages"
 msgstr "Au choix parmi {count} langues"
 
-#. The button that makes a company's learning page from its website. The page can be seen before paying.
+#. [begin] The button that reads the website a company typed, the first step to its academy.
 #: src/components/prices.tsx
-msgctxt "Em5YyP"
-msgid "Make my page"
-msgstr "Créer ma page"
+msgctxt "startAcademy"
+msgid "Start"
+msgstr "Démarrer"
 
 #. Over what a company pays: mostly when people finish lessons. <em> marks the part on its own line.
 #: src/components/prices.tsx
 msgctxt "JZ3Gq7"
 msgid "Pay as <em>they learn.</em>"
 msgstr "Paie au fil de <em>leur apprentissage.</em>"
+
+#. Title while we read the website of a company that just typed its address, before we show who we think it is.
+#: src/components/reading-website.tsx
+msgctxt "websiteBox.scpz1-"
+msgid "Reading your website"
+msgstr "Lecture de ton site web"
 
 #. The last question on the companies' site, over the box where a visitor types their website. <em> marks the part on its own line.
 #: src/components/site-closing.tsx
@@ -585,11 +570,11 @@ msgctxt "websiteBox.aaFhEl"
 msgid "yourcompany.com"
 msgstr "yourcompany.com"
 
-#. The button that makes a company's learning page from its website. The page can be seen before paying.
+#. [begin] The button that reads the website a company typed, the first step to its academy.
 #: src/components/website-box.tsx
-msgctxt "websiteBox.Em5YyP"
-msgid "Make my page"
-msgstr "Créer ma page"
+msgctxt "websiteBox.startAcademy"
+msgid "Start"
+msgstr "Démarrer"
 
 #. Under the box when what was typed isn't a website's address. One short line.
 #: src/components/website-box.tsx
@@ -597,17 +582,17 @@ msgctxt "websiteBox.S1S9xe"
 msgid "Type a website, such as yourcompany.com."
 msgstr "Saisis une adresse web, par exemple yourcompany.com."
 
-#. Under the box when the page couldn't be made. One short line.
+#. Under the box when the website couldn't be read. One short line.
 #: src/components/website-box.tsx
-msgctxt "websiteBox.VgIr19"
-msgid "We couldn’t make your page. Try again."
-msgstr "Impossible de créer ta page. Réessaie."
+msgctxt "websiteBox.aGNnE2"
+msgid "We couldn’t read your website. Try again."
+msgstr "Impossible de lire ton site web. Réessaie."
 
-#. Under the box where a visitor types their company's website.
+#. Under the box where a visitor types their company's website: a company's academy opens to everyone without paying.
 #: src/components/website-box.tsx
-msgctxt "websiteBox.bhlcDw"
-msgid "See your page before you pay."
-msgstr "Découvre ta page avant de payer."
+msgctxt "websiteBox.l9VBVT"
+msgid "Going live is free."
+msgstr "La mise en ligne est gratuite."
 
 #. Describes the picture a shared link to the companies' site shows.
 #: src/lib/page-metadata.ts

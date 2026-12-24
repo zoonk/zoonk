@@ -96,4 +96,70 @@ describe("Ticket imports", () => {
       prisma.brandProblem.findUnique({ where: { id: problem.id } }),
     ).resolves.toMatchObject({ ticketCount: 0 });
   });
+
+  it("adds the questions someone types to what's counted, before their academy is live", async () => {
+    const { owner, organization, problem } = await brandSiteFixture({ site: { state: "found" } });
+    await signInAs(owner);
+    const organizationId = organization.id;
+    await prisma.brandProblem.update({ data: { ticketCount: 4 }, where: { id: problem.id } });
+
+    group
+      .mockReset()
+      .mockResolvedValue({
+        data: { groups: [{ existing: 0, tickets: [0, 1], title: problem.title }] },
+        provenance: { generatedAt: new Date(), model: "test", promptVersion: "one", runId: "run" },
+      });
+
+    const ask = (questions: string) => importBrandTickets({ organizationId, questions });
+
+    await expect(ask(" \n--\n")).resolves.toStrictEqual({ status: "invalid" });
+
+    await expect(
+      ask("Can I freeze it, and how?\n\nWill it keep? Ask ana@halden.example"),
+    ).resolves.toMatchObject({ read: 2, status: "imported", total: 2 });
+
+    expect(group).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ tickets: ["Can I freeze it, and how?", "Will it keep? Ask"] }),
+    );
+
+    await expect(ask("Which one is gluten free?")).resolves.toMatchObject({ status: "imported" });
+
+    await expect(
+      prisma.brandProblem.findUnique({ where: { id: problem.id } }),
+    ).resolves.toMatchObject({ ticketCount: 7 });
+
+    const provenance = {
+      generatedAt: new Date(),
+      model: "test",
+      promptVersion: "one",
+      runId: "run",
+    };
+
+    const send = () => importBrandTickets({ csv: "subject\nWhere is my order", organizationId });
+
+    group
+      .mockResolvedValueOnce({ data: { groups: [] }, provenance })
+      .mockResolvedValueOnce({
+        data: { groups: [{ existing: null, tickets: [0], title: "Follow my order" }] },
+        provenance,
+      });
+
+    // A file with nothing to use changes nothing, and one that has something replaces the last file.
+    await send();
+
+    await expect(
+      prisma.brandProblem.findUnique({ where: { id: problem.id } }),
+    ).resolves.toMatchObject({ ticketCount: 7 });
+
+    await prisma.verification.updateMany({
+      data: { expiresAt: new Date(0) },
+      where: { identifier: { contains: organizationId } },
+    });
+
+    await expect(send()).resolves.toMatchObject({ status: "imported" });
+
+    await expect(
+      prisma.brandProblem.findUnique({ where: { id: problem.id } }),
+    ).resolves.toMatchObject({ ticketCount: 3 });
+  });
 });

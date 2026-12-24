@@ -5,11 +5,12 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { brandTeamTag } from "../../cache/tags";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
-import { toRegistrableDomain } from "../../library/products/registrable-domain";
+import { isHosted, toRegistrableDomain } from "../../library/products/registrable-domain";
 import { sourceStructureSchema } from "../../library/sources/source-contract";
-import { type BrandRefusal, getBrandActor, getBrandEditor } from "../_utils/brand-actor";
+import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { LIST_PAGE_SIZE, countPages, getPageOffset, toListPage } from "../_utils/list-page";
+import { claimSetupUse, getSourceEditor } from "../_utils/setup";
 import { readFindings } from "../websites/findings";
 import { isOwnWebsite } from "../websites/own-websites";
 import { hasWebsiteSearchLeft } from "../websites/website-searches";
@@ -37,6 +38,8 @@ export type DocumentSummary = Pick<
 type WebsiteSummary = {
   /** The company's page was made from it, so it stays. */
   isMain: boolean;
+  /** Kept at someone else's domain, where the company has no mailbox and no DNS to show it with. */
+  isHosted: boolean;
   /** Shown to be the company's own. Until then nothing on it reaches the page. */
   isOwn: boolean;
   /** Products waiting for the company to add them or leave them. */
@@ -65,6 +68,7 @@ function toWebsite(row: DocumentRow): WebsiteSummary | null {
   return isWebsite(row)
     ? {
         found: readFindings(row.findings)?.products.length ?? 0,
+        isHosted: row.url !== null && isHosted(row.url),
         isMain: row.isMain,
         isOwn: isOwnWebsite({ domain: row.organization.domain, website: row }),
       }
@@ -260,7 +264,7 @@ export async function readDocumentAgain({
   }
 
   if (!stored || !isWebsite(stored)) {
-    const editor = await getBrandEditor({ organizationId: asked, role: "member" });
+    const editor = await getSourceEditor({ organizationId: asked });
 
     if (editor.status !== "ready") {
       return editor;
@@ -269,6 +273,10 @@ export async function readDocumentAgain({
 
   const started = isUuid(documentId)
     ? await prisma.$transaction(async (tx) => {
+        if (!(await claimSetupUse(tx, { limit: "rereadsADay", organizationId }))) {
+          return null;
+        }
+
         const { count } = await tx.brandDocument.updateMany({
           data: { state: "owed" },
           where: {
@@ -294,6 +302,10 @@ export async function readDocumentAgain({
       })
     : 0;
 
+  if (started === null) {
+    return { status: "limited" };
+  }
+
   revalidateCacheTags([brandTeamTag(organizationId)]);
   return started > 0 ? { status: "started" } : { status: "notFound" };
 }
@@ -306,7 +318,7 @@ export async function skipUnreadPages({
   documentId: string;
   organizationId?: string;
 }): Promise<BrandRefusal | { status: "subscriptionNeeded" } | { status: "started" }> {
-  const actor = await getBrandEditor({ organizationId: asked, role: "member" });
+  const actor = await getSourceEditor({ organizationId: asked });
 
   if (actor.status !== "ready") {
     return actor;

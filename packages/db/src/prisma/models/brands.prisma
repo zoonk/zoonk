@@ -1,5 +1,9 @@
 enum BrandSiteState {
   reading
+  /// Its website was read, so we know the company, and nothing is written yet.
+  found
+  /// Its academy is written, and only its own team sees it.
+  draft
   ready
   unreadable
   needsProof
@@ -11,6 +15,8 @@ enum BrandClaimProof {
   tag
   file
   dns
+  /// It and the company's own website link to each other, which counts for a help center kept at a host.
+  link
 }
 
 /// A company's page before and after someone claims it. A taken-down page keeps its row, so typing
@@ -26,6 +32,8 @@ model BrandSite {
   color              String?          @db.VarChar(7)
   /// The first is the main one.
   languages          String[]
+  /// The company's own help center and shop its website links to, which its team is offered to add.
+  linkedSites        String[]         @default([]) @map("linked_sites")
   /// Opens an unclaimed page for anyone who holds it.
   previewKey         String           @unique @map("preview_key")
   claimedAt          DateTime?        @map("claimed_at")
@@ -45,6 +53,10 @@ model BrandSite {
   firstOpenedAt      DateTime?        @map("first_opened_at")
   /// When staff made the page ahead of time for a company that hadn't asked for it.
   prospectedAt       DateTime?        @map("prospected_at")
+  /// When its owners were emailed that the first courses are written, before it went live.
+  academyMailedAt    DateTime?        @map("academy_mailed_at")
+  /// When its owners were reminded, once, that it isn't live yet.
+  setupRemindedAt    DateTime?        @map("setup_reminded_at")
   createdAt          DateTime         @default(now()) @map("created_at")
   updatedAt          DateTime         @default(now()) @updatedAt @map("updated_at")
 
@@ -188,6 +200,8 @@ model BrandProblem {
   publishedAt      DateTime?             @map("published_at") @ignore
   /// Support tickets the company imported about it.
   ticketCount      Int                   @default(0) @map("ticket_count")
+  /// How many of those the company typed itself, which a file it sends later never replaces.
+  typedCount       Int                   @default(0) @map("typed_count")
   model            String?
   promptVersion    String?               @map("prompt_version")
   runId            String?               @map("run_id")

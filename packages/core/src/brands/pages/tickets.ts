@@ -8,17 +8,23 @@ import { brandTeamTag } from "../../cache/tags";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
+import { countOnceToday } from "../_utils/daily-count";
 import { holdBoundedCompanyWork } from "../billing/hold-company-work";
 import { settleHold } from "../billing/holds";
 import { hasPersonalDetails } from "../problems/_utils/personal-details";
 import { withTeamLocked } from "../team/lock-team";
-import { type Ticket, ticketSubjects } from "./ticket-subjects";
+import { type Ticket, ticketSubjects, typedQuestions } from "./ticket-subjects";
 
 const IMPORT_MICROS = 20_000;
 
 const MATCH_LIMIT = 100;
-/** One that broke can be tried again after this long, and one that worked the next day. */
+/** One that broke can be tried again after this long, and a file that worked the next day. */
 const READING_MINUTES = 2;
+/** Far more than anyone types for real. */
+const MAX_DAILY_TYPED = 10;
+
+/** A help desk's export, or questions someone typed, one on each line. */
+type Asked = { csv: string } | { questions: string };
 
 async function pageLanguage(tx: TransactionClient, { organizationId, userId }: BrandActor) {
   const site = await tx.brandSite.findUnique({
@@ -28,16 +34,17 @@ async function pageLanguage(tx: TransactionClient, { organizationId, userId }: B
       organization: { members: { some: { role: { in: ["admin", "owner"] }, userId } } },
       organizationId,
       removedAt: null,
-      state: "ready",
+      state: { in: ["draft", "found", "ready"] },
     },
   });
 
   return site?.languages[0];
 }
 
-async function reserveImport(actor: BrandActor) {
+async function reserveImport(actor: BrandActor, isTyped: boolean) {
   const { organizationId } = actor;
-  const identifier = `brand-tickets:${organizationId}`;
+  // Typed questions add to what's counted, so a file sent the same day doesn't stop them.
+  const identifier = `brand-${isTyped ? "questions-read" : "tickets"}:${organizationId}`;
 
   return withTeamLocked(organizationId, async (tx) => {
     const language = await pageLanguage(tx, actor);
@@ -46,7 +53,16 @@ async function reserveImport(actor: BrandActor) {
       return { status: "notFound" as const };
     }
 
-    if (await tx.verification.findFirst({ where: { expiresAt: { gt: new Date() }, identifier } })) {
+    const isTaken = await tx.verification.findFirst({
+      where: { expiresAt: { gt: new Date() }, identifier },
+    });
+
+    const isLimited =
+      isTaken ||
+      (isTyped &&
+        !(await countOnceToday(tx, { key: typedKey(organizationId), limit: MAX_DAILY_TYPED })));
+
+    if (isLimited) {
       return { status: "limited" as const };
     }
 
@@ -67,6 +83,10 @@ async function reserveImport(actor: BrandActor) {
 
     return { importId, language, problems, status: "ready" as const };
   });
+}
+
+function typedKey(organizationId: string): string {
+  return `brand-questions:${organizationId}`;
 }
 
 type Groups = Awaited<ReturnType<typeof groupBrandTickets>>["data"]["groups"];
@@ -108,30 +128,29 @@ function countProblems({
 }
 
 /**
- * Counts what customers ask from a help desk's export, before paying. The file is read here and
- * dropped: only problems in general words and their counts stay. A later file's counts replace the
- * earlier one's, since two exports usually share tickets. `read` of `total` is how many it looked at.
+ * Counts what customers ask, before paying. What's sent is read here and dropped: only problems in
+ * general words and their counts stay. A later file's counts replace the earlier one's, since two
+ * exports usually share tickets, unless there's nothing in it. Typed questions add to them and stay.
+ * `read` of `total` is how many it looked at.
  */
 export async function importBrandTickets({
-  csv,
   organizationId: id,
-}: {
-  csv: string;
-  organizationId?: string;
-}) {
+  ...asked
+}: Asked & { organizationId?: string }) {
   const actor = await getBrandActor({ organizationId: id, role: "admin" });
 
   if (actor.status !== "ready") {
     return actor;
   }
 
-  const sample = ticketSubjects(csv);
+  const isTyped = "questions" in asked;
+  const sample = isTyped ? typedQuestions(asked.questions) : ticketSubjects(asked.csv);
 
   if (!sample) {
     return { status: "invalid" as const };
   }
 
-  const admission = await reserveImport(actor);
+  const admission = await reserveImport(actor, isTyped);
 
   if (admission.status !== "ready") {
     return admission;
@@ -161,14 +180,17 @@ export async function importBrandTickets({
     }
 
     await tx.verification.updateMany({
-      data: { expiresAt: new Date(Date.now() + MS_PER_DAY) },
+      data: { expiresAt: new Date(Date.now() + (isTyped ? 0 : MS_PER_DAY)) },
       where: { id: importId },
     });
 
-    await tx.brandProblem.updateMany({
-      data: { ticketCount: 0 },
-      where: { language, organizationId, ticketCount: { gt: 0 } },
-    });
+    if (!isTyped && counts.size > 0) {
+      await tx.$executeRaw`
+        UPDATE brand_problems SET ticket_count = typed_count
+        WHERE organization_id = ${organizationId}::uuid AND language = ${language}
+          AND ticket_count > typed_count
+      `;
+    }
 
     const selected = await Promise.all(
       [...counts].map(([identityKey, { title, count }]) => {
@@ -182,9 +204,13 @@ export async function importBrandTickets({
             summary: title,
             ticketCount: count,
             title,
+            typedCount: isTyped ? count : 0,
           },
           select: { id: true, identityKey: true, title: true },
-          update: { ticketCount: count },
+          update: {
+            ticketCount: { increment: count },
+            ...(isTyped && { typedCount: { increment: count } }),
+          },
           where: { organizationLanguageIdentity: key },
         });
       }),

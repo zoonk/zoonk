@@ -1,4 +1,4 @@
-import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
+import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -141,37 +141,6 @@ export function CompanyPageStep({
       <span className="flex size-5 shrink-0 items-center justify-center">{mark ?? waiting}</span>
       <span className={cn("truncate", !current && "text-muted-foreground")}>{children}</span>
     </li>
-  );
-}
-
-/** The page while it's being made: what it's made of shows where its first course will be. */
-export function CompanyPageInProgress({
-  bar,
-  children,
-  mark,
-  notice,
-  title,
-  ...props
-}: Omit<ComponentProps<typeof CompanyPage>, "title"> & {
-  /** Who can see the page. Its owner reads it with no bar. */
-  bar?: ReactNode;
-  mark: ReactNode;
-  /** What stopped it, when something did. */
-  notice?: ReactNode;
-  title: ReactNode;
-}) {
-  return (
-    <CompanyPage {...props}>
-      {bar && <PrivatePageBar>{bar}</PrivatePageBar>}
-      <CompanyPageHeader aria-hidden="true" />
-      <CompanyPageMain>
-        <CompanyPageOpening mark={mark}>
-          <CompanyPageTitle>{title}</CompanyPageTitle>
-        </CompanyPageOpening>
-        {notice}
-        <CompanyPageCoursesRoom>{children}</CompanyPageCoursesRoom>
-      </CompanyPageMain>
-    </CompanyPage>
   );
 }
 

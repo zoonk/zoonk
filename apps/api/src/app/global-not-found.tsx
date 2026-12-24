@@ -1,4 +1,4 @@
-import { AuthMain } from "@/components/auth-frame";
+import { AuthMain } from "@/components/auth-main";
 import { OpenZoonkScreen } from "@/components/open-zoonk-screen";
 import { getBrowserLocale } from "@/i18n/locale";
 import { PendingLinkScript } from "@zoonk/ui/components/head-scripts";

@@ -89,7 +89,7 @@
     },
     "/companies/{company}": {
       "get": {
-        "description": "The company this connection works for: its page's address, languages, color, plan and the changes waiting for approval. Start here. Approving, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
+        "description": "The company this connection works for: its page's address, whether everyone can open it, languages, color, plan and the changes waiting for approval. Start here. Approving, going live, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
         "operationId": "get_company",
         "security": [
           {
@@ -143,6 +143,10 @@
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                       "description": "The Organization id, to change name, website, description"
                     },
+                    "isLive": {
+                      "type": "boolean",
+                      "description": "false: only the company's team can open its page, until an owner shows it to everyone at links.live"
+                    },
                     "languages": {
                       "type": "array",
                       "items": {
@@ -168,6 +172,18 @@
                           "format": "uri",
                           "description": "Use the company's own address"
                         },
+                        "live": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Where an owner shows the page to everyone. Null once it's live"
+                        },
                         "people": {
                           "type": "string",
                           "format": "uri",
@@ -188,6 +204,7 @@
                         "billing",
                         "changes",
                         "domain",
+                        "live",
                         "people",
                         "team",
                         "tools"
@@ -242,6 +259,7 @@
                     "color",
                     "description",
                     "id",
+                    "isLive",
                     "languages",
                     "links",
                     "name",

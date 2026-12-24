@@ -25,6 +25,11 @@ export function useAddDocument() {
           ? t("We can’t open that address. Check it and try again.")
           : undefined,
       limited,
+      setupFull: t({
+        description:
+          "When a company that is still setting up its academy adds more files or websites than we read before it goes live.",
+        message: "That’s plenty for a good start. You can add more once your academy is live.",
+      }),
       subscriptionNeeded: t("Subscribe to teach from your own files and folders too."),
     };
 

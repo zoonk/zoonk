@@ -1,12 +1,9 @@
 import "server-only";
 import { type OwedBillNotice } from "@zoonk/core/brands/billing/bill-notices";
-import { MailerError, sendEmail } from "@zoonk/mailer";
 import { formatPrice } from "@zoonk/utils/currency";
-import { escapeHtml } from "@zoonk/utils/escape-html";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
-
-type Words = { body: string; open: string; title: string };
+import { type OwnersEmail, sendToOwners } from "./owners-email";
 
 function formatDay(value: string, locale: string): string {
   return new Intl.DateTimeFormat(getFormattingLocale(locale), {
@@ -16,7 +13,7 @@ function formatDay(value: string, locale: string): string {
   }).format(new Date(value));
 }
 
-async function writeNotice(notice: OwedBillNotice): Promise<Words> {
+async function writeNotice(notice: OwedBillNotice): Promise<OwnersEmail> {
   const { company, kind, locale } = notice;
   const t = await getExtracted({ locale });
 
@@ -28,7 +25,7 @@ async function writeNotice(notice: OwedBillNotice): Promise<Words> {
     message: "Open billing",
   });
 
-  const text: Record<OwedBillNotice["kind"], Omit<Words, "open">> = {
+  const text: Record<OwedBillNotice["kind"], Omit<OwnersEmail, "open">> = {
     limitNear: {
       body: t({
         description:
@@ -86,31 +83,7 @@ async function writeNotice(notice: OwedBillNotice): Promise<Words> {
   return { ...text[kind], open };
 }
 
-function render({ body, open, title }: Words, url: string): string {
-  const button =
-    "display:inline-block;padding:10px 18px;line-height:24px;border-radius:10px;background:#18181b;color:#fafafa;text-decoration:none;font-weight:600";
-
-  return `<div style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#18181b;max-width:560px"><h1 style="font-size:20px;font-weight:600;margin:0 0 8px">${escapeHtml(title)}</h1><p style="margin:0 0 20px">${escapeHtml(body)}</p><p style="margin:0"><a href="${escapeHtml(url)}" style="${button}">${escapeHtml(open)}</a></p></div>`;
-}
-
-/**
- * `refused`: no owner got it. An unknown answer may already be in an inbox, so it counts as sent.
- */
 export async function sendBillNotice(notice: OwedBillNotice): Promise<"refused" | "sent"> {
   const words = await writeNotice(notice);
-
-  const results = await Promise.all(
-    notice.owners.map((to) =>
-      sendEmail({
-        htmlBody: render(words, notice.billingUrl),
-        subject: words.title,
-        textBody: [words.title, words.body, `${words.open}: ${notice.billingUrl}`].join("\n\n"),
-        to,
-      }),
-    ),
-  );
-
-  return results.length > 0 && results.every(({ error }) => error instanceof MailerError)
-    ? "refused"
-    : "sent";
+  return sendToOwners({ owners: notice.owners, url: notice.billingUrl, words });
 }

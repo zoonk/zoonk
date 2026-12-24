@@ -10,7 +10,6 @@ import { publicAgentFor } from "../../library/sources/_utils/public-url";
 import { type GithubFolder, toGithubFolder } from "./_utils/document-address";
 import { type DocumentPage, toTextPage } from "./_utils/document-page";
 import { withoutTranslations } from "./_utils/translations";
-import { MAX_DOCUMENT_PAGES } from "./contract";
 
 const DEADLINE_MS = 240_000;
 /** Unpacked. A repository past this is mostly pictures or data, and its docs may never come up. */
@@ -52,9 +51,11 @@ function isDoc({ file, folder }: { file: string; folder: GithubFolder }): boolea
 async function readArchive({
   body,
   folder,
+  maxPages,
 }: {
   body: Readable;
   folder: GithubFolder;
+  maxPages: number;
 }): Promise<{ found: number; pages: DocumentPage[] }> {
   const { extract } = await import("tar-stream");
   const archive = extract();
@@ -78,7 +79,7 @@ async function readArchive({
       if (wanted && isDoc({ file, folder })) {
         found += 1;
 
-        const hasRoom = pages.length < MAX_DOCUMENT_PAGES && kept + size <= MAX_KEPT_BYTES;
+        const hasRoom = pages.length < maxPages && kept + size <= MAX_KEPT_BYTES;
 
         const page = hasRoom
           ? toTextPage({
@@ -110,10 +111,12 @@ async function readArchive({
  */
 export async function readGithubFolder({
   language,
+  maxPages,
   url,
 }: {
   /** The company's own: a page's translations are left out. */
   language: string;
+  maxPages: number;
   url: string;
 }): Promise<FolderReading> {
   const folder = toGithubFolder(url);
@@ -142,7 +145,7 @@ export async function readGithubFolder({
   }
 
   const body = Readable.fromWeb(response.body);
-  const { data, error } = await safeAsync(() => readArchive({ body, folder }));
+  const { data, error } = await safeAsync(() => readArchive({ body, folder, maxPages }));
 
   if (error) {
     body.destroy();

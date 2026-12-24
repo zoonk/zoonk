@@ -1,14 +1,17 @@
+import { randomUUID } from "node:crypto";
 import { del } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { type BrandSite, prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { subscribe } from "../../_test-utils/company-world";
+import { SETUP_LIMITS } from "../_utils/setup";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { claimWebsiteSearch } from "../websites/website-searches";
 import { addDocumentAddress, addDocumentFile } from "./add-brand-document";
+import { finishDocumentReading, startDocumentReading } from "./document-reading";
 import {
   getBrandDocument,
   listBrandDocuments,
@@ -16,8 +19,11 @@ import {
   skipUnreadPages,
 } from "./list-brand-documents";
 
-async function company({ isSubscribed = true }: { isSubscribed?: boolean } = {}) {
-  const world = await brandSiteFixture();
+async function company({
+  isSubscribed = true,
+  state = "ready",
+}: { isSubscribed?: boolean; state?: BrandSite["state"] } = {}) {
+  const world = await brandSiteFixture({ site: { state } });
   const organizationId = world.organization.id;
 
   if (isSubscribed) {
@@ -99,6 +105,72 @@ describe("two tabs adding one address", () => {
   });
 });
 
+describe("a company setting up its academy", () => {
+  it("has its files, folders and websites read before it pays, up to a limit no way in gets past", async () => {
+    const { organizationId } = await company({ isSubscribed: false, state: "found" });
+    const pathnames = Array.from({ length: 4 }, () => toPathname(organizationId));
+
+    keepPrivateBlobsInMemory(
+      Object.fromEntries(
+        pathnames.map((pathname) => [
+          pathname,
+          { bytes: new Uint8Array([1]), contentType: "application/pdf" },
+        ]),
+      ),
+    );
+
+    const addFile = (pathname = "") =>
+      addDocumentFile({
+        input: { fileName: "Care guide.pdf", pathname, use: "product" },
+        organizationId,
+      });
+
+    const addAddress = (url: string) =>
+      addDocumentAddress({ input: { url, use: "product" }, organizationId });
+
+    await expect(addAddress("github.com/halden/docs")).resolves.toMatchObject({ status: "added" });
+    await expect(addFile(pathnames[0])).resolves.toMatchObject({ status: "added" });
+
+    await prisma.brandDocument.createMany({
+      data: Array.from({ length: SETUP_LIMITS.sources - 3 }, (_, index) => ({
+        // One they took out counts too.
+        archivedAt: index === 0 ? new Date() : null,
+        organizationId,
+        origin: "upload" as const,
+        title: "Old.pdf",
+      })),
+    });
+
+    // One place is left, and two files are sent for it at once.
+    const last = await Promise.all([addFile(pathnames[1]), addFile(pathnames[2])]);
+
+    expect(last.map(({ status }) => status).toSorted()).toStrictEqual(["added", "setupFull"]);
+
+    // The one refused doesn't stay in storage.
+    expect(del).toHaveBeenCalledOnce();
+
+    await expect(addAddress("help.halden.example")).resolves.toStrictEqual({ status: "setupFull" });
+
+    await expect(
+      publishBrandChanges({
+        input: {
+          fixes: [
+            {
+              changes: [{ create: { url: "https://help.halden.example" }, model: "BrandDocument" }],
+            },
+          ],
+        },
+        organizationId,
+      }),
+    ).resolves.toMatchObject({ status: "invalid" });
+
+    // Live, more of it takes a plan.
+    await prisma.brandSite.update({ data: { state: "ready" }, where: { organizationId } });
+
+    await expect(addFile(pathnames[3])).resolves.toStrictEqual({ status: "subscriptionNeeded" });
+  });
+});
+
 describe("a company that doesn't pay yet", () => {
   it("connects its other websites, a few a day, and nothing else", async () => {
     const { organizationId } = await company({ isSubscribed: false });
@@ -122,6 +194,25 @@ describe("a company that doesn't pay yet", () => {
     await expect(readDocumentAgain({ documentId, organizationId })).resolves.toStrictEqual({
       status: "limited",
     });
+  });
+
+  it("asks for one to be read again only so often while it sets up at our cost", async () => {
+    const { organizationId } = await company({ isSubscribed: false, state: "draft" });
+
+    const added = await addDocumentAddress({
+      input: { url: ADDRESS, use: "culture" },
+      organizationId,
+    });
+
+    const documentId = added.status === "added" ? added.documentId : "";
+
+    const asked = await Promise.all(
+      Array.from({ length: SETUP_LIMITS.rereadsADay + 2 }, () =>
+        readDocumentAgain({ documentId, organizationId }),
+      ),
+    );
+
+    expect(asked.filter(({ status }) => status === "limited")).toHaveLength(2);
   });
 
   it("gets no more searches from asking for them at once", async () => {
@@ -270,6 +361,50 @@ describe("a company's Docs", () => {
     await expect(
       readDocumentAgain({ documentId, organizationId: other.organizationId }),
     ).resolves.toStrictEqual({ status: "subscriptionNeeded" });
+  });
+
+  it("read a file once, however often it's taken out and put back or asked for", async () => {
+    const { organizationId, user } = await company();
+
+    const { id } = await prisma.brandDocument.create({
+      data: { organizationId, origin: "upload", title: "Scan.pdf", url: "scan.pdf" },
+    });
+
+    const takeOutAndPutBack = async () => {
+      const removed = await publishBrandChanges({
+        input: { fixes: [{ changes: [{ archive: true, id, model: "BrandDocument" }] }] },
+        organizationId,
+      });
+
+      await expect(
+        undoBrandChanges({
+          input: { batchId: "batchId" in removed ? removed.batchId : "" },
+          organizationId,
+        }),
+      ).resolves.toMatchObject({ status: "published" });
+    };
+
+    // Taken out before it was read, so it still has to be.
+    await takeOutAndPutBack();
+
+    await expect(readingsOwedTo(user.id)).resolves.toHaveLength(1);
+
+    const runs = [randomUUID(), randomUUID()] as const;
+
+    await expect(startDocumentReading({ documentId: id, runId: runs[0] })).resolves.not.toBeNull();
+
+    await finishDocumentReading({
+      documentId: id,
+      outcome: { found: 1, gone: [], status: "read" },
+      runId: runs[0],
+    });
+
+    await expect(startDocumentReading({ documentId: id, runId: runs[1] })).resolves.toBeNull();
+
+    await prisma.followUp.deleteMany({ where: { userId: user.id } });
+    await takeOutAndPutBack();
+
+    await expect(readingsOwedTo(user.id)).resolves.toStrictEqual([]);
   });
 
   it("lose a document its team takes out, and an undo has it read again", async () => {

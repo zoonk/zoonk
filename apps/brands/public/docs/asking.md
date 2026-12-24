@@ -32,4 +32,4 @@ It prepares every change, and [a person approves it](/docs/approving). Your bill
 
 ## What it won't do
 
-Approving, subscribing, canceling, your card, inviting people, showing that a website is yours, using your own domain and exporting people stay with a person. Ask, and your AI gives you the page where you do it.
+Approving, showing your academy to everyone, subscribing, canceling, your card, inviting people, showing that a website is yours, using your own domain and exporting people stay with a person. Ask, and your AI gives you the page where you do it.

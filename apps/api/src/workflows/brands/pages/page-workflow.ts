@@ -9,11 +9,13 @@ import {
   assessPageStep,
   beginPageStep,
   closePageStep,
+  describeCompanyStep,
   findPageProductsStep,
   findProductsAgainStep,
   publishPageStep,
   publishTranslatedPageStep,
   readSiteAgainStep,
+  saveFoundCompanyStep,
   searchPageStep,
   swapProductsStep,
   translatePageStep,
@@ -24,40 +26,49 @@ type Reading = Parameters<typeof findPageProductsStep>[0];
 /** One page in one language, before its courses. */
 const PAGE_MICROS = 30_000;
 
-/** Whether the page is up. A site that names no product is looked for once more through search. */
-async function readProducts(input: Reading, searched: boolean): Promise<boolean> {
-  const assessment = await deliverCourseContent(assessPageStep(input));
-
-  if (!assessment) {
-    return false;
-  }
-
-  const reading = { ...input, ...assessment };
-  const found = await findPageProductsStep(reading);
-
-  if (found.products.length === 0 && !searched) {
-    const more = await searchPageStep({
-      domain: input.site.domain,
-      holdId: input.holdId,
-      runId: input.runId,
-    });
-
-    if (more) {
-      const pages = [input.site.pages, more.pages].join("\n");
-      return readProducts({ ...reading, site: { ...input.site, pages } }, true);
-    }
-  }
-
-  return deliverCourseContent(publishPageStep({ ...reading, ...found }));
-}
-
 type Run = PageJob & { holdId: string | null; runId: string };
 
-async function makePage({ holdId, ...run }: Run): Promise<boolean> {
+/** What the website offers. One that names no product is searched for once more. */
+async function findProducts(input: Reading, searched: boolean) {
+  const found = await findPageProductsStep(input);
+
+  if (found.products.length > 0 || searched) {
+    return { ...input, ...found };
+  }
+
+  const { holdId, runId, site } = input;
+  const more = await searchPageStep({ domain: site.domain, holdId, runId });
+
+  const reading = more
+    ? { ...input, site: { ...site, pages: [site.pages, more.pages].join("\n") } }
+    : input;
+
+  return { ...reading, ...(more ? await findPageProductsStep(reading) : found) };
+}
+
+/** Understands the company and stops, for whoever typed its website to check. */
+async function findCompany(
+  input: Parameters<typeof findProducts>[0] & { kind: string },
+  searched: boolean,
+): Promise<void> {
+  const [company, found] = await Promise.all([
+    describeCompanyStep(input),
+    findProducts(input, searched),
+  ]);
+
+  const { kind } = input;
+
+  if (await deliverCourseContent(saveFoundCompanyStep({ ...found, company, kind }))) {
+    await deliverCourseContent(saveBrandLogoStep(input.organizationId));
+  }
+}
+
+/** Whether a page is up now, or a company waits for its people to go on. Null when neither. */
+async function readWebsite({ holdId, ...run }: Run): Promise<"company" | "page" | null> {
   const start = await deliverCourseContent(beginPageStep(run));
 
   if (!start) {
-    return false;
+    return null;
   }
 
   const site =
@@ -65,10 +76,25 @@ async function makePage({ holdId, ...run }: Run): Promise<boolean> {
 
   if (!site) {
     await deliverCourseContent(closePageStep({ ...run, state: "unreadable" }));
-    return false;
+    return null;
   }
 
-  return readProducts({ ...run, holdId, site }, !start.site);
+  const assessment = await deliverCourseContent(assessPageStep({ ...run, holdId, site }));
+
+  if (!assessment) {
+    return null;
+  }
+
+  const reading = { ...run, ...assessment, holdId, site };
+  const searched = !start.site;
+
+  if (start.stopsAtCompany) {
+    await findCompany(reading, searched);
+    return "company";
+  }
+
+  const page = { ...(await findProducts(reading, searched)), kind: assessment.kind };
+  return (await deliverCourseContent(publishPageStep(page))) ? "page" : null;
 }
 
 /** A page that's up already gets one more language. Whether it did. */
@@ -80,6 +106,12 @@ async function addLanguage({ holdId, ...run }: Run): Promise<boolean> {
   }
 
   return translated !== null;
+}
+
+/** Whether a page is up, new or in one more language. */
+async function makePage(run: Run): Promise<boolean> {
+  const read = await readWebsite(run);
+  return read === "page" || (read === null && (await addLanguage(run)));
 }
 
 /** A page that's up keeps what it has until its products are found again. Whether they were. */
@@ -103,9 +135,7 @@ export async function brandPageWorkflow(job: PageJob) {
   const run = { ...job, holdId, runId };
 
   try {
-    const isReady = job.again
-      ? await remakePage(run)
-      : (await makePage(run)) || (await addLanguage(run));
+    const isReady = job.again ? await remakePage(run) : await makePage(run);
 
     if (isReady) {
       await settleEach({

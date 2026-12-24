@@ -6,6 +6,7 @@ import { moveBill } from "../billing/move-bill";
 import { endConnections } from "../connections/_utils/end-connections";
 import { oweDomain } from "../domains/lifecycle";
 import { lockTeam } from "../team/lock-team";
+import { bringSetupBack, deleteSetup, putSetupAway } from "../team/setup-content";
 import { deleteTeamContent, moveTeamContent } from "../team/team-content";
 import { dropTeamWebsites } from "../websites/drop-proofs";
 
@@ -67,7 +68,8 @@ async function hideTeam(
  * Meant to stay with the page, for whoever runs it next: its products, the public courses this team
  * never changed, documents
  * for customers with their files but no website on another domain, job openings, what people asked for with how many asked, and
- * everyone's plans.
+ * everyone's plans. A page that never went live has shown nobody any of it, so what the team gave it
+ * leaves with them (`putSetupAway`).
  */
 async function endTeam(tx: TransactionClient, handover: Handover): Promise<FormerTeam> {
   const { organizationId } = handover;
@@ -89,6 +91,11 @@ async function endTeam(tx: TransactionClient, handover: Handover): Promise<Forme
   await takeTeamWordsOff(tx, organizationId);
 
   await dropTeamWebsites(tx, organizationId);
+  const { state } = await tx.brandSite.findUniqueOrThrow({ where: { organizationId } });
+
+  // Once its websites count as nobody's, so no proof leaves with them.
+  const setupTags = state === "ready" ? [] : await putSetupAway(tx, move);
+
   const domain = await oweDomain(tx, organizationId);
   const planEnded = await moveBill(tx, move);
   await tx.brandSite.update({ data: { toolsSeeTeam: false }, where: { organizationId } });
@@ -97,7 +104,13 @@ async function endTeam(tx: TransactionClient, handover: Handover): Promise<Forme
   await putAgreementsAway(tx, { hiddenId, organizationId });
   const tags = await moveTeamContent(tx, { ...move, hides: true });
 
-  return { domain, emails: team.map(({ user }) => user.email), hiddenId, planEnded, tags };
+  return {
+    domain,
+    emails: team.map(({ user }) => user.email),
+    hiddenId,
+    planEnded,
+    tags: [...setupTags, ...tags],
+  };
 }
 
 type Kept = { hiddenId: string; organizationId: string };
@@ -152,16 +165,21 @@ export async function returnToTeam(
 ): Promise<string[]> {
   await tx.brandHandover.update({ data: { undoneAt: new Date() }, where: { hiddenId } });
   await bringAgreementsBack(tx, { hiddenId, organizationId });
-  return moveTeamContent(tx, { from: hiddenId, hides: false, to: organizationId });
+  const setupTags = await bringSetupBack(tx, { from: hiddenId, to: organizationId });
+
+  const tags = await moveTeamContent(tx, { from: hiddenId, hides: false, to: organizationId });
+
+  return [...setupTags, ...tags];
 }
 
 /** Deletes for good what a hidden company still keeps. Its bills stay. */
 export async function deleteHidden(tx: TransactionClient, hiddenId: string) {
   const deleted = await deleteTeamContent(tx, hiddenId);
+  const files = await deleteSetup(tx, hiddenId);
   await tx.brandHandoverPerson.deleteMany({ where: { handover: { hiddenId } } });
   await tx.brandHandoverAgreement.deleteMany({ where: { handover: { hiddenId } } });
   await tx.brandHandover.update({ data: { sweptAt: new Date() }, where: { hiddenId } });
-  return deleted;
+  return { ...deleted, files: [...deleted.files, ...files] };
 }
 
 /**
@@ -196,7 +214,13 @@ export async function giveBrandPage(
   });
 
   await tx.brandSite.update({
-    data: { claimProof: proof, claimedAt: new Date() },
+    // Its new owners are written to about their own setup.
+    data: {
+      academyMailedAt: null,
+      claimProof: proof,
+      claimedAt: new Date(),
+      setupRemindedAt: null,
+    },
     where: { organizationId },
   });
 

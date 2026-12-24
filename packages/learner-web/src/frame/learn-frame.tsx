@@ -75,9 +75,12 @@ function LearnFrameProviders({ children }: { children: React.ReactNode }) {
  * load paints it with the page. The static shell and every prefetch draw the neutral look until then.
  */
 export function LearnFrame({
+  bar,
   children,
   visitor,
 }: {
+  /** Over every page, such as while a company's academy isn't live yet. */
+  bar?: React.ReactNode;
   children: React.ReactNode;
   visitor: FrameVisitor;
 }) {
@@ -88,6 +91,7 @@ export function LearnFrame({
         <LearnAppSidebar tabs={<LearnSideTabs />} visitorStart={visitor.start} />
 
         <LearnShellContent className={FRAME_BAR_VAR_CLASS}>
+          {bar}
           <UsageDataNotice className={FRAME_COLUMN_CLASS} />
           <LearnTopBar visitor={visitor.bar} />
           <LearnFrameMain>{children}</LearnFrameMain>

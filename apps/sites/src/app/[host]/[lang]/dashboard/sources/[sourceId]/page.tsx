@@ -123,7 +123,7 @@ async function WebsiteState({
     ) : null;
   }
 
-  return canProve && domain ? (
+  return canProve && website && domain ? (
     <PageSection>
       <PageSectionTitle>
         {t({
@@ -133,7 +133,7 @@ async function WebsiteState({
           message: "Show it’s yours",
         })}
       </PageSectionTitle>
-      <ProveWebsite documentId={id} domain={domain} />
+      <ProveWebsite documentId={id} domain={domain} isHosted={website.isHosted} />
     </PageSection>
   ) : null;
 }

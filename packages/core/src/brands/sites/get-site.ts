@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { BRAND_LIST_CACHE_TAG, brandTeamTag, siteHostTag, siteTag } from "../../cache/tags";
 import { checkBrandPreview } from "../pages/preview";
 import { siteAddress } from "./host";
+import { isPrivateSite } from "./private-site";
 import { PREVIEW_COOKIE, PREVIEW_HEADER, requestSiteHost } from "./request";
 import { findBrandSubscription } from "./subscription";
 
@@ -24,14 +25,7 @@ async function lookup(hostname: string) {
     select: {
       brandDomain: { select: { hostname: true, id: true, verifiedAt: true } },
       brandSite: {
-        select: {
-          claimedAt: true,
-          color: true,
-          languages: true,
-          removedAt: true,
-          siteKind: true,
-          state: true,
-        },
+        select: { claimedAt: true, color: true, languages: true, removedAt: true, state: true },
       },
       domain: true,
       id: true,
@@ -87,8 +81,6 @@ async function activeSite(hostname: string, row: SiteRow | null) {
     logo: row.logo,
     name: row.name,
     organizationId: row.id,
-    /** The website was read, while the page is still being written from it. */
-    siteRead: Boolean(row.brandSite.siteKind),
     slug: row.slug,
     state: row.brandSite.state,
     subscribed: Boolean(subscription),
@@ -102,7 +94,11 @@ type Site = Awaited<ReturnType<typeof activeSite>>;
 export type LiveSite = NonNullable<Site>;
 
 async function visible(site: Site, request?: Headers) {
-  if (!site || site.claimed) {
+  if (!site || isPrivateSite(site)) {
+    return null;
+  }
+
+  if (site.claimed) {
     return site;
   }
 
@@ -124,6 +120,22 @@ async function visible(site: Site, request?: Headers) {
 
 export async function findLiveSite(hostname: string, request?: Headers) {
   return visible(await activeSite(hostname, await lookup(hostname)), request);
+}
+
+/**
+ * A team works at its zoonk.app address, so before it goes live its own domain answers nobody: a
+ * login there only says who someone is, never that they're on the team.
+ */
+async function forTeam(site: Site, request?: Headers) {
+  return site && isPrivateSite(site) && !site.custom ? site : visible(site, request);
+}
+
+/**
+ * The same, with a company that hasn't gone live yet too, for the team's own screens and their
+ * sign-in. Whoever calls it checks that the person is on the team before showing what's inside.
+ */
+export async function findTeamSite(hostname: string, request?: Headers) {
+  return forTeam(await activeSite(hostname, await lookup(hostname)), request);
 }
 
 async function readSite(hostname: string) {
@@ -151,6 +163,14 @@ export async function getRequestSite() {
   return host ? getSite(host, request) : null;
 }
 
+/** `findTeamSite` for the request's own host, from the cached read. */
+export async function getRequestTeamSite() {
+  "use cache: private";
+  const request = await headers();
+  const address = siteAddress(requestSiteHost(request) ?? "");
+  return forTeam(address ? await readSite(address.hostname) : null, request);
+}
+
 export async function getSitePage({
   organizationId,
   language,
@@ -166,7 +186,11 @@ export async function getSitePage({
     select: { createdAt: true, example: true, line: true, productLines: true },
     where: {
       organization: {
-        brandSite: { languages: { has: language }, removedAt: null, state: "ready" },
+        brandSite: {
+          languages: { has: language },
+          removedAt: null,
+          state: { in: ["draft", "ready"] },
+        },
       },
       organizationLanguage: { language, organizationId },
     },

@@ -1721,6 +1721,12 @@ msgctxt "FxEDDu"
 msgid "Band {score}"
 msgstr "Punteggio {score}"
 
+#: src/_utils/use-share-link.ts
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "zU_q1N"
+msgid "Link copied"
+msgstr "Link copiato"
+
 #. [skill-status] A status indicating that the learner is currently acquiring the skill.
 #: src/_utils/use-state-label.ts
 msgctxt "BkpBqH"
@@ -7271,12 +7277,6 @@ msgstr "Creare mappe rientra nel limite delle lezioni gratuite."
 msgctxt "Q3GPLT"
 msgid "Create all"
 msgstr "Creale tutte"
-
-#: src/mind-maps/own-map-controls.tsx
-#: src/plan/use-share-plan.ts
-msgctxt "zU_q1N"
-msgid "Link copied"
-msgstr "Link copiato"
 
 #: src/mind-maps/own-map-controls.tsx
 msgctxt "Uc2GWH"

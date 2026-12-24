@@ -4,6 +4,7 @@ import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG, companyNameTag, siteTag } from "../../cache/tags";
 import { getAcademy } from "../academy/get-academy";
+import { isPrivateSite } from "../sites/private-site";
 import { siteUrl } from "../sites/site-url";
 import { toBrandCourse } from "./_utils/brand-course";
 import { type BrandProfile } from "./contract";
@@ -77,6 +78,13 @@ export async function getBrandProfile({
   const { brandSite, courses, id, name, products, slug } = brand;
 
   if (brandSite?.removedAt) {
+    return null;
+  }
+
+  if (
+    brandSite &&
+    isPrivateSite({ claimed: Boolean(brandSite.claimedAt), state: brandSite.state })
+  ) {
     return null;
   }
 
