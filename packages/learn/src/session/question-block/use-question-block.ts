@@ -4,9 +4,9 @@ import { useEffect, useEffectEvent, useReducer } from "react";
 import { useQuestionClock } from "../../_utils/use-activity-clock";
 import { type AnswerSender, getSentDurationMs } from "../../mistakes/drill/drill-types";
 import {
+  type QuestionsFinishOutcome,
   type StudyAnswerOutcome,
   type StudyBlockDetail,
-  type QuestionsFinishOutcome,
   type StudyQuestionAnswer,
 } from "../session-types";
 import {

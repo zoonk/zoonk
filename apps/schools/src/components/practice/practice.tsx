@@ -15,8 +15,8 @@ import {
 import { MomentHeader } from "@zoonk/learn/session/moment-header";
 import { QuestionBlock } from "@zoonk/learn/session/question-block/question-block";
 import {
-  type StudyAnswerOutcome,
   type QuestionsFinishOutcome,
+  type StudyAnswerOutcome,
 } from "@zoonk/learn/session/session-types";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
