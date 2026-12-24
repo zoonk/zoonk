@@ -8,6 +8,7 @@ import { seeGrades } from "../marks/see-grades";
 import { seeOwnTest } from "../marks/see-own-test";
 import { giveTest } from "./give-test";
 import { seeTestToTake } from "./own-test";
+import { seeTest } from "./see-test";
 import { shareTest, takeBackTest } from "./share-test";
 import { answerTest, handInTest, startTest } from "./take-test";
 
@@ -63,6 +64,11 @@ describe("sharing what a test gave", () => {
     ];
 
     expect(left).toMatchObject({ of: 3, waiting: 0 });
+
+    // Two of each student's three were left blank, and count for the class as they do on paper.
+    const { questions } = await ready(askSchool(seeTest, { assignmentId }));
+
+    expect(questions.map(({ of }) => of)).toStrictEqual([2, 2, 2]);
 
     const classSubjectId = school.subjectId("6A", "math");
 

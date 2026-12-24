@@ -13,7 +13,7 @@ import { getYoungestInClass, readClassToGive } from "../work/given-to";
 import { showQuestion } from "../work/show-question";
 import { readTest } from "./hold-test";
 import { sharingSchema, showSharing } from "./share-test";
-import { toTallied } from "./tallied-answer";
+import { listBlanks, toTallied } from "./tallied-answer";
 import { findMostMissed, scoreStudent, tallyQuestion, tallySkills, weighFirst } from "./tally-test";
 import { isLeftOver } from "./test-clock";
 import { TEST_WAYS } from "./test-rules";
@@ -165,7 +165,17 @@ export const seeTest = defineSchoolRead({
         : [];
     });
 
-    const tallies = questions.map((question) => tallyQuestion(question, answers));
+    // The year's first test asks each student only some of it on a screen.
+    const all = rules.isFirst
+      ? answers
+      : [
+          ...answers,
+          ...students.flatMap(({ enrollmentId }) =>
+            listBlanks({ answers, versions, work: latest.get(enrollmentId) }),
+          ),
+        ];
+
+    const tallies = questions.map((question) => tallyQuestion(question, all));
     const isAway = new Set(away.map(({ enrollmentId }) => enrollmentId));
 
     return {
@@ -216,7 +226,7 @@ export const seeTest = defineSchoolRead({
           ...skill,
           skillId,
           students: students.flatMap(({ enrollmentId, personId }) => {
-            const own = answers.filter(
+            const own = all.filter(
               (one) => one.enrollmentId === enrollmentId && ids.has(one.questionId),
             );
 

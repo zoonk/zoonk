@@ -119,7 +119,10 @@ export function ScanPanel({
 }) {
   const t = useExtracted();
   const waiting = useSyncExternalStore(subscribeToSheets, getWaitingSheets, getWaitingSheets);
-  const { asked, isAllRead, refused } = pile;
+  const { asked, isAllRead, read, refused } = pile;
+
+  // Somebody is away on most test days, so the way on doesn't wait for the last one.
+  const isMostRead = read.count >= read.of / 2 && read.count > 0;
 
   return (
     <div className="flex shrink-0 flex-col landscape:w-80 lg:landscape:w-96">
@@ -147,7 +150,7 @@ export function ScanPanel({
           </p>
         )}
       </main>
-      {isAllRead && !asked && (
+      {isMostRead && !asked && !progress.isReadingFile && (
         <TaskActionBar>
           <TaskActions>
             <EnterLink className="w-full" href={getTestPath(assignmentId)} link={SchoolLink}>
