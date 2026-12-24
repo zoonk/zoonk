@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { type Curriculum, type CurriculumFramework, type CurriculumItem } from "../curriculum";
+import titles from "./bncc-titles.json" with { type: "json" };
 
 const named = z.object({ id: z.string(), nome: z.string() });
 const statement = z.object({ codigo: z.string(), texto: z.string() });
@@ -7,16 +8,11 @@ const statement = z.object({ codigo: z.string(), texto: z.string() });
 const ids = z.array(z.string());
 const years = z.array(z.int());
 
-const computingSkill = statement.extend({
-  anos: years,
-  eixo: z.string(),
-  objetos_conhecimento: ids,
-});
+const computingSkill = statement.extend({ anos: years, eixo: z.string() });
 
 const primarySkill = statement.extend({
   anos: years,
   componente: z.string(),
-  objetos_conhecimento: ids,
   organizacao: z.object({
     eixo: z.string().optional(),
     pratica_linguagem: z.string().optional(),
@@ -44,7 +40,6 @@ export const bnccFilesSchema = z.object({
     habilidades_ef: z.array(computingSkill),
     habilidades_em: z.array(highComputing),
     objetivos_ei: z.array(earlyComputing),
-    objetos_conhecimento: z.array(named),
   }),
   early: z.object({ objetivos: z.array(earlyGoal) }),
   high: z.object({ contextos_organizacao: z.array(named), habilidades: z.array(highSkill) }),
@@ -56,7 +51,8 @@ export const bnccFilesSchema = z.object({
 });
 type BnccFiles = z.infer<typeof bnccFilesSchema>;
 
-type Leaf = Pick<CurriculumItem, "code" | "grades" | "shortTitle" | "subjects" | "text"> & {
+type Leaf = Pick<CurriculumItem, "grades" | "subjects" | "text"> & {
+  code: string;
   kind: string;
   parent: string | null;
 };
@@ -90,7 +86,6 @@ const SUBJECTS: Record<string, string[]> = {
 };
 
 const HIGH_SCHOOL = ["EM1", "EM2", "EM3"];
-const LONGEST_TITLE = 60;
 const CREDIT = "bncc.dev (mantido pela Profy)";
 
 function find<T>(record: Record<string, T>, key: string): T {
@@ -101,15 +96,6 @@ function find<T>(record: Record<string, T>, key: string): T {
   }
 
   return value;
-}
-
-/** The first "object of knowledge", without the list of details a long one carries. */
-function shortenObject(name: string | undefined): string | null {
-  if (!name || name.length <= LONGEST_TITLE) {
-    return name ?? null;
-  }
-
-  return name.split(/[:;(]/u, 1)[0]?.trim() ?? null;
 }
 
 function toNames(...lists: { id: string; nome: string }[][]): Record<string, string> {
@@ -148,7 +134,8 @@ function buildItems({
   const items = leaves.map((leaf) => ({
     ...shared,
     ...leaf,
-    id: leaf.code ?? "",
+    id: leaf.code,
+    shortTitle: find(titles, leaf.code),
     teachable: true,
   }));
 
@@ -162,7 +149,6 @@ function listEarlyChildhood({ early }: BnccFiles): Leaf[] {
       grades: [find(AGE_GROUPS, group)],
       kind: "objetivo de aprendizagem",
       parent: field,
-      shortTitle: null,
       subjects: find(SUBJECTS, field),
       text: texto,
     }),
@@ -170,18 +156,14 @@ function listEarlyChildhood({ early }: BnccFiles): Leaf[] {
 }
 
 function listPrimary({ primary }: BnccFiles): Leaf[] {
-  const names = toNames(primary.contextos_organizacao);
-
   return primary.habilidades.map((skill) => {
     const { eixo, pratica_linguagem: practice, unidade_tematica: unit } = skill.organizacao;
-    const [object = ""] = skill.objetos_conhecimento;
 
     return {
       code: skill.codigo,
       grades: skill.anos.map(String),
       kind: "habilidade",
       parent: practice ?? unit ?? eixo ?? null,
-      shortTitle: shortenObject(names[object]),
       subjects: find(SUBJECTS, skill.componente),
       text: skill.texto,
     };
@@ -194,14 +176,12 @@ function listHighSchool({ high }: BnccFiles): Leaf[] {
     grades: HIGH_SCHOOL,
     kind: "habilidade",
     parent: skill.campos_atuacao_social?.[0] ?? skill.competencias_especificas[0] ?? null,
-    shortTitle: null,
     subjects: find(SUBJECTS, skill.componente ?? skill.area),
     text: skill.texto,
   }));
 }
 
 function listComputing({ computing }: BnccFiles): Leaf[] {
-  const names = toNames(computing.objetos_conhecimento);
   const shared = { kind: "habilidade", subjects: ["computing"] };
 
   return [
@@ -210,7 +190,6 @@ function listComputing({ computing }: BnccFiles): Leaf[] {
       code: skill.codigo,
       grades: [find(AGE_GROUPS, skill.grupo_etario)],
       parent: skill.eixo,
-      shortTitle: null,
       text: skill.texto,
     })),
     ...computing.habilidades_ef.map((skill) => ({
@@ -218,7 +197,6 @@ function listComputing({ computing }: BnccFiles): Leaf[] {
       code: skill.codigo,
       grades: skill.anos.map(String),
       parent: skill.eixo,
-      shortTitle: shortenObject(names[skill.objetos_conhecimento[0] ?? ""]),
       text: skill.texto,
     })),
     ...computing.habilidades_em.map((skill) => ({
@@ -226,7 +204,6 @@ function listComputing({ computing }: BnccFiles): Leaf[] {
       code: skill.codigo,
       grades: HIGH_SCHOOL,
       parent: skill.competencia,
-      shortTitle: null,
       text: skill.texto,
     })),
   ];

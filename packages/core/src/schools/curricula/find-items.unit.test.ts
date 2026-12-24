@@ -161,3 +161,29 @@ describe("official items", () => {
     );
   });
 });
+
+describe("the titles we show beside BNCC codes", () => {
+  const items = [...(base?.items ?? []), ...(computing?.items ?? [])].filter(
+    ({ teachable }) => teachable,
+  );
+
+  it("fit on one line of a list", () => {
+    const long = items.filter(({ shortTitle }) => !shortTitle || shortTitle.length > 50);
+
+    expect(long.map(({ code }) => code)).toStrictEqual([]);
+  });
+
+  it("are never the same for two codes a teacher picks between", () => {
+    const listed = items.flatMap(({ code, grades, shortTitle, subjects }) =>
+      grades.flatMap((grade) =>
+        subjects.map((subject) => ({ code, key: `${grade} ${subject} ${shortTitle}` })),
+      ),
+    );
+
+    const alike = [...Map.groupBy(listed, ({ key }) => key).values()].filter(
+      ({ length }) => length > 1,
+    );
+
+    expect(alike).toStrictEqual([]);
+  });
+});
