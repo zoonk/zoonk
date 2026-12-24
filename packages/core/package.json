@@ -1,13 +1,4 @@
 {
-  "name": "@zoonk/core",
-  "private": true,
-  "type": "module",
-  "imports": {
-    "#regex-examples": {
-      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
-      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
-    }
-  },
   "exports": {
     "./ai-calls/fail-abandoned-calls": "./src/ai-calls/fail-abandoned-calls.ts",
     "./analytics/client": "./src/analytics/client.ts",
@@ -201,6 +192,7 @@
     "./certificates/certificate-contract": "./src/certificates/certificate-contract.ts",
     "./certificates/claim-course-certificate": "./src/certificates/claim-course-certificate.ts",
     "./certificates/get-public-certificate": "./src/certificates/get-public-certificate.ts",
+    "./certificates/issue-covered-certificates": "./src/certificates/issue-covered-certificates.ts",
     "./certificates/list-certificates": "./src/certificates/list-certificates.ts",
     "./certificates/mark-certificate-shown": "./src/certificates/mark-certificate-shown.ts",
     "./checkpoints/challenge-contract": "./src/checkpoints/challenge-contract.ts",
@@ -227,11 +219,11 @@
     "./content-fixes/status-labels": "./src/content-fixes/status-labels.ts",
     "./content-fixes/update-lessons-showing": "./src/content-fixes/update-lessons-showing.ts",
     "./content-fixes/withdraw-content-fix": "./src/content-fixes/withdraw-content-fix.ts",
+    "./contracts/change-contract": "./src/contracts/change-contract.ts",
     "./contracts/contract-file": "./src/contracts/contract-file.ts",
     "./contracts/contract-needs": "./src/contracts/contract-needs.ts",
     "./contracts/contract-proposal": "./src/contracts/contract-proposal.ts",
     "./contracts/contract-terms": "./src/contracts/contract-terms.ts",
-    "./contracts/change-contract": "./src/contracts/change-contract.ts",
     "./contracts/give-contract": "./src/contracts/give-contract.ts",
     "./contracts/shown-contract": "./src/contracts/shown-contract.ts",
     "./courses/count-catalog-courses": "./src/courses/count-catalog-courses.ts",
@@ -243,6 +235,7 @@
     "./courses/rename-course": "./src/courses/rename-course.ts",
     "./entitlements/contract": "./src/entitlements/contract.ts",
     "./entitlements/find-goal-start-limit": "./src/entitlements/find-goal-start-limit.ts",
+    "./entitlements/find-map-hold": "./src/entitlements/find-map-hold.ts",
     "./entitlements/get-allowance": "./src/entitlements/get-allowance.ts",
     "./entitlements/limits": "./src/entitlements/limits.ts",
     "./entitlements/plan-limits": "./src/entitlements/plan-limits.ts",
@@ -1174,11 +1167,6 @@
     "./teams/people/invite-again": "./src/teams/people/invite-again.ts",
     "./teams/people/list-people": "./src/teams/people/list-people.ts",
     "./teams/people/take-out": "./src/teams/people/take-out.ts",
-    "./teams/settings/history": "./src/teams/settings/history.ts",
-    "./teams/settings/history-kinds": "./src/teams/settings/history-kinds.ts",
-    "./teams/settings/notice": "./src/teams/settings/notice.ts",
-    "./teams/settings/own-notice": "./src/teams/settings/own-notice.ts",
-    "./teams/settings/roles": "./src/teams/settings/roles.ts",
     "./teams/results/files": "./src/teams/results/files.ts",
     "./teams/results/make-topics": "./src/teams/results/make-topics.ts",
     "./teams/results/see-home": "./src/teams/results/see-home.ts",
@@ -1187,6 +1175,16 @@
     "./teams/results/see-progress": "./src/teams/results/see-progress.ts",
     "./teams/results/see-results": "./src/teams/results/see-results.ts",
     "./teams/results/write-to-people": "./src/teams/results/write-to-people.ts",
+    "./teams/settings/history": "./src/teams/settings/history.ts",
+    "./teams/settings/history-kinds": "./src/teams/settings/history-kinds.ts",
+    "./teams/settings/notice": "./src/teams/settings/notice.ts",
+    "./teams/settings/own-notice": "./src/teams/settings/own-notice.ts",
+    "./teams/settings/roles": "./src/teams/settings/roles.ts",
+    "./teams/staff/customer-row": "./src/teams/staff/customer-row.ts",
+    "./teams/staff/get-teams-customer": "./src/teams/staff/get-teams-customer.ts",
+    "./teams/staff/give-teams-plan": "./src/teams/staff/give-teams-plan.ts",
+    "./teams/staff/list-teams-customers": "./src/teams/staff/list-teams-customers.ts",
+    "./teams/staff/open-teams-company": "./src/teams/staff/open-teams-company.ts",
     "./teams/today/company-day": "./src/teams/today/company-day.ts",
     "./teams/today/do-it": "./src/teams/today/do-it.ts",
     "./teams/today/see-my-courses": "./src/teams/today/see-my-courses.ts",
@@ -1200,11 +1198,6 @@
     "./teams/work/finish-without-practice": "./src/teams/work/finish-without-practice.ts",
     "./teams/work/work-facts": "./src/teams/work/work-facts.ts",
     "./teams/writing/hold-named-lessons": "./src/teams/writing/hold-named-lessons.ts",
-    "./teams/staff/customer-row": "./src/teams/staff/customer-row.ts",
-    "./teams/staff/get-teams-customer": "./src/teams/staff/get-teams-customer.ts",
-    "./teams/staff/give-teams-plan": "./src/teams/staff/give-teams-plan.ts",
-    "./teams/staff/list-teams-customers": "./src/teams/staff/list-teams-customers.ts",
-    "./teams/staff/open-teams-company": "./src/teams/staff/open-teams-company.ts",
     "./teams/writing/open-draft-lesson": "./src/teams/writing/open-draft-lesson.ts",
     "./teams/writing/settle-editions": "./src/teams/writing/settle-editions.ts",
     "./users/current-user": "./src/users/current-user.ts",
@@ -1260,6 +1253,15 @@
     "./view-models/today/today-contract": "./src/view-models/today/today-contract.ts",
     "./view-models/today/today-notice": "./src/view-models/today/today-notice.ts",
     "./workflows/steps": "./src/workflows/steps.ts"
+  },
+  "name": "@zoonk/core",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#regex-examples": {
+      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
+      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
+    }
   },
   "scripts": {
     "requirements:links": "tsx scripts/check-requirement-links.ts",

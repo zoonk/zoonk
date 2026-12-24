@@ -1,9 +1,9 @@
 import "server-only";
-import { type Goal, type Plan, type Subscription, prisma } from "@zoonk/db";
-import { findActiveSubscription } from "../../auth/subscription";
+import { type Goal, type Plan, prisma } from "@zoonk/db";
 import { getExamPrepAccess as getTierExamPrep } from "../../entitlements/limits";
 import { loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
+import { findGoalPlus } from "../../lookahead/learner-lookahead";
 import { getExamPrepAccess } from "../../sessions/_utils/exam-access";
 import { type PreparationTestKind } from "../preparation-math";
 import { type PlanReader, loadMeasuredSkills } from "./load-measured-skills";
@@ -15,19 +15,20 @@ type TestGoal = Pick<Goal, "kind">;
 
 async function loadGoalTest({
   goal,
-  subscription,
+  goalId,
+  hasPlus,
   userId,
 }: {
   goal: TestGoal | null;
-  subscription?: Subscription | null;
+  goalId: string;
+  hasPlus?: boolean;
   userId: string;
 }): Promise<GoalTest> {
   if (goal?.kind !== "exam") {
     return { kind: "weeklyChallenges", mocksOnly: false };
   }
 
-  const subscribed =
-    subscription === undefined ? await findActiveSubscription(userId) : subscription;
+  const subscribed = hasPlus ?? (await findGoalPlus(userId, goalId)) !== null;
 
   const access = getExamPrepAccess({
     examPrep: getTierExamPrep(subscribed ? "plus" : "free"),
@@ -49,12 +50,12 @@ export type PreparationGoal = Pick<
 async function loadGoalWithTest({
   goal: providedGoal,
   goalId,
-  subscription,
+  hasPlus,
   userId,
 }: {
   goal?: PreparationGoal;
   goalId: string;
-  subscription?: Subscription | null;
+  hasPlus?: boolean;
   userId: string;
 }) {
   const goal =
@@ -72,7 +73,7 @@ async function loadGoalWithTest({
       where: { id: goalId },
     }));
 
-  return { goal, test: await loadGoalTest({ goal, subscription, userId }) };
+  return { goal, test: await loadGoalTest({ goal, goalId, hasPlus, userId }) };
 }
 
 /** The plan, goal and weights a measure reads; a hand-in doesn't change them. */
@@ -81,8 +82,8 @@ export async function loadPreparationFacts({
   goal,
   goalId,
   readPlan = loadGoalPlan,
+  hasPlus,
   savedPlan,
-  subscription,
   userId,
 }: {
   blueprint?: LearnerExamBlueprint | null;
@@ -91,13 +92,13 @@ export async function loadPreparationFacts({
   goalId: string;
   readPlan?: PlanReader;
   savedPlan?: Pick<Plan, "graph" | "settings"> | null;
-  subscription?: Subscription | null;
+  hasPlus?: boolean;
   userId: string;
 }) {
   const [{ graph, picks, plan, skills: measured, survivorOf }, { goal: measuredGoal, test }] =
     await Promise.all([
       loadMeasuredSkills({ goalId, readPlan, savedPlan }),
-      loadGoalWithTest({ goal, goalId, subscription, userId }),
+      loadGoalWithTest({ goal, goalId, hasPlus, userId }),
     ]);
 
   // Read alongside the first measure's evidence, then reused by later ones.

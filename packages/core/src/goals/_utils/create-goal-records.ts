@@ -242,7 +242,15 @@ async function openGoalLedger({
 }) {
   const organizationId = await findPayingCompany(transaction, record);
   const viewer = { ...record.viewer, organizationId };
-  return openUsageLedgerInWrite({ claims, now: new Date(), transaction, viewer });
+  const language = record.draft.targetLanguage ?? record.testedLanguage;
+
+  return openUsageLedgerInWrite({
+    claims,
+    now: new Date(),
+    subject: { language },
+    transaction,
+    viewer,
+  });
 }
 
 /**

@@ -36,7 +36,7 @@ export async function listCurrentUserMilestones(): Promise<MilestoneListResult> 
     return { status: "unauthorized" };
   }
 
-  const { tier, userId } = viewer;
+  const { sponsorId, tier, userId } = viewer;
 
   const [goal, profile, owned, counts, ceremony, wins] = await Promise.all([
     readAdmittedActiveGoal(userId),
@@ -47,7 +47,7 @@ export async function listCurrentUserMilestones(): Promise<MilestoneListResult> 
     countChallengeWins(userId),
   ]);
 
-  const offers = await loadCollectionOffers({ goal, owned, tier, userId });
+  const offers = await loadCollectionOffers({ goal, owned, sponsorId, tier, userId });
   const progress = getGlassesProgress(counts, owned);
   const actionable = new Set(Object.values(BuddyGlasses).filter((key) => offers[key]?.actionable));
 

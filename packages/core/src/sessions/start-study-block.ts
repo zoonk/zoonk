@@ -62,7 +62,7 @@ export async function startStudyBlock({
     return { status: "blockFinished" };
   }
 
-  if (session.goal && (await isCallLocked({ block, goalKind: session.goal.kind, userId }))) {
+  if (session.goal && (await isCallLocked({ block, goal: session.goal }))) {
     return { status: "plusRequired" };
   }
 

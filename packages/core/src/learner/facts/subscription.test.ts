@@ -3,12 +3,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
-import {
-  findActiveSubscription,
-  findActiveSubscriptionForUser,
-  getActiveSubscription,
-  hasActiveSubscription,
-} from "../../auth/subscription";
+import { findActiveSubscriptionForUser, getActiveSubscription } from "../../auth/subscription";
+import { findPlus } from "../../plus/find-plus";
 import * as requestClock from "./request-instant";
 import { readActiveSubscription } from "./subscription";
 
@@ -68,8 +64,7 @@ describe("display subscription request fact", () => {
 
     await expect(readActiveSubscription(user.id)).resolves.toStrictEqual(subscription);
     await expect(getActiveSubscription()).resolves.toStrictEqual(subscription);
-    await expect(hasActiveSubscription()).resolves.toBe(false);
-    await expect(findActiveSubscription(user.id)).resolves.toBeNull();
+    await expect(findPlus({ now: new Date(), userId: user.id })).resolves.toBeNull();
 
     await expect(
       prisma.$transaction((client) =>
@@ -94,7 +89,6 @@ describe("display subscription request fact", () => {
       where: { id: subscription.id },
     });
 
-    await expect(findActiveSubscription(user.id)).resolves.toBeNull();
-    await expect(hasActiveSubscription()).resolves.toBe(false);
+    await expect(findPlus({ now: new Date(), userId: user.id })).resolves.toBeNull();
   });
 });

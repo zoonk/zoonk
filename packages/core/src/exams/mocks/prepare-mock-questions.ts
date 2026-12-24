@@ -1,6 +1,5 @@
 import { getActiveSubscriptionFilter } from "@zoonk/auth/active-subscription";
 import { DbNull, type Goal, prisma } from "@zoonk/db";
-import { findActiveSubscriptionForUser } from "../../auth/subscription";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../../cache/tags";
 import { writeLearnerChange } from "../../learner/_utils/write-learner-change";
@@ -11,6 +10,8 @@ import {
 import "server-only";
 import { type WritingSupplyInput } from "../../library/items/writing-prompt-pool";
 import { parsePlanGraph } from "../../plans/path/plan-state";
+import { findPlus } from "../../plus/find-plus";
+import { type Cover, listCoveredAccounts } from "../../teams/cover/find-covers";
 import { toListeningExam } from "../listening/listening-exam";
 import { type PartsToPrepare } from "../listening/prepare-listening-part";
 import { listAheadOptions } from "./_utils/ahead-options";
@@ -38,21 +39,37 @@ export type MockQuestionWrites = {
   writing: WritingSupplyInput[];
 };
 
-export async function listDueMockGoals() {
-  const paid = await prisma.subscription.groupBy({
-    by: ["referenceId"],
-    where: getActiveSubscriptionFilter(new Date()),
-  });
+function isCovered(covers: readonly Cover[], targetLanguage: string | null): boolean {
+  return covers.some(
+    ({ languages }) =>
+      languages === null || (targetLanguage !== null && languages.includes(targetLanguage)),
+  );
+}
 
-  const due = await prisma.goal.findMany({
-    select: { examBlueprintId: true, id: true },
+export async function listDueMockGoals() {
+  const now = new Date();
+
+  const [subscribed, covered] = await Promise.all([
+    prisma.subscription.groupBy({ by: ["referenceId"], where: getActiveSubscriptionFilter(now) }),
+    listCoveredAccounts(prisma, now),
+  ]);
+
+  const paid = new Set(subscribed.map(({ referenceId }) => referenceId));
+
+  const goals = await prisma.goal.findMany({
+    select: { examBlueprintId: true, id: true, targetLanguage: true, userId: true },
     where: {
       kind: "exam",
       plan: { isNot: null },
       status: "active",
-      userId: { in: paid.map(({ referenceId }) => referenceId) },
+      userId: { in: [...paid, ...covered.keys()] },
     },
   });
+
+  const due = goals.filter(
+    ({ targetLanguage, userId }) =>
+      paid.has(userId) || isCovered(covered.get(userId) ?? [], targetLanguage),
+  );
 
   const exams = new Map(due.map((goal) => [goal.examBlueprintId ?? goal.id, goal]));
 
@@ -204,7 +221,7 @@ export async function listMockPrepWrites({
   if (
     goal?.kind !== "exam" ||
     goal.status !== "active" ||
-    !(await findActiveSubscriptionForUser({ now: new Date(), userId: goal.userId }))
+    !(await findPlus({ now: new Date(), subject: { goalId }, userId: goal.userId }))
   ) {
     return { papers: [], urgentShort: false };
   }

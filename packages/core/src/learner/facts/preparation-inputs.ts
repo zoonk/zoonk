@@ -5,9 +5,9 @@ import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprin
 import { loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
 import { readGoalPlan } from "../_utils/read-goal-plan";
 import { readAdmittedGoal } from "./owned-goal";
+import { readPlus } from "./plus";
 import { getRequestInstant } from "./request-instant";
 import { readSavedPlan } from "./saved-plan";
-import { readActiveSubscription } from "./subscription";
 
 /** GET-only fact after ownership authorization; writes call `loadPreparationInputs` for fresh reads. */
 export async function readPreparationInputs(userId: string, goalId: string) {
@@ -15,10 +15,10 @@ export async function readPreparationInputs(userId: string, goalId: string) {
 
   cacheTag(getLearnerModelCacheTag(userId), getUserSubscriptionCacheTag(userId));
 
-  const [goal, savedPlan, subscription, now] = await Promise.all([
+  const [goal, savedPlan, plus, now] = await Promise.all([
     readAdmittedGoal(userId, goalId),
     readSavedPlan(userId, goalId),
-    readActiveSubscription(userId),
+    readPlus(userId, goalId),
     getRequestInstant(),
   ]);
 
@@ -31,10 +31,10 @@ export async function readPreparationInputs(userId: string, goalId: string) {
       : null,
     goal: goal ?? undefined,
     goalId,
+    hasPlus: plus !== null,
     now,
     readPlan: readGoalPlan,
     savedPlan,
-    subscription,
     userId,
   });
 }

@@ -207,7 +207,7 @@ export async function getExamView({
 
   const [inputs, allowance] = await Promise.all([
     readPreparationInputs(userId, goalId),
-    getAllowance(),
+    getAllowance(goalId),
   ]);
 
   const { includesMockExams } = getExamPrepAccess({ examPrep: allowance?.examPrep ?? null, goal });

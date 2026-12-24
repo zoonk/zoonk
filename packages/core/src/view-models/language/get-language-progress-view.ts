@@ -57,7 +57,7 @@ export async function getLanguageProgressView(
     readPlanLevel({ goalId: goal.id, target, userId }),
     loadLanguageSkillLevels({ details, language: goal.targetLanguage, userId }),
     loadDoneUnitIds({ units, userId }),
-    getAllowance(),
+    getAllowance(goal.id),
   ]);
 
   // An exam's speaking tasks come with Plus, like its mocks: free learners see them locked.
