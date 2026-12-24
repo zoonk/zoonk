@@ -15,7 +15,6 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
-import { PageShown } from "../components/learner/learner-seed-provider";
 import {
   retryGoalRebuildAction,
   setGoalAudienceAction,
@@ -239,36 +238,33 @@ async function JourneyContent() {
   const certificates = await loadCertificates({ finished: plan.state === "finished", goal });
 
   return (
-    <>
-      <PageShown />
-      <JourneyClient
-        alphabet={
-          alphabet && {
-            link: {
-              href: `/learn/${alphabet.lessonId}`,
-              pending: alphabet.pending,
-              title: alphabet.title,
-            },
-            onSkip: skipAlphabetAction.bind(null, goal.id),
-          }
+    <JourneyClient
+      alphabet={
+        alphabet && {
+          link: {
+            href: `/learn/${alphabet.lessonId}`,
+            pending: alphabet.pending,
+            title: alphabet.title,
+          },
+          onSkip: skipAlphabetAction.bind(null, goal.id),
         }
-        buddy={buddy}
-        certificates={certificates}
-        goal={getPlanGoal({ activeGoal, goal, timeZone: activeGoal?.timezone ?? null })}
-        goalId={goal.id}
-        goalStatus={goalStatus}
-        key={goal.id}
-        language={language}
-        lessons={activeGoal?.id === goal.id && activeGoal.lessons}
-        outliningNext={outliningNext}
-        plan={plan}
-        readAt={readAt}
-        preparation={getPreparation({ forExam: goal.kind === "exam", standing, syllabus })}
-        shareHref={`/plan-link/${plan.planId}`}
-        startNextLevel={continueNextLevelAction.bind(null, goal.id)}
-        syllabus={subjects}
-      />
-    </>
+      }
+      buddy={buddy}
+      certificates={certificates}
+      goal={getPlanGoal({ activeGoal, goal, timeZone: activeGoal?.timezone ?? null })}
+      goalId={goal.id}
+      goalStatus={goalStatus}
+      key={goal.id}
+      language={language}
+      lessons={activeGoal?.id === goal.id && activeGoal.lessons}
+      outliningNext={outliningNext}
+      plan={plan}
+      readAt={readAt}
+      preparation={getPreparation({ forExam: goal.kind === "exam", standing, syllabus })}
+      shareHref={`/plan-link/${plan.planId}`}
+      startNextLevel={continueNextLevelAction.bind(null, goal.id)}
+      syllabus={subjects}
+    />
   );
 }
 

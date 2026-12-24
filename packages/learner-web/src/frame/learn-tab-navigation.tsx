@@ -15,7 +15,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { Suspense, useLayoutEffect } from "react";
 import { useLearnerSite } from "../components/learn/learner-site";
-import { FramePart, useFrameLearner } from "../components/learner/learner-seed-provider";
+import { useFrameLearner } from "../components/learner/learner-seed-provider";
 import { VisitorLook } from "../components/learner/visitor-look";
 import { usePathname } from "../i18n/navigation";
 import { getActiveTab, getPhoneTab } from "../lib/learn/active-tab";
@@ -129,9 +129,9 @@ function FrameSideTabs() {
 
 export function LearnSideTabs() {
   return (
-    <FramePart fallback={<SideTabs learner={UNREAD} />}>
+    <Suspense fallback={<SideTabs learner={UNREAD} />}>
       <FrameSideTabs />
-    </FramePart>
+    </Suspense>
   );
 }
 
@@ -180,9 +180,9 @@ function FrameBottomTabs() {
 
 export function LearnBottomTabs() {
   return (
-    <FramePart fallback={<BottomTabs learner={UNREAD} />}>
+    <Suspense fallback={<BottomTabs learner={UNREAD} />}>
       <FrameBottomTabs />
-    </FramePart>
+    </Suspense>
   );
 }
 

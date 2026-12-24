@@ -15,7 +15,7 @@ import { Suspense } from "react";
 import { LearnerAvatar, PendingAccountAvatar } from "../components/account/user-avatar";
 import { UserDropdownMenu } from "../components/account/user-dropdown-menu";
 import { useLearnerSite } from "../components/learn/learner-site";
-import { FramePart, useFrameLearner } from "../components/learner/learner-seed-provider";
+import { useFrameLearner } from "../components/learner/learner-seed-provider";
 import { VisitorLook } from "../components/learner/visitor-look";
 import { usePathname } from "../i18n/navigation";
 import { useBeltLabel } from "../lib/belt-label";
@@ -148,9 +148,9 @@ export function LearnerSections() {
   }
 
   return (
-    <FramePart fallback={<PendingSections />}>
+    <Suspense fallback={<PendingSections />}>
       <FrameStudySection />
-    </FramePart>
+    </Suspense>
   );
 }
 
@@ -273,8 +273,8 @@ function FrameAccount({ visitor }: { visitor: React.ReactNode }) {
 
 export function SidebarAccount({ visitor }: { visitor: React.ReactNode }) {
   return (
-    <FramePart fallback={<PendingSidebarAccount visitor={visitor} />}>
+    <Suspense fallback={<PendingSidebarAccount visitor={visitor} />}>
       <FrameAccount visitor={visitor} />
-    </FramePart>
+    </Suspense>
   );
 }

@@ -2,10 +2,11 @@
 
 import { LearnLevelLink, PendingLevel } from "@zoonk/learn/shell/level-link";
 import { type BeltColor } from "@zoonk/utils/belt-level";
+import { Suspense } from "react";
 import { PendingAccountAvatar } from "../components/account/user-avatar";
 import { UserAvatarMenu } from "../components/account/user-avatar-menu";
 import { useLearnerSite } from "../components/learn/learner-site";
-import { FramePart, useFrameLearner } from "../components/learner/learner-seed-provider";
+import { useFrameLearner } from "../components/learner/learner-seed-provider";
 import { VisitorLook } from "../components/learner/visitor-look";
 import { Link } from "../i18n/navigation";
 import { useBeltLabel } from "../lib/belt-label";
@@ -58,8 +59,8 @@ function BarEnd({ visitor }: BarEndProps) {
 
 export function LearnBarEnd(props: BarEndProps) {
   return (
-    <FramePart fallback={<PendingBarEnd {...props} />}>
+    <Suspense fallback={<PendingBarEnd {...props} />}>
       <BarEnd {...props} />
-    </FramePart>
+    </Suspense>
   );
 }

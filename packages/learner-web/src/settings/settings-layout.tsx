@@ -46,10 +46,9 @@ export async function SettingsLayout({
         }
         parents={[{ href: getMenu("aboutYou").url, title: t("About you") }]}
       >
-        <LearnerSummarySeed>
-          <LearnerClock>{children}</LearnerClock>
-        </LearnerSummarySeed>
+        <LearnerClock>{children}</LearnerClock>
       </SectionPage>
+      <LearnerSummarySeed />
     </>
   );
 }

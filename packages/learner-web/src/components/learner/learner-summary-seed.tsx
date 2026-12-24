@@ -1,6 +1,7 @@
 import { logWarning } from "@zoonk/utils/logger";
 import { navigation } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
+import { Suspense } from "react";
 import { type LearnerSummarySeedValue } from "../../lib/learner/learner-snapshot";
 import { LEARNER_SEED_META } from "../../lib/learner/learner-store";
 import { readLearnerSummary } from "../../lib/learner/read-learner-summary";
@@ -26,13 +27,15 @@ async function readSeedOnNavigation(): Promise<LearnerSummarySeedValue> {
 }
 
 /** The meta keeps the browser from fetching the same summary again while it streams. */
-export function LearnerSummarySeed({ children }: { children?: React.ReactNode }) {
+export function LearnerSummarySeed() {
   const seed = readSeedOnNavigation();
 
   return (
     <>
       <meta content="" name={LEARNER_SEED_META} />
-      <ProvideLearnerSeed seed={seed}>{children}</ProvideLearnerSeed>
+      <Suspense fallback={null}>
+        <ProvideLearnerSeed seed={seed} />
+      </Suspense>
     </>
   );
 }
@@ -44,7 +47,9 @@ export function VisitorSummarySeed() {
   return (
     <>
       <meta content="" name={LEARNER_SEED_META} />
-      <ProvideLearnerSeed seed={VISITOR_SEED} />
+      <Suspense fallback={null}>
+        <ProvideLearnerSeed seed={VISITOR_SEED} />
+      </Suspense>
     </>
   );
 }

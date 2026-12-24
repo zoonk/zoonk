@@ -4,9 +4,8 @@ import { LearnerSummarySeed } from "@zoonk/learner-web/components/learner/learne
 export default function OnboardingLayout({ children }: LayoutProps<"/[lang]">) {
   return (
     <>
-      <LearnerSummarySeed>
-        <LearnerClock>{children}</LearnerClock>
-      </LearnerSummarySeed>
+      <LearnerClock>{children}</LearnerClock>
+      <LearnerSummarySeed />
     </>
   );
 }

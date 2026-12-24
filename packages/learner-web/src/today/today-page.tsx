@@ -24,7 +24,6 @@ import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { BrandNews } from "../brands/brand-row";
 import { AuthGatePage } from "../components/auth-gate";
-import { PageShown } from "../components/learner/learner-seed-provider";
 import { LessonPlayerPreload } from "../explain/lazy-lesson-player";
 import { LearnNotFound } from "../frame/learn-not-found";
 import { getAppLocale } from "../i18n/locale";
@@ -254,7 +253,6 @@ async function TodayContent({ searchParams }: Pick<RouteProps, "searchParams">) 
 
   return (
     <>
-      <PageShown />
       <PrefetchStudyFrame goalId={today.goal.id} lessonHref={lessonHref} />
       <Suspense fallback={<TodayShell />}>
         <LazyTodayClient
