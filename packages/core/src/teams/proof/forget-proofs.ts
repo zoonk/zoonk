@@ -1,30 +1,64 @@
 import "server-only";
-import { DbNull, type TeamsProof, type TransactionClient } from "@zoonk/db";
+import { DbNull, type TeamsCompany, type TeamsProof, type TransactionClient } from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { deleteStoredFiles } from "../../files/delete-stored-files";
+import { findLawCard } from "../../requirements/requirements";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { findWhoIsGone } from "../people/forget-who-left";
+import { listPossibleFacts } from "../required/law-facts";
+import { getKeepUntil } from "../work/_utils/write-proof";
 import { signatureSchema } from "../work/work-facts";
 import { getProofFile } from "./_utils/proof-file";
 
-type Over = Pick<TeamsProof, "correctsId" | "fileUrl" | "id" | "signature" | "workId">;
-
-const OVER = { correctsId: true, fileUrl: true, id: true, signature: true, workId: true } as const;
-
-/** What these take the place of goes with them, or the one that was wrong would stand again. */
-async function withCorrected(db: SystemDb, proofs: readonly Over[]): Promise<Over[]> {
-  const ids = proofs.flatMap(({ correctsId }) => correctsId ?? []);
+/** Each record with the ones it took the place of, the newest first. */
+async function readChains(db: SystemDb, chains: readonly TeamsProof[][]): Promise<TeamsProof[][]> {
+  const ids = chains.flatMap((chain) => chain.at(-1)?.correctsId ?? []);
 
   if (ids.length === 0) {
-    return [...proofs];
+    return [...chains];
   }
 
-  const earlier = await db.teamsProof.findMany({ select: OVER, where: { id: { in: ids } } });
-  return [...proofs, ...(await withCorrected(db, earlier))];
+  const earlier = await db.teamsProof.findMany({ where: { id: { in: ids } } });
+  const byId = new Map(earlier.map((proof) => [proof.id, proof]));
+
+  const longer = chains.map((chain) => {
+    const before = byId.get(chain.at(-1)?.correctsId ?? "");
+    return { chain: before ? [...chain, before] : chain, isWhole: !before };
+  });
+
+  return [
+    ...longer.filter(({ isWhole }) => isWhole).map(({ chain }) => chain),
+    ...(await readChains(
+      db,
+      longer.filter(({ isWhole }) => !isWhole).map(({ chain }) => chain),
+    )),
+  ];
+}
+
+type Asking = { company: TeamsCompany; today: Date; workplace: string | null };
+
+/**
+ * Whether a law may still want it, as its card and the company are today: what we knew the day it was made isn't
+ * enough to delete one. What the company never said, or a card we don't have anymore, isn't known, so it stays.
+ */
+function mayBeAsked(
+  { cardId, doneOn, keepUntil, validUntil: until }: TeamsProof,
+  { company, today, workplace }: Asking,
+): boolean {
+  const card = cardId ? findLawCard(cardId) : null;
+
+  const days = listPossibleFacts(company, workplace).map((facts) =>
+    getKeepUntil({ card, doneOn, facts, until }),
+  );
+
+  return (
+    (cardId !== null && card === null) ||
+    [keepUntil, ...days].some((day) => day !== null && day >= today)
+  );
 }
 
 /** One sheet can be the photo of a whole room, so it goes with the last record that stands on it. */
-async function findUnusedFiles(db: SystemDb, proofs: readonly Over[]): Promise<string[]> {
+async function findUnusedFiles(db: SystemDb, proofs: readonly TeamsProof[]): Promise<string[]> {
   const files = [...new Set(proofs.flatMap((proof) => getProofFile(proof) ?? []))];
 
   if (files.length === 0) {
@@ -48,22 +82,27 @@ async function findUnusedFiles(db: SystemDb, proofs: readonly Over[]): Promise<s
 }
 
 /**
- * A proof goes once the last day its law wants it kept passed, and one no law asks for goes with its person, 30 days
- * after they left. One that's still good stays while they work there, however long ago its law let it go: without it
- * they'd look like somebody nobody trained. Run twice, it changes nothing.
+ * A proof goes once no law may still want it kept, and one no law asks for goes with its person, 30 days after they
+ * left. One that's still good stays while they work there, however long ago its law let it go: without it they'd look
+ * like somebody nobody trained. Run twice, it changes nothing.
  */
 export async function forgetProofs(
   tx: TransactionClient,
   { now, organizationId }: { now: Date; organizationId: string },
 ): Promise<number> {
   const db = systemDb(tx, organizationId);
-  const { kept } = await findWhoIsGone(db, now);
   // The database counts the day the same way, and refuses one that isn't over.
-  const passed = { lt: toUTCMidnight(now) };
+  const today = toUTCMidnight(now);
+  const passed = { lt: today };
+
+  const [company, { kept }] = await Promise.all([
+    db.teamsCompany.findFirstOrThrow(),
+    findWhoIsGone(db, now),
+  ]);
+
   const isGone = { personId: { notIn: kept.map(({ id }) => id) } };
 
-  const over = await db.teamsProof.findMany({
-    select: OVER,
+  const old = await db.teamsProof.findMany({
     where: {
       OR: [
         { keepUntil: null, ...isGone },
@@ -74,7 +113,27 @@ export async function forgetProofs(
     },
   });
 
-  const proofs = await withCorrected(db, over);
+  const people = await db.teamsPerson.findMany({
+    select: { id: true, place: true },
+    where: { id: { in: old.map(({ personId }) => personId) } },
+  });
+
+  const placeOf = new Map(people.map(({ id, place }) => [id, place]));
+
+  const chains = await readChains(
+    db,
+    old.map((proof) => [proof]),
+  );
+
+  // One and what it took the place of go together, or the one that was wrong would stand again.
+  const proofs = chains
+    .filter((chain) =>
+      chain.every(
+        (proof) =>
+          !mayBeAsked(proof, { company, today, workplace: placeOf.get(proof.personId) ?? null }),
+      ),
+    )
+    .flat();
 
   if (proofs.length === 0) {
     return 0;

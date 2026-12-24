@@ -49,8 +49,8 @@ describe("how long a proof is kept", () => {
     return id;
   };
 
-  const readKept = async () => {
-    await closeLastDays({ now: NOW, organizationId: world.organizationId });
+  const readKept = async (now = NOW) => {
+    await closeLastDays({ now, organizationId: world.organizationId });
 
     const kept = await world.db.teamsProof.findMany({
       select: { id: true },
@@ -82,6 +82,38 @@ describe("how long a proof is kept", () => {
 
     await expect(readKept()).resolves.toStrictEqual(new Set([...asked, ...here]));
     await expect(readKept()).resolves.toStrictEqual(new Set([...asked, ...here]));
+  });
+
+  it("lasts while a law may still ask for it, for all the company never said, and goes once it said no", async () => {
+    const { db } = world;
+    const say = (data: object) => db.teamsCompany.updateMany({ data, where: {} });
+    const doneOn = daysAgo(400);
+
+    await say({ city: null, region: "IL", work: [] });
+
+    const chicago = await prove("former", { cardId: "us-harassment-illinois", doneOn });
+    const clinic = await prove("former", { cardId: "us-health-privacy", doneOn });
+    // Its card isn't ours anymore, so nobody can tell what it asks.
+    const unknown = await prove("former", { cardId: "us-not-a-card", doneOn });
+
+    // Longer ago than even Chicago asks for.
+    await prove("former", { cardId: "us-harassment-illinois", doneOn: daysAgo(6 * 366) });
+
+    await expect(readKept()).resolves.toStrictEqual(new Set([chicago, clinic, unknown]));
+
+    await say({ city: "Springfield", work: ["healthCare"] });
+
+    await db.teamsPerson.updateMany({
+      data: { place: "Chicago store" },
+      where: { id: world.people.former.id },
+    });
+
+    await expect(readKept()).resolves.toStrictEqual(new Set([chicago, clinic, unknown]));
+
+    await say({ work: ["forklifts"] });
+    await db.teamsPerson.updateMany({ data: { place: null }, where: {} });
+
+    await expect(readKept()).resolves.toStrictEqual(new Set([unknown]));
   });
 
   it("stays with somebody who left and works there again, on the list twice", async () => {
