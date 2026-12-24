@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -33,12 +32,12 @@ import com.zoonk.android.ui.components.SubjectGlyph
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dividedRows
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.android.ui.scaffold.centeredColumn
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListClassesOutput
 import com.zoonk.schools.data.ClassesStore
@@ -111,11 +110,12 @@ private fun ClassLine(
     row: ClassRow,
     onOpen: () -> Unit,
 ) {
+    val students = pluralStringResource(R.plurals.school_classes_students, row.students, row.students)
     ListRow(
         headline = { Text(row.name) },
         onClick = onOpen,
         leading = row.subjectKey?.let { { SubjectGlyph(schoolSubject(it)) } },
-        supporting = row.subjectName?.let { { Text(it) } },
+        supporting = { Text(factsLine(row.subjectName, students)) },
         meta =
             row.progress?.let { share ->
                 {
@@ -123,13 +123,5 @@ private fun ClassLine(
                     Meter(share, Modifier.width(72.dp), contentDescription = said)
                 }
             },
-        trailing = {
-            Text(
-                pluralStringResource(R.plurals.school_classes_students, row.students, row.students),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.zoonkType.data,
-            )
-        },
-        chevron = true,
     )
 }
