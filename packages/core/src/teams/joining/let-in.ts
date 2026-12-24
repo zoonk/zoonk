@@ -5,16 +5,7 @@ import { everyCompanyDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
 import { CLOCK, oweMessages, readClock } from "../messages/owe-message";
 import { getWorkingMomentBefore } from "../messages/working-hours";
-import { openWaitingStays } from "../people/stays";
-
-/** Lets in everybody at a company who waited for its plan or for a first day that came, a lot at a time. */
-export async function letWaitingIn(organizationId: string): Promise<number> {
-  const opened = await prisma.$transaction((tx) =>
-    openWaitingStays(tx, { now: new Date(), organizationId }),
-  );
-
-  return opened === 0 ? 0 : opened + (await letWaitingIn(organizationId));
-}
+import { getCompanyDay } from "../required/_utils/today";
 
 async function keepPaid(organizationIds: readonly string[], now: Date): Promise<string[]> {
   const live = await Promise.all(
@@ -26,11 +17,12 @@ async function keepPaid(organizationIds: readonly string[], now: Date): Promise<
 
 /** Companies where somebody's first day came, for the run that starts with each day. */
 export async function listCompaniesToOpen(now: Date): Promise<string[]> {
+  // The nearest first day of each company, since tomorrow in London is already today in Tokyo.
   const people = await everyCompanyDb(prisma).teamsPerson.findMany({
     distinct: ["organizationId"],
-    select: { organizationId: true },
+    orderBy: [{ organizationId: "asc" }, { firstDay: { nulls: "first", sort: "asc" } }],
+    select: { company: { select: { timeZone: true } }, firstDay: true, organizationId: true },
     where: {
-      OR: [{ firstDay: null }, { firstDay: { lte: toUTCMidnight(now) } }],
       approvedAt: { not: null },
       company: { closedAt: null },
       leftOn: null,
@@ -40,7 +32,9 @@ export async function listCompaniesToOpen(now: Date): Promise<string[]> {
 
   // Without a plan they wait for it, and whoever starts one lets them in.
   return keepPaid(
-    people.map(({ organizationId }) => organizationId),
+    people
+      .filter(({ company, firstDay }) => !firstDay || firstDay <= getCompanyDay(company, now))
+      .map(({ organizationId }) => organizationId),
     now,
   );
 }

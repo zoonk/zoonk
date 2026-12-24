@@ -1,14 +1,11 @@
 import { sendTeamsEmail } from "@/lib/teams/message-email";
-import {
-  letWaitingIn,
-  listCompaniesToOpen,
-  oweFirstInvitations,
-} from "@zoonk/core/teams/joining/let-in";
+import { listCompaniesToOpen, oweFirstInvitations } from "@zoonk/core/teams/joining/let-in";
 import {
   listDueMessages,
   returnMessage,
   takeMessage,
 } from "@zoonk/core/teams/messages/send-messages";
+import { letWaitingIn } from "@zoonk/core/teams/people/let-waiting-in";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 
