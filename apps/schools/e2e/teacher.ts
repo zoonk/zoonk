@@ -27,7 +27,7 @@ function openEveryDay() {
   return opened.rules;
 }
 
-/** Signs in a new teacher of a new class, whose students are called "Student 1" and so on. */
+/** Signs in a new teacher of a new class, at a school whose plan has everything, whose students are called "Student 1" and so on. */
 export async function signInTeacher({
   baseURL,
   context,
@@ -64,5 +64,17 @@ export async function signInTeacher({
   });
 
   await prisma.schoolLogin.create({ data: { personId, schoolId, userId } });
+
+  await prisma.subscription.create({
+    data: {
+      periodEnd: new Date("2099-12-31"),
+      periodStart: new Date("2020-01-01"),
+      plan: "schoolAndLessons",
+      provider: "zoonk",
+      referenceId: schoolId,
+      status: "active",
+    },
+  });
+
   return schoolClass;
 }

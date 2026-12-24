@@ -1,0 +1,341 @@
+import { randomUUID } from "node:crypto";
+import {
+  itemFixture,
+  skillFixture,
+  skillPrerequisiteFixture,
+} from "@zoonk/testing/fixtures/skills";
+import { forbidAi } from "@zoonk/testing/forbid-ai";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { type z } from "zod";
+import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { askSchool, changeSchool } from "../access/run-school-capability";
+import { workInSchool } from "../access/work-in-school";
+import { listMyWork } from "../student/list-my-work";
+import { readAssignmentContent } from "./assignment-content";
+import { checkAnswer, checkWork, seeToCheck } from "./check-work";
+import { giveWork, takeBackWork } from "./give-work";
+import { addWorkFile, handIn, keepDraft, takeBackHandIn } from "./hand-in";
+import { handInFor } from "./hand-in-for";
+import { signWorkFile } from "./hand-in-task";
+import { answerGivenLesson, startLesson } from "./play-lesson";
+import { answerPractice, finishPractice, seePractice, startPractice } from "./practice";
+import { getPracticeToGive } from "./practice-to-give";
+import { seeAssignment } from "./see-class-work";
+import { seeHandIn } from "./see-hand-in";
+
+let world: SchoolWorld;
+
+async function ready<Data>(
+  answer: Promise<{ data?: Data; reason?: string; status: string }>,
+): Promise<Data> {
+  const { data, reason, status } = await answer;
+
+  if (status !== "ready" || data === undefined) {
+    throw new Error(`Expected an answer, not ${status} ${reason ?? ""}`);
+  }
+
+  return data;
+}
+
+function give(work: z.input<typeof giveWork.input>["work"], over = {}) {
+  const { classSubjectId, enrollmentId } = world.home;
+
+  return world.as("mathTeacher", () =>
+    changeSchool(giveWork, {
+      classSubjectId,
+      dueOn: null,
+      enrollmentIds: [enrollmentId],
+      work,
+      ...over,
+    }),
+  );
+}
+
+const plants = {
+  accepts: ["photo" as const, "text" as const],
+  kind: "file" as const,
+  prompt: "Write what happened to your two plants.",
+  title: "A plant in the dark",
+};
+
+const asAva = <T>(act: () => Promise<T>) => world.as("student", act);
+const asTeacher = <T>(act: () => Promise<T>) => world.as("mathTeacher", act);
+
+async function stateOf(assignmentId: string) {
+  const mine = await asAva(() => ready(askSchool(listMyWork, {})));
+  return mine?.work.find(({ id }) => id === assignmentId);
+}
+
+describe("work a teacher gives", () => {
+  beforeAll(async () => {
+    world = await makeSchoolWorld();
+  });
+
+  beforeEach(forbidAi);
+
+  it("reaches only who it's for, and can be taken back until one of them opens it", async () => {
+    const { assignmentId } = await ready(give(plants));
+
+    await expect(stateOf(assignmentId)).resolves.toMatchObject({ isDone: false, isGiven: true });
+
+    await expect(
+      asTeacher(() => changeSchool(takeBackWork, { assignmentId })),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    await expect(stateOf(assignmentId)).resolves.toBeUndefined();
+
+    const second = await ready(give(plants));
+    await asAva(() => changeSchool(keepDraft, { assignmentId: second.assignmentId, text: "So" }));
+
+    await expect(
+      asTeacher(() => changeSchool(takeBackWork, { assignmentId: second.assignmentId })),
+    ).resolves.toStrictEqual({ reason: "started", status: "refused" });
+  });
+
+  it("refuses a student of another class, a day that passed and a lesson for older readers", async () => {
+    await expect(
+      give(plants, { enrollmentIds: [world.homeElsewhere.enrollmentId] }),
+    ).resolves.toStrictEqual({ reason: "nobody", status: "refused" });
+
+    await expect(give(plants, { dueOn: "2026-09-01" })).resolves.toStrictEqual({
+      reason: "dayPassed",
+      status: "refused",
+    });
+
+    await expect(give({ kind: "lesson", lessonId: randomUUID() })).resolves.toStrictEqual({
+      reason: "notThere",
+      status: "refused",
+    });
+  });
+
+  it("is given once when it's sent twice", async () => {
+    const key = randomUUID();
+    const { classSubjectId, enrollmentId } = world.home;
+
+    const send = () =>
+      asTeacher(() =>
+        changeSchool(
+          giveWork,
+          { classSubjectId, dueOn: null, enrollmentIds: [enrollmentId], work: plants },
+          { key },
+        ),
+      );
+
+    const [first, second] = await Promise.all([send(), send()]);
+
+    expect(first).toStrictEqual(second);
+  });
+
+  it("goes from a draft to the teacher and back, and another try starts from what was there", async () => {
+    const { assignmentId } = await ready(give(plants));
+
+    await ready(asAva(() => changeSchool(keepDraft, { assignmentId, text: "The one in the" })));
+
+    await expect(
+      asAva(() => changeSchool(handIn, { assignmentId, text: " " })),
+    ).resolves.toStrictEqual({ reason: "empty", status: "refused" });
+
+    const pathname = `schools/x/work/${assignmentId}/page.webp`;
+    const file = { pathname, proof: signWorkFile({ assignmentId, pathname }) };
+    await ready(asAva(() => changeSchool(addWorkFile, { assignmentId, file })));
+
+    const forged = { pathname: "schools/x/work/other/page.webp", proof: file.proof };
+
+    await expect(
+      asAva(() => changeSchool(addWorkFile, { assignmentId, file: forged })),
+    ).resolves.toStrictEqual({ reason: "notOurs", status: "refused" });
+
+    const { workId } = await ready(
+      asAva(() => changeSchool(handIn, { assignmentId, text: "The one in the dark is pale." })),
+    );
+
+    // Changing their mind is fine until it's read.
+    await ready(asAva(() => changeSchool(takeBackHandIn, { workId })));
+    await ready(asAva(() => changeSchool(handIn, { assignmentId, text: "It went pale." })));
+
+    await expect(
+      asTeacher(() => ready(askSchool(seeToCheck, { assignmentId }))),
+    ).resolves.toMatchObject({
+      items: [{ files: [{ kind: "photo", name: "page.webp" }], text: "It went pale.", workId }],
+    });
+
+    await ready(
+      asTeacher(() => changeSchool(checkWork, { result: "again", words: "And why?", workId })),
+    );
+
+    await expect(asAva(() => changeSchool(takeBackHandIn, { workId }))).resolves.toStrictEqual({
+      reason: "checked",
+      status: "refused",
+    });
+
+    await expect(asAva(() => ready(askSchool(seeHandIn, { assignmentId })))).resolves.toMatchObject(
+      { reply: { again: true, words: "And why?" }, state: "open" },
+    );
+
+    await expect(stateOf(assignmentId)).resolves.toMatchObject({ isDone: false });
+
+    await ready(asAva(() => changeSchool(addWorkFile, { assignmentId, file: null })));
+
+    await expect(asAva(() => ready(askSchool(seeHandIn, { assignmentId })))).resolves.toMatchObject(
+      { files: [{ name: "page.webp" }], text: "It went pale." },
+    );
+
+    // The teacher can't call the first try done once there's another.
+    await expect(
+      asTeacher(() => changeSchool(checkWork, { result: "done", words: "", workId })),
+    ).resolves.toStrictEqual({ reason: "newerTry", status: "refused" });
+  });
+
+  it("is handed in by the teacher for a student with no device, and never for another class's", async () => {
+    const { assignmentId } = await ready(give(plants));
+    const { enrollmentId } = world.home;
+
+    await ready(
+      asTeacher(() => changeSchool(handInFor, { assignmentId, enrollmentId, file: null })),
+    );
+
+    await expect(
+      asTeacher(() => ready(askSchool(seeAssignment, { assignmentId }))),
+    ).resolves.toMatchObject({ students: [{ enrollmentId, state: "toCheck" }] });
+
+    await expect(
+      asTeacher(() =>
+        changeSchool(handInFor, {
+          assignmentId,
+          enrollmentId: world.homeElsewhere.enrollmentId,
+          file: null,
+        }),
+      ),
+    ).resolves.toStrictEqual({ reason: "notTheirs", status: "refused" });
+  });
+
+  it("picks practice from the skill and what comes before it, and keeps the questions it was given with", async () => {
+    const [before, skill] = await Promise.all([skillFixture(), skillFixture()]);
+    await skillPrerequisiteFixture({ prerequisiteId: before.id, skillId: skill.id });
+
+    const [warmUp, first] = await Promise.all([
+      itemFixture({ skillId: before.id, stage: "youngTeens" }),
+      itemFixture({ skillId: skill.id, stage: "youngTeens" }),
+      // Written for adults, so it's never asked here.
+      itemFixture({ skillId: skill.id }),
+    ]);
+
+    const { classSubjectId } = world.home;
+
+    const practice = await asTeacher(() =>
+      getPracticeToGive({ age: 11, askedItemIds: [], skillId: skill.id }),
+    );
+
+    expect(practice?.questions.map(({ itemId }) => itemId)).toStrictEqual([warmUp.id, first.id]);
+
+    const { assignmentId } = await ready(
+      give({ itemIds: [warmUp.id, first.id], kind: "practice", skillId: skill.id }),
+    );
+
+    const seen = await asAva(() => ready(askSchool(seePractice, { assignmentId })));
+
+    expect(seen?.questions).toHaveLength(2);
+    expect(JSON.stringify(seen)).not.toMatch(/isCorrect|It follows the rule/u);
+
+    const { workId } = await ready(asAva(() => changeSchool(startPractice, { assignmentId })));
+
+    const assignment = await workInSchool(world.home.schoolId, ({ db }) =>
+      db.assignment.findUniqueOrThrow({ where: { id: assignmentId } }),
+    );
+
+    const { questions, versions } = readAssignmentContent({
+      content: assignment?.content,
+      kind: "practice",
+    });
+
+    // The first question right, the second wrong.
+    const answers = questions.map((question, index) => ({
+      answer: { selectedIndex: versions.A?.[index]?.choices.indexOf(index) ?? 0 },
+      durationMs: 5000,
+      questionId: question.id,
+      submissionId: randomUUID(),
+      workId,
+    }));
+
+    const unfinished = await ready(asAva(() => changeSchool(finishPractice, { workId })));
+
+    expect(unfinished.finished).toBeNull();
+
+    const verdicts = [];
+
+    for (const sent of answers) {
+      // oxlint-disable-next-line no-await-in-loop -- One after the other, as a student answers.
+      const { feedback } = await ready(asAva(() => changeSchool(answerPractice, sent)));
+      verdicts.push(feedback?.isCorrect);
+
+      expect(feedback?.explanation).toBeTruthy();
+    }
+
+    expect(verdicts).toStrictEqual([true, false]);
+
+    // Two tabs: the same question from another one hears nothing new and changes nothing.
+    const [again] = answers;
+
+    await expect(
+      ready(
+        asAva(() =>
+          changeSchool(answerPractice, { ...(again ?? answers[0]!), submissionId: randomUUID() }),
+        ),
+      ),
+    ).resolves.toStrictEqual({ feedback: null });
+
+    await expect(
+      ready(asAva(() => changeSchool(finishPractice, { workId }))),
+    ).resolves.toStrictEqual({ finished: { right: 1, waiting: 0, wrong: 1 } });
+
+    await expect(stateOf(assignmentId)).resolves.toMatchObject({ classSubjectId, isDone: true });
+  });
+
+  it("sends words code can't judge to the teacher, whose verdict can be undone", async () => {
+    const { assignmentId, lessonId } = world.home.given;
+    const typed = world.course.first.steps.find((step) => step.kind === "typedAnswer");
+
+    const { run } = await ready(
+      asAva(() => changeSchool(startLesson, { assignmentId, lessonId, version: 1 })),
+    );
+
+    await asAva(() =>
+      changeSchool(answerGivenLesson, {
+        answer: { kind: "typedAnswer", text: "a fog that says maybe" },
+        attemptId: randomUUID(),
+        durationMs: 9000,
+        stepId: typed?.id ?? "",
+        workId: run.runId,
+      }),
+    );
+
+    const seen = await asTeacher(() => ready(askSchool(seeToCheck, { assignmentId })));
+    const [item] = seen?.items ?? [];
+
+    expect(item).toMatchObject({ text: "a fog that says maybe", workId: run.runId });
+
+    const say = (verdict: "right" | "waiting") =>
+      ready(
+        asTeacher(() =>
+          changeSchool(checkAnswer, {
+            answerId: item?.answer?.id ?? "",
+            verdict,
+            words: verdict === "right" ? "Lovely picture." : "",
+            workId: run.runId,
+          }),
+        ),
+      );
+
+    await say("right");
+
+    await expect(
+      asTeacher(() => ready(askSchool(seeToCheck, { assignmentId }))),
+    ).resolves.toMatchObject({ items: [] });
+
+    await say("waiting");
+
+    await expect(
+      asTeacher(() => ready(askSchool(seeToCheck, { assignmentId }))),
+    ).resolves.toMatchObject({ items: [{ text: "a fog that says maybe" }] });
+  });
+});

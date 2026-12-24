@@ -68,13 +68,15 @@ export async function writeSeedLibrary(prisma: PrismaClient): Promise<Date> {
 /** What a school's classes study. It's written for their age, so nothing of the grown-ups' seed shows it. */
 export async function writeSeedSchoolLibrary(
   prisma: PrismaClient,
-): Promise<{ courseId: string; lessonId: string }> {
+): Promise<{ courseId: string; itemIds: string[]; lessonId: string; skillName: string }> {
   const { id } = await prisma.organization.findUniqueOrThrow({ where: { slug: AI_ORG_SLUG } });
   await writeLibraryCourse({ course: ratiosCourse, organizationId: id, prisma });
 
   return {
     courseId: libraryIds.course(ratiosCourse.key, "en"),
+    itemIds: ratiosCourse.items.map(({ key }) => libraryIds.item(ratiosCourse.key, key, "en")),
     lessonId: libraryIds.lesson(ratiosCourse.key, "matching-paint", "en"),
+    skillName: ratiosCourse.skills[0]?.name.in("en") ?? "",
   };
 }
 

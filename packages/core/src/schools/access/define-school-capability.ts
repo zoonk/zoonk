@@ -52,6 +52,8 @@ type SeeSpec<
   Loaded,
 > = LoadSpec<Input, Loaded> &
   Shape<Area, Input, Output> & {
+    /** In a private area, an answer that says nothing about anyone, so asking isn't written down. */
+    namesNobody?: true;
     /** Only for whoever may change it too, such as a list of people on its way in. */
     forChangers?: boolean;
     run: (given: AboutOne & { loaded: Loaded }, input: z.output<Input>) => Promise<z.input<Output>>;
@@ -80,6 +82,8 @@ type ChangeSpec<
      * that student's reads are read again instead of the whole school's.
      */
     isOwnWork?: true;
+    /** What's on a class's board this second: no history, and no page to read again. */
+    isPassing?: true;
     /** Beyond what the area asks, such as changing a closed mark. */
     needsSecondStep?: (input: z.output<Input>) => boolean;
     /** For what's harmless in a practice space and not in a school that keeps records. */
@@ -135,6 +139,7 @@ export type SeeCapability<
   /** What someone must be able to do here to see it. */
   asks: SchoolAction;
   kind: "one";
+  namesNobody: boolean;
   prepare: (
     sent: unknown,
   ) => Invalid | Ready<{ load: () => Promise<RunOne<unknown>>; target: SchoolTarget }>;
@@ -153,6 +158,7 @@ export type ChangeCapability<
   needsSecondStepIn: ((school: SchoolFacts) => boolean) | null;
   timeout: number | undefined;
   isOwnWork: boolean;
+  isPassing: boolean;
   kind: "one";
   prepare: (
     sent: unknown,
@@ -235,6 +241,7 @@ export function defineSchoolRead<
     action: "see",
     asks: spec.forChangers ? "change" : "see",
     kind: "one",
+    namesNobody: spec.namesNobody ?? false,
     prepare: prepareWith(spec.input, (input) => ({
       load: () => loadWith(spec, input),
       target: spec.target(input),
@@ -256,6 +263,7 @@ export function defineSchoolChange<
     fromQueue: spec.fromQueue ?? false,
     inClosedYear: spec.inClosedYear ?? false,
     isOwnWork: spec.isOwnWork ?? false,
+    isPassing: spec.isPassing ?? false,
     kind: "one",
     needsSecondStepIn: spec.needsSecondStepIn ?? null,
     prepare: prepareWith(spec.input, (input) => ({

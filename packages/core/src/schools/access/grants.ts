@@ -33,6 +33,9 @@ export type Grant = { personId: string; schoolId: string } &
     | { audience: "student"; enrollments: OpenEnrollment[]; from: { enrollmentIds: string[] } }
   );
 
+/** What someone is while the school names them to answer a student who asks for a person. */
+export const HELPER_ROLE = "answersStudents";
+
 /** Whom a capability can be for. A message's recipient is its family. */
 export type SchoolAudience = Exclude<Grant["audience"], "recipient">;
 
@@ -141,6 +144,29 @@ function toStaffGrants(roles: readonly RoleRow[], schools: readonly SchoolFacts[
   });
 }
 
+/** Whoever the school named to answer reaches every student who asks, for as long as they work there. */
+function toHelperGrants(roles: readonly RoleRow[], schools: readonly SchoolFacts[]): Grant[] {
+  return schools.flatMap(({ id: schoolId, settings }) =>
+    settings.helpers.flatMap((personId): Grant[] => {
+      const role = roles.find((row) => row.personId === personId && row.schoolId === schoolId);
+      const reach = { kind: "school" as const, schoolIds: [schoolId] };
+
+      return role
+        ? [
+            {
+              audience: "staff",
+              from: { roleId: role.id },
+              personId,
+              reach,
+              role: HELPER_ROLE,
+              schoolId,
+            },
+          ]
+        : [];
+    }),
+  );
+}
+
 function toFamilyGrants(guardians: readonly GuardianRow[], caller: SchoolCaller): Grant[] {
   // A link opens its own message. Everything else waits for the contact to be proven.
   const linked = new Set(
@@ -231,5 +257,7 @@ export async function listGrants(input: Input & { caller: SchoolCaller }): Promi
   const { guardians, roles } = await readRows(input);
   const families = toFamilyGrants(guardians, caller);
   // A family's session is a parent's, whatever else that parent is at the school.
-  return caller.kind === "adult" ? [...toStaffGrants(roles, schools), ...families] : families;
+  return caller.kind === "adult"
+    ? [...toStaffGrants(roles, schools), ...toHelperGrants(roles, schools), ...families]
+    : families;
 }

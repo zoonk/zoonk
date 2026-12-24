@@ -5,6 +5,7 @@ import { getSchoolDay } from "../access/school-day";
 import { listExpectedStudents } from "../attendance/expected-students";
 import { listNoteKinds } from "../notes/note-kinds";
 import { localizedSchema } from "../places/place-schema";
+import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { readAlerts } from "./read-alerts";
 import { readTheirSubjects } from "./their-subjects";
@@ -19,7 +20,14 @@ const classSchema = z.object({
   id: z.string(),
   languages: z.array(z.string()),
   /** What this person may also do here, so the page offers only that. */
-  may: z.object({ seeAttendance: z.boolean(), seeKeys: z.boolean(), seeLearning: z.boolean() }),
+  may: z.object({
+    askRoom: z.boolean(),
+    giveWork: z.boolean(),
+    seeAttendance: z.boolean(),
+    seeKeys: z.boolean(),
+    seeLearning: z.boolean(),
+    seeWork: z.boolean(),
+  }),
   name: z.string(),
   /** What a quick note can say here. Empty for someone who writes none. */
   noteKinds: z.array(
@@ -68,7 +76,8 @@ export const seeClass = defineSchoolRead({
       where: { id: classId },
     });
 
-    const { languages, subjects } = yearRulesSchema.parse(row.year.rules);
+    const rules = yearRulesSchema.parse(row.year.rules);
+    const { languages, subjects } = rules;
     const names = new Map(subjects.map(({ key, name }) => [key, name]));
     const isTheirs = await readTheirSubjects({ classId, db, now, personId: actor.personId });
     const isClosed = row.year.state === "closed";
@@ -87,9 +96,12 @@ export const seeClass = defineSchoolRead({
       id: classId,
       languages,
       may: {
+        askRoom: !isClosed && may("change", "teaching"),
+        giveWork: !isClosed && may("change", "work"),
         seeAttendance: may("see", "attendance"),
         seeKeys: !isClosed && may("see", "keys"),
         seeLearning: may("see", "learning"),
+        seeWork: may("see", "work"),
       },
       name: row.name,
       noteKinds: !isClosed && may("change", "notes") ? listNoteKinds(school.settings) : [],
@@ -98,7 +110,7 @@ export const seeClass = defineSchoolRead({
         ...student,
         alerts: alerts.get(student.personId) ?? [],
       })),
-      subjects: row.subjects
+      subjects: orderSubjects(row.subjects, rules)
         .filter(({ id }) => isTheirs(id))
         .map(({ assignments, id, subjectKey }) => ({
           hasWork: assignments.length > 0,

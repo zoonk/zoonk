@@ -114,6 +114,7 @@
     "./lib/goals/goal-start-hrefs": "./src/lib/goals/goal-start-hrefs.ts",
     "./lib/goals/guest-attach-actions": "./src/lib/goals/guest-attach-actions.ts",
     "./lib/goals/held-goals": "./src/lib/goals/held-goals.ts",
+    "./lib/goals/shrink-photo": "./src/lib/goals/shrink-photo.ts",
     "./lib/goals/start-plan-link-goal": "./src/lib/goals/start-plan-link-goal.ts",
     "./lib/goals/use-send-goal": "./src/lib/goals/use-send-goal.ts",
     "./lib/guest/ensure-guest-session": "./src/lib/guest/ensure-guest-session.ts",

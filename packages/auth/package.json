@@ -49,6 +49,7 @@
     "./providers/microsoft": "./src/providers/microsoft.ts",
     "./request-ip": "./src/request-ip.ts",
     "./restore-keys/restore-key-contract": "./src/restore-keys/restore-key-contract.ts",
+    "./school-ask-email": "./src/school-ask-email.ts",
     "./school-emails": "./src/school-emails.ts",
     "./session-hint": "./src/session-hint.ts",
     "./site-login": "./src/site-login.ts",

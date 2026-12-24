@@ -1,0 +1,234 @@
+import "server-only";
+import { type WorkAnswer } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { type StudyAnswerResult, studyAnswerInputSchema } from "../../sessions/contract";
+import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { answerQuestions } from "./answer-questions";
+import { FIRST_VERSION, readAssignmentContent } from "./assignment-content";
+import { explainAnswer } from "./explain-answer";
+import { holdWork } from "./hold-work";
+import { findOpenTry, openTry } from "./open-try";
+import { showQuestion } from "./show-question";
+import { findStudentInClass } from "./student-in-class";
+
+const STUDENT = ["student"] as const;
+/** Longer than anyone looks at one question. */
+const LONGEST_ANSWER_MS = 3_600_000;
+
+type ShownPracticeQuestion = ReturnType<typeof showQuestion> & {
+  answered: { isCorrect: boolean } | null;
+};
+
+const practiceSchema = z.object({
+  questions: z.array(z.custom<ShownPracticeQuestion>()),
+  title: z.string(),
+  /** Null before they start. */
+  workId: uuidSchema().nullable(),
+});
+
+async function readPractice(db: SchoolsDb, assignmentId: string) {
+  const { classSubjectId, content, kind, title } = await db.assignment.findUniqueOrThrow({
+    where: { id: assignmentId },
+  });
+
+  if (kind !== "practice") {
+    return null;
+  }
+
+  const { questions, versions } = readAssignmentContent({ content, kind });
+  const asked = versions[FIRST_VERSION] ?? [];
+
+  return {
+    asked: asked.flatMap(({ choices, questionId }) => {
+      const question = questions.find(({ id }) => id === questionId);
+      return question ? [{ choices, question }] : [];
+    }),
+    classSubjectId,
+    title: title ?? "",
+  };
+}
+
+/** Practice as its student sees it, with what they've answered in the open try. It starts nothing. */
+export const seePractice = defineSchoolRead({
+  area: "learning",
+  audiences: STUDENT,
+  input: z.strictObject({ assignmentId: uuidSchema() }),
+  name: "seePractice",
+  output: practiceSchema.nullable(),
+  run: async ({ actor, db, target }, { assignmentId }) => {
+    const found = await findStudentInClass({
+      classId: target.classId,
+      db,
+      personId: actor.personId,
+    });
+
+    const practice = await readPractice(db, assignmentId);
+
+    if (!found || !practice) {
+      return null;
+    }
+
+    const { latest } = findOpenTry(
+      await db.work.findMany({ where: { assignmentId, enrollmentId: found.student.id } }),
+    );
+
+    const answers = latest
+      ? await db.workAnswer.findMany({ where: { workId: latest.id } })
+      : ([] as WorkAnswer[]);
+
+    return {
+      questions: practice.asked.map(({ choices, question }) => {
+        const answer = answers.find(({ questionKey }) => questionKey === question.id);
+
+        return {
+          ...showQuestion({ choices, question }),
+          answered: answer ? { isCorrect: answer.verdict === "right" } : null,
+        };
+      }),
+      title: practice.title,
+      workId: latest?.id ?? null,
+    };
+  },
+  target: ({ assignmentId }) => ({ assignment: assignmentId }),
+});
+
+export const startPractice = defineSchoolChange({
+  area: "learning",
+  audiences: STUDENT,
+  input: z.strictObject({ assignmentId: uuidSchema() }),
+  isOwnWork: true,
+  name: "startPractice",
+  output: z.object({ workId: uuidSchema() }),
+  run: async ({ actor, db, now, target }, { assignmentId }) => {
+    const { classId } = target;
+    const found = await findStudentInClass({ classId, db, personId: actor.personId });
+
+    if (!found || !(await readPractice(db, assignmentId))) {
+      return refuse("notForYou");
+    }
+
+    if (!found.isYearOpen) {
+      return refuse("yearClosed");
+    }
+
+    const { student } = found;
+    const workId = await openTry({ assignmentId, db, now, student, variant: FIRST_VERSION });
+    return { after: {}, before: null, output: { workId } };
+  },
+  target: ({ assignmentId }) => ({ assignment: assignmentId }),
+});
+
+type Feedback = Extract<StudyAnswerResult, { status: "ready" }>["feedback"];
+
+/** Saved once however often it's sent. The verdict is of what was saved, with the right answer and why. */
+export const answerPractice = defineSchoolChange({
+  area: "learning",
+  audiences: STUDENT,
+  input: z.strictObject({
+    answer: studyAnswerInputSchema.shape.answer,
+    durationMs: z.int().min(0).max(LONGEST_ANSWER_MS),
+    questionId: uuidSchema(),
+    submissionId: uuidSchema(),
+    workId: uuidSchema(),
+  }),
+  isOwnWork: true,
+  name: "answerPractice",
+  output: z.object({ feedback: z.custom<Feedback>().nullable() }),
+  run: async ({ db, now, school }, { answer, durationMs, questionId, submissionId, workId }) => {
+    const held = await holdWork(db, workId);
+    const practice = held && (await readPractice(db, held.assignment.id));
+    const asked = practice?.asked.find(({ question }) => question.id === questionId);
+
+    if (!held || !asked) {
+      return refuse("notForYou");
+    }
+
+    const { assignment, work } = held;
+
+    // Sent again after the try ended, it still hears what was saved.
+    const [recorded] = await answerQuestions({
+      answers:
+        work.state === "started"
+          ? [{ answer, answeredAt: now, durationMs, questionId, submissionId, via: "screen", work }]
+          : [],
+      assignmentId: assignment.id,
+      db,
+      timeZone: school.timeZone,
+    });
+
+    const saved =
+      recorded && recorded.status !== "refused"
+        ? recorded.answer
+        : await db.workAnswer.findFirst({ where: { questionKey: questionId, workId } });
+
+    // Another tab answered this question first, and that one stands.
+    if (saved?.submissionId !== submissionId) {
+      return { after: {}, before: null, output: { feedback: null } };
+    }
+
+    return {
+      after: {},
+      before: null,
+      output: {
+        feedback: {
+          blank: false,
+          hyperdrive: { level: 1, streak: 0 },
+          isCorrect: saved.verdict === "right",
+          mistakeFixed: false,
+          reinforcementLessons: null,
+          savedToNotebook: false,
+          transcript: null,
+          trap: null,
+          ...toShown(explainAnswer({ ...asked, answer })),
+        },
+      },
+    };
+  },
+  target: ({ workId }) => ({ work: workId }),
+});
+
+function toShown({
+  correctAnswer,
+  explanation,
+  formattedAnswer,
+  workedSteps,
+}: ReturnType<typeof explainAnswer>) {
+  return { correctAnswer, explanation, formattedAnswer, workedSteps };
+}
+
+/** Ends the try once every question has an answer. Ending it twice says the same. */
+export const finishPractice = defineSchoolChange({
+  area: "learning",
+  audiences: STUDENT,
+  input: z.strictObject({ workId: uuidSchema() }),
+  isOwnWork: true,
+  name: "finishPractice",
+  output: z.object({
+    finished: z.object({ right: z.int(), waiting: z.int(), wrong: z.int() }).nullable(),
+  }),
+  run: async ({ db, now }, { workId }) => {
+    const held = await holdWork(db, workId);
+    const practice = held && (await readPractice(db, held.assignment.id));
+
+    if (!held || !practice) {
+      return refuse("notForYou");
+    }
+
+    const answers = await db.workAnswer.findMany({ where: { workId } });
+    const count = (verdict: string) => answers.filter((one) => one.verdict === verdict).length;
+
+    if (answers.length < practice.asked.length) {
+      return { after: {}, before: null, output: { finished: null } };
+    }
+
+    if (held.work.state === "started") {
+      await db.work.update({ data: { finishedAt: now, state: "finished" }, where: { id: workId } });
+    }
+
+    const finished = { right: count("right"), waiting: count("waiting"), wrong: count("wrong") };
+    return { after: {}, before: null, output: { finished } };
+  },
+  target: ({ workId }) => ({ work: workId }),
+});

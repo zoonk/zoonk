@@ -4,19 +4,22 @@ import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceSideNavigation, PlaceTabBar } from "@zoonk/learn/shell/place-navigation";
 import { type FramePlace } from "@zoonk/learn/shell/places";
 import { WithPathname } from "@zoonk/learner-web/frame/with-pathname";
-import { PresentationIcon, SunIcon, UsersIcon } from "lucide-react";
+import { BookOpenIcon, PresentationIcon, SunIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-type Props = { areas?: SchoolAreas };
+type Props = { areas?: SchoolAreas; isStudent?: boolean };
 
 const NOWHERE: SchoolAreas = {};
 
 /** Everyone has Today. The rest is what this person may open at the school the menu shows. */
-function useSchoolPlaces(areas: SchoolAreas): FramePlace[] {
+function useSchoolPlaces({ areas = NOWHERE, isStudent = false }: Props): FramePlace[] {
   const t = useExtracted();
 
   const places: (FramePlace | undefined)[] = [
     { href: "/today", icon: SunIcon, label: t("Today"), tab: true },
+    isStudent
+      ? { href: "/subjects", icon: BookOpenIcon, label: t("Subjects"), tab: true }
+      : undefined,
     areas.classes && {
       href: "/classes",
       icon: PresentationIcon,
@@ -41,9 +44,9 @@ function useNavigationLabel() {
   });
 }
 
-export function SchoolSideNavigation({ areas = NOWHERE }: Props) {
+export function SchoolSideNavigation(props: Props) {
   const label = useNavigationLabel();
-  const places = useSchoolPlaces(areas);
+  const places = useSchoolPlaces(props);
 
   return (
     <WithPathname>
@@ -52,9 +55,9 @@ export function SchoolSideNavigation({ areas = NOWHERE }: Props) {
   );
 }
 
-export function SchoolTabBar({ areas = NOWHERE }: Props) {
+export function SchoolTabBar(props: Props) {
   const label = useNavigationLabel();
-  const places = useSchoolPlaces(areas);
+  const places = useSchoolPlaces(props);
 
   return (
     <WithPathname>

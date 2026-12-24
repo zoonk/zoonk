@@ -8,6 +8,8 @@ type SchoolDueKind =
   | "forgetList"
   /** An absence nobody explained, to tell the adults who may know. */
   | "tellAbsence"
+  /** A student who needs a person, to tell whoever the school named. */
+  | "tellHelpers"
   /** A class's subject took a course nobody has written. */
   | "writeCourse";
 
@@ -26,6 +28,25 @@ export async function oweSchoolWork(
 /** In the transaction that did the work, or that found there was nothing left to do. */
 export async function finishSchoolWork(db: SchoolsDb, work: Work): Promise<void> {
   await db.schoolDue.deleteMany({ where: work });
+}
+
+/** Looks again at that time, when the work isn't over yet. */
+export async function delaySchoolWork(
+  db: SchoolsDb,
+  { dueAt, ...work }: Work & { dueAt: Date },
+): Promise<void> {
+  await db.schoolDue.updateMany({ data: { dueAt, tries: 0 }, where: work });
+}
+
+/** Whether a sweep has anything to take, so nothing starts for nothing. */
+export async function hasDueSchoolWork({
+  kind,
+  now,
+}: {
+  kind: SchoolDueKind;
+  now: Date;
+}): Promise<boolean> {
+  return (await prisma.schoolDue.count({ take: 1, where: { dueAt: { lte: now }, kind } })) > 0;
 }
 
 /**

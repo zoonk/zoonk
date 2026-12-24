@@ -5,8 +5,13 @@
 type AreaRules = { isPrivate?: true; secondStep?: "always" | "change" };
 
 export const SCHOOL_AREAS = {
+  /**
+   * A student who asked for a person. No role gives it, not even the principal's: only the people the school
+   * named to answer have it.
+   */
+  asks: { isPrivate: true },
   attendance: {},
-  /** A student who asked for someone, or who the team should talk about. */
+  /** A student the team should talk about. */
   care: { isPrivate: true },
   classes: {},
   /** Families, phones and addresses. */

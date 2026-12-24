@@ -11,23 +11,13 @@ import { pauseTiming } from "../../player/contracts/completion-duration";
 import { type GivenScreens } from "./given-lesson";
 import { getWorkSeed, holdLessonWork } from "./hold-work";
 import { restoreWorkAnswers } from "./lesson-answers";
+import { findOpenTry, openTry } from "./open-try";
 import { toJson } from "./to-json";
 import { readWorkPlace, toSavedPlace } from "./work-place";
 
 type WorkDb = Parameters<typeof holdLessonWork>[0];
 
-type Student = { classId: string; id: string; personId: string };
-
 export type StartedLesson = { answers: WorkAnswer[]; clockId: string; work: Work };
-
-/** The try a student goes on with. One that's done is done: opening it again starts another. */
-function findOpenTry(works: readonly Work[]): { latest: Work | null; next: number } {
-  const latest = works.toSorted((a, b) => b.try - a.try)[0] ?? null;
-
-  return latest?.state === "started"
-    ? { latest, next: latest.try }
-    : { latest: null, next: (latest?.try ?? 0) + 1 };
-}
 
 /** Starts the lesson or goes on with it. Two tabs opening it at once share one try. */
 export async function startGivenLesson({
@@ -39,31 +29,9 @@ export async function startGivenLesson({
   assignmentId: string;
   db: WorkDb;
   now: Date;
-  student: Student;
+  student: Parameters<typeof openTry>[0]["student"];
 }): Promise<StartedLesson | null> {
-  const ofStudent = { assignmentId, enrollmentId: student.id };
-  const open = findOpenTry(await db.work.findMany({ where: ofStudent }));
-
-  if (!open.latest) {
-    await db.work.createMany({
-      data: [
-        {
-          ...ofStudent,
-          classId: student.classId,
-          personId: student.personId,
-          startedAt: now,
-          try: open.next,
-        },
-      ],
-      skipDuplicates: true,
-    });
-  }
-
-  const { id } = await db.work.findUniqueOrThrow({
-    select: { id: true },
-    where: { assignmentEnrollmentTry: { ...ofStudent, try: open.next } },
-  });
-
+  const id = await openTry({ assignmentId, db, now, student });
   const held = await holdLessonWork(db, id);
 
   if (!held) {

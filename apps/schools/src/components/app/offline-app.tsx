@@ -1,9 +1,11 @@
 "use client";
 
 import { readKeptDay } from "@/offline/kept-day";
+import { readReadyRoom, sendWaitingRooms } from "@/offline/phone-rooms";
 import { usePhoneRolls } from "@/offline/use-phone-rolls";
 import { loadWaitingRolls, sendWaitingRolls } from "@/offline/waiting-rolls";
 import { type KeptDay } from "@zoonk/core/schools/day/get-kept-day";
+import { type RoomToAsk } from "@zoonk/core/schools/room/get-room";
 import { LearnShell, LearnShellContent, LearnShellMain } from "@zoonk/learn/shell/learn-shell";
 import { PlaceRootPage } from "@zoonk/learn/shell/place-page";
 import { SiteLogo } from "@zoonk/ui/components/site-logo";
@@ -12,10 +14,13 @@ import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 import { AttendanceScreen } from "../attendance/attendance-screen";
 import { WhichIsRight } from "../attendance/which-is-right";
+import { RoomScreen } from "../room/room-screen";
 import { TeacherDay } from "../today/teacher-day";
 
 const LOOK_MS = 10_000;
 const ATTENDANCE = /\/classes\/(?<classId>[^/]+)\/attendance$/u;
+
+const ASKING = /\/classes\/(?<classId>[^/]+)\/ask$/u;
 
 type Asked = { classId: string; slot: number | null };
 
@@ -41,7 +46,7 @@ function useReturnOnline() {
       }));
 
       if (ok) {
-        await sendWaitingRolls();
+        await Promise.all([sendWaitingRolls(), sendWaitingRooms()]);
         globalThis.location.replace(readTo());
       }
     };
@@ -83,6 +88,7 @@ export function OfflineApp() {
   const t = useExtracted();
   const [day, setDay] = useState<KeptDay | null>(null);
   const [asked, setAsked] = useState<Asked | null>(null);
+  const [room, setRoom] = useState<RoomToAsk | null>(null);
   const [isRead, setIsRead] = useState(false);
 
   useReturnOnline();
@@ -93,6 +99,13 @@ export function OfflineApp() {
       await loadWaitingRolls(kept?.personIds ?? []);
       setDay(kept);
       setAsked(readAsked(readTo()));
+
+      const askingId = ASKING.exec(readTo().pathname)?.groups?.classId;
+
+      if (askingId) {
+        setRoom(await readReadyRoom({ classId: askingId, personIds: kept?.personIds ?? [] }));
+      }
+
       setIsRead(true);
     };
 
@@ -105,6 +118,10 @@ export function OfflineApp() {
       ({ classId, slot }) =>
         classId === asked.classId && (asked.slot === null || slot?.slot === asked.slot),
     );
+
+  if (room) {
+    return <RoomScreen isKept room={room} />;
+  }
 
   return (
     <LearnShell>

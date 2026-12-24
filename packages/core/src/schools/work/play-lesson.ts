@@ -12,12 +12,13 @@ import { loadCourseLessons } from "../../library/courses/load-course-lessons";
 import { readCurrentLessonVersion } from "../../library/lessons/lesson-versions";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { answerLesson, loadScreen } from "./answer-lesson";
-import { findClassCourse, findNextLesson, isOldEnough } from "./class-course";
+import { findClassCourse, readOpenLessons } from "./class-course";
 import { finishGivenLesson } from "./finish-lesson";
 import { openClassLesson } from "./give-lesson";
 import { loadGivenRows } from "./given-lesson";
 import { loadToPlay } from "./load-to-play";
 import { moveLessonClock, saveLessonPlace } from "./move-in-lesson";
+import { isOldEnough } from "./old-enough";
 import { type GivenLessonRun, startGivenLesson, toGivenRun } from "./start-lesson";
 import { findStudentInClass } from "./student-in-class";
 
@@ -108,11 +109,9 @@ export const openNextLesson = defineSchoolChange({
     }
 
     const enrollmentId = found.student.id;
-    const next = await findNextLesson({ classSubjectId, db, enrollmentId, lessons });
-    const placeOf = (id: string) => lessons.findIndex((lesson) => lesson.id === id);
-    const reached = next ? placeOf(next.id) : lessons.length;
+    const { open } = await readOpenLessons({ classSubjectId, db, enrollmentId, lessons });
 
-    if (placeOf(lessonId) === -1 || placeOf(lessonId) > reached) {
+    if (!open.some(({ id }) => id === lessonId)) {
       return refuse("notYet");
     }
 

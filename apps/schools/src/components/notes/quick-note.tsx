@@ -16,24 +16,12 @@ import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useId, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import { Choices } from "../app/choices";
 import { removeNoteAction, saveNoteAction } from "./note-actions";
 import { useNoteKindName } from "./note-kind-name";
 
 const MAX_WORDS = 1000;
-
-function Choices({ children, label }: { children: React.ReactNode; label: string }) {
-  const id = useId();
-
-  return (
-    <div aria-labelledby={id} className="flex flex-col gap-2.5" role="group">
-      <span className="text-sm font-medium" id={id}>
-        {label}
-      </span>
-      <div className="flex flex-wrap gap-2">{children}</div>
-    </div>
-  );
-}
 
 function NoteForm({
   kinds,

@@ -4,6 +4,7 @@ import { storedItemSchema } from "../../library/items/item-content";
 import { itemImageSchema } from "../../library/items/item-image";
 import { itemSetViewSchema } from "../../library/items/item-set-view";
 import { askedQuestionSchema } from "./asked-question";
+import { FILE_ANSWERS } from "./file-answers";
 import { countChoices } from "./question-choices";
 
 /**
@@ -35,6 +36,9 @@ const versionSchema = z
   .min(1);
 
 export type GivenVersion = z.infer<typeof versionSchema>;
+
+/** The one everyone gets, unless more were made. */
+export const FIRST_VERSION = "A";
 
 const versionLetterSchema = z.string().regex(/^[A-Z]$/u);
 
@@ -97,7 +101,7 @@ const readAloudSchema = z.strictObject({
 });
 
 const fileSchema = z.strictObject({
-  accepts: z.array(z.enum(["file", "photo", "text", "voice"])).min(1),
+  accepts: z.array(z.enum(FILE_ANSWERS)).min(1),
   prompt: z.string(),
 });
 

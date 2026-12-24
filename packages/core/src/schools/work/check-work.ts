@@ -1,0 +1,288 @@
+import "server-only";
+import { DbNull } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { getSchoolDay } from "../access/school-day";
+import { listExpectedStudents } from "../attendance/expected-students";
+import { shownNameSchema } from "../day/see-class";
+import { listQuestionTexts } from "./given-rows";
+import { readHandInTask, readWorkText, shownFileSchema, toShownFiles } from "./hand-in-task";
+import { holdWork } from "./hold-work";
+import { openWords } from "./own-words";
+import { decideAnswer } from "./record-answers";
+import { type WorkDecision, findLatestTry, readWorkDecision } from "./work-decision";
+
+const MAX_WORDS = 2000;
+
+const wordsSchema = z.string().trim().max(MAX_WORDS);
+
+const toCheckSchema = z.object({
+  items: z.array(
+    z.object({
+      /** Null for something handed in whole. */
+      answer: z
+        .object({ expected: z.string().nullable(), id: z.string(), question: z.string() })
+        .nullable(),
+      files: z.array(shownFileSchema),
+      name: shownNameSchema,
+      /** What the teacher already wrote about this try. */
+      reply: z.string(),
+      text: z.string(),
+      workId: z.string(),
+    }),
+  ),
+  prompt: z.string().nullable(),
+});
+
+export type ToCheck = z.output<typeof toCheckSchema>;
+
+function listExpected(content: unknown): Map<string, string> {
+  const questions =
+    isJsonObject(content) && Array.isArray(content.questions) ? content.questions : [];
+
+  return new Map(
+    questions.flatMap((question: unknown) => {
+      if (!isJsonObject(question) || typeof question.id !== "string") {
+        return [];
+      }
+
+      const inside = isJsonObject(question.content) ? question.content : {};
+      const expected = [question.correctAnswer, inside.sampleAnswer];
+      const text = expected.find((one) => typeof one === "string");
+      return text ? [[question.id, text] as const] : [];
+    }),
+  );
+}
+
+/** What waits to be read. For one student, also what they handed in and was read already. */
+function findWorks({ isHandIn, personId }: { isHandIn: boolean; personId: string | undefined }) {
+  if (!isHandIn) {
+    return { answers: { some: { verdict: "waiting" as const } }, personId };
+  }
+
+  return personId
+    ? { personId, state: { not: "started" as const } }
+    : { state: "handedIn" as const };
+}
+
+/** What only a teacher can read, one question at a time and all its students together. */
+export const seeToCheck = defineSchoolRead({
+  area: "work",
+  input: z.strictObject({ assignmentId: uuidSchema(), personId: uuidSchema().optional() }),
+  name: "seeToCheck",
+  output: toCheckSchema,
+  run: async ({ db, now, school, target }, { assignmentId, personId }) => {
+    const assignment = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
+    const task = await readHandInTask(db, assignmentId);
+
+    const found = await db.work.findMany({
+      include: { answers: { where: { verdict: "waiting" } } },
+      where: { assignmentId, ...findWorks({ isHandIn: task !== null, personId }) },
+    });
+
+    // An older try was already answered with "another try".
+    const works = [...Map.groupBy(found, ({ enrollmentId }) => enrollmentId).values()].flatMap(
+      (tries) => (task ? (findLatestTry(tries) ?? []) : tries),
+    );
+
+    const students = await listExpectedStudents({
+      classId: target.classId ?? "",
+      day: getSchoolDay({ now, timeZone: school.timeZone }),
+      db,
+      expected: works.map(({ enrollmentId }) => enrollmentId),
+      school,
+    });
+
+    const inOrder = students.flatMap(({ enrollmentId, name }) =>
+      works
+        .filter((work) => work.enrollmentId === enrollmentId)
+        .map((work) => ({ ...work, name, reply: work.reply ?? "" })),
+    );
+
+    if (task) {
+      return {
+        items: inOrder.map((work) => ({
+          answer: null,
+          files: toShownFiles(work),
+          name: work.name,
+          reply: work.reply,
+          text: readWorkText(work),
+          workId: work.id,
+        })),
+        prompt: task.prompt,
+      };
+    }
+
+    const texts = listQuestionTexts(assignment);
+    const expected = listExpected(assignment.content);
+    const keys = [...texts.keys()];
+
+    const items = inOrder.flatMap((work) =>
+      work.answers.map((answer) => ({
+        answer: {
+          expected: expected.get(answer.questionKey) ?? null,
+          id: answer.id,
+          question: texts.get(answer.questionKey) ?? "",
+        },
+        files: [],
+        key: keys.indexOf(answer.questionKey),
+        name: work.name,
+        reply: work.reply,
+        text: answer.words ? openWords(answer.words).filter(Boolean).join("\n") : "",
+        workId: work.id,
+      })),
+    );
+
+    return { items: items.toSorted((a, b) => a.key - b.key), prompt: null };
+  },
+  target: ({ assignmentId }) => ({ assignment: assignmentId }),
+});
+
+function getPoints({ content, questionKey }: { content: unknown; questionKey: string }) {
+  const questions =
+    isJsonObject(content) && Array.isArray(content.questions) ? content.questions : [];
+
+  const found = questions.find((one: unknown) => isJsonObject(one) && one.id === questionKey);
+  return isJsonObject(found) && typeof found.points === "number" ? found.points : null;
+}
+
+/** Words a teacher sends back, kept with the try. Nothing written leaves what's there. */
+function toReply({ now, words }: { now: Date; words: string }) {
+  return words ? { reply: words, sentAt: now } : {};
+}
+
+/**
+ * A teacher's word on an answer code couldn't judge, or on one a model read before them. `waiting` puts it
+ * back as it was.
+ */
+export const checkAnswer = defineSchoolChange({
+  alsoChanges: ["learning"],
+  area: "work",
+  input: z.strictObject({
+    answerId: uuidSchema(),
+    verdict: z.enum(["right", "waiting", "wrong"]),
+    words: wordsSchema,
+    workId: uuidSchema(),
+  }),
+  name: "checkAnswer",
+  output: z.object({ verdict: z.enum(["right", "waiting", "wrong"]) }),
+  run: async ({ actor, db, now, school }, { answerId, verdict, words, workId }) => {
+    const held = await holdWork(db, workId);
+    const answer = await db.workAnswer.findFirst({ where: { id: answerId, workId } });
+
+    // What code marked by a key is changed by correcting the key, for everyone.
+    if (!held || !answer?.words) {
+      return refuse("notTheirs");
+    }
+
+    const { questionKey } = answer;
+    const worth = getPoints({ content: held.assignment.content, questionKey });
+    const isUndone = verdict === "waiting";
+    const points = { right: worth, waiting: null, wrong: worth && 0 }[verdict];
+
+    await decideAnswer({
+      answerId,
+      db,
+      markedById: isUndone ? null : actor.personId,
+      points,
+      timeZone: school.timeZone,
+      verdict,
+    });
+
+    await db.work.updateMany({
+      data: { ...toReply({ now, words }), ...(isUndone && { state: "handedIn" }) },
+      where: { id: workId, state: { not: "started" } },
+    });
+
+    return {
+      after: { verdict, words: words || null },
+      before: { verdict: answer.verdict, words: held.work.reply },
+      output: { verdict },
+    };
+  },
+  target: ({ workId }) => ({ work: workId }),
+});
+
+async function hasNewerTry(
+  db: SchoolsDb,
+  work: { assignmentId: string; enrollmentId: string; id: string },
+) {
+  const { assignmentId, enrollmentId } = work;
+  const latest = findLatestTry(await db.work.findMany({ where: { assignmentId, enrollmentId } }));
+  return latest?.id !== work.id;
+}
+
+function toFields(decision: WorkDecision | null, reply: string | null) {
+  return { again: decision?.again ?? null, words: reply };
+}
+
+/** A teacher has read a try: it's done, or they'd like another one. `unchecked` puts it back. */
+export const checkWork = defineSchoolChange({
+  alsoChanges: ["learning"],
+  area: "work",
+  input: z.strictObject({
+    result: z.enum(["again", "done", "unchecked"]),
+    words: wordsSchema,
+    workId: uuidSchema(),
+  }),
+  name: "checkWork",
+  output: z.object({ workId: uuidSchema() }),
+  run: async ({ actor, db, now }, { result, words, workId }) => {
+    const held = await holdWork(db, workId);
+
+    if (!held || held.work.state === "started") {
+      return refuse("notHandedIn");
+    }
+
+    const { assignment, work } = held;
+
+    // They've already started again.
+    if (await hasNewerTry(db, work)) {
+      return refuse("newerTry");
+    }
+
+    const decision =
+      result === "unchecked" ? null : { again: result === "again", byId: actor.personId };
+
+    const isReadWhole = (await readHandInTask(db, assignment.id)) !== null;
+
+    await db.work.update({
+      data: {
+        ...toReply({ now, words }),
+        ...(result === "unchecked" && { reply: null, sentAt: null }),
+        decision: decision ?? DbNull,
+        ...(isReadWhole && { state: decision ? "finished" : "handedIn" }),
+      },
+      where: { id: workId },
+    });
+
+    return {
+      after: toFields(decision, words || null),
+      before: toFields(readWorkDecision(work), work.reply),
+      output: { workId },
+    };
+  },
+  target: ({ workId }) => ({ work: workId }),
+});
+
+/** Whether students may open lessons their class hasn't reached. */
+export const letGoAhead = defineSchoolChange({
+  alsoChanges: ["learning", "work"],
+  area: "teaching",
+  input: z.strictObject({ classSubjectId: uuidSchema(), mayGoAhead: z.boolean() }),
+  name: "letGoAhead",
+  output: z.object({ mayGoAhead: z.boolean() }),
+  run: async ({ db }, { classSubjectId: id, mayGoAhead }) => {
+    const before = await db.classSubject.findUniqueOrThrow({
+      select: { mayGoAhead: true },
+      where: { id },
+    });
+
+    await db.classSubject.update({ data: { mayGoAhead }, where: { id } });
+    return { after: { mayGoAhead }, before, output: { mayGoAhead } };
+  },
+  target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
+});

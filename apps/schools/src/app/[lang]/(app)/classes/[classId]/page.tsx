@@ -68,7 +68,8 @@ async function Class({ params, searchParams }: Props) {
 
   const { data: seen } = answer;
   const worked = seen.subjects.filter(({ hasWork }) => hasWork);
-  const subject = worked.find(({ id }) => id === query.subject) ?? worked[0];
+  const picked = worked.find(({ id }) => id === query.subject);
+  const subject = picked ?? worked[0];
 
   const learning =
     subject && seen.may.seeLearning ? await getClassLearning({ classSubjectId: subject.id }) : null;
@@ -81,7 +82,7 @@ async function Class({ params, searchParams }: Props) {
   ];
 
   return (
-    <ClassPage seen={seen}>
+    <ClassPage askedSubjectId={picked?.id} seen={seen} subjectId={subject?.id} tab="students">
       {worked.length > 1 && seen.may.seeLearning && (
         <SubjectTabs
           classId={classId}
@@ -131,7 +132,19 @@ export default async function ClassRoute(props: Props) {
   const t = await getExtracted();
 
   return (
-    <Suspense fallback={<ClassSkeleton back={{ href: "/today", label: t("Today") }} />}>
+    <Suspense
+      fallback={
+        <ClassSkeleton
+          back={{
+            href: "/classes",
+            label: t({
+              description: "The groups of students a school teaches.",
+              message: "Classes",
+            }),
+          }}
+        />
+      }
+    >
       <Class {...props} />
     </Suspense>
   );

@@ -1,0 +1,313 @@
+import "server-only";
+import { AssignmentKind } from "@zoonk/db/enums";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolRead } from "../access/define-school-capability";
+import { getSchoolDay } from "../access/school-day";
+import { listExpectedStudents } from "../attendance/expected-students";
+import { shownNameSchema } from "../day/see-class";
+import { readTheirSubjects } from "../day/their-subjects";
+import { localizedSchema } from "../places/place-schema";
+import { orderSubjects } from "../places/subject-order";
+import { yearRulesSchema } from "../places/year-schema";
+import { countHands, tallyRoom } from "../room/tally-room";
+import { readSubjectGrades } from "./class-course";
+import { getStudentWorkState, listQuestionTexts, toSchoolDay } from "./given-rows";
+import { readHandInTask } from "./hand-in-task";
+import { findLatestTry } from "./work-decision";
+
+/** Newest first, more than a class gets in a month. */
+const MOST_WORK = 60;
+const MOST_STUCK = 3;
+const FEWEST_STUCK = 2;
+
+const AWAY = ["excused", "unexcused"] as const;
+
+const triesWithWaiting = {
+  _count: { select: { answers: { where: { verdict: "waiting" as const } } } },
+  decision: true,
+  enrollmentId: true,
+  state: true,
+  try: true,
+};
+
+const givenSchema = z.object({
+  classSubjectId: z.string(),
+  dueOn: z.iso.date().nullable(),
+  givenOn: z.iso.date(),
+  id: z.string(),
+  kind: z.enum(AssignmentKind),
+  /** Whose title a lesson goes by. */
+  lessonId: z.string().nullable(),
+  subjectKey: z.string(),
+  title: z.string().nullable(),
+});
+
+const classWorkSchema = z.object({
+  className: z.string(),
+  languages: z.array(z.string()),
+  mayGive: z.boolean(),
+  subjects: z.array(
+    z.object({
+      /** There are lessons in it to go ahead to. */
+      hasCourse: z.boolean(),
+      id: z.string(),
+      key: z.string(),
+      mayGoAhead: z.boolean(),
+      name: localizedSchema,
+    }),
+  ),
+  today: z.iso.date(),
+  work: z.array(
+    givenSchema.extend({
+      done: z.int(),
+      of: z.int(),
+      /** Students with something only a teacher can read. */
+      toCheck: z.int(),
+    }),
+  ),
+});
+
+/** What a class was given, newest first, with how many did it. Never who's behind. */
+export const seeClassWork = defineSchoolRead({
+  area: "work",
+  input: z.strictObject({ classId: uuidSchema() }),
+  name: "seeClassWork",
+  output: classWorkSchema,
+  run: async ({ actor, db, may, now, school }, { classId }) => {
+    const { name, subjects, year } = await db.schoolClass.findUniqueOrThrow({
+      include: { subjects: { orderBy: { id: "asc" } }, year: true },
+      where: { id: classId },
+    });
+
+    const rules = yearRulesSchema.parse(year.rules);
+    const isTheirs = await readTheirSubjects({ classId, db, now, personId: actor.personId });
+    const own = orderSubjects(subjects, rules).filter(({ id }) => isTheirs(id));
+
+    const students = await listExpectedStudents({
+      classId,
+      day: year.state === "closed" ? year.endsOn : getSchoolDay(toNow({ now, school })),
+      db,
+      expected: null,
+      school,
+    });
+
+    const inClass = new Set(students.map(({ enrollmentId }) => enrollmentId));
+
+    const rows = await db.assignment.findMany({
+      include: { works: { select: triesWithWaiting } },
+      omit: { content: true },
+      orderBy: { createdAt: "desc" },
+      take: MOST_WORK,
+      where: {
+        // The class's next lesson was given by nobody, and shows once a student wrote something in it.
+        OR: [
+          { givenById: { not: null } },
+          { works: { some: { answers: { some: { verdict: "waiting" } } } } },
+        ],
+        classSubjectId: { in: own.map(({ id }) => id) },
+      },
+    });
+
+    return {
+      className: name,
+      languages: rules.languages,
+      mayGive: may("change", "work") && year.state === "open",
+      subjects: own.map(({ grades, id, mayGoAhead, subjectKey }) => ({
+        hasCourse: [...readSubjectGrades(grades).values()].some((course) => course !== null),
+        id,
+        key: subjectKey,
+        mayGoAhead,
+        name: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
+      })),
+      today: toSchoolDay(now, school.timeZone),
+      work: rows.map((row) => {
+        const receivers = row.enrollmentIds.length > 0 ? row.enrollmentIds : [...inClass];
+        const present = receivers.filter((id) => inClass.has(id));
+
+        const states = present.map((id) =>
+          getStudentWorkState(row.works.filter(({ enrollmentId }) => enrollmentId === id)),
+        );
+
+        return {
+          classSubjectId: row.classSubjectId,
+          done: Math.max(
+            states.filter((state) => state === "done" || state === "toCheck").length,
+            countHands(row),
+          ),
+          dueOn: row.dueAt && toSchoolDay(row.dueAt, school.timeZone),
+          givenOn: toSchoolDay(row.createdAt, school.timeZone),
+          id: row.id,
+          kind: row.kind,
+          lessonId: row.lessonId,
+          of: present.length,
+          subjectKey: own.find(({ id }) => id === row.classSubjectId)?.subjectKey ?? "",
+          title: row.title,
+          toCheck: states.filter((state) => state === "toCheck").length,
+        };
+      }),
+    };
+  },
+  target: ({ classId }) => ({ class: classId }),
+});
+
+function toNow({ now, school }: { now: Date; school: { timeZone: string } }) {
+  return { now, timeZone: school.timeZone };
+}
+
+const oneSchema = givenSchema.extend({
+  /** What a whole room answered to each question at once, by cards or by hands. */
+  asked: z.array(z.object({ id: z.string(), of: z.int(), right: z.int(), text: z.string() })),
+  /** Nobody opened it yet, so giving it can be undone. */
+  canTakeBack: z.boolean(),
+  classId: z.string(),
+  className: z.string(),
+  languages: z.array(z.string()),
+  mayCheck: z.boolean(),
+  /** What a student can be handed in for. */
+  mayHandInFor: z.boolean(),
+  prompt: z.string().nullable(),
+  /** The questions most missed at first, each with who. */
+  stuck: z.array(z.object({ id: z.string(), personIds: z.array(z.string()), text: z.string() })),
+  students: z.array(
+    z.object({
+      enrollmentId: z.string(),
+      name: shownNameSchema,
+      personId: z.string(),
+      right: z.int(),
+      state: z.enum(["again", "done", "notYet", "started", "toCheck"]),
+      /** They weren't here the day it was given, and haven't done it. */
+      wasAway: z.boolean(),
+      /** Their latest try. */
+      workId: z.string().nullable(),
+      wrong: z.int(),
+    }),
+  ),
+  subjectName: localizedSchema,
+  today: z.iso.date(),
+});
+
+/** One thing that was given: who did it, where they got stuck and what waits to be read. */
+export const seeAssignment = defineSchoolRead({
+  area: "work",
+  input: z.strictObject({ assignmentId: uuidSchema() }),
+  name: "seeAssignment",
+  output: oneSchema,
+  run: async ({ db, may, now, school }, { assignmentId }) => {
+    const { classSubject, works, ...row } = await db.assignment.findUniqueOrThrow({
+      include: {
+        classSubject: { include: { schoolClass: { include: { year: true } } } },
+        works: {
+          select: {
+            ...triesWithWaiting,
+            answers: { select: { questionKey: true, verdict: true }, where: { round: 1 } },
+            id: true,
+            personId: true,
+          },
+        },
+      },
+      where: { id: assignmentId },
+    });
+
+    const { schoolClass, subjectKey } = classSubject;
+    const { year } = schoolClass;
+    const rules = yearRulesSchema.parse(year.rules);
+    const givenDay = getSchoolDay({ now: row.createdAt, timeZone: school.timeZone });
+
+    const inClass = await listExpectedStudents({
+      classId: row.classId,
+      day: year.state === "closed" ? year.endsOn : getSchoolDay(toNow({ now, school })),
+      db,
+      expected: null,
+      school,
+    });
+
+    const receivers = new Set(row.enrollmentIds);
+
+    const away = await db.attendanceMark.findMany({
+      select: { enrollmentId: true },
+      where: { classId: row.classId, meaning: { in: [...AWAY] }, roll: { day: givenDay } },
+    });
+
+    const task = await readHandInTask(db, assignmentId);
+    const texts = listQuestionTexts(row);
+
+    const missed = Map.groupBy(
+      works.flatMap(({ answers, personId, try: nth }) =>
+        nth === 1
+          ? answers.flatMap(({ questionKey, verdict }) =>
+              verdict === "wrong" ? [{ personId, questionKey }] : [],
+            )
+          : [],
+      ),
+      ({ questionKey }) => questionKey,
+    );
+
+    const isYearOpen = year.state === "open";
+    const mayCheck = may("change", "work") && isYearOpen;
+
+    const isRoom = row.kind === "quickCheck";
+    const hasAnswered = new Set(works.map(({ enrollmentId }) => enrollmentId));
+
+    return {
+      asked: isRoom
+        ? tallyRoom({ answers: works.flatMap(({ answers }) => answers), room: row })
+        : [],
+      canTakeBack: mayCheck && row.givenById !== null && works.length === 0,
+      classId: row.classId,
+      className: schoolClass.name,
+      classSubjectId: row.classSubjectId,
+      dueOn: row.dueAt && toSchoolDay(row.dueAt, school.timeZone),
+      givenOn: toSchoolDay(row.createdAt, school.timeZone),
+      id: row.id,
+      kind: row.kind,
+      languages: rules.languages,
+      lessonId: row.lessonId,
+      mayCheck,
+      mayHandInFor: mayCheck && task !== null,
+      prompt: task?.prompt ?? null,
+      stuck: [...missed]
+        .filter(([key, who]) => who.length >= FEWEST_STUCK && texts.has(key))
+        .toSorted(([, a], [, b]) => b.length - a.length)
+        .slice(0, MOST_STUCK)
+        .map(([key, who]) => ({
+          id: key,
+          personIds: who.map(({ personId }) => personId),
+          text: texts.get(key) ?? "",
+        })),
+      students: inClass
+        // Whoever showed no card owes nothing, so only who answered is here.
+        .filter(({ enrollmentId }) =>
+          isRoom
+            ? hasAnswered.has(enrollmentId)
+            : receivers.size === 0 || receivers.has(enrollmentId),
+        )
+        .map(({ enrollmentId, name, personId }) => {
+          const tries = works.filter((work) => work.enrollmentId === enrollmentId);
+          const latest = findLatestTry(tries);
+          const state = getStudentWorkState(tries);
+
+          const count = (verdict: string) =>
+            latest?.answers.filter((answer) => answer.verdict === verdict).length ?? 0;
+
+          return {
+            enrollmentId,
+            name,
+            personId,
+            right: count("right"),
+            state,
+            wasAway:
+              (state === "notYet" || state === "started") &&
+              away.some((mark) => mark.enrollmentId === enrollmentId),
+            workId: latest?.id ?? null,
+            wrong: count("wrong"),
+          };
+        }),
+      subjectKey,
+      subjectName: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
+      title: row.title,
+      today: toSchoolDay(now, school.timeZone),
+    };
+  },
+  target: ({ assignmentId }) => ({ assignment: assignmentId }),
+});

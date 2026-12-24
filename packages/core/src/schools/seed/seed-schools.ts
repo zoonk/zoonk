@@ -3,6 +3,7 @@ import { prisma } from "@zoonk/db";
 import { countSchoolsUse } from "../staff/count-school-use";
 import { VELDORA_RULES } from "./invented-country";
 import { seedClassLesson } from "./seed-class-lesson";
+import { seedClassWork } from "./seed-class-work";
 import { ENDING_TRIAL, price, runningYear, seedCustomers } from "./seed-customers";
 import { seededId } from "./seeded-ids";
 import {
@@ -109,7 +110,7 @@ const RIVERBEND: SeededSchool = {
     { email: at("dana"), name: ["Dana", "Cole"], role: "principal" },
     { email: at("cora"), name: ["Cora", "Bell"], role: "coordinator" },
     { email: at("rita"), name: ["Rita", "Alvarez"], role: "office" },
-    { email: at("nadia"), name: ["Nadia", "Yoon"], role: "counselor" },
+    { email: at("nadia"), name: ["Nadia", "Yoon"], role: "counselor", room: "Room 12" },
     { email: at("fay"), name: ["Fay", "Ortiz"], role: "finance" },
     { email: at("grace"), name: ["Grace", "Lin"], place: { inClass: "6A" }, role: "teacher" },
     {
@@ -483,8 +484,10 @@ export async function seedSchools(): Promise<void> {
     ),
   );
 
-  await seedClassLesson({ className: "6A", school: RIVERBEND, teacher: ["Grace", "Lin"] });
+  const math = { className: "6A", school: RIVERBEND, teacher: ["Grace", "Lin"] } as const;
 
+  const practice = await seedClassLesson(math);
+  await seedClassWork({ ...math, ...practice, away: ["Ben", "Ito"] });
   await payByCard(RIVERBEND);
   await seedCustomers();
 

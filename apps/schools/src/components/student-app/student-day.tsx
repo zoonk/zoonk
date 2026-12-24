@@ -1,0 +1,110 @@
+"use client";
+
+import { showComingDay } from "@/lib/school-clock";
+import { type StudentDay as Day, type DayItem } from "@zoonk/core/schools/student/plan-day";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { formatIsoDate } from "@zoonk/utils/date-format";
+import { MailIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { ItemRow } from "./item-row";
+import { CatchUpCard, TopCard } from "./top-card";
+
+function Items({
+  endOf,
+  items,
+  lead,
+  title,
+}: {
+  endOf?: (item: DayItem) => React.ReactNode;
+  items: readonly DayItem[];
+  lead?: React.ReactNode;
+  title: string;
+}) {
+  return (
+    items.length > 0 && (
+      <PageSection>
+        <PageSectionTitle>{title}</PageSectionTitle>
+        <ListGroup>
+          {items.map((item) => (
+            <ItemRow end={endOf?.(item)} item={item} key={item.key} lead={lead} />
+          ))}
+        </ListGroup>
+      </PageSection>
+    )
+  );
+}
+
+/** A student's Today: one thing to do, what's due, and nothing about what they owe. */
+export function StudentDay({
+  day: { catchUp, due, isInClass, next, replies, tests, top },
+  languages,
+  today,
+}: {
+  day: Day;
+  languages: string[];
+  today: string;
+}) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+
+  // A day that passed isn't shown: something late is simply next.
+  const dueDay = ({ dueOn }: DayItem) =>
+    dueOn && dueOn >= today ? showComingDay({ day: dueOn, locale, today }) : null;
+
+  // The teacher wrote about it and would like another try.
+  const dueEnd = (item: DayItem) => (
+    <>
+      {item.hasWords && (
+        <>
+          <MailIcon aria-hidden="true" className="text-foreground size-4" />
+          <span className="sr-only">{t("From your teacher")}</span>
+        </>
+      )}
+      {dueDay(item)}
+    </>
+  );
+
+  const [first = null, ...others] = next;
+  const now = top ?? first;
+
+  // One thing to do now. Someone who was away starts there, and the class's lesson waits its turn.
+  const isAwayFirst = catchUp !== null && !isInClass;
+
+  return (
+    <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-3 empty:hidden">
+        {now && !isAwayFirst && <TopCard item={now} languages={languages} />}
+        {catchUp && (
+          <CatchUpCard
+            days={catchUp
+              .map(({ day }) => formatIsoDate({ isoDate: day, locale, role: "weekday", today }))
+              .join(", ")}
+            isFirst={isAwayFirst}
+          />
+        )}
+      </div>
+
+      {!now && !catchUp && (
+        <p className="flex items-center gap-2.5 text-base">
+          <DoneMark className="size-5" />
+          {t({
+            description: "On a student's Today when nothing is left to do.",
+            message: "All done",
+          })}
+        </p>
+      )}
+
+      <Items endOf={dueEnd} items={isAwayFirst && now ? [now, ...due] : due} title={t("To do")} />
+      <Items
+        items={replies}
+        lead={<MailIcon aria-hidden="true" className="text-muted-foreground size-4" />}
+        title={t("From your teacher")}
+      />
+      <Items endOf={dueDay} items={tests} title={t("Tests")} />
+      <Items items={others} title={t("Next lessons")} />
+    </div>
+  );
+}

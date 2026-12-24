@@ -1,5 +1,5 @@
 import { type SchoolAction, type SchoolArea } from "./areas";
-import { type Grant, type SchoolAudience } from "./grants";
+import { type Grant, HELPER_ROLE, type SchoolAudience } from "./grants";
 import { getRoleAccess } from "./roles";
 import { type SchoolFacts } from "./school-facts";
 import { type FoundTarget } from "./targets";
@@ -31,6 +31,11 @@ export function givesArea({
 
   if (!audiences.includes("staff")) {
     return false;
+  }
+
+  // Being named to answer gives that and nothing else, and no role a school makes can give it.
+  if (area === "asks" || grant.role === HELPER_ROLE) {
+    return area === "asks" && grant.role === HELPER_ROLE;
   }
 
   // The roles are those of the school that gave the role, a town's own included.

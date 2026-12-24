@@ -410,6 +410,63 @@
   height: 32mm;
 }
 
+/* Cards a class holds up: one a page, with its name under the cut. */
+[data-kind="answer-cards"] {
+  [data-slot="hidden-title"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  section {
+    height: 270mm;
+    padding-top: 12mm;
+    text-align: center;
+    break-after: page;
+    break-inside: avoid;
+  }
+
+  section:last-child {
+    break-after: auto;
+  }
+
+  svg {
+    display: block;
+    font-family: var(--print-font);
+  }
+
+  [data-ink="black"] {
+    fill: black;
+  }
+
+  [data-ink="gray"] {
+    fill: #8a8a8a;
+  }
+
+  [data-slot="cut"] {
+    fill: none;
+    stroke: #b5b5b5;
+    stroke-dasharray: 2 2;
+  }
+
+  :is(h2, p) {
+    max-width: none;
+    text-align: center;
+  }
+
+  h2 {
+    margin-top: 9mm;
+    font-size: 26pt;
+  }
+
+  p {
+    margin-top: 2mm;
+    font-size: 13pt;
+  }
+}
+
 /* A page a camera reads. It stops short of the paper's end, or the rounding of a page's height adds an empty page. */
 [data-kind="answer-sheet"] {
   position: relative;

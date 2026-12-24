@@ -1,5 +1,6 @@
 import { en } from "../_utils/localize";
 import { option } from "./content";
+import { ratiosItems } from "./ratios-items";
 import { type SeedCourse, type SeedLesson } from "./types";
 
 const matchingPaint: SeedLesson = {
@@ -169,7 +170,7 @@ export const ratiosCourse: SeedCourse = {
   ],
   description: en("Compare amounts, mix paint and scale recipes."),
   format: "core",
-  items: [],
+  items: ratiosItems,
   key: "ratios",
   languages: ["en"],
   skills: [

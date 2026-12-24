@@ -1,0 +1,116 @@
+"use client";
+
+import { getGivePath } from "@/lib/school-paths";
+import { type SeenClass } from "@zoonk/core/schools/day/see-class";
+import { readName } from "@zoonk/core/schools/places/read-name";
+import { type GiveMenu as Menu } from "@zoonk/core/schools/work/get-to-give";
+import {
+  ListGroup,
+  ListRowContent,
+  ListRowIcon,
+  ListRowLink,
+  ListRowTitle,
+  ListRowTrailing,
+} from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { BookOpenIcon, CameraIcon, PenLineIcon, TargetIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+
+/** What a teacher could give next: the course's next lessons, practice on what was just learned, or their own. */
+export function GiveMenu({
+  classId,
+  current,
+  menu: { languages, lessons, skills },
+  subjects,
+}: {
+  classId: string;
+  current: string;
+  menu: Menu;
+  subjects: SeenClass["subjects"];
+}) {
+  const t = useExtracted();
+  const language = useAppLocale();
+
+  const to = (what: Partial<Parameters<typeof getGivePath>[0]>) =>
+    getGivePath({ classId, subjectId: current, ...what });
+
+  return (
+    <>
+      {subjects.length > 1 && (
+        <PageTabs label={t("Subjects")}>
+          {subjects.map(({ id, name }) => (
+            <PageTab
+              current={id === current}
+              href={getGivePath({ classId, subjectId: id })}
+              key={id}
+            >
+              {readName({ language, languages, name })}
+            </PageTab>
+          ))}
+        </PageTabs>
+      )}
+      {lessons.length > 0 && (
+        <PageSection>
+          <PageSectionTitle>{t("Next lessons")}</PageSectionTitle>
+          <ListGroup>
+            {lessons.map(({ id, minutes, title }) => (
+              <ListRowLink href={to({ lessonId: id })} key={id}>
+                <ListRowIcon>
+                  <BookOpenIcon />
+                </ListRowIcon>
+                <ListRowContent>
+                  <ListRowTitle>{title}</ListRowTitle>
+                </ListRowContent>
+                <ListRowTrailing>{t("{minutes, number} min", { minutes })}</ListRowTrailing>
+              </ListRowLink>
+            ))}
+          </ListGroup>
+        </PageSection>
+      )}
+      {skills.length > 0 && (
+        <PageSection>
+          <PageSectionTitle>
+            {t({ description: "[noun] A few questions a teacher gave.", message: "Practice" })}
+          </PageSectionTitle>
+          <ListGroup>
+            {skills.map(({ id, name }) => (
+              <ListRowLink href={to({ skillId: id })} key={id}>
+                <ListRowIcon>
+                  <TargetIcon />
+                </ListRowIcon>
+                <ListRowContent>
+                  <ListRowTitle>{name}</ListRowTitle>
+                </ListRowContent>
+              </ListRowLink>
+            ))}
+          </ListGroup>
+        </PageSection>
+      )}
+      <PageSection>
+        <PageSectionTitle>{t("Your own")}</PageSectionTitle>
+        <ListGroup>
+          <ListRowLink href={to({ make: "file" })}>
+            <ListRowIcon>
+              <CameraIcon />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>{t("Something to hand in")}</ListRowTitle>
+            </ListRowContent>
+          </ListRowLink>
+          <ListRowLink href={to({ make: "writing" })}>
+            <ListRowIcon>
+              <PenLineIcon />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>
+                {t({ description: "[noun] A text for students to write.", message: "Writing" })}
+              </ListRowTitle>
+            </ListRowContent>
+          </ListRowLink>
+        </ListGroup>
+      </PageSection>
+    </>
+  );
+}

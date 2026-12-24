@@ -1,0 +1,225 @@
+import "server-only";
+import { randomUUIDv7 } from "node:crypto";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { readPracticeSkill } from "../../library/items/practice-bank";
+import { readCurrentLessonVersion } from "../../library/lessons/lesson-versions";
+import { isSharedLesson } from "../../library/lessons/read-lesson-stage";
+import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { toInstant } from "../day/school-time";
+import { FIRST_VERSION, assignmentContentSchemas } from "./assignment-content";
+import { FILE_ANSWERS, MAX_PROMPT } from "./file-answers";
+import { pinLesson } from "./give-lesson";
+import { toLessonContent } from "./given-lesson";
+import { pickReceivers, readClassToGive } from "./given-to";
+import { loadToPlay } from "./load-to-play";
+import { makeVersion } from "./make-version";
+import { isOldEnough } from "./old-enough";
+import { copyBankQuestions } from "./practice-questions";
+import { toJson } from "./to-json";
+
+const MAX_TITLE = 120;
+const MOST_QUESTIONS = 20;
+const LAST_MINUTE = "23:59";
+
+const written = {
+  prompt: z.string().trim().max(MAX_PROMPT),
+  title: z.string().trim().min(1).max(MAX_TITLE),
+};
+
+const givenWorkSchema = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("lesson"), lessonId: uuidSchema() }),
+  z.strictObject({
+    /** The very questions the teacher was shown. */
+    itemIds: z.array(uuidSchema()).min(1).max(MOST_QUESTIONS),
+    kind: z.literal("practice"),
+    skillId: uuidSchema(),
+  }),
+  z.strictObject({ ...written, kind: z.literal("writing") }),
+  z.strictObject({
+    ...written,
+    accepts: z.array(z.enum(FILE_ANSWERS)).min(1),
+    kind: z.literal("file"),
+  }),
+]);
+
+type GivenWork = z.infer<typeof givenWorkSchema>;
+
+/** Zoonk's own lesson, open to everyone: never one a person or a company keeps to itself. */
+async function loadLesson(lessonId: string) {
+  const [isShared, version] = await Promise.all([
+    isSharedLesson(lessonId),
+    readCurrentLessonVersion(lessonId),
+  ]);
+
+  const loaded = isShared && version ? await loadToPlay({ lessonId, version }) : null;
+  return loaded && version ? { kind: "lesson" as const, ...loaded, version } : null;
+}
+
+async function loadPractice({ itemIds, skillId }: Extract<GivenWork, { kind: "practice" }>) {
+  const [skill, copied] = await Promise.all([
+    readPracticeSkill(skillId),
+    copyBankQuestions(itemIds),
+  ]);
+
+  const askable = new Set(skill?.candidates.map(({ id }) => id));
+  const isAsked = itemIds.every((id) => askable.has(id)) && copied.length > 0;
+  return skill && isAsked ? { copied, kind: "practice" as const, title: skill.name } : null;
+}
+
+async function loadWork(work: GivenWork) {
+  if (work.kind === "lesson") {
+    return loadLesson(work.lessonId);
+  }
+
+  return work.kind === "practice" ? loadPractice(work) : work;
+}
+
+type Loaded = NonNullable<Awaited<ReturnType<typeof loadWork>>>;
+
+function suits(loaded: Loaded, youngest: number | null): boolean {
+  if (loaded.kind === "file" || loaded.kind === "writing") {
+    return true;
+  }
+
+  const stages =
+    loaded.kind === "lesson" ? [loaded.stage] : loaded.copied.map(({ stage }) => stage);
+
+  return youngest !== null && stages.every((stage) => isOldEnough({ age: youngest, stage }));
+}
+
+/** What's saved: a copy of the questions, so nothing written later moves what was given. */
+function toSaved({ id, language, loaded }: { id: string; language: string; loaded: Loaded }) {
+  switch (loaded.kind) {
+    case "lesson":
+      return {
+        content: toLessonContent(loaded.lesson),
+        lessonId: loaded.lesson.id,
+        lessonVersion: loaded.version,
+        title: null,
+      };
+    case "practice": {
+      const questions = loaded.copied.map(({ question }) => question);
+      const version = makeVersion({ assignmentId: id, letter: FIRST_VERSION, questions });
+
+      return {
+        content: { questions, versions: { [FIRST_VERSION]: version } },
+        title: loaded.title,
+      };
+    }
+    case "writing":
+      return { content: { language, prompt: loaded.prompt, rubric: [] }, title: loaded.title };
+    case "file":
+      return { content: { accepts: loaded.accepts, prompt: loaded.prompt }, title: loaded.title };
+    default:
+      return loaded satisfies never;
+  }
+}
+
+/** A lesson, practice, writing or a file, for a class or some of it, by a day or any day. */
+export const giveWork = defineSchoolChange({
+  alsoChanges: ["learning"],
+  area: "work",
+  input: z.strictObject({
+    classSubjectId: uuidSchema(),
+    /** Null for any day. */
+    dueOn: z.iso.date().nullable(),
+    /** Empty for the whole class. */
+    enrollmentIds: z.array(uuidSchema()),
+    work: givenWorkSchema,
+  }),
+  load: ({ work }) => loadWork(work),
+  name: "giveWork",
+  output: z.object({ assignmentId: uuidSchema() }),
+  run: async (
+    { actor, db, loaded, now, school, target },
+    { classSubjectId, dueOn, enrollmentIds },
+  ) => {
+    const { classId } = target;
+
+    if (!classId || !loaded) {
+      return refuse("notThere");
+    }
+
+    const given = await readClassToGive({ classId, db, now, school });
+
+    if (!given.isYearOpen) {
+      return refuse("yearClosed");
+    }
+
+    const receivers = pickReceivers({ enrollmentIds, given });
+
+    if (!receivers) {
+      return refuse("nobody");
+    }
+
+    if (!suits(loaded, receivers.youngest)) {
+      return refuse("tooOldForThem");
+    }
+
+    if (dueOn && dueOn < given.today) {
+      return refuse("dayPassed");
+    }
+
+    const id = randomUUIDv7();
+    const [language = "en"] = given.rules.languages;
+    const { content, ...saved } = toSaved({ id, language, loaded });
+
+    await db.assignment.create({
+      data: {
+        ...saved,
+        classId,
+        classSubjectId,
+        content: toJson(assignmentContentSchemas[loaded.kind].parse(toJson(content))),
+        dueAt: dueOn && toInstant({ day: dueOn, time: LAST_MINUTE, timeZone: school.timeZone }),
+        enrollmentIds,
+        givenById: actor.personId,
+        id,
+        kind: loaded.kind,
+      },
+    });
+
+    if (loaded.kind === "lesson") {
+      const { lesson, version } = loaded;
+      await pinLesson({ db, lessonId: lesson.id, until: given.yearEnds, version });
+    }
+
+    return {
+      after: { dueOn, kind: loaded.kind, title: saved.title, to: enrollmentIds.length },
+      before: null,
+      output: { assignmentId: id },
+    };
+  },
+  target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
+});
+
+/** Undoes giving it, while no student has opened it. After that it's theirs too. */
+export const takeBackWork = defineSchoolChange({
+  alsoChanges: ["learning"],
+  area: "work",
+  input: z.strictObject({ assignmentId: uuidSchema() }),
+  name: "takeBackWork",
+  output: z.object({ takenBack: z.boolean() }),
+  run: async ({ db }, { assignmentId }) => {
+    // Held, so a student who opens it at this moment waits to find it gone.
+    await db.$queryRaw`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR UPDATE`;
+
+    const { classSubject, givenById, kind, title } = await db.assignment.findUniqueOrThrow({
+      include: { classSubject: { include: { schoolClass: { include: { year: true } } } } },
+      where: { id: assignmentId },
+    });
+
+    if (classSubject.schoolClass.year.state !== "open") {
+      return refuse("yearClosed");
+    }
+
+    // The class's next lesson is nobody's to take back.
+    if (!givenById || (await db.work.count({ where: { assignmentId } })) > 0) {
+      return refuse("started");
+    }
+
+    await db.assignment.delete({ where: { id: assignmentId } });
+    return { after: { takenBack: true }, before: { kind, title }, output: { takenBack: true } };
+  },
+  target: ({ assignmentId }) => ({ assignment: assignmentId }),
+});

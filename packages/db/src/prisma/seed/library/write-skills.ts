@@ -155,6 +155,7 @@ export async function writeItems({
         format: item.format,
         language,
         skillId: skillIdOf(course, skillIds, item.skill),
+        stage: course.stage ?? null,
         ...SEED_PROVENANCE,
       };
 

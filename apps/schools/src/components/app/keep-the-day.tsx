@@ -2,6 +2,12 @@
 
 import { keepApp, startWorker } from "@/offline/keep-app";
 import { keepDay } from "@/offline/kept-day";
+import {
+  keepRooms,
+  listWaitingRooms,
+  loadPhoneRooms,
+  sendWaitingRooms,
+} from "@/offline/phone-rooms";
 import { listWaitingClasses, loadWaitingRolls, sendWaitingRolls } from "@/offline/waiting-rolls";
 import { runWhenIdle } from "@zoonk/learner-web/lib/run-when-idle";
 import { showErrorToast } from "@zoonk/ui/components/toast";
@@ -19,6 +25,12 @@ export function KeepTheDay({ offlinePath }: { offlinePath: string }) {
   const t = useExtracted();
 
   const send = useEffectEvent(async () => {
+    const unasked = await sendWaitingRooms();
+
+    unasked.forEach((name) => {
+      showErrorToast(t("What {name} answered couldn’t be saved.", { name }));
+    });
+
     const refused = await sendWaitingRolls();
 
     refused.forEach((name) => {
@@ -30,9 +42,16 @@ export function KeepTheDay({ offlinePath }: { offlinePath: string }) {
     const start = async () => {
       const day = await keepDay();
       await loadWaitingRolls(day?.personIds ?? []);
+      await loadPhoneRooms(day?.personIds ?? []);
       await send();
       await startWorker();
       await keepApp(offlinePath);
+
+      await keepRooms(
+        (day?.today.meetings ?? []).flatMap(({ classId, classSubjectId, day: date }) =>
+          classSubjectId ? [{ classId, classSubjectId, day: date }] : [],
+        ),
+      );
     };
 
     const onReturn = () => {
@@ -44,7 +63,7 @@ export function KeepTheDay({ offlinePath }: { offlinePath: string }) {
     const stopIdle = runWhenIdle(() => void start());
 
     const timer = setInterval(() => {
-      if (listWaitingClasses().length > 0) {
+      if (listWaitingClasses().length + listWaitingRooms().length > 0) {
         void send();
       }
     }, TRY_AGAIN_MS);

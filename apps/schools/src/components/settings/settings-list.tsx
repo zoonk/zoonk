@@ -15,9 +15,11 @@ import {
   CalendarDaysIcon,
   ClockIcon,
   EyeIcon,
+  HeartHandshakeIcon,
   KeyRoundIcon,
   type LucideIcon,
   SchoolIcon,
+  SparklesIcon,
   ToggleRightIcon,
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
@@ -70,6 +72,12 @@ export async function SettingsList({
       icon: KeyRoundIcon,
       label: t("How students sign in"),
     },
+    isTheirs && {
+      href: "/settings/talk",
+      icon: HeartHandshakeIcon,
+      label: t("Who students can ask for"),
+    },
+    isTheirs && { href: "/settings/ai", icon: SparklesIcon, label: t("Artificial intelligence") },
     areas.roles && { href: "/settings/roles", icon: EyeIcon, label: t("Who sees what") },
     areas.history && { href: "/settings/history", icon: ClockIcon, label: t("History") },
   ].filter((row): row is Row => Boolean(row));

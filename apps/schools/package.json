@@ -28,6 +28,7 @@
     "@zoonk/learn": "workspace:*",
     "@zoonk/learner-web": "workspace:*",
     "@zoonk/page-markdown": "workspace:*",
+    "@zoonk/paper-scan": "workspace:*",
     "@zoonk/player": "workspace:*",
     "@zoonk/print": "workspace:*",
     "@zoonk/ui": "workspace:*",

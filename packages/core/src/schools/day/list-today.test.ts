@@ -64,7 +64,6 @@ async function readToday(): Promise<Today> {
     throw new Error(`Expected a day, got ${answer.status}`);
   }
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The capability's own `output` parsed it.
   return answer.data as Today;
 }
 

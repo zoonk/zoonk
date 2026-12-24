@@ -1,6 +1,7 @@
 "use client";
 
 import { leaveSchool } from "@/lib/leave-device";
+import { forgetRooms, listWaitingRooms, sendWaitingRooms } from "@/offline/phone-rooms";
 import { forgetPerson, listWaitingClasses, sendWaitingRolls } from "@/offline/waiting-rolls";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -20,6 +21,7 @@ import {
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { type ComponentProps, useState } from "react";
+import { TalkMenuItem } from "../safety/talk-menu";
 import { SettingsMenuItem } from "./settings-link";
 
 type Props = Pick<ComponentProps<typeof PlaceSideAccount>, "person"> & {
@@ -30,6 +32,7 @@ type Props = Pick<ComponentProps<typeof PlaceSideAccount>, "person"> & {
 };
 
 async function leaveAdult() {
+  forgetRooms();
   await forgetPerson();
   await logout();
 }
@@ -54,8 +57,8 @@ export function AccountMenu({ at, hasSettings, kind, person }: Props) {
   };
 
   const sendThenLeave = async () => {
-    await sendWaitingRolls();
-    const left = listWaitingClasses();
+    await Promise.all([sendWaitingRolls(), sendWaitingRooms()]);
+    const left = [...new Set([...listWaitingClasses(), ...listWaitingRooms()])];
     setUnsent(left);
 
     if (left.length === 0) {
@@ -66,14 +69,15 @@ export function AccountMenu({ at, hasSettings, kind, person }: Props) {
   return (
     <>
       <Account onLogout={() => void sendThenLeave()} person={person}>
+        {kind === "student" && <TalkMenuItem />}
         {hasSettings && <SettingsMenuItem />}
       </Account>
       <AlertDialog onOpenChange={(open) => !open && setUnsent([])} open={unsent.length > 0}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t("Attendance isn’t sent yet")}</AlertDialogTitle>
+            <AlertDialogTitle>{t("Not everything is sent yet")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t("{names} is only on this phone. Logging out deletes it.", {
+              {t("What you did with {names} is only on this phone. Logging out deletes it.", {
                 names: unsent.join(", "),
               })}
             </AlertDialogDescription>

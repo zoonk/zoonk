@@ -1190,6 +1190,9 @@ importers:
       '@zoonk/page-markdown':
         specifier: workspace:*
         version: link:../../packages/page-markdown
+      '@zoonk/paper-scan':
+        specifier: workspace:*
+        version: link:../../packages/paper-scan
       '@zoonk/player':
         specifier: workspace:*
         version: link:../../packages/player

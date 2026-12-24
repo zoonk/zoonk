@@ -258,6 +258,10 @@ export const placeFileSchema = schoolChangesSchema.extend({
     .array(z.strictObject({ ...reach, most: z.enum(AI_HELP) }))
     .optional()
     .describe("The most help a student may get from AI. Read live, never copied into a year"),
+  answerCards: z
+    .literal(false)
+    .optional()
+    .describe("Set where paper cards aren't offered. A teacher counts hands there"),
   code: z.string().regex(/^(?:default|[A-Z]{2}(?:-[A-Z0-9]{1,3})?)$/u),
   help: z
     .array(

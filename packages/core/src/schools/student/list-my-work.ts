@@ -1,0 +1,193 @@
+import { AssignmentKind } from "@zoonk/db/enums";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { z } from "zod";
+import { defineSchoolList } from "../access/define-school-capability";
+import { getSchoolDay } from "../access/school-day";
+import { toDay } from "../day/day-date";
+import { localizedSchema } from "../places/place-schema";
+import { orderSubjects } from "../places/subject-order";
+import { yearRulesSchema } from "../places/year-schema";
+import { readSubjectGrades } from "../work/class-course";
+import { toSchoolDay } from "../work/given-rows";
+import { findLatestTry, isWorkDone } from "../work/work-decision";
+
+/** After this, a day away is a while ago and what's left of it is ordinary work. */
+const CATCH_UP_DAYS = 14;
+const AWAY = ["excused", "unexcused"] as const;
+
+const taughtSchema = z.object({ day: z.iso.date(), itemIds: z.array(z.string()) });
+
+const mySubjectSchema = z.object({
+  age: z.int().nullable(),
+  courseId: z.string().nullable(),
+  id: z.string(),
+  /** A teacher has this class open right now. */
+  isOpen: z.boolean(),
+  key: z.string(),
+  mayGoAhead: z.boolean(),
+  name: localizedSchema,
+  /** What the class diary says was taught, by day. */
+  taught: z.array(taughtSchema),
+});
+
+const myWorkSchema = z.object({
+  /** The days they weren't here lately, by the school's own calendar. */
+  awayOn: z.array(z.iso.date()),
+  /** Nothing new is opened once it's over. */
+  isYearOpen: z.boolean(),
+  languages: z.array(z.string()),
+  /** Moments compare by this, whatever the device's clock says. */
+  now: z.iso.datetime(),
+  subjects: z.array(mySubjectSchema),
+  today: z.iso.date(),
+  work: z.array(
+    z.object({
+      classSubjectId: z.string(),
+      dueAt: z.iso.datetime().nullable(),
+      dueOn: z.iso.date().nullable(),
+      givenAt: z.iso.datetime(),
+      givenOn: z.iso.date(),
+      id: z.string(),
+      isDone: z.boolean(),
+      /** Given to everyone in the class, not to some. */
+      isForClass: z.boolean(),
+      /** A teacher gave it. The class's next lesson is given by nobody. */
+      isGiven: z.boolean(),
+      isStarted: z.boolean(),
+      kind: z.enum(AssignmentKind),
+      lessonId: z.string().nullable(),
+      opensAt: z.iso.datetime().nullable(),
+      /** When the teacher last wrote back about it. */
+      repliedAt: z.iso.datetime().nullable(),
+      title: z.string().nullable(),
+    }),
+  ),
+});
+
+export type MyWork = z.output<typeof myWorkSchema>;
+
+/**
+ * Everything a student was given this year and where they are with it. Today, their subjects and what they
+ * missed are all this one read, looked at three ways.
+ */
+export const listMyWork = defineSchoolList({
+  area: "learning",
+  audiences: ["student"],
+  from: () => "everySchool",
+  input: z.strictObject({}),
+  name: "listMyWork",
+  output: myWorkSchema,
+  run: async ({ now, personIds, reach, schools }) => {
+    const [school] = schools;
+    const timeZone = school?.timeZone ?? "UTC";
+    const today = getSchoolDay({ now, timeZone });
+
+    const enrollments = await reach.enrollment.findMany({
+      include: { schoolClass: { include: { year: true } } },
+      where: { endsOn: null, personId: { in: [...personIds] } },
+    });
+
+    const [main] = enrollments.toSorted(
+      (a, b) => Number(b.kind === "main") - Number(a.kind === "main"),
+    );
+
+    if (!main) {
+      return {
+        awayOn: [],
+        isYearOpen: false,
+        languages: [],
+        now: now.toISOString(),
+        subjects: [],
+        today: toDay(today),
+        work: [],
+      };
+    }
+
+    const rules = yearRulesSchema.parse(main.schoolClass.year.rules);
+    const since = new Date(today.getTime() - CATCH_UP_DAYS * MS_PER_DAY);
+
+    const subjects = await reach.classSubject.findMany({ orderBy: { id: "asc" } });
+
+    const sessions = await reach.classSession.findMany({
+      omit: { board: true, note: true, ownPlan: true, review: true },
+      where: {
+        OR: [{ openUntil: { gt: now } }, { state: "taught", taughtItemIds: { isEmpty: false } }],
+      },
+    });
+
+    const assignments = await reach.assignment.findMany({
+      omit: { content: true, rules: true },
+      orderBy: { createdAt: "asc" },
+    });
+
+    const works = await reach.work.findMany({
+      select: {
+        assignmentId: true,
+        decision: true,
+        reply: true,
+        sentAt: true,
+        state: true,
+        try: true,
+      },
+    });
+
+    const away = await reach.attendanceMark.findMany({
+      select: { roll: { select: { day: true } } },
+      where: { meaning: { in: [...AWAY] }, roll: { day: { gte: since } } },
+    });
+
+    const gradeOf = new Map(enrollments.map(({ classId, gradeKey }) => [classId, gradeKey]));
+    const grades = rules.stages.flatMap((stage) => stage.grades);
+    const triesOf = Map.groupBy(works, ({ assignmentId }) => assignmentId);
+
+    return {
+      awayOn: [...new Set(away.map(({ roll }) => toDay(roll.day)))].toSorted(),
+      isYearOpen: main.schoolClass.year.state === "open",
+      languages: rules.languages,
+      now: now.toISOString(),
+      subjects: orderSubjects(subjects, rules).map(
+        ({ classId, grades: follows, id, mayGoAhead, subjectKey }) => {
+          const gradeKey = gradeOf.get(classId) ?? "";
+          const own = sessions.filter(({ classSubjectId }) => classSubjectId === id);
+
+          return {
+            age: grades.find(({ key }) => key === gradeKey)?.age ?? null,
+            courseId: readSubjectGrades(follows).get(gradeKey) ?? null,
+            id,
+            isOpen: own.some(({ openUntil }) => openUntil !== null && openUntil > now),
+            key: subjectKey,
+            mayGoAhead,
+            name: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
+            taught: own.flatMap(({ day, state, taughtItemIds }) =>
+              state === "taught" ? [{ day: toDay(day), itemIds: taughtItemIds }] : [],
+            ),
+          };
+        },
+      ),
+      today: toDay(today),
+      work: assignments.map((row) => {
+        const tries = triesOf.get(row.id) ?? [];
+        const latest = findLatestTry(tries);
+        const replied = tries.filter(({ reply, sentAt }) => reply && sentAt);
+
+        return {
+          classSubjectId: row.classSubjectId,
+          dueAt: row.dueAt?.toISOString() ?? null,
+          dueOn: row.dueAt && toSchoolDay(row.dueAt, timeZone),
+          givenAt: row.createdAt.toISOString(),
+          givenOn: toSchoolDay(row.createdAt, timeZone),
+          id: row.id,
+          isDone: isWorkDone(tries),
+          isForClass: row.enrollmentIds.length === 0,
+          isGiven: row.givenById !== null,
+          isStarted: latest?.state === "started",
+          kind: row.kind,
+          lessonId: row.lessonId,
+          opensAt: row.opensAt?.toISOString() ?? null,
+          repliedAt: findLatestTry(replied)?.sentAt?.toISOString() ?? null,
+          title: row.title,
+        };
+      }),
+    };
+  },
+});

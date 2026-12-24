@@ -15,6 +15,7 @@ import { decideAnswer } from "../work/record-answers";
 import { readSavedAnswer } from "../work/saved-answer";
 import { toJson } from "../work/to-json";
 import { askAboutStudent } from "./ask-about-student";
+import { watchWords } from "./watch-words";
 
 type Question = { stepId: string; workId: string };
 type Help = "explanation" | "verdict";
@@ -80,12 +81,12 @@ export function readWaitingAnswer({
         return null;
       }
 
-      const verdict = await gradeLessonAnswer({
-        answer,
-        lesson: screen.row.lesson,
-        step: screen.loaded.step,
-        useModel: true,
-      });
+      const { step } = screen.loaded;
+
+      const [verdict] = await Promise.all([
+        gradeLessonAnswer({ answer, lesson: screen.row.lesson, step, useModel: true }),
+        watchWords({ answer: row, question: getStepQuestion(step) ?? "", schoolId }),
+      ]);
 
       if (!verdict?.checked) {
         return null;

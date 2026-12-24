@@ -17,8 +17,8 @@ export async function readKeptDay(): Promise<KeptDay | null> {
 }
 
 /**
- * Keeps today's classes for a room with no signal, and says whose they are. For someone who takes no
- * attendance, or who is signed out, the last person's day goes. With no signal it's the one kept before.
+ * Keeps today's classes for a room with no signal, and says whose they are. For someone who teaches
+ * nothing today, or who is signed out, the last person's day goes. With no signal it's the one kept before.
  */
 export async function keepDay(): Promise<KeptDay | null> {
   const { data, error } = await safeAsync(async () => {

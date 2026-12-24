@@ -33,9 +33,14 @@
     }
   };
 
+  /**
+   * A worker reads its settings from the end of its address, after the `#`. A kept answer brings an address of
+   * its own without them, and a new one takes the address that was asked for.
+   */
   const openFile = async (request) => {
     const cache = await caches.open(APP_CACHE);
-    return (await cache.match(request)) ?? fetch(request);
+    const kept = await cache.match(request);
+    return kept ? new Response(kept.body, kept) : fetch(request);
   };
 
   globalThis.addEventListener("install", () => {
