@@ -14,6 +14,7 @@ import { hasClasses } from "../places/cycle";
 import { type YearRules } from "../places/year-schema";
 import { readYear } from "../years/saved-year";
 import { seeDiary, seeDiaryToPrint } from "./see-diary";
+import { toDiary } from "./to-diary";
 
 const ANA = ["Ana", "Sol"] as const;
 const BO = ["Bo", "Lund"] as const;
@@ -148,6 +149,114 @@ describe("a class diary", () => {
     ]);
   });
 
+  it("tells apart who's out of the class, who's excused from the day and who nobody asked about", async () => {
+    const [first = "", second = "", third = ""] = days;
+    const classId = school.classId(CLASS);
+    goTo(third);
+
+    await school.within(async (db) => {
+      await db.schoolClass.update({ data: { createdAt: toDate(first) }, where: { id: classId } });
+
+      await db.enrollment.update({
+        data: { startsOn: toDate(second) },
+        where: { id: school.enrollmentId(DEE) },
+      });
+
+      const roll = (day: string, students: readonly (typeof ANA | typeof BO)[]) => ({
+        classId,
+        day: toDate(day),
+        expected: students.map((name) => school.enrollmentId(name)),
+        id: randomUUID(),
+        takenAt: toDate(day),
+      });
+
+      const one = roll(first, [ANA, BO]);
+      await db.attendanceRoll.createMany({ data: [one, roll(second, [ANA, BO])] });
+
+      await db.attendanceMark.create({
+        data: {
+          classId,
+          code: "not-expected",
+          enrollmentId: school.enrollmentId(ANA),
+          meaning: "notExpected",
+          rollId: one.id,
+        },
+      });
+    });
+
+    const facts = await read({ classSubjectId: school.subjectId(CLASS, "math") });
+    const [document] = facts.documents;
+    const paper = document && toDiary({ document, facts });
+
+    // The third day is today, which nobody owes yet. On the second, Dee was in the class and nobody asked.
+    expect(document?.months[0]?.times.map(({ day, isWhole }) => [day, isWhole])).toStrictEqual([
+      [first, true],
+      [second, false],
+    ]);
+
+    expect(
+      paper?.months[0]?.rows.map(({ cells, missed, name }) => [name, cells, missed]),
+    ).toStrictEqual([
+      ["Dee Haddad", ["–", ""], 0],
+      ["Bo Lund", ["•", "•"], 0],
+      ["Ana Sol", ["N", "•"], 0],
+    ]);
+
+    expect(paper?.legend).toStrictEqual([
+      { code: "•", label: "Here" },
+      { code: "N", label: "Not expected" },
+      { code: "–", label: "Not in the class" },
+    ]);
+  });
+
+  it("is signed by who taught most of the term, whoever stood in for a day", async () => {
+    const [first = "", second = "", third = "", fourth = ""] = days;
+    const classSubjectId = school.subjectId(CLASS, "math");
+    goTo(fourth);
+
+    const signs = async () => {
+      const { documents } = await read({ classSubjectId });
+      return documents.map(({ teachers }) => teachers);
+    };
+
+    await school.within(async (db) => {
+      const { id: personId } = await db.schoolPerson.create({
+        data: { familyName: "Reed", givenName: "Pat", searchName: "pat reed" },
+      });
+
+      await db.schoolRole.create({
+        data: {
+          classSubjectId,
+          endsAt: new Date(`${second}T22:00:00Z`),
+          personId,
+          reach: "classSubject",
+          role: "substitute",
+          startsAt: new Date(`${second}T13:00:00Z`),
+        },
+      });
+
+      await db.classSession.createMany({
+        data: [first, second, third].map((day) => ({
+          classSubjectId,
+          day: toDate(day),
+          state: "taught" as const,
+        })),
+      });
+    });
+
+    await expect(signs()).resolves.toStrictEqual([["Grace Lin"]]);
+
+    // Had the substitute given two of the three, the paper would be theirs.
+    await school.within((db) =>
+      db.schoolRole.updateMany({
+        data: { endsAt: new Date(`${third}T22:00:00Z`) },
+        where: { role: "substitute" },
+      }),
+    );
+
+    await expect(signs()).resolves.toStrictEqual([["Pat Reed"]]);
+  });
+
   it("prints a closed term as it was closed, and a teacher only their own subject", async () => {
     const [term] = rules.terms;
     goTo(term?.ends ?? "");
@@ -189,7 +298,7 @@ describe("a class diary", () => {
     expect(documents.flatMap((one) => one.marks)).toStrictEqual([
       {
         classSubjectId: school.subjectId(CLASS, "math"),
-        columns: [{ id: columnId, title: "Fractions", weight: 1 }],
+        columns: [{ title: "Fractions", weight: 1 }],
         comments: [],
         legend: [],
         rows: [

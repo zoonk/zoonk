@@ -99,11 +99,8 @@ export function toDiaryMarks({
     ).values(),
   ].toSorted((a, b) => placeOf(a.id) - placeOf(b.id));
 
-  const comments = terms.flatMap(
-    ({ student: { enrollmentId, name }, term: { comment, gradeKey } }) =>
-      comment && !isMarked(findScale(rules, { gradeKey }))
-        ? [{ enrollmentId, name, text: comment }]
-        : [],
+  const comments = terms.flatMap(({ student: { toldApart: name }, term: { comment, gradeKey } }) =>
+    comment && !isMarked(findScale(rules, { gradeKey })) ? [{ name, text: comment }] : [],
   );
 
   const marked = terms.filter(
@@ -124,13 +121,13 @@ export function toDiaryMarks({
 
   return {
     classSubjectId,
-    columns: listed,
+    columns: listed.map(({ title, weight }) => ({ title, weight })),
     comments,
     legend: toLetterKey(
       [...habitGrades].map((gradeKey) => findColumnScale(rules, { gradeKey }, "habit")),
       language,
     ),
-    rows: marked.map(({ student: { enrollmentId, name, number }, term }) => ({
+    rows: marked.map(({ student: { name, number }, term }) => ({
       cells: listed.map(({ id }) => {
         const part = term.parts.find(({ columnId }) => columnId === id);
 
@@ -140,7 +137,6 @@ export function toDiaryMarks({
           scale: part ? findColumnScale(rules, term, part.kind) : null,
         });
       }),
-      enrollmentId,
       name,
       number,
       result:
