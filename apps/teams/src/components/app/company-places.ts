@@ -31,12 +31,13 @@ const ICONS: Record<PlaceId, LucideIcon> = {
 const COVERS: Partial<Record<PlaceId, readonly string[]>> = {
   courses: ["/learn"],
   settings: ["/history"],
+  team: ["/people"],
 };
 
 /** A phone's tab bar has room for five; the others are behind More. */
 const PHONE_TABS = 4;
 
-export function usePlaceNames(): Record<PlaceId, string> {
+function usePlaceNames(): Record<PlaceId, string> {
   const t = useExtracted();
 
   return {

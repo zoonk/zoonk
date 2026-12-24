@@ -25,3 +25,13 @@ export async function writeOurTrainings(...cardIds: readonly string[]): Promise<
 
   await keepOurTrainings({ cards });
 }
+
+/** Our course says something new, as when a law changed. */
+export async function moveOurVersion(cardId: string): Promise<void> {
+  const { id } = await prisma.organization.findUniqueOrThrow({ where: { slug: ZOONK_TEAMS_SLUG } });
+
+  await systemDb(prisma, id).teamsTraining.updateMany({
+    data: { version: { increment: 1 } },
+    where: { cardId },
+  });
+}

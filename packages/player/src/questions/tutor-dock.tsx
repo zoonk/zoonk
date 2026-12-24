@@ -29,24 +29,20 @@ import { type TutorBuddy, useTutorBuddy } from "./tutor-buddy";
 import { TutorSuggestions, useOffersSuggestions } from "./tutor-suggestions";
 import { type LessonQuestionController } from "./use-lesson-questions";
 import { useTutorSuggestions } from "./use-tutor-suggestions";
+import { useTutorWords } from "./use-tutor-words";
 
 function useComposerLabel({ context, identity }: TutorBuddy): string {
-  const t = useExtracted();
-  const { name } = identity;
+  const words = useTutorWords(identity);
 
   if (isAboutCheckedAnswer(context)) {
-    return t("Ask {name} about your answer", { name });
+    return words.askAboutAnswer;
   }
 
-  if (context.kind === "item") {
-    return t("Ask {name} about this question", { name });
-  }
-
-  return t("Ask {name} about this screen", { name });
+  return context.kind === "item" ? words.askAboutQuestion : words.askAboutScreen;
 }
 
 function DockComposer({ buddy }: { buddy: TutorBuddy }) {
-  const t = useExtracted();
+  const { ask } = useTutorWords(buddy.identity);
   const controller = useLessonQuestionController();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const label = useComposerLabel(buddy);
@@ -82,7 +78,7 @@ function DockComposer({ buddy }: { buddy: TutorBuddy }) {
       controller={dockController}
       inputRef={inputRef}
       label={label}
-      placeholder={t("Ask {name}", { name: buddy.identity.name })}
+      placeholder={ask}
     />
   );
 }
@@ -120,6 +116,7 @@ function useDockSuggestions(buddy: TutorBuddy): OfferedSuggestion[] {
 
 function DockedConversation({ buddy }: { buddy: TutorBuddy }) {
   const t = useExtracted();
+  const { questions } = useTutorWords(buddy.identity);
 
   const back = () => {
     buddy.close();
@@ -128,7 +125,7 @@ function DockedConversation({ buddy }: { buddy: TutorBuddy }) {
 
   return (
     <section
-      aria-label={t("Questions to {name}", { name: buddy.identity.name })}
+      aria-label={questions}
       className={cn(
         "bg-background with-aside:top-(--task-top) with-aside:bottom-(--task-aside-inset) with-aside:z-40 with-aside:flex with-aside:flex-col hidden",
         TASK_ASIDE_PLACE_CLASS,

@@ -1,0 +1,52 @@
+"use client";
+
+import { type previewGiving } from "@zoonk/core/teams/giving/preview-giving";
+import { safeAsync } from "@zoonk/utils/error";
+import { useEffect, useRef, useState } from "react";
+import { type z } from "zod";
+import { previewGivingAction } from "./give-actions";
+import { type Draft, type GiveFrom, type Thing, hasTargets, toTargets } from "./giving";
+
+export type Preview = z.output<typeof previewGiving.output>;
+
+/** What giving it to them would do, read again each time somebody picks other people. */
+export function usePreview({
+  company,
+  draft,
+  from,
+  thing,
+}: {
+  company: string;
+  draft: Draft;
+  from: GiveFrom;
+  thing: Thing;
+}) {
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const latest = useRef(0);
+
+  const read = async (asking: Draft) => {
+    latest.current += 1;
+    const asked = latest.current;
+
+    if (!hasTargets(asking, from)) {
+      setPreview(null);
+      return;
+    }
+
+    const input = { to: toTargets(asking, from), what: thing };
+    const { data: answer } = await safeAsync(() => previewGivingAction({ company, input }));
+
+    if (asked === latest.current) {
+      setPreview(answer?.status === "ready" ? answer.data : null);
+    }
+  };
+
+  // Whoever the sheet was opened for is picked before anybody touches it.
+  useEffect(() => {
+    if (latest.current === 0) {
+      void read(draft);
+    }
+  });
+
+  return { preview, read };
+}

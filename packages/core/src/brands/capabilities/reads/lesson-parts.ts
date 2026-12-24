@@ -205,6 +205,7 @@ export const listLessonQuestions = defineCapability({
   name: "list_lesson_questions",
   output: z.object({ nextPage: nextPageSchema, questions: z.array(questionSchema) }),
   path: "/lessons/{lessonId}/questions",
+  products: ["brands", "teams"],
   role: "member",
   run: async (actor, { lessonId, page }) => {
     const lesson = await prisma.lesson.findFirst({

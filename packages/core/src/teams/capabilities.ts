@@ -31,7 +31,9 @@ import { startPractice } from "../practice/start-practice";
 import { askSituationTest } from "../practice/test-situation";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
 import { changeCompanySettings, readCompanySettings } from "./company/change-company";
+import { seeDayOne } from "./company/day-one";
 import { give } from "./giving/give";
+import { listGiveable } from "./giving/list-giveable";
 import { listTargets, previewGiving } from "./giving/preview-giving";
 import { seeGroup } from "./giving/see-group";
 import { stopGiving } from "./giving/stop-giving";
@@ -40,6 +42,7 @@ import { applyPeopleList } from "./joining/apply-people-list";
 import { listJoinLinks, makeJoinLink, stopJoinLink } from "./joining/join-links";
 import { listPeopleLists, readPeopleList, startPeopleList } from "./joining/people-list";
 import { undoPeopleList } from "./joining/undo-people-list";
+import { startHelp } from "./lessons/ask-help";
 import { countAlone } from "./lessons/count-alone";
 import { finishLesson } from "./lessons/finish-lesson";
 import { answerLesson, keepClock, keepPlace, openLesson } from "./lessons/play-lesson";
@@ -52,6 +55,8 @@ import { setAiLimit, switchUse } from "./money/change-ai";
 import { askOwnerToPay, authorizePayer, recordPlanChange } from "./money/change-plan";
 import { seeAi, seeBill } from "./money/see-bill";
 import { seeOffer } from "./money/see-offer";
+import { answerNote, listNotes, seeNote, seeNotePhoto } from "./notes/answer-notes";
+import { openNotePhoto, sayItsWrong, seeWhoKeeps } from "./notes/say-its-wrong";
 import { changeGroupPeople } from "./people/change-group-people";
 import { changeRole } from "./people/change-role";
 import { listGroups, makeGroup, renameGroup } from "./people/groups";
@@ -81,6 +86,7 @@ import {
 } from "./proof/sent-certificates";
 import { excusePerson } from "./required/excuse";
 import { seeWhatsLeft, signPolicy } from "./required/finish-mine";
+import { seeLawChange, tellLawChange } from "./required/law-changes";
 import { answerLawQuestion, readLawList } from "./required/law-list";
 import { listRequired } from "./required/list-required";
 import { answerQuestionToMe, askAboutTraining, seeQuestionsToMe } from "./required/questions";
@@ -109,93 +115,97 @@ import { seeMyWork } from "./work/see-my-work";
  * it. One without a case in `_test-utils/capability-cases.ts` or `own-cases.ts` fails there.
  */
 export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
+  ...TRAINING_CAPABILITIES,
+  addPastTraining,
   addReadySituation,
-  listSituations,
-  openSituation,
-  saveSituationPage,
-  seeSituationPage,
-  answerShownPractice,
-  listShownToMe,
-  seeShownPractice,
   addSignedSheet,
+  answerCertificate,
   answerLawQuestion,
+  answerShownPractice,
   applyPeopleList,
   approvePeople,
+  askOwnerToPay,
   askSituationTest,
-  claimSituation,
-  keepSituation,
+  authorizePayer,
   bringBackPerson,
   changeCompanySettings,
   changeGroupPeople,
+  changeNoticeLine,
   changeRole,
   changeWorkingHours,
+  claimSituation,
+  correctProof,
   declinePeople,
   excusePerson,
   give,
+  inviteAgain,
+  keepSituation,
   listEverythingGiven,
+  listGiveable,
   listGroups,
+  listInspectorLinks,
   listJoinLinks,
   listPaidMinutes,
   listPeople,
   listPeopleLists,
   listProgress,
   listRequired,
+  listRolePeople,
+  listRoles,
+  listSentCertificates,
+  listShownToMe,
+  listSituations,
   listTargets,
   listWaitingPeople,
   makeGroup,
+  makeInspectorLink,
   makeJoinLink,
   openPerson,
+  openSituation,
   previewGiving,
   readCompanySettings,
+  readHistory,
+  readInspectorFile,
   readLawList,
+  readNotice,
+  readPastTraining,
   readPeopleList,
   readRequired,
+  recordPlanChange,
   recordTaught,
   renameGroup,
-  seeTeamPractice,
   saveLawPart,
+  saveSituationPage,
   seeAi,
   seeBill,
+  seeDayOne,
   seeGroup,
   seeHome,
+  seeLawChange,
   seeMyTeam,
+  seeOffer,
   seePerson,
   seeProgress,
   seeProofFolder,
   seeResults,
+  seeShownPractice,
+  seeSituationPage,
+  seeTeamPractice,
   seeWorkingHours,
+  sendNotice,
   setAiLimit,
   setUpLaws,
-  switchUse,
+  startPastTraining,
   startPeopleList,
   stopGiving,
+  stopInspectorLink,
   stopJoinLink,
+  switchUse,
   takeOutPerson,
+  tellLawChange,
+  undoPastTraining,
   undoPeopleList,
   writeToPeople,
-  ...TRAINING_CAPABILITIES,
-  addPastTraining,
-  answerCertificate,
-  correctProof,
-  listInspectorLinks,
-  listSentCertificates,
-  makeInspectorLink,
-  readInspectorFile,
-  readPastTraining,
-  startPastTraining,
-  stopInspectorLink,
-  undoPastTraining,
-  askOwnerToPay,
-  authorizePayer,
-  changeNoticeLine,
-  inviteAgain,
-  listRolePeople,
-  listRoles,
-  readHistory,
-  readNotice,
-  recordPlanChange,
-  seeOffer,
-  sendNotice,
 ];
 
 /** Everything somebody can see or do of their own at a company. */
@@ -209,6 +219,7 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   showPractice,
   takePracticeBack,
   answerLesson,
+  answerNote,
   answerReturn,
   claimPracticeLine,
   claimPracticeReview,
@@ -220,16 +231,22 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   listMyPractices,
   keepClock,
   keepPlace,
+  listNotes,
   openLesson,
+  openNotePhoto,
   readPracticeForModel,
   savePracticeAnswer,
   savePracticeReview,
   sayItHelped,
+  sayItsWrong,
   seeAnswer,
   seeCourse,
   seeLesson,
   seeMyCourses,
   seeMyPlace,
+  seeNote,
+  seeNotePhoto,
+  seeWhoKeeps,
   seeMyProofFolder,
   seeMyWork,
   seePractice,
@@ -237,6 +254,7 @@ export const OWN_CAPABILITIES: readonly OwnCapability[] = [
   seeReturns,
   seeToday,
   settlePracticeLine,
+  startHelp,
   startLanguage,
   startPractice,
   tickWork,

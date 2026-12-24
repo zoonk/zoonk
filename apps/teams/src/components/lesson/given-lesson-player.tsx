@@ -10,6 +10,7 @@ import { type z } from "zod";
 import { renderLessonEnd } from "./lesson-end";
 import { createLessonAdapters } from "./lesson-requests";
 import { TeamsPlayer } from "./teams-player";
+import { useLessonHelp } from "./use-lesson-help";
 
 type GivenLessonProps = z.output<typeof seeLesson.output> & { company: string };
 
@@ -17,6 +18,8 @@ function GivenLesson({
   company,
   courseTitle,
   givenId,
+  isHelpOn,
+  isStrict,
   learnerId,
   lesson,
   round,
@@ -39,6 +42,8 @@ function GivenLesson({
     [company, givenId, lastStepId, learnerId, lesson.id, round, version],
   );
 
+  const tutor = useLessonHelp({ company, givenId, isOn: isHelpOn, lessonId: lesson.id, version });
+
   const slots = useMemo(
     () => ({
       completion: ({ completion, onRetry }: LessonEndSlotProps) =>
@@ -57,6 +62,7 @@ function GivenLesson({
   return (
     <TeamsPlayer
       adapters={adapters}
+      asksEverything={isStrict}
       exit={getGivenPath(company, givenId)}
       lesson={lesson}
       optionalStepIds={run?.optionalStepIds}
@@ -64,6 +70,7 @@ function GivenLesson({
       place={run?.place}
       resume={run?.answers}
       slots={slots}
+      tutor={tutor}
       viewer={{ learnerId: `${learnerId}:${givenId}:${round}` }}
     />
   );

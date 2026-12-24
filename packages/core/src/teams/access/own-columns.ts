@@ -68,6 +68,7 @@ export const SHOWN = {
     "role",
     "timeZone",
   ],
+  TeamsPoint: ["createdAt", "id", "page", "sourceId", "state", "trainingId", "words"],
   TeamsProof: [
     "cardId",
     "code",

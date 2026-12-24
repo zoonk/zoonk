@@ -3,8 +3,8 @@ import { DbNull, prisma } from "@zoonk/db";
 import { type BrandDocumentOrigin, type BrandDocumentProblem } from "@zoonk/db/enums";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { type PageReading, pageReadingsSchema } from "../../library/sources/_utils/page-readings";
-import { findBrandSubscription } from "../sites/subscription";
 import { listPaidDocuments } from "./_utils/paid-documents";
+import { isReadingCompany } from "./_utils/reading-companies";
 
 export const NOTHING_UNREAD = { pagesRead: DbNull, unreadPages: [] };
 export const NO_REPLACEMENT = { replacementTitle: null, replacementUrl: null } as const;
@@ -36,10 +36,12 @@ export async function startDocumentReading({
 }): Promise<DocumentToRead | null> {
   const document = await prisma.brandDocument.findFirst({
     include: { sources: { select: { source: { select: { url: true } } } } },
-    where: { archivedAt: null, id: documentId, organization: { brandSite: { removedAt: null } } },
+    where: { archivedAt: null, id: documentId },
   });
 
-  if (!document || !(await findBrandSubscription({ organizationId: document.organizationId }))) {
+  const organizationId = document?.organizationId;
+
+  if (!organizationId || !(await isReadingCompany(organizationId))) {
     return null;
   }
 
@@ -51,7 +53,7 @@ export async function startDocumentReading({
 
   return {
     known: document.sources.flatMap(({ source }) => source.url ?? []),
-    organizationId: document.organizationId,
+    organizationId,
     origin,
     pagesRead: skipUnread ? pageReadingsSchema.nullable().parse(pagesRead) : null,
     title: replacementTitle ?? title,

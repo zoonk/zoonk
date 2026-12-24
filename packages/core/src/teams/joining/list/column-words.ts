@@ -3,7 +3,7 @@ import { WHO_WORDS } from "./who-words";
 import { WORK_WORDS } from "./work-words";
 
 /** What a column of a list of people can hold. */
-export const COLUMNS = [
+const COLUMNS = [
   "email",
   "familyName",
   "firstDay",

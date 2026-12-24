@@ -22,6 +22,7 @@ import { type ReviewItem } from "./_utils/review-item";
 import { toReviewItems } from "./_utils/review-items";
 import { loadReviewNames } from "./_utils/review-names";
 import { digestReview } from "./decide-brand-changes";
+import { getReviewUrl } from "./review-url";
 
 export type { NewMedia } from "./_utils/new-media";
 export type { ReviewItem, ReviewPart } from "./_utils/review-item";
@@ -231,7 +232,8 @@ export async function getBrandChangeReview({
   );
 
   return {
-    canApprove: holdsRole(actor.role, "admin"),
+    // A team's changes are approved with who gets them, on another page.
+    canApprove: actor.product === "brands" && holdsRole(actor.role, "admin"),
     canUndo:
       parsed.every((fix) => fix.status === "applied" && canGoBack(fix.changes)) &&
       fixes.some((fix) => fix.revertedBy.length === 0),
@@ -258,7 +260,10 @@ export async function getBrandChangeReview({
     organizationId,
     proposer: first.proposer && toNamedPerson(first.proposer),
     reason: first.reason,
-    returnTo: siteUrl({ path: `${DASHBOARD_PATHS.changes}/${batchId}`, slug: actor.slug }),
+    returnTo:
+      actor.product === "teams"
+        ? getReviewUrl({ ...actor, batchId })
+        : siteUrl({ path: `${DASHBOARD_PATHS.changes}/${batchId}`, slug: actor.slug }),
     reviewed: digestReview(actor, waiting),
     status: "ready",
     undone: fixes.every((fix) => fix.revertedBy.length > 0),

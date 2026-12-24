@@ -53,6 +53,10 @@ export type TeamsMessageFacts = {
   question: { answerBy: Date | null; from: string | null; question: string; title: string };
   /** To whoever leads a team, on a Monday when somebody there needs them. */
   leadWeek: LeadWeekFacts;
+  /** Somebody said a course they keep is wrong. */
+  wrong: { from: string | null; path: string; words: string };
+  /** Whoever keeps the course answered that. */
+  wrongAnswer: { from: string | null; words: string };
   /** What whoever leads them wrote about something still open. */
   nudge: NudgeFacts;
   /** They haven't read what the company sees of them, or it changed since. */
@@ -101,7 +105,10 @@ async function readName(
 }
 
 /** Whoever invited them by hand, or else whoever runs it. */
-async function findInviter(db: SystemDb, about: string): Promise<string | null> {
+async function findInviter(
+  db: SystemDb,
+  { about, invitedId }: { about: string; invitedId: string },
+): Promise<string | null> {
   const byHand = isUuid(about) ? await readName(db, about) : null;
 
   if (byHand) {
@@ -110,7 +117,7 @@ async function findInviter(db: SystemDb, about: string): Promise<string | null> 
 
   const person = await db.teamsPerson.findFirst({
     orderBy: [{ role: "asc" }, { createdAt: "asc" }],
-    where: { leftOn: null, role: { in: ["runs", "owns"] } },
+    where: { id: { not: invitedId }, leftOn: null, role: { in: ["runs", "owns"] } },
   });
 
   return person?.name ?? null;
@@ -231,7 +238,7 @@ export const MESSAGE_READERS: Readers = {
       const [buddy, first, from, lead] = await Promise.all([
         readName(db, person.buddyId),
         readFirstWork(db, person.id),
-        findInviter(db, message.about),
+        findInviter(db, { about: message.about, invitedId: person.id }),
         readLead(db, person.id),
       ]);
 
@@ -262,6 +269,36 @@ export const MESSAGE_READERS: Readers = {
             title: note.training?.title ?? "",
           }
         : null;
+    },
+    to: "themselves",
+  },
+
+  wrong: {
+    read: async ({ db, message, person }) => {
+      const note = await db.teamsNote.findFirst({
+        include: { from: { select: { name: true } } },
+        where: { answeredAt: null, id: message.about, kind: "wrong", toId: person.id },
+      });
+
+      return (
+        note && {
+          from: note.showsName ? note.from.name : null,
+          path: `/notes/${note.id}`,
+          words: note.words,
+        }
+      );
+    },
+    to: "themselves",
+  },
+
+  wrongAnswer: {
+    read: async ({ db, message, person }) => {
+      const note = await db.teamsNote.findFirst({
+        include: { to: { select: { name: true } } },
+        where: { answerSeenAt: null, fromId: person.id, id: message.about },
+      });
+
+      return note?.answer ? { from: note.to?.name ?? null, words: note.answer } : null;
     },
     to: "themselves",
   },

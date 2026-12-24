@@ -19,7 +19,7 @@ import {
 } from "./_utils/changed-words";
 import { createdTitle } from "./_utils/created-title";
 import { loadReviewNames } from "./_utils/review-names";
-import { getBrandReviewUrl } from "./review-url";
+import { getReviewUrl } from "./review-url";
 
 const PAGE_SIZE = 30;
 
@@ -194,7 +194,7 @@ export async function listBrandChanges({
         kind: readChangeKind(stored, names),
         proposer: isStaff || !first.proposer ? null : toNamedPerson(first.proposer),
         reason: isStaff ? "" : first.reason,
-        reviewUrl: isStaff ? null : getBrandReviewUrl(batchId),
+        reviewUrl: isStaff ? null : getReviewUrl({ ...actor, batchId }),
         setting: readChangedSetting(stored, names),
         statuses: [...new Set(batch.map((fix) => fix.status))],
         undone: batch.every((fix) => fix.revertedBy.length > 0),

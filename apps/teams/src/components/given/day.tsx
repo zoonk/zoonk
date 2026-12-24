@@ -1,13 +1,10 @@
+import { toIsoDay } from "@/lib/days";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type DateRole, formatIsoDate, formatWeekdayName } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 
 const DAYS_BY_NAME = 7;
-
-function toIsoDay(day: Date): string {
-  return day.toISOString().slice(0, "2027-01-15".length);
-}
 
 function daysAway(day: Date, today: Date): number {
   return Math.round((day.getTime() - today.getTime()) / MS_PER_DAY);
@@ -32,6 +29,14 @@ export function useDayWords(today: Date) {
 
     return formatIsoDate({ isoDate: toIsoDay(day), locale, role, today: toIsoDay(today) });
   };
+}
+
+/** The whole of a day somebody picks: Fri, Jan 8. */
+export function useDateWords(today: Date) {
+  const locale = useAppLocale();
+
+  return (isoDate: string): string =>
+    formatIsoDate({ isoDate, locale, today: toIsoDay(today), weekday: true });
 }
 
 export function Day({ day, today }: { day: Date; today: Date }) {

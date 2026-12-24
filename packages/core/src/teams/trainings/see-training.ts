@@ -4,6 +4,8 @@ import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
+import { readAsked } from "../notes/send-question";
+import { listWaitingLessons } from "../writing/waiting-lessons";
 import { readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
 import { findNotYet, findWhatsLeft } from "./whats-left";
@@ -27,6 +29,10 @@ const editionSchema = z.object({
   lessons: z.array(lessonSchema),
   /** Whether its lessons are named yet. */
   naming: z.enum(["done", "failed", "going"]),
+  /** The rules the first language teaches and this one doesn't say. */
+  untold: z.array(z.string()),
+  /** New versions of its lessons that wait for a yes. */
+  waiting: z.int(),
 });
 
 const stateSchema = z.enum(["draft", "ready", "retired"]);
@@ -58,6 +64,11 @@ async function readEdition(
 
   const lessons = course?.lessons ?? [];
 
+  const waiting = await listWaitingLessons(db, {
+    lessonIds: lessons.map(({ id }) => id),
+    organizationId,
+  });
+
   const states = await getLessonGenerationStates(
     lessons.map(({ id }) => id),
     db,
@@ -88,6 +99,7 @@ async function readEdition(
       (status === "failed" && ("failed" as const)) ||
       ((status === "pending" || status === "running") && ("going" as const)) ||
       ("done" as const),
+    waiting: waiting.length,
   };
 }
 
@@ -121,7 +133,7 @@ export const seeTraining = defineTeamsRead({
     version: z.int(),
   }),
   reach: "company",
-  run: async ({ actor: { organizationId }, db }, { trainingId }) => {
+  run: async ({ actor: { organizationId, seesNames }, db }, { trainingId }) => {
     const [training, left, points] = await Promise.all([
       db.teamsTraining.findFirst({
         include: {
@@ -139,9 +151,10 @@ export const seeTraining = defineTeamsRead({
       return notThere();
     }
 
-    const { documentIds, questions } = readBrief(training.brief);
+    const { documentIds, questions, untold } = readBrief(training.brief);
+    const untoldKeys = Object.values(untold).flat();
 
-    const [editions, documents] = await Promise.all([
+    const [editions, documents, asked, untoldPoints] = await Promise.all([
       Promise.all(
         training.editions.map(async (edition) => ({
           ...(await readEdition(prisma, { ...edition, organizationId })),
@@ -153,14 +166,21 @@ export const seeTraining = defineTeamsRead({
         select: { id: true, title: true },
         where: { archivedAt: null, id: { in: documentIds }, organizationId },
       }),
+      readAsked(prisma, {
+        noteIds: questions.flatMap(({ noteId }) => noteId ?? []),
+        organizationId,
+      }),
+      db.teamsPoint.findMany({ where: { key: { in: untoldKeys }, trainingId } }),
     ]);
+
+    const untoldWords = new Map(untoldPoints.map(({ key, words }) => [key, words]));
 
     const counts = new Map(points.map(({ _count, state }) => [state, _count]));
     const { id, isOpen, keeper, situation, state, title, version } = training;
 
     return {
       documents,
-      editions: editions.map(({ edition, lessons, naming }) => ({
+      editions: editions.map(({ edition, lessons, naming, waiting }) => ({
         courseId: edition.courseId,
         id: edition.id,
         isBehind: edition.behindSince !== null,
@@ -168,11 +188,13 @@ export const seeTraining = defineTeamsRead({
         language: edition.language,
         lessons,
         naming,
+        untold: (untold[edition.language] ?? []).flatMap((key) => untoldWords.get(key) ?? []),
+        waiting,
       })),
       id,
       isOpen,
       isOwn: editions.every(({ isOwn }) => isOwn),
-      keeper,
+      keeper: seesNames ? keeper : null,
       left: {
         isUnchecked: left.isUnchecked,
         openPoints: left.openPoints,
@@ -185,9 +207,9 @@ export const seeTraining = defineTeamsRead({
         all: points.reduce((sum, { _count }) => sum + _count, 0),
         leftOut: counts.get("leftOut") ?? 0,
       },
-      questions: questions.map(({ answer, choices, id: questionId, question }) => ({
+      questions: questions.map(({ answer, choices, id: questionId, noteId, question }) => ({
         answer,
-        asked: null,
+        asked: seesNames ? (asked.get(noteId ?? "") ?? null) : null,
         choices,
         id: questionId,
         question,

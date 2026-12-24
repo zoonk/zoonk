@@ -42,6 +42,7 @@ import {
   getExamNoticePlansToken,
 } from "../research/exam-notice-plans-workflow";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
+import { keepLaws } from "../teams/keep-laws";
 import { countAbandonedSpokenTakes, deleteExpiredSpokenTakes, deleteGuests } from "./batch-sweeps";
 import { startOwedExamWords } from "./exam-wording-sweep-workflow";
 import {
@@ -49,6 +50,7 @@ import {
   countOpenReviewFlagsStep,
   deleteRetiredStepsStep,
   failAbandonedCallsStep,
+  forgetOldListsStep,
   forgetOldPracticeStep,
   listDueFreshnessTargetsStep,
   listOwedLevelTestAudioStep,
@@ -264,6 +266,7 @@ async function sweep(): Promise<SweepCounts> {
     guests: deleteGuests(),
     instrumentCourses: updateInstrumentCoursesStep(),
     items: recalibrateItemDifficultiesStep(),
+    laws: keepLaws(),
     lessonClips: voiceOwedLessonClips(),
     levelTestAnswers: checkLevelTestAnswersStep(),
     levelTestAudio: voiceOwedLevelTestAudio(),
@@ -284,6 +287,7 @@ async function sweep(): Promise<SweepCounts> {
     speechClips: checkOwedSpeechClips(),
     spokenTakesCounted: countAbandonedSpokenTakes(),
     spokenTakesDeleted: deleteExpiredSpokenTakes(),
+    teamLists: forgetOldListsStep(),
     verifications: purgeExpiredVerificationsStep(),
   });
 
@@ -316,6 +320,7 @@ async function sweep(): Promise<SweepCounts> {
     speechClipChecks: countOf(swept.speechClips),
     spokenTakesCounted: countOf(swept.spokenTakesCounted),
     spokenTakesDeleted: countOf(swept.spokenTakesDeleted),
+    teamListsForgotten: countOf(swept.teamLists),
     verificationsPurged: countOf(swept.verifications),
   };
 }
