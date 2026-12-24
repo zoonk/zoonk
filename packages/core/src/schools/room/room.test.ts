@@ -316,6 +316,16 @@ describe("a class's board", () => {
     await expect(putLesson(own.lesson.id, 32)).resolves.toMatchObject({ reason: "notThere" });
   });
 
+  it("opens for a teacher alone, in a space that keeps no records", async () => {
+    const alone = await makeOneSchool({
+      classes: [{ grade: "6", name: "6A", students: [ANA], subjects: ["math"] }],
+      confirmed: false,
+    });
+
+    const code = await openCode(alone.subjectId("6A", "math"));
+    await expect(followBoard(code)).resolves.toMatchObject({ className: "6A" });
+  });
+
   it("opens only its own class, for that day", async () => {
     const other = await openCode(school.subjectId("6B", "math"));
 

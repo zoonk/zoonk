@@ -39,7 +39,7 @@ function Items({
 
 /** A student's Today: one thing to do, what's due, and nothing about what they owe. */
 export function StudentDay({
-  day: { catchUp, due, next, replies, tests, top },
+  day: { catchUp, due, isInClass, next, replies, tests, top },
   languages,
   today,
 }: {
@@ -54,20 +54,37 @@ export function StudentDay({
   const dueDay = ({ dueOn }: DayItem) =>
     dueOn && dueOn >= today ? showComingDay({ day: dueOn, locale, today }) : null;
 
+  // The teacher wrote about it and would like another try.
+  const dueEnd = (item: DayItem) => (
+    <>
+      {item.hasWords && (
+        <>
+          <MailIcon aria-hidden="true" className="text-foreground size-4" />
+          <span className="sr-only">{t("From your teacher")}</span>
+        </>
+      )}
+      {dueDay(item)}
+    </>
+  );
+
   const [first = null, ...others] = next;
   const now = top ?? first;
+
+  // One thing to do now. Someone who was away starts there, and the class's lesson waits its turn.
+  const isAwayFirst = catchUp !== null && !isInClass;
 
   return (
     <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-3 empty:hidden">
+        {now && !isAwayFirst && <TopCard item={now} languages={languages} />}
         {catchUp && (
           <CatchUpCard
             days={catchUp
               .map(({ day }) => formatIsoDate({ isoDate: day, locale, role: "weekday", today }))
               .join(", ")}
+            isFirst={isAwayFirst}
           />
         )}
-        {now && <TopCard item={now} languages={languages} />}
       </div>
 
       {!now && !catchUp && (
@@ -80,7 +97,7 @@ export function StudentDay({
         </p>
       )}
 
-      <Items endOf={dueDay} items={due} title={t("Due")} />
+      <Items endOf={dueEnd} items={isAwayFirst && now ? [now, ...due] : due} title={t("To do")} />
       <Items
         items={replies}
         lead={<MailIcon aria-hidden="true" className="text-muted-foreground size-4" />}

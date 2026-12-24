@@ -1,7 +1,7 @@
 "use client";
 
 import { showComingDay } from "@/lib/school-clock";
-import { getCheckPath, getClassWorkPath, getStudentPath } from "@/lib/school-paths";
+import { getCheckPath, getClassWorkPath } from "@/lib/school-paths";
 import { type NamedAssignment } from "@zoonk/core/schools/work/get-class-work";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
@@ -32,7 +32,10 @@ function Stuck({ given: { students, stuck } }: { given: NamedAssignment }) {
           const people = students.filter(({ personId }) => personIds.includes(personId));
 
           return (
-            <ListRow className="items-center" key={id}>
+            <ListRow
+              className="flex-col items-start gap-1 pb-4 sm:flex-row sm:items-center sm:gap-3 sm:pb-0"
+              key={id}
+            >
               <ListRowContent>
                 <ListRowTitle className="font-normal">{text}</ListRowTitle>
               </ListRowContent>
@@ -99,7 +102,7 @@ export function GivenWork({ given }: { given: NamedAssignment }) {
           <RoomTally questions={given.asked} />
         </PageSection>
       )}
-      <GivenStudents given={given} hrefOf={getStudentPath} />
+      <GivenStudents given={given} />
     </PlaceChildPage>
   );
 }

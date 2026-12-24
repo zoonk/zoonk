@@ -1,5 +1,6 @@
 "use client";
 
+import { ListRowButton } from "@zoonk/learn/_components/list-group";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -14,7 +15,6 @@ import {
 } from "@zoonk/ui/components/drawer";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
-import { InboxIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { AddWorkFile } from "./add-work-file";
@@ -25,10 +25,13 @@ import { WorkTiles } from "./work-files";
 /** For a student with no device: a photo of their page, or just that it's here. */
 export function HandInForStudent({
   assignmentId,
+  children,
   enrollmentId,
   name,
 }: {
   assignmentId: string;
+  /** What the student's row shows. Pressing it opens this. */
+  children: React.ReactNode;
   enrollmentId: string;
   name: string;
 }) {
@@ -62,21 +65,14 @@ export function HandInForStudent({
   return (
     <Drawer onOpenChange={setOpen} open={open}>
       <DrawerTrigger
-        render={
-          <Button
-            aria-label={t("Hand in for {name}", { name })}
-            icon={<InboxIcon aria-hidden="true" />}
-            size="icon-bar"
-            variant="ghost"
-          />
-        }
+        render={<ListRowButton className="min-w-0 flex-1">{children}</ListRowButton>}
       />
       <DrawerPopup opensOnField={false}>
         <SheetHeader>
           <DrawerTitle>{t("Hand in for {name}", { name })}</DrawerTitle>
         </SheetHeader>
         <DrawerContent>
-          <WorkTiles className="lg:grid-cols-3">
+          <WorkTiles className="grid-cols-1 *:aspect-video sm:grid-cols-1 lg:grid-cols-1">
             <AddWorkFile accepts={["photo"]} onPick={add} pending={pending} />
           </WorkTiles>
         </DrawerContent>

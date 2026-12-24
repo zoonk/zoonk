@@ -2,6 +2,7 @@
 
 import { getClassWorkPath } from "@/lib/school-paths";
 import { type giveWork } from "@zoonk/core/schools/work/give-work";
+import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
@@ -21,6 +22,7 @@ export function useGiveWork(classId: string): {
 } {
   const t = useExtracted();
   const router = useRouter();
+  const failed = useChangeSaveFailed();
   const [problem, setProblem] = useState<{ words: string | undefined } | null>(null);
   const [isGiving, startGiving] = useTransition();
   const sent = useRef<{ key: string; words: string } | null>(null);
@@ -36,8 +38,10 @@ export function useGiveWork(classId: string): {
   const takeBack = async (assignmentId: string) => {
     const { data: isBack } = await safeAsync(() => takeBackWorkAction(assignmentId));
 
-    if (!isBack) {
+    if (isBack === false) {
       showErrorToast(t("Someone has opened it already"));
+    } else if (!isBack) {
+      failed();
     }
   };
 

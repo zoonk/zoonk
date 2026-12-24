@@ -8,8 +8,10 @@ import { listExpectedStudents } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
 import { localizedSchema } from "../places/place-schema";
+import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { countHands, tallyRoom } from "../room/tally-room";
+import { readSubjectGrades } from "./class-course";
 import { getStudentWorkState, listQuestionTexts, toSchoolDay } from "./given-rows";
 import { readHandInTask } from "./hand-in-task";
 import { findLatestTry } from "./work-decision";
@@ -46,7 +48,14 @@ const classWorkSchema = z.object({
   languages: z.array(z.string()),
   mayGive: z.boolean(),
   subjects: z.array(
-    z.object({ id: z.string(), key: z.string(), mayGoAhead: z.boolean(), name: localizedSchema }),
+    z.object({
+      /** There are lessons in it to go ahead to. */
+      hasCourse: z.boolean(),
+      id: z.string(),
+      key: z.string(),
+      mayGoAhead: z.boolean(),
+      name: localizedSchema,
+    }),
   ),
   today: z.iso.date(),
   work: z.array(
@@ -73,7 +82,7 @@ export const seeClassWork = defineSchoolRead({
 
     const rules = yearRulesSchema.parse(year.rules);
     const isTheirs = await readTheirSubjects({ classId, db, now, personId: actor.personId });
-    const own = subjects.filter(({ id }) => isTheirs(id));
+    const own = orderSubjects(subjects, rules).filter(({ id }) => isTheirs(id));
 
     const students = await listExpectedStudents({
       classId,
@@ -104,7 +113,8 @@ export const seeClassWork = defineSchoolRead({
       className: name,
       languages: rules.languages,
       mayGive: may("change", "work") && year.state === "open",
-      subjects: own.map(({ id, mayGoAhead, subjectKey }) => ({
+      subjects: own.map(({ grades, id, mayGoAhead, subjectKey }) => ({
+        hasCourse: [...readSubjectGrades(grades).values()].some((course) => course !== null),
         id,
         key: subjectKey,
         mayGoAhead,

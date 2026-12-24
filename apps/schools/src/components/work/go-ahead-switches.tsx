@@ -3,6 +3,7 @@
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type ClassWork } from "@zoonk/core/schools/work/get-class-work";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -38,35 +39,36 @@ function GoAheadSwitch({
   return <SwitchSettingRow checked={isOn} label={label} onCheckedChange={change} />;
 }
 
-/** Whether students may open lessons the class hasn't reached, subject by subject. */
+/** Whether students may open lessons the class hasn't reached, in each subject that follows a course. */
 export function GoAheadSwitches({
   languages,
   subjects,
 }: Pick<ClassWork, "languages" | "subjects">) {
   const t = useExtracted();
   const language = useAppLocale();
+  const withCourse = subjects.filter(({ hasCourse }) => hasCourse);
+
+  const title = t({
+    description: "Over switches: students may open lessons their class hasn't reached.",
+    message: "Students can go ahead",
+  });
+
+  const isAlone = withCourse.length === 1 && subjects.length === 1;
 
   return (
-    <ListGroup>
-      {subjects.map((subject) => (
-        <GoAheadSwitch
-          key={subject.id}
-          label={
-            subjects.length > 1
-              ? t({
-                  description:
-                    "A switch: students may open lessons their class hasn't reached. {subject} is a school subject.",
-                  message: "Students can go ahead in {subject}",
-                  values: { subject: readName({ language, languages, name: subject.name }) },
-                })
-              : t({
-                  description: "A switch: students may open lessons their class hasn't reached.",
-                  message: "Students can go ahead",
-                })
-          }
-          subject={subject}
-        />
-      ))}
-    </ListGroup>
+    withCourse.length > 0 && (
+      <PageSection>
+        {!isAlone && <PageSectionTitle>{title}</PageSectionTitle>}
+        <ListGroup>
+          {withCourse.map((subject) => (
+            <GoAheadSwitch
+              key={subject.id}
+              label={isAlone ? title : readName({ language, languages, name: subject.name })}
+              subject={subject}
+            />
+          ))}
+        </ListGroup>
+      </PageSection>
+    )
   );
 }

@@ -31,8 +31,8 @@ export function AsksCard({ first, schoolId }: { first: number; schoolId: string 
 
   return (
     waiting > 0 && (
-      <CardFrame>
-        <h2 className="text-readout wrap-anywhere">
+      <CardFrame slot="asks-card">
+        <h2 className="text-2xl font-semibold tracking-tight text-balance wrap-anywhere">
           {t({
             description: "To an adult at school whom students asked for.",
             message: "{count, plural, one {A student needs you} other {# students need you}}",

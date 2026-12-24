@@ -57,23 +57,36 @@ function listExpected(content: unknown): Map<string, string> {
   );
 }
 
+/** What waits to be read. For one student, also what they handed in and was read already. */
+function findWorks({ isHandIn, personId }: { isHandIn: boolean; personId: string | undefined }) {
+  if (!isHandIn) {
+    return { answers: { some: { verdict: "waiting" as const } }, personId };
+  }
+
+  return personId
+    ? { personId, state: { not: "started" as const } }
+    : { state: "handedIn" as const };
+}
+
 /** What only a teacher can read, one question at a time and all its students together. */
 export const seeToCheck = defineSchoolRead({
   area: "work",
-  input: z.strictObject({ assignmentId: uuidSchema() }),
+  input: z.strictObject({ assignmentId: uuidSchema(), personId: uuidSchema().optional() }),
   name: "seeToCheck",
   output: toCheckSchema,
-  run: async ({ db, now, school, target }, { assignmentId }) => {
+  run: async ({ db, now, school, target }, { assignmentId, personId }) => {
     const assignment = await db.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
     const task = await readHandInTask(db, assignmentId);
 
-    const works = await db.work.findMany({
+    const found = await db.work.findMany({
       include: { answers: { where: { verdict: "waiting" } } },
-      where: {
-        assignmentId,
-        ...(task ? { state: "handedIn" } : { answers: { some: { verdict: "waiting" } } }),
-      },
+      where: { assignmentId, ...findWorks({ isHandIn: task !== null, personId }) },
     });
+
+    // An older try was already answered with "another try".
+    const works = [...Map.groupBy(found, ({ enrollmentId }) => enrollmentId).values()].flatMap(
+      (tries) => (task ? (findLatestTry(tries) ?? []) : tries),
+    );
 
     const students = await listExpectedStudents({
       classId: target.classId ?? "",

@@ -8,9 +8,12 @@ import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { FitScreen } from "./fit-screen";
+import dynamic from "next/dynamic";
 import { RaceTrack } from "./race-track";
 import { useChoices } from "./use-choices";
+
+/** The lesson player comes only with a lesson, so asking a class with no signal doesn't need it. */
+const FitScreen = dynamic(() => import("./fit-screen").then((module) => module.FitScreen));
 
 /** Letters a back row reads: the longer the question, the smaller, and never under what nine meters needs. */
 const LONG = 150;

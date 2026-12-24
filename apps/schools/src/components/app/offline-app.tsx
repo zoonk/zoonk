@@ -14,7 +14,7 @@ import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 import { AttendanceScreen } from "../attendance/attendance-screen";
 import { WhichIsRight } from "../attendance/which-is-right";
-import { LazyRoom } from "../room/lazy-room";
+import { RoomScreen } from "../room/room-screen";
 import { TeacherDay } from "../today/teacher-day";
 
 const LOOK_MS = 10_000;
@@ -120,7 +120,7 @@ export function OfflineApp() {
     );
 
   if (room) {
-    return <LazyRoom isKept room={room} />;
+    return <RoomScreen isKept room={room} />;
   }
 
   return (

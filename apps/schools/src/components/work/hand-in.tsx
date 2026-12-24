@@ -5,6 +5,7 @@ import { type HandIn as Task } from "@zoonk/core/schools/work/see-hand-in";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { useSaveOnLeave } from "@zoonk/learn/writing/use-save-on-leave";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { Textarea } from "@zoonk/ui/components/textarea";
@@ -34,20 +35,27 @@ function useDraft({
   saved: string;
   text: string;
 }) {
-  const save = useEffectEvent(async () => {
-    const answer = await changeOwnWork("keepDraft", { assignmentId, text });
+  const save = async (options?: { keepalive?: boolean }) => {
+    if (!isOpen || text === saved) {
+      return;
+    }
+
+    const answer = await changeOwnWork("keepDraft", { assignmentId, text }, options);
 
     if (answer?.status === "ready") {
       onSaved(text);
     }
-  });
+  };
+
+  const saveLater = useEffectEvent(save);
+  useSaveOnLeave(save);
 
   useEffect(() => {
     if (!isOpen || text === saved) {
       return;
     }
 
-    const timer = globalThis.setTimeout(() => void save(), DRAFT_AFTER_MS);
+    const timer = globalThis.setTimeout(() => void saveLater(), DRAFT_AFTER_MS);
     return () => globalThis.clearTimeout(timer);
   }, [isOpen, saved, text]);
 }

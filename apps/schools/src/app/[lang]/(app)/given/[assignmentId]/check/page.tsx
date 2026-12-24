@@ -5,6 +5,7 @@ import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getCheckPath, getGivenPath } from "@/lib/school-paths";
 import { getAssignment, getToCheck } from "@zoonk/core/schools/work/get-class-work";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -20,16 +21,17 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-async function Check({ params }: Props) {
-  const { assignmentId } = await params;
+async function Check({ params, searchParams }: Props) {
+  const [{ assignmentId }, query] = await Promise.all([params, searchParams]);
+  const personId = isUuid(query.for) ? query.for : undefined;
 
   const [given, toCheck] = await Promise.all([
     getAssignment({ assignmentId }),
-    getToCheck({ assignmentId }),
+    getToCheck({ assignmentId, personId }),
   ]);
 
   if (given.status === "signedOut") {
-    return <SignInGate next={getCheckPath(assignmentId)} />;
+    return <SignInGate next={getCheckPath(assignmentId, personId)} />;
   }
 
   const { mayCheck, title } = readyOrMissing(given);

@@ -388,6 +388,7 @@
     "./visuals/lesson-visual": "./src/visuals/lesson-visual.tsx",
     "./visuals/map-parts": "./src/visuals/map-parts.tsx",
     "./wait/wait-strip": "./src/wait/wait-strip.tsx",
+    "./writing/use-save-on-leave": "./src/writing/use-save-on-leave.ts",
     "./writing/writing-answer": "./src/writing/writing-answer.tsx",
     "./writing/writing-criteria": "./src/writing/writing-criteria.tsx",
     "./writing/writing-draft-choice": "./src/writing/writing-draft-choice.ts",

@@ -43,7 +43,16 @@ export default async function ClassWorkPage(props: Props) {
   return (
     <Suspense
       fallback={
-        <PlaceChildPage back={{ href: "/today", label: t("Today") }} title={<PendingTitle />}>
+        <PlaceChildPage
+          back={{
+            href: "/classes",
+            label: t({
+              description: "The groups of students a school teaches.",
+              message: "Classes",
+            }),
+          }}
+          title={<PendingTitle />}
+        >
           <ListSkeleton />
         </PlaceChildPage>
       }

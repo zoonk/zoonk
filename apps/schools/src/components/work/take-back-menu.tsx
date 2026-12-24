@@ -1,6 +1,7 @@
 "use client";
 
 import { getClassWorkPath } from "@/lib/school-paths";
+import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
@@ -15,6 +16,7 @@ import { takeBackWorkAction } from "./work-actions";
 export function TakeBackMenu({ assignmentId, classId }: { assignmentId: string; classId: string }) {
   const t = useExtracted();
   const router = useRouter();
+  const failed = useChangeSaveFailed();
   const [isTaking, startTaking] = useTransition();
 
   const takeBack = () =>
@@ -24,9 +26,11 @@ export function TakeBackMenu({ assignmentId, classId }: { assignmentId: string; 
       if (isBack) {
         showSuccessToast(t("Taken back"));
         router.push(getClassWorkPath(classId));
-      } else {
+      } else if (isBack === false) {
         showErrorToast(t("Someone has opened it already"));
         router.refresh();
+      } else {
+        failed();
       }
     });
 
