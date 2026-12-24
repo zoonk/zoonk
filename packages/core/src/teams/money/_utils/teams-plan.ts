@@ -25,4 +25,10 @@ export const PERSON_DAY = {
   help: 200,
 } as const;
 
+/**
+ * What has a date starts past a day's most, a full limit and our own ceiling, so it needs an end too: one that's
+ * started and dropped still has its date, and could be started again all day.
+ */
+export const DATED_TIMES = 2;
+
 export type CompanyUse = keyof typeof USE_HOLDS;

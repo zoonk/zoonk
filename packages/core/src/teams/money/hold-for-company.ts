@@ -7,7 +7,7 @@ import { placeHolds } from "../../brands/billing/holds";
 import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
 import { hasLivePlan } from "../has-live-plan";
 import { listTeamsBillSettings } from "./_utils/teams-bill-settings";
-import { type CompanyUse, PERSON_DAY, USE_HOLDS } from "./_utils/teams-plan";
+import { type CompanyUse, DATED_TIMES, PERSON_DAY, USE_HOLDS } from "./_utils/teams-plan";
 
 type Settings = Awaited<ReturnType<typeof listTeamsBillSettings>>[number];
 
@@ -39,11 +39,18 @@ function hasDay(use: CompanyUse): use is keyof typeof PERSON_DAY {
 async function hadTheirDay(
   tx: TransactionClient,
   {
+    mustStart = false,
     now,
     organizationId,
     use,
     userId,
-  }: { now: Date; organizationId: string; use: keyof typeof PERSON_DAY; userId: string },
+  }: {
+    mustStart?: boolean;
+    now: Date;
+    organizationId: string;
+    use: keyof typeof PERSON_DAY;
+    userId: string;
+  },
 ): Promise<boolean> {
   const had = await tx.brandHold.count({
     where: {
@@ -54,7 +61,7 @@ async function hadTheirDay(
     },
   });
 
-  return had >= PERSON_DAY[use];
+  return had >= PERSON_DAY[use] * (mustStart ? DATED_TIMES : 1);
 }
 
 function isUseOn({ callsOn, chatsOn, helpOn }: Settings, use: CompanyUse): boolean {
@@ -133,9 +140,8 @@ export async function holdForCompany(
 
   if (
     userId &&
-    !mustStart &&
     hasDay(what) &&
-    (await hadTheirDay(tx, { now, organizationId, use: what, userId }))
+    (await hadTheirDay(tx, { mustStart, now, organizationId, use: what, userId }))
   ) {
     return { status: "personFull" };
   }

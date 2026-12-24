@@ -8,7 +8,7 @@ import { settleHold } from "../../brands/billing/holds";
 import { payingTeam, readMonth } from "../_test-utils/paying-team";
 import { makeCompany } from "../_test-utils/teams-world";
 import { hasLivePlan } from "../has-live-plan";
-import { PERSON_DAY } from "./_utils/teams-plan";
+import { DATED_TIMES, PERSON_DAY } from "./_utils/teams-plan";
 import { holdForCompany, isOn } from "./hold-for-company";
 
 type Asked = Omit<Parameters<typeof holdForCompany>[1], "id"> & { id?: string };
@@ -133,8 +133,22 @@ describe("a company's money for AI", () => {
 
       expect(both.map(({ status }) => status).toSorted()).toStrictEqual(["held", "personFull"]);
 
-      // What a law or a date asks for still starts.
+      // What a law or a date asks for still starts, and not all day.
       await expect(hold({ ...asked, mustStart: true })).resolves.toMatchObject({ status: "held" });
+
+      await prisma.brandHold.createMany({
+        data: Array.from({ length: PERSON_DAY[what] * (DATED_TIMES - 1) }, () => ({
+          heldMicros: 0,
+          organizationId,
+          periodId: first.periodId,
+          userId,
+          workKey: first.workKey.replace(/[^:]+$/u, randomUUID()),
+        })),
+      });
+
+      await expect(hold({ ...asked, mustStart: true })).resolves.toStrictEqual({
+        status: "personFull",
+      });
 
       await expect(hold({ ...asked, userId: randomUUID() })).resolves.toMatchObject({
         status: "held",

@@ -6,12 +6,12 @@ import { describe, expect, it } from "vitest";
 import { MICROS_PER_DOLLAR } from "../../brands/billing/_utils/bill-amounts";
 import { chargeHold } from "../../brands/billing/charges";
 import { payingTeam, readMonth } from "../_test-utils/paying-team";
+import { type makeCompany } from "../_test-utils/teams-world";
 import { endAiCeiling } from "./_utils/ai-ceiling";
 import { readShownCeiling } from "./_utils/read-ceiling";
 import { holdForCompany } from "./hold-for-company";
 import { oweTeamsBillNotices } from "./owe-bill-notices";
 import { readTeamsBillFacts, readTeamsCeilingFacts } from "./read-bill-facts";
-import  { type makeCompany } from "../_test-utils/teams-world";
 
 type Company = Pick<Awaited<ReturnType<typeof makeCompany>>, "db" | "organizationId">;
 
