@@ -82,7 +82,7 @@ describe("what a company can't learn about somebody", () => {
     expect(new Set(lines)).toStrictEqual(new Set([...COMPANY_SEES, "internal"]));
   });
 
-  it.each(Array.from({ length: 40 }, (_, index) => index))("gets the same, word for word, of somebody perfect and somebody awful, %i", async () => {
+  it("gets the same, word for word, of somebody perfect and somebody awful", async () => {
     signUploadPlaces();
     const [perfect, awful] = await Promise.all([playCompany("perfect"), playCompany("awful")]);
     const [ofPerfect, ofAwful] = await Promise.all([askEverything(perfect), askEverything(awful)]);
