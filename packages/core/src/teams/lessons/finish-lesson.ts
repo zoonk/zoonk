@@ -119,7 +119,7 @@ export const finishLesson = defineOwnChange({
   ) => {
     const { actor, db, tx } = asking;
     const { organizationId } = actor;
-    const opened = await openForChange(asking, named);
+    const opened = await openForChange(asking, { ...named, version });
     const { lesson, lessons, training, work } = opened;
 
     if (!loaded) {

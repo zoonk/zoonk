@@ -78,6 +78,20 @@ export const teamsJobSchema = z.discriminatedUnion("job", [
 
 export type TeamsJob = z.infer<typeof teamsJobSchema>;
 
+/**
+ * What this job takes turns for, or null for one that runs once however many times it's asked. These bring something to
+ * how it is when they run, and the run that's working may have read it before this ask. So each ask has a run of its
+ * own, after the ones before it.
+ */
+export function getTeamsJobTurn(job: TeamsJob): string | null {
+  // Giving something and giving it a new day share their turns.
+  if (job.job === "giveToAll") {
+    return `${job.job}:${job.assignmentId}`;
+  }
+
+  return job.job === "finishWaiting" || job.job === "movePeople" ? getTeamsJobKey(job) : null;
+}
+
 /** Asked again under the same key while it waits, it's the same work. */
 export function getTeamsJobKey(job: TeamsJob): string {
   switch (job.job) {

@@ -259,25 +259,71 @@ export async function openCourse(scope: Scope, given: Given): Promise<OpenedCour
 }
 
 export type OpenedLesson = OpenedCourse & {
-  lesson: GivenLesson;
+  lesson: GivenLesson & {
+    /** What they had begun of screens that are gone. They begin this lesson again as it is now. */
+    gone: TeamsOwnPart | null;
+  };
   /** Which go at a check this is. A lesson has one. */
   round: number;
 };
 
+async function hasScreens(
+  { client }: Pick<Scope, "client">,
+  { lessonId, lessonVersion: version }: TeamsOwnPart,
+): Promise<boolean> {
+  return (await client.step.count({ where: { lessonId, staged: false, version } })) > 0;
+}
+
+/**
+ * A lesson as they can go on with it. The screens they began stay until a year after their last visit, and once
+ * others took their place and those are deleted, it's the lesson as it is now: begun again, or still done.
+ */
+async function toPlayable(
+  scope: Pick<Scope, "client">,
+  { lesson, version }: { lesson: GivenLesson; version?: number | null },
+): Promise<OpenedLesson["lesson"]> {
+  const { part } = lesson;
+
+  if (!part || version === undefined || version === part.lessonVersion) {
+    return { ...lesson, gone: null };
+  }
+
+  const current = (await hasScreens(scope, part))
+    ? null
+    : await scope.client.step.findFirst({
+        select: { version: true },
+        where: { lessonId: lesson.id, ...CURRENT_STEPS },
+      });
+
+  if (!current) {
+    return { ...lesson, gone: null };
+  }
+
+  return part.doneAt
+    ? { ...lesson, gone: null, version: current.version }
+    : { ...lesson, gone: part, part: null, version: current.version };
+}
+
 /**
  * The only way to a lesson of a company's. The work or the open course is theirs, the training may name that
  * course, and the course holds that lesson. Anything else isn't there. Pages read with the ordinary client, and
- * a change with its own transaction.
+ * a change with its own transaction. `version` is the one on their screen, null when a page is about to pick it, and
+ * left out by what's the same for every version.
  */
 export async function openGivenLesson(
   scope: Scope,
-  { givenId, lessonId }: { givenId: string; lessonId: string },
+  { givenId, lessonId, version }: { givenId: string; lessonId: string; version?: number | null },
 ): Promise<OpenedLesson | null> {
   const given = await findGiven(scope.db, givenId);
   const opened = given && (await openCourse(scope, given));
-  const lesson = opened?.lessons.find(({ id }) => id === lessonId);
+  const found = opened?.lessons.find(({ id }) => id === lessonId);
 
-  return opened && lesson ? { ...opened, lesson, round: getRound(lesson.part) } : null;
+  if (!opened || !found) {
+    return null;
+  }
+
+  const lesson = await toPlayable(scope, { lesson: found, version });
+  return { ...opened, lesson, round: getRound(lesson.part) };
 }
 
 /** What a law asks, and a check, is answered whole: nothing is skipped, and only fixed answers count. */

@@ -303,6 +303,37 @@ describe("somebody who comes and goes", () => {
     );
   });
 
+  it("counts from the day they came onto the list, however long ago they were hired", async () => {
+    const { db, organizationId } = world;
+
+    const [open, closed] = await db.teamsTraining.createManyAndReturn({
+      data: ["Closing the shop", "The spring sale"].map((title) => ({ state: "ready", title })),
+    });
+
+    const given = { createdAt: new Date("2026-03-02T15:00:00Z"), forEveryone: true };
+    const dueOn = new Date("2026-03-12");
+
+    await db.teamsAssignment.createMany({
+      data: [
+        { ...given, dueOn, kind: "training", trainingId: open?.id },
+        { ...given, dueOn, kind: "training", trainingId: closed?.id, whoeverJoins: false },
+      ],
+    });
+
+    const { id: personId } = await db.teamsPerson.create({
+      data: { approvedAt: NOW, firstDay: new Date("2015-02-01"), name: "Rosa Lind" },
+    });
+
+    await prisma.$transaction((tx) => openStay(tx, { now: NOW, organizationId, personId }));
+
+    await expect(
+      db.teamsWork.findMany({
+        select: { dueOn: true, trainingId: true },
+        where: { personId, trainingId: { in: [open?.id ?? "", closed?.id ?? ""] } },
+      }),
+    ).resolves.toStrictEqual([{ dueOn: new Date("2026-05-14"), trainingId: open?.id }]);
+  });
+
   it("comes and goes by the date where the company is, late in the evening too", async () => {
     const { db, organizationId, people } = world;
     // Ten at night on May 4 in New York, and already May 5 in UTC.

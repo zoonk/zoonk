@@ -106,7 +106,6 @@ export const COMPANY_COLUMNS = {
     updatedAt: "internal",
   },
   TeamsLink: {
-    assignmentId: "internal",
     createdAt: "internal",
     digest: "internal",
     endsAt: "internal",

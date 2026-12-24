@@ -47,7 +47,7 @@ export const startHelp = defineOwnChange({
   run: async ({ loaded, now, ...asking }, { stepId, version, ...named }) => {
     const { actor, db, tx } = asking;
     const { organizationId, userId } = actor;
-    const opened = await openForChange(asking, named);
+    const opened = await openForChange(asking, { ...named, version });
     const { lesson, training } = opened;
 
     // A check is theirs alone, so nothing helps with it.

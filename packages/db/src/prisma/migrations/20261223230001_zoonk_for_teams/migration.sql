@@ -326,7 +326,6 @@ CREATE TABLE "teams_links" (
     "stopped_at" TIMESTAMP(3),
     "max_people" INTEGER,
     "group_id" UUID,
-    "assignment_id" UUID,
     "made_by_id" UUID,
     "shows" JSONB,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -818,9 +817,6 @@ CREATE INDEX "teams_links_organization_id_kind_idx" ON "teams_links"("organizati
 CREATE INDEX "teams_links_organization_id_group_id_idx" ON "teams_links"("organization_id", "group_id");
 
 -- CreateIndex
-CREATE INDEX "teams_links_organization_id_assignment_id_idx" ON "teams_links"("organization_id", "assignment_id");
-
--- CreateIndex
 CREATE INDEX "teams_links_organization_id_made_by_id_idx" ON "teams_links"("organization_id", "made_by_id");
 
 -- CreateIndex
@@ -1096,9 +1092,6 @@ ALTER TABLE "teams_links" ADD CONSTRAINT "teams_links_organization_id_fkey" FORE
 
 -- AddForeignKey
 ALTER TABLE "teams_links" ADD CONSTRAINT "teams_links_organization_id_group_id_fkey" FOREIGN KEY ("organization_id", "group_id") REFERENCES "teams_groups"("organization_id", "id") ON DELETE NO ACTION ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "teams_links" ADD CONSTRAINT "teams_links_organization_id_assignment_id_fkey" FOREIGN KEY ("organization_id", "assignment_id") REFERENCES "teams_assignments"("organization_id", "id") ON DELETE NO ACTION ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "teams_links" ADD CONSTRAINT "teams_links_organization_id_made_by_id_fkey" FOREIGN KEY ("organization_id", "made_by_id") REFERENCES "teams_people"("organization_id", "id") ON DELETE NO ACTION ON UPDATE CASCADE;
