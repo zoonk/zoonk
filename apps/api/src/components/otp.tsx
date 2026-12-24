@@ -10,7 +10,7 @@ export function OTP({ children, className }: React.ComponentProps<"div">) {
 }
 
 export function OTPDescriptionSkeleton() {
-  return <Skeleton className="h-5 w-60 max-w-full rounded-md" />;
+  return <Skeleton as="span" className="h-5 w-60 max-w-full rounded-md" />;
 }
 
 export function OTPActions({ children, className }: React.ComponentProps<"div">) {

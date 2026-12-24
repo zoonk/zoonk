@@ -122,6 +122,14 @@ function findSubjects(rows: string[][]) {
   };
 }
 
+/** The same from questions someone typed or pasted, one on each line. */
+export function typedQuestions(text: string): { tickets: Ticket[]; total: number } | null {
+  const lines = text.split("\n").filter((line) => /\p{L}/u.test(line));
+  const tickets = lines.slice(0, SAMPLE).map((line) => ({ names: [], text: clean(line, []) }));
+
+  return tickets.length > 0 ? { tickets, total: lines.length } : null;
+}
+
 /**
  * Up to 100 ticket subjects spread evenly over the file, and how many it has. Everything else in it
  * is left behind here, and so are the sender's names, addresses, links and long numbers.

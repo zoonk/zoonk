@@ -11895,9 +11895,9 @@ msgid "To {name}"
 msgstr "{name}님에게"
 
 #: src/components/today/first-day.tsx
-msgctxt "6g-RkT"
-msgid "Invite your team"
-msgstr "동료 초대하기"
+msgctxt "Qhftfg"
+msgid "Invite your staff"
+msgstr "교직원 초대하기"
 
 #: src/components/today/first-day.tsx
 msgctxt "rUoEDo"
@@ -11929,12 +11929,6 @@ msgstr "명단 가져오기"
 msgctxt "UcqipR"
 msgid "Your school is confirmed. Bring your whole list."
 msgstr "학교 확인이 끝났어요. 전체 명단을 가져오세요."
-
-#. Opens the agreement on how a school's student records are kept.
-#: src/components/today/first-day.tsx
-msgctxt "JQ7FYn"
-msgid "Read it"
-msgstr "읽기"
 
 #: src/components/today/first-day.tsx
 msgctxt "3pUEC8"

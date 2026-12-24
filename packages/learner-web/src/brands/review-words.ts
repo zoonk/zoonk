@@ -44,6 +44,10 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
       description: "In a change to a practice question: the lesson it practices.",
       message: "Lesson",
     }),
+    line: t({
+      description: "In a change to a company's page: the line under its name or a course's title.",
+      message: "Line",
+    }),
     name: t({
       description: "[item-name] The name of a company or something it has.",
       id: "itemName",
@@ -60,6 +64,10 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
       description:
         "The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.",
       message: "Your page’s question",
+    }),
+    shelf: t({
+      description: "In a change to a company's page: the name of a group of courses.",
+      message: "Group of courses",
     }),
     source: t({
       description: "In a change to a lesson: where what a screen says comes from.",
@@ -96,6 +104,7 @@ export async function getReviewWords(): Promise<ReviewWords> {
     languages: LOCALE_LABELS,
     lists: {
       chapters: t("Chapters"),
+      courses: t("Courses"),
       languages: t({
         description: "[language-list] The languages a company's page is in.",
         id: "languageList",
@@ -125,8 +134,10 @@ export async function getReviewWords(): Promise<ReviewWords> {
     presence: {
       archived: t("This will be deleted."),
       created: t("This is new."),
+      hidden: t("Customers won’t see this on your page."),
       removed: t("This will be removed."),
       restored: t("This comes back."),
+      shown: t("Customers will see this on your page."),
     },
     release: t({ description: "A new version of a company's product.", message: "New release" }),
     replacesEdit: t("You edited this lesson. Your changes will be replaced."),

@@ -20,17 +20,17 @@ async function readCodeRequest(searchParams: OTPPageProps["searchParams"]) {
   return { email, redirectTo: readRedirectTo(params.redirectTo) };
 }
 
-async function CodeSentTo({ email: sentTo }: { email: Promise<string | null> }) {
+/** Says where the code went, once it's known. */
+export async function CodeSentTo({ email: sentTo }: { email: Promise<string | null> }) {
   const [t, email] = await Promise.all([getExtracted(), sentTo]);
 
-  return email ? (
-    <AuthDescription>
-      {t.rich("Enter the code we sent to <address>{email}</address>.", {
-        address: emailAddress(email),
-        email,
-      })}
-    </AuthDescription>
-  ) : null;
+  return (
+    email &&
+    t.rich("Enter the code we sent to <address>{email}</address>.", {
+      address: emailAddress(email),
+      email,
+    })
+  );
 }
 
 /** An address that has to wrap breaks only before its "@", never at a hyphen or dot inside it. */
@@ -66,52 +66,31 @@ async function CodeForm({
   return <OTPForm email={email} loginHref={loginHref} redirectTo={redirectTo} />;
 }
 
-/** Where a code we emailed is entered: the address it went to, then `children`, its form. */
-export async function CodeScreen({
-  children,
-  email,
-  frame,
-  redirectTo,
-}: {
-  children: React.ReactNode;
-  email: Promise<string | null>;
-  frame?: CompanyFrame;
-  redirectTo: Promise<string | null>;
-}) {
-  const t = await getExtracted();
-
-  return (
-    <AuthFrame {...frame} appUrl={redirectTo.then(getReturnAppUrl)}>
-      <OTP>
-        <AuthHeader>
-          <AuthTitle>{t("Check your email")}</AuthTitle>
-
-          <Suspense fallback={<OTPDescriptionSkeleton />}>
-            <CodeSentTo email={email} />
-          </Suspense>
-        </AuthHeader>
-
-        <Suspense fallback={<OTPFormSkeleton />}>{children}</Suspense>
-      </OTP>
-    </AuthFrame>
-  );
-}
-
 /** Prerendered for each language, and made for the company when its site sent the person. */
 export async function OTPScreen({
   frame,
   searchParams,
 }: Pick<OTPPageProps, "searchParams"> & { frame?: CompanyFrame }) {
-  const locale = await getAuthPageLocale();
+  const [t, locale] = await Promise.all([getExtracted(), getAuthPageLocale()]);
   const request = readCodeRequest(searchParams);
 
   return (
-    <CodeScreen
-      email={request.then(({ email }) => email)}
-      frame={frame}
-      redirectTo={request.then(({ redirectTo }) => redirectTo)}
-    >
-      <CodeForm locale={locale} searchParams={searchParams} />
-    </CodeScreen>
+    <AuthFrame {...frame} appUrl={request.then(({ redirectTo }) => getReturnAppUrl(redirectTo))}>
+      <OTP>
+        <AuthHeader>
+          <AuthTitle>{t("Check your email")}</AuthTitle>
+
+          <Suspense fallback={<OTPDescriptionSkeleton />}>
+            <AuthDescription>
+              <CodeSentTo email={request.then(({ email }) => email)} />
+            </AuthDescription>
+          </Suspense>
+        </AuthHeader>
+
+        <Suspense fallback={<OTPFormSkeleton />}>
+          <CodeForm locale={locale} searchParams={searchParams} />
+        </Suspense>
+      </OTP>
+    </AuthFrame>
   );
 }

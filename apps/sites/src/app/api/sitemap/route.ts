@@ -1,4 +1,5 @@
 import { getSiteLanguages } from "@/lib/site";
+import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
 import { listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
 import { listSiteNews, listSiteProducts } from "@zoonk/core/brands/sites/site-content";
@@ -20,10 +21,16 @@ export async function GET() {
   const languages = getSiteLanguages(site);
   const [language = "en"] = languages;
 
-  const [products, news, jobs] = await Promise.all([
+  const [products, news, jobs, academies] = await Promise.all([
     listSiteProducts({ language, organizationId }),
     listSiteNews({ organizationId }),
     listBrandOpenings(site.slug),
+    Promise.all(
+      languages.map(async (locale) => {
+        const { courses } = await getAcademy({ language: locale, organizationId });
+        return { courses, locale };
+      }),
+    ),
   ]);
 
   const paths = [
@@ -34,8 +41,11 @@ export async function GET() {
     ...(jobs?.length ? ["/jobs", ...jobs.map((job) => `/jobs/${job.slug}`)] : []),
   ];
 
-  const urls = languages.flatMap((locale) =>
-    paths.map((href) => `https://${site.canonicalHost}${getPathname({ href, locale })}`),
+  // A course's address is its own in each language.
+  const urls = academies.flatMap(({ courses, locale }) =>
+    [...paths, ...courses.map(({ slug }) => `/courses/${slug}`)].map(
+      (href) => `https://${site.canonicalHost}${getPathname({ href, locale })}`,
+    ),
   );
 
   const xml = [

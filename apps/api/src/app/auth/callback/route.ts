@@ -8,6 +8,7 @@ import {
   getLoginHref,
   getSetupHref,
   getUntrustedOriginHref,
+  isTeamReturn,
   readRedirectTo,
 } from "../_utils/auth-redirect";
 import { createOneTimeTokenUrl, isTrustedRedirect } from "./handoff";
@@ -50,7 +51,11 @@ export async function GET(request: NextRequest) {
     return redirectTo(getUntrustedOriginHref(locale));
   }
 
-  if (!session.user.username || !session.user.name) {
+  // What someone is called matters where they learn. Setting up or running their company, a sign-in is
+  // one of its steps, such as going live at a new address, and nothing stops them there.
+  const isNew = !session.user.username || !session.user.name;
+
+  if (isNew && !isTeamReturn(redirectTarget)) {
     return redirectTo(getSetupHref({ locale, redirectTo: redirectTarget }));
   }
 

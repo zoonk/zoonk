@@ -40,17 +40,19 @@ function without(edit: SeenEdit, changed: readonly EditedField[]): SeenEdit[] {
   return left.length > 0 ? [{ ...edit, set: Object.fromEntries(left) }] : [];
 }
 
+type Published = { answer: PublishAnswer; kept: readonly EditedField[] };
+
 async function publishRest({
   edits,
   kept,
   organizationId,
 }: {
   edits: readonly SeenEdit[];
-  kept: readonly string[];
+  kept: readonly EditedField[];
   organizationId?: string;
-}): Promise<PublishAnswer> {
+}): Promise<Published> {
   if (edits.length === 0) {
-    return { status: "changed" };
+    return { answer: { status: "changed" }, kept };
   }
 
   const result = await publishBrandChanges({
@@ -64,13 +66,27 @@ async function publishRest({
   if (result.status === "changed") {
     return publishRest({
       edits: edits.flatMap((edit) => without(edit, result.fields)),
-      kept: [...kept, ...result.fields.map(({ field }) => field)],
+      kept: [...kept, ...result.fields],
       organizationId,
     });
   }
 
-  const answer = toPublishAnswer(result);
-  return "batchId" in answer && kept.length > 0 ? { ...answer, kept: [...kept] } : answer;
+  return { answer: toPublishAnswer(result), kept };
+}
+
+/** The same as `publishEdits`, naming the row of each field that stayed out too. */
+export async function publishSeenEdits({
+  edits,
+  organizationId,
+}: {
+  edits: unknown;
+  organizationId?: string;
+}): Promise<Published> {
+  const parsed = editsSchema.safeParse(edits);
+
+  return parsed.success
+    ? publishRest({ edits: parsed.data, kept: [], organizationId })
+    : { answer: { status: "invalid" }, kept: [] };
 }
 
 /**
@@ -84,9 +100,9 @@ export async function publishEdits({
   edits: unknown;
   organizationId?: string;
 }): Promise<PublishAnswer> {
-  const parsed = editsSchema.safeParse(edits);
+  const { answer, kept } = await publishSeenEdits({ edits, organizationId });
 
-  return parsed.success
-    ? publishRest({ edits: parsed.data, kept: [], organizationId })
-    : { status: "invalid" };
+  return "batchId" in answer && kept.length > 0
+    ? { ...answer, kept: kept.map(({ field }) => field) }
+    : answer;
 }

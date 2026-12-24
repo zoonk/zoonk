@@ -3453,7 +3453,7 @@ msgstr "{course} adicionado. Estamos criando as primeiras aulas."
 #: src/components/plan/not-written.tsx
 msgctxt "wnrcyP"
 msgid "Not written yet"
-msgstr "Ainda não está pronto"
+msgstr "Falta criar"
 
 #. For screen readers: the classes already have this course.
 #: src/components/courses/course-card.tsx
@@ -11895,8 +11895,8 @@ msgid "To {name}"
 msgstr "Para {name}"
 
 #: src/components/today/first-day.tsx
-msgctxt "6g-RkT"
-msgid "Invite your team"
+msgctxt "Qhftfg"
+msgid "Invite your staff"
 msgstr "Convide sua equipe"
 
 #: src/components/today/first-day.tsx
@@ -11929,12 +11929,6 @@ msgstr "Importar lista"
 msgctxt "UcqipR"
 msgid "Your school is confirmed. Bring your whole list."
 msgstr "Sua escola foi confirmada. Importe a lista completa."
-
-#. Opens the agreement on how a school's student records are kept.
-#: src/components/today/first-day.tsx
-msgctxt "JQ7FYn"
-msgid "Read it"
-msgstr "Ler"
 
 #: src/components/today/first-day.tsx
 msgctxt "3pUEC8"

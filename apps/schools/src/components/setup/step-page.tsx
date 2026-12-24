@@ -1,6 +1,6 @@
 import { PlaceBack } from "@zoonk/learn/shell/place-back";
-import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/bottom-bar";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { PageTitle } from "@zoonk/ui/components/page-top";
 import { cn } from "@zoonk/ui/lib/utils";
 

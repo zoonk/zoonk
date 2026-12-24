@@ -6,7 +6,12 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
-#: src/app/[host]/[lang]/(site)/(app)/(company)/jobs/page.tsx
+#: src/app/[host]/[lang]/(site)/(app)/(settings)/settings/privacy/stop-sharing-link.tsx
+msgctxt "Y5ADRe"
+msgid "Stop sharing with {brand}"
+msgstr "Stop sharing with {brand}"
+
+#: src/app/[host]/[lang]/(site)/(company)/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/new/page.tsx
@@ -18,50 +23,39 @@ msgctxt "9AcATF"
 msgid "Jobs"
 msgstr "Jobs"
 
-#: src/app/[host]/[lang]/(site)/(app)/(company)/news/page.tsx
-#: src/app/[host]/[lang]/(site)/(app)/(company)/products/[productSlug]/page.tsx
+#: src/app/[host]/[lang]/(site)/(company)/news/page.tsx
+#: src/app/[host]/[lang]/(site)/(company)/products/[productSlug]/page.tsx
 #: src/components/company-home.tsx
 msgctxt "m_7Y4k"
 msgid "What’s new"
 msgstr "What’s new"
 
 #. Opens the newest thing a company released, from its list of what's new.
-#: src/app/[host]/[lang]/(site)/(app)/(company)/news/page.tsx
+#: src/app/[host]/[lang]/(site)/(company)/news/page.tsx
 msgctxt "dHYx3w"
 msgid "Try the newest"
 msgstr "Try the newest"
 
-#: src/app/[host]/[lang]/(site)/(app)/(company)/products/[productSlug]/page.tsx
-#: src/app/[host]/[lang]/(site)/(app)/(company)/products/page.tsx
-#: src/components/company-home.tsx
+#: src/app/[host]/[lang]/(site)/(company)/products/page.tsx
+#: src/components/dashboard/sources/found-products.tsx
 #: src/components/site-palette.tsx
 msgctxt "7NFfmz"
 msgid "Products"
 msgstr "Products"
 
-#: src/app/[host]/[lang]/(site)/(app)/(settings)/settings/privacy/stop-sharing-link.tsx
-msgctxt "Y5ADRe"
-msgid "Stop sharing with {brand}"
-msgstr "Stop sharing with {brand}"
-
+#: src/app/[host]/[lang]/(site)/(preview)/courses/[courseSlug]/try/page.tsx
 #: src/app/[host]/[lang]/(site)/(preview)/dashboard/courses/[courseId]/[lessonId]/try/page.tsx
 msgctxt "TJo5E6"
 msgid "Preview"
 msgstr "Preview"
 
-#. Title of the page where someone takes over the page we made for their company.
 #: src/app/[host]/[lang]/(site)/claim/page.tsx
 #: src/components/claim-client.tsx
-#: src/components/claim-room.tsx
-msgctxt "GGuGR8"
-msgid "Make this page yours"
-msgstr "Make this page yours"
-
-#. The line under a company's page in search results and link previews. {company} is its name, like “Halden Bikes”.
-#: src/app/[host]/[lang]/(site)/page.tsx
-msgctxt "eh54Fj"
-msgid "Say what you want to do and {company} gives you a short plan, with a first lesson you can start now."
-msgstr "Say what you want to do and {company} gives you a short plan, with a first lesson you can start now."
+#: src/components/setup/setup-gate.tsx
+#: src/components/unclaimed-state.tsx
+msgctxt "P5sEE7"
+msgid "Show it’s your website"
+msgstr "Show it’s your website"
 
 #. Over what someone uses until a company pays for their lessons again: “Your own Zoonk plan”.
 #: src/app/[host]/[lang]/(site)/paused/page.tsx
@@ -103,9 +97,10 @@ msgid "You can approve it once its pictures are ready."
 msgstr "You can approve it once its pictures are ready."
 
 #: src/app/[host]/[lang]/dashboard/changes/[batchId]/page.tsx
-#: src/app/[host]/[lang]/dashboard/docs/[documentId]/page.tsx
-#: src/app/[host]/[lang]/dashboard/docs/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
+#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/sources/page.tsx
+#: src/components/setup/material-list.tsx
 msgctxt "1A8Z_l"
 msgid "Check again"
 msgstr "Check again"
@@ -133,8 +128,10 @@ msgstr "Settings"
 #: src/app/[host]/[lang]/dashboard/courses/[courseId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/courses/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
-#: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/courses/course-frame.tsx
+#: src/components/dashboard/courses/page-courses.tsx
 #: src/components/dashboard/dashboard-pages.ts
+#: src/components/site-palette.tsx
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "Courses"
@@ -154,9 +151,9 @@ msgstr "New course"
 
 #. What a person pastes into their own AI, such as Claude, to have it write a course. {company} is the company and {address} its page, like acme.zoonk.app.
 #: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
-msgctxt "gmUrsm"
-msgid "Write a course for {company}’s Zoonk page, {address}. Look at what customers struggle with, our documents and the courses we already have, then suggest one and its lessons. Once I agree, write it and give me the link to approve it."
-msgstr "Write a course for {company}’s Zoonk page, {address}. Look at what customers struggle with, our documents and the courses we already have, then suggest one and its lessons. Once I agree, write it and give me the link to approve it."
+msgctxt "_9e6iv"
+msgid "Write a course for {company}’s Zoonk page, {address}. Look at what customers struggle with, our sources and the courses we already have, then suggest one and its lessons. Once I agree, write it and give me the link to approve it."
+msgstr "Write a course for {company}’s Zoonk page, {address}. Look at what customers struggle with, our sources and the courses we already have, then suggest one and its lessons. Once I agree, write it and give me the link to approve it."
 
 #. Title of the page with a request to paste into your own AI, such as Claude, so it writes a new course. “Ask” is asking it to do something, never asking it a question.
 #: src/app/[host]/[lang]/dashboard/courses/new/your-ai/page.tsx
@@ -165,42 +162,15 @@ msgid "Ask your own AI"
 msgstr "Ask your own AI"
 
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
-msgctxt "-oex-3"
-msgid "Courses people take show up here."
-msgstr "Courses people take show up here."
+#: src/components/making-steps.tsx
+msgctxt "02JUKM"
+msgid "Your products"
+msgstr "Your products"
 
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
 msgctxt "CYxjGC"
 msgid "Pages of courses"
 msgstr "Pages of courses"
-
-#: src/app/[host]/[lang]/dashboard/docs/[documentId]/page.tsx
-#: src/app/[host]/[lang]/dashboard/docs/new/page.tsx
-#: src/app/[host]/[lang]/dashboard/docs/page.tsx
-#: src/components/dashboard/dashboard-pages.ts
-msgctxt "vBlT6y"
-msgid "Documents"
-msgstr "Documents"
-
-#: src/app/[host]/[lang]/dashboard/docs/[documentId]/page.tsx
-#: src/components/site-palette.tsx
-msgctxt "CxfKLC"
-msgid "Pages"
-msgstr "Pages"
-
-#: src/app/[host]/[lang]/dashboard/docs/new/page.tsx
-#: src/components/dashboard/docs/no-documents.tsx
-msgctxt "mmqGl4"
-msgid "Add a document"
-msgstr "Add a document"
-
-#. Adds a document to a company's docs.
-#. Adds a job to a company's jobs.
-#: src/app/[host]/[lang]/dashboard/docs/page.tsx
-#: src/app/[host]/[lang]/dashboard/jobs/page.tsx
-msgctxt "2_2yg-"
-msgid "Add"
-msgstr "Add"
 
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
 msgctxt "i_wj7z"
@@ -228,6 +198,16 @@ msgctxt "vXYeQn"
 msgid "Add a job"
 msgstr "Add a job"
 
+#. Adds a job to a company's jobs.
+#. Adds a website or a file to a company's sources.
+#: src/app/[host]/[lang]/dashboard/jobs/page.tsx
+#: src/app/[host]/[lang]/dashboard/sources/page.tsx
+#: src/components/setup/add-questions.tsx
+#: src/components/setup/material-list.tsx
+msgctxt "2_2yg-"
+msgid "Add"
+msgstr "Add"
+
 #: src/app/[host]/[lang]/dashboard/jobs/page/page.tsx
 #: src/components/dashboard/jobs/jobs-options.tsx
 #: src/components/dashboard/jobs/jobs-page-form.tsx
@@ -247,6 +227,11 @@ msgstr "Dashboard"
 msgctxt "ejEGdx"
 msgid "Home"
 msgstr "Home"
+
+#: src/app/[host]/[lang]/dashboard/page.tsx
+msgctxt "WJuGNe"
+msgid "Your academy is live"
+msgstr "Your academy is live"
 
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
 #: src/components/dashboard/person-facts.tsx
@@ -451,18 +436,11 @@ msgstr "Languages"
 
 #. Opens the company's own public page.
 #: src/app/[host]/[lang]/dashboard/settings/page/page.tsx
-#: src/app/[host]/[lang]/dashboard/settings/page/piece/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 #: src/components/dashboard/settings/settings-list.tsx
 msgctxt "Tgo-3c"
 msgid "Your page"
 msgstr "Your page"
-
-#: src/app/[host]/[lang]/dashboard/settings/page/piece/page.tsx
-#: src/components/dashboard/your-page/page-form.tsx
-msgctxt "FOD1bb"
-msgid "Something to play with"
-msgstr "Something to play with"
 
 #. The people who manage a company's page.
 #: src/app/[host]/[lang]/dashboard/settings/team/page.tsx
@@ -470,6 +448,49 @@ msgstr "Something to play with"
 msgctxt "wsUmh9"
 msgid "Team"
 msgstr "Team"
+
+#. [company-sources] The websites, files and folders a company's page and lessons are made from.
+#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/sources/new/page.tsx
+#: src/app/[host]/[lang]/dashboard/sources/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "companySources"
+msgid "Sources"
+msgstr "Sources"
+
+#. [being-read] Our AI is reading the document or jobs page.
+#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
+#: src/components/dashboard/jobs/jobs-options.tsx
+#: src/components/dashboard/sources/document-facts.tsx
+#: src/components/dashboard/sources/document-rows.tsx
+#: src/components/setup/material-list.tsx
+msgctxt "beingRead"
+msgid "Reading"
+msgstr "Reading"
+
+#. Title over the products we found on a company's other website, which its page doesn't have yet. {website} is an address such as shop.acme.com.
+#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
+msgctxt "8SoxaB"
+msgid "New on {website}"
+msgstr "New on {website}"
+
+#. [your-website] It is a website the company added: show that it belongs to you.
+#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
+#: src/components/dashboard/sources/document-rows.tsx
+msgctxt "showWebsiteIsYours"
+msgid "Show it’s yours"
+msgstr "Show it’s yours"
+
+#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
+#: src/components/site-palette.tsx
+msgctxt "CxfKLC"
+msgid "Pages"
+msgstr "Pages"
+
+#: src/app/[host]/[lang]/dashboard/sources/new/page.tsx
+msgctxt "doRhvc"
+msgid "Add a source"
+msgstr "Add a source"
 
 #: src/app/[host]/[lang]/error.tsx
 msgctxt "moTYVb"
@@ -481,6 +502,25 @@ msgstr "This page didn’t load"
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Try again"
+
+#: src/app/[host]/[lang]/setup/layout.tsx
+#: src/components/private-bar.tsx
+msgctxt "TaW_Jm"
+msgid "Your academy"
+msgstr "Your academy"
+
+#. Title over the box where a company says what it does, because we couldn't read its website.
+#: src/app/[host]/[lang]/setup/page.tsx
+msgctxt "g8wvwI"
+msgid "What does {company} do?"
+msgstr "What does {company} do?"
+
+#. Title when we don't build academies for this kind of website. {website} is like “acme.com”.
+#: src/app/[host]/[lang]/setup/page.tsx
+#: src/components/unclaimed-state.tsx
+msgctxt "LfcwYK"
+msgid "We can’t build an academy for {website}"
+msgstr "We can’t build an academy for {website}"
 
 #. Under the address someone picks for their company's page, when another company has it, had it, or is known by that name.
 #: src/components/address-field.tsx
@@ -503,12 +543,14 @@ msgid "This page has too many addresses. Write to hello@zoonk.com for another."
 msgstr "This page has too many addresses. Write to hello@zoonk.com for another."
 
 #: src/components/address-field.tsx
+#: src/components/claim-words.ts
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "zc4far"
 msgid "Too many tries. Try again in a while."
 msgstr "Too many tries. Try again in a while."
 
 #: src/components/address-field.tsx
+#: src/components/claim-words.ts
 #: src/components/keep-going-button.tsx
 msgctxt "_8e0dn"
 msgid "Something went wrong. Try again in a moment."
@@ -532,7 +574,7 @@ msgstr "Only people with this link can see this page"
 
 #. The button that starts taking over the page we made for your company.
 #: src/components/claim-banner.tsx
-#: src/components/claim-form.tsx
+#: src/components/claim-client.tsx
 msgctxt "RBKgNO"
 msgid "Make it yours"
 msgstr "Make it yours"
@@ -550,44 +592,56 @@ msgid "We’re checking whose it is. We’ll email you."
 msgstr "We’re checking whose it is. We’ll email you."
 
 #: src/components/claim-client.tsx
-msgctxt "zx7CKB"
-msgid "Check your email"
-msgstr "Check your email"
-
-#: src/components/claim-client.tsx
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "Enter the code we sent to <address>{email}</address>."
 
 #: src/components/claim-client.tsx
-msgctxt "ChATeO"
-msgid "Change email"
-msgstr "Change email"
+msgctxt "zx7CKB"
+msgid "Check your email"
+msgstr "Check your email"
 
 #. Asks us to look on the person's website or domain now.
 #. Looks for the DNS records a company added.
 #: src/components/claim-client.tsx
 #: src/components/dashboard/settings/own-domain.tsx
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "bXsKZ1"
 msgid "Check now"
 msgstr "Check now"
 
 #: src/components/claim-client.tsx
-msgctxt "cxIoLP"
-msgid "Use another way"
-msgstr "Use another way"
+#: src/components/dashboard/sources/prove-website.tsx
+msgctxt "gLcdCG"
+msgid "Send me a code"
+msgstr "Send me a code"
+
+#: src/components/claim-client.tsx
+#: src/components/claim-code.tsx
+#: src/components/dashboard/sources/prove-website.tsx
+#: src/components/describe-page.tsx
+#: src/components/page-is-yours.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "Continue"
+
+#. Under “Where should we save it?”, over the box for a work email. {domain} is like “acme.com”: an email there shows the company is theirs.
+#: src/components/claim-client.tsx
+msgctxt "LVWik9"
+msgid "Use your @{domain} email to show it’s yours."
+msgstr "Use your @{domain} email to show it’s yours."
+
+#. Title over the box for a work email, after someone said yes to “Is this you?”. “It” is what we just found out about their company.
+#: src/components/claim-client.tsx
+msgctxt "Prkdlf"
+msgid "Where should we save it?"
+msgstr "Where should we save it?"
 
 #: src/components/claim-code.tsx
 msgctxt "5UeJRL"
 msgid "Code from the email"
 msgstr "Code from the email"
-
-#: src/components/claim-code.tsx
-#: src/components/claim-form.tsx
-#: src/components/page-is-yours.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "Continue"
 
 #. Over the three ways to show that a website is yours: a DNS record, a tag or a file.
 #: src/components/claim-form.tsx
@@ -601,25 +655,22 @@ msgid "Your work email"
 msgstr "Your work email"
 
 #: src/components/claim-form.tsx
-msgctxt "gLcdCG"
-msgid "Send me a code"
-msgstr "Send me a code"
-
-#. Under the button that starts taking over a company's page. <terms> is a link to what the company agrees to.
-#: src/components/claim-form.tsx
-msgctxt "EKUpgp"
-msgid "By continuing, you agree to our <terms>terms for companies</terms>."
-msgstr "By continuing, you agree to our <terms>terms for companies</terms>."
-
-#: src/components/claim-form.tsx
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "vnsx4G"
 msgid "I don’t have that email"
 msgstr "I don’t have that email"
 
 #: src/components/claim-form.tsx
+#: src/components/dashboard/sources/prove-website.tsx
 msgctxt "egcNcv"
 msgid "Use my work email"
 msgstr "Use my work email"
+
+#. Under the way someone shows a company is theirs. <terms> is a link to what the company agrees to.
+#: src/components/claim-form.tsx
+msgctxt "EKUpgp"
+msgid "By continuing, you agree to our <terms>terms for companies</terms>."
+msgstr "By continuing, you agree to our <terms>terms for companies</terms>."
 
 #. Over the name and email of the account a company's page will belong to, before someone takes it over.
 #: src/components/claim-owner.tsx
@@ -731,6 +782,12 @@ msgstr "Upload a file"
 msgctxt "h3gBkU"
 msgid "Add a tag to your home page"
 msgstr "Add a tag to your home page"
+
+#. Under a company's courses, over a box where someone writes what they want to do instead.
+#: src/components/company-home.tsx
+msgctxt "L-7uUM"
+msgid "Something else in mind?"
+msgstr "Something else in mind?"
 
 #: src/components/dashboard/asked-count.tsx
 msgctxt "11DUhG"
@@ -990,6 +1047,7 @@ msgstr "Changes waiting"
 
 #: src/components/dashboard/confirm-dialog.tsx
 #: src/components/dashboard/settings/team-list.tsx
+#: src/components/setup/edit-company.tsx
 #: src/components/site-palette.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
@@ -1087,9 +1145,8 @@ msgid "Branch {number, number}"
 msgstr "Branch {number, number}"
 
 #. What one branch of a mind map is called.
-#. The heading of a small interactive piece.
 #: src/components/dashboard/courses/chapter-map.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
+#: src/components/dashboard/courses/course-words.tsx
 msgctxt "9a9-ww"
 msgid "Title"
 msgstr "Title"
@@ -1102,10 +1159,10 @@ msgstr "What it says"
 
 #. Puts an edit live on a company's page.
 #: src/components/dashboard/courses/chapter-map.tsx
+#: src/components/dashboard/courses/course-words.tsx
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/jobs/job-form.tsx
 #: src/components/dashboard/your-page/page-form.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "syEQFE"
 msgid "Publish"
 msgstr "Publish"
@@ -1121,6 +1178,7 @@ msgid "Delete the mind map"
 msgstr "Delete the mind map"
 
 #: src/components/dashboard/courses/chapter-map.tsx
+#: src/components/dashboard/courses/course-words.tsx
 #: src/components/dashboard/courses/edit-part.tsx
 msgctxt "xrk6zg"
 msgid "Updated"
@@ -1165,6 +1223,7 @@ msgstr "Column {number, number}"
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/settings/record-card.tsx
 #: src/components/dashboard/your-page/page-form.tsx
+#: src/components/setup/edit-company.tsx
 msgctxt "itemName"
 msgid "Name"
 msgstr "Name"
@@ -1173,6 +1232,28 @@ msgstr "Name"
 msgctxt "V_-_8v"
 msgid "In short"
 msgstr "In short"
+
+#. Puts a hidden course back on a company's page.
+#: src/components/dashboard/courses/course-actions.tsx
+#: src/components/dashboard/show-on-page.tsx
+msgctxt "K7AkdL"
+msgid "Show"
+msgstr "Show"
+
+#. Takes a course off a company's page.
+#: src/components/dashboard/courses/course-actions.tsx
+#: src/components/dashboard/courses/page-course-row.tsx
+msgctxt "VA_Z1S"
+msgid "Hide"
+msgstr "Hide"
+
+#: src/components/dashboard/courses/course-actions.tsx
+#: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/courses/lesson-actions.tsx
+#: src/components/dashboard/courses/page-course-row.tsx
+msgctxt "gipTS-"
+msgid "Change “{title}”"
+msgstr "Change “{title}”"
 
 #: src/components/dashboard/courses/course-box.tsx
 msgctxt "eX75I9"
@@ -1200,8 +1281,8 @@ msgstr "Add a file or link"
 #. A switch: only the company's own people can open the new course.
 #: src/components/dashboard/courses/course-box.tsx
 #: src/components/dashboard/courses/start-course.tsx
-#: src/components/dashboard/docs/document-rows.tsx
-#: src/components/dashboard/docs/document-words.ts
+#: src/components/dashboard/sources/document-rows.tsx
+#: src/components/dashboard/sources/document-words.ts
 msgctxt "mwA0rH"
 msgid "Team only"
 msgstr "Team only"
@@ -1211,23 +1292,6 @@ msgstr "Team only"
 msgctxt "p1ih7d"
 msgid "Write it"
 msgstr "Write it"
-
-#: src/components/dashboard/courses/course-list.tsx
-#: src/components/dashboard/courses/course-screen.tsx
-msgctxt "k6pQyM"
-msgid "Your team only"
-msgstr "Your team only"
-
-#: src/components/dashboard/courses/course-list.tsx
-msgctxt "wvpAzz"
-msgid "{count, plural, one {# person} other {# people}}"
-msgstr "{count, plural, one {# person} other {# people}}"
-
-#: src/components/dashboard/courses/course-screen.tsx
-#: src/components/dashboard/courses/lesson-actions.tsx
-msgctxt "gipTS-"
-msgid "Change “{title}”"
-msgstr "Change “{title}”"
 
 #: src/components/dashboard/courses/course-screen.tsx
 msgctxt "wnrcyP"
@@ -1254,6 +1318,18 @@ msgctxt "5z0MGF"
 msgid "Add a chapter"
 msgstr "Add a chapter"
 
+#: src/components/dashboard/courses/course-screen.tsx
+#: src/components/dashboard/courses/other-courses.tsx
+msgctxt "k6pQyM"
+msgid "Your team only"
+msgstr "Your team only"
+
+#. The line under a course's title on a company's page.
+#: src/components/dashboard/courses/course-words.tsx
+msgctxt "iSnOEa"
+msgid "The line under its title"
+msgstr "The line under its title"
+
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "EvUIrw"
@@ -1272,30 +1348,37 @@ msgctxt "SVwJTM"
 msgid "Export"
 msgstr "Export"
 
+#. Title of the folded list of courses a company took off its page.
+#: src/components/dashboard/courses/hidden-courses.tsx
+msgctxt "ThUvIL"
+msgid "Hidden"
+msgstr "Hidden"
+
 #: src/components/dashboard/courses/lesson-actions.tsx
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "PNjWPP"
 msgid "Lesson deleted"
 msgstr "Lesson deleted"
 
-#: src/components/dashboard/courses/no-courses.tsx
-msgctxt "mvv91z"
-msgid "Who writes your first course?"
-msgstr "Who writes your first course?"
-
-#. An answer to “Who writes your first course?”, beside “Zoonk”: the AI the company already uses, such as Claude.
-#: src/components/dashboard/courses/no-courses.tsx
-msgctxt "ioXsUm"
-msgid "Your own AI"
-msgstr "Your own AI"
-
 #. Saves the address of a company's own jobs page.
 #: src/components/dashboard/courses/order-drawer.tsx
 #: src/components/dashboard/jobs/jobs-page-form.tsx
 #: src/components/dashboard/settings/page-address.tsx
+#: src/components/setup/edit-company.tsx
 msgctxt "jvo0vs"
 msgid "Save"
 msgstr "Save"
+
+#: src/components/dashboard/courses/other-courses.tsx
+msgctxt "wvpAzz"
+msgid "{count, plural, one {# person} other {# people}}"
+msgstr "{count, plural, one {# person} other {# people}}"
+
+#. Title of a company's courses that customers can't see on its page yet.
+#: src/components/dashboard/courses/other-courses.tsx
+msgctxt "APSWKf"
+msgid "Not on your page"
+msgstr "Not on your page"
 
 #: src/components/dashboard/courses/outline-state.tsx
 msgctxt "xCoWC6"
@@ -1312,6 +1395,41 @@ msgstr "We couldn’t plan these lessons."
 msgctxt "C7gsel"
 msgid "Have your own AI write it"
 msgstr "Have your own AI write it"
+
+#: src/components/dashboard/courses/page-course-row.tsx
+#: src/components/dashboard/jobs/job-actions.tsx
+#: src/components/private-bar.tsx
+#: src/components/setup/is-this-you.tsx
+msgctxt "wEQDC6"
+msgid "Edit"
+msgstr "Edit"
+
+#: src/components/dashboard/courses/page-course-row.tsx
+msgctxt "wmFdws"
+msgid "Move up"
+msgstr "Move up"
+
+#: src/components/dashboard/courses/page-course-row.tsx
+msgctxt "H_r5m6"
+msgid "Move down"
+msgstr "Move down"
+
+#: src/components/dashboard/courses/page-course-row.tsx
+msgctxt "rGhJSn"
+msgid "Move “{title}”"
+msgstr "Move “{title}”"
+
+#. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
+#: src/components/dashboard/courses/page-courses.tsx
+msgctxt "TJ_eKs"
+msgid "How to use {product}"
+msgstr "How to use {product}"
+
+#. Over the first courses for people who just got one of a company's products, one card for each.
+#: src/components/dashboard/courses/page-courses.tsx
+msgctxt "_aBLH2"
+msgid "Get started"
+msgstr "Get started"
 
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "EWFB2Q"
@@ -1348,12 +1466,6 @@ msgctxt "8xxme6"
 msgid "What people will be able to do"
 msgstr "What people will be able to do"
 
-#. An answer to “Who writes your first course?”, beside “Zoonk” and “Your own AI”: the person reading writes it by hand.
-#: src/components/dashboard/courses/start-course.tsx
-msgctxt "kJ5W29"
-msgid "You"
-msgstr "You"
-
 #. Starts learning a course, or goes on with it.
 #: src/components/dashboard/courses/study-course-bar.tsx
 msgctxt "UTFsoN"
@@ -1376,16 +1488,18 @@ msgid "A course needs a lesson. Delete the course instead."
 msgstr "A course needs a lesson. Delete the course instead."
 
 #: src/components/dashboard/courses/use-course-edits.ts
+#: src/components/dashboard/courses/use-page-courses.ts
 msgctxt "3hIC51"
 msgid "New order saved"
 msgstr "New order saved"
 
 #: src/components/dashboard/courses/use-course-material.ts
-#: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/docs/document-problem.tsx
-#: src/components/dashboard/docs/use-add-document.ts
 #: src/components/dashboard/jobs/jobs-page-form.tsx
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
+#: src/components/dashboard/sources/document-actions.tsx
+#: src/components/dashboard/sources/document-problem.tsx
+#: src/components/dashboard/sources/use-add-document.ts
+#: src/components/describe-page.tsx
 msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
 msgstr "That didn’t go through. Try again."
@@ -1421,299 +1535,106 @@ msgid "Only the team of {company} can open this page"
 msgstr "Only the team of {company} can open this page"
 
 #: src/components/dashboard/dashboard-gate.tsx
+#: src/components/setup/setup-gate.tsx
 msgctxt "xS9XSv"
 msgid "Ask an owner to invite you, or use the account they invited."
 msgstr "Ask an owner to invite you, or use the account they invited."
 
 #: src/components/dashboard/dashboard-gate.tsx
+#: src/components/setup/setup-gate.tsx
 #: src/components/site-menu.tsx
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "Log in"
-
-#: src/components/dashboard/docs/add-document.tsx
-msgctxt "83zjfE"
-msgid "Choose something else"
-msgstr "Choose something else"
-
-#: src/components/dashboard/docs/add-document.tsx
-msgctxt "WAonRs"
-msgid "{title} is already in your docs."
-msgstr "{title} is already in your docs."
-
-#: src/components/dashboard/docs/add-document.tsx
-msgctxt "BcPekr"
-msgid "Who is it for?"
-msgstr "Who is it for?"
-
-#: src/components/dashboard/docs/add-document.tsx
-msgctxt "fr30KR"
-msgid "Add document"
-msgstr "Add document"
-
-#: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/docs/use-readable-files.ts
-msgctxt "M-FLul"
-msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
-msgstr "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
-
-#. Puts a newer file in the place of this one.
-#: src/components/dashboard/docs/document-actions.tsx
-msgctxt "Hvp-_6"
-msgid "Replace"
-msgstr "Replace"
-
-#. Reads a website's pages again now.
-#: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/jobs/jobs-page-form.tsx
-msgctxt "2zjNsa"
-msgid "Read again"
-msgstr "Read again"
-
-#. [company-content] Takes a document out of a company's docs.
-#. [company-content] Takes a company's logo off its page.
-#. [company-content] Takes a small piece off a company's page.
-#: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/your-page/logo-field.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "removeCompanyContent"
-msgid "Remove"
-msgstr "Remove"
-
-#: src/components/dashboard/docs/document-actions.tsx
-msgctxt "2teyvl"
-msgid "{count, plural, =0 {New lessons won’t use it.} one {The lesson written from it stays. New ones won’t use it.} other {The # lessons written from it stay. New ones won’t use it.}}"
-msgstr "{count, plural, =0 {New lessons won’t use it.} one {The lesson written from it stays. New ones won’t use it.} other {The # lessons written from it stay. New ones won’t use it.}}"
-
-#: src/components/dashboard/docs/document-actions.tsx
-msgctxt "V8W-gN"
-msgid "Remove {title}?"
-msgstr "Remove {title}?"
-
-#. [audience] Whom a company's document is for, such as its customers.
-#: src/components/dashboard/docs/document-facts.tsx
-msgctxt "documentAudience"
-msgid "For"
-msgstr "For"
-
-#: src/components/dashboard/docs/document-facts.tsx
-msgctxt "agOXPD"
-msgid "Size"
-msgstr "Size"
-
-#. [being-read] Our AI is reading the document or jobs page.
-#: src/components/dashboard/docs/document-facts.tsx
-#: src/components/dashboard/docs/document-rows.tsx
-#: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "beingRead"
-msgid "Reading"
-msgstr "Reading"
-
-#: src/components/dashboard/docs/document-facts.tsx
-msgctxt "ntekTH"
-msgid "Last read"
-msgstr "Last read"
-
-#: src/components/dashboard/docs/document-facts.tsx
-#: src/components/site-palette.tsx
-msgctxt "iqLF8D"
-msgid "Lessons"
-msgstr "Lessons"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "rimCbJ"
-msgid "We couldn’t read the new file, so this one stays. Try again, or send a clearer copy."
-msgstr "We couldn’t read the new file, so this one stays. Try again, or send a clearer copy."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "CBDjLj"
-msgid "We couldn’t read this file. Try again, or send a clearer copy."
-msgstr "We couldn’t read this file. Try again, or send a clearer copy."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "mrua7L"
-msgid "We couldn’t read {count, number} pages of the new file, so this one stays. Send a clearer copy."
-msgstr "We couldn’t read {count, number} pages of the new file, so this one stays. Send a clearer copy."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "TgfQf_"
-msgid "We couldn’t read {count, number} pages, so this file isn’t used yet. Send a clearer copy."
-msgstr "We couldn’t read {count, number} pages, so this file isn’t used yet. Send a clearer copy."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "8Sp6IK"
-msgid "{count, plural, one {We couldn’t read page {listed} of the new file, so this one stays. Send a clearer copy.} other {We couldn’t read pages {listed} of the new file, so this one stays. Send a clearer copy.}}"
-msgstr "{count, plural, one {We couldn’t read page {listed} of the new file, so this one stays. Send a clearer copy.} other {We couldn’t read pages {listed} of the new file, so this one stays. Send a clearer copy.}}"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "0z5Gxo"
-msgid "{count, plural, one {We couldn’t read page {listed}, so this file isn’t used yet. Send a clearer copy.} other {We couldn’t read pages {listed}, so this file isn’t used yet. Send a clearer copy.}}"
-msgstr "{count, plural, one {We couldn’t read page {listed}, so this file isn’t used yet. Send a clearer copy.} other {We couldn’t read pages {listed}, so this file isn’t used yet. Send a clearer copy.}}"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "KstsA6"
-msgid "Use the new file without them"
-msgstr "Use the new file without them"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "vHWUmO"
-msgid "Use it without them"
-msgstr "Use it without them"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "yo-Mc2"
-msgid "{count, plural, one {Use the new file without page {listed}} other {Use the new file without pages {listed}}}"
-msgstr "{count, plural, one {Use the new file without page {listed}} other {Use the new file without pages {listed}}}"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "cyuG_H"
-msgid "{count, plural, one {Use it without page {listed}} other {Use it without pages {listed}}}"
-msgstr "{count, plural, one {Use it without page {listed}} other {Use it without pages {listed}}}"
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "G4LRW_"
-msgid "This site doesn’t let us read it. Add its pages as a file."
-msgstr "This site doesn’t let us read it. Add its pages as a file."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "HPNf0z"
-msgid "The new file has no text we can read, so this one stays."
-msgstr "The new file has no text we can read, so this one stays."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "go9ZgU"
-msgid "There’s no text here we can read."
-msgstr "There’s no text here we can read."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "p7o7jU"
-msgid "The new file didn’t arrive, so this one stays. Send it again."
-msgstr "The new file didn’t arrive, so this one stays. Send it again."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "Td4K4O"
-msgid "We can’t open this. Check that it’s still there and public."
-msgstr "We can’t open this. Check that it’s still there and public."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "FAg7WP"
-msgid "This is too big to read whole. Add one of its folders."
-msgstr "This is too big to read whole. Add one of its folders."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "6qCuS7"
-msgid "We can’t read the new file, so this one stays. Send it as a PDF."
-msgstr "We can’t read the new file, so this one stays. Send it as a PDF."
-
-#: src/components/dashboard/docs/document-problem.tsx
-msgctxt "3Z6yBf"
-msgid "We can’t read this kind of file. Send it as a PDF."
-msgstr "We can’t read this kind of file. Send it as a PDF."
-
-#: src/components/dashboard/docs/document-rows.tsx
-#: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "D0j8O-"
-msgid "Couldn’t be read"
-msgstr "Couldn’t be read"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "N7tWt9"
-msgid "Product help"
-msgstr "Product help"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "K_L0CH"
-msgid "For customers"
-msgstr "For customers"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "sH7hmi"
-msgid "How we work"
-msgstr "How we work"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "PWfntE"
-msgid "For applicants across all jobs"
-msgstr "For applicants across all jobs"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "GSrg4n"
-msgid "Private courses"
-msgstr "Private courses"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "z6PWx3"
-msgid "{pages, number} of {found, number} pages"
-msgstr "{pages, number} of {found, number} pages"
-
-#: src/components/dashboard/docs/document-words.ts
-msgctxt "RyCW0g"
-msgid "{count, plural, one {# page} other {# pages}}"
-msgstr "{count, plural, one {# page} other {# pages}}"
-
-#: src/components/dashboard/docs/no-documents.tsx
-msgctxt "XK8Qas"
-msgid "Lessons teach what your docs say"
-msgstr "Lessons teach what your docs say"
-
-#: src/components/dashboard/docs/no-documents.tsx
-msgctxt "AUrFhc"
-msgid "Add your help center, a file or a GitHub folder."
-msgstr "Add your help center, a file or a GitHub folder."
-
-#: src/components/dashboard/docs/pick-material.tsx
-msgctxt "2x2eFq"
-msgid "Website, help center or GitHub folder"
-msgstr "Website, help center or GitHub folder"
-
-#. [navigation-action] Goes to the next step of adding a document.
-#. [navigation-action] Goes to a list's next page.
-#: src/components/dashboard/docs/pick-material.tsx
-#: src/components/dashboard/list-pages.tsx
-msgctxt "9-Ddtu"
-msgid "Next"
-msgstr "Next"
-
-#: src/components/dashboard/docs/pick-material.tsx
-msgctxt "h_ftND"
-msgid "Choose a file"
-msgstr "Choose a file"
-
-#: src/components/dashboard/docs/use-add-document.ts
-msgctxt "bkiDXi"
-msgid "We can’t open that address. Check it and try again."
-msgstr "We can’t open that address. Check it and try again."
 
 #: src/components/dashboard/export-people.tsx
 msgctxt "5q3qC0"
 msgid "Download"
 msgstr "Download"
 
+#. Over the button that shares a company's academy, which nobody has opened yet.
+#: src/components/dashboard/fresh-home.tsx
+msgctxt "ykxqoF"
+msgid "Send it to your customers"
+msgstr "Send it to your customers"
+
+#: src/components/dashboard/fresh-home.tsx
+msgctxt "OKhRC6"
+msgid "Share"
+msgstr "Share"
+
 #: src/components/dashboard/fresh-home.tsx
 msgctxt "Oa_XSP"
 msgid "address"
 msgstr "address"
 
+#. Names the button that opens a poster with a QR code, for a shop's counter or wall.
 #: src/components/dashboard/fresh-home.tsx
-msgctxt "HNr65B"
-msgid "Make it better"
-msgstr "Make it better"
+msgctxt "6yqpqK"
+msgid "Print a poster"
+msgstr "Print a poster"
 
-#: src/components/dashboard/fresh-home.tsx
-msgctxt "Xm26Lc"
-msgid "Add your support tickets"
-msgstr "Add your support tickets"
+#. Drawn as a message someone at a company sends to their own AI assistant, which then changes the company's courses.
+#: src/components/dashboard/home-card-pictures.tsx
+msgctxt "1bl-Uc"
+msgid "Add our new prices"
+msgstr "Add our new prices"
 
-#: src/components/dashboard/fresh-home.tsx
-msgctxt "J2vjEC"
-msgid "Choose your languages"
-msgstr "Choose your languages"
+#. Drawn as the AI assistant's answer: the change it made waits for the person to say yes.
+#: src/components/dashboard/home-card-pictures.tsx
+msgctxt "Ek5KZp"
+msgid "Ready for you to approve"
+msgstr "Ready for you to approve"
 
-#: src/components/dashboard/fresh-home.tsx
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "ayl9xI"
-msgid "Use your own domain"
-msgstr "Use your own domain"
+#. An example of a job at any kind of company, drawn in a small picture.
+#: src/components/dashboard/home-card-pictures.tsx
+msgctxt "Jahf7l"
+msgid "Customer support"
+msgstr "Customer support"
+
+#. Drawn as a button beside a job: someone who wants it learns what it asks for.
+#: src/components/dashboard/home-card-pictures.tsx
+msgctxt "SSl2nr"
+msgid "Prepare"
+msgstr "Prepare"
+
+#. What a company can do with its academy: connect the AI assistant it already uses, which then changes courses for it.
+#: src/components/dashboard/home-cards.tsx
+msgctxt "UU1Uon"
+msgid "Let your own AI run it"
+msgstr "Let your own AI run it"
+
+#: src/components/dashboard/home-cards.tsx
+#: src/components/dashboard/jobs/no-jobs.tsx
+msgctxt "yFe6xf"
+msgid "Help people prepare for your jobs"
+msgstr "Help people prepare for your jobs"
+
+#: src/components/dashboard/home-cards.tsx
+msgctxt "5r7zpu"
+msgid "Change any lesson"
+msgstr "Change any lesson"
+
+#. What a company can do with its academy: read which problems its customers bring most.
+#: src/components/dashboard/home-cards.tsx
+msgctxt "qcSwOf"
+msgid "See what people ask"
+msgstr "See what people ask"
+
+#: src/components/dashboard/home-cards.tsx
+msgctxt "6g-RkT"
+msgid "Invite your team"
+msgstr "Invite your team"
+
+#: src/components/dashboard/home-cards.tsx
+msgctxt "S_wfyK"
+msgid "What else you can do"
+msgstr "What else you can do"
+
+#: src/components/dashboard/home-cards.tsx
+msgctxt "uUSyIN"
+msgid "Hide {title}"
+msgstr "Hide {title}"
 
 #: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "71mwon"
@@ -1734,11 +1655,6 @@ msgstr "Close job"
 msgctxt "FMkGJo"
 msgid "Open again"
 msgstr "Open again"
-
-#: src/components/dashboard/jobs/job-actions.tsx
-msgctxt "wEQDC6"
-msgid "Edit"
-msgstr "Edit"
 
 #: src/components/dashboard/jobs/job-facts.tsx
 msgctxt "FU7UiP"
@@ -1801,6 +1717,13 @@ msgctxt "jncShN"
 msgid "{count, plural, one {# preparing} other {# preparing}}"
 msgstr "{count, plural, one {# preparing} other {# preparing}}"
 
+#: src/components/dashboard/jobs/jobs-options.tsx
+#: src/components/dashboard/sources/document-rows.tsx
+#: src/components/setup/material-list.tsx
+msgctxt "D0j8O-"
+msgid "Couldn’t be read"
+msgstr "Couldn’t be read"
+
 #. Under the switch “Pay for applicants’ lessons” when it's on: what the company pays. {ai} is an estimate that says so, such as “About $0.60”.
 #: src/components/dashboard/jobs/jobs-options.tsx
 msgctxt "8-vGvD"
@@ -1860,6 +1783,13 @@ msgctxt "MArVoF"
 msgid "Use a page on {domain}, your own website."
 msgstr "Use a page on {domain}, your own website."
 
+#. Reads a website's pages again now.
+#: src/components/dashboard/jobs/jobs-page-form.tsx
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "2zjNsa"
+msgid "Read again"
+msgstr "Read again"
+
 #. Stops reading a company's jobs from its own jobs page.
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
 msgctxt "rnKqEx"
@@ -1877,11 +1807,6 @@ msgid "Stop reading your jobs page?"
 msgstr "Stop reading your jobs page?"
 
 #: src/components/dashboard/jobs/no-jobs.tsx
-msgctxt "yFe6xf"
-msgid "Help people prepare for your jobs"
-msgstr "Help people prepare for your jobs"
-
-#: src/components/dashboard/jobs/no-jobs.tsx
 msgctxt "nMOMEy"
 msgid "Add the page that lists them. Each one shows up here."
 msgstr "Add the page that lists them. Each one shows up here."
@@ -1895,6 +1820,14 @@ msgstr "Add one job yourself"
 msgctxt "shDN4n"
 msgid "More pages"
 msgstr "More pages"
+
+#. [navigation-action] Goes to a list's next page.
+#. [navigation-action] Goes to the next step of adding a document.
+#: src/components/dashboard/list-pages.tsx
+#: src/components/dashboard/sources/pick-material.tsx
+msgctxt "9-Ddtu"
+msgid "Next"
+msgstr "Next"
 
 #: src/components/dashboard/list-pages.tsx
 msgctxt "rBj9Ib"
@@ -1999,7 +1932,6 @@ msgid "A personal plan"
 msgstr "A personal plan"
 
 #: src/components/dashboard/people-list.tsx
-#: src/components/starter-list.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, one {# lesson} other {# lessons}}"
@@ -2072,26 +2004,6 @@ msgstr "Being written"
 msgctxt "oce4E5"
 msgid "Pages of “{title}”"
 msgstr "Pages of “{title}”"
-
-#: src/components/dashboard/problem-on-page.tsx
-msgctxt "4ai2N9"
-msgid "It’s off your page"
-msgstr "It’s off your page"
-
-#: src/components/dashboard/problem-on-page.tsx
-msgctxt "gOpVNW"
-msgid "It’s on your page"
-msgstr "It’s on your page"
-
-#: src/components/dashboard/problem-on-page.tsx
-msgctxt "NqPvqd"
-msgid "Take off your page"
-msgstr "Take off your page"
-
-#: src/components/dashboard/problem-on-page.tsx
-msgctxt "F_VSqb"
-msgid "Show on your page"
-msgstr "Show on your page"
 
 #: src/components/dashboard/problem-words.tsx
 msgctxt "JzQxyB"
@@ -2174,6 +2086,11 @@ msgstr "{people, plural, one {# person wrote in this language} other {# people w
 msgctxt "sqZ1KN"
 msgid "Opens in a new tab"
 msgstr "Opens in a new tab"
+
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "ayl9xI"
+msgid "Use your own domain"
+msgstr "Use your own domain"
 
 #. Connects a company's own web address.
 #: src/components/dashboard/settings/own-domain.tsx
@@ -2262,9 +2179,9 @@ msgid "Owner"
 msgstr "Owner"
 
 #: src/components/dashboard/settings/team-access.tsx
-msgctxt "fg1Emc"
-msgid "Let your tools see team-only courses and docs"
-msgstr "Let your tools see team-only courses and docs"
+msgctxt "faUF8K"
+msgid "Let your tools see team-only courses and sources"
+msgstr "Let your tools see team-only courses and sources"
 
 #. Lets a company's AI tools read what only its team sees.
 #: src/components/dashboard/settings/team-access.tsx
@@ -2272,16 +2189,16 @@ msgctxt "W2B2TC"
 msgid "Let them see it"
 msgstr "Let them see it"
 
-#. Under “Let your AI tools see team-only courses and docs?”.
+#. Under “Let your AI tools see team-only courses and sources?”.
 #: src/components/dashboard/settings/team-access.tsx
-msgctxt "avqzSA"
-msgid "Everything in those courses and docs can then reach the companies that make the tools."
-msgstr "Everything in those courses and docs can then reach the companies that make the tools."
+msgctxt "8UBcQF"
+msgid "Everything in those courses and sources can then reach the companies that make the tools."
+msgstr "Everything in those courses and sources can then reach the companies that make the tools."
 
 #: src/components/dashboard/settings/team-access.tsx
-msgctxt "gYn2xN"
-msgid "Let your AI tools see team-only courses and docs?"
-msgstr "Let your AI tools see team-only courses and docs?"
+msgctxt "wNm9JT"
+msgid "Let your AI tools see team-only courses and sources?"
+msgstr "Let your AI tools see team-only courses and sources?"
 
 #. [team-member] Names the menu that changes a teammate's role or takes them off the team. {name} is a person.
 #: src/components/dashboard/settings/team-list.tsx
@@ -2343,6 +2260,365 @@ msgctxt "xZC1Ms"
 msgid "Connect a tool"
 msgstr "Connect a tool"
 
+#: src/components/dashboard/show-on-page.tsx
+msgctxt "gOpVNW"
+msgid "It’s on your page"
+msgstr "It’s on your page"
+
+#: src/components/dashboard/show-on-page.tsx
+msgctxt "4ai2N9"
+msgid "It’s off your page"
+msgstr "It’s off your page"
+
+#: src/components/dashboard/show-on-page.tsx
+msgctxt "xfUEPO"
+msgid "Show “{title}”"
+msgstr "Show “{title}”"
+
+#: src/components/dashboard/show-on-page.tsx
+msgctxt "F_VSqb"
+msgid "Show on your page"
+msgstr "Show on your page"
+
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "83zjfE"
+msgid "Choose something else"
+msgstr "Choose something else"
+
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "RBz3q1"
+msgid "{title} is already in your sources."
+msgstr "{title} is already in your sources."
+
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "BcPekr"
+msgid "Who is it for?"
+msgstr "Who is it for?"
+
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "yQ3Gm4"
+msgid "Add source"
+msgstr "Add source"
+
+#. Reads a company's other website, to find what its page doesn't have yet.
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "JQ7FYn"
+msgid "Read it"
+msgstr "Read it"
+
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "QV-QdZ"
+msgid "Another website of yours"
+msgstr "Another website of yours"
+
+#. Under the field that adds another website: reading it costs nothing.
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "5AcgR-"
+msgid "Adding it is free."
+msgstr "Adding it is free."
+
+#. Under a website's address: it isn't for customers, so its lessons are for people applying for a job or for the company's own team.
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "JSphk4"
+msgid "It’s for applicants or our team"
+msgstr "It’s for applicants or our team"
+
+#: src/components/dashboard/sources/document-actions.tsx
+#: src/components/dashboard/sources/use-readable-files.ts
+msgctxt "M-FLul"
+msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
+msgstr "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
+
+#. Puts a newer file in the place of this one.
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "Hvp-_6"
+msgid "Replace"
+msgstr "Replace"
+
+#: src/components/dashboard/sources/document-actions.tsx
+#: src/components/setup/source-sheet.tsx
+msgctxt "KGzfLt"
+msgid "Removed"
+msgstr "Removed"
+
+#. [company-content] Takes a website or a file out of a company's sources.
+#. [company-content] Takes a company's logo off its page.
+#: src/components/dashboard/sources/document-actions.tsx
+#: src/components/dashboard/your-page/logo-field.tsx
+#: src/components/setup/source-sheet.tsx
+msgctxt "removeCompanyContent"
+msgid "Remove"
+msgstr "Remove"
+
+#. Before a company takes out one of its websites: the products it brought, and their courses, go too. {products} is one name or a list.
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "oolv48"
+msgid "{count, plural, one {{products} and its courses leave your page too.} other {{products} and their courses leave your page too.}} People who started a course keep it."
+msgstr "{count, plural, one {{products} and its courses leave your page too.} other {{products} and their courses leave your page too.}} People who started a course keep it."
+
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "2teyvl"
+msgid "{count, plural, =0 {New lessons won’t use it.} one {The lesson written from it stays. New ones won’t use it.} other {The # lessons written from it stay. New ones won’t use it.}}"
+msgstr "{count, plural, =0 {New lessons won’t use it.} one {The lesson written from it stays. New ones won’t use it.} other {The # lessons written from it stay. New ones won’t use it.}}"
+
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "V8W-gN"
+msgid "Remove {title}?"
+msgstr "Remove {title}?"
+
+#. [audience] Whom a company's document is for, such as its customers.
+#: src/components/dashboard/sources/document-facts.tsx
+msgctxt "documentAudience"
+msgid "For"
+msgstr "For"
+
+#: src/components/dashboard/sources/document-facts.tsx
+msgctxt "agOXPD"
+msgid "Size"
+msgstr "Size"
+
+#: src/components/dashboard/sources/document-facts.tsx
+msgctxt "ntekTH"
+msgid "Last read"
+msgstr "Last read"
+
+#: src/components/dashboard/sources/document-facts.tsx
+#: src/components/site-palette.tsx
+msgctxt "iqLF8D"
+msgid "Lessons"
+msgstr "Lessons"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "rimCbJ"
+msgid "We couldn’t read the new file, so this one stays. Try again, or send a clearer copy."
+msgstr "We couldn’t read the new file, so this one stays. Try again, or send a clearer copy."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "CBDjLj"
+msgid "We couldn’t read this file. Try again, or send a clearer copy."
+msgstr "We couldn’t read this file. Try again, or send a clearer copy."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "mrua7L"
+msgid "We couldn’t read {count, number} pages of the new file, so this one stays. Send a clearer copy."
+msgstr "We couldn’t read {count, number} pages of the new file, so this one stays. Send a clearer copy."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "TgfQf_"
+msgid "We couldn’t read {count, number} pages, so this file isn’t used yet. Send a clearer copy."
+msgstr "We couldn’t read {count, number} pages, so this file isn’t used yet. Send a clearer copy."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "8Sp6IK"
+msgid "{count, plural, one {We couldn’t read page {listed} of the new file, so this one stays. Send a clearer copy.} other {We couldn’t read pages {listed} of the new file, so this one stays. Send a clearer copy.}}"
+msgstr "{count, plural, one {We couldn’t read page {listed} of the new file, so this one stays. Send a clearer copy.} other {We couldn’t read pages {listed} of the new file, so this one stays. Send a clearer copy.}}"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "0z5Gxo"
+msgid "{count, plural, one {We couldn’t read page {listed}, so this file isn’t used yet. Send a clearer copy.} other {We couldn’t read pages {listed}, so this file isn’t used yet. Send a clearer copy.}}"
+msgstr "{count, plural, one {We couldn’t read page {listed}, so this file isn’t used yet. Send a clearer copy.} other {We couldn’t read pages {listed}, so this file isn’t used yet. Send a clearer copy.}}"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "KstsA6"
+msgid "Use the new file without them"
+msgstr "Use the new file without them"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "vHWUmO"
+msgid "Use it without them"
+msgstr "Use it without them"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "yo-Mc2"
+msgid "{count, plural, one {Use the new file without page {listed}} other {Use the new file without pages {listed}}}"
+msgstr "{count, plural, one {Use the new file without page {listed}} other {Use the new file without pages {listed}}}"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "cyuG_H"
+msgid "{count, plural, one {Use it without page {listed}} other {Use it without pages {listed}}}"
+msgstr "{count, plural, one {Use it without page {listed}} other {Use it without pages {listed}}}"
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "G4LRW_"
+msgid "This site doesn’t let us read it. Add its pages as a file."
+msgstr "This site doesn’t let us read it. Add its pages as a file."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "HPNf0z"
+msgid "The new file has no text we can read, so this one stays."
+msgstr "The new file has no text we can read, so this one stays."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "go9ZgU"
+msgid "There’s no text here we can read."
+msgstr "There’s no text here we can read."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "p7o7jU"
+msgid "The new file didn’t arrive, so this one stays. Send it again."
+msgstr "The new file didn’t arrive, so this one stays. Send it again."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "Td4K4O"
+msgid "We can’t open this. Check that it’s still there and public."
+msgstr "We can’t open this. Check that it’s still there and public."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "FAg7WP"
+msgid "This is too big to read whole. Add one of its folders."
+msgstr "This is too big to read whole. Add one of its folders."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "6qCuS7"
+msgid "We can’t read the new file, so this one stays. Send it as a PDF."
+msgstr "We can’t read the new file, so this one stays. Send it as a PDF."
+
+#: src/components/dashboard/sources/document-problem.tsx
+msgctxt "3Z6yBf"
+msgid "We can’t read this kind of file. Send it as a PDF."
+msgstr "We can’t read this kind of file. Send it as a PDF."
+
+#. On a company's website in a list: how many of its products the company's page doesn't have yet.
+#: src/components/dashboard/sources/document-rows.tsx
+msgctxt "-A_7K2"
+msgid "{count, plural, one {# new} other {# new}}"
+msgstr "{count, plural, one {# new} other {# new}}"
+
+#: src/components/dashboard/sources/document-rows.tsx
+msgctxt "9J2BOF"
+msgid "Your websites"
+msgstr "Your websites"
+
+#: src/components/dashboard/sources/document-rows.tsx
+msgctxt "lRdUjp"
+msgid "Files and folders"
+msgstr "Files and folders"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "N7tWt9"
+msgid "Product help"
+msgstr "Product help"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "K_L0CH"
+msgid "For customers"
+msgstr "For customers"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "sH7hmi"
+msgid "How we work"
+msgstr "How we work"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "PWfntE"
+msgid "For applicants across all jobs"
+msgstr "For applicants across all jobs"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "GSrg4n"
+msgid "Private courses"
+msgstr "Private courses"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "z6PWx3"
+msgid "{pages, number} of {found, number} pages"
+msgstr "{pages, number} of {found, number} pages"
+
+#: src/components/dashboard/sources/document-words.ts
+msgctxt "RyCW0g"
+msgid "{count, plural, one {# page} other {# pages}}"
+msgstr "{count, plural, one {# page} other {# pages}}"
+
+#: src/components/dashboard/sources/file-drop.tsx
+msgctxt "h_ftND"
+msgid "Choose a file"
+msgstr "Choose a file"
+
+#: src/components/dashboard/sources/found-products.tsx
+msgctxt "BmVxjC"
+msgid "Added to your page"
+msgstr "Added to your page"
+
+#: src/components/dashboard/sources/found-products.tsx
+msgctxt "N3_QrY"
+msgid "Not added"
+msgstr "Not added"
+
+#. Leaves the products we found on a website out of the company's page.
+#: src/components/dashboard/sources/found-products.tsx
+msgctxt "fFaCQI"
+msgid "No, thanks"
+msgstr "No, thanks"
+
+#: src/components/dashboard/sources/found-products.tsx
+msgctxt "atS83s"
+msgid "Add to your page"
+msgstr "Add to your page"
+
+#: src/components/dashboard/sources/found-products.tsx
+msgctxt "0-kkU6"
+msgid "Add {count, number} to your page"
+msgstr "Add {count, number} to your page"
+
+#: src/components/dashboard/sources/pick-material.tsx
+msgctxt "2x2eFq"
+msgid "Website, help center or GitHub folder"
+msgstr "Website, help center or GitHub folder"
+
+#. When a company adds a website that another company already showed is its own, so an email isn't enough.
+#: src/components/dashboard/sources/prove-website.tsx
+msgctxt "PXtOmR"
+msgid "Another company uses this website. Show it’s yours on the website itself."
+msgstr "Another company uses this website. Show it’s yours on the website itself."
+
+#: src/components/dashboard/sources/prove-website.tsx
+msgctxt "ChATeO"
+msgid "Change email"
+msgstr "Change email"
+
+#: src/components/dashboard/sources/prove-website.tsx
+msgctxt "cxIoLP"
+msgid "Use another way"
+msgstr "Use another way"
+
+#: src/components/dashboard/sources/prove-website.tsx
+msgctxt "YhCic_"
+msgid "Your email there"
+msgstr "Your email there"
+
+#: src/components/dashboard/sources/use-add-document.ts
+msgctxt "bkiDXi"
+msgid "We can’t open that address. Check it and try again."
+msgstr "We can’t open that address. Check it and try again."
+
+#. When a company that is still setting up its academy adds more files or websites than we read before it goes live.
+#: src/components/dashboard/sources/use-add-document.ts
+msgctxt "GFazdK"
+msgid "That’s plenty for a good start. You can add more once your academy is live."
+msgstr "That’s plenty for a good start. You can add more once your academy is live."
+
+#: src/components/dashboard/sources/use-add-document.ts
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "wh-Ju0"
+msgid "Subscribe to teach from your own files and folders too."
+msgstr "Subscribe to teach from your own files and folders too."
+
+#: src/components/dashboard/sources/use-daily-limit-words.ts
+msgctxt "4w1Oif"
+msgid "That’s all the websites we can read today. Try again tomorrow."
+msgstr "That’s all the websites we can read today. Try again tomorrow."
+
+#. On a company's other website that offers nothing its page doesn't have already.
+#: src/components/dashboard/sources/website-products.tsx
+msgctxt "-i7KS2"
+msgid "Nothing new here for your page."
+msgstr "Nothing new here for your page."
+
+#: src/components/dashboard/sources/website-products.tsx
+msgctxt "fVnpDM"
+msgid "On your page"
+msgstr "On your page"
+
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "bDXVWK"
 msgid "Once an owner subscribes, you’ll see names and emails as new learners join."
@@ -2354,19 +2630,14 @@ msgid "Once an owner subscribes, you can change this."
 msgstr "Once an owner subscribes, you can change this."
 
 #: src/components/dashboard/subscribe-invite.tsx
-msgctxt "yEO1RQ"
-msgid "Subscribe to teach from your own docs."
-msgstr "Subscribe to teach from your own docs."
-
-#: src/components/dashboard/subscribe-invite.tsx
 msgctxt "2RYSNF"
 msgid "Subscribe to use an address of your own."
 msgstr "Subscribe to use an address of your own."
 
 #: src/components/dashboard/subscribe-invite.tsx
-msgctxt "ihuepD"
-msgid "Subscribe to change your page and its courses."
-msgstr "Subscribe to change your page and its courses."
+msgctxt "ClTZmv"
+msgid "Subscribe to write and change lessons."
+msgstr "Subscribe to write and change lessons."
 
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "vJD_KI"
@@ -2429,6 +2700,7 @@ msgid "From {read} of your {total} tickets, picked evenly."
 msgstr "From {read} of your {total} tickets, picked evenly."
 
 #: src/components/dashboard/ticket-import.tsx
+#: src/components/setup/add-questions.tsx
 msgctxt "tewLvj"
 msgid "That file is over 4 MB. Export one month at a time."
 msgstr "That file is over 4 MB. Export one month at a time."
@@ -2575,22 +2847,31 @@ msgid "Add logo"
 msgstr "Add logo"
 
 #: src/components/dashboard/your-page/page-form.tsx
-#: src/components/dashboard/your-page/piece-form.tsx
 msgctxt "133esS"
 msgid "Your page is updated"
 msgstr "Your page is updated"
 
-#. The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.
+#. The line under a company's name on its page, which says what it offers and what people do with it.
 #: src/components/dashboard/your-page/page-form.tsx
-#: src/components/page-arriving.tsx
-msgctxt "l2xfg6"
-msgid "Your page’s question"
-msgstr "Your page’s question"
+msgctxt "DAh-fj"
+msgid "Line under your name"
+msgstr "Line under your name"
 
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "j0Wbhq"
 msgid "Example answer"
 msgstr "Example answer"
+
+#. Over the names of the groups of courses on a company's page, one for each kind of customer.
+#: src/components/dashboard/your-page/page-form.tsx
+msgctxt "QX-gfi"
+msgid "Groups of courses"
+msgstr "Groups of courses"
+
+#: src/components/dashboard/your-page/page-form.tsx
+msgctxt "lM1Dyj"
+msgid "Group {number}"
+msgstr "Group {number}"
 
 #. [language-label] Label for choosing which language of a company's page to edit.
 #. [language-label] Label for choosing the app language.
@@ -2599,57 +2880,6 @@ msgstr "Example answer"
 msgctxt "y1Z3or"
 msgid "Language"
 msgstr "Language"
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "Uso--K"
-msgid "Leave out prices, percentages and other numbers. They read as a promise."
-msgstr "Leave out prices, percentages and other numbers. They read as a promise."
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "RrvNmU"
-msgid "Fill in every line."
-msgstr "Fill in every line."
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "3-5uYj"
-msgid "Two lines say the same. Make each one different."
-msgstr "Two lines say the same. Make each one different."
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "6XbqSw"
-msgid "Make a bar grow or shrink more, so people see it change."
-msgstr "Make a bar grow or shrink more, so people see it change."
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "7NYahF"
-msgid "Choice {number}"
-msgstr "Choice {number}"
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "prHElG"
-msgid "What it says then"
-msgstr "What it says then"
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "Sf6p8M"
-msgid "What people change"
-msgstr "What people change"
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "8y67LY"
-msgid "Small heading"
-msgstr "Small heading"
-
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "GUqHWA"
-msgid "Bar {number}"
-msgstr "Bar {number}"
-
-#. The one bar of a small drawing.
-#: src/components/dashboard/your-page/piece-form.tsx
-msgctxt "SHryPO"
-msgid "Bar"
-msgstr "Bar"
 
 #. Example in the box where someone tells us in one sentence what their company does, after “We”.
 #: src/components/describe-page.tsx
@@ -2664,46 +2894,339 @@ msgid "We"
 msgstr "We"
 
 #: src/components/describe-page.tsx
-msgctxt "Em5YyP"
-msgid "Make my page"
-msgstr "Make my page"
-
-#: src/components/describe-page.tsx
-msgctxt "eugH83"
-msgid "We’ve made all the pages we can today. Try again tomorrow."
-msgstr "We’ve made all the pages we can today. Try again tomorrow."
-
-#: src/components/describe-page.tsx
-msgctxt "VgIr19"
-msgid "We couldn’t make your page. Try again."
-msgstr "We couldn’t make your page. Try again."
+msgctxt "sG2-55"
+msgid "That’s all we can read today. Try again tomorrow."
+msgstr "That’s all we can read today. Try again tomorrow."
 
 #: src/components/keep-going-button.tsx
 msgctxt "JiaScE"
 msgid "Keep going"
 msgstr "Keep going"
 
-#. On an address where no company has a page: opens the site where a company makes its own.
+#. Title while the first lesson of a company's new academy is written, over its name and the time left.
+#: src/components/lesson-writing.tsx
+msgctxt "FGtKWd"
+msgid "Writing your first lesson"
+msgstr "Writing your first lesson"
+
+#: src/components/making-steps.tsx
+msgctxt "wNnnFa"
+msgid "Your first courses"
+msgstr "Your first courses"
+
+#. On an address where no company has a page: opens the site where a company builds its own.
 #: src/components/no-company.tsx
-msgctxt "Luivr0"
-msgid "Make a page for your company"
-msgstr "Make a page for your company"
-
-#: src/components/page-arriving.tsx
-msgctxt "sGPi0j"
-msgid "Making your page"
-msgstr "Making your page"
-
-#: src/components/page-arriving.tsx
-msgctxt "exNObQ"
-msgid "Your first course"
-msgstr "Your first course"
+msgctxt "FZ4OdO"
+msgid "Build an academy for your company"
+msgstr "Build an academy for your company"
 
 #. Said to the person who just took over their company's page, while their dashboard opens. “Yours” is that person's.
 #: src/components/page-is-yours.tsx
 msgctxt "FeZQvz"
 msgid "This page is yours"
 msgstr "This page is yours"
+
+#. Printed on a company's poster beside a QR code, under the title of a course.
+#: src/components/poster/poster.tsx
+msgctxt "i7PdcD"
+msgid "Scan to learn"
+msgstr "Scan to learn"
+
+#: src/components/poster/poster.tsx
+msgctxt "apr6-g"
+msgid "QR code"
+msgstr "QR code"
+
+#: src/components/poster/print-button.tsx
+msgctxt "CXRlIo"
+msgid "Print"
+msgstr "Print"
+
+#. On a company's academy before it goes live, for its team: nobody else can open it yet.
+#: src/components/private-bar.tsx
+msgctxt "ShnU8G"
+msgid "Only you see this"
+msgstr "Only you see this"
+
+#. The button that shows a company's academy to everyone.
+#: src/components/private-bar.tsx
+#: src/components/setup/go-live.tsx
+msgctxt "IHq0Pe"
+msgid "Go live"
+msgstr "Go live"
+
+#: src/components/setup/academy-writing.tsx
+#: src/components/setup/add-questions.tsx
+#: src/components/setup/known-so-far.tsx
+#: src/components/setup/material-list.tsx
+msgctxt "Rkd_93"
+msgid "What customers ask you"
+msgstr "What customers ask you"
+
+#. Under “Writing your academy”: whoever waits can close the page, and gets an email once the courses are written.
+#: src/components/setup/academy-writing.tsx
+msgctxt "QN_-9E"
+msgid "You can leave. We’ll email you when it’s ready."
+msgstr "You can leave. We’ll email you when it’s ready."
+
+#. Title while a company's courses are written, over the list where each one shows up.
+#: src/components/setup/academy-writing.tsx
+msgctxt "H_prue"
+msgid "Writing your academy"
+msgstr "Writing your academy"
+
+#. How many courses of a company's academy are written so far.
+#: src/components/setup/academy-writing.tsx
+msgctxt "ebYCdR"
+msgid "{count, plural, one {# course} other {# courses}}"
+msgstr "{count, plural, one {# course} other {# courses}}"
+
+#. When what a company typed or sent has no question about using what it sells.
+#: src/components/setup/add-questions.tsx
+msgctxt "frGhOh"
+msgid "We didn’t find a question we could answer. Try a few more."
+msgstr "We didn’t find a question we could answer. Try a few more."
+
+#: src/components/setup/add-questions.tsx
+msgctxt "0Gpxvn"
+msgid "One question on each line"
+msgstr "One question on each line"
+
+#. Two example questions, one on each line, in the box where a company types what its customers ask.
+#: src/components/setup/add-questions.tsx
+msgctxt "-edlKX"
+msgid "Can I freeze it?\nHow long does it keep?"
+msgstr "Can I freeze it?\nHow long does it keep?"
+
+#. Opens a file: the support questions a company's help desk exports as a CSV.
+#: src/components/setup/add-questions.tsx
+msgctxt "Bn47AA"
+msgid "Support tickets (CSV)"
+msgstr "Support tickets (CSV)"
+
+#: src/components/setup/edit-company.tsx
+msgctxt "lvutaP"
+msgid "Your company"
+msgstr "Your company"
+
+#. Names the box with one sentence about what a company offers, such as “Fresh bread, pastries and cookies.”
+#: src/components/setup/edit-company.tsx
+msgctxt "frXzeW"
+msgid "What you offer"
+msgstr "What you offer"
+
+#: src/components/setup/finish-later.tsx
+msgctxt "c6IvRW"
+msgid "Finish later"
+msgstr "Finish later"
+
+#. Under the title of the last step before a company's academy opens to everyone: what that costs the company, and who pays for learning there.
+#: src/components/setup/go-live.tsx
+msgctxt "PJUC1X"
+msgid "Free. People learn on their own Zoonk plan."
+msgstr "Free. People learn on their own Zoonk plan."
+
+#. Title over the web address people will open a company's academy at.
+#: src/components/setup/go-live.tsx
+msgctxt "2XxLhT"
+msgid "Your academy’s address"
+msgstr "Your academy’s address"
+
+#: src/components/setup/is-this-you.tsx
+msgctxt "G5e8UX"
+msgid "Remove {title}"
+msgstr "Remove {title}"
+
+#. Names the box where a company types one more thing it sells, and the button that opens it.
+#: src/components/setup/is-this-you.tsx
+msgctxt "MREOVC"
+msgid "Add something you sell"
+msgstr "Add something you sell"
+
+#. [this-is-us] The button that answers “Is this you?”, under a company's name, logo and what it sells.
+#: src/components/setup/is-this-you.tsx
+msgctxt "thisIsUs"
+msgid "Yes"
+msgstr "Yes"
+
+#. Title over a company's name, logo and what it sells, which we read on its website. Asks whoever typed the website whether it's their company.
+#: src/components/setup/is-this-you.tsx
+msgctxt "9nolCI"
+msgid "Is this you?"
+msgstr "Is this you?"
+
+#. Title over the names of a company's products and services.
+#: src/components/setup/is-this-you.tsx
+#: src/components/setup/known-so-far.tsx
+msgctxt "c5ufq6"
+msgid "What you sell"
+msgstr "What you sell"
+
+#. On a product a company sells: we just found it on the website they added.
+#: src/components/setup/known-so-far.tsx
+msgctxt "PtU0Ta"
+msgid "Just found"
+msgstr "Just found"
+
+#. Title of a panel with what we found out about a company from the websites and files it gave us.
+#: src/components/setup/known-so-far.tsx
+msgctxt "u5u90K"
+msgid "What we know so far"
+msgstr "What we know so far"
+
+#. Title over the guides and files that say how to use what a company sells. Empty until it gives us one.
+#: src/components/setup/known-so-far.tsx
+msgctxt "FYOOGO"
+msgid "How to use it"
+msgstr "How to use it"
+
+#: src/components/setup/known-so-far.tsx
+#: src/components/setup/material-list.tsx
+msgctxt "uCgk-A"
+msgid "Help center or guides"
+msgstr "Help center or guides"
+
+#. Title over the questions a company's customers ask most. Empty until it gives us some.
+#: src/components/setup/known-so-far.tsx
+msgctxt "JNCOEe"
+msgid "What customers ask"
+msgstr "What customers ask"
+
+#: src/components/setup/material-list.tsx
+msgctxt "gH15me"
+msgid "We couldn’t read it"
+msgstr "We couldn’t read it"
+
+#. Under a website a company added that may be someone else's: until it shows the website is its own, its courses aren't written from it.
+#: src/components/setup/material-list.tsx
+msgctxt "9lkxvm"
+msgid "Show it’s yours and we’ll use it"
+msgstr "Show it’s yours and we’ll use it"
+
+#. Under a company's website: how many of its products and services we found on it.
+#: src/components/setup/material-list.tsx
+msgctxt "VHwf8i"
+msgid "{count, number} things you sell"
+msgstr "{count, number} things you sell"
+
+#. Under a website a company added: the one or two products we found on it, such as “Found Halden Bikes”.
+#: src/components/setup/material-list.tsx
+msgctxt "rE3aWi"
+msgid "Found {products}"
+msgstr "Found {products}"
+
+#: src/components/setup/material-list.tsx
+msgctxt "QtGX6t"
+msgid "Not used yet"
+msgstr "Not used yet"
+
+#: src/components/setup/material-list.tsx
+msgctxt "0rwXw7"
+msgid "Web address"
+msgstr "Web address"
+
+#: src/components/setup/material-list.tsx
+msgctxt "MGuWjp"
+msgid "Another website"
+msgstr "Another website"
+
+#: src/components/setup/material-list.tsx
+msgctxt "m4vqJl"
+msgid "Files"
+msgstr "Files"
+
+#. [asked-count] Under “What customers ask you”: how many different questions we have.
+#: src/components/setup/material-list.tsx
+msgctxt "askedCount"
+msgid "{count, plural, one {# question} other {# questions}}"
+msgstr "{count, plural, one {# question} other {# questions}}"
+
+#. Says why to add the questions customers ask: the courses answer them.
+#: src/components/setup/material-list.tsx
+msgctxt "ub2LfE"
+msgid "We answer the most common ones first"
+msgstr "We answer the most common ones first"
+
+#. Says why to add a help center or guides: what courses get from them.
+#: src/components/setup/material-list.tsx
+msgctxt "zf6mCj"
+msgid "Shows people how to use what you sell"
+msgstr "Shows people how to use what you sell"
+
+#. Says why to add another website: we find the products sold there too.
+#: src/components/setup/material-list.tsx
+msgctxt "bDK7dM"
+msgid "Adds what you sell there"
+msgstr "Adds what you sell there"
+
+#. Examples of files a company can give us to write its courses from.
+#: src/components/setup/material-list.tsx
+msgctxt "-Mxum_"
+msgid "Manuals, slides, brochures"
+msgstr "Manuals, slides, brochures"
+
+#: src/components/setup/material-list.tsx
+msgctxt "C2CIgC"
+msgid "Sending"
+msgstr "Sending"
+
+#. The button that has a company's courses written from its website and everything it added.
+#: src/components/setup/material-step.tsx
+msgctxt "KUC89m"
+msgid "Build my academy"
+msgstr "Build my academy"
+
+#. Under “What else should we read?”: nothing more is needed, and what a company adds makes its courses better.
+#: src/components/setup/material-step.tsx
+msgctxt "SA-8ql"
+msgid "Your website is enough. More makes better courses."
+msgstr "Your website is enough. More makes better courses."
+
+#. Title over a company's websites, files and guides that we read before writing its courses.
+#: src/components/setup/material-step.tsx
+msgctxt "tgdVy0"
+msgid "What else should we read?"
+msgstr "What else should we read?"
+
+#. Title while we read the website of a company that just typed its address, before we show who we think it is.
+#: src/components/setup/reading-website.tsx
+msgctxt "scpz1-"
+msgid "Reading your website"
+msgstr "Reading your website"
+
+#: src/components/setup/setup-back.tsx
+msgctxt "cyR7Kh"
+msgid "Back"
+msgstr "Back"
+
+#. Title where a company's team logs in to go on setting up its academy. {website} is like “acme.com”.
+#: src/components/setup/setup-gate.tsx
+msgctxt "cOx446"
+msgid "Log in to go on with {website}"
+msgstr "Log in to go on with {website}"
+
+#. Title for someone logged in with an account that isn't on the team setting up a company's academy. {website} is like “acme.com”.
+#: src/components/setup/setup-gate.tsx
+msgctxt "NnSZn4"
+msgid "Someone else is setting up {website}"
+msgstr "Someone else is setting up {website}"
+
+#. Over the ways to show that a website a company just added is its own. Until then nothing is written from it.
+#: src/components/setup/source-sheet.tsx
+msgctxt "NFYuQq"
+msgid "Is it yours? Show it and we’ll use it."
+msgstr "Is it yours? Show it and we’ll use it."
+
+#. Under the address of a company's help center or shop, which its website links to.
+#: src/components/setup/suggested-row.tsx
+msgctxt "C9SxsE"
+msgid "Linked from your website"
+msgstr "Linked from your website"
+
+#: src/components/setup/suggested-row.tsx
+msgctxt "jCnGlZ"
+msgid "Add {title}"
+msgstr "Add {title}"
 
 #. The Zoonk logo at the foot of a company's page: Zoonk runs it.
 #: src/components/site-footer.tsx
@@ -2789,27 +3312,10 @@ msgctxt "-9qP4Y"
 msgid "open"
 msgstr "open"
 
-#. Title over the box where a company says what it does, because we couldn't read its website.
-#: src/components/unclaimed-state.tsx
-msgctxt "g8wvwI"
-msgid "What does {company} do?"
-msgstr "What does {company} do?"
-
-#. Title of a company's page that has nothing on it yet. {company} is its name.
-#: src/components/unclaimed-state.tsx
-msgctxt "CrJaZl"
-msgid "{company} is getting its page ready"
-msgstr "{company} is getting its page ready"
-
 #: src/components/unclaimed-state.tsx
 msgctxt "P4dsoJ"
 msgid "Try another website"
 msgstr "Try another website"
-
-#: src/components/unclaimed-state.tsx
-msgctxt "P5sEE7"
-msgid "Show it’s your website"
-msgstr "Show it’s your website"
 
 #. Title when we couldn't read a company's website to make its page. {website} is like “acme.com”.
 #: src/components/unclaimed-state.tsx
@@ -2817,20 +3323,20 @@ msgctxt "t3-uxb"
 msgid "We couldn’t read {website}"
 msgstr "We couldn’t read {website}"
 
-#. Under “We couldn’t read acme.com”: once someone shows the website is theirs, a sentence or a file is enough to make the page.
+#. Under “We couldn’t read acme.com”: once someone shows the website is theirs, a sentence or a file is enough to build the company's academy.
 #: src/components/unclaimed-state.tsx
-msgctxt "G07YTf"
-msgid "Once you’ve shown it’s your website, one sentence or a file is enough to make the page."
-msgstr "Once you’ve shown it’s your website, one sentence or a file is enough to make the page."
+msgctxt "4u11mr"
+msgid "Once you’ve shown it’s yours, one sentence or a file is enough to build your academy."
+msgstr "Once you’ve shown it’s yours, one sentence or a file is enough to build your academy."
 
-#. Title for a website, such as a government's or a person's own, whose page we make only once whoever runs it says so. {website} is like “acme.com”.
+#. Title for a website, such as a government's or a person's own, whose academy we build only once whoever runs it says so. {website} is like “acme.com”.
 #: src/components/unclaimed-state.tsx
-msgctxt "NMpRRu"
-msgid "Only the owner of {website} can make its page"
-msgstr "Only the owner of {website} can make its page"
+msgctxt "oh-Auh"
+msgid "Only the owner of {website} can build its academy"
+msgstr "Only the owner of {website} can build its academy"
 
-#. Title when we don't make pages for this kind of website. {website} is like “acme.com”.
-#: src/components/unclaimed-state.tsx
-msgctxt "vClYib"
-msgid "We can’t make a page for {website}"
-msgstr "We can’t make a page for {website}"
+#. The name of the page where a company teaches its customers. {company} is the company's name, like “Halden Bikes”: put it wherever your language puts a name beside “academy”.
+#: src/lib/academy-name.ts
+msgctxt "VnJbUM"
+msgid "{company} Academy"
+msgstr "{company} Academy"

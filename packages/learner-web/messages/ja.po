@@ -205,6 +205,12 @@ msgctxt "PJivSX"
 msgid "Lesson"
 msgstr "レッスン"
 
+#. In a change to a company's page: the line under its name or a course's title.
+#: src/brands/review-words.ts
+msgctxt "YcUhLa"
+msgid "Line"
+msgstr "紹介文"
+
 #. [item-name] The name of a company or something it has.
 #: src/brands/review-words.ts
 msgctxt "itemName"
@@ -239,6 +245,12 @@ msgstr "製品"
 msgctxt "l2xfg6"
 msgid "Your page’s question"
 msgstr "ページの質問"
+
+#. In a change to a company's page: the name of a group of courses.
+#: src/brands/review-words.ts
+msgctxt "TBCSFe"
+msgid "Group of courses"
+msgstr "コースグループ"
 
 #. In a change to a lesson: where what a screen says comes from.
 #: src/brands/review-words.ts
@@ -320,6 +332,12 @@ msgstr "このレッスンのポイント"
 msgctxt "Do1Pfd"
 msgid "Chapters"
 msgstr "章"
+
+#: src/brands/review-words.ts
+#: src/frame/learn-sidebar-learner.tsx
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "コース"
 
 #. [language-list] The languages a company's page is in.
 #: src/brands/review-words.ts
@@ -420,6 +438,11 @@ msgid "This is new."
 msgstr "新しく追加されます。"
 
 #: src/brands/review-words.ts
+msgctxt "ERi5vN"
+msgid "Customers won’t see this on your page."
+msgstr "この内容はページ上でお客さまに表示されません。"
+
+#: src/brands/review-words.ts
 msgctxt "lVqoyY"
 msgid "This will be removed."
 msgstr "削除されます。"
@@ -428,6 +451,11 @@ msgstr "削除されます。"
 msgctxt "1gXi-U"
 msgid "This comes back."
 msgstr "復元されます。"
+
+#: src/brands/review-words.ts
+msgctxt "8ASzHe"
+msgid "Customers will see this on your page."
+msgstr "この内容はページ上でお客さまに表示されます。"
 
 #. A new version of a company's product.
 #: src/brands/review-words.ts
@@ -686,6 +714,34 @@ msgctxt "zWgbGg"
 msgid "Today"
 msgstr "今日"
 
+#. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
+#: src/company/academy-parts.tsx
+msgctxt "TJ_eKs"
+msgid "How to use {product}"
+msgstr "{product}の使い方"
+
+#. Names the links that jump to each group of courses on a company's page.
+#: src/company/academy-parts.tsx
+msgctxt "TM7OHi"
+msgid "On this page"
+msgstr "このページ"
+
+#. Over the first courses for people who just got one of a company's products, one card for each.
+#: src/company/academy-parts.tsx
+msgctxt "_aBLH2"
+msgid "Get started"
+msgstr "はじめに"
+
+#. [start-button] Starts a course from its page.
+#. [start-button] Button to start a lesson once it is ready.
+#. [start-button] Button that starts a learning activity.
+#: src/company/course-screen.tsx
+#: src/lesson/lesson-wait-note.tsx
+#: src/lesson/wait-lesson-player.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "始める"
+
 #. Over the place a job is in.
 #: src/company/job-client.tsx
 msgctxt "ujaB7H"
@@ -712,6 +768,7 @@ msgstr "仕事内容"
 
 #: src/company/job-plan.tsx
 #: src/company/request-client.tsx
+#: src/company/start-academy-course.ts
 msgctxt "DLxv8Z"
 msgid "We couldn’t start your plan. Try again."
 msgstr "学習計画を開始できませんでした。もう一度お試しください。"
@@ -1194,11 +1251,6 @@ msgid "Menu"
 msgstr "メニュー"
 
 #: src/frame/learn-sidebar-learner.tsx
-msgctxt "R85gsW"
-msgid "Courses"
-msgstr "コース"
-
-#: src/frame/learn-sidebar-learner.tsx
 msgctxt "vj_mVz"
 msgid "{belt}, level {level}"
 msgstr "{belt}、レベル{level}"
@@ -1315,14 +1367,6 @@ msgstr "このレッスンはまだ準備ができていません"
 msgctxt "4Wktrz"
 msgid "Your lesson is ready"
 msgstr "レッスンの準備ができました"
-
-#. [start-button] Button to start a lesson once it is ready.
-#. [start-button] Button that starts a learning activity.
-#: src/lesson/lesson-wait-note.tsx
-#: src/lesson/wait-lesson-player.tsx
-msgctxt "mOFG3K"
-msgid "Start"
-msgstr "始める"
 
 #: src/lesson/lesson-wait-note.tsx
 msgctxt "x0ieQd"

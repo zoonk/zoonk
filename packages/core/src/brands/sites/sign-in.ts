@@ -7,14 +7,15 @@ import {
   startSiteGuest,
 } from "@zoonk/auth/site-login";
 import { headers } from "next/headers";
-import { findLiveSite } from "./get-site";
+import { findTeamSite } from "./get-site";
 import { requestSiteHost } from "./request";
 import { hasSiteConsent, siteToken } from "./site-auth";
 
+/** A team signs in before its company goes live too. What they see after it checks who they are. */
 export async function getSignInSite() {
   const request = await headers();
   const host = requestSiteHost(request);
-  return host ? findLiveSite(host, request) : null;
+  return host ? findTeamSite(host, request) : null;
 }
 
 export async function completeSiteSignIn({ code, verifier }: { code: string; verifier: string }) {

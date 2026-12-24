@@ -15,6 +15,7 @@ import { LearnShell, LearnShellContent, LearnShellMain, LearnSkipLink } from "./
  */
 export function PlaceFrame({
   account,
+  bar,
   children,
   foot,
   identity,
@@ -23,6 +24,8 @@ export function PlaceFrame({
   tabs,
 }: {
   account: React.ReactNode;
+  /** Over every page, such as while a company's academy isn't live yet. */
+  bar?: React.ReactNode;
   children: React.ReactNode;
   /** Links over the account. */
   foot?: React.ReactNode;
@@ -56,6 +59,7 @@ export function PlaceFrame({
       </Sidebar>
 
       <LearnShellContent>
+        {bar}
         <LearnShellMain>{children}</LearnShellMain>
         {tabs}
       </LearnShellContent>

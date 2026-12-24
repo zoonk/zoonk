@@ -7,10 +7,14 @@ import {
   DashboardTabBar,
 } from "./dashboard-navigation";
 
-export function DashboardFrame({ children }: { children: React.ReactNode }) {
+export function DashboardFrame({
+  bar,
+  children,
+}: Pick<React.ComponentProps<typeof PlaceFrame>, "bar" | "children">) {
   return (
     <PlaceFrame
       account={<DashboardSideAccount />}
+      bar={bar}
       foot={<DashboardSideFooter />}
       identity={<DashboardCompany />}
       navigation={<DashboardSideNavigation />}

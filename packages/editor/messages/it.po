@@ -47,6 +47,12 @@ msgctxt "rIAJlE"
 msgid "Added"
 msgstr "Aggiunto"
 
+#. Taken off a company's page.
+#: src/changes/use-change-kind-words.ts
+msgctxt "ThUvIL"
+msgid "Hidden"
+msgstr "Nascosti"
+
 #. A screen frames or underlines other words of its text.
 #: src/changes/use-change-kind-words.ts
 msgctxt "Nwz2Gk"
@@ -106,6 +112,12 @@ msgctxt "-cif1G"
 msgid "Separated"
 msgstr "Separato"
 
+#. Put on a company's page.
+#: src/changes/use-change-kind-words.ts
+msgctxt "fVnpDM"
+msgid "On your page"
+msgstr "Sulla tua pagina"
+
 #. A screen of a lesson says it comes from another document.
 #. Picks the company's own document a lesson's screen comes from.
 #: src/changes/use-change-kind-words.ts
@@ -135,9 +147,9 @@ msgid "This needs new pictures or audio. It goes live when they’re ready."
 msgstr "Servono nuove immagini o un nuovo audio. Sarà pubblicato quando saranno pronti."
 
 #: src/changes/use-publish.ts
-msgctxt "ihuepD"
-msgid "Subscribe to change your page and its courses."
-msgstr "Abbonati per modificare la tua pagina e i suoi corsi."
+msgctxt "FjMYyL"
+msgid "This change takes a subscription."
+msgstr "Per questa modifica serve un abbonamento."
 
 #: src/changes/use-publish.ts
 msgctxt "wdDqLU"
@@ -605,9 +617,9 @@ msgid "Where does this screen come from?"
 msgstr "Da dove viene questa schermata?"
 
 #: src/lesson/source-picker.tsx
-msgctxt "7ksMcF"
-msgid "Search your documents"
-msgstr "Cerca nei tuoi documenti"
+msgctxt "eNfrcB"
+msgid "Search your sources"
+msgstr "Cerca nelle tue fonti"
 
 #: src/lesson/source-picker.tsx
 msgctxt "VcxM-8"
@@ -615,14 +627,14 @@ msgid "Search…"
 msgstr "Cerca…"
 
 #: src/lesson/source-picker.tsx
-msgctxt "15RlJT"
-msgid "Nothing in your documents has that name."
-msgstr "Nessun documento ha questo nome."
+msgctxt "nhvNiV"
+msgid "Nothing in your sources has that name."
+msgstr "Nessuna delle tue fonti si chiama così."
 
 #: src/lesson/source-picker.tsx
-msgctxt "cTm-GE"
-msgid "Add a document first, then type its name here."
-msgstr "Aggiungi prima un documento, poi scrivine qui il nome."
+msgctxt "DY9_Im"
+msgid "Add a source first, then type its name here."
+msgstr "Aggiungi prima una fonte, poi scrivine qui il nome."
 
 #. Shows the picked source under the screen.
 #: src/lesson/source-picker.tsx

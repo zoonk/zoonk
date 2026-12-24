@@ -111,6 +111,33 @@ extension BrandRequestsAPI {
   }
 }
 
+extension BrandRequestsAPI {
+  func startCourse(_ id: BrandCourse.ID, at brandSlug: String, agreed: Bool, token: String)
+    async throws -> BrandPlanStart
+  {
+    let output = try await clients.perform(token: token) { client in
+      try await client.createBrandCourseGoal(
+        path: .init(brandSlug: brandSlug, courseId: id),
+        body: .json(
+          .init(
+            agreed: agreed ? true : nil, language: OnboardingAPI.language,
+            timeZone: TimeZone.current.identifier)))
+    }
+
+    switch output {
+    case .ok(let response): return .started(goalID: try response.body.json.goalId)
+    case .created(let response): return .started(goalID: try response.body.json.goalId)
+    case .conflict(let response) where try response.body.json.error.code == "CONSENT_NEEDED":
+      return .consentNeeded
+    case .notFound: return .courseGone
+    case .forbidden(let response): throw OnboardingAPI.error(try response.body.json)
+    case .tooManyRequests(let response): throw OnboardingAPI.error(try response.body.json)
+    case .unauthorized: throw APIError.unauthorized
+    default: throw APIError.unavailable
+    }
+  }
+}
+
 extension BrandRequest {
   fileprivate init(_ request: Components.Schemas.BrandRequest) {
     self.init(

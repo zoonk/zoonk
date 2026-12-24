@@ -1,5 +1,6 @@
 import "server-only";
 import { type LibraryVisibility, prisma } from "@zoonk/db";
+import { listUnopened } from "../../brands/academy/list-unopened";
 import { getLearnerScope } from "../../learner/_utils/learner-scope";
 import { type PrivateTo } from "../private-to";
 import { teamRowsVisibleTo } from "./content-organization";
@@ -97,18 +98,47 @@ export function filterPublicLibraryRows<T extends VisibleRow>(rows: readonly T[]
   return Promise.resolve(rows.filter((row) => row.visibility === "public"));
 }
 
+/** Each row with who may read it now: until a company's academy is live, what it has is its team's. */
+async function withReaders<T extends OpenedRow>(
+  rows: readonly T[],
+  kind: ContentKind,
+): Promise<{ readers: VisibleRow; row: T }[]> {
+  const unopened = await listUnopened({
+    kind,
+    rows: rows.flatMap(({ id, organizationId, visibility }) =>
+      visibility === "public" && organizationId ? [{ id, organizationId }] : [],
+    ),
+  });
+
+  return rows.map((row) => ({
+    readers: unopened.has(row.id)
+      ? { organizationId: row.organizationId, ownerId: null, visibility: "private" }
+      : row,
+    row,
+  }));
+}
+
 /** Apply after the shared cache: cached rows are not filtered for a particular viewer. */
 export async function filterVisibleLibraryRows<T extends OpenedRow>(
   rows: readonly T[],
   kind: ContentKind,
 ): Promise<T[]> {
-  if (rows.every((row) => row.visibility === "public")) {
+  const read = await withReaders(rows, kind);
+
+  if (read.every(({ readers }) => readers.visibility === "public")) {
     return [...rows];
   }
 
   const learner = await getLearnerScope();
-  const viewer = await loadRowsViewer({ rows, viewerId: learner?.userId ?? null });
-  const visible = rows.filter((row) => isVisibleTo({ row, viewer }));
+
+  const viewer = await loadRowsViewer({
+    rows: read.map(({ readers }) => readers),
+    viewerId: learner?.userId ?? null,
+  });
+
+  const visible = read.flatMap(({ readers, row }) =>
+    isVisibleTo({ row: readers, viewer }) ? [row] : [],
+  );
 
   if (!learner?.organizationId) {
     return visible;

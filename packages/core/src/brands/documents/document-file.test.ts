@@ -36,6 +36,7 @@ async function send({
   keepPrivateBlobsInMemory({ [pathname]: { bytes: new Uint8Array(bytes), contentType } });
 
   const opened = await openDocumentFile({
+    maxPages: 100,
     organizationId: document.organizationId,
     title: "handbook.pdf",
     url: pathname,

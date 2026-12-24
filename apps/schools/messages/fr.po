@@ -11895,9 +11895,9 @@ msgid "To {name}"
 msgstr "Pour {name}"
 
 #: src/components/today/first-day.tsx
-msgctxt "6g-RkT"
-msgid "Invite your team"
-msgstr "Inviter votre équipe"
+msgctxt "Qhftfg"
+msgid "Invite your staff"
+msgstr "Inviter votre personnel"
 
 #: src/components/today/first-day.tsx
 msgctxt "rUoEDo"
@@ -11929,12 +11929,6 @@ msgstr "Importer une liste"
 msgctxt "UcqipR"
 msgid "Your school is confirmed. Bring your whole list."
 msgstr "Votre école est confirmée. Importez votre liste complète."
-
-#. Opens the agreement on how a school's student records are kept.
-#: src/components/today/first-day.tsx
-msgctxt "JQ7FYn"
-msgid "Read it"
-msgstr "Le lire"
 
 #: src/components/today/first-day.tsx
 msgctxt "3pUEC8"

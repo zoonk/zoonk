@@ -3,7 +3,7 @@ import SwiftUI
 /// Main's page of one of a company's jobs: apply, or get ready for it.
 struct JobScreen: View {
   @Environment(BrandsStore.self) private var store
-  @State private var start = JobPlanStart()
+  @State private var start = CompanyPlanStart()
 
   let slug: String
   let brandSlug: String
@@ -29,7 +29,7 @@ struct JobScreen: View {
       }
     }
     .loads(isClosed ? [job, profile, store.jobs(brandSlug: brandSlug)] : [job, profile])
-    .jobPlanStart(start, job.value, at: company)
+    .companyPlanStart(start, .job(slug: slug), at: company)
     .barTitleAfterHero(job.value?.title ?? company?.name ?? "")
     .visitorLogIn()
   }
@@ -41,7 +41,7 @@ private struct JobPage: View {
   let job: BrandJob
   let company: Brand
   let isOpen: Bool
-  let start: JobPlanStart
+  let start: CompanyPlanStart
 
   var body: some View {
     CompanyStepList(title: job.title, company: company) { content }
@@ -59,8 +59,8 @@ private struct JobPage: View {
             .buttonStyle(.outline)
           }
 
-          PrepareButton(
-            start: start, job: job, company: company,
+          CompanyPlanButton(
+            start: start, plan: .job(slug: job.slug), company: company,
             title: Text(
               "Prepare for it", tableName: "Brands",
               comment:
@@ -106,7 +106,7 @@ private struct JobPage: View {
 /// A goal that names a job a company lists here: that job, with the plan everyone gets for it.
 struct JobUnderstood: View {
   @Environment(BrandsStore.self) private var store
-  @State private var start = JobPlanStart()
+  @State private var start = CompanyPlanStart()
 
   let named: NamedJob
   /// Brings back the goal as we understood it.
@@ -171,12 +171,12 @@ struct JobUnderstood: View {
       if isClosed {
         OpenJobsButton(job: named.job, company: named.company)
       } else {
-        PrepareButton(
-          start: start, job: named.job, company: named.company,
+        CompanyPlanButton(
+          start: start, plan: .job(slug: named.job.slug), company: named.company,
           title: Text("Build my plan", tableName: "Brands"))
       }
     }
     .loads(isClosed ? [store.jobs(brandSlug: named.company.slug)] : [], refreshable: false)
-    .jobPlanStart(start, named.job, at: named.company)
+    .companyPlanStart(start, .job(slug: named.job.slug), at: named.company)
   }
 }
